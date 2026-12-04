@@ -57,7 +57,7 @@ export const LESSONS = [
           why: 'One command post sees all the calls and sends help where it is needed most. A chain of command beats the loudest voice.',
         },
       },
-      { say: 'Gates open about two hours early for a big game. Staff arrive before that and walk the building for hazards: a leak, a blocked exit, a loose rail.' },
+      { say: 'Gates often open an hour or two early for a big game. Staff arrive first and walk the building for hazards: a leak, a blocked exit, a loose rail.' },
       {
         say: 'My order for a game day is safety, then service, then the show. If the building is not safe, nothing else you sell matters.',
         board: {
@@ -71,7 +71,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Staffing follows risk. A kids’ tournament needs fewer guards than a rivalry night with alcohol on sale. No one number fits; the plan sets it.' },
+      { say: 'Staffing follows risk. Planners start from a ratio, say 1 guard per 100 fans, then add for a rivalry night with alcohol. (Made-up ratio.)' },
       {
         say: 'Now flow. A crowd moves like water in a pipe, and a pipe is only as fast as its narrowest part. That narrow part is the bottleneck.',
         board: {
@@ -84,7 +84,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And arrivals are not even. Many fans reach the gate in the last hour before the start. Plan for the rush, not for the average.' },
+      { say: 'Fans entering is ingress; fans leaving is egress. Ingress is uneven: many arrive in the last hour. Plan for the rush, not the average.' },
       {
         lab: {
           title: 'Find the jam in the stadium model',
@@ -123,10 +123,10 @@ export const LESSONS = [
         board: {
           title: 'Lanes needed (made-up numbers)',
           lines: [
-            'Crowd arriving in the rush window: 6,000',
+            'Crowd arriving in the rush window: 4,500',
             'Window: 30 minutes. One lane scans 10 a minute',
             'One lane in 30 min: 10 × 30 = 300 fans',
-            'Lanes needed = 6,000 ÷ 300 = 20 lanes',
+            'Lanes needed = 4,500 ÷ 300 = 15 lanes',
           ],
         },
       },
@@ -254,7 +254,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'When to apply for the permit',
-          prompt: 'A road race needs a street-closure permit. The city takes 45 days to approve it. After approval, fence rental needs 10 days to deliver. You also want a 5-day buffer. How many days before the event must you apply?',
+          prompt: 'A road race needs a street-closure permit. The city takes 45 days to approve it. After approval, fence rental needs 10 days to deliver, and the fence must be in place by race day. You also want a 5-day buffer. How many days before the event must you apply?',
           answer: 60,
           unit: 'days before',
           accept: ['60 days', '60 days before', 'day -60', '-60'],
@@ -275,10 +275,10 @@ export const LESSONS = [
             },
             {
               do: 'Check the start line',
-              ask: 'The start-line truck says it can only arrive at 6:45 AM. What does that do to the plan?',
-              replies: ['Nothing; the line can be built in 15 minutes', 'Too little time before 7:30; get the truck there earlier', 'It means the race should start later'],
+              ask: 'The start-line truck says it can only arrive at 7:20 AM. What does that do to the plan?',
+              replies: ['Nothing; the line can be built before the gates open', 'Too little time before 7:30; get the truck there earlier', 'It means the race should start later'],
               right: 1,
-              why: 'A start line often needs more than 15 minutes, and every later task waits on it. Fix the earliest delay, which sits on the critical path.',
+              why: 'Gates open at 7:30, and a start line with timing mats and fencing often takes longer than 10 minutes. Every later task waits on it, so fix this delay first.',
             },
             {
               do: 'Find the owner',
@@ -289,7 +289,7 @@ export const LESSONS = [
             },
             {
               do: 'Add a backup',
-              see: 'Priscilla adds a rain plan: if the race is called off, a 6:30 AM message to runners and a 90-minute refund line. A plan B written down in advance saves hours on the day.',
+              see: 'Priscilla adds a rain plan: if the race is called off, a 6:30 AM message to runners and a refund desk open for 90 minutes. A plan B written down in advance saves hours on the day.',
             },
           ],
           record: 'In your own words: what makes a run of show different from a to-do list?',
@@ -298,10 +298,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The fence delivery date slips by a week. The permit approval date has not moved. Which delay hurts the plan more?',
-          replies: ['Neither; they are separate', 'The fence slip, if the fence is on the critical path; otherwise it uses up buffer', 'The permit, always', 'The fence slip, always'],
+          ask: 'The fence delivery slips by a week. When does that put the event date at risk?',
+          replies: ['Never; a week is too small to matter', 'Only if the fence is on the critical path and the slip is longer than the buffer', 'Always; any slip moves the event', 'Only if the weather turns bad'],
           right: 1,
-          why: 'A slip only hurts the event date if it sits on the longest chain. Otherwise it eats into the buffer. Know your critical path to know which slips are urgent.',
+          why: 'A slip only moves the event date if it sits on the longest chain and is longer than the spare time. Otherwise it just eats buffer. Know your critical path to know which slips are urgent.',
         },
       },
       { say: 'After the event come two stages people forget: teardown, then review. Teardown, called load-out, has its own schedule and its own safety rules.' },
@@ -430,7 +430,7 @@ export const LESSONS = [
               ask: 'Which line would protect against a rainy day or a surprise bill?',
               replies: ['A contingency of about 5–10% of expenses', 'Higher marketing', 'A bigger scoreboard'],
               right: 0,
-              why: 'A contingency line holds money for the unexpected. Roughly $2,600 to $5,200 here would have covered a small shortfall. It is always the first line a lender asks about.',
+              why: 'A contingency line holds money for surprises: 5–10% here is $2,600 to $5,200. It covers a small miss, not a washout, so also keep break-even low and think about rain insurance.',
             },
           ],
           record: 'In your own words: which number in a budget would you check first, and why?',
@@ -560,7 +560,7 @@ export const LESSONS = [
             {
               do: 'Count the first flash',
               ask: 'You count 40 seconds from a flash to the thunder. What should operations do?',
-              replies: ['Keep the game going and watch', 'Warn the crowd and prepare shelter, since 40 seconds is close to the 30-second line', 'Evacuate the whole stadium at once'],
+              replies: ['Keep the game going and watch', 'Alert staff and get shelter ready, since 40 seconds is close to the 30-second line', 'Evacuate the whole stadium at once'],
               right: 1,
               why: '40 seconds is about 8 miles. Not yet at the rule, but the next flash may be. Get shelter ready, tell staff and keep watching.',
             },
@@ -569,11 +569,11 @@ export const LESSONS = [
               ask: 'The next count is 22 seconds. What now?',
               replies: ['The 30-second rule is met: stop play and send fans to shelter', 'Wait for one more flash to be sure', 'Move fans to the top rows for a better view'],
               right: 0,
-              why: '22 seconds is under 30, so the storm is within about 4 miles. The rule is clear: stop and go to shelter. Do not wait for it to get closer.',
+              why: '22 seconds is under 30, so the storm is about 4 miles away. The rule is clear: stop and go to shelter. Do not wait for it to get closer.',
             },
             {
               do: 'Start the 30-minute clock',
-              see: 'The last thunder is at 3:42 PM. The delay clock starts then, not when the rain stops. A flash at 3:50 PM restarts it.',
+              see: 'The last thunder is at 3:42 PM. The delay clock starts then, not when the rain stops. A flash at 3:50 PM would restart it.',
             },
             {
               do: 'Set the earliest restart',
@@ -643,9 +643,9 @@ export const LESSONS = [
             { name: 'Between 25 and 70 words', words: [25, 70] },
             { name: 'Three to six sentences', sentences: [3, 6] },
             { name: 'Says please', uses: 'please', flags: 'i' },
-            { name: 'Names where to go (concourse, shelter or exit)', uses: 'concourse|shelter|exit|gate' },
-            { name: 'Says what to do', uses: 'move|walk|go|proceed|follow' },
-            { name: 'No “panic” and no shouting', lacks: 'panic|!!' },
+            { name: 'Names where to go (concourse, shelter or exit)', uses: 'concourse|shelter|exit|gate|inside', flags: 'i' },
+            { name: 'Says what to do', uses: 'move|walk|\\bgo\\b|proceed|follow|stay', flags: 'i' },
+            { name: 'No “panic” and no shouting', lacks: 'panic|!!', flags: 'i' },
           ],
           hints: [
             'Start with what is happening, in a calm voice: “Ladies and gentlemen, we have a weather delay.”',
@@ -740,7 +740,7 @@ export const EXAM = [
     ask: 'You count 18 seconds between a flash and its thunder at an outdoor game. What does the 30-second rule say?',
     replies: ['Stop and move to shelter', 'Keep playing', 'Wait for two more flashes', 'Move fans to the top rows'],
     right: 0,
-    why: '18 seconds is under 30, so lightning is within about 6 miles. Stop play and move people to shelter right away.',
+    why: '18 seconds is under 30, so the lightning is about 4 miles away, inside the 6-mile line. Stop play and move people to shelter right away.',
   },
   {
     ask: 'Lightning stops at 6:10 PM after a delay. Under the 30-minute rule, what is the earliest play may resume, if nothing more is seen or heard?',

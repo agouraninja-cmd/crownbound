@@ -28,7 +28,7 @@ export const LESSONS = [
       },
       { say: 'A camera image is a grid of pixels. Each pixel holds three numbers, red, green and blue, from 0 to 255 in the usual format. Nothing more.' },
       {
-        say: 'To use it, we need a model of the camera. The pinhole model says light travels straight through one point. A point out in the world lands at a predictable pixel.',
+        say: 'We need a model of the camera. The pinhole model says light travels straight through one point, so a point in the world lands at a predictable pixel.',
         board: {
           title: 'The pinhole model',
           lines: [
@@ -40,10 +40,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Read the last line. A farther object looks smaller. If you know the object’s real width, its width in pixels gives its distance. A 5 cm cube that looks 50 pixels wide, with f = 500, is 0.5 m away.' },
+      { say: 'Read the last line. A farther object looks smaller. If you know the object’s real width, its width in pixels gives its distance.' },
+      { say: 'A 5 cm cube that looks 50 pixels wide, with f = 500, is 0.5 m away.' },
       { say: 'One camera cannot tell a small near thing from a big far one without knowing the size. Two cameras can. That is how your two eyes judge depth.' },
       {
-        say: 'Stereo: two cameras a fixed distance apart, the baseline B. The same point lands at slightly different columns. The shift is the disparity d. Near things shift a lot.',
+        say: 'Stereo: two cameras a fixed distance apart, the baseline B. A point lands at different columns in each, by the disparity d. Near things shift more.',
         board: {
           title: 'Stereo depth',
           lines: [
@@ -67,7 +68,7 @@ export const LESSONS = [
         lab: {
           title: 'Find the cube with the wrist camera',
           at: 1,
-          intro: 'Come to the robot arm bench. A small camera is bolted to the wrist, looking at a red cube on the bench. Mina has the image up. Let us pull facts from it.',
+          intro: 'Come to the robot arm bench. A small camera on the wrist looks at a red cube on the bench, and Mina has the image up. Let us pull facts from it.',
           steps: [
             {
               do: 'Look at the raw image',
@@ -102,7 +103,7 @@ export const LESSONS = [
       },
       { pause: 'Any questions about the camera before we move to lidar? The pinhole formulas come back in the next lessons.' },
       {
-        say: 'Lidar sends a short laser pulse and times the echo. Light travels at about 3 × 10⁸ meters a second, and the pulse goes out and back, so the distance is half the trip.',
+        say: 'Lidar sends a short laser pulse and times the echo. Light moves at about 3 × 10⁸ m/s, and the pulse goes out and back, so distance is half the trip.',
         board: {
           title: 'Lidar range',
           lines: [
@@ -114,8 +115,10 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Cameras are rich but need light, and give depth only with work. Lidar gives depth directly, in any light, but sees no color. Robots often carry both.' },
       { say: 'A 2D lidar spins and returns a list: at this angle, this range. Convert each to x and y in the robot’s frame and you have a map of the walls it sees.' },
-      { say: 'Raw data is noisy. Glass and mirrors fool lidar, sunlight can swamp a camera, and a single reading can be wild. The first fix is simple: compare neighbors and drop the odd one out.' },
+      { say: 'Raw data is noisy. Glass and mirrors fool lidar, sunlight can swamp a camera, and a single reading can be wild.' },
+      { say: 'The first fix is simple: compare neighbors and drop the odd one out.' },
       {
         check: {
           ask: 'Three neighboring lidar ranges on a wall read 2.01 m, 9.80 m and 2.03 m. What is the best way to treat the middle one?',
@@ -203,12 +206,13 @@ export const LESSONS = [
         },
       },
       { say: 'This is dead reckoning: start from a known pose and add up every small move. The same method sailors used. It is simple, fast, and it drifts.' },
-      { say: 'Why drift? Wheels slip on dust. Tires wear, so the radius shrinks. A small heading error grows into a large sideways error, because every later meter goes the wrong way.' },
+      { say: 'Why drift? Wheels slip on dust. Tires wear, so the radius shrinks.' },
+      { say: 'A small heading error grows into a large sideways error, because every later meter goes the wrong way.' },
       {
         lab: {
           title: 'Dead reckoning on the table',
           at: 0,
-          intro: 'Come to the demonstration table. A small wheeled rover sits on a taped floor map. We will drive it by encoder counts alone and see where it believes it is.',
+          intro: 'Come to the demonstration table. A small rover sits on a taped floor map. We will drive it by encoder counts alone and see where it believes it is.',
           steps: [
             {
               do: 'Drive a 2 m square by encoder counts',
@@ -243,7 +247,7 @@ export const LESSONS = [
       },
       { pause: 'Questions on odometry and drift? Fusion comes next, and it builds directly on that.' },
       {
-        say: 'Now combine two guesses. Say odometry puts the robot at 10 m along a hallway, but is shaky: variance 4. A lidar says 12 m, and is steadier: variance 1.',
+        say: 'Now combine two guesses. Odometry puts the robot 10 m along a hallway, but is shaky: variance 4. A lidar says 12 m and is steadier: variance 1.',
         board: {
           title: 'Fuse two estimates (1D)',
           lines: [
@@ -256,8 +260,10 @@ export const LESSONS = [
         },
       },
       { say: 'Look at what happened. The answer sits closer to the more trusted source. And the new variance, 0.8, is smaller than either one. Two guesses beat one.' },
-      { say: 'That is the Kalman filter in its simplest form. Predict with the motion, so uncertainty grows. Then update with a measurement, so uncertainty shrinks. Repeat forever.' },
-      { say: 'For worlds that are not simple bell curves, another method is the particle filter: hundreds of guesses of the pose, each scored by how well it matches what the sensors see.' },
+      { say: 'That is the Kalman filter in its simplest form. Predict with the motion, so uncertainty grows.' },
+      { say: 'Then update with a measurement, so uncertainty shrinks. Repeat forever.' },
+      { say: 'For worlds that are not simple bell curves, another method is the particle filter:' },
+      { say: 'hundreds of guesses of the pose, each scored by how well it matches what the sensors see.' },
       {
         check: {
           ask: 'A robot’s estimate has variance 1 and a measurement has variance 9. The gain is P/(P+R). About how far toward the measurement does the estimate move?',
@@ -267,7 +273,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the map. A common map is an occupancy grid: the world cut into cells, each holding a chance that something solid is there. A lidar beam says cells along it are free and the end cell is occupied.',
+        check: {
+          ask: 'A rover’s wheels slip on wet tile, so its odometry reports more distance than it really moved. What does matching the lidar to the map do?',
+          replies: ['Nothing, the odometry is final', 'It pulls the pose estimate back toward the truth', 'It speeds up the wheels', 'It erases the map'],
+          right: 1,
+          why: 'Odometry alone cannot feel the slip. Matching what the lidar sees to the map gives an independent measurement, and fusing it cuts the error back, which is what localization is for.',
+        },
+      },
+      {
+        say: 'Now the map. An occupancy grid cuts the world into cells, each with a chance of being solid. A beam frees the cells along it and marks its end.',
         board: {
           title: 'Occupancy grid',
           lines: [
@@ -279,7 +293,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'But mapping needs the robot’s position, and finding the position needs a map. Doing both at once is SLAM: simultaneous localization and mapping. It is a classic robotics problem.' },
+      { say: 'But mapping needs the robot’s position, and finding the position needs a map.' },
+      { say: 'Doing both at once is SLAM: simultaneous localization and mapping. It is a classic robotics problem.' },
       {
         solve: {
           title: 'Fuse a measurement',
@@ -347,9 +362,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Cut the world into a grid. Each cell is free or blocked. A move goes from a cell to a free neighbor. Now a path is a list of cells, and planning is search.' },
+      { say: 'Cut the world into a grid. Each cell is free or blocked.' },
+      { say: 'A move goes from a cell to a free neighbor. Now a path is a list of cells, and planning is search.' },
       {
-        say: 'The simplest search spreads outward from the start like a ripple. Number the start 0, its free neighbors 1, theirs 2. Stop when the goal gets a number. That number is the shortest distance.',
+        say: 'The simplest search ripples outward. Number the start 0, its free neighbors 1, theirs 2. When the goal gets a number, that is the distance.',
         board: {
           title: 'Wavefront on a grid (# is a wall)',
           lines: [
@@ -360,12 +376,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'To get the path, walk back from the goal. At each cell step to a neighbor numbered one lower. You arrive at the start. That is the shortest route, and breadth-first search finds it.' },
+      { say: 'To get the path, walk back from the goal. At each cell step to a neighbor numbered one lower.' },
+      { say: 'You arrive at the start. That is the shortest route, and breadth-first search finds it.' },
       {
         lab: {
           title: 'Run the wavefront by hand',
           at: 0,
-          intro: 'Come to the demonstration table. A four-by-four grid is taped on it, with the wall in column two as drawn. Chalk in your numbers.',
+          intro: 'Come to the demonstration table. A four-by-four grid is taped on it, with the wall as on the board. Chalk in your numbers.',
           steps: [
             {
               do: 'Write 0 on the start cell',
@@ -384,7 +401,7 @@ export const LESSONS = [
             },
             {
               do: 'Trace back from the goal to the start',
-              see: 'At each cell step to the neighbor numbered one less. You retrace up through column 2, along the bottom, then up column 0. That list of cells is the path.',
+              see: 'At each cell step to the neighbor numbered one less. You retrace back through column 2, along the bottom row, and up column 0. That list of cells is the path.',
             },
             {
               do: 'Inflate the walls by the robot’s half-width',
@@ -400,7 +417,7 @@ export const LESSONS = [
       },
       { pause: 'Any questions? The wavefront is the base for everything else in this lesson.' },
       {
-        say: 'The wave spreads in every direction, even away from the goal. A* adds a guess to steer it. Rank each cell by f = g + h: g is the cost so far, h a guess at the cost to go.',
+        say: 'The wave spreads even away from the goal. A* adds a guess to steer it. Rank each cell by f = g + h: g the cost so far, h a guess at the cost to go.',
         board: {
           title: 'A* search',
           lines: [
@@ -413,7 +430,8 @@ export const LESSONS = [
         },
       },
       { say: 'Always expand the cell with the lowest f. If h never overestimates, A* still returns a shortest path, but looks at far fewer cells than the wavefront.' },
-      { say: 'For a grid with four-way moves, Manhattan distance works for h. In an open field, straight-line distance does. A bad guess can mislead the search, so the rule matters.' },
+      { say: 'For a grid with four-way moves, Manhattan distance works for h.' },
+      { say: 'In an open field, straight-line distance does. A bad guess can mislead the search, so the rule matters.' },
       {
         check: {
           ask: 'An A* cell has g = 5 steps taken. The goal is 2 rows and 3 columns away on a 4-move grid. What is f?',
@@ -423,7 +441,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A grid works for a wheeled robot in a plane. An arm has six joints, so its space has six dimensions, and a grid with 100 cells a side would need 10¹² cells. Too many.',
+        check: {
+          ask: 'A doorway is 0.8 m wide, the robot 0.7 m. The planner inflates walls by the radius, 0.35 m, plus a 0.1 m safety margin. What follows?',
+          replies: ['The doorway stays open with room to spare', 'The planner sees the doorway as blocked', 'The planner sees it as 1.5 m wide', 'The planner ignores walls'],
+          right: 1,
+          why: 'Inflating each side by 0.35 + 0.1 = 0.45 m would need 0.9 m of clear gap, and the door has only 0.8 m. The planner marks it blocked, which keeps the robot from scraping through.',
+        },
+      },
+      {
+        say: 'A grid suits a wheeled robot in a plane. An arm has six joints, so six dimensions: 100 cells a side would need 10¹² cells. Far too many.',
         board: {
           title: 'Sampling planners',
           lines: [
@@ -435,8 +461,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Instead we sample. A planner called RRT grows a random tree of safe moves until a branch reaches the goal. The path is rough, so it is smoothed afterward.' },
-      { say: 'A plan is only as good as the map. If a person steps in the way, the robot must replan, so real systems run a fast local planner on top of a slower global one.' },
+      { say: 'Instead we sample. A planner called RRT grows a random tree of safe moves until a branch reaches the goal.' },
+      { say: 'The path is rough, so it is smoothed afterward.' },
+      { say: 'A plan is only as good as the map.' },
+      { say: 'If a person steps in the way, the robot must replan, so real systems run a fast local planner on top of a slower global one.' },
       {
         solve: {
           title: 'Shortest path on the grid',
@@ -445,7 +473,7 @@ export const LESSONS = [
           unit: 'moves',
           hints: [
             'The wall blocks column 1 except in row 3, so the path must pass through row 3, column 1.',
-            'Down 3, right 1 to get to the gap, then right 1, up 2, right 1 to reach the goal… count them all.',
+            'Down 3 and right 2 to pass the wall, then up 2 and right 1 to the goal. Add them.',
           ],
           solution: 'From (0,0) down to (3,0): 3 moves. Right to (3,1) and (3,2): 2 moves. Up to (1,2): 2 moves. Right to (1,3): 1 move. Total 8. The straight-line Manhattan distance was only 1 + 3 = 4, so the wall doubles the trip.',
           after: 'Eight. A greedy robot heading straight at the goal would hit the wall and get stuck, which is why we plan.',
@@ -501,10 +529,23 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Every autonomous robot runs the same loop, over and over. Sense the world. Work out where you are. Plan what to do. Act. Then sense again, because the world has changed.' },
-      { say: 'The loop runs at different speeds. Motor control may run a thousand times a second. Planning may run a few times a second. Mapping may run once a second.' },
       {
-        say: 'A mission is more than one loop. It is a sequence of jobs. A neat way to write it is a state machine: a list of states, and what makes the robot move from one to the next.',
+        say: 'Every autonomous robot runs one loop. Sense the world. Work out where you are. Plan what to do. Act. Then sense again, because the world has changed.',
+        board: {
+          title: 'The autonomy loop',
+          lines: [
+            'Sense: camera, lidar, encoders',
+            'Localize: where am I on the map?',
+            'Plan: a path, then the next move',
+            'Act: motors, arm, gripper',
+            'Repeat, each part at its own rate',
+          ],
+        },
+      },
+      { say: 'The loop runs at different speeds. Motor control may run a thousand times a second.' },
+      { say: 'Planning may run a few times a second. Mapping may run once a second.' },
+      {
+        say: 'A mission is more than one loop: it is a sequence of jobs. A neat way to write it is a state machine: states, and what moves the robot between them.',
         board: {
           title: 'Fetch-a-box state machine',
           lines: [
@@ -516,7 +557,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each state does one job, and its exits are explicit. That makes the robot easy to reason about, easy to test, and easy for a person to read at two in the morning.' },
+      { say: 'Each state does one job, and its exits are explicit.' },
+      { say: 'That makes the robot easy to reason about, easy to test, and easy for a person to read at two in the morning.' },
       {
         lab: {
           title: 'Run the pick mission on the arm bench',
@@ -556,7 +598,7 @@ export const LESSONS = [
       },
       { pause: 'Questions? Failure handling is the part new engineers underestimate, so ask freely.' },
       {
-        say: 'Safety is built in layers. A hardware emergency stop cuts power no matter what the software says. Software adds speed limits, fences and watchdogs. Never trust one layer.',
+        say: 'Safety is built in layers. A hardware emergency stop cuts power whatever the software says. Software adds limits and watchdogs. Never trust one layer.',
         board: {
           title: 'Layers of safety',
           lines: [
@@ -568,9 +610,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Near people, speed and force limits matter most. Factory robots are fenced or fitted with light curtains. Robots meant to work beside people use limited force and standards for it.' },
-      { say: 'Test in layers too. First in a simulator, where mistakes are free. Then slow, on the real robot, with someone at the e-stop. Only then at full speed. And log everything.' },
-      { say: 'Many labs build missions on ROS 2, the Robot Operating System: small programs called nodes that publish and subscribe to messages. It is real, widely used, and free to learn.' },
+      { say: 'Near people, speed and force limits matter most. Factory robots are fenced or fitted with light curtains.' },
+      { say: 'Robots meant to work beside people use limited force and standards for it.' },
+      { say: 'Test in layers too. First in a simulator, where mistakes are free.' },
+      { say: 'Then slow, on the real robot, with someone at the e-stop. Only then at full speed. And log everything.' },
+      { say: 'Many labs build missions on ROS 2, the Robot Operating System:' },
+      { say: 'small programs called nodes that publish and subscribe to messages. It is real, widely used, and free to learn.' },
       {
         check: {
           ask: 'A delivery robot loses its lidar feed in the middle of a corridor. What should a well-designed mission do?',
@@ -632,26 +677,26 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'A camera has f = 500 pixels. A 10 cm wide box appears 25 pixels wide. How far away is it?',
-    replies: ['1 m', '2 m', '5 m', '20 m'],
-    right: 1,
+    replies: ['1 m', '5 m', '20 m', '2 m'],
+    right: 3,
     why: 'Z = f·W / w = 500 × 0.10 / 25 = 2 m. Halving the apparent width would double the distance.',
   },
   {
     ask: 'In stereo, f = 600 px and B = 0.10 m. A point has a disparity of 12 px. What is its depth?',
-    replies: ['2 m', '5 m', '7.2 m', '0.5 m'],
-    right: 1,
+    replies: ['5 m', '2 m', '7.2 m', '0.5 m'],
+    right: 0,
     why: 'Z = f·B / d = 600 × 0.10 / 12 = 5 m. Multiplying d into the numerator instead is the common slip; distance goes down as disparity goes up.',
   },
   {
     ask: 'A lidar pulse returns after 40 nanoseconds. About how far away is the surface? (Light travels 3 × 10⁸ m/s.)',
-    replies: ['1.2 m', '6 m', '12 m', '3 m'],
-    right: 1,
+    replies: ['1.2 m', '12 m', '3 m', '6 m'],
+    right: 3,
     why: 'd = c·t/2 = 3 × 10⁸ × 40 × 10⁻⁹ / 2 = 6 m. Forgetting the halving gives 12 m, the whole trip out and back.',
   },
   {
     ask: 'A lidar returns r = 4 m at an angle of 30° from the robot’s x-axis. What is the point’s y-coordinate?',
-    replies: ['3.46 m', '2.0 m', '4.0 m', '1.15 m'],
-    right: 1,
+    replies: ['2.0 m', '3.46 m', '4.0 m', '1.15 m'],
+    right: 0,
     why: 'y = r·sin θ = 4 × 0.5 = 2.0 m, and x = 4 × cos 30° = 3.46 m. Swapping sine and cosine gives the wrong 3.46 for y.',
   },
   {
@@ -662,8 +707,8 @@ export const EXAM = [
   },
   {
     ask: 'Why does a robot using only wheel odometry get less certain of its position over time?',
-    replies: ['Encoders wear out on a schedule', 'Small errors in each step add up and nothing corrects them', 'Wheel counts get larger and overflow', 'GPS satellites move away'],
-    right: 1,
+    replies: ['Encoders wear out on a schedule', 'Wheel counts get larger and overflow', 'GPS satellites move away', 'Small errors in each step add up and nothing corrects them'],
+    right: 3,
     why: 'Each step’s small error, from slip or a slightly wrong radius, is added to the last and never checked. Heading errors especially grow with distance. Outside measurements are the cure.',
   },
   {
@@ -674,14 +719,14 @@ export const EXAM = [
   },
   {
     ask: 'On a 4-move grid, the wavefront numbers the goal cell 12. What does that tell you?',
-    replies: ['The goal is 12 cells in a straight line away', 'The shortest path has 12 steps', 'There are 12 obstacles', 'It takes 12 seconds'],
-    right: 1,
+    replies: ['The goal is 12 cells in a straight line away', 'There are 12 obstacles', 'The shortest path has 12 steps', 'It takes 12 seconds'],
+    right: 2,
     why: 'Each ripple adds one step from the start, so the goal’s number is the fewest steps. A straight-line distance could be much less if walls force a detour.',
   },
   {
     ask: 'In A*, a cell has g = 7 and its heuristic h = 4. A neighboring cell has g = 5 and h = 8. Which does A* expand first?',
-    replies: ['The first, with f = 11', 'The second, with f = 13', 'Both at once', 'Neither; it needs g only'],
-    right: 0,
+    replies: ['The second, with f = 13', 'The first, with f = 11', 'Both at once', 'Neither; it needs g only'],
+    right: 1,
     why: 'f = g + h: 7 + 4 = 11 and 5 + 8 = 13. A* always expands the lowest f, here the first. The second looks cheap so far but has farther to go.',
   },
   {

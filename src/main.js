@@ -259,6 +259,8 @@ let restTimer = null; // the last moments before the rest card: the tuck-in, or 
 let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
 let travelling = false; // on the road between places (see "beyond the village", below)
 let place = 'village'; // where he is: 'village' (Brackenley, the east road and Hollin Cross — one world since 2026-12-03) or 'campus' (Highstrand)
+let stageEl = null; // the strip that writes up what is said on the Great Theater's stage (stepStage), made when first needed
+let stageSaid = null; // …and what it last wrote
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
 let peak = null; // at the university, which of its ten summits he is on (a CAMPUSES id: 'commons', 'tech', …); null in the village
 const abed = () => resting || homeward || spentPending;
@@ -1832,6 +1834,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   peak = p ? p.peak ?? 'commons' : null;
   if (p) touchPeak(peak);
   promptFor = null; // (a spot of the place he has left must not be acted on before the first step here)
+  hushStage(); // (and the stage's words stay in the theater)
   seatedRoom = null;
   seatedAt = null;
   tray.length = 0;
@@ -2126,7 +2129,41 @@ function stepAway(dt) {
   orbitCam.update(dt, talkFocus ?? player.pos);
   player.mesh.group.visible = !orbitCam.crowded();
   away.update(dt, player.pos, camera, { sitting: seatedAt?.kind === 'sit' ? seatedAt.spot.id : null }); // (the theater's seats: what he sits in)
+  stepStage();
   stepScholars(dt);
+}
+
+// What is being said on the Great Theater's stage, as a strip of ink under the scene: the theater says what he can
+// hear (shows.caption() — null out of the house, off the stage and the balcony), main.js only writes it up when it
+// changes. Words only: watching a show pays nothing and saves nothing.
+function stepStage() {
+  if (!stageEl) {
+    stageEl = document.createElement('div');
+    stageEl.id = 'stage-caption';
+    stageEl.className = 'hidden';
+    stageEl.setAttribute('aria-live', 'polite');
+    document.body.appendChild(stageEl);
+  }
+  let cap = null;
+  try {
+    cap = away?.theater?.shows?.caption?.() ?? null;
+  } catch {
+    cap = null; // (a show that cannot be read is a silent stage, never a broken frame)
+  }
+  const key = cap ? `${cap.rehearsal ? 'r' : 's'}|${cap.name ?? ''}|${cap.text}` : null;
+  if (key === stageSaid) return;
+  stageSaid = key;
+  if (!cap) {
+    stageEl.classList.add('hidden');
+    return;
+  }
+  const words = cap.sing ? `♪ ${escHtml(cap.text)} ♪` : escHtml(cap.text);
+  stageEl.innerHTML = `${cap.rehearsal ? '<span class="stage-note">In rehearsal</span>' : ''}${cap.name ? `<b>${escHtml(cap.name)}</b>` : ''}<span${cap.sing ? ' class="stage-sung"' : ''}>${words}</span>`;
+  stageEl.classList.remove('hidden');
+}
+function hushStage() {
+  stageSaid = null;
+  stageEl?.classList.add('hidden');
 }
 
 // is he in one of a hall's classrooms (a hall of the peak he is on)

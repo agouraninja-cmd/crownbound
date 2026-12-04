@@ -146,7 +146,7 @@ export const LESSONS = [
             { name: 'Has at least four numbered steps', count: '(^|\\n)\\s*\\d\\.', min: 4 },
             { name: 'Has no more than six numbered steps', count: '(^|\\n)\\s*\\d\\.', max: 6 },
             { name: 'Gives a cue', uses: '\\bcue\\b', flags: 'i' },
-            { name: 'Steps are positive (no “don’t” or “never”)', lacks: '\\b(don’t|do not|never)\\b', flags: 'i' },
+            { name: 'Steps are positive (no “don’t” or “never”)', lacks: '\\b(don[’\']t|do not|never)\\b', flags: 'i' },
           ],
           hints: [
             'List the steps in the order the body does them. Use the number and a period.',
@@ -284,12 +284,12 @@ export const LESSONS = [
               ask: 'How do you fix the layup block?',
               replies: ['Make the line shorter and the lecture longer', 'Three baskets, three small groups, a ball each', 'Cut the block'],
               right: 1,
-              why: 'More baskets and more balls mean more reps with no extra time. The skill still gets taught, and each player does ten times the work.',
+              why: 'More baskets and more balls mean more reps with no extra time. The skill still gets taught, and each player gets about three times the reps.',
             },
             {
               do: 'Fix the scrimmage',
               ask: 'Six players sit out the 15-minute scrimmage. What is a better way?',
-              replies: ['Play 3v3 on two courts so all twelve are in', 'Let them watch and learn', 'Run the bench players laps'],
+              replies: ['Play 4v4 on two courts so all sixteen are in', 'Let them watch and learn', 'Run the bench players laps'],
               right: 0,
               why: 'Small-sided games put everyone in, and each player touches the ball more. Watching is not practice.',
             },
@@ -401,7 +401,7 @@ export const LESSONS = [
             '   “It landed two feet long.”',
             'KNOWLEDGE OF PERFORMANCE: how it was done',
             '   “Your toss drifted behind your head.”',
-            'Beginners need the second. Experts often see the first.',
+            'Beginners need the second more than experts do.',
           ],
         },
       },
@@ -423,9 +423,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A player’s free throws fall short. Which feedback is best?',
-          replies: ['You need to shoot better', 'Short again. What did you notice?', 'Use your legs. Push up and follow through to the rim.', 'Stop rushing, stop dropping your elbow, and shoot higher'],
+          replies: ['You need to shoot better', 'That was short again.', 'Use your legs. Push up and follow through to the rim.', 'Stop rushing, stop dropping your elbow, and shoot higher'],
           right: 2,
-          why: 'It gives one specific, positive cue she can use on the very next shot. The others judge, ask nothing useful, or give three corrections at once.',
+          why: 'It gives one specific, positive cue she can use on the very next shot. The others judge, only repeat the result, or give three corrections at once.',
         },
       },
       { say: 'Here is a useful finding. Where a player puts her attention changes how she moves. Thinking of the target, not the body, often smooths a movement.' },
@@ -504,7 +504,7 @@ export const LESSONS = [
             { name: 'About 40 to 120 words', words: [40, 120] },
             { name: 'At least three sentences', sentences: [3, null] },
             { name: 'Asks at least one question', uses: '\\?' },
-            { name: 'Has no “stop”, “don’t”, “never” or “always”', lacks: '\\b(stop|don’t|do not|never|always|awful)\\b', flags: 'i' },
+            { name: 'Has no “stop”, “don’t”, “never” or “always”', lacks: '\\b(stop|don[’\']t|do not|never|always|awful)\\b', flags: 'i' },
             { name: 'Gives a positive cue (try, aim, reach, step, keep, send)', uses: '\\b(try|aim|reach|step|keep|send|lead|finish|hold|move)\\b', flags: 'i' },
           ],
           hints: [
@@ -512,7 +512,7 @@ export const LESSONS = [
             'Replace “stop dropping your elbow” with what the elbow should do: “Keep your elbow up.”',
             'Add one question, like “What did you feel on that one?”, and avoid “always” and “never.”',
           ],
-          solution: 'Step in early and meet the ball out in front of you. Keep your elbow up as you swing. That one was close, so what did you feel on the contact? Try the next three and tell me what changes.',
+          solution: 'Step in early and meet the ball out in front of you. Keep your elbow up as you swing. That one got away from you, so what did you feel at contact? Try the next three and tell me what changes.',
           review: 'Each rewrite should replace a judgment or a prohibition with one specific positive cue, ask at least one open question, and avoid always, never and labels.',
           after: 'Say them out loud once. Feedback sounds different spoken, and it is easy to slip back into the old words.',
         },
@@ -611,7 +611,7 @@ export const LESSONS = [
         },
       },
       { say: 'Keep the rules few: one or two a game. If it takes a paragraph to explain the game, it is too complicated for the practice.' },
-      { say: 'Say your team crowds around the ball. Give them a wide, narrow field and a rule: a goal only counts after a pass to a player on the sideline.' },
+      { say: 'Say your team crowds around the ball. Give them a wide field and a rule: a goal only counts after a pass to a player on the sideline.' },
       { say: 'Same game, new problem. Now spreading out is how you win, and the players find it themselves, without a speech.' },
       {
         check: {
@@ -648,7 +648,7 @@ export const LESSONS = [
             },
             {
               do: 'Check everyone is in',
-              see: 'Jasper makes it 4v4 on two small fields so all eight play. When a ball goes out, a second one is in play within seconds.',
+              see: 'Jasper makes it two 2v2 games on small fields, a ball each, so all eight play. When a ball goes out, a second one is in play within seconds.',
             },
           ],
           record: 'In your own words: what question do you ask yourself when you design a game?',
@@ -714,14 +714,14 @@ export const EXAM = [
     why: 'It is short, positive and ordered. The others are wishes, prohibitions or too long to hold while moving.',
   },
   {
-    ask: 'What is the best order for teaching a new skill?',
+    ask: 'In the three-beat method for teaching a new skill, what is the order?',
     replies: ['Long lecture, one demo, then practice', 'Explain briefly, show it, then let players try', 'Let them try, then explain', 'Show it once and never explain'],
     right: 1,
     why: 'Short explanation, a good demonstration from the players’ view, and reps within a minute. The more players move, the more they keep.',
   },
   {
     ask: 'A drill has 16 players and one ball in a line. Each rep takes 10 seconds, and the block is 10 minutes. How many reps does each player get?',
-    replies: ['6', '4', '10', '3.75'],
+    replies: ['6', '2.5', '10', '3.75'],
     right: 3,
     why: '10 minutes is 600 seconds, so 60 reps total. 60 ÷ 16 = 3.75 reps each. That tiny number is the case for stations.',
   },

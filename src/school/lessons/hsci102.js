@@ -22,7 +22,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back to the Word Room. This is HSCI 102. Last class was about words. This one is about people, and the rules we work under.',
+        say: 'Welcome to the Word Room. This is HSCI 102. Medical Terminology is about words. This class is about people, and the rules we work under.',
         board: {
           title: 'HSCI 102 · Lesson 1: The Care Team',
           lines: [
@@ -39,7 +39,7 @@ export const LESSONS = [
         board: {
           title: 'The core team',
           lines: [
-            'Physician (MD or DO): diagnoses, orders, operates',
+            'Physician (MD or DO): diagnoses, treats, prescribes',
             'Nurse practitioner (NP), physician assistant (PA): advanced care',
             'RN: assesses, plans, gives care, teaches, coordinates',
             'LPN/LVN: practical care under an RN or physician',
@@ -48,7 +48,7 @@ export const LESSONS = [
         },
       },
       { say: 'Most are licensed by a state (CNAs are certified), and each is accountable for what he or she does. A title tells you training and authority.' },
-      { say: 'MD and DO are both full physicians, licensed the same way. DOs also learn hands-on osteopathic manipulation. Patients rarely notice.' },
+      { say: 'MD and DO are both fully licensed physicians with the same practice rights. DOs also learn osteopathic manipulation, a hands-on treatment.' },
       { say: 'RNs earn an associate or bachelor’s degree and pass the NCLEX-RN. LPNs (LVNs in some states) train about a year and pass the NCLEX-PN.' },
       { say: 'NPs and PAs are advanced-practice clinicians. They diagnose and prescribe. How independently they may work is set by each state, and it varies.' },
       {
@@ -88,7 +88,7 @@ export const LESSONS = [
             {
               do: 'Read card two: he coughs when he drinks water',
               ask: 'Whom do you call about his swallowing?',
-              replies: ['Speech-language pathologist', 'Radiology technologist', 'Social worker'],
+              replies: ['Speech-language pathologist', 'Radiologic technologist', 'Social worker'],
               right: 0,
               why: 'Swallowing problems after a stroke belong to a speech-language pathologist, who tests and treats swallowing as well as speech.',
             },
@@ -135,7 +135,7 @@ export const LESSONS = [
           title: 'Who is the right therapist?',
           prompt: 'After his stroke, Mr. Alvarez needs to relearn buttoning a shirt and using a fork. Which therapist helps with daily tasks like these? Type the job title.',
           answer: 'occupational therapist',
-          accept: ['OT', 'occupational therapy', 'an occupational therapist', 'the occupational therapist'],
+          accept: ['OT', 'an OT', 'occupational therapy', 'occupational therapists', 'an occupational therapist', 'the occupational therapist'],
           hints: ['It is not the one for walking.', 'The word starts with “occupational.”', 'OT.'],
           solution: 'Occupational therapists help people regain the skills of daily living, such as dressing, eating and writing. Physical therapists focus on movement, such as walking and strength.',
           after: 'The two sound alike and work together. Know which one you are calling.',
@@ -197,7 +197,7 @@ export const LESSONS = [
       { say: 'Start with a case. Ms. Park, 55, has cancer. Chemotherapy might add a year, with hard side effects. She says no. Her son begs you to change her mind.' },
       { say: 'Whose decision is it? Whose job is it to make her well? What if the treatment makes her life worse? Four principles help sort that out.' },
       {
-        say: 'Two philosophers, Beauchamp and Childress, set out these four ideas in 1979. They are now the common language of medical ethics.',
+        say: 'Two ethicists, Beauchamp and Childress, set out these four ideas in 1979. They are now the common language of medical ethics.',
         board: {
           title: 'The four principles',
           lines: [
@@ -386,7 +386,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The clinician doing the procedure, or a qualified team member, gives the information. A signature with no real talk is not informed consent.' },
+      { say: 'The clinician who will do the procedure is responsible for that talk. A signature with no real talk is not informed consent.' },
       { say: 'A patient may say no, or change her mind at any time before or during care. Saying yes today does not mean saying yes forever.' },
       {
         check: {
@@ -419,10 +419,11 @@ export const LESSONS = [
             'Binds covered entities: providers, health plans, clearinghouses',
             'And their business associates (billing firms, for example)',
             'Allowed without permission: treatment, payment, operations',
-            'Everything else generally needs the patient’s written okay',
+            'Most other uses need the patient’s written okay',
           ],
         },
       },
+      { say: 'The law sets some exceptions, such as reports to public health officials.' },
       { say: 'PHI is health information that identifies a person: a name, a date, a record number, even a photo. Use only the minimum necessary for the job.' },
       { say: 'HIPAA does not bind everyone. It binds your hospital, and you as part of it. A patient may share her own news, and most apps are not covered.' },
       {
@@ -451,7 +452,7 @@ export const LESSONS = [
               ask: 'The specialist will treat her. Is it permitted?',
               replies: ['Yes, sharing for treatment is allowed', 'No, it needs a signed form each time', 'No, only the patient may share it'],
               right: 0,
-              why: 'HIPAA allows sharing for treatment, payment and operations without extra authorization. The minimum-necessary rule is eased for treatment, so a specialist can see what she needs.',
+              why: 'HIPAA allows sharing for treatment, payment and operations without extra authorization. The minimum-necessary rule does not apply to sharing with a provider for treatment.',
             },
             {
               do: 'Read card three: you look up a neighbor’s chart',
@@ -477,7 +478,7 @@ export const LESSONS = [
           answer: 30,
           unit: 'days',
           hints: ['It is about one month.', 'One 30-day extension is allowed if the patient is told why.', 'The number is 30.'],
-          solution: 'HIPAA has long required action on a records request within 30 days, with one 30-day extension if a written reason is given. A rule shortening it to 15 days has been issued; check the HHS site for its date.',
+          solution: 'HIPAA has long required action on a records request within 30 days, with one 30-day extension if a written reason is given. A final rule issued in November 2026 cuts the 30 days to 15 once it takes effect in 2027.',
           after: 'Her records are hers to see. A clinic that stalls is breaking the rule.',
         },
       },
@@ -499,7 +500,7 @@ export const LESSONS = [
     words: [
       { term: 'informed consent', means: 'agreement to care after understanding its risks, benefits and alternatives' },
       { term: 'implied consent', means: 'the legal assumption that a patient in an emergency would agree to life-saving care' },
-      { term: 'HIPAA', means: 'the 1996 federal law protecting the privacy of health information' },
+      { term: 'HIPAA', means: 'the 1996 federal law whose Privacy Rule protects health information' },
       { term: 'PHI', means: 'protected health information: identifiable health data' },
       { term: 'covered entity', means: 'a provider, health plan or clearinghouse that must follow HIPAA' },
       { term: 'minimum necessary', means: 'using or sharing only as much information as the task needs' },
@@ -627,7 +628,7 @@ export const LESSONS = [
       { say: 'The standard of care is what a reasonably careful clinician with the same training would do in the same situation. It is not perfection.' },
       {
         check: {
-          ask: 'A nurse forgets to raise a bed rail, against unit rules. The patient does not fall and is fine. Which negligence element is clearly missing?',
+          ask: 'Against unit rules, a nurse forgets to turn on a fall-risk patient’s bed alarm. He does not fall and is fine. Which element is clearly missing?',
           replies: ['Duty', 'Breach', 'The standard of care', 'Damages'],
           right: 3,
           why: 'The nurse owed a duty and likely breached it, but nobody was harmed, so no damages. A near miss still deserves an incident report so the unit can learn.',
@@ -660,7 +661,7 @@ export const LESSONS = [
           example: 'Stop, say I am not trained or licensed for that, and ask who is.',
         },
       },
-      { say: 'That is the course. Words, people, principles, consent and the law. Carry those habits into the rest of your program, and into every shift.' },
+      { say: 'That is the course: people, principles, consent and the law. Carry those habits into the rest of your program, and into every shift.' },
     ],
     recap: [
       'A license is permission from a state board to practice. It follows a program, an exam and the state’s rules, and it can be taken away.',
@@ -697,7 +698,7 @@ export const EXAM = [
     why: 'Asking for what she wants done, and when, is the recommendation. The oxygen level is the situation, COPD and the drug the background, and her judgment the assessment.',
   },
   {
-    ask: 'A competent adult refuses a treatment her doctors recommend. Which principle most directly protects her right to say no?',
+    ask: 'An adult with decision-making capacity refuses a treatment her doctors recommend. Which principle most directly protects her right to say no?',
     replies: ['Beneficence', 'Nonmaleficence', 'Justice', 'Autonomy'],
     right: 3,
     why: 'Autonomy is respect for a capable patient’s own choices, including refusal. Beneficence, the wish to help, is the principle that pulls the other way.',
@@ -724,7 +725,7 @@ export const EXAM = [
     ask: 'A patient asks a clinic for a copy of her record. Under the long-standing HIPAA rule, how long does the clinic have to respond?',
     replies: ['24 hours', '30 days, with one possible 30-day extension', 'One year', 'It has no time limit'],
     right: 1,
-    why: 'The long-standing rule is 30 days, with one extension of up to 30 days if the patient is told why. A shorter federal limit has been issued, and some states set one too.',
+    why: 'The long-standing rule is 30 days, with one extension of up to 30 days if the patient is told why. A 2026 rule cuts it to 15 days from 2027, and some states set shorter limits.',
   },
   {
     ask: 'Who issues licenses to practice nursing in the United States?',

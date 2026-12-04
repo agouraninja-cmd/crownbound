@@ -121,11 +121,11 @@ export const LESSONS = [
               replies: [
                 'Both the ledger and the survey',
                 'Only the ledger',
-                'Only the survey, if she is sampled and answers',
+                'Only the survey, if her household is sampled and tells the interviewer',
                 'Neither: a bike is too small to count',
               ],
               right: 2,
-              why: 'It never reached the police, so it is not in the ledger. If she is in the survey sample, her card can record it. This is exactly the dark figure.',
+              why: 'It never reached the police, so it is not in the ledger. If her household is in the survey sample, a card can record it. This is exactly the dark figure.',
             },
             {
               do: 'Check a store theft',
@@ -350,8 +350,8 @@ export const LESSONS = [
             { name: '40 to 110 words', words: [40, 110] },
             { name: '3 to 5 sentences', sentences: [3, 5] },
             { name: 'Names strain, control or learning theory', uses: 'strain|control|learning|differential association', flags: 'i' },
-            { name: 'Names at least two theories (two mentions)', count: 'strain|control|learning|differential association|labeling', min: 2, flags: 'i' },
-            { name: 'Uses "because" to give a reason', uses: 'because' },
+            { name: 'Names two different theories', uses: 'strain[\\s\\S]*(control|learning|differential association|labeling)|control[\\s\\S]*(strain|learning|differential association|labeling)|(learning|differential association)[\\s\\S]*(strain|control|labeling)|labeling[\\s\\S]*(strain|control|learning|differential association)', flags: 'i' },
+            { name: 'Uses "because" to give a reason', uses: 'because', flags: 'i' },
           ],
           hints: [
             'Pick two, such as control (weak bonds) and learning (copied friends).',
@@ -621,6 +621,7 @@ export const LESSONS = [
             'Increase the risk: lighting, guardians, cameras',
             'Reduce the rewards: remove or mark goods',
             'Remove excuses: clear signs and rules',
+            '(Clarke later added a fifth: reduce provocations)',
           ],
         },
       },
@@ -632,14 +633,14 @@ export const LESSONS = [
           replies: [
             'Tertiary, aimed at people already sentenced',
             'Situational, changing the place to cut opportunity',
-            'Primary education',
+            'Primary prevention, like school lessons for everyone',
             'Labeling',
           ],
           right: 1,
           why: 'Lighting changes the place and raises the risk of being seen. It is situational prevention, the same idea as lesson 3\'s guardian.',
         },
       },
-      { say: 'Now the hard part. Some popular programs fail. D.A.R.E., a school program, was evaluated many times and showed no lasting drop in drug use.' },
+      { say: 'Now the hard part. Some popular programs fail. The classic D.A.R.E. school program was evaluated many times and showed no lasting drop in drug use.' },
       { say: 'That is why we need evidence rules. A program\'s fans, a mayor\'s speech or a good story are not evidence. We need a fair comparison.' },
       {
         say: 'Climb the ladder of evidence. A story is weakest. Before and after can fool you. A comparison group is better. Random assignment is best.',
@@ -798,10 +799,15 @@ export const EXAM = [
     why: 'The gap between what happens and what is recorded is the dark figure. Many crimes never come to police, which is why surveys are a useful second source.',
   },
   {
-    ask: 'Which crime is best counted by police and death records, and is missed by a household victim survey?',
-    replies: ['Shoplifting', 'Homicide', 'Bike theft', 'Vandalism'],
+    ask: 'A girl starts using drugs after older cousins show her how, hand her the first dose and treat it as normal. Which theory explains it best?',
+    replies: [
+      'Strain theory',
+      'Differential association and social learning',
+      'Social control theory',
+      'Routine activity theory',
+    ],
     right: 1,
-    why: 'A homicide victim cannot answer a survey. Death records and police counts make homicide the best-measured violent crime.',
+    why: 'She learned the method and the attitudes in a close group that rewarded it. That is differential association and social learning.',
   },
   {
     ask: 'A man is beaten and robbed in one incident. Which system counts both offenses?',

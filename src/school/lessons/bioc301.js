@@ -195,7 +195,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: what changes in the liver between the two hours after a meal and many hours after it?',
           look: ['insulin', 'glucagon', 'glycogen', 'gluconeogenesis'],
-          model: 'After the bread, insulin is high, so the liver stores glycogen and makes fat. Hours later insulin is low and glucagon is high, so the liver breaks down glycogen and then makes new glucose from lactate, glycerol and amino acids to keep blood glucose steady for the brain and red cells.',
+          model: 'After a meal, insulin is high, so the liver stores glycogen and makes fat. Hours later insulin is low and glucagon is high, so the liver breaks down glycogen and then makes new glucose from lactate, glycerol and amino acids to keep blood glucose steady for the brain and red cells.',
         },
       },
       { pause: PAUSE },
@@ -260,7 +260,7 @@ export const LESSONS = [
       },
       { say: 'After a meal, gut cells absorb the fat and pack it into chylomicrons. These enter the lymph, then the blood, and can turn plasma cloudy.' },
       { say: 'An enzyme on capillary walls, lipoprotein lipase, strips off fatty acids for muscle and fat to use. The remnant goes to the liver.' },
-      { say: 'Between meals, the liver sends fat out in VLDL. As lipase strips it, VLDL shrinks and becomes LDL, which is mostly cholesterol.' },
+      { say: 'The liver packs its fat into VLDL and sends it to the body. As lipase strips it, VLDL shrinks and becomes LDL, which is mostly cholesterol.' },
       { say: 'Cells take up LDL through the LDL receptor, which grabs apoB-100. HDL goes the other way: it brings cholesterol from tissues to the liver.' },
       {
         check: {
@@ -296,7 +296,7 @@ export const LESSONS = [
             },
             {
               do: 'Balance it and spin it',
-              see: 'You put a matching tube opposite and spin. A creamy white layer rises to the top, with clearer yellow plasma below.',
+              see: 'You put a matching tube opposite and spin it hard. A creamy white layer rises to the top, with clearer yellow plasma below.',
             },
             {
               do: 'Think about the cream layer',
@@ -356,7 +356,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Labs usually calculate LDL rather than measure it, with the Friedewald formula. It assumes VLDL is one fifth of the triglycerides.',
+        say: 'Many labs calculate LDL rather than measure it, with the Friedewald formula. It assumes VLDL is one fifth of the triglycerides.',
         board: {
           title: 'The Friedewald formula',
           lines: [
@@ -407,7 +407,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read five nutrition labels and one lipid report',
-      how: 'Pick five foods at home and write down saturated fat, trans fat and fiber per serving. Rank them. Then read the MedlinePlus page on cholesterol levels, and apply the Friedewald formula to the sample panel in the lesson with a different set of numbers you make up. Check your answers against a calculator.',
+      how: 'Pick five foods at home and write down saturated fat, trans fat and fiber per serving. Rank them. Then read the MedlinePlus page on cholesterol, and apply the Friedewald formula to the sample panel in the lesson with a different set of numbers you make up. Check your answers against a calculator.',
       link: 'https://medlineplus.gov/cholesterol.html',
     },
   },
@@ -463,8 +463,8 @@ export const LESSONS = [
             {
               do: 'Name the pale patches',
               ask: 'These pale clusters are the endocrine part of the pancreas. What are they called?',
-              replies: ['Islets of Langerhans', 'Glomeruli', 'Villi'],
-              right: 0,
+              replies: ['Glomeruli', 'Villi', 'Islets of Langerhans'],
+              right: 2,
               why: 'The islets of Langerhans hold the cells that make insulin, glucagon and other hormones. Glomeruli are in the kidney, and villi line the small intestine.',
             },
             {
@@ -474,8 +474,8 @@ export const LESSONS = [
             {
               do: 'Think about how much is islet',
               ask: 'About what fraction of the pancreas is islet tissue?',
-              replies: ['About 1 to 2 percent', 'About half', 'About 90 percent'],
-              right: 0,
+              replies: ['About half', 'About 1 to 2 percent', 'About 90 percent'],
+              right: 1,
               why: 'The dark clusters, the acinar cells, are most of the organ: they make digestive enzymes. Only a sliver is islet, yet it controls the body’s sugar.',
             },
           ],
@@ -572,11 +572,11 @@ export const LESSONS = [
         check: {
           ask: 'A child gets very low blood sugar after a short fast, has an enlarged liver full of glycogen, and lactic acid is high. Which step is likely broken?',
           replies: [
-            'Glucose-6-phosphatase, so the liver cannot release glucose',
             'Phenylalanine hydroxylase',
             'The LDL receptor',
+            'Glucose-6-phosphatase, so the liver cannot release glucose',
           ],
-          right: 0,
+          right: 2,
           why: 'Without glucose-6-phosphatase the liver stores glycogen but cannot free the glucose, either from glycogen or from gluconeogenesis. That is glycogen storage disease type I.',
         },
       },
@@ -758,9 +758,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Four reports on the table',
+          title: 'Five reports on the table',
           at: 0,
-          intro: 'Come over to the demonstration table. Naomi has laid out four sample reports. Tell me what each one says.',
+          intro: 'Come over to the demonstration table. Naomi has laid out five sample reports. Tell me what each one says.',
           steps: [
             {
               do: 'Read report 1: Na 138, Cl 102, HCO₃ 24, glucose 92',
@@ -779,8 +779,8 @@ export const LESSONS = [
             {
               do: 'Read report 3: ALT 1,200, AST 1,100, ALP 95, bilirubin 3.1',
               ask: 'Which pattern is this?',
-              replies: ['Liver cell injury', 'A blocked bile duct', 'A bone problem'],
-              right: 0,
+              replies: ['A blocked bile duct', 'A bone problem', 'Liver cell injury'],
+              right: 2,
               why: 'Very high ALT and AST, with a near-normal ALP, point to injury to the liver cells themselves: viral hepatitis or a toxin like acetaminophen are examples.',
             },
             {
@@ -791,12 +791,12 @@ export const LESSONS = [
               why: 'ALP and bilirubin lead, while ALT is only a little up. That is the pattern of bile flow blocked, as by a gallstone or a tumor. An ultrasound is the next test.',
             },
             {
-              do: 'Read the last line: BUN 48, creatinine 1.0',
+              do: 'Read report 5: BUN 48, creatinine 1.0',
               see: 'BUN is far above normal while creatinine is normal. A ratio near 48 to 1 points to dehydration, a high-protein load or a bleed in the gut rather than failing kidneys.',
             },
           ],
           record: 'In your own words: which one value on one of the reports would you want repeated, and why?',
-          after: 'You just read four panels. Real patients do not come so tidy, but the logic holds.',
+          after: 'You just read five reports. Real patients do not come so tidy, but the logic holds.',
         },
       },
       { say: 'One last caution. A reference range covers the middle 95 percent of healthy people, so about 1 in 20 healthy people flag on any single test.' },

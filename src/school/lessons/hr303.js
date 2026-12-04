@@ -447,7 +447,7 @@ export const LESSONS = [
         },
       },
       { say: 'Surprise: no federal law requires paid vacation, paid sick days or a retirement plan. Some states do require paid sick leave. Check yours.' },
-      { say: 'Health insurance is the big one. Under the Affordable Care Act, a firm with 50 or more full-time-equivalent staff must offer coverage or may pay a penalty.' },
+      { say: 'Health insurance is the big one. Under the Affordable Care Act, a firm with 50 or more full-time-equivalent staff must offer it or may pay a penalty.' },
       { say: 'Full-time there means 30 or more hours a week. Plans must let a child stay on a parent’s plan to age 26. Smaller firms may offer coverage by choice.' },
       {
         say: 'Now the vocabulary of a health plan. You will use these words every open enrollment season.',
@@ -652,7 +652,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pay bias also falls under Title VII: race, religion, national origin and sex. The Ledbetter Act (2009) restarts the time limit with each unfair paycheck.' },
+      { say: 'Pay bias also falls under Title VII: race, religion, national origin and sex. The Ledbetter Act (2009) restarts the clock with each unfair paycheck.' },
       { say: 'The EEOC process itself is HR 302’s ground. Today we are on the pay side: how do you tell if a difference is explainable?' },
       {
         lab: {

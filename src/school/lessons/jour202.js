@@ -114,13 +114,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'High school newspapers have a weaker shield. In Hazelwood v. Kuhlmeier, 1988, the Court let a school edit a school-sponsored paper.' },
-      { say: 'A few states have passed laws that protect student reporters.' },
+      { say: 'High school newspapers have a weaker shield. In Hazelwood v. Kuhlmeier, 1988, the Court let a school control its own paper for a teaching reason.' },
+      { say: 'Some states have passed laws, often called New Voices laws, that protect student reporters. Check yours.' },
       {
         lab: {
           title: 'Sort the cases',
           at: 0,
-          intro: 'Come to the demonstration table. Jun has laid out five case cards from real kinds of disputes. We’ll decide which ones the First Amendment is about.',
+          intro: 'Come to the demonstration table. Jun has laid out three case cards from real kinds of disputes. We’ll decide which ones the First Amendment is about.',
           steps: [
             {
               do: 'Read card one: a judge orders a paper to hold a story',
@@ -350,13 +350,13 @@ export const LESSONS = [
           lines: [
             'Intrusion: trespass, hidden cameras, secret recording',
             'Private facts: exposing facts with no news value',
-            'False light: a true-looking but misleading picture',
+            'False light: a misleading picture, even from true facts',
             'Appropriation: using a name or face to sell something',
           ],
         },
       },
       { say: 'Private facts turn on newsworthiness. A mayor’s drunk-driving arrest is news; a private person’s medical history rarely is.' },
-      { say: 'Recording calls is state law: many states allow one-party consent, some need everyone’s. Check both states’ rules first.' },
+      { say: 'Recording calls is state law: many states allow one-party consent, some need everyone’s. Check the rules of every state on the call first.' },
       {
         check: {
           ask: 'A paper’s photo of a shopper runs with a story on prices. A week later the store uses it in an ad with her name. Which privacy claim fits?',
@@ -399,10 +399,10 @@ export const LESSONS = [
           ],
           hints: [
             'Say what the report says: police charged Marcus Pratt with theft, according to the arrest report.',
-            'A second sentence can add context, such as the day, or that a charge is not a conviction.',
+            'A second sentence can add context, such as that a charge is an accusation, not a finding of guilt.',
           ],
-          solution: 'Police charged Marcus Pratt with theft on Tuesday, according to the arrest report. A charge is not a conviction, and Pratt has not yet entered a plea.',
-          review: 'It should report the charge, attribute it to the arrest report or police, and avoid calling Pratt a thief. A note that a charge is not a conviction is good practice.',
+          solution: 'Police charged Marcus Pratt with theft on Tuesday, according to the arrest report. A charge is an accusation, not a finding of guilt.',
+          review: 'It should report the charge, attribute it to the arrest report or police, and avoid calling Pratt a thief. A note that a charge is not a finding of guilt is good practice.',
           after: 'That is the fair-report habit: say what the record says, say whose record it is, and stop there.',
         },
       },
@@ -516,14 +516,14 @@ export const LESSONS = [
             },
             {
               do: 'Ask what is known',
-              ask: 'Which fact does Rosalind insist on before anything else?',
+              ask: 'Which facts does Rosalind insist on before anything else?',
               replies: [
                 'Whether the video went viral',
-                'That the arrest and charge are verified and the boy’s age is confirmed',
+                'That the arrest is verified and the boy’s age is confirmed',
                 'How the classmates feel',
               ],
               right: 1,
-              why: 'Truth comes first. You must know he was arrested, what he is charged with, and that he is a minor. Everything else depends on those facts.',
+              why: 'Truth comes first. You must know he was arrested, what police say he did, and that he is a minor. Everything else depends on those facts.',
             },
             {
               do: 'Weigh the public purpose',
@@ -788,7 +788,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the published error',
-              see: 'The Courier ran: “The school board voted 4-3 Tuesday.” The minutes say 5-2. Rosalind caught it Thursday, after 6,000 copies were printed.',
+              see: 'Wednesday’s Courier ran: “The school board voted 4-3 Tuesday.” The minutes say 5-2. Rosalind caught it Thursday, after 6,000 copies were printed.',
             },
             {
               do: 'Pick up the type',
@@ -907,7 +907,7 @@ export const EXAM = [
     why: 'Speech meant and likely to cause imminent lawless action is incitement. Harsh, offensive and critical speech is generally protected.',
   },
   {
-    ask: 'A story says a landlord “cheated his tenants.” He was never charged, and he sues for libel. Which fact helps him most?',
+    ask: 'A landlord sues for libel over a story saying he “cheated his tenants.” Which of these must he be able to show, among other things?',
     replies: [
       'The statement is false and states a fact that harms his reputation',
       'The story was published online',
@@ -915,17 +915,17 @@ export const EXAM = [
       'Tenants are unhappy',
     ],
     right: 0,
-    why: 'Libel needs a published, identifying, false statement of fact that harms reputation, plus fault. A false claim that he committed a crime fits that test, and “allegedly” would not cure it.',
+    why: 'Libel needs a published, identifying, false statement of fact that harms reputation, plus fault. Whether it ran online or in print, or how anyone feels, is not the test.',
   },
   {
     ask: 'In New York Times v. Sullivan, what must a public official prove to win a libel case?',
     replies: [
+      'Actual malice: the publisher knew the statement was false or recklessly disregarded the truth',
       'Only that the story hurt his feelings',
       'That the paper intended to hurt him',
       'That the statement was negative',
-      'Actual malice: the publisher knew the statement was false or recklessly disregarded the truth',
     ],
-    right: 3,
+    right: 0,
     why: 'Actual malice is a legal test about what the publisher knew, not about ill will. It protects open debate about public officials.',
   },
   {
@@ -977,10 +977,10 @@ export const EXAM = [
     replies: [
       'We regret any confusion about the vote.',
       'The story has been updated.',
-      'Our reporters worked hard on this story.',
       'Correction: A Tuesday story said the board voted 4-3. The vote was 5-2.',
+      'Our reporters worked hard on this story.',
     ],
-    right: 3,
+    right: 2,
     why: 'A good correction names the story, the error and the correct fact, plainly. The others are vague or hide what changed.',
   },
 ];

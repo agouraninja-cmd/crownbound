@@ -335,7 +335,7 @@ export const LESSONS = [
         board: {
           title: 'Using a micropipette',
           lines: [
-            'Pick the size whose range holds your volume',
+            'Pick the smallest size whose range holds your volume',
             'Press to the first stop to draw up; release slowly',
             'Press to the second stop to empty the tip fully',
             'Tip a few mm under the surface, held straight up',
@@ -409,7 +409,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a serial dilution at home with food coloring',
-      how: 'Line up six clear cups. Put 100 mL of water in cups 2 to 6 and about 100 mL of strongly colored water in cup 1. Move 100 mL from cup 1 into cup 2, mix, then 2 to 3, and so on. That is a 1:2 series. Photograph the cups against white paper, write each cup’s dilution factor (1, 2, 4, 8, 16, 32), and note in a dated entry where the color stops being visible.',
+      how: 'Line up six clear cups. Put exactly 100 mL of water in cups 2 to 6 and 200 mL of strongly colored water in cup 1. Move 100 mL from cup 1 into cup 2, mix, then 2 to 3, and so on. That is a 1:2 series. Photograph the cups against white paper, write each cup’s dilution factor (1, 2, 4, 8, 16, 32), and note in a dated entry where the color stops being visible.',
     },
   },
 
@@ -432,7 +432,7 @@ export const LESSONS = [
             'Microscope: see cells, estimate their size',
             'Spectrophotometer: absorbance tells concentration',
             'Gel electrophoresis: sort DNA by size',
-            'Each one needs a control or a standard',
+            'Each is read against a blank, a standard or a ladder',
           ],
         },
       },
@@ -450,8 +450,8 @@ export const LESSONS = [
         },
       },
       { say: 'Why low power first? The field of view is wide, so you can find the sample. Then you center what you want and step up one objective at a time.' },
-      { say: 'Light microscopes can separate two points about 0.2 micrometers apart, so you can see bacteria and cell parts, but not viruses.' },
-      { say: 'Adjust the light too. The condenser and the diaphragm set contrast: stained cells want bright light, living unstained cells want it dimmer.' },
+      { say: 'Light microscopes can separate two points about 0.2 micrometers apart, so you can see bacteria and cell parts, but not most viruses.' },
+      { say: 'Adjust the light too. The condenser and the diaphragm set contrast: stained cells want bright light; living unstained cells need less.' },
       {
         check: {
           ask: 'Your eyepiece is 10× and you swing in the 40× objective. What is the total magnification?',
@@ -568,7 +568,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'To size a band, compare it to the ladder. A band between the 1,000 and 1,500 base pair rungs is between those sizes.',
+        say: 'To size a band, compare it to the ladder. A band between the 1,000 and 1,500 bp rungs is between those sizes; the nearer a rung, the nearer its size.',
       },
       {
         check: {
@@ -609,7 +609,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a virtual gel and size the bands',
-      how: "Open the University of Utah's free Learn.Genetics virtual gel electrophoresis lab and run it. Write down which fragments ran farthest and why. Then write one notebook entry stating, for each of the three instruments today, one question it can answer and one control you would run with it.",
+      how: "Open the University of Utah's free Learn.Genetics virtual gel electrophoresis lab and run it. Write down which fragments ran farthest and why. Then write one notebook entry stating, for each of the three instruments today, one question it can answer, and for the spectrophotometer and the gel, the blank or ladder you would run with it.",
       link: 'https://learn.genetics.utah.edu/content/labs/gel/',
     },
   },
@@ -655,11 +655,11 @@ export const LESSONS = [
         check: {
           ask: 'A pipette set to 100 µL always delivers about 94 µL, every time, very consistently. What is this?',
           replies: [
+            'Good precision, but a systematic error',
             'Poor precision, random error',
             'Good accuracy and good precision',
-            'Good precision, but a systematic error',
           ],
-          right: 2,
+          right: 0,
           why: 'The results agree with each other, so precision is good. They are consistently off in one direction, which is systematic error. The pipette needs calibration.',
         },
       },
@@ -800,10 +800,10 @@ export const LESSONS = [
           ask: 'A treated group averages 12 and a control averages 10, with n = 3 each and SD about 4 in both. What is the honest statement?',
           replies: [
             'The treatment works; 12 is higher than 10',
+            'The gap is small next to the scatter, so these data cannot tell us either way',
             'The treatment does nothing, since the groups are close',
-            'The gap is small next to the scatter, so this shows no effect either way',
           ],
-          right: 2,
+          right: 1,
           why: 'A gap of 2 against an SD of 4 with three samples a group is well within chance. It neither proves nor rules out an effect. You need more replicates and a statistical test.',
         },
       },

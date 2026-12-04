@@ -78,7 +78,7 @@ export const LESSONS = [
             `Shadow = height ÷ tan(altitude).`,
             `20 ÷ 0.5 is the answer.`,
           ],
-          solution: `Shadow = 20 ft ÷ 0.5 = 40 ft. So a house to the north of this building needs to be more than 40 feet away to have winter sun at noon.`,
+          solution: `Shadow = 20 ft ÷ 0.5 = 40 ft. So a house to the north must stand more than 40 feet away for the winter noon sun to reach its ground floor.`,
           after: `Forty feet. Notice that the shadow falls north of the building, so the sun matters most to whoever lives to the north of it.`,
         },
       },
@@ -90,9 +90,9 @@ export const LESSONS = [
           why: `Low winter sun reaches under an overhang and into south windows. High summer sun is blocked by the same overhang. West glass gets hot afternoon sun in summer.`,
         },
       },
-      { say: `It all flips in the southern hemisphere, where the sun stands in the north. Check which half of the world your site is in before trusting a rule.` },
+      { say: `It flips in the southern hemisphere, where the noon sun stands in the north, and in the tropics it can be on either side. Check your latitude first.` },
       { say: `Wind is next. Weather data shows prevailing winds as a wind rose. Winter winds are often cold and summer breezes pleasant. Find both for your site.` },
-      { say: `Trees matter too. A mature tree is shade, a windbreak and a reason to keep a building back from it. Mark the big ones before you place anything.` },
+      { say: `Mark the big trees. A leafy tree to the south shades in summer and lets winter sun through bare branches. Evergreens shade and block wind all year.` },
       {
         say: `Land has slope, and water runs down it. Slopes are drawn as contour lines: each line joins points at the same height.`,
         board: {
@@ -132,11 +132,11 @@ export const LESSONS = [
         lab: {
           title: `Reading a site model`,
           at: 0,
-          intro: `Come to the demonstration table. Otto’s site model has stacked contour layers, a tree line along the south edge, and a lamp on an arm.`,
+          intro: `Come to the demonstration table. Otto’s site model has stacked contour layers, a row of evergreens along the south edge, and a lamp on an arm.`,
           steps: [
             {
               do: `Set the lamp low in the south, like winter noon`,
-              see: `The tree line on the south edge throws a long shadow north across the lot. A house built close behind those trees would sit in shade all day in winter.`,
+              see: `The evergreens on the south edge throw a long shadow north across the lot. A house built close behind them would sit in shade all day in winter.`,
             },
             {
               do: `Raise the lamp for summer`,
@@ -192,7 +192,7 @@ export const LESSONS = [
     words: [
       { term: `site`, means: `The piece of land a building will stand on, with everything around it.` },
       { term: `contour line`, means: `A line on a map joining points of equal height.` },
-      { term: `declination`, means: `The angle of the sun north or south of the equator; ±23.5° at the solstices.` },
+      { term: `declination`, means: `The sun’s angle north or south of the plane of the equator; ±23.5° at the solstices.` },
       { term: `setback`, means: `The distance zoning requires between a building and the lot line.` },
       { term: `wind rose`, means: `A diagram of how often wind blows from each direction.` },
       { term: `prevailing wind`, means: `The direction wind blows from most often.` },
@@ -226,7 +226,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `A program is a contract between you and the client. Write it down, show it, and get a yes. It stops arguments later, when a wall is already drawn.` },
+      { say: `Treat the program as an agreement with the client. Write it down, show it, and get a yes. It stops arguments later, when a wall is already drawn.` },
       {
         say: `Two kinds of area matter. Net area is just the rooms. Gross area adds the halls, stairs and walls too. Clients buy gross, so you must budget it.`,
         board: {
@@ -234,7 +234,7 @@ export const LESSONS = [
           lines: [
             `Net: floor area of the rooms themselves`,
             `Gross: all the floor, including walls and circulation`,
-            `Circulation: halls, stairs, entry: often 15–25% extra`,
+            `Halls, stairs and walls: often 15–25% extra`,
             `Allowance varies by building. State yours.`,
           ],
         },
@@ -340,7 +340,7 @@ export const LESSONS = [
               ask: `The reading room is 600 square feet and 24 feet wide. How long is it?`,
               replies: [`20 ft`, `25 ft`, `30 ft`],
               right: 1,
-              why: `Length = 600 ÷ 24 = 25 ft. A 24 by 25 room is close to square, which suits a reading room that wants good light on all sides.`,
+              why: `Length = 600 ÷ 24 = 25 ft. A room 24 feet deep is shallow enough for windows on two sides to light it all the way across.`,
             },
             {
               do: `Trace the path from the door to the restroom`,
@@ -427,7 +427,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `You lay out the structure and an engineer sizes it. Sketch the grid and walls so a licensed engineer can check them and size each piece.`,
+        say: `On most buildings you lay out the structure and an engineer sizes it. Sketch the grid and walls so the engineer can check them and size each piece.`,
       },
       {
         say: `Stairs are among the most regulated parts of a house. Every step must be the same height, or people trip. These are common U.S. limits.`,
@@ -477,7 +477,7 @@ export const LESSONS = [
             `Ramp slope: at most 1:12 (about 8.3%)`,
             `Ramp width at least 36 in; landings at least 60 in long`,
             `Clear door opening at least 32 in`,
-            `A 60-inch turning circle in rooms and at landings`,
+            `A 60-inch turning circle where a wheelchair must turn`,
             `Route width at least 36 in clear`,
           ],
         },
@@ -496,11 +496,24 @@ export const LESSONS = [
           after: `Eighteen feet for one and a half feet of rise. That is why designers plan the ramp early, not at the end.`,
         },
       },
-      { say: `Finally, exits. Every room needs a way out, and in homes every bedroom needs an emergency escape: a window or a door to the outside.` },
+      {
+        say: `Finally, exits. Every room needs a way out. In a public building, a room or floor for many people needs two, far apart, so one fire cannot block both.`,
+        board: {
+          title: `Exits: common U.S. rules`,
+          lines: [
+            `Most rooms for 50 or more people: at least two exits`,
+            `Two exits apart by at least half the room’s diagonal`,
+            `(one-third of the diagonal if the building has sprinklers)`,
+            `Doors for 50 or more people swing out, the way people flee`,
+            `Houses: every bedroom needs an emergency escape opening`,
+          ],
+        },
+      },
+      { say: `In homes, every bedroom needs an emergency escape: a window big enough to climb out of, or a door straight to the outside.` },
       {
         check: {
           ask: `In a U.S. house, a basement bedroom has one door and no window. What does the code usually require?`,
-          replies: [`Nothing, since there is a door`, `A second door only`, `An emergency escape opening, such as a large enough window or door to outside`, `A fire extinguisher`],
+          replies: [`Nothing, since there is a door`, `A second door to the hall`, `An emergency escape opening, such as a large enough window or door to outside`, `A fire extinguisher`],
           right: 2,
           why: `The codes require sleeping rooms to have an escape and rescue opening, since the hall may be full of smoke. The size is set by code. Check yours.`,
         },
@@ -510,7 +523,7 @@ export const LESSONS = [
         lab: {
           title: `Laying out a public stair`,
           at: 1,
-          intro: `Sit at the drafting table. Floor-to-floor in this public building is 10 feet. Public stairs use a 7-inch maximum riser and an 11-inch tread.`,
+          intro: `Sit at the drafting table. Floor-to-floor in this public building is 10 feet. Public stairs use a 7-inch maximum riser and an 11-inch minimum tread.`,
           steps: [
             {
               do: `Divide the height by the maximum riser`,
@@ -748,7 +761,7 @@ export const LESSONS = [
             `Open with the place and the need: who it is for and what the site is like.`,
             `Then one sentence for the idea, and one that says how the plan answers the site, with "because" or "so that".`,
           ],
-          solution: `This project is a small library for a village on a south-facing hillside. The site slopes toward a street on the east, and winter winds come from the northwest. The big idea is a long reading room that follows the slope, so every table gets low winter sun. The entry sits on the downhill side, because that is where people arrive. Storage and the workroom stand on the north, which keeps the cold wind off the readers.`,
+          solution: `This project is a small library for a village on a hillside that faces south. The site slopes down to a street along its south edge, and winter winds come from the northwest. The big idea is a long reading room that runs east to west along the slope, so every table faces the low winter sun. The entry sits on the downhill side, because that is where people arrive from the street. Storage and the workroom stand on the north, which keeps the cold wind off the readers.`,
           review: `Look for a named site condition, a clear idea, and a design move that is explained by the site. It should sound like the project’s first minute at the wall.`,
           after: `That paragraph is the spine of your board. Every drawing now answers to it.`,
         },
@@ -812,7 +825,7 @@ export const EXAM = [
     ask: `A program totals 500 square feet of rooms. You add 20% for walls and circulation. What is the gross area?`,
     replies: [`520 sq ft`, `550 sq ft`, `600 sq ft`, `700 sq ft`],
     right: 2,
-    why: `500 × 1.20 = 600 square feet. The 100 extra feet are the halls and walls the client will also pay for.`,
+    why: `500 × 1.20 = 600 square feet. The 100 extra square feet are the halls and walls the client will also pay for.`,
   },
   {
     ask: `What does a bubble diagram show?`,

@@ -604,7 +604,7 @@ export const LESSONS = [
     homework: {
       deed: 'Price one real option and work out its break-even',
       how: 'On a brokerage or finance site, pick a large stock. Find a call about a month out and note its strike and premium (the ask, per share). Write the break-even price, the most you could lose per contract, and the profit if the stock rises 10%. Do not trade.',
-      link: 'https://www.theocc.com/Company-Information/Documents-and-Archives/Options-Disclosure-Document',
+      link: 'https://www.theocc.com',
     },
   },
 

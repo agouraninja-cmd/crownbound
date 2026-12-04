@@ -58,14 +58,14 @@ export const LESSONS = [
         },
       },
       { say: 'The glycolytic system splits glucose without oxygen. It makes ATP fast but nets only 2 per glucose, and lactate piles up with it.' },
-      { say: 'The oxidative system burns fuel with oxygen in the mitochondria. It is slower, but one glucose yields about 30 ATP, and a fat molecule over 100.' },
+      { say: 'The oxidative system burns fuel with oxygen in the mitochondria. It is slower, but one glucose yields about 30 ATP, and a fatty acid over 100.' },
       { say: 'These are not switches. All three run all the time, and the mix shifts. A 100-meter sprint is mostly phosphagen; a 5K, almost all oxidative.' },
       {
         check: {
           ask: 'A runner goes all out for a 400-meter race, about 55 seconds. Which energy system leads?',
           replies: ['Phosphagen alone', 'Glycolytic, with the oxidative system helping', 'Oxidative alone', 'None of them'],
           right: 1,
-          why: 'An all-out effort of about 10 seconds to 2 minutes leans on glycolysis, though all three systems contribute. Phosphagen covers the first seconds, and the oxidative system grows each second.',
+          why: 'An all-out effort of about 10 seconds to 2 minutes leans on glycolysis, though all three systems contribute. Phosphagen covers the first seconds, and the oxidative system’s share grows each second.',
         },
       },
       {
@@ -102,7 +102,7 @@ export const LESSONS = [
           why: 'RER climbs from 0.70 (all fat) to 1.00 (all carbohydrate). Runner B’s 0.95 is much closer to 1.00, so more of B’s fuel is carbohydrate.',
         },
       },
-      { say: 'The cart on the wall does exactly this. And oxygen use tells you energy: each liter of oxygen burned is worth about 5 kilocalories.' },
+      { say: 'The metabolic cart at the running frame does exactly this. Oxygen use also gives energy: each liter of oxygen used is worth about 5 kcal.' },
       {
         say: 'Example: 2 liters of oxygen a minute for 10 minutes is 20 liters. At 5 kcal a liter, that is 100 kilocalories. Keep that arithmetic ready.',
       },
@@ -110,7 +110,7 @@ export const LESSONS = [
         lab: {
           title: 'Dana on the running frame, with the mask on',
           at: 1,
-          intro: 'Come to the running frame. Dana will run three stages with the mask on, and we will read the fuel mix and a lactate drop at each.',
+          intro: 'Come to the running frame. Dana will run three stages with the mask on, and we will read the fuel mix and a drop of blood for lactate at each.',
           steps: [
             {
               do: 'Run stage 1 at 5 mph',
@@ -140,7 +140,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what happened to Dana’s fuel mix and lactate as the pace rose, and why?',
-          after: 'Faster pace, more carbohydrate and more lactate. Her threshold is the pace she can hold for a long time.',
+          after: 'Faster pace, more carbohydrate and more lactate. Her threshold marks about the fastest pace she can hold for a long time.',
         },
       },
       { say: 'One myth to drop. Lactate is not waste and does not cause next-day soreness. Muscles and the heart burn it as fuel. It is a marker of effort.' },
@@ -284,15 +284,15 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run stage 1 at 7 km/h',
-              see: 'Dana reads HR 128 and oxygen use 1.6 L/min. She is breathing easily through the mask.',
+              see: 'Dana reads HR 150 and oxygen use 1.6 L/min. She is breathing easily through the mask.',
             },
             {
               do: 'Run stages 2 and 3, at 9 and 11 km/h',
-              see: 'Stage 2: HR 145, 2.0 L/min. Stage 3: HR 162, 2.4 L/min. Her heart rate and oxygen use both climb steadily.',
+              see: 'Stage 2: HR 162, 2.0 L/min. Stage 3: HR 175, 2.4 L/min. Her heart rate and oxygen use both climb steadily.',
             },
             {
               do: 'Run stage 4 at 13 km/h',
-              see: 'HR is 180 and oxygen use is 2.7 L/min. Her breathing turns hard and loud: she has passed her ventilatory threshold.',
+              see: 'HR is 187 and oxygen use is 2.7 L/min. Her breathing turns hard and loud: she has passed her ventilatory threshold.',
             },
             {
               do: 'Run stage 5 at 15 km/h',
@@ -422,11 +422,11 @@ export const LESSONS = [
             'Larger stroke volume and blood volume',
             'Lower resting HR and lower HR at a set pace',
             'Higher VO₂max; lactate threshold at a faster pace',
-            'Max heart rate: unchanged',
+            'Max heart rate: about the same',
           ],
         },
       },
-      { say: 'Strength training works differently. Early gains are mostly neural: the brain learns to recruit more muscle fibers, and nothing has grown yet.' },
+      { say: 'Strength training works differently. Early gains are mostly neural: the brain learns to recruit more muscle fibers, and little has grown yet.' },
       { say: 'People respond differently. Genes, sleep, food and stress make some people gain far more than others from the very same plan.' },
       { say: 'Over months the fibers themselves get bigger, which is called hypertrophy. Heavy work and enough protein and calories support it.' },
       {
@@ -453,11 +453,11 @@ export const LESSONS = [
             },
             {
               do: 'Explain the lower heart rate at 5 mph',
-              ask: 'At the same pace, Dana’s heart now beats 14 times less per minute. Why?',
+              ask: 'At the same pace, Dana’s heart now beats 14 fewer times a minute. Why?',
               replies: [
                 'Each beat pumps more blood, so fewer beats are needed',
                 'Her heart is weaker and slower',
-                'Her legs now need less oxygen at that speed',
+                'Her maximal heart rate went down',
               ],
               right: 0,
               why: 'Training raised her stroke volume and blood volume. The same cardiac output needs fewer beats, so heart rate at a set pace falls.',
@@ -719,7 +719,7 @@ export const EXAM = [
   },
   {
     ask: 'Why is a very humid day hard for a distance runner, even if the temperature is moderate?',
-    replies: ['Humid air has less oxygen', 'Humid air holds sweat on the skin, so it cannot evaporate and cool her', 'Humid air thickens her blood', 'Humidity lowers air pressure'],
+    replies: ['Humid air cools the skin too fast', 'Humid air holds sweat on the skin, so it cannot evaporate and cool her', 'Humid air thickens her blood', 'Humidity lowers air pressure'],
     right: 1,
     why: 'Sweat cools only when it evaporates. In humid air it evaporates slowly, so heat builds up even though she is sweating hard.',
   },

@@ -33,7 +33,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why do beginners quit tennis? Mostly because they cannot keep a ball in play, so there is no game. Your first job is to get them rallying.' },
+      { say: 'Why do beginners quit tennis? Very often because they cannot keep a ball in play, so there is no game. Your first job is to get them rallying.' },
       {
         say: 'You do that by changing the game, not by lecturing. Make it smaller and slower.',
         board: {
@@ -55,7 +55,7 @@ export const LESSONS = [
             '1. Ready position and watching the ball',
             '2. Forehand: hit it over, rally from a short court',
             '3. Backhand, usually with two hands at first',
-            '4. Serve and volley, in small pieces from day one',
+            '4. The serve, started in small pieces from day one',
             '5. Playing points as soon as they can rally',
           ],
         },
@@ -74,7 +74,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Beginners should start with the Eastern grip. Shake hands with the racquet: the palm lies flat against the handle, in line with the strings. It works.' },
+      { say: 'A good first forehand grip for beginners is the Eastern. Shake hands with the racquet: the palm sits flat behind the handle, in line with the strings.' },
       { say: 'The serve and volley use the continental grip: hold a hammer, racquet edge forward. Teach it early, because switching later is hard.' },
       {
         check: {
@@ -448,7 +448,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In one up, one back, the net player stands a few steps off the net, near the middle of her half. Her partner serves from near the center mark.' },
+      { say: 'In one up, one back, the net player stands a few steps off the net, in the middle of her half, ready to cut off a return. Her partner serves.' },
       { say: 'Two up wins points because volleys are steep and fast. Two back is a rescue position, not a plan.' },
       { say: 'The goal of doubles is usually to get both players to the net. Two players at the net cover the court better than any pair on the baseline.' },
       { say: 'The second principle: move as a team, as if tied by a rope. When one goes wide, the other slides over. Never leave a gap between you.' },
@@ -506,10 +506,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A lob goes over the net player’s head and her partner is closer. What happens?',
-          replies: ['The net player lets it go', 'One calls “mine” early; they may switch sides', 'Both run for it', 'The ball is out'],
+          ask: 'A lob goes over the net player’s head, and her partner is closer to the ball. What should the pair do?',
+          replies: ['The net player lets it go', 'The partner calls “mine” early, and they may switch sides', 'Both run for it', 'The ball is out'],
           right: 1,
-          why: 'Someone must call it early. Often the player nearest takes it and they switch sides, so the court stays covered. Silence or two chasing means a collision or a miss.',
+          why: 'Someone must call it early. The player nearest takes it and they usually switch sides, so the court stays covered. Silence or two chasing means a collision or a miss.',
         },
       },
       {
@@ -590,7 +590,7 @@ export const LESSONS = [
     words: [
       { term: 'alley', means: 'the strip along each side of a singles court that is in play in doubles' },
       { term: 'poach', means: 'when the net player crosses to cut off a ball that was meant for her partner' },
-      { term: 'switch', means: 'swapping sides after a lob so both players are in their half of the court' },
+      { term: 'switch', means: 'swapping sides after a lob so the court stays covered' },
       { term: 'one up, one back', means: 'a doubles formation with one player at the net and one on the baseline' },
       { term: 'I-formation', means: 'a doubles formation where the server’s partner crouches near the center line' },
       { term: 'first-serve percentage', means: 'the share of service points where the first serve goes in' },
@@ -640,7 +640,7 @@ export const LESSONS = [
       { say: 'End by telling the player one thing to work on before next time. Not five. A player can carry one idea home.' },
       { say: 'Feeding is the core skill of a tennis coach. You toss or hit balls so the player can practice a stroke over and over, with you as the machine.' },
       {
-        say: 'A good feed has three parts.',
+        say: 'A good feed has four habits.',
         board: {
           title: 'A good feed',
           lines: [
@@ -689,14 +689,6 @@ export const LESSONS = [
         },
       },
       {
-        check: {
-          ask: 'On the team ladder a lower-ranked player beats the player above her in a challenge match. What happens?',
-          replies: ['Nothing; the ladder is fixed for the season', 'They swap places on the ladder', 'The winner is cut', 'Both drop a place'],
-          right: 1,
-          why: 'A ladder moves by results in challenge matches, so winners climb. That keeps every player working for her place and gives you a fair basis for the lineup.',
-        },
-      },
-      {
         say: 'Now the clinic: many players, few courts. The trick is stations, so everyone is moving and no one waits.',
         board: {
           title: 'A 60-minute clinic: 12 players, 3 courts',
@@ -704,7 +696,7 @@ export const LESSONS = [
             'Group players by level, four to a court',
             'Warm-up rally in pairs: 10 min',
             'Stations, 10 min each: feeding, volley, serve',
-            'Points in small groups: 15 min',
+            'Points in small groups: 20 min',
             'One coach per station; rotate on a signal',
           ],
         },
@@ -718,14 +710,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Count the players',
-              see: 'Twelve players, three courts, one assistant. Jasper writes: “4 per court, but one coach for all three.” He circles the problem.',
+              see: 'Twelve players, three courts, two coaches: you and Jasper. Jasper writes: “4 per court, but only two coaches for three courts.” He circles the problem.',
             },
             {
               do: 'Choose the structure',
               ask: 'What keeps everyone moving with only two coaches?',
-              replies: ['One court at a time while the rest watch', 'Stations: one coach feeds, one supervises a self-run drill', 'A long lecture first'],
+              replies: ['One court at a time while the rest watch', 'Stations: each coach runs one, and the third is a self-run drill', 'A long lecture first'],
               right: 1,
-              why: 'Stations let one coach feed while the other watches a drill the players run themselves, like a wall-rally or serving at targets. Watching is not practice.',
+              why: 'Stations keep every group busy: each coach runs one, and the third is a drill the players run themselves, like serving at targets. Watching is not practice.',
             },
             {
               do: 'Set the rotation',
@@ -745,13 +737,21 @@ export const LESSONS = [
       },
       { say: 'The third setting is a team. A school or club team has a roster, a ladder and a match schedule.' },
       { say: 'A ladder ranks players by challenge matches during practice. It decides the lineup for singles and doubles, and keeps players working for their spot.' },
+      {
+        check: {
+          ask: 'On the team ladder a lower-ranked player beats the player above her in a challenge match. What happens?',
+          replies: ['Nothing; the ladder is fixed for the season', 'They swap places on the ladder', 'The winner is cut', 'Both drop a place'],
+          right: 1,
+          why: 'A ladder moves by results in challenge matches, so winners climb. That keeps every player working for her place and gives you a fair basis for the lineup.',
+        },
+      },
       { say: 'On match day, set the lineup and warm up the team. Whether you may coach during a match differs by league and level, so check the rulebook.' },
       { say: 'These ideas carry to other racket sports. In pickleball the non-volley zone is 7 feet from the net. Break the skill down; start with a rally.' },
       {
         explain: {
           ask: 'A new club asks you to run a Saturday clinic for twelve beginners on three courts. Explain how you would run it.',
           look: ['stations', 'groups', 'rally', 'game', 'rotate'],
-          model: 'I would group players by level, four to a court, and start with a short-court rally. Then I would run three stations that rotate every ten minutes, so one coach feeds and another supervises a self-run drill. I would finish with doubles points, so everyone leaves having played.',
+          model: 'I would group players by level, four to a court, and start with a short-court rally. Then I would run three stations that rotate every ten minutes, so one coach feeds, the other coaches volleys, and the third is a self-run drill. I would finish with doubles points, so everyone leaves having played.',
         },
       },
       { pause: PAUSE },
@@ -774,7 +774,7 @@ export const LESSONS = [
             'List the stations with minutes at each, and say when they rotate.',
             'End with points or doubles so everyone plays.',
           ],
-          solution: 'I will group the twelve players by level, four per court. We start with a short-court rally in pairs for 10 minutes. Then three stations at 10 minutes each: feeding with me, volleys with my assistant, and a self-run serve-at-targets drill. We rotate on a whistle. We finish with 15 minutes of doubles points in groups of four, so everyone ends the hour playing.',
+          solution: 'I will group the twelve players by level, four per court. We start with a short-court rally in pairs for 10 minutes. Then three stations at 10 minutes each: feeding with me, volleys with my assistant, and a self-run serve-at-targets drill. We rotate on a whistle. We finish with 20 minutes of doubles points in groups of four, so everyone ends the hour playing.',
           review: 'The plan should group the players, use stations with times and a rotation signal, name who coaches what, and finish with play. Flag plans where players wait in lines.',
           after: 'A clinic is practice design again. The court and the racquets are new; the principles are the ones from COACH 202.',
         },
@@ -782,7 +782,7 @@ export const LESSONS = [
     ],
     recap: [
       'A private lesson has a warm-up, one skill with feeding, points, and one thing to practice. One focus, not five.',
-      'A good feed lands in the same spot at waist height at a speed she can handle. Plan basket pickups, which come after about 40 to 60 feeds.',
+      'A good feed lands in the same spot at waist height at a speed she can handle. Plan basket pickups: balls times seconds per ball tells you when.',
       'A clinic runs on stations, small groups and a finishing game, so no one stands in line.',
       'A team needs a roster, a ladder and a match plan. Check your league’s rules on coaching during a match.',
     ],

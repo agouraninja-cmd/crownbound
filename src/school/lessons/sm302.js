@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Duty comes from the relationship. A coach owes care to the team’s athletes. A venue owes care to its fans. A stranger on the street owes you none.' },
+      { say: 'Duty comes from the relationship. A coach owes care to athletes. A venue owes care to fans. A passerby generally owes you no duty to help.' },
       { say: 'The standard is the reasonable person. For a coach it is a reasonably careful coach: someone trained, who follows safe practice, not a perfect one.' },
       {
         say: 'Causation has two parts. Actual cause: but for the breach, would the injury have happened? Proximate cause: was the harm a foreseeable result?',
@@ -144,8 +144,8 @@ export const LESSONS = [
           lines: [
             'Damages $50,000. Player 30% at fault',
             'Pure comparative: recover 70% = $35,000',
-            'Modified rule: recovery barred if over 50% (or 51%) at fault',
-            'A few states bar a plaintiff at fault for even 1%',
+            'Modified rule: recovery barred at 50% or 51% fault, by state',
+            'A few states bar a plaintiff who is even 1% at fault',
           ],
         },
       },
@@ -291,8 +291,8 @@ export const LESSONS = [
           lines: [
             'Negotiate contracts and endorsements for the athlete',
             'Pro unions certify agents; no certificate, no deals',
-            'Fees are limited by the union’s rules',
-            'NFL standard contract: capped at 3% (check current rules)',
+            'Some unions cap the fee; practice differs by league',
+            'NFL: about 3% of the contract (check current rules)',
             'Most states regulate agents who sign college athletes',
           ],
         },
@@ -300,13 +300,13 @@ export const LESSONS = [
       {
         solve: {
           title: 'The agent’s fee',
-          prompt: 'A rookie signs a four-year contract worth $8,000,000 in total. His agent’s fee is 3% of the contract value (a typical union cap; check current rules). What fee does the agent earn?',
+          prompt: 'A rookie signs a four-year contract worth $8,000,000 in total. His agent’s fee is 3% of the contract value (a common NFL rate; check current rules). What fee does the agent earn?',
           answer: 240000,
           unit: 'dollars',
           accept: ['$240,000'],
           hints: ['3% is 0.03 as a decimal.', 'Multiply 0.03 by $8,000,000.'],
           solution: 'Fee = 3% × $8,000,000 = 0.03 × 8,000,000 = $240,000, usually paid as the athlete is paid, not up front.',
-          after: 'A cap like that exists because the athlete is the one hiring the agent. The agent works for him.',
+          after: 'Fee limits exist because the athlete is the one hiring the agent. The agent works for him.',
         },
       },
       {
@@ -329,7 +329,7 @@ export const LESSONS = [
           ask: 'Owners and a players’ union cannot agree on a new CBA. The owners close the league’s facilities and stop play. What is this called?',
           replies: ['A strike', 'A lockout', 'A buyout', 'A waiver'],
           right: 1,
-          why: 'A lockout is when owners stop work to pressure the union. A strike is when players stop. The word depends on who stops first.',
+          why: 'A lockout is when owners stop work to pressure the union. A strike is when players stop. The word depends on who stops the work.',
         },
       },
       { pause: PAUSE },
@@ -344,7 +344,7 @@ export const LESSONS = [
     recap: [
       'A binding contract has offer, acceptance, consideration, capacity and a lawful purpose, and many must be in writing.',
       'A coach’s contract turns on term, pay, cause and buyout; exact words decide disputes.',
-      'Agents owe a fiduciary duty and their fees are limited. A CBA is the union’s deal with owners; strikes and lockouts are pressure tools.',
+      'Agents owe a fiduciary duty and some unions limit their fees. A CBA is the union’s deal with owners; strikes and lockouts are pressure tools.',
     ],
     words: [
       { term: 'consideration', means: 'something of value each side gives, making a promise a contract' },
@@ -372,7 +372,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Two laws changed who plays and who gets paid. One is fifty years old. The other changed in the last few years, and it is still moving.',
+        say: 'Two laws changed who plays and who gets paid. One is over fifty years old. The other changed in the last few years, and it is still moving.',
         board: {
           title: 'SM 302 · Lesson 3: Title IX, NIL, Rights',
           lines: [
@@ -415,7 +415,7 @@ export const LESSONS = [
           lines: [
             '1. Proportionality: spots match each sex’s share of students',
             '2. History: a record of expanding spots for the under-served sex',
-            '3. Interest: the school meets the interest and ability',
+            '3. Interest: fully meets the under-served sex’s interest',
             'Proportionality is the safest harbor',
           ],
         },
@@ -445,7 +445,7 @@ export const LESSONS = [
         board: {
           title: 'NIL in college sport',
           lines: [
-            '2021: NCAA v. Alston (Supreme Court) limits NCAA control',
+            'June 2021: NCAA v. Alston: antitrust limits on NCAA rules',
             'July 2021: NCAA allows athletes to earn from NIL',
             'State laws and school rules also apply: check them',
             '2025: a court-approved settlement lets schools share revenue',
@@ -476,7 +476,7 @@ export const LESSONS = [
               ask: 'The $2,000 arrives with no tax form. What should she know?',
               replies: ['NIL pay is taxable income and she should keep records', 'Student pay is never taxed', 'The dealer pays her taxes'],
               right: 0,
-              why: 'Income from NIL deals is generally taxable income in the U.S. Keep the contract and the payment records, and ask a tax professional if unsure.',
+              why: 'Income from NIL deals is generally taxable in the U.S., form or no form. Keep the contract and the payment records, and ask a tax professional if unsure.',
             },
             {
               do: 'Check the school and the posts',
@@ -495,7 +495,7 @@ export const LESSONS = [
             'Employee status of college athletes: unsettled',
             'Health and safety rules, including concussion policies',
             'Transfer rules and eligibility',
-            'Who owns the use of a player’s image in video games',
+            'Revenue sharing: how schools may pay athletes',
           ],
         },
       },
@@ -523,10 +523,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 35 and 100 words', words: [35, 100] },
             { name: 'Three to five sentences', sentences: [3, 5] },
-            { name: 'Says to read the contract', uses: 'read|review|contract' },
-            { name: 'Mentions a clause to check', uses: 'exclusiv|term|how long|clause|payment' },
-            { name: 'Mentions taxes', uses: 'tax' },
-            { name: 'Names someone to ask (school, compliance, lawyer)', uses: 'compliance|school|lawyer|attorney|advisor|coach' },
+            { name: 'Says to read the contract', uses: 'read|review|contract', flags: 'i' },
+            { name: 'Mentions a clause to check', uses: 'exclusiv|term|how long|clause|payment', flags: 'i' },
+            { name: 'Mentions taxes', uses: 'tax', flags: 'i' },
+            { name: 'Names someone to ask (school, compliance, lawyer)', uses: 'compliance|school|lawyer|attorney|advisor|coach', flags: 'i' },
           ],
           hints: [
             'Start with the contract itself: what are you promising to do, and for how long?',
@@ -633,7 +633,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is a risk with a high severity worth acting on even if it is rare?',
-          after: 'That page is what a lawyer will ask for first after an accident: proof that you saw the risk and acted.',
+          after: 'That page is one of the first things a lawyer asks for after an accident: proof that you saw the risk and acted.',
         },
       },
       { say: 'Writing it down matters twice: it makes you act, and after an accident it shows you saw the risk and did something about it.' },
@@ -650,7 +650,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Reducing is what actually prevents injuries: inspect the field, train coaches, keep records. All fifty states have a youth concussion law.' },
+      { say: 'Reducing is what actually prevents injuries: inspect the field, train coaches, keep records. All fifty states and D.C. have a youth concussion law.' },
       {
         say: 'Those laws share a core idea: a suspected concussion means out of play, and a return only with a qualified health professional’s clearance.',
         board: {
@@ -694,7 +694,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A camp director says, “We have insurance, so we do not need safety rules.” What is the best reply?',
-          replies: ['Correct; insurance covers everything', 'It pays after a loss, may not cover recklessness; rules prevent the loss', 'Correct, if the premium is large', 'Insurance only matters for property'],
+          replies: ['Correct; insurance covers everything', 'Insurance only pays after a loss, and has limits; safety rules prevent the loss', 'Correct, if the premium is large', 'Insurance only matters for property'],
           right: 1,
           why: 'Insurance transfers cost; it does not prevent injuries, and coverage can have limits and exclusions. Controls, training and records protect children and the program.',
         },
@@ -708,10 +708,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 30 and 90 words', words: [30, 90] },
             { name: 'Three to five sentences', sentences: [3, 5] },
-            { name: 'Names a specific hazard', uses: 'lightning|pool|field|heat|concussion|floor|equipment|bus|ice|fall' },
-            { name: 'Says what will be done', uses: 'inspect|train|check|remove|post|require|review' },
-            { name: 'Names who is responsible', uses: 'director|coach|manager|supervisor|staff|trainer|lifeguard' },
-            { name: 'Says how often', uses: 'daily|weekly|monthly|before every|each|every' },
+            { name: 'Names a specific hazard', uses: 'lightning|pool|field|heat|concussion|floor|equipment|bus|ice|fall', flags: 'i' },
+            { name: 'Says what will be done', uses: 'inspect|train|check|remove|post|require|review', flags: 'i' },
+            { name: 'Names who is responsible', uses: 'director|coach|manager|supervisor|staff|trainer|lifeguard', flags: 'i' },
+            { name: 'Says how often', uses: 'daily|weekly|monthly|before every|each|every', flags: 'i' },
           ],
           hints: [
             'Pick one real hazard: a wet floor, heat, lightning, a field’s holes.',
@@ -728,7 +728,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain in your own words how a risk register, a waiver and insurance work together, and why none is enough alone.',
           look: ['reduce', 'transfer', 'negligence', 'owner'],
-          model: 'The register finds and ranks risks, and the plan reduces them with controls and owners. A waiver and insurance transfer some of the cost, but neither prevents injuries, and neither covers recklessness, so careful practice comes first.',
+          model: 'The register finds and ranks risks, and the plan reduces them with controls and owners. A waiver and insurance transfer some of the cost, but neither prevents injuries, a waiver may not cover recklessness and a policy has limits and exclusions, so careful practice comes first.',
         },
       },
       { say: 'That is SM 302. You can read a negligence case, a contract and a Title IX number, and you can plan a program. Keep a lawyer’s number handy, too.' },
@@ -736,7 +736,7 @@ export const LESSONS = [
     recap: [
       'A risk register lists risks, scores them (likelihood × severity), ranks them and gives each an owner and a review date.',
       'Treat a risk by avoiding, reducing, transferring or keeping it; reducing, with controls and training, is what actually prevents injuries.',
-      'Insurance pays the loss minus the deductible, up to the limit; it does not replace careful practice or cover recklessness.',
+      'Insurance pays the loss minus the deductible, up to the limit; it does not replace careful practice, and policies have limits and exclusions.',
     ],
     words: [
       { term: 'risk register', means: 'a scored, ranked list of what could go wrong, with owners' },
@@ -789,7 +789,7 @@ export const EXAM = [
     ask: 'An agent negotiates a $6,000,000 contract and charges 3% of its value. What is the fee?',
     replies: ['$18,000', '$180,000', '$60,000', '$600,000'],
     right: 1,
-    why: '0.03 × $6,000,000 = $180,000. Fees are limited by union rules, and an agent owes the athlete a fiduciary duty to put his interests first.',
+    why: '0.03 × $6,000,000 = $180,000. Some unions limit fees, and an agent owes the athlete a fiduciary duty to put his interests first.',
   },
   {
     ask: 'In a labor dispute the owners lock the gates and stop the season to press the players’ union. What is this called?',

@@ -35,7 +35,7 @@ export const LESSONS = [
       },
       { say: 'The system is the part you are studying: a flask, an engine, a cell. The surroundings are everything else. Energy moves between them as heat or work.' },
       {
-        say: 'Heat, q, is energy that moves because of a temperature difference. Work, w, is energy that moves by a force acting through a distance, like a gas pushing a piston.',
+        say: 'Heat, q, is energy that moves because of a temperature difference. Work, w, is energy moved by a force over a distance, like a gas pushing a piston.',
         board: {
           title: 'The first law',
           lines: [
@@ -43,12 +43,12 @@ export const LESSONS = [
             'U: the internal energy of the system',
             'q > 0: heat flows into the system',
             'w > 0: work is done ON the system (our sign convention)',
-            'Energy is conserved: it only moves between system and surroundings',
+            'Energy only moves between system and surroundings',
           ],
         },
       },
       {
-        say: 'For a gas pushing against a steady outside pressure, the work is pressure times the change in volume, with a minus sign. A gas that expands does work on the world.',
+        say: 'Against a steady outside pressure, work is pressure times the change in volume, with a minus sign. A gas that expands does work on the world.',
         board: {
           title: 'Pressure–volume work',
           lines: [
@@ -68,9 +68,9 @@ export const LESSONS = [
           why: 'ΔV = −2.0 L, so w = −(1.5)(−2.0) = +3.0 L·atm, about +304 J. Energy was done on the gas, and with q = 0, ΔU = w = +3.0 L·atm. Compressing a gas warms it.',
         },
       },
-      { say: 'Here is a deep point. U is a state function: it depends only on where the system is, not how it got there. Heat and work are paths, and they depend on the route.' },
-      { say: 'Climb a hill by a steep path or a winding one. Your altitude change is the same. The distance you walked is not. Altitude is a state function; distance is not.' },
-      { say: 'At constant pressure, there is a handier quantity. Enthalpy, H, is U plus PV. The heat a reaction gives off or takes up in an open flask is the change in H.' },
+      { say: 'Here is a deep point. U is a state function: it depends only on where the system is, not how it got there. Heat and work depend on the route.' },
+      { say: 'Climb a hill by a steep path or a winding one. Your altitude change is the same; the distance walked is not. Altitude is a state function.' },
+      { say: 'At constant pressure there is a handier quantity: enthalpy, H = U + PV. The heat a reaction gives or takes in an open flask is the change in H.' },
       {
         lab: {
           title: 'A coffee-cup calorimeter',
@@ -127,7 +127,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Because H is a state function too, you can add reactions, and add their enthalpies. That is Hess\'s law, and it lets you find heats nobody can measure directly.',
+        say: 'H is a state function too, so you can add reactions and add their enthalpies. That is Hess\'s law, and it finds heats nobody can measure directly.',
         board: {
           title: 'Hess\'s law',
           lines: [
@@ -148,7 +148,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Energy conservation is not enough. A hot cup cools in a cold room, and never the reverse, yet energy would be conserved either way. Something else points the way.',
+        say: 'Energy conservation is not enough. A hot cup cools in a cold room, never the reverse, yet energy is conserved both ways. Something else decides.',
       },
       {
         say: 'That something is entropy, S. It counts how many ways the energy and matter of a system can be arranged. More arrangements means more entropy.',
@@ -164,7 +164,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A process runs by itself only if it makes the entropy of the universe go up. Heat taken from the surroundings at T lowers their entropy by that heat over T.',
+        say: 'A process runs by itself only if the universe\'s entropy goes up. Heat taken from the surroundings at T lowers their entropy by that heat over T.',
         board: {
           title: 'Does ice melt?',
           lines: [
@@ -226,7 +226,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the heat of dissolving or neutralizing with a cup',
-      how: 'Use a foam or paper cup, a thermometer and a kitchen scale. Put 100 g of cool tap water in the cup and record the temperature. Stir in 5 g of baking soda or 10 g of ammonium chloride, or Epsom salt, if you have one, and record the lowest or highest temperature. Compute q = m c ΔT with c = 4.18 J/(g·°C). Say whether it was exothermic or endothermic. How much heat did the cup lose?',
+      how: 'Use a foam or paper cup, a thermometer and a kitchen scale. Put 100 g of cool tap water in the cup and record the temperature. Stir in 5 g of baking soda or Epsom salt and record the lowest or highest temperature you see. Compute q = m c ΔT with c = 4.18 J/(g·°C). Say whether it was exothermic or endothermic. How much heat did the cup lose?',
     },
   },
 
@@ -288,6 +288,7 @@ export const LESSONS = [
           why: 'ΔH and ΔS are both positive, so it is spontaneous at high T. ΔG = 0 at T = 60,000 ÷ 200 = 300 K, and above that, −TΔS beats ΔH.',
         },
       },
+      { say: 'Notice the careful words: ΔG says which way, never how fast. A reaction with a very negative ΔG can still sit for years, as the next lesson shows.' },
       {
         say: 'Now the link to equilibrium. Free energy depends on how much of each substance is present, through Q, the reaction quotient you know.',
         board: {
@@ -301,6 +302,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The standard state means 1 bar for gases and 1 molar for solutes, at the temperature you name. Tables of ΔG° are all written at those conditions.' },
       { say: 'Let the reaction run until nothing changes. At equilibrium ΔG is zero, and Q has become K. Substitute, and one of the great formulas falls out.' },
       {
         say: 'Zero equals ΔG° plus RT ln K, so ΔG° is minus RT ln K. A very negative ΔG° means a huge K. They are the same information in two forms.',
@@ -355,6 +357,7 @@ export const LESSONS = [
           why: 'ΔG = 5,000 + (2,479)(ln 0.010) = 5,000 − 11,415 = −6,415 J/mol, negative, so the forward reaction runs. Q below K always means forward.',
         },
       },
+      { say: 'In living cells, ATP breaking down has a negative ΔG and drives other reactions that alone would be uphill. That is free-energy coupling.' },
       {
         say: 'Temperature changes K, because it changes ΔG°. The van\'t Hoff equation tells you by how much, using the enthalpy.',
         board: {
@@ -408,8 +411,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compute K for three reactions from a table of ΔG°',
-      how: 'Find a table of standard Gibbs energies of formation (ΔfG°) in your textbook or on the NIST Chemistry WebBook. For three reactions of your choice, such as N₂ + 3 H₂ → 2 NH₃, compute ΔG° = (sum of products) − (sum of reactants), then K = e^(−ΔG°/RT) at 298.15 K. Say whether each favors products. Check: the ammonia reaction gives about −33 kJ and K near 6 × 10⁵.',
-      link: 'https://webbook.nist.gov/chemistry/',
+      how: 'Find a table of standard Gibbs energies of formation (ΔfG°) in your textbook appendix or in a chemistry data table online. For three reactions of your choice, such as N₂ + 3 H₂ → 2 NH₃, compute ΔG° = (sum of products) − (sum of reactants), then K = e^(−ΔG°/RT) at 298.15 K. Say whether each favors products. Check: the ammonia reaction gives about −33 kJ and K near 6 × 10⁵.',
     },
   },
 
@@ -425,7 +427,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Thermodynamics told you which way a reaction goes. It never said how fast. Diamond turns to graphite on paper, and it has not done it in a billion years.",
+        say: "Thermodynamics told you which way a reaction goes, never how fast. Diamond turns to graphite on paper, and it has not done so in a billion years.",
         board: {
           title: 'CHEM 303 · Lesson 3: Kinetics',
           lines: [
@@ -436,9 +438,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Diamond to graphite has a ΔG° of about −3 kJ per mole. It is spontaneous, and it never happens at your fingertips, because the path has a huge barrier.' },
+      { say: 'Diamond to graphite has a ΔG° of about −3 kJ per mole, yet it never happens at your fingertips: the path has a huge barrier.' },
       {
-        say: 'You met rate laws in General Chemistry II. A rate law ties speed to concentration with an order, found by experiment. Now we derive what it predicts over time.',
+        say: 'You met rate laws in General Chemistry II: speed tied to concentration by an order found by experiment. Now we derive what they predict over time.',
         board: {
           title: 'Rate laws, recalled',
           lines: [
@@ -498,6 +500,7 @@ export const LESSONS = [
           after: 'Three half-lives, 90 minutes: 0.800, 0.400, 0.200, 0.100. The two ways of thinking agree.',
         },
       },
+      { say: 'Half-lives make the orders easy to feel. First order: every half-life takes the same time. Second order: each takes twice as long as the last.' },
       {
         say: 'An overall equation hides the steps. Most reactions take place in a sequence of elementary steps, each a single molecular event, the mechanism.',
       },
@@ -555,14 +558,15 @@ export const LESSONS = [
           after: 'Time is a clock for the rate. That is how chemists get initial rates, with a stopwatch and a trick.',
         },
       },
+      { say: 'The Arrhenius equation dates from 1889, and it still fits an enormous range of reaction data today.' },
       {
-        say: 'Why does warming speed things up so much? Because molecules need a minimum energy to react, the activation energy. A few degrees changes how many have it.',
+        say: 'Why does warming speed things up so much? Molecules need a minimum energy to react, the activation energy, and a few degrees changes how many have it.',
         board: {
           title: 'The Arrhenius equation',
           lines: [
             'k = A e^(−Ea ÷ RT)',
-            'Ea: activation energy (J/mol) · A: how often collisions are well aimed',
-            'ln k = ln A − Ea ÷ (R T): ln k against 1/T is a line, slope −Ea/R',
+            'Ea: activation energy (J/mol) · A: the collision factor',
+            'ln k = ln A − Ea ÷ RT: ln k against 1/T is a line, slope −Ea/R',
             'Two temperatures: ln(k₂/k₁) = −(Ea/R)(1/T₂ − 1/T₁)',
             'A bigger Ea means more sensitive to temperature',
           ],
@@ -584,7 +588,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A catalyst gives the reaction another path with a lower Ea. It speeds the forward and the reverse reaction alike, and so leaves K and ΔG° exactly unchanged.',
+        say: 'A catalyst gives the reaction a path with a lower Ea. It speeds the forward and reverse reactions alike, so K and ΔG° stay exactly the same.',
       },
       {
         check: {
@@ -638,7 +642,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "The last piece. Why do atoms give off only certain colors? Classical physics had no answer, and the answer built modern chemistry. Over to the spectrometer in a moment.",
+        say: "The last piece. Why do atoms give off only certain colors? Classical physics had no answer, and the answer built modern chemistry.",
         board: {
           title: 'CHEM 303 · Lesson 4: Quantum chemistry',
           lines: [
@@ -649,6 +653,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'In 1900 Max Planck proposed that matter exchanges energy with light only in fixed amounts. Einstein and Bohr then built on it, and the picture held.' },
       {
         say: 'Planck proposed that light of frequency ν comes in packets, photons, each with a fixed energy. The higher the frequency, the bigger the packet.',
         board: {
@@ -699,7 +704,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Think of a guitar string held at both ends. It can only vibrate in whole numbers of half-waves. A confined electron is the same, and its energies are the notes.' },
+      { say: 'Think of a guitar string held at both ends. It vibrates only in whole half-waves. A confined electron is the same; its energies are the notes.' },
       {
         check: {
           ask: 'You halve the length L of the box holding an electron. What happens to the lowest energy E₁?',
@@ -727,13 +732,13 @@ export const LESSONS = [
         say: 'In a real dye, electrons run along a chain of alternating double bonds. A longer chain is a longer box, so a smaller gap and a longer wavelength.',
       },
       {
-        say: 'Carotene, with a long chain of alternating double bonds, absorbs blue light, so it looks orange. Short-chain molecules absorb in the ultraviolet and look colorless.',
+        say: 'Carotene has a long chain of alternating double bonds, absorbs blue and looks orange. Short chains absorb in the ultraviolet and look colorless.',
       },
       {
         lab: {
           title: 'The lines of hydrogen',
           at: 2,
-          intro: 'Come to the spectrometer. Priya has a lamp of glowing hydrogen gas and a prism. Look at it beside an ordinary bulb. Same light, very different spectrum.',
+          intro: 'Come to the spectrometer. Priya has a glowing hydrogen lamp and a prism. Compare it to an ordinary bulb: both are light, with very different spectra.',
           steps: [
             {
               do: 'Look at the white bulb through the prism',
@@ -767,7 +772,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Molecules have more than electrons. They vibrate, like two balls on a spring, and rotate. Each motion has its own energy levels, and its own part of the spectrum.',
+        say: 'Molecules have more than electrons. They vibrate, like two balls on a spring, and they rotate. Each motion has its own levels and spectrum.',
         board: {
           title: 'Three kinds of spectra',
           lines: [
@@ -779,6 +784,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Infrared spectrometers record exactly this: which frequencies of infrared light a molecule absorbs, as its bonds stretch and bend.' },
       { say: 'Here k is the stiffness of the bond, and μ is the reduced mass of the two atoms. A stiffer bond or lighter atoms vibrate faster.' },
       {
         check: {
@@ -881,15 +887,15 @@ export const EXAM = [
   },
   {
     ask: 'A plot of 1/[A] against time is a straight line with slope 0.050 M⁻¹s⁻¹. What are the order and k?',
-    replies: ['First order, k = 0.050 s⁻¹', 'Second order, k = 0.050 M⁻¹s⁻¹', 'Zero order, k = 0.050 M s⁻¹', 'Second order, k = −0.050 M⁻¹s⁻¹'],
-    right: 1,
+    replies: ['First order, k = 0.050 s⁻¹', 'Zero order, k = 0.050 M s⁻¹', 'Second order, k = −0.050 M⁻¹s⁻¹', 'Second order, k = 0.050 M⁻¹s⁻¹'],
+    right: 3,
     why: 'A straight 1/[A] line means second order, and the slope is +k, with units of M⁻¹s⁻¹. First order would straighten ln[A], with slope −k.',
   },
   {
     ask: 'A rate constant increases when the temperature rises. What does a larger activation energy do to that sensitivity?',
-    replies: ['It makes k less sensitive to temperature', 'It makes k more sensitive to temperature', 'It has no effect on temperature dependence', 'It makes the reaction spontaneous'],
-    right: 1,
-    why: 'In k = A e^(−Ea/RT), a larger Ea gives a steeper dependence on T. A high barrier reaction speeds up a lot when warmed, and a catalyst, by lowering Ea, makes it less sensitive.',
+    replies: ['It makes k more sensitive to temperature', 'It makes k less sensitive to temperature', 'It has no effect on temperature dependence', 'It makes the reaction spontaneous'],
+    right: 0,
+    why: 'In k = A e^(−Ea/RT), a larger Ea gives a steeper dependence on T. A reaction with a high barrier speeds up a lot when warmed.',
   },
   {
     ask: 'Which photon carries the most energy per photon?',

@@ -465,8 +465,8 @@ export const LESSONS = [
           lines: [
             'Winter: sow plugs, start spring crops in the heated house',
             'Spring: finish and sell bedding plants, hanging baskets',
-            'Summer: start fall crops, such as mums',
-            'Fall: sell mums and pansies; start poinsettia stock',
+            'Summer: start fall crops, mums and poinsettia cuttings',
+            'Fall: sell mums and pansies; poinsettias color up',
             'Winter: sell poinsettias, then begin again',
           ],
         },
@@ -570,7 +570,7 @@ export const LESSONS = [
           ask: 'A bench is 4 ft by 20 ft. Pots will sit 8 inches apart, center to center. How many pots fit?',
           replies: ['120', '180', '320', '480'],
           right: 1,
-          why: 'Each pot takes 8 × 8 = 64 square inches. 144 ÷ 64 = 2.25 pots per ft². 80 ft² × 2.25 = 180. Dividing 80 by 8 inches in feet leaves out the square.',
+          why: 'Each pot takes 8 × 8 = 64 square inches. 144 ÷ 64 = 2.25 pots per ft². 80 ft² × 2.25 = 180. Forgetting to square the spacing gives far too many pots.',
         },
       },
       {
@@ -694,7 +694,7 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'A grower is comparing coverings for a heated house. Which has the lowest heat loss per square foot?',
-    replies: ['Single polyethylene, U about 1.2', 'Single glass, U about 1.1', 'Double-layer poly, U about 0.7', 'Bare hoop, U about 2'],
+    replies: ['Single polyethylene, U about 1.2', 'Single glass, U about 1.1', 'Double-layer poly, U about 0.7', 'A thicker single layer of poly, no air gap'],
     right: 2,
     why: 'Lower U means less heat lost. Double poly traps an insulating air layer, so 0.7 beats single glass or single poly.',
   },

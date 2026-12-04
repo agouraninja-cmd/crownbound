@@ -62,10 +62,10 @@ export const LESSONS = [
       { say: 'Notice what counts as current. Only the part of a loan due in the next twelve months. The rest of the mortgage sits in long-term.' },
       {
         check: {
-          ask: 'Land prices rise and Dale’s land is now worth $100,000 more. His debts have not changed. What happens to his net worth?',
+          ask: 'On Dale’s balance sheet, land is at market value. It rises $100,000 and his debts do not change. What happens to his net worth?',
           replies: ['Nothing, because he did not sell', 'It falls, because land taxes rise', 'It rises $100,000 and so does his cash', 'It rises $100,000, but no cash came in'],
           right: 3,
-          why: 'The balance sheet counts what the land is worth, so equity rises. But nothing was sold, so the bank balance is the same. That gap is why we need a second statement.',
+          why: 'A market-value balance sheet counts what the land is worth, so equity rises. But nothing was sold, so the bank balance is the same. That gap is why we need a second statement.',
         },
       },
       {
@@ -373,7 +373,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Farm credit comes from three main families.',
+        say: 'Farm credit comes from four main sources.',
         board: {
           title: 'Where farm credit comes from',
           lines: [
@@ -399,13 +399,13 @@ export const LESSONS = [
       },
       { say: 'The USDA’s Farm Service Agency lends too. Its direct loans are mainly for farmers who cannot get enough credit elsewhere on fair terms.' },
       {
-        say: 'FSA does two kinds of lending. The second is the one that surprises students.',
+        say: 'FSA does two main kinds of lending. The second is the one that surprises students.',
         board: {
           title: 'FSA loans',
           lines: [
             'Direct: FSA lends its own money and services the loan',
             'Guaranteed: a bank or Farm Credit lends; FSA backs it',
-            'Microloans: small amounts, simpler paperwork',
+            'Microloans: small direct loans, simpler paperwork',
             'Special help for beginning farmers and small farms',
             'Dollar limits are set by law and change: look them up',
           ],
@@ -469,7 +469,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One more habit. Compare loans by what they cost in all, not by the rate alone.',
+        say: 'One more habit. Compare total cost, not the rate alone. A lender may add an origination fee: a one-time charge, a percent of the loan.',
         board: {
           title: 'Compare total cost',
           lines: [
@@ -576,6 +576,7 @@ export const LESSONS = [
             'Leases may cap hours of use, with fees past the cap',
             'Repairs and who pays for them',
             'Can you buy it at the end, and at what price?',
+            'The model ignores when each dollar is paid',
           ],
         },
       },
@@ -627,10 +628,10 @@ export const LESSONS = [
       { say: 'The debt-to-asset ratio shows how exposed the balance sheet is. The coverage ratio shows whether cash flow can keep up with payments.' },
       {
         check: {
-          ask: 'A farm owns $2,000,000 in assets and owes $1,300,000. What is its debt-to-asset ratio, and how does it rate on the rule of thumb?',
-          replies: ['30%, strong', '45%, caution', '65%, strong', '65%, weak'],
+          ask: 'A farm owns $2,000,000 in assets and owes $1,500,000. What is its debt-to-asset ratio, and how does it rate on the rule of thumb?',
+          replies: ['25%, strong', '60%, caution', '75%, strong', '75%, weak'],
           right: 3,
-          why: '1,300,000 ÷ 2,000,000 = 0.65, or 65 percent. Over 60 percent is weak on the rule of thumb, meaning a bad year or a drop in land values can wipe out its equity quickly.',
+          why: '1,500,000 ÷ 2,000,000 = 0.75, or 75 percent. Over 60 percent is weak on the rule of thumb, meaning a bad year or a drop in land values can wipe out its equity quickly.',
         },
       },
       {
@@ -701,20 +702,20 @@ export const EXAM = [
   },
   {
     ask: 'A farmer is rich in land but out of cash in March. Which statement was built to spot that problem?',
-    replies: ['The balance sheet', 'A land appraisal', 'The cash flow plan', 'The net worth line'],
-    right: 2,
+    replies: ['The balance sheet', 'The cash flow plan', 'A land appraisal', 'The net worth line'],
+    right: 1,
     why: 'The cash flow plan shows cash in and out by month, so it shows when cash will run short. The balance sheet shows one day, and land value is not cash.',
   },
   {
     ask: 'A farmer borrows $80,000 at 6.5 percent for nine months. How much interest does she owe?',
-    replies: ['$5,200', '$520', '$3,900', '$4,333'],
-    right: 2,
+    replies: ['$5,200', '$520', '$4,333', '$3,900'],
+    right: 3,
     why: 'Interest = principal × rate × time: 80,000 × 0.065 × 0.75 = $3,900. $5,200 would be a full year.',
   },
   {
     ask: 'In the early years of a term loan, which is true of each payment?',
-    replies: ['It is mostly principal', 'It is half and half', 'It is all interest', 'It is mostly interest'],
-    right: 3,
+    replies: ['It is mostly principal', 'It is half and half', 'It is mostly interest', 'It is all interest'],
+    right: 2,
     why: 'Interest is the balance times the rate, and the balance is highest at the start. As the balance falls, more of each payment goes to principal.',
   },
   {
@@ -737,20 +738,20 @@ export const EXAM = [
   },
   {
     ask: 'A bank lends $200,000 under a 90 percent FSA guarantee. It loses $50,000 when the loan fails. How much does the guarantee cover?',
-    replies: ['$50,000', '$5,000', '$45,000', '$180,000'],
-    right: 2,
+    replies: ['$50,000', '$5,000', '$180,000', '$45,000'],
+    right: 3,
     why: 'The guarantee covers 90 percent of the loss: 0.90 × 50,000 = $45,000. The bank still bears $5,000.',
   },
   {
     ask: 'Lender A charges 6% on $100,000 for a year with a $1,500 fee. Lender B charges 6.5% with no fee. Which costs less?',
-    replies: ['A, because the rate is lower', 'They cost the same', 'B, by $1,000', 'B, by $500'],
-    right: 2,
+    replies: ['B, by $1,000', 'A, because the rate is lower', 'They cost the same', 'B, by $500'],
+    right: 0,
     why: 'A costs $6,000 + $1,500 = $7,500. B costs $6,500, so B is cheaper by $1,000. The fee outweighed the lower rate.',
   },
   {
-    ask: 'A farm owns $1,000,000 in assets and owes $700,000. By the usual rule of thumb, how is its debt-to-asset ratio rated?',
-    replies: ['Strong, under 30%', 'Caution, 30 to 60%', 'Weak, over 60%', 'It cannot be rated without income'],
-    right: 2,
-    why: '700,000 ÷ 1,000,000 = 70 percent, which is over 60 percent. Lenders see little room for a bad year.',
+    ask: 'A farm owns $1,000,000 in assets and owes $800,000. By the usual rule of thumb, how is its debt-to-asset ratio rated?',
+    replies: ['Strong, under 30%', 'Weak, over 60%', 'Caution, 30 to 60%', 'It cannot be rated without income'],
+    right: 1,
+    why: '800,000 ÷ 1,000,000 = 80 percent, which is over 60 percent. Lenders see little room for a bad year.',
   },
 ];

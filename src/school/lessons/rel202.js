@@ -73,7 +73,7 @@ export const LESSONS = [
       { say: 'A scholar’s caution: our knowledge of his life comes from the Qur’an, hadith, and biographies written a century or more after he lived.' },
       { say: 'Historians therefore disagree about details. Muslims, in turn, treat this early account as sacred history. We describe both and rule on neither.' },
       {
-        say: 'He left no clear plan. Who should lead? Abu Bakr, his close friend and father-in-law, was chosen as the first caliph, meaning “successor.”',
+        say: 'Who should lead now? Abu Bakr, his close friend and father-in-law, was chosen as the first caliph, meaning “successor.”',
         board: {
           title: 'Who leads after 632?',
           lines: [
@@ -119,7 +119,7 @@ export const LESSONS = [
               ask: 'If Ramadan begins on March 1 one year, when will it begin the next year, roughly?',
               replies: ['About March 12', 'About Feb 18', 'March 1 again'],
               right: 1,
-              why: 'The lunar year is about eleven days shorter than the solar year, so each month moves about eleven days earlier. It crosses every season in about 33 years.',
+              why: 'The lunar year is about eleven days shorter than the solar year, so each month moves about eleven days earlier. It goes all the way around the seasons in about 33 years.',
             },
           ],
           record: 'In your own words: why would a community count years from a move rather than from a birth?',
@@ -235,7 +235,7 @@ export const LESSONS = [
             {
               do: 'Open to the first page',
               ask: 'Which surah opens the book?',
-              replies: ['Al-Baqara, the longest', 'Al-Ikhlas, the shortest', 'Al-Fatiha, “The Opening”'],
+              replies: ['Al-Baqara, the longest', 'Al-Kawthar, the shortest', 'Al-Fatiha, “The Opening”'],
               right: 2,
               why: 'Al-Fatiha has seven verses and is recited in every cycle of the daily prayer. The longest surah, al-Baqara, comes second.',
             },
@@ -394,7 +394,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the beads',
-              see: 'The misbaha has 99 beads, in three groups of 33, with a marker after each group. Some are shorter, with 33 beads. Imani says it is not required: many people just count on their fingers.',
+              see: 'The misbaha has 99 beads, in three groups of 33, with a marker after each group. Shorter strings of 33 are common too. Imani says it is not required: many people just count on their fingers.',
             },
             {
               do: 'Learn the pattern',
@@ -437,12 +437,12 @@ export const LESSONS = [
           lines: [
             'Sharia: God’s way, in principle',
             'Fiqh: scholars’ rulings on how to follow it',
-            'Sources: Qur’an, sunnah, consensus, analogy',
+            'Classic Sunni sources: Qur’an, sunnah, consensus, analogy',
           ],
         },
       },
       { say: 'Four Sunni schools of law took shape in the 700s and 800s: Hanafi, Maliki, Shafi’i and Hanbali. Shia Muslims follow Ja’fari law. Each is respected.' },
-      { say: 'The schools agree on the pillars and differ on details. For most Muslims, “sharia” means personal practice. States apply it very differently.' },
+      { say: 'The schools agree on the pillars and differ on details, as scholars weighed sources differently. For most Muslims, “sharia” means personal practice.' },
       { say: 'Theology, called kalam, asks how God’s power fits human free will, and how far reason goes. Ash’ari and Maturidi schools shaped Sunni belief.' },
       {
         say: 'Sufism is the mystical side of Islam. Sufis seek closeness to God through remembrance, music, poetry and a teacher, in groups called orders.',
@@ -536,7 +536,7 @@ export const LESSONS = [
           ask: 'A coworker says, “Muslims are mostly Arabs.” What is the best response?',
           replies: ['That is right: most live in Arab countries', 'Only about a fifth are Arab; most live in South and Southeast Asia and Africa', 'Almost none are Arab', 'Muslims are found only in the Middle East'],
           right: 1,
-          why: 'Language and ethnicity are different from religion. Most Muslims are in Asia and Africa, and Indonesia has the largest population of any country.',
+          why: 'Language and ethnicity are different from religion. Most Muslims are in Asia and Africa, and Indonesia has long had the largest Muslim population.',
         },
       },
       {
@@ -550,7 +550,7 @@ export const LESSONS = [
               ask: 'Of these countries, which has the most Muslims?',
               replies: ['Saudi Arabia', 'Egypt', 'Indonesia', 'Turkey'],
               right: 2,
-              why: 'Indonesia has long had the most. Saudi Arabia has Mecca and Medina, but a much smaller population.',
+              why: 'Of these, Indonesia has far the most. Saudi Arabia has Mecca and Medina, but a much smaller population.',
             },
             {
               do: 'Look at West Africa',
@@ -579,12 +579,12 @@ export const LESSONS = [
           lines: [
             'Indonesia: Nahdlatul Ulama; Sunni law, local custom',
             'Senegal: Sufi orders, the Mouride pilgrimage to Touba',
-            'Turkey: a secular republic since 1923; most are Muslim',
+            'Turkey: founded a secular republic in 1923; most are Muslim',
             'U.S.: immigrants, converts, Black Muslim communities',
           ],
         },
       },
-      { say: 'Turkey has been a secular republic since 1923, though most people are Muslim. In Bosnia and Albania, Muslims have lived in Europe for centuries.' },
+      { say: 'Turkey was founded as a secular republic in 1923, though most people are Muslim. In Bosnia and Albania, Muslims have lived in Europe for centuries.' },
       { say: 'In China, Muslims number in the tens of millions, mostly Hui and Uyghur. About half of Nigerians are Muslim. Each place has its own story.' },
       {
         say: 'Another stereotype is that Muslims all dress, eat and sound alike. Dress, food and music change with place; the pillars do not.',
@@ -601,7 +601,7 @@ export const LESSONS = [
         },
       },
       { say: 'In any place Muslims differ: some are strictly observant, some less so. Reformers, Sufis and traditionalists argue among themselves.' },
-      { say: 'In the U.S., Muslim history goes back to enslaved Africans. Malcolm X’s 1965 hajj made the pilgrimage known to many Americans.' },
+      { say: 'In the U.S., Muslim history goes back to enslaved Africans. Malcolm X’s 1964 hajj made the pilgrimage known to many Americans.' },
       {
         check: {
           ask: 'You read an article that says, “Muslims believe X.” You know several Muslims who do not. What should you do?',
@@ -627,7 +627,7 @@ export const LESSONS = [
             'Pick three places from today: Indonesia, Senegal, the United States, Turkey, Bosnia, Nigeria. One sentence on each.',
             'Give each place one detail: Nahdlatul Ulama in Indonesia, the Mouride pilgrimage to Touba in Senegal, Black American Muslim communities in the U.S.',
           ],
-          solution: 'In Indonesia, the country with the most Muslims, the group Nahdlatul Ulama joins Islamic law with local custom. In Senegal, many Muslims belong to Sufi orders such as the Mourides, whose members make a great pilgrimage to Touba each year. In the United States, Muslims include immigrants, converts and Black American communities with roots going back generations.',
+          solution: 'In Indonesia, home to more Muslims than any Arab country, the group Nahdlatul Ulama joins Islamic law with local custom. In Senegal, many Muslims belong to Sufi orders such as the Mourides, whose members make a great pilgrimage to Touba each year. In the United States, Muslims include immigrants, converts and Black American communities with roots going back generations.',
           review: 'A good answer names three real places, gives one real detail for each, and does not generalize about all Muslims.',
           after: 'Three places, three details, no generalizing. That is how to speak accurately about a faith of two billion people.',
         },
@@ -668,8 +668,8 @@ export const EXAM = [
     why: 'The caliph Umar chose the Hijra as the starting point because it marked the founding of the community, not a personal milestone.',
   },
   {
-    ask: 'In 2026 Ramadan begins about Feb 18. About when will it begin in 2027?',
-    replies: ['About Feb 18 again', 'About Mar 1', 'About Feb 7', 'About Jan 1'],
+    ask: 'Ramadan begins on April 1 one year. About when will it begin the next year?',
+    replies: ['About April 1 again', 'About April 12', 'About March 21', 'About January 1'],
     right: 2,
     why: 'The Islamic year is about eleven days shorter than the solar year, so Ramadan moves about eleven days earlier each year.',
   },
@@ -710,10 +710,10 @@ export const EXAM = [
     why: 'The Hanafi, Maliki, Shafi’i and Hanbali schools each follow a recognized method. The pillars are common ground.',
   },
   {
-    ask: 'Which pairing is most accurate?',
-    replies: ['Most Muslims are Arab', 'Indonesia has the most Muslims of any country', 'Saudi Arabia has the most Muslims', 'Muslims live only in the Middle East'],
+    ask: 'Which statement is most accurate?',
+    replies: ['Most Muslims are Arab', 'Indonesia has far more Muslims than any Arab country', 'Saudi Arabia has the most Muslims of any country', 'Muslims live only in the Middle East'],
     right: 1,
-    why: 'Indonesia has long had the largest Muslim population. Arabs are only about a fifth of the world’s Muslims.',
+    why: 'Indonesia, in Southeast Asia, has more than twice as many Muslims as Egypt, the largest Arab country. Arabs are about a fifth of all Muslims.',
   },
   {
     ask: 'You are asked to write about “what Muslims think” about a topic. What is the best first step?',

@@ -16,7 +16,7 @@ export const LESSONS = [
     minutes: 13,
     goals: [
       'Link the type of atomic bond to a material’s properties',
-      'Name the three common metal crystal structures and count their atoms',
+      'Name the three common metal crystal structures and count the atoms in a cubic cell',
       'Work out a metal’s density from its unit cell',
     ],
     steps: [
@@ -130,15 +130,15 @@ export const LESSONS = [
             'Denominator: 4.724 × 10⁻²³ × 6.022 × 10²³ = 28.45. Then 254.2 / 28.45 = 8.94.',
           ],
           solution: 'a = 0.3615 nm = 3.615 × 10⁻⁸ cm. Vc = a³ = 4.724 × 10⁻²³ cm³. ρ = n A / (Vc N_A) = (4 × 63.55) / (4.724 × 10⁻²³ × 6.022 × 10²³) = 254.2 / 28.45 = 8.94 g/cm³.',
-          after: 'The handbook value is 8.96. A few atoms and some arithmetic got us within a quarter of a percent.',
+          after: 'The handbook value is 8.96. A few atoms and some arithmetic got us within 0.3 percent.',
         },
       },
       {
         check: {
-          ask: 'In an FCC metal, atoms touch along the face diagonal. Aluminum has R = 0.143 nm. What is its cell edge a = 4R / √2?',
-          replies: ['0.202 nm', '0.404 nm', '0.572 nm', '0.286 nm'],
+          ask: 'In an FCC crystal, along which line do neighboring atoms on a cube face touch each other?',
+          replies: ['Along the cell edge', 'Along the face diagonal', 'Along the body diagonal of the cube'],
           right: 1,
-          why: 'a = 4 × 0.143 / 1.414 = 0.404 nm. A common slip is a = 4R, which forgets that atoms touch across the face diagonal, not the cell edge.',
+          why: 'On an FCC face the corner atoms do not touch each other; each touches the face-center atom. So the four radii lie along the face diagonal, a√2 = 4R. A common slip is a = 4R.',
         },
       },
       {
@@ -146,14 +146,14 @@ export const LESSONS = [
           title: 'Cell edge of aluminum',
           prompt: 'Aluminum is FCC with atomic radius 0.143 nm. Find the cell edge a in nanometers using a = 4R / √2.',
           answer: 0.404,
-          tolerance: 0.003,
+          tolerance: 0.005,
           unit: 'nm',
           hints: [
             'On an FCC face the diagonal holds four radii: 4R = a√2.',
             'a = 4 × 0.143 / 1.4142 = 0.572 / 1.4142.',
           ],
           solution: 'The face diagonal is a√2 and holds 4 radii, so a = 4R / √2 = 4 × 0.143 / 1.4142 = 0.404 nm. The handbook gives 0.405 nm.',
-          after: 'Four tenths of a nanometer. A thin sheet of foil is some twenty-five thousand cells thick.',
+          after: 'Four tenths of a nanometer. Kitchen foil is tens of thousands of cells thick.',
         },
       },
       {
@@ -212,7 +212,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Here is a puzzle. Work out the force to slide one whole plane of atoms over another, and real metals give way at about a hundredth of it.',
+        say: 'Here is a puzzle. Work out the force to slide one whole plane of atoms over another, and real metals give way at a hundredth of it or less.',
         board: {
           title: 'ENGR 206 · Lesson 2: Why metals bend',
           lines: [
@@ -268,7 +268,7 @@ export const LESSONS = [
             '2. Solid solution: foreign atoms snag them (brass, steel)',
             '3. Strain hardening (cold work): they tangle up',
             '4. Precipitates: tiny hard particles in the way (Al alloys)',
-            'Each makes the metal stronger and less ductile',
+            'Most cost ductility; fine grains cost the least',
           ],
         },
       },
@@ -316,7 +316,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Bend the soft wire back and forth by hand',
-              see: 'It bends easily at first. After a few bends it grows stiffer and harder to bend at that spot. A few more and it cracks. That is work hardening in your fingers.',
+              see: 'It bends easily at first. After a few bends it grows stiffer and harder to bend at that spot. More bends and it cracks. That is work hardening in your fingers.',
             },
             {
               do: 'Pull the annealed wire',
@@ -372,17 +372,17 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write in your own words how each of the four strengthening methods blocks dislocations, and one cost they all share.',
-          example: 'Grain boundaries, foreign atoms, tangles and particles all get in the way, and all cost ductility.',
+          prompt: 'Write in your own words how each of the four strengthening methods blocks dislocations, and the cost most of them share.',
+          example: 'Grain boundaries, foreign atoms, tangles and particles all get in the way, and most cost ductility, fine grains the least.',
         },
       },
       { pause: PAUSE },
-      { say: 'Metals bend by moving dislocations. Strengthen them by blocking those dislocations, and pay for it in ductility.' },
+      { say: 'Metals bend by moving dislocations. Strengthen them by blocking those dislocations, and you usually pay in ductility.' },
     ],
     recap: [
       'Metals yield at a small fraction of the ideal strength because dislocations let atoms slip one row at a time.',
       'FCC has twelve slip systems and is very ductile. Ionic and covalent solids resist slip and are brittle.',
-      'Four ways to strengthen a metal: finer grains, solid solution, cold work and precipitates. All cost ductility.',
+      'Four ways to strengthen a metal: finer grains, solid solution, cold work and precipitates. Most cost ductility.',
       'Annealing reverses cold work by recrystallization. σy = σ₀ + k / √d, and %CW = (A₀ − A_d) / A₀ × 100.',
     ],
     words: [
@@ -468,7 +468,7 @@ export const LESSONS = [
             'Tie line: horizontal through your point, to the boundaries',
             'W_liquid = (C₀ − C_α) / (C_L − C_α)',
             'W_α = (C_L − C₀) / (C_L − C_α)',
-            'C₀: alloy composition; the far side is the numerator',
+            'On top: the arm opposite the phase you want',
             'The two fractions add to 1',
           ],
         },
@@ -508,11 +508,11 @@ export const LESSONS = [
           ask: 'A solder alloy melts at 183 °C, lower than either pure tin (232 °C) or pure lead (327 °C). The reason is that:',
           replies: ['It is a eutectic composition, where the liquid stays stable to the lowest temperature', 'Alloys always melt at the average of their metals', 'The tin burns off first'],
           right: 0,
-          why: 'Mixing lowers the freezing point, down to a minimum at the eutectic composition. An average would have been about 280 °C; the real minimum is much lower.',
+          why: 'Mixing lowers the freezing point, down to a minimum at the eutectic composition. A weighted average of the two melting points would be about 270 °C; the real minimum is much lower.',
         },
       },
       {
-        say: 'Now steel. The iron-carbon diagram has a point like the eutectic, at lower temperature, between solids. It is the eutectoid: 0.76 wt % C at 727 °C.',
+        say: 'Now steel. The iron-carbon diagram has a point like the eutectic, where one solid turns into two. It is the eutectoid: 0.76 wt % C at 727 °C.',
         board: {
           title: 'Iron and carbon',
           lines: [
@@ -538,7 +538,7 @@ export const LESSONS = [
             '(0.40 − 0.022) / (0.76 − 0.022) = 0.378 / 0.738.',
           ],
           solution: 'W_P = (C₀ − 0.022) / (0.76 − 0.022) = 0.378 / 0.738 = 0.512, so about 51 % pearlite and the rest ferrite. More carbon would mean more pearlite and a stronger, less ductile steel.',
-          after: 'Half pearlite, half soft ferrite: a tough, workable steel, the kind in a car’s body frame.',
+          after: 'Half pearlite, half soft ferrite: a tough, workable steel, the kind used for axles, shafts and bolts.',
         },
       },
       {
@@ -569,7 +569,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the carbon content and use of five steels',
-      how: 'Look up five steels on a free reference page, such as 1018, 1045, 1095, 304 stainless and A36. For each find the carbon content and one common use. Rank them from softest to hardest by carbon and explain in two sentences what a blacksmith’s quench and temper do to a knife made of 1095.',
+      how: 'Look up five steels on a free reference page, such as 1018, 1045, 1060, 1095 and A36. For each find the carbon content and one common use. Rank them from softest to hardest by carbon and explain in two sentences what a blacksmith’s quench and temper do to a knife made of 1095.',
       link: 'https://www.matweb.com',
     },
   },
@@ -644,7 +644,7 @@ export const LESSONS = [
               see: 'The ends are cup and cone: one end a hollow cup, the other a point, with a dull, fibrous surface. The bolt thinned, a neck formed, then it let go. This is ductile fracture.',
             },
             {
-              do: 'Examine the one cast from hard steel',
+              do: 'Examine the bolt made of very hard steel',
               ask: 'This one’s break is flat, bright and granular, with no neck. It broke:',
               replies: ['In a ductile way, after a lot of stretching', 'In a brittle way, with little warning', 'Only because it was heated'],
               right: 1,
@@ -663,12 +663,12 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: how would you tell a fatigue failure from an overload failure by looking at the break?',
-          after: 'Fatigue brings down more machines than any single overload. Engineers look for it before they look for anything else.',
+          after: 'Fatigue is behind a large share of failures in service. Engineers always check for it.',
         },
       },
-      { say: 'A paper clip bent back and forth shows it. One bend does nothing. A few dozen cycles and the same wire breaks, with no single load that large.' },
+      { say: 'A paper clip shows it. One bend does nothing. A few bends back and forth and the same wire breaks, though no single bend was that large.' },
       {
-        say: 'Fatigue is failure under repeated loading, even far below yield. Steel has an endurance limit, a stress it can cycle forever. Aluminum has none.',
+        say: 'Fatigue is failure under repeated loading, far below yield. Many steels have an endurance limit, a stress they can cycle forever. Aluminum has none.',
         board: {
           title: 'Failure modes',
           lines: [
@@ -740,7 +740,7 @@ export const LESSONS = [
             '139.2 / 1.6 is a little under 90.',
           ],
           solution: 'E / ρ = 139.2 / 1.6 = 87 GPa per g/cm³. That is more than three times the 26 of steel and aluminum, which is why airliners and race cars use carbon fiber despite its cost.',
-          after: 'Three and a half times as stiff per kilogram. That is the reason for the price.',
+          after: 'Over three times as stiff per kilogram, along the fibers. That is the reason for the price.',
         },
       },
       {

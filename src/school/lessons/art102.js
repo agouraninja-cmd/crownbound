@@ -267,7 +267,7 @@ export const LESSONS = [
             'The first line is at 6 inches. The second line is at 2 × 6.',
           ],
           solution: 'The width splits into 18 ÷ 3 = 6-inch columns. The vertical lines sit at 6 and 12 inches from the left edge. The right-hand one is at 12 inches. (The horizontal lines are at 8 and 16 inches down the 24-inch height.)',
-          after: 'Cameras and phones show this grid for a reason. It is a quick way to avoid dead-center placement.',
+          after: 'Most cameras and phones can show this grid for a reason. It is a quick way to avoid dead-center placement.',
         },
       },
       { say: 'Why does it work? A subject dead in the center is stable, but static. Off center, the empty space gives the eye something to do.' },
@@ -404,7 +404,7 @@ export const LESSONS = [
             'Complementary: opposites (blue+orange, red+green, yellow+violet)',
             'Analogous: neighbors (yellow, yellow-green, green)',
             'Triadic: three evenly spaced (red, yellow, blue)',
-            'Complements give the strongest contrast',
+            'Complements give the strongest contrast of hue',
           ],
         },
       },
@@ -474,7 +474,7 @@ export const LESSONS = [
       { say: 'Screens work differently. A screen starts dark and adds light. Red, green and blue light together make white, the opposite of paint.' },
       { say: 'Screens have their own wheel, too: there, red’s opposite is cyan, not green. The complements in this lesson belong to the painter’s wheel.' },
       {
-        say: 'So digital colors are three numbers from 0 to 255: how much red, green and blue light. Web pages write them as six-digit hex codes.',
+        say: 'On a screen, a color is usually three numbers from 0 to 255: how much red, green and blue light. Web pages write them as six-digit hex codes.',
         board: {
           title: 'Light versus paint',
           lines: [
@@ -485,6 +485,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Hex is base 16. Its digits run 0 to 9, then A to F for ten to fifteen. In a pair, the first digit counts sixteens: FF is 15 × 16 + 15 = 255.' },
       {
         solve: {
           title: 'Reading a hex code',
@@ -496,7 +497,7 @@ export const LESSONS = [
             'The middle pair is 80 in base 16: 8 × 16 + 0 = ?',
           ],
           solution: 'FF 80 00 means red 255, green 128, blue 0. In base 16, 80 = 8 × 16 + 0 = 128. Full red plus half green makes an orange.',
-          after: 'Now you can read any hex code. You can now read the color of any web page.',
+          after: 'Now you can read any hex code you meet in a web page’s style sheet or a design app’s color picker.',
         },
       },
       {
@@ -684,11 +685,11 @@ export const LESSONS = [
           prompt: 'Write the words for a school bake sale poster. Put the headline (six words or fewer) alone on the first line. Then give the day, the time and the place, each on its own line.',
           starter: 'Come to our bake sale at some point somewhere.',
           tests: [
-            { name: 'A headline of six words or fewer on its own first line', uses: '^(?:\\S+[ \\t]+){0,5}\\S+\\n' },
+            { name: 'A headline of six words or fewer on its own first line', uses: '^\\s*(?:\\S+[ \\t]+){0,5}\\S+[ \\t]*\\n' },
             { name: 'A day of the week', uses: '\\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b', flags: 'i' },
-            { name: 'A time, such as 10 AM', uses: '\\b\\d{1,2}(?::\\d\\d)?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)', flags: 'i' },
-            { name: 'A place', uses: '\\b(?:room|hall|library|gym|gymnasium|cafeteria|lawn|quad|field|church|auditorium|plaza|garden|steps|entrance|yard|lot|center|centre|building|commons|street|avenue|park|courtyard)\\b', flags: 'i' },
-            { name: 'Short: 12 to 40 words', words: [12, 40] },
+            { name: 'A time, such as 10 AM', uses: '\\b(?:\\d{1,2}(?::\\d\\d)?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)|noon\\b)', flags: 'i' },
+            { name: 'A place, below the headline', uses: '\\n[^\\n]*\\b(?:room|classroom|hall|library|gym|gymnasium|cafeteria|cafe|lobby|lounge|office|lawn|quad|field|stadium|track|church|auditorium|plaza|square|garden|steps|entrance|porch|yard|driveway|lot|center|centre|building|commons|campus|school|store|market|street|st|avenue|ave|road|rd|lane|drive|boulevard|blvd|park|courtyard|pavilion|corner)\\b', flags: 'i' },
+            { name: 'Short: 40 words or fewer', words: [null, 40] },
           ],
           hints: [
             'Make the first line short and catchy: for example, the name of the event.',
@@ -702,7 +703,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: write the four steps of making a poster, in order.',
-          example: 'Message first, then thumbnails, then hierarchy and type and color, then test with a squint and a stranger, then revise.',
+          example: 'Message first, then thumbnails, then hierarchy and type and color, then test it with a squint and a stranger and revise.',
         },
       },
       { pause: PAUSE },
@@ -742,7 +743,7 @@ export const EXAM = [
     why: 'You cannot feel bark on smooth paper, so the texture is only seen: visual texture. Actual texture is one you could touch.',
   },
   {
-    ask: 'A left half of a page shows one huge pale shape. The right shows one small, very dark, jagged shape. How might a designer describe the balance?',
+    ask: 'The left half of a page shows one huge pale shape. The right shows one small, very dark, jagged shape, and the two sides feel equally heavy. How would a designer describe the balance?',
     replies: [
       'Symmetrical, because there are two shapes',
       'Radial, because they are opposite',
@@ -789,7 +790,7 @@ export const EXAM = [
       'Violet and yellow',
     ],
     right: 2,
-    why: 'Analogous colors sit next to each other on the wheel. Red, blue and yellow are a triad, and blue and orange and violet and yellow are complementary pairs.',
+    why: 'Analogous colors sit next to each other on the wheel. Red, blue and yellow are a triad; blue and orange, and violet and yellow, are complementary pairs.',
   },
   {
     ask: 'A website’s color is `#00FF00`, in order red, green, blue. Which light is at full strength?',

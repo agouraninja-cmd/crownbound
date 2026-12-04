@@ -132,7 +132,7 @@ export const LESSONS = [
               ask: 'The judge writes: "Eighteen months of treatment and job training in place of prison." Which purpose?',
               replies: ['Retribution', 'General deterrence', 'Incapacitation', 'Rehabilitation'],
               right: 3,
-              why: 'Treatment and training aim to change the person so he does not return. That is rehabilitation, bet on forward-looking change.',
+              why: 'Treatment and training aim to change the person so he does not return. That is rehabilitation, a bet on forward-looking change.',
             },
             {
               do: 'Weigh the sheets',
@@ -472,7 +472,7 @@ export const LESSONS = [
                 'Nothing, since drug testing is only advisory',
               ],
               right: 0,
-              why: 'Using a drug breaks a condition but is not a new offense. Many systems use graduated responses, matching the reaction to the violation and the person\'s needs.',
+              why: 'Drug use breaks a condition and is usually handled as a technical violation, not a new charge. Many systems use graduated responses, matching the reaction to the violation and the person\'s needs.',
             },
             {
               do: 'Two missed meetings',
@@ -612,7 +612,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One large federal study followed state prisoners released in 2005. About two in three were rearrested in three years; over eight in ten in nine.' },
+      { say: 'A national study followed state prisoners released in 2005. About two in three were rearrested within three years, and over eight in ten within nine.' },
       { say: 'Do not read that as career criminals. Many arrests were for lesser offenses, and a small group accounts for a large share of them.' },
       {
         check: {
@@ -768,7 +768,7 @@ export const LESSONS = [
       { term: 'risk principle', means: 'match the intensity of services to a person\'s risk of reoffending' },
       { term: 'responsivity', means: 'delivering a program in a way that fits the person' },
       { term: 'cognitive behavioral', means: 'treatment that changes thinking and habits to change behavior' },
-      { term: 'reentry', means: 'a person\'s return to the community after custody' },
+      { term: 'reincarceration', means: 'being sent back to prison or jail after release' },
     ],
     homework: {
       deed: 'Look up one corrections program on CrimeSolutions.gov',
@@ -797,10 +797,15 @@ export const EXAM = [
     why: 'Certainty of being caught deters more than severity. A heavier penalty that few expect to face adds little.',
   },
   {
-    ask: 'A county jail books 3,650 people a year, and the average stay is 10 days. About how many are held on an average day?',
-    replies: ['10', '36', '365', '100'],
+    ask: 'Under the risk principle, which people should get the most intensive services?',
+    replies: [
+      'Those with the shortest sentences',
+      'Those least likely to reoffend, to keep them out of trouble',
+      'Everyone equally, to be fair',
+      'Those most likely to reoffend',
+    ],
     right: 3,
-    why: 'Average daily population = admissions × average stay ÷ 365. 3,650 × 10 ÷ 365 = 100 people.',
+    why: 'The risk principle puts the most effort on people at highest risk of reoffending. Heavy services for low-risk people waste money and can make outcomes worse.',
   },
   {
     ask: 'Which description fits a jail?',

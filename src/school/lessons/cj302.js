@@ -76,6 +76,19 @@ export const LESSONS = [
         },
       },
       {
+        check: {
+          ask: 'Officers enter a home to help a badly hurt person. After the victim is taken away, may they search every room for days without a warrant?',
+          replies: [
+            'Yes, a serious crime scene needs no warrant',
+            'No: once the emergency is over, they need a warrant, consent or another legal exception',
+            'Yes, if the victim was a relative of the owner',
+            'Yes, as long as they wear gloves',
+          ],
+          right: 1,
+          why: 'The emergency lets them enter and give aid, not keep searching. Mincey v. Arizona rejected a general murder-scene exception to the warrant rule.',
+        },
+      },
+      {
         say: 'Record the scene three ways. Notes in writing, photographs, and a sketch. Photographs come before anything moves, and always in the same order.',
         board: {
           title: 'Recording the scene',
@@ -89,12 +102,12 @@ export const LESSONS = [
       },
       { say: 'A scale is just a ruler placed beside the item, on the same plane. It lets anyone measure the object from the photograph later.' },
       {
-        say: 'A sketch shows where things are. Measure from fixed points, like two walls, and note a north arrow. Two distances fix any spot: triangulation.',
+        say: 'A sketch shows where things are. Measure from fixed points, like two walls, and note a north arrow. Two measurements fix any spot in the room.',
         board: {
           title: 'The sketch',
           lines: [
             'Pick fixed points: two walls, a corner',
-            'Measure the object from each',
+            'Measure the object from each, with a tape',
             'Note a north arrow and a legend',
             'A tidy scale drawing is made later',
           ],
@@ -130,7 +143,7 @@ export const LESSONS = [
               replies: [
                 'Pick up the lamp to check for prints',
                 'Overall photographs from the doorway, before touching anything',
-                'Right-side up the chair so it is tidy',
+                'Set the chair upright so it is tidy',
               ],
               right: 1,
               why: 'Photograph the scene as found, wide first. Anything touched before it is recorded cannot be shown as it was.',
@@ -148,7 +161,7 @@ export const LESSONS = [
             },
             {
               do: 'Spot the problem',
-              ask: 'A rookie stands the tipped chair back up "to look underneath." What went wrong?',
+              ask: 'Before any photos, a rookie stands the tipped chair up "to look underneath." What went wrong?',
               replies: [
                 'Nothing; he can just tell people',
                 'Nothing; the chair was in the way',
@@ -165,7 +178,7 @@ export const LESSONS = [
       { say: 'Back at the demonstration table, let me show you how a sketch fixes a point. You will measure from two walls, then work out one more distance.' },
       {
         solve: {
-          title: 'Triangulating a cartridge case',
+          title: 'Locating a cartridge case',
           prompt: 'A cartridge case lies 6 feet from the west wall and 8 feet from the south wall. The walls meet at a right angle. How far is the case from the southwest corner, in a straight line?',
           answer: 10,
           tolerance: 0.1,
@@ -199,7 +212,7 @@ export const LESSONS = [
       { term: 'scene log', means: 'the written list of everyone who enters and leaves a scene' },
       { term: 'Locard\'s principle', means: 'every contact between two things leaves a trace' },
       { term: 'contamination', means: 'adding or removing material so evidence no longer shows what it did' },
-      { term: 'triangulation', means: 'fixing a point by measuring its distance from two fixed points' },
+      { term: 'fixed point', means: 'a lasting landmark, such as a wall corner, that measurements are taken from' },
       { term: 'exigent circumstances', means: 'an emergency that lets police act without a warrant' },
     ],
     homework: {
@@ -247,7 +260,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why paper, not plastic, for damp items? Plastic traps moisture, and moisture grows mold and breaks down DNA. Paper lets the item breathe.' },
-      { say: 'Package each item separately, so nothing can rub off onto something else. Then seal it and sign across the seal.' },
+      { say: 'Package each item separately so nothing rubs off onto another. That is cross-contamination. Then seal it and sign across the seal.' },
       {
         say: 'Each package carries a label, so anyone can know what is inside, where it came from and who took it.',
         board: {
@@ -458,7 +471,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the cards',
-              see: 'Cards with inked prints and a loupe. A loop has ridges entering and leaving the same side, with one triangular spot called a delta. A whorl circles and has two deltas. An arch has none.',
+              see: 'Cards with inked prints and a loupe. A loop has ridges entering and leaving the same side, with one triangular spot called a delta. A whorl circles and usually has two deltas. An arch has none.',
             },
             {
               do: 'Sort the first card',
@@ -545,7 +558,7 @@ export const LESSONS = [
           lines: [
             'Presumptive: quick, may be wrong, says "maybe"',
             'Confirmatory: lab, says "yes" or "no"',
-            'Never charge or convict on a presumptive alone',
+            'A presumptive result alone is not proof in court',
           ],
         },
       },
@@ -743,10 +756,10 @@ export const LESSONS = [
           starter: '',
           tests: [
             { name: '40 to 90 words', words: [40, 90] },
-            { name: 'Introduces you: "I\'m" or "my name"', uses: 'i\'m|i am|my name', flags: 'i' },
+            { name: 'Introduces you: "I\'m" or "my name"', uses: 'i[\'’]m|i am|my name', flags: 'i' },
             { name: 'Explains the reason for the interview', uses: 'because|reason|trying to|helping|help us', flags: 'i' },
             { name: 'Asks an open question: tell me, describe or walk me through', uses: 'tell me|describe|walk me through|in your own words', flags: 'i' },
-            { name: 'No leading phrases like "didn\'t you" or "wasn\'t it"', lacks: 'didn\'t you|wasn\'t it|wasn\'t he|isn\'t it true|right\\?', flags: 'i' },
+            { name: 'No leading phrases like "didn\'t you" or "wasn\'t it"', lacks: 'didn[\'’]t you|wasn[\'’]t it|wasn[\'’]t he|isn[\'’]t it true|right\\?', flags: 'i' },
           ],
           hints: [
             'Say who you are and why you are there, in a friendly way.',
@@ -829,8 +842,8 @@ export const EXAM = [
   },
   {
     ask: 'Why does the first officer keep the perimeter wide and the scene log strict?',
-    replies: ['Because each person entering can add or remove traces', 'To slow the investigation down', 'To keep reporters away only', 'To please the defense lawyer'],
-    right: 0,
+    replies: ['To slow the investigation down', 'To keep reporters away only', 'To please the defense lawyer', 'Because each person entering can add or remove traces'],
+    right: 3,
     why: 'Locard\'s principle says every contact leaves a trace. A wide perimeter and a log limit contamination and record who was there.',
   },
   {
@@ -893,11 +906,11 @@ export const EXAM = [
     ask: 'A man is held in a locked room and told he cannot leave. An officer begins to question him about a crime. What must happen first?',
     replies: [
       'Nothing is required',
-      'The Miranda warnings must be given',
       'He must be taken before a grand jury',
       'A DNA sample must be taken',
+      'The Miranda warnings must be given',
     ],
-    right: 1,
+    right: 3,
     why: 'Custody plus interrogation requires the Miranda warnings before questioning begins.',
   },
   {

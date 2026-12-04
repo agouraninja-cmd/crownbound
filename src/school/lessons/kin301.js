@@ -68,8 +68,8 @@ export const LESSONS = [
           lines: [
             'Any symptom: medical clearance before exercising',
             'Not active + known disease: clearance first, then start light',
-            'Active + known disease, no symptoms: carry on light to',
-            'moderate; ask the provider before vigorous work',
+            'Active + known disease, no symptoms: carry on at moderate;',
+            '   clearance first before any vigorous work',
             'No known disease, no symptoms: go ahead; build up gradually',
           ],
         },
@@ -98,8 +98,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In the U.S., the 2017 categories: normal is under 120/80. Elevated is 120–129 and under 80. Stage 1 is 130–139 or 80–89. Stage 2 is 140 or 90 and up.' },
-      { say: 'A reading above 180 or 120 is a crisis range and needs urgent care. One session never makes a diagnosis. A clinician confirms with readings over time.' },
+      { say: 'U.S. categories (2017, kept in 2025): normal is under 120/80. Elevated, 120–129 and under 80. Stage 1, 130–139 or 80–89. Stage 2, 140 or 90 and up.' },
+      { say: 'Above 180 or 120 is a crisis range: no exercise, and get medical help at once. One session never makes a diagnosis. A clinician confirms over time.' },
       {
         check: {
           ask: 'Sam, 30, has not exercised in years. No known disease, no symptoms. He wants to start walking and light lifting. What does the screen say?',
@@ -297,7 +297,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what might make a client\'s walk test result unfair on a given day?',
-          after: 'A field test costs a mile of track. Built on adults 30 to 69, it fits them best. Do it the same way each time and the trend is trustworthy.',
+          after: 'A field test needs only a measured mile. Built on adults 30 to 69, it fits them best. Do it the same way each time and the trend is trustworthy.',
         },
       },
       {
@@ -363,7 +363,7 @@ export const LESSONS = [
             },
             {
               do: 'Measure all three sites',
-              see: 'Kofi\'s chest is 10 mm, abdomen 20 mm and thigh 15 mm, always on his right side. You repeat each site and take the middle value if it differs by more than 2 mm.',
+              see: 'Kofi\'s chest is 10 mm, abdomen 20 mm and thigh 15 mm, always on his right side. You measure each site twice and average; if the two differ by more than 2 mm, you measure again.',
             },
             {
               do: 'Read the sum and the density',
@@ -512,12 +512,12 @@ export const LESSONS = [
         },
       },
       {
-        say: 'When a max is not safe, estimate it. Have the client lift a lighter weight for several reps, up to about 10, and use a formula. Brzycki is one.',
+        say: 'When a max is not safe, estimate it. The client lifts a lighter weight for as many good reps as possible, up to 10. Then use a formula: Brzycki.',
         board: {
           title: 'Estimating a 1RM',
           lines: [
             'Brzycki: 1RM = weight × 36 ÷ (37 − reps)',
-            'Best with 10 reps or fewer',
+            'Reps = the most done with good form; best at 10 or fewer',
             'Example: 100 lb for 5 reps = 100 × 36 ÷ 32 = 112.5 lb',
             'Relative strength = 1RM ÷ body weight',
           ],
@@ -526,7 +526,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Estimate a 1RM',
-          prompt: 'A client does 185 pounds for 5 reps on the squat. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM, in pounds?',
+          prompt: 'A client squats 185 pounds for 5 reps, the most she can do with good form. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM, in pounds?',
           answer: 208.1,
           tolerance: 0.5,
           unit: 'lb',
@@ -580,7 +580,7 @@ export const LESSONS = [
         board: {
           title: 'Flexibility tests',
           lines: [
-            'Sit-and-reach: hamstrings and low back (one joint area)',
+            'Sit-and-reach: mainly the hamstrings (one region only)',
             'Goniometer: a protractor for joint angles, in degrees',
             'Fulcrum on the joint; one arm along each bone',
             'Warm up first; test the same way each time',
@@ -614,7 +614,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate a 1RM and a push-up count, safely',
-      how: 'Pick one lift you already do, such as a goblet squat or bench press, and have a spotter or partner stand by. Do a set of 5 clean reps at a challenging weight, then use Brzycki (weight × 36 ÷ (37 − reps)) to estimate the 1RM. Also count how many good push-ups you can do. Write down the numbers and the date. Retest in 6 to 8 weeks.',
+      how: 'Pick one lift you already do, such as a goblet squat or bench press, and have a spotter or partner stand by. Choose a weight you can lift about 5 times with good form but not a sixth, do that set, then use Brzycki (weight × 36 ÷ (37 − reps)) to estimate the 1RM. Also count how many good push-ups you can do. Write down the numbers and the date. Retest in 6 to 8 weeks.',
     },
   },
 
@@ -649,7 +649,8 @@ export const LESSONS = [
             'Overload: ask for a little more than the body does now',
             'Progression: raise it gradually, not suddenly',
             'Specificity: the body adapts to what you do',
-            'Individuality and reversibility: stop and you lose it',
+            'Individuality: people respond differently',
+            'Reversibility: stop training and you lose it',
           ],
         },
       },
@@ -669,7 +670,7 @@ export const LESSONS = [
       },
       { say: 'For aerobic work, ACSM recommends at least 150 minutes a week of moderate effort, or 75 of vigorous, or a mix. Spread across 3 to 5 days.' },
       {
-        say: 'Intensity can be set from heart rate. The best method uses the heart rate reserve, or HRR, the room between rest and max. This is the Karvonen method.',
+        say: 'Intensity can be set from heart rate. ACSM prefers the heart rate reserve, or HRR, the room between rest and max. This is the Karvonen method.',
         board: {
           title: 'Target heart rate: heart rate reserve',
           lines: [
@@ -788,7 +789,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'A program rests on overload, progression, specificity and individuality. FITT-VP says what to write down.',
+      'A program rests on overload, progression, specificity, individuality and reversibility. FITT-VP says what to write down.',
       'Aerobic target: at least 150 minutes a week of moderate effort. Target heart rate = resting + % × (HRmax − resting).',
       'Novice strength: each muscle group 2–3 days a week, 2–4 sets of 8–12 reps at about 60–70% of 1RM, with 48 hours between.',
       'Progress gradually, use the two-for-two rule for loads, and retest every 4 to 8 weeks.',
@@ -847,7 +848,7 @@ export const EXAM = [
     why: '495 ÷ 1.04 = 475.96, and 475.96 − 450 = 25.96. The answer is about 26 percent. Lower density means more fat.',
   },
   {
-    ask: 'A client does 135 pounds for 6 reps. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM?',
+    ask: 'A client\'s best set is 135 pounds for 6 reps, the most he can do with good form. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM?',
     replies: ['145 lb', '162 lb', '180 lb', '156.8 lb'],
     right: 3,
     why: '37 − 6 = 31. 135 × 36 = 4,860. 4,860 ÷ 31 = 156.8 pounds. It is an estimate, and it works best with 10 reps or fewer.',

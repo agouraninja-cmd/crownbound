@@ -77,7 +77,7 @@ export const LESSONS = [
             'OUTCOME: finish top three in the conference',
             'PERFORMANCE: first serves in at 65% or better',
             'PROCESS: everyone hits 10 minutes of serves each day',
-            'Outcome = results you do not control',
+            'Outcome = results you do not fully control',
             'Process = actions you fully control',
           ],
         },
@@ -140,7 +140,7 @@ export const LESSONS = [
         code: {
           title: 'Your philosophy in one paragraph',
           kind: 'write',
-          prompt: 'Write your coaching philosophy for a real team in 3 to 6 sentences: what you value, what you will do about playing time because of it, and one process goal.',
+          prompt: 'Write your coaching philosophy for a real team in 4 to 6 sentences: what you value, what you will do about playing time because of it, and one process goal.',
           starter: 'I want to win.',
           tests: [
             { name: 'About 50 to 140 words', words: [50, 140] },
@@ -163,7 +163,7 @@ export const LESSONS = [
     recap: [
       'A coach teaches, organizes, protects and leads. Trust comes from the last two.',
       'A philosophy is values plus behaviors. Playing time under pressure shows what yours really is.',
-      'Outcome goals are results you do not control. Performance goals are measured numbers. Process goals are daily actions.',
+      'Outcome goals are results you do not fully control. Performance goals are measured numbers. Process goals are daily actions.',
       'Build from the bottom: process goals run the week, and players should help write them.',
     ],
     words: [
@@ -225,7 +225,7 @@ export const LESSONS = [
           why: 'It says what to do, it is specific, and it gives a short reason. The others only criticize, blame effort or pile on ideas.',
         },
       },
-      { say: 'Your body speaks too. Get down to their level, face them, relax your arms, and put the sun at your back so their eyes are not squinting.' },
+      { say: 'Your body speaks too. Get down to their level, face them, relax your arms, and turn the group so the sun is behind them, not in their eyes.' },
       {
         say: 'Communication runs both ways. The best coaches ask more than they tell.',
         board: {
@@ -297,7 +297,7 @@ export const LESSONS = [
               ask: 'Which version should Jasper send?',
               replies: ['“Practice moved. Be there.”', '“Practice is now Thu 5/9, 5:30–7 PM, Oak Park Field 2. Bring water. Questions: text me.”', '“Hey all, check the site later.”'],
               right: 1,
-              why: 'It answers what, when, where and bring, and tells them how to reach him. The first two leave parents guessing and send them to text him one by one.',
+              why: 'It answers what, when, where and bring, and tells them how to reach him. The other two leave parents guessing and send them to text him one by one.',
             },
             {
               do: 'Check the tone',
@@ -441,7 +441,7 @@ export const LESSONS = [
             '   Instead: loss of a privilege, a talk, a role change',
             'Comments on bodies or weight: never',
             '   Talk about skills, strength, effort, health habits',
-            'Never single out one athlete in front of the team',
+            'Correct one athlete in private, not in front of the team',
           ],
         },
       },
@@ -479,7 +479,7 @@ export const LESSONS = [
             },
             {
               do: 'Turn over card five',
-              ask: 'A player says a teammate’s coach “hugs her in his car.” What is your first step?',
+              ask: 'A player tells you a coach from another team gives her rides and “hugs her in his car.” What is your first step?',
               replies: ['Ask the other coach about it quietly', 'Listen, write down her words, and take it to the safety contact', 'Tell the team to stay away from him'],
               right: 1,
               why: 'You do not investigate or confront. You listen, note her words, and report to the person responsible for safety. Some reports are required by law. COACH 302 covers it.',
@@ -607,7 +607,7 @@ export const LESSONS = [
         board: {
           title: 'A backwards plan (8 game weeks)',
           lines: [
-            'Final game: week 8 (playoffs follow)',
+            'Last game: week 8 (playoffs follow)',
             'Weeks 6–8: sharpen, rest, finals plan',
             'Weeks 3–5: tactics and game-like practice',
             'Weeks 1–2: fundamentals and the team rules',

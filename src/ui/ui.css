@@ -1940,6 +1940,29 @@ body.opening #hud { opacity: 0; }
 body.talking #toasts, body.called #toasts { bottom: auto; top: 86px; flex-direction: column; }
 body.talking #caption, body.called #caption { display: none; }
 
+/* the Great Theater: what is said on the stage, written under the scene while he is in the house */
+#stage-caption {
+  position: fixed;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  z-index: 11; /* over the HUD, under the panels */
+  max-width: min(880px, 92vw);
+  padding: 8px 18px 10px;
+  border-radius: 6px;
+  background: rgba(24, 16, 10, 0.72);
+  color: #f6ecd2;
+  font-size: clamp(17px, 2vw, 23px);
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+#stage-caption b { color: #e9c36a; margin-right: 0.5em; font-weight: normal; font-variant: small-caps; letter-spacing: 0.04em; }
+#stage-caption .stage-sung { font-style: italic; }
+#stage-caption .stage-note { display: block; font-size: 0.7em; font-style: italic; opacity: 0.75; }
+body.talking #stage-caption { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   #talk, #talk .talk-more, #talk .talk-ask input.wanted { animation: none; }
 }

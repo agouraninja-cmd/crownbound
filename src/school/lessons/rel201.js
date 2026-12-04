@@ -282,6 +282,7 @@ export const LESSONS = [
         },
       },
       { say: 'We have no original of any biblical book. Everything is a copy of a copy, made by hand, and scholars compare copies to catch slips.' },
+      { say: 'Translation came too. Jerome made the Latin Vulgate about 400. The King James Version of 1611 shaped English, and many versions have followed.' },
       { say: 'In 1947 shepherds found the Dead Sea Scrolls in caves near Qumran. About 2,000 years old, they hold parts of nearly every book.' },
       {
         check: {
@@ -320,7 +321,7 @@ export const LESSONS = [
       { term: 'canon', means: 'the official list of books a community accepts as scripture' },
       { term: 'Septuagint', means: 'the Greek translation of the Hebrew scriptures, from the 200s BCE' },
       { term: 'doublet', means: 'the same event told twice, in different ways' },
-      { term: 'exile', means: 'the removal of Judah’s leaders to Babylon after 586 BCE' },
+      { term: 'exile', means: 'the removal of many of Judah’s people to Babylon, 597 and 586 BCE' },
       { term: 'Dead Sea Scrolls', means: 'ancient manuscripts found near Qumran, from 1947' },
     ],
     homework: {
@@ -372,13 +373,13 @@ export const LESSONS = [
           title: 'The Synoptic question',
           lines: [
             'Mark: the shortest, probably first',
-            'Matthew and Luke: use Mark’s story, nearly word for word',
+            'Matthew and Luke: reuse much of Mark, often word for word',
             'Q: sayings Matthew and Luke share that Mark lacks',
             'John: its own style and its own scenes',
           ],
         },
       },
-      { say: 'Most scholars think Mark came first and Matthew and Luke used it. They also share sayings not in Mark, which scholars call Q, for “source.”' },
+      { say: 'Most scholars think Mark came first and Matthew and Luke used it. They also share sayings not in Mark, called Q, from German Quelle, “source.”' },
       {
         check: {
           ask: 'Matthew and Luke both repeat many passages from Mark. What do most scholars conclude?',
@@ -400,7 +401,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Paul was a Jew and a Pharisee who joined the movement and travelled the empire. Seven letters, such as Romans and Galatians, are undisputed.' },
+      { say: 'Paul was a Jew and a Pharisee who joined the movement and traveled the empire. Seven letters, such as Romans and Galatians, are undisputed.' },
       { say: 'Acts, Luke’s sequel, tells how the movement spread from Jerusalem. It says the believers were first called “Christians” in Antioch.' },
       {
         lab: {
@@ -410,7 +411,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read Mark 15:34',
-              see: 'Mark has Jesus cry out in Aramaic, “My God, my God, why have you forsaken me?” It is a line from Psalm 22. The Gospel ends its account in silence soon after.',
+              see: 'Mark has Jesus cry out in Aramaic, “My God, my God, why have you forsaken me?” It is a line from Psalm 22. It is the only saying Mark gives from the cross; Jesus then cries out again and dies.',
             },
             {
               do: 'Read Matthew 27:46',
@@ -493,7 +494,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson: how to read the book as a historian. Today we put three ways of reading side by side. Each asks a different question of the same page.',
+        say: 'So far we have read the Bible as a historian would. Today we set three ways of reading side by side, each asking a different question.',
         board: {
           title: 'REL 201 · Lesson 4: Three ways to read',
           lines: [
@@ -583,7 +584,7 @@ export const LESSONS = [
             },
             {
               do: 'Date the poem',
-              see: 'Babylon destroyed Jerusalem in 586 BCE. This psalm was written in exile or soon after, by people who had just watched their city burn and their children taken.',
+              see: 'Babylon destroyed Jerusalem in 586 BCE. This psalm was written in exile or soon after, by people who had just watched their city burn and their neighbors killed or taken away.',
             },
             {
               do: 'Read the last verse',
@@ -683,7 +684,7 @@ export const EXAM = [
     ask: 'What did the Dead Sea Scrolls most help scholars show?',
     replies: ['That the Bible was invented in the 1900s', 'That nothing was copied accurately', 'That the Torah was written in Greek', 'That biblical books were copied with great care for centuries'],
     right: 3,
-    why: 'The scrolls are about 2,000 years old, far older than the earlier copies, and they match them closely, with small differences.',
+    why: 'The scrolls are about 2,000 years old, a thousand years older than the oldest copies known before them, and they match those closely, with small differences.',
   },
   {
     ask: 'Most scholars think the first three Gospels share material because…',

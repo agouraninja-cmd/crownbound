@@ -214,7 +214,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A joint angle is measured from the one before it, not from the floor. That is why the second angle gets added to the first, as you will see.' },
+      { say: 'A joint angle is measured from the one before it, not from the floor. That is why the elbow angle gets added to the shoulder angle in the formula.' },
       { say: 'Read it like a walk. Go L1 along direction θ1. Then go L2 along direction θ1 + θ2. The hand is where you end up. That is all forward kinematics is.' },
       {
         say: 'Try a case. L1 = L2 = 1. Shoulder at 90°, elbow at −90°. Upper arm points straight up, forearm points along the x-axis.',

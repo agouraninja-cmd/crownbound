@@ -31,7 +31,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sculptors work in two basic ways. Additive means building up with clay or wax. Subtractive means carving away, as with marble, wood or stone.' },
+      { say: 'Sculptors mostly work in two ways. Additive means building up with clay or wax. Subtractive means carving away, as with marble, wood or stone.' },
       {
         check: {
           ask: 'A sculptor starts with a block of marble and chips away until a figure appears. What kind of sculpture is that?',
@@ -152,7 +152,7 @@ export const LESSONS = [
                 'Wrap it in foil',
               ],
               right: 0,
-              why: 'Thick clay dries unevenly and traps moisture, and it can burst in the kiln. Pieces are hollowed to a wall of about half an inch, with a small vent hole.',
+              why: 'Thick clay dries unevenly and traps moisture, and it can burst in the kiln. Pieces are hollowed to walls of roughly half an inch to an inch, with a small vent hole.',
             },
           ],
           record: 'In your own words: why did we start with big lumps, and why did we keep turning the figure?',
@@ -331,8 +331,8 @@ export const LESSONS = [
               why: 'The joint between coils is where the pot is weakest. Dragging clay across it turns many pieces into one wall. Visible coils on the outside are fine if the inside is well joined.',
             },
             {
-              do: 'Cover the pot and wait a day',
-              see: 'You loosely wrap it in plastic. By the next day it is firm and no longer slumps. It is leather-hard now. A fingernail leaves a clean mark instead of sinking in.',
+              do: 'Let the pot stiffen overnight',
+              see: 'You cover it loosely for the first hours, then let the air at it. By the next day it is firm and no longer slumps. It is leather-hard now. A fingernail leaves a clean mark instead of sinking in.',
             },
             {
               do: 'Hold the dried pot to your cheek',
@@ -416,7 +416,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Step one is wedging, as you did last time. A ball of clay with an air pocket will wobble and sometimes tear on the wheel. Weigh your balls, too.' },
+      { say: 'Step one is wedging, as you learned in lesson 1. A ball of clay with an air pocket will wobble and sometimes tear on the wheel. Weigh your balls, too.' },
       { say: 'A mug is usually thrown from a ball of about one to one and a quarter pounds. A bowl takes more. Weighing means every mug in a set is the same size.' },
       {
         say: 'Centering is the step every beginner fights. The clay has to sit exactly on the middle of the wheel head, so that it spins without wobble.',
@@ -527,7 +527,7 @@ export const LESSONS = [
                 'Nothing different',
               ],
               right: 0,
-              why: 'A floor of about half an inch gives the pot a base. If you open to the wheel head, the bottom is paper-thin and cracks in drying or firing.',
+              why: 'A floor of about half an inch gives the pot a base. If you open to the wheel head, the pot has no bottom, or one so thin that it cracks in drying or firing.',
             },
             {
               do: 'Pull the wall up with a finger inside and a knuckle outside',
@@ -546,7 +546,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what are the six steps of throwing, and which one do you expect to be hardest?',
-          after: 'Most people need weeks to center reliably, and a year before they like what they make. Everyone starts on the same wobble.',
+          after: 'Many people need weeks to center reliably. Everyone starts on the same wobble.',
         },
       },
       {
@@ -592,7 +592,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Watch a potter throw and write the six steps',
-      how: 'Find a video of a potter throwing a cylinder (a 10-minute video on throwing basics is enough; search for “beginner throwing a cylinder”). As you watch, write the six steps of throwing in order and note when the potter slows the wheel. Mark the step where the potter uses the least water and say why. If a studio near you offers a drop-in class, write down its price.',
+      how: 'Find a video of a potter throwing a cylinder (a 10-minute video on throwing basics is enough; search for “beginner throwing a cylinder”). As you watch, write the six steps of throwing in order. Note when the potter slows the wheel, and when the potter uses the least water, and say why. If a studio near you offers a drop-in class, write down its price.',
     },
   },
 
@@ -624,8 +624,8 @@ export const LESSONS = [
         board: {
           title: 'Two firings',
           lines: [
-            'Bisque: about 1,830°F; makes clay hard but porous',
-            'Glaze firing: up to about 2,200°F; the glaze melts to glass',
+            'Bisque: about 1,830 to 1,945°F; hard but porous',
+            'Glaze firing: about 1,800 to 2,350°F; the glaze melts to glass',
             'Clay must be bone dry before either firing',
             'Heat rises slowly at first, over many hours',
           ],
@@ -689,7 +689,7 @@ export const LESSONS = [
         board: {
           title: 'Cones',
           lines: [
-            'Cone 06: about 1,830°F (bisque and low-fire glaze)',
+            'Cone 06: about 1,830°F (low-fire bisque and glaze)',
             'Cone 6: about 2,230°F (common mid-range glaze)',
             'Cone 10: about 2,350°F (high-fire stoneware)',
             'Exact temperatures shift with how fast the kiln climbs',
@@ -735,8 +735,8 @@ export const LESSONS = [
               see: 'Three small cones lean in a clay pad: one below the target, one at it, and one above. Lena checks through the peep hole with dark glasses, and sees the middle one begin to bend.',
             },
             {
-              do: 'Read the cone pack after the firing',
-              ask: 'The cone pack shows the lower cone bent flat, the target cone bent over, and the highest cone still standing. What does that mean?',
+              do: 'Read the cone pack at the end of the firing',
+              ask: 'Through the peep hole, the lower cone is bent flat, the target cone is bent over, and the highest cone still stands. What does that mean?',
               replies: [
                 'The kiln reached the right temperature',
                 'The kiln was far too hot',
@@ -747,7 +747,7 @@ export const LESSONS = [
             },
             {
               do: 'Wait for the kiln to cool, then open it',
-              see: 'The glazed pots are now shiny and hard, and the colors are very different from the chalky raw glaze. Lena touches the lid first with the back of her hand: still warm, so she waits.',
+              see: 'Lena checks the kiln’s temperature readout first: still hot, so she waits a day. When it is cool she opens the door. The glazed pots are shiny and hard, and the colors differ from the chalky raw glaze.',
             },
           ],
           record: 'In your own words: why does Lena check each pot for dampness, and what are the cones for?',

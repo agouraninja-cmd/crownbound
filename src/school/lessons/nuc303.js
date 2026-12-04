@@ -237,8 +237,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The boiling water reactor skips the second loop. Water boils in the core at about 7 MPa and the steam goes to the turbine. Simpler, but the turbine hall is radioactive.' },
-      { say: 'Most of the world’s power reactors are these two kinds, and the first U.S. plants of the 1950s and 1960s led to both.' },
+      { say: 'A boiling water reactor skips the second loop. Water boils in the core at about 7 MPa and the steam runs the turbine, so that hall is radioactive.' },
+      { say: 'Most of the world’s power reactors are these two kinds. The PWR grew out of the Navy’s submarine reactors of the 1950s.' },
       { say: 'Both PWR and BWR use ordinary water as coolant and moderator, so both need enriched fuel. That is why they are called light-water reactors.' },
       {
         check: {
@@ -484,7 +484,7 @@ export const LESSONS = [
       { say: 'At Three Mile Island, a relief valve stuck open and operators misread the gauges. The core partly melted, but containment held and little got out.' },
       { say: 'The lessons: better instruments, far better operator training, and INPO, set up by the industry so plants share what they learn.' },
       { say: 'Chernobyl was a different design, with no strong containment, and its power rose as the water boiled. A test and a surge led to an explosion and fire.' },
-      { say: 'At Fukushima in 2011, a tsunami flooded the site and cut all power. Cooling failed in three units and the cores melted. U.S. plants added portable backups.' },
+      { say: 'At Fukushima in 2011, a tsunami flooded the site and cut all power. Cooling failed in three units and cores melted. U.S. plants added backups.' },
       {
         check: {
           ask: 'At TMI and Fukushima the chain reaction stopped as designed. What still melted the fuel?',
@@ -692,7 +692,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now regulation. The Atomic Energy Act of 1954 opened nuclear power to private industry. In 1974 Congress split the Atomic Energy Commission.' },
-      { say: 'One part, now the Department of Energy, promotes nuclear technology. The other, the Nuclear Regulatory Commission, regulates it. The jobs were split on purpose.' },
+      { say: 'One part, now the Department of Energy, promotes nuclear technology. The other, the NRC, regulates it. The two jobs were split on purpose.' },
       {
         say: 'The NRC has five commissioners appointed by the President and confirmed by the Senate, on staggered five-year terms. Its staff licenses and inspects.',
         board: {
@@ -706,7 +706,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Inspection never stops. NRC resident inspectors work at every plant, and performance is scored green, white, yellow or red. Above green draws more attention.' },
+      { say: 'Inspection never stops. NRC resident inspectors work at every plant, and performance is scored green, white, yellow or red. Above green draws notice.' },
       {
         check: {
           ask: 'Why did Congress split the Atomic Energy Commission in 1974?',

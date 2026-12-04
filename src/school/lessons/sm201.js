@@ -237,7 +237,7 @@ export const LESSONS = [
         },
       },
       { say: 'Promotions have a second job: they give a fan a reason to come now, not “sometime”. A date on the calendar is what turns interest into a ticket sale.' },
-      { say: 'Notice we count only the extra fans. The 3,000 who would have come anyway are not the promotion’s doing. That is the trap in most promo math.' },
+      { say: 'Notice we count only the extra, or incremental, fans. The 3,000 who would have come anyway are not the promotion’s doing. That is the usual trap.' },
       {
         solve: {
           title: 'The giveaway night',
@@ -259,7 +259,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The other half of the night is the experience. Sports are the one business where customers arrive together, all at once, and leave together.',
+        say: 'The other half of the night is the experience. Sport is one of the few businesses where customers arrive together, all at once, and leave together.',
         board: {
           title: 'The fan’s journey',
           lines: [
@@ -324,7 +324,7 @@ export const LESSONS = [
       { term: 'dynamic pricing', means: 'changing a ticket’s price as the game gets closer, by demand' },
       { term: 'promotion', means: 'a giveaway, theme night or deal meant to bring fans in' },
       { term: 'incremental', means: 'extra: counting only what the promotion added' },
-      { term: 'per cap', means: 'what the average fan spends on food and merchandise' },
+      { term: 'inventory', means: 'the seats a team has to sell; an unsold seat is lost once the game starts' },
       { term: 'game-day experience', means: 'everything a fan feels from the trip in to the trip home' },
     ],
     homework: {
@@ -369,7 +369,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sponsors prize exclusivity. If a rival’s logo sits next to yours, half the value is gone. A “category” is a kind of business, like banks.' },
+      { say: 'Sponsors prize exclusivity. If a rival’s logo sits next to yours, much of the value is gone. A “category” is a kind of business, like banks.' },
       { say: 'The rights fee only buys the right. A sponsor then spends more of its own money to use it, such as a contest or a display. That is called activation.' },
       {
         check: {
@@ -471,10 +471,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 30 and 90 words', words: [30, 90] },
             { name: 'Two to four sentences', sentences: [2, 4] },
-            { name: 'Mentions test drives', uses: 'test[- ]drive' },
+            { name: 'Mentions test drives', uses: 'test[- ]drive', flags: 'i' },
             { name: 'Gives a number', uses: '\\d' },
-            { name: 'Says how results are reported', uses: 'report|track|count|measure' },
-            { name: 'No empty “great exposure”', lacks: 'great exposure' },
+            { name: 'Says how results are reported', uses: 'report|track|count|measure', flags: 'i' },
+            { name: 'No empty “great exposure”', lacks: 'great exposure', flags: 'i' },
           ],
           hints: [
             'Name one benefit, like a weekend display or a raffle that needs a test-drive voucher.',
@@ -599,7 +599,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the second card',
-              see: 'The team held back 2,000 randomly chosen fans from the email. Of those, 20 bought tickets that week without any code. Baseline: 1 in 100.',
+              see: 'From the same list, the team picked 2,000 other fans at random and sent them no email. Of those, 20 bought tickets that week anyway. Baseline: 1 in 100.',
             },
             {
               do: 'Estimate the baseline',
@@ -629,7 +629,7 @@ export const LESSONS = [
             'Example (made-up): cost $2,000, extra sales $7,000',
             '(7,000 − 2,000) ÷ 2,000 = 2.5',
             '2.5 × 100 = 250% ROI',
-            'Gain must be extra money, not money you already had',
+            'Gain: extra money (profit if known), not what you had',
           ],
         },
       },

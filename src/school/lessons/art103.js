@@ -38,7 +38,7 @@ export const LESSONS = [
           title: 'Prehistoric art',
           lines: [
             'Cave paintings: Chauvet, Lascaux (France), Altamira (Spain)',
-            'Made with ochre, charcoal and other minerals',
+            'Made with charcoal and earth pigments such as ochre',
             'Animals shown with skill: bison, horses, lions',
             'Hand stencils: pigment blown around a hand on the wall',
             'Venus of Willendorf: a small carving, over 25,000 years old',
@@ -83,7 +83,7 @@ export const LESSONS = [
             'The figure is 18 squares tall, and each square measures 2 inches.',
             '18 × 2 = ?',
           ],
-          solution: '18 squares × 2 inches = 36 inches from soles to hairline. Because every artist used the same grid, figures looked alike from workshop to workshop and century to century.',
+          solution: '18 squares × 2 inches = 36 inches from soles to hairline. Because workshops shared the same grid, figures looked alike from one workshop to the next, for centuries.',
           after: 'That grid is why Egyptian art feels so steady. It was a system, and it worked for centuries.',
         },
       },
@@ -113,11 +113,11 @@ export const LESSONS = [
             },
             {
               do: 'First stage: plenty of air',
-              see: 'With air flowing, the whole pot turns orange-red, the slip areas too. Iron in the clay reacts with oxygen, the way rust forms.',
+              see: 'Lena hooks a small test piece out through the spy hole. With air flowing, it has turned orange-red all over, slip too: iron in the clay meets oxygen, as in rust.',
             },
             {
               do: 'Second stage: the air is cut off',
-              see: 'Lena closes the vents, and the whole pot turns black. With little oxygen, the iron changes to a black form.',
+              see: 'Lena closes the vents and adds damp wood for smoke. The next test piece comes out black all over: with little oxygen, the iron has changed to a black form.',
             },
             {
               do: 'Third stage: the vents reopen',
@@ -128,7 +128,7 @@ export const LESSONS = [
                 'The plain clay was never touched by the fire',
               ],
               right: 0,
-              why: 'The fine slip melts into a dense skin that air cannot get into, so it stays black. The plain clay takes in air and turns orange again. Fire, not paint, made the picture.',
+              why: 'The fine slip fuses into a dense, glassy skin that air cannot get into, so it stays black. The plain clay takes in air and turns orange again. Fire, not paint, made the picture.',
             },
           ],
           record: 'In your own words: how do three stages of one firing turn one brush stroke into a black figure on an orange pot?',
@@ -147,7 +147,7 @@ export const LESSONS = [
           why: 'Standing with the weight on one leg is contrapposto, a Classical Greek idea, from around 480 BCE. Egyptian standing figures keep their weight even on both feet, stiff, with one foot ahead.',
         },
       },
-      { say: 'Rome came next and loved Greek art. We know many Greek masterpieces only through Roman marble copies, because the bronze originals were melted down.' },
+      { say: 'Rome loved Greek art. Many Greek masterpieces survive only as Roman marble copies, because most bronze originals were later melted down.' },
       {
         explain: {
           ask: 'In your own words: how was the purpose of Egyptian art different from the Greek ideal of the body?',
@@ -228,7 +228,7 @@ export const LESSONS = [
           why: 'Medieval painters used size and gold as symbols. Like Egyptian artists, they were not failing at realism; they were succeeding at something else.',
         },
       },
-      { say: 'Around 1300 the painter Giotto began to give figures weight and real space. People notice that. A change was coming, centered on Florence.' },
+      { say: 'Around 1300 the Florentine painter Giotto gave his figures weight and set them in real space. A change was coming, and Florence was its center.' },
       {
         say: 'Then the Renaissance, which means “rebirth,” in the 1400s and 1500s. Artists studied ancient Greek and Roman art and began to study nature itself.',
         board: {
@@ -305,7 +305,7 @@ export const LESSONS = [
       { say: 'Raphael’s School of Athens puts Greek thinkers in a grand building drawn in careful perspective. It is the Renaissance’s favorite idea in one picture.' },
       {
         check: {
-          ask: 'Which pairing shows a Renaissance invention at work?',
+          ask: 'Which of these shows a Renaissance invention at work?',
           replies: [
             'A painted floor tiling that shrinks toward one vanishing point',
             'A saint floating on a flat gold background',
@@ -327,7 +327,7 @@ export const LESSONS = [
     recap: [
       'Medieval art served faith, using symbols such as gold backgrounds, scale by importance, manuscripts and stained glass.',
       'The Renaissance (1400s–1500s) revived Greek and Roman ideas and added perspective, anatomy and oil paint.',
-      'Patrons, the Church and rich families such as the Medici, shaped what artists made.',
+      'Patrons (the Church, and rich families such as the Medici) shaped what artists made.',
       'Leonardo, Michelangelo and Raphael are the best-known masters of the High Renaissance.',
     ],
     words: [
@@ -379,7 +379,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dutch painters sold to merchants and townspeople, not just popes and kings. So we get portraits, still lifes and landscapes by Rembrandt and Vermeer.' },
+      { say: 'The Dutch Republic had no king and plain Protestant churches, so its painters sold to merchants and townspeople: portraits, home scenes, still lifes.' },
       {
         say: 'Then reactions pile up. Neoclassicism, about 1780, wanted order and Greek virtue. Romanticism wanted feeling and nature. Realism, ordinary life.',
         board: {
@@ -473,7 +473,7 @@ export const LESSONS = [
             'Seurat: tiny dots of color. Van Gogh: feeling in thick paint',
             'Cézanne: the structure of shapes under what we see',
             'Cubism (Picasso, Braque, from c. 1907): many views at once',
-            'Kandinsky, about 1910: abstract art with no subject',
+            'Kandinsky, about 1910: abstract art, no recognizable subject',
             'Duchamp, 1917: a signed urinal, “Fountain,” asks what art is',
           ],
         },
@@ -548,7 +548,7 @@ export const LESSONS = [
       {
         say: 'After the Second World War, New York became the art world’s center. Pollock poured paint, Rothko painted fields of color, Warhol used soup cans.',
         board: {
-          title: 'Contemporary art',
+          title: 'Art after 1945',
           lines: [
             'Abstract Expressionism (1940s–50s): Pollock, Rothko',
             'Pop art (1960s): Warhol’s Campbell’s Soup Cans, 1962',
@@ -599,7 +599,7 @@ export const LESSONS = [
         },
       },
       { say: 'In West Africa, the Ife kingdom cast lifelike bronze heads. The Benin kingdom decorated its palace with brass plaques showing kings and warriors.' },
-      { say: 'In 1897 British soldiers took thousands of Benin works. Many are in museums abroad, and some are now being returned. The debate goes on.' },
+      { say: 'In 1897 British soldiers took thousands of Benin works. Some are now being returned, which is called repatriation. The debate goes on.' },
       {
         check: {
           ask: 'Why do we use the term “ukiyo-e” instead of just “Japanese painting”?',
@@ -717,13 +717,13 @@ export const EXAM = [
       'Gold marks heaven, and size marks importance',
       'The painter wanted to show distance',
       'Gold was the cheapest paint of the time',
-      'The painter had not yet learned perspective rules',
+      'The saint was added later by another painter',
     ],
     right: 0,
     why: 'Medieval painters used gold and scale as symbols. Their aim was to show holy meaning, not a view through a window.',
   },
   {
-    ask: 'Which pair best describes what Renaissance artists added to the ancient ideal of the body?',
+    ask: 'Renaissance artists revived Greek and Roman ideals. Which pair best describes what they added?',
     replies: [
       'Gold backgrounds and bigger saints',
       'Flat color and bold cropping',

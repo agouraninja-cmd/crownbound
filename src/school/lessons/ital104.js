@@ -19,7 +19,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Buy a train ticket and ask about times and platforms',
-      'Know that a regional paper ticket must be stamped, and read a departure board',
+      'Know when a regional paper ticket must be stamped, and read a departure board',
       'Check in at a hotel and ask for a room',
     ],
     steps: [
@@ -68,11 +68,11 @@ export const LESSONS = [
         board: {
           title: 'Convalidare il biglietto',
           lines: [
-            'Open regional paper ticket: stamp it before you board',
-            'convalidare = to validate · la convalida = the stamp',
+            'Regional paper ticket, no date or time: stamp it',
+            'convalidare = to validate · la convalida = the validation',
             'No stamp: a fine, la multa',
-            'Fast-train and app tickets name a train and a seat:',
-            'check the ticket’s own instructions',
+            'Fast-train tickets name a train and a seat: no stamp',
+            'Digital tickets: follow the ticket’s own instructions',
           ],
         },
       },
@@ -152,7 +152,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. It is the ticket window today, and the hotel desk next to it. Let’s get you to Florence and into a bed.',
           steps: [
-            { do: 'Ask for the ticket', see: 'You say: “Un biglietto per Firenze, per favore.” The clerk answers: “Solo andata o andata e ritorno?” You say: “Solo andata.” She prints a regional ticket, with no train or seat on it.' },
+            { do: 'Ask for the ticket', see: 'You say: “Un biglietto per Firenze, per favore.” The clerk answers: “Solo andata o andata e ritorno?” You say: “Solo andata.” She prints a regional ticket, with no date, time or seat on it.' },
             {
               do: 'Ask about the platform',
               ask: 'She says: “Il treno parte alle quattordici e trenta dal binario due.” When does it leave?',
@@ -188,9 +188,9 @@ export const LESSONS = [
       },
       {
         explain: {
-          ask: 'Explain what you must do with a paper regional ticket before boarding, and why it matters.',
+          ask: 'Explain what you must do before boarding with a regional paper ticket that has no date or time on it, and why it matters.',
           look: ['stamp', 'convalidare', 'fine'],
-          model: 'You must stamp it in the small machine on the platform: convalidare il biglietto. Without the stamp, a conductor can fine you, la multa.',
+          model: 'You must stamp it in the small machine on the platform: convalidare il biglietto. Without the stamp, a conductor can fine you: la multa.',
         },
       },
       { pause: 'Domande? Any questions about tickets, the board or the hotel? Ask me, hold V to talk or type it.' },
@@ -256,7 +256,8 @@ export const LESSONS = [
             'la testa (head) · il collo (neck) · la gola (throat)',
             'la schiena (back) · la pancia (belly)',
             'lo stomaco (stomach) · il cuore (heart)',
-            'il naso · la bocca · l’occhio · il dente (tooth)',
+            'il naso (nose) · la bocca (mouth) · l’occhio (eye)',
+            'il dente (tooth)',
           ],
         },
       },
@@ -372,12 +373,12 @@ export const LESSONS = [
             { do: 'Ask about the prescription', see: 'You say: “Serve la ricetta?” She shakes her head: “No, è senza ricetta.” It needs no prescription. You pay and say: “Grazie, arrivederci!”' },
           ],
           record: 'Write three sentences about a time you felt ill: what hurt, and for how long. Use mi fa male and da.',
-          after: 'You can now say what is wrong, in a country where you may not know the word for doctor. That is real confidence.',
+          after: 'You can now say what is wrong and get help, all in Italian. That is real confidence when you are far from home.',
         },
       },
-      { translate: { ask: 'Write in Italian: My stomach hurts.', accept: ['mi fa male lo stomaco', 'mi fa male la pancia', 'ho mal di stomaco', 'ho mal di pancia'], hint: 'Mi fa male, then lo stomaco or la pancia.' } },
-      { translate: { ask: 'Write in Italian: My feet hurt.', accept: ['mi fanno male i piedi'], hint: 'Plural, so fanno.' } },
-      { translate: { ask: 'Write in Italian: I have a fever.', accept: ['ho la febbre'], hint: 'avere + la febbre.' } },
+      { translate: { ask: 'Write in Italian: My stomach hurts.', accept: ['mi fa male lo stomaco', 'mi fa male la pancia', 'ho mal di stomaco', 'ho mal di pancia', 'lo stomaco mi fa male', 'la pancia mi fa male', 'ho male allo stomaco', 'ho male alla pancia'], hint: 'Mi fa male, then lo stomaco or la pancia.' } },
+      { translate: { ask: 'Write in Italian: My feet hurt.', accept: ['mi fanno male i piedi', 'i piedi mi fanno male', 'ho male ai piedi'], hint: 'Plural, so fanno.' } },
+      { translate: { ask: 'Write in Italian: I have a fever.', accept: ['ho la febbre', 'ho febbre'], hint: 'avere + la febbre.' } },
       {
         listen: {
           text: 'Mi fa male la schiena da una settimana.',
@@ -460,8 +461,8 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Mio fratello è alto.', say: 'MEE-oh frah-TEHL-loh EH AHL-toh', means: 'My brother is tall.' } },
-      { speak: { text: 'Mia sorella è alta e bionda.', say: 'MEE-ah soh-REHL-lah EH AHL-tah eh BYOHN-dah', means: 'My sister is tall and blonde.' } },
       { phrase: { text: 'Mia sorella è alta.', say: 'MEE-ah soh-REHL-lah EH AHL-tah', means: 'My sister is tall.' } },
+      { speak: { text: 'Mia sorella è alta e bionda.', say: 'MEE-ah soh-REHL-lah EH AHL-tah eh BYOHN-dah', means: 'My sister is tall and blonde.' } },
       { say: 'Many adjectives end in -e. They only have two forms. Grande is both masculine and feminine, and its plural is grandi. Verde, verdi works the same way.' },
       {
         say: 'So the -e adjectives are easy: one form for singular, one for plural, any gender. Gentile, kind, is another one.',
@@ -574,7 +575,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the market stall. Signora Ornella is describing her tomatoes, zucchine and bananas, and she wants to hear you describe them back.',
           steps: [
-            { do: 'Listen to her', see: 'Ornella says: “Questi pomodori sono rossi e maturi. Le arance sono dolci. La frutta è fresca!” Questi means these. Maturi means ripe.' },
+            { do: 'Listen to her', see: 'Ornella says: “Questi pomodori sono rossi e maturi. Le banane sono dolci. Tutto è fresco!” Questi means these, maturi means ripe, and tutto è fresco is everything is fresh.' },
             {
               do: 'Describe the tomatoes',
               ask: 'Complete: “I pomodori sono ___.” (rosso)',
@@ -596,14 +597,14 @@ export const LESSONS = [
               right: 2,
               why: 'Banana is feminine singular, so giallo takes the feminine singular ending: gialla.',
             },
-            { do: 'Pay the compliment', see: 'You say: “Che frutta bellissima!” Ornella laughs and gives you a little basil: “Per lei, un regalo.” Bellissima means very beautiful, with the feminine ending to match frutta.' },
+            { do: 'Pay the compliment', see: 'You say: “Che frutta bellissima!” Ornella laughs and gives you a little basil: “Per Lei, un regalo.” Bellissima means very beautiful, with the feminine ending to match frutta.' },
           ],
           record: 'Describe a person you know in Italian in three sentences: height, hair and eyes, and character.',
           after: 'You are describing the world now: colors, sizes, people. That is half of any conversation.',
         },
       },
       { translate: { ask: 'Write in Italian: My sister is tall and blonde.', accept: ['mia sorella è alta e bionda'], hint: 'Both adjectives take the feminine ending.' } },
-      { translate: { ask: 'Write in Italian: a small hotel', accept: ['un piccolo albergo', 'un albergo piccolo'], hint: 'Piccolo may go before the noun.' } },
+      { translate: { ask: 'Write in Italian: a small hotel', accept: ['un piccolo albergo', 'un albergo piccolo', 'un piccolo hotel', 'un hotel piccolo'], hint: 'Piccolo may go before the noun.' } },
       { translate: { ask: 'Write in Italian: the red tomatoes', accept: ['i pomodori rossi'], hint: 'Masculine plural: i pomodori, and rosso → rossi.' } },
       {
         listen: {
@@ -755,9 +756,9 @@ export const LESSONS = [
           ],
         },
       },
-      { speak: { text: 'In inverno nevica in montagna.', say: 'een een-VEHR-noh NEH-vee-kah een mohn-TAH-nyah', means: 'In winter it snows in the mountains.' } },
-      { phrase: { text: 'In estate fa molto caldo.', say: 'een eh-STAH-teh fah MOHL-toh KAHL-doh', means: 'In summer it is very hot.' } },
+      { phrase: { text: 'In estate fa molto caldo.', say: 'een eh-STAH-teh FAH MOHL-toh KAHL-doh', means: 'In summer it is very hot.' } },
       { phrase: { text: 'In inverno nevica in montagna.', say: 'een een-VEHR-noh NEH-vee-kah een mohn-TAH-nyah', means: 'In winter it snows in the mountains.' } },
+      { speak: { text: 'In inverno nevica in montagna.', say: 'een een-VEHR-noh NEH-vee-kah een mohn-TAH-nyah', means: 'In winter it snows in the mountains.' } },
       {
         say: 'Now comparing. Più is more, meno is less. Più grande di means bigger than. The word for than is di. And come means as, for equal things.',
         board: {
@@ -771,7 +772,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Compare two phrases with che, not di: Fa più caldo in estate che in inverno. Di goes before a single noun or name, like di Bologna.' },
+      { say: 'When both sides start with a word like in or a, use che, not di: Fa più caldo in estate che in inverno. Before a plain noun or name, use di.' },
       { say: 'And for equal things, come: Marco è alto come Luca. You may also hear tanto… quanto, but come will always do.' },
       { phrase: { text: 'Oggi fa più freddo di ieri.', say: 'OHD-jee fah PYOO FREHD-doh dee YEH-ree', means: 'Today it is colder than yesterday.' } },
       { speak: { text: 'Roma è più grande di Bologna.', say: 'ROH-mah EH PYOO GRAHN-deh dee boh-LOH-nyah', means: 'Rome is bigger than Bologna.' } },
@@ -819,7 +820,7 @@ export const LESSONS = [
               right: 0,
               why: 'Più freddo di ieri means colder than yesterday. Today is colder.',
             },
-            { do: 'Say how you feel', see: 'You say: “Ho freddo. Vorrei un caffè caldo.” Beppe laughs: “Subito! Un caffè e fa subito meno freddo.” He makes it.' },
+            { do: 'Say how you feel', see: 'You say: “Ho freddo. Vorrei un caffè caldo.” Beppe laughs: “Subito! Con un caffè si sente meno il freddo.” With a coffee you feel the cold less. He makes it.' },
             {
               do: 'Hear the weekend forecast',
               ask: 'Beppe says: “Sabato nevica in montagna.” What is the forecast?',
@@ -878,7 +879,7 @@ export const LESSONS = [
       { term: 'meglio', means: 'better (for verbs)', say: 'MEH-lyoh' },
     ],
     homework: {
-      deed: 'Write a week of weather small talk in Italian',
+      deed: 'Write three days of weather small talk in Italian',
       how: 'Look at the forecast for a city you know and for one in Italy, for the next three days. For each day write two sentences in Italian: the weather (fa caldo, piove, c’è il sole) and the temperature (ci sono … gradi). Then write three comparisons between the two cities with più… di or meno… di. Read all of it aloud. Convert one temperature to Fahrenheit.',
       link: 'https://www.ilmeteo.it',
     },
@@ -896,7 +897,7 @@ export const EXAM = [
     ask: 'You are about to board a regional train with a paper ticket that has no date or time on it. What do you do first?',
     replies: ['Ask for a hotel room', 'Convalidare il biglietto at the machine on the platform', 'Look for the pharmacy', 'Wait for the train to be in ritardo'],
     right: 1,
-    why: 'A regional paper ticket must be stamped in the machine on the platform before you board: convalidare il biglietto. Without it you may get a fine.',
+    why: 'A regional paper ticket with no date or time must be stamped in the machine on the platform before you board: convalidare il biglietto. Without it you may get a fine.',
   },
   {
     ask: 'The departures board says “Napoli · ore 18.40.” What time does the train leave?',

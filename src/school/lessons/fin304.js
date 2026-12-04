@@ -594,7 +594,7 @@ export const LESSONS = [
     homework: {
       deed: 'Find your match and the fees on a real retirement option',
       how: 'If you have a job, read your 401(k) plan summary and write down the match, the vesting schedule and the expense ratio of its default fund. If not, look up a target-date index fund from a big fund company and write its expense ratio and its top holdings. Then write your plan to start one account.',
-      link: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-contributions',
+      link: 'https://www.irs.gov/retirement-plans',
     },
   },
 

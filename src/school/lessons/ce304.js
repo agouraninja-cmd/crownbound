@@ -697,7 +697,7 @@ export const EXAM = [
   {
     ask: 'A rectangular channel is 6 ft wide and 2 ft deep. What is its hydraulic radius?',
     replies: ['1.2 ft', '2.0 ft', '1.5 ft', '0.75 ft'],
-    right: 2,
+    right: 0,
     why: 'A = 6 × 2 = 12 ft². The wetted perimeter is the bottom and two sides: 6 + 2 + 2 = 10 ft. R = 12 ÷ 10 = 1.2 ft.',
   },
   {

@@ -20,7 +20,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Welcome to field crops. I'm Professor Obiora. Corn, soybeans and wheat are the biggest U.S. field crops, so we learn how each one lives.",
+        say: "Welcome to field crops. I'm Professor Obiora. Corn, soybeans and wheat are three of the biggest U.S. field crops, so we learn how each one lives.",
         board: {
           title: 'CROP 201 · Lesson 1: How each crop grows',
           lines: [
@@ -61,7 +61,7 @@ export const LESSONS = [
         board: {
           title: 'Soybean stages',
           lines: [
-            'VE emergence · VC cotyledons open · V1, V2… nodes',
+            'VE emergence · VC unifoliate leaves open · V1, V2… nodes',
             'R1 first flower · R2 full bloom',
             'R3 first pod · R4 full pod',
             'R5 seed starts · R6 full seed',
@@ -77,7 +77,7 @@ export const LESSONS = [
           title: 'Winter wheat through the year',
           lines: [
             'Fall: sown, emerges, tillers (makes side shoots)',
-            'Winter: dormant. A cold spell triggers heading later.',
+            'Winter: dormant. Weeks of cold set it up to head.',
             'Spring: green-up, jointing (the stem stretches)',
             'Late spring: heading, flowering, then grain fill',
             'Early summer: ripens and is harvested',
@@ -153,7 +153,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find out what corn, soybeans and wheat are doing right now',
-      how: 'Search your state extension’s crop progress report, or the weekly USDA Crop Progress report. Find the stage each crop is in this week for your state, or the nearest major farm state. Write one line saying what stress would hurt each crop most right now.',
+      how: 'Search your state extension’s crop progress report, or the weekly USDA Crop Progress report (it runs April to November; out of season, use the last one of the year). Find the stage each crop is in this week for your state, or the nearest major farm state. Write one line saying what stress would hurt each crop most right now.',
       link: 'https://www.nass.usda.gov/Publications/National_Crop_Progress/',
     },
   },
@@ -183,12 +183,12 @@ export const LESSONS = [
       },
       { say: 'When to plant is set by warmth and frost. Corn and soybeans want soil of at least 50°F and rising, with no hard frost due after they emerge.' },
       {
-        say: 'In much of the central U.S. that means late April to mid-May for corn and early to mid-May for soybeans. Winter wheat goes in during the fall.',
+        say: 'In much of the central U.S. that means late April to mid-May for corn, and about the same for soybeans. Winter wheat goes in during the fall.',
         board: {
           title: 'Typical windows (central U.S.)',
           lines: [
             'Corn: late April to mid-May, soil 50°F and warming',
-            'Soybean: early to mid-May, soil 50°F or more',
+            'Soybean: late April to mid-May, soil 50°F or more',
             'Winter wheat: roughly mid-September to mid-October',
             'Wheat goes in after the Hessian fly-free date',
             'Further north or south, shift later or earlier',
@@ -207,7 +207,7 @@ export const LESSONS = [
             'Cap Tmax at 86°F. Raise any Tmax or Tmin under 50°F to 50°F.',
             'Example: Tmax 80, Tmin 60 → 70 − 50 = 20 GDD',
             'Corn emerges after about 100 to 120 GDD',
-            'A hybrid needs around 2,500 GDD from planting to maturity',
+            'A hybrid needs roughly 2,200 to 2,800 GDD to black layer',
           ],
         },
       },
@@ -251,7 +251,7 @@ export const LESSONS = [
           ask: 'Hail thins two fields to half their stand, one of corn and one of soybeans. Which is likely to recover better, and why?',
           replies: ['Soybeans, since they branch to fill gaps', 'Corn, since it makes many ears per plant', 'Neither; both recover the same'],
           right: 0,
-          why: 'Soybeans branch and set more pods where there is room. A corn plant usually makes one ear, so a gap is lost for good.',
+          why: 'Soybeans branch and set more pods where there is room. A corn plant usually makes one ear, so its neighbors can fill only a little of a gap.',
         },
       },
       {
@@ -270,7 +270,7 @@ export const LESSONS = [
             },
             {
               do: 'Look at the deep tray: 4 inches deep',
-              see: 'Only a few weak shoots are through. Digging, Zuri finds a pale, long stem stretched underground and several seeds that never reached the light.',
+              see: 'Fewer shoots are through, and they are later and thinner. Digging, Zuri finds long, pale stems stretched underground and a few seeds still short of the light.',
             },
             {
               do: 'Choose the best depth',
@@ -281,12 +281,12 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what are the costs of planting too shallow and too deep?',
-          after: 'Soybeans and wheat are shallower, about 1 to 1.5 inches. Small seed has less food, so it cannot dig as far.',
+          after: 'Soybeans and wheat go shallower, about 1 to 1.5 inches. A soybean must lift its seed leaves through the soil, and wheat seed is small.',
         },
       },
       { say: 'After planting, go look. A week or two later, dig up any patchy spots to see whether seed rotted, was too deep, or was never covered.' },
       { say: 'Rows matter too. Corn is usually in 30-inch rows, soybeans in 15 to 30. Narrower rows shade the ground sooner and starve weeds of light.' },
-      { say: 'One more hazard: cold shock. In its first day or two a seed drinks water. If that water is near 40°F, the seed can be injured. Check the forecast.' },
+      { say: 'One more hazard: imbibitional chilling. A seed drinks water in its first day or two. If that water is near 40°F, the seed can be injured.' },
       {
         solve: {
           title: 'Seeds to put in the planter',
@@ -371,6 +371,7 @@ export const LESSONS = [
       },
       { say: 'Residue differs too. Corn leaves heavy stalks that protect the soil. Soybean residue breaks down fast and leaves the ground bare to rain.' },
       { say: 'Corn after corn lets corn pests build up: rootworm, for example, lays eggs in cornfields. Rotate to soybeans and the larvae hatch with nothing to eat.' },
+      { say: 'Pests adapt, though. In parts of Illinois and Indiana a rootworm strain now lays eggs in soybean fields too. Ask what your area sees.' },
       { say: 'Soybean nodules fix nitrogen and some stays in the residue, so corn after soybeans needs less, often 30 to 40 lb. Your state sets the credit.' },
       {
         check: {
@@ -422,7 +423,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Cover crops are planted after harvest, to be killed in spring and not harvested. Rye, clover, vetch, oats and radishes are common choices.' },
+      { say: 'Cover crops are usually planted after harvest and killed in spring, not sold. Rye, clover, vetch, oats and radishes are common choices.' },
       {
         say: 'The crop you pick follows the job you want done.',
         board: {
@@ -485,7 +486,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Draw up a three-year rotation for a pretend 240-acre farm',
-      how: 'Split 240 acres into three fields of 80 acres. Write down which crop each field gets in years 1, 2 and 3 so every crop is grown every year. Then pick a cover crop for the field coming out of wheat, say why, and look up your state extension’s nitrogen credit for corn after soybeans.',
+      how: 'Split 240 acres into three fields of 80 acres. Write down which crop each field gets in years 1, 2 and 3 so every crop is grown every year. Then pick a cover crop for the field coming out of wheat, say why, and look up your state extension’s nitrogen credit (or its nitrogen rate) for corn after soybeans.',
     },
   },
 
@@ -554,7 +555,7 @@ export const LESSONS = [
           after: 'It is a rough estimate that tends to run high, but agronomists use it to plan before harvest.',
         },
       },
-      { say: 'Wheat is harvested around 13 to 14% moisture in early summer. A wet spell just before harvest can make the grain sprout in the head and ruin it.' },
+      { say: 'Wheat is harvested around 13 to 14% moisture in early summer. Rain just before harvest can make the grain sprout in the head and spoil its quality.' },
       { say: 'The combine cuts, threshes, separates and cleans in one pass. A corn head picks ears. A soybean head cuts low, near the bottom pods.' },
       { say: 'Soybean and wheat yields come the same way, from plants, pods or heads per area, seeds per pod and seed weight. The combine gives the real number.' },
       {
@@ -578,11 +579,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Test the corn at harvest',
-              see: 'The meter reads 24% moisture. The kernels are hard but still a little cool and damp to the touch.',
+              see: 'The meter reads 24% moisture. The kernels look hard, but a thumbnail still dents one.',
             },
             {
               do: 'Test the soybeans',
-              see: 'The meter reads 12%. They rattle in the pod and snap cleanly when you bite one, which is just what dry soybeans do.',
+              see: 'The meter reads 12%. They rattle in the cup and crack cleanly when you bite one, which is just what dry soybeans do.',
             },
             {
               do: 'Test the weight of a quart of wheat',
@@ -602,7 +603,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: '1,000 lb of corn at 25% moisture is dried to 15%. Dry matter, 750 lb, stays, so it ends at 750 ÷ 0.85 = 882 lb. How much water left?',
+          ask: '1,000 lb of corn at 25% moisture is dried to 15%. Dry matter, 750 lb, stays, so it ends at 750 ÷ 0.85 = 882 lb. How much water came out?',
           replies: ['About 118 lb', 'About 100 lb', 'About 150 lb', 'About 250 lb'],
           right: 0,
           why: 'Final weight is 882 lb, so 1,000 − 882 = 118 lb of water left the grain. It is not a flat 10% of the weight because the dry matter, not the total, stays the same.',
@@ -633,7 +634,7 @@ export const LESSONS = [
         solve: {
           title: 'Grain bin capacity',
           prompt: 'A round bin is 18 feet across and the grain is 12 feet deep. Use π = 3.1416 and 1.244 cubic feet per bushel. About how many bushels does it hold?',
-          answer: 2454,
+          answer: 2455,
           tolerance: 20,
           unit: 'bushels',
           hints: [
@@ -686,7 +687,7 @@ export const EXAM = [
     ask: 'A farmer plants winter wheat in fall. Why does it need the winter before it can head in spring?',
     replies: ['It needs the snow for water', 'It needs a cold period, vernalization, to trigger heading', 'It needs the dark to make sugar', 'It needs the frost to kill weeds'],
     right: 1,
-    why: 'Winter wheat requires a cold spell to switch from leafy growth to heading. Without vernalization it stays leafy.',
+    why: 'Winter wheat requires weeks of cold to switch from leafy growth to heading. Without vernalization it stays leafy.',
   },
   {
     ask: 'The soil is 44°F and a cold snap is forecast. A neighbor is already planting corn. What is the sensible choice?',
@@ -720,8 +721,8 @@ export const EXAM = [
   },
   {
     ask: 'A farmer wants a cover crop after soybeans that will take up leftover nitrogen and winter over. Which fits best?',
-    replies: ['Radishes, which winterkill', 'Cereal rye', 'Soybeans again', 'Sweet corn'],
-    right: 1,
+    replies: ['Cereal rye', 'Radishes, which winterkill', 'Soybeans again', 'Sweet corn'],
+    right: 0,
     why: 'Cereal rye is winter hardy and takes up nitrate that could be lost over winter. Radish dies with hard frost, and soybeans and sweet corn are not cover crops here.',
   },
   {

@@ -36,7 +36,7 @@ export const LESSONS = [
       },
       { say: '“Hinduism” is an outsider’s word for a family of traditions. Its 1.2 billion followers often say Sanatana Dharma, “the eternal way.”' },
       {
-        say: 'The oldest texts are the Vedas, hymns and rituals about 3,000 years old. For centuries they were passed on by memory and recited exactly.',
+        say: 'The oldest texts are the Vedas, hymns and rituals more than 3,000 years old. For centuries they were passed on by memory and recited exactly.',
         board: {
           title: 'The great texts',
           lines: [
@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Upanishads turn inward. Their big question: what is the true self? Their answer: the self, atman, is one with the ultimate reality, Brahman.' },
+      { say: 'The Upanishads turn inward: what is the true self? A central answer: the self, atman, is one with the ultimate reality, Brahman.' },
       {
         say: 'Hindus worship that one reality in many forms. A devotee usually honors one deity most, and respects the others.',
         board: {
@@ -56,7 +56,8 @@ export const LESSONS = [
             'Brahman: the ultimate reality, beyond all forms',
             'Vishnu (with avatars Rama, Krishna): preserves the world',
             'Shiva: destroys and renews; the ascetic and the dancer',
-            'Devi, the Goddess: Durga, Lakshmi, Kali · Ganesha: the doorway',
+            'Devi, the Goddess: Durga, Lakshmi, Kali',
+            'Ganesha: remover of obstacles, lord of beginnings',
           ],
         },
       },
@@ -86,7 +87,7 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Four ways to live a path',
+          title: 'Three ways to live a path',
           at: 0,
           intro: 'Come to the demonstration table. I have three cards: three people, each following a path. Imani asks you to match them.',
           steps: [
@@ -157,15 +158,15 @@ export const LESSONS = [
           answer: 324,
           unit: 'repetitions',
           hints: ['One round is 108 repetitions.', '3 × 108 = 324.'],
-          solution: 'One round = 108 repetitions. Three rounds = 3 × 108 = 324. A devotee might sit for 20 minutes for this.',
+          solution: 'One round = 108 repetitions. Three rounds = 3 × 108 = 324. The guru bead is never counted: the devotee turns back at it.',
           after: 'That is a real daily practice for many Hindus and Buddhists.',
         },
       },
       {
         check: {
           ask: 'A yoga studio teaches only poses. How would the Hindu tradition describe poses?',
-          replies: ['As one limb of a longer path, asana', 'As the whole of yoga', 'As forbidden to laypeople', 'As a form of food offering'],
-          right: 0,
+          replies: ['As the whole of yoga', 'As forbidden to laypeople', 'As one limb of a longer path, asana', 'As a form of food offering'],
+          right: 2,
           why: 'In Patanjali’s eight-step yoga, posture (asana) is just one step, beside ethics, breath and meditation. Today’s posture-centered yoga grew mostly in the 1900s.',
         },
       },
@@ -241,7 +242,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In India itself, Buddhism faded by about the 1200s, while it thrived abroad. Today most Buddhists, about half a billion, live in Asia.' },
+      { say: 'In India itself, Buddhism faded by about the 1200s, while it thrived abroad. Today most Buddhists, hundreds of millions, live in Asia.' },
       {
         check: {
           ask: 'Which best explains how Buddhism came to China?',
@@ -275,7 +276,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A monk vows to stay in the cycle of rebirth until every being is free. Which ideal is that?',
-          replies: ['Arhat', 'Kami', 'Bodhisattva', 'Junzi'],
+          replies: ['Arhat', 'Sangha', 'Bodhisattva', 'Guru'],
           right: 2,
           why: 'The bodhisattva vow puts others first and is the heart of Mahayana. An arhat seeks liberation through his own effort.',
         },
@@ -340,7 +341,7 @@ export const LESSONS = [
             'Say that Theravada is the “way of the elders,” strong in places like Thailand and Sri Lanka, and Mahayana is the “great vehicle,” strong in China, Japan and Korea.',
             'Add the ideal: Theravada’s is the arhat, Mahayana’s the bodhisattva who helps all beings.',
           ],
-          solution: 'Theravada, the “way of the elders,” is found in Sri Lanka, Thailand and Myanmar, and its ideal is the arhat, who reaches liberation through his own effort. Mahayana, the “great vehicle,” is found in China, Japan and Korea, and it stresses the bodhisattva, who delays liberation to help all beings.',
+          solution: 'Theravada, the “way of the elders,” is found in Sri Lanka, Thailand and Myanmar, and its ideal is the arhat, who reaches liberation through their own effort. Mahayana, the “great vehicle,” is found in China, Japan and Korea, and it stresses the bodhisattva, who delays liberation to help all beings.',
           review: 'A good answer names both branches, a place for each, and the ideals: arhat and bodhisattva. It does not rank them.',
           after: 'You can describe a difference without ranking. That is the scholar’s habit.',
         },
@@ -414,9 +415,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A young man visits his elderly parents every Sunday, though he is busy. Which Confucian idea is that?',
-          replies: ['Wu wei', 'Kami', 'Filial piety, xiao', 'Moksha'],
+          replies: ['Karma', 'Bodhisattva', 'Filial piety, xiao', 'Moksha'],
           right: 2,
-          why: 'Xiao is respect and care for one’s parents, expressed in daily duties. Wu wei is a Daoist idea, kami are Shinto spirits, and moksha is Hindu liberation.',
+          why: 'Xiao is respect and care for one’s parents, expressed in daily duties. Karma is moral cause and effect, a bodhisattva helps all beings, and moksha is Hindu liberation.',
         },
       },
       {
@@ -581,8 +582,8 @@ export const LESSONS = [
             {
               do: 'Ask why the honors',
               ask: 'Why is the book treated like a royal teacher?',
-              replies: ['Sikhs regard it as their living Guru', 'It is the oldest book in India', 'Only priests may read it'],
-              right: 0,
+              replies: ['It is the oldest book in India', 'Sikhs regard it as their living Guru', 'Only priests may read it'],
+              right: 1,
               why: 'The tenth Guru named the scripture as the eternal Guru, so it receives the respect owed to a teacher. Anyone, not only priests, may read it.',
             },
             {
@@ -592,8 +593,8 @@ export const LESSONS = [
             {
               do: 'Ask what langar teaches',
               ask: 'What idea does the langar put into practice?',
-              replies: ['Equality: all people eat together as equals', 'Fasting', 'Profit from donations'],
-              right: 0,
+              replies: ['Fasting', 'Profit from donations', 'Equality: all people eat together as equals'],
+              right: 2,
               why: 'Sitting in a row on the floor puts Nanak’s teaching into practice. Langar is also the Sikh idea of service, sharing what one has.',
             },
           ],

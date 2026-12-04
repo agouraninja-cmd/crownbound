@@ -77,7 +77,7 @@ export const LESSONS = [
             `Project name and address, owner, architect`,
             `Sheet title and sheet number`,
             `Date, and a revision list (what changed, when)`,
-            `Scale, and the architect's seal on issued sets`,
+            `Scale, and the architect's or engineer's seal`,
             `Always check the date and the latest revision`,
           ],
         },
@@ -99,13 +99,13 @@ export const LESSONS = [
           lines: [
             `1/8" = 1'-0"  (1:96): whole floor plans of large buildings`,
             `1/4" = 1'-0"  (1:48): typical floor plans`,
-            `1/2" = 1'-0"  (1:24): enlarged plans, sections`,
+            `1/2" = 1'-0"  (1:24): enlarged plans, wall sections`,
             `3" = 1'-0"  (1:4): small details`,
             `Larger fraction means a closer look`,
           ],
         },
       },
-      { say: `One rule to learn on day one: written dimensions beat measuring. Prints shrink, copies stretch, and a drawing can be stamped as the wrong scale.` },
+      { say: `One rule to learn on day one: written dimensions beat measuring. Prints shrink, copies stretch, and a drawing can be labeled with the wrong scale.` },
       {
         lab: {
           title: `The architect's scale`,
@@ -114,7 +114,7 @@ export const LESSONS = [
           steps: [
             {
               do: `Pick up the scale`,
-              see: `It has three faces and carries eleven scales. Each edge holds two, one reading from each end. The 1/4 scale and the 1/8 scale share an edge, with the 1/4 numbered from one end.`,
+              see: `It has three faces, six edges and eleven scales. Five edges hold two scales each, one read from each end, and the sixth is a plain ruler in sixteenths. The 1/4 and 1/8 scales share an edge.`,
             },
             {
               do: `Find the quarter-inch scale`,
@@ -128,7 +128,7 @@ export const LESSONS = [
               why: `The small ticks are inches, not tenths: 6 inches. So 18'-6". Writing 18.6 ft would mean about 18 feet 7 inches.`,
             },
             {
-              do: `Read the same wall at 1/8 scale`,
+              do: `Read a wall at 1/8 scale`,
               ask: `A 40-foot wall is drawn at 1/8" = 1'-0". How long is it on the sheet?`,
               replies: [`10 inches`, `5 inches`, `20 inches`],
               right: 1,
@@ -168,7 +168,7 @@ export const LESSONS = [
         explain: {
           ask: `In your own words: how would you find a drawing of a roof framing detail in a large set?`,
           look: [`sheet`, `number`, `index`, `A-5`, `detail`],
-          model: `Check the index of drawings, then go to the architectural detail series, A-5xx, where the first digit says it's a detail. The sheet number tells you the discipline and the type before you open it.`,
+          model: `Check the index of drawings, then go to the detail series, where the first digit is 5: A-5xx, or S-5xx if the structural engineer drew the framing. The sheet number tells you the discipline and the type before you open it.`,
         },
       },
       { pause: PAUSE },
@@ -236,7 +236,7 @@ export const LESSONS = [
           ask: `On a plan, you see a thick outline and a thin line. Which one is the wall the cut passes through?`,
           replies: [`The thin line, since it's farther`, `The thick outline`, `Neither: walls are always dashed`],
           right: 1,
-          why: `The heaviest line marks what the plane cuts. Thin lines are things seen below the cut, and dashed lines are things above it.`,
+          why: `The heaviest line marks what the plane cuts. Thin lines are things seen below the cut, and dashed lines usually show things above it.`,
         },
       },
       {
@@ -247,7 +247,7 @@ export const LESSONS = [
             `Each face as you'd see it, flat: doors, windows, materials`,
             `Level marks: floors, roof and the grade line`,
             `Written as feet and inches: 111'-4"`,
-            `Levels count up from a datum, a chosen zero`,
+            `Levels are measured from a datum, a fixed reference`,
           ],
         },
       },
@@ -291,7 +291,7 @@ export const LESSONS = [
               ask: `How does the plan show a window above the cut plane?`,
               replies: [`Not at all`, `Dashed lines`, `The same as other windows`],
               right: 1,
-              why: `Dashed lines mean it is above the cut. It's there, but the plane doesn't touch it. Without it the plan would hide a window.`,
+              why: `On a plan, dashed lines show things above the cut. It's there, but the plane doesn't touch it. Without it the plan would hide a window.`,
             },
             {
               do: `Slice it upright, front to back`,
@@ -320,7 +320,7 @@ export const LESSONS = [
             `That's 20'-4". Now turn 20 feet into inches and add 4.`,
           ],
           solution: `121'-4" − 101'-0" = 20'-4". 20 ft × 12 = 240 in, plus 4 in = 244 inches.`,
-          after: `Level marks are all about differences. The 101 and 121 are only a datum: the 20'-4" is the building.`,
+          after: `Level marks are all about differences. The 101 and 121 are readings from the datum: the 20'-4" is the building.`,
         },
       },
       { say: `Now tie them together. A door on the plan lines up with a door in an elevation and a gap in a section. Done right, the views never disagree.` },
@@ -344,7 +344,7 @@ export const LESSONS = [
     ],
     recap: [
       `A plan is a horizontal cut seen from above. An elevation is a face seen straight on. A section is a vertical cut.`,
-      `The heaviest lines are what the cut passes through. Dashed lines are above the cut.`,
+      `The heaviest lines are what the cut passes through. On a plan, dashed lines usually show things above the cut.`,
       `A section's cut line has arrows showing which way you're looking.`,
       `Level marks are heights from a datum. The difference between two marks is a real height.`,
     ],
@@ -352,7 +352,7 @@ export const LESSONS = [
       { term: `plan`, means: `a view of a horizontal cut through a building, seen from above` },
       { term: `elevation`, means: `a straight-on view of one face of a building, or of a room's wall` },
       { term: `section`, means: `a view of a vertical cut through a building or a wall` },
-      { term: `datum`, means: `the chosen zero from which levels on a project are measured` },
+      { term: `datum`, means: `the fixed reference point from which levels on a project are measured, often given a round value like 100'-0"` },
       { term: `line weight`, means: `the thickness of a line, which tells you what it is` },
       { term: `swing`, means: `the arc on a plan showing which way a door opens` },
     ],
@@ -409,7 +409,7 @@ export const LESSONS = [
             `Brick and other masonry: diagonal lines`,
             `Batt insulation: loops or wavy lines`,
             `Earth: short slanted lines and dots (it varies)`,
-            `Wood blocking: a box with an X`,
+            `Wood framing cut through: a box with an X`,
           ],
         },
       },
@@ -458,7 +458,7 @@ export const LESSONS = [
             `One inch on the sheet is 4 real inches. Now take 1.5 of them.`,
           ],
           solution: `3 in on the sheet = 12 in real, so the sheet is 12 ÷ 3 = 4 times smaller. 1.5 in × 4 = 6 inches of real flashing.`,
-          after: `Detail scales are big, so the numbers are small. A mistake of a quarter inch on a detail is a few inches on a building.`,
+          after: `At 3" = 1'-0", a quarter inch on the sheet is only one real inch. On a 1/4" plan, that same quarter inch is a whole foot.`,
         },
       },
       {
@@ -491,7 +491,7 @@ export const LESSONS = [
           steps: [
             {
               do: `Find the tag on the plan`,
-              see: `In the corridor wall of the classroom is a door with a swing arc and a small tag: 104. Next to it hangs a window tagged W2.`,
+              see: `In the corridor wall of the classroom is a door with a swing arc and a small tag: 104. In the room's outside wall is a window tagged W2.`,
             },
             {
               do: `Read row 104`,
@@ -586,7 +586,7 @@ export const LESSONS = [
             `The agreement between owner and builder`,
             `The general conditions: the rules of the job`,
             `The drawings · the specifications`,
-            `Addenda and modifications issued later`,
+            `Addenda (before signing), modifications (after)`,
           ],
         },
       },
@@ -597,8 +597,8 @@ export const LESSONS = [
           title: `MasterFormat divisions you'll meet most`,
           lines: [
             `00 Procurement and contracting · 01 General requirements`,
-            `03 Concrete · 04 Masonry · 05 Metals · 06 Wood, composites`,
-            `07 Thermal and moisture: roofing, insulation, sealants`,
+            `03 Concrete · 04 Masonry · 05 Metals`,
+            `06 Wood, plastics, composites · 07 Thermal and moisture`,
             `08 Openings (doors, windows) · 09 Finishes`,
             `22 Plumbing · 23 HVAC · 26 Electrical · 31 Earthwork`,
           ],
@@ -624,7 +624,7 @@ export const LESSONS = [
           ask: `You need the requirements for the wood doors in a hallway. Which division do you open?`,
           replies: [`06, Wood, plastics and composites`, `08, Openings`, `09, Finishes`],
           right: 1,
-          why: `Doors and windows are Division 08, Openings, even when they're made of wood. Division 06 is for framing and cabinetry, and finishes apply paint.`,
+          why: `Doors and windows are Division 08, Openings, even when they're made of wood. Division 06 covers framing and woodwork, and 09 covers paint and other finishes.`,
         },
       },
       {
@@ -647,12 +647,12 @@ export const LESSONS = [
           why: `Part 2 names the products: materials, acceptable makes and the standards they meet. Part 1 is scope and submittals, and Part 3 is installation.`,
         },
       },
-      { say: `Specs name products in a few ways: by performance (what it must do), by a standard like ASTM's, or by brand name.` },
+      { say: `Specs name products in a few ways: by description (what it is), by performance (what it must do), by a standard like ASTM's, or by brand name.` },
       { say: `Division 01, General Requirements, applies to every trade: how submittals work, the schedule rules, temporary facilities, testing and closeout.` },
       {
         solve: {
           title: `Finding the division`,
-          prompt: `Roofing, insulation, waterproofing and caulk sealants are all gathered in one MasterFormat division. Type its two-digit number.`,
+          prompt: `Roofing, insulation, waterproofing and joint sealants are all gathered in one MasterFormat division. Type its two-digit number.`,
           answer: 7,
           accept: [`07`, `division 07`],
           hints: [
@@ -686,7 +686,7 @@ export const LESSONS = [
             },
             {
               do: `Compare it with the drawings`,
-              see: `Wall type note on A-501: 1/2" gypsum board each side. The specification says 5/8" Type X at rated walls. These look like they disagree.`,
+              see: `Wall type note on A-501 for the rated corridor wall: 1/2" gypsum board each side. The specification says 5/8" Type X at rated walls. These look like they disagree.`,
             },
             {
               do: `Decide what to do`,
@@ -751,7 +751,7 @@ export const EXAM = [
     why: `A plan is a horizontal cut, usually about four feet above the floor, seen from above. A vertical cut is a section, and a face is an elevation.`,
   },
   {
-    ask: `A wall measures 12'-6" on the scaled drawing, but the written dimension on the sheet says 12'-0". Which do you build to?`,
+    ask: `A wall scales to 12'-6" on the drawing, but the written dimension on the sheet says 12'-0". Which do you build to?`,
     replies: [`The written dimension`, `Whichever is larger`, `The scaled measurement`, `The average`],
     right: 0,
     why: `Written dimensions beat scaled measurements. Copies change size, so you never build from a measured line.`,
@@ -770,7 +770,7 @@ export const EXAM = [
   },
   {
     ask: `A note reads CMU WALL, TYP. U.N.O. Which is the best reading?`,
-    replies: [`The wall is concrete masonry everywhere, except where noted differently`, `The wall is not in the contract`, `Verify the wall in the field`, `Use the same wall at a different scale`],
+    replies: [`Walls like this are concrete masonry, except where noted otherwise`, `The wall is not in the contract`, `Verify the wall in the field`, `Use the same wall at a different scale`],
     right: 0,
     why: `TYP. means typical, and U.N.O. means unless noted otherwise. CMU is concrete masonry unit, or block.`,
   },

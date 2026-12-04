@@ -200,7 +200,7 @@ export const LESSONS = [
       },
       { say: 'Ravi, our accompanist, says a good player in a group listens more than they play. I agree. If you can hear everyone, you can fit in.' },
       {
-        say: 'Start with tuning. Everyone must agree on a pitch. In orchestras and bands the standard is A at 440 vibrations per second, the note of our fork.',
+        say: 'Start with tuning. Everyone must agree on a pitch. In orchestras and bands the usual standard is A at 440 vibrations per second, the note of our fork.',
         board: {
           title: 'Tuning by beats',
           lines: [
@@ -367,7 +367,7 @@ export const LESSONS = [
           lines: [
             'Dynamic: rugged, no power needed; loud sources, live stage',
             'Condenser: sensitive and detailed; studio voices and guitar',
-            'Condensers need 48 volt phantom power from the interface',
+            'Most condensers need 48 volt phantom power from the interface',
             'Polar pattern: where it listens; cardioid = mostly the front',
           ],
         },
@@ -396,7 +396,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the most important rule: do not clip. Digital audio has a hard ceiling called 0 dBFS. Go past it and the top of the wave is chopped off for good.',
+        say: 'Now the key rule: do not clip. The digital ceiling is 0 dBFS, so every level below it is negative: −6 is quieter than −2. Past 0, the wave is chopped.',
         board: {
           title: 'Setting levels',
           lines: [
@@ -539,7 +539,7 @@ export const LESSONS = [
           title: 'The mixing tools',
           lines: [
             'Level: how loud each track is (the faders)',
-            'Pan: left, right or centre in the stereo field',
+            'Pan: left, right or center in the stereo field',
             'EQ: turn parts of the pitch range up or down',
             'Compression: evens out loud and soft',
             'Reverb and delay: a sense of space',
@@ -548,7 +548,7 @@ export const LESSONS = [
       },
       { say: 'EQ trims a range of pitch. Cut before you boost. A common trouble zone is the low-middle, roughly 200 to 500 Hz, where tracks pile up into mud.' },
       { say: 'A compressor turns down the loud parts, so the quiet ones can be heard. Do not overdo it: too much squashes the life out of a performance.' },
-      { say: 'Pan to make space. Put the lead vocal and the bass in the centre, and spread other instruments left and right so each has room.' },
+      { say: 'Pan to make space. Put the lead vocal and the bass in the center, and spread other instruments left and right so each has room.' },
       { say: 'Reverb places a sound in a room. A little on a voice makes it sit in the song. A lot makes it sound far away and washed out.' },
       { say: 'Good habits: mix at a moderate volume, take breaks so your ears stay fresh, and check on earbuds, a speaker and a car. Compare with a song you love.' },
       {
@@ -579,14 +579,14 @@ export const LESSONS = [
             },
             {
               do: 'Pan the guitar left and the shaker right',
-              ask: 'The voice stays in the centre. Why keep it there?',
+              ask: 'The voice stays in the center. Why keep it there?',
               replies: [
                 'The lead vocal is the focus, so it sits in the middle',
                 'Panned voices are illegal',
                 'It makes the voice quieter',
               ],
               right: 0,
-              why: 'The lead voice and the bass usually sit in the centre because they carry the song. Instruments panned to the sides open up space around them.',
+              why: 'The lead voice and the bass usually sit in the center because they carry the song. Instruments panned to the sides open up space around them.',
             },
           ],
           record: 'In your own words: which change made the biggest difference to the mix?',
@@ -621,7 +621,7 @@ export const LESSONS = [
           after: 'Minus four. A little room now makes the master cleaner later.',
         },
       },
-      { say: 'Now the stage. A recital is a short concert, usually twenty to forty minutes. Plan it like a story: a clear start, some variety, a strong ending.' },
+      { say: 'Now the stage. A recital runs from ten minutes for a first one to an hour. Plan it like a story: a clear start, some variety, a strong ending.' },
       {
         say: 'Choose the order carefully. Open with something you play securely, to settle your nerves. Close with something that lets you shine.',
         board: {
@@ -660,7 +660,7 @@ export const LESSONS = [
           tests: [
             { name: 'Three to five sentences', sentences: [3, 5] },
             { name: 'About 30 to 90 words', words: [30, 90] },
-            { name: 'In your own voice: uses I or my', uses: '\\b(I|my)\\b' },
+            { name: 'In your own voice: uses I or my', uses: '\\b(I|my)\\b', flags: 'i' },
             { name: 'No apologies', lacks: '\\b(sorry|um|uh|hopefully)\\b', flags: 'i' },
           ],
           hints: [

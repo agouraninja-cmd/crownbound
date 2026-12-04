@@ -104,7 +104,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Hear an arch-shaped phrase',
-              see: 'Ravi plays C, D, E, G, E, D, C. It climbs to the G, then returns, one step at a time. It feels like a sentence: a beginning, a high point, a rest.',
+              see: 'Ravi plays C, D, E, G, E, D, C. It climbs to the G, then returns the same way, mostly by steps. It feels like a sentence: a beginning, a high point, a rest.',
             },
             {
               do: 'Hear a melody that leaps in every bar',
@@ -138,7 +138,7 @@ export const LESSONS = [
         board: {
           title: 'Question and answer',
           lines: [
-            'Bars 1 to 4: the question, ending on 2, 5 or another unrest note',
+            'Bars 1 to 4: the question, ending on 2, 5 or another open note',
             'Bars 5 to 8: the answer, similar start, ending on 1',
             'Same motif, different ending',
             'Chord tones on strong beats make a melody feel grounded',
@@ -149,14 +149,14 @@ export const LESSONS = [
       { say: 'One more tool: the strong beats. If you land on a note of the chord on beat 1, the melody feels settled. Notes between those beats can pass through.' },
       {
         check: {
-          ask: 'You write a four-bar phrase in C major that ends on the note C. You want the next four bars to feel like an answer. What do you do?',
+          ask: 'Both of your four-bar phrases in C major end on C, and together they sound flat, with no question and answer. What do you change?',
           replies: [
-            'Keep the same start and end on C again, or on a note that feels more final',
-            'Leave it as it is, since C is already the end',
-            'End it on a different, far-away note',
+            'End the first phrase on D or G, and keep C for the second',
+            'End the second phrase on D as well',
+            'Make the second phrase twice as long',
           ],
           right: 0,
-          why: 'If the first phrase already ends on the tonic, the second has nothing left to answer. Many songs end the first phrase on an open note and the second on C. Same start, new end.',
+          why: 'If the first phrase already lands on home, the second has nothing left to answer. End the first on an open note such as D or G, and let the second come home to C.',
         },
       },
       {
@@ -252,7 +252,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A song has new words in each section but one short refrain that is sung the same way every time, with the title in it. What is the refrain?',
+          ask: 'Which section is sung with the same words every time and usually has the song\'s title in it?',
           replies: ['The bridge', 'The verse', 'The chorus', 'The pre-chorus'],
           right: 2,
           why: 'The section that repeats with the same words, and holds the title and the hook, is the chorus. Verses change their words each time, and the bridge happens once.',
@@ -281,7 +281,7 @@ export const LESSONS = [
           lines: [
             'AABB: lines 1 and 2 rhyme, lines 3 and 4 rhyme',
             'ABAB: alternate lines rhyme',
-            'ABCB: only lines 2 and 4 rhyme (the most common)',
+            'ABCB: only lines 2 and 4 rhyme (very common in songs)',
             'Near rhyme: "home" and "alone"',
           ],
         },
@@ -331,7 +331,7 @@ export const LESSONS = [
           prompt: 'Write a four-line verse about coming home or leaving a place. Use things you can see, hear or touch. Do not name the feeling: leave out sad, happy, lonely, love and angry. Put each line on its own line.',
           starter: 'I feel so lonely when you\'re gone\nI am so sad and all alone\nMy heart is broken, I am blue\nI\'m lonely, sad and missing you',
           tests: [
-            { name: 'Four lines', count: '\\n', min: 3, max: 4 },
+            { name: 'Exactly four lines', uses: '^[^\\n]+(\\n[^\\n]+){3}\\s*$' },
             { name: 'One block, no blank lines', paragraphs: [1, 1] },
             { name: 'About 16 to 60 words', words: [16, 60] },
             { name: 'No naming of the feeling', lacks: '\\b(sad|happy|lonely|love|angry)\\b', flags: 'i' },
@@ -356,7 +356,7 @@ export const LESSONS = [
             '32 divided by 4.',
           ],
           solution: 'Four equal sections share 32 bars, so each is 32 ÷ 4 = 8 bars. The bridge, the B section, is 8 bars.',
-          after: '8 bars. Many jazz standards and Beatles songs use exactly this plan.',
+          after: '8 bars. Many jazz standards and Broadway songs use exactly this plan.',
         },
       },
       {
@@ -439,7 +439,7 @@ export const LESSONS = [
         },
       },
       { say: 'Low notes also need more room than high ones. Two low parts a third apart sound thick. The same two parts higher up sound clear.' },
-      { say: 'So a bass takes the bottom, chords sit in the middle, and the melody rides on top. If the guitar plays an octave below the bass, they collide.' },
+      { say: 'So a bass takes the bottom, chords sit in the middle, and the melody rides on top. If the guitar plays the same low notes as the bass, they collide.' },
       {
         check: {
           ask: 'A song has a bass guitar and a cello both playing the same low line, and the melody is also low. The mix sounds muddy. What should you do?',
@@ -646,6 +646,7 @@ export const LESSONS = [
           after: 'A page that says what matters and trusts the player is a good lead sheet.',
         },
       },
+      { say: 'Singers differ. If the melody sits too high, move the whole song to a new key: every chord shifts by the same distance. I vi IV V stays I vi IV V.' },
       {
         say: 'Now record. You do not need a studio. A voice memo on a phone is a perfectly good first demo, and many hit songs began that way.',
         board: {

@@ -412,7 +412,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Must-adapt is the easy case. The U.S. uses 120 volts, most of Europe 230, so appliances must suit the supply. Halal rules shape food in many countries.' },
+      { say: 'Must-adapt is the easy case. The U.S. uses 120 volts, most of Europe 230, so appliances must suit it. Halal rules shape food in many countries.' },
       {
         check: {
           ask: 'A firm’s heater runs on 120 volts. Most of Europe uses 230 volts. What kind of change is that?',

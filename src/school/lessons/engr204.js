@@ -114,7 +114,7 @@ export const LESSONS = [
             },
             {
               do: 'Pull past the knee of the curve',
-              see: 'Near 250 MPa the line bends over and runs nearly flat. The steel is flowing: it stretches while the force hardly rises. That is yielding. Faint diagonal lines appear on the bar.',
+              see: 'Near 250 MPa the line bends over and runs nearly flat. The steel is flowing: it stretches while the force hardly rises. That is yielding. In mild steel, faint diagonal bands can appear on the bar’s surface.',
             },
             {
               do: 'Unload from well past yield',
@@ -333,6 +333,22 @@ export const LESSONS = [
           after: 'Nearly 40 MPa, far under the shear strength of steel. The shaft is comfortable.',
         },
       },
+      { say: 'Design runs the other way: you know the torque and the allowed stress, and solve for the diameter. For a solid shaft, τ = 16 T / (π d³).' },
+      {
+        solve: {
+          title: 'Size a shaft',
+          prompt: 'A solid steel shaft must carry 500 N·m (500,000 N·mm) and its shear stress may not pass 60 MPa. What is the smallest diameter? Solve τ = 16 T / (π d³) for d.',
+          answer: 34.9,
+          tolerance: 0.3,
+          unit: 'mm',
+          hints: [
+            'Rearrange: d³ = 16 T / (π τ) = 16 × 500,000 / (π × 60).',
+            'd³ = 8,000,000 / 188.5 ≈ 42,440 mm³. The cube root of that is about 34.9 mm.',
+          ],
+          solution: 'd³ = 16 T / (π τ) = 16 × 500,000 / (π × 60) = 42,441 mm³, so d = 34.9 mm. In practice you round up to a stock size, such as 35 or 40 mm. The 40 mm shaft you checked ran at 39.8 MPa.',
+          after: 'That is sizing: the limit goes in, the diameter comes out. Round up, never down.',
+        },
+      },
       {
         say: 'Where does the middle of a shaft do any work? Almost nowhere: the stress there is near zero. So aircraft and race cars use hollow shafts.',
         board: {
@@ -367,7 +383,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write in your own words why doubling a shaft’s diameter does so much more than doubling its strength.',
+          prompt: 'Write in your own words why doubling a shaft’s diameter does far more than double its strength.',
           example: 'Stress depends on r / J, and J grows with d⁴, so the shaft gets much stronger and stiffer.',
         },
       },
@@ -389,8 +405,8 @@ export const LESSONS = [
       { term: 'shear modulus', means: 'G, the material’s stiffness in shear; about 80 GPa for steel' },
     ],
     homework: {
-      deed: 'Twist test: compare a solid rod with a tube of the same material',
-      how: 'Find a wooden dowel and a cardboard tube (a paper-towel roll) of about the same diameter. Hold each at one end and twist the other with the same effort, and note how far it turns before it gives. Then write two lines using J = π d⁴ / 32 and the hollow form to say why the tube resists twist well for so little material.',
+      deed: 'Size a hollow shaft against a solid one',
+      how: 'Take a solid steel shaft 40 mm across and a tube with a 40 mm outside diameter and a 30 mm bore. Find J for each (J = π d⁴ / 32, and π (D⁴ − d⁴) / 32), the ratio of their stiffness in twist, and the ratio of their weight (area ratio). Then write two lines on why the tube is the better buy.',
     },
   },
 
@@ -406,7 +422,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Most things that fail in the real world fail by bending: floors, diving boards, wing spars. Today you learn the picture that engineers use for it.',
+        say: 'So much of what we build is loaded in bending: floors, diving boards, wing spars. Today you learn the picture that engineers use for it.',
         board: {
           title: 'ENGR 204 · Lesson 3: Bending',
           lines: [
@@ -518,7 +534,7 @@ export const LESSONS = [
               ask: 'Same ruler, same push, now on its edge (20 mm deep). It is stiffer by about:',
               replies: ['2 times', '10 times', '100 times'],
               right: 2,
-              why: 'Stiffness follows I = b h³ / 12, and depth is cubed. Depth went from 2 mm to 20 mm, so I grows by 10² = 100 times (the width and thickness swap).',
+              why: 'Stiffness follows I = b h³ / 12. Depth went from 2 mm to 20 mm, which cubed is 1,000 times, but width fell from 20 mm to 2 mm, a factor of 10 the other way. Net: 100 times.',
             },
             {
               do: 'Notice where the shape puts its material',
@@ -624,7 +640,7 @@ export const LESSONS = [
       { say: 'Two checks apply to every beam. Is the stress under yield with a margin, and is the sag small enough for the job? Either can govern.' },
       { say: 'Stiffness in a beam is E times I. E comes from the material and I from the shape, so you can fix a floppy beam by making it deeper.' },
       {
-        say: 'Here are the standard cases for steel beams and wooden joists. Handbooks list dozens. You will often just look one up.',
+        say: 'Here are three standard cases for a beam of uniform section. Handbooks list dozens. You will often just look one up.',
         board: {
           title: 'Standard deflections',
           lines: [
@@ -660,7 +676,7 @@ export const LESSONS = [
       },
       { say: 'Now a failure that is not about strength at all. Push on a long thin stick end to end. It does not crush. It bows sideways and gives way.' },
       {
-        say: 'That is buckling. Euler found the load at which a perfect slender column turns unstable. His formula holds no strength at all, only stiffness.',
+        say: 'That is buckling. Euler found the load at which a perfect slender column turns unstable. His formula has no strength in it, only stiffness and length.',
         board: {
           title: 'Euler buckling',
           lines: [
@@ -714,14 +730,14 @@ export const LESSONS = [
             },
             {
               do: 'Hold the top so it cannot swing',
-              see: 'With the top held in a slot and the bottom held too, both ends are fixed. It now resists far more before it bows, and it bows in a double curve.',
+              see: 'With the top held in a slot and the bottom held too, both ends are fixed. It now resists far more before it bows, and it bows in one wide arch with the ends held straight.',
             },
             {
-              do: 'Turn the ruler edge-on to the bend',
+              do: 'Press again and watch which way it bows',
               ask: 'It always bows the thin way. Why?',
               replies: ['The smaller I is the weaker direction', 'The ruler is heavier on that side', 'Heat makes it bend that way'],
               right: 0,
-              why: 'Buckling picks the direction of least stiffness, which is the smaller I. A flat strip bows across its thin side, as you saw. Bracing that side raises the load.',
+              why: 'Buckling picks the direction of least stiffness, which is the smaller I. A flat strip bends the way it is thin, as you saw. Bracing that side raises the load.',
             },
           ],
           record: 'In your own words: why does a taller column of the same size need bracing to carry the same load?',
@@ -730,7 +746,7 @@ export const LESSONS = [
       },
       { say: 'Euler’s formula assumes a perfectly straight column. Real ones start a little crooked, so codes cut his number down by a good margin.' },
       {
-        say: 'Real parts get more than one load. A hook has a pull and a bend. A bolt has a pull and a twist. How do you combine them?',
+        say: 'Real parts take several loads at once. A hook has a pull and a bend. In the elastic range, find each load’s effect alone and add: superposition.',
         board: {
           title: 'Combined loads: add the stresses',
           lines: [

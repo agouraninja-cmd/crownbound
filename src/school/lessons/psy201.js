@@ -20,7 +20,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Welcome to Lifespan Development. We start before anyone is born. I spent years watching toddlers, so infants are where my heart is.",
+        say: "Welcome to Lifespan Development. We start before anyone is born. I spent years watching toddlers, so the first years are where my heart is.",
         board: {
           title: 'PSY 201 · Lesson 1: The beginning',
           lines: [
@@ -45,8 +45,8 @@ export const LESSONS = [
       },
       { say: 'Timing matters. The embryonic stage is when the heart, brain and limbs take shape, so harm then can cause the most serious defects.' },
       { say: 'A teratogen is anything that can harm a developing baby. Alcohol is the best known. No amount in pregnancy has been shown safe.' },
-      { say: 'Alcohol can cause fetal alcohol spectrum disorders, which affect growth, learning and behavior. So can tobacco and infections like rubella.' },
-      { say: 'Prevention helps too. In the U.S., the CDC advises 400 micrograms of folic acid daily for anyone able to become pregnant. It lowers spine-defect risk.' },
+      { say: 'Alcohol can cause fetal alcohol spectrum disorders, which harm growth, learning and behavior. Tobacco and rubella are teratogens too.' },
+      { say: 'In the U.S., the CDC advises 400 micrograms of folic acid daily for anyone who could get pregnant. It helps prevent spine and brain defects.' },
       {
         check: {
           ask: 'A woman drank heavily five weeks after conception, before she knew she was pregnant. Why is that timing so worrying?',
@@ -197,7 +197,7 @@ export const LESSONS = [
       },
       { say: 'John Bowlby argued that babies are built to form an attachment, a deep bond that keeps a child close to someone who protects her.' },
       { say: 'Harry Harlow tested a popular idea: babies love whoever feeds them. His infant monkeys chose a soft cloth mother over a wire one with the milk.' },
-      { say: 'So comfort, not just food, builds the bond. That mattered a great deal for how hospitals and adoptions treat babies.' },
+      { say: 'So comfort, not just food, builds the bond. That helped change how hospitals and orphanages cared for babies.' },
       {
         say: 'Mary Ainsworth made the Strange Situation: a baby, a caregiver and a stranger in a lab room, with short separations. We watch the reunion.',
         board: {
@@ -302,9 +302,9 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Attachment grows from responsive comfort, not just feeding. Ainsworth found secure, avoidant, ambivalent and disorganized patterns.',
+      'Attachment grows from responsive comfort, not just feeding. The Strange Situation shows secure, avoidant, ambivalent and disorganized patterns.',
       'The four parenting styles combine warmth and control. Authoritative is warm and firm.',
-      'Piaget describes stages of thinking; Vygotsky stresses learning with help, called scaffolding.',
+      'Piaget describes stages of thinking; Vygotsky stresses learning with help. Help that fits and then fades is called scaffolding.',
     ],
     words: [
       { term: 'attachment', means: 'a deep emotional bond between a child and a caregiver' },
@@ -317,7 +317,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Try the conservation task with a child, or write a scaffolding plan',
-      how: 'With a child aged about 4 and one aged about 8 if you can, pour the same amount of juice into a short wide glass and a tall thin one and ask which has more. Write what each said and why. If no child is available, write a plan for how you would scaffold teaching a ten-year-old to tie shoes, step by step.',
+      how: 'With a parent\'s permission, try a child aged about 4 and one aged about 8 if you can. Pour equal juice into two matching glasses and have the child agree they are the same. Then, as the child watches, pour one into a tall thin glass and ask which has more. Write what each said and why. If no child is available, write a plan for how you would scaffold teaching a ten-year-old to tie shoes, step by step.',
     },
   },
 
@@ -374,7 +374,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Erikson did not mean one crisis, but a stretch of trying things out. Teens who explore, with support, tend to build a steadier self.' },
+      { say: 'Erikson called this the identity crisis, meaning a turning point, not a disaster. Teens who explore, with support, tend to build a steadier self.' },
       {
         say: 'James Marcia refined it with two questions: have you explored options, and have you committed? The answers give four statuses.',
         board: {
@@ -573,7 +573,7 @@ export const LESSONS = [
       { say: 'Work and purpose matter too. Many people find midlife is when they are most productive, and retirement is a big identity shift, good or hard.' },
       { say: 'Dementia is not normal aging. It is a loss of memory and thinking big enough to disrupt daily life. Alzheimer\'s disease is the most common cause.' },
       { say: 'What makes a good late life? The Harvard Study of Adult Development has followed people since 1938. Good relationships predict health and happiness.' },
-      { say: 'Laura Carstensen found that as people sense time getting shorter, they focus on what matters most, close people and meaning, and many get happier.' },
+      { say: 'Laura Carstensen\'s socioemotional selectivity theory: as time feels shorter, people focus on close ties and meaning, and many get happier.' },
       {
         check: {
           ask: 'A 78-year-old stops chasing new acquaintances and spends her days with a few close friends and family. Which idea fits?',
@@ -589,14 +589,14 @@ export const LESSONS = [
           lines: [
             'The five feelings were not a fixed order',
             'Grief comes in waves, and every person is different',
-            'Dual process: facing the loss, then stepping back to life',
+            'Dual process: moving back and forth between loss and daily life',
             'Most people cope without long-term trouble',
             'Some have lasting, disabling grief and need support',
           ],
         },
       },
       { say: 'Her five feelings are not stages everyone passes through in order. Mourners rarely follow a script, and nothing is wrong with you if you skip one.' },
-      { say: 'Prolonged grief disorder became an official diagnosis in 2022. In adults, it means intense grief still disabling at least a year after the loss.' },
+      { say: 'Prolonged grief disorder joined the DSM, the U.S. diagnostic manual, in 2022. In adults it means intense, disabling grief a year or more after a loss.' },
       {
         check: {
           ask: 'A man whose wife died three weeks ago laughs one hour and weeps the next. What should you conclude?',
@@ -614,9 +614,9 @@ export const LESSONS = [
           tests: [
             { name: '3 to 5 sentences', sentences: [3, 5] },
             { name: 'At least 30 words', words: [30, null] },
-            { name: 'Says you are sorry', uses: 'sorry' },
-            { name: 'Offers a specific help', uses: 'bring|call|come|drive|stop by|sit with|listen|dinner|walk|errand' },
-            { name: 'No cliches', lacks: 'at least (he|she|they|it|you)|everything happens for a reason|time heals|move on|in a better place|would want you' },
+            { name: 'Says you are sorry', uses: 'sorry', flags: 'i' },
+            { name: 'Offers a specific help', uses: 'bring|call|come|drive|stop by|sit with|listen|dinner|walk|errand', flags: 'i' },
+            { name: 'No cliches', lacks: 'at least (he|she|they|it|you)|everything happens for a reason|time heals|move on|in a better place|would want you|I know how you feel', flags: 'i' },
           ],
           hints: [
             'Start plainly: "I am so sorry about your dad." Do not look for a silver lining.',
@@ -687,13 +687,13 @@ export const EXAM = [
     why: 'High warmth with firm, explained limits is authoritative parenting.',
   },
   {
-    ask: 'A six-year-old insists a tall glass has more juice than a wide glass poured from the same amount. Piaget would say she cannot yet:',
+    ask: 'Two glasses hold the same juice. A six-year-old insists the tall thin one has more than the short wide one. Piaget would say she cannot yet:',
     replies: ['Conserve quantity', 'Pretend', 'Form attachments', 'Use language'],
     right: 0,
     why: 'Failing to see that quantity stays the same when shape changes marks the preoperational stage. Conservation arrives in the concrete operational stage.',
   },
   {
-    ask: 'A student has tried several majors and clubs and has not yet chosen a path. In Marcia\'s terms, this is:',
+    ask: 'A student is trying out several majors and clubs and has not yet chosen a path. In Marcia\'s terms, this is:',
     replies: ['Foreclosure', 'Achievement', 'Diffusion', 'Moratorium'],
     right: 3,
     why: 'Active exploring without commitment is moratorium. Foreclosure is commitment without exploring; diffusion is neither.',

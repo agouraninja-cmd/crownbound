@@ -63,7 +63,7 @@ export const LESSONS = [
       },
       { say: 'Some publisher-run leagues are franchised. Teams pay for a permanent slot, like a place in the NFL, and in return share some league revenue.' },
       { say: 'Others use partnership deals: the publisher picks a set of teams to receive support and a guaranteed place in the league, usually for several years.' },
-      { say: 'The tradeoff: a guaranteed slot gives a team stability to sell investors. An open circuit is fairer, but one bad month can cost a team its place.' },
+      { say: 'The tradeoff: a guaranteed slot gives a team stability to sell investors. In an open circuit any team can earn a place, and one bad month can lose it.' },
       {
         check: {
           ask: 'A team pays a fee for a permanent place in a publisher’s league, and shares in its revenue. What kind of league is that?',
@@ -88,10 +88,10 @@ export const LESSONS = [
             },
             {
               do: 'Look at the prize pool',
-              ask: 'On a typical team’s books, which is usually the SMALLEST of these three parts of yearly revenue?',
+              ask: 'For a team in a league like this one, which is usually the SMALLEST of these three parts of yearly revenue?',
               replies: ['Prize money from winning events', 'Sponsorship', 'Payments from the publisher or league'],
               right: 0,
-              why: 'Prizes are uncertain and are split with players. Most organizations count on sponsors first, then on publisher or league payments where they exist. A few champions can still earn a lot from prizes.',
+              why: 'Prizes are uncertain and are split with players. Teams in a league like this count on sponsors first, then on league payments. A few champions can still earn a lot from prizes.',
             },
             {
               do: 'Look at the fan side',
@@ -229,7 +229,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A buyout is the price another team must pay to take a player under contract. It protects the team’s investment in the player.' },
+      { say: 'A buyout is the price another team must pay to sign a player who is still under contract. It protects the team’s investment in the player.' },
       { say: 'Many players are teenagers. In the U.S., a minor can often cancel a contract, so teams ask a parent or guardian to sign too. Check your state.' },
       {
         check: {
@@ -247,7 +247,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the term clause',
-              see: '“Two years, with a team option for a third.” The team may extend the contract by a year. The player may not leave early without paying the buyout.',
+              see: '“Two years, with a team option for a third.” The team may extend the contract by a year. The player may not leave early unless the buyout is paid.',
             },
             {
               do: 'Read the pay clause',
@@ -323,7 +323,7 @@ export const LESSONS = [
     ],
     recap: [
       'A player’s income can include salary, a prize share, bonuses, streaming and sponsors, and perks. Pay varies enormously by level.',
-      'Read the term, pay, exclusivity, streaming and image rights and buyout clauses. Minors need a guardian to sign, and a lawyer should read the contract.',
+      'Read the term, pay, exclusivity, streaming and image rights and buyout clauses. A minor’s guardian should sign too, and a lawyer should read it.',
       'Top-level careers are short, often ending in the late twenties or early thirties, and vary by game. Skills carry over into other work.',
     ],
     words: [
@@ -378,7 +378,7 @@ export const LESSONS = [
         },
       },
       { say: 'Single elimination is quick and dramatic. But one bad game ends a team’s run, which can be unfair to the better team.' },
-      { say: 'Double elimination gives a second life. A team that loses drops to a lower bracket, and can still win the event by beating everyone there.' },
+      { say: 'Double elimination gives a second life. A team that loses drops to a lower bracket, and can still fight back to the grand final and win it.' },
       { say: 'Round robin is the fairest test. Every team plays every other. It also takes the most matches, so it is used in small groups.' },
       { say: 'Swiss format pairs teams with similar records each round. Counter-Strike’s big events use it. Pairings come round by round, so planning is harder.' },
       {
@@ -423,7 +423,7 @@ export const LESSONS = [
         },
       },
       { say: 'Here is the counting rule. In an elimination event, every match produces exactly one loss. That is the key to the arithmetic.' },
-      { say: 'In double elimination, every team but the champion takes two losses. That is 2 × (N − 1) losses, so 2N − 2 matches.' },
+      { say: 'In double elimination, if the unbeaten team wins the final, every other team has lost twice: 2 × (N − 1) losses, so 2N − 2 matches.' },
       {
         say: 'Put the rules together.',
         board: {
@@ -446,8 +446,8 @@ export const LESSONS = [
             'Double elimination uses 2N − 2, where N is the number of teams.',
             '2 × 16 = 32. Subtract 2.',
           ],
-          solution: '2N − 2 = 2 × 16 − 2 = 30 matches. Or count losses: 15 teams each lose twice, so 30 losses, and each match makes one. A reset match, if the final needs one, makes it 31.',
-          after: 'Thirty matches, and a single-elimination event with the same 16 teams would need only fifteen. A second life costs about double the time.',
+          solution: '2N − 2 = 2 × 16 − 2 = 30 matches. Or count losses: if the unbeaten team wins the final, the other 15 teams have each lost twice, 30 losses, one per match. A reset match, if the final needs one, makes it 31.',
+          after: 'Thirty matches, and a single-elimination event with the same 16 teams would need only fifteen. A second life costs about twice the matches.',
         },
       },
       {
@@ -607,7 +607,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Match-fixing has happened. In a well-known Counter-Strike case from 2014, players who bet on their own match were banned from Valve’s events.' },
+      { say: 'Match-fixing has happened. In a well-known Counter-Strike case from 2014, players who threw a match for betting gains were banned from Valve’s events.' },
       {
         solve: {
           title: 'Breaks in a practice block',
@@ -729,7 +729,7 @@ export const EXAM = [
     ask: 'A stream peaked at 90,000 viewers, but averaged 20,000 over a 5-hour show. Which figure gives a fairer picture of the audience?',
     replies: ['The peak, since it shows the most people', 'The average, since it covers the whole show', 'Neither; viewers cannot be measured', 'The number of chat messages'],
     right: 1,
-    why: 'A peak is one moment, often a big match or a surprise. The average, and hours watched (here 100,000), show how many people stayed for the whole show.',
+    why: 'A peak is one moment, often a big match or a surprise. The average, and hours watched (here 100,000), show how many people were watching across the whole show.',
   },
   {
     ask: 'A coach schedules 12-hour practice days, seven days a week. What is the main danger?',

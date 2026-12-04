@@ -416,7 +416,7 @@ export const LESSONS = [
           after: 'Warm, count, listen, look. You do these in the first hour for every baby, and you do them calmly.',
         },
       },
-      { say: 'In the first hours babies get three standard things: a vitamin K shot to prevent bleeding, eye ointment against infection, and a hepatitis B vaccine.' },
+      { say: 'In the first day babies get three standard things: a vitamin K shot to prevent bleeding, eye ointment against infection, and a hepatitis B vaccine.' },
       { say: 'Place the baby skin-to-skin right away, if both are well, and help with the first breastfeeding. Check that the mother’s and baby’s bands match.' },
       {
         explain: {

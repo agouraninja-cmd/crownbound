@@ -35,7 +35,7 @@ export const LESSONS = [
         },
       },
       { say: 'You say you know your phone number, that a friend is home, that the earth is round. Those are very different claims. What do they share?' },
-      { say: 'Start with a tidy idea, old enough to be in Plato. For you to know something, three things must hold. Let me put them up.' },
+      { say: 'Start with a tidy idea, a version of which Plato weighs in his Theaetetus. For you to know something, three things must hold. Here they are.' },
       {
         say: 'This is the traditional analysis. Copy it down.',
         board: {
@@ -62,7 +62,7 @@ export const LESSONS = [
           why: 'Her belief was true, and she believed it. But a lucky guess has no good reasons behind it, so she did not know. This is why justification is on the list.',
         },
       },
-      { say: 'For about 2,300 years, JTB was nearly everyone’s view. Then in 1963 Edmund Gettier, at Wayne State University, published a three-page paper.' },
+      { say: 'For centuries, JTB was widely taken as the starting point. Then in 1963 Edmund Gettier, at Wayne State University, published a three-page paper.' },
       { say: 'He gave cases of justified true belief where someone clearly does not know. Here is the classic shape in a simple form. Then you try it.' },
       {
         lab: {
@@ -76,7 +76,7 @@ export const LESSONS = [
             },
             {
               do: 'Jun reveals the catch',
-              see: 'Unknown to you, the clock stopped exactly twelve hours ago. By sheer coincidence, it is in fact two o’clock now.',
+              see: 'Unknown to you, the clock stopped exactly twelve hours ago. By sheer coincidence, you happened to look at the one moment when it is right.',
             },
             {
               do: 'Check the three conditions',
@@ -215,7 +215,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Cause next. Hume said we see only one event after another. In the 1970s David Lewis offered a test: ask what would have happened without C.' },
+      { say: 'Cause next. The regularity view, from Hume: C causes E if events like C are always followed by events like E. In 1973 David Lewis offered a test.' },
       {
         say: 'This is the counterfactual test. Use it on a case.',
         board: {
@@ -265,14 +265,14 @@ export const LESSONS = [
             },
             {
               do: 'Apply it to a person',
-              see: 'Most cells in your body are replaced over the years, though some neurons last a lifetime. Yet you say you are the same person.',
+              see: 'Many cells in your body are replaced over the years, though many neurons last a lifetime. Yet you say you are the same person.',
             },
           ],
           record: 'In your own words: what do you think makes you the same person as the child in your oldest photo?',
           after: 'Nobody has solved this, and that is why it is still on a philosophy syllabus. Let us look at the main answers.',
         },
       },
-      { say: 'Here is where the ship puzzle bites. Your cells turn over, your opinions change, your memories fade. So what is the thread that holds you together?' },
+      { say: 'Here is where the ship puzzle bites. Your cells turn over, your opinions change, your memories fade. What is the thread that holds you together?' },
       {
         say: 'John Locke proposed that what makes you the same person is memory and consciousness of past actions, not body or soul. Copy it, and its trouble.',
         board: {
@@ -317,6 +317,7 @@ export const LESSONS = [
           title: 'Count the candidates',
           prompt: 'Theseus’s ship has every plank replaced, one by one. The old planks are collected and reassembled into a second ship. How many ships now have a serious claim to be Theseus’s original?',
           answer: 2,
+          accept: ['two'],
           hints: [
             'One ship has continuity of form and history. The other is made of the original planks.',
             'The answer is the number of rival candidates, not the number of planks.',
@@ -334,7 +335,7 @@ export const LESSONS = [
           starter: 'I would step in the machine.',
           tests: [
             { name: 'At least 70 words', words: [70, null] },
-            { name: 'Takes a clear side (would or would not be me)', uses: '\\b(would be me|would not be me|would be you|would not be you|be me|not me|same person|not the same|am not|would survive|would not survive)\\b', flags: 'i' },
+            { name: 'Takes a clear side (would or would not be me)', uses: '\\b(would (not )?be (me|you)|be me|be you|is me|is not me|isn.t me|not me|not you|same person|not the same|am not|still me|would (not )?survive|would die|just a copy|merely a copy|only a copy|a copy)\\b', flags: 'i' },
             { name: 'Names a theory or what matters', uses: '\\b(memory|memories|body|continuity|psychological|brain|Parfit|Locke)\\b', flags: 'i' },
             { name: 'Gives a reason with “because” or “since”', uses: '\\b(because|since)\\b', flags: 'i' },
             { name: 'Considers an objection', uses: '\\b(however|but|objection|although|critic|on the other hand)\\b', flags: 'i' },
@@ -385,7 +386,7 @@ export const LESSONS = [
     goals: [
       'Separate the easy problems of the mind from the hard problem of consciousness',
       'Explain what Nagel’s bat and Mary’s room are meant to show',
-      'Compare physicalism and functionalism and name a scientific theory of consciousness',
+      'Compare the identity theory with functionalism and name a scientific theory of consciousness',
     ],
     steps: [
       {
@@ -395,7 +396,7 @@ export const LESSONS = [
           lines: [
             'The hard problem of consciousness',
             'Nagel’s bat and Mary’s room',
-            'Physicalism and functionalism',
+            'The identity theory and functionalism',
             'How scientists study it now',
           ],
         },
@@ -459,7 +460,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: did Mary learn a new fact, or only a new ability? Why?',
-          after: 'Neither camp has won. Mary’s room is one of the most discussed thought experiments of the century.',
+          after: 'Neither camp has won. Jackson himself later gave up the argument, yet it remains one of the most discussed thought experiments.',
         },
       },
       {
@@ -474,13 +475,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Now the main theories. Physicalism says the mind is physical: mental states are brain states. If you reduce it to neurons, there is nothing left over.' },
+      { say: 'Now the main theories. Physicalism says the mind is physical. Its simplest form, the identity theory, says mental states just are brain states.' },
       {
         say: 'Functionalism, from Hilary Putnam and others, says what makes a state mental is the job it does, not what it is made of. A mind is like software.',
         board: {
           title: 'Two theories of mind',
           lines: [
-            'Physicalism: mental states are brain states',
+            'Physicalism: the mind is wholly physical',
+            'Identity theory: mental states are brain states',
             'Functionalism: a state is mental by its causal role',
             'Pain = what is caused by damage, causes wincing and avoidance',
             'On functionalism, other materials might think',
@@ -494,7 +496,7 @@ export const LESSONS = [
           title: 'Scientific theories of consciousness',
           lines: [
             'Global workspace: information shared across the brain',
-            'Integrated information: how unified a system is',
+            'Integrated information: how tightly a system’s parts work as one',
             'Neural correlates: which brain activity goes with experience',
             'None is settled; each is tested against evidence',
           ],
@@ -540,7 +542,7 @@ export const LESSONS = [
     recap: [
       'Easy problems explain what the brain does; the hard problem asks why any of it is accompanied by experience at all.',
       'Nagel’s bat and Jackson’s Mary suggest that physical facts may leave out what it is like; physicalists reply with the ability view and others.',
-      'Physicalism says mental states are brain states; functionalism says they are defined by their role, which is why it matters for AI.',
+      'The identity theory says mental states are brain states; functionalism says they are defined by their role, which is why it matters for AI.',
     ],
     words: [
       { term: 'qualia', means: 'the felt qualities of experience, like the redness of red or the sting of pain' },
@@ -581,7 +583,7 @@ export const LESSONS = [
         },
       },
       { say: 'In 1950 Alan Turing swapped “Can machines think?” for a game. A judge chats by text with a human and a machine. Can the judge tell which is which?' },
-      { say: 'If the judge cannot tell, Turing said, it would be silly to deny the machine thinks. He called it the imitation game. We call it the Turing test.' },
+      { say: 'If the judge cannot reliably tell, Turing argued, we have little ground to deny it thinks. He called it the imitation game. Today: the Turing test.' },
       {
         say: 'It is a behavior test. Notice what it measures and what it leaves out.',
         board: {
@@ -690,7 +692,7 @@ export const LESSONS = [
           starter: 'A machine that passes the Turing test would think.',
           tests: [
             { name: 'At least 80 words', words: [80, null] },
-            { name: 'Takes a side', uses: '\\b(would think|would not think|does not think|could think|could not think|do not think|does think|not enough|would not show|does not show|not show)\\b', flags: 'i' },
+            { name: 'Takes a side', uses: '\\b(would (not )?(think|show|prove|understand|be thinking|be enough|count)|does(n.t| not) (think|show|prove|understand|mean)|do(n.t| not) think|could (not )?think|(is|isn.t|is not|would be|would not be) enough|not enough|I agree|I disagree|proves?)\\b', flags: 'i' },
             { name: 'Uses Turing or Searle (or the Chinese room)', uses: '\\b(Turing|Searle|Chinese room)\\b', flags: 'i' },
             { name: 'Says which of intelligence, understanding or consciousness it means', uses: '\\b(intelligen|understand|conscious)\\w*', flags: 'i' },
             { name: 'Answers an objection', uses: '\\b(however|objection|but|critic|reply|some will say)\\b', flags: 'i' },
@@ -738,7 +740,7 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A man hears a stranger say, correctly, that his lost wallet is under the sofa, but the stranger was only guessing. The man believes it, and it is true. Which part of knowledge is missing?',
+    ask: 'Sam has no evidence at all, only a hunch that the visiting team won last night’s game, and he believes it. They did win. Which part of the traditional analysis is missing?',
     replies: [
       'Truth',
       'Belief',
@@ -746,7 +748,7 @@ export const EXAM = [
       'A good memory',
     ],
     right: 2,
-    why: 'A guess is no good reason. The belief is true and believed but not justified, so by even the traditional analysis he does not know.',
+    why: 'A hunch is not a good reason. His belief is true and he holds it, but it is not justified, so by even the traditional analysis he does not know.',
   },
   {
     ask: 'You see a clock showing 3:00, it has always been right, and it is 3:00, but the clock stopped a day ago. What does this case show?',

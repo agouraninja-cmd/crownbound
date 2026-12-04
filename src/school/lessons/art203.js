@@ -64,6 +64,7 @@ export const LESSONS = [
           title: 'Canvas for a print',
           prompt: 'You plan an 8 × 10 inch print at 300 ppi. How many pixels long must the 10 inch side of the canvas be?',
           answer: 3000,
+          tolerance: 1,
           unit: 'pixels',
           hints: [
             'Pixels = inches × ppi.',
@@ -319,7 +320,7 @@ export const LESSONS = [
             },
             {
               do: 'Set the name beside the crescent and kern a pair',
-              see: 'You type NIGHT MARKET in a clean sans serif. The T and the M look slightly apart, so you nudge the pair together until the spaces look even. You convert the type to outlines.',
+              see: 'You type NIGHT MARKET in a clean sans serif. The A and the R in MARKET look a little loose, so you nudge the pair together until the spaces look even. You convert the type to outlines.',
             },
             {
               do: 'Shrink the logo to 16 pixels wide',
@@ -481,7 +482,7 @@ export const LESSONS = [
         },
       },
       { say: 'Pose and expression carry the personality. A pose needs a line of action: one curve that runs through the whole body and gives it energy.' },
-      { say: 'A model sheet, or turnaround, shows the character from the front, side and back, so you can draw them the same way every time. Every studio uses one.' },
+      { say: 'A model sheet, or turnaround, shows the character from the front, side and back, so you can draw them the same way every time. Most studios use one.' },
       {
         lab: {
           title: 'Gesture and silhouette',
@@ -494,7 +495,7 @@ export const LESSONS = [
             },
             {
               do: 'Fill the figure with solid black',
-              see: 'Cosmo’s arm hangs in front of his body, so in the silhouette it vanishes into the torso. His head and legs read well, but you cannot tell what he is holding.',
+              see: 'Cosmo’s arm hangs in front of his body, so in the silhouette it vanishes into the torso. His head and legs read well, but you cannot tell what his hands are doing.',
             },
             {
               do: 'Fix the pose',
@@ -607,7 +608,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Screens make color from light: red, green and blue (RGB). Printers use ink: cyan, magenta, yellow and black (CMYK). They never match exactly.',
+        say: 'Screens make color from light: red, green and blue (RGB). Printers use ink: cyan, magenta, yellow and black (CMYK). They rarely match exactly.',
         board: {
           title: 'Color modes',
           lines: [
@@ -693,6 +694,7 @@ export const LESSONS = [
           title: 'A poster file with bleed',
           prompt: 'A poster is 11 × 17 inches when trimmed. The printer asks for 0.125 inch of bleed on every side and 300 ppi. How many pixels wide must your file be?',
           answer: 3375,
+          tolerance: 1,
           unit: 'pixels',
           hints: [
             'Bleed is on both the left and the right: add 0.125 twice to the 11 inches.',

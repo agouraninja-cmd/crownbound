@@ -79,7 +79,7 @@ export const LESSONS = [
         },
       },
       { say: 'The sharpest proof is in a famous bed-rest study. Five healthy young men lay in bed for three weeks. Their aerobic capacity fell by about a quarter.' },
-      { say: 'That is about what a typical adult loses to aging in thirty years. Two months of training brought it back. Disuse is powerful. So is the way back.' },
+      { say: 'Eight weeks of training brought it back. Thirty years on, a follow-up found those three weeks had cost them more than three decades of aging.' },
       {
         say: 'To count a dose of activity, we use METs. One MET is your energy use at rest. Walking briskly is about four times that, or 4 METs.',
         board: {
@@ -193,7 +193,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Now the hard cases. Heart disease and diabetes bring more people to a professional than any others, and exercise is part of the treatment for both.',
+        say: 'Now the hard cases. Heart disease and diabetes are among the most common conditions you will meet, and exercise is part of treating both.',
         board: {
           title: 'KIN 302 · Lesson 2: Heart disease and diabetes',
           lines: [
@@ -223,7 +223,7 @@ export const LESSONS = [
         board: {
           title: 'Training below the angina threshold',
           lines: [
-            'The ischemic threshold: the heart rate where symptoms begin',
+            'Ischemic threshold: heart rate where ischemia or angina begins',
             'Keep the training heart rate at least 10 beats below it',
             'Long warm-up and cool-down: 10 minutes or more',
             'Moderate effort: about 12–14 on the 6–20 scale',
@@ -343,7 +343,7 @@ export const LESSONS = [
     words: [
       { term: 'cardiac rehabilitation', means: 'a supervised program of exercise and education after a heart event' },
       { term: 'angina', means: 'chest pain or pressure when the heart does not get enough blood for its work' },
-      { term: 'ischemic threshold', means: 'the heart rate at which a person\'s symptoms begin' },
+      { term: 'ischemic threshold', means: 'the heart rate at which the heart muscle runs short of blood, seen as ECG changes or angina' },
       { term: 'beta-blocker', means: 'a medicine that holds the heart rate down' },
       { term: 'hypoglycemia', means: 'low blood sugar, below 70 mg/dL' },
       { term: 'type 2 diabetes', means: 'a condition in which the body resists insulin and blood sugar runs high' },
@@ -392,7 +392,7 @@ export const LESSONS = [
       { say: 'Preschoolers should be active through the day, in play. The WHO suggests at least three hours of movement a day for ages 3 and 4.' },
       { say: 'Children are not small adults. They move in short bursts and learn through play. Games and variety keep them going better than workouts do.' },
       { say: 'Does lifting weights stunt a child\'s growth? No. Supervised, well-taught strength work with good technique is safe, and the old warning is a myth.' },
-      { say: 'The childhood and teen years are when most peak bone mass is built. Jumping and running load bones, and the bone laid down then lasts for life.' },
+      { say: 'Childhood and the teen years build most of peak bone mass. Jumping and running load bones, and a higher peak leaves more in reserve for later life.' },
       {
         check: {
           ask: 'A parent worries that a 13-year-old\'s weight training will stunt growth. What is the best answer?',
@@ -413,7 +413,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Muscle and bone thin with age. Resistance and impact work push back. With osteoporosis, ask a clinician about twisting and deep forward bends.' },
+      { say: 'Muscle thins with age (sarcopenia), and so does bone. Strength and impact work push back. With osteoporosis, ask about twisting and forward bends.' },
       { say: 'For older beginners: start low and go slow. A chair-based program is fine. Add time before intensity, and ask about dizziness and joint pain.' },
       {
         say: 'Pregnancy. For healthy pregnant women the guideline is 150 minutes a week of moderate activity. A regular runner can often continue, if cleared.',
@@ -423,7 +423,7 @@ export const LESSONS = [
             '150 min a week moderate activity, spread out',
             'Talk test as the guide to effort; not a fixed heart rate',
             'Avoid: contact sports, fall risks, scuba, overheating',
-            'Avoid long stretches flat on your back late in pregnancy',
+            'Avoid long stretches flat on your back after about 20 weeks',
           ],
         },
       },
@@ -433,7 +433,7 @@ export const LESSONS = [
           title: 'Stop and call (ACOG)',
           lines: [
             'Vaginal bleeding or fluid leaking',
-            'Regular painful contractions',
+            'Regular painful contractions or belly pain',
             'Dizziness, headache, chest pain, breathless before effort',
             'Calf pain or swelling; muscle weakness affecting balance',
           ],
@@ -503,7 +503,7 @@ export const LESSONS = [
             'The goal for the week is 60 × 7 minutes.',
             'Goal: 420. His total: 5 × 40 + 2 × 90 = 380. Subtract.',
           ],
-          solution: 'Goal: 60 × 7 = 420 minutes. His total: 5 × 40 = 200, plus 2 × 90 = 180, so 380 minutes. 420 − 380 = 40 minutes short for the week. An extra 8 minutes on each school day closes it.',
+          solution: 'Goal: 60 × 7 = 420 minutes. His total: 5 × 40 = 200, plus 2 × 90 = 180, so 380 minutes. 420 − 380 = 40 minutes short for the week. Spread over the school days that is 8 more minutes each, but the goal is per day, so each school day really needs 20 more.',
           after: 'Only 40 short in total, but each school day is 20 short. Add active play to the school days.',
         },
       },
@@ -518,7 +518,7 @@ export const LESSONS = [
     recap: [
       'Youth 6–17: 60 minutes a day, moderate to vigorous, with vigorous, muscle and bone work on 3+ days. Supervised strength training is safe.',
       'Adults 65 and over: 150–300 minutes of moderate activity, strength on 2 or more days, and balance work (WHO: 3 or more days).',
-      'Pregnancy: about 150 minutes a week of moderate activity, guided by the talk test, with sports and heat to avoid.',
+      'Pregnancy: about 150 minutes a week of moderate activity, guided by the talk test, with contact sports, fall risks and overheating to avoid.',
       'In pregnancy, stop and call for bleeding, fluid leaking, regular contractions, dizziness, chest pain or calf swelling.',
     ],
     words: [
@@ -560,7 +560,7 @@ export const LESSONS = [
       },
       { say: 'Most people know exercise is good for them. Only about one in four U.S. adults meets both the aerobic and strength guidelines. Advice alone fails.' },
       {
-        say: 'James Prochaska described stages people pass through when they change a behavior. Each stage needs a different kind of help.',
+        say: 'James Prochaska and Carlo DiClemente described stages people pass through when they change a behavior. Each stage needs a different kind of help.',
         board: {
           title: 'Stages of change',
           lines: [

@@ -6,8 +6,8 @@
 // the alphabet blocks with Dasha (1), the market kiosk with Aunt Zina (2).
 //
 // "say" lines are plain letters, the stressed syllable in capitals. Cases other
-// than the nominative are RUSS 103's: after люблю the lessons use only a verb, a
-// masculine or neuter noun, or a plural, so that no accusative is needed; the
+// than the nominative are RUSS 103's: after люблю the lessons use only a verb, or
+// a thing (inanimate) that is masculine, neuter or plural, so no accusative is needed; the
 // negative "нет" with the genitive is left to RUSS 103 as well. Where a learner
 // cannot type Cyrillic, translate steps also take romanization.
 
@@ -151,7 +151,7 @@ export const LESSONS = [
           after: 'Dasha claps: «Молодец!» Three trays, three endings. That is the whole system, except for the odd exception.',
         },
       },
-      { translate: { ask: 'Write in Russian: my book', accept: ['моя книга', 'moya kniga', 'moia kniga'], hint: 'Feminine: use моя.' } },
+      { translate: { ask: 'Write in Russian: my book', accept: ['моя книга', 'moya kniga', 'moia kniga', 'moja kniga'], hint: 'Feminine: use моя.' } },
       { translate: { ask: 'Write in Russian: This is my house.', accept: ['Это мой дом', 'eto moy dom', 'eto moi dom', 'eto moj dom'], hint: 'Это + мой + the noun. No word for “is.”' } },
       {
         listen: {
@@ -243,7 +243,7 @@ export const LESSONS = [
       { phrase: { text: 'У тебя есть сестра?', say: 'oo tee-BYAH yest sees-TRAH', means: 'Do you have a sister?' } },
       { speak: { text: 'У меня есть сестра.', say: 'oo mee-NYAH yest sees-TRAH', means: 'I have a sister.' } },
       {
-        say: 'To ask a yes-or-no question, change nothing. Raise your voice at the key word. У тебя есть сестра? Да, есть. Yes, there is.',
+        say: 'To ask a yes-or-no question, change nothing. Raise your voice at the key word. У тебя есть сестра? Да, есть: “yes, I do.”',
       },
       { say: 'To say you do not have something Russian changes the noun too. That belongs to RUSS 103. For now, say only what you do have.' },
       {
@@ -284,12 +284,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Names come with зовут, as in “my name is.” Его зовут Антон: “they call him Anton.” Её зовут Анна: “they call her Anna.”' },
+      { say: 'Names come with зовут, as in Меня зовут. Его зовут Антон: “they call him Anton.” Её зовут Анна. Here его and её mean him and her.' },
       { say: 'A spelling trap: the г in его is said like a v, so его is yee-VOH. The ё in её is said yo: yee-YOH.' },
       { phrase: { text: 'Его зовут Антон.', say: 'yee-VOH zah-VOOT ahn-TOHN', means: 'His name is Anton.' } },
       { phrase: { text: 'Её зовут Анна.', say: 'yee-YOH zah-VOOT AH-nah', means: 'Her name is Anna.' } },
       { speak: { text: 'Это мой брат. Его зовут Антон.', say: 'EH-tah moy braht. yee-VOH zah-VOOT ahn-TOHN', means: 'This is my brother. His name is Anton.' } },
-      { say: 'Put it together: Это мой брат. Его зовут Антон. У него есть сестра. A tiny story from four small pieces you already own.' },
+      { say: 'Put it together: Это мой брат. Его зовут Антон. У него есть сестра. A tiny story from three sentences you can already build.' },
       {
         check: {
           ask: 'Which means “her brother”?',
@@ -312,7 +312,7 @@ export const LESSONS = [
               right: 2,
               why: 'Сестра ends in -а, so it is feminine: моя сестра.',
             },
-            { do: 'Ask her «У вас есть брат?»', see: 'She nods: «Да, у меня есть брат и сестра. А у вас?» You have just asked about someone, politely, with вас.' },
+            { do: 'Ask her «У вас есть брат?»', see: 'She nods: «Да, у меня есть брат и сестра. А у вас?» You have just asked her a question politely, with вас.' },
             {
               do: 'Point at her friend’s photo: a boy with his sister',
               ask: 'You say «Это ___ сестра.» (his). Which fits?',
@@ -406,7 +406,7 @@ export const LESSONS = [
       },
       { say: 'First the six persons: я, ты, он or она, мы, вы and они. You know я and вы from before. Ты is the casual “you,” and вы the polite or plural.' },
       {
-        say: 'Verbs in the dictionary end in -ть, like читать, “to read.” Drop that, add endings. Pattern one is читать: -ю, -ешь, -ет, -ем, -ете, -ют.',
+        say: 'Most verbs in the dictionary end in -ть, like читать, “to read.” Drop that, add endings. Pattern one is читать: -ю, -ешь, -ет, -ем, -ете, -ют.',
         board: {
           title: 'Pattern one: читать (to read)',
           lines: [
@@ -432,7 +432,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Pattern two has -ить or -еть verbs, like говорить, “to speak.” The endings take an и: -ю, -ишь, -ит, -им, -ите, -ят.',
+        say: 'Pattern two holds most -ить verbs, like говорить, “to speak.” The endings take an и: -ю, -ишь, -ит, -им, -ите, -ят.',
         board: {
           title: 'Pattern two: говорить (to speak)',
           lines: [
@@ -504,12 +504,12 @@ export const LESSONS = [
             },
           ],
           record: 'Write the six forms of читать in a row, then the six of говорить under them.',
-          after: 'You built twelve verb forms. Two patterns are all of Russian’s present tense that you need for months.',
+          after: 'You built twelve verb forms. Most verbs follow one of these two patterns. The odd ones, like хотеть, you learn one by one.',
         },
       },
       { translate: { ask: 'Write in Russian: I read', accept: ['читаю', 'Я читаю', 'chitayu', 'ya chitayu', 'chitaiu', 'ya chitaiu', 'ia chitaiu'], hint: 'Stem читА- plus the ending for я.' } },
       { translate: { ask: 'Write in Russian: I do not understand.', accept: ['Я не понимаю', 'не понимаю', 'ya ne ponimayu', 'ne ponimayu', 'ya ne ponimaiu', 'ia ne ponimaiu', 'ne ponimaiu'], hint: 'не goes before the verb понимаю.' } },
-      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем', 'my rabotayem', 'my rabotaem', 'my rabotaiem'], hint: 'мы + работать with the -ем ending.' } },
+      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем', 'работаем', 'my rabotayem', 'my rabotaem', 'my rabotaiem', 'rabotayem', 'rabotaem'], hint: 'мы + работать with the -ем ending.' } },
       {
         listen: {
           text: 'Он говорит по-русски',
@@ -552,7 +552,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Say ten sentences about your day using Russian verbs',
-      how: 'Choose five verbs from today: читать, говорить, делать, работать, слушать, гулять, знать, понимать. For each, say one sentence with я and one with ты or они, for example «Я работаю. Он работает.» Write them down, then check the endings in Wiktionary’s conjugation table for each verb.',
+      how: 'Choose five verbs from today: читать, говорить, делать, работать, слушать, гулять, знать, понимать. For each, say one sentence with я and one with ты, он or они, for example «Я работаю. Они работают.» Write them down, then check the endings in Wiktionary’s conjugation table for each verb.',
       link: 'https://en.wiktionary.org',
     },
   },
@@ -581,7 +581,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last time you learned that “my” changes: мой, моя, моё. Adjectives do the same. Learn the endings as a little set.',
+        say: 'In Lesson 1 you learned that “my” changes: мой, моя, моё. Adjectives do the same. Learn the endings as a little set.',
         board: {
           title: 'Adjectives copy the noun',
           lines: [
@@ -622,7 +622,7 @@ export const LESSONS = [
       { phrase: { text: 'Дом большой.', say: 'dohm bahl-SHOY', means: 'The house is big.' } },
       { speak: { text: 'Книга интересная.', say: 'KNEE-gah een-tee-RYES-nah-yah', means: 'The book is interesting.' } },
       { say: 'To turn an adjective around, add не: вкусный is tasty and невкусный is not tasty. It is written together as one word.' },
-      { say: 'Words like хороший, “good,” and маленький, “small,” spell some endings differently: хорошая, хорошее, хорошие. Memorize them as a set for now.' },
+      { say: 'Хороший, “good,” and маленький, “small,” spell some endings with и or е: хороший, хорошее, хорошие; маленький, маленькие. Learn them as sets.' },
       {
         say: 'Now liking. Я люблю is “I love” and “I like.” Use a verb or a plural or masculine or neuter thing: чай, молоко, книги. Others change: RUSS 103.',
         board: {
@@ -658,7 +658,7 @@ export const LESSONS = [
             { do: 'Taste the bread', see: 'Aunt Zina: «Это вкусный хлеб!» Хлеб is masculine, so вкусный. “Tasty bread.” She beams.' },
             {
               do: 'Look at the jar of pickles',
-              ask: 'Огурцы is plural. «Огурцы ___» (tasty). Which?',
+              ask: 'Огурцы (pickled cucumbers) is plural. «Огурцы ___» (tasty). Which?',
               replies: ['вкусная', 'вкусные', 'вкусный'],
               right: 1,
               why: 'A plural noun takes -ые: вкусные. Вкусный is masculine and вкусная is feminine.',
@@ -677,7 +677,7 @@ export const LESSONS = [
               right: 0,
               why: 'Вода ends in -а, so it is feminine and takes -ая: холодная вода.',
             },
-            { do: 'Tell her what you like', see: 'You say «Я люблю чай.» Aunt Zina laughs: «А я люблю кофе!» After люблю there is no extra word: люблю чай, люблю кофе.' },
+            { do: 'Tell her what you like', see: 'You say «Я люблю чай.» Aunt Zina laughs: «А я люблю кофе!» Чай and кофе stay just as they are after люблю.' },
           ],
           record: 'Write three things you like and two you do not like, in Russian, with one adjective.',
           after: 'Aunt Zina pats the counter: «Приходите ещё!» Come again! You described and chose, in Russian.',

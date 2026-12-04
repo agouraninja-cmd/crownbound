@@ -69,7 +69,7 @@ export const LESSONS = [
       },
       { say: 'Direct sow or transplant? Carrots, radishes, beans and peas go in as seed. Tomatoes, peppers and broccoli go in as greenhouse-grown plants.' },
       { say: 'Weeds decide whether a bed pays. Mulch, a tarp over a spent bed, and a hoe run every week while weeds are tiny will keep them small.' },
-      { say: 'Transplanting wins weeks. A pepper plug set out in May is already fruiting while a seed would still be sprouting.' },
+      { say: 'Transplanting wins weeks. A pepper plant set out in May is weeks from fruit, while a seed sown that day would still be sprouting.' },
       {
         check: {
           ask: 'Carrots dislike having their roots disturbed. How should a grower start them?',
@@ -535,7 +535,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with picking time. Some crops keep ripening after you pick them, such as tomatoes, apples, pears and peaches. Others only ripen on the plant.' },
-      { say: 'Strawberries, grapes, peppers and cucumbers will not sweeten off the plant, so pick them ripe. A tomato at first blush colors fine on a counter.' },
+      { say: 'Strawberries, grapes, peppers and cucumbers will not sweeten off the plant, so pick at the right stage. A tomato at first blush colors on a counter.' },
       { say: 'Harvested produce is still alive. It breathes, burning sugar and giving off heat. The warmer it is, the faster it breathes and the faster it spoils.' },
       {
         say: 'That is why growers fight field heat, the warmth a crop carries from the sun. Pick in the cool morning, keep it in shade, and cool it quickly.',
@@ -644,7 +644,7 @@ export const LESSONS = [
         },
       },
       { say: 'One more piece. Grade and pack with care: sort for size and damage, handle gently, and use clean, drinkable water for washing.' },
-      { say: 'In the U.S., food safety rules cover many farms; very small ones may be exempt. Check the FDA Produce Safety Rule and your state before you sell.' },
+      { say: 'In the U.S., food safety rules cover many farms; very small ones may be exempt. Check the FDA Produce Safety Rule and your state first.' },
       {
         explain: {
           ask: 'In your own words: why is a crop that is picked well but handled badly still a bad crop?',
@@ -656,7 +656,7 @@ export const LESSONS = [
       { say: 'Grow it well, pick it right, cool it fast. That is the whole business of fresh produce.' },
     ],
     recap: [
-      'Tomatoes, apples and pears keep ripening after picking; strawberries, grapes, peppers and cucumbers do not, so pick them ripe.',
+      'Tomatoes, apples and pears keep ripening after picking; strawberries, grapes, peppers and cucumbers do not, so pick them at the right stage.',
       'Produce breathes and warms. Pick cool, shade it, and remove field heat fast: temperature falls by halves each half-cooling time.',
       'Chilling-sensitive crops (cucumber, pepper, basil, tomato) go no colder than about 50°F; greens want near-saturated air.',
       'Ethylene from ripe apples and tomatoes spoils sensitive crops. Cure onions, garlic and potatoes before storing.',

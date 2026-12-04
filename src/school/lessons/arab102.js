@@ -24,11 +24,11 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'مرحبًا, and welcome back. Last time you learned the letters one at a time. Now they hold hands. Real Arabic is always written joined up.',
+        say: 'مرحبًا, and welcome back. Last time you learned the letters one at a time. Now they hold hands. Real Arabic is written joined up.',
         board: {
           title: 'ARAB 102 · Joining letters',
           lines: [
-            'Arabic is always joined, in print and by hand',
+            'Arabic is written joined, in print and by hand',
             'A letter has up to four shapes:',
             'alone · at the start · in the middle · at the end',
             'Today: read real words and shop signs',
@@ -50,7 +50,7 @@ export const LESSONS = [
       },
       { say: 'The long dash is just the join. The shapes are cousins: the same letter, the same dots, only joined differently.' },
       {
-        say: 'A trick that will save you hours: boat letters at the start or middle shrink to the same little tooth. Only the dots tell them apart.',
+        say: 'A trick that will save you hours: at the start or middle, ب ت ث and also ن and ي shrink to the same little tooth. Only the dots tell them apart.',
         board: {
           title: 'One tooth, five letters',
           lines: [
@@ -76,7 +76,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Those are the six letters from ARAB 101 that never join forward: ا د ذ ر ز و. After one of them, you lift the pen. A word can break into pieces.' },
+      { say: 'Alif is one of the six letters from ARAB 101 that never join forward: ا د ذ ر ز و. After one of them, you lift the pen. A word can break into pieces.' },
       {
         check: {
           ask: 'In the word بيت (bayt, house), which shape of ب do you see?',
@@ -112,9 +112,9 @@ export const LESSONS = [
               ask: 'It begins with مكتـ. You may know that word from كتاب. What is the shop?',
               replies: ['A restaurant', 'A hotel', 'A library or bookshop'],
               right: 2,
-              why: 'مَكْتَبَة, maktaba, is a library or bookshop: the place of كتاب, books. Yasmin smiles: Arabic words are families.',
+              why: 'مَكْتَبَة, maktaba, is a library or bookshop: the place of books (كتاب is “a book”). Yasmin smiles: Arabic words are families.',
             },
-            { do: 'Read the fourth: فندق', see: 'F, n, d, q: فُنْدُق, funduq, hotel. Yasmin says it ends with ق, the back-of-the-throat q you practiced last time. And the sign is unmistakable.' },
+            { do: 'Read the fourth: فندق', see: 'F, n, d, q: فُنْدُق, funduq, hotel. The د does not join forward, so the ق stands alone at the end: فند | ق. Yasmin says it is the back-of-the-throat q you practiced last time.' },
           ],
           record: 'Pick one sign and write its letters apart: which shape is each letter in?',
           after: 'Four signs, four words, and you read them. That is how everyone learns: one sign at a time.',
@@ -123,7 +123,7 @@ export const LESSONS = [
       {
         say: 'One ligature to know: ل followed by ا is always written لا, with the two crossing. You never write them apart. It is the word “no,” too.',
         board: {
-          title: 'The ligature لا',
+          title: 'The ligature لا, and two to watch',
           lines: [
             'ل + ا  →  لا   (always, never ل ا)',
             'لَا   lā — no',
@@ -172,7 +172,7 @@ export const LESSONS = [
     ],
     recap: [
       'Arabic is always joined; a letter has up to four shapes: alone, start, middle, end.',
-      'Boat letters shrink to one tooth when joined, so the dots tell them apart: ب ت ث ن ي.',
+      'At the start or middle, ب ت ث ن ي shrink to one tooth, so the dots tell them apart.',
       'ا د ذ ر ز و never join forward, so a word can break into pieces: كتا | ب.',
       'ل + ا is always the one shape لا. Shop signs like مطعم, مخبز, مكتبة and فندق are readable now.',
     ],
@@ -230,8 +230,8 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'بَ   بِ   بُ', say: 'ba  bi  bu · bah, bee (short), boo (short)', means: 'the three short vowels' } },
-      { speak: { text: 'بَ   بِ   بُ', say: 'ba  bi  bu · bah, bih, buh', means: 'ba, bi, bu, one beat each' } },
+      { phrase: { text: 'بَ   بِ   بُ', say: 'ba  bi  bu · bah, bih (as in “bit”), boo (short, as in “book”)', means: 'the three short vowels' } },
+      { speak: { text: 'بَ   بِ   بُ', say: 'ba  bi  bu · bah, bih, boo (short)', means: 'ba, bi, bu, one beat each' } },
       { say: 'Keep them short: one beat. The long ones you know, ا و ي, take two. A short “i” is more like “bit” than “beet.”' },
       {
         say: 'The sukūn, a small circle, says no vowel follows this letter. Read مَكْتَبَة: ma, k with no vowel, then ta, ba: mak-ta-ba. Three syllables.',
@@ -253,7 +253,7 @@ export const LESSONS = [
           lines: [
             'أُمّ   umm — mother',
             'مُعَلِّم   muʿallim — teacher (the l is doubled)',
-            'When there is a vowel too, shadda goes with it:',
+            'A shadda often carries a vowel mark too: ـلِّ is l-li',
             'مُدَرِّس   mudarris — teacher (the r is doubled)',
           ],
         },
@@ -261,7 +261,7 @@ export const LESSONS = [
       { say: 'In handwriting the marks go on last, over the finished word, like dots. A page can be read without them, but a learner’s page should have them.' },
       { phrase: { text: 'أُمّ', say: 'umm · OOMM (hold the m)', means: 'mother' } },
       { speak: { text: 'مُعَلِّم', say: 'muʿallim · moo-AL-lim (the l is held)', means: 'teacher' } },
-      { say: 'And the tanwīn: two marks over a letter add an -n. You know it already from شُكْرًا, shukran, and مَرْحَبًا, marḥaban. The -an is written on the alif.' },
+      { say: 'And the tanwīn: a doubled mark adds an -n. You know it from شُكْرًا, shukran, and مَرْحَبًا, marḥaban, where -an comes with an extra alif.' },
       {
         say: 'Now “the.” Arabic has no word for “a.” كتاب is “a book,” and ال in front makes it “the book”: الكتاب, al-kitāb. It is written joined to the word.',
         board: {
@@ -286,7 +286,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A way to remember: the sun letters are made with the front of the tongue, like l, so the l blends in. The moon letters are made elsewhere.' },
+      { say: 'A way to remember: sun letters are made with the front of the tongue, where l is, so the l blends in. Most moon letters are made elsewhere.' },
       {
         lab: {
           title: 'Marking the vowels at the table',
@@ -331,7 +331,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'الشَّمْس', say: 'ash-shams · ash-SHAMS', means: 'the sun' } },
       { phrase: { text: 'الْقَمَر', say: 'al-qamar · al-QA-mar', means: 'the moon' } },
-      { speak: { text: 'الرَّجُل', say: 'ar-rajul · ar-RA-jool', means: 'the man' } },
+      { speak: { text: 'الرَّجُل', say: 'ar-rajul · ar-RA-jul', means: 'the man' } },
       { speak: { text: 'الْبَيْت', say: 'al-bayt · al-BAYT', means: 'the house' } },
       { speak: { text: 'النُّور', say: 'an-nūr · an-NOOR', means: 'the light' } },
       { translate: { ask: 'Write in Arabic or romanization: “the sun.”', accept: ['الشمس', 'الشَّمْس', 'ash-shams', 'ashshams', 'alshams', 'al-shams'], hint: 'ال is spoken as sh here' } },
@@ -378,7 +378,7 @@ export const LESSONS = [
       { term: 'الْقَمَر (al-qamar)', means: 'the moon', say: 'al-QA-mar' },
       { term: 'الْكِتَاب (al-kitāb)', means: 'the book', say: 'al-ki-TAAB' },
       { term: 'الدَّرْس (ad-dars)', means: 'the lesson', say: 'ad-DARS' },
-      { term: 'الرَّجُل (ar-rajul)', means: 'the man', say: 'ar-RA-jool' },
+      { term: 'الرَّجُل (ar-rajul)', means: 'the man', say: 'ar-RA-jul' },
       { term: 'أُمّ (umm)', means: 'mother', say: 'OOMM' },
       { term: 'بَيْت (bayt)', means: 'house', say: 'BAYT' },
     ],
@@ -400,7 +400,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Good news: in the present tense, Arabic has no word for “am, is, are.” Just put two words side by side. أنا طالب: literally, “I student.”',
+        say: 'Good news: in a present-tense sentence, Arabic uses no word for “am, is, are.” Just put two words side by side. أنا طالب: literally, “I student.”',
         board: {
           title: 'ARAB 102 · No “is”',
           lines: [
@@ -444,7 +444,7 @@ export const LESSONS = [
       { phrase: { text: 'هِيَ مُعَلِّمَة', say: 'hiya muʿallima · HI-ya moo-AL-li-ma', means: 'She is a teacher' } },
       { speak: { text: 'هِيَ مُعَلِّمَة', say: 'hiya muʿallima · HI-ya moo-AL-li-ma', means: 'She is a teacher' } },
       {
-        say: 'To point: هَذَا for masculine things, هَذِهِ for feminine ones. The first long ā of هذا is not written as an alif. Learn it as one word.',
+        say: 'To point: هَذَا for masculine things, هَذِهِ for feminine ones. In both, the first long ā is not written as an alif. Learn each as one word.',
         board: {
           title: 'This is …',
           lines: [
@@ -487,7 +487,7 @@ export const LESSONS = [
         lab: {
           title: 'This is saffron, this is coffee',
           at: 2,
-          intro: 'Back to the spice stall. Abu Karim points at his wares, and you choose هذا or هذه and the right ending to describe them.',
+          intro: 'Come to the spice stall. Abu Karim points at his wares, and you choose هذا or هذه and the right ending to describe them.',
           steps: [
             { do: 'He holds up a jar', see: 'Abu Karim says, “هَذَا زَعْفَرَان.” Saffron is masculine, so هَذَا. He says it is one of the most expensive spices, by weight, and laughs.' },
             {
@@ -502,7 +502,7 @@ export const LESSONS = [
               ask: 'The scale, الميزان, is masculine. “The scale is old” is:',
               replies: ['الميزان قديمة', 'ميزان القديم', 'الميزان قديم'],
               right: 2,
-              why: 'With a masculine noun the adjective has no ending: الميزان قديم, the scale is old. No “is” is needed.',
+              why: 'With a masculine noun the adjective takes no ة: الميزان قديم, the scale is old. No “is” is needed.',
             },
             {
               do: 'He taps a new tin of coffee',
@@ -533,8 +533,8 @@ export const LESSONS = [
           why: 'Bayt is masculine, so هذا and no ending on كبير. The first says “this house is big,” and the others mix masculine and feminine.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “This is a city.”', accept: ['هذه مدينة', 'هذه مدينه', 'هَذِهِ مَدِينَة', 'hadhihi madina', 'hathihi madina', 'hadhihi madinah', 'hadhihi madeena'], hint: 'hādhihi … (madīna is feminine)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “The house is big.”', accept: ['البيت كبير', 'الْبَيْت كَبِير', 'al-bayt kabir', 'albayt kabir', 'al-bayt kabeer', 'albayt kabeer'], hint: 'ال + bayt, then kabīr' } },
+      { translate: { ask: 'Write in Arabic or romanization: “This is a city.”', accept: ['هذه مدينة', 'هذه مدينه', 'هَذِهِ مَدِينَة', 'hadhihi madina', 'hathihi madina', 'hadhihi madinah', 'hathihi madinah', 'hadhihi madeena', 'hathihi madeena', 'haadhihi madiina'], hint: 'hādhihi … (madīna is feminine)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “The house is big.”', accept: ['البيت كبير', 'الْبَيْت كَبِير', 'al-bayt kabir', 'al-bayt kabeer', 'al-bait kabir', 'al-bait kabeer', 'al-bayt kabiir'], hint: 'ال + bayt, then kabīr' } },
       {
         listen: {
           text: 'هِيَ مُعَلِّمَة',
@@ -548,13 +548,13 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write a sentence about yourself with أنا, and two about things near you with هذا or هذه.',
-          example: 'anā ṭālib. hādhā kitāb kabīr. hādhihi ghurfa saghīra.',
+          example: 'anā ṭālib. hādhā kitāb kabīr. hādhihi ghurfa ṣaghīra.',
         },
       },
       { say: 'You can now build real sentences. Next time: the people closest to you, with “my” and “your.” Good work today.' },
     ],
     recap: [
-      'Arabic has no “is”: أنا طالب means “I am a student,” and no “a” either.',
+      'In the present, Arabic uses no “is”: أنا طالب means “I am a student,” and no “a” either.',
       'Feminine words usually end in ة; طالب → طالبة, معلم → معلمة.',
       'هذا is for masculine things, هذه for feminine ones.',
       'Adjectives follow and match: بيت كبير is a big house; البيت كبير is a full sentence, “the house is big.”',
@@ -638,6 +638,32 @@ export const LESSONS = [
       { speak: { text: 'هَذِهِ أُمِّي', say: 'hādhihi ummī · HAA-dhi-hi OOM-mee', means: 'This is my mother' } },
       { say: 'In Arab culture, “my brother” (أخي) and “my sister” (أختي) are also warm things to call a close friend. Family words carry real affection.' },
       {
+        say: 'Now “your.” Add -ك: -ka to a man, -ki to a woman, often with a short u before it: ummuka, ummuki. Father and brother are irregular.',
+        board: {
+          title: 'My and your',
+          lines: [
+            'my   ـي       أُمِّي   ummī',
+            'your (to a man)   ـكَ       أُمُّكَ   ummuka',
+            'your (to a woman)   ـكِ       أُمُّكِ   ummuki',
+            'Irregular: أَبُوكَ abūka, أَخُوكَ akhūka (your father, brother)',
+          ],
+        },
+      },
+      {
+        say: 'And the ة turns into a plain ت when an ending is added: مَدِينَة, a city, becomes مَدِينَتِي, my city; مُعَلِّمَة becomes مُعَلِّمَتِي, my teacher.',
+        board: {
+          title: 'ة becomes ت',
+          lines: [
+            'مَدِينَة → مَدِينَتِي   madīnatī — my city',
+            'مُعَلِّمَة → مُعَلِّمَتِي   muʿallimatī — my teacher (f)',
+            'بَيْت → بَيْتِي   baytī — my house',
+            'كِتَاب → كِتَابِي   kitābī — my book',
+          ],
+        },
+      },
+      { say: 'Try it now with four people you know: say “this is my …” for each, with هذا for a man and هذه for a woman.' },
+      { say: 'And remember the rule from lesson 3: with “my” on the noun it is already definite, so “my father is a teacher” is just أَبِي مُعَلِّم.' },
+      {
         lab: {
           title: 'The family album with Yasmin',
           at: 1,
@@ -672,32 +698,6 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now “your.” Add -ك, to a man it is -ka, and to a woman it is -ki. They are written the same without marks. Father and brother are irregular.',
-        board: {
-          title: 'My and your',
-          lines: [
-            'my   ـي       أُمِّي   ummī',
-            'your (to a man)   ـكَ       أُمُّكَ   ummuka',
-            'your (to a woman)   ـكِ       أُمُّكِ   ummuki',
-            'Irregular: أَبُوكَ abūka, أَخُوكَ akhūka (your father, brother)',
-          ],
-        },
-      },
-      {
-        say: 'And the ة turns into a plain ت when an ending is added: مَدِينَة, a city, becomes مَدِينَتِي, my city; مُعَلِّمَة becomes مُعَلِّمَتِي, my teacher.',
-        board: {
-          title: 'ة becomes ت',
-          lines: [
-            'مَدِينَة → مَدِينَتِي   madīnatī — my city',
-            'مُعَلِّمَة → مُعَلِّمَتِي   muʿallimatī — my teacher (f)',
-            'بَيْت → بَيْتِي   baytī — my house',
-            'كِتَاب → كِتَابِي   kitābī — my book',
-          ],
-        },
-      },
-      { say: 'Try it with four people you know: say “this is my …” for each, with هذا for a man and هذه for a woman, before you read on.' },
-      { say: 'And remember the rule from lesson 3: with “my” on the noun it is already definite, so “my father is a teacher” is just أَبِي مُعَلِّم.' },
-      {
         check: {
           ask: 'You are talking to a man and ask about his sister. Which word do you use for “your sister”?',
           replies: ['أُخْتِي (ukhtī)', 'أُخْتُكَ (ukhtuka)', 'أُخْتُكِ (ukhtuki)', 'أَخُوكَ (akhūka)'],
@@ -713,8 +713,8 @@ export const LESSONS = [
           why: 'The ة becomes an open ت before an ending, so مدينتي, madīnatī. We never write ة before a suffix.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “my mother.”', accept: ['أمي', 'امي', 'أُمِّي', 'ummi', 'ummee'], hint: 'umm + ī' } },
-      { translate: { ask: 'Write in Arabic or romanization: “This is my sister.”', accept: ['هذه أختي', 'هذه اختي', 'هَذِهِ أُخْتِي', 'hadhihi ukhti', 'hathihi ukhti', 'hadhihi ukhtee'], hint: 'hādhihi … (feminine)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “my mother.”', accept: ['أمي', 'امي', 'أُمِّي', 'ummi', 'ummee', 'ummii'], hint: 'umm + ī' } },
+      { translate: { ask: 'Write in Arabic or romanization: “This is my sister.”', accept: ['هذه أختي', 'هذه اختي', 'هَذِهِ أُخْتِي', 'hadhihi ukhti', 'hathihi ukhti', 'hadhihi ukhtee', 'hathihi ukhtee', 'hadhihi okhti', 'hathihi okhti'], hint: 'hādhihi … (feminine)' } },
       {
         listen: {
           text: 'هَذَا أَخِي',
@@ -755,7 +755,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Introduce your family in Arabic, in writing and aloud',
-      how: 'Write five sentences about your real family: هذا أبي, هذه أمي, plus a job or an adjective. Then say them aloud to a friend, a classmate or a recording. Then show someone the family photo and introduce each person in Arabic.',
+      how: 'Write five sentences about your real family: هذا أبي, هذه أمي, plus a job or an adjective. Then say them aloud to a friend, a classmate or a recording. Then show someone a family photo and introduce each person in Arabic.',
     },
   },
 ];

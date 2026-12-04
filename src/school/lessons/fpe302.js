@@ -705,10 +705,10 @@ export const LESSONS = [
       { say: "Why 20 psi? A fire department pumper wants at least 20 psi on the main so the main is not crushed. The exponent 0.54 is the inverse of 1.85." },
       {
         check: {
-          ask: "A test shows static 70 psi and residual 60 psi at 1,200 gpm. Compared to a test with residual 40 psi, the first main is:",
-          replies: ["Weaker, a higher residual means less flow", "Stronger, it lost less pressure for the flow", "Identical, only the static matters", "Unusable, since 70 psi is too high"],
+          ask: "Test A: static 70 psi, residual 60 psi at 1,200 gpm. Test B: static 70, residual 30 at the same flow. Which main is stronger?",
+          replies: ["B, since it dropped more", "A, since it lost less pressure for the same flow", "They are equal, the static is the same", "A, but only because its residual is round"],
           right: 1,
-          why: "Losing only 10 psi while flowing 1,200 gpm means a strong main with plenty in reserve. A big drop for the same flow means a weak one.",
+          why: "Losing 10 psi while flowing 1,200 gpm means plenty in reserve. Losing 40 psi at the same flow means a weak main, with little left at higher flows.",
         },
       },
       {

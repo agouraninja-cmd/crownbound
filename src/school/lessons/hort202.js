@@ -32,18 +32,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'There are two families of propagation. Seed mixes genes from two parents, so no two seedlings are quite alike. A clone is an exact copy of one plant.',
+        say: 'There are two families of propagation. Seed usually mixes genes from two parents, so seedlings differ. A clone is an exact copy of one plant.',
         board: {
           title: 'Seed vs clone',
           lines: [
-            'Seed: cheap, many at once, each one a little different',
+            'Seed: cheap, many at once, usually a little different',
             'Seed: can give new varieties and tough, varied plants',
             'Clone (cutting, graft, layer): an exact copy',
             'Apples do not come true from seed: the fruit is a surprise',
           ],
         },
       },
-      { say: 'So marigolds, tomatoes and lettuce come from seed, while a named apple or a prized rose is cloned. Marisol says: sow an apple seed, expect a sour one.' },
+      { say: 'Self-pollinating tomatoes and lettuce come nearly true from seed. A named apple or rose is cloned. Marisol: sow an apple seed, expect a sour one.' },
       { say: 'You met germination in Plant Science: a seed needs water, oxygen and warmth. Today is how a grower makes that happen on schedule.' },
       {
         say: 'Warmth first. Each crop has a range it likes. Get it wrong and the tray sits there.',
@@ -247,7 +247,7 @@ export const LESSONS = [
       { say: 'Make the cut with a sharp, clean knife or pruners. A crushed stem heals badly, and a dirty blade carries disease from plant to plant.' },
       { say: 'Why strip leaves? Leaves give energy, but with no roots they lose water fast. Keep a few, and mist the rest so they do not dry out.' },
       { say: 'Roots form best in a mix that is damp but airy, such as perlite with peat. Soggy mix drowns a cutting before it can root.' },
-      { say: 'Rooting hormone is a close relative of auxin, a natural plant hormone. The usual active ingredient is IBA, indole-3-butyric acid.' },
+      { say: 'Rooting hormone is an auxin, a kind of plant hormone that helps roots form. The usual one is IBA, indole-3-butyric acid.' },
       { say: 'It comes as powder, gel or liquid. Pour a little into a separate dish and dip from that. Dipping into the jar can spread disease to the whole supply.' },
       {
         check: {
@@ -296,7 +296,7 @@ export const LESSONS = [
             },
             {
               do: 'Strip and dip',
-              ask: 'Marisol holds out the hormone jar. What is the safe way to dip?',
+              ask: 'Finn holds out the hormone jar. What is the safe way to dip?',
               replies: ['Pour a little into a dish, dip from the dish, and throw out the leftover', 'Dip straight into the jar and put the rest back', 'Skip hormone; coleus never needs it'],
               right: 0,
               why: 'A dish keeps the jar clean. Dipping into the jar can spread disease to every cutting later. Coleus roots without hormone, but hormone speeds and evens it out.',
@@ -571,7 +571,7 @@ export const LESSONS = [
             'Every 3–5 years, or when the middle dies out',
             'Spring or fall, when the plant is not blooming',
             'Each piece needs roots and at least one bud or shoot',
-            'Potatoes: cut seed pieces with 1–2 eyes each',
+            'Tubers: potato seed pieces with 1–2 eyes each (no roots yet)',
           ],
         },
       },

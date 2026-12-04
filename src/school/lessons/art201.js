@@ -216,7 +216,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A beginner buys thirty tubes and gets muddy paintings. A professional often uses six or seven. A few colors you know well beat many you do not.' },
+      { say: 'A beginner buys thirty tubes and gets muddy paintings. A skilled painter may use just six or seven. A few colors you know well beat many you do not.' },
       {
         say: 'The trick is to own two of each primary: one that leans warm and one that leans cool. That gives you wide mixing range from very few tubes.',
         board: {
@@ -244,7 +244,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why is one pair vivid and another dull? Each pigment absorbs light. The more pigments you stir in, the more light is absorbed, and the duller it gets.' },
+      { say: 'Why is one pair vivid, another dull? Every pigment absorbs some light. A violet-leaning blue soaks up part of the green you want, so it is duller.' },
       {
         check: {
           ask: 'You want the brightest, cleanest orange you can mix. Which pair?',
@@ -264,7 +264,7 @@ export const LESSONS = [
           lines: [
             'Complements mix to browns and grays',
             'Orange + blue, red + green, violet + yellow',
-            'Ultramarine + burnt sienna: a rich dark',
+            'Ultramarine + alizarin crimson: a deep, rich dark',
             'Zorn palette: yellow ochre, red, ivory black, white',
             'More of one side makes the gray warm or cool',
           ],
@@ -360,7 +360,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: write a mixing recipe, in parts, for a color you love, and say which of the seven tubes it uses.',
-          example: 'A shadow green: 3 parts cadmium yellow, 2 parts ultramarine, 1 part burnt sienna.',
+          example: 'A shadow green: 3 parts cadmium yellow, 2 parts ultramarine, 1 part cadmium red.',
         },
       },
       { pause: PAUSE },
@@ -454,7 +454,7 @@ export const LESSONS = [
         board: {
           title: 'The block-in',
           lines: [
-            '1. A few thin lines of burnt umber to place things',
+            '1. A few thin lines of thinned dark paint to place things',
             '2. Fill big shapes with middle values, big brush',
             '3. Squint, compare each patch with its neighbors, correct',
             '4. Medium shapes, then small ones',
@@ -554,7 +554,7 @@ export const LESSONS = [
             'Start with the objects: three or four, such as a pear, a cup and a cloth.',
             'Then add the lamp’s side, what you block in first, and the edge you will keep sharpest.',
           ],
-          solution: 'I will paint a green pear, a white cup and a folded gray cloth. One lamp will stand on my left, so the shadows fall to the right. I will block in the big shapes first, in thin paint with my largest brush, comparing each value to its neighbor. Then I will work on the medium shapes. The sharpest edge will be the pear’s rim, where I want the eye to land. The highlight comes last.',
+          solution: 'I will paint a green pear, a white cup and a folded gray cloth. One lamp will stand on my left, so the shadows fall to the right. I will block in the big shapes first, in thin paint with my largest brush, comparing each value to its neighbor. Then I will work on the medium shapes. The sharpest edge will be the cup’s lit rim, where I want the eye to land. The highlight comes last.',
           review: 'Look for real objects, a named light direction, a block-in that goes from big shapes to small, and a sharp edge chosen on purpose at the focal point.',
           after: 'That is a plan a painter could follow. Keep it on the easel.',
         },
@@ -845,7 +845,7 @@ export const EXAM = [
     ask: 'In oil painting, why must each layer be a little fatter than the one below?',
     replies: [
       'To make the painting dry faster',
-      'So the top layer is not stiff and cracks when the layers move',
+      'So the top layer stays flexible and does not crack as the layers under it move',
       'To save paint',
       'To make the colors brighter',
     ],

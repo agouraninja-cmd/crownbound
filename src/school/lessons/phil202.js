@@ -106,7 +106,7 @@ export const LESSONS = [
             },
             {
               do: 'Send him back to tell the others',
-              see: 'His eyes are dazzled in the dark. The prisoners laugh and say the trip ruined him. Plato had Socrates’s fate in mind.',
+              see: 'His eyes are dazzled in the dark. The prisoners laugh and say the trip ruined him. Plato adds that they would kill him if they could, as Athens killed Socrates.',
             },
           ],
           record: 'In your own words: what is something you were sure of until you saw it from a new angle?',
@@ -322,14 +322,14 @@ export const LESSONS = [
             { name: 'States the idea of the greatest thing thinkable', uses: '\\b(greatest|greater|nothing greater|perfect)\\b', flags: 'i' },
             { name: 'Says something about existing in reality vs. the mind', uses: '\\b(exist|reality|real|mind)\\b', flags: 'i' },
             { name: 'Names the island objection (Gaunilo or the perfect island)', uses: '\\b(Gaunilo|island)\\b', flags: 'i' },
-            { name: 'Gives your own verdict', uses: '\\b(I think|I believe|in my view|I find|I am persuaded|I am not persuaded)\\b', flags: 'i' },
+            { name: 'Gives your own verdict', uses: '\\b(I think|I believe|I find|I agree|I disagree|I am (not )?(persuaded|convinced)|I.m (not )?(persuaded|convinced)|I do not think|I don.t think|in my (view|opinion)|to my mind|personally)\\b', flags: 'i' },
           ],
           hints: [
             'Start with Anselm’s definition: God is that than which nothing greater can be thought.',
             'Then say why existing in reality seems greater than existing only in the mind.',
             'Name Gaunilo’s perfect island and end with “I think …” and a reason.',
           ],
-          solution: 'Anselm defines God as that than which nothing greater can be thought. If such a being existed only in the mind, we could think of a greater one that also exists in reality, which is a contradiction. So God exists in reality. Gaunilo objected that the same reasoning would prove that a perfect island exists. Anselm replied that an island has no greatest possible form. I think the reply is shaky, because it assumes that existence adds to greatness, which is exactly what the argument needed to prove.',
+          solution: 'Anselm defines God as that than which nothing greater can be thought. If such a being existed only in the mind, we could think of a greater one that also exists in reality, which is a contradiction. So God exists in reality. Gaunilo objected that the same reasoning would prove that a perfect island exists. Anselm replied that an island has no greatest possible form. I think the reply only half works, because it explains why an island differs but never shows that a greatest possible being is a coherent idea or that existing makes anything greater.',
           review: 'Look for a fair statement of the argument, Gaunilo’s parody, and a verdict with a reason. Do not grade whether the student believes in God; grade the clarity of the reasoning.',
           after: 'Notice you can state an argument fairly and still reject it. That is the skill of this whole class.',
         },
@@ -392,7 +392,7 @@ export const LESSONS = [
       {
         say: 'From that certain point he tries to rebuild. His starting move is reason, not the senses.',
         board: {
-          title: 'Descartes (Meditations, 1641)',
+          title: 'Descartes (Discourse 1637, Meditations 1641)',
           lines: [
             'Method of doubt: reject whatever can be doubted',
             'Cogito: “I think, therefore I am” survives',
@@ -414,7 +414,7 @@ export const LESSONS = [
           why: 'Even total deception needs a victim. If I am doubting or being fooled, I am thinking, and so I exist. That is the point the doubt cannot reach.',
         },
       },
-      { say: 'John Locke, an Englishman (1632–1704), took the opposite road. In his Essay on human understanding he said we have no inborn ideas.' },
+      { say: 'John Locke, an Englishman (1632–1704), took the opposite road. In his Essay Concerning Human Understanding he said we have no inborn ideas.' },
       { say: 'The mind is like blank paper, he said. Experience writes on it, through sensation and through reflecting on our own thinking. That view is empiricism.' },
       {
         say: 'Locke also shaped politics: he argued that people have natural rights to life, liberty and property. PHIL 302 takes that up. Here, the knowledge side.',
@@ -485,7 +485,7 @@ export const LESSONS = [
           ask: 'A bakery has sold fresh bread every morning for ten years. According to Hume, what does this show about tomorrow?',
           replies: [
             'It proves tomorrow’s bread will be fresh',
-            'Nothing is guaranteed, though we reasonably expect it from habit',
+            'Nothing is guaranteed, though we naturally expect it from habit',
             'It makes tomorrow’s bread impossible',
             'Bread is a relation of ideas',
           ],
@@ -561,7 +561,7 @@ export const LESSONS = [
         },
       },
       { say: 'Immanuel Kant lived in Königsberg and, the story goes, kept such a regular routine that neighbors set their clocks by his walks.' },
-      { say: 'He said Hume “woke me from my dogmatic slumber.” Hume had shown that cause and effect are not seen. If so, can science be certain at all?' },
+      { say: 'He said Hume “interrupted my dogmatic slumber.” Hume had shown that cause and effect are not seen. If so, can science be certain at all?' },
       { say: 'Kant’s answer was a turn. Do not ask how the mind can match the world. Ask how the mind builds the world we experience.' },
       {
         say: 'He held that the mind brings its own structure to experience: space, time and categories like cause. That is why we always find cause in the world.',
@@ -640,7 +640,7 @@ export const LESSONS = [
             },
             {
               do: 'Read card three',
-              see: 'A speaker says something many find offensive, but no one is physically hurt. Mill argues that offense is not the kind of harm that justifies silencing, though incitement to immediate violence is different.',
+              see: 'A speaker voices an opinion many find offensive, but no one is physically hurt. Mill argues that giving offense is not the kind of harm that justifies silencing an opinion. Inciting immediate violence is different.',
             },
           ],
           record: 'In your own words: is there a law you think fails Mill’s test? Why?',
@@ -668,10 +668,10 @@ export const LESSONS = [
           starter: 'Hume doubted cause and effect.',
           tests: [
             { name: 'At least 70 words', words: [70, null] },
-            { name: 'Mentions Hume’s point that cause is not observed or rests on habit', uses: '\\b(habit|observe|see|saw|never see|custom|expect)\\b', flags: 'i' },
+            { name: 'Mentions Hume’s point that cause is not observed or rests on habit', uses: '\\b(habit|custom|observ\\w*|see|seen|saw|expect\\w*)\\b', flags: 'i' },
             { name: 'Mentions Kant’s answer: the mind shapes experience', uses: '\\b(mind|categor|organiz|structure|shape)\\w*', flags: 'i' },
             { name: 'Mentions cause', uses: '\\b(cause|causal|causation)\\b', flags: 'i' },
-            { name: 'Gives your own verdict', uses: '\\b(I think|I believe|in my view|I am persuaded|I am not persuaded|I find)\\b', flags: 'i' },
+            { name: 'Gives your own verdict', uses: '\\b(I think|I believe|I find|I agree|I disagree|I am (not )?(persuaded|convinced)|I.m (not )?(persuaded|convinced)|I do not think|I don.t think|in my (view|opinion)|to my mind|personally)\\b', flags: 'i' },
           ],
           hints: [
             'Start with Hume: we see one event follow another, but never the link.',
@@ -721,7 +721,7 @@ export const EXAM = [
     replies: [
       'The Socratic method',
       'Plato’s cave',
-      'Hume’s fork',
+      'Anselm’s argument',
       'Ockham’s razor',
     ],
     right: 0,
@@ -747,7 +747,7 @@ export const EXAM = [
       'They ask him to lead the city',
     ],
     right: 1,
-    why: 'Plato says the prisoners would mock him and resist. He was thinking of what happened to Socrates.',
+    why: 'Plato says the prisoners would mock him, resist, and even kill him if they could. Readers hear Socrates’s fate in it.',
   },
   {
     ask: 'Augustine said evil is not a thing God made. What did he say it is?',

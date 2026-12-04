@@ -54,14 +54,14 @@ export const LESSONS = [
         lab: {
           title: 'The light clock',
           at: 0,
-          intro: 'Come to the demonstration table. Ingrid has built a light clock: a pulse bouncing between two mirrors 0.30 meters apart.',
+          intro: 'Come to the demonstration table. Ingrid has a computer model of a light clock: a pulse bouncing between mirrors 0.30 meters apart.',
           steps: [
             {
               do: 'Start the clock at rest and time one tick',
               see: 'The pulse goes up and down the 0.30 m gap, 0.60 m in all. At c that takes 0.60 ÷ (3.00 × 10⁸) = 2.0 nanoseconds a tick.',
             },
             {
-              do: 'Now watch it fly past at 0.6c, sideways',
+              do: 'Run the model with the clock flying past at 0.6c',
               see: 'You see the pulse trace a slanted zig-zag path, longer than straight up and down. Light still moves at c, so each trip must take longer.',
             },
             {
@@ -148,7 +148,7 @@ export const LESSONS = [
             'Δt₀ = Δt ÷ γ = 10.0 ÷ 1.25.',
           ],
           solution: 'The traveler\'s clock measures proper time, Δt₀ = Δt ÷ γ = 10.0 years ÷ 1.25 = 8.0 years. The star is 6.0 light-years away by Earth\'s measure, since 0.6c × 10 years.',
-          after: 'The traveler ages 8 years while Earth ages 10. Both agree on this when they meet again; the difference is real.',
+          after: 'The traveler ages 8 years while Earth ages 10. The traveler\'s clock is present at both the start and the end of the trip, so it keeps the proper time.',
         },
       },
       {
@@ -299,7 +299,7 @@ export const LESSONS = [
         },
       },
       { say: 'Einstein won the 1921 Nobel Prize for this explanation, not for relativity. Light is quantized, and the photon is its quantum.' },
-      { say: 'Your phone\'s camera uses it. Each pixel is a tiny photoelectric detector. So do solar cells, which turn photon energy into electric current.' },
+      { say: 'Your phone\'s camera uses a close cousin of it: in each pixel, photons free electrons inside silicon. So do solar cells, making current.' },
       {
         check: {
           ask: 'Which photon carries more energy: violet light at 400 nm or red light at 700 nm?',
@@ -362,7 +362,7 @@ export const LESSONS = [
       { term: "Planck's constant", means: 'h = 6.626 × 10⁻³⁴ J·s, linking energy and frequency' },
     ],
     homework: {
-      deed: 'Compute the energy of photons from your phone, radio and a UV lamp',
+      deed: 'Compute photon energies for an LED, a Wi-Fi router and a UV lamp',
       how: 'Find the wavelength or frequency of three sources: a red LED (about 650 nm), a Wi-Fi router (2.4 GHz) and a UV-C sterilizer (254 nm). For each compute the photon energy with E = hf or 1240/λ (in eV). Rank them. Then explain in two sentences why a Wi-Fi router cannot knock electrons out of a metal while a UV lamp can.',
     },
   },
@@ -441,7 +441,7 @@ export const LESSONS = [
             },
             {
               do: 'Switch on the hydrogen tube and look through the grating',
-              see: 'No rainbow now, but a few sharp bright lines on black: red, blue-green and two violet. Hydrogen gives off only certain colors.',
+              see: 'No rainbow now, but a few sharp bright lines on black: red, blue-green and violet, plus a faint second violet one. Hydrogen gives off only certain colors.',
             },
             {
               do: 'Read the wavelength of the red line',
@@ -452,7 +452,7 @@ export const LESSONS = [
             },
             {
               do: 'Switch to the sodium tube',
-              see: 'A bright yellow-orange glow, in the grating a pair of lines very close together near 589 nm. This is the color of old street lamps.',
+              see: 'A bright yellow-orange glow, and in the grating one strong yellow line near 589 nm. A simple grating cannot split its close pair. Old street lamps made this color.',
             },
           ],
           record: 'In your own words: why would a gas give only certain colors if its atoms could have any energy?',
@@ -492,8 +492,8 @@ export const LESSONS = [
             'Momentum p = m v = 9.11 × 10⁻³¹ × 1.0 × 10⁶ = 9.11 × 10⁻²⁵ kg·m/s.',
             'λ = h ÷ p = 6.626 × 10⁻³⁴ ÷ 9.11 × 10⁻²⁵. Then convert meters to nanometers.',
           ],
-          solution: 'p = mv = 9.11 × 10⁻²⁵ kg·m/s. λ = h/p = 6.626 × 10⁻³⁴ ÷ 9.11 × 10⁻²⁵ = 7.27 × 10⁻¹⁰ m = 0.73 nm. That is about the spacing between atoms in a crystal.',
-          after: 'Wavelength about equal to atomic spacing is why crystals diffract electrons. Davisson and Germer used exactly this.',
+          solution: 'p = mv = 9.11 × 10⁻²⁵ kg·m/s. λ = h/p = 6.626 × 10⁻³⁴ ÷ 9.11 × 10⁻²⁵ = 7.27 × 10⁻¹⁰ m = 0.73 nm. That is a few times the spacing between atoms in a crystal, the right scale for diffraction.',
+          after: 'A wavelength near atomic spacing is why crystals diffract electrons. Davisson and Germer used electrons with a wavelength of about 0.17 nm.',
         },
       },
       {
@@ -507,7 +507,7 @@ export const LESSONS = [
             'E₃ = −13.6 ÷ 9 = −1.51 eV and E₂ = −13.6 ÷ 4 = −3.40 eV. The photon takes the difference.',
             'E = 3.40 − 1.51 = 1.89 eV. Then λ = 1240 ÷ 1.89.',
           ],
-          solution: 'ΔE = E₃ − E₂ = −1.51 − (−3.40) = 1.89 eV. λ = 1240 ÷ 1.89 = 656 nm: the red line you saw in the tube. The theory predicted it exactly.',
+          solution: 'ΔE = E₃ − E₂ = −1.51 − (−3.40) = 1.89 eV. λ = 1240 ÷ 1.89 = 656 nm: the red line you saw in the tube. The theory predicted it almost exactly.',
           after: 'That match, from a simple formula, convinced physicists that atoms have energy levels.',
         },
       },
@@ -537,7 +537,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Look at a spectrum and compute the lines of hydrogen',
-      how: 'Find a spectrum of hydrogen online (the NIST Atomic Spectra Database is free) and note the four visible lines. For transitions n = 3, 4, 5, 6 down to n = 2, compute the photon energy with 13.6(1/4 − 1/n²) and the wavelength with 1240/E. Compare with the real lines (656, 486, 434, 410 nm). If you have a CD or DVD, look at a fluorescent bulb through it to see the line spectrum.',
+      how: 'Find a spectrum of hydrogen online (the NIST Atomic Spectra Database is free) and note the four visible lines. For transitions n = 3, 4, 5, 6 down to n = 2, compute the photon energy with 13.6(1/4 − 1/n²) and the wavelength with 1240/E. Compare with the real lines (656, 486, 434, 410 nm). If you have a CD or DVD, look at a fluorescent bulb through it to see a line spectrum (mercury\'s, not hydrogen\'s).',
       link: 'https://physics.nist.gov/PhysRefData/ASD/lines_form.html',
     },
   },
@@ -642,7 +642,7 @@ export const LESSONS = [
               ask: 'Each round leaves five sixths. About how many dice remain after four rolls, from 100?',
               replies: ['About 33', 'About 48', 'About 67'],
               right: 1,
-              why: '100 × (5/6)⁴ = 48. The count falls by the same factor every round. Half-life is the same pattern with half as the factor.',
+              why: '100 × (5/6)⁴ = 48. The count falls by the same factor every round. Half-life is the same pattern, with one half left each period.',
             },
             {
               do: 'Try to guess which die will be next',

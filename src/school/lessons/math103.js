@@ -198,7 +198,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Statistics is a bet: study a small part, learn about the whole. Win, and a poll of a thousand speaks for millions. Lose, and you learn nothing.',
+        say: 'Statistics is a bet: study a small part, learn about the whole. Win, and a poll of a thousand speaks for millions. Lose, and you learn a falsehood.',
         board: {
           title: 'Sampling, Bias and Study Design',
           lines: [
@@ -224,7 +224,7 @@ export const LESSONS = [
       },
       { say: 'A good sample looks like the population, and chance is the best tool. In a simple random sample, every member is equally likely.' },
       {
-        say: 'Chance has several forms, and each has its place. Convenience, whoever is easy to reach, is the one to distrust.',
+        say: 'Random sampling has several forms, each with its place. Convenience sampling, whoever is easy to reach, uses no chance at all: distrust it.',
         board: {
           title: 'Ways to sample',
           lines: [
@@ -237,7 +237,8 @@ export const LESSONS = [
         },
       },
       { say: 'In 1936 the Literary Digest got back over two million mailed ballots and predicted Landon would beat Roosevelt. Roosevelt won in a landslide.' },
-      { say: 'What went wrong? Its lists came from phone books, car registrations and subscribers, which leaned well off. Size did not matter. Bias did.' },
+      { say: 'What went wrong? Its lists, from phone books, car registrations and subscribers, leaned well off, and under a quarter of those mailed replied.' },
+      { say: 'Size did not save it. Bias sank it.' },
       {
         say: 'Bias means a method that is off in the same direction every time. It comes in several shapes.',
         board: {
@@ -252,7 +253,7 @@ export const LESSONS = [
         },
       },
       { say: 'Survivorship is the sneakiest. In World War II the statistician Abraham Wald studied the bullet holes in bombers that came back.' },
-      { say: 'He advised armoring where the holes were few: planes hit there never came back.' },
+      { say: 'He advised armoring where the holes were few: planes hit there mostly never made it back.' },
       {
         check: {
           ask: 'A radio station asks listeners to call in to vote on a new park. What is the main problem?',
@@ -276,7 +277,7 @@ export const LESSONS = [
               right: 1,
               why: 'Random samples vary less as they grow. The hundred-bead results cluster near the true 30%. The ten-bead results jump around.',
             },
-            { do: 'Now scoop 100 beads from the top without stirring', see: 'The jar was filled with red first and white poured on top. Your scoop is 96 white and only 4 red. The scoop was not random, and the result is badly off.' },
+            { do: 'Refill it, red first, white on top. Scoop 100 off the top', see: 'Now the 700 white beads lie over the red. Your scoop is 96 white and only 4 red: 4%, when the jar is 30% red. The scoop was not random, and the result is badly off.' },
             {
               do: 'Think about a 300-bead scoop taken the same way',
               ask: 'Would a larger scoop from the top fix the problem?',
@@ -298,9 +299,9 @@ export const LESSONS = [
           title: 'What a good experiment has',
           lines: [
             'Random assignment: chance decides who gets the treatment',
-            'A control group: compared with, not just before and after',
+            'A control group to compare with, not just before and after',
             'A placebo, if people could be affected by what they expect',
-            'Blinding: subjects (double-blind: evaluators too) are unaware',
+            'Blinding: subjects do not know their group (double: staff too)',
             'Enough subjects, so luck evens out',
           ],
         },
@@ -392,7 +393,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ask a different thousand and you would get 52% or 56%. Today is about how far off a number can be.' },
+      { say: 'Ask a different thousand and you might get 52% or 56%. Today is about how far off a number can be.' },
       { say: 'The standard error measures the typical miss from sampling luck. For a proportion it is √(p̂(1 − p̂)/n).' },
       { say: 'For a mean it is s/√n. Bigger samples mean smaller standard errors.' },
       {
@@ -445,9 +446,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'With a small sample we use a t value, a bit bigger than 1.96. Software or a table gives it.' },
+      { say: 'We use s because the true spread is unknown, so the multiplier is a t value, a bit bigger than 1.96. Software or a table gives it.' },
       { say: 'Second tool: the hypothesis test. Think of a courtroom.' },
-      { say: 'We assume innocence, the null hypothesis, and convict only if the evidence is strong. Doubt is not proof of innocence.' },
+      { say: 'We assume innocence, the null hypothesis, and convict only if the evidence is strong. Not guilty does not mean proven innocent.' },
       {
         say: 'The steps are always the same. The p-value is the heart of it.',
         board: {
@@ -456,7 +457,7 @@ export const LESSONS = [
             '1. State H0 (nothing special, p = 0.5) and Ha (p ≠ 0.5)',
             '2. Pick a cutoff α in advance, usually 0.05',
             '3. z = (p̂ − p0) / √(p0(1 − p0)/n)',
-            '4. p-value: how likely a result this extreme is IF H0 is true',
+            '4. p-value: chance of a result at least this extreme IF H0',
             '5. p < α: reject H0.  Otherwise: fail to reject.',
           ],
         },
@@ -509,17 +510,17 @@ export const LESSONS = [
       {
         check: {
           ask: 'A test returns p = 0.03. Which statement is correct?',
-          replies: ['There is a 3% chance the null hypothesis is true', 'The effect is large and important', 'There is a 97% chance the alternative is true', 'If H0 were true, a result this extreme would happen about 3% of the time'],
+          replies: ['There is a 3% chance the null hypothesis is true', 'The effect is large and important', 'There is a 97% chance the alternative is true', 'If H0 were true, a result at least this extreme would happen about 3% of the time'],
           right: 3,
           why: 'The p-value is computed assuming H0 is true. It is a statement about the data, not about the hypothesis. It also says nothing about how big or important the effect is.',
         },
       },
       { say: 'Two cautions. Failing to reject does not prove the null; it means the evidence was too weak.' },
-      { say: 'And with a huge sample, a tiny, useless difference can be statistically significant.' },
+      { say: 'And with a huge sample, a difference too tiny to matter can still be statistically significant. Always ask how big the effect is.' },
       {
         note: {
           prompt: 'In your own words: what a p-value is, and one thing it does not tell you.',
-          example: 'A p-value is how likely data this extreme would be if the null were true. It does not tell me the chance the null is true, or how big the effect is.',
+          example: 'A p-value is how likely data at least this extreme would be if the null were true. It does not tell me the chance the null is true, or how big the effect is.',
         },
       },
       { pause: 'Any questions? The p-value is the most misread number in science, so ask until it feels solid.' },
@@ -534,7 +535,7 @@ export const LESSONS = [
       { term: 'standard error', means: 'the typical size of the miss caused by sampling luck' },
       { term: 'confidence interval', means: 'an estimate plus or minus a margin of error: a range of plausible values' },
       { term: 'null hypothesis', means: 'the nothing-special claim, such as p = 0.5, that a test tries to rule out' },
-      { term: 'p-value', means: 'how likely a result this extreme is, if the null hypothesis were true' },
+      { term: 'p-value', means: 'how likely a result at least this extreme is, if the null hypothesis were true' },
       { term: 'significance level', means: 'the cutoff α (often 0.05) chosen in advance for rejecting the null' },
       { term: 'z score', means: 'how many standard errors an estimate lies from the null value' },
     ],
@@ -557,7 +558,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last time we looked at one number at a time. Now two numbers measured on the same people, like hours studied and score. Do they move together?',
+        say: 'So far we have looked at one variable at a time. Now two numbers measured on the same people, like hours studied and score. Do they move together?',
         board: {
           title: 'Correlation, Regression, the News',
           lines: [
@@ -591,7 +592,7 @@ export const LESSONS = [
             'Means: x = 3, y = 64.   r ≈ 0.98',
             'Least-squares line: ŷ = 46 + 6x',
             'Slope 6: each extra hour goes with 6 more points',
-            'Intercept 46: the predicted score at zero hours',
+            'Intercept 46: the line at zero hours (outside the data)',
           ],
         },
       },
@@ -775,7 +776,7 @@ export const EXAM = [
     ask: 'Which feature lets a study show that a treatment causes an outcome?',
     replies: ['A very large sample', 'A survey with a high response rate', 'Random assignment of subjects to treatment and control groups', 'A strong correlation'],
     right: 2,
-    why: 'Random assignment spreads hidden factors evenly across the groups, so a difference in outcome is due to the treatment. A big sample or a strong correlation cannot remove confounding.',
+    why: 'Random assignment tends to spread hidden factors evenly across the groups, so a clear difference in outcome can be credited to the treatment. Size or a strong correlation cannot remove confounding.',
   },
   {
     ask: 'A random poll has a margin of error of ±4 points. The pollster wants ±2 points with the same method. About how much bigger must the sample be?',

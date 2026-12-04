@@ -109,7 +109,7 @@ export const LESSONS = [
           title: 'The Renaissance',
           lines: [
             'Imitation: each voice enters with the same tune',
-            'Smooth, balanced lines; usually sung without instruments',
+            'Smooth, balanced lines; often sung without instruments',
             'Josquin des Prez (about 1450 to 1521)',
             'Palestrina (about 1525 to 1594)',
             'By 1501, music was printed in Venice',
@@ -125,7 +125,7 @@ export const LESSONS = [
             'A melody on top, a bass line below, chords between',
             'Basso continuo: cello and harpsichord or organ',
             'Contrasts: loud and soft, solo and group',
-            'Opera begins: Monteverdi, L\'Orfeo (1607)',
+            'Early opera: Monteverdi, L\'Orfeo (1607)',
             'Vivaldi, Handel, Bach',
           ],
         },
@@ -141,7 +141,7 @@ export const LESSONS = [
         },
       },
       { say: 'Handel\'s oratorio Messiah was first performed in Dublin in 1742. Bach spent his last twenty-seven years in Leipzig as a church music director.' },
-      { say: 'Bach is famous for the fugue, where one short theme is chased through every voice. The Well-Tempered Clavier has a prelude and fugue in all 24 keys.' },
+      { say: 'Bach is famous for the fugue: one short theme chased through every voice. Each book of The Well-Tempered Clavier has a prelude and fugue in 24 keys.' },
       {
         solve: {
           title: 'Put them in order',
@@ -235,7 +235,7 @@ export const LESSONS = [
         lab: {
           title: 'Classical against Romantic at the piano',
           at: 1,
-          intro: 'Come to the piano. Ravi has the same melody ready in three different styles. Listen for what the left hand and the pedal are doing.',
+          intro: 'Come to the piano. Ravi has one melody ready, played two ways. Listen for what the left hand and the pedal are doing.',
           steps: [
             {
               do: 'Hear the tune with an Alberti bass',
@@ -282,7 +282,7 @@ export const LESSONS = [
           title: 'The Romantic era',
           lines: [
             'Feeling first: long melodies, big climaxes',
-            'Programme music: music that tells a story (Berlioz, 1830)',
+            'Program music: music that tells a story (Berlioz, 1830)',
             'Songs and piano: Schubert, Chopin',
             'National pride: folk tunes in concert music',
             'A larger orchestra, 60 to 100 players or more',
@@ -333,7 +333,7 @@ export const LESSONS = [
       { term: 'sonata form', means: 'exposition, development, recapitulation: the classic first-movement shape' },
       { term: 'symphony', means: 'a large work for orchestra, usually in four movements' },
       { term: 'rubato', means: 'stretching and pushing the beat for expression' },
-      { term: 'programme music', means: 'instrumental music that tells a story or paints a scene' },
+      { term: 'program music', means: 'instrumental music that tells a story or paints a scene' },
     ],
     homework: {
       deed: 'Hear a Mozart first movement and a Romantic work, and compare',
@@ -396,7 +396,7 @@ export const LESSONS = [
           lines: [
             'Improvisation: a soloist invents a melody on the chords',
             'Swing: a long-short, skipping feel in the eighths',
-            'Louis Armstrong (1901 to 1971): the first great soloist',
+            'Louis Armstrong (1901 to 1971): a first great soloist',
             '1930s: swing big bands; 1940s: bebop (Charlie Parker)',
             '1959: Miles Davis, Kind of Blue',
           ],
@@ -476,15 +476,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Find the chord in bar 9',
-          prompt: 'A 12-bar blues in the key of C has chords on bars 1 to 4 (I), 5 and 6 (IV), 7 and 8 (I), and bar 9 (V). What chord, as a letter name, is played in bar 9?',
-          answer: 'G',
-          accept: ['G7', 'g', 'g7', 'G dominant 7'],
+          prompt: 'A 12-bar blues in the key of A has chords on bars 1 to 4 (I), 5 and 6 (IV), 7 and 8 (I), and bar 9 (V). What chord, as a letter name, is played in bar 9?',
+          answer: 'E',
+          accept: ['E7', 'e', 'e7', 'E dominant 7'],
           hints: [
-            'Bar 9 is the V chord. Count five notes up the C major scale.',
-            'C D E F G: the fifth note is G. In a blues it is played as a dominant seventh.',
+            'Bar 9 is the V chord. Count five notes up the A major scale.',
+            'A B C♯ D E: the fifth note is E. In a blues it is played as a dominant seventh.',
           ],
-          solution: 'The V chord is built on the fifth note of the scale. In C the notes are C D E F G, so V is G. In a blues it is a dominant seventh: G7.',
-          after: 'G7. That chord leads the ear back home to C, and the form begins again.',
+          solution: 'The V chord is built on the fifth note of the scale. In A the notes are A B C♯ D E, so V is E. In a blues it is a dominant seventh: E7.',
+          after: 'E7. That chord leads the ear back home to A, and the form begins again.',
         },
       },
       {
@@ -552,7 +552,7 @@ export const LESSONS = [
         },
       },
       { say: 'The kora is a 21-string harp-lute played by Mande musicians, called griots. The mbira has metal tines on a board, and the Shona of Zimbabwe play it.' },
-      { say: 'Enslaved Africans carried these habits across the Atlantic. They are in the blues, in jazz and in nearly all Latin American music.' },
+      { say: 'Enslaved Africans carried these habits across the Atlantic. They are in the blues, in jazz and in much of Latin American music.' },
       {
         say: 'Now India. Indian classical music has two main traditions: Hindustani in the north and Carnatic in the south. Both rest on two ideas.',
         board: {
@@ -633,7 +633,7 @@ export const LESSONS = [
         board: {
           title: 'Latin America',
           lines: [
-            'Cuba: son and the clave; salsa grew from it in New York',
+            'Cuba: son and the clave, a root of New York salsa',
             'Brazil: samba and, in the late 1950s, bossa nova',
             'Argentina and Uruguay: the tango',
             'Mexico: the mariachi',
@@ -641,8 +641,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Samba is carried by dozens of drummers at Carnival in Brazil, and the tango began in the ports of Buenos Aires and Montevideo in the late 1800s.' },
-      { say: 'So when you hear a salsa band, you hear Cuban clave, Spanish guitar and African drums in the same song. Music history is a river with many branches.' },
+      { say: 'Samba is carried by big drum sections at Carnival in Brazil, and the tango began in the ports of Buenos Aires and Montevideo in the late 1800s.' },
+      { say: 'So when you hear a salsa band, you hear Cuban clave, Spanish song and African-rooted drums. Music history is a river with many branches.' },
       {
         check: {
           ask: 'Which pairing is right?',

@@ -62,7 +62,7 @@ export const LESSONS = [
       },
       { say: `Design Development makes the chosen idea real. Walls get thicknesses and materials, the structure gets sizes, and the engineers fit in their systems.` },
       {
-        say: `Construction Documents are the set a city reviews for a permit and a crew builds from. It is the longest phase, with the biggest share of the fee.`,
+        say: `Construction Documents are the set a city permits and a crew builds from. They are the most work of the design phases, and earn the biggest fee share.`,
         board: {
           title: `Construction Documents (CD)`,
           lines: [
@@ -101,7 +101,7 @@ export const LESSONS = [
           ask: `A contractor wants to substitute a cheaper door. During which phase is it formally reviewed, and by what paper?`,
           replies: [`Construction Administration, as a submittal`, `Schematic Design, as a sketch`, `Bidding, as a field report`],
           right: 0,
-          why: `Once building starts, products arrive as submittals for the architect to review against the documents. Choosing the door was done long before.`,
+          why: `Once building starts, a product change comes in writing, as a submittal or substitution request, for the architect to review against the documents.`,
         },
       },
       {
@@ -370,7 +370,7 @@ export const LESSONS = [
     ],
     words: [
       { term: `basic services`, means: `the work the base fee covers, usually the standard phases` },
-      { term: `additional services`, means: `work outside the agreement, done only with written authorization and an added fee` },
+      { term: `additional services`, means: `work beyond the basic services, done only with written authorization and an added fee` },
       { term: `reimbursable expenses`, means: `real costs such as printing, travel and permit fees, billed to the owner on top of the fee` },
       { term: `instruments of service`, means: `the drawings, specs and models the architect prepares; the owner is licensed to use them` },
       { term: `multiplier`, means: `the factor applied to direct pay to get a billing rate that covers overhead and profit` },
@@ -432,13 +432,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Gross means the whole floor area inside the walls. Net is the area people actually use, without walls, closets and the like.` },
+      { say: `Gross means the whole floor area inside the walls. Net is the area people actually use, leaving out corridors, restrooms, closets and the like.` },
       {
         check: {
           ask: `An office floor is 4,500 gross square feet at 150 gross sq ft per person. What is its occupant load?`,
           replies: [`3 people`, `30 people`, `300 people`],
           right: 1,
-          why: `4,500 ÷ 150 = 30. Dividing the area by the factor gives people. If you multiplied, you'd get a number of square-feet-squared that means nothing.`,
+          why: `4,500 ÷ 150 = 30. Area divided by the factor gives people. 3 and 300 are each a slip of one zero, so check your zeros.`,
         },
       },
       {
@@ -455,6 +455,20 @@ export const LESSONS = [
         },
       },
       { say: `Why spread them apart? If a fire blocks one door, the people must not all be next to it. Two doors side by side are really one door.` },
+      {
+        say: `Accessibility is law too. In the U.S., the Americans with Disabilities Act covers places open to the public, and its standards set these numbers.`,
+        board: {
+          title: `Accessibility numbers (ADA Standards)`,
+          lines: [
+            `Ramp slope: 1:12 at the steepest (1 inch of rise, 12 of run)`,
+            `Ramp: at most 30 inches of rise before a flat landing`,
+            `Landings at least 60 inches long, handrails 34–38 in high`,
+            `Door: at least 32 inches clear · route: 36 inches wide`,
+            `Turning space: a 60-inch circle`,
+          ],
+        },
+      },
+      { say: `These are minimums, not goals. A good architect plans access from the first sketch, so the ramp is part of the entry, not bolted on.` },
       {
         lab: {
           title: `A code check on Imani's café`,
@@ -503,20 +517,6 @@ export const LESSONS = [
         },
       },
       {
-        say: `Accessibility is law too. In the U.S., the Americans with Disabilities Act covers places open to the public, and its standards set these numbers.`,
-        board: {
-          title: `Accessibility numbers (ADA Standards)`,
-          lines: [
-            `Ramp slope: 1:12 at the steepest (1 inch of rise, 12 of run)`,
-            `Ramp: at most 30 inches of rise before a flat landing`,
-            `Landings at least 60 inches long, handrails 34–38 in high`,
-            `Door: at least 32 inches clear · route: 36 inches wide`,
-            `Turning space: a 60-inch circle`,
-          ],
-        },
-      },
-      { say: `These are minimums, not goals. A good architect plans access from the first sketch, so the ramp is part of the entry, not bolted on.` },
-      {
         solve: {
           title: `A ramp to the porch`,
           prompt: `A porch floor is 27 inches above the walk. What's the shortest 1:12 ramp, in feet? (The rise is under 30 inches, so one run is enough.)`,
@@ -536,7 +536,7 @@ export const LESSONS = [
           title: `Negligence and the standard of care`,
           lines: [
             `Standard of care: what a reasonably careful architect would do`,
-            `Negligence: a duty, a breach, harm caused, and damages`,
+            `Negligence: a duty, a breach, causation, and damages`,
             `Experts usually testify to what is normal practice`,
             `Insurance: professional liability, usually claims-made`,
             `Time limits vary by state: check yours`,
@@ -618,13 +618,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Firms often aim for roughly 65 to 75 percent utilization for design staff. The rest goes to training, marketing and finding the next job.` },
+      { say: `Targets depend on the role. Design staff bill most of their hours. Principals bill far less: they run the firm and find the next job.` },
       {
         check: {
           ask: `A designer was paid for 2,080 hours this year and billed 1,560 of them to projects. What is the utilization?`,
           replies: [`33%`, `67%`, `75%`, `100%`],
           right: 2,
-          why: `1,560 ÷ 2,080 = 0.75, or 75%. The other 520 hours were real work, such as training and marketing, that no client paid for directly.`,
+          why: `1,560 ÷ 2,080 = 0.75, or 75%. The other 520 hours were paid but not billed: holidays, vacation, training and marketing.`,
         },
       },
       {
@@ -786,10 +786,10 @@ export const EXAM = [
     why: `40 × 3.0 = $120. The multiplier turns direct pay into a rate that also covers overhead and profit.`,
   },
   {
-    ask: `A 4,500 gross sq ft floor of offices uses a factor of 150 gross sq ft per person. How many occupants must it be designed for?`,
-    replies: [`15`, `300`, `30`, `675,000`],
+    ask: `A 6,000 gross sq ft floor of offices uses a factor of 150 gross sq ft per person. How many occupants must it be designed for?`,
+    replies: [`4`, `400`, `40`, `900,000`],
     right: 2,
-    why: `4,500 ÷ 150 = 30. Occupant load is area divided by the factor.`,
+    why: `6,000 ÷ 150 = 40. Occupant load is area divided by the factor, never multiplied by it.`,
   },
   {
     ask: `A porch is 15 inches above the ground. What is the shortest accessible ramp at the steepest allowed slope of 1:12?`,

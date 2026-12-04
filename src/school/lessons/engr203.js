@@ -158,7 +158,7 @@ export const LESSONS = [
           ask: 'Steam flows through an insulated turbine at 2 kg/s. Enthalpy falls from 3200 to 2200 kJ/kg. How much power does it produce?',
           replies: ['2,000 kW', '1,000 kW', '5,400 kW', '500 kW'],
           right: 0,
-          why: 'Insulated means Q̇ = 0. Ẇ = ṁ (h₁ − h₂) = 2 × (3200 − 2200) = 2,000 kW. That is enough power for about a thousand homes.',
+          why: 'Insulated means Q̇ = 0. Ẇ = ṁ (h₁ − h₂) = 2 × (3200 − 2200) = 2,000 kW. That is about the average use of 1,500 U.S. homes.',
         },
       },
       {
@@ -225,7 +225,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice hfg shrinks as pressure rises. At high pressure liquid and vapor are alike, so less heat is needed to turn one into the other.' },
+      { say: 'Notice hfg shrinks as pressure rises. At high pressure liquid and vapor grow more alike, so less heat is needed to turn one into the other.' },
       { say: 'Always use absolute pressure in the tables. A gauge reads pressure above the atmosphere, which is about 101 kPa, so add it to get absolute.' },
       {
         say: 'Compare the actual temperature with Tsat at that pressure. Colder: compressed liquid. Hotter: superheated vapor. Exactly at Tsat: maybe a mix.',
@@ -239,7 +239,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In the dome, water is part liquid, part vapor. The quality x is the mass fraction that is vapor. Properties of the mix are a weighted average.',
+        say: 'Between saturated liquid and saturated vapor, under the vapor dome, water is part liquid, part vapor. Quality x is the mass fraction that is vapor.',
         board: {
           title: 'Quality of a mixture',
           lines: [
@@ -345,6 +345,7 @@ export const LESSONS = [
           why: 'At constant pressure the heat goes to Δh = cₚ ΔT = 1.005 × 100 = 100.5 kJ. The 71.8 would use cv, the constant-volume value, which applies in a rigid tank.',
         },
       },
+      { say: 'For big swings cₚ creeps up, so engineers read an air table of h against T: 300.19 kJ/kg at 300 K, 1046.04 at 1000 K. A gap of 746, not 704.' },
       {
         say: 'Refrigerants like R-134a have their own tables, read just like steam. The difference is the temperatures: they boil far below zero at low pressure.',
         board: {
@@ -423,7 +424,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why kelvin? Efficiency depends on a ratio of true temperatures, and zero kelvin is the real bottom, with no thermal energy left.' },
+      { say: 'Why kelvin? Efficiency depends on a ratio of true temperatures, and zero kelvin is the true bottom of the temperature scale.' },
       {
         check: {
           ask: 'An engine runs between a hot source at 327 °C and a cold sink at 27 °C. What is the Carnot efficiency?',
@@ -432,7 +433,7 @@ export const LESSONS = [
           why: 'Use kelvin: 327 °C = 600 K, 27 °C = 300 K. η = 1 − 300/600 = 50%. Using Celsius gives 91.7%, a classic and dangerous mistake.',
         },
       },
-      { say: 'Run the idea backward and you get a refrigerator. Its best performance is the Carnot COP: the cold temperature divided by the temperature gap.' },
+      { say: 'Run it backward and you get a refrigerator. Its best COP, heat moved per unit of work, is the cold temperature over the gap: T_C / (T_H − T_C).' },
       {
         say: 'Now entropy, the property that tracks direction. When heat Q enters at a steady temperature T, the entropy of that body changes by Q over T.',
         board: {
@@ -447,7 +448,7 @@ export const LESSONS = [
       },
       { say: 'The second law in one line: total entropy only stays the same or grows. Equal means perfectly reversible. Real processes make it grow.' },
       {
-        say: 'Example. 1000 kJ of heat flows from a 800 K source to a 300 K sink. The source loses entropy. The sink gains more, because the temperature is lower.',
+        say: 'Example. 1000 kJ of heat flows from an 800 K source to a 300 K sink. The source loses entropy. The sink gains more, because the temperature is lower.',
         board: {
           title: 'Heat flowing hot to cold',
           lines: [
@@ -554,7 +555,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the Carnot limit for your own air conditioner',
-      how: 'For a summer day, say 35 °C outside and 24 °C inside, find the Carnot COP = T_C / (T_H − T_C) in kelvin (about 27). Then find the efficiency rating on a real AC. An EER divided by 3.412 is its COP. Real units achieve about 3 to 5, a small fraction of the limit.',
+      how: 'For a summer day, say 35 °C outside and 24 °C inside, find the Carnot COP = T_C / (T_H − T_C) in kelvin (about 27). Then find the efficiency rating on a real AC. In the U.S. it is an EER, and EER ÷ 3.412 is its COP. Real units achieve about 3 to 5, a small fraction of the limit.',
     },
   },
 
@@ -570,7 +571,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'A cycle is a loop that returns to where it started. A machine that runs forever works in a cycle: the fluid goes round and always comes back.',
+        say: 'A cycle is a loop that returns to where it started. A machine that keeps running works in a cycle: the fluid goes round and always comes back.',
         board: {
           title: 'Cycles',
           lines: [
@@ -662,7 +663,7 @@ export const LESSONS = [
         },
       },
       { say: 'The pump work is tiny because liquid water is almost incompressible: v ΔP is about 0.001 × 4990, which is 5 kJ/kg, against a turbine making over 1000.' },
-      { say: 'Notice what the pump costs. Pumping liquid is cheap, compressing a gas is dear. That is why steam plants do so well, and why condensing first matters.' },
+      { say: 'Notice what the pump costs. Pumping liquid is cheap; compressing gas is costly. That is why steam plants do well, and why condensing first matters.' },
       {
         solve: {
           title: 'Efficiency of a steam plant',
@@ -684,7 +685,7 @@ export const LESSONS = [
           title: 'Refrigeration cycle, R-134a',
           lines: [
             '1: sat. vapor, 140 kPa             h₁ = 239.16 kJ/kg',
-            '2: compressed, 800 kPa             h₂ = 275.39',
+            '2: ideal compressor, 800 kPa       h₂ = 275.39',
             '3: sat. liquid, 800 kPa            h₃ = 95.47',
             '4: valve throttles, h₄ = h₃, back to 140 kPa',
           ],
@@ -711,7 +712,7 @@ export const LESSONS = [
           model: 'The second law says a cycle must reject some heat to a cold sink, so not all heat becomes work. A refrigerator needs work input to move heat from cold to hot, which does not happen alone.',
         },
       },
-      { pause: 'Questions? That is the course. Every power plant, air conditioner and jet engine you meet varies what you just did. Ask about any of them.' },
+      { pause: 'Questions? That is the course. Every power plant, air conditioner and jet engine you meet is a variation on what you just did. Ask about any of them.' },
     ],
     recap: [
       'Over a cycle ΔU = 0, so W_net = Q_H − Q_L. Engine efficiency is η = W_net / Q_H.',
@@ -729,7 +730,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Turn a refrigerator’s energy label into average watts',
-      how: 'Find the EnergyGuide label on a refrigerator or an appliance (or look up its model online). Take its kWh per year, multiply by 1000 and divide by 8760 hours. For 400 kWh/yr that is about 46 W average. Then guess where those watts end up in your kitchen.',
+      how: 'Find the U.S. EnergyGuide label on a refrigerator or an appliance (or look up its model online). Take its kWh per year, multiply by 1000 and divide by 8760 hours. For 400 kWh/yr that is about 46 W average. Then guess where those watts end up in your kitchen.',
     },
   },
 ];

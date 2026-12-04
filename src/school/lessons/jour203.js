@@ -119,7 +119,7 @@ export const LESSONS = [
             },
             {
               do: 'Count the words after the cut',
-              see: 'Rosalind’s version is 12 words. She cut 21 and lost no fact. She writes “tight” in the margin and moves on. Three seconds of work, and every reader saves a breath.',
+              see: 'Rosalind’s version is 12 words. She cut 21 and lost no fact. She writes “tight” in the margin and moves on. A minute of work, and every reader saves a breath.',
             },
             {
               do: 'Decide what to do with a risky cut',
@@ -306,7 +306,7 @@ export const LESSONS = [
       { say: 'One comma habit. AP leaves out the comma before the final “and” in a simple list: red, white and blue. Add it only when the list would be confusing.' },
       { say: 'Last on style: percent. AP now uses the % sign with figures, 12%, though some houses still spell out percent. Use your newsroom’s way.' },
       {
-        say: 'And one trap that catches careful writers. A rate from 4% to 6% rose two percentage points. It also rose 50 percent. Those are different claims.',
+        say: 'And one trap that catches careful writers. A rate from 4% to 6% rose two percentage points. It also rose 50%. Those are different claims.',
         board: {
           title: 'Percent change',
           lines: [
@@ -404,7 +404,7 @@ export const LESSONS = [
       'A style book makes each choice once so a publication looks consistent. Follow your newsroom’s book; AP is the usual standard.',
       'Numbers: spell out one through nine, figures for 10 and up, figures for ages, dates, times and money; spell out a number that starts a sentence.',
       'Dates and times: Dec. 3, March 5, 7 p.m., noon. Capitalize a title before a name and lowercase it after.',
-      'Percent change is (new − old) ÷ old × 100. A rate changing from 4% to 6% rose 2 percentage points, or 50 percent of the old rate.',
+      'Percent change is (new − old) ÷ old × 100. A rate changing from 4% to 6% rose 2 percentage points, or 50% of the old rate.',
     ],
     words: [
       { term: 'style book', means: 'a newsroom’s rule book for abbreviations, numbers, titles and punctuation' },
@@ -481,7 +481,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Count the first draft headline',
-              see: 'Jun’s draft: “School board votes 5-2 to end Friday bus service for high schoolers.” It runs about 67 characters. You set a few letters and the line is already full.',
+              see: 'Jun’s draft: “School board votes 5-2 to end Friday bus service for high schoolers.” It runs 68 characters. You set a few letters and the line is already full.',
             },
             {
               do: 'Choose a headline that fits',
@@ -556,10 +556,11 @@ export const LESSONS = [
         code: {
           title: 'Write the bus-story headline',
           kind: 'write',
-          prompt: 'Story: the school board voted 5-2 Tuesday to end Friday bus service for high schoolers. Write ONE headline of 5 to 9 words, in the present tense, with no period at the end.',
+          prompt: 'Story: the school board voted 5-2 Tuesday to end Friday bus service for high schoolers. Write ONE headline of 4 to 9 words, in the present tense, with no period, that fits a slot of 32 characters, spaces counted.',
           starter: 'There was a vote by the school board on Tuesday about bus service on Fridays.',
           tests: [
-            { name: '5 to 9 words', words: [5, 9] },
+            { name: '4 to 9 words', words: [4, 9] },
+            { name: 'Fits 32 characters, spaces counted', lacks: '[^\\n]{33}' },
             { name: 'Mentions the buses', uses: '\\bbus(es)?\\b', flags: 'i' },
             { name: 'Mentions Friday', uses: '\\bFridays?\\b', flags: 'i' },
             { name: 'No period at the end', lacks: '[.]\\s*$' },
@@ -567,11 +568,11 @@ export const LESSONS = [
           ],
           hints: [
             'Start with who: “School board” or just “Board.” Then a strong present-tense verb such as “ends” or “cuts.”',
-            'Then the thing and the day: Friday bus service. Skip the vote count and “Tuesday” to save room.',
+            'Then the thing and the day: Friday bus service. Skip the vote count, “Tuesday” and “for high schoolers” to fit 32 characters.',
           ],
-          solution: 'School board ends Friday bus service for high schoolers',
-          review: 'A good headline has an actor, a present-tense active verb, and the key thing: Friday bus service. Under nine words, no period, no voted or was.',
-          after: 'That is a headline: the actor, the verb, the news, and it fits.',
+          solution: 'Board ends Friday bus service',
+          review: 'A good headline has an actor, a present-tense active verb, and the key thing: Friday bus service. Within 32 characters, no period, no voted or was.',
+          after: 'Twenty-nine characters: the actor, the verb, the news, and it fits.',
         },
       },
       {
@@ -755,12 +756,12 @@ export const LESSONS = [
       {
         solve: {
           title: 'The age check',
-          prompt: 'A story published Nov. 20, 2025, says a man “born Oct. 14, 1990” is “35.” Is the age right? If not, give the correct age on Nov. 20, 2025.',
+          prompt: 'A story published Nov. 20, 2025, says a man “born Oct. 14, 1990” is “35.” How old is he on Nov. 20, 2025? Then you will know whether the story is right.',
           answer: 35,
           unit: 'years',
           hints: [
             'Count the years from 1990 to 2025: 35. Has the birthday in 2025 passed by Nov. 20?',
-            'His birthday is Oct. 14, before Nov. 20, so he has turned 35. The age is right.',
+            'His birthday, Oct. 14, is before Nov. 20, so he has already had it this year. He is 35, and the story is right.',
           ],
           solution: '2025 − 1990 = 35. His birthday, Oct. 14, came before Nov. 20, so he has had it this year and is 35. The story is right. Always check the birthday, not just the years.',
           after: 'Thirty-five, and the story was right. Had his birthday been Dec. 1, he would still be 34.',
@@ -857,7 +858,7 @@ export const EXAM = [
   {
     ask: 'Which is a sentence where the passive voice is a good choice?',
     replies: [
-      'Mistakes were made, and the mayor refused to say by whom.',
+      'The proposal was rejected by the council on Tuesday.',
       'The ball was thrown by the pitcher.',
       'A decision was made by the board to cut the budget.',
       'The old mill was built in 1890.',

@@ -198,6 +198,7 @@ export const LESSONS = [
       { term: 'risk register', means: 'the table of known risks, their scores, owners and treatments' },
       { term: 'residual risk', means: 'the risk that remains after a control is in place' },
       { term: 'SLE', means: 'single loss expectancy: asset value × exposure factor' },
+      { term: 'ARO', means: 'annual rate of occurrence: how many times a year an event is expected (once in 5 years = 0.2)' },
       { term: 'ALE', means: 'annual loss expectancy: SLE × annual rate of occurrence' },
     ],
     homework: {
@@ -245,7 +246,7 @@ export const LESSONS = [
         },
       },
       { say: 'Govern is the new one in 2.0. It puts leadership in the loop: someone senior owns the program, and the risk choices are theirs.' },
-      { say: 'The CSF is voluntary for most private companies, which makes it a common choice. It also uses profiles: where you are now, and where you want to be.' },
+      { say: 'The CSF is voluntary for most private companies, yet widely used. It also uses profiles: where you are now, and where you want to be.' },
       {
         check: {
           ask: 'A company has great firewalls and training, but no plan for what to do after a breach. Which functions are weakest?',
@@ -280,7 +281,7 @@ export const LESSONS = [
             },
             {
               do: 'Read controls 4 and 5',
-              see: 'Control 4, a breach plan with a phone tree, is Respond. Control 5, backups tested by restoring them in a drill, is Recover.',
+              see: 'Control 4, a breach plan with a phone tree, put into action, is Respond. Control 5, bringing systems back from clean backups in a set order, is Recover.',
             },
             {
               do: 'Read control 6: the board approves the security policy',
@@ -310,7 +311,7 @@ export const LESSONS = [
       },
       { say: 'They come in three implementation groups. IG1 is essential cyber hygiene for small teams with little security staff. IG3 is for large, high-risk ones.' },
       {
-        say: 'ISO 27001 is different in kind: an international standard for an information security management system, an ISMS. You can be certified in it.',
+        say: 'ISO 27001 is different in kind: an international standard for an information security management system, an ISMS. A company can be certified to it.',
         board: {
           title: 'ISO/IEC 27001',
           lines: [
@@ -322,7 +323,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The CSF and CIS Controls are things you use. ISO 27001 is one you can be certified in. Customers ask for the certificate, so companies get it.' },
+      { say: 'The CSF and CIS Controls are guides you use. ISO 27001 is one a company can be certified to. Customers ask for the certificate, so companies get it.' },
       {
         check: {
           ask: 'A customer wants proof, from an outside party, that your security management meets a recognized standard. Which fits best?',
@@ -331,7 +332,7 @@ export const LESSONS = [
           why: 'The CSF and CIS are guidance you can follow but nobody certifies you for them. ISO 27001 certification comes from an outside audit. That is the proof a customer can rely on.',
         },
       },
-      { say: 'Do not confuse these with laws. A framework is advice. A standard is a bar you choose to meet. A law is a rule you must meet. Next time: the laws.' },
+      { say: 'Do not confuse these with laws. A framework is advice. A standard is a bar you agree to meet. A law is a rule you must meet. Next time: the laws.' },
       {
         note: {
           prompt: 'List the six NIST CSF 2.0 functions in order, with a few words for each.',
@@ -344,7 +345,7 @@ export const LESSONS = [
       'NIST CSF 2.0 has six functions: Govern, Identify, Protect, Detect, Respond, Recover. Use them to sort controls and find gaps.',
       'The CIS Controls v8 are 18 prioritized actions; implementation group 1 is the basics for small teams.',
       'ISO 27001 is a standard for a security management system, and an outside auditor can certify a company against it.',
-      'A framework is guidance, a standard is a bar you choose to meet, and a law is a rule you must follow.',
+      'A framework is guidance, a standard is a bar you agree to meet (by choice or by contract), and a law is a rule you must follow.',
     ],
     words: [
       { term: 'framework', means: 'a shared structure of security activities used to build and judge a program' },
@@ -406,10 +407,10 @@ export const LESSONS = [
           title: 'HIPAA breach notice',
           lines: [
             'Tell affected people: within 60 days of discovery',
-            'Tell HHS (health department) with it if 500 or more people',
+            '500 or more people: tell HHS (the federal health department) too',
             'More than 500 in one state: also tell local media',
             'Fewer than 500: report to HHS once a year',
-            'Properly encrypted data is generally not a breach',
+            'Properly encrypted data: generally no notice needed',
           ],
         },
       },
@@ -428,7 +429,7 @@ export const LESSONS = [
           lines: [
             'Who: anyone who stores, handles or sends card data',
             '12 requirements: network, configuration, access, testing',
-            'Never store the card’s 3-digit security code after approval',
+            'Never store the card’s security code (CVV) after approval',
             'Stored card numbers must be unreadable',
             'Small shops validate by questionnaire, large ones by an auditor',
           ],
@@ -436,7 +437,7 @@ export const LESSONS = [
       },
       { say: 'The best way to meet it is to hold less. Use a hosted payment page, so card numbers go to the processor, not your servers. Less data, less scope.' },
       {
-        say: 'GDPR is the European Union’s data protection law, in force since 2018. It also reaches outside firms that offer goods or services to people in the EU.',
+        say: 'GDPR is the European Union’s data protection law, applied since 2018. It also reaches outside firms that offer goods or services to people in the EU.',
         board: {
           title: 'GDPR',
           lines: [
@@ -448,7 +449,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The 72 hours runs from when you become aware, weekends included. If a breach is unlikely to risk people, no notice is needed.' },
+      { say: 'The 72 hours runs from when you become aware, weekends included. If a breach is unlikely to risk people, no notice is needed, but you still record it.' },
       { say: 'If it is likely to be a high risk to people, you must also tell them, without undue delay.' },
       {
         lab: {
@@ -496,7 +497,7 @@ export const LESSONS = [
             '4% of 600 is 24. Compare it with 20 and take the larger.',
           ],
           solution: '4% × €600 million = €24 million. That is larger than €20 million, and the law says the higher figure, so the maximum is €24 million.',
-          after: 'Under about €500 million in turnover, the €20 million figure is the larger one.',
+          after: 'Below €500 million in turnover, the €20 million figure is the larger one.',
         },
       },
       {
@@ -504,7 +505,7 @@ export const LESSONS = [
           title: 'The HIPAA deadline',
           prompt: 'A clinic discovers a reportable breach on March 1. What is the latest date, counting 60 calendar days, to notify the affected people? Type it like Jan 5.',
           answer: 'April 30',
-          accept: ['Apr 30', 'April 30th', 'Apr 30th', '4/30', '30 April', '30 Apr'],
+          accept: ['Apr 30', 'Apr. 30', 'April 30th', 'Apr 30th', '4/30', '04/30', '30 April', '30 Apr'],
           hints: [
             'March has 31 days. March 1 plus 30 days is March 31.',
             'From March 31, count 30 more days into April.',
@@ -533,7 +534,7 @@ export const LESSONS = [
     recap: [
       'HIPAA protects health information in the U.S.; breaches of unsecured data must be notified within 60 days, and encryption generally exempts.',
       'PCI DSS is an industry standard, enforced by contract, for anyone handling card data. Hold less card data to shrink the work.',
-      'GDPR covers personal data of people in the EU, requires notice to the regulator within 72 hours, and fines up to €20 million or 4% of turnover.',
+      'GDPR covers personal data of people in the EU: notice to the regulator within 72 hours, fines up to €20 million or 4% of turnover if higher.',
       'Every U.S. state has its own breach law. Check the deadlines for your state and ask counsel.',
     ],
     words: [
@@ -704,7 +705,7 @@ export const LESSONS = [
           ask: 'A 30-person company with no security staff is starting a program. Which first step is the best?',
           replies: ['Buy the most expensive firewall', 'List its assets and data, then fix the top risks like MFA and backups', 'Write a 100-page policy manual', 'Wait for an incident'],
           right: 1,
-          why: 'You cannot guard what you have not listed, and the cheap basics stop most attacks. Tools and manuals come after you know your risks.',
+          why: 'You cannot guard what you have not listed, and the cheap basics stop many common attacks. Tools and manuals come after you know your risks.',
         },
       },
       { say: 'Measure the program. Count things that change: time to patch, staff who report a phishing test, backups restored in a drill. Tell leaders.' },
@@ -721,6 +722,7 @@ export const LESSONS = [
       { term: 'policy', means: 'a short, management-approved statement of what must be done and why' },
       { term: 'standard', means: 'a specific required rule that meets a policy' },
       { term: 'procedure', means: 'step-by-step instructions for doing a task' },
+      { term: 'guideline', means: 'advice that is recommended but not required' },
       { term: 'audit', means: 'an independent check that practice matches the rules' },
       { term: 'finding', means: 'an audit result where practice did not match the rule' },
       { term: 'SOC 2', means: 'an outside accountant’s report on a company’s controls; Type II covers a period' },
@@ -786,7 +788,7 @@ export const EXAM = [
     ask: "Which statement about PCI DSS is correct?",
     replies: ["It is a federal criminal law", "It applies only in the EU", "It is a card industry standard enforced through merchant contracts", "It requires storing the card security code"],
     right: 2,
-    why: "PCI DSS is set by the card brands and enforced by contract. The 3-digit security code must not be stored after approval.",
+    why: "PCI DSS is set by the card brands and enforced by contract. The card’s security code must not be stored after approval.",
   },
   {
     ask: "Which sentence is a policy statement, as opposed to a guideline or a procedure?",

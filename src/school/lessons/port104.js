@@ -189,8 +189,8 @@ export const LESSONS = [
           after: 'Quatrocentos e vinte reais. Always ask whether breakfast is included.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: a round trip ticket', accept: ['uma passagem de ida e volta', 'uma passagem ida e volta', 'passagem de ida e volta', 'ida e volta'], hint: 'uma passagem de … e …' } },
-      { translate: { ask: 'Write in Portuguese: How much is it per night?', accept: ['quanto é a diária', 'quanto custa a diária', 'quanto é por noite', 'quanto custa por noite'], hint: 'Quanto … a diária?' } },
+      { translate: { ask: 'Write in Portuguese: a round trip ticket', accept: ['uma passagem de ida e volta', 'uma passagem ida e volta', 'passagem de ida e volta', 'passagem ida e volta', 'ida e volta'], hint: 'uma passagem de … e …' } },
+      { translate: { ask: 'Write in Portuguese: How much is it per night?', accept: ['quanto é a diária', 'quanto custa a diária', 'quanto é por noite', 'quanto custa por noite', 'qual é a diária', 'qual é o valor da diária', 'qual o valor da diária', 'quanto é a noite', 'quanto custa a noite'], hint: 'Quanto … a diária?' } },
       {
         listen: {
           text: 'O ônibus chega ao meio-dia.',
@@ -236,7 +236,7 @@ export const LESSONS = [
       { term: 'de casal / de solteiro', means: 'double / single (a room)', say: 'jee kah-ZOW / jee sohw-TAY-roo' },
       { term: 'a diária', means: 'the nightly rate', say: 'ah jee-AH-ree-uh' },
       { term: 'a reserva', means: 'the reservation', say: 'ah heh-ZEHR-vuh' },
-      { term: 'o café da manhã', means: 'breakfast', say: 'oo kah-FEH dah mah-NYUH' },
+      { term: 'o café da manhã', means: 'breakfast', say: 'oo kah-FEH dah mah-NYUH (nasal)' },
       { term: 'a chave', means: 'the key', say: 'ah SHAH-vee' },
     ],
     homework: {
@@ -303,9 +303,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Complete: “Estou com dor ___ perna.” (My leg hurts.)',
-          replies: ['de', 'na', 'no'],
+          replies: ['nos', 'na', 'no'],
           right: 1,
-          why: 'Perna is feminine, and it is not one of the fixed dor de words, so dor na perna. No goes with a masculine word like pé.',
+          why: 'Perna is feminine and singular, and it is not one of the dor de words, so dor na perna. No goes with a masculine word like pé, nos with os pés.',
         },
       },
       { say: 'Dor is pain, and it is feminine. Muita dor is a lot of pain, and uma dor forte is a strong pain. Estou com muita dor is a clear message.' },
@@ -392,8 +392,8 @@ export const LESSONS = [
       { say: 'Brazil’s public health system is the SUS, and an emergency room is a pronto-socorro. Ask: Onde fica o pronto-socorro?' },
       { phrase: { text: 'Chame uma ambulância!', say: 'SHAH-mee OO-muh an-boo-LAN-syuh', means: 'Call an ambulance!' } },
       { speak: { text: 'Preciso de um médico.', say: 'preh-SEE-zoo jee oom MEH-jee-koo', means: 'I need a doctor.' } },
-      { translate: { ask: 'Write in Portuguese: I have a headache.', accept: ['estou com dor de cabeça', 'eu estou com dor de cabeça'], hint: 'Estou com … de cabeça.' } },
-      { translate: { ask: 'Write in Portuguese: I need a doctor.', accept: ['preciso de um médico', 'eu preciso de um médico', 'preciso de médico'], hint: 'Preciso … um médico.' } },
+      { translate: { ask: 'Write in Portuguese: I have a headache.', accept: ['estou com dor de cabeça', 'eu estou com dor de cabeça', 'estou com uma dor de cabeça', 'tô com dor de cabeça', 'tenho dor de cabeça', 'eu tenho dor de cabeça'], hint: 'Estou com … de cabeça.' } },
+      { translate: { ask: 'Write in Portuguese: I need a doctor.', accept: ['preciso de um médico', 'eu preciso de um médico', 'preciso de médico', 'eu preciso de médico'], hint: 'Preciso … um médico.' } },
       {
         listen: {
           text: 'Estou com dor de ouvido.',
@@ -415,7 +415,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write a card for your trip in Portuguese: your allergies, any medicine you take, and the number 192.',
-          example: 'Tenho alergia a penicilina. Tomo um remédio todo dia. Em emergência: 192.',
+          example: 'Tenho alergia a penicilina. Tomo um remédio todo dia. Emergência: 192.',
         },
       },
       { say: 'Good. I hope you only ever use these words at the lesson. Next time we describe people and places, and learn the two verbs for to be.' },
@@ -619,7 +619,7 @@ export const LESSONS = [
           model: 'Ser says what someone or something is: identity, job, origin, a lasting trait. Estar says how or where something is right now: a mood, a condition, a place, or an action in progress.',
         },
       },
-      { say: 'Excelente. Even native children take years to feel this. You have the idea, and practice will do the rest. Next time the weather and comparing.' },
+      { say: 'Excelente. Every learner takes a while to feel this. You have the idea, and practice will do the rest. Next time the weather and comparing.' },
     ],
     recap: [
       'Ser is for what something is: identity, job, origin, lasting traits. Estar is for how or where it is right now.',
@@ -685,12 +685,12 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Hoje faz calor.', say: 'OH-zhee FAHZ kah-LOR', means: 'It is hot today.' } },
+      { phrase: { text: 'Hoje faz calor.', say: 'OH-zhee FAHS kah-LOR', means: 'It is hot today.' } },
       { phrase: { text: 'Está chovendo.', say: 'ees-TAH shoh-VEN-doo', means: 'It is raining.' } },
       { speak: { text: 'Como está o tempo hoje?', say: 'KOH-moo ees-TAH oo TEM-poo OH-zhee', means: 'What is the weather like today?' } },
-      { phrase: { text: 'Faz trinta graus.', say: 'FAHZ TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
-      { speak: { text: 'Faz trinta graus.', say: 'FAHZ TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
-      { say: 'Brazil uses Celsius, so faz trinta graus is hot, not a fever. You will convert in a moment. Muito is very: faz muito calor, very hot.' },
+      { phrase: { text: 'Faz trinta graus.', say: 'FAHS TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
+      { speak: { text: 'Faz trinta graus.', say: 'FAHS TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
+      { say: 'Brazil uses Celsius, so faz trinta graus is a hot day, not a freezing one. You will convert in a moment. Faz muito calor is very hot.' },
       {
         say: 'Now the seasons. Brazil is mostly south of the equator, so the seasons are reversed. When it is winter in the U.S., it is summer in Brazil.',
         board: {
@@ -705,13 +705,13 @@ export const LESSONS = [
         },
       },
       { say: 'Brazil is huge. The Northeast is warm all year, the South is cool in winter and the Amazon is rainy. São Paulo’s summer is its rainy season.' },
-      { phrase: { text: 'No verão faz muito calor.', say: 'noo veh-ROW (nasal) FAHZ MOOY-too kah-LOR', means: 'In summer it is very hot.' } },
+      { phrase: { text: 'No verão faz muito calor.', say: 'noo veh-ROW (nasal) FAHZ MWEEN-too kah-LOR', means: 'In summer it is very hot.' } },
       {
         check: {
           ask: 'It is December in São Paulo. Which season is it?',
           replies: ['O inverno', 'O verão', 'O outono'],
           right: 1,
-          why: 'Brazil is in the southern half of the world, so December is summer: o verão.',
+          why: 'São Paulo is south of the equator, so December is summer there: o verão.',
         },
       },
       {
@@ -729,7 +729,7 @@ export const LESSONS = [
           after: 'Eighty-six Fahrenheit. A handy check: 10°C is 50°F, 20°C is 68°F, 30°C is 86°F.',
         },
       },
-      { say: 'Brazilians love a short cry about the weather: Que calor! Que frio! Está quente demais! Demais after an adjective means too much.' },
+      { say: 'Brazilians love a short cry about the weather: Que calor! Que frio! Está quente demais! Demais after an adjective means too: too hot.' },
       {
         say: 'Now comparing. For more than, put mais before the adjective and do que after it. For less than it is menos… do que.',
         board: {
@@ -747,7 +747,7 @@ export const LESSONS = [
       { speak: { text: 'O ônibus é mais barato do que o avião.', say: 'oo OH-nee-boos EH MYSS bah-RAH-too doo kee oo ah-vee-OW (nasal)', means: 'The bus is cheaper than the plane.' } },
       { say: 'In speech Brazilians often drop the do: mais barato que. Both are right. The adjective agrees with the first noun, not the second.' },
       {
-        say: 'Two adjectives are irregular. Bom becomes melhor and ruim becomes pior. Never say mais bom. Maior and menor are bigger and smaller.',
+        say: 'A few adjectives are irregular. Bom becomes melhor and ruim becomes pior: never say mais bom. Maior and menor are bigger and smaller.',
         board: {
           title: 'Melhor, pior, maior, menor',
           lines: [
@@ -785,7 +785,7 @@ export const LESSONS = [
             },
             {
               do: 'Compare Rio and São Paulo',
-              ask: 'Complete: “O Rio está mais ___ do que São Paulo.”',
+              ask: 'Rio has 30 degrees and São Paulo 22. Complete: “O Rio está mais ___ do que São Paulo.”',
               replies: ['frio', 'quente', 'nublado'],
               right: 1,
               why: 'Rio, with 30 degrees, is hotter than São Paulo, with 22: mais quente. Frio would mean colder.',
@@ -803,8 +803,8 @@ export const LESSONS = [
           after: 'Weather is the first thing people talk about anywhere. Now you can join in.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: It is very hot today.', accept: ['hoje faz muito calor', 'faz muito calor hoje', 'hoje está muito quente', 'está muito quente hoje'], hint: 'Hoje faz … calor.' } },
-      { translate: { ask: 'Write in Portuguese: The bus is cheaper than the plane.', accept: ['o ônibus é mais barato do que o avião', 'o ônibus é mais barato que o avião', 'o onibus e mais barato do que o aviao', 'o ônibus é mais barato do que avião'], hint: 'O ônibus é … barato … o avião.' } },
+      { translate: { ask: 'Write in Portuguese: It is very hot today.', accept: ['hoje faz muito calor', 'faz muito calor hoje', 'hoje está muito quente', 'está muito quente hoje', 'hoje está fazendo muito calor', 'está fazendo muito calor hoje'], hint: 'Hoje faz … calor.' } },
+      { translate: { ask: 'Write in Portuguese: The bus is cheaper than the plane.', accept: ['o ônibus é mais barato do que o avião', 'o ônibus é mais barato que o avião', 'o ônibus é mais barato do que avião', 'o ônibus é mais barato que avião'], hint: 'O ônibus é … barato … o avião.' } },
       {
         listen: {
           text: 'Hoje está chovendo e faz frio.',
@@ -825,13 +825,13 @@ export const LESSONS = [
     ],
     recap: [
       'Como está o tempo? Faz calor, faz frio, faz sol; está chovendo, está nublado. Brazil uses Celsius: faz trinta graus.',
-      'Brazil is south of the equator, so the seasons are reversed: Christmas falls in summer.',
+      'Most of Brazil is south of the equator, so the seasons are reversed: Christmas falls in summer.',
       'Mais… do que means more… than; menos… do que means less… than; tão… quanto means as… as.',
       'Bom becomes melhor and ruim becomes pior, never mais bom. Maior and menor mean bigger and smaller.',
     ],
     words: [
       { term: 'o tempo', means: 'the weather; the time', say: 'oo TEM-poo' },
-      { term: 'faz calor / faz frio', means: 'it is hot / it is cold', say: 'FAHZ kah-LOR / FAHZ FREE-oo' },
+      { term: 'faz calor / faz frio', means: 'it is hot / it is cold', say: 'FAHS kah-LOR / FAHS FREE-oo' },
       { term: 'está chovendo', means: 'it is raining', say: 'ees-TAH shoh-VEN-doo' },
       { term: 'está nublado', means: 'it is cloudy', say: 'ees-TAH noo-BLAH-doo' },
       { term: 'o grau', means: 'the degree', say: 'oo GROW' },
@@ -843,11 +843,11 @@ export const LESSONS = [
       { term: 'menos … do que', means: 'less … than', say: 'MAY-noos … doo kee' },
       { term: 'melhor / pior', means: 'better / worse', say: 'meh-LYOR / pee-OR' },
       { term: 'maior / menor', means: 'bigger / smaller', say: 'my-OR / meh-NOR' },
-      { term: 'muito', means: 'very; a lot', say: 'MOOY-too' },
+      { term: 'muito', means: 'very; a lot', say: 'MWEEN-too' },
     ],
     homework: {
       deed: 'Compare the weather in two Brazilian cities, in Portuguese',
-      how: 'Look up today’s forecast for two Brazilian cities, such as São Paulo and Salvador, in a weather app or on a website. Write the weather in Portuguese for each, such as Em Salvador faz 30 graus e está sol. Convert one temperature to °F, then write a comparison: Salvador é mais quente do que São Paulo.',
+      how: 'Look up today’s forecast for two Brazilian cities, such as São Paulo and Salvador, in a weather app or on a website. Write the weather in Portuguese for each, such as Em Salvador faz sol e faz 30 graus. Convert one temperature to °F, then write a comparison: Salvador é mais quente do que São Paulo.',
     },
   },
 ];
@@ -873,9 +873,9 @@ export const EXAM = [
   },
   {
     ask: 'Which sentence correctly says your leg hurts?',
-    replies: ['Estou com dor de perna.', 'Estou com dor no perna.', 'Eu dói a perna.', 'Estou com dor na perna.'],
+    replies: ['Estou com perna dor.', 'Estou com dor no perna.', 'Eu dói a perna.', 'Estou com dor na perna.'],
     right: 3,
-    why: 'Perna is feminine, so dor na perna. Dor de is for the fixed ones such as cabeça or dente.',
+    why: 'Perna is feminine, so dor na perna; no is for a masculine word like pé. Dor comes before the body part, and dói takes the part as its subject: minha perna dói.',
   },
   {
     ask: 'You need something for a cough. What do you say at the farmácia?',
@@ -905,7 +905,7 @@ export const EXAM = [
     ask: 'It is Christmas Day in Rio de Janeiro. What is the season?',
     replies: ['O inverno', 'O outono', 'A primavera', 'O verão'],
     right: 3,
-    why: 'Brazil is south of the equator, so December is summer: o verão. The seasons are reversed.',
+    why: 'Rio is south of the equator, so December is summer there: o verão. The seasons are reversed.',
   },
   {
     ask: 'Which sentence says the train is better than the bus?',

@@ -89,7 +89,7 @@ export const LESSONS = [
           why: 'The courthouse address is a plain fact. Choosing claims, judging a clause and taking a client all apply the law or exercise a lawyer’s judgment.',
         },
       },
-      { say: 'The lawyer must supervise you. Under the ABA’s model rules, a lawyer must make sure staff act within the rules, and answers for your mistakes.' },
+      { say: 'The lawyer must supervise you. Under ABA Model Rule 5.3, she must take reasonable steps to keep staff within the rules, and the work stays hers.' },
       { say: 'Paralegals have their own codes too. Groups like NALA and the National Federation of Paralegal Associations publish ethics rules you should know.' },
       {
         say: 'Confidentiality is the other pillar. What a client tells the firm stays in the firm. The privilege that protects lawyer and client reaches you too.',
@@ -104,7 +104,7 @@ export const LESSONS = [
         },
       },
       { say: 'Identify yourself. On calls, letters and email, say “paralegal.” A client who thinks you are a lawyer may rely on advice you cannot give.' },
-      { say: 'And no fee splitting. A lawyer may not share fees with a non-lawyer for sending clients. You may earn a salary or a bonus, not a cut of cases.' },
+      { say: 'No fee splitting. A lawyer may not share legal fees with a non-lawyer or pay you for bringing in clients. A salary or bonus, yes; a cut of a fee, no.' },
       {
         lab: {
           title: 'Sort the task cards',
@@ -294,7 +294,7 @@ export const LESSONS = [
       },
       { say: 'A decline letter matters just as much. It says the firm does not represent her, and that time limits may run, so she should see another lawyer soon.' },
       {
-        say: 'A retainer is money paid in advance. It goes into the firm’s trust account, often an IOLTA, until it is earned. Never into the firm’s own account.',
+        say: 'A retainer is usually money paid in advance against fees. Until it is earned it goes in a client trust account, often an IOLTA, not the firm’s own.',
         board: {
           title: 'Client money',
           lines: [
@@ -390,7 +390,7 @@ export const LESSONS = [
             'Say what the client reports, in neutral words: “The client reports that Beck did no work.”',
             'Cut anything that is an insult or a guess about the future. Her opinions are not facts about the case.',
           ],
-          solution: 'The client reports that she paid Beck $4,000 on May 10 for a kitchen remodel. She states that Beck did no work after receiving the payment. She has not yet reported any written contract.',
+          solution: 'The client reports that she paid Beck $4,000 on May 10 for work on her kitchen. She states that Beck did no work after receiving the payment. She has not yet reported any written contract.',
           review: 'A good note states who (Beck), what (a kitchen job), when (May 10) and how much ($4,000), says what the client reports, and leaves out the insult and the guess about suing. It notes what is not yet known, such as whether there was a contract.',
           after: 'The lawyer can read that cold and know what happened. Opinions can come later, from the right person.',
         },
@@ -403,7 +403,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'One more thing. Anything you hear in an interview is privileged. Even a client who did not hire the firm. Treat every visitor’s story as secret.' },
+      { say: 'One more thing. What a prospective client tells you is confidential, even if the firm never takes her case. Treat every visitor’s story as secret.' },
     ],
     recap: [
       'Run the conflict check first: search the client, the other side and others, with spelling variants. Any hit goes to the lawyer to decide.',
@@ -478,6 +478,7 @@ export const LESSONS = [
           answer: 0.9,
           tolerance: 0.001,
           unit: 'hours',
+          accept: ['0.9 hr', '0.9 hrs', '0.9 hour', '9 tenths'],
           hints: [
             'Divide the minutes by 6: 51 ÷ 6.',
             '51 ÷ 6 = 8.5 tenths. Round up to 9 tenths.',
@@ -569,7 +570,7 @@ export const LESSONS = [
       },
       { say: 'Hourly billing is not the only way. A flat fee is one price for the job. A contingent fee is a share of what is won, and must usually be in writing.' },
       { say: 'A retainer is an advance against hourly fees. The firm draws from it as time is earned. Even on flat or contingent cases, firms often track time.' },
-      { say: 'Honesty is the whole system. Never pad time. Never bill two clients for the same hour. A bar opinion says a lawyer may not double-bill that way.' },
+      { say: 'Honesty is the whole system. Never pad time. Never bill two clients for the same hour: ABA Formal Opinion 93-379 says a lawyer may not double-bill.' },
       { say: 'Clerical work is overhead. In Missouri v. Jenkins, 491 U.S. 274 (1989), the Court said purely clerical tasks are not billed at paralegal rates.' },
       {
         check: {
@@ -636,7 +637,7 @@ export const LESSONS = [
     title: 'The calendar: counting days and never missing one',
     minutes: 14,
     goals: [
-      'Count a deadline under the federal rule: skip the first day, roll off weekends',
+      'Count a deadline under the federal rule: skip the trigger day, roll off weekends',
       'Say when extra days are added, and why local rules must be checked',
       'Set up a calendar entry with reminders that someone else checks',
     ],
@@ -681,7 +682,7 @@ export const LESSONS = [
         },
       },
       { say: 'An example. A defendant is served Monday, March 3. The answer is due 21 days later. Day one is Tuesday, March 4, and day 21 is Monday, March 24.' },
-      { say: 'In federal court the legal holidays include New Year’s Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving and Christmas.' },
+      { say: 'Federal court’s legal holidays are all eleven federal holidays, from New Year’s Day and Martin Luther King Jr. Day through Thanksgiving and Christmas.' },
       { say: 'The rule also counts a day the President or Congress declares a holiday, and a state holiday where the court sits. Check the court’s calendar.' },
       {
         check: {
@@ -743,7 +744,7 @@ export const LESSONS = [
           title: 'A deadline over the holiday',
           prompt: 'A defendant is served in federal court on Monday, August 11, 2025. The answer is due 21 days after service. Labor Day is Monday, September 1, 2025. By Rule 6(a), what is the last day to answer?',
           answer: 'September 2, 2025',
-          accept: ['september 2', 'sep 2', 'sept 2', 'sept. 2', 'sep 2 2025', 'sept 2 2025', '9/2/2025', '9/2', 'tuesday september 2', 'tuesday, september 2', 'tuesday september 2 2025', 'september 2nd'],
+          accept: ['september 2', 'sep 2', 'sept 2', 'sept. 2', 'sep. 2', 'sep 2 2025', 'sept 2 2025', 'sept. 2 2025', 'sep. 2 2025', '9/2/2025', '9/2/25', '09/02/2025', '9/2', '2025-09-02', 'tuesday september 2', 'tuesday september 2 2025', 'tues sept 2', 'tue sep 2', 'september 2nd', 'september 2nd 2025', 'sept 2nd', 'sep 2nd'],
           hints: [
             'Skip August 11. Day one is August 12. Day 21 is 20 days after August 12.',
             'August 12 plus 20 days is September 1, Labor Day, a legal holiday. The deadline moves to the next day that is not a weekend or holiday.',
@@ -757,12 +758,12 @@ export const LESSONS = [
           title: 'Served by mail',
           prompt: 'A discovery response is due 30 days after service. The requests were served by mail on Monday, June 2, 2025. Rule 6(d) adds 3 days for mail. By Rule 6(a) and 6(d), when is the response due?',
           answer: 'July 7, 2025',
-          accept: ['july 7', 'jul 7', 'jul 7 2025', '7/7/2025', '7/7', 'monday july 7', 'monday, july 7', 'july 7th'],
+          accept: ['july 7', 'jul 7', 'jul. 7', 'jul 7 2025', 'jul. 7 2025', '7/7/2025', '7/7/25', '07/07/2025', '7/7', '2025-07-07', 'monday july 7', 'monday july 7 2025', 'mon july 7', 'july 7th', 'july 7th 2025', 'jul 7th'],
           hints: [
             'Skip June 2. Thirty days later is July 2, a Wednesday.',
             'Add three days for mail: July 5. What day of the week is that?',
           ],
-          solution: 'Skip June 2. Thirty days after is July 2 (Wednesday). Add 3 days for mail: July 5, a Saturday, so the deadline moves to the next day that is not a weekend or holiday: Monday, July 7, 2025. Always confirm the rules for your own court.',
+          solution: 'Skip June 2. Thirty days after is July 2 (Wednesday), a court day. Rule 6(d) adds its 3 days after the period ends: July 5, a Saturday, so the deadline moves to the next day that is not a weekend or holiday: Monday, July 7, 2025. Always confirm the rules for your own court.',
           after: 'A hard one, and you got it. Mail deadlines are where many people slip, and now you know the steps.',
         },
       },
@@ -811,7 +812,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'statute of limitations', means: 'the time limit set by law for filing a claim; after it runs the claim is usually barred' },
-      { term: 'trigger date', means: 'the event, such as service or entry of judgment, that starts a deadline running' },
+      { term: 'trigger date', means: 'the date of the event, such as service or entry of judgment, that starts a deadline running' },
       { term: 'docket', means: 'the firm’s or court’s calendar and record of deadlines and events in each case' },
       { term: 'default judgment', means: 'a judgment against a party who failed to respond in time' },
       { term: 'legal holiday', means: 'a day, such as Christmas, that does not count as a last day under the counting rules' },
@@ -819,7 +820,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a deadline calendar and count three dates with Rule 6(a)',
-      how: 'Put every due date from your classes this term in a calendar, with reminders 7 days and 2 days before. Then read Rule 6(a) and pick three start dates. For each, count 21 days the Rule 6(a) way (skip day one), checking whether the last day is a weekend or a holiday. Compare each with a calendar app.',
+      how: 'Put every due date from your classes this term in a calendar, with reminders 7 days and 2 days before. Then read Rule 6(a) and pick three start dates. For each, count 21 days the Rule 6(a) way (skip the trigger day), checking whether the last day is a weekend or a holiday. Compare each with a calendar app.',
       link: 'https://www.law.cornell.edu/rules/frcp/rule_6',
     },
   },

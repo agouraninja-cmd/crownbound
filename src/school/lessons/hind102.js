@@ -47,19 +47,19 @@ export const LESSONS = [
           lines: [
             'स + ् + क = स्क    स्कूल  skūl — school',
             'प + ् + य = प्य    प्यार  pyār — love',
-            'च + ् + छ = च्छ    अच्छा  acchā — good',
+            'च + ् + छ = च्छ    अच्छा  achchhā — good',
             'च + ् + च = च्च    बच्चा  bachchā — child',
             'स + ् + त = स्त    दोस्त  dost — friend',
           ],
         },
       },
-      { say: 'Letters with a stem, most of them, drop it in the first half of a join. Letters with no stem, like ट and ड, stack one above the other.' },
+      { say: 'Letters with a stem drop it in the first half of a join. Letters with no stem, like ट and ड, stack, as in छुट्टी, “holiday,” or keep the ् showing.' },
       {
         say: 'Four joins have shapes of their own, at the end of the chart. Learn them as whole letters. The last line shows र joined, in प्र.',
         board: {
           title: 'Famous joins',
           lines: [
-            'क्ष   kṣa     क्षमा  kṣamā — forgiveness',
+            'क्ष   ksha    क्षमा  kshamā — forgiveness',
             'त्र   tra     मित्र  mitra — friend',
             'ज्ञ   gya     ज्ञान  gyān — knowledge',
             'श्र   shra    श्री  shrī — Mr., Sri',
@@ -70,10 +70,10 @@ export const LESSONS = [
       { say: 'र joins two ways. As the second letter it is a small stroke on the first, as in प्र. As the first it is a hook over the next, as in धर्म, dharm.' },
       { phrase: { text: 'स्कूल', say: 'skūl · skool', means: 'school' } },
       { phrase: { text: 'प्यार', say: 'pyār · pyaar', means: 'love' } },
-      { phrase: { text: 'अच्छा', say: 'acchā · uch-chhaa', means: 'good; okay; I see' } },
+      { phrase: { text: 'अच्छा', say: 'achchhā · uch-chhaa', means: 'good; okay; I see' } },
       { phrase: { text: 'दोस्त', say: 'dost · dohst', means: 'friend' } },
       { say: 'अच्छा may be the most useful word in Hindi. It means “good.” Said alone, by tone, it means “okay,” “I see,” or “oh, really?”' },
-      { speak: { text: 'अच्छा', say: 'acchā · uch-chhaa', means: 'good; okay; I see' } },
+      { speak: { text: 'अच्छा', say: 'achchhā · uch-chhaa', means: 'good; okay; I see' } },
       { speak: { text: 'दोस्त', say: 'dost · dohst', means: 'friend' } },
       {
         say: 'Now the nasal marks. A moon with a dot, ँ, and a plain dot, ं, make the same sound: the vowel hums through your nose.',
@@ -88,7 +88,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many people write the plain dot everywhere, even मां. Both read the same. Before a consonant it is that row’s nasal: n in हिंदी, ṅ in गंगा.' },
+      { say: 'Many people write the plain dot everywhere, even मां. Both read the same. Before a consonant it is that row’s nasal: n in हिंदी, ng in गंगा.' },
       { phrase: { text: 'मैं यहाँ हूँ।', say: 'maiṅ yahāṅ hūṅ · mai(n) yuh-haa(n) hoo(n)', means: 'I am here.' } },
       { speak: { text: 'मैं यहाँ हूँ।', say: 'maiṅ yahāṅ hūṅ · mai(n) yuh-haa(n) hoo(n)', means: 'I am here.' } },
       {
@@ -98,14 +98,15 @@ export const LESSONS = [
           lines: [
             'ज़   za     ज़रूर  zarūr — certainly',
             'फ़   fa     फ़ोन  fon — phone',
-            'ख़   kha, a rasp     ख़ास  khās — special',
-            'ड़ ढ़   ṛa, a quick flap     बड़ा  baṛā — big',
+            'ख़   kha, a rasp, as in “loch”     ख़ास  khās — special',
+            'ड़ ढ़   ṛa, ṛha: a quick flap     बड़ा  baṛā — big',
             'Without the dot:  ज j · फ ph · ख kh · ड ḍ',
           ],
         },
       },
       { say: 'ड़ and ढ़ are different: they are native Hindi sounds, a quick flick of the tongue from the curled position. They never start a word. बड़ा is “big.”' },
-      { say: 'One last sign, for English words: ॉ, the vowel of “ball.” It spells डॉक्टर and कॉफ़ी; as a letter on its own it is ऑ, in ऑटो. Now you have the script.' },
+      { say: 'One last sign, for English words: ॉ, the vowel of “ball.” It spells डॉक्टर and कॉफ़ी; as a letter on its own it is ऑ, in ऑटो.' },
+      { say: 'One vowel from Sanskrit: ऋ, said ri. As a sign it hangs under a letter, ृ: कृपया, kri-pa-yaa, the “please” on signs. Now you have the script.' },
       { phrase: { text: 'ज़रूर', say: 'zarūr · zuh-roor', means: 'Of course; certainly' } },
       {
         lab: {
@@ -123,9 +124,9 @@ export const LESSONS = [
             {
               do: 'Read the second word',
               ask: 'She writes अच्छा. Which is it?',
-              replies: ['acha', 'acchā, “good”', 'akshā'],
+              replies: ['a-chā, one short ch', 'achchhā, “good”', 'akshā'],
               right: 1,
-              why: 'च्छ is च joined to छ, so the sound is held: ach-chha. Then ा. It is acchā, the word for “good.”',
+              why: 'च्छ is च joined to छ, so the sound is held: ach-chha. Then ा. It is achchhā, the word for “good.”',
             },
             {
               do: 'Meenu writes ज़रूर and ज',
@@ -172,7 +173,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): school', accept: ['स्कूल', 'skool', 'skul', 'skuul', 'school', 'skūl'], hint: 'sk… (the two letters join)' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): friend', accept: ['दोस्त', 'dost', 'dohst'], hint: 'do… (then s and t join)' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): friend', accept: ['दोस्त', 'dost', 'dohst', 'मित्र', 'mitra', 'mitr'], hint: 'do… (then s and t join)' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): mother', accept: ['माँ', 'मां', 'माता', 'मम्मी', 'maa', 'maan', 'ma', 'mata', 'mummy'], hint: 'maa (a nasal vowel)' } },
       { listen: { text: 'अच्छा?', ask: 'Said with a rising tone, what does she most likely mean?', replies: ['Oh, really?', 'Goodbye', 'Thank you'], right: 0, why: 'अच्छा? with a rising tone is “oh, really?” Said flat, it means “I see” or “okay.” Tone does most of the work.' } },
       { listen: { text: 'ज़रूर', ask: 'What does she mean?', replies: ['Maybe', 'Never', 'Of course'], right: 2, why: 'ज़रूर, zarūr, is “of course” or “certainly.” It comes from Persian, which is why it has the dotted ज़.' } },
@@ -183,18 +184,18 @@ export const LESSONS = [
           example: 'स्कूल school · प्यार love · अच्छा good · दोस्त friend · बच्चा child; माँ mother · मैं I · हैं are; ज़रूर certainly · फ़ोन phone',
         },
       },
-      { say: 'That is the whole script. Next, sentences: nouns, gender and the little word है. You can read them all now. Well done.' },
+      { say: 'That is the script, all but a few rare signs. Next, sentences: nouns, gender and the little word है. You can read them all now. Well done.' },
     ],
     recap: [
       'Two consonants with no vowel between them join; the first loses its stem. The virāma ् says “no vowel here.”',
       'क्ष त्र ज्ञ श्र are joins with shapes of their own. र joins as a stroke (प्र) or a hook (धर्म).',
       'ँ and ं hum the vowel through the nose. Before a consonant the dot is the nasal of its row.',
-      'The dot below marks borrowed sounds: ज़ is z, फ़ is f. ड़ and ढ़ are flaps, and they never start a word.',
+      'The dot below marks borrowed sounds: ज़ is z, फ़ is f. ड़ and ढ़ are flaps, and they never start a word. ृ, from ऋ, is ri.',
     ],
     words: [
       { term: 'स्कूल (skūl)', means: 'school', say: 'skool' },
       { term: 'प्यार (pyār)', means: 'love', say: 'pyaar' },
-      { term: 'अच्छा (acchā)', means: 'good; okay; I see', say: 'uch-chhaa' },
+      { term: 'अच्छा (achchhā)', means: 'good; okay; I see', say: 'uch-chhaa' },
       { term: 'बच्चा (bachchā)', means: 'child', say: 'buch-chaa' },
       { term: 'दोस्त (dost)', means: 'friend', say: 'dohst' },
       { term: 'हिंदी (hindī)', means: 'Hindi', say: 'hin-dee' },
@@ -224,7 +225,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Every Hindi noun is masculine or feminine, a person or a table. There is no “it.” Learn the gender with the word, since it changes what is around it.',
+        say: 'Every Hindi noun is masculine or feminine, a person or a table. There is no neuter. Learn the gender with the word: it changes what is around it.',
         board: {
           title: 'Every noun has a gender',
           lines: [
@@ -250,7 +251,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Try it on your desk. यह कमरा है, यह कुर्सी है. The है does not change with gender, but the words beside the noun do, as you will see with “my.”' },
+      { say: 'Try it on things near you. यह कमरा है, यह कुर्सी है. The है does not change with gender, but the words beside the noun do, as you will see with “my.”' },
       {
         say: 'Nouns that end in a consonant can be either one. Here are the ones you know, sorted. Say them with their gender until it feels natural.',
         board: {
@@ -379,7 +380,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): This is a boy.', accept: ['यह लड़का है', ...spell(['yah', 'yeh', 'ye'], ['ladka', 'larka', 'laadka', 'laraka', 'ladkaa', 'larkaa'], ['hai'])], hint: 'yah … hai (boy = laṛkā)' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): Is this a book?', accept: ['क्या यह किताब है', ...spell(['kya', 'kyaa'], ['yah', 'yeh', 'ye'], ['kitab', 'kitaab'], ['hai'])], hint: 'kya … hai' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I am a student.', accept: ['मैं विद्यार्थी हूँ', 'मैं विद्यार्थी हूं', ...spell(['main', 'mai', 'mein'], ['vidyarthi', 'vidyaarthi', 'vidhyarthi'], ['hoon', 'hun', 'hu'])], hint: 'main … hoon' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I am a student.', accept: ['मैं विद्यार्थी हूँ', 'मैं विद्यार्थी हूं', 'मैं छात्र हूँ', 'मैं छात्र हूं', 'मैं छात्रा हूँ', 'मैं छात्रा हूं', ...spell(['main', 'mai', 'mein'], ['vidyarthi', 'vidyaarthi', 'vidhyarthi', 'chhatra', 'chatra', 'chhaatra', 'chhatraa'], ['hoon', 'hun', 'hu'])], hint: 'main … hoon' } },
       { listen: { text: 'वह लड़की है।', ask: 'Who is she talking about?', replies: ['A girl', 'A boy', 'A book'], right: 0, why: 'वह लड़की है is “that is a girl,” or “she is a girl.” लड़की is the feminine word.' } },
       { pause: PAUSE },
       {
@@ -469,7 +470,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'It is the same का, की, के from HIND 101, rolled into “my.” The thing owned decides: का for masculine, की for feminine, and के for masculine plural.' },
+      { say: 'मेरा, मेरी, मेरे work just like the का, की, के from HIND 101. The thing owned decides: का for masculine, की for feminine, and के for masculine plural.' },
       {
         say: 'The same family of words gives “your,” “his, her” and “our.” For a person’s name, put the owner first and then का, की or के.',
         board: {
@@ -485,13 +486,13 @@ export const LESSONS = [
       },
       { say: 'The owner never changes the word. रवि का भाई is “Ravi’s brother,” and with a sister it is रवि की बहन. The thing owned picks का or की.' },
       { phrase: { text: 'यह मेरा भाई है।', say: 'yah merā bhāī hai · yeh meh-raa bhaa-ee hai', means: 'This is my brother.' } },
-      { phrase: { text: 'यह मेरी बहन है।', say: 'yah merī bahan hai · yeh meh-ree buh-hun hai', means: 'This is my sister.' } },
+      { phrase: { text: 'यह मेरी बहन है।', say: 'yah merī bahan hai · yeh meh-ree beh-hun hai', means: 'This is my sister.' } },
       { phrase: { text: 'ये मेरे पिताजी हैं।', say: 'ye mere pitājī haiṅ · yeh meh-reh pi-taa-jee hai(n)', means: 'This is my father. (respectful)' } },
       { phrase: { text: 'ये मेरी माँ हैं।', say: 'ye merī māṅ haiṅ · yeh meh-ree maa(n) hai(n)', means: 'This is my mother. (respectful)' } },
       { say: 'See हैं in the last two. When you introduce a parent or an elder, you say ये and हैं, even for one person. It is the आप rule again, shown as respect.' },
       { say: 'With a respected man Hindi also uses मेरे, the plural “my,” even for one: ये मेरे पिताजी हैं. A woman keeps मेरी: ये मेरी माँ हैं.' },
       { speak: { text: 'ये मेरे पिताजी हैं।', say: 'ye mere pitājī haiṅ · yeh meh-reh pi-taa-jee hai(n)', means: 'This is my father. (respectful)' } },
-      { speak: { text: 'यह मेरी बहन है।', say: 'yah merī bahan hai · yeh meh-ree buh-hun hai', means: 'This is my sister.' } },
+      { speak: { text: 'यह मेरी बहन है।', say: 'yah merī bahan hai · yeh meh-ree beh-hun hai', means: 'This is my sister.' } },
       {
         say: 'Remember आप कैसी हैं, said to a woman? कैसा, कैसी, कैसे agrees too, with the person asked. Now you can ask about someone’s family.',
         board: {
@@ -500,7 +501,7 @@ export const LESSONS = [
             'मेरा परिवार बड़ा है।   My family is big.',
             'मेरी माँ अध्यापिका हैं।   My mother is a teacher.',
             'मेरे पिताजी डॉक्टर हैं।   My father is a doctor.',
-            'आपकी बहन कैसी हैं?   How is your sister?',
+            'आपकी बहन कैसी है?   How is your sister?',
             'आपका भाई कैसा है?   How is your brother?',
           ],
         },
@@ -565,7 +566,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Complete it: मेरी बहन ___ है. (My sister is big.)',
+          ask: 'Complete it: मेरी बहन ___ है. (My sister is older. Of a person, “big” means older.)',
           replies: ['बड़ा', 'बड़े', 'बड़ी'],
           right: 2,
           why: 'बहन is feminine, so the adjective is बड़ी. The ending -ī shows a feminine thing, as in मेरी.',
@@ -573,7 +574,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): This is my sister.', accept: ['यह मेरी बहन है', ...spell(['yah', 'yeh', 'ye'], ['meri', 'merii'], ['bahan', 'behen', 'bahen', 'behan'], ['hai'])], hint: 'yah … bahan hai' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): My family is big.', accept: ['मेरा परिवार बड़ा है', ...spell(['mera', 'meraa'], ['parivar', 'parivaar'], ['bada', 'baraa', 'bara', 'badaa'], ['hai'])], hint: 'mera … hai' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): Ravi’s brother', accept: ['रवि का भाई', ...spell(['ravi'], ['ka'], ['bhai', 'bhaai'])], hint: 'ravi … bhai' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): Ravi’s brother', accept: ['रवि का भाई', ...spell(['ravi'], ['ka', 'kaa'], ['bhai', 'bhaai'])], hint: 'ravi … bhai' } },
       { listen: { text: 'ये मेरी माँ हैं।', ask: 'Who is she introducing?', replies: ['Her mother', 'Her sister', 'Her daughter'], right: 0, why: 'माँ is mother, and हैं with ये shows respect. मेरी matches माँ, which is feminine.' } },
       { pause: PAUSE },
       {
@@ -585,7 +586,7 @@ export const LESSONS = [
       { say: 'Now you can say who your people are. One lesson left: what you do all day, and verbs that match you.' },
     ],
     recap: [
-      'Family words: माँ, पिताजी, भाई, बहन, बेटा, बेटी, and दादा/दादी and नाना/नानी by side. -ā is male, -ī is female.',
+      'Family words: माँ, पिताजी, भाई, बहन, बेटा, बेटी, and दादा/दादी and नाना/नानी by side. In pairs like बेटा/बेटी, -ā is male and -ī female.',
       'मेरा, मेरी, मेरे agree with the thing owned, not with the owner. A woman still says मेरा भाई.',
       'का, की, के make “of”: रवि का भाई, मीना की बहन. आपका, उसकी, हमारे follow the same pattern.',
       'For an elder, say ये … हैं. Adjectives ending in -ā agree the same way: बड़ा, बड़ी, बड़े.',
@@ -594,7 +595,7 @@ export const LESSONS = [
       { term: 'माँ (māṅ)', means: 'mother', say: 'maa(n)' },
       { term: 'पिताजी (pitājī)', means: 'father (respectful)', say: 'pi-taa-jee' },
       { term: 'भाई (bhāī)', means: 'brother', say: 'bhaa-ee' },
-      { term: 'बहन (bahan)', means: 'sister', say: 'buh-hun' },
+      { term: 'बहन (bahan)', means: 'sister', say: 'beh-hun' },
       { term: 'बेटा / बेटी (beṭā / beṭī)', means: 'son / daughter', say: 'beh-taa / beh-tee' },
       { term: 'दादा / दादी (dādā / dādī)', means: 'father’s father / father’s mother', say: 'daa-daa / daa-dee' },
       { term: 'नाना / नानी (nānā / nānī)', means: 'mother’s father / mother’s mother', say: 'naa-naa / naa-nee' },
@@ -677,12 +678,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Time words come right before the verb: मैं सुबह उठता हूँ. “At night” is रात को; the little word को gets its own lesson in HIND 103.' },
-      { phrase: { text: 'मैं सुबह चाय पीता हूँ।', say: 'maiṅ subah chāy pītā hūṅ · mai(n) su-bah chaa-y pee-taa hoo(n)', means: 'I drink tea in the morning. (a man)' } },
+      { say: 'Time words come early, after the one who acts: मैं सुबह चाय पीता हूँ. “At night” is रात को; the little word को gets its own lesson in HIND 103.' },
+      { phrase: { text: 'मैं सुबह चाय पीता हूँ।', say: 'maiṅ subah chāy pītā hūṅ · mai(n) su-beh chaa-y pee-taa hoo(n)', means: 'I drink tea in the morning. (a man)' } },
       { phrase: { text: 'मैं रोज़ हिंदी पढ़ती हूँ।', say: 'maiṅ roz hindī paṛhtī hūṅ · mai(n) roz hin-dee purh-tee hoo(n)', means: 'I study Hindi every day. (a woman)' } },
       { phrase: { text: 'वह स्कूल जाता है।', say: 'vah skūl jātā hai · voh skool jaa-taa hai', means: 'He goes to school.' } },
       { phrase: { text: 'हम शाम को रोटी खाते हैं।', say: 'ham shām ko roṭī khāte haiṅ · hum shaam ko roh-tee khaa-teh hai(n)', means: 'We eat flatbread in the evening.' } },
-      { speak: { text: 'मैं सुबह चाय पीता हूँ।', say: 'maiṅ subah chāy pītā hūṅ · mai(n) su-bah chaa-y pee-taa hoo(n)', means: 'I drink tea in the morning. (a man)' } },
+      { speak: { text: 'मैं सुबह चाय पीता हूँ।', say: 'maiṅ subah chāy pītā hūṅ · mai(n) su-beh chaa-y pee-taa hoo(n)', means: 'I drink tea in the morning. (a man)' } },
       { speak: { text: 'मैं रोज़ हिंदी पढ़ती हूँ।', say: 'maiṅ roz hindī paṛhtī hūṅ · mai(n) roz hin-dee purh-tee hoo(n)', means: 'I study Hindi every day. (a woman)' } },
       { speak: { text: 'मैं रात को सोता हूँ।', say: 'maiṅ rāt ko sotā hūṅ · mai(n) raat ko soh-taa hoo(n)', means: 'I sleep at night. (a man)' } },
       {
@@ -698,7 +699,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why does आप take पीते हैं, with ते and हैं, even for one person? Because आप is the polite plural. It is the rule you met in your first lesson.' },
+      { say: 'Why does आप take पीते हैं, with ते and हैं, even for one person? Because आप is the polite plural. It is the rule behind आप कैसे हैं.' },
       {
         lab: {
           title: 'Talking tea at the chai stall',
@@ -765,7 +766,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): I drink tea. (a man)', accept: ['मैं चाय पीता हूँ', 'मैं चाय पीता हूं', ...spell(['main', 'mai', 'mein'], ['chai', 'chay', 'chaay'], ['peeta', 'pita', 'peetaa', 'pitaa'], ['hoon', 'hun', 'hu'])], hint: 'main chai … hoon' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): I go to school. (a woman)', accept: ['मैं स्कूल जाती हूँ', 'मैं स्कूल जाती हूं', ...spell(['main', 'mai', 'mein'], ['school', 'skool', 'skul'], ['jati', 'jaati', 'jatee', 'jaatee'], ['hoon', 'hun', 'hu'])], hint: 'main … jaati hoon' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): He eats flatbread.', accept: ['वह रोटी खाता है', ...spell(['vah', 'voh', 'woh', 'wo', 'vo'], ['roti', 'rotee'], ['khata', 'khaata', 'khaataa'], ['hai', 'hay'])], hint: 'voh roti … hai' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): He eats flatbread.', accept: ['वह रोटी खाता है', 'वो रोटी खाता है', ...spell(['vah', 'voh', 'woh', 'wo', 'vo'], ['roti', 'rotee'], ['khata', 'khaata', 'khaataa'], ['hai', 'hay'])], hint: 'voh roti … hai' } },
       { listen: { text: 'वह सुबह चाय नहीं पीती।', ask: 'What did she say?', replies: ['She does not drink tea in the morning', 'She drinks tea in the morning', 'He does not drink tea'], right: 0, why: 'नहीं is “not,” and पीती is feminine, so it is about a woman. सुबह is the morning.' } },
       { pause: PAUSE },
       {
@@ -774,27 +775,27 @@ export const LESSONS = [
           example: 'मैं सुबह उठता हूँ। मैं चाय पीता हूँ। मैं रोज़ हिंदी पढ़ता हूँ। मैं रात को सोता हूँ। मैं कॉफ़ी नहीं पीता।',
         },
       },
-      { say: 'That is HIND 102. You can read the whole script, name people and things, and talk about your family and your day. Next: getting things done in Hindi.' },
+      { say: 'That is HIND 102. You can read the script, name people and things, and talk about your family and your day. Next: getting things done in Hindi.' },
     ],
     recap: [
       'The habitual present: drop ना from the verb, add -ता, -ती or -ते, and finish with हूँ, है or हैं.',
       'The ending matches who does it: पीता हूँ (a man), पीती हूँ (a woman), पीते हैं (we or they, men or mixed; आप to a man), पीती हैं (women).',
-      'Time words come before the verb: सुबह, शाम, रोज़, and रात को.',
+      'Time words come early, just after the one who acts: सुबह, शाम, रोज़, and रात को.',
       '“Not” is नहीं before the verb, with हूँ usually dropped. Questions begin with क्या.',
     ],
     words: [
-      { term: 'उठना (uṭhnā)', means: 'to get up', say: 'ut-naa, with a curled th' },
+      { term: 'उठना (uṭhnā)', means: 'to get up', say: 'ut-naa, the t curled, with a puff of air' },
       { term: 'सोना (sonā)', means: 'to sleep', say: 'soh-naa' },
       { term: 'खाना (khānā)', means: 'to eat; food', say: 'khaa-naa' },
       { term: 'पीना (pīnā)', means: 'to drink', say: 'pee-naa' },
       { term: 'जाना (jānā)', means: 'to go', say: 'jaa-naa' },
       { term: 'पढ़ना (paṛhnā)', means: 'to read; to study', say: 'purh-naa' },
       { term: 'करना (karnā)', means: 'to do', say: 'kur-naa' },
-      { term: 'सुबह (subah)', means: 'morning', say: 'su-bah' },
+      { term: 'सुबह (subah)', means: 'morning', say: 'su-beh' },
       { term: 'शाम (shām)', means: 'evening', say: 'shaam' },
       { term: 'रोज़ (roz)', means: 'every day', say: 'roz' },
       { term: 'पीता हूँ / पीती हूँ (pītā hūṅ / pītī hūṅ)', means: 'I drink (man / woman)', say: 'pee-taa hoo(n) / pee-tee hoo(n)' },
-      { term: 'नहीं पीता (nahīṅ pītā)', means: 'I do not drink', say: 'nuh-hee(n) pee-taa' },
+      { term: 'नहीं पीता (nahīṅ pītā)', means: 'I do not drink (a man)', say: 'nuh-hee(n) pee-taa' },
     ],
     homework: {
       deed: 'Describe your day to someone in six Hindi sentences',

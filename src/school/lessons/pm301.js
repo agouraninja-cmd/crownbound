@@ -35,14 +35,14 @@ export const LESSONS = [
           lines: [
             'Race · Color',
             'Religion · National origin',
-            'Sex (HUD reads it to include orientation, identity)',
+            'Sex (orientation, identity: check your state)',
             'Disability',
             'Familial status: children under 18, or pregnancy',
           ],
         },
       },
       { say: 'That is seven: race, color, religion, national origin, sex, disability and familial status. No one may be treated worse for any of them.' },
-      { say: 'HUD has read “sex” to include sexual orientation and gender identity, though federal enforcement shifts. Many states say so outright.' },
+      { say: 'HUD has enforced “sex” to cover sexual orientation and gender identity under some administrations, not others. Many states protect both outright.' },
       { say: 'Many states and cities add more: source of income, age, marital status, veteran status. The federal list is a floor. Check your own state.' },
       { say: 'Familial status covers households with a child under 18, or a pregnant woman. You may not refuse them, steer them, or add rules only they must follow.' },
       { say: 'One narrow exception: qualifying senior housing, such as some 55-and-older communities, may limit children. A building cannot just call itself that.' },
@@ -56,7 +56,7 @@ export const LESSONS = [
             'It is a safety rule, so it is allowed',
           ],
           right: 1,
-          why: 'Barring children is a familial-status violation. Only a true senior housing community, built and run to the law’s standards, may do it.',
+          why: 'Barring children is a familial-status violation, and a posted rule is covered even where the owner lives on site. Only true senior housing may do it.',
         },
       },
       {
@@ -73,7 +73,7 @@ export const LESSONS = [
         },
       },
       { say: 'Disparate treatment is the obvious one: a manager says no, or yes, because of who someone is. It is the one most people picture.' },
-      { say: 'Disparate impact is quieter. A fair-looking rule, like a blanket ban on any record, can hit one group harder, so it must serve a real need.' },
+      { say: 'Disparate impact is quieter. A fair-looking rule, like a ban on anyone with a criminal record, can hit one group harder, so it must serve a real need.' },
       { say: 'Steering is telling a family, “You’d like the building across town, it has a playground.” Even a kind comment steers if it rests on who they are.' },
       {
         lab: {
@@ -137,7 +137,7 @@ export const LESSONS = [
             '“Adults only, no exceptions”',
           ],
           right: 2,
-          why: 'Only the first describes the home. The others tell certain people they are welcome and others that they are not.',
+          why: 'Only the sunny one-bedroom ad describes the home. The others tell certain people they are welcome and others that they are not.',
         },
       },
       {
@@ -152,19 +152,19 @@ export const LESSONS = [
             { name: 'States the rent', uses: '1,?250' },
             { name: 'Mentions the laundry', uses: 'laundry', flags: 'i' },
             { name: 'Mentions the bus line', uses: 'bus', flags: 'i' },
-            { name: 'Says nothing about who should or should not live there', lacks: '\\b(kids?|child(ren)?|young|professionals?|church|singles|single (man|woman|person|people|parent|mom|dad|professional)|couples?|adults?|famil(y|ies)|men|man|women|woman|students?|seniors?|retired)\\b', flags: 'i' },
+            { name: 'Says nothing about who should or should not live there', lacks: '\\b(kids?|child(ren)?|young|professionals?|church|singles|single (man|woman|person|people|parent|mom|dad|professional)|couples?|adults?|(?<!single[- ])famil(y|ies)(?! room)|men|man|women|woman|students?|seniors?|retired)\\b', flags: 'i' },
           ],
           hints: [
             'Delete every phrase about who the home is for. Keep only facts about the home itself.',
             'Say how many bedrooms, the rent, the laundry and where the bus line is, in plain sentences.',
           ],
-          solution: 'Bright one-bedroom apartment with an updated kitchen. Rent is $1,250 a month. Laundry is on site, and the bus line is two blocks away.',
+          solution: 'One-bedroom apartment, $1,250 a month. Laundry is on site, and a bus line is two blocks away.',
           review: 'The professor looks for an ad that gives facts about the home only, with no mention of who should live there, in clear sentences.',
           after: 'That ad is just as useful, and now it is legal. Features, price, location, date.',
         },
       },
-      { say: 'Know the exceptions, then forget them. Small owner-occupied buildings and some single-house owners are exempt from parts of the law.' },
-      { say: 'But a professional manager gets no exemption. Race bias in any rental is barred by an 1866 law, and ads are covered nearly everywhere.' },
+      { say: 'Know the exceptions, then forget them. Small owner-occupied buildings and some owners renting a single house are exempt from parts of the law.' },
+      { say: 'A professional manager should never count on one. An 1866 law bars race bias in any rental, and the ad rule covers even exempt owners.' },
       {
         say: 'If you break the rules, the cost is real. A resident can file with HUD within one year or sue in court within two years.',
         board: {
@@ -190,7 +190,7 @@ export const LESSONS = [
       'The Fair Housing Act protects race, color, religion, national origin, sex, disability and familial status. States add more.',
       'Discrimination can be unequal treatment, a neutral rule with unjustified impact, steering, harassment or retaliation.',
       'Describe the home, never the neighbors, in ads and in person.',
-      'A complaint can come within a year of the act. Penalties are heavy, and exceptions are narrow and do not help a professional manager.',
+      'A complaint can come within a year of the act. Penalties are heavy, and the exceptions are narrow: a manager should not count on them.',
     ],
     words: [
       { term: 'protected class', means: 'a group the Fair Housing Act forbids housing providers to discriminate against' },
@@ -231,7 +231,7 @@ export const LESSONS = [
         },
       },
       { say: 'Under the Act, a person has a disability if a physical or mental impairment substantially limits a major life activity. A record of one counts too.' },
-      { say: 'Major life activities are things like walking, seeing, hearing, learning, working and caring for oneself. Current illegal drug use is not protected.' },
+      { say: 'Major life activities include walking, seeing, hearing, learning and working. Being regarded as disabled counts. Current illegal drug use does not.' },
       {
         say: 'Two ideas matter. An accommodation changes a rule or practice. A modification changes the physical home. Copy this down.',
         board: {
@@ -246,7 +246,7 @@ export const LESSONS = [
         },
       },
       { say: 'The owner usually bears an accommodation’s cost. In most private housing the resident pays for a modification. Subsidized housing can differ.' },
-      { say: 'The manager may not refuse a reasonable modification. Some places let the owner require the interior restored at move-out. Check yours.' },
+      { say: 'The manager may not refuse a reasonable modification. Where it is reasonable, the owner may require the interior restored at move-out.' },
       {
         check: {
           ask: 'A resident who uses a wheelchair asks for an assigned parking space near the door, though spaces are first-come. What is this?',
@@ -374,7 +374,7 @@ export const LESSONS = [
             'Start by thanking the resident and saying you will work with them. Do not start with the no-pets rule.',
             'Say the request is a reasonable accommodation, mention the dog, and give one clear next step, such as a short call.',
           ],
-          solution: 'Thank you for telling us. We take your request seriously and will treat it as a request for a reasonable accommodation for your assistance animal, so the lease’s no-pets rule does not stand in the way. Please call me or reply with a good time to talk. If your disability is not obvious, we may ask for brief, reliable information about your need for the dog, but never your diagnosis. We are glad to help.',
+          solution: 'Thank you for telling us. We take your request seriously and will treat it as a request for a reasonable accommodation for your assistance animal, so the lease’s no-pets rule does not by itself decide it. Please call me or reply with a good time to talk. If your disability is not obvious, we may ask for brief, reliable information about your need for the dog, but never your diagnosis. We are glad to help.',
           review: 'The professor looks for a warm, prompt reply that treats the request as an accommodation, does not demand a diagnosis or medical records, and gives a clear next step.',
           after: 'That is a reply that protects the resident, the owner and you.',
         },
@@ -642,6 +642,7 @@ export const LESSONS = [
           answer: 17,
           tolerance: 0,
           unit: 'March',
+          accept: ['March 17', 'March 17th', 'Mar 17', 'Mar. 17', '17th', '3/17'],
           hints: [
             'Day 1 is March 4, the day after delivery.',
             'Day 14 is March 4 plus 13 more days.',
@@ -680,7 +681,7 @@ export const LESSONS = [
       { say: 'The resident can defend. Common defenses: a defective notice, rent already paid, poor conditions, discrimination, retaliation. Your files matter.' },
       { say: 'Even after a judgment for the owner, only the sheriff or marshal removes people, on the date set by the court. Not the manager. Not the owner.' },
       {
-        say: 'Now the rule that matters most. Self-help means getting the resident out yourself. It is illegal in every state, and the penalties are real.',
+        say: 'Now the rule that matters most. Self-help means getting the resident out yourself. It is illegal in nearly every state, and the penalties are real.',
         board: {
           title: 'Self-help is illegal',
           lines: [
@@ -766,7 +767,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain why an owner should never change the locks on a resident who owes rent, and what the owner should do instead.',
           look: ['illegal', 'court', 'notice', 'sheriff', 'lawful', 'self-help'],
-          model: 'Changing the locks is self-help, which is illegal in every state, even if rent is owed. The owner should serve a proper written notice, wait the full period, file in court, win a judgment, and let the sheriff carry out the order.',
+          model: 'Changing the locks is self-help, which is illegal in nearly every state, even if rent is owed. The owner should serve a proper written notice, wait the full period, file in court, win a judgment, and let the sheriff carry out the order.',
         },
       },
     ],
@@ -838,7 +839,7 @@ export const EXAM = [
     ask: 'A resident three months behind is told, “Pay tonight or the locks change.” The owner changes them. What is this?',
     replies: ['A normal eviction', 'A fair notice', 'A legal use of the deposit', 'Illegal self-help'],
     right: 3,
-    why: 'Only a court can order a resident out, carried out by the sheriff. A lockout is self-help, which is illegal everywhere.',
+    why: 'Only a court can order a resident out, carried out by the sheriff. A lockout is self-help, which is illegal in nearly every state.',
   },
   {
     ask: 'Which is the correct order of a lawful eviction?',

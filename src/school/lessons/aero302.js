@@ -103,7 +103,7 @@ export const LESSONS = [
         },
       },
       { say: "Air itself adds loads. A gust is a sudden updraft. It raises the wing's angle of attack, so the lift jumps, and so does n." },
-      { say: "That is why a bumpy ride loads the wings. For many airliners, gust loads, not maneuvers, set the strength needed in the wing." },
+      { say: "That is why a bumpy ride loads the wings. For many airliners, gust loads can set the strength needed in parts of the wing." },
       { say: "Words only go so far with loads. Let us put a wing on a rack and load it until it breaks, the way a test lab does." },
       {
         lab: {
@@ -139,7 +139,7 @@ export const LESSONS = [
             },
             {
               do: "Keep loading until it fails",
-              see: "At about 9.5 kg the lower cap yields, the skin buckles and the wing folds. That is the real margin: failure sits well above ultimate.",
+              see: "At about 9.5 kg the upper skin buckles, the lower cap yields and the wing folds. That is the real margin: failure sits well above ultimate.",
             },
           ],
           record: "In your own words: what is the difference between limit load and ultimate load?",
@@ -500,7 +500,7 @@ export const LESSONS = [
             "a fuselage was pressurized again and again in a tank",
             "fatigue cracks grew from the corners of window cutouts",
             "stress concentration plus pressure cycles",
-            "windows are rounded and reinforced ever since",
+            "cutouts get generous radii and reinforcement",
           ],
         },
       },
@@ -512,7 +512,7 @@ export const LESSONS = [
           steps: [
             {
               do: "Bend a paperclip through 90° and back",
-              see: "It survives a few bends. The metal at the bend warms. After about ten cycles it snaps clean through.",
+              see: "It survives a few bends. The metal at the bend warms. After a dozen or so cycles it snaps clean through.",
             },
             {
               do: "Bend a second clip only 20° each way",
@@ -949,6 +949,6 @@ export const EXAM = [
       "Round windows keep out radio noise",
     ],
     right: 2,
-    why: "A sharp corner multiplies the stress there, and pressurization cycles grow fatigue cracks from it. The Comet's lost airliners made that lesson clear.",
+    why: "A sharp corner multiplies the stress there, and pressurization cycles grow fatigue cracks from it. Fatigue cracks at cutout corners were found in the Comet accidents.",
   },
 ];

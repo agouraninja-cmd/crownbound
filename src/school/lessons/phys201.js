@@ -139,7 +139,7 @@ export const LESSONS = [
         solve: {
           title: 'Build a seconds pendulum',
           prompt: 'How long must a pendulum be to have a period of exactly 2.00 s, so that each swing across takes one second? Use T = 2π√(L ÷ g) with g = 9.80 m/s². Answer in meters.',
-          answer: 0.994,
+          answer: 0.993,
           tolerance: 0.02,
           unit: 'm',
           hints: [
@@ -162,7 +162,7 @@ export const LESSONS = [
             'v = f λ = 0.20 × 40.',
           ],
           solution: 'f = 1 ÷ 5.0 s = 0.20 Hz. v = f λ = 0.20 × 40 m = 8.0 m/s, about 18 mph. You can also say it directly: one wavelength every period, 40 m ÷ 5.0 s.',
-          after: 'On the sea I used exactly this to judge how far off a swell was from the coast.',
+          after: 'At sea, a long gap between crests meant a swell born in a distant storm.',
         },
       },
       { say: 'Everything in this course is a wave of some kind: sound, light, ripples, even earthquakes. The same equation, v = fλ, runs through all of them.' },
@@ -227,7 +227,7 @@ export const LESSONS = [
           title: 'Facts about sound',
           lines: [
             'Air at 20 °C: v ≈ 343 m/s (about 770 mph)',
-            'Water ≈ 1480 m/s. Steel ≈ 5000 m/s',
+            'Water ≈ 1480 m/s. Steel ≈ 5000 to 6000 m/s',
             'Pitch is frequency. Hearing spans about 20 Hz to 20 kHz',
             'Middle C is about 262 Hz; concert A is 440 Hz',
           ],
@@ -346,7 +346,7 @@ export const LESSONS = [
             'For an open pipe, f = n v ÷ (2L). The fundamental has n = 1.',
             'f = 343 ÷ (2 × 0.60) = 343 ÷ 1.20.',
           ],
-          solution: 'f = v ÷ (2L) = 343 m/s ÷ (2 × 0.60 m) = 343 ÷ 1.20 = 286 Hz. That falls a little above middle C (262 Hz), near the D above it.',
+          solution: 'f = v ÷ (2L) = 343 m/s ÷ (2 × 0.60 m) = 343 ÷ 1.20 = 286 Hz. That falls above middle C (262 Hz), between the C-sharp and the D above it.',
           after: 'Real flutes add finger holes to change L. Opening a hole shortens the vibrating air, so the pitch rises.',
         },
       },
@@ -362,7 +362,7 @@ export const LESSONS = [
             'The ratio is 343 ÷ (343 − 30) = 343 ÷ 313. Multiply by 700.',
           ],
           solution: "f′ = 700 × 343 ÷ (343 − 30) = 700 × 343 ÷ 313 = 767 Hz. Once it passes you, f′ = 700 × 343 ÷ 373 = 644 Hz, a drop you can hear.",
-          after: 'Roughly a whole step above the true pitch while it approaches, and a little below it after. That is the swoop you hear.',
+          after: 'Between a half step and a whole step above the true pitch while it approaches, and about as far below it after. That is the swoop you hear.',
         },
       },
       {
@@ -390,8 +390,8 @@ export const LESSONS = [
       { term: 'Doppler effect', means: 'a shift in the frequency heard when source and listener move relative to each other' },
     ],
     homework: {
-      deed: 'Find and hear a standing wave with a bottle and a tuning app',
-      how: 'Use a free tuner or spectrum app on your phone. Blow gently across the top of an empty bottle and note the frequency it shows. Pour in water to shorten the air column, blow again, and see the pitch rise. Measure the air column length each time. For a closed pipe, f = 343 ÷ (4L) should be close to the number on your phone.',
+      deed: 'Find and hear a standing wave with a jar and a tuning app',
+      how: 'Use a free tuner or spectrum app on your phone. Use a tall, straight-sided jar or glass, not a narrow-necked bottle, which behaves differently. Blow gently across the top and note the frequency it shows. Pour in water to shorten the air column, blow again, and see the pitch rise. Measure the air column length L each time. For a pipe closed at one end, f = 343 ÷ (4L) should be close to the number on your phone, a little high because the air just past the rim also moves. Adding 0.3 times the jar\'s width to L gets closer.',
     },
   },
 
@@ -680,7 +680,7 @@ export const LESSONS = [
             },
             {
               do: 'Compare heat lost by the block with heat gained by the water',
-              see: 'The block lost about 11,900 J (0.20 × 900 × 65.8 K). The water gained about 11,900 J (0.20 × 4186 × 14.2 K). They match: energy was conserved.',
+              see: 'The block lost about 11,850 J (0.20 × 900 × 65.84 K). The water gained about 11,850 J (0.20 × 4186 × 14.16 K). They match: energy was conserved.',
             },
           ],
           record: 'In your own words: why did the final temperature end up so much closer to the water\'s?',
@@ -769,7 +769,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That finishes waves, light and heat. Next term, in Modern Physics, we meet the two ideas that broke the older rules: relativity and the quantum.' },
+      { say: 'That finishes waves, light and heat. Next, in Modern Physics, we meet the two ideas that broke the older rules: relativity and the quantum.' },
     ],
     recap: [
       'Temperature is the average molecular motion. Heat is energy transferred by a temperature difference. Use kelvins: T(K) = T(°C) + 273.15.',

@@ -803,8 +803,8 @@ export const EXAM = [
   },
   {
     ask: 'Compared with an 18-kip single axle, about how much damage does a 36-kip single axle do per pass?',
-    replies: ['2 times', '4 times', '16 times', '8 times'],
-    right: 2,
+    replies: ['2 times', '16 times', '4 times', '8 times'],
+    right: 1,
     why: 'Using the fourth-power rule, (36 ÷ 18)^4 = 2^4 = 16 ESALs. Doubling the load multiplies damage by 16.',
   },
 ];
