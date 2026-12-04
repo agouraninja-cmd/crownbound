@@ -797,7 +797,7 @@ export const LESSONS = [
         "say": "Check Guerrero with Rule 2. It ends in a vowel, so the stress is on the next-to-last syllable: gue-RRE-ro. The rule works again."
       },
       {
-        "say": "Accents are not decoration. Each one marks a word that breaks the two stress rules. If you see no accent, trust the rules."
+        "say": "Accents are not decoration. Most mark a word that breaks the two stress rules. If you see no accent, trust the rules."
       },
       {
         "say": "Now accents. A written accent tells you the stress, and it beats the rules. Hernández would stress its last syllable, but the accent moves it.",
@@ -1155,7 +1155,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Titles carry respect. Señor is Mr. and señora is a grown woman. Don and doña put respect before a first name, and they always take usted.",
+        "say": "Titles carry respect. Señor is Mr. and señora is a grown woman. Don and doña put respect before a first name, and they usually go with usted.",
         "board": {
           "title": "Titles",
           "lines": [
@@ -1256,7 +1256,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "One more note for work: ask your manager how customers are greeted there. Some places choose a friendly tú, and most choose usted."
+        "say": "One more note for work: ask your manager how customers are greeted there. Some places choose a friendly tú, and many choose usted."
       },
       {
         "note": {
@@ -1783,17 +1783,17 @@ export const LESSONS = [
           "title": "SPAN 101 · Lesson 8: Numbers under pressure",
           "lines": [
             "The look-alikes: 13/30, 14/40 … 19/90",
-            "Teens end soft (-ce); tens end in -nta",
+            "13–15 end soft (-ce); 16–19 start dieci-; tens end -nta",
             "más (+) · menos (−) · son (=)",
             "Read it back: Repito… ¿Es correcto?"
           ]
         }
       },
       {
-        "say": "The look-alikes are trece and treinta, catorce and cuarenta, and so on. The teens are short and soft. The tens end in a clear -nta."
+        "say": "The look-alikes are trece and treinta, catorce and cuarenta. Teens 13–15 end in soft -ce, tens in clear -nta; 16–19 start dieci-."
       },
       {
-        "say": "A trick for the ear: the teens end in a soft s sound, TREH-seh. The tens end in a clear ta, TRAYN-tah. Listen for the ending first.",
+        "say": "Trick for the ear: trece ends in a soft s sound, TREH-seh. Treinta ends in a clear ta, TRAYN-tah. Listen to the ending first.",
         "board": {
           "title": "The look-alikes side by side",
           "lines": [
@@ -2028,7 +2028,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "If you only remember one thing, remember the ending: -ce is the teen, -nta is the ten."
+        "say": "If you only remember one thing, remember the ending: -ce is a teen, -nta is a ten, and dieci- starts the teens from 16."
       },
       {
         "pause": "¿Preguntas? Ask me about any pair of numbers that still sounds the same to you."
@@ -2038,7 +2038,7 @@ export const LESSONS = [
       }
     ],
     "recap": [
-      "The look-alikes: teens end soft in -ce, tens end in -nta; trece 13, treinta 30; catorce 14, cuarenta 40.",
+      "The look-alikes: 13 to 15 end soft in -ce, 16 to 19 start with dieci-, and the tens end in -nta; trece 13, treinta 30; catorce 14, cuarenta 40.",
       "Say sums with más, menos and son: veinte más treinta son cincuenta.",
       "Whenever a number matters, read it back: Repito… ¿Es correcto?",
       "Ask for dígito por dígito when a number comes too fast."
@@ -2202,7 +2202,7 @@ export const LESSONS = [
         "say": "Spanish speakers usually carry the first surname of each parent. García López means García from one side and López from the other. Never shorten it."
       },
       {
-        "say": "Notice how the sentences all use su, the formal your. Tu is for friends. At a desk, your visitor gets su."
+        "say": "Notice how the name and phone questions use su, the formal your. Tu is for friends. At a desk, your visitor gets su."
       },
       {
         "phrase": {
@@ -2562,7 +2562,7 @@ export const LESSONS = [
           "lines": [
             "¿Efectivo o tarjeta? — Cash or card?",
             "Aquí tiene su cambio. — Here is your change.",
-            "Su recibo, por favor. — Your receipt.",
+            "Aquí tiene su recibo. — Here is your receipt.",
             "Que tenga un buen día."
           ]
         }
@@ -2938,7 +2938,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "A phone message is a small legal record too. Write what was said, not what you think was meant. Keep it factual and keep it private.",
+        "say": "A phone message is a small record other people rely on. Write what was said, not what you think was meant. Keep it factual and keep it private.",
         "board": {
           "title": "Phone rules",
           "lines": [
@@ -3976,7 +3976,7 @@ export const LESSONS = [
         "say": "Now the recording. Use your phone’s voice memo app. A quiet room, the phone about a hand’s width from your mouth, and a steady pace."
       },
       {
-        "say": "Your sixty seconds: a greeting for the hour, your name, how to spell it, your phone digit by digit, the help phrases and a goodbye."
+        "say": "Your sixty seconds: a greeting, your name, its spelling, a made-up or work number digit by digit (never your private one), help phrases, a goodbye."
       },
       {
         "say": "Record only yourself. If you ever want to record another person, ask first. Laws differ by state, and the other person’s voice is theirs."
@@ -4236,7 +4236,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Spanish has two words for to be, ser and estar, and SPAN 103 will teach the second. For now, check that ser is only for names and origins.",
+        "say": "Spanish has two words for to be, ser and estar, and SPAN 103 will teach the second. For now, check that ser is only for names, origins and jobs.",
         "board": {
           "title": "The slip you can fix today",
           "lines": [
@@ -4841,7 +4841,7 @@ export const LESSONS = [
     ],
     "homework": {
       "deed": "Finish your card, use it once and add it to your résumé",
-      "how": "1. Do a last pass on your card and save a PDF and your best recording in one folder.\n2. Use the card once for real: ask permission first if it will be posted at a workplace, or offer it to a coordinator or neighbor.\n3. Take a photo of it in use, or note who you gave it to.\n4. Write your résumé line and a thirty-second interview story in English.\n5. Pick one next step, such as a time each day for SPAN 102.",
+      "how": "1. Do a last pass on your card and save a PDF and your best recording in one folder.\n2. Use the card once for real: ask permission first if it will be posted at a workplace, or offer it to a coordinator or neighbor.\n3. Take a photo of the card in place, with no people in it, or note who you gave it to.\n4. Write your résumé line and a thirty-second interview story in English.\n5. Pick one next step, such as a time each day for SPAN 102.",
       "link": "https://www.coe.int/en/web/common-european-framework-reference-languages"
     }
   },
