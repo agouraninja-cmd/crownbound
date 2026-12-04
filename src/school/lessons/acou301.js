@@ -182,7 +182,7 @@ export const LESSONS = [
     title: 'The wave equation and impedance',
     minutes: 13,
     goals: [
-      'Describe a sound wave with the wave equation and a travelling pulse',
+      'Describe a sound wave with the wave equation and a traveling pulse',
       'Use characteristic impedance ρc to link pressure and particle motion',
       'Compute how much sound is reflected and transmitted at a boundary',
     ],
@@ -192,7 +192,7 @@ export const LESSONS = [
         board: {
           title: 'The wave equation and impedance',
           lines: [
-            'One equation for a travelling pressure wave',
+            'One equation for a traveling pressure wave',
             'Impedance Z = ρ c, how hard a medium is to push',
             'Reflection and transmission at a boundary',
             'Open and closed ends of a tube',
@@ -323,7 +323,7 @@ export const LESSONS = [
       'At a boundary, R = (Z2 − Z1) / (Z2 + Z1), and the transmitted intensity is 1 − R². A big mismatch reflects almost everything.',
     ],
     words: [
-      { term: 'wave equation', means: '∂²p/∂t² = c² ∂²p/∂x², the law of a travelling wave' },
+      { term: 'wave equation', means: '∂²p/∂t² = c² ∂²p/∂x², the law of a traveling wave' },
       { term: 'particle velocity', means: 'How fast the air itself wobbles back and forth, not how fast the wave travels' },
       { term: 'characteristic impedance', means: 'Z = ρc, the ratio of pressure to particle velocity in a plane wave' },
       { term: 'rayl', means: 'The unit of acoustic impedance, one pascal-second per meter' },

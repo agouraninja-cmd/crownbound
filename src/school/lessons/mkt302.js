@@ -388,14 +388,14 @@ export const LESSONS = [
     ],
     recap: [
       'Qualitative research explains why with a few people. Quantitative counts how many.',
-      'A survey starts easy, saves personal questions, uses a balanced labelled scale and is piloted first.',
+      'A survey starts easy, saves personal questions, uses a balanced labeled scale and is piloted first.',
       'NPS = % promoters (9–10) − % detractors (0–6).',
       'Interviews ask for stories. Focus groups give reactions, not percentages, and a moderator guards the quiet voice.',
     ],
     words: [
       { term: 'qualitative research', means: 'studying why people act as they do, through words and stories' },
       { term: 'quantitative research', means: 'measuring how many or how much with numbers' },
-      { term: 'Likert scale', means: 'a labelled agree–disagree scale, usually five points' },
+      { term: 'Likert scale', means: 'a labeled agree–disagree scale, usually five points' },
       { term: 'social desirability bias', means: 'answering in a way that makes you look good' },
       { term: 'Net Promoter Score', means: 'the percent of promoters (9–10) minus detractors (0–6)' },
       { term: 'probe', means: 'a follow-up that asks a person to say more' },

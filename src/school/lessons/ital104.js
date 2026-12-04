@@ -84,7 +84,7 @@ export const LESSONS = [
           lines: [
             'PARTENZE (departures) · ARRIVI (arrivals)',
             'BINARIO 5 · ore 17.15 = alle diciassette e quindici',
-            'in ritardo (late) · soppresso (cancelled)',
+            'in ritardo (late) · soppresso (canceled)',
             'Il treno è in ritardo di dieci minuti.',
           ],
         },

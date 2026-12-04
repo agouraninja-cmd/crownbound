@@ -258,7 +258,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First Athens. Solon’s reforms in 594 BCE cancelled debts that had enslaved farmers, and in 508 BCE Cleisthenes set up democracy.',
+        say: 'First Athens. Solon’s reforms in 594 BCE canceled debts that had enslaved farmers, and in 508 BCE Cleisthenes set up democracy.',
         board: {
           title: 'How Athenian democracy worked',
           lines: [
@@ -704,7 +704,7 @@ export const LESSONS = [
           title: 'Daily life in Rome',
           lines: [
             'Rich: a domus, a house around a courtyard',
-            'Poor: a rented room in an insula, several storeys high',
+            'Poor: a rented room in an insula, several stories high',
             'Bread, olive oil and wine; free grain for citizens in need',
             'Public baths, markets, theaters and the Colosseum (80 CE)',
           ],
@@ -881,7 +881,7 @@ export const LESSONS = [
       'The western empire fell in 476 CE after many pressures; the east lasted until 1453.',
     ],
     words: [
-      { term: 'insula', means: 'a Roman apartment block, often several storeys high' },
+      { term: 'insula', means: 'a Roman apartment block, often several stories high' },
       { term: 'freedman', means: 'a formerly enslaved person who had been freed' },
       { term: 'jurist', means: 'a trained legal thinker whose opinions shaped Roman law' },
       {

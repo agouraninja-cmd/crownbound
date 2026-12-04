@@ -509,7 +509,7 @@ export const LESSONS = [
             'Tension, because supports always cause tension',
           ],
           right: 1,
-          why: 'The support’s 6 kN up must be cancelled by a downward force from the bar. This bar rises away from the joint, so it can push down on it only in compression. That agrees with the sign: negative.',
+          why: 'The support’s 6 kN up must be canceled by a downward force from the bar. This bar rises away from the joint, so it can push down on it only in compression. That agrees with the sign: negative.',
         },
       },
       { say: 'Spot zero-force bars early. At a joint with two bars, not in a line, and no load or support, both bars carry zero. They still hold the shape stable.' },
@@ -571,7 +571,7 @@ export const LESSONS = [
           accept: ['-7.5'],
           unit: 'kN',
           hints: [
-            'At joint A, ΣFy = 0: the 6 kN reaction up must be cancelled by AD’s vertical part, 0.8 × F_AD.',
+            'At joint A, ΣFy = 0: the 6 kN reaction up must be canceled by AD’s vertical part, 0.8 × F_AD.',
             '6 + 0.8 F_AD = 0 gives F_AD = −7.5. The size is 7.5; the minus sign says compression.',
           ],
           solution: 'Assume tension. ΣFy at A: 6 + F_AD (0.8) = 0, so F_AD = −7.5 kN: the size is 7.5 kN, and the minus sign means compression. Then ΣFx: F_AB + (−7.5)(0.6) = 0, so F_AB = +4.5 kN, tension.',

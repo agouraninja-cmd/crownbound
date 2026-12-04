@@ -506,7 +506,7 @@ export const LESSONS = [
         lab: {
           title: 'Choosing the verb for each card',
           at: 0,
-          intro: 'Back at the demonstration table. I have cards for ways of travelling. Pick each up and complete the sentence with the right verb.',
+          intro: 'Back at the demonstration table. I have cards for ways of traveling. Pick each up and complete the sentence with the right verb.',
           steps: [
             {
               do: 'Pick up the bus card',

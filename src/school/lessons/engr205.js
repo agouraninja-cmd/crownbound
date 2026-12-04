@@ -339,7 +339,7 @@ export const LESSONS = [
             'Multiply: 2 × 9.81 × 5 = 98.1.',
             'Take the square root of 98.1.',
           ],
-          solution: 'v = √(2 g h) = √(2 × 9.81 × 5) = √98.1 = 9.9 m/s, about 22 mph. Notice that the density cancelled: oil would leave at the same speed.',
+          solution: 'v = √(2 g h) = √(2 × 9.81 × 5) = √98.1 = 9.9 m/s, about 22 mph. Notice that the density canceled: oil would leave at the same speed.',
         },
       },
       {

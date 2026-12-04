@@ -308,7 +308,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A headline reads: “Approvata la nuova legge sul lavoro.” What happened?',
-          replies: ['A new law about work was passed', 'A new law about work was cancelled', 'Someone approved a new job', 'A strike was announced'],
+          replies: ['A new law about work was passed', 'A new law about work was canceled', 'Someone approved a new job', 'A strike was announced'],
           right: 0,
           why: 'A participle alone, approvata, says the thing was done. Legge is law and lavoro is work. The words match the pattern: a new law was passed.',
         },
@@ -520,7 +520,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Giulia texts: “Scusa, sono in ritardo, arrivo tra dieci minuti!” What does she mean?',
-          replies: ['She is outside your door', 'She is running late and will arrive in ten minutes', 'She has cancelled'],
+          replies: ['She is outside your door', 'She is running late and will arrive in ten minutes', 'She has canceled'],
           right: 1,
           why: 'Sono in ritardo is I’m late, and arrivo tra dieci minuti is I’ll be there in ten minutes. Sono sotto casa would mean she is outside.',
         },
@@ -897,7 +897,7 @@ export const EXAM = [
   },
   {
     ask: 'A headline reads: “Approvata la legge sul riciclo.” What happened?',
-    replies: ['The recycling law was passed', 'The recycling law was cancelled', 'A man recycled the law', 'Recycling is forbidden'],
+    replies: ['The recycling law was passed', 'The recycling law was canceled', 'A man recycled the law', 'Recycling is forbidden'],
     right: 0,
     why: 'A participle alone says it was done: approvata, passed. Legge is law and riciclo is recycling.',
   },

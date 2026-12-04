@@ -316,7 +316,7 @@ export const LESSONS = [
             {
               do: `Read the second photo`,
               ask: `A flat-roofed mud-brick village with thick walls and small windows. What do the thick walls do?`,
-              replies: [`They slow the heat, so rooms stay cool by day and warm at night`, `They keep out rain`, `They hold up a second storey`],
+              replies: [`They slow the heat, so rooms stay cool by day and warm at night`, `They keep out rain`, `They hold up a second story`],
               right: 0,
               why: `Heavy walls take a long time to heat up. By evening they are warm and release it as the air cools, evening out the temperature.`,
             },

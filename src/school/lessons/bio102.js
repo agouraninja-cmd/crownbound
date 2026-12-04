@@ -248,7 +248,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting the glasshouse plants',
           at: 2,
-          intro: 'Come over to the glasshouse door. Hassan has labelled plants on the bench. Help him sort them into their groups.',
+          intro: 'Come over to the glasshouse door. Hassan has labeled plants on the bench. Help him sort them into their groups.',
           steps: [
             {
               do: 'Look at the moss on the stone',

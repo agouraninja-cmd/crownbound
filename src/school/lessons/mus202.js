@@ -521,7 +521,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Describe rhythm, raga, tala and gamelan in simple terms',
-      'Hear how African rhythms travelled into Latin American music',
+      'Hear how African rhythms traveled into Latin American music',
       'Clap a clave and a basic tala',
     ],
     steps: [

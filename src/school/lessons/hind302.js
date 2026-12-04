@@ -453,7 +453,7 @@ export const LESSONS = [
           title: 'Festival greetings',
           lines: [
             'दिवाली — lamps and sweets · दिवाली की शुभकामनाएँ',
-            'होली — colours · होली की शुभकामनाएँ',
+            'होली — colors · होली की शुभकामनाएँ',
             'ईद — ईद मुबारक!',
             'जन्मदिन मुबारक! · बधाई हो!   Happy birthday! Congratulations!',
             'Reply: आपको भी!   To you too!',
@@ -523,7 +523,7 @@ export const LESSONS = [
       { term: 'मुबारक (mubārak)', means: 'blessed; “happy” in a greeting', say: 'mu-baa-ruk' },
       { term: 'त्योहार (tyohār)', means: 'festival', say: 'tyo-haar' },
       { term: 'दिवाली (divālī)', means: 'Diwali, the festival of lamps', say: 'di-vaa-lee' },
-      { term: 'होली (holī)', means: 'Holi, the festival of colours', say: 'ho-lee' },
+      { term: 'होली (holī)', means: 'Holi, the festival of colors', say: 'ho-lee' },
       { term: 'ईद (īd)', means: 'Eid', say: 'eed' },
       { term: 'आपको भी (āpko bhī)', means: 'to you too', say: 'aap-ko bhee' },
     ],

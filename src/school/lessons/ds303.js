@@ -368,7 +368,7 @@ export const LESSONS = [
           model: "Other columns like ZIP, birth date and gender can combine to identify someone, especially if matched with a public list. I would drop what I do not need, generalize details, hide tiny groups, and think about consent.",
         },
       },
-      { pause: "Any questions? Privacy has no formula that settles everything, so the grey cases are the useful ones to talk through." },
+      { pause: "Any questions? Privacy has no formula that settles everything, so the gray cases are the useful ones to talk through." },
     ],
     recap: [
       "Direct identifiers name a person. Quasi-identifiers like ZIP, birth date and gender can identify someone together, so removing names is not enough.",
@@ -690,9 +690,9 @@ export const LESSONS = [
             {
               do: 'Look at the chart: six colors and a legend far away',
               ask: "What does she fix first?",
-              replies: ['Add more colors', 'Highlight the two lines that matter, grey the rest, and label them directly', 'Make the font smaller'],
+              replies: ['Add more colors', 'Highlight the two lines that matter, gray the rest, and label them directly', 'Make the font smaller'],
               right: 1,
-              why: "One accent color on the two lines in the story, grey for the rest, and labels on the lines. The eye goes where you want, with no legend to hunt for.",
+              why: "One accent color on the two lines in the story, gray for the rest, and labels on the lines. The eye goes where you want, with no legend to hunt for.",
             },
             {
               do: 'Read the cleaned slide aloud, once',

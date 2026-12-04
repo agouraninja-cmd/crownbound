@@ -204,10 +204,13 @@
 //   { speak: { text: 'Buenos días', say: 'BWEH-nohs DEE-ahs', means: 'Good morning' } }
 //                                   he says it aloud: with a microphone it is heard and compared;
 //                                   without one he says it and marks it himself. As a phrase's.
-//   { translate: { ask: 'Write in Spanish: Good night', accept: ['buenas noches'], hint: 'buenas …' } }
+//   { translate: { ask: 'Write in Spanish: Where is the bathroom?', accept: ['¿Dónde está el baño?'], hint: '¿Dónde …' } }
 //                                   typed. ask ≤ 150 · `accept`: every answer to take as right ·
 //                                   hint ≤ 100, and never the whole answer · `lenient: false`
-//                                   makes accents count (left out, they do not)
+//                                   makes accents count (left out, they do not).
+//                                   accept[0] is SHOWN to him as the right answer, so write it as
+//                                   a textbook prints it — capitals (a German noun, a name), accents
+//                                   and sentence marks; the judge reads past case and marks anyway
 //   { listen: { text: '¿Dónde está el baño?', ask: 'What did she ask?',
 //       replies: ['Where is the bathroom?', 'What time is it?', 'How much is it?'], right: 0, why: '…' } }
 //                                   heard, not shown (shown, where the browser has no voice for the

@@ -351,7 +351,7 @@ export const LESSONS = [
               ask: 'What is the net price, counting the $0.60 futures loss?',
               replies: ['$5.10', '$4.50', '$4.80'],
               right: 1,
-              why: '5.10 − 0.60 = 4.50. The hedge cancelled the rise: your net is the price you locked.',
+              why: '5.10 − 0.60 = 4.50. The hedge canceled the rise: your net is the price you locked.',
             },
             {
               do: 'Reset: futures fall to $4.20',
@@ -398,7 +398,7 @@ export const LESSONS = [
             'Waiting and selling at harvest',
           ],
           right: 1,
-          why: 'A short futures hedge locks the price, so a rally’s gain is cancelled by the loss on futures. A put’s cost is its premium, but the upside stays open.',
+          why: 'A short futures hedge locks the price, so a rally’s gain is canceled by the loss on futures. A put’s cost is its premium, but the upside stays open.',
         },
       },
       { pause: PAUSE },
@@ -516,7 +516,7 @@ export const LESSONS = [
           ask: 'A farmer forward-contracted 90% of his expected corn before planting. A drought leaves him with half a crop. What is the trouble?',
           replies: [
             'He owes more bushels than he grew and may have to buy them back at a high price',
-            'None, since contracts are cancelled by weather',
+            'None, since contracts are canceled by weather',
             'He earns more, since prices rose',
             'He can ignore the contracts',
           ],

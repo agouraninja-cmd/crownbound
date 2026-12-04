@@ -760,7 +760,7 @@ export const LESSONS = [
         lab: {
           title: 'Five reports on the table',
           at: 0,
-          intro: 'Come over to the demonstration table. Naomi has laid out five sample reports. Tell me what each one says.',
+          intro: 'Come over to the demonstration table. Simone has laid out five sample reports. Tell me what each one says.',
           steps: [
             {
               do: 'Read report 1: Na 138, Cl 102, HCO₃ 24, glucose 92',

@@ -594,7 +594,7 @@ export const LESSONS = [
       { say: 'A good control answers the objection early. A positive control proves your assay can see a change. A negative control shows nothing else makes it.' },
       {
         lab: {
-          title: 'A reporter gene read as colour',
+          title: 'A reporter gene read as color',
           at: 2,
           intro: 'Come over to the spectrometer. These cells have a promoter wired to lacZ, whose enzyme turns a clear dye yellow. More yellow, more activity.',
           steps: [

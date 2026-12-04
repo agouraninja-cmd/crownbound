@@ -669,7 +669,7 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'On a now-next-later roadmap, what does an item in the Later column tell a customer?',
-    replies: ['It will ship on a fixed date next year', 'It has been cancelled', 'It is the team\'s top priority', 'It is a direction the team means to explore, not a promise of a date'],
+    replies: ['It will ship on a fixed date next year', 'It has been canceled', 'It is the team\'s top priority', 'It is a direction the team means to explore, not a promise of a date'],
     right: 3,
     why: 'The further out the work, the less certain it is, so Later shows intent and order, not a date. Only near items get firm plans; a roadmap is not a contract.',
   },

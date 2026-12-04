@@ -314,7 +314,7 @@ export const LESSONS = [
             },
             {
               do: 'Look for the gap',
-              see: 'Delphine points at C. After C ends on day 5, there is empty space until D begins on day 7. Red bars mark A, B, D and E. C is grey.',
+              see: 'Delphine points at C. After C ends on day 5, there is empty space until D begins on day 7. Red bars mark A, B, D and E. C is gray.',
             },
             {
               do: 'Slip task C by one day',
@@ -331,8 +331,8 @@ export const LESSONS = [
               why: 'B is critical. D cannot start until day 8, so D, E and the whole project each shift one day. Finish: day 16.',
             },
           ],
-          record: 'In your own words: why does a one-day delay on a red bar matter more than one on a grey bar?',
-          after: 'That is why Delphine watches the red bars every morning. The grey ones are watched less closely, but not ignored. Slack runs out.',
+          record: 'In your own words: why does a one-day delay on a red bar matter more than one on a gray bar?',
+          after: 'That is why Delphine watches the red bars every morning. The gray ones are watched less closely, but not ignored. Slack runs out.',
         },
       },
       {

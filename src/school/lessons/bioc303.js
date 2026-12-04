@@ -2,7 +2,7 @@
 // Infirmary, Heartsease). The practical road to becoming a doctor in the U.S.: planning the college
 // years, the MCAT, shadowing / clinical work / research, and the application and interviews.
 // Stations: 0 the demonstration table (a four-year plan; a sample MCAT score report), 1 the
-// microscopes (Tomasz, at his research bench), 2 the centrifuge (Naomi, back from interviews).
+// microscopes (Tomasz, at his research bench), 2 the centrifuge (Simone, back from interviews).
 // Facts that vary by school or year are said as "check each school" or "check the current rules".
 // Neighbours: BIOC 301 and 302 (the science), BIOC 201 (lab technique). The shape of a lesson is in ./index.js.
 
@@ -430,7 +430,7 @@ export const LESSONS = [
         },
       },
       { say: 'Be on time and dress as the clinic asks. Afterward write notes: what you saw, what surprised you and what you would ask next.' },
-      { say: 'Naomi will tell you to ask the doctors how they really feel about the job. Do it. Their honest answers are worth more than any brochure.' },
+      { say: 'Simone will tell you to ask the doctors how they really feel about the job. Do it. Their honest answers are worth more than any brochure.' },
       {
         say: 'Next, clinical experience: real work around patients. That might be an EMT, a scribe, a nursing assistant, a medical assistant or a hospice volunteer.',
         board: {
@@ -715,11 +715,11 @@ export const LESSONS = [
         lab: {
           title: 'A mock MMI station',
           at: 2,
-          intro: 'Come over to the centrifuge. Naomi has just come back from her own interviews. She will run a practice station with you.',
+          intro: 'Come over to the centrifuge. Simone has just come back from her own interviews. She will run a practice station with you.',
           steps: [
             {
-              do: 'Hear Naomi read the scenario',
-              see: 'Naomi reads: "You are in a lab. Your partner tells you privately that she changed one data point so the results would look cleaner." She starts a timer.',
+              do: 'Hear Simone read the scenario',
+              see: 'Simone reads: "You are in a lab. Your partner tells you privately that she changed one data point so the results would look cleaner." She starts a timer.',
             },
             {
               do: 'Choose your first response',
@@ -733,8 +733,8 @@ export const LESSONS = [
               why: 'Start by speaking with her and encouraging honesty. Research integrity is not optional, so if she refuses to correct it, you would go to the lab director. Silence would make you part of it.',
             },
             {
-              do: 'Naomi follows up',
-              see: 'Naomi asks: "She refuses to change it. Now what?" She is checking whether you know that integrity comes before friendship, and whether you stay calm.',
+              do: 'Simone follows up',
+              see: 'Simone asks: "She refuses to change it. Now what?" She is checking whether you know that integrity comes before friendship, and whether you stay calm.',
             },
             {
               do: 'Pick your answer',

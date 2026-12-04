@@ -572,7 +572,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Worked by me: a baker’s $1,200 party-cake order is cancelled after baking. She resells the cakes for $900. Damages: $1,200 − $900 = $300.',
+        say: 'Worked by me: a baker’s $1,200 party-cake order is canceled after baking. She resells the cakes for $900. Damages: $1,200 − $900 = $300.',
         board: {
           title: 'Worked: the baker',
           lines: [
@@ -703,7 +703,7 @@ export const EXAM = [
   },
   {
     ask: 'A buyer and seller both believe a painting is a worthless copy and sell it cheap. It is later found to be the original. What may happen?',
-    replies: ['The seller keeps the buyer’s money and nothing changes', 'The buyer’s mistake is her own risk', 'The contract is void because all paintings are goods', 'The deal may be cancelled for mutual mistake about a basic fact'],
+    replies: ['The seller keeps the buyer’s money and nothing changes', 'The buyer’s mistake is her own risk', 'The contract is void because all paintings are goods', 'The deal may be canceled for mutual mistake about a basic fact'],
     right: 3,
     why: 'Both sides were wrong about a fact basic to the deal. That can make the contract voidable. A one-sided mistake about value usually can’t.',
   },

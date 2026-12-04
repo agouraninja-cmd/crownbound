@@ -171,7 +171,7 @@ export const LESSONS = [
       'More tries beats more talk. A ball for each child can multiply practice several times over.',
     ],
     words: [
-      { term: 'locomotor skill', means: 'a way of travelling from place to place, such as running, hopping or skipping' },
+      { term: 'locomotor skill', means: 'a way of traveling from place to place, such as running, hopping or skipping' },
       { term: 'manipulative skill', means: 'handling an object, such as throwing, catching, kicking or dribbling' },
       { term: 'stability skill', means: 'controlling the body in place, such as balancing, twisting or landing' },
       { term: 'mature pattern', means: 'the efficient, fully developed form of a skill' },
@@ -791,7 +791,7 @@ export const LESSONS = [
             'Write “Check:” and say what you will watch for, such as a cue checklist.',
           ],
           solution: 'Objective: Students will catch a tossed beanbag with two hands, 4 of 5 times, from 6 feet away. Activity: Pairs with a beanbag each toss and catch for two minutes, then step back one foot after each successful catch, so every student practices the whole time. Check: I walk the room with a checklist of three cues (eyes on it, hands out, give) and mark each student I watch for five catches.',
-          review: 'The plan should have a labelled objective that can be observed, with a number, an activity where every student practices at once, and a check that matches the objective. Flag anything that cannot be seen or measured.',
+          review: 'The plan should have a labeled objective that can be observed, with a number, an activity where every student practices at once, and a check that matches the objective. Flag anything that cannot be seen or measured.',
           after: 'That is a lesson plan you could teach tomorrow. Keep a folder of them.',
         },
       },

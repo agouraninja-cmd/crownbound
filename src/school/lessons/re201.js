@@ -746,7 +746,7 @@ export const LESSONS = [
           replies: [
             'A new Closing Disclosure is needed and a new three-day wait begins',
             'Nothing; the buyer can sign anyway',
-            'The loan is cancelled',
+            'The loan is canceled',
             'The seller must pay the penalty',
           ],
           right: 0,

@@ -923,7 +923,7 @@ export const EXAM = [
   },
   {
     ask: 'A capture shows “user=ana&pass=blue-fox” as readable text in a login request. What does that tell you?',
-    replies: ['The site uses a strong firewall', 'The login travelled in plain text, with no TLS', 'The password was salted', 'The capture is corrupt'],
+    replies: ['The site uses a strong firewall', 'The login traveled in plain text, with no TLS', 'The password was salted', 'The capture is corrupt'],
     right: 1,
     why: 'Anyone who can capture the packets can read that login. Encrypted TLS would show only scrambled bytes.',
   },

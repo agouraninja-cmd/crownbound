@@ -174,7 +174,7 @@ export const ROOMS = {
       { name: 'Tomasz', title: 'the lab assistant', woman: false, at: 1,
         lines: ['I prepare the slides and the stains. A good microscope slide is mostly patience and a steady hand.',
           'Look at the blood smear: the red cells have no nucleus, so they have more room for oxygen-carrying hemoglobin.'] },
-      { name: 'Naomi', title: 'the senior pre-med', woman: true, at: 2,
+      { name: 'Simone', title: 'the senior pre-med', woman: true, at: 2,
         lines: ['I am applying to medical schools this year. My advice: shadow early, and ask the doctors how they really feel about the job.',
           'Take care of yourself during the MCAT year. Sleep counts as studying.'] },
     ],

@@ -44,7 +44,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice what cancelled. Liters cancelled, and kilograms per hour were left. If your units come out wrong, your arithmetic is wrong.' },
+      { say: 'Notice what canceled. Liters canceled, and kilograms per hour were left. If your units come out wrong, your arithmetic is wrong.' },
       {
         check: {
           ask: 'A pump moves 2,000 L/h of a liquid with a density of 0.90 kg/L. What is the mass flow?',

@@ -481,7 +481,7 @@ export const LESSONS = [
           accept: ['十二', 'shíèr', 'shier', '十二块'],
           hints: ['Multiply the price of one jīn by the number of jīn.', '4 × 3.'],
           solution: 'Each jīn costs 4 yuan and you buy 3. 4 × 3 = 12, so you pay 12 yuan: 十二块, shí’èr kuài.',
-          after: 'Twelve yuan, 十二块. You can do market maths in Chinese now.',
+          after: 'Twelve yuan, 十二块. You can do market math in Chinese now.',
         },
       },
       {

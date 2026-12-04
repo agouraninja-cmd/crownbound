@@ -749,7 +749,7 @@ export const EXAM = [
     why: 'Before: 60,000 ÷ 3,000 = $20. After: 54,000 ÷ 2,700 = $20. Orders fell 10% and the average stayed put, so the drop is all about volume.',
   },
   {
-    ask: 'An exit survey is sent only to customers who cancelled. It finds 80% cite price. What can you safely conclude?',
+    ask: 'An exit survey is sent only to customers who canceled. It finds 80% cite price. What can you safely conclude?',
     replies: [
       'Price is why most customers leave',
       'Price is not important to anyone',

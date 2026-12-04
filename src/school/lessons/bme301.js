@@ -227,7 +227,7 @@ export const LESSONS = [
           lines: [
             'Output = gain × (V₊ − V₋)',
             'Signal: different at the two electrodes → kept',
-            'Hum: the same at both (common mode) → cancelled',
+            'Hum: the same at both (common mode) → canceled',
             'CMRR: how well it rejects the common part, often 80 dB or more',
           ],
         },

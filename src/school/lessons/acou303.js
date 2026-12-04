@@ -673,7 +673,7 @@ export const LESSONS = [
           replies: [
             'The preamp was clipping',
             'Dither was off',
-            'The mics partly cancelled each other: a phase problem',
+            'The mics partly canceled each other: a phase problem',
             'The sample rate was too low',
           ],
           right: 2,

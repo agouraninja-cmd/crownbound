@@ -736,7 +736,7 @@ function biochem(R, rng) {
   add(hood, box(0.88, 0.55, 0.02), 0xbfe0dc, { y: 1.55, z: 0.33, shadow: false });
   for (let k = 0; k < 3; k++) add(hood, cyl(0.04, 0.05, 0.16, 6), [0xd8a0d0, 0x9fd0b8, 0xf0e0a0][k], { x: -0.25 + k * 0.25, y: 0.94 });
   atBack(R, W - 1.25, hood, { hu: 0.52, hv: 0.37, v: 9.4 });
-  cast(R, rng, { Tomasz: { chore: 'tend' }, Naomi: { chore: 'tally' } });
+  cast(R, rng, { Tomasz: { chore: 'tend' }, Simone: { chore: 'tally' } });
   // a student on a stool at the demonstration table, counting colonies on the plates
   R.add(stool(0.5), 1.45, 2.65, 0, 'board');
   R.person('student', 1.45, 2.65, { u: 1.45, v: 1.55 }, { seat: 0.5, woman: true, chore: 'tend', id: `student:${R.id}:plates`, name: 'Ada', title: 'a student', lines: ['Red cells look like little dimpled discs. Mine keep drifting off the slide.', 'Tomasz says to focus with the fine knob, never the coarse one, once you are close.'] });

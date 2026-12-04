@@ -476,7 +476,7 @@ export const LESSONS = [
           steps: [
             { do: 'Watch the umbrella maker alone', see: 'The line swings: up 30% in rainy years, down 10% in sunny ones. A bumpy ride.' },
             { do: 'Watch the sunscreen maker alone', see: 'It swings the opposite way. Odalys: "When one is down, the other is up. That is the whole trick."' },
-            { do: 'Hold half your money in each', see: 'Your line climbs a steady 10% a year with no bumps. The risk has cancelled.' },
+            { do: 'Hold half your money in each', see: 'Your line climbs a steady 10% a year with no bumps. The risk has canceled.' },
             {
               do: 'Test a real-world version',
               ask: 'Two stocks that both rise and fall with the economy. Does mixing them cancel risk as fully?',
