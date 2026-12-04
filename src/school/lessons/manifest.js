@@ -5,7 +5,7 @@
 // from it which classes can be fetched — neither loads a lesson to know. A
 // class that is not listed has no lessons yet.
 export const MANIFEST = {
-  acct101: 4,
+  acct101: 16,
   acct102: 4,
   acct201: 4,
   acct202: 4,
