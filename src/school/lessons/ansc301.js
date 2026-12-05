@@ -747,6 +747,2085 @@ export const LESSONS = [
       how: 'Pick an animal you can watch: a pet, a neighbor’s livestock with permission, or a video of a farm. List two resource measures and three animal-based measures you could check. Write what each would tell you. Then write one question about it that science can answer and one that is a matter of values.',
     },
   },
+
+  // ═════════════════════════════════════════════ Unit 2 · Practice
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'ansc301-5',
+    title: 'A full exam, nose to tail',
+    minutes: 14,
+    goals: [
+      'Run a whole exam in the same order every time',
+      'Estimate how dehydrated a scouring calf is',
+      'Work out how much fluid a dehydrated calf has lost',
+    ],
+    steps: [
+      {
+        say: 'Unit 1 gave you the pieces: looking first, vitals, body condition, the skin pinch. Now you join them into one exam, done the same way each time.',
+        board: {
+          title: 'ANSC 301 · Lesson 5: A full exam',
+          lines: [
+            'One order, every time',
+            'Worked case: a calf with scours',
+            'How dehydrated is she?',
+            'How much fluid has she lost?',
+          ],
+        },
+      },
+      { say: 'Why an order? Because a tired person at six in the morning skips things. A fixed order means you never forget to check the navel or the feet.' },
+      {
+        say: 'Here is the order most vets and herd techs use. History first, then the distance exam, then vitals, then hands on from the head back.',
+        board: {
+          title: 'The exam, in order',
+          lines: [
+            '1. History: age, when it started, eating, treatments',
+            '2. From a distance: posture, breathing, manure',
+            '3. Vitals: temperature, pulse, breaths',
+            '4. Head: eyes, nose, gums, suckle in a calf',
+            '5. Body: chest, belly, navel, joints, feet, udder',
+          ],
+        },
+      },
+      { say: 'Look at the gums. Healthy ones are moist and pink. Press with a finger and the color should come back in under two seconds.' },
+      { say: 'Pale gums can mean blood loss or worms. Dry, sticky gums mean she is low on water.' },
+      {
+        check: {
+          ask: 'A tech takes a heifer’s temperature right after chasing her into the chute. It reads 103.6°F. What is the mistake?',
+          replies: [
+            'None, a reading is a reading',
+            'Exercise and excitement raise the temperature, so she should rest first',
+            'She should have been checked from the front',
+            'Heifers are always that warm',
+          ],
+          right: 1,
+          why: 'Running, heat and fear all push the numbers up. Let her settle, or note that she was chased, and recheck. That is why the distance exam comes first.',
+        },
+      },
+      {
+        say: 'Now the worked case. Scours is diarrhea in young calves, and it kills more dairy calves than anything else in their first weeks.',
+        board: {
+          title: 'Estimating dehydration in a calf',
+          lines: [
+            'Under 5%: scours only; bright, suckles well',
+            '6 to 8%: eyes sunk 2 to 4 mm; skin tents 2 to 4 s',
+            '8 to 10%: eyes sunk more; weak, cold mouth',
+            'Over 10%: cannot stand; vet now, fluids into a vein',
+          ],
+        },
+      },
+      { say: 'It is the water and salt the calf loses that kill her, more than the germ itself. So the first question is always: how dry is she?' },
+      { say: 'Check the eye by looking at the gap between the eyeball and the lower lid. Check the skin tent on the neck or upper eyelid, and count the seconds.' },
+      {
+        lab: {
+          title: 'Examining the scouring calf',
+          at: 1,
+          intro: 'Come to the stalls. Dessa’s calf has loose, watery manure this morning. We will run the full exam, in order, and you will judge her.',
+          steps: [
+            {
+              do: 'Ask Dessa for the history',
+              see: 'Ten days old. Loose manure since last night. She drank only half her morning milk. No treatments yet. Her pen mate is fine.',
+            },
+            {
+              do: 'Watch her from the gate',
+              see: 'She is standing but her head is a little low and her tail is wet. Her breathing is even. The manure on the straw is yellow and watery, with no blood.',
+            },
+            {
+              do: 'Take her temperature',
+              see: 'The thermometer reads 102.9°F. A young calf runs a little warmer than a cow, so this is high normal, not a clear fever.',
+            },
+            {
+              do: 'Check her eyes, skin and suckle',
+              ask: 'Her eyes are sunk about 3 mm, a neck skin tent takes about 3 seconds to flatten, and she still suckles a finger. About how dehydrated is she?',
+              replies: ['Under 5 percent', 'About 6 to 8 percent', 'Over 10 percent'],
+              right: 1,
+              why: 'A 2 to 4 mm gap and a 2 to 4 second tent fit 6 to 8 percent. She stands and suckles, so oral electrolytes, on the vet’s protocol, are usually enough.',
+            },
+            {
+              do: 'Write it on her chart',
+              see: 'Dessa writes the time, the findings and “about 7% dehydrated, standing, suckling” on the chart, then calls the vet to confirm the farm’s scours plan.',
+            },
+          ],
+          record: 'In your own words: which two signs told you how dehydrated the calf was?',
+          after: 'That is the whole exam in four minutes. The order is what keeps it fast and complete.',
+        },
+      },
+      { say: 'A useful fact: a liter of water weighs about a kilogram. So the fluid a calf has lost is her weight times her dehydration, in liters.' },
+      {
+        solve: {
+          title: 'How much fluid has she lost?',
+          prompt: 'A calf weighs 40 kg and you judge her 7% dehydrated. Using 1 kg of body weight lost as 1 liter of fluid, how many liters has she lost?',
+          answer: 2.8,
+          tolerance: 0.05,
+          unit: 'liters',
+          hints: [
+            'Fluid lost = body weight × the share dehydrated.',
+            '40 × 0.07 = ?',
+          ],
+          solution: '40 kg × 0.07 = 2.8 kg of water lost, which is about 2.8 liters. That deficit is made up over the next day, on top of her normal milk.',
+          after: 'That is the number a vet’s fluid plan starts from. The plan itself is the vet’s to set.',
+        },
+      },
+      { say: 'Today’s advice is to keep feeding a scouring calf her milk and give the electrolytes as extra feedings in between. Starving her of milk slows healing.' },
+      {
+        solve: {
+          title: 'The same calf, in pounds',
+          prompt: 'A Holstein calf weighs 90 lb and is 8% dehydrated. A gallon of water weighs about 8.3 lb. About how many gallons of fluid has she lost? (Round to one decimal place.)',
+          answer: 0.9,
+          tolerance: 0.05,
+          unit: 'gallons',
+          hints: [
+            'First the pounds of water lost: 90 × 0.08.',
+            '7.2 lb ÷ 8.3 lb per gallon = ?',
+          ],
+          solution: '90 × 0.08 = 7.2 lb of water. 7.2 ÷ 8.3 = about 0.87, so about 0.9 gallons, a little under four quarts.',
+        },
+      },
+      {
+        check: {
+          ask: 'A scouring calf is lying flat, cannot stand, and her mouth is cold. What is the right step?',
+          replies: [
+            'Bottle-feed her electrolytes and check back tonight',
+            'Call the vet now: she likely needs fluids into a vein',
+            'Stop all milk for two days',
+            'Give her a dewormer',
+          ],
+          right: 1,
+          why: 'A calf that cannot stand is over about 10% dehydrated and often acidotic. Fluids by mouth are too slow and she may choke. This is a vet call now.',
+        },
+      },
+      {
+        say: 'The commonest mistakes in an exam: skipping the history, reading numbers on an excited animal, and forgetting to write it down.',
+        board: {
+          title: 'Check your own exam',
+          lines: [
+            'Did I get the history first?',
+            'Did I look before I touched?',
+            'Was she calm when I took her vitals?',
+            'Did I check every part, in order?',
+            'Did I write the time and what I found?',
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: how do you decide whether a scouring calf can be helped with fluids by mouth or needs the vet now?',
+          look: ['stand', 'suckle', 'dehydrated', 'vet'],
+          model: 'I check how sunk her eyes are, how long a skin tent lasts, and whether she stands and suckles. If she stands and suckles and is about 8% dehydrated or less, oral fluids on the farm’s plan usually work. If she is down or cold, call the vet.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'In short: history, distance, vitals, then head to tail. Estimate dehydration with the eyes and the skin tent, and do the arithmetic.' },
+    ],
+    recap: [
+      'Use one exam order every time: history, distance, vitals, head, then body from front to back.',
+      'Healthy gums are moist and pink and refill in under 2 seconds. Let an excited animal settle before vitals.',
+      'In calves, sunken eyes and a slow skin tent estimate dehydration. A calf that cannot stand needs the vet now.',
+      'Fluid lost in liters is about body weight in kg × the share dehydrated: 40 kg × 7% = 2.8 L.',
+    ],
+    words: [
+      { term: 'history', means: 'what the owner or caretaker knows: age, when signs began, eating, past treatments' },
+      { term: 'scours', means: 'diarrhea in young animals, especially calves' },
+      { term: 'skin tent', means: 'a pinched fold of skin; the longer it stays up, the more dehydrated the animal' },
+      { term: 'capillary refill time', means: 'how long pressed gums take to turn pink again; under 2 seconds is normal' },
+      { term: 'oral electrolytes', means: 'a drink of water, salts and energy given by mouth to replace what scours took' },
+      { term: 'fluid deficit', means: 'the water an animal has lost, worked out from weight and dehydration' },
+    ],
+    homework: {
+      deed: 'Make a pocket exam card for one species',
+      how: '1. Choose a species you may work with: cattle, sheep, goats, horses or dogs. 2. On an index card or a phone note, write the exam order from this lesson. 3. Look up that species’ normal temperature, pulse and breathing rate in a university extension or Merck Veterinary Manual page and add them. 4. Add the dehydration signs. Keep the card; take a photo of it as your proof.',
+      link: 'https://www.merckvetmanual.com',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'ansc301-6',
+    title: 'Scoring a group: condition and lameness',
+    minutes: 13,
+    goals: [
+      'Score a group of animals the same way twice',
+      'Turn a group’s scores into numbers you can act on',
+      'Plan how much a thin cow must gain before calving',
+    ],
+    steps: [
+      {
+        say: 'In unit 1 you scored one animal. Real herds are scored as groups, and the group’s numbers are what change the feed plan.',
+        board: {
+          title: 'ANSC 301 · Lesson 6: Scoring a group',
+          lines: [
+            'Score with your hands, not just your eyes',
+            'One scorer, one method, the same times each year',
+            'The share below target',
+            'How much a thin cow must gain',
+          ],
+        },
+      },
+      { say: 'Score at the same points each year. For beef cows: at weaning, about 90 days before calving, and at calving.' },
+      { say: 'Each of those gives you time to act before the next. A score taken too late is only a record of what went wrong.' },
+      { say: 'Thin first-calf heifers are the group that slips most. They are still growing, raising a calf, and pushed away from the feed by older cows.' },
+      { say: 'Use your hands. A thick winter coat or a full fleece hides bone, so a cow can look a whole score fatter than she is.' },
+      {
+        say: 'Sheep are scored 1 to 5 by feeling the backbone and the short bones that stick out sideways from it, behind the last rib.',
+        board: {
+          title: 'Sheep body condition (1 to 5)',
+          lines: [
+            '1: spine sharp; fingers pass under the side bones',
+            '2: spine sharp but smooth; a little cover',
+            '3: spine smooth and rounded; firm pressure to feel it',
+            '4 and 5: spine hard to feel; fat over the loin',
+            'Most ewes: aim for about 3 at breeding and lambing',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Scoring the ewes',
+          at: 1,
+          intro: 'Come to the stalls. Dessa will hold each ewe gently. You feel the loin behind the last rib and give a score from 1 to 5.',
+          steps: [
+            {
+              do: 'Feel the first ewe’s loin',
+              see: 'Her wool is thick, so she looks round. Under your fingers the spine is sharp and you can slip your fingers under the side bones with little pressure.',
+            },
+            {
+              do: 'Score the first ewe',
+              ask: 'Sharp spine, fingers pass under the side bones easily. What is her score?',
+              replies: ['About 2', 'About 3', 'About 4'],
+              right: 0,
+              why: 'Sharp but with a little cover fits 2. She looked a 3 by eye, which is why the hands score and the eyes do not.',
+            },
+            {
+              do: 'Score the second ewe',
+              see: 'Her spine feels smooth and rounded, and you need firm pressure to find the side bones. Dessa agrees: a 3.',
+            },
+            {
+              do: 'Check against Dessa’s scores',
+              see: 'You and Dessa match on both ewes. On a big flock two scorers compare on the same ten animals first, so they score alike.',
+            },
+          ],
+          record: 'In your own words: why did the first ewe look fatter than she was?',
+          after: 'Hands under the wool, every time. That one habit fixes most scoring mistakes.',
+        },
+      },
+      {
+        check: {
+          ask: 'Two herd techs score the same 20 cows and often differ by a full score. What is the best fix?',
+          replies: [
+            'Average their two scores forever',
+            'Have them score the same animals together and agree on the method first',
+            'Score only by photo',
+            'Stop scoring',
+          ],
+          right: 1,
+          why: 'Scoring is a skill that drifts. Calibrating on the same animals, with the same chart, makes the numbers comparable month to month.',
+        },
+      },
+      {
+        say: 'A group score is read two ways: the average, and the share below target. The share matters more. An average of 5 can hide a dozen thin cows.',
+        board: {
+          title: 'Reading a group',
+          lines: [
+            'Average score: the herd in one number',
+            'Share below target: who needs help',
+            'Sort the thin ones out and feed them apart',
+            'Thin first-calf heifers are the commonest group',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'How many are too thin?',
+          prompt: 'Ninety days before calving you score 48 beef cows. Twelve are below a score of 5. What percent of the herd is below target?',
+          answer: 25,
+          unit: '%',
+          hints: [
+            'Divide the thin cows by all the cows scored.',
+            '12 ÷ 48 = 0.25. Turn it into a percent.',
+          ],
+          solution: '12 ÷ 48 = 0.25, or 25%. A quarter of the herd needs more feed before calving, and they can be sorted into their own group.',
+        },
+      },
+      { say: 'How much must a thin cow gain? A common rule of thumb: one beef condition score is about 75 to 80 pounds on a mature cow.' },
+      { say: 'And that gain is on top of the calf growing inside her, which adds weight of its own in late pregnancy.' },
+      { say: 'So a scale alone can fool you. The score is the check on what the scale says.' },
+      {
+        solve: {
+          title: 'From a 4 to a 5',
+          prompt: 'A cow scores 4 with 90 days to calving. Using 80 lb per condition score, how many pounds a day must she gain in body condition to reach a 5 by calving? (Two decimal places.)',
+          answer: 0.89,
+          tolerance: 0.01,
+          unit: 'lb a day',
+          hints: [
+            'She must gain one score, which is 80 lb.',
+            '80 lb ÷ 90 days = ?',
+          ],
+          solution: '80 ÷ 90 = 0.89 lb a day of body condition, on top of the calf’s growth. It is far easier to put on before calving than after, when milk takes it.',
+          after: 'That is why the 90-day score matters. After calving it is much harder to add.',
+        },
+      },
+      {
+        say: 'Lameness is scored the same way, as a group. Watch cows walk on a flat, firm surface, score each, and count the share that score 3 or worse.',
+        board: {
+          title: 'Lameness scoring that works',
+          lines: [
+            'Flat, non-slip ground; cows walking at their own pace',
+            'Score from the side: back, head bob, stride',
+            'Count the share scoring 3 or worse',
+            'Rescore monthly; trim or treat the ones you find',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A herd’s lame share went from 22% to 14% in three months after new rubber mats. What does that tell the manager?',
+          replies: [
+            'The change probably helped, and she should keep scoring',
+            'The mats must be removed',
+            'Lameness cannot be measured',
+            'The first score was wrong',
+          ],
+          right: 0,
+          why: 'Scoring the same way each month turns a change into evidence. Other things may have changed too, so she keeps scoring and notes them.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write a scoring routine for a herd: when you would score, who scores, what target you use, and what you do with the thin ones.',
+          example: 'Score cows at weaning, 90 days pre-calving and calving. One scorer. Target 5. Sort cows under 5 and feed them apart.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'In short: score with your hands, at set times, the same way. Read the share below target, and act early enough to matter.' },
+    ],
+    recap: [
+      'Score with your hands. Hair and wool hide bone, so a thin animal can look a score fatter.',
+      'Score at set times. For beef cows: weaning, about 90 days before calving, and calving.',
+      'Read the share below target, not just the average. Sort the thin ones out and feed them apart.',
+      'One beef condition score is roughly 75 to 80 lb, on top of the calf she carries.',
+    ],
+    words: [
+      { term: 'calibration', means: 'scorers checking the same animals together so they score alike' },
+      { term: 'target score', means: 'the condition score a group should reach by a given time' },
+      { term: 'transverse processes', means: 'the short bones that stick out sideways from the backbone at the loin' },
+      { term: 'lameness prevalence', means: 'the share of a group that is lame at one scoring' },
+    ],
+    homework: {
+      deed: 'Score ten animals from a photo guide and check yourself',
+      how: '1. Find a free body condition scoring guide with photos from a university extension service (beef, dairy, sheep, goats or horses). 2. Cover the answers and score ten of its pictured animals on your own. 3. Check against the guide and count how many you matched within half a score. 4. Write one sentence on what you misjudged. Save the sheet as your proof.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'ansc301-7',
+    title: 'Vaccine day: labels, doses and dates',
+    minutes: 14,
+    goals: [
+      'Read a vaccine label for dose, route, booster and withdrawal',
+      'Work out how many doses and bottles a working day needs',
+      'Give shots the Beef Quality Assurance way',
+    ],
+    steps: [
+      {
+        say: 'Lesson 2 explained what a vaccine does. Today you run a vaccine day: read the label, count the doses, and give them right.',
+        board: {
+          title: 'ANSC 301 · Lesson 7: Vaccine day',
+          lines: [
+            'Reading the label',
+            'Counting doses and bottles',
+            'Where and how to inject',
+            'Booster and withdrawal dates',
+          ],
+        },
+      },
+      { say: 'The label is a legal document. In the U.S. the dose, route and withdrawal on it were approved for that product, and you follow it exactly.' },
+      {
+        say: 'Read five things on every label before the first shot. If one is missing from your plan, stop and ask your vet.',
+        board: {
+          title: 'Five things on the label',
+          lines: [
+            'Species and age it is approved for',
+            'Dose (often 2 or 5 mL) and route: SC or IM',
+            'Booster: when the second dose is due',
+            'Withdrawal: days before slaughter',
+            'Storage, and use-within time once mixed',
+          ],
+        },
+      },
+      { say: 'SC means subcutaneous, under the skin. IM means intramuscular, into the muscle. They are not the same, and the label says which.' },
+      {
+        lab: {
+          title: 'Reading a vaccine label',
+          at: 0,
+          intro: 'Come to the demonstration table. Here is a practice label for a calf vaccine, made up for class. Read it with me before anything is mixed.',
+          steps: [
+            {
+              do: 'Read the dose and route',
+              see: 'The label says: “2 mL subcutaneously in the neck. Healthy cattle. Repeat in 3 to 4 weeks. Do not vaccinate within 21 days before slaughter.”',
+            },
+            {
+              do: 'Read the bottle size',
+              ask: 'The bottle holds 100 mL. At 2 mL a dose, how many doses is that?',
+              replies: ['20 doses', '50 doses', '200 doses'],
+              right: 1,
+              why: '100 mL ÷ 2 mL = 50 doses. Labels also print it, as “50 doses,” so you can check your math against the box.',
+            },
+            {
+              do: 'Read the storage line',
+              see: '“Store at 2 to 7°C (35 to 45°F). Do not freeze. Use entire contents within 1 hour once mixed.” Lorne sets the unopened bottles in a cooler with an ice pack.',
+            },
+            {
+              do: 'Plan how much to mix',
+              ask: 'You will work 25 calves in the next hour. How many 50-dose bottles do you mix now?',
+              replies: ['One, and mix the next only when you need it', 'All of them at once to save time', 'None; mix in the afternoon'],
+              right: 0,
+              why: 'Mixed modified-live vaccine dies within about an hour. Mix only what you will use in that time, or the late calves get a shot that does nothing.',
+            },
+          ],
+          record: 'In your own words: write the label’s dose, route, booster and withdrawal in one line each.',
+          after: 'Two minutes with the label saves you from the costliest mistakes of the day.',
+        },
+      },
+      { say: 'Now count. You need doses for every animal, plus the booster round, plus a little spare for a dropped syringe. Bottles come whole, so round up.' },
+      {
+        solve: {
+          title: 'Bottles for the day and the booster',
+          prompt: 'You will vaccinate 85 calves today and give each a booster in 3 weeks. The dose is 2 mL and a bottle holds 50 doses. How many bottles do you need for both rounds, with no spare?',
+          answer: 4,
+          unit: 'bottles',
+          hints: [
+            'Two rounds: 85 × 2 = 170 doses.',
+            '170 ÷ 50 = 3.4. You cannot buy part of a bottle.',
+          ],
+          solution: '85 calves × 2 rounds = 170 doses. 170 ÷ 50 = 3.4 bottles, so buy 4. The booster’s bottles should be bought fresh, nearer the date, and kept cold.',
+          after: 'Always round up, and check the expiry date on bottles bought ahead.',
+        },
+      },
+      {
+        say: 'Beef Quality Assurance, or BQA, is the U.S. industry’s training for handling and shots. Its rules protect the animal and the meat.',
+        board: {
+          title: 'Giving shots the BQA way',
+          lines: [
+            'In the neck, in front of the shoulder; never the rump',
+            'Under the skin when the label allows it',
+            'No more than 10 mL in one IM spot',
+            'Change needles every 10 to 15 head, or if bent',
+            'Shots of different products at least 4 inches apart',
+          ],
+        },
+      },
+      { say: 'Why the neck? A shot in the hip leaves a scar in the muscle. That scar ends up inside the most valuable cuts, and it is tough meat for years.' },
+      {
+        check: {
+          ask: 'A tech cleans his modified-live vaccine syringe with disinfectant between uses. What is wrong?',
+          replies: [
+            'Nothing, clean is always better',
+            'Leftover disinfectant can kill the next dose of live vaccine',
+            'Disinfectant makes the shot hurt',
+            'The syringe must be thrown out daily',
+          ],
+          right: 1,
+          why: 'A modified-live vaccine is living. Rinse its syringes with very hot water only, and keep them apart from the syringes used for killed products or drugs.',
+        },
+      },
+      { say: 'A bent or burred needle must come out at once.' },
+      { say: 'If a needle breaks off in an animal, mark her and tell the owner. A broken needle must never reach the meat.' },
+      { say: 'Last, the dates. Write the booster date on the chart before you put the bottles away. A booster given late can leave calves unprotected.' },
+      {
+        solve: {
+          title: 'The earliest sale date',
+          prompt: 'A steer gets a vaccine with a 21-day slaughter withdrawal on April 10. Counting 21 days from that date, what is the first day of May he may be sold for slaughter? (Type the day of the month.)',
+          answer: 1,
+          unit: 'May',
+          accept: ['May 1', '1 May'],
+          hints: [
+            'April has 30 days. April 10 plus 20 days is April 30.',
+            'One more day takes you into May.',
+          ],
+          solution: 'April 10 + 21 days: 20 days take you to April 30, and the 21st day is May 1. He may go for slaughter on May 1 or later.',
+          after: 'When in doubt, hold an extra day. A residue is never worth the risk.',
+        },
+      },
+      {
+        say: 'At the end of the day, write it down: date, group, product, lot number, dose, route, who gave it, and when the booster is due.',
+        board: {
+          title: 'The vaccine day record',
+          lines: [
+            'Date, group or animal IDs',
+            'Product, lot number, expiry',
+            'Dose, route and site',
+            'Who gave it',
+            'Booster due and withdrawal date',
+          ],
+        },
+      },
+      { say: 'The lot number matters. If a batch is ever recalled, it tells you exactly which animals had it.' },
+      {
+        check: {
+          ask: 'Why record the vaccine’s lot number?',
+          replies: [
+            'To find the animals that got a batch if it is recalled',
+            'To pay less tax',
+            'To know the animal’s weight',
+            'It is only for the vet’s bill',
+          ],
+          right: 0,
+          why: 'A lot number ties a batch to the animals that received it. Recalls and adverse reactions are traced that way.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write your own vaccine-day checklist: what you read, what you count, how you give the shots, and what you write down.',
+          example: 'Read: species, dose, route, booster, withdrawal. Count doses × 2 rounds, round up. Neck only, change needles. Record lot and booster date.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'In short: read the label, count and round up, mix only what you will use, inject in the neck, and write the dates before you leave.' },
+    ],
+    recap: [
+      'Read species, dose and route, booster, withdrawal and storage on the label, and follow it exactly.',
+      'Doses = animals × rounds; round bottles up. Mix modified-live vaccine only for what you use within an hour.',
+      'BQA: neck injections, under the skin when allowed, at most 10 mL per IM site, fresh needles every 10 to 15 head.',
+      'Record date, animals, product, lot, dose, route, who gave it, the booster date and the withdrawal date.',
+    ],
+    words: [
+      { term: 'subcutaneous (SC)', means: 'given under the skin' },
+      { term: 'intramuscular (IM)', means: 'given into a muscle' },
+      { term: 'BQA', means: 'Beef Quality Assurance, the U.S. cattle industry’s training on handling, shots and records' },
+      { term: 'lot number', means: 'the code for one batch of a product, used to trace recalls' },
+      { term: 'injection-site lesion', means: 'a scar in the muscle left by a shot, which damages the meat' },
+    ],
+    homework: {
+      deed: 'Plan a vaccine day from a real product label',
+      how: '1. Find a real cattle or sheep vaccine label online (manufacturers post them, or search the product name plus “label”). 2. Write down its species, dose, route, booster, withdrawal and storage. 3. Plan a day for 60 animals: doses, bottles, how many to mix at a time, and the booster date. 4. Make the record sheet you would fill in. Do not buy or give any vaccine; this is a paper plan. Save it as your proof.',
+      link: 'https://www.bqa.org',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'ansc301-8',
+    title: 'Parasite control that keeps working',
+    minutes: 14,
+    goals: [
+      'Decide which animals in a flock to deworm',
+      'Run the numbers of a fecal egg count reduction test',
+      'Use refugia to slow dewormer resistance',
+    ],
+    steps: [
+      {
+        say: 'In lesson 2 you met FAMACHA scores and egg counts. Now you use them on a whole flock, and test whether a dewormer still works.',
+        board: {
+          title: 'ANSC 301 · Lesson 8: Parasites that stay beaten',
+          lines: [
+            'Who gets treated: a flock decision',
+            'Does the dewormer still work? The FECRT',
+            'Refugia: leaving some worms unexposed',
+            'Mistakes that breed resistance',
+          ],
+        },
+      },
+      { say: 'Many goat and sheep farms in warm, wet areas now have barber pole worms that survive at least one dewormer class.' },
+      { say: 'So this is a daily problem on real farms, not a theory. Every dose you give either slows resistance or speeds it.' },
+      {
+        say: 'Worked case. Fifty ewes are scored with the FAMACHA card in July. Here are the scores.',
+        board: {
+          title: 'Worked case: 50 ewes in July',
+          lines: [
+            'Score 1: 10 · Score 2: 18 · Score 3: 12',
+            'Score 4: 7 · Score 5: 3',
+            'Treat 4s and 5s: 10 ewes',
+            'Treat 3s only if thin, nursing twins or young',
+          ],
+        },
+      },
+      { say: 'So ten of the fifty are dewormed, by weight. The other forty are left alone and rechecked in two weeks, when the worm season is at its worst.' },
+      {
+        solve: {
+          title: 'What share gets treated?',
+          prompt: 'Of 50 ewes, 7 score 4 and 3 score 5 on FAMACHA. If only the 4s and 5s are treated, what percent of the flock is dewormed?',
+          answer: 20,
+          unit: '%',
+          hints: [
+            '7 + 3 = 10 ewes are treated.',
+            '10 ÷ 50 = 0.20. Turn it into a percent.',
+          ],
+          solution: '7 + 3 = 10 treated. 10 ÷ 50 = 20%. The other 80% keep worms that were never exposed to the drug, and that slows resistance.',
+        },
+      },
+      {
+        say: 'Those untreated worms are called refugia, a refuge from the drug. They breed with the survivors and keep the population easy to kill.',
+        board: {
+          title: 'Refugia',
+          lines: [
+            'Worms not exposed to the dewormer',
+            'They dilute the resistant ones',
+            'Selective treatment keeps refugia',
+            'Treating all, then moving to clean pasture, removes it',
+          ],
+        },
+      },
+      { say: 'That last line surprises people. Dose every sheep and move them to a clean field, and the only worms that go along are the resistant survivors.' },
+      { say: 'They have the new field to themselves, and in a season or two the pasture is full of their offspring.' },
+      {
+        check: {
+          ask: 'A shepherd guesses weights and gives every ewe the dose for a 120 lb sheep, though many weigh 160. What is the problem?',
+          replies: [
+            'Nothing; dewormers are dosed by the head',
+            'Heavier ewes are underdosed, and that breeds resistance',
+            'The light ewes will be poisoned',
+            'He should double every dose to be safe',
+          ],
+          right: 1,
+          why: 'An underdose kills only the weakest worms and leaves the tougher ones. Weigh the animals or tape them, and dose by the heaviest in a group or by each one.',
+        },
+      },
+      {
+        say: 'Now the test. A fecal egg count reduction test compares egg counts before treatment and about 10 to 14 days after. Your vet picks the timing by drug.',
+        board: {
+          title: 'The fecal egg count reduction test',
+          lines: [
+            'Count eggs (epg) the day you treat',
+            'Count the same animals 10 to 14 days later',
+            'Reduction % = (before − after) ÷ before × 100',
+            'Under about 95%: resistance is suspected',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'The after count',
+          at: 0,
+          intro: 'Come to the demonstration table. Two weeks ago these ewes averaged 1,200 eggs per gram. Here is today’s slide from the same ewes.',
+          steps: [
+            {
+              do: 'Count the eggs on the McMaster slide',
+              see: 'You count 4 oval eggs in the two chambers. As before, each egg counted stands for 50 eggs per gram.',
+            },
+            {
+              do: 'Work out today’s count',
+              ask: 'Four eggs at 50 eggs per gram each. What is the after count?',
+              replies: ['54 epg', '200 epg', '400 epg'],
+              right: 1,
+              why: '4 × 50 = 200 eggs per gram. Now compare it with the 1,200 before treatment.',
+            },
+            {
+              do: 'Compare before and after',
+              ask: 'Before 1,200 epg, after 200 epg. Did the dewormer clear at least 95% of the eggs?',
+              replies: ['Yes, it worked fully', 'No; it cut eggs by only about 83%', 'The test cannot tell'],
+              right: 1,
+              why: '(1,200 − 200) ÷ 1,200 = 83%. That is well under 95%, so the worms are likely resistant to this drug, and the vet should know.',
+            },
+          ],
+          record: 'In your own words: what would you tell the farm manager about this dewormer, and what would you ask the vet?',
+          after: 'Without this test the farm would keep paying for a drug that half works, and worms would keep winning.',
+        },
+      },
+      {
+        solve: {
+          title: 'Your own reduction test',
+          prompt: 'A goat herd averages 900 eggs per gram before deworming and 45 eggs per gram 14 days later. What is the percent reduction?',
+          answer: 95,
+          unit: '%',
+          hints: [
+            'Reduction = (before − after) ÷ before × 100.',
+            '(900 − 45) ÷ 900 = 855 ÷ 900 = ?',
+          ],
+          solution: '(900 − 45) ÷ 900 = 0.95, which is 95%. That is right at the line, so the drug still works here, but the vet will want to watch it.',
+        },
+      },
+      { say: 'When one class fails, vets now often advise giving two classes together, so each kills worms the other misses. That is a vet’s call, not a guess.' },
+      { say: 'Pasture helps too: taller grass, rest between grazings, and mixing in cattle, whose worms mostly do not infect sheep and goats.' },
+      {
+        check: {
+          ask: 'Which plan best slows dewormer resistance in a goat herd?',
+          replies: [
+            'Deworm all goats every month',
+            'Deworm all goats and move them to clean pasture',
+            'Treat only by FAMACHA and condition, dose by weight, and test with egg counts',
+            'Switch to a new drug each week',
+          ],
+          right: 2,
+          why: 'Treating only those that need it keeps refugia, dosing by weight avoids underdosing, and egg counts show whether a drug still works.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why does leaving most of a flock untreated help keep a dewormer working?',
+          look: ['refugia', 'resistant', 'untreated', 'breed'],
+          model: 'The worms in untreated animals were never exposed to the drug, so most are still easy to kill. They breed with the few resistant survivors and dilute them, so resistance builds much more slowly.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'In short: treat who needs it, dose by weight, keep refugia, and test with egg counts so you know a drug still works before you trust it.' },
+    ],
+    recap: [
+      'Treat by FAMACHA score and condition: usually 4s and 5s, and 3s that are thin, young or nursing twins.',
+      'Refugia, worms never exposed to the drug, slow resistance. Treating all then moving to clean pasture removes them.',
+      'Egg count reduction = (before − after) ÷ before × 100, about 10 to 14 days apart. Under about 95% suggests resistance.',
+      'Dose by weight, never by guess. Combinations and pasture changes are planned with the vet.',
+    ],
+    words: [
+      { term: 'refugia', means: 'parasites not exposed to a treatment, which keep the population easy to kill' },
+      { term: 'FECRT', means: 'fecal egg count reduction test: egg counts before and after deworming, to see if a drug works' },
+      { term: 'eggs per gram (epg)', means: 'worm eggs in one gram of manure' },
+      { term: 'dewormer class', means: 'a family of drugs that kill worms the same way; resistance to one often covers the whole class' },
+      { term: 'selective treatment', means: 'treating only the animals that need it' },
+    ],
+    homework: {
+      deed: 'Work a reduction test from published numbers',
+      how: '1. Find a free extension fact sheet on the fecal egg count reduction test or on FAMACHA (the American Consortium for Small Ruminant Parasite Control has several). 2. Write its steps in your own words. 3. Make up or copy before-and-after egg counts for three animals and work out the reduction for each and for the group. 4. Write two sentences on what you would tell the farmer. Save the page as your proof.',
+      link: 'https://www.wormx.info',
+    },
+  },
+
+  // ═════════════════════════════════════════════ Unit 3 · On the Job
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'ansc301-9',
+    title: 'On the job: treatment records and drug rules',
+    minutes: 14,
+    goals: [
+      'Follow the U.S. rules for animal drugs on a farm',
+      'Keep treated animals’ milk and meat out of the food supply',
+      'Write a treatment record a vet or inspector can trust',
+    ],
+    steps: [
+      {
+        say: 'Here is a real kind of job. A dairy had a load of milk test positive for an antibiotic. The manager hires you to make sure it never happens again.',
+        board: {
+          title: 'ANSC 301 · Lesson 9: Records and drug rules',
+          lines: [
+            'The case: a milk residue',
+            'The rules: vet, prescription, label',
+            'Marking treated animals',
+            'The treatment record',
+          ],
+        },
+      },
+      { say: 'In the U.S. every tanker of milk is tested for common antibiotics before the plant takes it.' },
+      { say: 'A positive load is dumped, and the farm whose milk caused it pays for all of it.' },
+      { say: 'That can cost the price of a whole tanker of other farms’ milk too. So one cow’s treatment, if it slips, can cost thousands of dollars.' },
+      {
+        say: 'Start with the rules. They exist to keep drug residues out of food and to keep antibiotics working, for animals and for people.',
+        board: {
+          title: 'U.S. drug rules on the farm',
+          lines: [
+            'A vet-client-patient relationship (VCPR) comes first',
+            'Medically important antibiotics: prescription only (2023)',
+            'In feed: a Veterinary Feed Directive (VFD) from the vet',
+            'Off-label use: only on a vet’s written order',
+            'Follow the label: dose, route, withdrawal',
+          ],
+        },
+      },
+      { say: 'You met the prescription rule in lesson 2. Here is the whole set, as a farm lives with it.' },
+      { say: 'A VCPR means your vet knows the farm and the animals well enough to make the call. It is why the vet visits, and why you call before treating.' },
+      {
+        check: {
+          ask: 'A worker wants to give a cow twice the label dose of an antibiotic “because she is big and very sick.” What is the rule?',
+          replies: [
+            'Fine, if he writes it down',
+            'Only on the vet’s written order, with a new withdrawal time from the vet',
+            'Fine for dairy cows, not beef',
+            'Allowed once a year',
+          ],
+          right: 1,
+          why: 'Any use off the label, a higher dose included, is legal only on the vet’s order. It also changes the withdrawal time, which the vet must set.',
+        },
+      },
+      {
+        say: 'Next, mark every treated animal so nobody forgets. Farms use bright leg bands or tail paint. Treated cows are milked last, into a separate bucket.',
+        board: {
+          title: 'Keeping residues out',
+          lines: [
+            'Mark treated animals: leg bands, tail paint',
+            'Milk them last, into a separate bucket',
+            'A board in the parlor: cow, drug, milk OK date',
+            'Check the board before every milking',
+            'Test her milk before it goes back in the tank, if advised',
+          ],
+        },
+      },
+      { say: 'Milk withholding is usually given in hours. Count from the last dose, and count the milkings you will throw away.' },
+      {
+        solve: {
+          title: 'How many milkings are discarded?',
+          prompt: 'A cow is milked twice a day, 12 hours apart. Her last dose is given right after a milking, and the milk withholding time is 96 hours. How many milkings must be kept out of the tank?',
+          answer: 8,
+          unit: 'milkings',
+          hints: [
+            'One milking every 12 hours.',
+            '96 hours ÷ 12 hours = ?',
+          ],
+          solution: '96 ÷ 12 = 8 milkings. Her ninth milking after the last dose, at 96 hours or later, may go to the tank if the label and the vet allow.',
+          after: 'Write the exact date and time milk may go back on the board, not just “4 days.”',
+        },
+      },
+      {
+        lab: {
+          title: 'The treatment board',
+          at: 2,
+          intro: 'Come to the feed bench. Lorne keeps the farm’s treatment board here, and the feed. Help him check both.',
+          steps: [
+            {
+              do: 'Read the treatment board',
+              see: 'Cow 418: mastitis, treated 3/14 at 6:30 AM, milk OK 3/18 at 6:30 AM, meat OK 4/11. Cow 502: lame, treated 3/15, no withdrawal for the hoof wrap.',
+            },
+            {
+              do: 'Check the evening of 3/17',
+              ask: 'It is the evening milking on 3/17. Where does cow 418’s milk go?',
+              replies: ['Into the tank', 'Into the separate bucket, to be discarded', 'Half and half'],
+              right: 1,
+              why: 'Her milk is not OK until 3/18 at 6:30 AM. Until then every milking goes to the discard bucket, however clean the milk looks.',
+            },
+            {
+              do: 'Read a medicated feed bag',
+              see: 'The tag says: “Caution: Federal law restricts medicated feed containing this veterinary feed directive (VFD) drug to use by or on the order of a licensed veterinarian.”',
+            },
+            {
+              do: 'Decide about the bag',
+              ask: 'There is no VFD from the vet on file for this feed. Can Lorne feed it?',
+              replies: ['Yes, it was already bought', 'No, not without a current VFD from the vet', 'Yes, but only to calves'],
+              right: 1,
+              why: 'A VFD drug in feed needs the vet’s directive for those animals, and it must be kept on file. Without it, the feed is set aside and the vet is called.',
+            },
+          ],
+          record: 'In your own words: what are the two checks Lorne makes before any milking?',
+          after: 'Ten seconds at the board before milking is what keeps a farm out of the residue report.',
+        },
+      },
+      { say: 'The manager’s farm had all of this on paper. What failed was the habit: one night milker never looked at the board.' },
+      { say: 'Now the record itself. A good entry answers what an inspector, a vet or a buyer will ask months later. It needs eight things.' },
+      {
+        say: 'Keep these records for as long as your buyer, your program or your state requires; many programs ask for at least a year, often more.',
+        board: {
+          title: 'A treatment record holds',
+          lines: [
+            'Date and time · animal ID',
+            'What was wrong (and her temperature)',
+            'Drug, lot number, who prescribed it',
+            'Dose, route, site · who gave it',
+            'Milk and meat withdrawal: the dates they end',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Write the treatment record',
+          kind: 'write',
+          prompt: 'Write the record for this: on 3/14 at 6:30 AM, J. Ruiz gave cow 418 (mastitis, 103.9°F) 10 mL of a drug IM in the neck, as Dr. Lee prescribed. Milk withhold 96 hours; meat withdrawal 28 days.',
+          starter: 'Gave the cow some medicine.',
+          tests: [
+            { name: 'Has a date written as month/day', uses: '\\d{1,2}/\\d{1,2}' },
+            { name: 'Names the animal by her number', uses: '(cow|id|tag)\\s*#?\\s*\\d+', flags: 'i' },
+            { name: 'Gives the dose in mL', uses: '\\d+\\s*mL', flags: 'i' },
+            { name: 'Gives the route', uses: '\\b(IM|SC|intramuscular|subcutaneous)\\b' },
+            { name: 'Says when the withdrawal or withholding ends', uses: 'withdraw|withhold', flags: 'i' },
+            { name: 'Says who gave it or prescribed it', uses: 'Ruiz|Lee|given by|prescribed', flags: 'i' },
+            { name: 'Complete but short (25 to 120 words)', words: [25, 120] },
+          ],
+          hints: [
+            'Go down the board’s list: date and time, animal, problem, drug, dose, route, who, withdrawal.',
+            'Work out the end dates: 96 hours after 3/14 6:30 AM is 3/18 6:30 AM; 28 days after 3/14 is 4/11.',
+          ],
+          solution: 'Date: 3/14, 6:30 AM. Cow 418. Problem: mastitis, temperature 103.9°F. Drug as prescribed by Dr. Lee, lot number from the bottle. Dose: 10 mL, IM in the neck. Given by J. Ruiz. Milk withhold 96 hours, until 3/18 at 6:30 AM. Meat withdrawal 28 days, until 4/11. Leg band on.',
+          review: 'Look for every part of a treatment record, and end dates worked out rather than just the number of days.',
+          after: 'That entry would satisfy a vet, a milk inspector and a buyer. That is the standard.',
+        },
+      },
+      {
+        check: {
+          ask: 'Why write the date the withdrawal ENDS, not just “28 days”?',
+          replies: [
+            'It looks neater',
+            'Anyone reading it later sees at once whether the animal is clear',
+            'The law forbids writing numbers',
+            'Days are counted differently on each farm',
+          ],
+          right: 1,
+          why: 'A night worker or a cattle buyer should not have to do arithmetic. A clear end date prevents the commonest slip.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: explain to a new milker why the treatment board matters and what he must do with a banded cow.',
+          look: ['residue', 'tank', 'withhold', 'band'],
+          model: 'A banded cow has had a drug, and her milk can carry a residue until the withholding time ends. Check the board before milking, milk her last into the separate bucket, and never put her milk in the tank before the date on the board.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'To sum up: vet first, label always, mark the animal, count the withdrawal to a date and time, and write it so anyone can read it.' },
+    ],
+    recap: [
+      'In the U.S., a VCPR comes first; medically important antibiotics need a prescription, and in feed a VFD.',
+      'Any off-label use needs the vet’s written order and a withdrawal time from the vet.',
+      'Mark treated animals and milk them last into a separate bucket. Count withholding to an exact date and time.',
+      'A record holds date, animal, problem, drug and lot, prescriber, dose, route, who gave it, and withdrawal end dates.',
+    ],
+    words: [
+      { term: 'VCPR', means: 'veterinarian-client-patient relationship: a vet who knows the farm well enough to prescribe' },
+      { term: 'VFD', means: 'Veterinary Feed Directive: the vet’s order needed to feed certain antibiotics' },
+      { term: 'residue', means: 'a drug left in milk or meat above the legal limit' },
+      { term: 'extra-label use', means: 'using a drug in a way its label does not say; legal only on a vet’s order' },
+      { term: 'milk withholding time', means: 'the hours after a drug when milk must be kept out of the tank' },
+    ],
+    homework: {
+      deed: 'Build a treatment log template in a spreadsheet',
+      how: '1. In Google Sheets or Excel, make columns for date and time, animal ID, problem, temperature, drug, lot, prescribed by, dose, route and site, given by, milk OK date, and meat OK date. 2. Add a formula that works out the meat OK date from the treatment date and a withdrawal in days (date + days). 3. Fill in two made-up entries to test it. Save the file as your proof.',
+      link: 'https://www.fda.gov/animal-veterinary/development-approval-process/veterinary-feed-directive-vfd',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'ansc301-10',
+    title: 'On the job: calling the vet',
+    minutes: 13,
+    goals: [
+      'Know which problems are emergencies and which can wait',
+      'Give a vet a clear report in under a minute',
+      'Have the animal, the facts and the place ready when the vet arrives',
+    ],
+    steps: [
+      {
+        say: 'The case today: six in the morning, a dairy cow that calved last night is down and cannot get up. You are the one who finds her. What now?',
+        board: {
+          title: 'ANSC 301 · Lesson 10: Calling the vet',
+          lines: [
+            'What cannot wait',
+            'The report, in order',
+            'The worked case: a down fresh cow',
+            'Ready for the vet',
+          ],
+        },
+      },
+      { say: 'Farm workers do not diagnose or treat on their own judgment. Your job is to notice, report well, and do what the vet and the farm’s protocol say.' },
+      {
+        say: 'Some problems cannot wait for office hours. Call the vet at once for any of these.',
+        board: {
+          title: 'Call now',
+          lines: [
+            'Down and cannot rise, or a cow down soon after calving',
+            'Calving: about 30 minutes of hard straining, no progress',
+            'Bloat: left side swollen high, distress',
+            'Heavy bleeding, choking, or trouble breathing',
+            'Sudden deaths, or several sick at once',
+          ],
+        },
+      },
+      { say: 'Several sudden deaths matter twice. They may be a poison or a fast disease, and a few such diseases must be reported to the state veterinarian.' },
+      {
+        check: {
+          ask: 'Which of these can usually wait for a routine call later today?',
+          replies: [
+            'A heifer straining hard for 40 minutes with no calf showing',
+            'A steer with a swollen left side, kicking at his belly',
+            'A cow off her feed a little, bright, normal temperature',
+            'Three ewes found dead overnight',
+          ],
+          right: 2,
+          why: 'A bright cow with a normal temperature can be watched and reported in a routine call. Calving trouble, bloat and sudden deaths cannot wait.',
+        },
+      },
+      { say: 'Before you call, take thirty seconds to gather facts. A vet on the phone decides how fast to come, and what to bring, from what you say.' },
+      {
+        say: 'Give the report in the same order every time. Vets hear dozens of calls. A clear order lets them decide fast.',
+        board: {
+          title: 'The report, in order',
+          lines: [
+            '1. Who you are, which farm, a callback number',
+            '2. The animal: species, age, sex, stage (fresh, pregnant)',
+            '3. The problem and when it started',
+            '4. Vitals and what you see',
+            '5. What has been done, and what you need',
+          ],
+        },
+      },
+      { say: 'Take her pulse while you wait for a callback. Count 10 seconds and multiply by six if she is restless and you cannot hold the count longer.' },
+      {
+        solve: {
+          title: 'A quick pulse',
+          prompt: 'You count 14 beats in 10 seconds at the down cow’s tail. What is her pulse per minute, and remember adult cattle run about 40 to 80?',
+          answer: 84,
+          unit: 'beats a minute',
+          hints: [
+            'A minute has six 10-second spans.',
+            '14 × 6 = ?',
+          ],
+          solution: '14 × 6 = 84 beats a minute, a little above the normal 40 to 80. Put it in the report with her temperature.',
+        },
+      },
+      { say: 'Now the case. She calved last night. She lies on her chest with her head turned into her flank.' },
+      { say: 'Her ears are cold. Her temperature is 100.0°F, a little low for a cow.' },
+      { say: 'A cow down within a day or two of calving, cold ears, a low temperature: the classic picture of milk fever, low blood calcium. It is an emergency.' },
+      { say: 'The vet, or a worker the vet has trained under the farm’s protocol, gives calcium.' },
+      { say: 'Never pour a drench into a cow that cannot swallow well. It can go down into her lungs.' },
+      {
+        code: {
+          title: 'The call, written',
+          kind: 'write',
+          prompt: 'Write what you would say to the vet, as a text or a phone script, about the down cow. Use the report order: who, the animal, the problem and when, what you see and her vitals, and what you need.',
+          starter: 'Hi, a cow is down, please come.',
+          tests: [
+            { name: 'Says who you are or which farm', uses: 'farm|this is|I am|I’m|I\'m', flags: 'i' },
+            { name: 'Describes the animal: fresh, calved, age or number', uses: 'calved|fresh|cow\\s*#?\\d+|years? old', flags: 'i' },
+            { name: 'Says when it started', uses: 'last night|this morning|since|hours?|at \\d', flags: 'i' },
+            { name: 'Gives a vital sign with its number', uses: '\\d+(\\.\\d)?\\s*(°|degrees|F|beats|bpm)', flags: 'i' },
+            { name: 'Says what you need', uses: 'come|need|please|can you', flags: 'i' },
+            { name: 'Four to eight sentences', sentences: [4, 8] },
+          ],
+          hints: [
+            'Follow the board: who, the animal, the problem and when, vitals and signs, what you need.',
+            'Put her temperature and pulse in with their numbers: 100.0°F and 84 beats a minute.',
+          ],
+          solution: 'This is Sam at Hill Farm, callback 555-0142. Cow 231, a five-year-old Holstein, calved last night around 10 PM. I found her down at 6 this morning, on her chest with her head in her flank, and she cannot rise. Her ears are cold, her temperature is 100.0°F and her pulse is 84. We have not given anything. Can you come now, or tell us what to do until you get here?',
+          review: 'Look for the report order, real numbers for the vitals, the time it started, and a clear request.',
+          after: 'A vet can act on that in ten seconds. That is what a good report is for.',
+        },
+      },
+      {
+        say: 'While the vet drives, get ready. Keep her calm and propped on her chest, out of the sun or cold, with water near. Clear a path for the truck.',
+        board: {
+          title: 'Ready for the vet',
+          lines: [
+            'Keep her on her chest, calm and sheltered',
+            'Water close; keep other cows away',
+            'Clear a path; warm water and a light ready',
+            'Her records at hand: calving date, treatments',
+            'Write down what the vet does and says',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'The down cow rolls onto her side and starts to bloat. What should you do while you wait?',
+          replies: [
+            'Leave her; the vet is coming',
+            'Help her back onto her chest and prop her there, safely',
+            'Drench her with water',
+            'Walk her round the yard',
+          ],
+          right: 1,
+          why: 'A cow flat on her side cannot belch gas and may bloat or inhale fluid. Rolling her onto her chest and propping her, with help and keeping clear of her legs, can save her.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why does the order of a phone report matter so much to the vet?',
+          look: ['order', 'decide', 'vitals', 'quickly'],
+          model: 'The vet must decide from my words how urgent it is and what to bring. Giving who and where, the animal, the problem and when, then the vitals, lets the vet decide quickly and not miss anything.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'To sum up: know what cannot wait, gather the facts in thirty seconds, report in order with numbers, and have everything ready.' },
+    ],
+    recap: [
+      'Call at once for a down animal, calving with no progress, bloat, heavy bleeding, breathing trouble or sudden deaths.',
+      'Report in order: who and where, the animal, the problem and when, vitals and signs, what was done, what you need.',
+      'A cow down soon after calving with cold ears and a low temperature may have milk fever: an emergency.',
+      'Keep the animal on her chest, calm and sheltered, and have her records and a clear path ready.',
+    ],
+    words: [
+      { term: 'fresh cow', means: 'a dairy cow that has just calved and begun her milking' },
+      { term: 'milk fever', means: 'low blood calcium around calving, which can leave a cow down and cold' },
+      { term: 'bloat', means: 'gas trapped in the rumen, swelling the left side; can kill fast' },
+      { term: 'signalment', means: 'the basic facts of an animal: species, breed, age, sex and stage' },
+      { term: 'protocol', means: 'a written plan from the vet saying what workers do for a given problem' },
+    ],
+    homework: {
+      deed: 'Make a vet-call card for an animal you know',
+      how: '1. Pick an animal you live with or care for, with the owner’s say-so. 2. On one card or phone note, write the vet’s number and the nearest emergency clinic’s, the animal’s age, weight and normal resting breaths, and the five-part report order. 3. Look up and write the “call now” signs for that species from a vet or extension page. 4. Keep it by the door or in your phone; a photo of it is your proof.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'ansc301-11',
+    title: 'On the job: biosecurity in an outbreak season',
+    minutes: 14,
+    goals: [
+      'Apply a line of separation and an enhanced biosecurity plan',
+      'Protect yourself from diseases animals give to people',
+      'Audit a farm’s biosecurity and report the score and fixes',
+    ],
+    steps: [
+      {
+        say: 'Lesson 3 covered biosecurity in calm times. Today the case is a bad season: bird flu has been found on farms in your county.',
+        board: {
+          title: 'ANSC 301 · Lesson 11: An outbreak season',
+          lines: [
+            'The case: H5N1 bird flu nearby',
+            'The line of separation',
+            'Protecting the people',
+            'Auditing a farm and reporting it',
+          ],
+        },
+      },
+      { say: 'This is real. Highly pathogenic H5N1 has killed millions of U.S. poultry since 2022, and in March 2024 it was first found in dairy cattle.' },
+      { say: 'In cows it spreads mostly through milk and milking equipment, and with cattle moved between herds. Federal and state rules on testing followed.' },
+      {
+        say: 'Industry and USDA plans, such as the Secure Poultry Supply and Secure Milk Supply plans, ask each farm for an enhanced biosecurity plan.',
+        board: {
+          title: 'An enhanced biosecurity plan',
+          lines: [
+            'A map with a line of separation around the animals',
+            'One controlled way in, with a log of who crosses',
+            'Change boots and clothes at the line',
+            'Feed, milk and dead-animal trucks stay outside it',
+            'Wild birds and rodents kept out; water and feed covered',
+          ],
+        },
+      },
+      { say: 'The line of separation is a real line, often marked on the ground, around where the animals live. Nothing crosses it without being cleaned or changed.' },
+      {
+        lab: {
+          title: 'Drawing the line on the farm model',
+          at: 0,
+          intro: 'Come to the demonstration table. Dessa has set the farm model for an outbreak season. You will draw the line and route the trucks.',
+          steps: [
+            {
+              do: 'Draw the line of separation',
+              see: 'You run a string around the barns and pens, with one gap by the changing room. Dessa marks it “danger zone in, clean boots only.”',
+            },
+            {
+              do: 'Route the milk truck',
+              ask: 'The milk truck visits many farms each day. Where should it load?',
+              replies: ['At the parlor door, inside the line', 'At a pad on the line, with the hose passed out to it', 'Anywhere it can turn'],
+              right: 1,
+              why: 'The truck stays outside, at a pickup point on the edge. Only the hose crosses, and the driver never walks into the animal area.',
+            },
+            {
+              do: 'Place the dead-animal pickup',
+              ask: 'Where should the rendering truck collect dead animals?',
+              replies: ['At the farm’s edge, far from the barns', 'Beside the calf pens', 'Inside the main barn'],
+              right: 0,
+              why: 'Rendering trucks visit farms with sick animals. Carcasses are moved to a spot at the edge so the truck never comes near the herd.',
+            },
+            {
+              do: 'Check the water troughs',
+              see: 'One trough sits in the open by a pond where ducks land. Dessa moves the token under cover. Wild birds carry the flu, and their droppings in water bring it in.',
+            },
+          ],
+          record: 'In your own words: list what crosses the line on this farm, and how each one is made safe.',
+          after: 'In a bad season, the line is the whole plan. Everything else is a way of guarding it.',
+        },
+      },
+      { say: 'Now the people. Some animal diseases infect humans; they are called zoonoses. A farm worker meets more of them than almost anyone.' },
+      {
+        say: 'Know the common ones and how they reach you.',
+        board: {
+          title: 'Zoonoses on the farm',
+          lines: [
+            'Ringworm: a skin fungus, from calves’ coats',
+            'Salmonella, E. coli, Cryptosporidium: from manure',
+            'Orf: sores from sheep and goats’ mouths',
+            'H5N1 flu: from sick birds and raw milk of sick cows',
+            'Pregnant? Stay away from lambing and kidding',
+          ],
+        },
+      },
+      { say: 'Lambing and kidding are a special risk in pregnancy. Germs that make ewes abort, like Chlamydia and Toxoplasma, can harm a human pregnancy too.' },
+      { say: 'The defenses are plain: wash your hands, glove up for births and sick animals, cover cuts, never drink raw milk. Pasteurizing kills the flu virus.' },
+      { say: 'Where H5N1 is near, health agencies advise eye protection, gloves and a fitted respirator around sick animals or raw milk. Follow your state’s advice.' },
+      {
+        check: {
+          ask: 'A worker in the calf barn gets a round, scaly, itchy patch on her arm. What is the likely cause, and what should she do?',
+          replies: [
+            'Ringworm from the calves; see her doctor and wear sleeves and gloves',
+            'Nothing animal-related; ignore it',
+            'Milk fever; drink more milk',
+            'Bloat; she should rest',
+          ],
+          right: 0,
+          why: 'Ringworm is a fungus calves often carry, and it spreads easily to people. A doctor can treat it, and gloves and sleeves keep it from coming back.',
+        },
+      },
+      {
+        say: 'Last, the audit. Farms check their own biosecurity against a checklist, score it, and fix the misses. Your job is often to run it and write it up.',
+        board: {
+          title: 'The biosecurity audit',
+          lines: [
+            'Walk the farm with the checklist, item by item',
+            'Score = items met ÷ all items × 100',
+            'List the misses, riskiest first',
+            'Each fix gets a person and a date',
+            'Report the score and the top fix in the first two lines',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The audit score',
+          prompt: 'A biosecurity checklist has 40 items. The farm meets 34 of them. What is its score as a percent?',
+          answer: 85,
+          unit: '%',
+          hints: [
+            'Score = items met ÷ all items × 100.',
+            '34 ÷ 40 = 0.85.',
+          ],
+          solution: '34 ÷ 40 = 0.85, which is 85%. The six misses become the fix list, the riskiest first, each with a person and a date.',
+          after: 'The number is for tracking. The fix list is what protects the herd.',
+        },
+      },
+      {
+        check: {
+          ask: 'Of the six misses, which should be fixed first in a bird flu season?',
+          replies: [
+            'The office has no visitor coffee',
+            'The feed truck drives right up to the barns',
+            'A sign is faded',
+            'The barn needs painting',
+          ],
+          right: 1,
+          why: 'A truck that visits many farms, inside the line, is a direct door for disease. Fix the risk to the animals first; tidy-ups come last.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: write the two sentences you would open your audit report with, giving the score and the most urgent fix.',
+          look: ['score', 'percent', 'fix', 'risk'],
+          model: 'The farm met 34 of 40 biosecurity items, a score of 85%. The most urgent fix is to stop the feed truck at the line of separation, because it visits many farms and comes right up to the barns.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'To sum up: guard one line, keep trucks and birds outside it, protect the people as well as the animals, and audit, score and fix.' },
+    ],
+    recap: [
+      'H5N1 bird flu has hit U.S. poultry since 2022 and dairy cattle since 2024; enhanced biosecurity plans are the answer.',
+      'A line of separation surrounds the animals. Boots and clothes change there; trucks load from outside it.',
+      'Zoonoses such as ringworm, Salmonella and orf reach people. Wash, glove up, never drink raw milk, and avoid lambing if pregnant.',
+      'Audit with a checklist, score it as a percent, and fix the riskiest misses first, each with a name and a date.',
+    ],
+    words: [
+      { term: 'line of separation', means: 'a marked boundary around the animal area that nothing crosses without cleaning or changing' },
+      { term: 'enhanced biosecurity plan', means: 'a farm’s written plan for keeping out a specific dangerous disease' },
+      { term: 'zoonosis', means: 'a disease that passes between animals and people' },
+      { term: 'H5N1', means: 'a highly pathogenic avian influenza virus, found in U.S. poultry and, since 2024, dairy cattle' },
+      { term: 'pasteurization', means: 'heating milk to kill germs, including the flu virus' },
+      { term: 'rendering', means: 'the collection and processing of dead animals' },
+    ],
+    homework: {
+      deed: 'Run a biosecurity audit and write the top three fixes',
+      how: '1. Download a free biosecurity self-assessment checklist from your state extension service or the Secure Milk Supply or Secure Poultry Supply site. 2. Use it on a farm you may visit with the owner’s permission, a 4-H barn, or a farm model you draw. 3. Score it as a percent. 4. Write the three riskiest misses, each with its fix. Stay outside any animal area you are not invited into. Save the sheet as your proof.',
+      link: 'https://securemilksupply.org',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'ansc301-12',
+    title: 'On the job: welfare audits and hard decisions',
+    minutes: 14,
+    goals: [
+      'Prepare a farm for a welfare audit and read its findings',
+      'Explain why a farm needs a timely euthanasia plan',
+      'Know how to speak up when you see an animal abused',
+    ],
+    steps: [
+      {
+        say: 'The last case of this unit: a dairy has a welfare evaluation next month, and the manager wants you to help get ready and fix what it finds.',
+        board: {
+          title: 'ANSC 301 · Lesson 12: Welfare on the job',
+          lines: [
+            'Welfare programs and audits',
+            'What evaluators measure',
+            'Timely euthanasia',
+            'Speaking up',
+          ],
+        },
+      },
+      { say: 'Most milk and meat buyers in the U.S. now require a welfare program on the farms they buy from. Audits are how buyers know it is followed.' },
+      {
+        say: 'The big programs you will meet: FARM for dairy, the Common Swine Industry Audit for pork, BQA for beef, and labels like Certified Humane.',
+        board: {
+          title: 'Programs you will meet',
+          lines: [
+            'National Dairy FARM Program: Animal Care',
+            'Common Swine Industry Audit (pork)',
+            'Beef Quality Assurance (beef)',
+            'Third-party labels: Certified Humane, Global Animal Partnership',
+            'Auditors may be certified by PAACO',
+          ],
+        },
+      },
+      { say: 'Unit 1 taught the three kinds of measure. Audits use all three: records and training, the barn and its resources, and the animals themselves.' },
+      {
+        say: 'An evaluator walks the barn and scores a sample of cows. The animal measures carry the most weight.',
+        board: {
+          title: 'What a dairy evaluator scores',
+          lines: [
+            'Body condition: the share too thin',
+            'Lameness: the share scoring lame',
+            'Hock and knee lesions: hair loss, swelling',
+            'Hygiene: how dirty legs and udders are',
+            'Handling, written protocols, staff training',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Hock lesions in the sample',
+          prompt: 'The evaluator scores a sample of 120 cows and finds 18 with swollen or raw hocks. What percent of the sample has hock lesions?',
+          answer: 15,
+          unit: '%',
+          hints: [
+            'Divide the cows with lesions by all cows scored.',
+            '18 ÷ 120 = 0.15.',
+          ],
+          solution: '18 ÷ 120 = 0.15, or 15%. If the program’s target is lower, the farm gets a corrective action: a plan to bring the number down by a date.',
+        },
+      },
+      { say: 'Hock lesions usually come from hard or wet stalls, too little bedding, or stalls the wrong size. The fix is in the barn, not in the cow.' },
+      {
+        check: {
+          ask: 'The day before the audit, a worker suggests moving the lame cows to a back barn so the evaluator will not see them. What do you say?',
+          replies: [
+            'Good idea; it raises the score',
+            'No: hiding animals is dishonest, and the farm needs the real numbers to fix them',
+            'Only if the lame cows are dry cows',
+            'Move half of them',
+          ],
+          right: 1,
+          why: 'An audit only helps if it is honest. Hiding animals can lose the farm its buyer and leaves the cows lame. Show the real herd, then fix it.',
+        },
+      },
+      { say: 'Some findings are not points but lines that cannot be crossed. Willful abuse, like beating, dragging a conscious animal, or poking eyes, is one.' },
+      { say: 'In FARM such a finding triggers a mandatory corrective action plan right away, and buyers may stop taking milk until it is fixed.' },
+      {
+        say: 'Now a hard part of the job: euthanasia, ending an animal’s life humanely when it cannot recover or is suffering. Delay is itself a welfare failure.',
+        board: {
+          title: 'A timely euthanasia plan',
+          lines: [
+            'Written criteria: when an animal will not recover',
+            'Who decides, and who is trained to do it',
+            'Approved methods, from the AVMA guidelines',
+            'Confirm death; record it; plan the carcass',
+          ],
+        },
+      },
+      { say: 'In the U.S., cattle that cannot walk may not be slaughtered for food. So a down cow that will not recover needs a decision on the farm, not a trip.' },
+      { say: 'Only people trained by the vet carry out euthanasia, by methods in the American Veterinary Medical Association’s guidelines. It is never improvised.' },
+      {
+        say: 'And if you ever see an animal abused, speak up. Most programs require every worker to sign that they will report it.',
+        board: {
+          title: 'If you see abuse',
+          lines: [
+            'Stop it if you safely can',
+            'Report it at once to your supervisor or the owner',
+            'Write down what, when, where and who',
+            'If nothing changes: the buyer’s hotline or local authorities',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Why does a farm need a written euthanasia plan rather than deciding case by case?',
+          replies: [
+            'To save money on feed',
+            'So suffering animals are not left waiting while people hesitate',
+            'Because vets refuse to come out',
+            'It is only for show',
+          ],
+          right: 1,
+          why: 'Hard decisions get put off. Written criteria and trained people mean an animal that cannot recover is not left to suffer for days.',
+        },
+      },
+      {
+        code: {
+          title: 'A corrective action plan',
+          kind: 'write',
+          prompt: 'Write a short corrective action plan to the farm manager about the hock lesions (15% of 120 cows). Say the finding, the likely cause, two fixes, who will do them, and when you will rescore.',
+          starter: 'Some cows have sore legs. We should do something.',
+          tests: [
+            { name: 'Gives the finding with its number', uses: '15\\s*%|18 of 120|18 cows', flags: 'i' },
+            { name: 'Names a likely cause', uses: 'bedding|stall|wet|hard|mat', flags: 'i' },
+            { name: 'Says who will do it', uses: 'will|responsible|assigned', flags: 'i' },
+            { name: 'Says when you will check again', uses: 'rescore|re-score|again|by \\w+|weeks?|days?|month', flags: 'i' },
+            { name: 'Four to eight sentences', sentences: [4, 8] },
+            { name: 'Clear but short (50 to 160 words)', words: [50, 160] },
+          ],
+          hints: [
+            'Lead with the finding and its number, then the cause, then the fixes.',
+            'Give each fix a person and a date, and end with when you will score the hocks again.',
+          ],
+          solution: 'The evaluation found hock lesions on 18 of 120 cows scored, or 15%. The likely cause is thin, wet bedding in the stalls of pens 2 and 3. First, we will add bedding to a depth of at least four inches and top it up daily; Luis will be responsible, starting Monday. Second, Maria will measure the stalls in both pens this week and report any that are too short. I will rescore the same pens in eight weeks and report the new share to you.',
+          review: 'Look for the finding with its number, a cause tied to the barn, fixes with a person and a date, and a rescore.',
+          after: 'That is a plan an auditor can verify. It names the problem, the fix, the person and the date.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write what you would do, step by step, if you saw a coworker kick a down cow, and who you would tell.',
+          example: 'Tell him to stop if it is safe. Report to the manager right away. Write down the time, place and what happened. If nothing changes, call the buyer’s hotline.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'To sum up: audits use the animals’ own measures, honesty makes them useful, timely euthanasia is part of welfare, and speaking up is part of the job.' },
+    ],
+    recap: [
+      'Buyers require welfare programs such as FARM, the Common Swine Industry Audit and BQA; audits check them.',
+      'Evaluators score animals: thin, lame, hock lesions, hygiene. A high share leads to a corrective action with a person and a date.',
+      'Hiding animals defeats the audit. Willful abuse is a line that triggers immediate action.',
+      'A written euthanasia plan prevents suffering by delay. Report abuse to a supervisor, and beyond if nothing changes.',
+    ],
+    words: [
+      { term: 'welfare audit', means: 'a check by a trained evaluator that a farm follows a welfare program' },
+      { term: 'corrective action plan', means: 'a written plan to fix an audit finding, with who does what and by when' },
+      { term: 'hock lesion', means: 'hair loss, a sore or swelling on the hock, usually from hard or wet stalls' },
+      { term: 'euthanasia', means: 'ending an animal’s life humanely, by an approved method' },
+      { term: 'non-ambulatory', means: 'unable to stand or walk' },
+      { term: 'willful abuse', means: 'deliberately harming an animal; a line no program allows' },
+    ],
+    homework: {
+      deed: 'Read a real welfare standard and summarize one measure',
+      how: '1. Open the free public standards of one program: the National Dairy FARM Program’s Animal Care reference manual, the Common Swine Industry Audit, or BQA’s guidelines. 2. Pick one animal-based measure it scores. 3. Write half a page: what is measured, how it is scored, what target is set, and what happens when a farm misses it. Save the page as your proof.',
+      link: 'https://nationaldairyfarm.com',
+    },
+  },
+
+  // ═════════════════════════════════════════════ Unit 4 · Your Project
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'ansc301-13',
+    title: 'Project: plan a health and welfare plan',
+    minutes: 13,
+    goals: [
+      'Choose real animals you may watch, with the owner’s permission',
+      'Write a project brief with clear limits',
+      'Set the measures and the schedule for the next two weeks',
+    ],
+    steps: [
+      {
+        say: 'For the last four lessons you build one real thing: a written health and welfare plan for animals you can actually see. It is yours to keep.',
+        board: {
+          title: 'ANSC 301 · Lesson 13: Plan the project',
+          lines: [
+            'The product: a health and welfare plan',
+            'Which animals, and whose',
+            'The brief and its limits',
+            'Measures and a two-week schedule',
+          ],
+        },
+      },
+      { say: 'The plan pulls the whole class together: the daily look, vital signs, body condition, prevention, biosecurity, welfare and the vet call.' },
+      {
+        say: 'First, the animals. Pick ones you can watch for a few minutes most days for two weeks. Smaller is fine; one dog counts.',
+        board: {
+          title: 'Good choices',
+          lines: [
+            'Your own pet, or the family’s',
+            'A backyard flock of hens',
+            'A 4-H or FFA project animal',
+            'A friend’s or neighbor’s animals, with permission',
+            'A school or teaching farm that welcomes you',
+          ],
+        },
+      },
+      { say: 'If they are not yours, ask the owner first and tell them what you will do: watch, count breaths, keep notes. Nothing more without their say-so.' },
+      {
+        say: 'Now the limits, and they matter. You are building a plan, not practicing veterinary medicine.',
+        board: {
+          title: 'The limits of the project',
+          lines: [
+            'Observe and record; do not diagnose or treat',
+            'Vaccines and drugs: questions for the vet, not your orders',
+            'Touch only as the owner allows; be safe around animals',
+            'A sick animal: tell the owner, who calls the vet',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'While watching a neighbor’s goats for your project, you see one with pale eyelids. What do you do?',
+          replies: [
+            'Deworm her from your own supply',
+            'Tell the owner what you saw, and let the owner call the vet',
+            'Say nothing; it is not your goat',
+            'Post a photo online and ask for a diagnosis',
+          ],
+          right: 1,
+          why: 'You noticed, which is the skill. Treating someone else’s animal is not yours to do. Tell the owner plainly, with what you saw and when.',
+        },
+      },
+      { say: 'Write down too who you will tell, and how, if you see something worrying. Usually that is the owner, by a text the same day.' },
+      { say: 'Next, the brief: one page that says what the plan is for. It keeps the project small enough to finish.' },
+      {
+        say: 'A brief has five parts. Write them in plain words; you will hand this to the owner.',
+        board: {
+          title: 'The project brief',
+          lines: [
+            'The animals: species, how many, ages, the owner',
+            'The goal: one sentence',
+            'What I will measure, and how often',
+            'What the plan will contain when finished',
+            'The limits: what I will not do',
+          ],
+        },
+      },
+      { say: 'Choose measures you can repeat without stressing the animal: a distance check, resting breaths counted from afar, appetite and manure.' },
+      { say: 'Add a condition score by eye, or by hand if the owner allows. Skip the thermometer unless the owner does it; it is not needed for a baseline.' },
+      {
+        check: {
+          ask: 'Which of these is the best measure for a two-week baseline on a friend’s dog?',
+          replies: [
+            'A blood test every day',
+            'Resting breaths counted from across the room each evening',
+            'A rectal temperature you take three times a day',
+            'Weighing him at the vet every morning',
+          ],
+          right: 1,
+          why: 'It is calm, free, repeatable and needs no handling. A good project measure can be taken the same way every day without upsetting the animal.',
+        },
+      },
+      { say: 'Two weeks of daily checks gives a baseline: what normal looks like for these animals. That is worth more than any single number.' },
+      {
+        solve: {
+          title: 'Your time budget',
+          prompt: 'You will check 6 hens for 2 minutes each, every day for 14 days. How many minutes is that in all?',
+          answer: 168,
+          unit: 'minutes',
+          hints: [
+            'One day: 6 hens × 2 minutes.',
+            '12 minutes a day × 14 days = ?',
+          ],
+          solution: '6 × 2 = 12 minutes a day. 12 × 14 = 168 minutes, under three hours over two weeks. Put it in your calendar now so it happens.',
+          after: 'A plan you have time for is a plan you will finish.',
+        },
+      },
+      {
+        code: {
+          title: 'Write your project brief',
+          kind: 'write',
+          prompt: 'Write the brief for your project, using the five parts: the animals and owner, the goal, what you will measure and how often, what the finished plan will contain, and your limits.',
+          starter: 'I will look at some animals.',
+          tests: [
+            { name: 'Names the animals and how many', uses: '\\b(one|two|three|four|five|six|\\d+)\\b.*\\b(dog|cat|hen|chicken|goat|sheep|cow|horse|pig|rabbit|animal)s?', flags: 'i' },
+            { name: 'States a goal', uses: 'goal|aim|purpose', flags: 'i' },
+            { name: 'Says how often you will check', uses: 'daily|every day|each day|times a week|twice', flags: 'i' },
+            { name: 'Names a measure', uses: 'breath|condition|appetite|manure|weight|temperature|lame', flags: 'i' },
+            { name: 'States a limit', uses: 'not|won’t|will not|only', flags: 'i' },
+            { name: 'A full brief (60 to 200 words)', words: [60, 200] },
+          ],
+          hints: [
+            'Go part by part down the board: animals and owner, goal, measures, contents, limits.',
+            'Be specific: “six laying hens owned by my aunt,” “daily for 14 days,” “resting breaths counted from the fence.”',
+          ],
+          solution: 'Animals: six laying hens, about two years old, owned by my aunt, in her backyard coop. Goal: write a health and welfare plan she can use every day. Measures: each day for 14 days I will watch from the fence for two minutes, then note each hen’s activity, appetite, droppings, comb color and resting breaths, and score condition by eye once a week. The finished plan will hold a daily check sheet, a baseline, a prevention calendar to confirm with her vet, biosecurity rules and an emergency card. Limits: I will only observe and record. I will not treat or medicate any hen, and anything worrying goes to my aunt.',
+          review: 'Look for real animals and an owner, a one-sentence goal, repeatable measures with a schedule, the plan’s contents, and clear limits.',
+          after: 'That brief is your contract with yourself and the owner. Next lesson, you start the checks.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why does the project stop at observing and planning, and leave treatment to the owner and the vet?',
+          look: ['vet', 'owner', 'license', 'safe'],
+          model: 'Diagnosing and treating animals is the vet’s licensed work, and the animals belong to the owner. My job is to notice early and record well, so the owner and the vet can decide. That keeps the animals and me safe.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'For next time: get the owner’s yes, finish the brief, set up your check sheet, and do your first daily check.' },
+    ],
+    recap: [
+      'The project is a written health and welfare plan for real animals you can watch for two weeks.',
+      'Get the owner’s permission. Observe and record only; vaccines and drugs are questions for the vet.',
+      'The brief has five parts: animals and owner, goal, measures and schedule, the plan’s contents, and limits.',
+      'Choose calm, repeatable measures, and budget the time before you start.',
+    ],
+    words: [
+      { term: 'project brief', means: 'a one-page statement of what a project will do, for whom, and within what limits' },
+      { term: 'baseline', means: 'what normal looks like for these animals, measured before anything changes' },
+      { term: 'scope', means: 'what a project includes and what it leaves out' },
+      { term: 'health plan', means: 'a written plan for keeping animals well: checks, prevention, biosecurity and emergencies' },
+    ],
+    homework: {
+      deed: 'Get permission and write your project brief',
+      how: '1. Choose your animals and, if they are not yours, ask the owner for permission, telling them you will only watch and record. 2. Write the five-part brief from this lesson. 3. Make a check sheet with a row for each day and columns for your measures. 4. Do your first two-minute check and fill in day 1. Keep the brief and the sheet as your proof.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'ansc301-14',
+    title: 'Project: take the baseline and draft the plan',
+    minutes: 14,
+    goals: [
+      'Run a daily check the same way every day',
+      'Turn a week of notes into a baseline',
+      'Draft the five sections of the plan',
+    ],
+    steps: [
+      {
+        say: 'Last time you planned. Now you do the work: the daily check, the baseline, and a first draft of the plan itself.',
+        board: {
+          title: 'ANSC 301 · Lesson 14: Do the work',
+          lines: [
+            'The daily check, the same way each day',
+            'From notes to a baseline',
+            'Drafting the five sections',
+          ],
+        },
+      },
+      { say: 'Consistency is the whole trick. Same time of day, same place to stand, same order. Then a change in the animal is not a change in you.' },
+      {
+        say: 'A daily check takes two minutes an animal. Look first, then count, then write.',
+        board: {
+          title: 'The daily check',
+          lines: [
+            '1. From a distance: alert? moving normally? with the group?',
+            '2. Eating and drinking; droppings or manure',
+            '3. Resting breaths: count 30 seconds, double it',
+            '4. Anything new: limp, cough, discharge, wound',
+            '5. Write it: date, time, each animal, each measure',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Dessa’s daily sheet',
+          at: 1,
+          intro: 'Come to the stalls. Dessa will run her morning sheet on the two ewes and the calf. You fill in the sheet as she calls it out.',
+          steps: [
+            {
+              do: 'Stand at the gate for a minute',
+              see: 'All three are up. Both ewes eat. The calf drinks from her bucket. Dessa calls: “All bright, all eating.” You tick three boxes.',
+            },
+            {
+              do: 'Count the calf’s resting breaths',
+              ask: 'The calf lies down, and you count 17 breaths in 30 seconds. What do you write?',
+              replies: ['17 a minute', '34 a minute', '8.5 a minute'],
+              right: 1,
+              why: '17 × 2 = 34 a minute. A young calf breathes faster than a cow, so the number means most against her own earlier days.',
+            },
+            {
+              do: 'Look at the manure',
+              see: 'The calf’s manure is firm and yellow-brown, much better than in lesson 5. Dessa writes “firm” and draws a small arrow up: improving.',
+            },
+            {
+              do: 'Note anything new',
+              see: 'One ewe has a small scratch on her ear from the feeder. Dessa notes it with the time, and adds “check feeder edge” to the fix list.',
+            },
+          ],
+          record: 'In your own words: why does Dessa stand at the gate before writing anything down?',
+          after: 'Three animals, four minutes, a full row on the sheet. That is what you will do every day for your project.',
+        },
+      },
+      { say: 'After a week, add the numbers up. The average of your resting counts is that animal’s baseline. Note the highest and lowest too.' },
+      {
+        solve: {
+          title: 'A week’s baseline',
+          prompt: 'Your dog’s resting breaths on five days were 22, 26, 24, 20 and 28 breaths a minute. What is the average?',
+          answer: 24,
+          unit: 'breaths a minute',
+          hints: [
+            'Add the five counts.',
+            '22 + 26 + 24 + 20 + 28 = 120. Divide by 5.',
+          ],
+          solution: 'The total is 120. 120 ÷ 5 = 24 breaths a minute, ranging from 20 to 28. A resting count well above that range on a calm day is worth telling the owner.',
+          after: 'Vets often ask owners for exactly this kind of number. You now have one.',
+        },
+      },
+      {
+        check: {
+          ask: 'One day the count was taken just after the dog chased a ball, and reads 60. What do you do with it?',
+          replies: [
+            'Average it in like the others',
+            'Mark it “after play,” leave it out of the resting baseline, and recount at rest',
+            'Panic and call the vet',
+            'Delete the whole week',
+          ],
+          right: 1,
+          why: 'A resting baseline needs resting counts. Keep the note, since it is honest, but do not mix it into the average.',
+        },
+      },
+      { say: 'Now draft the plan. It has five sections. Write each one short; you will improve it next lesson.' },
+      {
+        say: 'Here are the sections, and what goes in each.',
+        board: {
+          title: 'The plan’s five sections',
+          lines: [
+            '1. Daily check: your sheet and the baseline',
+            '2. Prevention: vaccines, parasites, feet, teeth — for the vet',
+            '3. Biosecurity: new animals, visitors, hands, feed and water',
+            '4. Welfare: two animal-based measures, checked monthly',
+            '5. Emergencies: call-now signs and the vet card',
+          ],
+        },
+      },
+      { say: 'Section 2 is written as questions for the vet: “Which vaccines does she need, and when?” “Should we do an egg count?”' },
+      { say: 'The owner takes those questions to the next visit, and the vet’s answers go into the plan.' },
+      { say: 'Section 3 uses lesson 3 and lesson 11, made small. For hens: new birds kept apart for 30 days, coop boots, feed covered from wild birds.' },
+      { say: 'Section 4 uses lesson 4. Pick two measures you can repeat, like a condition score and a lameness or feather check, and how often.' },
+      {
+        say: 'Section 5 is your vet-call card from lesson 10, with this animal’s own baseline written on it.',
+        board: {
+          title: 'The emergency card',
+          lines: [
+            'Vet’s number and the nearest emergency clinic',
+            'The animal: species, age, weight',
+            'Its baseline: resting breaths, usual appetite',
+            'The call-now signs for its species',
+            'The five-part report order',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which line belongs in the plan’s prevention section?',
+          replies: [
+            'Give the hens an antibiotic every month',
+            'Ask the vet which vaccines and parasite checks these hens need, and when',
+            'Vaccinate the dog myself next week',
+            'Skip prevention; wait for illness',
+          ],
+          right: 1,
+          why: 'Prevention is planned with the vet. Written as questions, it is safe, legal and useful: the owner brings them to the next visit.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write one line for each of the plan’s five sections for your own animals: what goes in each.',
+          example: 'Daily: 2-minute check, resting breaths, baseline 24. Prevention: ask vet re vaccines, egg count. Biosecurity: new hens apart 30 days. Welfare: monthly feather score. Emergency: card on the coop door.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'For next time: keep the daily checks going, work out your baseline, and write a rough draft of all five sections.' },
+    ],
+    recap: [
+      'Check at the same time, from the same place, in the same order: look, count, write.',
+      'A week of resting counts gives a baseline: the average, and the highest and lowest. Leave non-resting counts out.',
+      'The plan has five sections: daily check, prevention, biosecurity, welfare and emergencies.',
+      'Prevention is written as questions for the vet, never as your own orders for drugs or vaccines.',
+    ],
+    words: [
+      { term: 'daily check sheet', means: 'a table with a row for each day and a column for each measure' },
+      { term: 'average', means: 'the total of the readings divided by how many there are' },
+      { term: 'range', means: 'the lowest and highest readings' },
+      { term: 'draft', means: 'a first version, written to be improved' },
+    ],
+    homework: {
+      deed: 'Log a week of daily checks and draft the five sections',
+      how: '1. Do your two-minute check on each animal every day this week, at the same time, and fill in your sheet. 2. Work out each animal’s average resting breaths and its range. 3. Write a rough draft of the five sections: daily check, prevention questions for the vet, biosecurity, welfare and emergencies. Observe only; tell the owner of anything worrying. Keep the sheet and the draft as your proof.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'ansc301-15',
+    title: 'Project: check the plan and improve it',
+    minutes: 13,
+    goals: [
+      'Read your two weeks of checks for trends and gaps',
+      'Score your plan against a checklist',
+      'Ask for a review and use what you hear',
+    ],
+    steps: [
+      {
+        say: 'You have a draft and nearly two weeks of checks. Today you test both, the way a herd manager tests a protocol before trusting it.',
+        board: {
+          title: 'ANSC 301 · Lesson 15: Check and improve',
+          lines: [
+            'Read the log: trends, outliers, gaps',
+            'Score the plan against a checklist',
+            'Ask a real person to review it',
+            'Revise and keep a change note',
+          ],
+        },
+      },
+      { say: 'Start with the log. Lay the days side by side and look for three things: a trend, an outlier, and a gap.' },
+      {
+        say: 'Each one tells you something different.',
+        board: {
+          title: 'Reading the log',
+          lines: [
+            'Trend: a number creeping one way day after day',
+            'Outlier: one reading far from the rest; find out why',
+            'Gap: days with no entry; why were they missed?',
+            'Compare with the species’ normal range too',
+          ],
+        },
+      },
+      { say: 'A slow trend is the most useful. Appetite falling a little each day, or resting breaths rising, is often the first sign of trouble. Tell the owner.' },
+      { say: 'Gaps are about you, not the animal. If you missed the weekend checks, the plan needs a time that works on weekends, or a second person.' },
+      {
+        check: {
+          ask: 'A hen’s log shows her eating less on each of the last four days, though she looks bright. What is the right step?',
+          replies: [
+            'Nothing until she looks sick',
+            'Tell the owner about the trend today, with the log',
+            'Give her a vitamin you bought',
+            'Remove her from the flock for good',
+          ],
+          right: 1,
+          why: 'A steady fall in appetite is an early sign, and the log is the evidence. The owner decides whether to call the vet. Your part is to notice and report.',
+        },
+      },
+      { say: 'Next, score the plan itself. A plan can look full and still miss something important. A checklist catches what you overlooked.' },
+      {
+        say: 'Use these ten items. Score one point for each the plan truly covers.',
+        board: {
+          title: 'The plan checklist (10 items)',
+          lines: [
+            'Daily check, baseline, normal range · who checks on weekends',
+            'Vet questions: vaccines, parasites · feet, teeth or beak',
+            'New animals apart 30 days · visitors and hand washing',
+            'Two welfare measures and how often',
+            'Call-now signs · vet and emergency numbers on the card',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Scoring your own plan',
+          prompt: 'Your plan covers 7 of the 10 checklist items. What is its score as a percent?',
+          answer: 70,
+          unit: '%',
+          hints: [
+            'Items covered ÷ all items × 100.',
+            '7 ÷ 10 = 0.7.',
+          ],
+          solution: '7 ÷ 10 = 0.70, or 70%. The three missing items are your revision list for this week. Aim for all ten before you hand the plan over.',
+          after: 'Scoring yourself honestly is exactly what the auditors in lesson 12 do. Now you have done it to your own work.',
+        },
+      },
+      { say: 'Then get a review from a real person. The owner first: is it clear? Could they use it on a busy morning? What would they change?' },
+      { say: 'If you can, show it to someone who knows animals: a vet tech, a 4-H leader, an extension agent or a farmer.' },
+      { say: 'Ask them for feedback on the plan, not a diagnosis of the animals. That keeps the request fair to them and to the owner.' },
+      {
+        say: 'Ask good review questions. Open ones get useful answers; “Is it good?” gets “Yes.”',
+        board: {
+          title: 'Questions that get real feedback',
+          lines: [
+            'What is missing that you would want?',
+            'Which part is hard to follow?',
+            'What would you do differently on your farm?',
+            'Is anything here unsafe or wrong?',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Ask for a review',
+          kind: 'write',
+          prompt: 'Write a short message to the owner or to someone who knows animals, asking them to review your plan. Say what it is, what you want them to look at, two open questions, and thank them.',
+          starter: 'Is my plan good?',
+          tests: [
+            { name: 'Says what the plan is', uses: 'health|welfare|plan', flags: 'i' },
+            { name: 'Asks at least two questions', count: '\\?', min: 2 },
+            { name: 'Asks open questions, not just yes or no', uses: '\\b(what|which|how)\\b', flags: 'i' },
+            { name: 'Thanks them', uses: 'thank', flags: 'i' },
+            { name: 'Four to eight sentences', sentences: [4, 8] },
+          ],
+          hints: [
+            'Start with what the plan is and who it is for, then ask your two questions.',
+            'Use the board: “What is missing that you would want?” and “Which part is hard to follow?”',
+          ],
+          solution: 'Hi Aunt Rose, I have finished a draft of the health and welfare plan for your hens. It has a daily check sheet, questions for your vet, biosecurity rules, two welfare checks and an emergency card. Could you read it this week? What is missing that you would want on a busy morning? Which part is hard to follow? Thank you for letting me watch the flock.',
+          review: 'Look for a clear description of the plan, open questions, a specific request, and thanks.',
+          after: 'A specific ask with open questions gets real answers. That is a skill you will use in every job.',
+        },
+      },
+      {
+        check: {
+          ask: 'The owner says the daily sheet has too many columns to use before work. What is the best response?',
+          replies: [
+            'Explain why every column is needed and keep it',
+            'Cut it to the measures that matter most and test it for a few days',
+            'Give up on the daily check',
+            'Ask a different owner',
+          ],
+          right: 1,
+          why: 'A plan is only useful if it is used. Keep the measures that catch trouble early, drop the rest, and try the shorter sheet before deciding.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: what did your log or your review show you, and what will you change in the plan because of it?',
+          look: ['log', 'review', 'change', 'because'],
+          model: 'The log showed I missed both weekend checks, and the owner said the sheet was too long. I will cut it to five columns and ask her son to do the weekend checks, then try it for a week.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'For next time: fix the misses, make the changes the review asked for, and keep a short change note of what you changed and why.' },
+    ],
+    recap: [
+      'Read the log for trends, outliers and gaps. A slow trend is often the first sign; report it to the owner.',
+      'Score the plan against a ten-item checklist, and make the missing items your revision list.',
+      'Ask the owner and someone who knows animals for a review, with open questions.',
+      'Revise, test the change, and keep a note of what changed and why.',
+    ],
+    words: [
+      { term: 'trend', means: 'a steady change in one direction over several readings' },
+      { term: 'outlier', means: 'a reading far from the rest, which needs a reason' },
+      { term: 'review', means: 'another person reading your work to find what to improve' },
+      { term: 'change note', means: 'a short record of what was changed in a document, and why' },
+    ],
+    homework: {
+      deed: 'Score your plan, get one review, and revise it',
+      how: '1. Read your daily log for trends, outliers and gaps, and write two sentences on what you found. 2. Score your plan on the ten-item checklist. 3. Send the review message to the owner or someone who knows animals, and write down their answers. 4. Revise the plan and write a three-line change note. Keep the score, the reply and the change note as your proof.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'ansc301-16',
+    title: 'Project: finish the plan, show it, and go on',
+    minutes: 12,
+    goals: [
+      'Finish the plan and hand it to the owner',
+      'Describe the project on a résumé and in an interview',
+      'Choose your next step in animal health',
+    ],
+    steps: [
+      {
+        say: 'This is the last lesson of the class. You finish the plan, hand it over, and learn to talk about it so it helps you get the next job or place.',
+        board: {
+          title: 'ANSC 301 · Lesson 16: Finish and show',
+          lines: [
+            'The final plan and its one-page summary',
+            'Handing it over',
+            'On a résumé and in an interview',
+            'What to learn next',
+          ],
+        },
+      },
+      { say: 'A finished plan is short enough to use. Put the daily sheet and the emergency card first. They are what the owner will reach for.' },
+      {
+        say: 'Add a one-page summary on top. Someone who reads only that page should know what the plan does.',
+        board: {
+          title: 'The one-page summary',
+          lines: [
+            'The animals and the owner',
+            'The baseline: what normal looks like for them',
+            'The five sections, a line each',
+            'What the review changed',
+            'Questions waiting for the vet',
+          ],
+        },
+      },
+      { say: 'How much of the daily check did you actually do? Be honest about it. A record kept 26 days of 28 is good work, and saying so builds trust.' },
+      {
+        solve: {
+          title: 'How complete was your log?',
+          prompt: 'Over 14 days you planned 2 checks a day and did 26. What percent of the planned checks did you complete? (One decimal place.)',
+          answer: 92.9,
+          tolerance: 0.1,
+          unit: '%',
+          hints: [
+            'Planned checks: 14 × 2 = 28.',
+            '26 ÷ 28 = 0.9286. Turn it into a percent.',
+          ],
+          solution: '14 × 2 = 28 planned. 26 ÷ 28 = 0.929, or 92.9%. Put that number in your summary; it shows the plan is based on real, steady work.',
+        },
+      },
+      { say: 'Hand the plan to the owner in person if you can. Walk through the daily check together once, and show where the emergency card lives.' },
+      { say: 'Offer to update it in six months, or when an animal is added. A plan that is never revisited slowly stops matching the animals.' },
+      {
+        say: 'Now put it to work for you. On a résumé, one line that says what you did, how, and the result, with a number if you have one.',
+        board: {
+          title: 'On a résumé',
+          lines: [
+            'Wrote a health and welfare plan for a flock of six hens',
+            'Logged 26 of 28 daily checks to set a baseline',
+            'Revised it from owner feedback; plan now in daily use',
+            'Verbs first: wrote, logged, measured, revised',
+          ],
+        },
+      },
+      { say: 'In an interview, tell it as a story: the situation, the task, what you did, and the result. Interviewers call that the STAR method.' },
+      {
+        check: {
+          ask: 'Which résumé line is strongest?',
+          replies: [
+            'Interested in animals and their health',
+            'Responsible and hard-working',
+            'Wrote a daily health check for 6 hens; logged 26 of 28 checks; adopted by the owner',
+            'Took ANSC 301',
+          ],
+          right: 2,
+          why: 'It says what you did, shows a number, and ends with a result. The others are claims anyone can make.',
+        },
+      },
+      {
+        say: 'And what next? Animal health has many doors, and this class is a step toward each of them.',
+        board: {
+          title: 'Next steps in animal health',
+          lines: [
+            'BQA certification: free or low-cost, online',
+            'Vet assistant work, or a vet tech degree and the VTNE exam',
+            'Pre-vet: the science classes for veterinary school',
+            'Herd technician, auditor or extension work',
+            '4-H, FFA and farm volunteering for hands-on hours',
+          ],
+        },
+      },
+      { say: 'In the U.S., a veterinary technician usually studies in an AVMA-accredited program and passes the Veterinary Technician National Exam, the VTNE.' },
+      { say: 'Veterinary school asks for strong science grades and many hours with animals and vets.' },
+      { say: 'A project like this one is good evidence of both interest and follow-through.' },
+      {
+        code: {
+          title: 'Your résumé line and your story',
+          kind: 'write',
+          prompt: 'Write one résumé line for your project, then a short interview answer in the STAR order: the situation, your task, what you did, and the result.',
+          starter: 'I like animals.',
+          tests: [
+            { name: 'Uses an action verb', uses: '\\b(wrote|built|logged|measured|designed|created|revised|tracked)\\b', flags: 'i' },
+            { name: 'Includes a number', uses: '\\d' },
+            { name: 'Gives a result', uses: 'result|now|uses?d?|adopted|changed|helped', flags: 'i' },
+            { name: 'Mentions the owner or the animals', uses: 'owner|hens?|dogs?|goats?|sheep|cows?|horses?|animals?', flags: 'i' },
+            { name: 'Four to eight sentences', sentences: [4, 8] },
+            { name: 'Full but short (50 to 160 words)', words: [50, 160] },
+          ],
+          hints: [
+            'Résumé line first: a verb, what you made, a number, and the result.',
+            'Then the story: “My aunt keeps six hens (situation). I wanted a daily health plan she could use (task). I logged … (action). Now she … (result).”',
+          ],
+          solution: 'Wrote and tested a health and welfare plan for 6 backyard hens, logging 26 of 28 daily checks to set a baseline. In an interview I would say this. My aunt keeps six hens and had no routine for spotting illness early. My task was to build a plan she could use every day. I watched the flock twice a day for two weeks, set a baseline, wrote vet questions and biosecurity rules, and revised the plan after her review. As a result she now uses the daily sheet each morning.',
+          review: 'Look for an action verb, a number, a clear result, and the STAR order in the story.',
+          after: 'That is a real story with real numbers. Practice saying it aloud until it takes under a minute.',
+        },
+      },
+      {
+        check: {
+          ask: 'Six months after you hand over the plan, two goats are added to the hens. What should happen to the plan?',
+          replies: [
+            'Nothing; it was finished',
+            'Update it: the goats need their own checks, vet questions and a quarantine first',
+            'Throw it away and start over from nothing',
+            'Use the hen rules for the goats',
+          ],
+          right: 1,
+          why: 'New animals bring new risks and needs. The plan is updated: quarantine first, then goat measures, goat vet questions and a new emergency card.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write which next step in animal health you want to take, and the first thing you will do toward it this month.',
+          example: 'I want to work as a vet assistant. This month I will finish BQA online and ask the local clinic about volunteering on Saturdays.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'That is the class. Look early, prevent first, guard the doors, measure welfare by the animals, and write it down. Well done.' },
+    ],
+    recap: [
+      'A finished plan puts the daily sheet and emergency card first, with a one-page summary on top.',
+      'Hand it over in person, walk through it once, and offer to update it when animals change.',
+      'On a résumé: an action verb, what you made, a number, and the result. In an interview, tell it in STAR order.',
+      'Next steps: BQA certification, vet assistant or vet tech training and the VTNE, pre-vet, and hands-on hours.',
+    ],
+    words: [
+      { term: 'one-page summary', means: 'a single page that tells what a longer document says and does' },
+      { term: 'STAR method', means: 'telling a work story as situation, task, action and result' },
+      { term: 'VTNE', means: 'the Veterinary Technician National Exam, taken to become a credentialed vet tech in the U.S.' },
+      { term: 'AVMA', means: 'the American Veterinary Medical Association, which accredits vet tech programs and writes veterinary guidelines' },
+      { term: 'portfolio', means: 'a collection of your finished work to show employers or schools' },
+    ],
+    homework: {
+      deed: 'Finish the plan, hand it over, and write your résumé line',
+      how: '1. Put the final plan together: one-page summary, daily sheet, prevention questions for the vet, biosecurity, welfare checks and the emergency card. 2. Hand it to the owner and walk through the daily check once. 3. Add your résumé line to your résumé and practice the STAR story aloud, under a minute. 4. Write down your next step and its first action. Keep the plan, a photo of the handover or the owner’s reply, and your résumé line as your proof.',
+      link: 'https://www.avma.org/education/center-for-veterinary-accreditation-cva',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -824,5 +2903,105 @@ export const EXAM = [
     replies: ['Welfare is good, since the resources are right', 'The cows are faking it', 'Welfare is poor, and the animal-based measures should guide action', 'Lameness is not a welfare issue'],
     right: 2,
     why: 'Animal-based measures show outcomes. Good resources do not guarantee good welfare, so half the herd lame calls for action.',
+  },
+  {
+    ask: 'A 50 kg calf with scours is judged 8% dehydrated. About how much fluid has she lost?',
+    replies: ['0.4 liters', '4 liters', '8 liters', '40 liters'],
+    right: 1,
+    why: 'Fluid lost ≈ body weight × share dehydrated: 50 × 0.08 = 4 kg, about 4 liters, on top of her normal milk.',
+  },
+  {
+    ask: 'Why should body condition be scored with the hands, not only by eye?',
+    replies: [
+      'Hands are faster',
+      'The eye sees fat better than the hand',
+      'Scores by eye are not allowed',
+      'A thick coat or fleece can hide the bones and make a thin animal look fatter',
+    ],
+    right: 3,
+    why: 'Hair and wool hide the spine and ribs. Feeling the loin and ribs gives the true score, often a whole score lower than it looked.',
+  },
+  {
+    ask: 'Under Beef Quality Assurance, where should most cattle injections be given, and why?',
+    replies: [
+      'In the neck, so scars do not damage the valuable cuts of meat',
+      'In the rump, where the muscle is biggest',
+      'In the tail, where it hurts least',
+      'Anywhere, as long as the needle is clean',
+    ],
+    right: 0,
+    why: 'Shots leave scars in muscle. Giving them in the neck keeps those scars out of the high-value cuts in the hip and loin.',
+  },
+  {
+    ask: 'Egg counts fall from 1,000 to 300 eggs per gram two weeks after deworming. What does the reduction test suggest?',
+    replies: [
+      'The drug worked fully',
+      'The test was done too late',
+      'A 70% reduction, well under about 95%, so resistance is suspected',
+      'The animals need a double dose every week',
+    ],
+    right: 2,
+    why: '(1,000 − 300) ÷ 1,000 = 70%. Under about 95% suggests the worms are resistant, so the vet should review the drug choice.',
+  },
+  {
+    ask: 'Why do flocks leave most animals untreated when they deworm by FAMACHA score?',
+    replies: [
+      'To save the cost of the drug and nothing else',
+      'To keep refugia: worms never exposed to the drug, which slow resistance',
+      'Because untreated sheep grow faster',
+      'Because the card only works on some sheep',
+    ],
+    right: 1,
+    why: 'Untreated animals keep worms that are still easy to kill. They breed with the resistant survivors and slow the spread of resistance.',
+  },
+  {
+    ask: 'A cow’s milk withholding time is 72 hours and she is milked every 12 hours. How many milkings after her last dose must be kept out of the tank?',
+    replies: ['3', '12', '72', '6'],
+    right: 3,
+    why: '72 ÷ 12 = 6 milkings. Mark her, milk her last into a separate bucket, and write the date and time her milk is OK on the board.',
+  },
+  {
+    ask: 'In the U.S., a farm wants to give an antibiotic at a higher dose than the label says. What is required?',
+    replies: [
+      'A written order from the vet within a vet-client-patient relationship',
+      'Nothing, if the animal is very sick',
+      'Permission from the feed store',
+      'Only a note in the treatment log',
+    ],
+    right: 0,
+    why: 'Any use off the label, a higher dose included, is legal only on a vet’s order, and the vet sets the new withdrawal time.',
+  },
+  {
+    ask: 'A dairy cow that calved last night is down, with cold ears and a low temperature. What does this most likely point to, and what do you do?',
+    replies: [
+      'Bloat; walk her round the yard',
+      'Ringworm; wash your hands',
+      'Milk fever; call the vet now and keep her on her chest',
+      'Normal tiredness; check her tomorrow',
+    ],
+    right: 2,
+    why: 'A cow down soon after calving with cold ears and a low temperature fits milk fever, low blood calcium. It is an emergency; prop her on her chest and call.',
+  },
+  {
+    ask: 'During a bird flu season, where should the milk truck load on a farm with a line of separation?',
+    replies: [
+      'At the parlor door, inside the line',
+      'Beside the calf barn',
+      'Inside the main barn, out of the weather',
+      'At a pickup point on the line, with only the hose crossing',
+    ],
+    right: 3,
+    why: 'Trucks visit many farms. They stay outside the line at a pickup point, the driver never enters the animal area, and only the hose crosses.',
+  },
+  {
+    ask: 'A welfare evaluator finds 24 of 160 cows lame. A worker proposes hiding the lame cows next time. What is the right response?',
+    replies: [
+      'Hide them; the score will improve',
+      'Show the real herd: 15% are lame, so write a corrective action plan with people and dates',
+      'Sell the lame cows before the audit',
+      'Ask the evaluator to skip lameness',
+    ],
+    right: 1,
+    why: '24 ÷ 160 = 15%. An audit helps only if it is honest; the fix is a plan with who does what by when, and a rescore.',
   },
 ];
