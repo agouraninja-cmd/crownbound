@@ -964,6 +964,1985 @@ export const LESSONS = [
       how: 'Find your state\'s dental board website and write down three things: the license requirements, what a hygienist may do there (for example local anesthesia), and how often a license is renewed. Then make a week-by-week plan to prepare for the national board.',
     },
   },
+  // ═══════════════════════════════════════════ Unit 2 · Practice (lessons 5–8)
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'dh302-5',
+    title: 'Adaptation at line angles and furcations',
+    minutes: 13,
+    goals: [
+      'Keep the toe third of a curette on the tooth as you roll around a line angle',
+      'Choose the right stroke: assessment, calculus removal or root debridement',
+      'Find a furcation with the right probe and pick a tool that fits it',
+    ],
+    steps: [
+      {
+        say: "In Unit 1 you learned the instruments and a basic stroke. Today the teeth get harder: corners, roots that split, and deposits you cannot see.",
+        board: {
+          title: 'DH 302 · Lesson 5: Line angles and furcations',
+          lines: [
+            'Adaptation: the toe third stays on the tooth',
+            'Three kinds of stroke and when to use each',
+            'Rolling the handle around a line angle',
+            'Furcations: finding them and reaching them',
+          ],
+        },
+      },
+      {
+        say: "Adaptation means the cutting edge follows the curve of the tooth. Only the front third of the blade, near the toe, should touch at one time.",
+        board: {
+          title: 'Adaptation',
+          lines: [
+            'Toe third (about 1–2 mm) touches the tooth',
+            'Insert closed, near 0 degrees',
+            'Open to work: 45–90 degrees, about 70 is ideal',
+            'Lower shank parallel to the surface',
+            'If the toe lifts off, the gum gets cut',
+          ],
+        },
+      },
+      { say: "The usual slip is the toe sticking out. On a curved root, a straight blade touches at the middle only, and the toe gouges the soft tissue." },
+      {
+        say: "Not every stroke is the same. You change the pressure and the length for the job in front of you.",
+        board: {
+          title: 'Three strokes',
+          lines: [
+            'Assessment: light, feather touch, to feel the root',
+            'Calculus removal: short, firm, controlled pulls',
+            'Root debridement: lighter, longer, overlapping',
+            'Directions: vertical, oblique or horizontal',
+          ],
+        },
+      },
+      { say: "Worked case. Calculus sits on the mesial of #3. You feel it with a light stroke, remove it with short firm pulls, then smooth with lighter ones." },
+      {
+        say: "At a line angle the surface turns a corner. Roll the handle a little between your fingers as you go, so the toe stays on the tooth.",
+        board: {
+          title: 'Around a line angle',
+          lines: [
+            'Work from the middle of the surface toward the corner',
+            'Roll the handle a few degrees at a time',
+            'Keep the toe third against the tooth',
+            'Overlap your strokes so nothing is missed',
+            'Then carry on into the next surface',
+          ],
+        },
+      },
+      { say: "Horizontal strokes help here too. A short side-to-side pull reaches a line angle or a narrow pocket that vertical strokes skip." },
+      {
+        check: {
+          ask: "You are smoothing a root after the big calculus is gone. Which stroke fits?",
+          replies: [
+            'Short, firm pulls with heavy pressure',
+            'Lighter, longer, overlapping strokes',
+            'A single stroke and move on',
+            'Pushing the blade toward the bone',
+          ],
+          right: 1,
+          why: "Once the heavy deposit is off, you switch to lighter, longer, overlapping strokes. Heavy pressure now would remove healthy root surface for no gain.",
+        },
+      },
+      {
+        say: "A furcation is where a molar's roots split. When bone is lost there, plaque and calculus hide in a space your normal tools barely enter.",
+        board: {
+          title: 'Furcations',
+          lines: [
+            'Find them with a curved Nabers probe',
+            'Lower molars: openings on the cheek and tongue sides',
+            'Upper molars: cheek side, and mesial and distal from the palate',
+            'Many openings are narrower than a curette blade',
+            'Slim ultrasonic tips and mini curettes reach in',
+          ],
+        },
+      },
+      { say: "Furcations are graded by how far the probe goes in: a dip you can feel, partway in, all the way through. Chart what you find; the dentist grades it." },
+      { say: "Upper first premolars can split into two roots as well. Remember that when a pocket feels strange between them." },
+      {
+        check: {
+          ask: "Which tool is made to find a furcation?",
+          replies: ['A straight UNC-15 probe', 'A sickle scaler', 'A curved Nabers probe', 'A Gracey 1/2'],
+          right: 2,
+          why: "The Nabers probe is curved so it can hook into the opening between roots. A straight probe slides past it.",
+        },
+      },
+      { say: "Now check your own work. Explore after every area. The explorer is how you know you are done, not how long you scaled." },
+      { say: "Feel for three things. Smooth means finished. A catch or bump is calculus left behind. A smooth, slightly raised ledge may be burnished calculus." },
+      {
+        lab: {
+          title: 'Rolling around the line angles of #3',
+          at: 0,
+          intro: "Come to the demonstration table. The typodont has calculus painted on #3. Show me the toe staying on the tooth.",
+          steps: [
+            { do: 'Insert the Gracey 11/12 on the mesial', see: "You slide the blade in closed, then open it to about 70 degrees. The lower shank lines up with the mesial surface." },
+            {
+              do: 'Work toward the mesial-facial line angle',
+              ask: "The toe starts to lift off the tooth as you reach the corner. What do you do?",
+              replies: ['Press harder', 'Roll the handle a little and keep the toe on', 'Switch to the 13/14'],
+              right: 1,
+              why: "A small roll of the handle keeps the toe third adapted as the surface turns. The 13/14 is for distal surfaces.",
+            },
+            { do: 'Add short horizontal strokes at the corner', see: "The painted calculus at the line angle comes away, which the vertical strokes had stepped over." },
+            { do: 'Explore the whole surface', see: "The explorer glides smoothly across the mesial and around the corner. No catch is left." },
+          ],
+          record: "In your own words: how do you keep the toe on the tooth at a line angle?",
+          after: "Middle toward the corner, roll as you go, overlap, then explore. That habit finds what speed misses.",
+        },
+      },
+      {
+        lab: {
+          title: 'Finding a furcation on Marcus',
+          at: 1,
+          intro: "Come to the dental chair. Marcus's chart shows a deep pocket on the cheek side of a lower molar. Check it with Linh.",
+          steps: [
+            { do: 'Take the Nabers probe', see: "Linh hands you the curved probe. You hook it in just below the gum, between the two roots on the cheek side." },
+            {
+              do: 'Feel how far it goes',
+              ask: "The probe enters partway under the roof of the furcation but not through. How do you chart it?",
+              replies: ['Healthy; nothing to note', 'Furcation involvement, partway in', 'Through and through'],
+              right: 1,
+              why: "Partway in is charted as furcation involvement. Through and through would mean the probe passes to the other side.",
+            },
+            { do: 'Choose a tool to clean it', see: "You pick a slim ultrasonic tip. It slips into the narrow opening that a standard curette blade could not enter." },
+          ],
+          after: "Find it, chart it, tell the dentist and reach it with a tool that fits. That is how furcations stay clean.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain how you would clean a curved root surface around a line angle and know that you were finished.",
+          look: ['toe', 'adapt', 'roll', 'overlap', 'explore'],
+          model: "I keep the toe third of the blade on the tooth, open to about 70 degrees, and roll the handle as I go around the corner, using short strokes that overlap. Then I explore the whole surface. If it is smooth, I am done; a catch means calculus is left.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Adaptation keeps the toe third of the blade on the tooth. Insert near 0 degrees and work at 45 to 90, about 70 is ideal.',
+      'Feel lightly, remove calculus with short firm pulls, then smooth with lighter, longer, overlapping strokes.',
+      'Roll the handle at a line angle so the toe stays on. Horizontal strokes reach corners and narrow pockets.',
+      'Find furcations with a Nabers probe and clean them with slim tips. The explorer tells you when you are done.',
+    ],
+    words: [
+      { term: 'adaptation', means: 'keeping the toe third of the blade against the curve of the tooth' },
+      { term: 'line angle', means: 'the corner where two surfaces of a tooth meet' },
+      { term: 'furcation', means: 'the place where the roots of a tooth divide' },
+      { term: 'Nabers probe', means: 'a curved probe used to find and measure furcations' },
+      { term: 'root debridement', means: 'removing deposits and biofilm from the root with light, overlapping strokes' },
+      { term: 'burnished calculus', means: 'calculus smoothed over by a dull or light stroke, hard to feel and still there' },
+    ],
+    homework: {
+      deed: 'Map the line angles and furcations of a tooth model or drawing',
+      how: '1. Use a model tooth or draw an upper and a lower first molar from a free dental anatomy page. 2. Mark each line angle and where each furcation opens. 3. For each surface write which Gracey you would use and which way you would roll it. 4. With a pen as your instrument, practice the modified pen grasp and a small handle roll for five minutes. Keep the page.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'dh302-6',
+    title: 'Finishing well: residual calculus and polishing',
+    minutes: 13,
+    goals: [
+      'Use air, light and the explorer to find calculus left behind',
+      'Choose a polishing method by stain, surface and the patient’s health',
+      'Plan the time for a full-mouth cleaning so nothing is rushed',
+    ],
+    steps: [
+      {
+        say: "Scaling is not done when the big pieces are off. Today you learn to find what is left, then polish only where polishing helps.",
+        board: {
+          title: 'DH 302 · Lesson 6: Finishing well',
+          lines: [
+            'Find residual calculus three ways',
+            'Burnished calculus and how to avoid it',
+            'Rubber cup or air polisher, and when to skip both',
+            'A time budget for the whole mouth',
+          ],
+        },
+      },
+      {
+        say: "You have three ways to find what you missed. Use all three before you call a quadrant finished.",
+        board: {
+          title: 'Find what is left',
+          lines: [
+            'Air: dry the tooth; calculus above the gum turns chalky',
+            'Light and mirror: shine through front teeth to see shadows',
+            'Explorer: the final word below the gum',
+            'Hard spots: lower front tongue side, upper molar cheek side',
+          ],
+        },
+      },
+      { say: "Those two hard spots are near the salivary ducts. Saliva carries the minerals that harden plaque, so calculus forms there first and fastest." },
+      { say: "Worked case. Lower front teeth look clean when wet. You dry them with air and a white, chalky band appears near the gum. You missed it." },
+      {
+        say: "Burnished calculus is the most common mistake in clinic. It happens when the blade only shaves the top of a deposit.",
+        board: {
+          title: 'Burnished calculus',
+          lines: [
+            'Cause: a dull blade, light pressure, or long strokes too soon',
+            'Feels: smooth but slightly raised, like a ledge',
+            'Risk: it keeps holding biofilm under the gum',
+            'Fix: sharpen, then remove it with short firm strokes',
+          ],
+        },
+      },
+      { say: "Prevent it by working in order: remove the deposit first, smooth second. And sharpen before your blade goes dull, not after." },
+      {
+        check: {
+          ask: "Upper molars look clean, but your explorer catches a smooth ledge on the cheek side below the gum. What is it most likely?",
+          replies: ['A healthy root', 'Burnished calculus', 'A furcation', 'Normal enamel'],
+          right: 1,
+          why: "A smooth, slightly raised ledge that the explorer catches is a sign of burnished calculus. It still holds biofilm and must be removed with a sharp blade.",
+        },
+      },
+      {
+        say: "Polishing removes stain, not calculus. You choose the method by the stain, the surfaces and the patient's health.",
+        board: {
+          title: 'Choosing a polish',
+          lines: [
+            'Rubber cup and paste: stain on enamel; finest grit you can',
+            'Air polish, glycine or erythritol: gentle near gums, implants',
+            'Air polish, sodium bicarbonate: heavy stain on enamel only',
+            'Skip bicarbonate: low-salt diet, breathing problems',
+            'Skip polish: no stain, exposed roots, new white fillings',
+          ],
+        },
+      },
+      { say: "Fine grit matters. Coarse paste leaves scratches that hold new stain and plaque, and it wears away a little enamel each time." },
+      { say: "With a cup, use slow speed, light pressure and keep it moving. A fast, hot cup on enamel or a root can harm the tooth." },
+      { say: "Air polishers make a fine spray. Use high-volume suction, and give the patient and yourself eye protection." },
+      {
+        check: {
+          ask: "A patient has two implants and light stain. Which polish fits best?",
+          replies: [
+            'Coarse paste on a fast cup',
+            'Sodium bicarbonate air polish on the implants',
+            'Glycine or erythritol air polish, or no polish near the implants',
+            'A metal ultrasonic tip to remove the stain',
+          ],
+          right: 2,
+          why: "Low-abrasive powders such as glycine or erythritol are gentle near gums and implants. Coarse paste, bicarbonate on the implant or a metal tip can scratch it.",
+        },
+      },
+      {
+        say: "Plan your time so the last quadrant gets the same care as the first. Most offices book an adult cleaning for about an hour.",
+        board: {
+          title: 'A 60-minute visit',
+          lines: [
+            'History, vitals, talk: about 10 minutes',
+            'Exam, probing, X-rays if due: about 15 minutes',
+            'Scaling: about 25 minutes, all four quadrants',
+            'Polish, fluoride, teaching, notes: about 10 minutes',
+          ],
+        },
+      },
+      { say: "If you fall behind, do not rush the scaling and skip the check. Tell the dentist and book the patient back. A missed spot costs more later." },
+      {
+        solve: {
+          title: 'Minutes for each quadrant',
+          prompt: "Your visit is 60 minutes. History and vitals take 10, the exam and probing 15, and polish, fluoride, teaching and notes 11. The rest is scaling, shared evenly by four quadrants. How many minutes does each quadrant get?",
+          answer: 6,
+          unit: 'minutes',
+          hints: ['Add the other parts: 10 + 15 + 11.', '60 − 36 = 24 minutes of scaling. Divide by 4.'],
+          solution: "10 + 15 + 11 = 36 minutes. 60 − 36 = 24 minutes of scaling. 24 ÷ 4 = 6 minutes a quadrant.",
+          after: "Six minutes a quadrant. If a mouth needs more, it needs another visit, not a rush.",
+        },
+      },
+      {
+        lab: {
+          title: 'Checking your quadrant and polishing Marcus',
+          at: 1,
+          intro: "Come to the chair. You have scaled Marcus's lower front teeth. Before you polish, prove they are clean.",
+          steps: [
+            { do: 'Dry the teeth with air', see: "Linh hands you the air-water syringe. A thin chalky line shows on the tongue side of two front teeth, right by the gum." },
+            { do: 'Remove it and explore again', see: "You take it off with short strokes of a sharp sickle, then explore. The surfaces now feel smooth." },
+            {
+              do: 'Choose the polish',
+              ask: "Marcus has light coffee stain on enamel, a low-salt diet and no implants. Which choice fits?",
+              replies: ['Sodium bicarbonate air polish', 'Fine paste on a slow rubber cup', 'Coarse paste on a fast cup'],
+              right: 1,
+              why: "Fine paste on a slow, light cup removes enamel stain. Bicarbonate is avoided on a low-salt diet, and coarse paste or high speed wears the tooth.",
+            },
+            { do: 'Polish only the stained teeth', see: "You polish the six front teeth that carry stain and skip the rest. Marcus says it was quicker than he expected." },
+          ],
+          record: "In your own words: what three checks do you make before you call a quadrant finished?",
+          after: "Air, light, explorer, then a selective polish. That is a finish that lasts.",
+        },
+      },
+      {
+        note: {
+          prompt: "Write your own finishing checklist for one quadrant, from the last scaling stroke to the polish.",
+          example: "Explore every surface; dry with air; check the tongue side of the lower fronts; fix anything that catches; polish only stain, slow and light.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Find what is left with air, light and the explorer. Lower front tongue sides and upper molar cheek sides build calculus fastest.',
+      'Burnished calculus comes from a dull blade or smoothing too soon. Remove the deposit first, then smooth.',
+      'Polish only stain. Choose cup or air polish by surface and health; skip bicarbonate on low-salt diets or with breathing problems.',
+      'Budget the hour so every quadrant gets its time. If a mouth needs more, book another visit.',
+    ],
+    words: [
+      { term: 'residual calculus', means: 'calculus left behind after scaling' },
+      { term: 'air polishing', means: 'a spray of fine powder, air and water that removes stain and biofilm' },
+      { term: 'glycine powder', means: 'a low-abrasive polishing powder gentle on gums, roots and implants' },
+      { term: 'selective polishing', means: 'polishing only the teeth that have stain' },
+      { term: 'air-water syringe', means: 'the tool that sprays air, water or both to rinse and dry teeth' },
+    ],
+    homework: {
+      deed: 'Write a 60-minute visit plan and a finishing checklist',
+      how: '1. On paper or in a document, lay out a 60-minute adult cleaning, minute by minute, using today\'s blocks. 2. Under it write your finishing checklist: the three checks, the two hard spots, and how you choose a polish. 3. Add one line on what you will do if you run 10 minutes late. Keep the page.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'dh302-7',
+    title: 'Reading a medication list: drugs and red flags',
+    minutes: 13,
+    goals: [
+      'Read a medication list with four questions and spot what changes the visit',
+      'Know which patients the current guidance says need antibiotics before care',
+      'Flag bleeding, bone and blood sugar concerns to the dentist in plain words',
+    ],
+    steps: [
+      {
+        say: "In Lesson 3 you took a history and vital signs. Today you read the hard part, the medication list, the way you will every day in clinic.",
+        board: {
+          title: 'DH 302 · Lesson 7: Reading a medication list',
+          lines: [
+            'Four questions for every drug',
+            'Blood thinners, bone drugs, gum and dry-mouth drugs',
+            'Who needs antibiotics before care',
+            'Diabetes and the A1c',
+          ],
+        },
+      },
+      {
+        say: "Do not memorize thousands of drugs. Look each one up in a current drug reference, and ask the same four questions every time.",
+        board: {
+          title: 'Four questions for each drug',
+          lines: [
+            '1. What is it for? (it tells you the condition)',
+            '2. Does it change bleeding?',
+            '3. Does it change the mouth? (dry mouth, gum growth)',
+            '4. Does it change what we do today?',
+          ],
+        },
+      },
+      { say: "Patients forget. Ask about pills, inhalers, injections, vitamins and supplements, and anything stopped or started since the last visit." },
+      {
+        say: "Blood thinners come first, because scaling makes gums bleed. Most patients stay on them for routine care.",
+        board: {
+          title: 'Bleeding',
+          lines: [
+            'Warfarin: ask the latest INR and when it was checked',
+            'Apixaban, rivaroxaban, dabigatran: newer thinners',
+            'Aspirin, clopidogrel: platelet drugs',
+            'Never tell a patient to stop: the prescriber decides',
+            'Expect more bleeding; use pressure; note it',
+          ],
+        },
+      },
+      { say: "Write the INR and its date in the chart. The dentist decides whether today's care goes ahead, and often talks to the prescriber first." },
+      { say: "Some drugs show up in the mouth itself. Many blood pressure pills, antihistamines and antidepressants dry it, which raises the risk of decay." },
+      { say: "Phenytoin, cyclosporine and calcium channel blockers such as amlodipine can make gums overgrow. Good plaque control limits it." },
+      { say: "Bone drugs matter too. Alendronate and denosumab carry a small risk of jaw bone problems, mostly after extractions. Record them and tell the dentist." },
+      {
+        check: {
+          ask: "A patient on apixaban asks whether to skip her dose before today's cleaning. What do you say?",
+          replies: [
+            'Yes, skip it for a day',
+            'Do not change it; only her prescriber can, and we can manage some extra bleeding',
+            'Take double tonight to make up for it',
+            'Stop it for a week',
+          ],
+          right: 1,
+          why: "A hygienist never tells a patient to stop a blood thinner. Stopping can cause a clot. Routine care usually goes ahead with local measures, and the dentist and prescriber decide anything else.",
+        },
+      },
+      {
+        say: "Antibiotics before care are for a small group now. The 2021 American Heart Association guidance limits them to the highest heart risks.",
+        board: {
+          title: 'Antibiotics first (AHA 2021)',
+          lines: [
+            'A prosthetic heart valve, or valve repair material',
+            'Infective endocarditis in the past',
+            'Some congenital heart disease',
+            'A heart transplant with a valve problem',
+            'Joint replacement: usually not needed (ADA 2015)',
+          ],
+        },
+      },
+      { say: "Probing and scaling count, because they disturb the gums. The usual adult dose is amoxicillin 2 grams by mouth 30 to 60 minutes before." },
+      { say: "The dentist or the patient's doctor prescribes it. Your job is to spot who needs it and to check that it was taken before you begin." },
+      { say: "Diabetes is the other daily flag. Ask if he ate and took his medicine. An A1c of 7 percent or above usually means poorer control and more gum disease." },
+      {
+        check: {
+          ask: "Which patient should be flagged for antibiotics before probing, under the current guidance?",
+          replies: [
+            'A hip replacement two years ago',
+            'A mechanical heart valve',
+            'High blood pressure on medication',
+            'A heart murmur with a normal valve',
+          ],
+          right: 1,
+          why: "A prosthetic heart valve is on the AHA's highest-risk list. Joint replacements usually do not need it, and high blood pressure or a harmless murmur are not on the list.",
+        },
+      },
+      {
+        solve: {
+          title: 'Capsules for a 2-gram dose',
+          prompt: "The dentist prescribes amoxicillin 2 grams before a patient's visit. The pharmacy gives 500 mg capsules. How many capsules is one dose?",
+          answer: 4,
+          unit: 'capsules',
+          hints: ['2 grams is 2,000 mg.', '2,000 ÷ 500 = ?'],
+          solution: "2 g = 2,000 mg. 2,000 ÷ 500 = 4 capsules, taken together 30 to 60 minutes before the visit.",
+          after: "Four. Ask the patient how many he took and when, and write it in the chart.",
+        },
+      },
+      {
+        lab: {
+          title: "Reviewing Marcus's medication list",
+          at: 1,
+          intro: "Come to the chair. Marcus brought a new list today. Read it with the four questions before anything touches his mouth.",
+          steps: [
+            { do: 'Read the list aloud with him', see: "Warfarin, amlodipine, metformin, and a vitamin D. He says the cardiologist started the amlodipine in the spring." },
+            {
+              do: 'Ask about the warfarin',
+              ask: "What do you ask about the warfarin before scaling?",
+              replies: ['Whether he will stop it today', 'His latest INR and when it was checked', 'Nothing; it does not matter'],
+              right: 1,
+              why: "The INR shows how thin his blood is right now. The dentist uses it to decide, and you never tell him to stop.",
+            },
+            { do: 'Look at his gums by the lower front teeth', see: "The gum between the lower front teeth looks full and rounded. That fits the amlodipine, and you note it for the dentist." },
+            {
+              do: 'Ask about the metformin',
+              ask: "He is on metformin. What do you ask today?",
+              replies: ['Did you eat and take it this morning, and what was your last A1c?', 'Can you stop it?', 'Nothing'],
+              right: 0,
+              why: "A meal and his usual dose make low sugar less likely in the chair. The A1c tells you how well his diabetes is controlled.",
+            },
+          ],
+          record: "In your own words: write the three flags you found on Marcus's list and what each changes.",
+          after: "Three drugs, three flags, all told to the dentist before you start. That is a safe visit.",
+        },
+      },
+      {
+        note: {
+          prompt: "Write the four questions you will ask about every drug, and one example drug for bleeding, dry mouth and gum overgrowth.",
+          example: "What is it for, bleeding, mouth, today. Bleeding: warfarin. Dry mouth: an antihistamine. Gum growth: amlodipine.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Ask four questions of every drug: what is it for, does it change bleeding, does it change the mouth, does it change today.',
+      'Never tell a patient to stop a blood thinner. Ask the INR for warfarin and tell the dentist.',
+      'AHA 2021: antibiotics before care only for the highest heart risks, such as a prosthetic valve. Joint replacements usually not.',
+      'For diabetes, ask about food and medicine today and the last A1c. Note drugs that dry the mouth or grow the gums.',
+    ],
+    words: [
+      { term: 'anticoagulant', means: 'a drug that slows blood clotting, such as warfarin or apixaban' },
+      { term: 'INR', means: 'a blood test number that shows how much warfarin is thinning the blood' },
+      { term: 'antibiotic prophylaxis', means: 'an antibiotic taken before care to prevent infection in high-risk patients' },
+      { term: 'xerostomia', means: 'dry mouth, often a side effect of medicines' },
+      { term: 'gingival overgrowth', means: 'gums that enlarge, sometimes caused by certain drugs' },
+      { term: 'A1c', means: 'a blood test that shows average blood sugar over about three months' },
+    ],
+    homework: {
+      deed: 'Look up five common drugs and write their dental flags',
+      how: '1. Pick five common drugs (for example warfarin, amlodipine, metformin, alendronate, sertraline). 2. Look each up on a trusted free site such as MedlinePlus. 3. For each write the four answers: what it is for, bleeding, the mouth, and what changes at a visit. 4. Keep the table as your first page of a drug cheat sheet. Do not use it to advise anyone about their own medicines.',
+      link: 'https://medlineplus.gov/druginformation.html',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'dh302-8',
+    title: 'Emergency drills and the office kit',
+    minutes: 14,
+    goals: [
+      'Check an office emergency kit and know what each item is for',
+      'Run the first minute of chest pain, anaphylaxis, asthma and a seizure',
+      'Work as a team: one calls, one fetches, one leads and keeps the time',
+    ],
+    steps: [
+      {
+        say: "Emergencies in the dental chair are rare, but they happen. Today we drill them until the first minute is automatic.",
+        board: {
+          title: 'DH 302 · Lesson 8: Emergency drills',
+          lines: [
+            'The kit and the monthly check',
+            'Every emergency starts the same way',
+            'Chest pain, anaphylaxis, asthma, seizure, stroke',
+            'Team roles and keeping the time',
+          ],
+        },
+      },
+      {
+        say: "Every office has an emergency kit and an AED close by. Someone checks it every month, and you should know where each item lives.",
+        board: {
+          title: 'The emergency kit',
+          lines: [
+            'Oxygen, with masks and a full tank',
+            'Epinephrine, for anaphylaxis',
+            'Nitroglycerin, for chest pain from angina',
+            'Albuterol inhaler, glucose, chewable aspirin',
+            'An AED nearby; check dates every month',
+          ],
+        },
+      },
+      {
+        say: "Whatever the emergency, the start is the same. Stop the treatment, call for help, and work through the steps in order.",
+        board: {
+          title: 'The same start every time',
+          lines: [
+            'Stop treatment, take everything out of the mouth',
+            'Call for help; someone brings the kit and the AED',
+            'Position the patient',
+            'Check airway, breathing, circulation',
+            'When in doubt, call 911',
+          ],
+        },
+      },
+      {
+        say: "Chest pain. Stop, sit him up, and ask if he has angina. A patient with angina may use his own nitroglycerin, 0.4 mg under the tongue.",
+        board: {
+          title: 'Chest pain',
+          lines: [
+            'Sit up, stay calm, oxygen if needed',
+            'Nitroglycerin 0.4 mg under the tongue if prescribed',
+            'Not better 5 minutes after the first dose: call 911',
+            'Suspected heart attack: aspirin 162–325 mg chewed if no allergy',
+            'No nitro with low blood pressure or a recent ED drug',
+          ],
+        },
+      },
+      { say: "Anaphylaxis is a severe allergic reaction: hives, swelling, wheezing, a falling pressure. Call 911 and give epinephrine into the outer thigh at once." },
+      { say: "The adult dose is 0.3 mg, often from an auto-injector. If he is not better, it may be repeated in 5 to 15 minutes. Epinephrine comes first." },
+      { say: "Asthma: sit him upright and let him use his own rescue inhaler. If he cannot speak in full sentences or does not improve, call 911." },
+      { say: "A seizure: move the tray away, protect his head, and never put anything in his mouth. Time it. Call 911 if it lasts over 5 minutes." },
+      { say: "A stroke: use BE FAST. Balance, eyes, a drooping face, a weak arm, slurred speech, then time to call 911. Note when the signs began." },
+      {
+        check: {
+          ask: "A patient develops hives, a swollen lip and wheezing just after a rinse. What comes first?",
+          replies: [
+            'An antihistamine tablet and wait',
+            'Call 911 and give epinephrine into the outer thigh',
+            'Nitroglycerin under the tongue',
+            'Lay him flat and continue',
+          ],
+          right: 1,
+          why: "Swelling and wheezing with hives is anaphylaxis. Epinephrine is the first drug and 911 is called at once. An antihistamine is too slow to save an airway.",
+        },
+      },
+      { say: "If he stops breathing normally and has no pulse, start CPR: hard and fast in the middle of the chest, and use the AED as soon as it arrives." },
+      { say: "Compress at 100 to 120 a minute, at least 2 inches deep in an adult, letting the chest come back up. Thirty compressions, then two breaths." },
+      { say: "A team works better than a hero. One person leads and keeps time, one calls 911, one brings the kit and the AED. Say your role out loud." },
+      {
+        check: {
+          ask: "A patient with angina takes one nitroglycerin. Five minutes later the pain is no better. What next?",
+          replies: [
+            'Wait another 20 minutes',
+            'Call 911 now',
+            'Finish the cleaning quickly',
+            'Give him a glass of water and send him home',
+          ],
+          right: 1,
+          why: "Pain not better five minutes after the first dose may be a heart attack. Call 911, and the team follows the dentist's direction on more nitroglycerin and aspirin.",
+        },
+      },
+      {
+        solve: {
+          title: 'Drawing up epinephrine',
+          prompt: "Your kit holds epinephrine at 1 mg per mL. The adult dose for anaphylaxis is 0.3 mg into the muscle. How many mL is that?",
+          answer: 0.3,
+          tolerance: 0.01,
+          unit: 'mL',
+          hints: ['Divide the dose by the strength.', '0.3 mg ÷ 1 mg per mL = ?'],
+          solution: "Volume = dose ÷ strength = 0.3 mg ÷ 1 mg/mL = 0.3 mL, into the outer thigh. An auto-injector gives the same 0.3 mg for you.",
+          after: "0.3 mL. Read the label every time: strengths differ, and a mistake here is dangerous.",
+        },
+      },
+      {
+        lab: {
+          title: 'The monthly kit check',
+          at: 2,
+          intro: "Come to the instrument tray. Linh has the emergency kit open. Today you are the one who signs the monthly check.",
+          steps: [
+            { do: 'Check the oxygen tank', see: "The gauge reads full and the masks are sealed in their bags. You tick it on the log." },
+            {
+              do: 'Read the epinephrine label',
+              ask: "The epinephrine auto-injector expired last month. What do you do?",
+              replies: ['Leave it; it is only a month', 'Replace it today and log the new date', 'Throw it away and leave the slot empty'],
+              right: 1,
+              why: "An expired drug may not work when it matters. It is replaced at once and the new date is logged, so the kit is never short.",
+            },
+            { do: 'Test the AED', see: "The AED's status light shows ready, and the pads are in date. You write the date and your initials." },
+          ],
+          after: "A kit that is checked every month is a kit that works. Sign it like your patient depends on it.",
+        },
+      },
+      {
+        lab: {
+          title: 'Drill: chest pain in the chair',
+          at: 1,
+          intro: "Come to the chair. Marcus will act out chest pain halfway through a cleaning. Lead the team.",
+          steps: [
+            { do: 'Stop and sit him up', see: "You take the mirror and scaler out, raise the chair back, and say, \"Linh, bring the kit and the AED.\"" },
+            {
+              do: 'Ask the key question',
+              ask: "What do you ask Marcus first?",
+              replies: ['Do you have angina and nitroglycerin with you?', 'When was your last cleaning?', 'Can you wait until I finish?'],
+              right: 0,
+              why: "If he has angina and his own nitroglycerin, he may take one dose under the tongue. If not, or if it does not help in five minutes, call 911.",
+            },
+            { do: 'Keep the time', see: "You say, \"Nitroglycerin given at 10:42.\" At 10:47 the pain is no better, so Linh calls 911 and you get ready to start CPR if needed." },
+          ],
+          record: "In your own words: what are the first four things you do in any emergency in the chair?",
+          after: "Stop, call, position, check, and keep the time. Ninety seconds can save a life.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain what you would do in the first minute if a patient showed signs of anaphylaxis in the chair.",
+          look: ['stop', '911', 'epinephrine', 'thigh', 'time'],
+          model: "I stop and take everything out of his mouth, call for help and 911, and give epinephrine, 0.3 mg into the outer thigh for an adult. I give oxygen, watch his breathing and note the time, and repeat the dose in 5 to 15 minutes if he is not better.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Check the kit and AED every month: oxygen, epinephrine, nitroglycerin, albuterol, glucose, aspirin. Replace anything out of date.',
+      'Every emergency starts the same: stop, call for help, position, check airway, breathing and circulation. In doubt, call 911.',
+      'Chest pain not better 5 minutes after one nitro: 911. Anaphylaxis: 911 and epinephrine 0.3 mg into the thigh for an adult.',
+      'CPR: 100 to 120 a minute, at least 2 inches deep, 30 to 2, AED as soon as it comes. Keep your BLS card current.',
+    ],
+    words: [
+      { term: 'anaphylaxis', means: 'a severe, fast allergic reaction that can close the airway' },
+      { term: 'epinephrine', means: 'the first drug for anaphylaxis, given into a muscle' },
+      { term: 'angina', means: 'chest pain from the heart muscle getting too little blood' },
+      { term: 'AED', means: 'an automated external defibrillator, which can shock a stopped heart' },
+      { term: 'BLS', means: 'Basic Life Support: CPR and AED training most states require of hygienists' },
+      { term: 'BE FAST', means: 'balance, eyes, face, arm, speech, time: the signs of a stroke' },
+    ],
+    homework: {
+      deed: 'Write an emergency role card and find the nearest AED where you spend your day',
+      how: '1. Write a one-page card: the same start for every emergency, then the first moves for chest pain, anaphylaxis, asthma, seizure, stroke and a faint. 2. Add the three team roles. 3. Find the nearest AED at your school, work or gym and note where it is. 4. If you do not hold a current CPR/BLS card, look up a class near you from the American Heart Association or Red Cross. Keep the card.',
+      link: 'https://cpr.heart.org/en/courses',
+    },
+  },
+  // ═══════════════════════════════════════════ Unit 3 · On the Job (lessons 9–12)
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'dh302-9',
+    title: 'On the schedule: an adult cleaning and the handoff',
+    minutes: 13,
+    goals: [
+      'Prepare from the chart and run a periodic visit in order',
+      'Choose the right procedure codes and code honestly',
+      'Hand off to the dentist in four lines and write a clear chart note',
+    ],
+    steps: [
+      {
+        say: "Unit 3 is the job itself. Today is an ordinary Tuesday: a full schedule, and your 9 o'clock is a periodic cleaning.",
+        board: {
+          title: 'DH 302 · Lesson 9: On the schedule',
+          lines: [
+            'Read the chart before he sits down',
+            'The visit in order',
+            'Procedure codes, and coding honestly',
+            'The handoff to the dentist and the chart note',
+          ],
+        },
+      },
+      { say: "Marcus is playing your patient, Daniel Reyes, 47. He was last seen six months ago, and he says nothing has changed. You will check anyway." },
+      {
+        say: "Most U.S. offices keep the schedule and charts in practice software such as Dentrix, Eaglesoft or Open Dental. Read it before you call him in.",
+        board: {
+          title: 'Before he sits down',
+          lines: [
+            'Medical alerts and the medication list',
+            'The last perio chart and its deepest sites',
+            'X-ray dates: what is due today?',
+            'Last visit\'s note and any treatment still waiting',
+          ],
+        },
+      },
+      { say: "Two minutes with the chart saves ten in the chair. You walk in knowing his numbers, so you notice at once if anything has changed." },
+      {
+        say: "The visit always runs in the same order. Skipping a step is how mistakes happen on a busy day.",
+        board: {
+          title: 'The visit in order',
+          lines: [
+            'Greet, update the history, take vital signs',
+            'Assess: oral cancer screening, perio chart, X-rays if due',
+            'Plan with the dentist',
+            'Treat: scale, polish if needed, fluoride',
+            'Teach one thing, then document',
+          ],
+        },
+      },
+      { say: "Worked case. His blood pressure is 128 over 82. Pockets are 2 to 4 mm, 12 sites bleed, and there is light calculus behind the lower front teeth." },
+      { say: "No attachment loss, no bone loss on his bitewings. That is gingivitis, and a routine adult cleaning fits it. The dentist confirms the diagnosis." },
+      {
+        say: "Insurance needs a code for each thing done. U.S. offices use the ADA's CDT codes, and the codes change a little every year.",
+        board: {
+          title: 'Codes for today (ADA CDT)',
+          lines: [
+            'D0120: periodic oral evaluation, by the dentist',
+            'D1110: adult prophylaxis (cleaning)',
+            'D0274: four bitewing X-rays',
+            'D1206: fluoride varnish',
+            'Check the current year\'s CDT book',
+          ],
+        },
+      },
+      { say: "A code must match what was done. Billing a bigger procedure than you did is fraud, even if a manager asks. Say no, and write what really happened." },
+      {
+        check: {
+          ask: "Mr. Reyes has gingivitis and no bone loss, and you gave him a routine cleaning. Which code fits?",
+          replies: ['D4341, scaling and root planing', 'D1110, adult prophylaxis', 'D4910, periodontal maintenance', 'D1120, child prophylaxis'],
+          right: 1,
+          why: "D1110 is the adult cleaning for a healthy mouth or gingivitis. D4341 is scaling and root planing for periodontitis, D4910 follows it, and D1120 is for children.",
+        },
+      },
+      {
+        say: "When the dentist comes in for the exam, you hand off in four short lines. It takes thirty seconds and saves her time.",
+        board: {
+          title: 'The handoff in four lines',
+          lines: [
+            'Who and why: "Mr. Reyes, 47, six-month recall"',
+            'What I found: numbers, X-rays, anything new',
+            'What I did: cleaning, fluoride',
+            'What I suggest, and my question',
+          ],
+        },
+      },
+      { say: "For him: \"Pockets 2 to 4, 12 bleeding sites, light calculus, no bone loss. Cleaned and varnished. Six-month recall. Could you check #19?\"" },
+      { say: "Then write the chart note as in DH 202: what he says, what you measured, what it means, and the plan. Facts only, no opinions about him." },
+      {
+        check: {
+          ask: "Which line belongs in the objective part of the note?",
+          replies: [
+            'Patient says his gums bleed when he flosses',
+            'BP 128/82, PD 2–4 mm, BOP 12 sites',
+            'Return in six months',
+            'Gingivitis',
+          ],
+          right: 1,
+          why: "Objective means what you measured. His words are subjective, gingivitis is the assessment, and returning in six months is the plan.",
+        },
+      },
+      { say: "Teach one thing, not ten. His bleeding is between the lower front teeth, so show him one interdental brush and watch him use it once." },
+      {
+        code: {
+          title: "Mr. Reyes's chart note",
+          kind: 'write',
+          prompt: "Write Mr. Reyes's chart note for today in 50 to 130 words. Include his blood pressure, the probing and bleeding, what you did with its CDT code, what you taught, and when he returns.",
+          starter: 'S:',
+          tests: [
+            { name: 'Between 50 and 130 words', words: [50, 130] },
+            { name: 'Records his blood pressure', uses: '\\bBP\\b|blood pressure', flags: 'i' },
+            { name: 'Records the bleeding', uses: 'bleed|\\bBOP\\b', flags: 'i' },
+            { name: 'Names the cleaning code D1110', uses: 'D1110' },
+            { name: 'Says when he returns', uses: 'recall|return|six months|6 months', flags: 'i' },
+          ],
+          hints: [
+            'Use S, O, A and P: his words, your numbers, what it means, the plan.',
+            'O: BP 128/82, PD 2–4 mm, BOP 12 sites. P: D1110, varnish, interdental brush, six-month recall.',
+          ],
+          solution: "S: Patient reports no changes to health or medications; gums bleed sometimes when flossing. O: BP 128/82, pulse 72. PD 2–4 mm, BOP 12 sites, light calculus lingual of lower anteriors, no bone loss on four bitewings. A: Plaque-induced gingivitis, confirmed by Dr. Patel. P: Adult prophylaxis D1110, fluoride varnish D1206. Taught interdental brush for lower anteriors; patient demonstrated. Six-month recall.",
+          review: "Look for the four parts kept apart, real numbers, the code matching what was done, one teaching point and a recall.",
+          after: "That note lets any colleague pick up his care tomorrow. That is the whole point of it.",
+        },
+      },
+      {
+        lab: {
+          title: 'Handing off Mr. Reyes',
+          at: 1,
+          intro: "Come to the chair. The cleaning is done and the dentist is walking in. Give her the handoff while Marcus listens.",
+          steps: [
+            {
+              do: 'Start the handoff',
+              ask: "Which opening line is best?",
+              replies: ['"He was fine, I think."', '"Mr. Reyes, 47, here for his six-month recall."', '"Let me find my notes."'],
+              right: 1,
+              why: "Who and why comes first, in one sentence. Then the numbers. The dentist knows at once what she is walking into.",
+            },
+            { do: 'Give the findings and what you did', see: "You give the numbers, the X-rays and the cleaning. The dentist nods and checks #19 herself." },
+            { do: 'Let the patient hear the plan', see: "Marcus hears the same story in plain words, and he says he will try the little brush tonight." },
+          ],
+          after: "Thirty seconds, four lines, and the patient heard it too. That is a professional handoff.",
+        },
+      },
+      {
+        note: {
+          prompt: "Write your own four-line handoff template, with a blank for each line, to keep at your chair.",
+          example: "Who and why: ___. Found: ___. Did: ___. Suggest and ask: ___.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Read the chart first: alerts, medications, the last perio chart, what X-rays are due and what is still waiting.',
+      'Run the visit in order: history and vitals, assess, plan with the dentist, treat, teach one thing, document.',
+      'Code what you did with the current ADA CDT. D1110 is the adult cleaning. Billing more than you did is fraud.',
+      'Hand off in four lines: who and why, what you found, what you did, what you suggest. Then write a SOAP note.',
+    ],
+    words: [
+      { term: 'periodic visit', means: 'a routine recall visit for a patient already in the practice' },
+      { term: 'CDT codes', means: 'the ADA\'s procedure codes used for dental records and insurance in the U.S.' },
+      { term: 'D1110', means: 'the CDT code for an adult prophylaxis (cleaning)' },
+      { term: 'handoff', means: 'a short, structured report passed from one clinician to another' },
+      { term: 'practice management software', means: 'the program that holds the schedule, charts and billing' },
+      { term: 'upcoding', means: 'billing for a bigger procedure than the one done; it is fraud' },
+    ],
+    homework: {
+      deed: 'Write a SOAP note and a four-line handoff for a made-up patient',
+      how: '1. Invent a patient: age, reason for the visit, one medication, blood pressure, probing range and bleeding sites. 2. Write a SOAP note of 60 to 120 words with the CDT code for what you did. 3. Write the four-line handoff you would say to the dentist. 4. Read the handoff aloud and time it: under 40 seconds. Keep both on one page.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'dh302-10',
+    title: 'A periodontitis case: scaling and root planing',
+    minutes: 14,
+    goals: [
+      'Gather the evidence the dentist needs to stage and grade periodontitis',
+      'Explain scaling and root planing so a patient can give informed consent',
+      'Work safely with local anesthetic and sharps, and respond to a needlestick',
+    ],
+    steps: [
+      {
+        say: "Today's patient has periodontitis. You will gather the evidence, get his consent, plan deep cleaning, and keep yourself safe doing it.",
+        board: {
+          title: 'DH 302 · Lesson 10: Scaling and root planing',
+          lines: [
+            'Staging and grading: the evidence',
+            'Codes and the treatment plan',
+            'Consent and local anesthetic',
+            'Sharps safety and a needlestick',
+          ],
+        },
+      },
+      { say: "Marcus plays Tom Hale, 58. He smokes about 15 cigarettes a day. Lower molars probe 5 to 7 mm, they bleed, and his X-rays show bone loss." },
+      {
+        say: "Since 2017, periodontitis is described by stage and grade. The dentist diagnoses; your chart and X-rays are the evidence.",
+        board: {
+          title: 'Stage and grade (AAP/EFP 2017)',
+          lines: [
+            'Stage I: worst attachment loss 1–2 mm',
+            'Stage II: 3–4 mm',
+            'Stage III: 5 mm or more',
+            'Stage IV: as III, with more teeth lost and complex care',
+            'Grade A, B, C: slow, moderate, rapid; smoking raises it',
+          ],
+        },
+      },
+      { say: "Ten or more cigarettes a day, or an A1c of 7 percent or more, moves a patient to grade C. Mr. Hale's smoking matters to his diagnosis." },
+      { say: "Take a minute for the smoking. Ask, advise, refer: \"Quitting is the best thing you can do for your gums. Can I give you the free quitline?\"" },
+      { say: "In the U.S. that line is 1-800-QUIT-NOW. One short, kind question at every visit really does raise quit rates." },
+      {
+        say: "Deep cleaning has its own codes, by quadrant and by how many teeth need it.",
+        board: {
+          title: 'The plan and its codes',
+          lines: [
+            'D4341: root planing, 4 or more teeth in a quadrant',
+            'D4342: root planing, 1 to 3 teeth in a quadrant',
+            'Re-evaluate in about 4 to 6 weeks',
+            'D4910: periodontal maintenance after, often every 3 months',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "In his lower right quadrant, five teeth have pockets of 5 mm or more with bone loss. Which code fits that quadrant?",
+          replies: ['D1110', 'D4342', 'D4341', 'D4910'],
+          right: 2,
+          why: "Four or more teeth in a quadrant is D4341. One to three teeth would be D4342. D1110 is a routine cleaning and D4910 comes after active treatment.",
+        },
+      },
+      { say: "Consent before anything. Tell him what root planing is, why he needs it, the risks, the other choices including doing nothing, and the cost." },
+      { say: "Risks to name: soreness, some bleeding, sensitive teeth, and gums that shrink back as the swelling goes down. Then he signs, and you note it." },
+      {
+        say: "Local anesthetic makes root planing comfortable. Most states let trained hygienists give it, but the rules differ.",
+        board: {
+          title: 'Local anesthetic',
+          lines: [
+            'Most states: hygienists may give it after a course',
+            'Check your state; the dentist orders it',
+            'Lidocaine 2% means 20 mg in every mL',
+            'Aspirate first; lowest dose that works',
+            'Chart the drug, amount and site',
+          ],
+        },
+      },
+      { say: "Every drug has a maximum. Lidocaine with epinephrine is labeled up to 7 mg per kg, never over 500 mg. Children and frail adults get far less." },
+      {
+        solve: {
+          title: 'Lidocaine in one cartridge',
+          prompt: "A cartridge holds 1.7 mL of 2% lidocaine. 2% means 20 mg per mL. How many milligrams of lidocaine are in one cartridge?",
+          answer: 34,
+          unit: 'mg',
+          hints: ['Multiply the volume by the strength.', '1.7 × 20 = ?'],
+          solution: "1.7 mL × 20 mg/mL = 34 mg of lidocaine in one cartridge.",
+          after: "34 mg. Add up every cartridge you give and record the total in the chart.",
+        },
+      },
+      {
+        say: "Sharps are the main danger to you. Needles and scalers cut, and a cut can carry hepatitis B, hepatitis C or HIV.",
+        board: {
+          title: 'Sharps safety',
+          lines: [
+            'Never recap a needle with two hands',
+            'Use the one-handed scoop or a recapping device',
+            'Sharps container within reach of the chair',
+            'A stick: wash with soap and water, report at once',
+            'Testing and medicine, if needed, within hours',
+          ],
+        },
+      },
+      { say: "OSHA's Bloodborne Pathogens Standard makes your employer keep an exposure plan and offer you the hepatitis B vaccine free. Ask to see the plan." },
+      {
+        check: {
+          ask: "A used needle sticks your finger as you clear the tray. What do you do first?",
+          replies: [
+            'Squeeze the finger hard and bleach it',
+            'Finish the patient and mention it tomorrow',
+            'Wash it with soap and water and report it right away',
+            'Put on a new glove and carry on',
+          ],
+          right: 2,
+          why: "Wash with soap and water and report at once. The patient's blood may be tested and you may need medicine within hours. Squeezing or bleaching does not help.",
+        },
+      },
+      {
+        lab: {
+          title: 'Recapping and a needlestick drill',
+          at: 2,
+          intro: "Come to the instrument tray. Linh has set out a practice syringe with a capped needle. We drill the safe way and the bad moment.",
+          steps: [
+            { do: 'Lay the cap on the tray', see: "You lay the cap flat on the tray, then slide the needle into it with one hand and tip it up. Your other hand stays well away." },
+            {
+              do: 'Choose how to carry the used syringe',
+              ask: "The procedure is done. How do you move the syringe to the sharps container?",
+              replies: ['Recapped one-handed, then into the container', 'Uncapped in your hand across the room', 'Recapped with two hands'],
+              right: 0,
+              why: "Recap one-handed or with a device, then dispose of it at the chair. Two-handed recapping is how most needlesticks happen.",
+            },
+            { do: 'Run the stick drill', see: "Linh says, \"You've been stuck.\" You wash with soap and water, tell the dentist, and fill in the exposure form while the source patient is asked about testing." },
+          ],
+          record: "In your own words: write your steps for the first hour after a needlestick.",
+          after: "Practice it now, so the real moment is a routine and not a panic.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain root planing to Mr. Hale as you would for his consent, in plain words.",
+          look: ['root', 'bacteria', 'numb', 'risk', 'choice'],
+          model: "Your gums have pulled away from the roots, and bacteria and hard deposits are hiding there. I will numb the area and clean the roots smooth so the gums can heal. You may be sore or sensitive for a few days, and the gums may shrink a little. You could choose not to treat it, but the bone loss would likely go on.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Periodontitis is staged by attachment loss and graded A, B or C. Smoking 10 or more a day or an A1c of 7 or more means grade C.',
+      'D4341 covers 4 or more teeth in a quadrant, D4342 one to three. Re-evaluate in 4 to 6 weeks, then maintenance, often every 3 months.',
+      'Get informed consent: what, why, risks, other choices, cost. Local anesthetic rules differ by state; 2% lidocaine is 20 mg per mL.',
+      'Never recap two-handed. After a stick: wash, report at once, and get tested and treated within hours if needed.',
+    ],
+    words: [
+      { term: 'scaling and root planing', means: 'deep cleaning of the roots below the gums, often under local anesthetic' },
+      { term: 'staging', means: 'how severe periodontitis is, by attachment loss and tooth loss' },
+      { term: 'grading', means: 'how fast periodontitis is progressing, A slow to C rapid' },
+      { term: 'periodontal maintenance', means: 'regular visits after active gum treatment to keep it stable' },
+      { term: 'one-handed scoop', means: 'recapping a needle by scooping the cap with one hand' },
+      { term: 'exposure incident', means: 'contact with blood or body fluid through a cut, stick or splash' },
+    ],
+    homework: {
+      deed: 'Write a consent explanation and an exposure plan for yourself',
+      how: '1. Write, in plain words, what you would tell a patient about scaling and root planing: what, why, risks, other choices and cost. Keep it under 150 words. 2. Read OSHA\'s free fact sheet on the Bloodborne Pathogens Standard. 3. Write your own five steps for the first hour after a needlestick. Keep both on one page.',
+      link: 'https://www.osha.gov/bloodborne-pathogens',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'dh302-11',
+    title: 'The anxious patient, consent and refusal',
+    minutes: 13,
+    goals: [
+      'Calm a fearful patient with tell-show-do, a stop signal and breaks',
+      'Handle a patient who says no, and record an informed refusal',
+      'Keep a patient\'s information private on a busy day',
+    ],
+    steps: [
+      {
+        say: "Many adults are afraid of the dentist, and a few skip care for years because of it. Half my career was helping those people sit back down.",
+        board: {
+          title: 'DH 302 · Lesson 11: Fear, consent and refusal',
+          lines: [
+            'Spotting fear early',
+            'Tools that calm: tell-show-do, a stop signal',
+            'When a patient says no',
+            'Privacy on a busy day',
+          ],
+        },
+      },
+      { say: "Marcus plays Leah Grant, 34. She has not been to a dentist in seven years. Her knuckles are white on the armrest before you have said a word." },
+      { say: "Fear shows: a tight grip, fast talk or none at all, sweating, jokes, asking how long it will take. Name it kindly: \"Lots of people feel nervous here.\"" },
+      { say: "Then ask, and listen. \"Has something happened at a dentist before?\" Often one bad visit explains everything, and it tells you what to avoid." },
+      {
+        say: "These tools work for most nervous adults, and they cost nothing but a minute.",
+        board: {
+          title: 'Tools that calm',
+          lines: [
+            'Tell-show-do: say it, show it, then do it',
+            'A stop signal: she raises her left hand, you stop',
+            'Breaks, and slow breathing: in 4, out 6',
+            'Topical gel before the probe on sore spots',
+            'Nitrous oxide, if your state and the dentist allow',
+          ],
+        },
+      },
+      { say: "Tell-show-do with the ultrasonic: \"This sprays water and buzzes.\" Let her feel it on a fingernail. Then begin, on an easy tooth first." },
+      { say: "The stop signal only works if you honor it every time. Stop at once, ask what she needs, and start again only when she says so." },
+      {
+        check: {
+          ask: "Ms. Grant raises her left hand, the agreed signal, halfway through a stroke. What do you do?",
+          replies: [
+            'Finish the stroke quickly',
+            'Stop at once and ask what she needs',
+            'Ask her to put her hand down',
+            'Keep going; it is nearly done',
+          ],
+          right: 1,
+          why: "Stopping at once proves the signal is real. That trust is what lets a fearful patient relax. Ignore it once and she will not believe it again.",
+        },
+      },
+      { say: "Sensitive teeth make fear worse. Use warm water, less air on the teeth, light strokes, and a desensitizing paste or varnish afterward." },
+      {
+        say: "Sometimes a patient says no, to X-rays, fluoride or deep cleaning. That is her right. Your job is to make sure the no is informed.",
+        board: {
+          title: 'Informed refusal',
+          lines: [
+            'Explain what you advise and why',
+            'Explain the risks of saying no',
+            'Offer the other choices',
+            'Respect her decision',
+            'Record it, have her sign, offer again next visit',
+          ],
+        },
+      },
+      { say: "Never pressure or scold. \"I understand. I'll note that you chose not to have X-rays today, and we can talk about it again next time.\"" },
+      {
+        check: {
+          ask: "A patient refuses bitewing X-rays after you explain why they are due. What is right?",
+          replies: [
+            'Take them anyway; they are needed',
+            'Refuse to clean her teeth',
+            'Explain the risks, respect the choice, and record a signed informed refusal',
+            'Say nothing and leave it out of the chart',
+          ],
+          right: 2,
+          why: "Adults may refuse care. You explain what could be missed, respect the decision and document it with her signature. That protects her care and the practice.",
+        },
+      },
+      {
+        say: "Privacy is part of trust. In the U.S. the HIPAA Privacy Rule sets the rules, and the everyday habits are simple.",
+        board: {
+          title: 'Privacy every day',
+          lines: [
+            'Share only what someone needs for her care',
+            'No patient talk in the hall or the break room',
+            'Lock your screen when you step away',
+            'No patient photos on your own phone',
+            'Ask before speaking in front of a companion',
+          ],
+        },
+      },
+      { say: "At the end, praise one true thing. \"You did really well today.\" A fearful patient who leaves proud comes back, and that is the whole battle." },
+      {
+        code: {
+          title: 'Record an informed refusal',
+          kind: 'write',
+          prompt: "Ms. Grant refused bitewing X-rays today. Write the chart entry in 40 to 120 words: what you advised and why, the risks you explained, her decision, her signature, and your plan to offer again.",
+          starter: 'Patient refused X-rays.',
+          tests: [
+            { name: 'Between 40 and 120 words', words: [40, 120] },
+            { name: 'Names the X-rays', uses: 'x-ray|radiograph|bitewing', flags: 'i' },
+            { name: 'Records the risks explained', uses: 'risk', flags: 'i' },
+            { name: 'Records her signature', uses: 'sign', flags: 'i' },
+            { name: 'Plans to offer again', uses: 'next visit|next appointment|again|re-offer|reoffer', flags: 'i' },
+          ],
+          hints: [
+            'Write it in order: advised, why, risks, her decision, signature, plan.',
+            'For example: "Explained that decay between teeth and bone loss may be missed. Patient declined and signed the informed refusal form. Will offer again at next visit."',
+          ],
+          solution: "Advised four bitewing X-rays; last set taken over two years ago. Explained that they show decay between the teeth and bone loss that cannot be seen in the mouth. Explained the risks of refusing: decay or bone loss may be missed and grow larger. Patient understood and declined today, citing cost. She signed the informed refusal form. Respected her decision. Will offer again at the next visit.",
+          review: "Look for what was advised and why, the risks of refusing, a neutral record of her choice, her signature, and a plan to offer again. No judgment of her.",
+          after: "Neutral, complete and signed. A note like that protects her care and protects you.",
+        },
+      },
+      {
+        lab: {
+          title: 'Tell-show-do with Ms. Grant',
+          at: 1,
+          intro: "Come to the chair. Marcus is playing Ms. Grant, and she is frightened. Use your tools before you pick up the scaler.",
+          steps: [
+            { do: 'Agree on a stop signal', see: "You say, \"If you need me to stop, just raise your left hand, and I will.\" She nods and her grip on the armrest loosens a little." },
+            {
+              do: 'Introduce the ultrasonic',
+              ask: "What is the tell-show-do way to begin?",
+              replies: [
+                'Start on her most sensitive tooth to get it over with',
+                'Explain the buzz and spray, let her feel it on a fingernail, then begin on an easy tooth',
+                'Turn it to full power so it is quick',
+              ],
+              right: 1,
+              why: "Tell it, show it, then do it, starting where it will not hurt. Success early builds trust for the harder teeth.",
+            },
+            { do: 'Answer her raised hand', see: "Her hand goes up. You stop at once and ask. \"It's cold.\" You warm the water and lower the power, and she nods to go on." },
+          ],
+          after: "She will come back. That is what success looks like with a fearful patient.",
+        },
+      },
+      {
+        note: {
+          prompt: "Write the words you will use to name a patient's fear, agree on a stop signal, and record a refusal without judgment.",
+          example: "\"Lots of people feel nervous here. Raise your left hand and I'll stop.\" Refusal: advised, why, risks, decision, signed, offer again.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Spot fear early and name it kindly. Ask about past visits and listen.',
+      'Tell-show-do, an agreed stop signal you always honor, breaks, slow breathing, and help for sensitive teeth.',
+      'A patient may refuse. Explain why and the risks, respect the choice, record a signed informed refusal, and offer again.',
+      'Keep privacy every day: share only what care needs, no hallway talk, lock your screen, no photos on your phone.',
+    ],
+    words: [
+      { term: 'tell-show-do', means: 'explaining a step, showing it, then doing it, to calm a fearful patient' },
+      { term: 'stop signal', means: 'an agreed sign, such as a raised hand, that means stop at once' },
+      { term: 'informed refusal', means: 'a patient declining care after being told the risks, recorded and signed' },
+      { term: 'HIPAA', means: 'the U.S. law whose Privacy Rule protects patients\' health information' },
+      { term: 'desensitizing agent', means: 'a paste or varnish that calms sensitive teeth' },
+      { term: 'nitrous oxide', means: 'a gas breathed through a nose mask to ease anxiety; state rules vary' },
+    ],
+    homework: {
+      deed: 'Write a calming script and a refusal note, and practice the script aloud',
+      how: '1. Write a short script for a nervous patient: how you will name the fear, agree on a stop signal, and tell-show-do one step. 2. Read it aloud to a friend or family member, or record yourself on your phone, and ask whether it sounds calm and kind. 3. Write a sample informed refusal note for a made-up patient. Keep the script, the recording or their comments, and the note. Do not treat anyone.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'dh302-12',
+    title: 'A complex patient and the medical consult',
+    minutes: 14,
+    goals: [
+      'Recognize when a patient\'s health needs a word with the physician first',
+      'Read blood pressure and A1c numbers against today\'s guidelines',
+      'Draft a clear medical consult request for the dentist to sign',
+    ],
+    steps: [
+      {
+        say: "The last case of the unit is the hardest. A patient whose health could change the visit, and a letter to her doctor that says exactly what we need.",
+        board: {
+          title: 'DH 302 · Lesson 12: The complex patient',
+          lines: [
+            'When to ask the physician',
+            'Blood pressure categories',
+            'Diabetes and the A1c',
+            'The consult request letter',
+          ],
+        },
+      },
+      { say: "Marcus plays Ruth Bennett, 64. Type 2 diabetes, last A1c 9.1 percent. A heart stent eight months ago. She takes aspirin, clopidogrel and metformin." },
+      { say: "Her pressure today is 152 over 94, and again 150 over 92 after five minutes. She has not seen her own doctor in a year." },
+      {
+        say: "Know the categories. These are the American Heart Association's adult numbers from 2017.",
+        board: {
+          title: 'Adult blood pressure (AHA)',
+          lines: [
+            'Normal: under 120 and under 80',
+            'Elevated: 120–129 and under 80',
+            'Stage 1: 130–139 or 80–89',
+            'Stage 2: 140 or more, or 90 or more',
+            'Crisis: over 180 and/or over 120',
+          ],
+        },
+      },
+      { say: "152 over 94 is stage 2. Many offices still go ahead with a cleaning at that level, with care, and urge her to see her doctor this week." },
+      {
+        check: {
+          ask: "A patient's pressure is 134 over 78. Which category is that?",
+          replies: ['Normal', 'Elevated', 'Stage 1', 'Stage 2'],
+          right: 2,
+          why: "A top number of 130 to 139 is stage 1, even with a normal bottom number. Only one of the two numbers has to be in the range.",
+        },
+      },
+      { say: "Her A1c of 9.1 means poor control. High sugar and gum disease make each other worse, and treating her gums can help her sugar a little." },
+      { say: "Book her in the morning, check she ate and took her metformin, keep juice at hand, and keep the visit short if she is tired." },
+      {
+        say: "When the history raises a question only her doctor can answer, the dentist sends a consult request. You often draft it.",
+        board: {
+          title: 'When to ask the physician',
+          lines: [
+            'A condition out of control: sugar, pressure',
+            'A recent heart attack, stent or stroke',
+            'Questions about blood thinners',
+            'A new diagnosis, or a history that does not add up',
+            'Planned care that is more than routine',
+          ],
+        },
+      },
+      { say: "Never ask the doctor to \"clear her for dental work\". Ask one specific question the doctor can answer, and say what care you plan." },
+      {
+        say: "A good consult letter is short. The doctor should be able to read it and answer in a minute.",
+        board: {
+          title: 'The consult request',
+          lines: [
+            'The patient: name and date of birth',
+            'The planned care, in plain words',
+            'What we know: medicines, today\'s numbers',
+            'One or two specific questions',
+            'How to reply; signed by the dentist',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Which question is best in Mrs. Bennett's consult letter?",
+          replies: [
+            'Is she cleared for dental work?',
+            'Please tell us everything about her heart.',
+            'Should her aspirin and clopidogrel stay unchanged for scaling with some expected bleeding?',
+            'Can she stop all her medicines for a week?',
+          ],
+          right: 2,
+          why: "A specific question about her drugs and the planned care can be answered. \"Cleared\" means nothing exact, and stopping two platelet drugs after a stent can be dangerous.",
+        },
+      },
+      { say: "One more patient you will meet often: a pregnant one. Cleanings and needed care are safe in pregnancy, and pregnancy gingivitis is common." },
+      { say: "The middle three months are most comfortable. Late in pregnancy, tilt her left with a pillow under her right hip, so she does not feel faint." },
+      {
+        solve: {
+          title: 'What an A1c means in sugar',
+          prompt: "The American Diabetes Association turns an A1c into an estimated average glucose with `eAG = 28.7 × A1c − 46.7` (in mg/dL). Mrs. Bennett's A1c is 9.1. What is her estimated average glucose, in mg/dL? Round to a whole number.",
+          answer: 214,
+          tolerance: 1,
+          unit: 'mg/dL',
+          hints: ['First, 28.7 × 9.1.', '28.7 × 9.1 = 261.17. Then subtract 46.7.'],
+          solution: "28.7 × 9.1 = 261.17. 261.17 − 46.7 = 214.47, so about 214 mg/dL on average, well above the usual target.",
+          after: "About 214. A number she can picture helps a patient see why her doctor matters too.",
+        },
+      },
+      {
+        code: {
+          title: 'Draft the consult request',
+          kind: 'write',
+          prompt: "Draft Mrs. Bennett's consult request to her physician in 60 to 160 words, for the dentist to sign. Include the planned care, her medicines and today's numbers, one or two specific questions, and how to reply.",
+          starter: 'Dear Doctor,',
+          tests: [
+            { name: 'Between 60 and 160 words', words: [60, 160] },
+            { name: 'Names her blood thinners', uses: 'clopidogrel|aspirin', flags: 'i' },
+            { name: 'Gives her A1c', uses: 'A1c', flags: 'i' },
+            { name: 'Gives today\'s blood pressure', uses: '\\d{3}/\\d{2,3}' },
+            { name: 'Asks at least one question', uses: '\\?' },
+            { name: 'Says how to reply', uses: 'reply|respond|fax|call|phone|email|portal', flags: 'i' },
+          ],
+          hints: [
+            'Open with who she is and the planned care: scaling and root planing over two visits.',
+            'Then her medicines and numbers, then your questions with question marks, then how to reach the office.',
+          ],
+          solution: "Dear Dr. Ahmed,\n\nWe plan scaling and root planing for your patient Ruth Bennett, born 3/14/1961, over two visits. Some gum bleeding is expected. She reports a coronary stent eight months ago and takes aspirin, clopidogrel and metformin. Her last A1c was 9.1%. Her blood pressure today was 152/94 and 150/92 after rest.\n\nShould her aspirin and clopidogrel stay unchanged for this care? Is there anything about her heart or diabetes that should change how or when we treat her?\n\nPlease reply by fax or call our office at the number below. Thank you.\n\nDr. Lena Patel, DDS",
+          review: "Look for the planned care in plain words, the drugs and real numbers, one or two specific questions (never \"is she cleared\"), and a clear way to reply.",
+          after: "Specific, short and easy to answer. That is a letter a busy doctor will actually reply to.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain why we ask the physician a specific question instead of asking whether a patient is \"cleared\" for dental work.",
+          look: ['specific', 'question', 'planned', 'answer', 'decide'],
+          model: "\"Cleared\" means nothing exact, so the answer tells us nothing. A specific question about the planned care, such as whether her blood thinners should stay as they are, can be answered by her doctor. The dentist still decides the dental care.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'AHA adult blood pressure: normal under 120/80; stage 1 from 130 or 80; stage 2 from 140 or 90; crisis over 180 and/or over 120.',
+      'An A1c of 7 or above means poorer control. Book morning visits, check food and medicine, and keep fast sugar near.',
+      'Ask the physician a specific question, never "is she cleared". The letter is short, has numbers, and says how to reply.',
+      'Care is safe in pregnancy. Late on, tilt her to the left with a pillow under her right hip.',
+    ],
+    words: [
+      { term: 'medical consult', means: 'a written question from the dentist to a patient\'s physician' },
+      { term: 'stage 2 hypertension', means: 'blood pressure of 140 or more on top, or 90 or more on the bottom' },
+      { term: 'hypertensive crisis', means: 'blood pressure over 180 and/or over 120, which needs urgent care' },
+      { term: 'eAG', means: 'estimated average glucose, worked out from the A1c' },
+      { term: 'antiplatelet drug', means: 'a drug such as aspirin or clopidogrel that stops platelets clumping' },
+      { term: 'pregnancy gingivitis', means: 'gum inflammation made worse by the hormones of pregnancy' },
+    ],
+    homework: {
+      deed: 'Write a consult request letter for a made-up patient',
+      how: '1. Invent a patient with one condition out of control (for example high blood pressure or high A1c) and one medicine that matters. 2. Write a consult request of 80 to 150 words: the planned care, the medicines and numbers, one or two specific questions, and how to reply. 3. Read it as if you were a busy doctor: could you answer it in a minute? Revise it once. Keep both drafts.',
+    },
+  },
+  // ═══════════════════════════════════════════ Unit 4 · Your Project (lessons 13–16)
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'dh302-13',
+    title: 'Your project: plan a chairside handbook',
+    minutes: 13,
+    goals: [
+      'Choose the four sections of a pocket chairside handbook and their sources',
+      'Take a baseline self-test so you can measure what the project teaches you',
+      'Write a plan with a scope, a schedule and the limits of the project',
+    ],
+    steps: [
+      {
+        say: "This last unit is yours. Over four lessons you will make one real thing and keep it: a pocket chairside handbook for a whole hygiene visit.",
+        board: {
+          title: 'DH 302 · Lesson 13: Plan your handbook',
+          lines: [
+            'The project: a four-page chairside handbook',
+            'Plan it, write it, check it, show it',
+            'Every fact with its source and date',
+            'Today: the plan and a baseline',
+          ],
+        },
+      },
+      { say: "Clinics run on quick references: the emergency card on the wall, the instrument chart, the medication flags. Making one is how you learn it for good." },
+      {
+        say: "Your handbook has four sections, one for each part of this class. Each fits on one side of a page.",
+        board: {
+          title: 'The four sections',
+          lines: [
+            '1. The visit in order, and the four-line handoff',
+            '2. Medication flags and who needs antibiotics',
+            '3. Emergency first moves and the kit check',
+            '4. Instruments, strokes and the finishing checklist',
+          ],
+        },
+      },
+      { say: "Know its limits. It is a study and reference tool, not an office protocol. In a clinic you follow that office's own written protocols." },
+      { say: "Choose a format now: a document you can print, or a folded sheet of card. Four sides, readable without glasses at arm's length." },
+      { say: "Choose a reader too: one classmate or friend who agrees to look it over in Lesson 15 and tell you where they got lost." },
+      { say: "And it never leads you to treat anyone. You practice on paper, on models and in a supervised program, never on friends or family." },
+      {
+        say: "Every fact needs a source you could show a professor. Use the people who set the standards, and write down the date you checked.",
+        board: {
+          title: 'Sources to use',
+          lines: [
+            'ADHA and ADA: practice, ethics, CDT codes',
+            'AHA: blood pressure, CPR, antibiotic guidance',
+            'OSHA and CDC: sharps and infection control',
+            'Your state dental board: scope of practice',
+            'MedlinePlus or a drug reference: medicines',
+          ],
+        },
+      },
+      { say: "Avoid random blogs and social posts. If two sources disagree, use the newer one from the body that sets the rule, and note why." },
+      {
+        check: {
+          ask: "Which source is best for whether a patient with a heart valve needs antibiotics before probing?",
+          replies: [
+            'A hygiene forum thread from 2009',
+            'The American Heart Association\'s current guidance',
+            'A patient\'s memory of a past dentist',
+            'A social media video',
+          ],
+          right: 1,
+          why: "The AHA writes that guidance and updated it in 2021. Old threads and memories may follow rules that have since changed.",
+        },
+      },
+      {
+        say: "Before you write, measure. Make a self-test of 20 questions from your notes, wait a day, and take it cold. That score is your baseline.",
+        board: {
+          title: 'The baseline self-test',
+          lines: [
+            '20 questions, five from each section',
+            'Write the answers on a separate page',
+            'Take it a day later, with no notes, timed',
+            'Score it honestly; keep the page',
+          ],
+        },
+      },
+      { say: "In Lesson 15 you take the same test again. If the handbook did its job, the score climbs and you answer faster." },
+      {
+        say: "Plan the time: four sessions, one for each lesson's step. Small, steady sessions beat one long night.",
+        board: {
+          title: 'Your schedule',
+          lines: [
+            'Session 1: plan, sources, baseline (this lesson)',
+            'Session 2: draft all four sections',
+            'Session 3: check every fact, test, revise',
+            'Session 4: finish, print or save, and show it',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Which plan for the baseline test is most honest?",
+          replies: [
+            'Write the questions and take the test right away with notes open',
+            'Take it a day later, with no notes, and score it strictly',
+            'Skip it; the handbook will help anyway',
+            'Only write questions you already know',
+          ],
+          right: 1,
+          why: "A cold test a day later shows what you really remember. Open notes or easy questions give a number that cannot show any improvement.",
+        },
+      },
+      {
+        solve: {
+          title: 'Your baseline score',
+          prompt: "You take your 20-question self-test cold and get 13 right. What is your baseline score, in percent?",
+          answer: 65,
+          unit: '%',
+          hints: ['Divide the right answers by the questions.', '13 ÷ 20 = 0.65. Multiply by 100.'],
+          solution: "13 ÷ 20 = 0.65, and 0.65 × 100 = 65 percent.",
+          after: "65 percent. Write it at the top of your plan, with the date and how long the test took.",
+        },
+      },
+      {
+        code: {
+          title: 'Write your project plan',
+          kind: 'write',
+          prompt: "Write your project plan in 50 to 120 words: the handbook's four sections, at least two sources you will use, your baseline score as a number, your four-session schedule, and one limit of the project.",
+          starter: 'My handbook will',
+          tests: [
+            { name: 'Between 50 and 120 words', words: [50, 120] },
+            { name: 'Names a source body', uses: 'ADHA|ADA|AHA|OSHA|CDC|MedlinePlus|state (dental )?board' },
+            { name: 'Gives the baseline as a number', uses: 'baseline', flags: 'i' },
+            { name: 'Includes a percent or score', uses: '\\d+ ?%|\\d+ percent|\\d+ of 20|\\d+/20', flags: 'i' },
+            { name: 'Names the emergency section', uses: 'emergenc', flags: 'i' },
+            { name: 'States a limit', uses: 'not (an office )?protocol|never (to )?treat|not to treat|study tool|reference only', flags: 'i' },
+          ],
+          hints: [
+            'List the four sections first, then your sources, then the baseline and the schedule.',
+            'End with a limit, such as: "It is a study tool, not an office protocol, and I will never use it to treat anyone."',
+          ],
+          solution: "My handbook will have four one-page sections: the visit in order with the handoff, medication flags and antibiotic guidance, emergency first moves with the kit check, and instruments with the finishing checklist. My sources are the AHA, OSHA, the ADA's CDT and my state board. My baseline self-test score is 13 of 20, 65 percent, in 14 minutes. I will work in four sessions: plan, draft, check, finish. It is a study tool, not an office protocol, and I will never use it to treat anyone.",
+          review: "Look for the four sections, real source bodies, a numeric baseline, a schedule, and a stated limit.",
+          after: "That is a plan someone else could follow. Now go and write it.",
+        },
+      },
+      {
+        note: {
+          prompt: "List the four sections of your handbook and, beside each, the one source you trust most for it.",
+          example: "Visit and handoff: ADA CDT and ADHA. Medicines: AHA 2021 and MedlinePlus. Emergencies: AHA. Instruments: my course notes and the typodont.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'The project is a four-section chairside handbook: the visit, medications, emergencies, instruments.',
+      'Every fact gets a source from the body that sets the rule, and the date you checked it.',
+      'Take a 20-question self-test cold a day later as your baseline, and keep the score.',
+      'It is a study tool, not an office protocol, and it never leads you to treat anyone.',
+    ],
+    words: [
+      { term: 'quick reference', means: 'a short page made to be read fast during work' },
+      { term: 'baseline', means: 'your starting score, kept to compare later scores with' },
+      { term: 'primary source', means: 'the body that sets a rule, such as the AHA for its own guidance' },
+      { term: 'scope', means: 'what a project will and will not include' },
+      { term: 'protocol', means: 'an office\'s own written steps, which you follow at work' },
+    ],
+    homework: {
+      deed: 'Plan your chairside handbook and take your baseline self-test',
+      how: '1. Write your plan: the four sections, two or more sources for each, your four-session schedule and the project\'s limits. 2. Write 20 quiz questions from your notes, five a section, with answers on a separate page. 3. A day later, take the test with no notes and time it. 4. Write the score and time at the top of your plan. Keep both pages.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'dh302-14',
+    title: 'Your project: write the four sections',
+    minutes: 13,
+    goals: [
+      'Write each section as a quick reference: short lines, verbs first, numbers with units',
+      'Draft the emergency section so the first move can be found in seconds',
+      'Put a source and a date under every section',
+    ],
+    steps: [
+      {
+        say: "Today you write. A handbook is not an essay: it is read fast, under stress, by someone who already learned the material.",
+        board: {
+          title: 'DH 302 · Lesson 14: Write the sections',
+          lines: [
+            'How a quick reference is written',
+            'The emergency section, first move first',
+            'The other three sections',
+            'A source and a date under each',
+          ],
+        },
+      },
+      {
+        say: "These rules make a page you can read in two seconds. Check every line you write against them.",
+        board: {
+          title: 'Writing a quick reference',
+          lines: [
+            'One idea a line; start with the verb',
+            'Numbers with units: 0.3 mg, 5 minutes, 30 to 2',
+            'Bold the first move, not everything',
+            'No paragraphs; white space is your friend',
+            'Source and date at the foot',
+          ],
+        },
+      },
+      { say: "An example. Not \"Epinephrine should be considered in suspected anaphylaxis.\" Instead: \"Anaphylaxis: call 911. Epinephrine 0.3 mg, outer thigh.\"" },
+      { say: "Lay the emergency section out the same way for every emergency: the signs, the first move, when to call 911, what comes next." },
+      {
+        say: "Here is one block as it should look. Copy the shape, not the words, for each of the others.",
+        board: {
+          title: 'One emergency block',
+          lines: [
+            'CHEST PAIN: stop, sit up, oxygen if needed',
+            'Angina: own nitro 0.4 mg under the tongue',
+            'Not better in 5 min: call 911',
+            'Heart attack signs: aspirin 162–325 mg chewed, no allergy',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Which line is written best for the handbook?",
+          replies: [
+            'It is generally advisable to consider placing the patient upright.',
+            'Faint: lay flat, raise the legs, oxygen; 911 if not better soon',
+            'Fainting can happen for many reasons and should be handled carefully.',
+            'See your notes on fainting.',
+          ],
+          right: 1,
+          why: "It names the emergency, starts with the verbs, and says when to escalate. The others are slow to read or send you somewhere else.",
+        },
+      },
+      {
+        say: "The medication page has its own shape: the four questions at the top, then short lists you can scan.",
+        board: {
+          title: 'The medication page',
+          lines: [
+            'Ask: what for, bleeding, mouth, today?',
+            'Bleeding: warfarin (INR), apixaban, clopidogrel',
+            'Mouth: dry-mouth drugs; amlodipine, phenytoin',
+            'Antibiotics first: AHA 2021 highest-risk list',
+            'Never tell a patient to stop a drug',
+          ],
+        },
+      },
+      { say: "For the visit section, write the order in six steps and the four-line handoff with its blanks, ready to fill in at the chair." },
+      { say: "For instruments, a small table: Gracey pairs and their areas, the three strokes, and the finishing checklist: air, light, explorer." },
+      { say: "Dates matter. CDT codes change each year, and guidance is revised. Under each section write \"Checked\" and the date, with the source." },
+      {
+        check: {
+          ask: "Why put a date under each section?",
+          replies: [
+            'It looks more professional',
+            'Codes and guidance change, so a reader knows when to check again',
+            'Dates are required by law on every page',
+            'To show how long it took',
+          ],
+          right: 1,
+          why: "CDT codes update yearly and bodies like the AHA revise guidance. A date tells you, or anyone you show it to, how current each fact is.",
+        },
+      },
+      { say: "Write the first draft fast and whole. You will check every fact in Lesson 15, so do not stop to polish one line for an hour." },
+      { say: "Keep it to four pages. If a section spills over, cut words, not facts. A handbook nobody can read quickly is just a textbook." },
+      { say: "Use any tool you like: a document, a slide, or a folded sheet of paper with a fine pen. What matters is that you can read it fast." },
+      {
+        code: {
+          title: 'Draft your emergency section',
+          kind: 'write',
+          prompt: "Draft the emergency section in 60 to 150 words as quick-reference lines: the same start for every emergency, then chest pain, anaphylaxis and a faint, each with its first move and when to call 911.",
+          starter: 'Emergencies',
+          tests: [
+            { name: 'Between 60 and 150 words', words: [60, 150] },
+            { name: 'Says when to call 911', count: '911', min: 2 },
+            { name: 'Gives the epinephrine dose with its unit', uses: '0\\.3 ?mg', flags: 'i' },
+            { name: 'Covers chest pain', uses: 'chest pain|angina', flags: 'i' },
+            { name: 'Covers a faint', uses: 'faint|syncope', flags: 'i' },
+            { name: 'No slow, hedging phrases', lacks: 'should be considered|it is advisable|generally|in cases of', flags: 'i' },
+          ],
+          hints: [
+            'Start with the shared steps: stop, call for help, position, check airway, breathing, circulation.',
+            'Then one block each, like: "Anaphylaxis: call 911. Epinephrine 0.3 mg into the outer thigh. Repeat in 5 to 15 minutes if no better."',
+          ],
+          solution: "Emergencies\n\nEvery time: stop, clear the mouth, call for help. Kit and AED to the chair. Position. Check airway, breathing, circulation. In doubt, call 911.\n\nChest pain: sit up. Oxygen if needed. Angina: own nitro 0.4 mg under the tongue. Not better in 5 minutes: call 911.\n\nAnaphylaxis: call 911. Epinephrine 0.3 mg into the outer thigh. Repeat in 5 to 15 minutes if no better.\n\nFaint: lay flat, raise the legs, loosen tight clothing, oxygen. Not awake in a minute: call 911.\n\nChecked against AHA guidance, December 2026.",
+          review: "Look for the shared start, one short block each with the first move and when to call 911, doses with units, and a source and date.",
+          after: "Fast to read, with the first move first. That is the heart of your handbook.",
+        },
+      },
+      {
+        lab: {
+          title: 'Checking the instrument chart against the tray',
+          at: 2,
+          intro: "Come to the instrument tray. Linh has a full set of Graceys out. Check your instrument section against the real thing.",
+          steps: [
+            { do: 'Read your chart line for the 11/12', see: "Your chart says \"11/12: back teeth, mesial.\" Linh holds up the 11/12, and its bend matches the mesial of a molar on the typodont." },
+            {
+              do: 'Check the 13/14 line',
+              ask: "Your draft says \"13/14: front teeth.\" Is it right?",
+              replies: ['Yes, it is right', 'No: 13/14 is for back teeth, distal', 'No: 13/14 is for pockets only'],
+              right: 1,
+              why: "The 13/14 pair is made for the distal surfaces of back teeth. A wrong line in a handbook teaches the mistake every time you read it.",
+            },
+            { do: 'Add the finishing checklist', see: "You add three words under the chart: air, light, explorer. Linh says the hygienists here have the same three on their own wall card." },
+          ],
+          after: "Check your words against the real instruments. A handbook is only as good as its least careful line.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain how a line in a quick reference differs from a sentence in an essay, with an example of each.",
+          look: ['short', 'verb', 'number', 'first', 'fast'],
+          model: "An essay sentence explains and connects ideas, like \"Anaphylaxis is a severe allergic reaction that requires prompt epinephrine.\" A quick-reference line is short, starts with the action and gives the number: \"Anaphylaxis: call 911, epinephrine 0.3 mg thigh.\" It is made to be read fast.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'A quick reference has one idea a line, starts with the verb, gives numbers with units, and leaves white space.',
+      'Lay out every emergency the same way: signs, first move, when to call 911, what comes next.',
+      'The other sections: the visit and handoff, the medication flags, the instrument chart and finishing checklist.',
+      'Put a source and a date under every section, and keep the whole handbook to four pages.',
+    ],
+    words: [
+      { term: 'action line', means: 'a quick-reference line that starts with what to do' },
+      { term: 'white space', means: 'empty space on a page that makes it faster to read' },
+      { term: 'escalate', means: 'call for more help, such as 911, when a situation gets worse' },
+      { term: 'syncope', means: 'fainting: a brief loss of consciousness from too little blood to the brain' },
+      { term: 'revision date', means: 'the date a page was last checked against its sources' },
+    ],
+    homework: {
+      deed: 'Draft all four sections of your chairside handbook',
+      how: '1. Write the four sections, one page each, in quick-reference lines: the visit and handoff, medication flags, emergencies, instruments and finishing. 2. Put each fact\'s source and the date you checked it at the foot of each page. 3. Read each page in under 30 seconds; cut words until you can. Save the draft as a document or keep the paper pages.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'dh302-15',
+    title: 'Your project: check it, test it, improve it',
+    minutes: 13,
+    goals: [
+      'Fact-check every line of the handbook against its source',
+      'Test the handbook three ways: a retake, a lookup race and a reader',
+      'Keep a change log of what you fixed and why',
+    ],
+    steps: [
+      {
+        say: "Your draft is written. Today you try to break it. Every handbook has mistakes in its first draft, and finding them is the real work.",
+        board: {
+          title: 'DH 302 · Lesson 15: Check and improve',
+          lines: [
+            'Fact-check every line',
+            'Three tests: retake, lookup race, reader',
+            'Fix it and keep a change log',
+            'Measure what improved',
+          ],
+        },
+      },
+      {
+        say: "Go line by line with your sources open beside you. Slow is fine. This is the step most people skip.",
+        board: {
+          title: 'Fact-check a line',
+          lines: [
+            'Find its source and read the source\'s own words',
+            'Does your line say the same thing?',
+            'Are the numbers and units exactly right?',
+            'Is the source current? Write the date',
+          ],
+        },
+      },
+      { say: "An example. An old draft says \"call 911 after three nitro doses.\" Current guidance says call 911 if not better 5 minutes after the first." },
+      { say: "That one line could cost a life in a real office. Fix it, and write in your change log what you changed and which source told you." },
+      { say: "Check the medicine page the same way. Look each drug up again in MedlinePlus, and make sure the bleeding drugs are all listed under bleeding." },
+      { say: "Watch for units. 0.3 mg and 0.3 mL are only the same at one strength. Write the unit the source uses, every time." },
+      {
+        check: {
+          ask: "Two sources disagree on a fact in your medication page. What do you do?",
+          replies: [
+            'Pick the one you like better',
+            'Use the newer guidance from the body that sets the rule, and note why',
+            'Leave the line out without saying anything',
+            'Average the two numbers',
+          ],
+          right: 1,
+          why: "The body that writes the guidance, in its newest version, wins. Note the choice in your change log so a reader can see your reasoning.",
+        },
+      },
+      {
+        say: "Then test the handbook three ways. Each one shows a different kind of weakness.",
+        board: {
+          title: 'Three tests',
+          lines: [
+            'Retake: your 20-question self-test, cold, timed',
+            'Lookup race: a scenario is called; find the first move',
+            'Aim: under 10 seconds for any emergency',
+            'Reader: a friend reads a page and says it back',
+          ],
+        },
+      },
+      { say: "For the lookup race, ask a friend to call out \"Anaphylaxis!\" or \"Chest pain!\" at random and time how long you take to point at the first move." },
+      { say: "If one takes 25 seconds, the page is the problem, not you. Move it, put the first move in bold, or cut the words around it." },
+      {
+        check: {
+          ask: "In the lookup race, finding the faint block takes you 25 seconds. What is the best fix?",
+          replies: [
+            'Practice reading faster',
+            'Make the faint block easier to find: a clear heading, the first move in bold, fewer words',
+            'Remove the faint block',
+            'Accept it; 25 seconds is fine',
+          ],
+          right: 1,
+          why: "A reference should do the work for you under stress. A clear heading and a bold first move fix the page, not the reader.",
+        },
+      },
+      { say: "Do the retake first, a day after your last look at the handbook, with no notes. Then compare it with your baseline: the same 20 questions." },
+      { say: "For the reader test, your friend only reads; they do not need to know dentistry. If they cannot say back what a line means, it is unclear." },
+      {
+        say: "Keep a change log. It turns a messy draft into evidence of careful work you can show later.",
+        board: {
+          title: 'A change log',
+          lines: [
+            'Date · the line before · the line after',
+            'Why: the source, the test or the reader',
+            'Example: nitro line fixed to AHA guidance',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'How much did you improve?',
+          prompt: "Your baseline self-test was 13 of 20. After making the handbook you retake it cold and score 18 of 20. By how many percentage points did your score rise?",
+          answer: 25,
+          unit: 'points',
+          hints: ['Turn each into a percent: 13 ÷ 20 and 18 ÷ 20.', '65 percent to 90 percent. Subtract.'],
+          solution: "13 ÷ 20 = 65%. 18 ÷ 20 = 90%. 90 − 65 = 25 percentage points.",
+          after: "Twenty-five points. That is a real number you can put in your portfolio.",
+        },
+      },
+      {
+        lab: {
+          title: 'The handbook in a mock visit',
+          at: 1,
+          intro: "Come to the chair. Marcus will play a patient, and Linh will throw surprises at you. Use only your handbook.",
+          steps: [
+            {
+              do: 'Read his new medication',
+              ask: "He says he started apixaban. Your medication page should send you to which question first?",
+              replies: ['Does it change bleeding?', 'Does it dry the mouth?', 'Does it grow the gums?'],
+              right: 0,
+              why: "Apixaban is a blood thinner. Your page should put it under bleeding, with the line: never tell a patient to stop it.",
+            },
+            { do: 'Answer a surprise faint', see: "Linh calls, \"He's fainted!\" You find the faint block in four seconds and say the moves: lay him flat, raise the legs, oxygen." },
+            { do: 'Note what slowed you', see: "Finding the handoff took too long, so you write in your change log: move the handoff to the top of page one." },
+          ],
+          record: "In your own words: what did the mock visit show you about your handbook, and what will you change?",
+          after: "A tool tested under pressure is a tool you can trust. Make the change tonight.",
+        },
+      },
+      {
+        note: {
+          prompt: "Write three entries for your change log: the line before, the line after, and why you changed it.",
+          example: "Nitro line: \"call 911 after 3 doses\" → \"call 911 if not better 5 min after the first\" (AHA). Faint: bold the first move (lookup race).",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Fact-check every line against its source: the same meaning, the exact numbers and units, and a current date.',
+      'When sources disagree, use the newest guidance from the body that sets the rule, and say why.',
+      'Test three ways: a cold retake, a lookup race under 10 seconds, and a reader who says it back.',
+      'Keep a change log of each fix and its reason. Your score change is evidence of what the project taught you.',
+    ],
+    words: [
+      { term: 'fact-check', means: 'comparing a line with its source to be sure it is right' },
+      { term: 'change log', means: 'a dated list of what changed, from what, to what, and why' },
+      { term: 'lookup race', means: 'timing how fast you find an answer in a reference' },
+      { term: 'percentage point', means: 'the plain difference between two percents, such as 65 to 90 is 25 points' },
+      { term: 'usability', means: 'how easily someone can use a page or tool to do a task' },
+    ],
+    homework: {
+      deed: 'Fact-check your handbook, run the three tests and revise it',
+      how: '1. Check every line against its source and fix what is wrong; write each fix in a change log. 2. Retake your 20-question self-test cold, timed, and score it. 3. Ask a friend to call six scenarios at random and time your lookups; fix any over 10 seconds. 4. Ask the friend to read one page and say it back; clear up any line they could not. Keep the change log and both scores.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'dh302-16',
+    title: 'Your project: finish it and show it',
+    minutes: 13,
+    goals: [
+      'Finish the handbook as a dated version you can print and keep',
+      'Describe the project on a résumé, in a portfolio and in an interview',
+      'Map your next steps toward a U.S. hygiene license',
+    ],
+    steps: [
+      {
+        say: "The last lesson. You finish the handbook, learn to show it, and look at the road from this room to your own license.",
+        board: {
+          title: 'DH 302 · Lesson 16: Finish and show it',
+          lines: [
+            'Finish: a dated version 1.0',
+            'Show it: portfolio, résumé, interview',
+            'The road to a license',
+            'What to learn next',
+          ],
+        },
+      },
+      {
+        say: "Finishing is its own step. A handbook with no version and no date is a draft forever.",
+        board: {
+          title: 'Finish it',
+          lines: [
+            'A last read of every line, aloud',
+            'Title, your name, version 1.0 and the date',
+            'Sources listed on the back page',
+            'Print it or save it as a PDF; keep a copy',
+          ],
+        },
+      },
+      { say: "Plan to review it once a year. CDT codes change every January, and guidance is revised. A version 1.1 is a sign of a careful clinician." },
+      {
+        say: "Now show it. A portfolio page tells the story in five short parts, and an employer can read it in a minute.",
+        board: {
+          title: 'A portfolio page',
+          lines: [
+            'The problem: what you wanted to master',
+            'What you made: the four-section handbook',
+            'How you checked it: sources, three tests',
+            'The result: your scores, before and after',
+            'What you learned, and what you would change',
+          ],
+        },
+      },
+      { say: "Put the numbers in. \"Raised my self-test from 65 to 90 percent\" says more than \"learned a lot\". Add one photo of a page." },
+      {
+        check: {
+          ask: "Which résumé line is strongest?",
+          replies: [
+            'Worked on a handbook project',
+            'Built a sourced chairside reference, checked against AHA; self-test up from 65% to 90%',
+            'Very passionate about dental hygiene',
+            'Made some notes for class',
+          ],
+          right: 1,
+          why: "It says what you made, how you made sure it was right, and a measured result. The others give an employer nothing to check.",
+        },
+      },
+      { say: "In an interview, tell it as a short story: the situation, the task, what you did, and the result. That shape is called STAR." },
+      { say: "Have one honest failure ready: \"My first draft said call 911 after three nitro doses. Checking the AHA showed that was wrong, so I fixed it.\"" },
+      { say: "Interviewers love that answer. It shows you check your work against the source, which is exactly what keeps patients safe." },
+      {
+        say: "Here is the road from this classroom to your own chair in the U.S. The details differ by state, so check yours.",
+        board: {
+          title: 'The road to a license (U.S.)',
+          lines: [
+            'Graduate from a CODA-accredited hygiene program',
+            'Pass the National Board (NBDHE)',
+            'Pass a clinical exam your state accepts',
+            'Apply to your state board; many add a law exam',
+            'Keep BLS current; renew with continuing education',
+          ],
+        },
+      },
+      { say: "Many states also certify hygienists for local anesthesia and nitrous oxide, after their own courses. Ask your program which your state allows." },
+      {
+        check: {
+          ask: "Which comes before you can practice as a licensed hygienist in a U.S. state?",
+          replies: [
+            'Only the National Board exam',
+            'A state license, after school, the national board and a clinical exam the state accepts',
+            'A job offer from a dentist',
+            'This handbook',
+          ],
+          right: 1,
+          why: "The state board issues the license once you have finished an accredited program and passed the national and clinical exams it requires. A job comes after.",
+        },
+      },
+      { say: "Most programs now start you on board review in the last year. Your handbook and your self-test questions are a head start on it." },
+      { say: "What to learn next: board review, your state's laws, and the clinical hours in your program. Your handbook is your first review sheet." },
+      {
+        solve: {
+          title: 'A board review plan',
+          prompt: "You plan board review for 8 weeks, 5 sessions a week, 75 minutes a session. How many hours of review is that in all?",
+          answer: 50,
+          unit: 'hours',
+          hints: ['Sessions: 8 × 5 = 40.', '40 × 75 minutes = 3,000 minutes. Divide by 60.'],
+          solution: "8 × 5 = 40 sessions. 40 × 75 = 3,000 minutes. 3,000 ÷ 60 = 50 hours.",
+          after: "Fifty hours, in pieces you can keep up. Put the sessions in your calendar tonight.",
+        },
+      },
+      {
+        code: {
+          title: 'Your résumé line and interview story',
+          kind: 'write',
+          prompt: "Write a résumé line for the handbook, then a short interview answer in STAR form (situation, task, action, result). 50 to 140 words in all, with your real or expected scores and at least one source you checked against.",
+          starter: 'Résumé:',
+          tests: [
+            { name: 'Between 50 and 140 words', words: [50, 140] },
+            { name: 'Names the handbook', uses: 'handbook|reference', flags: 'i' },
+            { name: 'Gives a measured result', uses: '\\d+ ?%|\\d+ percent', flags: 'i' },
+            { name: 'Names a source you checked', uses: 'AHA|OSHA|ADA|ADHA|CDC' },
+            { name: 'Says what you learned', uses: 'learn', flags: 'i' },
+          ],
+          hints: [
+            'Résumé: what you built, how you checked it, the result with numbers.',
+            'Interview: the situation (needed to master clinic safety), the task, what you did (built and tested it), the result (65 to 90 percent), and what you learned.',
+          ],
+          solution: "Résumé: Built a four-section chairside reference for dental hygiene visits, fact-checked against AHA, OSHA and ADA guidance; raised my self-test score from 65% to 90%.\n\nInterview: In my clinical course I needed to know emergencies, medications and instruments cold. I built a pocket handbook, sourced every line and tested it three ways. A check against the AHA showed my nitroglycerin line was out of date, so I fixed it. My self-test rose from 65% to 90%. I learned to check my work against the source every time.",
+          review: "Look for a résumé line with what was made, how it was checked and a number, and a STAR story with an honest fix and a lesson learned.",
+          after: "That is a story an employer remembers. Practice it aloud until it takes under a minute.",
+        },
+      },
+      {
+        lab: {
+          title: 'Showing the handbook at the clinic',
+          at: 0,
+          intro: "Come to the demonstration table. Linh has asked to see your handbook. Show it to her as you would to an employer.",
+          steps: [
+            { do: 'Hand it over open at page one', see: "Linh reads the visit page and the handoff in a few seconds and nods at the date and version on the cover." },
+            {
+              do: 'Answer her question',
+              ask: "She asks, \"How do you know it's right?\" What is your best answer?",
+              replies: [
+                'Because I worked hard on it',
+                'Every line is checked against its source and dated, then tested with a lookup race',
+                'Because the professor said so',
+              ],
+              right: 1,
+              why: "Sources, dates and tests are evidence. Effort and someone else's word are not. That answer is the one that wins trust in a clinic.",
+            },
+            { do: 'Tell her what comes next', see: "You say you will review it every January and use it for board review. Linh asks if she can copy your emergency page for the new staff." },
+          ],
+          after: "That is the finish. You made something real, checked it, and can show it. Well done.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain in your own words what this project showed you about working safely as a hygienist.",
+          look: ['source', 'check', 'emergency', 'test', 'patient'],
+          model: "Writing and testing the handbook showed me that safety comes from checking. I found a line that was out of date only because I checked it against its source. In a real clinic I will follow the office protocol, keep my BLS current, and check my work so my patients are safe.",
+        },
+      },
+      { pause: PAUSE },
+    ],
+    recap: [
+      'Finish the handbook as a dated version with its sources, print or save it, and review it every year.',
+      'Show it with a portfolio page, a résumé line with a number, and a STAR story with an honest fix.',
+      'U.S. path: a CODA-accredited program, the NBDHE, a clinical exam your state accepts, then the state license. Check your state.',
+      'Keep learning: board review, your state\'s laws, BLS, and continuing education to renew your license.',
+    ],
+    words: [
+      { term: 'portfolio', means: 'a collection of your work with short notes, shown to employers or schools' },
+      { term: 'STAR', means: 'situation, task, action, result: a way to tell a work story in an interview' },
+      { term: 'version', means: 'a numbered, dated finished state of a document' },
+      { term: 'clinical exam', means: 'a hands-on licensing exam that tests patient care skills' },
+      { term: 'jurisprudence exam', means: 'a test of a state\'s dental laws, required by many states' },
+    ],
+    homework: {
+      deed: 'Finish your handbook and write your portfolio page and résumé line',
+      how: '1. Give the handbook a title, your name, version 1.0 and the date; list its sources on the back; print it or save it as a PDF. 2. Write a one-page portfolio entry: the problem, what you made, how you checked it, your before and after scores, what you learned. 3. Write your résumé line and practice your STAR story aloud until it takes under a minute. 4. Look up your state dental board\'s license steps and add them to your plan. Keep all of it together.',
+    },
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════ EXAM
@@ -1067,5 +3046,105 @@ export const EXAM = [
     ],
     right: 2,
     why: 'The national board is one step. The state board issues the license, sets the scope of practice and requires renewal, often with continuing education.',
+  },
+  {
+    ask: 'As you curette around a line angle, the toe of the blade starts to lift off the tooth. What keeps it adapted?',
+    replies: [
+      'Rolling the handle a little as you go',
+      'Pressing harder',
+      'Opening the blade past 90 degrees',
+      'Switching to a sickle scaler',
+    ],
+    right: 0,
+    why: 'Rolling the handle between the fingers keeps the toe third on the tooth as the surface turns. Pressing harder or a wider angle only cuts the gum.',
+  },
+  {
+    ask: 'Your explorer catches a smooth, slightly raised ledge below the gum after scaling. What is it most likely?',
+    replies: ['A furcation', 'Burnished calculus', 'Healthy cementum', 'A crown margin'],
+    right: 1,
+    why: 'A smooth ledge left after scaling is a sign of burnished calculus: the top was shaved off by a dull or light stroke. Sharpen and remove it with short, firm strokes.',
+  },
+  {
+    ask: 'Which patient does the 2021 American Heart Association guidance say should take antibiotics before probing and scaling?',
+    replies: [
+      'A knee replacement last year',
+      'High blood pressure on medication',
+      'A prosthetic heart valve',
+      'Type 2 diabetes',
+    ],
+    right: 2,
+    why: 'Prosthetic valves are among the highest-risk heart conditions on the AHA list. Joint replacements usually do not need it (ADA 2015), nor do high blood pressure or diabetes.',
+  },
+  {
+    ask: 'A patient with angina takes one nitroglycerin under the tongue for chest pain. Five minutes later the pain is no better. What next?',
+    replies: [
+      'Wait 20 minutes more',
+      'Finish the cleaning quickly',
+      'Give glucose',
+      'Call 911',
+    ],
+    right: 3,
+    why: 'Pain not better five minutes after the first dose may be a heart attack. Call 911 at once; the team follows the dentist on aspirin and more nitroglycerin.',
+  },
+  {
+    ask: 'Hives, a swelling lip and wheezing appear minutes after a rinse. For an adult, what is the first drug?',
+    replies: [
+      'Epinephrine 0.3 mg into the outer thigh',
+      'An antihistamine tablet',
+      'Nitroglycerin 0.4 mg',
+      'Albuterol, then wait',
+    ],
+    right: 0,
+    why: 'That is anaphylaxis. Epinephrine into the muscle is first, with 911 called at once, and it may be repeated in 5 to 15 minutes. Antihistamines are too slow.',
+  },
+  {
+    ask: 'A patient has gingivitis, no bone loss, and receives a routine cleaning. Which ADA CDT code fits the cleaning?',
+    replies: ['D4341', 'D1110', 'D4910', 'D4342'],
+    right: 1,
+    why: 'D1110 is the adult prophylaxis. D4341 and D4342 are scaling and root planing for periodontitis, and D4910 is periodontal maintenance after it.',
+  },
+  {
+    ask: 'A used needle sticks you while you clear the tray. What do you do first?',
+    replies: [
+      'Squeeze the wound and apply bleach',
+      'Finish the day and report it tomorrow',
+      'Wash with soap and water and report it at once',
+      'Change gloves and continue',
+    ],
+    right: 2,
+    why: 'Wash with soap and water and report right away, so testing and any needed medicine can start within hours. Squeezing or bleach does not help.',
+  },
+  {
+    ask: 'A patient refuses bitewing X-rays after you explain why they are due. What is the right response?',
+    replies: [
+      'Take them anyway because they are due',
+      'Refuse to continue the cleaning',
+      'Leave it out of the chart to avoid conflict',
+      'Explain the risks, respect the choice, and record a signed informed refusal',
+    ],
+    right: 3,
+    why: 'Adults may refuse care. You make sure the refusal is informed, document it with her signature, and offer again at the next visit.',
+  },
+  {
+    ask: 'Which question is best in a medical consult request to a patient\'s physician?',
+    replies: [
+      'Is she cleared for dental work?',
+      'Should her aspirin and clopidogrel stay unchanged for scaling with some expected bleeding?',
+      'Can she stop all medicines for a week?',
+      'Please send her whole history.',
+    ],
+    right: 1,
+    why: 'A specific question about the planned care can be answered. "Cleared" means nothing exact, and stopping platelet drugs after a stent can be dangerous.',
+  },
+  {
+    ask: 'You are writing a chairside quick reference. Two sources disagree about a fact. What should the page use?',
+    replies: [
+      'The newest guidance from the body that sets the rule, with the date',
+      'Whichever source is shorter',
+      'Both, side by side, with no comment',
+      'Neither; leave it out silently',
+    ],
+    right: 0,
+    why: 'The body that writes the rule, in its current version, is the source to follow. A date and a note on why tell a reader when to check it again.',
   },
 ];
