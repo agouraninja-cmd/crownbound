@@ -813,6 +813,1917 @@ export const LESSONS = [
       link: 'https://www.rma.usda.gov/',
     },
   },
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'ag201-5',
+    title: 'Practice: shifts, new prices and elasticity',
+    minutes: 13,
+    goals: [
+      'Work a market through a shock and find the new price and revenue',
+      'Calculate an elasticity from two prices and two quantities',
+      'Catch the common slips before you hand in an answer',
+    ],
+    steps: [
+      {
+        say: 'Welcome to unit two. Unit one gave you the tools. Now we use them until they feel like yours. Today: shocks, new prices and elasticity.',
+        board: {
+          title: 'AG 201 · Lesson 5: Practice with markets',
+          lines: [
+            'A worked shock, step by step',
+            'Two of your own, then a check',
+            'Elasticity from real-looking numbers',
+            'The slips everyone makes, and how to catch them',
+          ],
+        },
+      },
+      { say: 'My rule for any problem: write down what you know, say what is asked, work it, then check it. Skip the last step and you will pay for it.' },
+      {
+        say: 'Worked case. Toy corn market: demand Qd = 140 − 10P, supply Qs = 20 + 10P. Find the starting price, then hit it with a drought.',
+        board: {
+          title: 'Worked case: before the drought',
+          lines: [
+            'Qd = Qs → 140 − 10P = 20 + 10P',
+            '120 = 20P → P = $6',
+            'Q = 140 − 60 = 80 million bushels',
+            'Revenue = $6 × 80 = $480 million',
+          ],
+        },
+      },
+      {
+        say: 'Now the drought cuts supply by 20 at every price. New supply: Qs = 0 + 10P. Same method, new equation.',
+        board: {
+          title: 'Worked case: after the drought',
+          lines: [
+            '140 − 10P = 10P → 140 = 20P → P = $7',
+            'Q = 140 − 70 = 70 million bushels',
+            'Check supply: 10 × 7 = 70 ✓',
+            'Revenue = $7 × 70 = $490 million',
+          ],
+        },
+      },
+      { say: 'Look at the revenue. The crop got smaller and the industry made slightly more. In lesson one a big crop cut revenue. A short crop can do the opposite.' },
+      { say: 'It is the same inelastic demand working both ways. Remember this when someone says a drought is only bad news for farmers. It depends who had a crop.' },
+      { say: 'Your turn now. Same method as mine: write the two equations equal, solve, then put the price back in. Take your time.' },
+      {
+        solve: {
+          title: 'Your turn: a bigger shock',
+          prompt: 'Demand is Qd = 200 − 20P. Supply was Qs = 40 + 20P, but a drought changes it to Qs = −20 + 20P. Find the new equilibrium price.',
+          answer: 5.5,
+          unit: 'dollars',
+          hints: [
+            'Set the two equal: 200 − 20P = −20 + 20P.',
+            'Add 20P and add 20: 220 = 40P. Divide by 40.',
+          ],
+          solution: '200 − 20P = −20 + 20P → 220 = 40P → P = $5.50. Check: demand 200 − 110 = 90; supply −20 + 110 = 90 ✓. The old price was $4.',
+          after: 'Good. The check is the proof. If the two quantities match, you did it right.',
+        },
+      },
+      {
+        check: {
+          ask: 'Export buyers want more U.S. corn at every price. What happens to the market?',
+          replies: [
+            'The demand curve shifts right: higher price and more sold',
+            'The supply curve shifts right: lower price',
+            'Nothing moves, since only price moves the curves',
+            'Demand shifts left and the price falls',
+          ],
+          right: 0,
+          why: 'More wanted at every price is a rightward shift of demand. With supply unchanged, the price rises and so does the amount sold.',
+        },
+      },
+      {
+        say: 'Now elasticity from numbers, the way an analyst gets it. Take percent changes, always from the starting point, then divide.',
+        board: {
+          title: 'Elasticity from two points',
+          lines: [
+            'Price $4.00 → $4.40: +10%',
+            'Quantity 100 → 97: −3%',
+            'Elasticity = −3 ÷ 10 = −0.3',
+            'Size under 1: inelastic',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: find the elasticity',
+          prompt: 'A food price rises from $5.00 to $5.50. Quantity bought falls from 200 to 190 units. Find the size of the elasticity (ignore the minus sign).',
+          answer: 0.5,
+          accept: ['-0.5', '−0.5'],
+          hints: [
+            'Price change: 0.50 ÷ 5.00 = 10%. Quantity change: 10 ÷ 200 = ?',
+            'Quantity fell 5%. Divide 5 by 10.',
+          ],
+          solution: 'Price +10% (0.50 ÷ 5.00). Quantity −5% (10 ÷ 200). Elasticity = −5 ÷ 10 = −0.5, size 0.5. Under 1, so inelastic.',
+          after: 'Half a percent of quantity for each percent of price. That is how staples behave.',
+        },
+      },
+      { say: 'Here are the slips I see every year. Sliding along a curve when the question asks for a shift. Dividing by the wrong base.' },
+      { say: 'Another one: forgetting which way a drought pushes supply. Less is offered at every price, so the curve moves left, and the price goes up.' },
+      {
+        say: 'Keep this list taped inside your notebook. Most lost marks in a farm economics course are on it.',
+        board: {
+          title: 'Five slips to catch',
+          lines: [
+            'Price change moves ALONG a curve; other things SHIFT it',
+            'Percent change uses the STARTING number as base',
+            'Put the price back into BOTH equations',
+            'Revenue = price × quantity: check both moved',
+            'Does the answer make sense for this crop?',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'You solve for P and get $45 for a toy corn market whose prices have been near $5. What do you do?',
+          replies: [
+            'Report $45; the math is the math',
+            'Recheck for a slip, such as a dropped decimal or a sign error',
+            'Round it to $5 to be safe',
+            'Assume the market is broken',
+          ],
+          right: 1,
+          why: 'A wildly unreasonable answer is a signal, not a result. Retrace your algebra and put the price back into both equations before you trust it.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'Write your own four-step routine for checking a market problem. Use your own words, in the order you will do them.',
+          example: '1. Write what I know. 2. Say what is asked. 3. Work it. 4. Put the answer back and ask if it is reasonable.',
+        },
+      },
+      { say: 'Homework asks you to hunt a real shock in the news and walk it through. Real markets are messier than a toy, but the same logic runs under them.' },
+      { say: 'Next time: whole-farm budgets, where one wrong cell costs real money.' },
+    ],
+    recap: [
+      'Set Qd equal to Qs, solve for P, then put P back into both equations to prove it.',
+      'A shift of supply or demand moves the equilibrium. A short crop can raise industry revenue when demand is inelastic.',
+      'Elasticity is the percent change in quantity divided by the percent change in price, using starting numbers as the base.',
+    ],
+    words: [
+      { term: 'rightward shift', means: 'a change that makes buyers want or sellers offer more at every price' },
+      { term: 'equilibrium', means: 'the price and quantity where the amount wanted equals the amount offered' },
+      { term: 'elasticity', means: 'percent change in quantity divided by percent change in price' },
+      { term: 'base', means: 'the starting number a percent change is figured against' },
+      { term: 'sanity check', means: 'asking whether an answer is reasonable before you trust it' },
+    ],
+    homework: {
+      deed: 'Walk one real farm-market news story through supply and demand',
+      how: '1) Find a news story or USDA report about a crop or animal price moving (try USDA Market News or a farm news site). 2) Write the story’s main event in one line. 3) Say whether it shifted supply or demand, and which way. 4) Predict the price direction and compare with what happened. 5) Note one thing you could not explain. Keep it to half a page.',
+      link: 'https://www.ams.usda.gov/market-news',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'ag201-6',
+    title: 'Practice: a whole-farm budget',
+    minutes: 13,
+    goals: [
+      'Scale per-acre budgets up to a whole farm',
+      'Show how one price change moves the farm’s total return',
+      'Spot the cost mistakes that make a budget lie',
+    ],
+    steps: [
+      {
+        say: 'Lesson two gave you cost per acre. A farm is many acres and more than one crop. Today we build the whole farm’s numbers, and we get it right.',
+        board: {
+          title: 'AG 201 · Lesson 6: A whole-farm budget',
+          lines: [
+            'Per acre × acres = per farm',
+            'Margin over total cost',
+            'Pay for your own labor on paper',
+            'Four mistakes that make a budget lie',
+          ],
+        },
+      },
+      { say: 'Meet the Brooks farm: 300 acres of rented ground, half corn, half soybeans. It is invented, but the shape is real. We use lesson two’s costs.' },
+      {
+        say: 'Corn costs $840 an acre in all and yields 210 bushels. Soybeans cost $510 and yield 60. Price assumptions: corn $4.50, soybeans $10.50.',
+        board: {
+          title: 'Margin per acre',
+          lines: [
+            'Corn: 210 × $4.50 = $945 − $840 = $105',
+            'Soybeans: 60 × $10.50 = $630 − $510 = $120',
+            'Margin = revenue − total cost',
+            'Same method for every crop on the farm',
+          ],
+        },
+      },
+      {
+        say: 'Now multiply by acres. This is where small errors turn into big ones.',
+        board: {
+          title: 'Margin for the farm',
+          lines: [
+            'Corn: 150 acres × $105 = $15,750',
+            'Soybeans: 150 acres × $120 = $18,000',
+            'Farm margin = $33,750',
+            'Units: dollars an acre × acres = dollars',
+          ],
+        },
+      },
+      { say: 'Is $33,750 the farmer’s pay? Not quite. The family worked about 1,200 hours. If a job in town pays $20 an hour, that labor is worth $24,000.' },
+      {
+        say: 'This is the opportunity cost from lesson two, now with a number. Subtract it and see what the farm earns for the risk and the management.',
+        board: {
+          title: 'Return after paying yourself',
+          lines: [
+            'Farm margin $33,750',
+            'Owner labor: 1,200 h × $20 = $24,000',
+            'Left for management and risk: $9,750',
+            'Positive, but thin',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: the farm margin',
+          prompt: 'A 200-acre farm is 120 acres of corn and 80 acres of soybeans. Margins are $105 an acre on corn and $120 on soybeans. What is the farm margin?',
+          answer: 22200,
+          unit: 'dollars',
+          hints: [
+            'Corn: 120 acres × $105. Soybeans: 80 acres × $120.',
+            '120 × 105 = 12,600. 80 × 120 = 9,600. Add them.',
+          ],
+          solution: 'Corn: 120 × $105 = $12,600. Soybeans: 80 × $120 = $9,600. Total = $22,200.',
+          after: 'Good. Same steps each time: margin per acre, times acres, then add.',
+        },
+      },
+      { say: 'Now stress it. Corn falls from $4.50 to $4.00. How far does the Brooks farm’s margin fall? Do not guess. Work it.' },
+      { say: 'Watch the units as you go: dollars an acre for each crop, then acres, then dollars. A budget that mixes them is the most common way to be wrong.' },
+      {
+        solve: {
+          title: 'Your turn: corn falls to $4.00',
+          prompt: 'On the Brooks farm (150 acres corn at 210 bu, 150 acres soybeans at $120 margin), corn drops to $4.00 with costs unchanged. What is the new farm margin?',
+          answer: 18000,
+          unit: 'dollars',
+          hints: [
+            'Corn revenue per acre: 210 × $4.00 = $840. Total cost is $840.',
+            'Corn margin is now $0. Only soybeans earn: 150 × $120.',
+          ],
+          solution: 'Corn: 210 × $4.00 = $840 an acre, minus $840 cost = $0. Soybeans still earn 150 × $120 = $18,000. Farm margin = $18,000.',
+          after: 'Fifty cents on corn wiped out $15,750. Price risk is not abstract. It is a line in the budget.',
+        },
+      },
+      {
+        check: {
+          ask: 'A budget lists a $30,000 loan payment that includes $22,000 of principal. How much belongs in the cost of producing the crop?',
+          replies: [
+            'The full $30,000',
+            'Only the $8,000 of interest',
+            'Only the $22,000 of principal',
+            'None, since loans are not costs',
+          ],
+          right: 1,
+          why: 'Interest is a cost of doing business. Principal repays money already spent and is not an expense. It still matters for cash flow, but not for cost.',
+        },
+      },
+      { say: 'Four mistakes I check first in any budget: a best-ever yield instead of an average one, missing overhead, unpaid labor, and principal counted as cost.' },
+      { say: 'Lenders know these four. When Nell sees a budget with a perfect yield and no overhead, she doesn’t say no. She asks for the records behind it.' },
+      {
+        check: {
+          ask: 'A neighbor budgets with his single best yield, 240 bushels, though his average is 205. What happens to his breakeven price?',
+          replies: [
+            'It looks lower than it really is',
+            'It looks higher than it really is',
+            'It is unaffected by yield',
+            'It cancels out against costs',
+          ],
+          right: 0,
+          why: 'Breakeven price is cost ÷ yield. A bigger yield in the denominator gives a lower, flattering price. Use an average, or say it is a best case.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: why should a farm budget include a wage for the owner’s own labor?',
+          look: ['labor', 'opportunity', 'job', 'profit'],
+          model: 'The owner’s time could earn a wage elsewhere, so it is a real cost. A budget that leaves it out can look profitable while the family would do better with a job in town.',
+        },
+      },
+      { say: 'Your homework builds one of these in a spreadsheet. Use formulas, so that changing a price changes every number that depends on it.' },
+      { say: 'Then you will have it. Next unit: how people paid to do this actually work, starting with the loan officer’s desk.' },
+    ],
+    recap: [
+      'Whole-farm margin is margin per acre times acres, added over each crop. Keep the units straight: dollars an acre times acres is dollars.',
+      'Put a wage on the owner’s labor to see what is left for management and risk.',
+      'Check budgets for a best-case yield, missing overhead, unpaid labor and principal counted as cost.',
+    ],
+    words: [
+      { term: 'margin', means: 'revenue minus total cost, per acre or for the whole farm' },
+      { term: 'whole-farm budget', means: 'the budget for every enterprise on the farm added together' },
+      { term: 'opportunity cost', means: 'what your own time or money could have earned elsewhere' },
+      { term: 'overhead', means: 'general costs not tied to one crop, such as insurance and office' },
+      { term: 'principal', means: 'the part of a loan payment that repays the amount borrowed' },
+    ],
+    homework: {
+      deed: 'Build a two-crop whole-farm budget in a spreadsheet',
+      how: '1) Open a spreadsheet (Excel or Google Sheets). 2) Make a row each for corn and soybeans: acres, yield, price, revenue, total cost per acre, margin per acre, margin for the farm. 3) Use lesson two’s costs and a 200-acre farm of your choosing. 4) Use formulas, not typed totals. 5) Change corn’s price by 50 cents and record what happens to the farm margin.',
+      link: 'https://www.extension.iastate.edu/agdm/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'ag201-7',
+    title: 'Practice: marginal thinking and partial budgets',
+    minutes: 13,
+    goals: [
+      'Judge a change by what it adds and what it costs, not by averages',
+      'Fill in a partial budget for a simple decision',
+      'Find the yield gain a change must deliver just to pay for itself',
+    ],
+    steps: [
+      {
+        say: 'A whole budget tells you where you are. Most decisions ask something smaller: should I add one more thing? Today’s skill is thinking at the margin.',
+        board: {
+          title: 'AG 201 · Lesson 7: Thinking at the margin',
+          lines: [
+            'The next unit, not the average',
+            'The partial budget: four boxes',
+            'Break-even yield for a change',
+            'Diminishing returns',
+          ],
+        },
+      },
+      { say: 'Say a farmer applies 120 pounds of nitrogen on corn. Should he apply 30 more? His average cost per bushel can’t tell him. Only the extra can.' },
+      {
+        say: 'Economists call it marginal: the extra cost and extra return of one more step. If the extra return beats the extra cost, take the step.',
+        board: {
+          title: 'The marginal rule',
+          lines: [
+            'Marginal cost: what the next step adds to cost',
+            'Marginal return: what the next step adds to revenue',
+            'Do it if marginal return > marginal cost',
+            'Stop where they are about equal',
+          ],
+        },
+      },
+      {
+        say: 'The farm’s tool for this is the partial budget. It looks only at what changes, in four boxes. Everything unchanged stays out.',
+        board: {
+          title: 'The partial budget',
+          lines: [
+            'Added returns: new income from the change',
+            'Reduced costs: costs the change saves',
+            'Added costs: new costs the change creates',
+            'Reduced returns: income the change gives up',
+            'Net = (added returns + reduced costs) − (the other two)',
+          ],
+        },
+      },
+      {
+        say: 'Worked case. Extra nitrogen costs $0.60 a pound and corn sells at $4.20. A 30-pound step costs $18 an acre. It adds 5 bushels.',
+        board: {
+          title: 'First 30 pounds',
+          lines: [
+            'Added cost: 30 lb × $0.60 = $18',
+            'Added return: 5 bu × $4.20 = $21',
+            'Net = $21 − $18 = +$3 an acre',
+            'Worth it, barely',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: the next 30 pounds',
+          prompt: 'The next 30 pounds costs the same $18 an acre but adds only 2 bushels, at $4.20. How many dollars an acre does this step LOSE?',
+          answer: 9.6,
+          unit: 'dollars an acre',
+          hints: [
+            'Added return: 2 bushels × $4.20.',
+            '$8.40 earned, $18 spent. The difference is the loss.',
+          ],
+          solution: 'Added return = 2 × $4.20 = $8.40. Added cost = $18. Net = 8.40 − 18 = −$9.60, a loss of $9.60 an acre.',
+          after: 'Each pound brings less than the last. That is diminishing returns, and it is why more is not always better.',
+        },
+      },
+      { say: 'Land-grant universities publish nitrogen rate tools built on this idea. They find the rate where the next pound stops paying.' },
+      {
+        check: {
+          ask: 'Fertilizer costs $0.60 a pound, corn $4.20 a bushel. What is the break-even gain for a $18 step?',
+          replies: ['About 2.1 bushels', 'About 4.3 bushels', 'About 7.6 bushels', 'About 18 bushels'],
+          right: 1,
+          why: 'Break-even gain = added cost ÷ price = $18 ÷ $4.20 = 4.29 bushels. Below that, the step loses money. Above it, the step pays.',
+        },
+      },
+      { say: 'That check gives you a clean tool. Cost of the change divided by the price is the extra output you need. Compare it with what you honestly expect.' },
+      { say: 'Farmers use it all the time, in the shop or in the seed catalog. A change that needs a miracle to pay is probably not worth making.' },
+      {
+        solve: {
+          title: 'Your turn: a new hybrid',
+          prompt: 'A new soybean variety costs $12 an acre more for seed. Soybeans sell at $10. How many extra bushels an acre must it yield just to break even?',
+          answer: 1.2,
+          unit: 'bushels an acre',
+          hints: [
+            'Break-even gain = added cost ÷ price.',
+            '$12 ÷ $10 = ?',
+          ],
+          solution: 'Break-even gain = $12 ÷ $10 = 1.2 bushels an acre. If you expect more than that, the seed pays.',
+          after: 'Now the honest part: do you believe 1.2? Check university trial data before you decide.',
+        },
+      },
+      {
+        check: {
+          ask: 'A partial budget for dropping a crop shows added returns $0, reduced costs $4,000, added costs $0, reduced returns $9,000. What is the net?',
+          replies: ['+$13,000', '+$5,000', '−$5,000', '−$13,000'],
+          right: 2,
+          why: '(0 + 4,000) − (0 + 9,000) = −$5,000. Giving up $9,000 of income to save $4,000 of cost loses $5,000.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'Think of a choice in your own life, such as a class, a purchase or a habit. Write its marginal cost and marginal return in your own words.',
+          example: 'An extra tutoring hour costs $20 and I expect about one more point on the test. Is that worth it to me?',
+        },
+      },
+      { say: 'One warning. Marginal analysis only counts what you can put numbers on. A farmer’s soil, time and stress matter too. Use the math, then use judgment.' },
+      { say: 'Another: use honest numbers. A seed company’s best trial is not your field’s average. Ask for several years and several places.' },
+      { say: 'Homework is a partial budget on a decision you pick. Keep it small and use real prices.' },
+      { say: 'Next lesson closes the unit with risk, the math of what happens in a bad year.' },
+    ],
+    recap: [
+      'Decide at the margin: take a step if what it adds to revenue is more than what it adds to cost.',
+      'A partial budget lists only what changes: added returns, reduced costs, added costs and reduced returns.',
+      'Break-even gain is added cost divided by price. Compare it with the gain you honestly expect.',
+    ],
+    words: [
+      { term: 'marginal', means: 'the extra cost or extra return from one more unit or step' },
+      { term: 'partial budget', means: 'a budget of only what changes when a choice is made' },
+      { term: 'diminishing returns', means: 'each extra unit of input adds less than the one before' },
+      { term: 'break-even gain', means: 'the extra output a change must give just to pay for itself' },
+    ],
+    homework: {
+      deed: 'Fill in a partial budget for one real farm decision',
+      how: '1) Pick a decision: a pricier seed, an added fertilizer pass, or dropping one crop. 2) Look up two real numbers, such as a seed price and a crop price, from an extension budget or seed catalog. 3) Make a four-box partial budget in a spreadsheet or on paper. 4) Compute the net and the break-even gain. 5) Write one sentence saying what you would do and why.',
+      link: 'https://www.extension.iastate.edu/agdm/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'ag201-8',
+    title: 'Practice: risk math and checking your work',
+    minutes: 13,
+    goals: [
+      'Work out a bad year with and without insurance',
+      'Show with numbers why a mix of crops can cut a farm’s worst year',
+      'Run a short checklist that catches errors in your own budget',
+    ],
+    steps: [
+      {
+        say: 'Last lesson of unit two. We turn risk into arithmetic and then practice hunting errors, because a risk number you can’t trust is worse than none.',
+        board: {
+          title: 'AG 201 · Lesson 8: Risk math and checks',
+          lines: [
+            'A bad year, worked three ways',
+            'Insurance: what it pays and what it costs',
+            'A mix of crops and the worst year',
+            'The error hunt',
+          ],
+        },
+      },
+      { say: 'Take the Brooks farm’s corn, costing $840 an acre. A drought cuts the yield to 120 bushels, and corn is worth $4.50. Here is the damage.' },
+      {
+        say: 'First, with no insurance. Revenue is 120 × $4.50 = $540. Cost is $840. The farm loses $300 on every acre of corn.',
+        board: {
+          title: 'The bad year, no insurance',
+          lines: [
+            'Revenue: 120 bu × $4.50 = $540',
+            'Cost: $840',
+            'Loss: $540 − $840 = −$300 an acre',
+            '150 acres: −$45,000',
+          ],
+        },
+      },
+      {
+        say: 'Now add yield protection: average yield 200, 75% coverage, price $4.50, and a farmer-paid premium of $12 an acre.',
+        board: {
+          title: 'The bad year, with insurance',
+          lines: [
+            'Guarantee: 200 × 0.75 = 150 bu',
+            'Shortfall: 150 − 120 = 30 bu → pays $135',
+            'Revenue $540 + payment $135 − premium $12',
+            '= $663. Cost $840 → −$177 an acre',
+          ],
+        },
+      },
+      { say: 'Insurance cut the loss from $300 to $177. It did not erase it. It is a floor under the farm, not a profit. In a good year the premium is simply gone.' },
+      {
+        check: {
+          ask: 'A year goes well: yield is above the guarantee and the policy pays nothing. What happened to the premium?',
+          replies: ['It is refunded', 'It is spent, and that is the price of the floor', 'It becomes profit', 'It is added to next year’s guarantee'],
+          right: 1,
+          why: 'Insurance is paid for whether or not it is used, like car insurance in a year without a crash. The premium bought the protection, not a payout.',
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: net result with insurance',
+          prompt: 'Corn costs $840 an acre. Yield is 100 bushels at $4.50. Yield protection with a 150-bu guarantee pays for the shortfall at $4.50, and the premium is $12 an acre. What is the net result per acre? Give the loss as a positive number.',
+          answer: 177,
+          accept: ['-177', '−177'],
+          unit: 'dollars lost an acre',
+          hints: [
+            'Revenue is 100 × $4.50. The payment covers (150 − 100) × $4.50.',
+            '450 + 225 − 12 = 663. Compare with $840.',
+          ],
+          solution: 'Revenue = 100 × $4.50 = $450. Payment = 50 × $4.50 = $225. Premium $12. Net income = 450 + 225 − 12 = $663. Minus $840 cost = −$177.',
+          after: 'Interesting. The loss is the same $177, because insurance pays for every missing bushel above the farm’s own yield. Note why.',
+        },
+      },
+      {
+        check: {
+          ask: 'In that problem, a worse yield (100 instead of 120) left the net loss the same. Why?',
+          replies: [
+            'The premium rose',
+            'Each missing bushel was paid back at the same price, up to the guarantee',
+            'The price changed',
+            'The cost fell',
+          ],
+          right: 1,
+          why: 'Below the guarantee, each lost bushel is replaced at the insured price, so revenue plus payment is fixed at 150 × $4.50 = $675. The farm’s loss is then locked at that floor, less premium.',
+        },
+      },
+      {
+        check: {
+          ask: 'Farm A plants only corn. Farm B splits half corn and half soybeans. Both face a drought hurting corn most. Which has the smaller worst-year loss?',
+          replies: ['Farm A', 'Farm B', 'They are the same', 'Cannot tell without prices'],
+          right: 1,
+          why: 'Farm B has half its ground in a crop hurt less, so its worst year is softer. The gain is larger the less the two crops move together.',
+        },
+      },
+      { say: 'Now diversification, in numbers. A 200-acre farm. In a drought, corn loses $120 an acre. Soybeans, hit less, still earn $30.' },
+      {
+        solve: {
+          title: 'Your turn: the mix and the worst year',
+          prompt: 'In a drought year corn margin is −$120 an acre and soybean margin is +$30. A 200-acre farm plants 100 acres of each. By how many dollars does the farm lose in total? Give the loss as a positive number.',
+          answer: 9000,
+          accept: ['-9000', '−9000'],
+          unit: 'dollars lost',
+          hints: [
+            'Corn: 100 × −$120. Soybeans: 100 × +$30.',
+            '−12,000 + 3,000 = −9,000. All corn would be −24,000.',
+          ],
+          solution: 'Corn: 100 × (−$120) = −$12,000. Soybeans: 100 × $30 = +$3,000. Total = −$9,000, a loss of $9,000. All corn would have lost 200 × $120 = $24,000.',
+          after: 'A mix of crops cut the worst year from $24,000 to $9,000. That is diversification at work, because the crops did not fail equally.',
+        },
+      },
+      { say: 'To close, the error hunt. Here are the five checks I run on every budget before I trust it. I have caught real mistakes with each of them.' },
+      { say: 'Real farms do not split in half on a whim. They also weigh rotations, machinery and which crop they know. Risk is one reason among several.' },
+      { say: 'Most budget mistakes are small and boring: a dropped decimal, a total that skips a row, dollars added to dollars an acre. Careful beats clever.' },
+      {
+        say: 'Copy these into your notebook. They take two minutes, and they are cheaper than being wrong.',
+        board: {
+          title: 'The five-minute error check',
+          lines: [
+            'Units: dollars an acre vs. dollars vs. dollars a bushel',
+            'Totals: re-add by hand or with a different formula',
+            'Reasonable? Compare to an extension budget',
+            'Sign: loss or gain? Does the story match?',
+            'Assumptions written down: yield, price, acres',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Hunt the errors',
+          at: 0,
+          intro: 'Come to the demonstration table. Nell left a budget sheet with mistakes in it. Find them before the bank does.',
+          steps: [
+            {
+              do: 'Read the corn line',
+              ask: 'The sheet says corn yield 210 bu × $4.50 = $9,450 an acre. What is wrong?',
+              replies: ['A dropped decimal: it should be $945', 'Nothing', 'The price is too low', 'The yield is too high'],
+              right: 0,
+              why: '210 × 4.50 = 945. Putting $9,450 on an acre of corn should look absurd, and the five-minute check catches it by asking if the answer is reasonable.',
+            },
+            {
+              do: 'Read the cost total',
+              ask: 'Costs listed: seed 110, fertilizer 150, rent 220. Total shown $470. Is the total right?',
+              replies: ['Yes', 'No: it should be $480', 'No: it should be $380', 'No: it should be $580'],
+              right: 1,
+              why: '110 + 150 + 220 = 480. Re-adding by hand is the cheapest check there is.',
+            },
+            {
+              do: 'Read the unit line',
+              ask: 'The breakeven is shown as $4.00. The cost is $840 an acre and the yield 210 bushels. Is it right?',
+              replies: ['Yes, $840 ÷ 210 = $4.00', 'No: it should be $5.00', 'No: it should be $0.25', 'No: it needs dividing by price'],
+              right: 0,
+              why: 'This one is right. Not every flagged number is an error, so do the arithmetic before you accuse.',
+            },
+            {
+              do: 'Report back to Nell',
+              see: 'You found one typing slip, one addition slip and one number that was fine. Nell says that ratio is about normal: most checking confirms things are right.',
+            },
+          ],
+          record: 'In your own words: which of the five checks do you think you will skip, and why is that the one to do?',
+          after: 'Good eye. Checking is a habit, and the best habit in a finance job.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: what does crop insurance do for a farm in a bad year, and what does it not do?',
+          look: ['floor', 'loss', 'premium', 'guarantee'],
+          model: 'It sets a floor under the farm’s revenue by paying for bushels lost below the guarantee. It does not erase the loss, it costs a premium every year, and it does not make a profit.',
+        },
+      },
+      { say: 'Unit two is done. You have used the tools, and made your share of errors, which is how this is learned.' },
+      { say: 'Now we go see how the people paid to use them do it. First stop, the loan officer’s desk.' },
+    ],
+    recap: [
+      'Insurance sets a floor under revenue in a bad year. It cuts a loss, costs a premium every year, and does not make a profit.',
+      'A mix of crops lowers the worst year when the crops are hurt by different things.',
+      'Check budgets for units, totals, reasonableness, sign and written assumptions before you trust a number.',
+    ],
+    words: [
+      { term: 'guarantee', means: 'the yield or revenue an insurance policy promises to protect' },
+      { term: 'floor', means: 'a level below which a result cannot fall, as insurance sets for revenue' },
+      { term: 'worst-year test', means: 'working the budget with a bad yield or price to see if the farm survives' },
+      { term: 'assumption', means: 'a number, like a yield or price, that you chose rather than knew' },
+    ],
+    homework: {
+      deed: 'Run a worst-year test on your own budget and write down the result',
+      how: '1) Open the budget you built in lesson six (or build a one-crop budget). 2) Make a copy and set the yield 40% below average and the price 20% below. 3) Record the new margin per acre and for the farm. 4) Add a line saying what insurance at 75% coverage would add, using the formula from the lesson. 5) Run the five-minute error check and note anything you fixed.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'ag201-9',
+    title: 'On the job: the loan officer’s cash flow file',
+    minutes: 14,
+    goals: [
+      'Build a simple projected cash flow for a farm and read the bottom line',
+      'Tell cash flow from profit, and say why a lender asks for both',
+      'Write a short, honest summary of a loan request for a committee',
+    ],
+    steps: [
+      {
+        say: 'Unit three is the working world. Today you sit in Nell’s chair. A farm family wants an operating loan, and her committee wants a page about it.',
+        board: {
+          title: 'AG 201 · Lesson 9: The loan officer’s file',
+          lines: [
+            'The request and the five C’s of credit',
+            'The papers a lender asks for',
+            'A projected cash flow, line by line',
+            'The summary the committee reads',
+          ],
+        },
+      },
+      { say: 'The Brooks family farms 300 rented acres, half corn and half soybeans. They want a loan to cover seed, fertilizer and rent until harvest.' },
+      {
+        say: 'Nell works from five questions that lenders everywhere use. They are called the five C’s. None of them is only about land value.',
+        board: {
+          title: 'The five C’s of credit',
+          lines: [
+            'Character: do they keep their word and their records?',
+            'Capacity: can the cash flow repay the loan?',
+            'Capital: what do they own beyond the loan?',
+            'Collateral: what backs the loan if it fails?',
+            'Conditions: prices, weather, the loan’s purpose',
+          ],
+        },
+      },
+      {
+        say: 'Here is the paper trail she asks for. A farmer who has these ready has already answered half the questions.',
+        board: {
+          title: 'What a farm lender asks to see',
+          lines: [
+            'Balance sheet: what is owned and what is owed',
+            'Three years of tax returns, with Schedule F',
+            'A projected cash flow for the coming year',
+            'Production history and crop insurance',
+            'Lease agreements for rented land',
+          ],
+        },
+      },
+      { say: 'Cash flow is not profit. Profit counts costs when they belong to the crop. Cash flow counts money when it moves.' },
+      { say: 'A loan payment moves cash, so it is in the cash flow. It repays a debt rather than producing the crop, so it is not a cost of production.' },
+      {
+        say: 'The Brooks projection, using the numbers from lessons six and eight. Sales come from 150 acres of corn at 210 bushels and 150 of soybeans at 60.',
+        board: {
+          title: 'Cash coming in',
+          lines: [
+            'Corn: 31,500 bu × $4.50 = $141,750',
+            'Soybeans: 9,000 bu × $10.50 = $94,500',
+            'Off-farm job income: $24,000',
+            'Total cash in: $260,250',
+          ],
+        },
+      },
+      {
+        say: 'Now the money going out. Operating costs come from the variable column. Rent is cash, so it counts. Family living is real, and so is last year’s loan.',
+        board: {
+          title: 'Cash going out',
+          lines: [
+            'Variable costs: $76,500 corn + $36,750 soybeans',
+            'Cash rent: 300 acres × $200 = $60,000',
+            'Other cash costs: $15,000; family living: $40,000',
+            'Payment on existing loan: $12,000',
+            'Total cash out: $240,250',
+          ],
+        },
+      },
+      { say: 'Cash in $260,250 minus cash out $240,250 leaves $20,000. That is the margin of safety, the cushion between the plan and trouble.' },
+      {
+        solve: {
+          title: 'Your turn: the bottom line',
+          prompt: 'A farm projects cash in of $260,250 and cash out of $251,000. What is the projected cash left over, in dollars?',
+          answer: 9250,
+          unit: 'dollars',
+          hints: [
+            'Cash left = cash in − cash out.',
+            '260,250 − 251,000.',
+          ],
+          solution: '260,250 − 251,000 = $9,250 left over.',
+          after: 'Thin. Nell would ask what happens if prices fall. That brings us to the stress test.',
+        },
+      },
+      { say: 'A lender always asks “what if.” Run the same sheet with corn at $4.00 and nothing else changed. Corn sales fall by 31,500 bushels × $0.50.' },
+      {
+        solve: {
+          title: 'Your turn: the stress test',
+          prompt: 'On the Brooks sheet (cash left $20,000 at $4.50 corn and 31,500 bushels), corn falls to $4.00 and nothing else changes. How much cash is left?',
+          answer: 4250,
+          unit: 'dollars',
+          hints: [
+            'Lost corn income: 31,500 × $0.50.',
+            '31,500 × 0.50 = $15,750. Subtract from $20,000.',
+          ],
+          solution: 'Lost income = 31,500 × $0.50 = $15,750. Cash left = 20,000 − 15,750 = $4,250.',
+          after: 'Barely positive. A real lender would want to see insurance and a plan to cut costs. This is a farm with little room for a bad year.',
+        },
+      },
+      {
+        check: {
+          ask: 'A farm’s Schedule F shows a profit of $30,000, but its cash flow shows only $5,000 left. Which is a likely reason?',
+          replies: [
+            'The loan payments include principal, which is cash out but not a cost',
+            'Schedule F is always wrong',
+            'Cash flow ignores sales',
+            'Profit includes family living',
+          ],
+          right: 0,
+          why: 'Principal payments, family living and equipment bought for cash all use up cash without appearing as a crop cost. That is why lenders read both statements.',
+        },
+      },
+      {
+        check: {
+          ask: 'The Brooks family hasn’t kept written records for two years. Which of the five C’s does that weaken most directly?',
+          replies: ['Collateral', 'Capital', 'Character and capacity, since the numbers can’t be trusted', 'Conditions'],
+          right: 2,
+          why: 'Records show a borrower’s habits and make the cash flow believable. A lender can’t judge capacity from numbers no one can back up.',
+        },
+      },
+      {
+        say: 'Now the part people forget: telling it. The committee reads one page. Nell’s pattern: the request, the numbers, the risk, your view.',
+        board: {
+          title: 'The committee summary',
+          lines: [
+            'The request: how much, for what, for how long',
+            'The numbers: cash in, cash out, cash left',
+            'The risk: the stress test, in one sentence',
+            'The view: your honest recommendation',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Write the committee summary',
+          kind: 'write',
+          prompt: 'You are Nell’s analyst. Write a short summary for the loan committee on the Brooks farm’s operating loan request. State the request, the cash left ($20,000) and the stress-test result ($4,250), and give your recommendation.',
+          starter: '',
+          tests: [
+            { name: 'Four to seven sentences', sentences: [4, 7] },
+            { name: 'Between 50 and 140 words', words: [50, 140] },
+            { name: 'Gives the projected $20,000', uses: '20,000' },
+            { name: 'Gives the stress-test $4,250', uses: '4,250' },
+            { name: 'Says what corn price was tested', uses: '\\$4\\.00' },
+            { name: 'Makes a recommendation', uses: '\\b(recommend|approve|propose|suggest|condition)', flags: 'i' },
+          ],
+          hints: [
+            'Start with the request: the Brooks family asks for an operating loan for seed, fertilizer and rent.',
+            'Then give the two cash-left numbers, the corn price you tested, and end with what you recommend.',
+          ],
+          solution: 'The Brooks family asks for an operating loan to cover seed, fertilizer and rent on 300 rented acres. Their projected cash left after all costs, family living and loan payments is $20,000. When corn falls from $4.50 to $4.00, that cushion shrinks to $4,250. The farm has little room for a bad year. I recommend approval on the condition that they carry crop insurance and keep monthly records.',
+          review: 'The professor looks for a clear request, the two numbers, the price tested, one sentence of risk, and a recommendation an employer could act on.',
+          after: 'Short, numeric and honest about the risk. That page is what a committee wants.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: why does a lender look at cash flow and not only at what the land is worth?',
+          look: ['cash', 'repay', 'land', 'bills'],
+          model: 'Land value doesn’t pay the bills. A loan is repaid in cash, so the lender wants to see whether the farm brings in more cash than goes out, with a cushion for a bad year.',
+        },
+      },
+      { say: 'In the U.S., farm loans often come through banks, the Farm Credit System or USDA’s Farm Service Agency. Same questions, different forms.' },
+      { say: 'Whichever lender it is, the best preparation is what you do all year: keep records, know your costs, and run the what-if before they ask.' },
+    ],
+    recap: [
+      'Lenders weigh character, capacity, capital, collateral and conditions, and read cash flow as well as profit.',
+      'Cash left equals cash in minus cash out. Loan principal and family living use cash but are not crop costs.',
+      'A good summary states the request, the numbers, the stress-test result and an honest recommendation.',
+    ],
+    words: [
+      { term: 'cash flow', means: 'the money actually coming in and going out over a period' },
+      { term: 'margin of safety', means: 'the cushion left between expected cash and trouble' },
+      { term: 'collateral', means: 'property that backs a loan if it is not repaid' },
+      { term: 'Schedule F', means: 'the tax form for farm profit or loss, filed with a U.S. income tax return' },
+      { term: 'stress test', means: 'rerunning a plan with a bad price or yield to see if it still works' },
+    ],
+    homework: {
+      deed: 'Build a one-year cash flow for a small farm or garden and write the summary',
+      how: '1) Pick a model farm: use lesson nine’s numbers, or invent a small one with real prices from an extension budget. 2) In a spreadsheet, list cash in and cash out by line, with a total of each. 3) Find cash left. 4) Run one stress test with a lower crop price. 5) Write a five-sentence summary like the one in class and keep it with the sheet.',
+      link: 'https://www.fsa.usda.gov/resources/farm-loans',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'ag201-10',
+    title: 'On the job: the elevator desk, bids and basis',
+    minutes: 14,
+    goals: [
+      'Read a cash bid as the futures price plus basis',
+      'Compare selling at harvest with storing and selling later',
+      'Answer a farmer’s phone call with a clear written offer',
+    ],
+    steps: [
+      {
+        say: 'Today you work the desk at a grain elevator. The phone rings all day, and every caller wants the same thing: what is the price, and should I sell?',
+        board: {
+          title: 'AG 201 · Lesson 10: The elevator desk',
+          lines: [
+            'What an elevator does',
+            'Cash bid = futures price + basis',
+            'Deliver now or store: the arithmetic',
+            'Putting the answer in writing',
+          ],
+        },
+      },
+      { say: 'An elevator is a business that buys grain from farmers, stores it, and sells it on to mills, feed makers, exporters or ethanol plants.' },
+      { say: 'It makes its living on the gap between what it pays and what it sells for, and on keeping grain in good condition until it moves.' },
+      { say: 'A farmer drives in, the truck is weighed, and a sample is graded for moisture and damage. The elevator then pays the day’s bid, less any discounts.' },
+      {
+        say: 'The bid has two parts. The futures price comes from an exchange, the same price the whole country sees. The basis is the local part.',
+        board: {
+          title: 'Reading a cash bid',
+          lines: [
+            'Futures price: set at the exchange, all day long',
+            'Basis = local cash price − futures price',
+            'Cash bid = futures price + basis',
+            'Basis is usually a negative number at harvest',
+          ],
+        },
+      },
+      { say: 'Why is basis negative? It covers the elevator’s costs: freight, storage, risk, and a margin. When grain is plentiful nearby, basis gets weaker.' },
+      { say: 'When grain is scarce nearby or demand is strong, the basis narrows toward zero. Watching basis is half of marketing, and the next course goes deeper.' },
+      {
+        say: 'Worked case. December corn futures are $4.60. The elevator’s basis is 40 cents under. What do you quote?',
+        board: {
+          title: 'A harvest bid',
+          lines: [
+            'Futures: $4.60',
+            'Basis: −$0.40',
+            'Cash bid: $4.60 + (−$0.40) = $4.20',
+            'A truck of 1,000 bushels → $4,200 before discounts',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: the bid',
+          prompt: 'Futures are $4.85 and the elevator’s basis is −$0.35. What is the cash bid per bushel?',
+          answer: 4.5,
+          unit: 'dollars a bushel',
+          hints: [
+            'Cash bid = futures + basis.',
+            '4.85 + (−0.35) = ?',
+          ],
+          solution: 'Cash bid = $4.85 + (−$0.35) = $4.50 a bushel.',
+          after: 'Right. Notice that the farmer can’t change the futures. He can shop for a better basis.',
+        },
+      },
+      { say: 'Now Mr. Hale calls. He has 10,000 bushels of corn. He says, “Do I sell today at $4.30, or hold it in my bin and sell in the spring?” That is your job.' },
+      {
+        say: 'To answer, compare what he gets by waiting to what waiting costs him. Be honest that nobody knows where prices go.',
+        board: {
+          title: 'Sell now or store?',
+          lines: [
+            'Now: $4.30',
+            'Spring bid for delivery: $4.75',
+            'Storing 6 months costs 5¢ a month: $0.30',
+            'Net gain from waiting: $4.75 − $4.30 − $0.30 = $0.15',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: store or sell',
+          prompt: 'Corn bids $4.30 now and $4.75 for delivery in six months. Holding costs 5¢ a bushel a month. How many dollars a bushel does waiting gain over selling now?',
+          answer: 0.15,
+          unit: 'dollars a bushel',
+          hints: [
+            'Six months at 5¢ is $0.30.',
+            '$4.75 − $4.30 = $0.45. Subtract $0.30.',
+          ],
+          solution: 'Cost of holding = 6 × $0.05 = $0.30. Price gain = $4.75 − $4.30 = $0.45. Net gain = $0.45 − $0.30 = $0.15 a bushel.',
+          after: '15 cents on 10,000 bushels is $1,500, if the spring bid really can be had. Say so, and say it could change.',
+        },
+      },
+      {
+        check: {
+          ask: 'Mr. Hale asks, “Will corn be higher in the spring?” What is the honest answer from the desk?',
+          replies: [
+            'Yes, always, after harvest',
+            'No one knows; here is today’s bid for spring and what holding costs',
+            'No, prices always fall in spring',
+            'Ask the exchange',
+          ],
+          right: 1,
+          why: 'An elevator can quote a real bid. It can’t promise a future cash price. Honest advisors give numbers and say what they can’t know.',
+        },
+      },
+      {
+        say: 'One more tool. A cash contract is a promise to deliver a set amount by a date at a set price. It locks the price. It also locks the farmer in.',
+        board: {
+          title: 'A cash contract',
+          lines: [
+            'Amount: 5,000 bushels',
+            'Price: $4.55 delivered in March',
+            'The farmer must deliver, even if his bin falls short',
+            'The elevator must pay that price, even if the market rises',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A farmer signs a contract to deliver 5,000 bushels, then a drought leaves him 3,000. What risk did the contract create?',
+          replies: [
+            'None; contracts remove all risk',
+            'He might owe the shortfall, and may need to buy grain or settle at the market',
+            'The elevator must forgive the rest',
+            'The price will fall to zero',
+          ],
+          right: 1,
+          why: 'A contract is a promise. If production falls short, the farmer can owe the difference. Know your contract’s default terms and talk to the elevator early.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the reply to Mr. Hale',
+          kind: 'write',
+          prompt: 'Write the elevator’s email reply to Mr. Hale. Quote the $4.30 bid now and the $4.75 spring bid, say holding costs about 30 cents, give the 15-cent difference, and say that no one can promise the spring price.',
+          starter: '',
+          tests: [
+            { name: 'Four to seven sentences', sentences: [4, 7] },
+            { name: 'Between 50 and 130 words', words: [50, 130] },
+            { name: 'Quotes $4.30', uses: '4\\.30' },
+            { name: 'Quotes $4.75', uses: '4\\.75' },
+            { name: 'Gives the 15-cent gain', uses: '(15 cents|\\$0?\\.15|15¢)' },
+            { name: 'Says the price is not promised', uses: '\\b(can.?t promise|no one knows|cannot promise|not guaranteed|no guarantee|may change|could change|can change)', flags: 'i' },
+          ],
+          hints: [
+            'Open with thanks, then give today’s bid and the spring bid.',
+            'Say holding costs about 30 cents, so waiting gains about 15 cents, and be honest that the spring price could change.',
+          ],
+          solution: 'Hi Mr. Hale, thank you for calling. Today we are bidding $4.30 for your corn. For delivery in the spring, we can bid $4.75. Holding it in your bin for six months costs about 30 cents a bushel. That leaves a gain of about 15 cents a bushel for waiting. I can’t promise the spring price, since the market can change before then. Call me if you would like to lock in either one.',
+          review: 'The professor looks for both bids, the holding cost, the 15-cent difference, and an honest line that the future price is not promised.',
+          after: 'Clear numbers and no promises you can’t keep. That is how a desk earns trust.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'In your own words, explain basis to a friend who has never heard the word. Use the numbers from the lesson if they help.',
+          example: 'Basis is how far the local price sits above or below the exchange price. Our bid was 40 cents under.',
+        },
+      },
+      { say: 'In all this the elevator’s word is its product. A farmer who feels cheated on a weight or a grade takes his grain somewhere else.' },
+      { say: 'Ethics matter at this desk. Weigh and grade fairly, post the same bid to everyone, and never pretend to know the future.' },
+    ],
+    recap: [
+      'A cash bid is the futures price plus basis. Basis is the local part, and it covers freight, storage, risk and margin.',
+      'To compare selling now with storing, subtract the holding cost from the price gain. Say plainly that the future price is unknown.',
+      'A cash contract fixes the price but also commits the farmer to deliver. Know the terms before signing.',
+    ],
+    words: [
+      { term: 'cash bid', means: 'the price an elevator offers to buy grain today' },
+      { term: 'futures price', means: 'a price set at an exchange for grain to be delivered later' },
+      { term: 'basis', means: 'the local cash price minus the futures price' },
+      { term: 'holding cost', means: 'what it costs to keep grain in storage, including interest' },
+      { term: 'cash contract', means: 'a promise to deliver grain by a date at an agreed price' },
+    ],
+    homework: {
+      deed: 'Find a real cash bid and work out its basis',
+      how: '1) Find a local or regional cash bid for corn or soybeans. Many elevators post bids on their websites, or use a USDA market report. 2) Find the nearest futures price for the same day from a free quote page. 3) Subtract to find the basis. 4) Record it for three days. 5) Write two sentences about how the basis moved.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'ag201-11',
+    title: 'On the job: reading a USDA report for a client',
+    minutes: 14,
+    goals: [
+      'Name the main USDA reports and what each tells a farm business',
+      'Calculate a stocks-to-use ratio and say what a change in it suggests',
+      'Write a short, honest note to a client about a report',
+    ],
+    steps: [
+      {
+        say: 'Today you work as a market analyst for an ag lender. Each month a report lands, and your clients ask the same thing: does this change anything for me?',
+        board: {
+          title: 'AG 201 · Lesson 11: Reading a USDA report',
+          lines: [
+            'The reports an analyst reads',
+            'Stocks-to-use from the table',
+            'What a report can and cannot tell you',
+            'The note to the client',
+          ],
+        },
+      },
+      { say: 'USDA publishes the numbers the whole trade watches, free, on a calendar. Learn the calendar and you are never surprised.' },
+      {
+        say: 'Four reports cover most of what an analyst needs. They come from different USDA agencies, and each answers a different question.',
+        board: {
+          title: 'The reports to know',
+          lines: [
+            'WASDE (monthly): supply and use, ending stocks, price',
+            'Prospective Plantings (March): what farmers plan to plant',
+            'Acreage (end of June): what they actually planted',
+            'Crop Progress (weekly in season): planting and condition',
+            'Grain Stocks (quarterly): what is in the bins',
+          ],
+        },
+      },
+      { say: 'WASDE stands for World Agricultural Supply and Demand Estimates. It is a balance sheet for each crop: supply, use, and what is left.' },
+      {
+        say: 'Here is a made-up corn table in the WASDE style. Learn the layout and every crop’s table will look familiar.',
+        board: {
+          title: 'A toy corn balance sheet (billion bushels)',
+          lines: [
+            'Beginning stocks: 1.5',
+            'Production: 14.5 → total supply 16.0 (with imports 0)',
+            'Use: feed, ethanol, food, exports = 14.5',
+            'Ending stocks: 16.0 − 14.5 = 1.5',
+            'Stocks-to-use = 1.5 ÷ 14.5 ≈ 10%',
+          ],
+        },
+      },
+      { say: 'Ending stocks become next year’s beginning stocks, so one year’s mistake carries into the next. That is why numbers are revised each month.' },
+      {
+        solve: {
+          title: 'Your turn: stocks-to-use',
+          prompt: 'A new report cuts corn production, so ending stocks fall to 1.2 billion bushels while total use stays at 15 billion. What is the stocks-to-use ratio, as a percent?',
+          answer: 8,
+          unit: 'percent',
+          hints: [
+            'Ratio = ending stocks ÷ use.',
+            '1.2 ÷ 15 = 0.08.',
+          ],
+          solution: '1.2 ÷ 15 = 0.08, or 8%. Down from 10% in the toy table with 1.5 billion.',
+          after: 'Tighter stocks leave less cushion. All else equal, that points toward higher or more volatile prices.',
+        },
+      },
+      {
+        check: {
+          ask: 'A report raises the estimate of ending stocks but use is unchanged. Which way does the cushion move, and which way does the price tend to lean?',
+          replies: [
+            'Bigger cushion; price leans lower',
+            'Bigger cushion; price leans higher',
+            'Smaller cushion; price leans lower',
+            'Smaller cushion; price leans higher',
+          ],
+          right: 0,
+          why: 'More grain left over means a bigger cushion and less scarcity, so the price tends to lean lower. It is a lean, not a promise.',
+        },
+      },
+      { say: 'Now the key to good analysis. A report is an estimate. Markets often move on the surprise: the gap between the report and what traders expected.' },
+      {
+        say: 'So an analyst states a number, its source, its date, and its limits. Never a forecast stated as fact.',
+        board: {
+          title: 'How an analyst writes about a report',
+          lines: [
+            'Name the report and its release date',
+            'Give the one or two numbers that matter',
+            'Say what changed from last month',
+            'Say what the data cannot tell you',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which sentence is the most honest way to write about a report?',
+          replies: [
+            'Corn will rise 30 cents by Friday.',
+            'It cites the report, gives the numbers, and says prices also depend on weather',
+            'The report proves farmers should sell now.',
+            'USDA is probably wrong.',
+          ],
+          right: 1,
+          why: 'It names the report, gives the numbers, says what they suggest and admits the limit. The others predict with certainty or give opinion with no evidence.',
+        },
+      },
+      { say: 'The best analysts are the plainest. A farmer who understands your note in one reading is a client you keep.' },
+      { say: 'Your client is Ms. Ortiz, who grows corn and keeps part of it for sale next spring. She reads the headline and calls to ask if she should worry.' },
+      {
+        code: {
+          title: 'Write the note to Ms. Ortiz',
+          kind: 'write',
+          prompt: 'Write a short note to Ms. Ortiz. Say the report cut ending stocks from 1.5 to 1.2 billion bushels (stocks-to-use 10% to 8%), explain in plain words what that suggests, and say what the data cannot tell her.',
+          starter: '',
+          tests: [
+            { name: 'Four to seven sentences', sentences: [4, 7] },
+            { name: 'Between 55 and 140 words', words: [55, 140] },
+            { name: 'Gives 1.2 billion', uses: '1\\.2' },
+            { name: 'Gives the old 1.5 billion', uses: '1\\.5' },
+            { name: 'Mentions the 8% or the ratio', uses: '(8%|8 percent|stocks.to.use)', flags: 'i' },
+            { name: 'Says what is uncertain', uses: '\\b(cannot|can.?t|uncertain|estimate|depends|weather|not a promise|no one knows)', flags: 'i' },
+          ],
+          hints: [
+            'Say what the report said and when, with both numbers.',
+            'Explain a tighter cushion in plain words and finish with what the report cannot tell her.',
+          ],
+          solution: 'Hi Ms. Ortiz, thanks for asking. This month’s USDA report cut its estimate of ending corn stocks from 1.5 to 1.2 billion bushels. That drops the stocks-to-use ratio from 10% to 8%, a thinner cushion. A thinner cushion tends to support prices, and it makes them more sensitive to weather. It is an estimate, though, and it can be revised. It cannot tell us where prices will be in the spring. We can talk about when you would like to sell.',
+          review: 'The professor looks for both numbers, the ratio, a plain-language meaning, and an honest limit stated in the note.',
+          after: 'A client could act on that note. It informs without promising.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: what is stocks-to-use, and why do traders watch it?',
+          look: ['stocks', 'use', 'cushion', 'price'],
+          model: 'Stocks-to-use is the grain left at the end of the year divided by the grain used. It measures the cushion against a bad crop, so a low ratio means prices can jump and a high one means plenty.',
+        },
+      },
+      { say: 'Those reports are free at the USDA’s sites. Pick one and read it once a month.' },
+      { say: 'In a year you will speak this language like a professional, and your own farm decisions will be better for it.' },
+    ],
+    recap: [
+      'USDA reports run on a calendar: WASDE monthly, Prospective Plantings in March, Acreage in June, Crop Progress weekly, Grain Stocks quarterly.',
+      'Stocks-to-use is ending stocks divided by use. A lower ratio means a thinner cushion, and prices tend to lean higher.',
+      'Write about a report with its name, date and numbers, and say plainly what the data cannot tell the reader.',
+    ],
+    words: [
+      { term: 'WASDE', means: 'USDA’s monthly report on world agricultural supply and demand' },
+      { term: 'ending stocks', means: 'grain left over at the end of the marketing year' },
+      { term: 'stocks-to-use', means: 'ending stocks divided by total use, as a percent' },
+      { term: 'estimate', means: 'a best guess that may be revised later' },
+      { term: 'surprise', means: 'the gap between a report and what traders expected' },
+    ],
+    homework: {
+      deed: 'Read one real USDA report and write a half-page client note about it',
+      how: '1) Open the latest WASDE summary or a Crop Progress report from USDA’s sites. 2) Pick one crop. 3) Write down the date and two numbers that matter. 4) Compute or find its stocks-to-use if the table gives it. 5) Write a half-page note to an imaginary client in plain words, including one thing the data cannot tell them.',
+      link: 'https://www.usda.gov/oce/commodity-markets/wasde',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'ag201-12',
+    title: 'On the job: farm records and Schedule F',
+    minutes: 14,
+    goals: [
+      'Sort a farm’s receipts into categories a tax form and a lender both use',
+      'Calculate net farm profit and an expense ratio from a year’s records',
+      'Say what a good farm records habit looks like, and when to call a professional',
+    ],
+    steps: [
+      {
+        say: 'The last job lesson is the least glamorous and maybe the most useful. A farm business advisor spends much of her year helping clients keep records.',
+        board: {
+          title: 'AG 201 · Lesson 12: Farm records',
+          lines: [
+            'A client, a shoebox and a deadline',
+            'Categories that match Schedule F',
+            'Net farm profit and the expense ratio',
+            'Habits that keep records honest',
+          ],
+        },
+      },
+      { say: 'Records are not busywork. They are how a farm learns what each crop really earned, and what to do differently next year.' },
+      { say: 'Your client is Maria, who raises corn and soybeans on rented ground. She hands you a shoebox of receipts. Where do you start?' },
+      { say: 'Start by separating farm from personal. A farm needs its own bank account and card. Mixed money makes records unreliable.' },
+      {
+        say: 'Next, sort every receipt into a category. Use the same categories each month, and they will line up with what a lender and the IRS expect.',
+        board: {
+          title: 'Common farm expense categories',
+          lines: [
+            'Seeds and plants · Fertilizer and lime · Chemicals',
+            'Fuel and oil · Repairs and maintenance · Supplies',
+            'Rent or lease · Hired labor · Insurance',
+            'Interest paid · Taxes · Utilities',
+            'Custom hire · Depreciation (talk to your tax preparer)',
+          ],
+        },
+      },
+      { say: 'In the U.S., farm profit or loss goes on Schedule F with Form 1040. Many small farms use the cash method: income when received, expenses when paid.' },
+      { say: 'I am not a tax preparer, and this lesson won’t make you one. Rules change. Use these categories to prepare, then see a professional.' },
+      {
+        say: 'Here is Maria’s year in made-up round numbers. Net farm profit is simply income minus expenses.',
+        board: {
+          title: 'Maria’s year',
+          lines: [
+            'Crop sales: $96,000',
+            'Custom work for a neighbor: $4,000',
+            'Gross income: $100,000',
+            'Total expenses: $83,500',
+            'Net farm profit: $100,000 − $83,500 = $16,500',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: net farm profit',
+          prompt: 'A farm sold $118,000 of crops and earned $2,000 from custom work. Its expenses were $104,200. What is its net farm profit?',
+          answer: 15800,
+          unit: 'dollars',
+          hints: [
+            'Gross income = $118,000 + $2,000.',
+            '$120,000 − $104,200.',
+          ],
+          solution: 'Gross income = $118,000 + $2,000 = $120,000. Net farm profit = $120,000 − $104,200 = $15,800.',
+          after: 'Good. Always add every income source before you subtract.',
+        },
+      },
+      { say: 'Now the expense ratio, a number lenders love. It is total expenses divided by gross income: how much of each dollar the farm spends.' },
+      {
+        solve: {
+          title: 'Your turn: the expense ratio',
+          prompt: 'Maria’s gross income is $100,000 and her expenses are $83,500. What is her expense ratio, as a percent?',
+          answer: 83.5,
+          unit: 'percent',
+          hints: [
+            'Expense ratio = expenses ÷ gross income.',
+            '83,500 ÷ 100,000 = 0.835.',
+          ],
+          solution: '83,500 ÷ 100,000 = 0.835, which is 83.5%. For each dollar she takes in, 83.5 cents goes out, leaving 16.5 cents.',
+          after: 'Lower is better, and comparing it from year to year shows whether a farm is slipping.',
+        },
+      },
+      {
+        check: {
+          ask: 'Maria’s records show a $20,000 tractor loan payment, of which $14,000 is principal. What goes in the expense category for interest?',
+          replies: ['$20,000', '$14,000', '$6,000', 'Nothing; interest is never an expense'],
+          right: 2,
+          why: 'Only the $6,000 of interest is an expense. The $14,000 of principal repays a debt. It is cash out but not a cost of the year.',
+        },
+      },
+      {
+        check: {
+          ask: 'Maria sells her soybeans on December 28, but the check arrives on January 4. Under the cash method, which year does it count in?',
+          replies: [
+            'The year the beans were grown',
+            'The year she is paid, so the next one',
+            'Whichever year she likes best',
+            'Neither year',
+          ],
+          right: 1,
+          why: 'The cash method counts income when you receive it. Timing a sale across the year end is a real planning tool, so talk to a tax preparer before you rely on it.',
+        },
+      },
+      {
+        say: 'The habits that keep records honest are small. Do them weekly, not yearly, and the shoebox never happens.',
+        board: {
+          title: 'Habits of good farm records',
+          lines: [
+            'Separate farm and personal money',
+            'Keep every receipt (a phone photo is fine)',
+            'Record each week, in the same categories',
+            'Back up the file in a second place',
+            'Reconcile the bank statement each month',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Write Maria’s three habits',
+          kind: 'write',
+          prompt: 'Write a short note to Maria with three record-keeping habits for next year. For each, say what to do and why it helps. Also tell her to talk to a tax preparer about her return.',
+          starter: '',
+          tests: [
+            { name: 'Five to nine sentences', sentences: [5, 9] },
+            { name: 'Between 60 and 150 words', words: [60, 150] },
+            { name: 'Mentions separate farm and personal money', uses: '(separate|farm account|business account|personal)', flags: 'i' },
+            { name: 'Mentions receipts', uses: 'receipt', flags: 'i' },
+            { name: 'Mentions a regular routine', uses: '\\b(weekly|each week|every week|monthly|each month|every month)', flags: 'i' },
+            { name: 'Points to a tax preparer', uses: '(tax preparer|accountant|tax professional)', flags: 'i' },
+          ],
+          hints: [
+            'Pick three: a separate farm account, photographing every receipt, and a weekly or monthly entry routine.',
+            'Say why each helps, then end by suggesting she bring the records to a tax preparer.',
+          ],
+          solution: 'Hi Maria, here are three habits for next year. First, open a separate bank account for the farm. It keeps farm and personal money apart, so your totals are clear. Second, take a phone photo of every receipt the day you get it. That way nothing is lost in a shoebox. Third, enter your records each week in the same categories, because small steps stay easy. Please bring these to a tax preparer when you file, since the rules can change.',
+          review: 'The professor looks for three clear habits with a reason each and a pointer to a tax professional.',
+          after: 'Simple, kind and practical. That note is what an advisor’s clients remember.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'Write one habit you will start for your own money or schoolwork records this week, and when you will do it.',
+          example: 'Every Sunday evening I will log what I spent this week.',
+        },
+      },
+      { say: 'It is yours to keep and to show. By the end you will have something real to point to.' },
+      { say: 'That is unit three: the lender, the elevator, the analyst and the advisor. Next is your own project, built over four lessons.' },
+    ],
+    recap: [
+      'Keep farm and personal money apart, record every receipt, and sort expenses into the same categories each time.',
+      'Net farm profit is gross income minus expenses. The expense ratio is expenses divided by gross income.',
+      'Only interest is an expense, not principal. For tax questions, bring organized records to a tax professional.',
+    ],
+    words: [
+      { term: 'net farm profit', means: 'gross farm income minus farm expenses' },
+      { term: 'expense ratio', means: 'total expenses divided by gross income' },
+      { term: 'cash method', means: 'counting income when received and expenses when paid' },
+      { term: 'reconcile', means: 'match your records to the bank statement and fix any difference' },
+      { term: 'gross income', means: 'all the money a business takes in before expenses' },
+    ],
+    homework: {
+      deed: 'Set up a simple income and expense log for a real or practice enterprise',
+      how: '1) Choose a real small enterprise of yours, a garden, or a practice one. 2) In a spreadsheet, make columns: date, what, category, in, out. 3) Use the expense categories in this lesson. 4) Enter at least ten real or invented lines. 5) Add totals, net profit and the expense ratio, using formulas.',
+      link: 'https://www.irs.gov/forms-pubs/about-schedule-f-form-1040',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'ag201-13',
+    title: 'Your project: choose a crop and gather real numbers',
+    minutes: 13,
+    goals: [
+      'Choose one enterprise and write the question your project will answer',
+      'Find a published cost budget and say who made it and when',
+      'Record each number with its source so you can defend it',
+    ],
+    steps: [
+      {
+        say: 'Welcome to unit four. For four lessons you build one thing, and it is yours: a one-crop budget brief, with a breakeven price and a stress test.',
+        board: {
+          title: 'AG 201 · Your project: the budget brief',
+          lines: [
+            'Lesson 13: choose a crop and gather real numbers',
+            'Lesson 14: build the budget sheet',
+            'Lesson 15: stress-test and improve it',
+            'Lesson 16: finish it, show it, use it',
+          ],
+        },
+      },
+      { say: 'Why this project? Every skill in AG 201 is in it: costs, breakeven, price swings and risk. A lender or farmer understands it at a glance.' },
+      { say: 'You do it all on paper and on a screen. Nothing is planted and no money is at risk. You are the analyst, and the crop is your client.' },
+      {
+        say: 'Step one is a good question. A project with no question is a pile of numbers. Here is the form I like.',
+        board: {
+          title: 'A project question',
+          lines: [
+            'For [crop] in [place], what price and yield do I need',
+            'to cover all my costs, and what could go wrong?',
+            'Example: Corn in central Iowa on rented land',
+            'Pick a crop you can find data for',
+          ],
+        },
+      },
+      { say: 'Choose something a source publishes numbers for: corn, soybeans, wheat, hay, or a vegetable. Pick a place too, since costs and yields depend on it.' },
+      {
+        say: 'Now the data. Do not guess your costs. Farm economists at universities publish budgets every year, for free. Start there.',
+        board: {
+          title: 'Where real budgets live',
+          lines: [
+            'Land-grant university extension: your state’s crop budgets',
+            'Iowa State’s Ag Decision Maker, Purdue’s cost guide',
+            'USDA Economic Research Service: costs and returns',
+            'Always note the year and the place',
+          ],
+        },
+      },
+      { say: 'Find one for your crop and your region, or the nearest one. Download it. Look for a table of costs per acre and an expected yield.' },
+      {
+        check: {
+          ask: 'You find a corn budget from 2019. Prices and costs have changed a lot since. What is the best way to use it?',
+          replies: [
+            'Ignore it and guess',
+            'Use it, say it is old, and update the big costs like fertilizer and rent where you can',
+            'Use it exactly with no note',
+            'Throw out the project',
+          ],
+          right: 1,
+          why: 'An old budget is a good template. Say its year, and replace the costs that moved most with newer figures from a source you name.',
+        },
+      },
+      {
+        say: 'Every number gets a source line: where, who, and when. When someone asks “where did that come from?”, you point to the line. That is credibility.',
+        board: {
+          title: 'The source log',
+          lines: [
+            'Number: seed $110 an acre',
+            'Source: State University Extension crop budget',
+            'Date: published 2025, downloaded this month',
+            'Note: changed to match my region',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: sum the budget',
+          prompt: 'A budget lists, per acre: seed 110, fertilizer 150, chemicals 55, insurance 25, fuel and repairs 60, drying and hauling 30, interest 15, land 220, machinery 110, labor 40, overhead 25. What is the total cost per acre?',
+          answer: 840,
+          unit: 'dollars an acre',
+          hints: [
+            'Add the first five: 110 + 150 + 55 + 25 + 60 = 400.',
+            'Add the rest: 400 + 30 + 15 + 220 + 110 + 40 + 25.',
+          ],
+          solution: '110 + 150 + 55 + 25 + 60 = 400. Then 400 + 30 + 15 + 220 + 110 + 40 + 25 = $840 an acre.',
+          after: 'Good. That $840 is the same corn cost we used before, so you can see where the lesson numbers came from.',
+        },
+      },
+      {
+        check: {
+          ask: 'Your source budget gives a yield of 220 bushels, but your county’s average is about 190. Which yield do you use?',
+          replies: [
+            'The source’s 220, since it is published',
+            'Your county’s 190, and note the difference',
+            'Whichever gives the lowest breakeven',
+            'An average of 0',
+          ],
+          right: 1,
+          why: 'Use the yield that fits your place, and say so. A flattering yield makes the breakeven price look better than it is, the same mistake as using a best-ever year.',
+        },
+      },
+      { say: 'Write your assumptions down now: crop, acres, yield, price, rent, year. You will change them later, and you need a starting point.' },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: why should every number in your project have a source line?',
+          look: ['source', 'defend', 'trust', 'check'],
+          model: 'A source line shows where a number came from, so someone can check it and trust it. It also helps you find your own mistakes and update the number later.',
+        },
+      },
+      { say: 'If a number is missing, say so in your notes and use a clearly marked estimate. A labeled guess is honest. A hidden one is a trap.' },
+      { say: 'Your homework this lesson is the first piece of the project. Take your time with it. Good data now saves rework later.' },
+      { say: 'Next lesson we turn the numbers into a working sheet, with formulas that update when you change a price.' },
+    ],
+    recap: [
+      'A good project starts with a question: for this crop in this place, what price and yield cover my costs, and what could go wrong?',
+      'Use published extension or USDA budgets, note their year and place, and adjust the numbers that do not fit.',
+      'Give every number a source line and write your assumptions down before building.',
+    ],
+    words: [
+      { term: 'enterprise', means: 'one crop or animal business on a farm, budgeted on its own' },
+      { term: 'extension', means: 'a university service that publishes practical farm information and budgets' },
+      { term: 'source log', means: 'a list of each number with where and when it came from' },
+      { term: 'assumption', means: 'a number you chose, such as a yield or price, rather than measured' },
+    ],
+    homework: {
+      deed: 'Project step 1: write your question and gather a sourced cost table',
+      how: '1) Pick one crop and one place. 2) Write your project question in one sentence. 3) Find a published cost budget for it from a university extension service or USDA. 4) Copy its per-acre costs and expected yield into a spreadsheet or a page. 5) Next to each number write its source and date. 6) List your assumptions: acres, yield, price, rent.',
+      link: 'https://www.ers.usda.gov/data-products/commodity-costs-and-returns/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'ag201-14',
+    title: 'Your project: build the budget sheet',
+    minutes: 13,
+    goals: [
+      'Lay out a budget sheet with inputs, costs and results kept apart',
+      'Write formulas that update when a price or yield changes',
+      'Check the sheet against your hand arithmetic',
+    ],
+    steps: [
+      {
+        say: 'Last time you gathered numbers. Today they become a working sheet. The goal is one where changing a price changes every result without you retyping.',
+        board: {
+          title: 'AG 201 · Project step 2: the sheet',
+          lines: [
+            'Inputs at the top, in one place',
+            'Costs in the middle, with a total',
+            'Results at the bottom, from formulas',
+            'A check against your hand math',
+          ],
+        },
+      },
+      { say: 'The biggest beginner mistake is typing the answer into a cell. Then when a price changes, the answer is wrong and nobody notices.' },
+      {
+        say: 'Keep three zones, even in a small sheet. You can use Excel or Google Sheets. It does not matter which.',
+        board: {
+          title: 'A sheet in three zones',
+          lines: [
+            'Zone 1, inputs: yield, price, acres',
+            'Zone 2, costs: each line per acre, then a total',
+            'Zone 3, results: breakeven price, margin, farm margin',
+            'Only inputs are typed; everything else is a formula',
+          ],
+        },
+      },
+      {
+        say: 'Say the inputs sit in B2 (yield), B3 (price), B4 (acres) and the cost total is in B20. Here are the formulas that make the results.',
+        board: {
+          title: 'The result formulas',
+          lines: [
+            'Total cost: =SUM(B6:B19)',
+            'Breakeven price: =B20/B2',
+            'Margin per acre: =B2*B3-B20',
+            'Margin for the farm: =B22*B4',
+          ],
+        },
+      },
+      { say: 'Label every row in plain words and put units in the label. “Seed ($ an acre)” beats “Seed.” A stranger should read your sheet without you in the room.' },
+      {
+        check: {
+          ask: 'Yield is in B2 and total cost per acre in B20. Which formula gives the breakeven price?',
+          replies: ['=B2/B20', '=B20/B2', '=B2*B20', '=B20-B2'],
+          right: 1,
+          why: 'Breakeven price is cost per acre divided by bushels an acre, so B20 over B2. Dividing the other way gives bushels per dollar, which is not a price.',
+        },
+      },
+      { say: 'Before you trust the sheet, do one result by hand on paper, using the same inputs. If the sheet and your hand agree, you know it works.' },
+      {
+        solve: {
+          title: 'Your turn: margin per acre',
+          prompt: 'Your sheet has yield 200 bushels, price $4.60 and total cost $840 an acre. What margin per acre should it show?',
+          answer: 80,
+          unit: 'dollars an acre',
+          hints: [
+            'Revenue = 200 × $4.60.',
+            '920 − 840.',
+          ],
+          solution: 'Revenue = 200 × $4.60 = $920. Margin = $920 − $840 = $80 an acre.',
+          after: 'If your sheet shows anything else, find out why. The hand check just paid for itself.',
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: the whole farm',
+          prompt: 'Using that $80 an acre margin, what is the margin for a 400-acre farm?',
+          answer: 32000,
+          unit: 'dollars',
+          hints: [
+            'Margin for the farm = margin per acre × acres.',
+            '80 × 400.',
+          ],
+          solution: '$80 × 400 acres = $32,000.',
+          after: 'Now try $4.20, your breakeven. The margin should be zero. A good test: the breakeven is the price where margin vanishes.',
+        },
+      },
+      {
+        check: {
+          ask: 'You set the price in your sheet equal to the breakeven price. What should the margin per acre be?',
+          replies: ['Positive $80', 'Zero', 'Negative', 'Equal to total cost'],
+          right: 1,
+          why: 'At the breakeven price, revenue equals total cost, so margin is zero by definition. It is a built-in check that the formulas fit together.',
+        },
+      },
+      {
+        say: 'Add a notes block to the bottom of the sheet. It takes five minutes and it makes the sheet a document and not just a calculation.',
+        board: {
+          title: 'The notes block',
+          lines: [
+            'Crop, place and year of the budget',
+            'Source of each cost, with the date',
+            'What you changed from the source, and why',
+            'Your name and today’s date',
+          ],
+        },
+      },
+      { say: 'Protect yourself from tiny errors. Format cells as dollars, round only at the end, and look for numbers that appear twice but disagree.' },
+      { say: 'If a formula shows an error like #DIV/0!, a cell it divides by is empty. Fill the input rather than hiding the message.' },
+      { say: 'Save two copies. One is your working copy and one is a dated backup. People lose projects the night before they are due, and it never has to be you.' },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'In your own words, describe the three zones of your sheet and one formula in each place. Say why you keep inputs apart.',
+          example: 'Inputs at the top, costs in the middle, results at the bottom. I keep inputs apart so one change flows everywhere.',
+        },
+      },
+      { say: 'Homework is to build this sheet from your gathered data. It can be plain. A clear small sheet beats a fancy broken one.' },
+      { say: 'Next lesson we put it under stress and learn what it can and cannot tell us.' },
+    ],
+    recap: [
+      'Keep inputs, costs and results in separate zones, and make every result a formula that updates by itself.',
+      'Breakeven price is total cost per acre divided by yield. At that price, margin per acre is zero.',
+      'Check the sheet against hand arithmetic, label units in plain words, and keep a dated backup.',
+    ],
+    words: [
+      { term: 'input', means: 'a number you type in, which formulas then use' },
+      { term: 'formula', means: 'a cell that calculates from other cells and updates automatically' },
+      { term: 'hand check', means: 'working one result on paper to confirm the sheet is right' },
+      { term: 'backup', means: 'a second saved copy in case the first is lost' },
+    ],
+    homework: {
+      deed: 'Project step 2: build the budget sheet with formulas and a hand check',
+      how: '1) In Excel or Google Sheets, make three zones: inputs, costs, results. 2) Enter your sourced costs and your yield, price and acres. 3) Write formulas for total cost, breakeven price, margin per acre and margin for the farm. 4) Work one result by hand and compare. 5) Add a notes block with sources. 6) Save a dated backup copy.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'ag201-15',
+    title: 'Your project: stress-test and improve it',
+    minutes: 13,
+    goals: [
+      'Build a small table showing how margin changes with price and yield',
+      'Find the breakeven yield at several prices',
+      'Get a real person to check the work and use the feedback',
+    ],
+    steps: [
+      {
+        say: 'Your sheet gives one answer for one price and one yield. Real farms live in a range. Today you test the sheet against what could go wrong.',
+        board: {
+          title: 'AG 201 · Project step 3: stress-test it',
+          lines: [
+            'Sensitivity: change one thing, watch the result',
+            'A price-and-yield table',
+            'The breakeven yield at each price',
+            'A second pair of eyes',
+          ],
+        },
+      },
+      { say: 'In lesson eight you ran a worst-year test. This is the careful version. We vary price and yield together and lay the results in a table.' },
+      {
+        say: 'First, how much does each move matter? Using your numbers: at 200 bushels a 10 cent price change moves revenue by $20 an acre.',
+        board: {
+          title: 'Which matters more?',
+          lines: [
+            '10¢ on price × 200 bu = $20 an acre',
+            '10 bu on yield × $4.40 = $44 an acre',
+            'Both move margin, in different amounts',
+            'Know which risk is bigger for your crop',
+          ],
+        },
+      },
+      {
+        say: 'Now the table: yields down the side, prices across the top. Each cell is margin per acre at a total cost of $840.',
+        board: {
+          title: 'Margin per acre (cost $840)',
+          lines: [
+            '170 bu: $4.00 → −$160; $4.40 → −$92; $4.80 → −$24',
+            '200 bu: $4.00 → −$40; $4.40 → $40; $4.80 → $120',
+            '230 bu: $4.00 → $80; $4.40 → $172; $4.80 → $264',
+            'Red where negative, so the eye finds trouble',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Your turn: one cell of the table',
+          prompt: 'Total cost is $840 an acre. What is the margin per acre at 170 bushels and a price of $4.40? Give the loss as a positive number.',
+          answer: 92,
+          accept: ['-92', '−92'],
+          unit: 'dollars lost an acre',
+          hints: [
+            'Revenue = 170 × $4.40.',
+            '748 − 840.',
+          ],
+          solution: 'Revenue = 170 × $4.40 = $748. Margin = $748 − $840 = −$92, a loss of $92 an acre.',
+          after: 'That cell is red in your table. Reading red cells honestly is the point of a stress test.',
+        },
+      },
+      { say: 'In a spreadsheet, build each cell with one formula that points at the yield and price labels, then copy it across. Never type the answers.' },
+      { say: 'A second view is the breakeven yield at several prices. It answers: if the price is only this, how many bushels must I grow to survive?' },
+      {
+        solve: {
+          title: 'Your turn: breakeven yield at $4.00',
+          prompt: 'Total cost is $840 an acre. What yield, in bushels an acre, breaks even at a price of $4.00?',
+          answer: 210,
+          unit: 'bushels an acre',
+          hints: [
+            'Breakeven yield = total cost ÷ price.',
+            '840 ÷ 4.',
+          ],
+          solution: 'Breakeven yield = $840 ÷ $4.00 = 210 bushels an acre. At $5.00 it would be 168.',
+          after: 'If your county’s yield is under 210, a $4 corn price loses money. That is a finding you can state.',
+        },
+      },
+      {
+        check: {
+          ask: 'Your table shows losses in all the low-price columns, even at a good yield. What does that tell you about the crop in this setup?',
+          replies: [
+            'The table is wrong',
+            'The crop depends on price staying above a certain level, so price risk matters most',
+            'Yield does not matter',
+            'The cost is too small',
+          ],
+          right: 1,
+          why: 'Reading the pattern is the analysis. Losses across a price column mean the project’s main risk is a falling price, which a marketing plan or insurance could address.',
+        },
+      },
+      { say: 'Now a real check on the work. Show your sheet to one real person: a teacher, a farmer, an extension agent, a family member who keeps accounts.' },
+      {
+        say: 'Ask three plain questions. People help when the question is specific. Write down their answers, because they will remember less than you hope.',
+        board: {
+          title: 'Questions for a reviewer',
+          lines: [
+            'Do these costs look right for our area?',
+            'Is this yield reasonable here?',
+            'What risk would you worry about that I missed?',
+            'Thank them, then change something because of it',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A farmer tells you your rent figure is too low for your county. What is the best response?',
+          replies: [
+            'Defend your figure; it came from a source',
+            'Ask for his number, check a second source, and update the sheet and log',
+            'Delete the rent line',
+            'Ignore him, since he is not an economist',
+          ],
+          right: 1,
+          why: 'Local knowledge is data. Ask for the figure, check it against a second source, and change the sheet while noting where the new number came from.',
+        },
+      },
+      { say: 'Be a good reviewee. Take notes, say thanks, and do not argue. You do not have to agree with everything, but you do have to weigh it.' },
+      { say: 'Fix what the review found, and re-run the hand check. Then list your three biggest assumptions and say which one hurts you most if it is wrong.' },
+      { pause: PAUSE },
+      {
+        explain: {
+          ask: 'In your own words: what does a price-and-yield table show that a single breakeven number does not?',
+          look: ['range', 'price', 'yield', 'risk'],
+          model: 'A single breakeven gives one answer. The table shows how margin changes across prices and yields, so you can see which combinations lose money and which risk matters most.',
+        },
+      },
+      { say: 'Homework is the stress test on your own sheet, plus one real review.' },
+      { say: 'Next lesson we finish the project and turn it into something you can show.' },
+    ],
+    recap: [
+      'A sensitivity table shows margin across a range of prices and yields, so you see which combinations lose money.',
+      'Breakeven yield at a price is total cost divided by that price. Compute it at a few prices.',
+      'Ask one real person to check costs, yield and missed risks, then update the sheet and the source log.',
+    ],
+    words: [
+      { term: 'sensitivity', means: 'how much a result changes when one input changes' },
+      { term: 'breakeven yield', means: 'the yield at which revenue equals total cost at a given price' },
+      { term: 'reviewer', means: 'a real person who checks your work and gives feedback' },
+      { term: 'biggest assumption', means: 'the guess your result depends on most' },
+    ],
+    homework: {
+      deed: 'Project step 3: add a sensitivity table and get one real review',
+      how: '1) On a new tab, make a table of margin per acre for three yields and three prices, using formulas that refer to your cost total. 2) Add a row of breakeven yields at each price. 3) Color negative cells red. 4) Show the sheet to one real person and ask the three questions. 5) Write what they said and what you changed. 6) Name your biggest assumption.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'ag201-16',
+    title: 'Your project: finish it, show it and use it',
+    minutes: 13,
+    goals: [
+      'Write a one-page brief a lender or employer could read in two minutes',
+      'Turn the project into a résumé line and a 60-second interview answer',
+      'Name what to learn next',
+    ],
+    steps: [
+      {
+        say: 'You have a sourced sheet, a stress test and a reviewer’s feedback. Today you turn it into something you can show and say. It is the part people skip.',
+        board: {
+          title: 'AG 201 · Project step 4: show it',
+          lines: [
+            'The one-page brief',
+            'One line for a résumé or portfolio',
+            'A 60-second answer for an interview',
+            'What to learn next',
+          ],
+        },
+      },
+      { say: 'This is the same habit as the loan officer’s summary and the analyst’s note. The reader is busy and has to act. Write for that reader.' },
+      { say: 'A sheet is not a deliverable. A page is. Busy people read a page in two minutes, and they judge how well you think by how clearly you write it.' },
+      {
+        say: 'Here is the shape of a good brief. Four short parts, in this order. Keep each one to a few sentences.',
+        board: {
+          title: 'The one-page brief',
+          lines: [
+            'The question: the crop, the place, the year',
+            'The findings: breakeven price, margin, the table’s lesson',
+            'The risks: the biggest assumption and what could go wrong',
+            'The next step: what you would do or watch next',
+          ],
+        },
+      },
+      { say: 'Lead with the finding, not the method. Say the number first: “Corn needs about $4.20 a bushel at 200 bushels.” Then explain how.' },
+      {
+        check: {
+          ask: 'Which opening line is best for a one-page brief?',
+          replies: [
+            'I made a spreadsheet with a lot of columns.',
+            'Corn here needs about $4.20 a bushel at 200 bu an acre; below $4.00 it loses money.',
+            'This was a hard project.',
+            'Here are my costs, in no order.',
+          ],
+          right: 1,
+          why: 'It leads with the finding, a number, and says what it means. The other lines describe effort or list data without telling the reader what matters.',
+        },
+      },
+      { say: 'Be honest about limits. Say which numbers are estimates and which assumption could change the answer. Honesty makes a brief believable.' },
+      {
+        solve: {
+          title: 'Your turn: a number for the brief',
+          prompt: 'Your sheet shows a margin of $80 an acre on total cost of $840. As a percent of cost, what is the cushion? Round to one decimal place.',
+          answer: 9.5,
+          tolerance: 0.1,
+          unit: 'percent',
+          hints: [
+            'Percent of cost = margin ÷ cost × 100.',
+            '80 ÷ 840 = 0.0952.',
+          ],
+          solution: '80 ÷ 840 = 0.0952, or about 9.5% of cost. A price drop of just under 10% would erase it.',
+          after: 'A number like that makes a risk clear in one sentence. Briefs love them.',
+        },
+      },
+      {
+        say: 'Now put the project to work. For a résumé or a portfolio, one line is enough. Start with a strong verb and include a number you can defend.',
+        board: {
+          title: 'The résumé line',
+          lines: [
+            'Built an enterprise budget for corn using extension data',
+            'Computed a $4.20 breakeven at 200 bu an acre',
+            'Stress-tested price and yield; reviewed with a farmer',
+            'Say only what you actually did',
+          ],
+        },
+      },
+      {
+        say: 'And the interview. When someone asks about a project, they want a short story. Use this order: what, how, what you found, what you learned.',
+        board: {
+          title: 'The 60-second answer',
+          lines: [
+            'What: a budget brief for one crop',
+            'How: sourced numbers, formulas, a stress test, a review',
+            'Found: the breakeven and the biggest risk',
+            'Learned: one honest lesson or change',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An interviewer asks what you learned. Which answer is the strongest?',
+          replies: [
+            'Nothing really, it was homework.',
+            'That my yield was too high; a farmer said so, I fixed the sheet, and breakeven rose.',
+            'That farming is hard.',
+            'That spreadsheets are fun.',
+          ],
+          right: 1,
+          why: 'It is specific, honest and shows you took feedback and changed the work. Interviewers look for exactly that habit.',
+        },
+      },
+      {
+        code: {
+          title: 'Write your résumé line and answer',
+          kind: 'write',
+          prompt: 'Write a one-sentence résumé line for a budget project on corn (breakeven $4.20 at 200 bu), then two or three sentences you could say in an interview about what you learned. Use only what is true.',
+          starter: '',
+          tests: [
+            { name: 'Three to six sentences', sentences: [3, 6] },
+            { name: 'Between 45 and 120 words', words: [45, 120] },
+            { name: 'Gives the $4.20 breakeven', uses: '4\\.20' },
+            { name: 'Uses a strong action verb', uses: '\\b(built|calculated|computed|analyzed|developed|tested|compared|prepared|created)', flags: 'i' },
+            { name: 'Says something learned or changed', uses: '\\b(learned|found|changed|realized|updated|discovered)', flags: 'i' },
+          ],
+          hints: [
+            'Start with a verb: Built, Calculated, Analyzed. Include the crop, the breakeven and the stress test.',
+            'Then add what you learned or changed, such as a number a reviewer corrected.',
+          ],
+          solution: 'Built a one-crop enterprise budget for corn from extension data and calculated a $4.20 breakeven at 200 bushels an acre. I stress-tested price and yield and had a farmer review the costs. I learned that my first rent figure was low. After I changed it, the breakeven rose, and I now check each cost against a second source.',
+          review: 'The professor looks for a strong verb, the real number, a stress test mention, and a true, specific thing learned or changed.',
+          after: 'That is a line any employer can read in seconds. Say it plainly and it will do its work.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        note: {
+          prompt: 'Write the next course or skill you plan to take, and one real person or place that could use this project.',
+          example: 'AGBU 302, marketing, because my table shows price is the main risk. I will show the brief to my county extension agent.',
+        },
+      },
+      { say: 'Keep it honest. Never claim more than you did. If a source did the hard part and you adapted it, say so. That is what professionals do.' },
+      { say: 'Where next? AGBU 301 teaches enterprise budgets and whole-farm analysis. AGBU 302 teaches markets and marketing. AGBU 303 teaches finance and credit.' },
+      { say: 'Share it. A project in a drawer helps no one, and a reader’s comment is worth more than another hour of polishing.' },
+      { say: 'That is AG 201. You can read a market, find a breakeven, name a risk, and show your work. Finish the project, and keep it. It is real.' },
+    ],
+    recap: [
+      'A one-page brief has four parts: the question, the findings with numbers, the risks, and the next step. Lead with the finding.',
+      'Turn the project into one résumé line with a strong verb and a defensible number, and a 60-second answer: what, how, found, learned.',
+      'Keep the project, share it with a real reader, and take AGBU 301, 302 or 303 next.',
+    ],
+    words: [
+      { term: 'brief', means: 'a short document that gives a reader the findings and next step' },
+      { term: 'finding', means: 'the main result of an analysis, stated plainly with a number' },
+      { term: 'portfolio', means: 'a collection of your work to show an employer or school' },
+      { term: 'deliverable', means: 'the finished thing you hand to someone' },
+    ],
+    homework: {
+      deed: 'Project step 4: finish the one-page brief and share it with one real person',
+      how: '1) Write a one-page brief with four parts: question, findings, risks, next step. 2) Lead with the breakeven number. 3) Add your sensitivity table or a summary of it. 4) Write one résumé line and a 60-second spoken answer. 5) Save the sheet and brief together as a PDF or folder. 6) Send it to a teacher, a farmer or an extension agent and ask for one comment.',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -900,5 +2811,75 @@ export const EXAM = [
     ],
     right: 2,
     why: 'Thousands of sellers offer the same product, and one farm’s output is a speck of the total. Nobody has a reason to pay it more than the market price.',
+  },
+  {
+    ask: 'Demand is Qd = 120 − 10P. Supply was Qs = 10P, but a drought changes it to Qs = −10 + 10P. What is the new equilibrium price?',
+    replies: ['$5.50', '$6.00', '$6.50', '$7.00'],
+    right: 2,
+    why: 'Set 120 − 10P = −10 + 10P, so 130 = 20P and P = $6.50. Check: demand 120 − 65 = 55 and supply −10 + 65 = 55.',
+  },
+  {
+    ask: 'A price rises 20% and the quantity bought falls 6%. What is the size of the elasticity, and is demand elastic or inelastic?',
+    replies: ['0.3, inelastic', '3.3, elastic', '0.3, elastic', '1.2, elastic'],
+    right: 0,
+    why: '6 ÷ 20 = 0.3. A size under 1 is inelastic: buyers hardly change what they buy when the price moves.',
+  },
+  {
+    ask: 'A farm has 100 acres of corn earning $80 an acre and 50 acres of soybeans earning $110 an acre. What is its whole-farm margin?',
+    replies: ['$190', '$8,000', '$5,500', '$13,500'],
+    right: 3,
+    why: 'Corn: 100 × $80 = $8,000. Soybeans: 50 × $110 = $5,500. Total $13,500. Margin per acre times acres, then add.',
+  },
+  {
+    ask: 'A new soybean seed costs $15 an acre more. Soybeans sell for $10 a bushel. How many extra bushels must it yield just to pay for itself?',
+    replies: ['0.67 bushel', '1.5 bushels', '15 bushels', '150 bushels'],
+    right: 1,
+    why: 'Break-even gain = added cost ÷ price = $15 ÷ $10 = 1.5 bushels an acre. Above that the seed pays.',
+  },
+  {
+    ask: 'December corn futures are $4.70 and the elevator’s basis is −$0.45. What is its cash bid?',
+    replies: ['$4.25', '$4.70', '$5.15', '$0.45'],
+    right: 0,
+    why: 'Cash bid = futures + basis = $4.70 + (−$0.45) = $4.25. A negative basis is the local discount from the futures price.',
+  },
+  {
+    ask: 'Corn bids $4.10 now and $4.50 for delivery in 5 months. Holding costs 5¢ a bushel a month. What does waiting gain per bushel?',
+    replies: ['$0.40', '$0.25', '$0.15', '$0.65'],
+    right: 2,
+    why: 'Price gain is $0.40. Holding costs 5 × $0.05 = $0.25. Net gain = $0.15 a bushel, if the later bid can really be had.',
+  },
+  {
+    ask: 'USDA’s table shows 0.9 billion bushels of ending corn stocks against 12 billion bushels of use. What is stocks-to-use?',
+    replies: ['1.3%', '10.8%', '75%', '7.5%'],
+    right: 3,
+    why: '0.9 ÷ 12 = 0.075, or 7.5%. A lower ratio means a thinner cushion against a short crop.',
+  },
+  {
+    ask: 'A farm’s $10,000 loan payment is $7,500 principal and $2,500 interest. How much is a farm expense for the year?',
+    replies: ['$2,500', '$7,500', '$10,000', '$0'],
+    right: 0,
+    why: 'Only interest is an expense. Principal repays borrowed money, so it uses cash but isn’t a cost of production.',
+  },
+  {
+    ask: 'Your extension budget assumes 220 bushels, but your county averages 190. What should your project do?',
+    replies: [
+      'Use 220, since it is published',
+      'Use 190, and note the difference in your sources',
+      'Use 250 to be optimistic',
+      'Leave yield out',
+    ],
+    right: 1,
+    why: 'A budget should fit your place. Use the local average and say so. A flattering yield makes breakeven look better than it is.',
+  },
+  {
+    ask: 'In a brief for a lender, which should come first?',
+    replies: [
+      'How hard the project was',
+      'A list of every formula used',
+      'The main finding, such as the breakeven price, stated with a number',
+      'Your favorite crop',
+    ],
+    right: 2,
+    why: 'Busy readers want the finding first. Then the supporting numbers, the risks and the next step, with sources and limits stated honestly.',
   },
 ];

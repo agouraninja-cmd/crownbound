@@ -699,6 +699,1927 @@ export const LESSONS = [
       link: 'https://988lifeline.org',
     },
   },
+  // ───────────────────────── 5 ─────────────────────────
+  {
+    id: 'psy101-5',
+    title: 'Spot the flaw: reading a study like a scientist',
+    minutes: 13,
+    goals: [
+      'Name the flaws that weaken a study’s claim',
+      'Judge whether a headline matches the design behind it',
+      'Turn a difference between groups into an effect size',
+    ],
+    steps: [
+      {
+        say: 'Welcome back. Unit one gave you the tools. This unit is practice. Today you read a claim the way a scientist does: politely, with questions.',
+        board: {
+          title: 'PSY 101 · Practice: read a study',
+          lines: [
+            'Unit one gave you the tools',
+            'Now use them on messy, real claims',
+            'Five questions for any headline',
+            'Then run a small experiment yourself',
+          ],
+        },
+      },
+      { say: 'Here is a headline from the hallway board: “Chewing gum boosts exam scores.” Before you believe it, ask how anyone could know.' },
+      {
+        say: 'Copy these five questions. They work on a headline, a podcast claim or a textbook.',
+        board: {
+          title: 'Five questions for any claim',
+          lines: [
+            '1. Who was studied, and how many?',
+            '2. How were the groups formed?',
+            '3. What exactly was measured?',
+            '4. Compared with what, and by how much?',
+            '5. What else could explain it? Was it repeated?',
+          ],
+        },
+      },
+      { say: 'Here is the study behind the headline. Forty students chose to chew gum during an exam. Forty others chose not to. The chewers scored higher.' },
+      { say: 'Look at question two. Nobody assigned the groups. Students chose, which is called self-selection. Maybe calm, prepared students are the ones who chew.' },
+      {
+        say: 'That hidden difference has a name. Learn these four, because they are the usual ways a good-looking study goes wrong.',
+        board: {
+          title: 'How studies go wrong',
+          lines: [
+            'Confound: a hidden difference mixed into the result',
+            'Placebo effect: improving because you expect to',
+            'Demand characteristics: guessing what the study wants',
+            'Experimenter bias: seeing what you hope to see',
+            'Double-blind: neither side knows who got what',
+          ],
+        },
+      },
+      { say: 'A confound is a second difference hiding in your comparison. Calm students differ from nervous ones in two ways at once, and you cannot separate them.' },
+      {
+        check: {
+          ask: 'A trial gives 100 people a vitamin or a plain pill by coin flip. Neither they nor the staff measuring results know who got which. What is this?',
+          replies: ['A correlational survey', 'A natural experiment', 'A double-blind experiment', 'A case study'],
+          right: 2,
+          why: 'Random assignment makes it an experiment, and hiding the groups from both sides makes it double-blind. That blocks placebo effects and experimenter bias.',
+        },
+      },
+      { say: 'Now question four: by how much? A difference can be real and still tiny. We need a way to say how big it is, in units that do not depend on the test.' },
+      { say: 'First, standard deviation. It measures how spread out scores are: roughly the typical distance of a score from the average.' },
+      {
+        say: 'Effect size divides the gap between group averages by that spread. It tells you how many spreads apart the groups are.',
+        board: {
+          title: 'Effect size',
+          lines: [
+            'Gap between the two group averages',
+            'divided by the standard deviation',
+            'About 0.2 is small, 0.5 medium, 0.8 large',
+            'Rough rules of thumb, not laws',
+          ],
+        },
+      },
+      { say: 'Say scores average 70 with a spread of 10. A five point gain is half a spread, a medium effect. With a spread of 25, five points is barely noticeable.' },
+      {
+        check: {
+          ask: 'Two programs each raise reading scores 6 points. A’s scores have a standard deviation of 6; B’s, 30. Which has the larger effect size?',
+          replies: ['Program A, because 6 is a whole spread', 'Program B, because its spread is bigger', 'They are equal, both gain 6 points', 'Neither, since 6 points is never real'],
+          right: 0,
+          why: 'Effect size is the gap divided by the spread. A gives 6 ÷ 6 = 1.0, which is large. B gives 6 ÷ 30 = 0.2, which is small.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        lab: {
+          title: 'A Stroop experiment, run properly',
+          at: 0,
+          intro: 'Come to the demonstration table. Dana will do the Stroop cards. We will compare two conditions and guard against a hidden confound.',
+          steps: [
+            {
+              do: 'Time Dana on twenty matching cards',
+              see: 'The word BLUE is printed in blue ink, RED in red, and so on. Dana names the ink color of all twenty in 14 seconds.',
+            },
+            {
+              do: 'Time her on twenty mismatched cards',
+              see: 'Now BLUE is printed in red ink. She must say the ink, not the word. She takes 23 seconds and stumbles twice.',
+            },
+            {
+              do: 'Plan the next volunteer',
+              ask: 'Dana did matching first, then mismatched. What could muddy the comparison?',
+              replies: ['Nothing; order never matters', 'Practice may speed up the second set, hiding or inflating the gap', 'Mismatched cards are harder to print'],
+              right: 1,
+              why: 'Practice and fatigue are confounds tied to order. If everyone does the same order, the order effect and the condition effect get mixed together.',
+            },
+            {
+              do: 'Choose a fix',
+              ask: 'What is the best way to handle order?',
+              replies: ['Let each volunteer choose the order', 'Half do matching first, half mismatched first, assigned by chance', 'Always put the easy set first'],
+              right: 1,
+              why: 'This is counterbalancing. Order effects spread evenly across both conditions, so they cancel out of the comparison.',
+            },
+          ],
+          record: 'In your own words: what is a confound, and how did we guard against one here?',
+          after: 'That is how real labs run even a one-minute test: define it, compare it, and balance out the order.',
+        },
+      },
+      {
+        solve: {
+          title: 'How big was the gum effect?',
+          prompt: 'Forty chewers averaged 78 on the exam and forty non-chewers averaged 74. The standard deviation in both groups was 12. What is the effect size? Round to two decimals.',
+          answer: 0.33,
+          tolerance: 0.01,
+          hints: [
+            'Start with the gap between the two averages.',
+            'The gap is 78 − 74 = 4. Now divide it by the standard deviation, 12.',
+          ],
+          solution: 'Gap = 78 − 74 = 4. Effect size = 4 ÷ 12 ≈ 0.33. That is small to medium, and since the students chose their groups, it may not be caused by gum at all.',
+          after: 'Small to medium, and confounded. A headline that skips both of those is selling something.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Find a headline about behavior or the brain. Which of the five questions can the article answer, and which can it not?',
+          example: 'Headline: “Music makes kids smarter.” The article says nothing about how groups were formed or how big the effect was. I would not trust it yet.',
+        },
+      },
+      { say: 'Replication matters too. A result seen once may be a fluke. A result that many labs have repeated deserves a warmer welcome.' },
+      { say: 'None of this makes you a cynic. Plenty of findings hold up. The skill is deciding how much to trust a claim, not whether to trust anything.' },
+    ],
+    recap: [
+      'Ask five questions of any claim: who, how grouped, what measured, compared with what and by how much, and what else could explain it.',
+      'Self-selection, placebo effects and bias can hide inside a study. Random assignment and double-blind designs block them.',
+      'Effect size is the gap between groups divided by the spread. It says how big a difference is, not just whether it exists.',
+      'Counterbalancing spreads order effects evenly across conditions so they cancel out.',
+    ],
+    words: [
+      { term: 'confound', means: 'a hidden difference that mixes into a result' },
+      { term: 'self-selection', means: 'people choosing their own group, so groups differ in other ways' },
+      { term: 'placebo effect', means: 'improving because you expect a treatment to help' },
+      { term: 'double-blind', means: 'neither participants nor measurers know who got which treatment' },
+      { term: 'standard deviation', means: 'a measure of how spread out scores are' },
+      { term: 'effect size', means: 'the gap between groups in units of spread' },
+      { term: 'replication', means: 'repeating a study to see if the result holds' },
+    ],
+    homework: {
+      deed: 'Grade one headline about behavior with the five questions',
+      how: '1. Find an article, post or video that claims something about behavior or the brain (for example, “music makes you smarter”). 2. Write the claim in one sentence. 3. Answer each of the five questions from what the source says; where it does not say, write “not stated.” 4. Give the claim a grade, Strong, Maybe or Weak, with two reasons. 5. Keep the page or note to show.',
+    },
+  },
+
+  // ───────────────────────── 6 ─────────────────────────
+  {
+    id: 'psy101-6',
+    title: 'Attention, multitasking and brain myths',
+    minutes: 13,
+    goals: [
+      'Explain why attention is limited and what task switching costs',
+      'Sort common brain claims into myth and fact',
+      'Work out a switch cost from a simple test',
+    ],
+    steps: [
+      {
+        say: 'Last unit you met neurons, the cortex and the senses. Today you use them to settle arguments you will actually have, starting with your phone.',
+        board: {
+          title: 'PSY 101 · Practice: the working brain',
+          lines: [
+            'Attention is limited, and it is shared',
+            'Your senses report, your brain interprets',
+            'Myths that sound scientific',
+            'Test a claim with numbers',
+          ],
+        },
+      },
+      { say: 'Attention is selective. You cannot take in everything, so your brain picks. What you pick gets processed well, and the rest barely registers.' },
+      { say: 'In a famous 1999 study, people counted basketball passes in a video. About half never noticed a person in a gorilla suit walking through the game.' },
+      {
+        say: 'That is inattentional blindness, and it is normal. Here is how it fits with the rest of attention.',
+        board: {
+          title: 'Attention in practice',
+          lines: [
+            'Selective attention: you focus on one thing',
+            'Inattentional blindness: missing what is in plain sight',
+            'Task switching: moving between tasks costs time',
+            'Most “multitasking” is fast switching',
+            'Exception: a practiced task plus an easy one',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A driver is changing the radio and misses a cyclist who was clearly in view. What best explains it?',
+          replies: ['Her eyes failed to see color', 'Inattentional blindness: attention was elsewhere', 'Her hippocampus was overloaded', 'The cyclist was in her blind spot'],
+          right: 1,
+          why: 'Her eyes took in the light, but attention was on the radio, so the cyclist never became a conscious perception. It is a failure of attention, not of the eyes.',
+        },
+      },
+      { say: 'So can you text and study? Mostly you switch. Each switch makes working memory reload where you left off, which costs time and raises mistakes.' },
+      {
+        say: 'Sleep is the other big lever on attention. A short night slows reactions and brings more lapses, and people underestimate how impaired they are.',
+        board: {
+          title: 'Sleep and attention',
+          lines: [
+            'Short sleep slows reaction time',
+            'Lapses of attention grow',
+            'People underestimate their own impairment',
+            'Most adults need about 7 or more hours',
+          ],
+        },
+      },
+      { say: 'Now the myths. People say we use only ten percent of the brain. Scans show activity throughout it, and damage almost anywhere causes some loss.' },
+      { say: 'Another myth says people are left-brained or right-brained. The hemispheres do specialize, but they work together on nearly everything.' },
+      {
+        say: 'Here is a quick sorting list. Notice that the facts are less flashy than the myths, and more useful.',
+        board: {
+          title: 'Myth or fact?',
+          lines: [
+            'We use only 10% of the brain: myth',
+            'Left-brain and right-brain personality types: myth',
+            'Sleep loss hurts attention and memory: fact',
+            'Learning changes the brain’s connections: fact',
+            'Always ask: what test could show this wrong?',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An ad says its app “trains your creative right brain.” Which question is most worth asking?',
+          replies: ['How many people downloaded it?', 'Does the ad look professional?', 'Is the founder famous?', 'Did a study compare users with a similar group who did not use it?'],
+          right: 3,
+          why: 'A fair comparison group is the test. Downloads, polish and fame say nothing about whether the app changes anything.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'The cost of switching',
+          prompt: 'A student copies two lists of 26 items. Doing one list and then the other takes 40 seconds. Alternating item by item takes 58 seconds. By what percent did switching increase the time?',
+          answer: 45,
+          unit: 'percent',
+          hints: [
+            'Find the extra time first: 58 − 40.',
+            'The extra is 18 seconds. Divide by the original 40, then multiply by 100.',
+          ],
+          solution: 'Extra time = 58 − 40 = 18 seconds. 18 ÷ 40 = 0.45, which is a 45% increase. That is a typical size of a switch cost on a simple task.',
+          after: '45 percent slower, on an easy task. Imagine a hard one with a buzzing phone.',
+        },
+      },
+      { say: 'Now use it. A friend says, “I study better with my phone buzzing. I can multitask.” You want to answer kindly and accurately.' },
+      {
+        code: {
+          title: 'Answering a friend about multitasking',
+          kind: 'write',
+          prompt: 'Reply to your friend in 3 to 5 sentences. Be kind, explain the cost of switching, and suggest one change they can test.',
+          starter: 'You can’t multitask. Put your phone away.',
+          tests: [
+            { name: '3 to 5 sentences', sentences: [3, 5] },
+            { name: 'At least 30 words', words: [30, null] },
+            { name: 'Mentions switching', uses: 'switch' },
+            { name: 'Suggests a change involving the phone', uses: 'phone|notification|airplane|silent|another room' },
+            { name: 'No put-downs', lacks: 'stupid|lazy|you’re wrong|you are wrong' },
+          ],
+          hints: [
+            'Start with something kind, like “I get why it feels that way.”',
+            'Say that the brain is switching rather than doing two things at once, and that each switch costs time.',
+            'End with one thing they can try, such as putting the phone in another room for 25 minutes.',
+          ],
+          solution: 'I get why it feels that way. When your phone buzzes, your brain is not doing two things at once. It is switching, and each switch costs a little time and a few mistakes. Try putting the phone in another room for one 25 minute block and see how much you finish.',
+          review: 'The professor looks for kindness first, an accurate account of switching rather than true multitasking, and one concrete, testable change.',
+          after: 'Kind, accurate and testable. That is exactly how to disagree with a friend.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words, what is inattentional blindness, and name one real place where it matters.',
+          look: ['attention', 'miss', 'notice', 'driving'],
+          model: 'Inattentional blindness is failing to notice something clearly visible because attention is on something else. It matters in driving, where a distracted driver can look straight at a cyclist and never register them.',
+        },
+      },
+      { say: 'A practical rule follows. If a task matters, give it one clear block with the phone out of reach. Do the switching on purpose, in the breaks.' },
+      { say: 'Good work. The theme of today is that the brain is powerful and limited at once. Plan your day around the limits, not around the myths.' },
+    ],
+    recap: [
+      'Attention is selective, so you can miss obvious things when your focus is elsewhere.',
+      'Most multitasking is rapid switching, and each switch costs time and accuracy.',
+      'Short sleep slows reactions and weakens attention, and people feel more capable than they are.',
+      'The ten-percent and left-brain/right-brain claims are myths. Ask what evidence could show a claim wrong.',
+    ],
+    words: [
+      { term: 'selective attention', means: 'focusing on one thing while filtering out others' },
+      { term: 'inattentional blindness', means: 'missing something in plain sight because attention is elsewhere' },
+      { term: 'task switching', means: 'moving your attention from one task to another' },
+      { term: 'switch cost', means: 'the extra time and errors caused by switching tasks' },
+      { term: 'hemisphere', means: 'one of the two halves of the brain' },
+    ],
+    homework: {
+      deed: 'Time your own task-switching cost with a stopwatch',
+      how: '1. Use a phone stopwatch. Write the letters A to Z in a row, then the numbers 1 to 26 under them, and time it (T1). 2. Now write them switching each time: A 1 B 2 C 3 and so on, and time it (T2). 3. Repeat both, doing the other version first this time, so practice does not fool you. 4. Average your two times for each version and work out the percent increase from T1 to T2. 5. Write one sentence on what it means for how you study.',
+    },
+  },
+
+  // ───────────────────────── 7 ─────────────────────────
+  {
+    id: 'psy101-7',
+    title: 'Learning and memory you can put to work',
+    minutes: 14,
+    goals: [
+      'Sort everyday cases into classical and operant learning',
+      'Choose study methods that research supports',
+      'Build a review schedule you will actually follow',
+    ],
+    steps: [
+      {
+        say: 'In unit one you learned the names. Today you use them. Spot the learning in daily life, then bend your own study to match it.',
+        board: {
+          title: 'PSY 101 · Practice: learning that sticks',
+          lines: [
+            'Spot conditioning in habits, yours and others’',
+            'Use memory research on how you study',
+            'Test one idea at the testing table',
+            'Make a review schedule you can follow',
+          ],
+        },
+      },
+      { say: 'Classical conditioning is a signal that predicts an event. Your phone’s buzz makes your stomach flip before you read the message. Nobody planned that.' },
+      { say: 'Operant conditioning is about consequences. A result that follows a behavior changes how likely it is next time. A café punch card is a reward plan.' },
+      {
+        say: 'Here is a fast way to sort any case. Ask the questions in order.',
+        board: {
+          title: 'Sort it fast',
+          lines: [
+            'Does a signal predict an event? Classical',
+            'Does a consequence change a behavior? Operant',
+            'Behavior goes up: reinforcement. Down: punishment',
+            'Something added: positive. Taken away: negative',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A teacher drops Friday homework after the class stays on task all week, and on-task behavior rises. What is that?',
+          replies: ['Positive reinforcement', 'Negative reinforcement', 'Positive punishment', 'Classical conditioning'],
+          right: 1,
+          why: 'Something unwelcome, homework, is taken away after the behavior, and the behavior becomes more likely. That is negative reinforcement. Negative here means removed.',
+        },
+      },
+      { say: 'Now memory. Rereading feels productive because the words look familiar. Familiar is not the same as known. That is the illusion of competence.' },
+      { say: 'A better test is retrieval: close the book and pull the answer out. It strengthens the memory, and it shows you what you do not yet know.' },
+      {
+        say: 'Four moves have strong evidence behind them. They feel harder than rereading, and that effort is part of why they work.',
+        board: {
+          title: 'Study moves that work',
+          lines: [
+            'Retrieval practice: quiz yourself, don’t reread',
+            'Spacing: spread sessions over days, not one night',
+            'Interleaving: mix problem types in a session',
+            'Sleep: memories are strengthened overnight',
+            'Feels harder, works better',
+          ],
+        },
+      },
+      { say: 'Hermann Ebbinghaus charted forgetting in the 1880s. Memory drops quickly at first, then slowly. So reviews pay off when spaced out, not stacked.' },
+      { say: 'Sleep helps too. It supports consolidation, the settling of new memories, so an all-night cram costs you twice: less review and less sleep.' },
+      {
+        check: {
+          ask: 'You close your notes and test yourself with flashcards instead of rereading. Why does that help?',
+          replies: ['It makes the words look more familiar', 'It saves time because you read less', 'It keeps working memory empty', 'Pulling answers out strengthens them and shows your gaps'],
+          right: 3,
+          why: 'Retrieval is a practice rep for memory itself. Rereading only gives a feeling of familiarity, and it hides what you would fail to recall.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        lab: {
+          title: 'Spaced or crammed?',
+          at: 2,
+          intro: 'Come to the testing table. Dana has two lists of twenty words. Same total study time. Different timing. Let’s see what a week does.',
+          steps: [
+            {
+              do: 'Read how Dana studied each list',
+              see: 'List A was studied in one 30-minute block. List B was studied in three 10-minute sessions on three days. Total study time was equal.',
+            },
+            {
+              do: 'Test both lists a week later',
+              see: 'Dana recalls 9 of the 20 words from list A and 14 of the 20 from list B.',
+            },
+            {
+              do: 'Name what changed',
+              ask: 'Both lists had the same study time. What explains the difference?',
+              replies: ['List A had harder words', 'Dana got tired of list B', 'Spreading the sessions out improved retention', 'Memory is random'],
+              right: 2,
+              why: 'This is the spacing effect. Equal time spread over days is remembered better than the same time in one block.',
+            },
+            {
+              do: 'Look for a flaw',
+              ask: 'The two lists had different words. How could the lab fix this?',
+              replies: ['Ignore it, words never matter', 'Swap which words go in which condition across volunteers', 'Use only short words', 'Test both lists on the same day'],
+              right: 1,
+              why: 'Counterbalancing again. If half the volunteers get the words in each condition, word difficulty cannot line up with the timing.',
+            },
+          ],
+          record: 'In your own words: what does the spacing effect say about how to schedule studying?',
+          after: 'Same hours, better memory. The schedule is as important as the effort.',
+        },
+      },
+      {
+        solve: {
+          title: 'How big was the spacing gain?',
+          prompt: 'After a week, the crammed list was recalled 9 of 20 words and the spaced list 14 of 20. How many percentage points higher was recall for the spaced list?',
+          answer: 25,
+          unit: 'percentage points',
+          accept: ['25%', '25 points'],
+          hints: [
+            'Turn each score into a percent of 20 first.',
+            '9 of 20 is 45%. 14 of 20 is 70%. Now subtract.',
+          ],
+          solution: '9 ÷ 20 = 45%. 14 ÷ 20 = 70%. The gap is 70 − 45 = 25 percentage points, a big difference for the same total time.',
+          after: 'Twenty-five points for free. Spacing is the cheapest upgrade in studying.',
+        },
+      },
+      {
+        say: 'Turn that into a plan you can actually run. This is a schedule for any topic: a class unit, a language, a skill.',
+        board: {
+          title: 'A review schedule',
+          lines: [
+            'Day 1: learn it, then quiz yourself',
+            'Day 2: quiz from memory',
+            'Day 4 or 5: quiz again',
+            'Day 10 to 14: quiz again',
+            'Missed an answer? Quiz it sooner next time',
+          ],
+        },
+      },
+      {
+        note: {
+          prompt: 'Pick something you are learning now. Write the first three questions you would use to quiz yourself on it, without looking.',
+          example: 'Topic: classical vs operant conditioning. 1. What is the difference in what is paired with what? 2. Give an example of negative reinforcement. 3. What is extinction?',
+        },
+      },
+      { say: 'This works for skills, not only facts. A pianist replays hard passages after a break, not endlessly in one sitting. Space it, test it, sleep on it.' },
+      { say: 'And be patient with yourself. If a quiz shows gaps, that is the method working. Finding a gap now is much cheaper than finding it on the exam.' },
+    ],
+    recap: [
+      'Signals that predict events are classical conditioning. Consequences that change a behavior are operant.',
+      'Reinforcement raises a behavior and punishment lowers it. Positive adds something, negative takes something away.',
+      'Retrieval practice, spacing, interleaving and sleep beat rereading and cramming.',
+      'Equal study time spread over days is remembered better than one block, by a lot.',
+    ],
+    words: [
+      { term: 'negative reinforcement', means: 'taking away something unpleasant so a behavior rises' },
+      { term: 'illusion of competence', means: 'feeling you know something because it looks familiar' },
+      { term: 'spacing effect', means: 'better memory when study is spread over time' },
+      { term: 'interleaving', means: 'mixing different kinds of problems in one session' },
+      { term: 'consolidation', means: 'the settling of new memories, helped by sleep' },
+    ],
+    homework: {
+      deed: 'Quiz yourself on one topic and schedule three reviews',
+      how: '1. Pick something you really want to learn: a class unit, vocabulary, a skill. 2. Write ten quiz questions on cards or paper. 3. Today, test yourself from memory and mark the ones you missed. 4. Put three more quiz dates on your calendar: tomorrow, day 4 or 5, and day 10 to 14. 5. Show the questions and the calendar entries. Paper cards are fine; Anki is a free option.',
+      link: 'https://apps.ankiweb.net',
+    },
+  },
+
+  // ───────────────────────── 8 ─────────────────────────
+  {
+    id: 'psy101-8',
+    title: 'Stress, feelings and follow-through',
+    minutes: 14,
+    goals: [
+      'Rewrite a harsh thought into a more accurate one',
+      'Turn a vague goal into an if-then plan',
+      'Score a rating scale that has a reversed item',
+    ],
+    steps: [
+      {
+        say: 'Unit one gave you the theories. Today you use them on a bad Tuesday. These small skills have research behind them, and I will say where they stop.',
+        board: {
+          title: 'PSY 101 · Practice: feelings and drive',
+          lines: [
+            'Stress is a signal, not a verdict',
+            'Reappraisal: rethink what the event means',
+            'If-then plans beat vague goals',
+            'Know when a feeling needs real help',
+          ],
+        },
+      },
+      { say: 'Remember appraisal: the meaning you give an event shapes the feeling. Two students get a C. One thinks, “I’m done.” One thinks, “I know what to fix.”' },
+      {
+        say: 'Rethinking a situation on purpose is called cognitive reappraisal. Here are the moves.',
+        board: {
+          title: 'Reappraisal in four moves',
+          lines: [
+            '1. Notice the thought: what did I just tell myself?',
+            '2. Check the facts: what do I actually know?',
+            '3. Find a more accurate view, not a cheerful lie',
+            '4. Pick one small next step',
+          ],
+        },
+      },
+      { say: 'Reappraisal is not positive thinking. If you did bomb the quiz, the facts say so. What changes is “I am a failure” into “I need a different plan.”' },
+      {
+        check: {
+          ask: 'After a bad presentation, Jo thinks, “Everyone saw I’m hopeless.” Which is the best reappraisal?',
+          replies: [
+            'Nobody noticed anything; it was perfect',
+            'I will never present again',
+            'It went worse than I wanted. Two slides ran long, and I can rehearse those',
+            'Presentations do not matter anyway',
+          ],
+          right: 2,
+          why: 'A good reappraisal stays with the facts: it went poorly in specific ways. Then it moves to something you can change. Denial and giving up do neither.',
+        },
+      },
+      { say: 'Motivation is the other half. A vague goal like “get fit” rarely works. If-then plans work better. Researchers call them implementation intentions.' },
+      {
+        say: 'You pick a cue and a small action, and you tie them together ahead of time, so you do not have to decide in the moment.',
+        board: {
+          title: 'An if-then plan',
+          lines: [
+            'If: a specific time or cue',
+            'Then: one small action',
+            'Example: If I finish dinner, I review cards for 10 minutes',
+            'Small enough for a bad day',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which is the best if-then plan for studying?',
+          replies: ['I will try harder this week', 'Someday I will study more', 'I will study when I feel motivated', 'If I sit down after lunch, I open my notes and do five practice questions'],
+          right: 3,
+          why: 'It names a cue, after lunch, and a small action, five questions. The others have no cue and nothing specific, so there is nothing to carry out.',
+        },
+      },
+      { say: 'Scales help, with care. A questionnaire turns a feeling into a number. Some items are worded backward so no one can circle one number all the way.' },
+      { say: 'Reverse scoring flips those items. On a one to five scale, a rating of 2 on a reversed item counts as 4. You subtract the rating from six.' },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'Scoring a stress scale',
+          prompt: 'A made-up practice scale has five items, each rated 1 to 5, where higher means more stress. Item 3, “I felt confident handling my problems,” is reverse scored. The ratings are 4, 3, 2, 5, 3 for items 1 to 5. What is the total score?',
+          answer: 19,
+          hints: [
+            'Only item 3 is reversed. The others count as written.',
+            'Item 3 was rated 2, so it counts as 6 − 2 = 4.',
+            'Add 4 + 3 + 4 + 5 + 3.',
+          ],
+          solution: 'Item 3 reversed: 6 − 2 = 4. Total = 4 + 3 + 4 + 5 + 3 = 19 out of a possible 25. This is a practice scale, not a medical test.',
+          after: '19 of 25. A number like this can track your week. It cannot diagnose anything.',
+        },
+      },
+      { say: 'Now try reappraisal on paper. Remember, this is a study-and-life skill, not therapy, and it will not replace help when you need it.' },
+      {
+        code: {
+          title: 'Reappraise a harsh thought',
+          kind: 'write',
+          prompt: 'The thought is “I bombed that quiz, so I’m a failure.” Write 2 to 4 sentences that stick to the facts, offer a more accurate view, and name one next step.',
+          starter: 'I bombed that quiz, so I’m a failure and I always will be.',
+          tests: [
+            { name: '2 to 4 sentences', sentences: [2, 4] },
+            { name: 'At least 25 words', words: [25, null] },
+            { name: 'Drops the labels failure and always', lacks: 'i[’\']m a failure|i am a failure|always will|never will' },
+            { name: 'Names a next step', uses: 'next|plan|will|tomorrow|ask|review|practice' },
+            { name: 'Mentions one concrete fact', uses: 'quiz|score|question|topic|studied' },
+          ],
+          hints: [
+            'State the fact plainly: the quiz went badly. Do not deny it.',
+            'Replace “failure” with something specific you can describe, like which topic you missed.',
+            'End with one step you can do this week.',
+          ],
+          solution: 'The quiz did not go well, and that is disappointing. It covered two topics I studied only once, which tells me about my study plan, not about who I am. This week I will review those topics twice and ask my professor about the questions I missed.',
+          review: 'The professor looks for honesty about the facts, no labeling of the self, a more accurate view and one concrete next step.',
+          after: 'Honest and specific. You did not lie to yourself, and you still got a plan.',
+        },
+      },
+      {
+        say: 'One more skill is knowing when a skill is not enough. Some feelings need a person, a doctor or a counselor. This list is worth saving.',
+        board: {
+          title: 'When to reach out',
+          lines: [
+            'Weeks of low mood or constant worry',
+            'Trouble sleeping, eating or concentrating',
+            'Pulling away from people or things you enjoy',
+            'Thoughts of hurting yourself: call or text 988 now',
+          ],
+        },
+      },
+      {
+        note: {
+          prompt: 'Write one if-then plan for next week for something you want to do. Name the cue and the small action.',
+          example: 'If I get back from class, then I put my shoes on and walk for 10 minutes before I sit down.',
+        },
+      },
+      { say: 'Small skills, used on purpose, add up. A plan you can do on a bad day beats a perfect plan you drop by Thursday.' },
+      { say: 'Well done. And remember that asking for help early is also a skill, and one of the best.' },
+    ],
+    recap: [
+      'Reappraisal means checking the facts and finding a more accurate view and a next step. It is not forced cheer.',
+      'An if-then plan ties a specific cue to one small action, so you do not have to decide in the moment.',
+      'On a scale, reversed items are flipped by subtracting the rating from one more than the top of the scale.',
+      'Weeks of low mood or worry, or any thought of self-harm, call for a real person. In the U.S., call or text 988.',
+    ],
+    words: [
+      { term: 'cognitive reappraisal', means: 'rethinking what a situation means to change how it feels' },
+      { term: 'implementation intention', means: 'an if-then plan that links a cue to an action' },
+      { term: 'reverse scoring', means: 'flipping a backward-worded item before adding up a scale' },
+      { term: 'rating scale', means: 'a set of numbered choices for reporting a feeling or opinion' },
+    ],
+    homework: {
+      deed: 'Write one reappraisal and one if-then plan, then test the plan',
+      how: '1. Think of something frustrating from this week. Write the first thought you had, the facts you actually know, a more accurate view and one next step. 2. Write one if-then plan for next week, naming a cue and a small action. 3. Put the plan where you will see it, such as a sticky note or a phone reminder. 4. At the end of the week, write whether you did it and what got in the way.',
+    },
+  },
+  // ───────────────────────── 9 ─────────────────────────
+  {
+    id: 'psy101-9',
+    title: 'On the job: feedback that changes behavior',
+    minutes: 13,
+    goals: [
+      'Describe a work problem as countable behavior, not attitude',
+      'Give feedback that names the situation, the behavior and its impact',
+      'Write a short team note a manager would stand behind',
+    ],
+    steps: [
+      {
+        say: 'Unit three is the job. Each lesson is one case, the way you would meet it at work. Today: Priya runs a bike shop with six staff.',
+        board: {
+          title: 'On the job: feedback that works',
+          lines: [
+            'Case: a shop where closing tasks get missed',
+            'Behavior first, person second',
+            'Reinforce what you want to see more of',
+            'End with a short note a boss would sign',
+          ],
+        },
+      },
+      { say: 'The closing checklist gets done fully on only three nights in ten. Priya’s first thought is, “They just don’t care.” She is guessing.' },
+      {
+        say: 'Attitude is a guess. Behavior is something you can count. So Priya starts by counting, which is what you learned in unit one.',
+        board: {
+          title: 'Count before you judge',
+          lines: [
+            'Define it: every item ticked and initialed',
+            'Baseline: 3 of 10 nights complete',
+            'Ask: what happens right after closing is done?',
+            'Ask: what makes it hard to do?',
+          ],
+        },
+      },
+      { say: 'The second question is the useful one. Priya finds the checklist lives in a drawer, and nobody can find a pen at closing. Part of this is setup.' },
+      { say: 'The first question matters too. Right now, finishing the list earns nothing, and skipping it costs nothing. You know what that does to a behavior.' },
+      {
+        say: 'Now the conversation. A tool many managers use is called situation, behavior, impact. Keep it to the facts.',
+        board: {
+          title: 'Feedback in three parts',
+          lines: [
+            'Situation: when and where',
+            'Behavior: what you saw, not what you assume',
+            'Impact: what it caused',
+            'Then: one clear request, or a thank you',
+          ],
+        },
+      },
+      { say: 'Compare “You’re careless” with “Tuesday close, the register wasn’t counted, so Wednesday’s opener started short. Can you count it before you leave?”' },
+      {
+        check: {
+          ask: 'Which is the best feedback for a missed closing task?',
+          replies: [
+            'You never take this job seriously.',
+            'Do better next time, please.',
+            'Some of us care more than others.',
+            'Tuesday the floor wasn’t swept, so Wednesday opened late. Can you sweep before closing?',
+          ],
+          right: 3,
+          why: 'It names the situation, the behavior and the impact, then makes one clear request. The others judge the person and give nothing to act on.',
+        },
+      },
+      { say: 'Then reinforce. Thank people the same day for the specific thing they did. A prompt, specific thank you from the boss is a real reinforcer.' },
+      { say: 'Be careful with big rewards and punishment. A bonus can make people work only for the bonus. Punishment mostly teaches people to hide mistakes.' },
+      {
+        check: {
+          ask: 'Priya wants fewer missed tasks next month. Which plan fits what psychology says?',
+          replies: [
+            'Fine anyone who misses a task',
+            'Post the names of people who missed',
+            'Put a pen and the checklist at the register, thank the closer daily, track complete nights',
+            'Wait for a better crew',
+          ],
+          right: 2,
+          why: 'It fixes the setup, reinforces the behavior promptly and keeps counting. Fines and public shaming breed hiding and resentment.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'Did the change work?',
+          prompt: 'Before the change, 3 of 10 closings were complete. In the next four weeks, 18 of 24 closings were complete. By how many percentage points did the rate rise?',
+          answer: 45,
+          unit: 'percentage points',
+          accept: ['45%', '45 points'],
+          hints: [
+            'Turn each into a percent of its own total first.',
+            '3 of 10 is 30%. 18 of 24 is 75%. Subtract.',
+          ],
+          solution: '3 ÷ 10 = 30%. 18 ÷ 24 = 75%. The rise is 75 − 30 = 45 percentage points. It is a before-and-after, not an experiment, so Priya should say “rose,” not “proved.”',
+          after: 'Forty-five points. And notice the honest word: rose, not proved.',
+        },
+      },
+      {
+        say: 'The result goes to the team in a note. A good note is short and numbers-first, and it does not name anyone in a group message.',
+        board: {
+          title: 'The note a boss would sign',
+          lines: [
+            'Open with thanks or the goal',
+            'One number: where we were, where we are',
+            'One request, with a date',
+            'No names in a group message',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Priya’s note to the team',
+          kind: 'write',
+          prompt: 'Write Priya’s note to the team in 3 to 6 sentences: thank them, give the numbers, and make one clear request. No blame.',
+          starter: 'Team, you are lazy and I am tired of it. Close properly or else.',
+          tests: [
+            { name: '3 to 6 sentences', sentences: [3, 6] },
+            { name: '50 to 130 words', words: [50, 130] },
+            { name: 'Includes a number', uses: '\\d' },
+            { name: 'Says thank you', uses: 'thank', flags: 'i' },
+            { name: 'Makes a request', uses: 'can you|could you|please|let’s|let us' },
+            { name: 'No blame words', lacks: 'lazy|careless|attitude|never take|or else' },
+          ],
+          hints: [
+            'Open with thanks, then give the before-and-after in plain numbers.',
+            'Use numbers like 3 of 10 and 18 of 24 so people can see the change.',
+            'End with one request, such as keeping the pen and checklist at the register.',
+          ],
+          solution: 'Thank you all for the work at closing this month. Closings were complete on 3 of 10 nights before, and 18 of 24 nights since we moved the checklist and pen to the register. Please keep using that spot, and can you sign off every item before you lock up? I will post the count each Friday.',
+          review: 'The professor looks for thanks, concrete numbers, one specific request and no blame or threats.',
+          after: 'Thanks, numbers, one request. That is a note people actually act on.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of feedback you once got that helped, or didn’t. Which of situation, behavior and impact was there, or missing?',
+          example: 'A coach said, “Your serve toss drifts left, so you miss the box.” That named all three. My old boss just said I needed more energy.',
+        },
+      },
+      { say: 'Some rules of the road. Treat people alike for the same behavior. Keep notes to facts. Never use these tools to trick people. Say what you are doing.' },
+      { say: 'In the U.S., your company’s policy and local law cover discipline and records. When in doubt, ask HR before you write anything down about a person.' },
+    ],
+    recap: [
+      'Describe a problem as behavior you can count, and find what happens before and after it. Setup often matters as much as people.',
+      'Good feedback names the situation, the behavior and the impact, then makes one clear request.',
+      'Prompt, specific thanks reinforces what you want. Punishment and big bonuses often backfire.',
+      'Report results with numbers and honest wording, and treat everyone by the same rule.',
+    ],
+    words: [
+      { term: 'baseline', means: 'how things stand before you change anything' },
+      { term: 'situation-behavior-impact', means: 'a feedback format: when and where, what happened, what it caused' },
+      { term: 'reinforcer', means: 'a consequence that makes a behavior more likely' },
+      { term: 'percentage points', means: 'the difference between two percents' },
+    ],
+    homework: {
+      deed: 'Send one specific thank-you using situation, behavior, impact',
+      how: '1. Think of someone who did something helpful this week: a classmate, coworker, family member, teacher. 2. Write a message with three parts: the situation, the specific behavior, and the impact it had. 3. Add one sentence saying what you hope they will keep doing. 4. Send it today, by text, email or note. 5. Save a copy, and write one line on how they responded.',
+    },
+  },
+
+  // ───────────────────────── 10 ─────────────────────────
+  {
+    id: 'psy101-10',
+    title: 'On the job: watching people use your design',
+    minutes: 14,
+    goals: [
+      'Plan a short usability test with fair task wording',
+      'Observe and record what people do without leading them',
+      'Report problems by evidence and severity',
+    ],
+    steps: [
+      {
+        say: 'Case file. Eli works on a campus food pantry’s sign-up page. Half of the visitors leave before finishing. The pantry director asks: why?',
+        board: {
+          title: 'On the job: user testing',
+          lines: [
+            'Case: a sign-up form people abandon',
+            'Don’t ask if it’s easy. Watch people use it.',
+            'Script tasks, stay quiet, write down what happens',
+            'Report problems by how serious they are',
+          ],
+        },
+      },
+      { say: 'Eli could ask people if the page is easy. They would say yes to be polite. People describe their own behavior poorly. So he watches.' },
+      { say: 'That is a usability test. A few people try real tasks while an observer says almost nothing. It is the same skill as Tomas behind the glass.' },
+      {
+        say: 'Here is a plan that fits on one page. Tasks are the heart of it.',
+        board: {
+          title: 'A usability test plan',
+          lines: [
+            'Goal: find where people get stuck',
+            'Tasks in real words: “Sign up for Thursday pickup”',
+            'Think aloud: say what you’re thinking as you go',
+            'Five to eight people from the real audience',
+            'Observer stays quiet and takes notes',
+          ],
+        },
+      },
+      { say: 'Wording matters. “Click the green button” gives away the answer. “Sign up for Thursday pickup” shows whether people can find the way themselves.' },
+      {
+        check: {
+          ask: 'Which task wording is best for a usability test?',
+          replies: [
+            'Click the Register button and enter your name',
+            'Tell us how much you like the page',
+            'Find the menu in the top right corner',
+            'Sign up to pick up food this Thursday',
+          ],
+          right: 3,
+          why: 'It gives a real goal and no hints about where to click. The others give instructions or ask for opinions instead of behavior.',
+        },
+      },
+      {
+        say: 'Before anyone sits down, there is consent. You are testing the page, not them. They may stop at any time. And you ask before recording anything.',
+        board: {
+          title: 'Test day rules',
+          lines: [
+            'Say: we are testing the page, not you',
+            'Consent before you start, spoken or written',
+            'Ask before recording screen or voice',
+            'Keep names out of notes: P1, P2, P3',
+            'Thank them. They did you a favor.',
+          ],
+        },
+      },
+      { say: 'At the pantry, five students try. Three cannot find the Thursday time slots, which sit below a long block of text. One misreads a field.' },
+      {
+        check: {
+          ask: 'Three of five testers could not find the time slots. How should Eli state this finding?',
+          replies: [
+            'Some people are bad with websites',
+            'Three of five missed the time slots, so the layout hides a key step',
+            'Five people is too few to say anything',
+            'Make the button bigger',
+          ],
+          right: 1,
+          why: 'A good finding names the problem in the design and gives the evidence. Blaming users helps no one, and a fix is a separate recommendation.',
+        },
+      },
+      { say: 'He rates each problem by severity: does it block the task, slow it, or only look off? The director has little time, so he starts with what blocks.' },
+      {
+        say: 'Findings go in a table anyone can scan. One row a problem.',
+        board: {
+          title: 'One finding, one row',
+          lines: [
+            'Problem: time slots hidden below long text',
+            'Evidence: 3 of 5 could not find them',
+            'Severity: blocks the task',
+            'Suggested fix: move the slots above the text',
+            'Next: retest with new people',
+          ],
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        lab: {
+          title: 'Observe a usability test',
+          at: 1,
+          intro: 'Come to the one-way glass. Tomas has five testers of the pantry page on his sheet. Watch with him and take notes the way a researcher does.',
+          steps: [
+            {
+              do: 'Watch tester 1 think aloud',
+              see: 'She says, “Okay, Thursday… where do I pick a time?” She scrolls the page twice, then taps back and leaves without finishing.',
+            },
+            {
+              do: 'Write down what you saw',
+              ask: 'Which note is a good observation?',
+              replies: ['She scrolled twice, asked where to pick a time, then left', 'She is not very smart', 'She hates the page'],
+              right: 0,
+              why: 'An observation says what happened in plain words. Judgments about her or the page come later, from patterns across testers.',
+            },
+            {
+              do: 'Tally all five testers',
+              see: 'Testers 1, 2 and 4 could not find the time slots. Testers 3 and 5 finished the sign-up, in 38 and 47 seconds.',
+            },
+            {
+              do: 'Rate the problem',
+              ask: 'Not finding the time slots stops sign-up. What severity is it?',
+              replies: ['Cosmetic', 'Slows people down a little', 'Blocks the task'],
+              right: 2,
+              why: 'If people cannot complete the task at all, the problem blocks it, and it goes at the top of the list.',
+            },
+          ],
+          record: 'In your own words: why is watching people better than asking if a page is easy?',
+          after: 'That is a real usability session. Five people can show you most of the big problems.',
+        },
+      },
+      {
+        solve: {
+          title: 'How long did it usually take?',
+          prompt: 'Five testers took 38, 42, 47, 51 and 120 seconds to find the time slots. What is the median time?',
+          answer: 47,
+          unit: 'seconds',
+          hints: [
+            'The median is the middle value when the times are in order.',
+            'They are already in order. With five values, the middle one is the third.',
+          ],
+          solution: 'Sorted: 38, 42, 47, 51, 120. The middle value is 47. The mean would be 59.6 because the 120 pulls it up, so the median shows the typical case better here.',
+          after: '47 seconds. One slow tester would have dragged the average, which is why people use the median.',
+        },
+      },
+      { say: 'Now the result goes to the director. She will read two minutes of it, so make that count.' },
+      {
+        code: {
+          title: 'A findings email for the director',
+          kind: 'write',
+          prompt: 'Write Eli’s email in 3 to 7 sentences: what he did, the main finding with its count, and one suggested fix. No blaming testers.',
+          starter: 'The users are stupid and can’t use the page.',
+          tests: [
+            { name: '3 to 7 sentences', sentences: [3, 7] },
+            { name: '50 to 140 words', words: [50, 140] },
+            { name: 'Gives a number', uses: '\\d|three|four|five', flags: 'i' },
+            { name: 'Suggests a fix', uses: 'suggest|recommend|propose' },
+            { name: 'No blame on users', lacks: 'stupid|bad with|users are' },
+          ],
+          hints: [
+            'Say what you did first: five students tried to sign up for a pickup.',
+            'State the main finding as a count: how many of the five got stuck, and where.',
+            'Finish with one suggestion, such as moving the time slots to the top.',
+          ],
+          solution: 'Hi Dr. Lee, I watched five students try to sign up for a Thursday pickup on the new page. Three of the five could not find the time slots, which sit below a long block of text, and they left without finishing. I suggest moving the slots above the text. If you agree, I will retest with three new students next week.',
+          review: 'The professor looks for what was done, a main finding with a count, one concrete suggestion and no blame on the testers.',
+          after: 'What you did, what you found, what to do next. A busy reader can act on that.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words, why does Eli watch people use the page instead of asking if it is easy?',
+          look: ['polite', 'behavior', 'predict', 'watch'],
+          model: 'People are poor at describing or predicting their own behavior and tend to be polite. Watching what they actually do shows where they get stuck.',
+        },
+      },
+      { say: 'Retesting matters. After the fix, run the same tasks with new people. If the problem is gone, you have evidence. If not, you learned something else.' },
+      { say: 'One last point on ethics. Notes stay private to the team, names stay out, and anyone can walk away at any moment. Respect is part of the method.' },
+    ],
+    recap: [
+      'People are poor at predicting their own behavior, so watch them do real tasks instead of asking for opinions.',
+      'Write tasks as real goals without hints, get consent, ask before recording, and keep names out of notes.',
+      'Report each finding as a problem, its evidence and its severity, with a suggested fix kept separate.',
+      'Use the median when one extreme value would pull the average.',
+    ],
+    words: [
+      { term: 'usability test', means: 'watching people try real tasks to find where they get stuck' },
+      { term: 'think aloud', means: 'saying your thoughts out loud while doing a task' },
+      { term: 'severity', means: 'how badly a problem hurts, from cosmetic to blocking' },
+      { term: 'median', means: 'the middle value of a list put in order' },
+      { term: 'consent', means: 'agreeing to take part after being told what will happen' },
+    ],
+    homework: {
+      deed: 'Run a three-task usability test on a friend using a public site',
+      how: '1. Pick a public website you do not own, such as your library’s or your school’s. 2. Write three realistic tasks without hints, for example, “Find out when the library closes on Sunday.” 3. Ask a friend or relative if they will help, tell them you are testing the site and not them, and ask before you take any recording. 4. Watch quietly while they think aloud, and write down what they do. 5. Write the top three problems with evidence and a severity, and a short summary email you could send.',
+    },
+  },
+
+  // ───────────────────────── 11 ─────────────────────────
+  {
+    id: 'psy101-11',
+    title: 'On the job: surveys and program evaluation',
+    minutes: 14,
+    goals: [
+      'Spot leading and double-barreled survey questions and fix them',
+      'Work out a response rate and say what it limits',
+      'Outline a one-page report to a funder',
+    ],
+    steps: [
+      {
+        say: 'Case file. Marcus coordinates a free tutoring program at a community center. The funder wants evidence it works. His boss says, “Send a survey.”',
+        board: {
+          title: 'On the job: asking the right questions',
+          lines: [
+            'Case: a tutoring program that must show it works',
+            'A survey is a measuring tool, and wording is the tool',
+            'Bad questions give bad numbers',
+            'Report what you found, and what you cannot say',
+          ],
+        },
+      },
+      { say: 'A survey is a quick way to hear many people. But every question is part of the instrument. Bad wording gives bad data that still looks like numbers.' },
+      {
+        say: 'Here are four common ways to ruin a question. Copy them, and check every question you write against the list.',
+        board: {
+          title: 'Four ways to ruin a question',
+          lines: [
+            'Leading: “Don’t you agree it was excellent?”',
+            'Double-barreled: asks two things in one question',
+            'Loaded or vague words: “often”, “recently”',
+            'Missing options: no “not sure” or “does not apply”',
+          ],
+        },
+      },
+      { say: 'Try: “How helpful were the excellent tutors and the snacks?” “Excellent” leads, and it mixes two things. If someone answers 4, what did they rate?' },
+      {
+        check: {
+          ask: 'Which of these is a double-barreled question?',
+          replies: [
+            'How satisfied are you with the program?',
+            'How many times did your child attend this month?',
+            'What would you change about the program?',
+            'Do the tutors explain clearly, and is the room quiet enough?',
+          ],
+          right: 3,
+          why: 'It asks about two different things, tutors and the room, in one question, so a single answer cannot tell you which one the person meant.',
+        },
+      },
+      { say: 'Now the answers. A one to five scale with labeled ends, such as “not at all” to “very helpful,” is easy to read and compare. Keep it constant.' },
+      { say: 'Add one open question at the end: “What is one thing we should change?” A few real quotes often teach more than the numbers.' },
+      { say: 'Who answers matters. If only a few of the 80 families reply, they may be the happiest or the angriest. That risk is called non-response bias.' },
+      {
+        check: {
+          ask: 'Only 20 of 80 families reply, nearly all very pleased. What should Marcus write in the report?',
+          replies: [
+            'All families are pleased with the program',
+            'The program has failed',
+            'Most of the 20 who replied were pleased. That is 25%, so I cannot speak for the rest',
+            'Families who did not reply were unhappy',
+          ],
+          right: 2,
+          why: 'It reports what is known and says how far it reaches. We do not know how the families who did not reply feel, so we cannot claim either way.',
+        },
+      },
+      {
+        say: 'Before you send it, run through a short safety and quality list. Most of it is respect for the people you are asking.',
+        board: {
+          title: 'Before you send it',
+          lines: [
+            'Say it is voluntary and who will see answers',
+            'Keep it anonymous, or say it is not',
+            'Under 18? Parents’ permission, per the program’s rules',
+            'Pilot it on three people first',
+            'Keep it to five minutes',
+          ],
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'What was the response rate?',
+          prompt: 'Marcus sent the survey to 80 families and 52 returned it. What was the response rate, as a percent?',
+          answer: 65,
+          unit: 'percent',
+          accept: ['65%'],
+          hints: [
+            'Response rate is the number who answered divided by the number asked.',
+            '52 ÷ 80 = 0.65. Turn that into a percent.',
+          ],
+          solution: '52 ÷ 80 = 0.65, a response rate of 65%. That is decent for a survey like this, but one family in three is still unheard, and the report should say so.',
+          after: '65 percent. Good enough to learn from, and it must be reported with its limits.',
+        },
+      },
+      {
+        say: 'Now the report. A funder reads one page. Plain words, honest numbers, and a clear line between what you found and what you cannot say.',
+        board: {
+          title: 'The one-page report',
+          lines: [
+            'What we asked and why',
+            'Who answered: 52 of 80 families (65%)',
+            'What we found: a few numbers and two quotes',
+            'What we cannot say: only those who answered',
+            'One next step',
+          ],
+        },
+      },
+      { say: 'Practice with the first item on the list. Rewrite a question that is both leading and double-barreled into one fair question.' },
+      {
+        code: {
+          title: 'Fix the survey question',
+          kind: 'write',
+          prompt: 'Rewrite this question as one fair, neutral question about one thing: “Don’t you agree the excellent tutors helped your child’s grades and attitude?”',
+          starter: 'Don’t you agree the excellent tutors helped your child’s grades and attitude?',
+          tests: [
+            { name: 'A question, ending in ?', uses: '\\?\\s*$' },
+            { name: '8 to 30 words', words: [8, 30] },
+            { name: 'No leading words', lacks: 'excellent|don[’\']t you|great|wonderful|amazing' },
+            { name: 'Asks about one thing only', lacks: '\\band\\b' },
+            { name: 'Starts with how or to what extent', uses: '^(how|to what extent)', flags: 'i' },
+          ],
+          hints: [
+            'Choose one thing to ask about, such as homework help, not grades and attitude together.',
+            'Start with “How” so the answer can be a rating, like 1 to 5.',
+          ],
+          solution: 'How helpful has the tutoring been for your child’s homework?',
+          review: 'The professor looks for one idea per question, neutral wording, and a form that works with a rating scale.',
+          after: 'One idea, neutral words, ready for a one-to-five answer. That question measures something.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of a group you belong to. Write one question you would like to ask its members, worded fairly.',
+          example: 'Group: the climbing club. “How easy is it to find a partner for a Saturday session?” with a 1 to 5 scale.',
+        },
+      },
+      { say: 'The tools are ordinary: a form builder such as Google Forms, and a spreadsheet to count. Keep the raw answers private, and share only summaries.' },
+      { say: 'Never survey children directly without an adult’s permission and the program’s approval. Rules differ by place, so ask the organization first.' },
+    ],
+    recap: [
+      'A survey is an instrument. Leading words, double questions, vague terms and missing options each spoil the numbers.',
+      'Use one idea per question, a labeled scale, and one open question for stories.',
+      'Response rate is answered divided by asked. People who reply may differ from people who do not.',
+      'A report states what was asked, who answered, what was found and what cannot be claimed.',
+    ],
+    words: [
+      { term: 'leading question', means: 'a question worded to push people toward one answer' },
+      { term: 'double-barreled', means: 'asking two things in one question' },
+      { term: 'response rate', means: 'the share of people asked who answered' },
+      { term: 'non-response bias', means: 'error from the answerers differing from those who did not answer' },
+      { term: 'pilot', means: 'a small trial run before the real thing' },
+    ],
+    homework: {
+      deed: 'Write a five-question survey and pilot it on three people',
+      how: '1. Choose a real group: a club, a class, your household. 2. Write five questions: four rated 1 to 5 and one open question. Check each against the four ways to ruin a question. 3. Build it in Google Forms or on paper. 4. Ask three people to try it and note which questions confused them. 5. Rewrite the weakest question, work out how many of those asked replied, and keep the form and your notes.',
+      link: 'https://www.google.com/forms/about/',
+    },
+  },
+
+  // ───────────────────────── 12 ─────────────────────────
+  {
+    id: 'psy101-12',
+    title: 'On the job: supporting a coworker, within your role',
+    minutes: 14,
+    goals: [
+      'Say what you can and cannot do when someone is struggling',
+      'Respond to a hint of suicide with the steps that are known to help',
+      'Hand a concern to the right person using facts only',
+    ],
+    steps: [
+      {
+        say: 'Case file. Jess supervises a shift at a hardware store. Her coworker Sam has missed three shifts and skips lunch. Today she heard something heavy.',
+        board: {
+          title: 'On the job: supporting a coworker',
+          lines: [
+            'Case: a coworker who seems to be struggling',
+            'Your role: notice, ask, listen, connect',
+            'Not your role: diagnose, treat, keep secrets',
+            'In the U.S., call or text 988 any time',
+          ],
+        },
+      },
+      { say: 'Sam said, “Maybe everyone would be better off without me.” That sentence is serious. Jess is not a therapist, and she does not need to be.' },
+      {
+        say: 'She can do the first and most important things. Four verbs cover them.',
+        board: {
+          title: 'Notice, ask, listen, connect',
+          lines: [
+            'Notice: changes in behavior, not guesses at causes',
+            'Ask: privately, kindly, in plain words',
+            'Listen: let them talk; don’t fix or argue',
+            'Connect: to someone trained to help',
+          ],
+        },
+      },
+      { say: 'If someone hints at suicide, ask directly: “Are you thinking about killing yourself?” Asking does not plant the idea, and it often brings relief.' },
+      { say: 'Then listen. Do not say “it’s not that bad” or “look on the bright side.” Say, “I’m glad you told me. I take it seriously.”' },
+      {
+        check: {
+          ask: 'Sam says he has thought about ending his life. What should Jess do first?',
+          replies: [
+            'Change the subject to lighten the mood',
+            'Promise to tell no one',
+            'Tell him to cheer up, since he has a good job',
+            'Ask directly and calmly if he is thinking of suicide, then listen',
+          ],
+          right: 3,
+          why: 'Asking directly and listening is the recommended first step. Changing the subject, promising secrecy or brushing it off leaves him alone with it.',
+        },
+      },
+      {
+        say: 'If there is danger now, such as a plan or a weapon, the steps change. Keep this list on your phone.',
+        board: {
+          title: 'If there is danger now',
+          lines: [
+            'Danger now, a plan or a weapon: call 911',
+            'Or call or text 988, the Lifeline (U.S.)',
+            'Stay with the person until help arrives',
+            'Do not promise to keep it secret',
+            'Tell a manager after, only what is needed',
+          ],
+        },
+      },
+      { say: 'Why not promise secrecy? If a life is at risk you may need to bring in help. Say so: “I care about you, and I may need to get someone to help.”' },
+      { say: 'Not a crisis? A coworker seems down for weeks. Still say, “I’ve noticed. Are you okay?” Then point to help: a doctor, a counselor or the EAP.' },
+      { say: 'An EAP, an Employee Assistance Program, is a confidential counseling service many U.S. employers offer. HR can tell you if yours has one.' },
+      {
+        check: {
+          ask: 'A coworker has seemed down for weeks but says he is safe. Which is the best next step?',
+          replies: [
+            'Tell him which mental illness he has',
+            'Ask the team chat if anyone knows what is wrong',
+            'Tell him you have noticed, ask how he is, and mention the EAP or a doctor',
+            'Ignore it, since it is none of your business',
+          ],
+          right: 2,
+          why: 'Noticing kindly and connecting him to trained help respects both him and your limits. Diagnosing, gossiping or ignoring each fail in a different way.',
+        },
+      },
+      { say: 'Psychology’s ethics codes agree on the spirit: stay within what you know, protect privacy, avoid harm. Only licensed professionals diagnose and treat.' },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Last, the handoff. When a manager needs to know, say it in facts: what you saw, dates, what you did. No diagnosis, no guesses, no gossip.' },
+      {
+        say: 'A handoff note can be short. Here is the shape.',
+        board: {
+          title: 'The handoff note',
+          lines: [
+            'What I saw: dates and actions',
+            'What I did: asked, listened, shared 988',
+            'What I need: advice from HR',
+            'Left out: diagnoses, guesses, gossip',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Jess’s note to her manager',
+          kind: 'write',
+          prompt: 'Write Jess’s short note to her manager, Rosa, in 3 to 6 sentences: facts, what she did, and a request for HR or EAP advice. No diagnosis.',
+          starter: 'Sam is clearly depressed and everyone is talking about it.',
+          tests: [
+            { name: '3 to 6 sentences', sentences: [3, 6] },
+            { name: '40 to 110 words', words: [40, 110] },
+            { name: 'Gives a fact such as missed shifts', uses: 'missed|shift|three|\\d' },
+            { name: 'Asks for HR or EAP guidance', uses: 'HR|human resources|EAP|employee assistance' },
+            { name: 'No diagnosing or gossip', lacks: 'depress|bipolar|crazy|mental illness|disorder|diagnos|everyone is talking' },
+          ],
+          hints: [
+            'State only what you saw: missed shifts, dates, a comment he made.',
+            'Say what you did, such as listening and sharing the 988 number.',
+            'Ask Rosa how to involve HR or the EAP.',
+          ],
+          solution: 'Hi Rosa, I wanted to flag something about Sam. He has missed three shifts this month and has stopped joining the team lunch. Today he said something that worried me, so I listened, told him I take it seriously, and gave him the 988 number. Could we talk about how to involve HR or the EAP? I have not shared this with anyone else.',
+          review: 'The professor looks for facts only, what Jess did, a request for the right resource and no labels or gossip.',
+          after: 'Facts, action, request. That protects Sam and gets him real help.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words, why shouldn’t Jess promise to keep Sam’s words secret, and what should she say instead?',
+          look: ['life', 'safe', 'help', 'care'],
+          model: 'If Sam’s life is at risk, Jess may need to bring in help, so a promise of secrecy could be one she cannot keep. She can say she cares about him and may need to get someone to help.',
+        },
+      },
+      { say: 'Caring for someone is heavy. Take care of yourself too. Talk to someone you trust. You are not their only help, and you are not meant to be.' },
+    ],
+    recap: [
+      'Your role is to notice, ask, listen and connect. Diagnosing and treating are for licensed professionals.',
+      'If someone hints at suicide, ask directly and listen. Danger now means 911, and 988 is there any time in the U.S.',
+      'Do not promise secrecy when a life may be at risk. Say you care and may need to get help.',
+      'Hand concerns to HR or a manager as facts only, with no diagnosis or gossip.',
+    ],
+    words: [
+      { term: 'EAP', means: 'an employer-offered, confidential counseling service' },
+      { term: 'scope of role', means: 'what you are and are not qualified or expected to do' },
+      { term: 'confidentiality', means: 'keeping private what someone told you, within safe limits' },
+      { term: 'referral', means: 'pointing someone to a person or service who can help' },
+    ],
+    homework: {
+      deed: 'Make a help card and practice one caring sentence',
+      how: '1. Make a one-page card or phone note listing: 988 (call or text), 911, the Crisis Text Line (text HOME to 741741 in the U.S.), your school’s counseling center or your workplace EAP (look it up or ask HR), and a nearby urgent care. 2. Write three sentences you could use to check on a friend who seems down, starting with what you noticed. 3. Say one of them out loud once, so it feels natural. 4. Keep the card where you can find it fast.',
+      link: 'https://988lifeline.org',
+    },
+  },
+  // ───────────────────────── 13 ─────────────────────────
+  {
+    id: 'psy101-13',
+    title: 'Your project: plan a habit experiment',
+    minutes: 13,
+    goals: [
+      'Choose a safe, countable behavior to study in your own life',
+      'Write an operational definition, a baseline plan and a prediction',
+      'Make one change instead of many',
+    ],
+    steps: [
+      {
+        say: 'This unit is one project. Over four lessons you will run a small experiment on yourself, write it up and keep it. Real science, one person wide.',
+        board: {
+          title: 'Project, step 1: plan it',
+          lines: [
+            'One project, four lessons, yours to keep',
+            'A ten-day habit experiment on yourself',
+            'Today: question, measure, baseline, prediction',
+            'Each lesson’s homework is the project itself',
+          ],
+        },
+      },
+      { say: 'It is also a work skill. Teams try a change on a small group, measure it and decide. You will do the same with one volunteer: you.' },
+      { say: 'Pick a behavior that is safe, small and countable. Minutes of reading, steps, hours of sleep, pages written, minutes of practice.' },
+      {
+        say: 'Skip anything about dieting, fasting, alcohol, drugs or a health condition. Those are for a doctor, not a class project.',
+        board: {
+          title: 'Pick a behavior',
+          lines: [
+            'Safe: low risk, nothing a doctor should guide',
+            'Countable: one number you can write each day',
+            'Yours: only your own life and data',
+            'Small: ten minutes, not a life overhaul',
+            'Matters a little: you will actually care',
+          ],
+        },
+      },
+      { say: 'Meet Nia. She wants to practice guitar more. “More” is vague. Her operational definition: minutes of guitar played, timed on her phone, each evening.' },
+      { say: 'Next, the design. First a baseline: five days where she changes nothing and just records. Without a baseline you only feel like you improved.' },
+      {
+        say: 'The whole experiment fits in five lines. You will use this layout all the way to lesson sixteen.',
+        board: {
+          title: 'A self-experiment',
+          lines: [
+            'Baseline: 5 days, change nothing, record',
+            'Change: 5 days with one change',
+            'Measure: the same number, the same way, daily',
+            'Predict first: write what you expect',
+            'Compare the two stretches',
+          ],
+        },
+      },
+      { say: 'Then one change, only one. If Nia adds a new timer, a new song and a new room at once, she will not know which one mattered. That is a confound.' },
+      { say: 'Her change is an if-then plan from lesson eight: “If I finish dinner, I tune up and play for ten minutes.” Her reward: an X on a calendar.' },
+      {
+        check: {
+          ask: 'Nia changes her schedule, her teacher and her guitar all at once. What is the problem?',
+          replies: [
+            'Nothing; more changes give better results',
+            'She cannot tell which change made a difference',
+            'Self-experiments need a teacher',
+            'Baselines are optional',
+          ],
+          right: 1,
+          why: 'With three changes mixed together, any difference could come from any of them. One change at a time keeps the comparison clean.',
+        },
+      },
+      {
+        check: {
+          ask: 'Which is the best operational definition for Nia’s project?',
+          replies: [
+            'Playing guitar well',
+            'How motivated Nia feels',
+            'Minutes of guitar played each evening, timed on a phone',
+            'Whether guitar seems fun',
+          ],
+          right: 2,
+          why: 'A timed count is something anyone could measure the same way. The others are impressions that shift with mood.',
+        },
+      },
+      { say: 'Write your prediction as a number before you start: “I expect to play about twice as long.” A prediction written ahead cannot be bent by hindsight.' },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'Nia’s baseline average',
+          prompt: 'Nia’s five baseline evenings were 10, 0, 15, 5 and 20 minutes of guitar. What is her average per evening?',
+          answer: 10,
+          unit: 'minutes',
+          hints: [
+            'Add the five numbers first.',
+            '10 + 0 + 15 + 5 + 20 = 50. Now divide by the five days.',
+          ],
+          solution: 'Sum = 10 + 0 + 15 + 5 + 20 = 50. Average = 50 ÷ 5 = 10 minutes an evening. Her baseline bounces a lot, from 0 to 20, which is useful to know.',
+          after: '10 minutes. That is the number her new plan has to beat, and the bounce matters too.',
+        },
+      },
+      {
+        say: 'Put the plan on one page. This is the page you will keep.',
+        board: {
+          title: 'Your plan on one page',
+          lines: [
+            'Question: does ___ change my ___?',
+            'Behavior and measure: ___ per day, measured by ___',
+            'Baseline 5 days · Change 5 days',
+            'My one change, as an if-then plan: ___',
+            'Prediction: ___',
+          ],
+        },
+      },
+      { say: 'Write yours now. Keep it plain. If a stranger could not run your experiment from the page, it is not finished.' },
+      {
+        code: {
+          title: 'Write your plan',
+          kind: 'write',
+          prompt: 'Write your own plan in 4 to 7 sentences: the behavior and how you will measure it, a baseline, your one change as an if-then plan, and your prediction.',
+          starter: 'I want to be more productive and try harder this month.',
+          tests: [
+            { name: '4 to 7 sentences', sentences: [4, 7] },
+            { name: '40 to 130 words', words: [40, 130] },
+            { name: 'Names a baseline', uses: 'baseline', flags: 'i' },
+            { name: 'Includes an if-then plan', uses: '\\bif\\b.*\\bthen\\b', flags: 'i' },
+            { name: 'Includes a number', uses: '\\d' },
+            { name: 'Avoids vague goals', lacks: 'try harder|be more productive|do better' },
+          ],
+          hints: [
+            'Name one behavior and how you will measure it, such as minutes timed on a phone.',
+            'Say you will record for 5 days first as a baseline, and change nothing.',
+            'Write the change as: If I do X, then I do Y. End with your prediction as a number.',
+          ],
+          solution: 'I will measure the minutes I play guitar each evening, timed on my phone. For the first 5 days I will record a baseline and change nothing. For the next 5 days my change is: if I finish dinner, then I tune up and play for 10 minutes. I predict my average will double from my baseline.',
+          review: 'The professor looks for one measurable behavior, a baseline, a single if-then change and a prediction written in advance.',
+          after: 'Clear enough for a stranger to run. That is a real plan.',
+        },
+      },
+      {
+        note: {
+          prompt: 'What could mess up your experiment, such as an exam week or a trip? List two, and how you will note them.',
+          example: 'A trip on day 4 and a midterm on day 8. I will write both next to those days in my log so I can read the numbers fairly.',
+        },
+      },
+      { say: 'Ethics here is simple. It is your own data and your own choice. If it causes stress, stop. Do not involve other people without asking.' },
+    ],
+    recap: [
+      'A self-experiment needs one safe, countable behavior and an operational definition, such as minutes timed on a phone.',
+      'Record a baseline first, then try one change, and compare the two stretches.',
+      'Change only one thing at a time, or you cannot tell what mattered.',
+      'Write your prediction down before you start, and keep the plan to one page.',
+    ],
+    words: [
+      { term: 'self-experiment', means: 'a small test of a change that you run on yourself' },
+      { term: 'baseline', means: 'a stretch of days where you change nothing and record' },
+      { term: 'prediction', means: 'what you expect to happen, written down before you start' },
+      { term: 'intervention', means: 'the one change you make to see its effect' },
+    ],
+    homework: {
+      deed: 'Write your one-page plan and start your five-day baseline',
+      how: '1. Choose one safe, countable behavior (see the list from class). 2. On one page write: your question, how you measure it each day, your five-day baseline, your one change as an if-then plan, and a prediction as a number. 3. Make a tracker with columns for date, number and notes, on paper or in Google Sheets. 4. Start your baseline today: record the number each evening, changing nothing. 5. Keep the plan page and the first day’s entry to show.',
+      link: 'https://www.google.com/sheets/about/',
+    },
+  },
+
+  // ───────────────────────── 14 ─────────────────────────
+  {
+    id: 'psy101-14',
+    title: 'Your project: run it, log it honestly',
+    minutes: 13,
+    goals: [
+      'Record a behavior the same way every day',
+      'Handle a missing day and an odd day honestly',
+      'Start the change on schedule and adjust without fooling yourself',
+    ],
+    steps: [
+      {
+        say: 'Plans are cheap. Data is the work. Today is about running your experiment, and Nia’s, without fooling yourself.',
+        board: {
+          title: 'Project, step 2: run it',
+          lines: [
+            'Record the same way, every day',
+            'Write what happened, not what you meant',
+            'Change one thing, on the day you said',
+            'Missing days happen: write them down',
+          ],
+        },
+      },
+      { say: 'Rule one: record right away. Memory edits. By bedtime you will remember playing about twenty minutes. The timer says eleven.' },
+      {
+        say: 'You cannot be blind to your own experiment, so use measures that do not depend on your mood.',
+        board: {
+          title: 'Measure with tools',
+          lines: [
+            'A timer, not a feeling',
+            'Counts, not impressions',
+            'A phone stopwatch, step count or page numbers',
+            'Ask: could my mood change this number?',
+          ],
+        },
+      },
+      { say: 'Rule two: a missing day is a missing day. Leave the cell blank and write why. Never fill in a guess or an average. A hole is honest; a guess is not.' },
+      {
+        say: 'Here is the whole list. Tape it next to your tracker.',
+        board: {
+          title: 'Logging rules',
+          lines: [
+            'Record right after the behavior',
+            'Same method and same time each day',
+            'Blank beats a guess, with a reason',
+            'Add a note: sick, exam, travel',
+            'Don’t change the plan midway',
+          ],
+        },
+      },
+      { say: 'Rule three: leave the plan alone. If you tweak it on day three because it feels off, your baseline and your trial stop being comparable.' },
+      { say: 'On day six, Nia starts her change. Dinner done, guitar out, ten minutes. She marks an X on the calendar. She does it exactly as written.' },
+      {
+        check: {
+          ask: 'On day 3 of her baseline Nia forgets to time her playing. What should she do?',
+          replies: [
+            'Estimate from how it felt and fill it in',
+            'Leave it blank, note “forgot to time,” and carry on',
+            'Start the whole baseline over',
+            'Fill in the average of the other days',
+          ],
+          right: 1,
+          why: 'A blank with a reason is honest data about the log. Guessing or averaging puts invented numbers into the very thing you are about to compare.',
+        },
+      },
+      { say: 'What if the change goes badly? Missed days are data, not failure. Write what got in the way. If the plan is too big, shrink it and call it a new try.' },
+      {
+        say: 'Here is how to handle trouble. None of it is about blaming yourself.',
+        board: {
+          title: 'When things go wrong',
+          lines: [
+            'Missed days: leave them low, add the reason',
+            'Plan too big: shrink it and call it a new try',
+            'Feeling worse, not just tired? Stop and talk to someone',
+            'It tests the plan, not you',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Nia misses her goal on day 8 after a family trip. What should her log show?',
+          replies: [
+            'Nothing; she drops day 8',
+            'The average of her best days',
+            'A low number or a blank, with the note “family trip”',
+            'A change to her baseline to match',
+          ],
+          right: 2,
+          why: 'Record what happened and the reason. Dropping or adjusting days after the fact lets you shape the result you hoped for.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        lab: {
+          title: 'Nia’s messy log',
+          at: 2,
+          intro: 'Come to the testing table. Nia left her log here. It has a gap and a strange day. Let’s clean it up honestly.',
+          steps: [
+            {
+              do: 'Read Nia’s baseline log',
+              see: 'Mon 10, Tue 0, Wed blank (note: forgot to time it), Thu 5, Fri 20 (note: long bus ride, practiced twice).',
+            },
+            {
+              do: 'Handle Wednesday',
+              ask: 'What goes in Wednesday’s cell?',
+              replies: ['10, the average of the others', '15, what she thinks she played', 'A blank, with the note kept'],
+              right: 2,
+              why: 'A blank is the true record. Any number there would be invented, and it would quietly shape her baseline average.',
+            },
+            {
+              do: 'Look at Friday’s 20',
+              ask: 'Friday is higher than the rest. Should Nia drop it?',
+              replies: ['Yes, it spoils the average', 'No; keep it and its note, and decide rules before looking at results', 'Replace it with 10'],
+              right: 1,
+              why: 'Deleting numbers you dislike biases the result. If a day has a good reason to be excluded, decide that rule before you see the data.',
+            },
+            {
+              do: 'Start the change log',
+              see: 'Sat 12, Sun 15, Mon 0 (note: sick), Tue 10, Wed 13. The notes say what got in the way and what helped.',
+            },
+          ],
+          record: 'In your own words: why is a blank better than a guess in a log?',
+          after: 'Honest gaps, honest notes. A log like this can be trusted by someone who is not you.',
+        },
+      },
+      {
+        solve: {
+          title: 'Did she hit her goal?',
+          prompt: 'Nia’s goal is 10 minutes a day. Her five change days were 12, 15, 0, 10 and 13 minutes. On what percent of those days did she meet the goal?',
+          answer: 80,
+          unit: 'percent',
+          accept: ['80%'],
+          hints: [
+            'Count the days with 10 minutes or more.',
+            'Four days met the goal. Divide by 5 and turn it into a percent.',
+          ],
+          solution: 'Days at 10 or more: 12, 15, 10 and 13, so 4 of 5. 4 ÷ 5 = 0.80, or 80%. The sick day, 0, stays in the count.',
+          after: '80 percent, with the sick day left in. Honest data includes the bad days.',
+        },
+      },
+      {
+        note: {
+          prompt: 'List the three notes you will write beside the numbers in your own log, such as sick, travel or exam.',
+          example: 'Sick, exam week, trip. I will also note when I forgot to time something.',
+        },
+      },
+      { say: 'Do not peek and tweak. Checking the average every day tempts you to nudge the plan. Look at the numbers once, at the end of each stretch.' },
+      { say: 'Protect your data too. It is about your life, so keep the tracker where only you look, and share only what you choose.' },
+      { say: 'Keep going for the full ten days. That is the whole assignment this week. Lesson fifteen uses whatever days you have, at least four in each stretch.' },
+    ],
+    recap: [
+      'Record right after the behavior, with a tool such as a timer, the same way every day.',
+      'A missing day stays blank with a reason. Never fill it with a guess or an average.',
+      'Do not change the plan midway. If it is too big, shrink it and label it a new try.',
+      'Missed days and odd days stay in the data with notes. Dropping them after you see results biases the answer.',
+    ],
+    words: [
+      { term: 'log', means: 'a daily record of the number you are measuring' },
+      { term: 'missing data', means: 'a day with no record, left blank with the reason' },
+      { term: 'bias', means: 'a systematic push that tilts a result' },
+      { term: 'exclusion rule', means: 'a rule, set in advance, for leaving a day out' },
+    ],
+    homework: {
+      deed: 'Run your baseline and begin your change; log every day',
+      how: '1. Finish your five baseline days: record the number right after the behavior, using a timer or counter. 2. On day six, start your one change exactly as written in your if-then plan. 3. Leave a blank, with a reason, for any missed log. 4. Add a note beside any odd day: sick, exam, trip. 5. Keep logging until you have at least five days in each stretch, and bring or save the log.',
+    },
+  },
+
+  // ───────────────────────── 15 ─────────────────────────
+  {
+    id: 'psy101-15',
+    title: 'Your project: read your data honestly',
+    minutes: 14,
+    goals: [
+      'Compare two stretches of days by average, spread and overlap',
+      'Check whether a trend could explain the change',
+      'Write a conclusion that claims only what the data support',
+    ],
+    steps: [
+      {
+        say: 'Your log has days in it now. This lesson turns them into an honest answer, including the answer you did not want.',
+        board: {
+          title: 'Project, step 3: read your data',
+          lines: [
+            'Average each stretch, then look at the picture',
+            'Check the overlap and the trend',
+            'Say what you found, no more than that',
+            'Think about what else could explain it',
+          ],
+        },
+      },
+      { say: 'Meet Omar. He put his phone out of the bedroom at 11 PM to see if he sleeps longer. Five baseline nights, then five nights with the plan.' },
+      {
+        say: 'Here are his numbers. Average each stretch by adding the nights and dividing by five.',
+        board: {
+          title: 'Omar’s ten nights',
+          lines: [
+            'Baseline nights: 6, 7, 5, 6, 7 hours',
+            'Baseline average: 6.2 hours',
+            'Plan nights: 7, 7.5, 6.5, 8, 7 hours',
+            'Range: 5 to 7 before, 6.5 to 8 after',
+          ],
+        },
+      },
+      { say: 'First, a graph. Days run across the bottom, hours up the side, one dot a night, and a vertical line where the plan began. Your eye spots jumps.' },
+      {
+        say: 'Look at four things, in this order. The first two are numbers, the other two are about the shape.',
+        board: {
+          title: 'Look at four things',
+          lines: [
+            'Level: the average of each stretch',
+            'Spread: how much days bounce around',
+            'Overlap: do the stretches share values?',
+            'Trend: was it already rising or falling?',
+          ],
+        },
+      },
+      { say: 'Omar’s plan nights average 7.2 hours, an hour more. The stretches barely overlap: 5 to 7 before, 6.5 to 8 after. That beats averages alone.' },
+      { say: 'Trend matters too. If his baseline had climbed 5, 6, 7, 8, 9, a high plan stretch could be that same climb. His baseline wobbles without climbing.' },
+      {
+        check: {
+          ask: 'Baseline pages read: 2, 4, 6, 8, 10. Plan stretch: 12, 14, 16, 18, 20. What is the main concern?',
+          replies: [
+            'The baseline was already climbing, so the climb may have continued anyway',
+            'The plan stretch is too long',
+            'Pages read cannot be measured',
+            'Nothing; the plan clearly worked',
+          ],
+          right: 0,
+          why: 'A steady rise in the baseline means later numbers would be higher even without the plan. A fair comparison needs a baseline that is roughly flat.',
+        },
+      },
+      {
+        say: 'Now the claim. Be careful with the verb. This list is the difference between a finding and a boast.',
+        board: {
+          title: 'What your result can say',
+          lines: [
+            'Safe: on plan nights I slept about an hour longer',
+            'Too strong: the plan made me sleep longer',
+            'Why: one person, no random assignment',
+            'You knew the hypothesis, so hope may have helped',
+            'Exams, weather, other changes: not ruled out',
+          ],
+        },
+      },
+      { say: 'Honest wording: “During these ten nights I slept about an hour longer with the plan.” A real finding about you, though not proof of cause.' },
+      { say: 'To make it stronger, repeat it: go back to baseline for five days, then start again. If sleep drops and rises with the plan, the evidence grows.' },
+      {
+        check: {
+          ask: 'Omar’s plan nights average 7.2 hours against 6.2 at baseline. Which sentence is the most accurate for his report?',
+          replies: [
+            'The phone rule causes longer sleep',
+            'During the trial I slept about an hour longer on plan nights',
+            'Phones ruin everyone’s sleep',
+            'The rule did nothing, since the difference is small',
+          ],
+          right: 1,
+          why: 'It states exactly what was observed in one person over ten nights. The other options claim cause, claim it for everyone, or ignore a real gap.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        lab: {
+          title: 'Read Omar’s graph',
+          at: 0,
+          intro: 'Come to the demonstration table. Omar’s ten nights are plotted on a card. We will read it with the four looks, one at a time.',
+          steps: [
+            {
+              do: 'Read the dots',
+              see: 'Five dots wobble between 5 and 7 hours. After the dashed line, five dots sit between 6.5 and 8 hours.',
+            },
+            {
+              do: 'Check the baseline trend',
+              ask: 'Is Omar’s baseline going steadily up?',
+              replies: ['Yes, a little more each night', 'No, it bounces without climbing', 'It cannot be told'],
+              right: 1,
+              why: 'The baseline goes 6, 7, 5, 6, 7. It bounces around 6 without a climb, so a trend does not explain the later rise.',
+            },
+            {
+              do: 'Check the overlap',
+              ask: 'Baseline spans 5 to 7. Plan nights span 6.5 to 8. How much overlap is there?',
+              replies: ['None at all', 'A little: the 7-hour nights appear in both', 'Complete'],
+              right: 1,
+              why: 'Only the 6.5 to 7 range is shared. That small overlap and the higher average together make a modest, believable case.',
+            },
+          ],
+          record: 'In your own words: why do we check for a trend before trusting a before-and-after gap?',
+          after: 'Level, spread, overlap and trend. A graph shows you all four at once.',
+        },
+      },
+      {
+        solve: {
+          title: 'A return to baseline',
+          prompt: 'Omar drops the rule for five more nights to check. He sleeps 6, 5.5, 6, 6.5 and 6 hours. What is the average for those nights?',
+          answer: 6,
+          tolerance: 0.05,
+          unit: 'hours',
+          hints: [
+            'Add the five nights.',
+            '6 + 5.5 + 6 + 6.5 + 6 = 30. Divide by 5.',
+          ],
+          solution: 'Sum = 6 + 5.5 + 6 + 6.5 + 6 = 30. Average = 30 ÷ 5 = 6.0 hours. Sleep fell back to baseline when the rule stopped, which makes the first result more believable.',
+          after: '6 hours, back where it began. That drop is exactly what makes his case stronger.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write one honest sentence about your own results, even if you only have part of the days. Use “during these days,” not “caused.”',
+          example: 'During these nine days I read about 8 more pages a night on plan days. One exam week may have changed it.',
+        },
+      },
+      { say: 'Hope is the hidden player here. You know what you wanted to see, and that can nudge both the doing and the reading. Naming it is the defense.' },
+      { say: 'If your data are flat, you still did science. Flat is a finding. Write it down, and try a different change next time.' },
+    ],
+    recap: [
+      'Compare two stretches by their averages, how much they overlap, and whether the baseline was already trending.',
+      'A graph with a line where the change began shows level, spread, overlap and trend at once.',
+      'One person with no random assignment can say what happened, not what caused it.',
+      'A return to baseline that drops back, then a restart that rises, strengthens the case.',
+    ],
+    words: [
+      { term: 'average', means: 'the sum of the values divided by how many there are' },
+      { term: 'trend', means: 'a steady rise or fall across days' },
+      { term: 'overlap', means: 'values that appear in both stretches' },
+      { term: 'reversal design', means: 'removing the change to see if results fall back' },
+      { term: 'claim', means: 'what you say your data show' },
+    ],
+    homework: {
+      deed: 'Graph your log and write one honest sentence about it',
+      how: '1. Copy all your days into one list, baseline first, then the change days. 2. Work out the average of each stretch with a calculator or the AVERAGE formula in Google Sheets. 3. Draw a dot graph on paper or make a chart in Sheets, with a vertical line where your change began. 4. Check overlap and whether the baseline was already trending. 5. Write one honest sentence about what happened, and two other things that might explain it. If a stretch has fewer than four days, keep logging first.',
+    },
+  },
+
+  // ───────────────────────── 16 ─────────────────────────
+  {
+    id: 'psy101-16',
+    title: 'Your project: write it up and show it',
+    minutes: 13,
+    goals: [
+      'Write a one-page report that follows the cycle of a study',
+      'Describe the project on a résumé without overclaiming',
+      'Tell the project as a one-minute interview story',
+    ],
+    steps: [
+      {
+        say: 'You have planned it, run it and read it. Now finish. Work that stays in your notebook helps no one, including you at your next interview.',
+        board: {
+          title: 'Project, step 4: finish and show it',
+          lines: [
+            'A one-page report someone else can read',
+            'A résumé line that is true',
+            'A one-minute interview story',
+            'What to study next',
+          ],
+        },
+      },
+      { say: 'A one-page report has five parts. Notice that it follows the cycle of a study from lesson one. Same bones, smaller body.' },
+      {
+        say: 'Copy the five parts. Aim for one page, with plain words.',
+        board: {
+          title: 'One-page report',
+          lines: [
+            'Question, and why you cared',
+            'Method: behavior, measure, baseline, change',
+            'Results: both averages and the graph',
+            'What I can and cannot say',
+            'What I would try next',
+          ],
+        },
+      },
+      { say: 'Put the graph near the top. A good graph carries half the report. Label the axes, mark where the change began, and use plain words in the labels.' },
+      { say: 'Say what you did, in order, without drama. Include what went wrong: the missed days, the trip. Honest reports sound more credible, not less.' },
+      { say: 'Now the résumé. A project belongs there as what it was: a small, self-run experiment. Do not call it a clinical trial or published research.' },
+      {
+        say: 'Résumé lines are short. A good one has a verb, an action and a real number.',
+        board: {
+          title: 'A résumé line',
+          lines: [
+            'Start with a verb: Designed, Tracked, Analyzed',
+            'Say what you did and for how long',
+            'Give one real number',
+            'Name the tools: Google Sheets, a phone timer',
+            'No claims you cannot back up',
+          ],
+        },
+      },
+      { say: 'For Omar: “Designed and ran a ten-day sleep self-experiment; tracked nightly hours in Google Sheets; average rose 6.2 to 7.2.” True and checkable.' },
+      {
+        check: {
+          ask: 'Which résumé line is best for Omar’s project?',
+          replies: [
+            'Conducted groundbreaking sleep research',
+            'Proved that phones ruin sleep',
+            'Designed a ten-day sleep experiment and compared nightly averages in Google Sheets',
+            'Interested in psychology',
+          ],
+          right: 2,
+          why: 'It is an accurate verb and action with the tool named. The other lines overclaim or say nothing a reader can check.',
+        },
+      },
+      { say: 'In an interview, tell it as a story: situation, task, action, result. It is called STAR, and employers use it widely. Keep it to about a minute.' },
+      {
+        say: 'Here is Omar’s story in STAR form. Yours will fit the same boxes.',
+        board: {
+          title: 'STAR in a minute',
+          lines: [
+            'Situation: I wanted to sleep longer',
+            'Task: test whether a phone rule helped',
+            'Action: baseline, change, logged ten nights',
+            'Result: about an hour more; limits named',
+            'Then: what I would test next',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An interviewer asks, “How do you know the rule worked?” What is the strongest honest answer?',
+          replies: [
+            'It obviously worked',
+            'Science cannot answer that',
+            'Everyone sleeps better without phones',
+            'One person, so I cannot be sure, but sleep rose on rule nights and fell back without it',
+          ],
+          right: 3,
+          why: 'It shows what you saw, admits the limit, and points to the reversal as evidence. Interviewers value that honesty more than a bold claim.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Where next? PSY 203, Research Methods, teaches bigger samples and statistics. PSY 202, Social Psychology, shows how others shape our habits.' },
+      {
+        code: {
+          title: 'Your résumé line',
+          kind: 'write',
+          prompt: 'Write one résumé line, in 1 or 2 sentences, for your project. Start with a verb, include a real number, and name your tool. Do not overclaim.',
+          starter: 'Interested in psychology and did some research.',
+          tests: [
+            { name: '1 or 2 sentences', sentences: [1, 2] },
+            { name: '15 to 45 words', words: [15, 45] },
+            { name: 'Starts with an action verb', uses: '^(Designed|Ran|Tracked|Measured|Analyzed|Built|Tested|Compared|Recorded)', flags: 'i' },
+            { name: 'Includes a number', uses: '\\d' },
+            { name: 'Names a tool', uses: 'sheets|excel|timer|spreadsheet|app|journal', flags: 'i' },
+            { name: 'No overclaiming', lacks: 'proved|groundbreaking|clinical|published|cured' },
+          ],
+          hints: [
+            'Begin with a past-tense verb such as Designed or Tracked.',
+            'Include one number from your own project, such as the days or an average.',
+            'Name the tool you used, such as Google Sheets or a phone timer.',
+          ],
+          solution: 'Designed and ran a ten-day sleep self-experiment, tracking nightly hours in Google Sheets and comparing baseline and plan averages (6.2 vs 7.2 hours).',
+          review: 'The professor looks for a strong verb, one real number, a named tool and honest wording with no inflated claims.',
+          after: 'Verb, number, tool, no hype. A recruiter can read that in three seconds.',
+        },
+      },
+      {
+        explain: {
+          ask: 'As you would in an interview, say what your project showed and what it could not show.',
+          look: ['average', 'baseline', 'one person', 'cause'],
+          model: 'It showed that on days with my change, my average was higher than at baseline. It could not show cause, since it is one person with no random assignment, and other things changed too.',
+        },
+      },
+      { say: 'Keep the project: the plan, the log, the graph and the page. Next month, run another. Doing it twice is what turns a class into a skill.' },
+    ],
+    recap: [
+      'A one-page report follows the cycle of a study: question, method, results, limits and next step.',
+      'A résumé line has a verb, an action, a real number and a tool, and never claims more than the work was.',
+      'STAR, situation, task, action and result, turns a project into a one-minute interview story.',
+      'Being open about limits makes a result more believable, not less.',
+    ],
+    words: [
+      { term: 'STAR', means: 'situation, task, action, result: a way to tell a work story' },
+      { term: 'portfolio', means: 'a collection of your work to show others' },
+      { term: 'limitation', means: 'a weakness in a study that limits what it can claim' },
+      { term: 'overclaim', means: 'saying more than the evidence supports' },
+    ],
+    homework: {
+      deed: 'Finish your one-page report, résumé line and one-minute story',
+      how: '1. Write your one-page report with the five parts: question, method, results with your graph, what you can and cannot say, and next step. 2. Write one résumé line with a verb, a number and a tool. 3. Write a STAR story and say it out loud once, timing yourself to about a minute; a phone voice recorder works. 4. Show the page to one friend or mentor and ask what was unclear. 5. Save everything in one folder and keep it.',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -761,5 +2682,65 @@ export const EXAM = [
     replies: ['Any sadness at all is a disorder', 'A disorder cannot be treated', 'A disorder involves distress or impairment that is more than an expected reaction', 'Only a friend can diagnose it'],
     right: 2,
     why: 'Clinicians look for distress or interference with daily life that goes beyond an expected reaction. Treatment, such as therapy or medication, is effective for many disorders.',
+  },
+  {
+    ask: 'Students who choose to drink green tea before class score higher on quizzes than students who skip it. Why should you be careful with a claim that tea raises scores?',
+    replies: ['Green tea cannot affect attention', 'Quiz scores cannot be measured', 'Teachers always favor tea drinkers', 'Students chose their groups, so other differences may explain the gap'],
+    right: 3,
+    why: 'Self-selection means the groups may differ in other ways, such as being more awake or organized. Random assignment would be needed to say tea caused the difference.',
+  },
+  {
+    ask: 'A student alternates between homework and texting, and takes longer and makes more errors. Which explanation fits best?',
+    replies: ['Each switch costs time and accuracy as attention reloads', 'Texting cannot be learned', 'Working memory is unlimited', 'The brain uses only ten percent of its capacity'],
+    right: 0,
+    why: 'Most multitasking is switching, and every switch has a cost. The ten-percent claim is a myth, and working memory is limited.',
+  },
+  {
+    ask: 'Two students each study 3 hours for a test: one in a single night, the other in three sessions over three days. Which usually remembers more a week later?',
+    replies: ['The one-night student, who had no breaks', 'Both remember equally; only hours matter', 'The spaced student, because spacing improves retention', 'Neither; memory is random'],
+    right: 2,
+    why: 'The spacing effect says the same study time spread over days is remembered better than one block.',
+  },
+  {
+    ask: 'After a quiz that went badly, which thought is the best reappraisal?',
+    replies: ['It meant nothing, so I will not think about it', 'I missed two topics I studied only once, so I will review them again this week', 'I always do badly and always will', 'The quiz was unfair, so there is nothing to do'],
+    right: 1,
+    why: 'Good reappraisal stays with the facts, finds a more accurate view and points to a next step. Denial, labeling and blame do none of that.',
+  },
+  {
+    ask: 'A manager wants people to submit reports on time. Which action best uses what psychology says about reinforcement?',
+    replies: ['Fine late reports in front of the team', 'Wait and hope the team improves', 'Offer a very large bonus and nothing else', 'Thank people the same day, naming the on-time report and how it helped'],
+    right: 3,
+    why: 'Prompt, specific thanks reinforces the behavior. Punishment and large bonuses often make people hide problems or work only for the reward.',
+  },
+  {
+    ask: 'During a usability test, which is the best behavior for the observer?',
+    replies: ['Stay quiet, ask the person to think aloud and note what they do', 'Point to the right button when they hesitate', 'Ask whether they like the design after each click', 'Explain how the page was meant to work'],
+    right: 0,
+    why: 'Watching real behavior without leading shows where people get stuck. Hints and opinions questions change or replace what you came to see.',
+  },
+  {
+    ask: 'Which survey question is the best written?',
+    replies: ['Don’t you agree the tutors were excellent?', 'How helpful are the tutors and the room?', 'How helpful have the tutors been with your child’s homework?', 'Do you often think the program is good?'],
+    right: 2,
+    why: 'It asks about one thing in neutral words and fits a rating scale. The others lead, ask two things at once or use a vague word like “often.”',
+  },
+  {
+    ask: 'A coworker mentions thoughts of ending his life. Which response matches good practice?',
+    replies: ['Promise to keep it secret and say nothing more', 'Ask directly and calmly, listen, and connect him to help such as 988 in the U.S.', 'Tell him which disorder he probably has', 'Change the subject to lighten the mood'],
+    right: 1,
+    why: 'Asking directly and listening is recommended, and connecting him to trained help is the goal. Promising secrecy, diagnosing or avoiding the topic leaves him alone.',
+  },
+  {
+    ask: 'Why does a self-experiment record a baseline before the change begins?',
+    replies: ['To make the project longer', 'Because baselines are legally required', 'It gives a fair comparison, so you do not just feel you improved', 'So the prediction can be changed afterward'],
+    right: 2,
+    why: 'The baseline shows how things stood before the change. Without it, you have nothing to compare the change days against.',
+  },
+  {
+    ask: 'Which is the most honest way to describe your own ten-day habit experiment on a résumé?',
+    replies: ['Led groundbreaking research on habits', 'Proved a new method for building habits', 'Published a study on sleep and phones', 'Designed and ran a ten-day self-experiment, tracking results in Google Sheets and comparing averages'],
+    right: 3,
+    why: 'It says exactly what the project was and names the tool. The other lines claim research, proof or publication that a small self-experiment is not.',
   },
 ];
