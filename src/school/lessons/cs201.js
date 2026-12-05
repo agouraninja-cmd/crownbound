@@ -1370,4 +1370,2261 @@ function topLease(leases) {
       link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
     },
   },
+  // ───────────────────────────────────────────── 6
+  {
+    id: 'cs201-6',
+    title: 'Messy Data: Missing, Blank and Wrong',
+    minutes: 14,
+    goals: [
+      'Tell undefined, null and an empty string apart, and handle each',
+      'Read fields safely with ?. and ?? and clean text into numbers',
+      'Check your own function against answers you worked out by hand',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the practice unit. You know the six shapes. Now we use them on data that is as messy as the real thing.',
+        board: {
+          title: 'Messy Data',
+          lines: [
+            'Unit 2 · Practice',
+            'Real data has blanks, typos and text where numbers belong',
+            'Clean it once, at the door',
+            'Then check your own work',
+          ],
+        },
+      },
+      { say: 'Here is the truth nobody tells beginners: most of a data job is cleaning. The tidy arrays in lesson one were a kindness.' },
+      { say: 'Today’s case: a property manager emails you a rent roll exported from a spreadsheet. Your job is to total it. Look at what arrived.' },
+      {
+        say: 'Four rows, four different problems. Can you see them?',
+        board: {
+          title: 'The export',
+          code: `const rows = [
+  { unit: '1A', rent: '1,400', city: 'Pine' },
+  { unit: '1B', rent: '', city: ' oakley ' },
+  { unit: '2A', city: 'Pine' },
+  { unit: '2B', rent: '950', city: null },
+]; // four rows`,
+        },
+      },
+      { say: 'The first rent is text with a comma in it. The second is empty text. The third has no rent field at all. And a city is null, another has stray spaces.' },
+      {
+        say: 'Three different kinds of nothing. Learn to tell them apart, because code treats each one differently.',
+        board: {
+          title: 'Three kinds of nothing',
+          lines: [
+            'undefined — the field is not there at all',
+            'null — someone put “nothing” there on purpose',
+            '"" — an empty piece of text',
+            'row.rent is undefined for unit 2A',
+          ],
+        },
+      },
+      { say: 'The classic crash comes from reading inside nothing: row.tenant.name when tenant is missing. JavaScript says “Cannot read properties of undefined.”' },
+      {
+        say: 'The cure is two small operators. ?. means “if this is nothing, stop and give undefined”. ?? means “if the left side is nothing, use this instead”.',
+        board: {
+          title: 'Read safely',
+          code: `const name = row.tenant?.name;
+// no crash: undefined if tenant is missing
+
+const city = row.city ?? 'Unknown';
+// null or undefined become 'Unknown'
+
+const a = '' ?? 5;   // ''  (not nothing!)
+const b = '' || 5;   // 5   (|| skips '' and 0)`,
+        },
+      },
+      {
+        check: {
+          ask: 'A row has rent: \'\' (empty text). What does row.rent ?? 0 give?',
+          replies: ['0', 'An empty string', 'undefined', 'An error'],
+          right: 1,
+          why: '?? only replaces null and undefined. An empty string is a real value, so it stays. You must test for blank text yourself.',
+        },
+      },
+      { say: 'Now the text-to-number problem. Number(\'950\') gives 950. But Number(\'1,400\') gives NaN, which means “not a number”, because of the comma.' },
+      { say: 'And a nasty one: Number(\'\') gives 0, not NaN. A blank rent quietly becomes a free apartment, and your average drops. Always test for blank first.' },
+      {
+        say: 'Here is the pattern professionals use: one small function that turns whatever arrives into a clean number, or null for “no usable value”.',
+        board: {
+          title: 'One door for prices',
+          code: `function toPrice(v) {
+  if (v === undefined || v === null) {
+    return null;
+  }
+  const t = String(v).replace('$', '').trim();
+  if (t === '') return null;
+  const n = Number(t);
+  return Number.isNaN(n) ? null : n;
+}`,
+        },
+      },
+      { say: 'Why null and not 0 for a missing value? Because 0 is an answer, and null says “we do not know”. Mixing them lies to every total after.' },
+      {
+        check: {
+          ask: 'What does Number(\'\') give?',
+          replies: ['NaN', '0', 'null', 'An error'],
+          right: 1,
+          why: 'An empty string converts to 0. That is why a blank cell turns into a zero rent unless you catch it before converting.',
+        },
+      },
+      { say: 'The last habit: check your own work. Work out one answer by hand before you run the function, then compare. If they differ, find which is wrong.' },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Clean the Rent Roll',
+          kind: 'js',
+          prompt: 'Rent rolls arrive messy: rent may be text like `\'1,400\'`, blank, missing or `\'n/a\'`; a city may have stray spaces or odd capitals, or be missing.\n\nWrite `toRent(v)`: a number, or `null` when there is no usable rent (my `toPrice` is the model, but rents have commas, not dollar signs).\n\nWrite `cleanRow(row)`: give back a NEW object `{ unit, rent, city }` with the rent through `toRent`, and the city trimmed and capitalised like `\'Oakley\'`, or `\'Unknown\'` if missing or blank. Do not change `row`.',
+          starter: `function toRent(v) {
+  // null, undefined, blank text and "n/a" all mean no rent: give null
+  return v;
+}
+
+function cleanRow(row) {
+  return row;
+}
+`,
+          tests: [
+            { name: 'toRent reads \'1,400\' as 1400', run: "toRent('1,400')", expect: 1400 },
+            { name: 'toRent trims spaces', run: "toRent(' 950 ')", expect: 950 },
+            { name: 'toRent keeps a number as it is', run: 'toRent(1200)', expect: 1200 },
+            { name: 'toRent: blank text is null', run: "toRent('')", expect: null },
+            { name: 'toRent: undefined is null', run: 'toRent(undefined)', expect: null },
+            { name: 'toRent: \'n/a\' is null', run: "toRent('n/a')", expect: null },
+            { name: 'cleanRow fixes a blank rent and a spaced city', run: "cleanRow({ unit: '1B', rent: '', city: ' oakley ' })", expect: { unit: '1B', rent: null, city: 'Oakley' } },
+            { name: 'cleanRow: null city becomes Unknown', run: "cleanRow({ unit: '2B', rent: '950', city: null })", expect: { unit: '2B', rent: 950, city: 'Unknown' } },
+            { name: 'cleanRow: missing rent, shouting city', run: "cleanRow({ unit: '2A', city: 'RIVERTON' })", expect: { unit: '2A', rent: null, city: 'Riverton' } },
+            { name: 'cleanRow leaves the original row alone', run: "(() => { const r = { unit: '1A', rent: '1,400', city: ' x ' }; cleanRow(r); return r.rent; })()", expect: '1,400' },
+          ],
+          hints: [
+            'Follow `toPrice`: return `null` for undefined and null, then trim, then return `null` if the text is empty.',
+            'Take the commas out before converting: `String(v).replaceAll(\',\', \'\').trim()`. Then `Number(text)`, and `null` if it is `NaN`.',
+            'For the city: `const city = (row.city ?? \'\').trim();` then capitalise with `city.charAt(0).toUpperCase() + city.slice(1).toLowerCase()`.',
+          ],
+          solution: `function toRent(v) {
+  if (v === undefined || v === null) return null;
+  const text = String(v).replaceAll(',', '').trim();
+  if (text === '') return null;
+  const n = Number(text);
+  return Number.isNaN(n) ? null : n;
+}
+
+function cleanRow(row) {
+  const city = (row.city ?? '').trim();
+  return {
+    unit: row.unit,
+    rent: toRent(row.rent),
+    city: city === ''
+      ? 'Unknown'
+      : city.charAt(0).toUpperCase() + city.slice(1).toLowerCase(),
+  };
+}
+`,
+          after: 'That is the door every row now goes through. Everything after it can trust the shape.',
+        },
+      },
+      {
+        say: 'Now use it. Totals and averages must only count rents that exist, and say how many were missing. That is honest reporting.',
+        board: {
+          title: 'Report what you know',
+          lines: [
+            'known — rows with a usable rent',
+            'missing — rows with null',
+            'average — over the known rows only',
+            'No known rows? The average is null, not 0',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'How Complete Is the Roll?',
+          kind: 'js',
+          prompt: 'Rows are already clean: each has a `rent` that is a number or `null`.\n\nWrite `rentReport(rows)` giving `{ known, missing, average }`: how many rows have a rent, how many are `null`, and the average of the known rents rounded to a whole dollar (`Math.round`), or `null` if none are known.\n\nCareful: a rent of `0` is known.',
+          starter: `function rentReport(rows) {
+  return { known: 0, missing: 0, average: null };
+}
+`,
+          tests: [
+            { name: 'three known, one missing', run: 'rentReport([{ rent: 1400 }, { rent: null }, { rent: 950 }, { rent: 1200 }])', expect: { known: 3, missing: 1, average: 1183 } },
+            { name: 'nothing known: average is null', run: 'rentReport([{ rent: null }, { rent: null }])', expect: { known: 0, missing: 2, average: null } },
+            { name: 'no rows at all', run: 'rentReport([])', expect: { known: 0, missing: 0, average: null } },
+            { name: 'a rent of 0 still counts as known', run: 'rentReport([{ rent: 0 }, { rent: 1000 }])', expect: { known: 2, missing: 0, average: 500 } },
+          ],
+          hints: [
+            'Make a list of the known rents first: `rows.map((r) => r.rent).filter((r) => r !== null)`.',
+            '`missing` is `rows.length - known`. For the average, `reduce` the known rents to a sum, then divide.',
+            'Test `r !== null`, never `r` alone: a rent of `0` is falsy but real.',
+          ],
+          solution: `function rentReport(rows) {
+  const rents = rows.map((r) => r.rent).filter((r) => r !== null);
+  const known = rents.length;
+  const sum = rents.reduce((s, r) => s + r, 0);
+  return {
+    known,
+    missing: rows.length - known,
+    average: known === 0 ? null : Math.round(sum / known),
+  };
+}
+`,
+          after: 'Notice the 0 case. Plenty of real bugs are a falsy zero treated as nothing.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain to a coworker why a missing rent should be null and not 0, and what goes wrong in the average if you use 0.',
+          look: ['null', 'unknown', 'average', 'lower', 'zero', 'wrong'],
+          model: 'Zero is an answer: it says the unit pays nothing. Null says we do not know. If you count missing rents as 0, the average is pulled too low and every total built on it is quietly wrong. Null rows get skipped and reported.',
+        },
+      },
+    ],
+    recap: [
+      'undefined is missing, null is on purpose, and an empty string is a value: each needs its own test.',
+      '?. reads inside possibly-missing things without crashing; ?? only replaces null and undefined.',
+      'Convert text to numbers through one small function that returns null for “no usable value”. Number(\'\') is 0, so catch blanks first.',
+      'Report how many values were missing, and work one answer out by hand before you trust the code.',
+    ],
+    words: [
+      { term: 'null', means: 'A value someone put on purpose to mean “nothing here”.' },
+      { term: 'undefined', means: 'What you get when a field or variable has no value at all.' },
+      { term: '?. (optional chaining)', means: 'Reads a property, but gives undefined instead of crashing if the thing before it is missing.' },
+      { term: 'NaN', means: '“Not a number”: what a failed conversion like Number(\'n/a\') gives.' },
+      { term: 'data cleaning', means: 'Fixing blanks, typos and wrong types in data before you analyse it.' },
+    ],
+    homework: {
+      deed: 'Clean a messy list of my own data with a toX function',
+      how: '1. Pick a list from your life you could type in 8 rows: study sessions, workouts, purchases, books.\n2. Type it into a file in VS Code (or the browser console) as an array of objects, and make three rows messy on purpose: a number as text with a comma or symbol, a blank, a missing field.\n3. Write a toX(v) function like toRent that returns a number or null.\n4. Write cleanRow(row) that returns a new object and does not change the original.\n5. Print the cleaned rows with console.table(rows), and count how many values were null. Save the file.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining',
+    },
+  },
+
+  // ───────────────────────────────────────────── 7
+  {
+    id: 'cs201-7',
+    title: 'Group, Count and Rank',
+    minutes: 14,
+    goals: [
+      'Total values by key with a Map',
+      'Turn a Map into a sorted list and take the top few',
+      'Break ties on purpose, and average per group',
+    ],
+    steps: [
+      {
+        say: 'Last time we cleaned the data. Today we ask it the question every manager asks: which are the biggest, and which are the busiest?',
+        board: {
+          title: 'Group, Count and Rank',
+          lines: [
+            'Total by key: a Map',
+            'Map to a list: [...map.entries()]',
+            'Rank: sort a copy, take the top few',
+            'Break ties on purpose',
+          ],
+        },
+      },
+      { say: 'The case: the leasing manager asks, “Which two cities bring in the most rent?” You have one record per lease. Let’s walk it through, then you do one.' },
+      { say: 'You know the counting pattern from lesson three: get the count so far, or 0, and add one. Totals are the same with the rent added instead of one.' },
+      {
+        say: 'Total rent per city. A Map from city to the running total.',
+        board: {
+          title: 'Total by key',
+          code: `const totals = new Map();
+for (const l of leases) {
+  const soFar = totals.get(l.city) ?? 0;
+  totals.set(l.city, soFar + l.rent);
+}
+// Map { 'Riverton' => 3630,
+//       'Oakley' => 4000 }`,
+        },
+      },
+      { say: 'A Map keeps order of first appearance, but it has no sort method. A Map is for lookup; to rank, you need an array.' },
+      {
+        say: 'The bridge from Map to array is entries. Spread it into brackets and you have an array of [key, value] pairs. Now you can sort.',
+        board: {
+          title: 'Rank them',
+          code: `const ranked = [...totals.entries()]
+  .sort((a, b) => b[1] - a[1]);
+// [['Oakley', 4000], ['Riverton', 3630]]
+
+const top2 = ranked.slice(0, 2);
+// the two biggest`,
+        },
+      },
+      { say: 'Each pair is [city, total], so b[1] - a[1] compares totals, biggest first. Spread made a fresh array, so sorting it harms nothing.' },
+      {
+        check: {
+          ask: 'A teammate writes totals.sort((a, b) => b[1] - a[1]) directly on the Map. What happens?',
+          replies: ['It sorts the Map', 'It sorts but keeps the old order', 'An error: a Map has no sort method', 'It returns undefined quietly'],
+          right: 2,
+          why: 'Only arrays have sort. Maps do not, so JavaScript throws “totals.sort is not a function”. Spread the entries into an array first.',
+        },
+      },
+      { say: 'Now ties. When two cities share a total, which comes first? If you do not say, it depends on the order the data arrived: a bug waiting for Monday.' },
+      {
+        say: 'Break ties on purpose. Compare totals first. If they are equal the difference is 0, which is falsy, so || moves on to the name.',
+        board: {
+          title: 'Break ties',
+          code: `.sort((a, b) =>
+  b[1] - a[1] || a[0].localeCompare(b[0])
+);
+// same total? alphabetical by city
+// localeCompare gives a negative, 0
+// or positive number, like a - b`,
+        },
+      },
+      { say: 'The same compare function as in lesson one, with one extra clause. Biggest total first; for equal totals, A before B.' },
+      {
+        say: 'One more question. An average needs two numbers at once: a sum and a count. Keep both per key, in a small object.',
+        board: {
+          title: 'Average per group',
+          lines: [
+            'Map: key → { sum, count }',
+            'Each lease: add to sum, add 1 to count',
+            'At the end: sum / count, per key',
+            'Never average the averages',
+          ],
+        },
+      },
+      { say: 'Never average the averages: a city with 2 leases and a city with 20 do not count equally. Keep sums and counts, divide last.' },
+      {
+        check: {
+          ask: 'Riverton has two leases averaging 1,000. Oakley has eight averaging 1,500. What is the average of all ten?',
+          replies: ['1,250', '1,400', '1,500', '1,000'],
+          right: 1,
+          why: 'The totals are 2,000 and 12,000, so 14,000 over 10 leases is 1,400. Averaging 1,000 and 1,500 gives 1,250, which ignores how many leases each city has.',
+        },
+      },
+      { pause: 'Questions before you try it yourself? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'The Top Cities',
+          kind: 'js',
+          prompt: 'Write `topCities(leases, n)`. Each lease is `{ city, rent }`. Give back the `n` cities with the highest total rent, as an array of `[city, total]` pairs, biggest first.\n\nWhen two cities have the same total, the one that comes first alphabetically goes first. Do not change `leases`.',
+          starter: `function topCities(leases, n) {
+  const totals = new Map();
+  // add each lease's rent to its city's total
+  return [];
+}
+`,
+          tests: [
+            { name: 'two biggest cities', run: "topCities([{ city: 'Riverton', rent: 1400 }, { city: 'Oakley', rent: 2100 }, { city: 'Riverton', rent: 1250 }, { city: 'Pine', rent: 980 }], 2)", expect: [['Riverton', 2650], ['Oakley', 2100]] },
+            { name: 'n larger than the number of cities gives them all', run: "topCities([{ city: 'A', rent: 5 }, { city: 'B', rent: 7 }], 5)", expect: [['B', 7], ['A', 5]] },
+            { name: 'ties go alphabetical', run: "topCities([{ city: 'Zed', rent: 100 }, { city: 'Abe', rent: 100 }, { city: 'Mid', rent: 100 }], 3)", expect: [['Abe', 100], ['Mid', 100], ['Zed', 100]] },
+            { name: 'no leases, no cities', run: 'topCities([], 3)', expect: [] },
+            { name: 'the leases are not changed', run: "(() => { const ls = [{ city: 'B', rent: 2 }, { city: 'A', rent: 1 }]; topCities(ls, 1); return ls.map((l) => l.city); })()", expect: ['B', 'A'] },
+          ],
+          hints: [
+            'Fill the Map like the board: `totals.set(l.city, (totals.get(l.city) ?? 0) + l.rent)`.',
+            'Then `[...totals.entries()]`, sort it with `b[1] - a[1] || a[0].localeCompare(b[0])`, and `slice(0, n)`.',
+            'Return the sliced array. `slice` with an `n` bigger than the length just gives everything.',
+          ],
+          solution: `function topCities(leases, n) {
+  const totals = new Map();
+  for (const l of leases) {
+    totals.set(l.city, (totals.get(l.city) ?? 0) + l.rent);
+  }
+  return [...totals.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, n);
+}
+`,
+          after: 'Total, spread, sort a copy, slice. That four-step shape answers a whole family of “top N” questions.',
+        },
+      },
+      {
+        code: {
+          title: 'Average Rent per City',
+          kind: 'js',
+          prompt: 'Now an average. Write `averageByCity(leases)`: a plain object from each city to its average rent, rounded to a whole dollar with `Math.round`.\n\nKeep a sum and a count per city, and divide at the end. Do not average averages.',
+          starter: `function averageByCity(leases) {
+  const stats = new Map();
+  // per city: { sum, count }
+  const result = {};
+  return result;
+}
+`,
+          tests: [
+            { name: 'two cities', run: "averageByCity([{ city: 'Riverton', rent: 1000 }, { city: 'Oakley', rent: 1500 }, { city: 'Riverton', rent: 1100 }])", expect: { Riverton: 1050, Oakley: 1500 } },
+            { name: 'rounded to a whole dollar', run: "averageByCity([{ city: 'A', rent: 1000 }, { city: 'A', rent: 1000 }, { city: 'A', rent: 1001 }])", expect: { A: 1000 } },
+            { name: 'uneven group sizes are weighted properly', run: "averageByCity([{ city: 'R', rent: 1000 }, { city: 'R', rent: 1000 }, { city: 'O', rent: 1500 }]).R", expect: 1000 },
+            { name: 'no leases, no keys', run: 'averageByCity([])', expect: {} },
+          ],
+          hints: [
+            'Per lease: `const s = stats.get(l.city) ?? { sum: 0, count: 0 };` then add `l.rent` to `sum` and `1` to `count`, and `set` it back.',
+            'Afterwards loop `for (const [city, s] of stats)` and set `result[city]`.',
+            '`result[city] = Math.round(s.sum / s.count);`',
+          ],
+          solution: `function averageByCity(leases) {
+  const stats = new Map();
+  for (const l of leases) {
+    const s = stats.get(l.city) ?? { sum: 0, count: 0 };
+    s.sum += l.rent;
+    s.count += 1;
+    stats.set(l.city, s);
+  }
+  const result = {};
+  for (const [city, s] of stats) {
+    result[city] = Math.round(s.sum / s.count);
+  }
+  return result;
+}
+`,
+          after: 'Sum and count together, divide last. That is how every spreadsheet pivot table works under the hood.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the four steps for any “top N by total” question, in your own words.',
+          example: 'Total by key in a Map. Spread entries into an array. Sort with a tie-break. Slice the first N.',
+        },
+      },
+    ],
+    recap: [
+      'Total by key: get the running total or 0, add, and set it back into a Map.',
+      'A Map cannot sort. Spread its entries into an array, sort that, then slice the top few.',
+      'Break ties on purpose, such as b[1] - a[1] || a[0].localeCompare(b[0]), so the answer never depends on input order.',
+      'An average needs a sum and a count per key; divide at the end and never average averages.',
+    ],
+    words: [
+      { term: 'entries', means: 'The [key, value] pairs of a Map or object, as an array you can sort.' },
+      { term: 'tie-break', means: 'A second rule that decides order when the first rule says two items are equal.' },
+      { term: 'localeCompare', means: 'A string method that returns a negative, zero or positive number for sorting text.' },
+      { term: 'top N', means: 'The first N items after sorting from biggest to smallest.' },
+    ],
+    homework: {
+      deed: 'Find the top 3 categories in 15 real rows I track by hand',
+      how: '1. Write down 15 real rows from your own life with a category and a number each: a week of purchases, workout minutes, study hours.\n2. Type them into a file as an array of objects.\n3. Write topCategories(rows, n) with a Map, spread entries, a sort with a tie-break, and slice.\n4. Run it with n = 3 and print the result with console.table.\n5. Say in a comment one thing the ranking tells you that you did not already know.',
+    },
+  },
+
+  // ───────────────────────────────────────────── 8
+  {
+    id: 'cs201-8',
+    title: 'Set Operations: Who Is In, Who Is Out',
+    minutes: 13,
+    goals: [
+      'Find what is in one list but not another with a Set',
+      'Compute the overlap and the union of two lists',
+      'Normalise values first, and avoid putting objects in a Set',
+    ],
+    steps: [
+      {
+        say: 'Today the question is about two lists at once. Who is on this one but not that one? Who is on both? Sets were made for this.',
+        board: {
+          title: 'Set Operations',
+          lines: [
+            'Difference: in A but not in B',
+            'Intersection: in both',
+            'Union: in either',
+            'Clean the values first',
+          ],
+        },
+      },
+      { say: 'The case: it is the fifth of the month. You have a list of every tenant’s email and a list of the emails that paid. Who still owes?' },
+      {
+        say: 'The three operations, drawn as lists. These come up constantly: who attended, who signed up, who is on both mailing lists.',
+        board: {
+          title: 'A = [a, b, c]   B = [b, c, d]',
+          lines: [
+            'In A but not B (difference): a',
+            'In both (intersection): b, c',
+            'In either (union): a, b, c, d',
+            'In exactly one (symmetric difference): a, d',
+          ],
+        },
+      },
+      { say: 'These sound like set theory from math class, and they are. A Set is the data structure that makes them one line each.' },
+      { say: 'You can do these with arrays and includes, but includes scans the whole list every time. A Set answers has in one step, even for huge lists.' },
+      {
+        say: 'Put one list in a Set, then filter the other. This works in every browser.',
+        board: {
+          title: 'The filter-and-has pattern',
+          code: `const paid = new Set(['b@x.com', 'c@x.com']);
+
+const owing = all.filter((e) => !paid.has(e));
+const both = all.filter((e) => paid.has(e));
+
+const joined = [...all, ...paid];
+const everyone = [...new Set(joined)];
+// a Set removes the repeats`,
+        },
+      },
+      { say: 'Very recent browsers also have built-in methods like set.difference(). They are handy, but older ones lack them, so filter and has is the safe choice.' },
+      {
+        check: {
+          ask: 'With paid as a Set, what does all.filter((e) => !paid.has(e)) give you?',
+          replies: ['The emails in both lists', 'The emails in all that are not in paid', 'The emails in paid that are not in all', 'All the emails, unchanged'],
+          right: 1,
+          why: 'The ! flips has, so only emails NOT in paid pass the filter. That is the difference: the people who still owe.',
+        },
+      },
+      { say: 'Now the first trap. Sets compare exactly. \'Ava@x.com\' and \'ava@x.com \' are two different values, so Ava looks unpaid when she paid.' },
+      {
+        say: 'Clean first, compare second. A tiny normalise function, used on both lists, fixes it.',
+        board: {
+          title: 'Normalise first',
+          code: `const norm = (e) => e.trim().toLowerCase();
+
+const paid = new Set(paidRaw.map(norm));
+const owing = allRaw
+  .map(norm)
+  .filter((e) => !paid.has(e));`,
+        },
+      },
+      { say: 'Same lesson as lesson six: clean once, at the door. Here the door is the function you map over both lists before the Set sees them.' },
+      {
+        say: 'The second trap is objects. A Set tells objects apart by identity, not by what is inside them.',
+        board: {
+          title: 'Objects in a Set',
+          code: `const s = new Set();
+s.add({ id: 1 });
+s.add({ id: 1 });
+console.log(s.size);   // 2  — two objects
+
+// put the id in the Set, not the object
+const ids = new Set(people.map((p) => p.id));`,
+        },
+      },
+      { say: 'Two objects that look the same are still two objects, so a Set of objects removes no duplicates. Put a simple value, like an id or email, in the Set.' },
+      {
+        check: {
+          ask: 'You have two lists of tenant objects, loaded separately. You put each into a Set and look for overlap. What goes wrong?',
+          replies: ['Nothing; Sets compare contents', 'Nothing matches, because the objects are different even with equal contents', 'Sets refuse objects', 'It matches every object'],
+          right: 1,
+          why: 'Sets compare objects by identity. Objects loaded separately are never the same object, so nothing overlaps. Use ids or emails instead.',
+        },
+      },
+      { pause: 'Questions before the exercises? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Who Still Owes?',
+          kind: 'js',
+          prompt: 'Write `notPaid(allEmails, paidEmails)`. Both lists are raw and messy: extra spaces and mixed capitals.\n\nGive back the emails from `allEmails` that are NOT in `paidEmails`, cleaned (trimmed, lower case), in the order they first appear, with no repeats.',
+          starter: `const norm = (e) => e.trim().toLowerCase();
+
+function notPaid(allEmails, paidEmails) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'finds who has not paid', run: "notPaid(['ava@x.com', 'ben@x.com', 'cy@x.com'], ['ben@x.com'])", expect: ['ava@x.com', 'cy@x.com'] },
+            { name: 'ignores case and spaces when matching', run: "notPaid(['Ava@x.com ', 'Ben@x.com'], [' ava@X.com'])", expect: ['ben@x.com'] },
+            { name: 'a repeated email is listed once', run: "notPaid(['a@x.com', 'A@x.com', 'b@x.com'], [])", expect: ['a@x.com', 'b@x.com'] },
+            { name: 'everyone paid: empty', run: "notPaid(['a@x.com'], ['a@x.com', 'z@x.com'])", expect: [] },
+            { name: 'it uses a Set', uses: 'new Set' },
+          ],
+          hints: [
+            'Clean both lists with `norm`: `allEmails.map(norm)` and `paidEmails.map(norm)`.',
+            'Make `const paid = new Set(...)` from the cleaned paid list, then `filter` the cleaned list for `!paid.has(e)`.',
+            'To drop repeats, wrap the result: `[...new Set(result)]` keeps the first of each.',
+          ],
+          solution: `const norm = (e) => e.trim().toLowerCase();
+
+function notPaid(allEmails, paidEmails) {
+  const paid = new Set(paidEmails.map(norm));
+  const owing = allEmails.map(norm).filter((e) => !paid.has(e));
+  return [...new Set(owing)];
+}
+`,
+          after: 'Normalise, set, filter, dedupe. That is a real reconciliation, and people do it in spreadsheets by hand every month.',
+        },
+      },
+      {
+        code: {
+          title: 'Compare Two Lists',
+          kind: 'js',
+          prompt: 'Write `compareLists(a, b)` for two lists of simple values (no cleaning needed). Give back `{ both, onlyA, onlyB }`: the values in both, only in `a`, and only in `b`.\n\nEach list is sorted alphabetically, with no repeats.',
+          starter: `function compareLists(a, b) {
+  return { both: [], onlyA: [], onlyB: [] };
+}
+`,
+          tests: [
+            { name: 'the three groups', run: "compareLists(['a', 'b', 'c'], ['b', 'c', 'd'])", expect: { both: ['b', 'c'], onlyA: ['a'], onlyB: ['d'] } },
+            { name: 'repeats and order are tidied', run: "compareLists(['z', 'a', 'a'], ['a', 'q'])", expect: { both: ['a'], onlyA: ['z'], onlyB: ['q'] } },
+            { name: 'an empty list', run: "compareLists([], ['x'])", expect: { both: [], onlyA: [], onlyB: ['x'] } },
+            { name: 'the inputs are not changed', run: "(() => { const a = ['b', 'a']; compareLists(a, ['a']); return a; })()", expect: ['b', 'a'] },
+          ],
+          hints: [
+            'Make a Set of each: `const sa = new Set(a)` and `const sb = new Set(b)`.',
+            'Loop over each Set (that also removes repeats) and use `.has` on the other.',
+            '`[...sa].filter((x) => sb.has(x)).sort()`. Do the same with `!sb.has(x)` for onlyA, and swap for onlyB.',
+          ],
+          solution: `function compareLists(a, b) {
+  const sa = new Set(a);
+  const sb = new Set(b);
+  return {
+    both: [...sa].filter((x) => sb.has(x)).sort(),
+    onlyA: [...sa].filter((x) => !sb.has(x)).sort(),
+    onlyB: [...sb].filter((x) => !sa.has(x)).sort(),
+  };
+}
+`,
+          after: 'Three filters off two Sets. You will write this shape again and again.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Name two real pairs of lists from your life where “who is on one but not the other” would be useful.',
+          example: 'Friends I invited vs friends who replied. Books I own vs books I have read.',
+        },
+      },
+    ],
+    recap: [
+      'Put one list in a Set, then filter the other with has or !has to get overlap or difference.',
+      'A Set removes repeats, so [...new Set(list)] is the one-line way to de-duplicate.',
+      'Sets compare exactly, so trim and lower-case values with one function before they go in.',
+      'Do not put objects in a Set to compare them: put an id or an email instead.',
+    ],
+    words: [
+      { term: 'difference', means: 'The items in one list that are not in another.' },
+      { term: 'intersection', means: 'The items that are in both lists.' },
+      { term: 'union', means: 'Every item that is in either list, counted once.' },
+      { term: 'normalise', means: 'Rewriting values into one standard form, like trimmed lower case, so equal things look equal.' },
+      { term: 'reconcile', means: 'Compare two records of the same thing and find where they disagree.' },
+    ],
+    homework: {
+      deed: 'Reconcile two real lists from my life with Sets',
+      how: '1. Choose two lists of 8–12 items from your life, such as friends invited vs friends who replied, or movies you want to see vs movies you have seen.\n2. Type each one into a file as an array, and make some entries messy: capital letters, extra spaces, a repeat.\n3. Write norm(), then notReplied(a, b) with a Set, and print the result.\n4. Also print the values in both lists and the union.\n5. Add a comment saying what you would do next with the answer.',
+    },
+  },
+
+  // ───────────────────────────────────────────── 9
+  {
+    id: 'cs201-9',
+    title: 'Undo, Redo and Waiting Lines',
+    minutes: 14,
+    goals: [
+      'Build undo and redo from two stacks',
+      'Follow a queue by hand through arrivals and service',
+      'Choose a stack or a queue for a real problem',
+    ],
+    steps: [
+      {
+        say: 'Stacks and queues looked small in lesson four. Today you see where they live in real software: undo buttons and waiting lines.',
+        board: {
+          title: 'Undo, Redo and Waiting Lines',
+          lines: [
+            'Undo and the back button: stacks',
+            'Redo needs a second stack',
+            'Help desks and print jobs: queues',
+            'Trace one by hand before you code it',
+          ],
+        },
+      },
+      { say: 'The case: a teammate is building a small lease editor, and the manager wants an undo button. You will build the engine behind it.' },
+      { say: 'Undo is a stack because you always undo the most recent change first. Last in, first out. You met that rule in lesson four.' },
+      {
+        say: 'Keep every earlier version of the text on a stack. Each edit pushes the old text. Undo pops the latest one back.',
+        board: {
+          title: 'Undo with one stack',
+          lines: [
+            'text is "", undo stack is []',
+            'type "Hi"  → push "", text "Hi"',
+            'type " there" → push "Hi", text "Hi there"',
+            'undo → pop "Hi", text is "Hi"',
+          ],
+        },
+      },
+      { say: 'But if you undo, you may change your mind. Redo needs somewhere to keep what undo threw away. That is a second stack.' },
+      {
+        say: 'Undo moves the current text onto the redo stack, and takes the last one off the undo stack. Redo does the opposite.',
+        board: {
+          title: 'Two stacks',
+          code: `undo() {
+  if (this.past.length === 0) return;
+  this.future.push(this.text);
+  this.text = this.past.pop();
+}
+// redo() does the mirror image:
+// push text to past, pop from future`,
+        },
+      },
+      {
+        check: {
+          ask: 'You type A, then B, then undo twice, then type C. What can you redo?',
+          replies: ['B', 'A and B', 'Nothing; typing C cleared the redo stack', 'C'],
+          right: 2,
+          why: 'Every editor follows this rule: a new edit wipes the redo stack, because those future versions no longer follow from where you are.',
+        },
+      },
+      { say: 'Redo is the half beginners forget, and it is where the second stack earns its keep.' },
+      { say: 'That rule is the part beginners miss. Type, then clear the future stack: this.future = []. Without it redo would bring back text that makes no sense.' },
+      { say: 'Now the other shape: a queue. Customers waiting at a help desk: the first to arrive is the first served. First in, first out.' },
+      {
+        say: 'Trace a queue by hand. Arrivals join the back. Serving takes from the front.',
+        board: {
+          title: 'A queue, traced',
+          lines: [
+            'Start: [ ]',
+            'A arrives → [A]     B arrives → [A, B]',
+            'serve → A leaves → [B]',
+            'C arrives → [B, C]     serve → B leaves → [C]',
+          ],
+        },
+      },
+      { say: 'In JavaScript, push joins the back and shift serves the front. On a very large array shift can be slow, so big systems track a front position.' },
+      {
+        check: {
+          ask: 'Which structure fits a browser’s Back button?',
+          replies: ['A queue', 'A stack', 'A Set', 'A Map'],
+          right: 1,
+          why: 'Back goes to the page you visited most recently, so the latest page must come off first: a stack.',
+        },
+      },
+      { say: 'One honest limit: a queue serves strictly by arrival. If urgent jobs must jump ahead you need a priority queue. That is CS 301.' },
+      { pause: 'Questions before you build it? Ask me anything — hold V to talk, or type it.' },
+      {
+        solve: {
+          title: 'Who is served third?',
+          prompt: 'A help desk starts empty. In order: A arrives, B arrives, C arrives, serve one, D arrives, serve one, E arrives, serve one. Which person is served third? (a letter)',
+          answer: 'C',
+          hints: [
+            'Write the line out after each event. The first serve takes whoever is at the front.',
+            'After the first serve, A has gone and the line is B, C. D joins: B, C, D. The second serve takes B.',
+            'The line is now C, D. E joins at the back. The third serve takes the front of the line.',
+          ],
+          solution: 'Line after each step: A,B,C → serve A → B,C → D joins: B,C,D → serve B → C,D → E joins: C,D,E → serve C. Third served: C.',
+          after: 'Hand-tracing is how you test a queue before you code it, and how you debug one after.',
+        },
+      },
+      {
+        code: {
+          title: 'Build the Editor Engine',
+          kind: 'js',
+          prompt: 'Build a class `Editor` with a `text` field starting as `\'\'`, and two arrays `past` and `future`.\n\n`type(s)` — push the current text onto `past`, clear `future`, then add `s` to the end of `text`.\n`undo()` — if `past` has something, push the current text onto `future` and make `text` the last item popped from `past`.\n`redo()` — the mirror image. Both do nothing when there is nothing to go back to.',
+          starter: `class Editor {
+  constructor() {
+    this.text = '';
+    this.past = [];
+    this.future = [];
+  }
+
+  type(s) {
+  }
+
+  undo() {
+  }
+
+  redo() {
+  }
+}
+`,
+          tests: [
+            { name: 'typing builds the text', run: "(() => { const e = new Editor(); e.type('Hi'); e.type(' there'); return e.text; })()", expect: 'Hi there' },
+            { name: 'undo takes back the last edit', run: "(() => { const e = new Editor(); e.type('Hi'); e.type(' there'); e.undo(); return e.text; })()", expect: 'Hi' },
+            { name: 'undo twice goes back to empty', run: "(() => { const e = new Editor(); e.type('Hi'); e.type(' there'); e.undo(); e.undo(); return e.text; })()", expect: '' },
+            { name: 'undo with nothing to undo changes nothing', run: "(() => { const e = new Editor(); e.undo(); e.type('a'); e.undo(); e.undo(); return e.text; })()", expect: '' },
+            { name: 'redo brings it back', run: "(() => { const e = new Editor(); e.type('Hi'); e.type(' there'); e.undo(); e.redo(); return e.text; })()", expect: 'Hi there' },
+            { name: 'redo with nothing to redo changes nothing', run: "(() => { const e = new Editor(); e.type('Hi'); e.redo(); return e.text; })()", expect: 'Hi' },
+            { name: 'a new edit clears redo', run: "(() => { const e = new Editor(); e.type('A'); e.type('B'); e.undo(); e.type('C'); e.redo(); return e.text; })()", expect: 'AC' },
+          ],
+          hints: [
+            '`type(s)`: `this.past.push(this.text); this.future = []; this.text = this.text + s;`',
+            '`undo()`: `if (this.past.length === 0) return;` then `this.future.push(this.text);` then `this.text = this.past.pop();`',
+            '`redo()` is `undo` with the two arrays swapped: guard on `this.future`, push the text onto `this.past`, pop from `this.future`.',
+          ],
+          solution: `class Editor {
+  constructor() {
+    this.text = '';
+    this.past = [];
+    this.future = [];
+  }
+
+  type(s) {
+    this.past.push(this.text);
+    this.future = [];
+    this.text = this.text + s;
+  }
+
+  undo() {
+    if (this.past.length === 0) return;
+    this.future.push(this.text);
+    this.text = this.past.pop();
+  }
+
+  redo() {
+    if (this.future.length === 0) return;
+    this.past.push(this.text);
+    this.text = this.future.pop();
+  }
+}
+`,
+          after: 'That is the core of every undo button you have ever used. Two stacks and one rule.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain in your own words why undo uses a stack and a help desk uses a queue.',
+          look: ['stack', 'queue', 'recent', 'first', 'last', 'order'],
+          model: 'Undo must reverse the most recent change first, so the last item in is the first out: a stack. A help desk must serve people in the order they arrived, so the first in is the first out: a queue.',
+        },
+      },
+    ],
+    recap: [
+      'Undo is a stack: every edit pushes the old state, and undo pops the latest one back.',
+      'Redo needs a second stack for what undo removed, and any new edit must clear it.',
+      'A queue serves strictly in arrival order: push to join, shift to serve. Trace one by hand to test it.',
+      'Pick by the order you need: most recent first is a stack, first come first served is a queue.',
+    ],
+    words: [
+      { term: 'history', means: 'The list of earlier states a program keeps so you can go back.' },
+      { term: 'LIFO', means: 'Last in, first out: how a stack hands items back.' },
+      { term: 'FIFO', means: 'First in, first out: how a queue hands items back.' },
+      { term: 'priority queue', means: 'A queue where urgent items can jump ahead; it is a different structure.' },
+      { term: 'trace', means: 'Following a program by hand, one step at a time, writing down what changes.' },
+    ],
+    homework: {
+      deed: 'Hand-trace a queue and a stack for a real situation, then code it',
+      how: '1. Pick one real situation: your browser tabs closing, a to-do list you work through in order, a line at a coffee shop.\n2. On paper, decide whether it is a stack or a queue and say why in one sentence.\n3. Write out 6 events (join, serve, undo) and the state of the list after each.\n4. In a file, code the structure with push and pop or shift, and run your 6 events.\n5. Check the final state matches your paper trace. If not, find which one was wrong.',
+    },
+  },
+  // ───────────────────────────────────────────── 10
+  {
+    id: 'cs201-10',
+    title: 'From Spreadsheet to Records: Reading a CSV',
+    minutes: 14,
+    goals: [
+      'Turn the text of a CSV export into an array of records',
+      'Find the rows that do not fit before they corrupt a report',
+      'Handle a client’s file safely and report back clearly',
+    ],
+    steps: [
+      {
+        say: 'Welcome to On the Job. From here, each lesson is a case like the ones you would get at work. This one begins with an email and an attachment.',
+        board: {
+          title: 'Reading a CSV',
+          lines: [
+            'Unit 3 · On the Job',
+            'CSV: a spreadsheet saved as plain text',
+            'Header row, then one record per line',
+            'Check every line before you trust it',
+          ],
+        },
+      },
+      { say: 'Dana from the leasing office writes: “Attached is this month’s rent roll, exported from our property system. Can you total it by city?”' },
+      { say: 'The attachment is rent-roll.csv. CSV means comma-separated values: a spreadsheet saved as plain text. Excel and Google Sheets both export it.' },
+      {
+        say: 'In Excel it is Save As, then CSV. In Google Sheets it is File, Download, CSV. Open it in a text editor and this is what you see.',
+        board: {
+          title: 'rent-roll.csv, as text',
+          code: `unit,tenant,rent,city
+1A,Blue Fin Cafe,1400,Pine
+1B,Northside Dental,1250,Oakley
+2A,Corner Books,980,Pine`,
+        },
+      },
+      { say: 'The first line is the header: the names of the columns. Every line after it is one record, and commas separate its cells.' },
+      {
+        say: 'To read it in JavaScript: split the text into lines, split each line at the commas, then pair each cell with its header.',
+        board: {
+          title: 'Text to records',
+          code: `const lines = text.split(/\\r?\\n/);
+const headers = lines[0].split(',');
+const row = {};
+const cells = lines[1].split(',');
+headers.forEach((h, i) => {
+  row[h] = cells[i];
+});
+// { unit: '1A', tenant: 'Blue Fin Cafe', ... }`,
+        },
+      },
+      { say: 'The /\\r?\\n/ matters. Windows ends each line with two characters, \\r and \\n. Splitting on \\n alone leaves a stray \\r on every last cell.' },
+      { say: 'Everything you read from a file is text. The rent is \'1400\', not 1400. Convert it after you read it, the same way you did in lesson six.' },
+      {
+        check: {
+          ask: 'You split a Windows CSV with text.split(\'\\n\'). What is likely wrong with the last cell of each line?',
+          replies: ['Nothing', 'It has an invisible \\r on the end', 'It is missing', 'It is a number'],
+          right: 1,
+          why: 'Windows line endings are \\r\\n. Splitting on \\n alone leaves the \\r on the end of each line, so a value like \'Pine\' becomes \'Pine\\r\'.',
+        },
+      },
+      {
+        say: 'Now the trap that bites every beginner. What if a business is named Blue Fin Cafe, LLC? The export puts quotes around it.',
+        board: {
+          title: 'A comma inside a cell',
+          code: `unit,tenant,rent
+1A,"Blue Fin Cafe, LLC",1400
+
+// line.split(',') gives FOUR cells:
+// 1A | "Blue Fin Cafe | LLC" | 1400`,
+        },
+      },
+      { say: 'Splitting on commas cannot tell a separator from a comma inside quotes. For files like that, real projects use a CSV library, such as Papa Parse.' },
+      { say: 'But you can still protect yourself. If a line has a different number of cells than the header, something is off. Find those lines and report them.' },
+      {
+        check: {
+          ask: 'The header has 4 columns. A line splits into 5 cells. What is the most likely cause?',
+          replies: ['The file is empty', 'A quoted cell contains a comma', 'The rent is too big', 'The header is wrong'],
+          right: 1,
+          why: 'A cell like "Blue Fin Cafe, LLC" holds a comma, so a plain split makes an extra cell. That is the signal to use a real CSV parser.',
+        },
+      },
+      { say: 'Two professional habits. Never edit the original export: work on a copy. And the rent roll holds real people’s names, so share the least you can.' },
+      { say: 'Spreadsheets add more surprises. Excel can drop leading zeros, so ZIP code 02134 becomes 2134, and some countries use semicolons instead of commas.' },
+      { pause: 'Questions before you build the reader? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Read the Rent Roll',
+          kind: 'js',
+          prompt: 'Write `parseCsv(text)`. The first line is the header. Give back an array of objects, one per record, with every value as trimmed text.\n\nHandle Windows line endings, skip blank lines, and give `\'\'` for a cell a short line leaves out. A header with no records gives `[]`.',
+          starter: `function parseCsv(text) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'a simple file', run: "parseCsv('unit,rent,city\\n1A,1400,Pine\\n1B,950,Oakley')", expect: [{ unit: '1A', rent: '1400', city: 'Pine' }, { unit: '1B', rent: '950', city: 'Oakley' }] },
+            { name: 'Windows line endings, spaces and blank lines', run: "parseCsv('unit, rent\\r\\n1A , 1400\\r\\n\\r\\n1B,950\\r\\n')", expect: [{ unit: '1A', rent: '1400' }, { unit: '1B', rent: '950' }] },
+            { name: 'a short line gets empty cells', run: "parseCsv('a,b,c\\n1,2')", expect: [{ a: '1', b: '2', c: '' }] },
+            { name: 'a header and no records', run: "parseCsv('a,b')", expect: [] },
+            { name: 'empty text', run: "parseCsv('')", expect: [] },
+          ],
+          hints: [
+            'Split on `/\\r?\\n/`, then `filter` out lines where `line.trim() === \'\'`.',
+            'Headers: `lines[0].split(\',\').map((h) => h.trim())`. Then for each later line, split and trim the cells the same way.',
+            'Build each record with `headers.forEach((h, i) => { row[h] = cells[i] ?? \'\'; })`. Return `[]` early if there are no lines.',
+          ],
+          solution: `function parseCsv(text) {
+  const lines = text.split(/\\r?\\n/).filter((l) => l.trim() !== '');
+  if (lines.length === 0) return [];
+  const headers = lines[0].split(',').map((h) => h.trim());
+  return lines.slice(1).map((line) => {
+    const cells = line.split(',').map((c) => c.trim());
+    const row = {};
+    headers.forEach((h, i) => {
+      row[h] = cells[i] ?? '';
+    });
+    return row;
+  });
+}
+`,
+          after: 'That reads most simple exports. Everything is still text, so the cleaning from lesson six comes next.',
+        },
+      },
+      {
+        code: {
+          title: 'Find the Bad Lines',
+          kind: 'js',
+          prompt: 'Write `badLines(text)`: the line numbers, counting from 1 as a text editor does, whose number of cells is different from the header’s. Blank lines are skipped, but they still count in the numbering.\n\nA cell is whatever sits between commas, so a quoted comma makes an extra one.',
+          starter: `function badLines(text) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'a short line and a long line', run: "badLines('a,b\\n1,2\\n3\\n4,5,6\\n\\n7,8')", expect: [3, 4] },
+            { name: 'a quoted comma is caught', run: "badLines('name,rent\\n\"Fin, LLC\",1400')", expect: [2] },
+            { name: 'a clean file has none', run: "badLines('a,b\\n1,2\\n3,4')", expect: [] },
+            { name: 'Windows line endings are fine', run: "badLines('a,b\\r\\n1,2\\r\\n3\\r\\n')", expect: [3] },
+          ],
+          hints: [
+            'The header decides the width: `text.split(/\\r?\\n/)[0].split(\',\').length`.',
+            'Use `forEach((line, i) => …)` over the split lines. The line number is `i + 1`.',
+            'Skip the blank ones with `if (line.trim() === \'\') return;`, and push `i + 1` when `line.split(\',\').length !== width`.',
+          ],
+          solution: `function badLines(text) {
+  const lines = text.split(/\\r?\\n/);
+  const width = lines[0].split(',').length;
+  const bad = [];
+  lines.forEach((line, i) => {
+    if (line.trim() === '') return;
+    if (line.split(',').length !== width) bad.push(i + 1);
+  });
+  return bad;
+}
+`,
+          after: 'This is the reply Dana needs: not “it broke”, but “lines 3 and 4 do not fit”.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the short reply to Dana: what you loaded, what was wrong, and what you need from her.',
+          example: 'Dana, I loaded 41 records from rent-roll.csv. Lines 12 and 30 have an extra comma inside a tenant name. Can you re-export with a different delimiter, or confirm the correct rent for those two?',
+        },
+      },
+    ],
+    recap: [
+      'A CSV is text: split into lines, split lines into cells, and pair each cell with its header.',
+      'Split lines on /\\r?\\n/, trim cells, and remember every value arrives as text until you convert it.',
+      'A line with the wrong number of cells is a warning, often a quoted comma; real projects use a CSV library.',
+      'Work on a copy, share only what is needed, and report problems by line number.',
+    ],
+    words: [
+      { term: 'CSV', means: 'Comma-separated values: a spreadsheet saved as plain text, one record per line.' },
+      { term: 'header row', means: 'The first line of a CSV, naming each column.' },
+      { term: 'delimiter', means: 'The character that separates cells, usually a comma.' },
+      { term: 'parse', means: 'Read text and turn it into structured data a program can use.' },
+      { term: 'export', means: 'Saving data out of one program in a file another can read.' },
+    ],
+    homework: {
+      deed: 'Export a real CSV from my own sheet and load it in JavaScript',
+      how: '1. Make or open a small spreadsheet of your own, 6 or more rows, such as a budget, a workout log or a class schedule.\n2. Export it: in Google Sheets File, Download, Comma-separated values; in Excel Save As, CSV.\n3. Open the .csv in a text editor and look at it. Add one line on purpose with a comma inside a quoted cell.\n4. Paste the text into a JavaScript template string in the browser console or a file, and run your parseCsv and badLines on it.\n5. Write two sentences: how many records loaded, and which lines did not fit.',
+      link: 'https://www.rfc-editor.org/rfc/rfc4180',
+    },
+  },
+
+  // ───────────────────────────────────────────── 11
+  {
+    id: 'cs201-11',
+    title: 'JSON From an API',
+    minutes: 14,
+    goals: [
+      'Read and write JSON, and catch bad JSON without crashing',
+      'Flatten nested API data with flatMap and safe reads',
+      'Know what JSON cannot hold, including Maps and Sets',
+    ],
+    steps: [
+      {
+        say: 'CSV is how spreadsheets travel. JSON is how programs talk to each other. Almost every web service you will ever call sends it.',
+        board: {
+          title: 'JSON From an API',
+          lines: [
+            'JSON: text that looks like objects and arrays',
+            'JSON.parse: text to data',
+            'JSON.stringify: data to text',
+            'Not everything survives the trip',
+          ],
+        },
+      },
+      { say: 'The case: a teammate runs a small listings service. Your dashboard needs the rent of every unit, with its owner. Here is what the service sends back.' },
+      {
+        say: 'A typical API reply: a status, then a data object, with lists nested inside lists. Real responses are rarely flat.',
+        board: {
+          title: 'An API response',
+          code: `{
+  "status": "ok",
+  "data": { "listings": [
+    { "owner": { "name": "Ava Cole" },
+      "units": [
+        { "unit": "1A", "rent": 1400 },
+        { "unit": "1B", "rent": 1250 } ] }
+  ] }
+}`,
+        },
+      },
+      { say: 'Arrives as one long piece of text. JSON.parse(text) turns it into real objects and arrays you can walk through with everything from lesson two.' },
+      {
+        say: 'JSON looks like JavaScript but is stricter. These rules cause most “why won’t it parse” moments.',
+        board: {
+          title: 'JSON rules',
+          lines: [
+            'Keys and text use double quotes only',
+            'No trailing commas, no comments',
+            'Values: text, number, true, false, null, array, object',
+            'No undefined, no functions, no dates',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which of these is valid JSON?',
+          replies: ['{ \'a\': 1 }', '{ "a": 1, }', '{ "a": 1 }', '{ a: 1 }'],
+          right: 2,
+          why: 'Only the third has double-quoted keys and no trailing comma. Single quotes, a trailing comma, or a bare key all make JSON.parse throw.',
+        },
+      },
+      { say: 'When text is bad, JSON.parse throws an error and your whole program stops. Services go down and send an error page instead. Wrap it in try and catch.' },
+      {
+        say: 'try runs risky code. If it throws, catch takes over, and the program carries on with a plan B.',
+        board: {
+          title: 'Parse without crashing',
+          code: `function safeParse(text) {
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch (err) {
+    return { ok: false, error: 'Bad JSON' };
+  }
+}`,
+        },
+      },
+      { say: 'Now going the other way: JSON.stringify(data) turns data into text to save or send. Add null, 2 and it is indented, which is how you read it yourself.' },
+      { say: 'Here is where the data structures from this class bite. A Map and a Set do not survive stringify. Both become an empty object, with no warning at all.' },
+      {
+        check: {
+          ask: 'You call JSON.stringify(new Map([[\'a\', 1]])). What do you get?',
+          replies: ['"{\\"a\\":1}"', '"[[\\"a\\",1]]"', '"{}"', 'An error'],
+          right: 2,
+          why: 'A Map has no ordinary properties, so stringify writes an empty object. Convert first: JSON.stringify([...map.entries()]) or Object.fromEntries(map).',
+        },
+      },
+      { say: 'Also: undefined values are dropped, and a Date becomes a text string. When you parse it back it is just text. Convert it again if you need a Date.' },
+      {
+        say: 'Back to the listings. The data is a list of owners, each with a list of units. We want one flat list of units. flatMap does it.',
+        board: {
+          title: 'flatMap: map, then flatten one level',
+          code: `const nested = [[1, 2], [3]];
+nested.flatMap((x) => x);
+// [1, 2, 3]
+
+listings.flatMap((l) =>
+  l.units.map((u) => ({
+    owner: l.owner.name, ...u }))
+);`,
+        },
+      },
+      { say: 'Real APIs are inconsistent: an owner may have no units, or a listing no owner. Use ?. and ?? from lesson six so one bad record cannot sink the page.' },
+      { say: 'Two rules for real services. Keep any API key out of code you share, and read the service’s terms and rate limits before you call it.' },
+      { pause: 'Questions before the exercises? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Parse Safely',
+          kind: 'js',
+          prompt: 'Write `safeParse(text)`. If `text` is valid JSON give back `{ ok: true, data }` with the parsed value. If it is not, give back `{ ok: false, error: \'Bad JSON\' }`. It must never throw.',
+          starter: `function safeParse(text) {
+  return JSON.parse(text);
+}
+`,
+          tests: [
+            { name: 'valid JSON', run: "safeParse('{\"a\": 1}')", expect: { ok: true, data: { a: 1 } } },
+            { name: 'valid JSON list', run: "safeParse('[1, 2]')", expect: { ok: true, data: [1, 2] } },
+            { name: 'single quotes are bad', run: "safeParse(\"{'a': 1}\")", expect: { ok: false, error: 'Bad JSON' } },
+            { name: 'empty text is bad', run: "safeParse('')", expect: { ok: false, error: 'Bad JSON' } },
+            { name: 'an HTML error page is bad', run: "safeParse('<html>502</html>')", expect: { ok: false, error: 'Bad JSON' } },
+          ],
+          hints: [
+            'Put `JSON.parse(text)` inside `try { … }`.',
+            'In `try`, return `{ ok: true, data: JSON.parse(text) }`.',
+            '`catch (err) { return { ok: false, error: \'Bad JSON\' }; }` handles the failure.',
+          ],
+          solution: `function safeParse(text) {
+  try {
+    return { ok: true, data: JSON.parse(text) };
+  } catch (err) {
+    return { ok: false, error: 'Bad JSON' };
+  }
+}
+`,
+          after: 'Now a service that goes down gives your program a plan B, not a crash.',
+        },
+      },
+      {
+        code: {
+          title: 'Flatten the Listings',
+          kind: 'js',
+          prompt: 'Write `unitRents(response)`. Given a response like the one on the board, give back one flat array of `{ owner, unit, rent }`, one per unit, owners in order.\n\nBe defensive: if `data.listings` is missing, give `[]`; a listing with no `units` adds nothing; a listing with no owner name uses `\'Unknown\'`.',
+          starter: `function unitRents(response) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'two owners flattened', run: "unitRents({ status: 'ok', data: { listings: [{ owner: { name: 'Ava' }, units: [{ unit: '1A', rent: 1400 }, { unit: '1B', rent: 1250 }] }, { owner: { name: 'Ben' }, units: [{ unit: '2A', rent: 980 }] }] } })", expect: [{ owner: 'Ava', unit: '1A', rent: 1400 }, { owner: 'Ava', unit: '1B', rent: 1250 }, { owner: 'Ben', unit: '2A', rent: 980 }] },
+            { name: 'a missing owner is Unknown', run: "unitRents({ data: { listings: [{ units: [{ unit: '9Z', rent: 500 }] }] } })", expect: [{ owner: 'Unknown', unit: '9Z', rent: 500 }] },
+            { name: 'a listing with no units adds nothing', run: "unitRents({ data: { listings: [{ owner: { name: 'Cy' } }] } })", expect: [] },
+            { name: 'no listings at all', run: "unitRents({ status: 'error' })", expect: [] },
+            { name: 'null response', run: 'unitRents(null)', expect: [] },
+          ],
+          hints: [
+            'Start safely: `const listings = response?.data?.listings ?? [];`',
+            '`listings.flatMap((l) => …)`, and inside, map over `l.units ?? []`.',
+            'Each unit becomes `{ owner: l.owner?.name ?? \'Unknown\', unit: u.unit, rent: u.rent }`.',
+          ],
+          solution: `function unitRents(response) {
+  const listings = response?.data?.listings ?? [];
+  return listings.flatMap((l) =>
+    (l.units ?? []).map((u) => ({
+      owner: l.owner?.name ?? 'Unknown',
+      unit: u.unit,
+      rent: u.rent,
+    }))
+  );
+}
+`,
+          after: 'Flat, safe, and ready for the grouping and ranking you did in lesson seven.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Describe the shape of the response in five lines, as a handoff note for the next developer.',
+          example: 'The response has status and data. data.listings is an array. Each listing has owner.name and a units array. Each unit has unit and rent. owner or units may be missing.',
+        },
+      },
+    ],
+    recap: [
+      'JSON.parse turns text into data and JSON.stringify turns data into text; JSON allows only double quotes and no trailing commas.',
+      'Wrap JSON.parse in try and catch, so a bad reply gives your program a plan B instead of a crash.',
+      'A Map or Set stringifies to {}. Convert to entries or an object first, and convert back when you load.',
+      'Flatten nested replies with flatMap, and read every optional field with ?. and ??.',
+    ],
+    words: [
+      { term: 'API', means: 'A way for one program to ask another for data or actions over a defined interface.' },
+      { term: 'JSON', means: 'A text format for data that looks like JavaScript objects and arrays.' },
+      { term: 'stringify', means: 'Turn data into JSON text.' },
+      { term: 'try / catch', means: 'Run risky code, and take a backup path if it throws an error.' },
+      { term: 'flatMap', means: 'Map each item to a list, then join all the lists into one.' },
+    ],
+    homework: {
+      deed: 'Fetch a public practice API and write down its shape',
+      how: '1. Open https://jsonplaceholder.typicode.com/users in your browser. It is a free practice API made for learning.\n2. On that same page open the console (F12) and run: fetch("https://jsonplaceholder.typicode.com/users").then((r) => r.json()).then(console.log)\n3. Count the users and note which fields are nested objects.\n4. Write five lines describing the shape, as in today’s handoff note.\n5. Run it again, but print one record neatly: fetch("https://jsonplaceholder.typicode.com/users").then((r) => r.json()).then((data) => console.log(JSON.stringify(data[0], null, 2)))\nThen save your five lines in a file.',
+      link: 'https://jsonplaceholder.typicode.com/',
+    },
+  },
+
+  // ───────────────────────────────────────────── 12
+  {
+    id: 'cs201-12',
+    title: 'Why Is It Slow? Lookups in Real Code',
+    minutes: 14,
+    goals: [
+      'Spot a loop that scans a whole list for every item',
+      'Replace repeated searching with a Map or Set index',
+      'Measure before and after, and keep the code readable',
+    ],
+    steps: [
+      {
+        say: 'This is the lesson where data structures pay rent. You will see why the same answer can take a blink or a coffee break.',
+        board: {
+          title: 'Why Is It Slow?',
+          lines: [
+            'A search inside a loop is a loop inside a loop',
+            'Index once with a Map or Set',
+            'Measure with console.time',
+            'Make it right, then make it fast',
+          ],
+        },
+      },
+      { say: 'The case: the manager writes, “The match report worked fine in testing. With the real 20,000 leases it runs for minutes. Can you look?”' },
+      {
+        say: 'Here is the report code. It looks reasonable. For every lease it finds the tenant’s name in the tenants list.',
+        board: {
+          title: 'The slow report',
+          code: `function withNames(leases, tenants) {
+  return leases.map((l) => {
+    const id = l.tenantId;
+    const t = tenants.find((x) => x.id === id);
+    const name = t ? t.name : 'Unknown';
+    return { ...l, name };
+  });
+}`,
+        },
+      },
+      { say: 'Nothing is wrong with it on a small list. The trouble only appears when the lists get big, which is why testing missed it.' },
+      { say: 'find walks the tenants list until it hits a match. Do that for every lease, and you have a loop inside a loop.' },
+      { say: 'Count it. 1,000 leases and 1,000 tenants: up to 1,000 times 1,000, so 1,000,000 comparisons. Ten times as much data is a hundred times as much work.' },
+      {
+        solve: {
+          title: 'Count the comparisons',
+          prompt: 'The report has 20,000 leases and 5,000 tenants. For each lease, `find` may scan every tenant before it finds the match. In the worst case, how many comparisons is that?',
+          answer: 100000000,
+          unit: 'comparisons',
+          accept: ['100,000,000', '1e8'],
+          hints: [
+            'One lease can cost up to 5,000 comparisons.',
+            'Multiply that by the number of leases.',
+            '20,000 × 5,000 = 100,000,000.',
+          ],
+          solution: 'Each of the 20,000 leases may scan all 5,000 tenants. 20,000 × 5,000 = 100,000,000 comparisons in the worst case.',
+          after: 'A hundred million steps. No wonder it crawls.',
+        },
+      },
+      { say: 'The fix is an index. Walk the tenants once and put them in a Map by id. After that, each lease is a single get. This is exactly what a Map is for.' },
+      {
+        say: 'Build the index once, outside the loop. Then every lookup is one step, however many tenants there are.',
+        board: {
+          title: 'Index once, look up many',
+          code: `function withNames(leases, tenants) {
+  const byId = new Map();
+  for (const t of tenants) {
+    byId.set(t.id, t.name);
+  }
+
+  return leases.map((l) => ({
+    ...l,
+    name: byId.get(l.tenantId) ?? 'Unknown',
+  }));
+}`,
+        },
+      },
+      { say: 'Now it is 5,000 steps to build the index plus 20,000 lookups: about 25,000, not 100 million. Same answer if each id appears once.' },
+      {
+        check: {
+          ask: 'Which change makes the report fast?',
+          replies: ['Use for loops instead of map', 'Build a Map of tenants by id once, then use get', 'Sort the tenants first', 'Use a longer variable name'],
+          right: 1,
+          why: 'The cost came from scanning the tenants list for every lease. A Map answers each lookup in one step, so build it once and get from it.',
+        },
+      },
+      { say: 'The same trap hides in repeated includes. leases.filter(l => seen.includes(l.id)) scans the list again for each one. A Set makes it has.' },
+      {
+        say: 'Never trust a guess about speed. Measure. console.time starts a stopwatch with a label, console.timeEnd stops it and prints the time.',
+        board: {
+          title: 'Measure it',
+          code: `console.time('slow');
+const out = withNames(leases, tenants);
+console.timeEnd('slow');
+// slow: 1843.2 ms   (your number will differ)`,
+        },
+      },
+      {
+        check: {
+          ask: 'Your report is slow. What should you do before changing any code?',
+          replies: ['Rewrite everything with Maps', 'Measure which part is slow', 'Delete the loops', 'Add comments'],
+          right: 1,
+          why: 'Time the pieces first. The slow part is often not where you guessed, and fast code you did not need can be harder to read.',
+        },
+      },
+      { say: 'Keep the order straight: make it right, then make it fast, and only where a measurement says so. A Map version this small stays easy to read.' },
+      { pause: 'Questions before you fix the report? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Speed Up the Report',
+          kind: 'js',
+          prompt: 'Both functions below are correct but slow. Rewrite them with the right structure and the same answers.\n\n`withNames(leases, tenants)` — add `name` from the tenant with that `id`, or `\'Unknown\'`. Use a `Map`, with no `find` in the code.\n`firstSeen(rows)` — keep only the first row of each `id`, in order. Use a `Set`, with no `some` in the code.',
+          starter: `function withNames(leases, tenants) {
+  return leases.map((l) => {
+    const t = tenants.find((x) => x.id === l.tenantId);
+    return { ...l, name: t ? t.name : 'Unknown' };
+  });
+}
+
+function firstSeen(rows) {
+  return rows.filter((r, i) => !rows.slice(0, i).some((p) => p.id === r.id));
+}
+`,
+          tests: [
+            { name: 'names are attached', run: "withNames([{ id: 1, tenantId: 'a' }, { id: 2, tenantId: 'z' }], [{ id: 'a', name: 'Ava' }])", expect: [{ id: 1, tenantId: 'a', name: 'Ava' }, { id: 2, tenantId: 'z', name: 'Unknown' }] },
+            { name: 'the first tenant with an id wins', run: "withNames([{ tenantId: 'a' }], [{ id: 'a', name: 'First' }, { id: 'a', name: 'Second' }])", expect: [{ tenantId: 'a', name: 'First' }] },
+            { name: 'withNames works on a big list', run: "(() => { const t = []; const l = []; for (let i = 0; i < 3000; i++) { t.push({ id: i, name: 'n' + i }); l.push({ tenantId: 2999 - i }); } return withNames(l, t)[0].name; })()", expect: 'n2999' },
+            { name: 'firstSeen keeps the first of each id', run: "firstSeen([{ id: 1, v: 'a' }, { id: 2, v: 'b' }, { id: 1, v: 'c' }])", expect: [{ id: 1, v: 'a' }, { id: 2, v: 'b' }] },
+            { name: 'firstSeen on a big list', run: "(() => { const r = []; for (let i = 0; i < 5000; i++) r.push({ id: i % 100 }); return firstSeen(r).length; })()", expect: 100 },
+            { name: 'withNames has no find, and uses a Map', uses: '^(?![\\s\\S]*\\.find\\()(?=[\\s\\S]*new Map)' },
+            { name: 'firstSeen has no some, and uses a Set', uses: '^(?![\\s\\S]*\\.some\\()(?=[\\s\\S]*new Set)' },
+          ],
+          hints: [
+            'For `withNames`: loop the tenants into `const byId = new Map()`, setting the name only if the id is not there yet, so the first wins.',
+            'Then `leases.map((l) => ({ ...l, name: byId.get(l.tenantId) ?? \'Unknown\' }))`.',
+            'For `firstSeen`: `const seen = new Set();` then `rows.filter((r) => { if (seen.has(r.id)) return false; seen.add(r.id); return true; })`.',
+          ],
+          solution: `function withNames(leases, tenants) {
+  const byId = new Map();
+  for (const t of tenants) {
+    if (!byId.has(t.id)) byId.set(t.id, t.name);
+  }
+  return leases.map((l) => ({
+    ...l,
+    name: byId.get(l.tenantId) ?? 'Unknown',
+  }));
+}
+
+function firstSeen(rows) {
+  const seen = new Set();
+  return rows.filter((r) => {
+    if (seen.has(r.id)) return false;
+    seen.add(r.id);
+    return true;
+  });
+}
+`,
+          after: 'Same answers, a tiny fraction of the work. Send Dana the before and after timings and she will be thrilled.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In two or three sentences, explain to a non-programmer why the report got slow with more data, and what you changed.',
+          look: ['scan', 'every', 'loop', 'Map', 'index', 'lookup'],
+          model: 'For every lease the code searched the whole tenant list, so doubling the data quadrupled the work. I built an index once, a Map from tenant id to name, so each lookup is a single step. The result is the same but much faster.',
+        },
+      },
+    ],
+    recap: [
+      'A search such as find or includes inside a loop is a loop inside a loop, and it gets much slower as data grows.',
+      'Build a Map or Set once outside the loop, then use get or has, which take one step.',
+      'Measure with console.time before and after, and tell people the result in plain numbers.',
+      'Make it right first, and keep the faster version readable.',
+    ],
+    words: [
+      { term: 'index', means: 'A Map or Set built so that lookups take one step instead of a scan.' },
+      { term: 'scan', means: 'Checking items one after another until you find what you want.' },
+      { term: 'worst case', means: 'The most work a piece of code could ever need on given data.' },
+      { term: 'console.time', means: 'A browser tool that times how long some code takes to run.' },
+      { term: 'benchmark', means: 'Timing code under the same conditions to compare versions.' },
+    ],
+    homework: {
+      deed: 'Time a slow version and a Map version of the same lookup',
+      how: '1. In the browser console or a file, build two arrays: 3,000 objects like { id: i, name: "n" + i } and 3,000 like { tenantId: i }.\n2. Write the find version of withNames and time it with console.time and console.timeEnd.\n3. Write the Map version and time it the same way.\n4. Try 6,000 items. Does the slow one grow more than the fast one?\n5. Write two sentences with your two timings and what you learned. Save the file.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/console',
+    },
+  },
+
+  // ───────────────────────────────────────────── 13
+  {
+    id: 'cs201-13',
+    title: 'Code Review: Spot the Mutation Bug',
+    minutes: 14,
+    goals: [
+      'Tell which array methods change the original and which do not',
+      'Copy data safely, knowing a spread copy is shallow',
+      'Write a specific, kind review comment',
+    ],
+    steps: [
+      {
+        say: 'Professionals read each other’s code before it ships. Today you are the reviewer, and you are hunting one of the most common bugs there is.',
+        board: {
+          title: 'Spot the Mutation Bug',
+          lines: [
+            'A pull request: a proposed change, open for review',
+            'Mutation: changing data in place',
+            'A copy made with spread is shallow',
+            'A good comment is specific and kind',
+          ],
+        },
+      },
+      { say: 'The case: a teammate’s pull request adds a topThree function to the dashboard. The tests pass. After it ships, another list on the page scrambles.' },
+      {
+        say: 'Here is the diff. A diff shows what a pull request adds. Read it like a reviewer and find the problem.',
+        board: {
+          title: 'The pull request',
+          code: `+ function topThree(leases) {
++   return leases
++     .sort((a, b) => b.rent - a.rent)
++     .slice(0, 3);
++ }`,
+        },
+      },
+      { say: 'Take your time with it. The bug is one word, and a good reviewer finds it by asking, “what does each line do to what it is given?”' },
+      { say: 'Remember lesson one: sort changes the array it is called on. So topThree reorders the dashboard’s own leases list. That is a mutation.' },
+      {
+        say: 'Know which methods mutate. Treat this list as something to copy down.',
+        board: {
+          title: 'Mutates or not?',
+          lines: [
+            'Mutate: push, pop, shift, unshift, splice, sort, reverse',
+            'Return something new: map, filter, slice, concat',
+            'Newer browsers add toSorted and toReversed',
+            'Objects: assigning to obj.x mutates obj',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which line changes the original array?',
+          replies: ['const a = list.slice(0, 2)', 'const b = list.map((x) => x + 1)', 'list.reverse()', 'const c = [...list]'],
+          right: 2,
+          why: 'reverse turns the array around in place. slice, map and spread each build a new array and leave the original alone.',
+        },
+      },
+      { say: 'The fix looks easy: sort a copy. [...leases].sort(…). That works for this bug. But there is a second, quieter trap.' },
+      {
+        say: 'Spread copies the array, but the objects inside are the same objects. Change one through the copy and the original changes too.',
+        board: {
+          title: 'A shallow copy',
+          code: `const copy = [...leases];
+copy[0].rent = 0;
+console.log(leases[0].rent);   // 0  !
+
+// a new object, not the old one changed:
+const lower = { ...leases[0], rent: 0 };`,
+        },
+      },
+      {
+        check: {
+          ask: 'const copy = [...leases]; copy[0].rent = 0; Does leases[0].rent change?',
+          replies: ['No, copy is separate', 'Yes, both hold the same object', 'Only if leases is a Map', 'It throws an error'],
+          right: 1,
+          why: 'Spread copies only the top level. The first item is the very same object in both arrays, so changing its rent changes it everywhere.',
+        },
+      },
+      { say: 'For a fully independent copy, nesting included, modern browsers and Node have structuredClone(data). It copies deeply, but it cannot copy functions.' },
+      { say: 'Often you do not need a deep copy. Make a new object where something changes and reuse the rest. That is cheap, and how most careful code works.' },
+      { say: 'Now the human side. A review comment that says “this is wrong” helps nobody. A good one names the line, says what happens, and offers a fix.' },
+      { say: 'Be kind, and ask when unsure: “Did you mean for this to reorder leases?” You will want the same when someone reviews you.' },
+      { pause: 'Questions before you fix the pull request? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Fix the Pull Request',
+          kind: 'js',
+          prompt: 'These three functions all change what they are given. Rewrite them so they return new data and leave the inputs untouched.\n\n`topThree(leases)` — the three leases with the highest rent, highest first.\n`withRaise(lease, pct)` — a new lease whose `rent` is raised by `pct` percent, rounded to a whole dollar.\n`addTenant(building, tenant)` — a new building whose `tenants` list has `tenant` added at the end.',
+          starter: `function topThree(leases) {
+  return leases.sort((a, b) => b.rent - a.rent).slice(0, 3);
+}
+
+function withRaise(lease, pct) {
+  lease.rent = Math.round(lease.rent * (1 + pct / 100));
+  return lease;
+}
+
+function addTenant(building, tenant) {
+  building.tenants.push(tenant);
+  return building;
+}
+`,
+          tests: [
+            { name: 'topThree gives the highest three', run: "topThree([{ id: 1, rent: 900 }, { id: 2, rent: 1500 }, { id: 3, rent: 1200 }, { id: 4, rent: 700 }, { id: 5, rent: 1400 }]).map((l) => l.id)", expect: [2, 5, 3] },
+            { name: 'topThree leaves the list in its old order', run: "(() => { const ls = [{ id: 1, rent: 900 }, { id: 2, rent: 1500 }, { id: 3, rent: 1200 }]; topThree(ls); return ls.map((l) => l.id); })()", expect: [1, 2, 3] },
+            { name: 'withRaise returns the raised rent', run: "withRaise({ id: 1, rent: 1000 }, 5).rent", expect: 1050 },
+            { name: 'withRaise keeps the other fields', run: "withRaise({ id: 7, rent: 1000, unit: '2B' }, 10)", expect: { id: 7, rent: 1100, unit: '2B' } },
+            { name: 'withRaise does not change the original', run: "(() => { const l = { id: 1, rent: 1000 }; withRaise(l, 5); return l.rent; })()", expect: 1000 },
+            { name: 'addTenant adds one', run: "addTenant({ name: 'Mill Yard', tenants: ['Ava'] }, 'Ben')", expect: { name: 'Mill Yard', tenants: ['Ava', 'Ben'] } },
+            { name: 'addTenant does not change the original', run: "(() => { const b = { name: 'M', tenants: ['Ava'] }; addTenant(b, 'Ben'); return b.tenants; })()", expect: ['Ava'] },
+          ],
+          hints: [
+            '`topThree`: sort a copy, `[...leases].sort(…)`, then `slice(0, 3)`.',
+            '`withRaise`: return `{ ...lease, rent: Math.round(lease.rent * (1 + pct / 100)) }`.',
+            '`addTenant`: return `{ ...building, tenants: [...building.tenants, tenant] }`. The new list is a new array.',
+          ],
+          solution: `function topThree(leases) {
+  return [...leases].sort((a, b) => b.rent - a.rent).slice(0, 3);
+}
+
+function withRaise(lease, pct) {
+  return { ...lease, rent: Math.round(lease.rent * (1 + pct / 100)) };
+}
+
+function addTenant(building, tenant) {
+  return { ...building, tenants: [...building.tenants, tenant] };
+}
+`,
+          after: 'Three small fixes, and the dashboard stops scrambling. That is a good review.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the review comment you would leave on the topThree pull request: the line, what goes wrong, and a fix.',
+          example: 'On topThree: sort changes the original leases array, so the dashboard’s other list reorders. Could we sort a copy, with [...leases].sort(…)? Happy to pair on it.',
+        },
+      },
+    ],
+    recap: [
+      'sort, reverse, push, pop, shift, unshift and splice change the array in place; map, filter, slice and concat return new ones.',
+      'A spread copy is shallow: nested objects are shared, so changing one changes both lists.',
+      'Return a new object with { ...old, changed: value } instead of editing the one you were given.',
+      'A good review comment names the line, says what goes wrong, and suggests a fix, kindly.',
+    ],
+    words: [
+      { term: 'mutation', means: 'Changing data in place instead of making a new copy.' },
+      { term: 'shallow copy', means: 'A copy where nested objects are still shared with the original.' },
+      { term: 'structuredClone', means: 'A built-in function that makes a deep, independent copy of data.' },
+      { term: 'pull request', means: 'A proposed change to a project, shared so teammates can review it before it is merged.' },
+      { term: 'diff', means: 'A view of exactly which lines a change adds and removes.' },
+    ],
+    homework: {
+      deed: 'Review my own code for a mutation bug and write the comment',
+      how: '1. Open code you wrote in this class, or any function with sort, reverse, push or splice.\n2. Find one place where it changes an array or object it was given. Check with console.log before and after.\n3. Fix it with a copy or a spread, and show that the original is unchanged.\n4. Write a three-sentence review comment as if you reviewed a teammate: the line, what goes wrong, a kind fix.\n5. If you use GitHub, commit the fix on a branch and open a pull request to yourself with your comment; otherwise save the comment in a file next to the code.',
+      link: 'https://google.github.io/eng-practices/review/',
+    },
+  },
+  // ───────────────────────────────────────────── 14
+  {
+    id: 'cs201-14',
+    title: 'Project: Plan Your Data Desk',
+    minutes: 13,
+    goals: [
+      'Choose a real thing to track that you can feed with real data',
+      'Write four questions and match each to the right structure',
+      'Define what “done” means before you write any code',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the last unit. For four lessons you will build one real thing and keep it: a data desk for something in your own life.',
+        board: {
+          title: 'Plan Your Data Desk',
+          lines: [
+            'Unit 4 · Your Project',
+            'Plan it, build it, test it, show it',
+            'One file, your own data, four questions',
+            'Today: plan, so building is easy',
+          ],
+        },
+      },
+      { say: 'A data desk is a small program that loads your own records, cleans them and answers questions. Everything you learned in this class goes into it.' },
+      { say: 'It should be small enough to finish in four short sittings, and real enough that you will want to keep it afterward.' },
+      { say: 'Why plan first? In lesson five you saw that the questions decide the structure. Skip the plan and you write code that fights your own data.' },
+      {
+        say: 'Choose your subject. It must be something you can add real rows to this week, with a date, a category and a number.',
+        board: {
+          title: 'Choose a subject',
+          lines: [
+            'Study sessions: date, subject, minutes',
+            'Workouts: date, kind, minutes',
+            'Spending you write down: date, category, amount',
+            'Books, job applications, game scores, chores',
+          ],
+        },
+      },
+      { say: 'Keep it yours. Use your own data, not other people’s private details, and no passwords or account numbers. A hand-typed list of purchases is fine.' },
+      {
+        check: {
+          ask: 'Which is the best subject for a first data desk?',
+          replies: ['A friend’s phone contacts', 'My study sessions, which I can log daily', 'My bank password list', 'Six rows from last Tuesday only'],
+          right: 1,
+          why: 'It is yours, it grows with real use, and it has a date, a category and a number. Other people’s details and passwords do not belong in your code, and six rows is too few to learn from.',
+        },
+      },
+      {
+        say: 'Next, the shape of one record. Write one real row. This is the sample you will build everything around.',
+        board: {
+          title: 'One record',
+          code: `const rows = [
+  { date: '2026-03-02',
+    subject: 'math',
+    mins: 45 },
+  // ... aim for 20 rows by lesson 16
+]; // your own fields`,
+        },
+      },
+      { say: 'Dates written as year-month-day, like 2026-03-02, sort correctly as plain text. That is why professionals use that format.' },
+      {
+        say: 'Now four questions, one for each tool you learned. This is the design step that most people skip.',
+        board: {
+          title: 'Four questions, four structures',
+          lines: [
+            'A total by group → Map (lesson 7)',
+            'The biggest few → Map, then sort a copy',
+            'What did I do this week but not last? → Set (lesson 8)',
+            'The latest first, or the next in line → stack or queue',
+          ],
+        },
+      },
+      { say: 'For study sessions: minutes per subject, my top three subjects, which subjects I skipped this week, and my most recent sessions first.' },
+      {
+        check: {
+          ask: 'Which subjects did I study last week but not this week? Which structure fits?',
+          replies: ['A stack', 'Two Sets, and filter with has', 'A single number', 'A queue'],
+          right: 1,
+          why: 'It is a difference between two lists. Put this week’s subjects in a Set, and keep the ones from last week that it does not have.',
+        },
+      },
+      { say: 'Write each question as a sentence, then a function name, then the structure. You will build them in order next lesson, one at a time.' },
+      {
+        say: 'Last piece: write down what “done” means. A checklist now stops you adding features forever, and tells you when to stop.',
+        board: {
+          title: 'My data desk is done when…',
+          lines: [
+            'It loads 20 or more real rows',
+            'A clean step handles blanks and text numbers',
+            'It answers four questions',
+            'It has checks and a readable report',
+          ],
+        },
+      },
+      { pause: 'Questions about your subject or your four questions? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Check the Rows You Collected',
+          kind: 'js',
+          prompt: 'A plan needs data you can trust. Write `missingFields(rows, fields)`: find the rows missing any of the required `fields`.\n\nA field is missing when it is `undefined`, `null`, or blank text. Give back an array of `{ index, missing }`, one per bad row, where `index` counts from 0 and `missing` lists the field names, in the order of `fields`. A row with nothing missing is left out.',
+          starter: `function missingFields(rows, fields) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'finds a missing and a blank field', run: "missingFields([{ date: '2026-03-02', subject: 'math', mins: 45 }, { date: '2026-03-03', subject: '', mins: 30 }, { date: '2026-03-04', subject: 'art' }], ['date', 'subject', 'mins'])", expect: [{ index: 1, missing: ['subject'] }, { index: 2, missing: ['mins'] }] },
+            { name: 'several fields at once, in order', run: "missingFields([{ mins: null }], ['date', 'subject', 'mins'])", expect: [{ index: 0, missing: ['date', 'subject', 'mins'] }] },
+            { name: 'a zero is not missing', run: "missingFields([{ mins: 0 }], ['mins'])", expect: [] },
+            { name: 'spaces alone count as blank', run: "missingFields([{ subject: '   ' }], ['subject'])", expect: [{ index: 0, missing: ['subject'] }] },
+            { name: 'clean rows give nothing', run: "missingFields([{ a: 1 }, { a: 2 }], ['a'])", expect: [] },
+          ],
+          hints: [
+            'Go through the rows with `forEach((row, index) => …)`.',
+            'For each row, `fields.filter((f) => …)` the ones whose value is `undefined`, `null` or blank after `String(v).trim()`.',
+            'Push `{ index, missing }` only when `missing.length > 0`. Test the value with `=== undefined || === null`, so a `0` is kept.',
+          ],
+          solution: `function missingFields(rows, fields) {
+  const problems = [];
+  rows.forEach((row, index) => {
+    const missing = fields.filter((f) => {
+      const v = row[f];
+      return v === undefined || v === null || String(v).trim() === '';
+    });
+    if (missing.length > 0) problems.push({ index, missing });
+  });
+  return problems;
+}
+`,
+          after: 'You will run this on your own rows next lesson. Holes found early cost minutes. Holes found late cost an afternoon.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write your subject, the fields of one record, and your four questions with the structure for each.',
+          example: 'Study sessions: date, subject, mins. 1. Minutes per subject → Map. 2. Top 3 subjects → Map then sort. 3. Subjects skipped this week → Set. 4. Latest sessions first → sort a copy by date.',
+        },
+      },
+    ],
+    recap: [
+      'Pick a subject that is yours, grows with real use, and has a date, a category and a number.',
+      'Write the questions first, then choose each structure from the question, never from the data.',
+      'Write down what “done” means so the project has an edge.',
+      'Check the rows you collect for holes before you build anything on them.',
+    ],
+    words: [
+      { term: 'data desk', means: 'Your small program that loads records, cleans them and answers questions.' },
+      { term: 'record', means: 'One row of your data: an object with a few named fields.' },
+      { term: 'scope', means: 'How much a project includes; a small, clear scope is finished sooner.' },
+      { term: 'definition of done', means: 'A written list of what must be true before you call the work finished.' },
+    ],
+    homework: {
+      deed: 'Plan my data desk: subject, 10 real rows, four questions',
+      how: '1. Choose your subject: something of your own with a date, a category and a number.\n2. Create a file called desk.js in VS Code, or a note, and type 10 real rows as an array of objects. Aim to add rows daily to reach 20 by lesson 16.\n3. Under the data, write four questions as comments, each with the function name and the structure you will use.\n4. Write your “done when” checklist as a comment at the top.\n5. Run missingFields on your rows and fix any holes. Save the file.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures',
+    },
+  },
+
+  // ───────────────────────────────────────────── 15
+  {
+    id: 'cs201-15',
+    title: 'Project: Build It, One Question at a Time',
+    minutes: 14,
+    goals: [
+      'Load, clean and answer one question, running after every step',
+      'Keep each question in its own small function',
+      'Show results clearly with console.table',
+    ],
+    steps: [
+      {
+        say: 'Plan done, so now we build. Beginners write it all, then run it. Do the opposite: run after every small piece.',
+        board: {
+          title: 'Build It',
+          lines: [
+            'Data at the top, then a clean step',
+            'One question, one function',
+            'Run after each one',
+            'Show results with console.table',
+          ],
+        },
+      },
+      { say: 'I will build the study-log version with you. Yours has other field names, but the shape of the file will be exactly the same.' },
+      {
+        say: 'The file has a shape: data, a clean step, one function per question, and a place at the bottom that prints the answers.',
+        board: {
+          title: 'The shape of desk.js',
+          lines: [
+            '1. rows: your data',
+            '2. cleanLog(rows): the door every row passes',
+            '3. one function per question',
+            '4. a few lines at the bottom that run it all',
+          ],
+        },
+      },
+      { say: 'Resist the urge to add features now. Your plan says what done looks like, and every extra question is another thing to test.' },
+      { say: 'Step one is the clean step, the door from lesson six. Everything below it can trust that every record is tidy.' },
+      {
+        say: 'Fix text numbers, trim and lowercase the subject, and drop rows that cannot be used. Remember Number(\'\') is 0, so a blank needs its own test.',
+        board: {
+          title: 'The clean step',
+          code: `function cleanLog(rows) {
+  return rows
+    .map((r) => ({
+      date: String(r.date ?? '').trim(),
+      subject: String(r.subject ?? '').trim()
+        .toLowerCase(),
+      mins: Number(String(r.mins ?? '').trim()),
+    }))
+    .filter((r) => r.date !== '' && r.mins > 0);
+}`,
+        },
+      },
+      { say: 'It returns new objects and never changes its input: lesson thirteen at work. Number(\'abc\') is NaN, which is not above 0, so it is dropped too.' },
+      {
+        check: {
+          ask: 'A row has mins: \'\' (blank). What happens to it in the clean step above?',
+          replies: ['It becomes 0 and stays', 'It becomes 0 and is dropped, because 0 is not greater than 0', 'It crashes', 'It becomes null'],
+          right: 1,
+          why: 'Number(\'\') is 0, and the filter keeps only rows with mins > 0. So blanks and zeros are both dropped, and so is NaN from text like “abc”.',
+        },
+      },
+      { say: 'Run it now, before anything else. Print the cleaned rows with console.table. If the table looks wrong, the bug is in the last few lines you wrote.' },
+      {
+        say: 'Now a question. Minutes per subject, biggest first: a Map to total, then sort a copy of its entries. You did exactly this in lesson seven.',
+        board: {
+          title: 'Question 1: minutes per subject',
+          code: `function minutesBySubject(log) {
+  const totals = new Map();
+  for (const r of log) {
+    const sofar = totals.get(r.subject) ?? 0;
+    totals.set(r.subject, sofar + r.mins);
+  }
+  return [...totals.entries()].sort(
+    (a, b) =>
+      b[1] - a[1] || a[0].localeCompare(b[0])
+  );
+}`,
+        },
+      },
+      {
+        say: 'To print it, pass an array of objects to console.table. It draws a neat table in the console, which beats squinting at nested brackets.',
+        board: {
+          title: 'Run it and look',
+          code: `const log = cleanLog(rows);
+console.table(log);
+console.table(
+  minutesBySubject(log).map(
+    ([subject, mins]) => ({ subject, mins })
+  )
+);`,
+        },
+      },
+      { say: 'Name things for the question they answer. bestDay beats f2. In a month you will read this file as a stranger, and names are your only guide.' },
+      { say: 'One more habit: a function takes what it needs as inputs and returns an answer, with no reaching for a global list. That makes it easy to test.' },
+      {
+        check: {
+          ask: 'Why build and run one question at a time?',
+          replies: ['It makes the file longer', 'A bug has to be in the newest piece, so it is easy to find', 'The console only runs one function', 'Maps need it'],
+          right: 1,
+          why: 'If you only just added one function and it fails, the bug is there. If you wrote 200 lines before running anything, it could be anywhere.',
+        },
+      },
+      { pause: 'Questions before you build your own? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'The Clean Step',
+          kind: 'js',
+          prompt: 'Write `cleanLog(rows)` for study-log rows `{ date, subject, mins }`. Give back a NEW array of new objects:\n\n`date` trimmed; `subject` trimmed and lower case; `mins` as a number.\nDrop any row with a blank date, a blank subject, or `mins` that is not a number above 0.\n\nDo not change `rows`.',
+          starter: `function cleanLog(rows) {
+  return rows;
+}
+`,
+          tests: [
+            { name: 'cleans, converts and drops', run: "cleanLog([{ date: '2026-03-02', subject: ' Math ', mins: '45' }, { date: '2026-03-02', subject: 'art', mins: '' }, { date: '', subject: 'math', mins: '30' }, { date: '2026-03-03', subject: 'math', mins: 'abc' }, { date: '2026-03-03', subject: 'Art', mins: 60 }])", expect: [{ date: '2026-03-02', subject: 'math', mins: 45 }, { date: '2026-03-03', subject: 'art', mins: 60 }] },
+            { name: 'a negative or zero duration is dropped', run: "cleanLog([{ date: 'd', subject: 's', mins: '-5' }, { date: 'd', subject: 's', mins: 0 }])", expect: [] },
+            { name: 'a blank subject is dropped', run: "cleanLog([{ date: 'd', subject: '  ', mins: 10 }])", expect: [] },
+            { name: 'missing fields do not crash', run: "cleanLog([{ date: 'd' }, {}])", expect: [] },
+            { name: 'the input is left alone', run: "(() => { const r = [{ date: 'd', subject: ' X ', mins: '5' }]; cleanLog(r); return r[0].subject; })()", expect: ' X ' },
+          ],
+          hints: [
+            'First `map` each row to a new object: `date: String(r.date ?? \'\').trim()`, and the same for `subject` with `.toLowerCase()`.',
+            'For minutes: `Number(String(r.mins ?? \'\').trim())`. A blank becomes 0, and bad text becomes `NaN`.',
+            'Then `filter((r) => r.date !== \'\' && r.subject !== \'\' && r.mins > 0)`. A `NaN` is not above 0, so it goes too.',
+          ],
+          solution: `function cleanLog(rows) {
+  return rows
+    .map((r) => ({
+      date: String(r.date ?? '').trim(),
+      subject: String(r.subject ?? '').trim().toLowerCase(),
+      mins: Number(String(r.mins ?? '').trim()),
+    }))
+    .filter((r) => r.date !== '' && r.subject !== '' && r.mins > 0);
+}
+`,
+          after: 'That is your door. Everything after it can trust the data.',
+        },
+      },
+      {
+        code: {
+          title: 'Two Questions',
+          kind: 'js',
+          prompt: 'The log is already clean: `{ date, subject, mins }`. Write two functions.\n\n`minutesBySubject(log)` — `[subject, total]` pairs, most minutes first; equal totals alphabetical.\n`bestDay(log)` — `{ date, mins }` for the date with the most minutes in total; on a tie the earlier date wins; `null` for an empty log.',
+          starter: `function minutesBySubject(log) {
+  return [];
+}
+
+function bestDay(log) {
+  return null;
+}
+`,
+          tests: [
+            { name: 'minutes per subject, biggest first', run: "minutesBySubject([{ date: 'a', subject: 'math', mins: 45 }, { date: 'a', subject: 'art', mins: 30 }, { date: 'b', subject: 'math', mins: 60 }])", expect: [['math', 105], ['art', 30]] },
+            { name: 'ties are alphabetical', run: "minutesBySubject([{ date: 'a', subject: 'zoo', mins: 10 }, { date: 'a', subject: 'art', mins: 10 }])", expect: [['art', 10], ['zoo', 10]] },
+            { name: 'empty log for minutesBySubject', run: 'minutesBySubject([])', expect: [] },
+            { name: 'bestDay adds a day up', run: "bestDay([{ date: '2026-03-02', subject: 'math', mins: 45 }, { date: '2026-03-02', subject: 'art', mins: 30 }, { date: '2026-03-03', subject: 'math', mins: 60 }])", expect: { date: '2026-03-02', mins: 75 } },
+            { name: 'bestDay: a tie goes to the earlier date', run: "bestDay([{ date: '2026-03-05', subject: 'a', mins: 50 }, { date: '2026-03-04', subject: 'a', mins: 50 }])", expect: { date: '2026-03-04', mins: 50 } },
+            { name: 'bestDay of nothing is null', run: 'bestDay([])', expect: null },
+          ],
+          hints: [
+            'Both are the Map-totals pattern from lesson seven: one keyed by `subject`, the other by `date`.',
+            'Sort the entries with `b[1] - a[1] || a[0].localeCompare(b[0])`. Year-month-day dates compare correctly as text, so the tie rule works for both.',
+            'For `bestDay`, take the first entry of the sorted list, or return `null` if there is none, and build `{ date, mins }` from it.',
+          ],
+          solution: `function totalsBy(log, key) {
+  const totals = new Map();
+  for (const r of log) {
+    totals.set(r[key], (totals.get(r[key]) ?? 0) + r.mins);
+  }
+  return [...totals.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+  );
+}
+
+function minutesBySubject(log) {
+  return totalsBy(log, 'subject');
+}
+
+function bestDay(log) {
+  const top = totalsBy(log, 'date')[0];
+  return top ? { date: top[0], mins: top[1] } : null;
+}
+`,
+          after: 'Notice the helper they share. Two questions, one pattern, written once. That is good design.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain in your own words why you run the program after every function you write instead of at the end.',
+          look: ['bug', 'newest', 'small', 'find', 'run'],
+          model: 'If I run after each function and something breaks, the bug is in the thing I just wrote, so it is small and easy to find. If I write everything first, a bug could be in any of it and I have to hunt through all of it.',
+        },
+      },
+    ],
+    recap: [
+      'Shape the file: data, a clean step, one function per question, then a few lines that run and print.',
+      'Run after every function. A bug is then always in the newest piece.',
+      'Functions take inputs and return answers; they never reach out for globals, and they never change their input.',
+      'console.table prints an array of objects as a readable table.',
+    ],
+    words: [
+      { term: 'console.table', means: 'A console tool that prints an array of objects as a neat table.' },
+      { term: 'pure function', means: 'A function whose answer depends only on its inputs and which changes nothing else.' },
+      { term: 'helper function', means: 'A small function that several others share, so code is written once.' },
+      { term: 'incremental build', means: 'Building in small steps and checking each one before the next.' },
+    ],
+    homework: {
+      deed: 'Build my data desk: clean step plus two questions, with output',
+      how: '1. Open your desk.js from lesson 14. Add up to 20 real rows if you can.\n2. Write a clean function for your own fields, and run it with console.table before anything else.\n3. Write your first question as a function. Run it and read the table.\n4. Write a second question, using a shared helper if the two are alike. Run it.\n5. Check one answer by hand with a calculator or paper. Save the file and keep a copy of the console output.\n6. Your plan has four questions. Your last two (the Set one and the latest-first one) are written in the homework for the next lesson, so look at them again now.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/console',
+    },
+  },
+
+  // ───────────────────────────────────────────── 16
+  {
+    id: 'cs201-16',
+    title: 'Project: Test, Break and Improve It',
+    minutes: 14,
+    goals: [
+      'Write small checks with answers you worked out by hand',
+      'Try the edge cases that real data throws at a function',
+      'Improve names and structure so someone else can read it',
+    ],
+    steps: [
+      {
+        say: 'Your desk gives answers. Can you believe them? Today you try to break your own work, which is how working programmers earn trust.',
+        board: {
+          title: 'Test, Break and Improve',
+          lines: [
+            'Checks: expected answer vs real answer',
+            'Edge cases: empty, one, ties, bad rows',
+            'Then make it easier to read',
+            'Trust comes from trying to break it',
+          ],
+        },
+      },
+      { say: 'The first rule of checking: you must know the right answer without using the code. Work it out on paper or in a calculator, then compare.' },
+      { say: 'A check is tiny. It names what you test, runs the function, and compares the answer with the one you expected.' },
+      {
+        say: 'Here is a check helper you can write in ten lines. It prints ok or FAIL for each one.',
+        board: {
+          title: 'A tiny check helper',
+          code: `function check(name, got, want) {
+  const same =
+    JSON.stringify(got) ===
+    JSON.stringify(want);
+  console.log(same ? 'ok  ' : 'FAIL', name);
+}
+
+check('total', total([1, 2]), 3);`,
+        },
+      },
+      { say: 'It compares with JSON.stringify so lists and objects work. But from lesson eleven, a Map stringifies as {}: turn it into an array before checking.' },
+      {
+        check: {
+          ask: 'You check a function that returns a Map, using JSON.stringify on both sides. What happens?',
+          replies: ['It compares the contents correctly', 'Two different Maps both become {}, so the check passes falsely', 'It throws an error', 'It always fails'],
+          right: 1,
+          why: 'Every Map stringifies to {}, so any two Maps look equal. Turn it into an array first, with [...map.entries()], and compare that.',
+        },
+      },
+      {
+        say: 'Now break it. Real data is not like your first sample. These are the cases to try on every function.',
+        board: {
+          title: 'Edge cases to try',
+          lines: [
+            'Empty: no rows at all',
+            'One row only',
+            'Ties: two with the same total',
+            'A bad row: blank, text, negative',
+            'Same row twice',
+          ],
+        },
+      },
+      { say: 'Most bugs live at the edges. An average of an empty list is 0 divided by 0, which is NaN. A top three of two rows has one slot empty.' },
+      { say: 'Read errors; don’t fear them. “Cannot read properties of undefined (reading ‘x’)” names the line. Go there and ask what was undefined.' },
+      {
+        say: 'A famous edge case: the median. Sort numbers with the compare function, take the middle, and average the two middle ones if the count is even.',
+        board: {
+          title: 'The middle value',
+          lines: [
+            'Sort a copy: [...nums].sort((a, b) => a - b)',
+            'Odd count: the middle one',
+            'Even count: the average of the two middle ones',
+            'Empty: null, because there is no answer',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'What is the median of [3, 9, 4, 12]?',
+          replies: ['7', '4', '6.5', '9'],
+          right: 2,
+          why: 'Sorted it is 3, 4, 9, 12. There are four, so average the two middle ones: (4 + 9) / 2 = 6.5. The 7 is the mean of all four.',
+        },
+      },
+      { say: 'Notice that 7 is the average of all four numbers, not the middle one. Working it out by hand first is how you catch that kind of slip.' },
+      { say: 'After it works, make it readable. Rename anything vague, split any function doing two jobs, and put magic numbers in a named constant.' },
+      { say: 'Then ask a real person to read it. Not to praise it: to tell you the first thing that confuses them. Fresh eyes find what yours skip.' },
+      { pause: 'Questions before you write the checker? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'The Check Runner',
+          kind: 'js',
+          prompt: 'Write `runChecks(checks)`. Each check is `{ name, got, want }`. Give back an array of the NAMES of the checks that failed, in order.\n\nTwo checks agree when `JSON.stringify` of `got` and of `want` are equal. An empty list, or all passing, gives `[]`.',
+          starter: `function runChecks(checks) {
+  return [];
+}
+`,
+          tests: [
+            { name: 'names the failing check', run: "runChecks([{ name: 'a', got: 1, want: 1 }, { name: 'b', got: [1, 2], want: [1, 3] }, { name: 'c', got: { x: 1 }, want: { x: 1 } }])", expect: ['b'] },
+            { name: 'several failures keep their order', run: "runChecks([{ name: 'x', got: 1, want: 2 }, { name: 'y', got: 'a', want: 'a' }, { name: 'z', got: null, want: 0 }])", expect: ['x', 'z'] },
+            { name: 'all passing gives nothing', run: "runChecks([{ name: 'a', got: [], want: [] }])", expect: [] },
+            { name: 'no checks gives nothing', run: 'runChecks([])', expect: [] },
+          ],
+          hints: [
+            '`filter` the checks to the ones that fail, then `map` them to their `name`.',
+            'A check fails when `JSON.stringify(c.got) !== JSON.stringify(c.want)`.',
+            '`checks.filter((c) => JSON.stringify(c.got) !== JSON.stringify(c.want)).map((c) => c.name)`',
+          ],
+          solution: `function runChecks(checks) {
+  return checks
+    .filter((c) => JSON.stringify(c.got) !== JSON.stringify(c.want))
+    .map((c) => c.name);
+}
+`,
+          after: 'Twenty checks like these in your desk.js will tell you in a second whether a change broke something.',
+        },
+      },
+      {
+        code: {
+          title: 'Fix the Middle Value',
+          kind: 'js',
+          prompt: 'This `median` is wrong in three ways: it sorts as text, it reorders the array it was given, and it ignores the even case and the empty one.\n\nFix it: the median of a list of numbers, `null` for an empty list, the average of the two middle numbers for an even count. Do not change `nums`.',
+          starter: `function median(nums) {
+  nums.sort();
+  const mid = Math.floor(nums.length / 2);
+  return nums[mid];
+}
+`,
+          tests: [
+            { name: 'sorts as numbers', run: 'median([10, 9, 100])', expect: 10 },
+            { name: 'an even count averages the middle two', run: 'median([1, 2, 3, 4])', expect: 2.5 },
+            { name: 'one value', run: 'median([5])', expect: 5 },
+            { name: 'empty is null', run: 'median([])', expect: null },
+            { name: 'the input is left in its order', run: '(() => { const n = [3, 1, 2]; median(n); return n; })()', expect: [3, 1, 2] },
+          ],
+          hints: [
+            'Return `null` first if `nums.length === 0`.',
+            'Sort a copy with a compare function: `[...nums].sort((a, b) => a - b)`.',
+            'With `mid = Math.floor(sorted.length / 2)`: odd lengths give `sorted[mid]`; even lengths give `(sorted[mid - 1] + sorted[mid]) / 2`.',
+          ],
+          solution: `function median(nums) {
+  if (nums.length === 0) return null;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[mid]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+`,
+          after: 'Three bugs, found by trying the edges. This is what testing is for.',
+        },
+      },
+      {
+        note: {
+          prompt: 'List five edge cases for the questions in your own data desk, and what each function should do.',
+          example: 'Empty log → minutesBySubject gives []. One row → top 3 gives one pair. A tie → alphabetical. A row with mins "abc" → dropped by cleanLog. The same row twice → counted twice, on purpose.',
+        },
+      },
+    ],
+    recap: [
+      'Work out the right answer by hand first, then compare it with what the code gives.',
+      'Try the edges on every function: empty, one row, ties, bad rows and repeats.',
+      'A check helper that compares with JSON.stringify works for lists and objects, but turn a Map into an array first.',
+      'After it works, rename, split and simplify, and ask a real person what confuses them.',
+    ],
+    words: [
+      { term: 'edge case', means: 'An unusual input, such as empty or tied data, that is likely to break code.' },
+      { term: 'test', means: 'A small program that checks that another piece of code gives the expected answer.' },
+      { term: 'expected value', means: 'The answer you worked out independently, to compare with the code.' },
+      { term: 'refactor', means: 'Reshaping code to be clearer without changing what it does.' },
+      { term: 'median', means: 'The middle value of a sorted list.' },
+    ],
+    homework: {
+      deed: 'Test and improve my data desk with 8 checks and 3 edge cases',
+      how: '1. If your Set question and your latest-first question are not written yet, write them now in desk.js and run them. Add the check function (or runChecks) too.\n2. Work out by hand the answer for at least 5 questions about your own data.\n3. Write 8 checks in all, including at least 3 edge cases: an empty list, one row, a tie or a bad row.\n4. Run them. Fix every failure, or fix the wrong expected value if your hand work was wrong.\n5. Ask a friend or family member to read your code for two minutes and tell you the first confusing thing. Rename or comment it, and save the file.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/console',
+    },
+  },
+
+  // ───────────────────────────────────────────── 17
+  {
+    id: 'cs201-17',
+    title: 'Project: Finish, Show and Name It',
+    minutes: 14,
+    goals: [
+      'Print a clear report and write a README that others can follow',
+      'Describe the project on a résumé and in an interview, honestly',
+      'Choose what to learn next',
+    ],
+    steps: [
+      {
+        say: 'Last lesson of the class. Your desk works and is checked. Now you make it something another person can use and understand, and learn to talk about it.',
+        board: {
+          title: 'Finish, Show and Name It',
+          lines: [
+            'A report anyone can read',
+            'A README: what, how to run, what you learned',
+            'A résumé line and a 60-second story',
+            'What to learn next',
+          ],
+        },
+      },
+      { say: 'Start with the output. The console table is for you. A formatted report is for everyone else, and it is a strong thing to show.' },
+      {
+        say: 'Two string methods make columns line up. padEnd fills spaces after text; padStart fills spaces before it, which right-aligns numbers.',
+        board: {
+          title: 'Lining up columns',
+          code: `'math'.padEnd(8)      // 'math    '
+'45'.padStart(5)      // '   45'
+
+const line =
+  'math'.padEnd(12) + String(120).padStart(6);
+// 'math           120'`,
+        },
+      },
+      { say: 'A report has a title, a rule under it, one line per row, and a total. Nothing fancy. A reader should see the answer in ten seconds.' },
+      {
+        check: {
+          ask: 'What does \'7\'.padStart(4) give?',
+          replies: ['\'7   \'', '\'   7\'', '\'0007\'', '\'7\''],
+          right: 1,
+          why: 'padStart adds spaces at the start until the text is 4 long, so the 7 sits at the right edge, which lines up a column of numbers.',
+        },
+      },
+      {
+        say: 'Next, the README, a plain text file at the top of a project. It is the first thing a visitor reads, and often the only thing.',
+        board: {
+          title: 'A README, in five parts',
+          lines: [
+            'What it is, in one sentence',
+            'How to run it, in numbered steps',
+            'A short sample of its output',
+            'What data it uses, and what is left out',
+            'What you learned, and what is next',
+          ],
+        },
+      },
+      { say: 'Write it for a stranger, or for yourself in six months. Both of them have forgotten how your project works.' },
+      { say: 'Before you share anything, check the data. If it holds anything private, keep the real file to yourself and publish sample data instead.' },
+      { say: 'If you put it on GitHub, make a repository for it and push. A repository with a clear README is a better portfolio piece than five unfinished ones.' },
+      {
+        say: 'A résumé line has a formula: a strong verb, what you built, the tools, and a real result with a number.',
+        board: {
+          title: 'The résumé line',
+          lines: [
+            'Verb + what you built + tools + result',
+            'Built a JavaScript data tool that cleans 60 rows…',
+            'Use your real numbers, never inflated ones',
+            'Say “personal project” if that is what it is',
+          ],
+        },
+      },
+      { say: 'Here is a line that works: “Built a JavaScript data tool that cleans 60 rows and ranks subjects using Maps and Sets.” It is short and checkable.' },
+      { say: 'Avoid “responsible for” and “worked on”: they say where you stood, not what you did. Never claim more than you did; interviewers follow up.' },
+      {
+        check: {
+          ask: 'Which résumé line is the strongest?',
+          replies: ['Worked on a study project', 'Responsible for a data tool', 'Built a JavaScript tool that ranks 60 study sessions with Maps', 'Good with data and computers'],
+          right: 2,
+          why: 'It opens with a strong verb, names the tool, says what it does and gives a number a recruiter can ask about. The others say where you stood or make vague claims.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Tell your 60-second story: the problem, the structure you chose and why, one bug you found, and what you would do next.',
+          look: ['Map', 'Set', 'problem', 'bug', 'next', 'chose'],
+          model: 'I wanted to see where my study time went. I chose a Map to total minutes per subject and a Set to find subjects I skipped. A blank minutes value was counted as zero, which I caught with a check. Next I would move the data into a database with SQL.',
+        },
+      },
+      {
+        say: 'In an interview the story matters more than the code: the problem, one decision and why, one thing that went wrong, and the result.',
+        board: {
+          title: 'Where to go next',
+          lines: [
+            'More data than an array holds: CS 202, SQL',
+            'Put it on a web page: CS 203',
+            'How fast it can be: CS 301, Algorithms',
+            'Keep adding real rows: a tool you use stays alive',
+          ],
+        },
+      },
+      { pause: 'Last questions of the class. Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Print the Report',
+          kind: 'js',
+          prompt: 'Write `formatReport(title, pairs)`. `pairs` is a list of `[name, minutes]`. Give back the report as an array of lines:\n\nThe title, then a line of `-` as long as the title, then one line per pair: the name padded to 12 characters (`padEnd`) and the minutes right-aligned in 6 (`padStart`), then a final `Total` line in the same format with the sum.',
+          starter: `function formatReport(title, pairs) {
+  return [title];
+}
+`,
+          tests: [
+            { name: 'title and rule', run: "formatReport('Study minutes', [['math', 120]]).slice(0, 2)", expect: ['Study minutes', '-------------'] },
+            { name: 'rows and a total', run: "formatReport('T', [['math', 120], ['art', 45]]).slice(2)", expect: ['math           120', 'art             45', 'Total          165'] },
+            { name: 'one row', run: "formatReport('T', [['reading', 30]]).slice(2)", expect: ['reading         30', 'Total           30'] },
+            { name: 'no rows still has a zero total', run: "formatReport('T', []).slice(2)", expect: ['Total            0'] },
+          ],
+          hints: [
+            'Start the list with `title` and `\'-\'.repeat(title.length)`.',
+            'A row is `name.padEnd(12) + String(mins).padStart(6)`. Write a small `row(name, mins)` helper, since the Total line needs it too.',
+            '`pairs.map(([n, m]) => row(n, m))`, then add `row(\'Total\', sum)`, where the sum comes from `reduce`.',
+          ],
+          solution: `function formatReport(title, pairs) {
+  const row = (name, mins) =>
+    name.padEnd(12) + String(mins).padStart(6);
+  const total = pairs.reduce((sum, p) => sum + p[1], 0);
+  return [
+    title,
+    '-'.repeat(title.length),
+    ...pairs.map(([name, mins]) => row(name, mins)),
+    row('Total', total),
+  ];
+}
+`,
+          after: 'Join the lines with a newline and print it. That is the output you show people.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the Résumé Line',
+          kind: 'write',
+          prompt: 'Write ONE résumé bullet for a data desk like yours. Start with a strong verb, say what you built and with what, and give a result with a number. Use real-sounding numbers of your own.',
+          starter: 'Responsible for working on a study tracker.',
+          tests: [
+            { name: 'Between 15 and 40 words', words: [15, 40] },
+            { name: 'Starts with a strong verb', uses: '^\\s*(Built|Designed|Created|Wrote|Developed|Implemented|Analyzed|Automated|Engineered|Programmed|Coded|Tracked|Compiled|Produced|Streamlined)\\b', flags: 'i' },
+            { name: 'Has a number in it', uses: '\\d' },
+            { name: 'Names a tool, such as JavaScript, Map or Set', uses: 'JavaScript|Map|Set|JSON|CSV' },
+            { name: 'Avoids “responsible for” and “worked on”', lacks: 'responsible for|worked on', flags: 'i' },
+          ],
+          hints: [
+            'Open with a verb like Built, Designed or Created, not “Responsible for”.',
+            'Add the tools: JavaScript, Maps and Sets, a CSV file. Then the result: how many rows, how much time saved, how many checks.',
+          ],
+          solution: 'Built a JavaScript data tool that cleans 60 rows of study logs and ranks subjects using Maps and Sets, replacing a weekly tally that took 15 minutes with a report that runs in seconds.',
+          review: 'The professor looks for a strong opening verb, the tools named, a concrete number, and nothing the student could not defend in an interview.',
+          after: 'Short, specific, honest. You could say that in any interview.',
+        },
+      },
+    ],
+    recap: [
+      'padEnd and padStart line text up in columns; a report is a title, a rule, rows and a total.',
+      'A README says what it is, how to run it, a sample of output, what data it uses, and what you learned.',
+      'A résumé line is verb + what you built + tools + a real result, with no inflated claims.',
+      'Next steps: SQL for bigger data, a web page for sharing it, and algorithms for speed.',
+    ],
+    words: [
+      { term: 'README', means: 'The first file a visitor reads: what the project is and how to run it.' },
+      { term: 'padStart / padEnd', means: 'String methods that add spaces before or after text to reach a width.' },
+      { term: 'portfolio', means: 'A collection of your finished work that you can show others.' },
+      { term: 'repository', means: 'A project’s folder tracked by git, often hosted on GitHub.' },
+    ],
+    homework: {
+      deed: 'Finish my data desk: report, README, résumé line and a 60-second story',
+      how: '1. Add a formatReport-style function to desk.js and print a clean report of your own data.\n2. Write README.md with the five parts: what it is, how to run it, sample output, data used, what you learned.\n3. Check that no private data is in the files. If there is, replace it with sample data.\n4. If you use GitHub, create a repository and push desk.js and the README. Otherwise keep the folder safe.\n5. Write one résumé line, then say your 60-second story aloud once and record it on your phone.',
+      link: 'https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes',
+    },
+  },
 ];

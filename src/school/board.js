@@ -81,31 +81,43 @@ export function createBoard({ width = 4.4, height = 2.1, frame = 0xb98f55 } = {}
     return rows;
   }
 
-  // lay the whole board out on `full`; returns the rows' bottoms, for the reveal
-  function compose({ title = '', lines = [], code = '' } = {}) {
+  // lay the whole board out on `full`, as large as it fits: a long title, a recap of long lines or a
+  // tall block of code is written smaller rather than run off the board's edge
+  function compose(content) {
+    for (let k = 1; k > 0.5; k -= 0.06) if (layout(content, k) <= H - 12) return;
+    layout(content, 0.5);
+  }
+
+  // the board written at scale k (1: the full size); returns how far down it reaches
+  function layout({ title = '', lines = [], code = '' } = {}, k = 1) {
     slate(fctx);
     const pad = 54;
-    let y = 74;
+    let y = Math.round(74 * k);
+    let bottom = 0;
     fctx.textBaseline = 'alphabetic';
     if (title) {
       fctx.fillStyle = GOLD;
-      fctx.font = `bold 50px 'IM Fell English', Georgia, serif`;
+      fctx.font = `bold ${Math.round(50 * k)}px 'IM Fell English', Georgia, serif`;
+      // (a title too wide for the board at this size is narrowed to it)
+      const tw = fctx.measureText(title).width;
+      if (tw > PX - pad * 2) fctx.font = `bold ${Math.floor((50 * k * (PX - pad * 2)) / tw)}px 'IM Fell English', Georgia, serif`;
       fctx.fillText(title, pad, y);
       fctx.strokeStyle = 'rgba(230,192,106,0.55)';
       fctx.lineWidth = 3;
       fctx.beginPath();
-      fctx.moveTo(pad, y + 16);
-      fctx.lineTo(pad + Math.min(PX - pad * 2, fctx.measureText(title).width + 30), y + 16);
+      fctx.moveTo(pad, y + 16 * k);
+      fctx.lineTo(pad + Math.min(PX - pad * 2, fctx.measureText(title).width + 30), y + 16 * k);
       fctx.stroke();
-      y += 62;
+      bottom = y + 16 * k + 4;
+      y += Math.round(62 * k);
     }
     const codeRows = code ? code.split('\n') : [];
     // the code takes the right half when there are lines too, else the width
     const split = lines.length && codeRows.length;
     const textW = split ? PX * 0.47 - pad : PX - pad * 2;
     fctx.fillStyle = CHALK;
-    fctx.font = `36px Georgia, 'Times New Roman', serif`;
-    let ty = y + 8;
+    fctx.font = `${Math.round(36 * k)}px Georgia, 'Times New Roman', serif`;
+    let ty = y + 8 * k;
     for (const line of lines) {
       const rows = wrap(fctx, line, textW - 30);
       rows.forEach((r, i) => {
@@ -115,14 +127,15 @@ export function createBoard({ width = 4.4, height = 2.1, frame = 0xb98f55 } = {}
           fctx.fillStyle = CHALK;
         }
         fctx.fillText(r, pad + 30, ty);
-        ty += 44;
+        bottom = ty + 12 * k;
+        ty += 44 * k;
       });
-      ty += 8;
+      ty += 8 * k;
     }
     if (codeRows.length) {
       const cx = split ? PX * 0.5 : pad;
       const cw = split ? PX * 0.5 - pad : PX - pad * 2;
-      const size = Math.min(30, Math.floor((cw - 40) / (Math.max(...codeRows.map((r) => r.length), 10) * 0.6)));
+      const size = Math.min(30 * k, Math.floor((cw - 40) / (Math.max(...codeRows.map((r) => r.length), 10) * 0.6)));
       const lineH = size * 1.32;
       const top = split ? y : ty + 4;
       const ch = codeRows.length * lineH + 32;
@@ -132,7 +145,9 @@ export function createBoard({ width = 4.4, height = 2.1, frame = 0xb98f55 } = {}
       fctx.fillStyle = CODE;
       fctx.font = `${size}px ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace`;
       codeRows.forEach((r, i) => fctx.fillText(r, cx + 20, top + 20 + size + i * lineH));
+      bottom = Math.max(bottom, top + ch);
     }
+    return bottom;
   }
 
   function draw() {

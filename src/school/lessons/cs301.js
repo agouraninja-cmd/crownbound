@@ -1,6 +1,6 @@
 // CS 301 — Algorithms. Professor Bram Okafor, the Tower Room.
-// Five lessons: Big-O, searching, sorting, recursion, and choosing the faster
-// solution. Builds on CS 201 (arrays, objects, maps, sets, stacks).
+// Unit 1, five lessons: Big-O, searching, sorting, recursion, and choosing the faster
+// solution. Lessons 6-17 (practice, on the job, your project) follow. Builds on CS 201 (arrays, objects, maps, sets, stacks).
 // The shape of a lesson is written at the top of ./index.js.
 
 const PAUSE = 'Questions so far? Ask me anything — hold V to talk, or type it.';
@@ -1464,6 +1464,2346 @@ console.log(medianPpsf(comps));
       deed: 'Rewrite a slow nested loop in my own code with a Set or a Map',
       how: '1. Open a project of yours in VS Code: your own site, or your CS 201 exercises.\n2. Press Ctrl+Shift+F (Cmd+Shift+F on a Mac) and search for loops. Look for a loop inside a loop, or .includes(), .indexOf() or .find() inside a loop: a hidden loop.\n3. Write its Big-O in a comment above it, and why.\n4. Rewrite it with a Set or a Map built once before the loop. Run it and check you get the same answers.\n5. Time both versions with console.time() on a big made-up list (for example 50,000 items) and write the times down.\n6. In your notebook: one sentence on what you changed and why it is faster. If you could not find a slow loop, write the duplicate-finder for a list of your own comps instead.',
       link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+    },
+  },
+  // ───────────────────────────────────────────── 6
+  {
+    id: 'cs301-6',
+    title: 'Reading Big-O in Real Code',
+    minutes: 14,
+    goals: [
+      'Read a function and name its Big-O, including loops hidden inside built-ins',
+      'Tell a fixed inner loop from one that grows with the input',
+      'Check a guess by counting steps and by doubling the input',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the practice unit. In unit one you learned the shapes. Now you read real code and name its cost, the way a reviewer does.',
+        board: {
+          title: 'Reading Big-O',
+          lines: [
+            'Unit 2 · Practice',
+            'Name the cost of code you did not write',
+            'Find the loops, find what they run over',
+            'Then check the guess with a count',
+          ],
+        },
+      },
+      { say: 'This is the skill you will use most. Nobody asks you to recite definitions. They show you a function and ask, “will this hold up?”' },
+      {
+        say: 'I use four questions every time. Ask them in order and the answer falls out.',
+        board: {
+          title: 'Four Questions',
+          lines: [
+            '1. What is n? (what grows?)',
+            '2. Where are the loops, hidden ones too?',
+            '3. Nested multiplies. One after another adds.',
+            '4. Keep the biggest term, drop constants',
+          ],
+        },
+      },
+      {
+        say: 'Two snippets. The first is easy. The second looks innocent. Name the cost of each.',
+        board: {
+          title: 'Snippets A and B',
+          code: `// A: total the prices
+for (const c of comps) total += c.price;
+
+// B: how many repeat addresses?
+let dup = 0;
+const seen = [];
+for (const c of comps) {
+  if (seen.includes(c.address)) dup++;
+  else seen.push(c.address);
+}`,
+        },
+      },
+      { say: 'A is O(n): one look per comp. B has one loop on the page, but includes() is a loop too. It walks the seen list from the start every time.' },
+      {
+        check: {
+          ask: 'In snippet B, the seen array can grow to about n items. What is the Big-O of the whole snippet?',
+          replies: ['O(n), because there is only one for loop', 'O(n²), because includes() walks the array inside the loop', 'O(log n), because seen is searched', 'O(1)'],
+          right: 1,
+          why: 'includes() is a hidden loop. A loop of n steps that calls a loop of up to n steps is n times n: O(n²). A Set would make each check O(1).',
+        },
+      },
+      {
+        say: 'Two more traps, in one board. One loop inside a loop that is NOT n². One loop that is far cheaper than it looks.',
+        board: {
+          title: 'Snippets C and D',
+          code: `// C: five fixed checks per comp
+for (const c of comps) {
+  for (let k = 0; k < 5; k++) check(c, k);
+}
+
+// D: halve until one is left
+let n = comps.length, steps = 0;
+while (n > 1) {
+  n = Math.floor(n / 2);
+  steps++;
+}`,
+        },
+      },
+      { say: 'C: the inner loop always runs exactly 5 times, whatever n is. That is 5n steps, so O(n). Only a loop that grows with the input multiplies.' },
+      { say: 'D halves n each time around, so it runs about log₂ n times: about 20 for a million comps. Halving is the fingerprint of O(log n).' },
+      {
+        check: {
+          ask: 'A function loops over n comps and, for each one, runs a loop of exactly 10 steps. What is its Big-O?',
+          replies: ['O(n²)', 'O(10n), which is a different class from O(n)', 'O(n)'],
+          right: 2,
+          why: 'The inner loop is a constant, so the total is 10n steps. We drop the constant 10 and keep the shape: O(n).',
+        },
+      },
+      { say: 'Now sequences. Sort a list, then loop over it once. Sorting costs n log n, the loop n. The total is O(n log n): the biggest term wins.' },
+      {
+        say: 'Real code often has two inputs. Be careful not to call both of them n.',
+        board: {
+          title: 'Two Inputs: n and m',
+          lines: [
+            'n comps, m rents, one find() per comp over the rents',
+            'Cost: n × m, not n²',
+            'Say what each letter stands for',
+            'It is only n² if m is about the same as n',
+          ],
+        },
+      },
+      { say: 'When you say “O(n²)” in a review, say what n is. “O(n times m), where m is the number of rents” is something a teammate can act on.' },
+      { say: 'Last tool: the doubling test. Time it at n, then at 2n. Double means linear, four times means quadratic, barely changed means constant or log.' },
+      {
+        check: {
+          ask: 'You time a function at 2,000 items, then at 4,000. The time goes from 0.1 s to 0.4 s. What is the likely shape?',
+          replies: ['O(n²)', 'O(n)', 'O(log n)'],
+          right: 0,
+          why: 'Double the input, four times the time: that is the quadratic signature. Linear would have gone to about 0.2 s.',
+        },
+      },
+      {
+        solve: {
+          title: 'Count the comparisons',
+          prompt: 'A function loops over 2,000 comps. For each one it calls `rents.includes(rent)` on a list of 500 rents, and the rent is never found, so each call scans all 500. About how many comparisons in all?',
+          answer: 1000000,
+          unit: 'comparisons',
+          hints: [
+            'Each of the 2,000 comps costs one full scan of the 500 rents.',
+            'Multiply: n times m, not n times n.',
+          ],
+          solution: 'The outer loop runs 2,000 times and each includes() makes 500 comparisons: 2,000 × 500 = 1,000,000.',
+          after: 'A million is nothing for a computer. Now try 200,000 comps and 50,000 rents. That is the kind of jump that bites.',
+        },
+      },
+      { say: 'Now count with code instead of guessing. Counting is how you settle an argument about speed without a stopwatch.' },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Count It, Do Not Guess',
+          kind: 'js',
+          prompt: 'Write two functions that each return `{ found, steps }` for a list of numbers: `found` is true if any value appears twice.\n\n`hasDuplicateSlow(list)` compares every pair (`i`, then `j` from `i + 1`), adding 1 to `steps` per comparison, and stops at the first match.\n\n`hasDuplicateFast(list)` uses a `Set`, adding 1 to `steps` per item looked at, and stops at the first repeat.',
+          starter: `function hasDuplicateSlow(list) {
+  let steps = 0;
+  // compare each pair (i, j) with j > i
+  // steps++ per comparison; return at the first match
+  return { found: false, steps };
+}
+
+function hasDuplicateFast(list) {
+  const seen = new Set();
+  let steps = 0;
+  // steps++ per item; return at the first repeat
+  return { found: false, steps };
+}
+`,
+          tests: [
+            { name: 'slow: no repeats, all 6 pairs compared', run: 'hasDuplicateSlow([1, 2, 3, 4])', expect: { found: false, steps: 6 } },
+            { name: 'slow: a repeat at the end still costs 6', run: 'hasDuplicateSlow([1, 2, 3, 3])', expect: { found: true, steps: 6 } },
+            { name: 'slow: an early repeat stops early', run: 'hasDuplicateSlow([5, 5, 1])', expect: { found: true, steps: 1 } },
+            { name: 'slow: an empty list takes no steps', run: 'hasDuplicateSlow([])', expect: { found: false, steps: 0 } },
+            { name: 'fast: no repeats, one step per item', run: 'hasDuplicateFast([1, 2, 3, 4])', expect: { found: false, steps: 4 } },
+            { name: 'fast: stops at the repeat', run: 'hasDuplicateFast([1, 2, 1, 4])', expect: { found: true, steps: 3 } },
+            { name: 'fast: an empty list takes no steps', run: 'hasDuplicateFast([])', expect: { found: false, steps: 0 } },
+            { name: 'the fast one uses a Set', uses: 'new Set' },
+          ],
+          hints: [
+            'Slow: `for (let i = 0; i < list.length; i++)` with `for (let j = i + 1; j < list.length; j++)` inside. Do `steps++` before comparing.',
+            'Slow: `if (list[i] === list[j]) return { found: true, steps };` and after both loops `return { found: false, steps };`.',
+            'Fast: `for (const x of list) { steps++; if (seen.has(x)) return { found: true, steps }; seen.add(x); }`',
+          ],
+          solution: `function hasDuplicateSlow(list) {
+  let steps = 0;
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      steps++;
+      if (list[i] === list[j]) return { found: true, steps };
+    }
+  }
+  return { found: false, steps };
+}
+
+function hasDuplicateFast(list) {
+  const seen = new Set();
+  let steps = 0;
+  for (const x of list) {
+    steps++;
+    if (seen.has(x)) return { found: true, steps };
+    seen.add(x);
+  }
+  return { found: false, steps };
+}
+`,
+          after: 'Try both on 1,000 distinct numbers in your head: 499,500 steps against 1,000. That gap is the whole lesson.',
+        },
+      },
+      { say: 'Notice the early return. Both stop at the first match, so “no repeats” is their worst case. That is why we quote the worst case.' },
+      { say: 'The last habit is to say your check out loud in a review. “I counted 6 pairs for 4 items, so the formula n(n−1)/2 holds.” Evidence beats opinion.' },
+      {
+        solve: {
+          title: 'Predict the time',
+          prompt: 'An O(n²) function takes 3 seconds on 1,000 comps. About how long will it take on 4,000 comps?',
+          answer: 48,
+          tolerance: 2,
+          unit: 'seconds',
+          hints: [
+            'The input is 4 times bigger. What does that do to n²?',
+            'Four times the input is 4 × 4 = 16 times the work.',
+          ],
+          solution: '4,000 is 4 times 1,000, so the work is 4² = 16 times larger: 16 × 3 s = 48 s.',
+          after: 'And that is why a feature that felt fine in testing can freeze in production.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the four questions in order, then one example of a hidden loop and one of a fixed inner loop.',
+          example: '1. What is n? 2. Where are the loops, hidden ones too? 3. Nested multiplies. 4. Biggest term wins. Hidden: includes(). Fixed: an inner loop that always runs 5 times.',
+        },
+      },
+    ],
+    recap: [
+      'Ask four questions: what is n, where are the loops (hidden ones too), nested multiplies, keep the biggest term.',
+      'A built-in like includes() or find() is a loop. Put it inside a loop over n and you have O(n²).',
+      'An inner loop with a fixed count is just a constant. Halving at each step signals O(log n).',
+      'Check a guess by counting steps or by the doubling test: double the input and see how the time changes.',
+    ],
+    words: [
+      { term: 'worst case', means: 'The input that makes an algorithm do the most work. It is the promise a Big-O makes.' },
+      { term: 'dominant term', means: 'The part of the cost that grows fastest. In n² + n it is n², and it is all that Big-O keeps.' },
+      { term: 'doubling test', means: 'Time a function at n and at 2n. Twice the time is linear, four times is quadratic.' },
+      { term: 'step count', means: 'A tally you keep inside code to see exactly how much work it did, instead of guessing.' },
+    ],
+    homework: {
+      deed: 'Label three loops in real code with Big-O and test one by doubling',
+      how: '1. Open a project of your own, or any small open-source project on GitHub, in VS Code.\n2. Find three functions that loop. For each, write one line in a text file: the function name, what n is, and your Big-O guess with a reason.\n3. Pick the one you think is the slowest. Open the browser console (F12) and copy it in with some made-up data.\n4. Time it with `console.time(\'t\'); f(data); console.timeEnd(\'t\');` for n = 1,000, then 2,000, then 4,000.\n5. Add the three times to your file. Did doubling n change the time the way your guess said? One sentence on what you found.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/console/time_static',
+    },
+  },
+
+  // ───────────────────────────────────────────── 7
+  {
+    id: 'cs301-7',
+    title: 'Binary Search Without the Bugs',
+    minutes: 14,
+    goals: [
+      'Write a binary search that finds where a value belongs, even with duplicates',
+      'Use an invariant to get the boundaries right and avoid endless loops',
+      'Count how many items fall in a range with two searches',
+    ],
+    steps: [
+      {
+        say: 'You wrote binary search in unit one. Now we make it hard to get wrong. Binary search is easy to say and famously easy to write with a bug.',
+        board: {
+          title: 'Binary Search, Bug-Free',
+          lines: [
+            'Find where a value belongs, not only if it is there',
+            'An invariant keeps the edges honest',
+            'Two searches count a whole range',
+          ],
+        },
+      },
+      { say: 'Knuth notes the first binary search was published in 1946, but a bug-free one did not appear until 1962. The idea is simple. The edges are not.' },
+      { say: 'Here is a real question. You have a million sale prices, sorted. How many sold for at least $400,000 and under $500,000?' },
+      {
+        say: 'The trick: do not look for a value. Ask for a position. Where does 400,000 belong in the sorted list, and where does 500,000?',
+        board: {
+          title: 'Count a Range',
+          lines: [
+            'firstAtLeast(x): first index whose value is ≥ x',
+            'Sorted: [100, 200, 200, 300, 400, 400, 500]',
+            'firstAtLeast(200) = 1',
+            'count of 200 ≤ v < 400 = firstAtLeast(400) − firstAtLeast(200)',
+          ],
+        },
+      },
+      { say: 'The two searches subtract: 4 minus 1 is 3 items, which are 200, 200 and 300. No loop over the data at all. Two O(log n) searches.' },
+      {
+        say: 'I call this function lowerBound. Study the shape. It looks different from the find() you wrote before.',
+        board: {
+          title: 'lowerBound',
+          code: `function lowerBound(a, x) {
+  let lo = 0;
+  let hi = a.length;      // one past the end
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (a[mid] < x) lo = mid + 1;
+    else hi = mid;        // a[mid] >= x
+  }
+  return lo;
+}`,
+        },
+      },
+      { say: 'Here is the invariant, the promise that stays true on every pass: everything before lo is less than x, and everything from hi onward is at least x.' },
+      { say: 'When lo meets hi, the two promises touch, and lo is exactly the first index that is at least x. The proof is the loop. That is why you can trust it.' },
+      { say: 'Why does hi start at a.length, one past the end? The answer can be “after everything”, when x beats every item. Index length is legal.' },
+      {
+        check: {
+          ask: 'lowerBound([10, 20, 20, 30], 20) returns what?',
+          replies: ['0', '1', '2', '3'],
+          right: 1,
+          why: 'It returns the FIRST index whose value is at least 20, which is index 1. Even with duplicates, lowerBound always lands on the first.',
+        },
+      },
+      {
+        say: 'Now the classic bugs. If you remember one board from today, make it this one.',
+        board: {
+          title: 'The Three Classic Bugs',
+          lines: [
+            'lo = mid instead of mid + 1 → endless loop',
+            'hi = length − 1 but loop lo < hi → misses the last item',
+            'Not sorted, or sorted by a different key',
+          ],
+        },
+      },
+      { say: 'The endless loop is the most common. If lo = mid and mid equals lo, nothing moves. Every branch must shrink the range, or the loop never ends.' },
+      {
+        check: {
+          ask: 'In lowerBound, a[mid] < x. Which line keeps the loop from running forever?',
+          replies: ['lo = mid', 'lo = mid + 1', 'hi = mid + 1', 'hi = lo'],
+          right: 1,
+          why: 'mid + 1 steps past the item we have just ruled out, so the range always shrinks. lo = mid can leave lo exactly where it was.',
+        },
+      },
+      { say: 'Test the edges every time: the empty list, smaller than everything, bigger than everything, a duplicate, and a miss in the middle.' },
+      {
+        say: 'Here is the edge set I keep in a notebook. Five cases catch almost every binary search bug.',
+        board: {
+          title: 'Five Edge Cases',
+          lines: [
+            'Empty list → 0',
+            'x smaller than all → 0',
+            'x bigger than all → length',
+            'x equal to a duplicate → its first index',
+            'x between two items → where it would go',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Count a range',
+          prompt: 'The sorted prices are `[100, 200, 200, 300, 400, 400, 400, 500]`. Using the two-search trick, how many prices are at least 200 and under 400?',
+          answer: 3,
+          hints: [
+            'firstAtLeast(200) is index 1. What is firstAtLeast(400)?',
+            'firstAtLeast(400) is index 4. Subtract: 4 − 1.',
+          ],
+          solution: 'lowerBound(200) = 1 (the first 200). lowerBound(400) = 4 (the first 400). 4 − 1 = 3 items: 200, 200, 300.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'lowerBound and countInRange',
+          kind: 'js',
+          prompt: 'Write `lowerBound(a, x)`: the first index of the sorted array `a` whose value is at least `x`, or `a.length` if none. Use a binary search with `lo` and `hi`, not `filter`, `indexOf` or `findIndex`.\n\nThen write `countInRange(a, from, to)`: how many values `v` have `from <= v < to`, using two calls to `lowerBound`.',
+          starter: `function lowerBound(a, x) {
+  let lo = 0;
+  let hi = a.length;
+  // while lo < hi: look at the middle, then move lo or hi
+  return lo;
+}
+
+function countInRange(a, from, to) {
+  // two searches and a subtraction
+  return 0;
+}
+`,
+          tests: [
+            { name: 'an empty list gives 0', run: 'lowerBound([], 5)', expect: 0 },
+            { name: 'a duplicate gives its first index', run: 'lowerBound([10, 20, 20, 30], 20)', expect: 1 },
+            { name: 'smaller than all gives 0', run: 'lowerBound([10, 20, 20, 30], 5)', expect: 0 },
+            { name: 'bigger than all gives the length', run: 'lowerBound([10, 20, 20, 30], 35)', expect: 4 },
+            { name: 'the last item is found', run: 'lowerBound([10, 20, 20, 30], 30)', expect: 3 },
+            { name: 'a value between items', run: 'lowerBound([10, 20, 30], 25)', expect: 2 },
+            { name: 'works on a long list', run: 'lowerBound(Array.from({ length: 1000 }, (_, i) => i * 2), 777)', expect: 389 },
+            { name: 'countInRange 200 to 400', run: 'countInRange([100, 200, 200, 300, 400, 400, 400, 500], 200, 400)', expect: 3 },
+            { name: 'countInRange 400 up to 401 counts the duplicates', run: 'countInRange([100, 200, 200, 300, 400, 400, 400, 500], 400, 401)', expect: 3 },
+            { name: 'countInRange below everything is 0', run: 'countInRange([100, 200], 0, 100)', expect: 0 },
+            { name: 'no filter, indexOf or findIndex', uses: '^(?![\\s\\S]*\\.(filter|indexOf|findIndex)\\()' },
+          ],
+          hints: [
+            'Loop `while (lo < hi)` and take `const mid = Math.floor((lo + hi) / 2);`.',
+            'If `a[mid] < x` then `lo = mid + 1;` otherwise `hi = mid;`. Return `lo`.',
+            'countInRange is `lowerBound(a, to) - lowerBound(a, from)`.',
+          ],
+          solution: `function lowerBound(a, x) {
+  let lo = 0;
+  let hi = a.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (a[mid] < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+function countInRange(a, from, to) {
+  return lowerBound(a, to) - lowerBound(a, from);
+}
+`,
+          after: 'That is the same trick a database uses to answer “between these two values” without reading the whole table.',
+        },
+      },
+      { say: 'One last check on your own work. For a list of n items the loop runs at most about log₂(n+1) times, rounded up. A million items: 20 passes at most.' },
+      {
+        solve: {
+          title: 'How many passes?',
+          prompt: 'Binary search on a sorted list of 1,000,000 items. About how many passes does the loop make in the worst case? (Round up the base-2 logarithm.)',
+          answer: 20,
+          hints: [
+            'Each pass halves the range. How many times can you halve 1,000,000 before one item is left?',
+            '2^20 is 1,048,576, which is just over a million.',
+          ],
+          solution: 'log₂(1,000,000) ≈ 19.93, so rounded up it is 20. Twenty passes at most, for a million items.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: what does lowerBound return, what is its invariant, and which two bugs do you now check for?',
+          example: 'It returns the first index at least x. Before lo is less than x, from hi on is at least x. Bugs: lo = mid (endless loop) and hi = length − 1 (misses the end).',
+        },
+      },
+    ],
+    recap: [
+      'lowerBound returns the first index whose value is at least x. That makes duplicates, misses and “after the end” all work the same way.',
+      'An invariant (before lo is less than x, from hi on is at least x) is what makes the edges right.',
+      'Every branch must shrink the range. lo = mid is the classic endless loop.',
+      'Two lowerBound calls count a range in O(log n). Always test empty, smallest, largest, duplicate and in-between cases.',
+    ],
+    words: [
+      { term: 'lower bound', means: 'The first position in a sorted list whose value is at least a given value.' },
+      { term: 'invariant', means: 'A fact that stays true on every pass of a loop, used to prove the loop is right.' },
+      { term: 'off-by-one', means: 'A bug where a boundary is one place too far or one too short, such as hi = length − 1.' },
+      { term: 'edge case', means: 'An unusual input at the limits, such as an empty list, that often breaks code.' },
+    ],
+    homework: {
+      deed: 'Write a binary search test list with the six edge cases',
+      how: '1. Open the browser console (F12) or a file in VS Code.\n2. Type out lowerBound from today in your own words, without copying.\n3. Write a table of at least eight tests as comments or code: empty list, one item, smaller than everything, bigger than everything, a duplicate, a value between two items, the first item and the last item. Work out each expected answer by hand first.\n4. Run them all. If one fails, find out whether the code or your hand answer was wrong.\n5. Save the file. Add one line at the top: how many tests passed on the first run.',
+      link: 'https://en.wikipedia.org/wiki/Binary_search',
+    },
+  },
+
+  // ───────────────────────────────────────────── 8
+  {
+    id: 'cs301-8',
+    title: 'Sorting Real Records',
+    minutes: 14,
+    goals: [
+      'Sort records by several keys at once with one comparator',
+      'Avoid the comparator and mutation traps that cause wrong or surprising results',
+      'Pick the top few items and estimate a sort’s cost',
+    ],
+    steps: [
+      {
+        say: 'In unit one you sorted numbers. Real data is records: a city, a price, an address. Today you sort them the way a report needs.',
+        board: {
+          title: 'Sorting Records',
+          lines: [
+            'Sort by several keys: city, then price, then address',
+            'Two traps: boolean comparators and mutation',
+            'Top few items, and what a sort costs',
+          ],
+        },
+      },
+      { say: 'Case: your manager wants the monthly comps list. Group by city. Within a city, highest price first. If two tie, order by address.' },
+      {
+        say: 'One comparator does all three. The trick is that 0 is falsy in JavaScript, so || moves on to the next key only when the first one ties.',
+        board: {
+          title: 'Several Keys at Once',
+          code: `comps.sort((a, b) =>
+  a.city.localeCompare(b.city) ||
+  b.price - a.price ||
+  a.address.localeCompare(b.address)
+);`,
+        },
+      },
+      { say: 'Read it as a chain of tie-breakers. City first. If the cities are equal the first line gives 0, so the second runs. Price, then address.' },
+      { say: 'Notice b.price − a.price puts the biggest first. Swap them (a − b) and the order flips to smallest first. For text use localeCompare, not subtraction.' },
+      {
+        check: {
+          ask: 'Two comps are in the same city and have the same price. In the comparator on the board, which key decides their order?',
+          replies: ['The address', 'The city again', 'Nothing, so they are random'],
+          right: 0,
+          why: 'The city line and the price line both return 0 for a tie, so the || chain falls through to the address.',
+        },
+      },
+      {
+        say: 'Now the nastiest trap in sorting. A comparator that returns true or false.',
+        board: {
+          title: 'The Boolean Trap',
+          lines: [
+            'Wrong: (a, b) => a.price > b.price',
+            'It returns true or false: 1 or 0, never negative',
+            'The sort cannot tell “less than” from “equal”',
+            'Right: (a, b) => a.price - b.price',
+          ],
+        },
+      },
+      { say: 'A comparator must say three things: negative for “a first”, zero for “tie”, positive for “b first”. A boolean says only two, so it misleads.' },
+      {
+        check: {
+          ask: 'Which comparator sorts prices from lowest to highest, correctly?',
+          replies: ['(a, b) => a > b', '(a, b) => b - a', '(a, b) => a - b', '(a, b) => a < b'],
+          right: 2,
+          why: 'a − b is negative when a is smaller, so a goes first: ascending. b − a would be descending, and the two comparisons return only true or false.',
+        },
+      },
+      {
+        say: 'Second trap: sort() changes the array you give it. A function that sorts its own argument can scramble data somebody else was still using.',
+        board: {
+          title: 'Do Not Scramble Their Data',
+          lines: [
+            'array.sort() reorders the original array',
+            'Copy first, then sort the copy',
+            'Spread syntax makes the copy',
+          ],
+          code: `const sorted = [...comps].sort(byCityThenPrice);`,
+        },
+      },
+      { say: 'When a bug report says “the list changed order by itself,” this is my first suspect. The copy costs O(n), nothing next to the sort.' },
+      {
+        say: 'Dates sort well as text only if they are written the right way round: year, month, day.',
+        board: {
+          title: 'Dates as Text',
+          lines: [
+            '"2024-03-09" sorts correctly as text',
+            '"03/09/2024" does not',
+            'Year first, then month, then day',
+            'Zero-pad: "2024-03-09" not "2024-3-9"',
+          ],
+        },
+      },
+      { say: 'ISO dates (2024-03-09) compare correctly with plain < and >. An American 03/09/2024 would sort March of 2023 after February of 2024.' },
+      { say: 'Top few items: sort a copy, slice the first k. That is O(n log n), fine for thousands of rows. For millions, programmers keep a small heap.' },
+      { say: 'A rough cost to carry in your head: sorting n items takes about n times log₂ n comparisons. For 1,000 items that is about 10,000 comparisons.' },
+      {
+        solve: {
+          title: 'Estimate the sort',
+          prompt: 'Merge sort takes about n × log₂(n) comparisons. About how many for 1,024 items? (1,024 is 2 to the power 10.)',
+          answer: 10240,
+          tolerance: 300,
+          unit: 'comparisons',
+          hints: [
+            'log₂(1,024) is 10, because 2^10 = 1,024.',
+            'Multiply: 1,024 × 10.',
+          ],
+          solution: 'log₂(1,024) = 10, so n × log₂ n = 1,024 × 10 = 10,240 comparisons. A quadratic sort would need about half a million.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Sort the Comps Report',
+          kind: 'js',
+          prompt: 'Write `sortComps(comps)`: return a NEW array sorted by `city` (A to Z), then `price` (highest first), then `address` (A to Z). Do not change the array you were given.\n\nThen write `topPrices(prices, k)`: the `k` highest prices, highest first, without changing `prices`. If `k` is bigger than the list, return them all.',
+          starter: `function sortComps(comps) {
+  // copy, then sort with a comparator that chains three keys
+  return comps;
+}
+
+function topPrices(prices, k) {
+  // copy, sort high to low, take the first k
+  return prices;
+}
+`,
+          tests: [
+            { name: 'sorts by city, price high to low, address', run: "sortComps([{ city: 'Oakley', price: 300, address: '9 Elm' }, { city: 'Riverton', price: 500, address: '1 Oak' }, { city: 'Oakley', price: 300, address: '2 Elm' }, { city: 'Oakley', price: 450, address: '5 Pine' }]).map((c) => c.address)", expect: ['5 Pine', '2 Elm', '9 Elm', '1 Oak'] },
+            { name: 'an empty list gives an empty list', run: 'sortComps([])', expect: [] },
+            { name: 'does not change the original', run: "(() => { const a = [{ city: 'B', price: 1, address: 'x' }, { city: 'A', price: 1, address: 'y' }]; sortComps(a); return a[0].city; })()", expect: 'B' },
+            { name: 'topPrices takes the highest two', run: 'topPrices([5, 1, 9, 3], 2)', expect: [9, 5] },
+            { name: 'topPrices with k bigger than the list', run: 'topPrices([5, 1, 9, 3], 10)', expect: [9, 5, 3, 1] },
+            { name: 'topPrices with k of 0', run: 'topPrices([5, 1], 0)', expect: [] },
+            { name: 'topPrices sorts numbers, not text', run: 'topPrices([10, 9, 100], 3)', expect: [100, 10, 9] },
+            { name: 'topPrices leaves the original alone', run: '(() => { const p = [5, 1, 9]; topPrices(p, 2); return p; })()', expect: [5, 1, 9] },
+          ],
+          hints: [
+            'Start with `[...comps].sort((a, b) => ... )`.',
+            'Chain: `a.city.localeCompare(b.city) || b.price - a.price || a.address.localeCompare(b.address)`.',
+            'topPrices: `[...prices].sort((a, b) => b - a).slice(0, k)`.',
+          ],
+          solution: `function sortComps(comps) {
+  return [...comps].sort((a, b) =>
+    a.city.localeCompare(b.city) ||
+    b.price - a.price ||
+    a.address.localeCompare(b.address)
+  );
+}
+
+function topPrices(prices, k) {
+  return [...prices].sort((a, b) => b - a).slice(0, k);
+}
+`,
+          after: 'Two lines, two common jobs. Every report in every company has a sort like this somewhere.',
+        },
+      },
+      { say: 'Reading someone else’s sort, run three checks: is the comparator three-valued, does it copy first, and are the keys the right way round.' },
+      {
+        note: {
+          prompt: 'Write the two sorting traps from today, and the one-line fix for each.',
+          example: 'Boolean comparator: return a - b, not a > b. Mutation: sort a copy with [...list].sort(...), not the original.',
+        },
+      },
+    ],
+    recap: [
+      'Chain keys with || in one comparator: each later key runs only when the earlier ones tie.',
+      'A comparator must return negative, zero or positive. A true/false comparator gives unreliable results.',
+      'sort() changes the array it is called on. Copy with [...list] first when others may still use the original.',
+      'Sorting n items costs about n × log₂ n. Sort a copy and slice for a top-k list, fine for thousands of rows.',
+    ],
+    words: [
+      { term: 'comparator', means: 'A small function that says which of two items goes first: negative, zero or positive.' },
+      { term: 'tie-breaker', means: 'A second key used to order items that are equal on the first key.' },
+      { term: 'mutation', means: 'Changing data in place. sort() mutates its array, so copy before sorting.' },
+      { term: 'top-k', means: 'The k best items of a list, such as the 3 highest prices.' },
+      { term: 'ISO date', means: 'A date written year-month-day with zero padding, like 2024-03-09, which sorts correctly as text.' },
+    ],
+    homework: {
+      deed: 'Sort a real list of mine by two keys and write down the result',
+      how: '1. Pick a real list from your life with at least 12 rows: your music, books, a budget, your workouts, your classes. Put it in a spreadsheet or write it as an array of objects.\n2. Choose two sort keys, such as category then amount, or date then name.\n3. In a spreadsheet use Data > Sort range with two sort columns. Or in the browser console use a comparator chained with ||.\n4. Check by eye: do rows that tie on the first key come out in order of the second?\n5. Save a screenshot or the code, plus one sentence on one row you were surprised by.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort',
+    },
+  },
+
+  // ───────────────────────────────────────────── 9
+  {
+    id: 'cs301-9',
+    title: 'Recursion with Choices and Memory',
+    minutes: 14,
+    goals: [
+      'Write a recursion that tries each choice: take an item or leave it',
+      'Spot repeated sub-problems and fix them with a memo (a Map)',
+      'Explain why a missing base case crashes with a stack overflow',
+    ],
+    steps: [
+      {
+        say: 'In unit one recursion walked a tree of folders. Today it makes decisions, and we meet the trick that rescues slow recursion: remembering answers.',
+        board: {
+          title: 'Choices and Memory',
+          lines: [
+            'Recursion that tries every choice',
+            'Repeated work: the same question asked again and again',
+            'Memo: remember the answer in a Map',
+          ],
+        },
+      },
+      { say: 'Every recursion has a base case that stops and a call on a smaller problem. Keep both in mind. Today the smaller problem comes from a choice.' },
+      { say: 'Case: a contractor has three quotes, $40, $25 and $15. Can any combination of them add up to exactly $55? Try it in your head.' },
+      {
+        say: 'For each quote there are exactly two choices: take it, or leave it. The question after each choice is the same question, just smaller.',
+        board: {
+          title: 'Take It or Leave It',
+          lines: [
+            'canMake(55, [40, 25, 15])',
+            'Take 40 → canMake(15, [25, 15])',
+            'Leave 40 → canMake(55, [25, 15])',
+            'Each choice leaves fewer items to decide',
+          ],
+        },
+      },
+      { say: 'Take the 40 and you need 15 more from the rest. Leave it and you still need 55. The same question, with one fewer item. That is recursion.' },
+      {
+        say: 'Here it is in code. i is the index of the item we are deciding on.',
+        board: {
+          title: 'canMake',
+          code: `function canMake(target, items, i = 0) {
+  if (target === 0) return true;
+  if (target < 0 || i === items.length)
+    return false;
+  return (
+    canMake(target - items[i], items, i + 1) ||
+    canMake(target, items, i + 1)
+  );
+}`,
+        },
+      },
+      { say: 'Base cases first. Target zero: we hit it exactly. Negative, or no items left: it cannot work. Then try “take it”, and if that fails, “leave it”.' },
+      {
+        check: {
+          ask: 'What does canMake(0, []) return, an empty list and a target of zero?',
+          replies: ['false, there are no items', 'true, taking nothing adds up to zero', 'It crashes'],
+          right: 1,
+          why: 'The target-zero check comes first, so it is true: choosing nothing makes exactly 0. The order of base cases is part of the meaning.',
+        },
+      },
+      { say: 'What does it cost? Each item gives two branches, so n items can mean 2ⁿ calls. Twenty items is about a million. Thirty is a billion.' },
+      {
+        check: {
+          ask: 'canMake runs on 20 items and no combination works. About how many calls does it make at most?',
+          replies: ['About 20', 'About 400', 'About a million', 'About 20 factorial'],
+          right: 2,
+          why: 'Two branches per item, twenty items: 2^20 is 1,048,576. Doubling at every step is called exponential, and it is why this only works for small lists.',
+        },
+      },
+      {
+        say: 'Second pattern: branches that ask the SAME smaller question again and again. How many ways can you climb n stairs, taking one or two at a time?',
+        board: {
+          title: 'Repeated Work',
+          lines: [
+            'ways(n) = ways(n − 1) + ways(n − 2)',
+            'ways(1) = 1, ways(2) = 2',
+            'ways(5) needs ways(4) and ways(3)',
+            'ways(4) needs ways(3) again!',
+          ],
+        },
+      },
+      { say: 'Written naively, ways(50) makes billions of calls, recomputing ways(3) over and over. The answer never changes, so why ask twice?' },
+      {
+        say: 'The fix is a memo: a Map from the question to its answer. Ask the map first. Only work it out if it is not there, and then write it down.',
+        board: {
+          title: 'Memoize',
+          code: `function ways(n, memo = new Map()) {
+  if (n <= 1) return 1;
+  if (memo.has(n)) return memo.get(n);
+  const result = ways(n - 1, memo) +
+                 ways(n - 2, memo);
+  memo.set(n, result);
+  return result;
+}`,
+        },
+      },
+      { say: 'Now each n is worked out once: about n steps, not billions. We paid with memory, one Map entry per n. Space for time, as in unit one.' },
+      { say: 'Last, the crash. Every waiting call sits on the stack. With no base case, the stack fills: “Maximum call stack size exceeded”.' },
+      { say: 'Real engines allow roughly ten thousand nested calls, give or take. So recursion that goes a million deep needs to become a loop. Know your depth.' },
+      {
+        solve: {
+          title: 'Count the ways',
+          prompt: 'Using ways(1) = 1, ways(2) = 2 and ways(n) = ways(n − 1) + ways(n − 2): how many ways can you climb 7 stairs, taking 1 or 2 at a time?',
+          answer: 21,
+          hints: [
+            'Build it up: ways(3) = ways(2) + ways(1).',
+            'The values run 1, 2, 3, 5, 8, 13, and then the next.',
+          ],
+          solution: 'ways: 1, 2, 3, 5, 8, 13, 21. So ways(7) = ways(6) + ways(5) = 13 + 8 = 21.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Can the Quotes Hit the Budget?',
+          kind: 'js',
+          prompt: 'Write `canMake(target, items)` that returns true if some subset of `items` (each item used at most once) adds up to exactly `target`, and false otherwise. Use recursion: take the item or leave it. An empty selection counts as zero.\n\nAll the numbers are positive.',
+          starter: `function canMake(target, items, i = 0) {
+  // base: target is 0 → true
+  // base: target < 0, or no items left → false
+  // otherwise: take items[i], or leave it
+  return false;
+}
+`,
+          tests: [
+            { name: '40 and 15 make 55', run: 'canMake(55, [40, 25, 15])', expect: true },
+            { name: 'nothing makes 50', run: 'canMake(50, [40, 25, 15])', expect: false },
+            { name: 'a single item can be the answer', run: 'canMake(15, [40, 25, 15])', expect: true },
+            { name: 'all three make 80', run: 'canMake(80, [40, 25, 15])', expect: true },
+            { name: '81 is out of reach', run: 'canMake(81, [40, 25, 15])', expect: false },
+            { name: 'target zero is always true', run: 'canMake(0, [])', expect: true },
+            { name: 'no items cannot make 5', run: 'canMake(5, [])', expect: false },
+            { name: 'an item is not used twice', run: 'canMake(30, [15])', expect: false },
+            { name: 'uses recursion', uses: 'canMake\\([^)]*\\)[\\s\\S]*canMake\\(' },
+          ],
+          hints: [
+            'First two lines: `if (target === 0) return true;` and `if (target < 0 || i === items.length) return false;`.',
+            'Take it: `canMake(target - items[i], items, i + 1)`. Leave it: `canMake(target, items, i + 1)`.',
+            'Join the two calls with `||`.',
+          ],
+          solution: `function canMake(target, items, i = 0) {
+  if (target === 0) return true;
+  if (target < 0 || i === items.length) return false;
+  return (
+    canMake(target - items[i], items, i + 1) ||
+    canMake(target, items, i + 1)
+  );
+}
+`,
+          after: 'That is the shape of every “try all combinations” problem: budgets, packing, scheduling. Small inputs only, though. It is 2ⁿ.',
+        },
+      },
+      {
+        code: {
+          title: 'Climb Fast: Memoize',
+          kind: 'js',
+          prompt: 'Write `ways(n)`: the number of ways to climb `n` stairs taking 1 or 2 at a time (`ways(0)` and `ways(1)` are both 1). It must stay fast for `n = 50`, so remember answers in a `Map`.',
+          starter: `function ways(n, memo = new Map()) {
+  // base: n <= 1 → 1
+  // already in the memo? return it
+  // otherwise add the two smaller answers, save, return
+  return 0;
+}
+`,
+          tests: [
+            { name: 'ways(1) is 1', run: 'ways(1)', expect: 1 },
+            { name: 'ways(2) is 2', run: 'ways(2)', expect: 2 },
+            { name: 'ways(5) is 8', run: 'ways(5)', expect: 8 },
+            { name: 'ways(10) is 89', run: 'ways(10)', expect: 89 },
+            { name: 'ways(50) is fast and right', run: 'ways(50)', expect: 20365011074 },
+            { name: 'uses a Map', uses: 'new Map' },
+          ],
+          hints: [
+            'Base case: `if (n <= 1) return 1;`.',
+            'Look in the memo: `if (memo.has(n)) return memo.get(n);`.',
+            'Compute `const result = ways(n - 1, memo) + ways(n - 2, memo);`, then `memo.set(n, result)` and return it.',
+          ],
+          solution: `function ways(n, memo = new Map()) {
+  if (n <= 1) return 1;
+  if (memo.has(n)) return memo.get(n);
+  const result = ways(n - 1, memo) + ways(n - 2, memo);
+  memo.set(n, result);
+  return result;
+}
+`,
+          after: 'Without the memo that call would take hours. With it, it takes a blink. Remembering answers is one of the most useful ideas in the whole subject.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write how to tell when a recursion needs a memo, and what it costs you.',
+          example: 'If the calls ask the same sub-question many times, add a Map from question to answer. It costs memory, one entry per different question.',
+        },
+      },
+    ],
+    recap: [
+      'For a choice problem, recurse twice per item: take it, or leave it. Base cases come first.',
+      'Trying every combination costs 2ⁿ, so it is for small inputs only.',
+      'If recursion asks the same question again and again, store answers in a Map (a memo). That turns exponential into linear, at the cost of memory.',
+      'A recursion with no base case, or one too deep, ends in “Maximum call stack size exceeded”.',
+    ],
+    words: [
+      { term: 'exponential', means: 'Work that doubles with each extra item, like 2ⁿ. Fine for 20 items, hopeless for 60.' },
+      { term: 'memoization', means: 'Remembering the answer to each question so it is only worked out once.' },
+      { term: 'subset', means: 'Any selection of items from a list, in any amount from none to all of them.' },
+      { term: 'stack overflow', means: 'The crash when function calls nest too deep, usually from a missing base case.' },
+    ],
+    homework: {
+      deed: 'Time slow and memoized recursion and note the difference',
+      how: '1. Open the browser console (F12).\n2. Paste a naive version: `function slow(n) { return n <= 1 ? 1 : slow(n - 1) + slow(n - 2); }`\n3. Time it: `console.time(\'s\'); slow(30); console.timeEnd(\'s\');` then try 35 and 40. (Each step of 5 is about 11 times more work. Do not go much past 40, or the tab freezes for a long while.)\n4. Paste the memoized `ways` from today and time `ways(30)`, `ways(500)` and `ways(1000)`. (Past about 1,400 the answer is too big for a number and prints Infinity. The time is still worth seeing.)\n5. Make a small table of the times. Write two sentences: why does the memoized one stay fast, and what does it cost?',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+    },
+  },
+  // ───────────────────────────────────────────── 10
+  {
+    id: 'cs301-10',
+    title: 'Case: The Report That Takes Forty Seconds',
+    minutes: 14,
+    goals: [
+      'Follow the professional routine: reproduce, measure, find the hot spot, fix, measure again',
+      'Replace a find() inside a map() with a Map built once',
+      'Tell a manager what was wrong and what changed, in plain words',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the job unit. From here every lesson is one realistic case, the kind that lands in your inbox on a Tuesday.',
+        board: {
+          title: 'On the Job: A Slow Report',
+          lines: [
+            'Unit 3 · On the Job',
+            'The case: a payments page that freezes',
+            'The routine: reproduce, measure, fix, measure',
+            'Then tell the person who asked',
+          ],
+        },
+      },
+      { say: 'The email comes from Dana, an operations manager at a property company. “The monthly payments page freezes for about forty seconds. Can you look?”' },
+      { say: 'Notice what she did not say. She did not say which function, or what Big-O. A user reports a feeling. Your job is to turn it into evidence.' },
+      {
+        say: 'Professionals follow a routine, because guessing wastes days. Memorize the order.',
+        board: {
+          title: 'The Routine',
+          lines: [
+            '1. Reproduce it with the same data',
+            '2. Measure: write down the time',
+            '3. Find the hot spot with a profile',
+            '4. Change ONE thing',
+            '5. Measure again, and compare the output',
+          ],
+        },
+      },
+      { say: 'Step one: get her data, or its shape: a year of payments, 200,000, and 40,000 tenants. If you cannot make it slow, you cannot know you fixed it.' },
+      {
+        say: 'Step two is measuring. You have three tools, from quick to thorough.',
+        board: {
+          title: 'Measuring',
+          code: `console.time('report');
+buildReport(payments, tenants);
+console.timeEnd('report');
+
+const t0 = performance.now();
+buildReport(payments, tenants);
+const ms = performance.now() - t0;`,
+        },
+      },
+      { say: 'The third tool is the Performance panel in DevTools. Press record, use the page, stop. The flame chart’s wide bars are where the time went.' },
+      { say: 'Why profile at all? Because people guess the slow part wrong all the time. The profile points at one line, and that line is often a surprise.' },
+      {
+        say: 'Here the profile points at one line. This is the code Dana’s page runs.',
+        board: {
+          title: 'The Hot Spot',
+          code: `// for each payment, find its tenant
+const report = payments.map((p) => ({
+  ...p,
+  name: tenants.find(
+    (t) => t.id === p.tenantId
+  ).name,
+}));`,
+        },
+      },
+      {
+        check: {
+          ask: 'The report has 200,000 payments and 40,000 tenants. Why is that find() line slow?',
+          replies: ['find() scans the tenants list again for every payment', 'map() is always slow', 'The spread operator copies too much', 'The names are long'],
+          right: 0,
+          why: 'find() is a hidden loop, and map() runs it once per payment. That is n times m: billions of comparisons. The other pieces cost almost nothing.',
+        },
+      },
+      {
+        say: 'The fix is the one from lesson five. Build a Map from id to tenant once, then look each payment up in O(1).',
+        board: {
+          title: 'The Fix',
+          code: `const byId = new Map(
+  tenants.map((t) => [t.id, t])
+);
+const report = payments.map((p) => ({
+  ...p,
+  name: byId.get(p.tenantId)?.name ?? 'Unknown',
+}));`,
+        },
+      },
+      { say: 'Two details worth a second look. ?. and ?? mean a payment whose tenant is missing gets “Unknown” instead of crashing the page. Real data has gaps.' },
+      { say: 'Step five has two halves. Measure again, yes. But also compare the OUTPUT before and after. A faster function that changes the answer is a bug.' },
+      {
+        check: {
+          ask: 'After your change the page loads in 0.05 seconds. What must you still do before you tell Dana?',
+          replies: ['Nothing, it is fast now', 'Check the report’s numbers match the old version on a sample', 'Rewrite the whole page', 'Add a loading spinner'],
+          right: 1,
+          why: 'Speed is only a win if the answer is unchanged. Compare old and new output on a sample, including odd rows like a missing tenant.',
+        },
+      },
+      { say: 'And know when not to bother. If the list has fifty rows, or the code runs once a month, leave it simple. Fix what you measured and what matters.' },
+      {
+        solve: {
+          title: 'How big was the problem?',
+          prompt: 'Each of 200,000 payments uses find() on 40,000 tenants. On average find() checks half the list before it finds a match. About how many comparisons does the report make?',
+          answer: 4000000000,
+          unit: 'comparisons',
+          hints: [
+            'On average one find() checks about half of 40,000 tenants. How many is that?',
+            'Half of 40,000 is 20,000 per payment. Multiply by 200,000 payments.',
+          ],
+          solution: 'Average scan = 40,000 ÷ 2 = 20,000. Times 200,000 payments = 4,000,000,000 comparisons. With a Map it is about 200,000 lookups plus 40,000 to build it.',
+          after: 'Four billion against two hundred and forty thousand. That is where the forty seconds went.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Fix the Report',
+          kind: 'js',
+          prompt: 'Write `attachNames(payments, tenants)`. Each payment is `{ tenantId, amount }` and each tenant is `{ id, name }`. Return a new array of payments, each with a `name` added; a payment whose tenant does not exist gets the name `\'Unknown\'`.\n\nBuild a `Map` once. Do not call `find`, `includes` or `filter` inside a loop, so it stays fast for big lists.',
+          starter: `function attachNames(payments, tenants) {
+  // build a Map from tenant id to name, once
+  // then map over the payments and look each one up
+  return payments;
+}
+`,
+          tests: [
+            { name: 'adds the name', run: "attachNames([{ tenantId: 2, amount: 900 }], [{ id: 1, name: 'Ana' }, { id: 2, name: 'Ben' }])", expect: [{ tenantId: 2, amount: 900, name: 'Ben' }] },
+            { name: 'a missing tenant is Unknown', run: "attachNames([{ tenantId: 9, amount: 5 }], [{ id: 1, name: 'Ana' }])[0].name", expect: 'Unknown' },
+            { name: 'keeps the order of the payments', run: "attachNames([{ tenantId: 2, amount: 1 }, { tenantId: 1, amount: 2 }], [{ id: 1, name: 'Ana' }, { id: 2, name: 'Ben' }]).map((p) => p.name)", expect: ['Ben', 'Ana'] },
+            { name: 'an empty list gives an empty list', run: 'attachNames([], [])', expect: [] },
+            { name: 'does not change the original payment', run: "(() => { const p = { tenantId: 1, amount: 3 }; attachNames([p], [{ id: 1, name: 'Ana' }]); return 'name' in p; })()", expect: false },
+            { name: 'fast on 20,000 payments and 4,000 tenants', run: "(() => { const t = Array.from({ length: 4000 }, (_, i) => ({ id: i, name: 'n' + i })); const p = Array.from({ length: 20000 }, (_, i) => ({ tenantId: (i * 7) % 4000, amount: i })); const r = attachNames(p, t); return [r.length, r[3].name]; })()", expect: [20000, 'n21'] },
+            { name: 'uses a Map', uses: 'new Map' },
+            { name: 'no find, includes or filter', uses: '^(?![\\s\\S]*\\.(find|includes|filter)\\()' },
+          ],
+          hints: [
+            'Make the lookup first: `const byId = new Map(tenants.map((t) => [t.id, t.name]));`.',
+            'Then `payments.map((p) => ({ ...p, name: ... }))`.',
+            'The name is `byId.get(p.tenantId) ?? \'Unknown\'`.',
+          ],
+          solution: `function attachNames(payments, tenants) {
+  const byId = new Map(tenants.map((t) => [t.id, t.name]));
+  return payments.map((p) => ({
+    ...p,
+    name: byId.get(p.tenantId) ?? 'Unknown',
+  }));
+}
+`,
+          after: 'That is the fix, and it is the one I have made most often in my career. One Map, built once.',
+        },
+      },
+      { say: 'Now the part many beginners skip, and the part that gets you trusted. Tell Dana what happened, in words she can use.' },
+      {
+        say: 'A good reply has four parts. What was wrong. What you changed. The result, with numbers. Anything she needs to do.',
+        board: {
+          title: 'Reply to the Requester',
+          lines: [
+            'What was wrong, in plain words',
+            'What you changed',
+            'Before and after, with numbers',
+            'Anything they need to do or watch for',
+            'No jargon: she does not need “O(n²)”',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Reply to Dana',
+          kind: 'write',
+          prompt: 'Write a short reply to Dana (60 to 140 words). Say what was wrong, what you changed, the time before and after (40 seconds and under 1 second), and one thing she should watch for. Use plain words with no Big-O notation.',
+          starter: 'Fixed the O(n²) find in map by using a Map. Should be faster now.',
+          tests: [
+            { name: '60 to 140 words', words: [60, 140] },
+            { name: 'says how it was before', uses: '\\bbefore\\b|\\bused to\\b|\\bwas taking\\b', flags: 'i' },
+            { name: 'says how it is after', uses: '\\bafter\\b|\\bnow\\b', flags: 'i' },
+            { name: 'gives a number', uses: '\\d' },
+            { name: 'talks about seconds', uses: '\\bseconds?\\b', flags: 'i' },
+            { name: 'no Big-O notation', lacks: 'O\\(' },
+            { name: 'speaks to her: you or your', uses: '\\byou\\b|\\byour\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with what you found: for every payment the page searched the whole tenant list.',
+            'Then say what changed and give the numbers: about 40 seconds before, under a second now.',
+            'End with one watch-out, such as: tell me if any tenant name shows up as Unknown.',
+          ],
+          solution: 'Hi Dana,\n\nI found the cause. For every payment on the page, the code searched the entire tenant list from the top to find the matching name, so the work grew very fast as the list grew. I changed it to build a lookup of tenants once and use it for every payment.\n\nBefore the change, your page took about 40 seconds. After it, the same page loads in under a second, and I checked that the totals match the old version.\n\nOne thing to watch: if a payment points at a tenant that is missing, it now shows as Unknown instead of breaking the page. Please tell me if you see any of those.\n\nThanks for flagging it,\nYour developer',
+          review: 'Plain words a non-programmer can act on. What was wrong, what changed, numbers before and after, one watch-out. No jargon.',
+          after: 'That email is something she can forward to her boss. That is what “communicates well” means on a job.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the five steps of the routine in order, and why you compare the output as well as the time.',
+          example: 'Reproduce, measure, find the hot spot, change one thing, measure again. Compare output because a fast wrong answer is a bug.',
+        },
+      },
+    ],
+    recap: [
+      'Work the routine in order: reproduce, measure, find the hot spot with a profile, change one thing, measure again.',
+      'A find() or includes() inside a map or loop is a hidden loop. Build a Map once and look up in O(1).',
+      'After a speed fix, compare the output on a sample, including odd rows. A fast wrong answer is a bug.',
+      'Reply with what was wrong, what changed, numbers before and after, and what they should watch. No jargon.',
+    ],
+    words: [
+      { term: 'profile', means: 'To record where a program spends its time, so you fix the real slow part instead of guessing.' },
+      { term: 'hot spot', means: 'The small piece of code where most of the time goes.' },
+      { term: 'flame chart', means: 'A DevTools picture of a profile: the wider the bar, the more time that function took.' },
+      { term: 'lookup table', means: 'A Map built once so you can find things by key in O(1) instead of scanning a list.' },
+      { term: 'reproduce', means: 'To make a reported problem happen again with the same data, so you can prove it is fixed.' },
+    ],
+    homework: {
+      deed: 'Profile and speed up one slow function of my own',
+      how: '1. Use a script of your own or write a quick one: 20,000 fake payments, 4,000 fake tenants, and the slow `find()` version of the report from today. (That is about 40 million comparisons, a fraction of a second. Double both numbers a few times to watch it get slower, but stop when it takes more than a few seconds.)\n2. In Chrome, open the page or the console (F12), time the slow version with console.time and write the time down.\n3. Record a profile: DevTools > Performance > Record, run it, stop. Find the wide bar and note which function it is.\n4. Fix it with a Map built once. Time again.\n5. Check old and new output match on 100 rows.\n6. Write a four-sentence reply to an imaginary manager: what was wrong, what you changed, before and after, one watch-out. Save the file.',
+      link: 'https://developer.chrome.com/docs/devtools/performance',
+    },
+  },
+
+  // ───────────────────────────────────────────── 11
+  {
+    id: 'cs301-11',
+    title: 'Case: The Coding Interview',
+    minutes: 14,
+    goals: [
+      'Work an interview problem in order: restate, examples, brute force, improve, code, test',
+      'Say the time and space cost of each approach out loud',
+      'Solve two-sum with a Map in a single pass',
+    ],
+    steps: [
+      {
+        say: 'This lesson is for a day many of you will face. A coding interview. Most of them ask exactly what you have learned: how to find the fast way, and why.',
+        board: {
+          title: 'The Coding Interview',
+          lines: [
+            'The interviewer watches HOW you think',
+            'Brute force first, then improve',
+            'Say the cost of each version out loud',
+            'Test with small examples before you finish',
+          ],
+        },
+      },
+      { say: 'Interviews differ by company, and not every job has one. But algorithm questions are common enough that practicing the method is time well spent.' },
+      { say: 'Today’s question, in the interviewer’s words: “Given a list of listing prices and a budget, find two listings whose prices add up to it.”' },
+      {
+        say: 'Do not start typing. Use a fixed order. It keeps you calm, and it shows the interviewer a professional.',
+        board: {
+          title: 'The Order',
+          lines: [
+            '1. Restate it and ask questions',
+            '2. Try a small example by hand',
+            '3. Say the brute-force way, and its cost',
+            '4. Find the improvement',
+            '5. Code it, then test it',
+          ],
+        },
+      },
+      { say: 'Step one: questions. Can a price repeat? Can I use one listing twice? What do I return if none works? The answers change the code.' },
+      { say: 'Say the answers are: no listing twice, prices may repeat, return the two positions, or null. Now an example: prices 2, 7, 11, 15, budget 9.' },
+      { say: 'By hand, you see 2 and 7 work. They sit at positions 0 and 1. Doing one by hand makes sure you really understand the question.' },
+      {
+        say: 'Step three: the obvious solution. Try every pair. Say it, and say what it costs, before you improve it.',
+        board: {
+          title: 'Brute Force',
+          code: `for (let i = 0; i < p.length; i++) {
+  for (let j = i + 1; j < p.length; j++) {
+    if (p[i] + p[j] === budget) {
+      return [i, j];
+    }
+  }
+}
+return null;`,
+        },
+      },
+      { say: 'Say it plainly: “Every pair is O(n²) time and O(1) extra space. It is correct, and it will be slow for a large list.” You have earned credit already.' },
+      {
+        check: {
+          ask: 'You list brute force first. What is a good thing to say next in an interview?',
+          replies: ['Nothing. Brute force is the answer', 'Name its cost, then look for what makes the inner loop repeat work', 'Apologize for the slow code', 'Start writing a different language'],
+          right: 1,
+          why: 'Naming the cost shows you understand it. Then ask which step repeats work. Here the inner loop searches for a partner, which is a lookup.',
+        },
+      },
+      {
+        say: 'Step four: the improvement. For each price ask, “what partner do I need?” That is budget minus the price. A Map of prices seen makes it a lookup.',
+        board: {
+          title: 'One Pass with a Map',
+          code: `const seen = new Map();   // price → index
+for (let j = 0; j < p.length; j++) {
+  const need = budget - p[j];
+  if (seen.has(need))
+    return [seen.get(need), j];
+  seen.set(p[j], j);
+}
+return null;`,
+        },
+      },
+      { say: 'The same trick as lesson five: a hidden inner loop replaced by a Map. Time is O(n), one pass. Extra space is O(n), the Map. Memory for speed.' },
+      { say: 'Why check the Map before adding the current price? That is what stops a listing from being paired with itself. It is a subtle detail, so test it.' },
+      {
+        check: {
+          ask: 'Prices [3, 3], budget 6. Walking the one-pass solution, when is the pair found?',
+          replies: ['At the first 3', 'At the second 3, because the first 3 is already in the Map', 'Never, duplicates are not allowed'],
+          right: 1,
+          why: 'At the first 3 the Map is empty, so we store it. At the second 3 we need 3, find it in the Map at index 0, and return [0, 1].',
+        },
+      },
+      { say: 'Step five: test aloud with small cases. A duplicate pair, no answer, an empty list, one item. Interviewers love when you find your own bug.' },
+      {
+        solve: {
+          title: 'The cost of brute force',
+          prompt: 'The list has 100,000 prices. Brute force checks every pair once, which is n × (n − 1) ÷ 2 pairs. How many pairs in the worst case?',
+          answer: 4999950000,
+          unit: 'pairs',
+          hints: [
+            'n × (n − 1) is 100,000 × 99,999.',
+            'Then halve it, because each pair is counted once.',
+          ],
+          solution: '100,000 × 99,999 = 9,999,900,000. Half of that is 4,999,950,000: almost five billion pairs. The one-pass version looks at 100,000 items.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Two Prices, One Budget',
+          kind: 'js',
+          prompt: 'Write `twoSum(prices, budget)` that returns `[i, j]`, with `i < j`, for two different positions whose prices add up to `budget`, or `null` if there are none. Scan once and use a `Map` of price → index.\n\nWhen two answers exist, return the pair that is found first as `j` moves right.',
+          starter: `function twoSum(prices, budget) {
+  const seen = new Map(); // price → index
+  // for each price, work out the partner you need
+  // is the partner in seen? return [its index, this index]
+  // otherwise remember this price
+  return null;
+}
+`,
+          tests: [
+            { name: '2 + 7 = 9', run: 'twoSum([2, 7, 11, 15], 9)', expect: [0, 1] },
+            { name: 'a repeated price can pair with itself', run: 'twoSum([3, 3], 6)', expect: [0, 1] },
+            { name: 'the pair can be anywhere', run: 'twoSum([3, 2, 4], 6)', expect: [1, 2] },
+            { name: 'no pair gives null', run: 'twoSum([1, 2], 10)', expect: null },
+            { name: 'an empty list gives null', run: 'twoSum([], 5)', expect: null },
+            { name: 'one price is not enough', run: 'twoSum([5], 10)', expect: null },
+            { name: 'a single price is not used twice', run: 'twoSum([5, 1], 10)', expect: null },
+            { name: 'fast on 200,000 prices', run: 'twoSum(Array.from({ length: 200000 }, (_, i) => i), 399997)', expect: [199998, 199999] },
+            { name: 'uses a Map', uses: 'new Map' },
+          ],
+          hints: [
+            'Loop with an index: `for (let j = 0; j < prices.length; j++)`.',
+            'The partner is `const need = budget - prices[j];`. If `seen.has(need)`, return `[seen.get(need), j]`.',
+            'After the check, `seen.set(prices[j], j);`.',
+          ],
+          solution: `function twoSum(prices, budget) {
+  const seen = new Map();
+  for (let j = 0; j < prices.length; j++) {
+    const need = budget - prices[j];
+    if (seen.has(need)) return [seen.get(need), j];
+    seen.set(prices[j], j);
+  }
+  return null;
+}
+`,
+          after: 'That is a real interview question, and you solved it in O(n). The trick will come back in a hundred disguises.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Pretend I am the interviewer. Walk me through two-sum: brute force first, then the improvement, with the cost of each.',
+          look: ['pairs', 'n²', 'Map', 'one pass', 'space'],
+          model: 'Brute force tries every pair: O(n²) time, O(1) space. The inner loop is really a search for the partner, budget minus the price. A Map of prices seen so far makes that O(1), so one pass is O(n) time and O(n) space.',
+        },
+      },
+      { say: 'Three habits will carry you. Think aloud, so they hear your reasoning. Name the cost. Test your own code before you are asked.' },
+    ],
+    recap: [
+      'Follow the order: restate and ask, work an example, say the brute force and its cost, improve it, code, then test.',
+      'Name time and space for every version. Brute-force pairs are O(n²) time and O(1) space.',
+      'Two-sum is a hidden search. A Map of what you have seen makes it one pass: O(n) time, O(n) space.',
+      'Think out loud and find your own bugs with small tests. The process is what the interviewer is grading.',
+    ],
+    words: [
+      { term: 'brute force', means: 'The obvious solution that tries every possibility. It is correct, usually slow, and a fine place to start.' },
+      { term: 'time and space', means: 'The two costs of an algorithm: how many steps it takes and how much extra memory it needs.' },
+      { term: 'one pass', means: 'Solving a problem by walking through the data once, remembering what you need as you go.' },
+      { term: 'think aloud', means: 'Saying your reasoning as you work, so an interviewer can follow it and help.' },
+    ],
+    homework: {
+      deed: 'Solve three practice problems out loud and record one',
+      how: '1. Open a free practice site such as LeetCode and sign up for a free account. Pick three problems tagged Easy, for example Two Sum, Valid Anagram and Contains Duplicate.\n2. For each, follow the order from today on paper: questions, a small example, brute force and its cost, the improvement, then code.\n3. For one of them, record yourself on your phone explaining it for about two minutes, as if to an interviewer. Say the Big-O out loud.\n4. Save the three solutions and the recording. In your notes, write what you did well and one step you skipped.',
+      link: 'https://leetcode.com/problems/two-sum/',
+    },
+  },
+
+  // ───────────────────────────────────────────── 12
+  {
+    id: 'cs301-12',
+    title: 'Case: Search and Paging at Scale',
+    minutes: 14,
+    goals: [
+      'Explain what a database index is and why it makes a lookup fast',
+      'Compare OFFSET paging with keyset paging and say which holds up',
+      'Write a page-after function using binary search',
+    ],
+    steps: [
+      {
+        say: 'Today the data is big. A product owner wants a listings page that stays fast with two million rows. You know the tools; now see them in a real system.',
+        board: {
+          title: 'Search and Paging at Scale',
+          lines: [
+            'Case: two million listings, 50 on a page',
+            'An index is a sorted structure',
+            'OFFSET paging slows down; keyset paging does not',
+          ],
+        },
+      },
+      { say: 'Priya, the product owner, writes: “Customers filter listings by price and page through the results. It gets slower the further they go.”' },
+      { say: 'First question, as always: what is n? Two million rows in a database table. The code that reads them is probably SQL, and the Big-O still applies.' },
+      { say: 'Say the query is “listings priced between 400,000 and 500,000.” With no help, the database checks every row. That is a full scan: O(n).' },
+      {
+        say: 'The help is an index. Think of the index at the back of a book: a sorted list of values, each pointing at where to find the row.',
+        board: {
+          title: 'What an Index Is',
+          lines: [
+            'A separate, sorted structure of one column',
+            'Each entry points at its row',
+            'Finding a value is a search of sorted data',
+            'Most databases use a B-tree: binary search, wider',
+          ],
+        },
+      },
+      { say: 'Sorted data means a binary search. A B-tree is a wide version of the same idea. It is built so each step reads one disk page instead of one item.' },
+      {
+        say: 'In SQL you ask for an index, and you ask the database to explain its plan. Here is what that looks like.',
+        board: {
+          title: 'In SQL',
+          code: `CREATE INDEX idx_price
+  ON listings (price);
+
+EXPLAIN
+SELECT * FROM listings
+WHERE price BETWEEN 400000 AND 500000;`,
+        },
+      },
+      { say: 'EXPLAIN shows whether the database used the index or scanned every row. Check it before you claim a query is fast. It is the same habit as measuring.' },
+      {
+        check: {
+          ask: 'You add an index on listings(price). Which query gets faster?',
+          replies: ['Finding listings with price between two values', 'Finding listings whose description contains a word', 'Counting all rows with no filter', 'Inserting a new listing'],
+          right: 0,
+          why: 'An index on price helps lookups and ranges on price. It does not help a word search in another column, and it makes inserts slightly slower.',
+        },
+      },
+      { say: 'Indexes are not free. Each one takes disk space and must be updated on every insert. So index the columns you search and sort by, not every column.' },
+      {
+        say: 'Now the paging problem Priya reported. The common way to page is OFFSET. It looks fine and it is quietly expensive.',
+        board: {
+          title: 'OFFSET vs Keyset',
+          code: `-- page 4,001: skips 200,000 rows first
+SELECT * FROM listings
+ORDER BY id LIMIT 50 OFFSET 200000;
+
+-- keyset: jump straight to where we left off
+SELECT * FROM listings
+WHERE id > 200050 ORDER BY id LIMIT 50;`,
+        },
+      },
+      { say: 'OFFSET has to walk past all the skipped rows, so page 4,001 does 200,000 rows of work to throw them away. Deeper pages get slower and slower.' },
+      { say: 'Keyset paging remembers the last id the customer saw and asks for the rows after it. With an index on id, that is one binary search on every page.' },
+      {
+        check: {
+          ask: 'A customer is on page 4,000. Why is keyset paging faster than OFFSET here?',
+          replies: ['It skips straight to the last id seen', 'It uses a smaller page', 'It does not need ORDER BY', 'It caches every page'],
+          right: 0,
+          why: 'Keyset starts at “id greater than the last one shown” using the index, so deep pages cost the same as page one. OFFSET still counts through every skipped row.',
+        },
+      },
+      { say: 'The tradeoff: keyset paging gives “next” and “previous”, not “jump to page 4,000”. For endless scroll and feeds, that is right. Pick by need.' },
+      {
+        solve: {
+          title: 'How many halvings?',
+          prompt: 'An index finds an id by halving the sorted ids each step. For 2,000,000 rows, about how many halvings does it take in the worst case? (Round the base-2 logarithm up.)',
+          answer: 21,
+          hints: [
+            'How many times can you halve 2,000,000 before one is left?',
+            '2^20 is about 1,048,576 and 2^21 is 2,097,152.',
+          ],
+          solution: 'log₂(2,000,000) ≈ 20.9, so rounded up it is 21. About twenty-one steps to find a row among two million.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Page After an Id',
+          kind: 'js',
+          prompt: 'The array `rows` is sorted by `id`, ascending, like an index. Write `pageAfter(rows, lastId, size)` that returns the next `size` rows whose `id` is greater than `lastId`. When `lastId` is `null`, start at the beginning.\n\nFind the starting point with a binary search, not a loop over every row: a test calls it twenty thousand times on a million rows.',
+          starter: `function pageAfter(rows, lastId, size) {
+  // lastId null → start at index 0
+  // otherwise binary search for the first row with id > lastId
+  // return rows.slice(start, start + size)
+  return [];
+}
+`,
+          tests: [
+            { name: 'the first page', run: 'pageAfter([{ id: 10 }, { id: 20 }, { id: 30 }, { id: 40 }, { id: 50 }], null, 2).map((r) => r.id)', expect: [10, 20] },
+            { name: 'the next page', run: 'pageAfter([{ id: 10 }, { id: 20 }, { id: 30 }, { id: 40 }, { id: 50 }], 20, 2).map((r) => r.id)', expect: [30, 40] },
+            { name: 'a short last page', run: 'pageAfter([{ id: 10 }, { id: 20 }, { id: 30 }, { id: 40 }, { id: 50 }], 40, 2).map((r) => r.id)', expect: [50] },
+            { name: 'past the end is empty', run: 'pageAfter([{ id: 10 }, { id: 20 }], 20, 5)', expect: [] },
+            { name: 'a lastId that is not in the list', run: 'pageAfter([{ id: 10 }, { id: 20 }, { id: 30 }, { id: 40 }, { id: 50 }], 25, 2).map((r) => r.id)', expect: [30, 40] },
+            { name: 'an empty table gives an empty page', run: 'pageAfter([], null, 3)', expect: [] },
+            { name: 'fast on a million rows', run: '(() => { const rows = Array.from({ length: 1000000 }, (_, i) => ({ id: i * 2 })); let sum = 0; for (let k = 0; k < 20000; k++) sum += pageAfter(rows, (k * 97) * 2 % 1999990, 3).length; return sum; })()', expect: 60000 },
+          ],
+          hints: [
+            'If `lastId` is `null`, `start` is 0. Otherwise search with `lo = 0` and `hi = rows.length`.',
+            'In the loop, if `rows[mid].id <= lastId` then `lo = mid + 1;` else `hi = mid;`. Then `start = lo`.',
+            'Finish with `return rows.slice(start, start + size);`.',
+          ],
+          solution: `function pageAfter(rows, lastId, size) {
+  let start = 0;
+  if (lastId !== null) {
+    let lo = 0;
+    let hi = rows.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (rows[mid].id <= lastId) lo = mid + 1;
+      else hi = mid;
+    }
+    start = lo;
+  }
+  return rows.slice(start, start + size);
+}
+`,
+          after: 'That loop is your lowerBound from lesson seven with one change: greater than, not at least. Every database does this under the hood.',
+        },
+      },
+      { say: 'The lesson of the case: the fast path was always about sorted data. Binary search from lesson two, in a real database, serving a real page.' },
+      {
+        note: {
+          prompt: 'Explain in your own words what an index is, and why OFFSET paging gets slower on deep pages.',
+          example: 'An index is a sorted copy of one column pointing at rows, so a lookup is a binary search. OFFSET must walk past every skipped row, so page 4,000 does 200,000 rows of wasted work.',
+        },
+      },
+    ],
+    recap: [
+      'Without an index a filter scans every row: O(n). An index is a sorted structure, usually a B-tree, so a lookup is a binary-search-style O(log n).',
+      'Use EXPLAIN to see whether a query used an index. Measure, do not assume.',
+      'Indexes cost disk space and slow inserts, so index the columns you search and sort by.',
+      'OFFSET paging walks past skipped rows and slows on deep pages. Keyset paging (id greater than the last seen) costs the same on every page.',
+    ],
+    words: [
+      { term: 'index', means: 'A sorted structure of one column, pointing at rows, so the database can find values without scanning the table.' },
+      { term: 'full scan', means: 'Reading every row of a table to answer a query. It is O(n).' },
+      { term: 'B-tree', means: 'The wide, shallow tree most database indexes use. It works like binary search but reads a page at a time.' },
+      { term: 'keyset paging', means: 'Paging by asking for rows after the last id seen, instead of skipping a number of rows.' },
+      { term: 'EXPLAIN', means: 'A SQL command that shows the plan a database will use for a query, including whether it uses an index.' },
+    ],
+    homework: {
+      deed: 'Time 1,000 lookups, linear and binary, on a million sorted ids',
+      how: '1. Open the browser console (F12).\n2. Make the data: `const ids = Array.from({ length: 1000000 }, (_, i) => i * 2);`\n3. Write `linear(x)` with a for loop and `binary(x)` using your lowerBound from lesson seven.\n4. Make 1,000 targets with `Array.from({ length: 1000 }, () => Math.floor(Math.random() * 2000000));`\n5. Time `targets.forEach(linear)` and `targets.forEach(binary)` with console.time.\n6. Save the two times and a sentence on the ratio. Then read the first page of the PostgreSQL manual chapter on indexes and write down one thing it says that you did not know.',
+      link: 'https://www.postgresql.org/docs/current/indexes-intro.html',
+    },
+  },
+
+  // ───────────────────────────────────────────── 13
+  {
+    id: 'cs301-13',
+    title: 'Case: Reviewing a Slow Pull Request',
+    minutes: 14,
+    goals: [
+      'Review code for hidden cost, asking what n really is before you object',
+      'Replace repeated filtering and sorting with one pass and a Map',
+      'Write a review comment that is specific, kind and backed by a number',
+    ],
+    steps: [
+      {
+        say: 'Last case of the unit. A teammate opens a pull request and you are the reviewer. Your tone matters as much as your Big-O.',
+        board: {
+          title: 'Reviewing a Slow Pull Request',
+          lines: [
+            'A pull request is a proposed change for review',
+            'Ask first: what is n in real life?',
+            'Back the comment with a number',
+            'Be kind, be specific, offer a fix',
+          ],
+        },
+      },
+      { say: 'The pull request adds a “latest sale per address” list to a market page. It works on the test data. Here is the core of it.' },
+      { say: 'A reviewer’s job is not to rewrite the code. It is to help the author ship something that works at the size it will really meet.' },
+      {
+        say: 'Read it as a reviewer. Do not look for what is wrong yet. Look for the loops, the hidden loops and the sorts.',
+        board: {
+          title: 'The Pull Request',
+          code: `function latestPerAddress(sales) {
+  const out = [];
+  for (const a of addresses) {
+    const mine = sales.filter(
+      (s) => s.address === a);
+    mine.sort(newestFirst);
+    out.push(mine[0]);
+  }
+  return out.sort(byAddress);
+}`,
+        },
+      },
+      { say: 'Walk it. For each address, filter() scans every sale. Then it sorts that group just to take the newest. So the filter alone is addresses times sales.' },
+      { say: 'Before you object, ask the question that decides everything: what is n in real life? If a page has fifty sales, this is fine and you approve.' },
+      { say: 'Here the market page loads 50,000 sales across 5,000 addresses, and it runs whenever a filter changes. Now it matters.' },
+      {
+        check: {
+          ask: 'The PR runs filter() over 50,000 sales once for each of 5,000 addresses. What is the shape of its cost?',
+          replies: ['About 5,000 + 50,000 steps', 'About 5,000 × 50,000 steps', 'About 50,000 × log 50,000 steps'],
+          right: 1,
+          why: 'filter() inside a loop over addresses is addresses times sales: about 250 million comparisons, on every filter change. The sort inside adds more.',
+        },
+      },
+      {
+        say: 'A good comment has a number in it. “This feels slow” is an opinion. “This is about 250 million comparisons” is something a teammate can verify.',
+        board: {
+          title: 'A Good Review Comment',
+          lines: [
+            'Name the problem and why it matters',
+            'Give a number, or measure it',
+            'Suggest a fix, as a question or an offer',
+            'Say if it blocks the merge or is a nit',
+            'Praise what is good',
+          ],
+        },
+      },
+      { say: 'Tone is a skill. “Could we make this one pass with a Map?” gets a fix. “This is bad code” gets an argument, a sulk, and no fix.' },
+      {
+        say: 'Now the fix you would suggest. One pass, one Map, keeping the newest sale for each address as you go.',
+        board: {
+          title: 'The Suggested Fix',
+          code: `const latest = new Map();
+for (const s of sales) {
+  const cur = latest.get(s.address);
+  if (!cur || s.date > cur.date) {
+    latest.set(s.address, s);
+  }
+}
+return [...latest.values()].sort(byAddress);`,
+        },
+      },
+      { say: 'One pass of n steps, plus one sort of the unique addresses at the end. No filter, no sort inside a loop. ISO dates compare with a plain greater-than.' },
+      { say: 'A reviewer also checks the basics: is there a test, does it handle an empty list, is the name clear. A speed fix with no test is a gamble.' },
+      {
+        check: {
+          ask: 'You suggest the Map version in a comment. What makes the comment strongest?',
+          replies: ['Saying the code is sloppy', 'Giving the cost with real numbers and offering to pair on it', 'Rewriting the file yourself without asking', 'Approving and fixing it later'],
+          right: 1,
+          why: 'A number makes it checkable and an offer keeps it friendly. It is the author’s code, so you suggest. You do not take it over.',
+        },
+      },
+      {
+        solve: {
+          title: 'The reviewer’s estimate',
+          prompt: 'The filter() in the pull request scans all 50,000 sales once for each of 5,000 addresses. About how many comparisons is that in all?',
+          answer: 250000000,
+          unit: 'comparisons',
+          hints: [
+            'One scan is 50,000 comparisons. How many scans are there?',
+            'Multiply 5,000 addresses by 50,000 sales.',
+          ],
+          solution: '5,000 × 50,000 = 250,000,000 comparisons. The one-pass Map version makes about 50,000 lookups.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Write the Fix',
+          kind: 'js',
+          prompt: 'Write `latestPerAddress(sales)`. Each sale is `{ address, date, price }` with `date` like `\'2024-03-01\'`. Return one sale per address, the one with the latest date, sorted by `address` from A to Z using `<` and `>`.\n\nUse one loop and a `Map`. No `filter` and no sorting inside a loop. Do not change the array you are given.',
+          starter: `function latestPerAddress(sales) {
+  // one pass: keep the newest sale for each address in a Map
+  // then sort the Map's values by address
+  return sales;
+}
+`,
+          tests: [
+            { name: 'keeps the latest sale per address, sorted', run: "latestPerAddress([{ address: 'B', date: '2024-03-01', price: 1 }, { address: 'A', date: '2024-01-05', price: 2 }, { address: 'B', date: '2024-06-10', price: 3 }, { address: 'A', date: '2023-12-31', price: 4 }]).map((s) => s.price)", expect: [2, 3] },
+            { name: 'an empty list gives an empty list', run: 'latestPerAddress([])', expect: [] },
+            { name: 'one sale gives that sale', run: "latestPerAddress([{ address: 'Z', date: '2024-01-01', price: 9 }])", expect: [{ address: 'Z', date: '2024-01-01', price: 9 }] },
+            { name: 'an older sale later in the list does not win', run: "latestPerAddress([{ address: 'A', date: '2024-05-01', price: 1 }, { address: 'A', date: '2024-01-01', price: 2 }])[0].price", expect: 1 },
+            { name: 'does not change the original', run: "(() => { const s = [{ address: 'B', date: '2024-01-01', price: 1 }, { address: 'A', date: '2024-01-01', price: 2 }]; latestPerAddress(s); return s[0].address; })()", expect: 'B' },
+            { name: 'fast on 100,000 sales', run: "(() => { const s = Array.from({ length: 100000 }, (_, i) => ({ address: 'a' + (i % 50000), date: (2000 + Math.floor(i / 50000)) + '-01-01', price: i })); const r = latestPerAddress(s); return [r.length, r[0].price]; })()", expect: [50000, 50000] },
+            { name: 'uses a Map', uses: 'new Map' },
+            { name: 'no filter', uses: '^(?![\\s\\S]*\\.filter\\()' },
+          ],
+          hints: [
+            'Make `const latest = new Map();` then `for (const s of sales)`.',
+            'Inside, `const cur = latest.get(s.address);` and set it when `!cur || s.date > cur.date`.',
+            'Finish with `[...latest.values()].sort((a, b) => (a.address < b.address ? -1 : a.address > b.address ? 1 : 0))`.',
+          ],
+          solution: `function latestPerAddress(sales) {
+  const latest = new Map();
+  for (const s of sales) {
+    const cur = latest.get(s.address);
+    if (!cur || s.date > cur.date) latest.set(s.address, s);
+  }
+  return [...latest.values()].sort((a, b) =>
+    a.address < b.address ? -1 : a.address > b.address ? 1 : 0
+  );
+}
+`,
+          after: 'That is what you would suggest in the review. Now write the comment itself, the part people remember.',
+        },
+      },
+      {
+        code: {
+          title: 'The Review Comment',
+          kind: 'write',
+          prompt: 'Write your review comment on the pull request (45 to 120 words). Say what you noticed, why it matters with a number, suggest a fix as a question or an offer, and stay kind.',
+          starter: 'This is slow. Fix it.',
+          tests: [
+            { name: '45 to 120 words', words: [45, 120] },
+            { name: 'gives a reason', uses: '\\bbecause\\b|\\bsince\\b|\\bso that\\b', flags: 'i' },
+            { name: 'includes a number', uses: '\\d' },
+            { name: 'suggests rather than orders', uses: '\\bcould\\b|\\bsuggest\\b|\\bwhat about\\b|\\bhow about\\b|\\bconsider\\b', flags: 'i' },
+            { name: 'no insults', lacks: '\\b(obvious|obviously|stupid|lazy|sloppy|terrible|awful)\\b', flags: 'i' },
+            { name: 'mentions a Map or one pass', uses: '\\bMap\\b|\\bone pass\\b|\\bsingle pass\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with something good, then “one thing I noticed”.',
+            'Give the number: 5,000 addresses times 50,000 sales is about 250 million comparisons.',
+            'Suggest the fix with a question: “Could we keep the newest sale per address in a Map in one pass?”',
+          ],
+          solution: 'Nice work getting this feature in, and thanks for the tests. One thing I noticed: for every address, this filters the whole sales list, so with 50,000 sales and 5,000 addresses that is about 250 million comparisons, and the page will feel slow because it reruns on every filter change. Could we keep the newest sale per address in a Map in one pass? I tried it on the sample data and the output matched. Happy to pair on it if that helps. I would call this blocking only if it is slow on real data.',
+          review: 'Specific, kind, backed by a number, suggests a fix, says whether it blocks. No insults.',
+          after: 'That comment gets a fix and keeps a teammate. Both matter in a career.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the three questions you ask first when reviewing code for speed.',
+          example: 'What is n in real life? Where are the loops, including filter and includes? Is there a test, and does the output stay the same?',
+        },
+      },
+    ],
+    recap: [
+      'In review, ask first what n is in real life. If n is small, approve; if it grows, check for hidden loops and sorts inside loops.',
+      'filter() inside a loop over another list is n times m. One pass with a Map that keeps the best per key is O(n).',
+      'A strong comment names the problem, gives a number, suggests a fix kindly, and says whether it blocks the merge.',
+      'Check the basics too: a test, the empty case, a clear name, and the same output after a speed change.',
+    ],
+    words: [
+      { term: 'pull request', means: 'A proposed change to a codebase, shared so teammates can review it before it is merged.' },
+      { term: 'reviewer', means: 'A teammate who reads a pull request and gives feedback before it is merged.' },
+      { term: 'blocking', means: 'A review comment that must be fixed before the change can merge, as opposed to a nit.' },
+      { term: 'nit', means: 'A small, optional review comment about style or polish that does not block a merge.' },
+      { term: 'merge', means: 'To combine an approved change into the main codebase.' },
+    ],
+    homework: {
+      deed: 'Review my own old code like a pull request and write one comment',
+      how: '1. Open a function you wrote a while ago, in a project of your own, with a loop in it.\n2. Pretend a teammate wrote it. Ask: what is n in real life? Is there a filter, find or includes inside a loop, or a sort inside a loop?\n3. If you find one, write the comment you would leave: what you noticed, why it matters with a rough number, a suggested fix, whether it blocks. Aim for 50 to 100 words.\n4. If your code has no such problem, take the nested filter from the pull request today instead and review that.\n5. Save the comment in a text file. If you can, make the fix and write down the before and after times.',
+      link: 'https://google.github.io/eng-practices/review/reviewer/',
+    },
+  },
+  // ───────────────────────────────────────────── 14
+  {
+    id: 'cs301-14',
+    title: 'Your Project: Plan the Algorithm Showdown',
+    minutes: 14,
+    goals: [
+      'Describe a project small enough to finish and say what “done” means',
+      'Write predictions for how each algorithm should grow before you run anything',
+      'Generate repeatable test data with a seeded random generator',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the last unit. For four lessons you build one real thing, in your own life, and you keep it. You will show it to people by the end.',
+        board: {
+          title: 'Your Project: Algorithm Showdown',
+          lines: [
+            'Unit 4 · Your Project',
+            '14 Plan it · 15 Build it',
+            '16 Check and improve it · 17 Finish and show it',
+            'Each lesson’s homework is that step, done for real',
+          ],
+        },
+      },
+      { say: 'The project is the Algorithm Showdown: a web page that races algorithms on growing inputs and shows you Big-O with your own eyes.' },
+      {
+        say: 'Three races. Every pair is one you already know, so the work goes into building and measuring, not into learning something new.',
+        board: {
+          title: 'The Three Races',
+          lines: [
+            '1. Find a value: linear search vs binary search',
+            '2. Find a repeat: nested loops vs a Set',
+            '3. Sort: insertion sort vs the built-in sort',
+            'Inputs: 1,000, 2,000, 4,000 and 8,000 numbers',
+          ],
+        },
+      },
+      { say: 'One catch for race two. A duplicate check stops at the first repeat it meets, and random numbers repeat sooner than you would think.' },
+      { say: 'That early stop would hide the n² cost. So for race two use a list with no repeats, such as 0, 1, 2 up to n − 1. Both versions then do full work.' },
+      { say: 'Why this project? It is small enough for four sittings, it makes a page you can link on a résumé, and anyone can follow “I measured these.”' },
+      { say: 'Before you build, define done. Without it a project drifts forever, and a half-built project teaches much less than a finished small one.' },
+      {
+        say: 'Here is mine. Put it in your plan, in your own words.',
+        board: {
+          title: 'Definition of Done',
+          lines: [
+            'One page that runs all three races',
+            'A table: n, time A, time B, how much faster',
+            'Both algorithms checked to give the same answer',
+            'Predictions written BEFORE the first run',
+            'A README and a link anyone can open',
+          ],
+        },
+      },
+      {
+        say: 'The most important line is the fourth. A prediction written first means you learn something when you are wrong. Here is how to predict.',
+        board: {
+          title: 'What Doubling n Should Do',
+          lines: [
+            'O(1) or O(log n): the time barely moves',
+            'O(n): the time doubles, about × 2',
+            'O(n log n): a bit more than double, about × 2.2',
+            'O(n²): the time quadruples, × 4',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'The nested-loop duplicate check takes 10 ms at 2,000 numbers. Predict its time at 4,000.',
+          replies: ['About 20 ms', 'About 40 ms', 'About 100 ms'],
+          right: 1,
+          why: 'Doubling the input quadruples an O(n²) function: 4 × 10 = 40 ms. Writing that prediction down first is the whole point.',
+        },
+      },
+      { say: 'Next, fair tests. Four rules. Same data for both algorithms. Data you can reproduce. A fresh copy for every run. And the median of several runs.' },
+      {
+        say: 'Why a fresh copy? Sorting changes the array. Sort the same one five times and runs two to five get a sorted list and look magically fast.',
+        board: {
+          title: 'Fair Test Rules',
+          lines: [
+            'Same input for both algorithms',
+            'Seeded data: the same numbers every run',
+            'A fresh copy per run (sort mutates!)',
+            'Median of several runs, not one',
+          ],
+        },
+      },
+      { say: 'Math.random() gives new numbers every time, so you could never rerun a result. A seeded generator gives the same list for the same seed.' },
+      {
+        say: 'You do not need a library. Here is a tiny generator that has been used for decades. Same seed in, same numbers out.',
+        board: {
+          title: 'A Seeded Generator',
+          code: `function makeData(n, seed) {
+  let s = seed >>> 0;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    out.push(
+      Math.floor(s / 4294967296 * 1000000));
+  }
+  return out;
+}`,
+        },
+      },
+      {
+        check: {
+          ask: 'Why use a seeded generator for the test data instead of Math.random()?',
+          replies: ['It is faster', 'Another run, or another person, can get exactly the same numbers', 'It makes the algorithms faster', 'Math.random() cannot make integers'],
+          right: 1,
+          why: 'A result you cannot reproduce is only an anecdote. With the same seed anyone can rerun your benchmark on the same data and compare.',
+        },
+      },
+      { say: 'Keep the scope small. Three races, four sizes, one table. A chart is a good extra later. Do not add it now.' },
+      { say: 'Files: index.html, showdown.js, a README, and a short plan. Keep it to one folder, ideally a git repository, so each sitting ends in a commit.' },
+      {
+        solve: {
+          title: 'Predict a growth ratio',
+          prompt: 'Merge-style sorts take about n × log₂(n) steps. Going from 1,000 to 2,000 numbers, about how many times longer should a sort take? (Use log₂ 1,000 ≈ 9.966 and log₂ 2,000 ≈ 10.966.) Give a number like 2.2.',
+          answer: 2.2,
+          tolerance: 0.05,
+          hints: [
+            'Work out n × log₂ n at each size: 1,000 × 9.966 and 2,000 × 10.966.',
+            'Divide the bigger by the smaller. Doubling n alone gives 2, and the log part adds a little.',
+          ],
+          solution: '1,000 × 9.966 ≈ 9,966 and 2,000 × 10.966 ≈ 21,932. 21,932 ÷ 9,966 ≈ 2.2. A little more than double, as predicted.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Seeded Test Data',
+          kind: 'js',
+          prompt: 'Write `makeData(n, seed)`: an array of `n` integers from 0 up to 999,999. Start with `s = seed >>> 0`. For each number: `s = (s * 1664525 + 1013904223) % 4294967296`, and push `Math.floor(s / 4294967296 * 1000000)`.\n\nThe same seed must always give the same array.',
+          starter: `function makeData(n, seed) {
+  let s = seed >>> 0;
+  const out = [];
+  // n times: update s, then push a number from 0 to 999999
+  return out;
+}
+`,
+          tests: [
+            { name: 'makes n numbers', run: 'makeData(25, 7).length', expect: 25 },
+            { name: 'zero numbers is an empty array', run: 'makeData(0, 1)', expect: [] },
+            { name: 'seed 1 gives the known numbers', run: 'makeData(3, 1)', expect: [236455, 369270, 504242] },
+            { name: 'seed 42 gives the known numbers', run: 'makeData(3, 42)', expect: [252345, 88125, 577281] },
+            { name: 'the same seed gives the same array', run: 'JSON.stringify(makeData(50, 9)) === JSON.stringify(makeData(50, 9))', expect: true },
+            { name: 'a different seed gives a different array', run: 'JSON.stringify(makeData(50, 9)) === JSON.stringify(makeData(50, 10))', expect: false },
+            { name: 'all whole numbers below a million', run: 'makeData(1000, 5).every((v) => Number.isInteger(v) && v >= 0 && v < 1000000)', expect: true },
+          ],
+          hints: [
+            'Use `for (let i = 0; i < n; i++)`.',
+            'Inside: `s = (s * 1664525 + 1013904223) % 4294967296;`',
+            'Then `out.push(Math.floor(s / 4294967296 * 1000000));`',
+          ],
+          solution: `function makeData(n, seed) {
+  let s = seed >>> 0;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    out.push(Math.floor(s / 4294967296 * 1000000));
+  }
+  return out;
+}
+`,
+          after: 'That function goes straight into your project. Keep it exactly as it is.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the Plan',
+          kind: 'write',
+          prompt: 'Write your project plan (80 to 180 words). Name the three races, the input sizes, your predictions for how the times should grow, how you will test fairly (seed, median), and what done looks like.',
+          starter: 'I will build a page that compares algorithms.',
+          tests: [
+            { name: '80 to 180 words', words: [80, 180] },
+            { name: 'names the search race', uses: '\\bsearch\\b', flags: 'i' },
+            { name: 'names the duplicate check', uses: '\\bduplicates?\\b|\\brepeats?\\b', flags: 'i' },
+            { name: 'names the sort race', uses: '\\bsort', flags: 'i' },
+            { name: 'makes predictions', uses: '\\bpredict', flags: 'i' },
+            { name: 'mentions the median', uses: '\\bmedian\\b', flags: 'i' },
+            { name: 'mentions the seed', uses: '\\bseed', flags: 'i' },
+            { name: 'says what done is', uses: '\\bdone\\b|\\bfinished\\b|\\bcomplete\\b', flags: 'i' },
+          ],
+          hints: [
+            'Open with one sentence: what the page does and the three races.',
+            'Then the sizes (1,000 to 8,000) and your predictions: which race should double, which should quadruple.',
+            'Close with how you will test fairly and the list that means done: table, matching answers, README and a link.',
+          ],
+          solution: 'I will build a web page called Algorithm Showdown that races three pairs of algorithms: linear search against binary search, a nested-loop duplicate check against a Set, and insertion sort against the built-in sort. Each race runs on 1,000, 2,000, 4,000 and 8,000 numbers. I predict the linear search and the Set will roughly double when the size doubles, the nested loops and insertion sort will roughly quadruple, and binary search will barely move. For a fair test I will use seeded data, give every run a fresh copy, and take the median of five runs. It is done when the page shows a table of times, both algorithms in each race give the same answer, the README holds my predictions, and a link works.',
+          review: 'A complete, specific plan: three named races, sizes, predictions, a fair method and a clear definition of done.',
+          after: 'Keep that plan. Next time you build against it, and at the end you check your predictions.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: why do you write predictions before running the benchmark?',
+          example: 'So I learn something when I am wrong. If I wrote the prediction after, I would only explain whatever happened.',
+        },
+      },
+    ],
+    recap: [
+      'A good project is small enough to finish and has a written definition of done.',
+      'Write predictions first: doubling n should double O(n), roughly quadruple O(n²), and barely move O(log n).',
+      'Fair tests use the same input for both, seeded data, a fresh copy per run and the median of several runs.',
+      'A seeded generator like makeData gives the same numbers every time, so results can be reproduced.',
+    ],
+    words: [
+      { term: 'definition of done', means: 'A short written list of what must be true for a project to count as finished.' },
+      { term: 'prediction', means: 'What you expect a test to show, written down before you run it.' },
+      { term: 'seed', means: 'The starting number of a random generator. The same seed gives the same sequence.' },
+      { term: 'benchmark', means: 'A repeatable measurement of how fast code runs on defined input.' },
+      { term: 'scope', means: 'How much a project includes. A small scope is easier to finish.' },
+    ],
+    homework: {
+      deed: 'Set up the Showdown folder and write PLAN.md with predictions',
+      how: '1. Make a new folder called algorithm-showdown, and if you can, turn it into a git repository (`git init`) or create a new public repository on GitHub with that name.\n2. Create PLAN.md with your plan from today: the three races, the four input sizes, your predictions as numbers (for example “nested loops at 4,000 should take about 4 times the 2,000 time”), the fair-test rules and your definition of done.\n3. Create showdown.js and paste in makeData exactly as it stands.\n4. Open the browser console (F12), paste makeData and run `makeData(5, 42)`. Check that the first three numbers are 252345, 88125 and 577281.\n5. Commit the folder with the message “Plan the showdown”, or just save it.',
+      link: 'https://docs.github.com/en/get-started/quickstart/hello-world',
+    },
+  },
+
+  // ───────────────────────────────────────────── 15
+  {
+    id: 'cs301-15',
+    title: 'Your Project: Build the Races',
+    minutes: 14,
+    goals: [
+      'Time code fairly with repeated runs and the median',
+      'Build one complete race first, then copy the pattern for the others',
+      'Compare results so the page checks correctness, not just speed',
+    ],
+    steps: [
+      {
+        say: 'Plan done, now we build. Build the smallest thing that runs, see it work, and only then grow it. That rule saves more projects than any other.',
+        board: {
+          title: 'Build the Races',
+          lines: [
+            'One race, end to end, first',
+            'A fair timing function',
+            'Check the answers match',
+            'Then copy the pattern twice',
+          ],
+        },
+      },
+      { say: 'Start with the first race, linear search against binary search. Get it printing numbers to the console before you touch the page.' },
+      {
+        say: 'The heart of the project is a timing function. This one is short and does the fair-test rules from last time.',
+        board: {
+          title: 'The Timing Function',
+          code: `function bench(task, runs = 5) {
+  const times = [];
+  for (let r = 0; r < runs; r++) {
+    const t0 = performance.now();
+    task();
+    times.push(performance.now() - t0);
+  }
+  return median(times);
+}`,
+        },
+      },
+      { say: 'Why the median and not the average? One run can be slow for no reason of yours: another tab, the garbage collector. The median ignores that outlier.' },
+      { say: 'A tiny task lies to you. Browsers round performance.now() to a coarse tick, so one binary search reads 0 ms. Time a thousand in one go.' },
+      {
+        say: 'So the task you hand to bench does a whole batch. One timed call, many lookups.',
+        board: {
+          title: 'Time a Batch',
+          code: `const data = makeData(n, 1)
+  .sort((a, b) => a - b);
+const targets = makeData(1000, 2);
+
+const linear = bench(() => {
+  for (const t of targets) linearFind(data, t);
+});
+const binary = bench(() => {
+  for (const t of targets) binaryFind(data, t);
+});`,
+        },
+      },
+      {
+        check: {
+          ask: 'One binary search on 8,000 items reads as 0 ms. What should you do?',
+          replies: ['Report 0 ms, it is that fast', 'Time 1,000 searches inside one timed call', 'Use a smaller list', 'Use Math.random() for the target'],
+          right: 1,
+          why: 'The timer cannot see something that short. A batch of 1,000 searches inside one timed call takes long enough to measure, and you can divide by 1,000 later.',
+        },
+      },
+      { say: 'One more trick. The first run is often slower, as the engine is still compiling your code. Throw one warm-up run away before the real five.' },
+      {
+        check: {
+          ask: 'What is the median of the run times 5, 7, 100, 6, 8 milliseconds?',
+          replies: ['25.2 ms', '7 ms', '8 ms', '100 ms'],
+          right: 1,
+          why: 'Sorted they are 5, 6, 7, 8, 100. The middle one is 7. The average would be 25.2, pulled up by the one slow run.',
+        },
+      },
+      { say: 'Correctness comes before speed. If the two algorithms give different answers, it is not a race, it is a bug. Check them against each other first.' },
+      {
+        say: 'Each race returns a row of results. One shape for all three races means one table renderer for all three.',
+        board: {
+          title: 'One Row Per Size',
+          lines: [
+            '{ n: 4000, a: 12.4, b: 3.1, same: true }',
+            'a and b are the median times in milliseconds',
+            'same: did both algorithms give the same answer?',
+            'The page draws the rows as a table',
+          ],
+        },
+      },
+      { say: 'For sorting, give each run a fresh copy of the data, made OUTSIDE the timed part, or the copy itself is part of what you measure.' },
+      { say: 'The page itself can be dull. A button, a loop that builds table rows, a line of text while it runs. Do not spend your sitting on styling.' },
+      { say: 'Save a checkpoint when something works. A commit named “first race prints numbers” is worth more than an evening of untested changes.' },
+      {
+        solve: {
+          title: 'Median by hand',
+          prompt: 'Five timed runs came back, in milliseconds: 12, 9, 15, 300, 10. What is the median?',
+          answer: 12,
+          unit: 'ms',
+          hints: [
+            'Put them in order, smallest first.',
+            'In order: 9, 10, 12, 15, 300. Take the middle one.',
+          ],
+          solution: 'Sorted: 9, 10, 12, 15, 300. The middle of five is the third: 12 ms. The average would be 69.2 ms, a number nothing actually took.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'median and timeMedian',
+          kind: 'js',
+          prompt: 'Write `median(list)`: the middle value of the numbers; the average of the two middle ones when there is an even count; `null` for an empty list. Do not change the list you are given.\n\nThen write `timeMedian(task, runs, now)`: call `task()` `runs` times; before and after each call read `now()`; return the median of the `runs` elapsed times. (In the page you will pass `() => performance.now()`.)',
+          starter: `function median(list) {
+  // sort a copy, then take the middle
+  return null;
+}
+
+function timeMedian(task, runs, now) {
+  const times = [];
+  // for each run: start = now(); task(); push now() - start
+  return median(times);
+}
+`,
+          tests: [
+            { name: 'median of an odd count', run: 'median([3, 1, 2])', expect: 2 },
+            { name: 'median of an even count', run: 'median([4, 1, 3, 2])', expect: 2.5 },
+            { name: 'median ignores one outlier', run: 'median([5, 7, 100, 6, 8])', expect: 7 },
+            { name: 'median of an empty list is null', run: 'median([])', expect: null },
+            { name: 'median does not change the list', run: '(() => { const a = [3, 1, 2]; median(a); return a; })()', expect: [3, 1, 2] },
+            { name: 'timeMedian of three runs', run: '(() => { const seq = [0, 5, 5, 12, 12, 112]; let k = 0; return timeMedian(() => {}, 3, () => seq[k++]); })()', expect: 7 },
+            { name: 'timeMedian calls the task once per run', run: '(() => { let calls = 0; let t = 0; timeMedian(() => { calls++; }, 4, () => t++); return calls; })()', expect: 4 },
+            { name: 'timeMedian of two runs averages them', run: '(() => { const seq = [0, 4, 4, 10]; let k = 0; return timeMedian(() => {}, 2, () => seq[k++]); })()', expect: 5 },
+          ],
+          hints: [
+            'median: `const s = [...list].sort((a, b) => a - b);`, return `null` if it is empty, then `const m = Math.floor(s.length / 2);`.',
+            'Odd count: `s[m]`. Even count: `(s[m - 1] + s[m]) / 2`.',
+            'timeMedian: `const start = now(); task(); times.push(now() - start);` inside a for loop of `runs`.',
+          ],
+          solution: `function median(list) {
+  if (list.length === 0) return null;
+  const s = [...list].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function timeMedian(task, runs, now) {
+  const times = [];
+  for (let r = 0; r < runs; r++) {
+    const start = now();
+    task();
+    times.push(now() - start);
+  }
+  return median(times);
+}
+`,
+          after: 'Passing the clock in as a parameter is how professionals test timing code. It made a test with no real waiting.',
+        },
+      },
+      { say: 'Notice what you just did: you tested the timing code itself, with a fake clock. Testing your tools is part of trusting them.' },
+      {
+        note: {
+          prompt: 'Write the three rules of fair timing you used today, and why each one matters.',
+          example: 'Time a batch, because tiny tasks read as 0. Take the median, because one slow run misleads. Warm up first, because the first run is slow.',
+        },
+      },
+    ],
+    recap: [
+      'Build one race end to end first, then copy its pattern. A working small thing beats a broken big one.',
+      'Time fairly: a warm-up run, a batch of work per timed call, several runs and the median.',
+      'Check that both algorithms give the same answer before comparing their speed.',
+      'Give a timing function the clock as a parameter and you can test it with a fake one.',
+    ],
+    words: [
+      { term: 'median', means: 'The middle value of a sorted list. One slow outlier does not move it.' },
+      { term: 'warm-up run', means: 'A first run that is thrown away, because the engine is still compiling the code.' },
+      { term: 'batch', means: 'Many small tasks done inside one timed call, so the total is long enough to measure.' },
+      { term: 'outlier', means: 'A result far from the rest, such as one run slowed by something else on the computer.' },
+      { term: 'checkpoint', means: 'A saved, working state of a project, usually a git commit.' },
+    ],
+    homework: {
+      deed: 'Build the Showdown page and get all three races running',
+      how: '1. In your algorithm-showdown folder, create index.html with a button, a results area and `<script src="showdown.js"></script>`.\n2. In showdown.js add median and timeMedian from today, plus linearFind and binaryFind. Get race one printing a row to the console for n = 1,000 using a batch of 1,000 searches.\n3. Commit when it works. Then add race two (a nested-loop duplicate check against a Set, run on a list with no repeats such as `Array.from({ length: n }, (_, i) => i)`) and race three (insertion sort against `[...data].sort((a, b) => a - b)`, since plain sort() would sort as text), each with a fresh copy per run.\n4. Have each row record `same`, whether both algorithms agree.\n5. Render the rows as a table when the button is clicked. Open index.html in your browser and run it.\n6. Save a screenshot of the first table you get and commit the folder.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/Performance/now',
+    },
+  },
+
+  // ───────────────────────────────────────────── 16
+  {
+    id: 'cs301-16',
+    title: 'Your Project: Check and Improve It',
+    minutes: 14,
+    goals: [
+      'Test an algorithm against a trusted reference on many inputs',
+      'Spot flaws in a benchmark and fix them',
+      'Compare results with your predictions and explain any surprise',
+    ],
+    steps: [
+      {
+        say: 'You have a page that prints numbers. Numbers are not results yet. Today you find out whether to believe them, and make them better.',
+        board: {
+          title: 'Check and Improve',
+          lines: [
+            'Is every answer right?',
+            'Is the benchmark fair?',
+            'Do the results match your predictions?',
+            'Explain the surprises',
+          ],
+        },
+      },
+      { say: 'Check one: correctness. Your fast algorithm must give the same answer as a slow one you trust. That slow, trusted one is called the reference.' },
+      { say: 'The built-in sort is a good reference for your insertion sort, a nested loop for the Set check, and linear search for binary search.' },
+      {
+        say: 'Do not test with one list. Test with many, including small and odd ones, because bugs live at the edges.',
+        board: {
+          title: 'Test Against a Reference',
+          code: `for (let t = 0; t < 200; t++) {
+  const input = makeData(t % 20, t);
+  const mine = candidate(input.slice());
+  const ref = reference(input.slice());
+  const same = JSON.stringify(mine) ===
+               JSON.stringify(ref);
+  if (!same) {
+    console.log('mismatch', t, input);
+  }
+}`,
+        },
+      },
+      { say: 'Notice slice(): each function gets its own copy, so one cannot mutate the other’s data. And sizes 0 to 19 include the empty list.' },
+      {
+        check: {
+          ask: 'You test your insertion sort on 200 random lists of 1,000 numbers and it always matches. What have you not tried?',
+          replies: ['A larger list', 'Small, empty and repeated-value lists', 'Different sizes of numbers'],
+          right: 1,
+          why: 'Edge cases live at the small end: the empty list, one item, all items equal. Include them. Random big lists rarely hit those.',
+        },
+      },
+      { say: 'Check two: the benchmark. Here are the flaws I see most in first versions. You will probably find at least two in yours.' },
+      {
+        say: 'Go down this list with your code open.',
+        board: {
+          title: 'Benchmark Flaws',
+          lines: [
+            'Sorting the same array on every run',
+            'Timing one tiny call instead of a batch',
+            'Including the setup (copying, building data)',
+            'No warm-up run, or one run only',
+            'Different data for each algorithm',
+          ],
+        },
+      },
+      { say: 'A sixth flaw hides in race two. If the data has repeats, the duplicate check stops at the first one and looks fast. Use a list with no repeats there.' },
+      { say: 'The first one is the sneakiest. If run two sorts what run one already sorted, insertion sort looks lightning fast, because it is O(n) on sorted data.' },
+      {
+        check: {
+          ask: 'Your insertion sort benchmark gets faster on every run, and run five is 100 times faster than run one. What is the likely cause?',
+          replies: ['The engine is learning', 'It is sorting the already sorted array again', 'The seed changed', 'The browser caches the result'],
+          right: 1,
+          why: 'Sort changes the array in place. The next run receives sorted data, and insertion sort is fast on that. Make a fresh copy before each run, outside the timer.',
+        },
+      },
+      {
+        say: 'Check three: your predictions. Open PLAN.md and put your actual ratios beside your predicted ones. A mismatch means you found something.',
+        board: {
+          title: 'Predicted vs Actual',
+          lines: [
+            'Race, size doubled, predicted ratio, actual ratio',
+            'Match: good, say so',
+            'Mismatch: find out why',
+            'Repeat the run five times first',
+          ],
+        },
+      },
+      { say: 'Surprise one: at small n a Set can be slower than nested loops. Big-O is about growth. At n of ten, the cost of building a Set can lose.' },
+      { say: 'Surprise two: your n log n ratio may read 2.5 or 1.8. Timers are noisy. Run it several times and report the range, not one lucky number.' },
+      {
+        solve: {
+          title: 'Read the results',
+          prompt: 'The nested-loop duplicate check took 4 ms at 1,000 numbers, 16 ms at 2,000 and 64 ms at 4,000. Following the same pattern, about how many milliseconds should it take at 8,000?',
+          answer: 256,
+          tolerance: 10,
+          unit: 'ms',
+          hints: [
+            'Look at the ratios: 16 ÷ 4 and 64 ÷ 16.',
+            'Each doubling multiplies the time by 4. Multiply 64 by 4.',
+          ],
+          solution: 'Each doubling quadruples the time (×4, ×4), the quadratic signature. So 8,000 should take 64 × 4 = 256 ms.',
+          after: 'And if your page shows something very different, that is not a failure. That is your project’s most interesting paragraph.',
+        },
+      },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'The Mismatch Finder',
+          kind: 'js',
+          prompt: 'Write `firstMismatch(candidate, reference, makeInput, trials)`. For each trial number `t` from 0 up to `trials - 1`, build `input = makeInput(t)`, run `candidate` and `reference` each on its OWN copy of the input (`input.slice()`), and compare the results with `JSON.stringify`.\n\nReturn `{ trial: t, input }` for the first trial where they differ, or `null` if every trial matches.',
+          starter: `function firstMismatch(candidate, reference, makeInput, trials) {
+  for (let t = 0; t < trials; t++) {
+    // build the input, give each function its own copy
+    // if the results differ, return { trial: t, input }
+  }
+  return null;
+}
+`,
+          tests: [
+            { name: 'matching functions give null', run: 'firstMismatch((a) => a, (a) => a, (t) => [t, 2], 5)', expect: null },
+            { name: 'finds a text-sort bug on trial 0', run: 'firstMismatch((a) => a.slice().sort(), (a) => a.slice().sort((x, y) => x - y), (t) => [10, 9, t], 3)', expect: { trial: 0, input: [10, 9, 0] } },
+            { name: 'reports the first failing trial', run: 'firstMismatch((a) => (a[0] === 3 ? [99] : a), (a) => a, (t) => [t], 10)', expect: { trial: 3, input: [3] } },
+            { name: 'zero trials gives null', run: 'firstMismatch((a) => [], (a) => a, (t) => [1], 0)', expect: null },
+            { name: 'an in-place sort is not confused by sharing', run: 'firstMismatch((a) => a.sort((x, y) => x - y), (a) => a.sort((x, y) => x - y), (t) => [3, 1, 2], 2)', expect: null },
+            { name: 'the input given back is untouched by the functions', run: '(() => { let kept; firstMismatch((a) => a.sort((x, y) => x - y), (a) => a.slice().sort((x, y) => x - y), (t) => (kept = [3, 1, 2]), 1); return kept; })()', expect: [3, 1, 2] },
+          ],
+          hints: [
+            'Inside the loop: `const input = makeInput(t);`.',
+            'Run each on a copy: `const a = candidate(input.slice());` and `const b = reference(input.slice());`.',
+            'If `JSON.stringify(a) !== JSON.stringify(b)`, `return { trial: t, input };`.',
+          ],
+          solution: `function firstMismatch(candidate, reference, makeInput, trials) {
+  for (let t = 0; t < trials; t++) {
+    const input = makeInput(t);
+    const a = candidate(input.slice());
+    const b = reference(input.slice());
+    if (JSON.stringify(a) !== JSON.stringify(b)) {
+      return { trial: t, input };
+    }
+  }
+  return null;
+}
+`,
+          after: 'Drop that into showdown.js and run every race through it before you trust its times.',
+        },
+      },
+      { say: 'Improve one or two things only. Show the check as a visible tick. Run the table five times and record the range. More is another project.' },
+      {
+        note: {
+          prompt: 'Write the three checks of today and one thing your own project surprised you with, or might.',
+          example: 'Correctness against a reference, a fair benchmark, results against predictions. A Set could be slower than loops at tiny n.',
+        },
+      },
+    ],
+    recap: [
+      'Test each algorithm against a slow, trusted reference on many inputs, including empty and tiny ones, each on its own copy.',
+      'Common benchmark flaws: reusing a sorted array, timing one tiny call, timing the setup, no warm-up, different data per algorithm.',
+      'Compare actual growth ratios with your predictions. Quadratic quadruples when n doubles.',
+      'A surprise is the best part of the project. Explain it: small n, noisy timers, and constant costs all matter.',
+    ],
+    words: [
+      { term: 'reference', means: 'A slow but trusted version of an algorithm, used to check that a faster one gives the same answers.' },
+      { term: 'mismatch', means: 'An input where two algorithms that should agree give different results.' },
+      { term: 'growth ratio', means: 'The time at 2n divided by the time at n. It shows the shape of the Big-O.' },
+      { term: 'noise', means: 'Random variation in timings from other programs, caches and the timer. It is why you repeat runs.' },
+    ],
+    homework: {
+      deed: 'Test the Showdown against references and fix what I find',
+      how: '1. Add firstMismatch to showdown.js. Run each race through it for at least 200 trials, with input sizes from 0 up to 20.\n2. If it reports a mismatch, find the bug: the printed input tells you where to look. Fix it.\n3. Go down the benchmark-flaws list from today with your code open. Write down which flaws you found and fix them.\n4. Run the full table five times. In PLAN.md, write your predicted ratios next to your actual ones for each race, with the range from the five runs.\n5. Write two sentences on your biggest surprise and what you think caused it.\n6. Commit the folder with the message “Check and improve”.',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/Performance/now',
+    },
+  },
+
+  // ───────────────────────────────────────────── 17
+  {
+    id: 'cs301-17',
+    title: 'Your Project: Finish and Show It',
+    minutes: 14,
+    goals: [
+      'Write a README and a results table that someone else can understand',
+      'Publish the project and describe it on a résumé in one strong line',
+      'Tell the story in an interview and choose what to learn next',
+    ],
+    steps: [
+      {
+        say: 'Last lesson of the class. A finished project nobody can find is worth little. Today you write it up, put it online and learn to talk about it.',
+        board: {
+          title: 'Finish and Show',
+          lines: [
+            'A README that explains it',
+            'A results table with honest numbers',
+            'A link anyone can open',
+            'One résumé line and one 60-second story',
+          ],
+        },
+      },
+      {
+        say: 'A README is the front door. Someone opens your project for thirty seconds. These sections cover what they want.',
+        board: {
+          title: 'A Good README',
+          lines: [
+            'What it is, in one sentence, and a link',
+            'How to run it',
+            'Results: the table, then what it shows',
+            'Predictions vs reality, and the surprise',
+            'What I would do next',
+          ],
+        },
+      },
+      { say: 'Your README’s strongest part is the honest one: predictions against results. Most people show only what went right. You show how you thought.' },
+      { say: 'Put the results in a table. Plain text in a README is enough. You can generate the table from your data, so it never goes stale.' },
+      {
+        say: 'Here is the shape I use. Markdown tables are just pipes and dashes.',
+        board: {
+          title: 'A Markdown Table',
+          code: `| n | A ms | B ms | A ÷ B |
+|---|---|---|---|
+| 1000 | 12.00 | 3.00 | 4.0× |
+| 2000 | 48.00 | 6.10 | 7.9× |`,
+        },
+      },
+      {
+        check: {
+          ask: 'In your README, which line makes a reader trust your project most?',
+          replies: ['A claim that it is the fastest possible', 'Your predictions next to the actual results, with the surprise explained', 'A very long list of features', 'A screenshot with no numbers'],
+          right: 1,
+          why: 'Showing what you predicted, what happened and why it differed proves you measure instead of guess. That is the skill an employer is hiring.',
+        },
+      },
+      { say: 'Publishing is easy now. GitHub Pages serves a folder of web files for free, straight from a repository. Your index.html is already a web page.' },
+      { say: 'In your repository: Settings, then Pages, deploy from the main branch, save. In a minute or two you get an address. Test the link in a private window.' },
+      { say: 'One caution: a public repository is public. Put no passwords or private details in it. Your project has none, so it is safe to publish.' },
+      {
+        say: 'Now the résumé. One line, built from a formula: a strong verb, what you made, and a number.',
+        board: {
+          title: 'The Résumé Line',
+          lines: [
+            'Verb: Built, Designed, Benchmarked',
+            'What: a JavaScript page racing 3 algorithm pairs',
+            'Number: sizes, times, a speedup you measured',
+            'No “I”: start with the verb',
+          ],
+        },
+      },
+      { say: 'A number makes a line real. Use a number you actually measured, such as the speedup at 8,000 items. Never invent one. An interviewer may ask about it.' },
+      {
+        check: {
+          ask: 'Which résumé line is strongest?',
+          replies: ['I did a project about algorithms for my class', 'Built a JavaScript benchmark of 3 algorithm pairs; measured a 40× speedup at 8,000 items', 'Familiar with Big-O and sorting'],
+          right: 1,
+          why: 'It starts with a verb, says what was built and gives a measured number. The others have no result and no proof.',
+        },
+      },
+      {
+        say: 'In an interview you get asked, “Tell me about a project.” Sixty seconds, in this order: the problem, what you built, the surprise, what you learned.',
+        board: {
+          title: 'Your 60-Second Story',
+          lines: [
+            'The question I wanted to answer',
+            'What I built, in one sentence',
+            'The result, and one surprise',
+            'What I learned, and what I would do next',
+          ],
+        },
+      },
+      { say: 'Where next? Graphs and shortest paths, heaps, and dynamic programming are the big topics past this class. Free courses cover all three.' },
+      { say: 'MIT’s open course on algorithms, the Sedgewick and Wayne textbook, and a practice site such as LeetCode will carry you for a year.' },
+      { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
+      {
+        code: {
+          title: 'Make the Results Table',
+          kind: 'js',
+          prompt: 'Write `toMarkdownTable(rows)`. Each row is `{ n, a, b }` (times in ms). Return the table as a string, lines joined with `\\n`:\n\nThe first line is `| n | A ms | B ms | A ÷ B |`, the second is `|---|---|---|---|`, then one line per row: `| n | a to 2 decimals | b to 2 decimals | a/b to 1 decimal followed by × |`.\n\nIf `b` is 0, write `–` (an en dash) for the last cell.',
+          starter: `function toMarkdownTable(rows) {
+  const lines = [
+    '| n | A ms | B ms | A ÷ B |',
+    '|---|---|---|---|',
+  ];
+  // one line per row: use toFixed(2) and toFixed(1)
+  return lines.join('\\n');
+}
+`,
+          tests: [
+            { name: 'one row', run: 'toMarkdownTable([{ n: 1000, a: 12, b: 3 }])', expect: '| n | A ms | B ms | A ÷ B |\n|---|---|---|---|\n| 1000 | 12.00 | 3.00 | 4.0× |' },
+            { name: 'two rows in order', run: 'toMarkdownTable([{ n: 1000, a: 12, b: 3 }, { n: 2000, a: 48, b: 6.4 }]).split("\\n").slice(2)', expect: ['| 1000 | 12.00 | 3.00 | 4.0× |', '| 2000 | 48.00 | 6.40 | 7.5× |'] },
+            { name: 'no rows gives just the header', run: 'toMarkdownTable([])', expect: '| n | A ms | B ms | A ÷ B |\n|---|---|---|---|' },
+            { name: 'a zero b shows a dash', run: 'toMarkdownTable([{ n: 10, a: 1, b: 0 }]).split("\\n")[2]', expect: '| 10 | 1.00 | 0.00 | – |' },
+            { name: 'rounds the times to two decimals', run: 'toMarkdownTable([{ n: 5, a: 1.23456, b: 0.5 }]).split("\\n")[2]', expect: '| 5 | 1.23 | 0.50 | 2.5× |' },
+          ],
+          hints: [
+            'Loop with `for (const r of rows)` and `lines.push(...)`.',
+            'Build the last cell first: `const speed = r.b === 0 ? \'–\' : (r.a / r.b).toFixed(1) + \'×\';`.',
+            'The line is `` `| ${r.n} | ${r.a.toFixed(2)} | ${r.b.toFixed(2)} | ${speed} |` ``.',
+          ],
+          solution: `function toMarkdownTable(rows) {
+  const lines = [
+    '| n | A ms | B ms | A ÷ B |',
+    '|---|---|---|---|',
+  ];
+  for (const r of rows) {
+    const speed = r.b === 0 ? '–' : (r.a / r.b).toFixed(1) + '×';
+    lines.push(\`| \${r.n} | \${r.a.toFixed(2)} | \${r.b.toFixed(2)} | \${speed} |\`);
+  }
+  return lines.join('\\n');
+}
+`,
+          after: 'Paste its output into your README, one table per race, and the numbers are always your real ones.',
+        },
+      },
+      {
+        code: {
+          title: 'Your Résumé Line',
+          kind: 'write',
+          prompt: 'Write one résumé bullet (15 to 35 words) for your Showdown project. Start with a strong verb, say what you built, and include a number. Use no “I” or “my”.',
+          starter: 'I made a thing about algorithms for my class.',
+          tests: [
+            { name: '15 to 35 words', words: [15, 35] },
+            { name: 'starts with a strong verb', uses: '^(Built|Created|Designed|Implemented|Developed|Wrote|Benchmarked|Engineered)\\b', flags: 'i' },
+            { name: 'includes a number', uses: '\\d' },
+            { name: 'mentions JavaScript or a benchmark', uses: '\\bJavaScript\\b|\\bbenchmark', flags: 'i' },
+            { name: 'no I, my or me', lacks: '\\b(I|my|me)\\b' },
+          ],
+          hints: [
+            'Start with a verb such as Built or Benchmarked.',
+            'Then say what: a JavaScript page that races three algorithm pairs on four input sizes.',
+            'End with a number you measured, like a speedup at 8,000 items.',
+          ],
+          solution: 'Built a JavaScript benchmark page that races three algorithm pairs on four input sizes, checks each against a reference, and shows binary search 200× faster than linear search at 8,000 items.',
+          review: 'Starts with a verb, says what was built, has a real measured number, and uses no first person.',
+          after: 'Use only a number you measured. That line is now yours to put on a résumé.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Tell your 60-second project story: the question, what you built, the result and one surprise, and what you learned.',
+          look: ['predicted', 'measured', 'surprise', 'learned', 'median'],
+          model: 'I wanted to see Big-O in real numbers, so I built a page that races three algorithm pairs on growing inputs. I predicted the ratios first, used seeded data and medians, and checked every result against a reference. The nested loops quadrupled as predicted. The surprise was that at tiny sizes the Set was slower. I learned to measure before claiming, and next I want to learn graphs.',
+        },
+      },
+    ],
+    recap: [
+      'A README says what it is, how to run it, the results table, predictions against reality, and what you would do next.',
+      'Generate the results table from your data so it is always real. GitHub Pages publishes a project for free.',
+      'A résumé line is a strong verb, what you built and a number you really measured. Never invent a number.',
+      'In an interview, tell the project as a story: the question, what you built, the surprise and what you learned.',
+    ],
+    words: [
+      { term: 'README', means: 'The first file people read in a project: what it is, how to run it and what it showed.' },
+      { term: 'GitHub Pages', means: 'A free GitHub service that publishes the web files in a repository as a website.' },
+      { term: 'portfolio', means: 'A collection of finished projects you can show to an employer or school.' },
+      { term: 'résumé bullet', means: 'One short line on a résumé describing something you did, starting with a verb and showing a result.' },
+      { term: 'dynamic programming', means: 'A way of solving problems by remembering answers to smaller pieces, like the memo you wrote in lesson nine.' },
+    ],
+    homework: {
+      deed: 'Finish the Showdown: README, published link, résumé line, recorded story',
+      how: '1. Write README.md with the five parts from today. Use toMarkdownTable to produce one table per race and paste the output in. Include your predictions next to the actual numbers and your biggest surprise.\n2. Publish with GitHub Pages: in your public repository open Settings, then Pages. Under Build and deployment choose Deploy from a branch, pick the main branch and the root folder, and save. Open the web address in a private window and check the table appears. Make sure the repository has nothing private in it.\n3. Write your résumé bullet using a number you really measured. Add it to your résumé or a notes file.\n4. Record yourself on your phone telling your 60-second story. Listen back and note one thing to improve.\n5. Send the link to one friend, family member or teacher and ask what was unclear.\n6. Commit the final version.',
+      link: 'https://docs.github.com/en/pages/quickstart',
     },
   },
 ];

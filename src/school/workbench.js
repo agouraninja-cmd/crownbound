@@ -3,8 +3,8 @@ import { makeEditor, SLATE_ICON as ICON, SLATE_CORNER as CORNER } from './comput
 import { runJs, runWeb, stopWeb } from './runner.js';
 import { SCHOOL } from './session.js';
 import { CLASSES, classById } from './catalogue.js';
-import { lessonById, lessonsOf } from './lessons/index.js';
-import { compileBook, chapterMarkdown, chapterName } from './books.js';
+import { lessonById, lessonIds, lessonCount, loadLessons, loadAll, classOfLesson } from './lessons/index.js';
+import { loadBook, chapterMarkdown, chapterName } from './books.js';
 import { paperFromDraft, paperFromPage, paperFromNotes, paperFromChapter } from './papers.js';
 import { drafts, keepDraft, removeDraft, openDraftId, setOpenDraft, draftsFull, notes, heroName, addPaper, lessonsDone } from '../state/state.js';
 
@@ -68,10 +68,16 @@ export const STARTERS = {
 };
 
 const KIND_WORD = { js: 'JavaScript', web: 'Web page' };
+// a lesson's name over its notes (the notes' classes are fetched before they are printed; a
+// lesson whose class would not come is named by its number, one nobody knows is a loose note)
 const lessonName = (id) => {
-  const l = id ? lessonById(id) : null;
-  if (!l) return 'Loose notes';
-  return `${classById(id.split('-')[0])?.code ?? ''} · ${l.title}`;
+  if (!id) return 'Loose notes';
+  const cid = classOfLesson(id);
+  const c = classById(cid);
+  const l = lessonById(id);
+  if (l) return `${c?.code ?? ''} · ${l.title}`;
+  const n = Number(String(id).slice(cid.length + 1));
+  return c && n >= 1 && n <= lessonCount(cid) ? `${c.code} · Lesson ${n}` : 'Loose notes';
 };
 
 let current = null;
@@ -479,7 +485,11 @@ function buildWorkbench({ printerName, onPrint }, done) {
     dialog.onkeydown = null;
     const author = heroName() || null;
     if (kind === 'code') return send(paperFromDraft({ ...draft, code: editor.value }, author));
-    if (kind === 'notes') return send(paperFromNotes(notes(), lessonName, author));
+    if (kind === 'notes') {
+      // the notes are printed under their lessons' names: those lessons' classes are fetched first
+      dialog.onclick = null;
+      return loadAll(notes().map((n) => n.lesson).filter(Boolean).map(classOfLesson)).then(() => send(paperFromNotes(notes(), lessonName, author)));
+    }
     if (kind === 'page') return writePage();
     if (kind === 'chapter') return pickChapter();
   }
@@ -513,29 +523,51 @@ function buildWorkbench({ printerName, onPrint }, done) {
     };
   }
 
+  // A chapter's summary: the class, then its chapter. A class's chapters are
+  // numbered at once (the manifest knows how many it has); their titles are
+  // written in when that class's lessons have been fetched. It opens on the
+  // lesson he heard last.
   function pickChapter() {
     const heard = new Set(lessonsDone());
-    const firstHeard = [...heard].pop();
-    const groups = CLASSES.map((c) => {
-      const opts = lessonsOf(c.id)
-        .map((l, i) => `<option value="${esc(l.id)}"${l.id === firstHeard ? ' selected' : ''}>Chapter ${i + 1} — ${esc(l.title)}${heard.has(l.id) ? ' ✓' : ''}</option>`)
-        .join('');
-      return `<optgroup label="${esc(`${c.code} · ${c.title}`)}">${opts}</optgroup>`;
-    }).join('');
+    const lastHeard = [...heard].pop() ?? null;
+    const shelf = CLASSES.filter((c) => lessonCount(c.id));
+    const mine = (lastHeard && shelf.find((c) => c.id === classOfLesson(lastHeard))) || shelf[0];
     openDialog(
       `<h2 id="wb-dlg-title">A chapter’s summary</h2>
        <p>What to remember from a lesson, its words, and its homework — on one sheet to keep. (✓ heard in class)</p>
-       <label class="wb-field"><span>Which chapter</span><select data-ref="chapter" data-first>${groups}</select></label>
+       <label class="wb-field"><span>Which class</span><select data-ref="chapterClass" data-first>${shelf.map((c) => `<option value="${esc(c.id)}"${c === mine ? ' selected' : ''}>${esc(`${c.code} · ${c.title}`)}</option>`).join('')}</select></label>
+       <label class="wb-field"><span>Which chapter</span><select data-ref="chapter"></select></label>
+       <p class="wb-hint" data-ref="chapterHint"></p>
        <div class="sl-dlg-acts"><button type="button" class="sl-btn sl-quiet" data-dlg="back">Back</button><button type="button" class="sl-btn sl-primary" data-dlg="print">Print it</button></div>`,
       printMenu
     );
-    dialog.onclick = (e) => {
+    const classSel = $('chapterClass');
+    const chapterSel = $('chapter');
+    const list = (pick = chapterSel.value) => {
+      chapterSel.innerHTML = lessonIds(classSel.value)
+        .map((id, i) => `<option value="${esc(id)}"${id === pick ? ' selected' : ''}>Chapter ${i + 1}${lessonById(id) ? ` — ${esc(lessonById(id).title)}` : ''}${heard.has(id) ? ' ✓' : ''}</option>`)
+        .join('');
+    };
+    const showClass = (pick) => {
+      const cid = classSel.value;
+      list(pick);
+      loadLessons(cid).then(() => {
+        if (chapterSel.isConnected && classSel.value === cid) list();
+      });
+    };
+    classSel.addEventListener('change', () => showClass(null));
+    showClass(lastHeard);
+    dialog.onclick = async (e) => {
       if (e.target.closest('[data-dlg="back"]')) return printMenu();
       if (!e.target.closest('[data-dlg="print"]')) return;
-      const id = $('chapter').value;
-      const book = compileBook(id.split('-')[0]);
+      const id = chapterSel.value;
+      const book = await loadBook(classOfLesson(id));
       const chapter = book?.chapters.find((c) => c.id === id);
-      if (!chapter) return;
+      if (!chapterSel.isConnected) return; // (he went back, or left, while it was fetched)
+      if (!chapter) {
+        $('chapterHint').textContent = 'That chapter could not be fetched just now. Try again in a moment.';
+        return;
+      }
       send(paperFromChapter({ title: chapterName(book, chapter), body: chapterMarkdown(book, chapter) }, heroName() || null));
     };
   }

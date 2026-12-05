@@ -30,6 +30,8 @@ const SCAN = { x0: -62, x1: 62, z0: -60, z1: 66 };
 export const OPEN = [
   { z: -44, a0: -22, a1: -17 }, // the lip of the falls
   { x: 48, a0: -20, a1: 18 }, // the hall's terrace, onto the east platform
+  { x: -60, a0: 7, a1: 11 }, // the Scriptorium's west terrace, onto the west bridge (commons.js BRIDGE_AT)
+  { z: 60, a0: 34, a1: 46 }, // the south-east terrace, onto the sky dock (commons.js DOCK_AT)
 ];
 const isOpen = (axis, at, a) => OPEN.some((o) => (axis === 'z' ? o.x === at : o.z === at) && a >= o.a0 - 1e-6 && a <= o.a1 + 1e-6);
 

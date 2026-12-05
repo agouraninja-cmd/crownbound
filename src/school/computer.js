@@ -799,7 +799,7 @@ function buildSlate(ex, opts, done) {
         <section class="sl-brief" aria-label="The exercise">
           <div class="sl-kicker">${kind === 'web' ? 'Build a page' : 'Write a program'}</div>
           <h2 class="sl-ex-title">${esc(ex.title || 'Exercise')}</h2>
-          <div class="sl-prompt">${prose(ex.prompt)}</div>
+          <div class="sl-prompt">${rich(ex.prompt, kind)}</div>
           <div class="sl-tests-head"><h3>Tests</h3><span class="sl-score" data-ref="score">${tests.length ? `0 of ${tests.length}` : ''}</span></div>
           <ul class="sl-tests" data-ref="tests">
             ${tests.map((t, i) => `<li class="sl-test" style="--i:${i}"><span class="sl-tick" aria-hidden="true">${ICON.tick}${ICON.cross}</span><span class="sl-test-text"><span class="sl-test-name">${inline(t.name)}</span><span class="sl-sr sl-test-state">not run yet</span><span class="sl-test-why"></span></span></li>`).join('')}

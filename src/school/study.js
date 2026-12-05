@@ -6,7 +6,9 @@
 // box; one he missed goes back to the first, and is due again at once — so
 // what he missed comes back soonest. Words only: loads in plain node.
 //
-//   studyCards(done)                       → [CARD]   every card his heard lessons make
+//   loadStudyCards(done)                   → Promise<[CARD]>   the heard lessons fetched, then their cards
+//   studyCards(done)                       → [CARD]   every card his heard lessons make — AT ONCE, from
+//                                             the lessons loaded (lessonLoader.js): one not loaded makes none
 //   drawSession(cards, progress, today, { size, rand, ahead })
 //                                          → { cards, due, fresh, ahead }
 //   grade(prev, ok, today)                 → the card's next entry for the save
@@ -19,7 +21,7 @@
 // progress (the save's library.study.cards) = { [card id]: { box, due, seen, right, miss } }
 //   box   1–5 (absent: never studied)   due  'YYYY-MM-DD'   right / miss  how often
 
-import { lessonById } from './lessons/index.js';
+import { lessonById, loadAll, classOfLesson } from './lessons/index.js';
 
 export const SESSION = 10; // cards a sitting (8–12 asked; 10 is about three minutes)
 // days a card waits in each box before it is due again (box 1 is "tomorrow")
@@ -66,6 +68,20 @@ export function studyCards(done = []) {
     }
   }
   return cards;
+}
+
+// the same, the heard lessons' classes fetched first: what the carrel deals from
+export const loadStudyCards = (done = []) => loadAll(done.map(classOfLesson)).then(() => studyCards(done));
+
+// The deck in the order of his studies: the cards of the classes in his plan
+// (catalogue.js planOf — his major, general education, his minor, his
+// doctorate) first, in the plan's order, then the rest as they were heard.
+// Within a class the cards keep the order he heard them in. New cards are
+// dealt in this order, so a sitting starts with what his degree needs.
+export function byPlan(cards, plan = []) {
+  const rank = new Map(plan.map((id, i) => [id, i]));
+  const at = (c) => rank.get(classOfLesson(c.lesson)) ?? plan.length;
+  return cards.map((c, i) => [c, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([c]) => c);
 }
 
 const shuffle = (list, rand) => {

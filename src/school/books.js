@@ -7,10 +7,16 @@
 // of every chapter is its summary: what to remember, the words, the homework.
 // Words only — this loads in plain node, as the lessons do.
 //
-//   compileBook(classId) → BOOK | null        (cached)
-//   chapterOf(lessonId)  → { book, chapter } | null
+// A class's lessons are fetched when they are wanted (lessonLoader.js), so a
+// book is too: loadBook() waits for them. compileBook() and chapterOf() answer
+// AT ONCE from what is loaded — call them after a load. Where he is in his
+// studies (currentClass, nextChapter) is read from the manifest and never waits.
+//
+//   loadBook(classId)    → Promise<BOOK | null>   the class's lessons fetched, then its book
+//   compileBook(classId) → BOOK | null        (cached) from the lessons loaded: no chapters until they are
+//   chapterOf(lessonId)  → { book, chapter } | null      (null, too, for a lesson not loaded yet)
 //   chapterMarkdown(book, chapter) → text      the chapter's summary as Markdown (printed, downloaded)
-//   currentClass({ done, resume, track, major })  the class he is on, or should take next
+//   currentClass({ done, resume, track, major, minor, phd })  the class he is on, or should take next
 //   nextChapter(classId, done) → chapter index  the first chapter he has not heard (or null)
 //   FURTHER                                    the shelf of real books and courses beyond the game
 //
@@ -25,9 +31,14 @@
 //   { kind: 'try', title, lang, prompt, starter, solution }   lang 'js' | 'web' | 'write' (the writing desk's: prose)
 //   { kind: 'think', prompt, example }
 //   { kind: 'explain', ask, model }
+//   { kind: 'lab', title, intro, steps: [{ do, see } | { do, ask, replies, right, why }], record, after }
+//   { kind: 'solve', title, prompt, answer, unit, hints, solution }
+//   { kind: 'phrases', items: [{ text, say, means, aloud }], repeats }   a language class's phrases in a row
+//   { kind: 'translate', ask, answer, hint }
+//   { kind: 'listen', text, ask, replies, right, why }
 
-import { CLASSES, ROOMS, classById, programOf } from './catalogue.js';
-import { lessonsOf, lessonById } from './lessons/index.js';
+import { CLASSES, ROOMS, classById, planOf } from './catalogue.js';
+import { lessonsOf, lessonById, lessonIds, lessonCount, loadLessons, classOfLesson } from './lessons/index.js';
 
 // every shelf in the library: one a class, and the further-reading shelf
 export const SHELVES = [...CLASSES.map((c) => c.id), 'further'];
@@ -36,8 +47,12 @@ export const SHELVES = [...CLASSES.map((c) => c.id), 'further'];
 // desk, the slate or the writing desk in front of him, tonight's homework,
 // next time): left out of the book, which is read anywhere, any time.
 const CLASSROOM = /\bslate\b|\b(?:your|any|grab a) desk\b|\bwriting desk\b|\bwelcome\b|\bnext time\b|\bsee you\b|\bhomework\b|\btonight\b|\b(?:lantern|tide|ivy|tower|quill|hearth|rose|bell) room\b|questions so far/i;
+// …and every classroom of the ten peaks by its name, as it is written ("Balance Room"; case
+// counts — "the operating room" in a nursing lesson is the subject, "the Operating Room" is here)
+const ROOM_NAMES = [...new Set(Object.values(ROOMS).map((r) => String(r.name ?? '').replace(/^the\s+/i, '').trim()).filter((n) => /\sRoom$/.test(n)))];
+const IN_A_ROOM = ROOM_NAMES.length ? new RegExp(`\\b(?:${ROOM_NAMES.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`) : null;
 
-export const forTheBook = (line) => !CLASSROOM.test(String(line ?? ''));
+export const forTheBook = (line) => !CLASSROOM.test(String(line ?? '')) && !IN_A_ROOM?.test(String(line ?? ''));
 
 function extraOf(step) {
   if (step.check) {
@@ -53,6 +68,32 @@ function extraOf(step) {
   }
   if (step.note) return { kind: 'think', prompt: step.note.prompt, example: step.note.example ?? '' };
   if (step.explain) return { kind: 'explain', ask: step.explain.ask, model: step.explain.model ?? '' };
+  // the kinds of step the ten peaks brought (lessons/index.js): a lab is written up as what was
+  // done and seen; a problem with its answer kept behind a fold; a language class's phrases as a
+  // phrasebook (compileChapter gathers the ones in a row), its translations and its listening
+  if (step.lab) {
+    const l = step.lab;
+    return {
+      kind: 'lab', title: l.title ?? '', intro: l.intro ?? '', after: l.after ?? '', record: l.record ?? '',
+      steps: (l.steps ?? []).map((x) => (x.ask ? { do: x.do ?? '', ask: x.ask, replies: [...(x.replies ?? [])], right: x.right, why: x.why ?? '' } : { do: x.do ?? '', see: x.see ?? '' })),
+    };
+  }
+  if (step.solve) {
+    const x = step.solve;
+    return { kind: 'solve', title: x.title ?? '', prompt: x.prompt ?? '', answer: x.answer, unit: x.unit ?? '', hints: [...(x.hints ?? [])], solution: x.solution ?? '' };
+  }
+  if (step.phrase || step.speak) {
+    const x = step.phrase ?? step.speak;
+    return { kind: 'phrase', text: x.text ?? '', say: x.say ?? '', means: x.means ?? '', aloud: !!step.speak };
+  }
+  if (step.translate) {
+    const x = step.translate;
+    return { kind: 'translate', ask: x.ask ?? '', answer: (x.accept ?? [])[0] ?? '', hint: x.hint ?? '' };
+  }
+  if (step.listen) {
+    const x = step.listen;
+    return { kind: 'listen', text: x.text ?? '', ask: x.ask ?? '', replies: [...(x.replies ?? [])], right: x.right, why: x.why ?? '' };
+  }
   return null; // a pause: nothing for the page
 }
 
@@ -73,7 +114,14 @@ function compileChapter(lesson, i) {
       if (forTheBook(step.say)) page.text.push(step.say);
     } else {
       const x = extraOf(step);
-      if (x) page.extras.push(x);
+      const last = page.extras.at(-1);
+      // phrases in a row are one phrasebook box: { kind: 'phrases', items, repeats }
+      // (a phrase said and then said back by him is one line of it; `repeats` counts those)
+      if (x?.kind === 'phrase') {
+        if (last?.kind !== 'phrases') page.extras.push({ kind: 'phrases', items: [x], repeats: 0 });
+        else if (!last.items.some((it) => it.text === x.text)) last.items.push(x);
+        else last.repeats++;
+      } else if (x) page.extras.push(x);
     }
   }
   pages.push({ kind: 'summary' });
@@ -84,7 +132,7 @@ function compileChapter(lesson, i) {
     minutes: lesson.minutes ?? null,
     goals: [...(lesson.goals ?? [])],
     recap: [...(lesson.recap ?? [])],
-    words: (lesson.words ?? []).map((w) => ({ term: w.term, means: w.means })),
+    words: (lesson.words ?? []).map((w) => ({ term: w.term, means: w.means, ...(w.say ? { say: w.say } : {}) })),
     homework: lesson.homework ? { ...lesson.homework } : null,
     pages,
   };
@@ -104,19 +152,25 @@ export function compileBook(classId) {
     level: c.level,
     author: teacher?.name ?? 'Highstrand University',
     room: ROOMS[c.room]?.name ?? '',
+    campus: c.campus ?? null, // (the Tech Campus's homework is done on his own computer; the rest, in the world)
+    lang: ROOMS[c.room]?.lang ?? null, // a language class: the language its phrases are in (BCP 47)
     blurb: c.blurb,
     learn: [...c.learn],
     world: c.world,
     chapters: lessonsOf(c.id).map(compileChapter),
   };
-  books.set(classId, book);
+  // kept once its lessons are in (asked for before they are, it has no chapters yet and is made again)
+  if (book.chapters.length || !lessonCount(c.id)) books.set(classId, book);
   return book;
 }
+
+// a class's book, its lessons fetched first
+export const loadBook = (classId) => loadLessons(classId).then(() => compileBook(classId));
 
 export function chapterOf(lessonId) {
   const lesson = lessonById(lessonId);
   if (!lesson) return null;
-  const book = compileBook(String(lessonId).split('-')[0]);
+  const book = compileBook(classOfLesson(lessonId));
   const chapter = book?.chapters.find((ch) => ch.id === lessonId);
   return chapter ? { book, chapter } : null;
 }
@@ -130,7 +184,7 @@ export function chapterMarkdown(book, chapter) {
   const out = [`# ${chapterName(book, chapter)}`, '', `_${book.title}, by ${book.author}_`, ''];
   if (chapter.goals.length) out.push('## By the end of this chapter you can', '', ...chapter.goals.map((g) => `- ${g}`), '');
   if (chapter.recap.length) out.push('## Remember', '', ...chapter.recap.map((r) => `- ${r}`), '');
-  if (chapter.words.length) out.push('## Words', '', ...chapter.words.map((w) => `- **${w.term}** — ${w.means}`), '');
+  if (chapter.words.length) out.push('## Words', '', ...chapter.words.map((w) => `- **${w.term}**${w.say ? ` (${w.say})` : ''} — ${w.means}`), '');
   const hw = chapter.homework;
   if (hw) {
     out.push(`## Homework: ${hw.deed}`, '', hw.how, '');
@@ -140,32 +194,35 @@ export function chapterMarkdown(book, chapter) {
 }
 
 // ---------- where he is in his studies ----------
+// (all of it from the manifest — a lesson's id is its class's id and its number — so nothing is fetched)
 
 const finished = (classId, heard) => {
-  const list = lessonsOf(classId);
-  return list.length > 0 && list.every((l) => heard.has(l.id));
+  const list = lessonIds(classId);
+  return list.length > 0 && list.every((id) => heard.has(id));
 };
 
 // The class he is on: the one he left a lesson of; else one begun and not
 // finished; else the first he has not finished whose classes-to-take-first he
 // has, in the order of his program: an open major's degree (catalogue.js
-// MAJORS[].degree — `major`, as the save keeps it), then general education;
-// with no open major, general education first. null: every class heard.
-export function currentClass({ done = [], resume = null, track = null, major = null } = {}) {
+// MAJORS[].degree — `major`, as the save keeps it), then general education,
+// then his minor's classes and his doctorate's (planOf); with no open major,
+// general education first. null: every class heard.
+export function currentClass({ done = [], resume = null, track = null, major = null, minor = null, phd = null } = {}) {
   const heard = new Set(done);
-  const left = resume?.lesson ? String(resume.lesson).split('-')[0] : null;
+  const left = resume?.lesson ? classOfLesson(resume.lesson) : null;
   if (left && classById(left)) return left;
   for (const c of CLASSES) {
-    const n = lessonsOf(c.id).filter((l) => heard.has(l.id)).length;
+    const n = lessonIds(c.id).filter((id) => heard.has(id)).length;
     if (n > 0 && !finished(c.id, heard)) return c.id;
   }
   const all = CLASSES.map((c) => c.id);
-  // his major's degree and then general education; with no major yet, general education
-  const order = major || track === 'gened' ? [...programOf(major), ...all] : all;
+  // his major's degree and then general education; with no major yet, general education — a newcomer
+  // too (ENG 101 here on the Commons, as Maren says, not the catalogue's first class four bridges off)
+  const order = [...planOf({ major, minor, phd }), ...all];
   for (const id of order) {
     const c = classById(id);
     // (a class whose lessons are not on the shelf yet is nobody's class now)
-    if (c && lessonsOf(id).length && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
+    if (c && lessonCount(id) && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
   }
   return null;
 }
@@ -173,7 +230,7 @@ export function currentClass({ done = [], resume = null, track = null, major = n
 // the index of the first chapter of a class he has not heard (null: all heard)
 export function nextChapter(classId, done = []) {
   const heard = new Set(done);
-  const i = lessonsOf(classId).findIndex((l) => !heard.has(l.id));
+  const i = lessonIds(classId).findIndex((id) => !heard.has(id));
   return i < 0 ? null : i;
 }
 

@@ -27,12 +27,26 @@ import {
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
+  setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
-import { CLASSES, classById } from '../school/catalogue.js';
+import { CLASSES, classById, lessonCount, majorById, minorOf, pathById, PATHS } from '../school/catalogue.js';
+import { passMarkFor } from '../school/progress.js';
+import { CAMPUSES } from '../school/catalogue.js';
+
+// a peak by its id or its name, whole or in part ("tech", "coppercrown", "commons", "highstrand commons") → its id, or null
+function peakOf(said) {
+  const w = (said ?? '').trim().toLowerCase();
+  if (!w) return null;
+  if (CAMPUSES[w]) return w;
+  return Object.keys(CAMPUSES).find((id) => {
+    const name = CAMPUSES[id].name.toLowerCase();
+    return name === w || name.split(/\s+/).includes(w);
+  }) ?? null;
+}
 
 // a command refused: the line is shown to the player, nothing else happens
 export class Refusal extends Error {}
@@ -736,33 +750,86 @@ export const COMMANDS = [
   {
     name: 'go',
     group: 'The roads & Highstrand',
-    usage: 'go village | hollin | campus',
-    about: 'Be somewhere else at once — home, Hollin Cross (the same world, out along the east road: “tp hollin” does the same), or Highstrand University — with no walk or journey. (The east road, or the Map’s roads, M, are the real way.)',
-    run([word], game) {
-      const to = { village: 'village', home: 'village', brackenley: 'village', hollin: 'hollin', town: 'hollin', campus: 'campus', university: 'campus', highstrand: 'campus' }[(word ?? '').toLowerCase()];
-      if (!to) fail('go village, go hollin, or go campus.');
+    usage: 'go village | hollin | campus | <peak>',
+    about: `Be somewhere else at once — home, Hollin Cross (the same world, out along the east road: “tp hollin” does the same), Highstrand University (the Commons, at its gate), or any of its peaks by id or name (${Object.keys(CAMPUSES).join(', ')}; or Coppercrown, Ironhold…), set down at its dock — with no walk, journey or fare. (The east road, the Map’s roads, the bridges and the blimp are the real ways.)`,
+    run([word, ...rest], game) {
+      const said = [word, ...rest].join(' ').trim().toLowerCase();
+      const to = { village: 'village', home: 'village', brackenley: 'village', hollin: 'hollin', town: 'hollin', campus: 'campus', university: 'campus', highstrand: 'campus' }[said] ?? peakOf(said);
+      if (!to) fail(`go village, go hollin, go campus, or go <peak> (${Object.keys(CAMPUSES).join(', ')}).`);
       if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
-      if (game.place() === to) fail('He is already there.');
-      game.go(to);
-      return { village: 'Home to Brackenley.', hollin: 'To Hollin Cross.', campus: 'Up to Highstrand University.' }[to];
+      const peak = to === 'campus' ? 'commons' : CAMPUSES[to] ? to : null;
+      if (peak ? game.peak?.() === peak : game.place() === to) fail('He is already there.');
+      const going = game.go(peak ?? to);
+      if (peak) {
+        going?.catch?.((e) => console.error('[proving] go', peak, e));
+        return `To ${CAMPUSES[peak].name} — ${CAMPUSES[peak].plain}${peak === 'commons' ? '' : ' (at its dock)'}.`;
+      }
+      return { village: 'Home to Brackenley.', hollin: 'To Hollin Cross.' }[to];
     },
   },
   {
     name: 'at',
     group: 'The roads & Highstrand',
     usage: 'at <spot>',
-    about: 'At the university, stand somewhere: the gate, the lawn, the hall and its rooms (lantern, tide downstairs; ivy, tower upstairs), the gallery, the bridge, the Belvedere, the pond, the falls, the grotto, the library, the trailhead, the top of the falls… “at” alone lists them all.',
+    about: 'At the university — on whichever peak he is on — stand somewhere the peak names: on the Commons the gate, the lawn, the halls and their rooms, the bridge, the pond, the falls, the grotto, the library, the trailhead…; on another peak its dock, its gates (gate:west, gate:east), its advisor, its look-outs and its rooms. “at” alone lists them all.',
     run([word], game) {
-      if (game.place() !== 'campus') fail('That’s for the university. “go campus” first.');
-      // the campus names its own places (campus.js `places`: { x, y, z, facing })
+      if (game.place() !== 'campus') fail('That’s for the university. “go campus” (or go <peak>) first.');
+      // the peak names its own places (campus.js / the peak kit `places`: { x, y, z, facing })
       const SPOTS = game.places();
       const names = Object.keys(SPOTS);
-      if (!word) return `Places: ${names.join(', ')}.`;
-      const at = SPOTS[word.toLowerCase()];
+      if (!word) return `Places on ${CAMPUSES[game.peak?.() ?? 'commons']?.name ?? 'this peak'}: ${names.join(', ')}.`;
+      const key = names.find((n) => n.toLowerCase() === word.toLowerCase());
+      const at = key && SPOTS[key];
       if (!at) fail(`Where? ${names.join(', ')}.`);
       game.moveTo(at.x, at.z, at.y + 0.2);
       if (at.facing !== undefined) game.face(at.x + Math.sin(at.facing), at.z + Math.cos(at.facing));
-      return `He stands at the ${word.toLowerCase()}.`;
+      return `He stands at the ${key}.`;
+    },
+  },
+  {
+    name: 'blimp',
+    group: 'The roads & Highstrand',
+    usage: 'blimp <peak>',
+    about: `The blimp to another peak — the real ride, from wherever he stands on a peak: the fare taken (${CONFIG.travel.blimp.fare} coins; refused if he is short), the flight shown, set down at its dock.`,
+    run(words, game) {
+      if (game.place() !== 'campus') fail('The blimp flies between the peaks of Highstrand. “go campus” first.');
+      const to = peakOf(words.join(' ').trim().toLowerCase());
+      if (!to) fail(`Which peak? ${Object.keys(CAMPUSES).join(', ')}.`);
+      if (to === (game.peak?.() ?? 'commons')) fail('He is on that peak already.');
+      const { coins } = getState();
+      game.blimp(to); // (the real ride: short of the fare, the blimp itself refuses him, with its own word)
+      if (coins < CONFIG.travel.blimp.fare) return `Not aboard: the fare is ${CONFIG.travel.blimp.fare} coins and he has ${coins}.`;
+      return `Aboard for ${CAMPUSES[to].name}.`;
+    },
+  },
+  {
+    name: 'peaks',
+    group: 'The roads & Highstrand',
+    usage: 'peaks',
+    about: `The peaks of Highstrand: which he is on, and which are built now (at most ${CONFIG.travel.keepPeaks} are kept), with their size.`,
+    run(_, game) {
+      const info = game.peaks();
+      const built = info.built.length ? info.built.map((b) => `${CAMPUSES[b.id]?.name ?? b.id}${b.triangles ? ` (${Math.round(b.triangles / 1000)}k triangles)` : ''}`).join(', ') : 'none';
+      return `On: ${info.here ? CAMPUSES[info.here]?.name ?? info.here : 'no peak'}. Built: ${built}.`;
+    },
+  },
+  {
+    name: 'show',
+    group: 'The roads & Highstrand',
+    usage: 'show | show <id> | show stop',
+    about: `The Great Theater, on the Commons: what is on and what is next, a show started now (${CONFIG.theater.shows.map((s) => s.id).join(', ')}), or the one on the stage stopped.`,
+    run([word], game) {
+      const shows = game.shows?.();
+      if (!shows) fail('The Great Theater is on the Commons. “go commons” first.');
+      const said = (s) => `${s.title} (${s.what})`;
+      if (!word) {
+        const now = shows.now();
+        const next = shows.next();
+        return `${now ? `On now: ${said(now)}.` : 'The stage is dark.'}${next ? ` Next: ${said(next)}, ${next.when}.` : ''}`;
+      }
+      if (word === 'stop') return shows.stop() ? 'The show is stopped.' : 'Nothing is on.';
+      if (!shows.start(word)) fail(`Which show? ${CONFIG.theater.shows.map((s) => s.id).join(', ')}.`);
+      return `${said(shows.now())} begins now. “at theater” sets him down at its doors.`;
     },
   },
   {
@@ -786,32 +853,97 @@ export const COMMANDS = [
   {
     name: 'school',
     group: 'The roads & Highstrand',
-    usage: 'school | school forget | school pass <class>',
-    about: 'What he has done at the university; forget all of it (the counselor and the professors meet him afresh, the notebook is emptied); or mark every lesson of a class heard (e.g. school pass cs101), to open what comes after it.',
-    run([word, cls]) {
+    usage: 'school | school forget | school pass <class> | school test <class> | school lab | school major <id>|none | school minor <id>|drop | school phd <field> [attested]|leave | school path <id> [step]',
+    about: 'What he has done at the university; forget all of it (the counselor and the professors meet him afresh, the notebook is emptied); mark every lesson of a class heard AND its final test passed (e.g. school pass cs101), so the class is finished and what comes after it opens; open a class’s final test (seated at a desk of its room, e.g. school test cs101); or, in a lesson, go straight on to its next lab. And the advising: set or clear his major (school major accounting, or none), his minor (school minor finance, or drop), his doctorate (school phd economics attested — attested: he has finished its degree; or leave), or tick the steps of a road to a career (school path doctor 3 ticks steps 1–3; school path doctor lists it).',
+    run([word, cls, extra], game) {
       const s = getState();
       if (!word) {
         const b = s.school;
         if (!b) return 'He has not enrolled.';
-        return `Major: ${b.major ?? (b.track === 'gened' ? 'general education' : 'none')}. Lessons heard: ${Object.keys(b.done ?? {}).length}. Notes: ${(b.notes ?? []).length}.`;
+        const passed = Object.entries(b.tests ?? {}).filter(([, t]) => t.passed).map(([id]) => id);
+        const roads = Object.entries(b.paths ?? {}).map(([p, ticks]) => `${p} ${ticks.length}/${pathById(p)?.steps.length ?? '?'}`);
+        return `Major: ${b.major ?? (b.track === 'gened' ? 'general education' : 'none')}. Minor: ${b.minor ?? 'none'}. Doctorate: ${b.phd ? `${b.phd.field}${b.phd.attested ? ' (degree attested)' : ''}` : 'none'}. Roads: ${roads.length ? roads.join(', ') : 'none'}. Lessons heard: ${Object.keys(b.done ?? {}).length}. Tests passed: ${passed.length ? passed.join(', ') : 'none'}. Notes: ${(b.notes ?? []).length}.`;
       }
       if (word === 'forget') {
         delete s.school;
         commit('school');
-        return 'Highstrand has forgotten him: no major, no lessons, an empty notebook.';
+        return 'Highstrand has forgotten him: no major, no lessons, no tests, an empty notebook.';
       }
+      const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
       if (word === 'pass') {
-        const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
-        if (!/^(cs|eng)\d{3}$/.test(id)) fail('school pass cs101 (or cs201, eng101, eng303 …).');
+        if (!id) fail('school pass cs101 (any class id of the catalogue).');
+        const c = classById(id);
+        if (!c) fail(`No such class: “${id}”. Try cs101, eng101, or any id in the catalogue.`);
+        const n = lessonCount(id);
         s.school ??= { enrolled: todayStr(), major: null, track: null };
         s.school.done ??= {};
-        const c = classById(id);
-        if (!c) fail(`No such class. The classes are ${CLASSES.map((k) => k.id).join(', ')}.`);
-        for (let i = 1; i <= c.lessons; i++) s.school.done[`${id}-${i}`] = todayStr();
+        for (let i = 1; i <= n; i++) s.school.done[`${id}-${i}`] = todayStr();
+        // its final test, passed with full marks (the test world's word for it: no tries are counted)
+        const of = CONFIG.school?.test?.questions ?? 8;
+        s.school.tests ??= {};
+        const t = (s.school.tests[id] ??= { best: 0, of, tries: 0 });
+        t.best = Math.max(t.best ?? 0, of);
+        t.of = of;
+        t.passed ??= todayStr();
+        t.last = todayStr();
         commit('school');
-        return `Every lesson of ${id.toUpperCase().replace('CS', 'CS ')} is marked heard.`;
+        return n
+          ? `Every lesson of ${c.code} (${n}) is marked heard, and its final test passed (${of} of ${of}; ${passMarkFor(of)} pass). The class is finished.`
+          : `${c.code} has no lessons on the shelf yet; its test is marked passed, but a class with no lessons is never finished.`;
       }
-      fail('school, school forget, or school pass <class>.');
+      if (word === 'test') {
+        if (!id) fail('school test cs101 — sit at a desk of its room first.');
+        const c = classById(id);
+        if (!c) fail(`No such class: “${id}”.`);
+        const r = game.classroom?.test?.(id);
+        if (r !== true) fail(r || 'The test can’t be opened just now.');
+        return `The final test of ${c.code} is open.`;
+      }
+      if (word === 'lab') {
+        const r = game.classroom?.lab?.();
+        if (!r) fail('Not in a lesson.');
+        return r;
+      }
+      if (word === 'major') {
+        if (!id) fail('school major <id> (e.g. accounting, cs, english), or school major none.');
+        if (id === 'none') {
+          if (s.school) {
+            s.school.major = null;
+            s.school.track = null;
+            commit('school');
+          }
+          return 'He has no major now (the classes he finished are kept).';
+        }
+        if (!setMajor(id)) fail(`No open major “${id}”.`);
+        return `Major: ${majorById(id).name} (${s.school.major}).`;
+      }
+      if (word === 'minor') {
+        if (!id) fail('school minor <id>, or school minor drop.');
+        if (id === 'drop') return dropMinor() ? 'Minor dropped.' : 'He had no minor.';
+        if (majorById(id) && majorById(id).id === majorById(s.school?.major)?.id) fail(`${majorById(id).name} is his major — a subject is one or the other.`);
+        if (!setMinor(id)) fail(`No minor in “${id}”.`);
+        return `Minor: ${majorById(id).name} — ${minorOf(id).length} classes.`;
+      }
+      if (word === 'phd') {
+        if (!id) fail('school phd <field> [attested], or school phd leave.');
+        if (id === 'leave') return leavePhd() ? 'Doctorate left.' : 'He had no doctorate.';
+        if (!majorById(id)) fail(`No field “${id}”.`);
+        if (!beginPhd({ field: id, attested: /^attest/i.test(extra ?? '') })) fail(`${majorById(id).name} is a doctorate of its own: take it as a major (school major ${majorById(id).id}).`);
+        return `Doctorate begun in ${majorById(id).name}${s.school.phd.attested ? ', its degree attested' : ''}.`;
+      }
+      if (word === 'path') {
+        if (!id) fail(`school path <id> [step] — e.g. ${PATHS.slice(0, 4).map((p) => p.id).join(', ')}.`);
+        const p = pathById(id);
+        if (!p) fail(`No road “${id}”. Try ${PATHS.slice(0, 4).map((x) => x.id).join(', ')}.`);
+        if (extra !== undefined) {
+          const n = Number(extra);
+          if (!Number.isInteger(n) || n < 0 || n > p.steps.length) fail(`A step from 0 to ${p.steps.length} (0 unticks every step).`);
+          for (let i = 0; i < p.steps.length; i++) tickPath(p.id, i, i < n);
+        }
+        const ticks = new Set(pathTicks(p.id));
+        return `${p.title ?? p.id}: ${ticks.size} of ${p.steps.length} steps done. ${p.steps.map((st, i) => `${ticks.has(i) ? '✓' : '·'} ${i + 1}`).join(' ')}`;
+      }
+      fail('school, school forget, school pass/test <class>, school lab, school major|minor|phd|path …');
     },
   },
 
