@@ -873,6 +873,2007 @@ export const LESSONS = [
       how: 'Use your sorting sheet. Pick five papers, group them into two or three themes, and write a page: an opening claim, a synthesis paragraph per theme with citations, one disagreement explained, and a closing gap. Read it aloud and fix any paragraph that is only a list. About 30 minutes.',
     },
   },
+  // ═════════════════════════════════════════ Unit 2 · Practice (lessons 5–8)
+
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'grad602-5',
+    title: 'Searching with a plan: criteria and a search log',
+    minutes: 13,
+    goals: [
+      'Write inclusion and exclusion criteria before you screen a single paper',
+      'Keep a search log another person could follow and repeat',
+      'Screen a pile of abstracts fast and count what stays and what goes',
+    ],
+    steps: [
+      {
+        say: 'Welcome to the second unit. In unit 1 you learned to search and sort. Now we do it on a real, messy pile, and we do it so someone could check us.',
+        board: {
+          title: 'GRAD 602 · Lesson 5: Searching with a Plan',
+          lines: [
+            'Decide the rules before you look',
+            'Inclusion and exclusion criteria',
+            'A search log anyone could repeat',
+            'Screening: titles, abstracts, full text',
+          ],
+        },
+      },
+      { say: 'Here is the trap. You search, you skim, and you keep the papers that agree with you. Nobody means to. Rules written in advance stop it.' },
+      {
+        say: 'Criteria say which papers count. Write them before you screen, from your question, not from what you find.',
+        board: {
+          title: 'Inclusion and exclusion criteria',
+          lines: [
+            'WHO: the population (e.g., first-year college students)',
+            'WHAT: the topic or intervention (e.g., peer tutoring)',
+            'WHICH STUDIES: designs you accept (e.g., any with a comparison)',
+            'WHEN and WHERE: years, languages, countries',
+            'Each rule has a reason you could say out loud',
+          ],
+        },
+      },
+      { say: 'A date limit needs a reason too. “Since 2015, when the program began” is a reason. “Since 2015, because older papers are boring” is not.' },
+      {
+        check: {
+          ask: 'When should you write your inclusion and exclusion criteria?',
+          replies: [
+            'After reading the papers, so the rules fit them',
+            'Before screening, from the research question',
+            'Only if a reviewer asks for them',
+            'Never: good judgment is enough',
+          ],
+          right: 1,
+          why: 'Rules written first protect you from keeping only what agrees with you. Rules written afterward can be bent to fit the answer you wanted.',
+        },
+      },
+      {
+        say: 'Next, the search log. For every search, write down five things. It takes a minute and saves days.',
+        board: {
+          title: 'A search log, one line per search',
+          lines: [
+            'Date searched',
+            'Database or tool (library catalog, PubMed, Scholar…)',
+            'The exact search string, copied in',
+            'Limits used (years, language, peer reviewed)',
+            'Number of results',
+          ],
+        },
+      },
+      { say: 'Use the same string in every database you can, adjusted only where its rules differ. Note the adjustment in the log.' },
+      { say: 'Why exact? Because next month you will want to rerun it for new papers, and you will not remember whether you used teen* or adolescen*.' },
+      { say: 'Then screen in stages. Titles first: drop the obvious misses. Then abstracts against your criteria. Then full texts for those still standing.' },
+      { say: 'Write the reason for each full text you drop: wrong population, no comparison, not about the topic. One short tag per paper is enough.' },
+      {
+        lab: {
+          title: 'Screening abstracts at the demonstration table',
+          intro: 'Come to the demonstration table. Nasser printed six practice abstracts. His criteria: first-year college students, peer tutoring, a comparison group.',
+          steps: [
+            {
+              do: 'Read abstract A',
+              see: 'A: a study of peer tutoring for first-year college students in chemistry, comparing tutored and untutored sections. It meets every criterion.',
+            },
+            {
+              do: 'Read abstract B',
+              ask: 'B studies peer tutoring for high school seniors, with a comparison group. Keep or drop?',
+              replies: [
+                'Keep: tutoring is the topic',
+                'Drop: wrong population',
+                'Keep: it has a comparison group',
+              ],
+              right: 1,
+              why: 'The criteria say first-year college students. High school seniors fail the WHO rule, however good the study. Tag it “wrong population.”',
+            },
+            {
+              do: 'Read abstract C',
+              ask: 'C surveys first-year students about tutoring, with no comparison group. Keep or drop?',
+              replies: [
+                'Drop: no comparison, as the rules say',
+                'Keep: the population is right',
+                'Keep, but only because it agrees with Nasser',
+              ],
+              right: 0,
+              why: 'The rules ask for a comparison. C may still be useful background, so Nasser notes it apart, but it does not enter the review’s main set.',
+            },
+            {
+              do: 'Count the rest',
+              see: 'Of six abstracts, three are kept, two dropped for population, one for design. Nasser writes the numbers in his log: 6 screened, 3 kept.',
+            },
+          ],
+          record: 'In your own words: how do written criteria make your screening fairer?',
+          after: 'That is screening as reviewers do it. In formal systematic reviews two people screen separately and compare, to catch each other’s slips.',
+        },
+      },
+      {
+        say: 'Formal reviews report these counts in a flow diagram. The standard most journals ask for is called PRISMA 2020.',
+        board: {
+          title: 'Counting the pile (a PRISMA-style flow)',
+          lines: [
+            'Records found by searching',
+            '− duplicates removed',
+            '= records screened by title and abstract',
+            '− records excluded',
+            '= full texts read · − excluded, with reasons · = included',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'How many papers made it?',
+          prompt: 'Your searches find 412 records. 87 are duplicates. Screening titles and abstracts removes 270. You read the rest in full and exclude 33, each with a reason. How many studies are included?',
+          answer: 22,
+          unit: 'studies',
+          hints: [
+            'First take away the duplicates: 412 − 87.',
+            'From that, take away the 270 dropped at screening, then the 33 dropped at full text.',
+          ],
+          solution: '412 − 87 = 325 screened. 325 − 270 = 55 full texts read. 55 − 33 = 22 included.',
+          after: 'Twenty-two from four hundred is normal. Most of what a search finds is not what you need, and that is fine.',
+        },
+      },
+      {
+        check: {
+          ask: 'A reader asks how you found your sources. What lets you answer honestly and exactly?',
+          replies: [
+            'Your memory of the searches',
+            'A search log with dates, tools, exact strings, limits and counts',
+            'The number of papers you liked',
+            'A list of your favorite authors',
+          ],
+          right: 1,
+          why: 'Only a written log lets you say exactly what you searched and repeat it. Memory blurs within days.',
+        },
+      },
+      { say: 'Keep the dropped papers in the sheet with their tags. If a reader asks about one, you can say exactly why it was left out.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write your criteria',
+          kind: 'write',
+          prompt: 'For a review on whether peer tutoring helps first-year college students pass math, write criteria: one line for each of Include and Exclude, covering who, what, which studies and when.',
+          starter: 'Include: good papers.\nExclude: bad papers.',
+          tests: [
+            { name: 'has an Include line', uses: '^\\s*Include', flags: 'im' },
+            { name: 'has an Exclude line', uses: '^\\s*Exclude', flags: 'im' },
+            { name: 'names who (the students)', uses: 'first.year|college|undergrad|freshm', flags: 'i' },
+            { name: 'names what (tutoring)', uses: 'tutor', flags: 'i' },
+            { name: 'names which studies (a comparison)', uses: 'comparison|control|compar', flags: 'i' },
+            { name: 'names when (years)', uses: '\\b(19|20)\\d\\d\\b' },
+            { name: 'no vague “good” or “bad papers”', lacks: '\\b(good|bad) papers\\b', flags: 'i' },
+          ],
+          hints: [
+            'Go through WHO, WHAT, WHICH STUDIES and WHEN from the board, one phrase each.',
+            'Exclude is often the mirror: high school students, no comparison group, published before your year.',
+            'Include: first-year college students in math courses; peer tutoring; a comparison group; published 2010 or later.',
+          ],
+          solution: 'Include: first-year college students in math courses; peer tutoring; studies with a comparison group; published 2010 or later, in English.\nExclude: high school or graduate students; paid one-to-one private tutoring; studies with no comparison group; papers before 2010.',
+          review: 'Is each rule concrete enough that two people would sort the same paper the same way? Does each rule follow from the question?',
+          after: 'Two people could screen with those rules and mostly agree. That is the test of a good criterion.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Start your own search log. Write the column headings, then the first search you will run, with its exact string.',
+          example: 'Date | Tool | String | Limits | Results. 12 Mar | library catalog | (tutor*) AND (calculus OR "college math") | 2010+, peer reviewed | 148',
+        },
+      },
+      { say: 'Next time: the hard part of a paper. The tables, the numbers and the error bars, and what they really say.' },
+    ],
+    recap: [
+      'Write inclusion and exclusion criteria from your question before you screen: who, what, which studies, when, each with a reason.',
+      'Keep a search log: date, tool, exact string, limits and count. It lets you rerun searches and tell readers honestly what you did.',
+      'Screen in stages, titles, abstracts, then full texts, and note a reason for each full text dropped.',
+      'Count the pile as PRISMA does: found, duplicates, screened, excluded, read in full, included.',
+    ],
+    words: [
+      { term: 'inclusion criteria', means: 'the written rules a study must meet to enter a review' },
+      { term: 'exclusion criteria', means: 'the written rules that put a study out of a review' },
+      { term: 'search log', means: 'a record of each search: date, tool, exact string, limits and results' },
+      { term: 'screening', means: 'sorting found papers against the criteria, by title, abstract and then full text' },
+      { term: 'PRISMA', means: 'a reporting standard for systematic reviews, with a flow diagram of the counts' },
+      { term: 'duplicate', means: 'the same paper found by more than one search or database' },
+    ],
+    homework: {
+      deed: 'Write criteria and a search log, then screen 20 abstracts',
+      how: 'Write inclusion and exclusion criteria for your own question. Run two searches and log each (date, tool, exact string, limits, count). Screen the first 20 results by title and abstract, tagging each keep or drop with a reason. Save the sheet. About 35 minutes.',
+      link: 'https://www.prisma-statement.org',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'grad602-6',
+    title: 'Reading the numbers: tables, figures and effects',
+    minutes: 14,
+    goals: [
+      'Read a results table and say what each column means',
+      'Tell a large effect from a small one, and a precise estimate from a loose one',
+      'Check that the abstract’s claim matches the paper’s own numbers',
+    ],
+    steps: [
+      {
+        say: 'Today we open the part of a paper most readers skip: the results. You do not need to be a statistician. You need to know what to look for.',
+        board: {
+          title: 'GRAD 602 · Lesson 6: Reading the Numbers',
+          lines: [
+            'Read the table before the text',
+            'How big is the effect?',
+            'How sure are they? Intervals and p-values',
+            'Does the abstract match the table?',
+          ],
+        },
+      },
+      { say: 'A habit worth keeping: read the main table and figure before the authors tell you what they mean. Make up your own mind first, then compare.' },
+      {
+        say: 'Most results tables have the same columns. Here is a made-up one from a tutoring study.',
+        board: {
+          title: 'A made-up results table',
+          lines: [
+            'Group       n    Pass rate   ',
+            'Tutored     120  72%',
+            'Not tutored 115  64%',
+            'Difference: 8 points, 95% CI 2 to 14',
+            'n = number of people in each group',
+          ],
+        },
+      },
+      { say: 'First question: how big is the effect? Eight points more students passing. Whether that matters is a judgment about the real world, not a statistic.' },
+      {
+        say: 'Second question: how sure are they? A confidence interval shows the range of values the data fit well. Narrow is precise. Wide is loose.',
+        board: {
+          title: 'Reading a 95% confidence interval',
+          lines: [
+            'A range of plausible values for the true effect',
+            'Narrow interval: a precise estimate',
+            'Wide interval: the data fit very different answers',
+            'For a difference: if it includes 0, no clear effect',
+            'Look at both ends, not only the middle',
+          ],
+        },
+      },
+      { say: 'Here the interval runs from 2 to 14 points. The true gain could be small or quite large, but it is unlikely to be zero. Say both things.' },
+      {
+        check: {
+          ask: 'A study reports a difference of 5 points, 95% CI −3 to 13. What is the fair reading?',
+          replies: [
+            'A clear 5-point gain',
+            'No clear effect: the interval includes zero, and the true change could be a loss or a gain',
+            'A clear loss of 3 points',
+            'The study proves tutoring does nothing',
+          ],
+          right: 1,
+          why: 'An interval that crosses zero means the data fit a loss, no change or a gain. That is “not clear,” which is not the same as “proven to do nothing.”',
+        },
+      },
+      { say: 'A p-value answers a narrow question: how surprising the data would be if there were no effect. Below 0.05 is a common cut-off, not a magic line.' },
+      { say: 'And a p-value above 0.05 does not prove there is no effect. It may mean the study was too small to tell.' },
+      { say: 'A tiny p-value does not mean a big effect. With huge samples, trivial differences become “significant.” Always look at the size, too.' },
+      {
+        say: 'In many fields effects are also given as a standard size, so studies can be compared. Cohen’s d is common for differences between two groups.',
+        board: {
+          title: 'Size, roughly (Cohen’s rule of thumb for d)',
+          lines: [
+            'd ≈ 0.2: small',
+            'd ≈ 0.5: medium',
+            'd ≈ 0.8: large',
+            'Rough guides only: a “small” effect can matter a lot',
+            'Compare with other studies in the same field',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Relative and absolute change',
+          prompt: 'In the made-up table, 72% of tutored students passed and 64% of untutored students did. By what percent did the pass rate rise, relative to the untutored rate? Round to the nearest whole percent.',
+          answer: 13,
+          tolerance: 0.6,
+          unit: '%',
+          hints: [
+            'The absolute rise is 72 − 64 = 8 points. Relative means: 8 out of what?',
+            'Divide the rise by the starting rate: 8 ÷ 64, then turn it into a percent.',
+          ],
+          solution: 'Absolute rise: 72 − 64 = 8 percentage points. Relative rise: 8 ÷ 64 = 0.125, about 12.5%, which rounds to 13%.',
+          after: 'Eight points or thirteen percent: both are true. A careful writer says which one, and a careless one picks the bigger-sounding number.',
+        },
+      },
+      {
+        check: {
+          ask: 'An abstract says tutoring “dramatically improved outcomes.” The table shows d = 0.15 with a wide interval. What should you write in your notes?',
+          replies: [
+            'Dramatic improvement, as the authors say',
+            'A small effect, imprecisely estimated; the abstract overstates it',
+            'The study is fraudulent',
+            'Nothing: tables are not important',
+          ],
+          right: 1,
+          why: 'Your notes should record what the numbers show. A small, loose estimate does not support “dramatic.” Overstated abstracts are common, not proof of fraud.',
+        },
+      },
+      { say: 'Figures deserve the same care. Check where each axis starts: a bar chart that begins at 60 can make 64 and 72 look worlds apart.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Report a result fairly',
+          kind: 'write',
+          prompt: 'In two or three sentences, report the made-up tutoring result for your notes: the size of the effect (absolute, in points), the interval, and one honest limit.',
+          starter: 'Tutoring dramatically improves pass rates.',
+          tests: [
+            { name: 'two or three sentences', sentences: [2, 3] },
+            { name: 'gives the 8-point difference', uses: '\\b8\\b[^.]*\\b(points?|percentage)', flags: 'i' },
+            { name: 'gives the interval', uses: '\\b2\\b[^.]*\\b14\\b' },
+            { name: 'says interval or CI', uses: 'interval|\\bCI\\b', flags: 'i' },
+            { name: 'names a limit', uses: '\\b(limit|however|but|only|cannot|may|might|could|unclear)\\b', flags: 'i' },
+            { name: 'no “dramatic” or “proves”', lacks: 'dramatic|proves?\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with the numbers: 72% against 64%, a difference of 8 points.',
+            'Add the 95% confidence interval, 2 to 14 points, in plain words.',
+            'End with a limit: the true gain could be small, or the groups may have differed at the start.',
+          ],
+          solution: 'Tutored students passed at 72% and untutored students at 64%, a difference of 8 percentage points (95% CI 2 to 14). The gain is unlikely to be zero, but it could be as small as 2 points. The groups may also have differed before tutoring began.',
+          review: 'Does it report the absolute difference and the interval accurately, avoid overstating, and name one real limit such as precision or who chose tutoring?',
+          after: 'That sentence will hold up when your committee reads the paper themselves. Overclaiming never does.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain to a friend why a very small p-value does not, by itself, tell you an effect is important.',
+          look: ['size', 'sample', 'p-value', 'effect'],
+          model: 'A p-value only says how surprising the data would be if there were no effect. With a big enough sample, even a tiny, useless difference gives a small p-value. To know if it matters, you look at the size of the effect and its interval.',
+        },
+      },
+      { say: 'Next time: you will put a whole paper on one page, in a summary and a critique a busy reader can trust.' },
+    ],
+    recap: [
+      'Read the main table and figure before the authors’ words, and ask two questions: how big is the effect, and how sure are they?',
+      'A confidence interval gives the plausible range. If an interval for a difference includes zero, there is no clear effect.',
+      'A p-value is not a size. Large samples make tiny effects “significant.” Report the size, absolute and relative, and say which.',
+      'Check the abstract against the table. Overstated abstracts are common; your notes should say what the numbers show.',
+    ],
+    words: [
+      { term: 'effect size', means: 'how large a difference or relationship is, in real units or a standard measure' },
+      { term: 'confidence interval', means: 'a range of values for the true effect that fit the data well, often at 95%' },
+      { term: 'p-value', means: 'how surprising the data would be if there were truly no effect' },
+      { term: 'statistical significance', means: 'a result past a chosen p-value cut-off, such as 0.05; not the same as importance' },
+      { term: 'Cohen’s d', means: 'a standard effect size for the difference between two group averages' },
+      { term: 'percentage point', means: 'the plain difference between two percentages: 64% to 72% is 8 points' },
+    ],
+    homework: {
+      deed: 'Read the results of one paper and report its main effect fairly',
+      how: 'Take one paper from your kept list. Read its main table or figure before its discussion. In your notes write: the effect’s size (with units), its interval or other sign of precision, and whether the abstract’s wording matches. About 25 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'grad602-7',
+    title: 'A paper on one page: summary and critique',
+    minutes: 14,
+    goals: [
+      'Summarize a paper’s question, method, findings and claim in one paragraph',
+      'Critique it fairly: strengths first, then the limits that matter most',
+      'Separate what the paper says from what you think of it',
+    ],
+    steps: [
+      {
+        say: 'Today you make the most useful document in scholarly life: one page on one paper. A summary, then a critique. Reviews grow from these.',
+        board: {
+          title: 'GRAD 602 · Lesson 7: A Paper on One Page',
+          lines: [
+            'Part 1: the summary (what they did and found)',
+            'Part 2: the critique (how far you trust it)',
+            'Part 3: use (what it means for your question)',
+            'Keep the three apart',
+          ],
+        },
+      },
+      { say: 'The rule that matters most: keep their claims and your judgment in separate parts. Mixed together, you will later forget which was which.' },
+      {
+        say: 'The summary answers four questions in about a hundred words, in your own words, with the citation at the top.',
+        board: {
+          title: 'The summary: four questions',
+          lines: [
+            'QUESTION: what did they ask?',
+            'METHOD: who, how many, what design, what measures?',
+            'FINDINGS: the main result, with its size',
+            'CLAIM: what the authors conclude from it',
+          ],
+        },
+      },
+      { say: 'Report the claim as theirs: “The authors conclude…” or “Kim argues…”. That small phrase keeps their voice and yours apart.' },
+      {
+        check: {
+          ask: 'Which sentence belongs in the summary part, not the critique?',
+          replies: [
+            'The sample was too small to trust.',
+            'The authors surveyed 340 nurses and linked longer shifts to more reported errors.',
+            'I doubt the measure of errors was reliable.',
+            'This paper is the best in the field.',
+          ],
+          right: 1,
+          why: 'It reports what the authors did and found, without judging. The others are your judgments, and they belong in the critique.',
+        },
+      },
+      {
+        say: 'Now the critique. A fair critique is not an attack. It weighs the paper against its own question. Start with what it does well.',
+        board: {
+          title: 'The critique: questions to ask',
+          lines: [
+            'Design: can it answer the question it asks?',
+            'Sample: who was studied, and who was left out?',
+            'Measures: do they measure what they claim to?',
+            'Claims: do the conclusions stay within the evidence?',
+            'Then rank the limits: which one matters most?',
+          ],
+        },
+      },
+      { say: 'Every study has limits. Listing ten small ones is weak. Saying which one limit most changes how far to trust the finding is strong.' },
+      { say: 'A useful test for a limit: does it change the answer? “Only one hospital” matters if hospitals differ. A typo in table 3 does not.' },
+      { say: 'Be specific and kind. “The sample is small” is vague. “With 24 people, a real effect of medium size could easily be missed” is useful.' },
+      {
+        check: {
+          ask: 'Which critique sentence is the most useful?',
+          replies: [
+            'The study has many limitations.',
+            'The authors are probably biased.',
+            'Tired nurses may notice fewer of their own errors, so self-report may hide the link.',
+            'I did not enjoy reading it.',
+          ],
+          right: 2,
+          why: 'It names a specific problem, says why it matters, and says which way it could push the result. The others are vague, unfair, or about taste.',
+        },
+      },
+      {
+        say: 'Last comes use: one or two lines on what this paper means for your own question.',
+        board: {
+          title: 'Part 3: use',
+          lines: [
+            'Does it support one of your themes?',
+            'Does it disagree with another paper?',
+            'Does it point to a gap?',
+            'One or two lines, in your own voice',
+          ],
+        },
+      },
+      { say: 'A worked example. Kim (2023), made up: 340 nurses at three hospitals; shifts over 12 hours linked to 30% more self-reported errors.' },
+      { say: 'Summary: what was asked, who, how, the link found. Critique: strong sample; but a survey cannot show cause, and errors were self-reported.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Summarize and critique a paper',
+          kind: 'write',
+          prompt: 'Write a summary paragraph and a critique paragraph for made-up Kim (2023): a survey of 340 nurses at three hospitals found shifts over 12 hours were linked to 30% more self-reported errors. Separate the paragraphs with a blank line.',
+          starter: 'Kim (2023) proved that long shifts cause errors and it is a great paper.',
+          tests: [
+            { name: 'two paragraphs', paragraphs: [2, 2] },
+            { name: 'between 80 and 200 words', words: [80, 200] },
+            { name: 'cites Kim (2023)', uses: 'Kim,?\\s*\\(?2023', flags: 'i' },
+            { name: 'gives the sample', uses: '\\b340\\b' },
+            { name: 'reports the claim as the authors’', uses: '\\b(authors?|Kim)\\b[^.]*\\b(conclude|argue|report|suggest|find|found|propose)', flags: 'i' },
+            { name: 'names a strength', uses: '\\b(strength|strong|large|well|useful|three hospitals)\\b', flags: 'i' },
+            { name: 'names a limit about cause or self-report', uses: 'cause|causal|self.report', flags: 'i' },
+            { name: 'does not say “proved”', lacks: '\\bprov(ed|es|e)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Paragraph one: question, method (340 nurses, three hospitals, survey), finding (30% more errors), and what the authors conclude.',
+            'Paragraph two: begin with a strength, then the limit that matters most and why.',
+            'A survey links shifts and errors but cannot show cause; self-reported errors may be under-counted by tired nurses.',
+          ],
+          solution: 'Kim (2023) asked whether long shifts are linked to nursing errors. Kim surveyed 340 nurses at three hospitals and found that nurses working shifts over 12 hours reported 30% more errors than those on shorter shifts. The author concludes that long shifts put patients at risk.\n\nThe study’s strength is a fairly large sample drawn from three hospitals rather than one. Its main limit is design: a survey can show a link but not cause, since nurses who work long shifts may differ in other ways. Errors were also self-reported, and tired nurses may notice fewer of their own mistakes, so the true link could be larger.',
+          review: 'Is the summary neutral and complete (question, method, finding, claim)? Does the critique start with a strength and rank the most important limit with a reason?',
+          after: 'That is a page any colleague could use without reading the paper. Keep one of these for every paper you read in full.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Pick one paper you have read for your own question. Write its single most important limit, and which way it could push the result.',
+          example: 'Lee (2021): only students who chose tutoring were studied, so motivated students may make tutoring look better than it is.',
+        },
+      },
+      { say: 'Next time: your own sentences. How scholars write prose that is clear, careful and still sounds like a person.' },
+    ],
+    recap: [
+      'A one-page paper note has three parts kept apart: summary, critique and use for your question.',
+      'The summary answers question, method, findings and claim, in your own words, with the claim reported as the authors’.',
+      'A fair critique starts with strengths, then ranks the limit that most changes how far to trust the finding, and says why.',
+    ],
+    words: [
+      { term: 'critique', means: 'a fair judgment of how well a study’s evidence supports its claims' },
+      { term: 'limitation', means: 'a weakness in a study’s design, sample or measures that limits what it can show' },
+      { term: 'self-report', means: 'data people give about themselves, as in a survey, rather than data observed or measured' },
+      { term: 'generalize', means: 'to apply a finding beyond the people or setting that were studied' },
+      { term: 'annotated bibliography', means: 'a list of sources, each with a short summary and judgment' },
+    ],
+    homework: {
+      deed: 'Write a one-page summary and critique of a paper on your question',
+      how: 'Choose the paper most central to your question. Write three labeled parts: Summary (question, method, findings, claim, about 100 words), Critique (a strength, then the most important limit and why), and Use (what it means for you). Save it with the citation at the top. About 35 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'grad602-8',
+    title: 'Clear scholarly prose: sentences you can defend',
+    minutes: 13,
+    goals: [
+      'Revise a dense scholarly sentence into a clear one without losing precision',
+      'Hedge exactly as much as the evidence calls for, no more and no less',
+      'Check your own paragraph with a short self-editing list',
+    ],
+    steps: [
+      {
+        say: 'Many people think scholarly writing must be hard to read. It need not be. The best scholars write plainly and precisely. Today we practice it.',
+        board: {
+          title: 'GRAD 602 · Lesson 8: Clear Scholarly Prose',
+          lines: [
+            'Clear is not the same as casual',
+            'Actors, actions, short subjects',
+            'Hedging: as strong as the evidence',
+            'A self-editing list',
+          ],
+        },
+      },
+      { say: 'Clear does not mean chatty. You still use your field’s terms, cite sources and avoid slang. You just stop hiding the meaning.' },
+      {
+        say: 'The most useful rule: put the actor in the subject and the action in the verb. Most foggy sentences hide both inside nouns.',
+        board: {
+          title: 'Actors and actions',
+          lines: [
+            'FOGGY: “An investigation of the impact of feedback',
+            '   on intern performance was conducted.”',
+            'CLEAR: “We investigated how feedback affects interns.”',
+            'Turn -tion nouns back into verbs: investigation → investigate',
+            'Put the doer first',
+          ],
+        },
+      },
+      { say: 'Nouns made from verbs, like “utilization” or “implementation,” are called nominalizations. One is fine. Three in a sentence is a fog bank.' },
+      { say: '“We” is acceptable in most fields today, including the sciences. Check your target journal’s guide, but do not twist sentences to avoid it.' },
+      {
+        check: {
+          ask: 'Which is the clearest version of the same sentence?',
+          replies: [
+            'The utilization of tutoring was associated with an improvement in pass rates.',
+            'Students who used tutoring passed more often.',
+            'Improvement in pass rates was associated with the utilization of tutoring by students.',
+            'Tutoring utilization improvement associations were found.',
+          ],
+          right: 1,
+          why: 'It names the actors (students), uses plain verbs (used, passed) and keeps the meaning. The others bury the same idea in nouns.',
+        },
+      },
+      {
+        say: 'Now hedging: matching the strength of your words to the strength of the evidence. Too strong overclaims. Too weak says nothing.',
+        board: {
+          title: 'How strong a word?',
+          lines: [
+            'STRONG: shows, demonstrates (well-tested causal evidence)',
+            'MIDDLE: suggests, indicates, is linked to',
+            'WEAK: may, might, could (a possibility worth testing)',
+            'Avoid “proves” about any single study',
+            'One hedge per claim is enough: not “may possibly suggest”',
+          ],
+        },
+      },
+      { say: 'A survey finding gets a middle word: “is linked to” or “suggests.” A well-run randomized trial can carry “shows,” with its limits stated.' },
+      { say: 'Watch for piled hedges like “it could perhaps be argued that this may suggest.” That reads as fear. Say it once, at the right strength.' },
+      {
+        check: {
+          ask: 'A single survey found that people who read more report less stress. Which sentence is hedged right?',
+          replies: [
+            'Reading reduces stress.',
+            'It could perhaps possibly be suggested that reading might relate to stress.',
+            'In one survey, people who read more reported less stress (Ng, 2022).',
+            'Reading proves to be a cure for stress.',
+          ],
+          right: 2,
+          why: 'It reports what was found, in a single study, as a link and with a source. The first and last claim cause; the second piles hedges until it says nothing.',
+        },
+      },
+      {
+        say: 'Before you hand in a paragraph, run this list. It catches most problems in five minutes.',
+        board: {
+          title: 'A self-editing list',
+          lines: [
+            'Does the first sentence state the point?',
+            'Who does what? Find each sentence’s actor and verb',
+            'Is every claim cited or clearly your own?',
+            'Is each hedge the right strength?',
+            'Read it aloud: where did you stumble?',
+          ],
+        },
+      },
+      { say: 'Reading aloud is the oldest trick and still the best. Where you run out of breath, the sentence is too long. Where you stumble, the logic is.' },
+      { say: 'Short is not always better. Keep the precise term even when it is long. Cut the empty words around it: “in order to,” “the fact that.”' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Revise a foggy paragraph',
+          kind: 'write',
+          prompt: 'Rewrite the starter in plain, precise scholarly prose: actors as subjects, fewer -tion nouns, one hedge at the right strength, and the citation kept.',
+          starter: 'The implementation of a mentoring program was undertaken, and an evaluation of the impact of mentoring on the retention of employees was carried out by Park (2021), the results of which may possibly perhaps suggest that it proves mentoring increases retention.',
+          tests: [
+            { name: 'one to three sentences', sentences: [1, 3] },
+            { name: 'shorter than 50 words', words: [10, 49] },
+            { name: 'keeps the citation', uses: 'Park,?\\s*\\(?2021', flags: 'i' },
+            { name: 'keeps mentoring and retention (or staying)', uses: 'mentor[^.]*(retention|stay|remain|leave|left|quit)', flags: 'i' },
+            { name: 'no “implementation” or “evaluation”', lacks: 'implementation|evaluation', flags: 'i' },
+            { name: 'no “proves”', lacks: '\\bprov(e|es|ed)\\b', flags: 'i' },
+            { name: 'no piled hedges', lacks: '(may|might|could)\\s+(possibly|perhaps)|perhaps\\s+suggest', flags: 'i' },
+            { name: 'one hedge word', uses: '\\b(suggests?|linked|associated|may|might|indicates?)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Who did what? A company began a program; Park evaluated it. Put those actors first.',
+            'Turn “implementation” into “began” or “started,” and “evaluation” into “studied” or “evaluated.”',
+            'Replace the pile of hedges and “proves” with one middle word: “suggest” or “was linked to.”',
+          ],
+          solution: 'A company started a mentoring program, and Park (2021) studied whether it kept employees from leaving. The results suggest that employees with mentors stayed longer.',
+          review: 'Are the actors in the subjects and the actions in verbs? Is the claim hedged once, at a strength a single evaluation supports? Is the citation kept?',
+          after: 'Same facts, half the words, and a reader can see who did what. That is scholarly prose at its best.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain how you decide whether to write “shows,” “suggests” or “may” about a finding.',
+          look: ['evidence', 'design', 'cause', 'single study'],
+          model: 'I match the word to the evidence. Strong causal evidence from well-run studies can carry “shows.” A link from one survey gets “suggests” or “is linked to.” An idea not yet tested gets “may.” I use one hedge, not a pile.',
+        },
+      },
+      { say: 'That ends Practice. Next unit, On the Job: how these skills are used for pay, in briefs, peer review, journals and grants.' },
+    ],
+    recap: [
+      'Clear scholarly prose names actors as subjects and actions as verbs; turn -tion nouns back into verbs where you can.',
+      'Hedge to match the evidence: shows for strong causal evidence, suggests or is linked to for associations, may for untested ideas. One hedge per claim.',
+      'Self-edit before handing in: point first, actor and verb, every claim cited, hedges right, and read it aloud.',
+    ],
+    words: [
+      { term: 'nominalization', means: 'a noun made from a verb or adjective, like “implementation” from “implement”' },
+      { term: 'hedging', means: 'choosing words that make a claim exactly as strong as its evidence' },
+      { term: 'active voice', means: 'a sentence in which the subject does the action: “We measured sleep.”' },
+      { term: 'passive voice', means: 'a sentence in which the subject receives the action: “Sleep was measured.”' },
+      { term: 'concision', means: 'saying a thing in as few words as precision allows' },
+    ],
+    homework: {
+      deed: 'Revise one page of your own writing with the self-editing list',
+      how: 'Take a page you wrote this term (your critique or review draft works). Underline every -tion noun and every hedge. Rewrite the three foggiest sentences with actors and verbs, fix each hedge, then read the page aloud and fix where you stumble. Keep both versions. About 30 minutes.',
+      link: 'https://writingcenter.unc.edu/tips-and-tools/style/',
+    },
+  },
+
+  // ═══════════════════════════════════════ Unit 3 · On the Job (lessons 9–12)
+
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'grad602-9',
+    title: 'The evidence brief: research for a busy decision-maker',
+    minutes: 13,
+    goals: [
+      'Turn a manager’s question into a researchable one and scope a quick search',
+      'Write a one-page evidence brief that leads with the answer',
+      'Say how strong the evidence is, in plain words, without overclaiming',
+    ],
+    steps: [
+      {
+        say: 'Welcome to On the Job. Most people who read research for a living do not write journal articles. They write briefs for someone who must decide.',
+        board: {
+          title: 'GRAD 602 · Lesson 9: The Evidence Brief',
+          lines: [
+            'A real request from a busy person',
+            'Scope it: what decision, by when?',
+            'Bottom line up front',
+            'How strong is the evidence?',
+          ],
+        },
+      },
+      { say: 'The case: Dana runs a city library system. She emails, “Do summer reading programs stop kids losing ground? Council meets Friday.”' },
+      { say: 'Analysts in government, nonprofits, hospitals and companies get requests like this every week. The skills are the ones you already have.' },
+      {
+        say: 'First, scope it. A quick brief is not a full review. Agree on these with the person asking before you search.',
+        board: {
+          title: 'Scoping a request',
+          lines: [
+            'The DECISION it informs (fund, expand, cut?)',
+            'The DEADLINE, which sets how deep you can go',
+            'WHO and WHAT exactly (ages? kinds of program?)',
+            'What counts as an answer (test scores? reading habits?)',
+            'Write it back to them in one sentence',
+          ],
+        },
+      },
+      { say: 'Write back first: “You want to know if summer reading programs for ages 6 to 12 reduce summer reading loss. I will report by Thursday noon.”' },
+      { say: 'With days, not months, start from reviews, then add the strongest recent studies. Log your searches as you learned. Say what you skipped.' },
+      {
+        check: {
+          ask: 'Dana needs an answer in three days. What is the best place to start the search?',
+          replies: [
+            'Read every study since 1970',
+            'Recent reviews or meta-analyses on summer reading programs',
+            'One blog post that agrees with the library’s plan',
+            'Survey the council members',
+          ],
+          right: 1,
+          why: 'A review or meta-analysis has already gathered and weighed many studies. With three days, that is the fastest honest route. One agreeable blog post is not evidence.',
+        },
+      },
+      {
+        say: 'Now the brief itself. Busy readers stop early, so the answer comes first. Many offices call this BLUF: bottom line up front.',
+        board: {
+          title: 'A one-page evidence brief',
+          lines: [
+            'BOTTOM LINE: the answer in two or three sentences',
+            'WHAT THE EVIDENCE SAYS: the key findings, cited',
+            'HOW STRONG: kinds and number of studies, their limits',
+            'WHAT IT MEANS FOR YOU: options, with trade-offs',
+            'SOURCES: full references, and how you searched',
+          ],
+        },
+      },
+      { say: 'Write for a smart reader outside your field. Define any term you must use. Give numbers people can feel: “about 3 in 10 children.”' },
+      {
+        say: 'The hardest line is “how strong.” Use plain grades and say why.',
+        board: {
+          title: 'Saying how strong the evidence is',
+          lines: [
+            'STRONG: several good studies, mostly agreeing',
+            'MODERATE: some good studies, or mixed results',
+            'WEAK: few studies, small, or with serious limits',
+            'NONE FOUND: say so; that is an answer too',
+            'Always give the reason in a few words',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'You found two small studies, one positive and one with no effect. How should the brief describe the evidence?',
+          replies: [
+            'Strong: research supports the program',
+            'Weak and mixed: two small studies disagree',
+            'Leave it out so the brief looks confident',
+            'Proven to fail',
+          ],
+          right: 1,
+          why: 'Two small studies that disagree are weak, mixed evidence. Saying so lets Dana weigh it. Hiding uncertainty can lead to a costly wrong decision.',
+        },
+      },
+      { say: 'Your job is to inform the decision, not to make it. Give options and trade-offs. If your organization has a stake in the answer, say so.' },
+      { say: 'A made-up bottom line: “Programs where children choose books and adults check in show small gains. Book giveaways alone show little.”' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write the bottom-line email',
+          kind: 'write',
+          prompt: 'Write the email to Dana that opens your brief. Made-up findings: a 2020 review of 40 studies found small reading gains when children choose books and adults check in; book giveaways alone showed little effect. Lead with the answer, grade the evidence, and offer options.',
+          starter: 'Hi Dana,\n\nI looked into this. There is a lot of research and it is complicated.',
+          tests: [
+            { name: 'greets Dana', uses: '^\\s*(Hi|Hello|Dear|Good morning)\\b[^\\n]*Dana', flags: 'i' },
+            { name: 'the answer comes in the first two sentences after the greeting', uses: '^\\s*[^\\n]*Dana[^\\n]*\\n+\\s*(Yes|No|Partly|In short|Short answer|Bottom line|The (short )?answer)[^.]*\\.', flags: 'i' },
+            { name: 'grades the evidence', uses: '\\b(strong|moderate|weak|mixed|limited)\\b[^.]*\\bevidence\\b|\\bevidence\\b[^.]*\\b(strong|moderate|weak|mixed|limited)\\b', flags: 'i' },
+            { name: 'mentions the review', uses: 'review|40 studies', flags: 'i' },
+            { name: 'offers options', uses: '\\b(option|could|choices?|either)\\b', flags: 'i' },
+            { name: 'between 90 and 220 words', words: [90, 220] },
+            { name: 'no “it is complicated”', lacks: 'complicated', flags: 'i' },
+          ],
+          hints: [
+            'Start the first line after the greeting with “Partly:” or “Short answer:” and give the answer at once.',
+            'Then: what the 2020 review found, and a grade (“moderate evidence”) with a reason.',
+            'Close with two options and their trade-offs, and when the full brief will arrive.',
+          ],
+          solution: 'Hi Dana,\n\nPartly: summer reading programs help when children choose their own books and an adult checks in, but giving away books alone shows little effect. A 2020 review of 40 studies found small gains in reading scores for programs of the first kind.\n\nI would call this moderate evidence: many studies, mostly agreeing, but the gains are small and some studies were weak.\n\nFor Friday, the council has two options. It could fund a program with book choice and volunteer check-ins, which costs more in staff time, or keep the giveaway and add a short reading log. The full one-page brief, with sources and how I searched, will reach you Thursday by noon.\n\nBest,\nSam',
+          review: 'Is the answer in the first line after the greeting? Is the evidence graded with a reason, and does the email offer options rather than a verdict? Would a council member follow it?',
+          after: 'Dana could forward that to the council as it stands. A brief that leads with the answer gets read.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of a real decision at your work, school or club that research could inform. Write the request back as one scoped sentence.',
+          example: 'You want to know whether four-day work weeks keep staff from quitting in small firms. I will report in two weeks.',
+        },
+      },
+      { say: 'Next time you sit on the other side: a journal asks you to review a stranger’s paper. What do you owe them, and the readers?' },
+    ],
+    recap: [
+      'Scope a request before you search: the decision, the deadline, who and what, and what counts as an answer. Write it back in one sentence.',
+      'With little time, start from reviews and meta-analyses, add the strongest recent studies, and log what you did and skipped.',
+      'Lead with the bottom line, grade the evidence in plain words with a reason, and give options and trade-offs, not a verdict.',
+    ],
+    words: [
+      { term: 'evidence brief', means: 'a short document that sums up research for a decision-maker' },
+      { term: 'BLUF', means: 'bottom line up front: putting the answer at the start of a message' },
+      { term: 'meta-analysis', means: 'a study that combines the numbers from many studies into one estimate' },
+      { term: 'rapid review', means: 'a review done on a short deadline, with simplified, stated steps' },
+      { term: 'scope', means: 'the agreed limits of a task: what question, how deep, by when' },
+    ],
+    homework: {
+      deed: 'Write a one-page evidence brief on a real question for a real reader',
+      how: 'Pick a practical question someone you know faces (a manager, a club, your family). Scope it in one sentence. Spend 20 minutes finding a review and two studies. Write a one-page brief: bottom line, findings with citations, how strong, options. Send it or save it. About 45 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'grad602-10',
+    title: 'Peer review: reading as a referee',
+    minutes: 14,
+    goals: [
+      'Describe what a journal asks of a peer reviewer and the ethics of the role',
+      'Structure a referee report: summary, major issues, minor issues',
+      'Write a review comment that is specific, fair and useful to the author',
+    ],
+    steps: [
+      {
+        say: 'Today an editor emails you: will you review a manuscript? Early-career scholars are asked more often than you might think. Here is how to do it well.',
+        board: {
+          title: 'GRAD 602 · Lesson 10: Peer Review',
+          lines: [
+            'Should you say yes?',
+            'The ethics of the role',
+            'The shape of a referee report',
+            'Comments that help',
+          ],
+        },
+      },
+      { say: 'Before you accept, ask three things. Do I know the area? Can I meet the deadline, often two to four weeks? Do I have a conflict of interest?' },
+      { say: 'A conflict means anything that could bend your judgment: a close colleague, a rival, money riding on the result. Declare it to the editor or decline.' },
+      {
+        say: 'Reviewers work under rules most journals share, many drawn from COPE, the Committee on Publication Ethics.',
+        board: {
+          title: 'A reviewer’s duties',
+          lines: [
+            'Keep the manuscript confidential; do not share or use it',
+            'Declare conflicts of interest, or decline',
+            'Do not upload it to AI tools unless the journal allows it',
+            'Judge the work, not the authors; be courteous',
+            'Meet the deadline, or say early that you cannot',
+          ],
+        },
+      },
+      { say: 'Many journals forbid putting a manuscript under review into a public AI tool, since it shares unpublished work. The NIH bans it for grant reviewers.' },
+      {
+        check: {
+          ask: 'The manuscript you are reviewing has a clever method you could use in your own study. What may you do?',
+          replies: [
+            'Use it now, since you saw it first',
+            'Nothing with it until it is published; then use it and cite it',
+            'Email a friend about it',
+            'Delay the review so you can publish first',
+          ],
+          right: 1,
+          why: 'A manuscript under review is confidential. Using or sharing its ideas before publication is a serious breach. Once it is published, you cite it like any paper.',
+        },
+      },
+      {
+        say: 'Now the report. Editors want the same parts in almost every field.',
+        board: {
+          title: 'A referee report',
+          lines: [
+            'SUMMARY: the paper’s question, method and claim (3–5 lines)',
+            'MAJOR ISSUES: problems that affect the conclusions',
+            'MINOR ISSUES: clarity, small errors, missing references',
+            'RECOMMENDATION (often to the editor only):',
+            '   accept · minor revision · major revision · reject',
+          ],
+        },
+      },
+      { say: 'Read the paper twice: once for the whole argument, once slowly with notes. Check that the figures and tables match the text.' },
+      { say: 'Your summary shows the authors you understood them. If your summary is wrong, maybe the paper was unclear, which is worth saying too.' },
+      { say: 'Number your comments. It lets the authors answer each one, and the editor follow along. Put the most important first.' },
+      {
+        lab: {
+          title: 'Reviewing a manuscript at the round table',
+          at: 1,
+          intro: 'Come to the round table. Nasser was sent a practice manuscript for a mock review. Help him sort his notes into major and minor issues.',
+          steps: [
+            {
+              do: 'Read the manuscript’s claim',
+              see: 'The made-up paper surveys 80 volunteers who use a meditation app and concludes the app “reduces anxiety.” There is no comparison group.',
+            },
+            {
+              do: 'Sort note 1',
+              ask: 'Note 1: “No comparison group, so the paper cannot show the app caused any change.” Major or minor?',
+              replies: [
+                'Major: it affects the main conclusion',
+                'Minor: it is a small wording issue',
+                'Leave it out to be polite',
+              ],
+              right: 0,
+              why: 'It goes to the heart of the claim. Without a comparison, “reduces anxiety” is not supported. That is a major issue, stated with a way to fix it.',
+            },
+            {
+              do: 'Sort note 2',
+              ask: 'Note 2: “Table 2’s heading says n = 82, but the text says 80.” Major or minor?',
+              replies: [
+                'Major: it ruins the paper',
+                'Minor: a mismatch to correct and explain',
+                'Ignore it',
+              ],
+              right: 1,
+              why: 'It needs fixing and explaining, but on its own it does not change the conclusion. List it under minor issues.',
+            },
+            {
+              do: 'Rewrite note 3',
+              see: 'Nasser’s note 3 says “This is sloppy.” He rewrites it: “The anxiety scale is not named or cited. Please name it and report its reliability.” Specific, fixable, polite.',
+            },
+          ],
+          record: 'In your own words: what makes a review comment useful to an author?',
+          after: 'Good reviewers are specific, fair and kind. The paper improves, and so does your name with that editor.',
+        },
+      },
+      {
+        say: 'A useful comment has three parts. Suggest a fix; do not demand the study you would have done instead.',
+        board: {
+          title: 'A useful comment',
+          lines: [
+            'WHAT: the problem, with page or line',
+            'WHY: how it affects the conclusion',
+            'FIX: what the authors could do',
+            'TONE: as you would want it said to you',
+          ],
+        },
+      },
+      { say: 'Then the recommendation. Major revision is common for a sound paper with real problems. Reject only when no revision could fix the core.' },
+      {
+        check: {
+          ask: 'Which review comment is the most useful?',
+          replies: [
+            'The statistics are wrong.',
+            'I would have done a different study.',
+            'With no comparison group the paper shows a change, not a cause. Please soften the claim.',
+            'This paper should never have been written.',
+          ],
+          right: 2,
+          why: 'It names the problem, says why it matters, and gives a fix. The others are vague, about the reviewer’s taste, or rude.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write a major review comment',
+          kind: 'write',
+          prompt: 'Write one numbered major comment on the made-up meditation-app paper: name the problem, say why it matters, and suggest a fix, politely.',
+          starter: '1. This study is bad.',
+          tests: [
+            { name: 'starts with a number', uses: '^\\s*1[.)]' },
+            { name: 'two to four sentences', sentences: [2, 4] },
+            { name: 'names the missing comparison', uses: 'comparison|control', flags: 'i' },
+            { name: 'says why it matters (cause)', uses: 'caus|attribut|cannot (show|tell|say)|change over time', flags: 'i' },
+            { name: 'suggests a fix', uses: '\\b(please|suggest|could|consider|recommend)\\b', flags: 'i' },
+            { name: 'no insults', lacks: '\\b(bad|sloppy|terrible|useless|stupid|careless)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Problem first: there is no comparison group.',
+            'Why it matters: without one, anxiety may have fallen for other reasons, so the app cannot be credited.',
+            'Fix: “Please describe the result as a change over time, or consider adding a control group.”',
+          ],
+          solution: '1. The study has no comparison group, so it cannot show that the app caused the fall in anxiety. Anxiety may have dropped for other reasons, such as time or the attention of taking part. I suggest describing the result as a change over time, or adding a comparison group if one is available.',
+          review: 'Does it name the problem, explain why it threatens the conclusion, and offer a concrete, courteous fix?',
+          after: 'An author can act on that comment tomorrow. That is the review an editor remembers.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain why a peer reviewer must keep a manuscript confidential.',
+          look: ['unpublished', 'trust', 'ideas', 'authors'],
+          model: 'The work is unpublished and the authors shared it only so experts could judge it. If reviewers shared or used the ideas, authors could lose credit or be scooped, and no one would trust peer review enough to send their work.',
+        },
+      },
+      { say: 'Next time the review comes back to you, the author. How to choose a journal and answer reviewers point by point.' },
+    ],
+    recap: [
+      'Before accepting a review, check your expertise, the deadline and any conflict of interest; declare a conflict or decline.',
+      'Keep the manuscript confidential: do not share it, use its ideas, or upload it to AI tools the journal has not allowed.',
+      'A report has a summary, numbered major issues, minor issues and a recommendation. Each comment says the problem, why it matters and a fix.',
+    ],
+    words: [
+      { term: 'referee', means: 'another name for a peer reviewer of a manuscript' },
+      { term: 'manuscript', means: 'a paper submitted to a journal, not yet published' },
+      { term: 'conflict of interest', means: 'a tie or stake that could bend, or seem to bend, a person’s judgment' },
+      { term: 'major revision', means: 'an editor’s decision that a paper needs substantial changes before it can be accepted' },
+      { term: 'COPE', means: 'the Committee on Publication Ethics, which publishes guidance for editors and reviewers' },
+    ],
+    homework: {
+      deed: 'Write a practice referee report on a published paper',
+      how: 'Choose a short published paper in your field. Write a practice report: a 3–5 line summary, up to three numbered major issues and three minor ones, each with why it matters and a fix. Keep it for practice; do not send it to the authors. About 40 minutes.',
+      link: 'https://publicationethics.org',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'grad602-11',
+    title: 'Submitting and answering reviewers',
+    minutes: 13,
+    goals: [
+      'Choose a fitting, trustworthy journal and follow its author guidelines',
+      'Spot the warning signs of a predatory journal',
+      'Write a point-by-point response to reviewers that is calm and complete',
+    ],
+    steps: [
+      {
+        say: 'Now you are the author. You have a finished paper. Where should it go, and what do you do when the reviews come back?',
+        board: {
+          title: 'GRAD 602 · Lesson 11: Submitting and Revising',
+          lines: [
+            'Choosing a journal that fits',
+            'Avoiding predatory journals',
+            'The cover letter',
+            'The response to reviewers',
+          ],
+        },
+      },
+      { say: 'Choose by fit first. Where do the papers you cite most appear? A journal that publishes work like yours is likelier to send it out for review.' },
+      {
+        say: 'Then read the journal’s author guidelines, all of them. Editors reject papers before review for ignoring them.',
+        board: {
+          title: 'Checking a journal',
+          lines: [
+            'SCOPE: does it publish papers like yours?',
+            'GUIDELINES: length, style, sections, data policy',
+            'COST: any article fee? (many charge none)',
+            'ACCESS: open access or subscription?',
+            'TRUST: is it indexed and run by a known publisher or society?',
+          ],
+        },
+      },
+      { say: 'Open access means anyone can read the paper free. Some open journals charge authors a fee; many charge nothing. A fee alone is not a red flag.' },
+      {
+        say: 'A predatory journal takes fees but skips real peer review. Its emails flatter you. Learn the signs.',
+        board: {
+          title: 'Warning signs of a predatory journal',
+          lines: [
+            'Unsolicited emails praising your “esteemed work”',
+            'Promises of review in days and publication in a week',
+            'Fees hidden until after acceptance',
+            'Vague scope (“all fields of science”), unknown editors',
+            'Check: Think. Check. Submit. and the DOAJ directory',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An email invites you to publish in a journal “for all sciences,” with review in 72 hours. What should you do first?',
+          replies: [
+            'Submit at once: fast review is good',
+            'Check the journal against Think. Check. Submit. and ask a mentor or librarian',
+            'Pay the fee to hold your place',
+            'Reply with your unpublished data',
+          ],
+          right: 1,
+          why: 'Those are classic warning signs. Checking the journal, its editors and its indexing, and asking someone who knows the field, protects your work and name.',
+        },
+      },
+      { say: 'The cover letter is short: the title, what the paper finds, why it suits this journal, and that it is not under review elsewhere. One page at most.' },
+      { say: 'Then you wait, often months. The decision comes: accept, minor revision, major revision or reject. Accept on first try is rare. Revision is normal.' },
+      { say: 'Read the reviews, then put them away for a day. Everyone feels stung. The second reading is calmer, and you will see what they meant.' },
+      {
+        say: 'The response letter answers every comment, in order. Editors read it before the paper. Use this shape for each one.',
+        board: {
+          title: 'Answering a comment',
+          lines: [
+            'COMMENT: quote the reviewer’s words',
+            'RESPONSE: thank, then answer directly',
+            'CHANGE: what you changed, with page and line',
+            'If you disagree: say why, with evidence, politely',
+            'Never ignore a comment',
+          ],
+        },
+      },
+      { say: 'You may disagree with a reviewer. Do it with reasons and evidence, not tone. Often a small change, like a clearer sentence, meets them halfway.' },
+      {
+        check: {
+          ask: 'A reviewer misread your method because one paragraph was unclear. What is the best response?',
+          replies: [
+            'Tell the reviewer they did not read carefully',
+            'Thank them, rewrite the paragraph so the method is clear, and say where',
+            'Ignore the comment, since the reviewer was wrong',
+            'Withdraw the paper',
+          ],
+          right: 1,
+          why: 'If an expert misread it, other readers will too. Clarifying the text fixes the real problem, and saying where lets the editor see it done.',
+        },
+      },
+      { say: 'Rejected? Most papers are, somewhere, before they find a home. Use the reviews to improve it, reformat for the next journal, and send it on.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Answer a reviewer',
+          kind: 'write',
+          prompt: 'Reviewer 2, comment 1: “The sample of 80 volunteers may not represent all app users.” Write your response: quote it, thank them, agree, and say what you changed and where (made-up page and line).',
+          starter: 'We disagree. Our sample is fine.',
+          tests: [
+            { name: 'quotes the comment', uses: '“[^”]*represent[^”]*”|"[^"]*represent[^"]*"', flags: 'i' },
+            { name: 'thanks the reviewer', uses: '\\b(thank|grateful|appreciate)', flags: 'i' },
+            { name: 'says what changed', uses: '\\b(added|revised|changed|rewrote|now (state|say|note|describe)s?|expanded)\\b', flags: 'i' },
+            { name: 'gives a page or line', uses: '\\b(page|p\\.|line|lines)\\s*\\d+', flags: 'i' },
+            { name: 'names the limit (volunteers or generalizing)', uses: 'volunteer|generali|represent', flags: 'i' },
+            { name: 'between 40 and 130 words', words: [40, 130] },
+            { name: 'not dismissive', lacks: '\\b(we disagree|is fine|wrong|did not read)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Begin with the comment in quotation marks, labeled as Reviewer 2, comment 1.',
+            'Thank them and agree: volunteers may differ from other users.',
+            'Say what you changed: “We added this limit to the Discussion (page 14, lines 220–228).”',
+          ],
+          solution: 'Reviewer 2, comment 1: “The sample of 80 volunteers may not represent all app users.”\n\nResponse: Thank you for this point, which we agree with. People who volunteer for a study of an app may be more motivated than other users. We added this limit to the Discussion and now say that the findings may not generalize to all users (page 14, lines 220–228). We also revised the abstract to describe the sample as volunteers (page 1, line 9).',
+          review: 'Is the comment quoted, the reviewer thanked, the point answered directly, and each change located by page and line? Is the tone calm?',
+          after: 'Calm, complete and easy for the editor to check. Responses like that turn a major revision into an acceptance.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Find two journals that publish work like the papers you cite most. For each, write its scope in a line and one thing its author guidelines require.',
+          example: 'Journal A: college teaching research; abstract ≤ 250 words, APA 7. Journal B: education policy; data must be shared on request.',
+        },
+      },
+      { say: 'Next time: two more jobs that use these skills, grant writing and research integrity, with the tools professionals use today.' },
+    ],
+    recap: [
+      'Choose a journal by fit, then follow its author guidelines exactly. An article fee is not itself a warning sign; a missing peer review is.',
+      'Spot predatory journals: flattering unsolicited emails, review in days, hidden fees, vague scope. Check with Think. Check. Submit. and DOAJ.',
+      'Answer every reviewer comment in order: quote it, thank, respond directly, and say what changed with page and line. Disagree with evidence, politely.',
+    ],
+    words: [
+      { term: 'author guidelines', means: 'a journal’s rules for length, format, style and policies that a submission must follow' },
+      { term: 'open access', means: 'publication that anyone can read for free' },
+      { term: 'predatory journal', means: 'a publisher that takes fees but does not provide real peer review or editing' },
+      { term: 'cover letter', means: 'a short letter to the editor that introduces a submitted paper' },
+      { term: 'response to reviewers', means: 'a letter answering each reviewer comment and saying what was changed' },
+      { term: 'DOAJ', means: 'the Directory of Open Access Journals, a vetted list of open access journals' },
+    ],
+    homework: {
+      deed: 'Vet two journals for your work and draft a response to a real comment',
+      how: 'Pick two journals in your field. Check each with the Think. Check. Submit. list and note its scope and one rule. Then take a comment you have really received on any writing (a teacher’s or a colleague’s) and write a point-by-point response to it. About 35 minutes.',
+      link: 'https://thinkchecksubmit.org',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'grad602-12',
+    title: 'Grants, integrity and today’s tools',
+    minutes: 14,
+    goals: [
+      'Write the significance of a project in the way grant reviewers look for it',
+      'Check a source for retraction and keep clean records with a reference manager',
+      'Follow today’s rules on authorship and on AI tools in scholarly writing',
+    ],
+    steps: [
+      {
+        say: 'Our last lesson on the job covers three things professionals deal with every week: grant writing, research integrity, and the tools of the trade.',
+        board: {
+          title: 'GRAD 602 · Lesson 12: Grants, Integrity, Tools',
+          lines: [
+            'The significance section of a grant',
+            'Retractions and checking your sources',
+            'Reference managers',
+            'Authorship and AI: today’s rules',
+          ],
+        },
+      },
+      { say: 'A grant proposal is a literature review with a request at the end. The funder asks: why does this matter, what is missing, and why you?' },
+      {
+        say: 'Most funders want a short summary page first. In the U.S., the NIH asks for a one-page Specific Aims page, and the NSF a one-page Project Summary.',
+        board: {
+          title: 'The significance, in four moves',
+          lines: [
+            '1. The problem, and who it affects (with a number)',
+            '2. What is known (the literature, briefly)',
+            '3. The gap: what is not known, and why it matters',
+            '4. What this project will do about it',
+            'Always read the funder’s own instructions first',
+          ],
+        },
+      },
+      { say: 'Use one striking, sourced number for the problem. “Many students struggle” is weak. A rate from a national survey, cited, is strong.' },
+      { say: 'Reviewers read dozens of these. Put the gap in plain words where they cannot miss it. Your literature review skills are doing the work here.' },
+      {
+        check: {
+          ask: 'In a grant’s significance section, what does the literature review mainly do?',
+          replies: [
+            'Show that you have read a lot',
+            'Lead the reviewer to a specific gap that the project will fill',
+            'Prove the project has already been done',
+            'Fill space',
+          ],
+          right: 1,
+          why: 'The literature is there to show what is known and point to what is missing. The gap is the reason to fund the project.',
+        },
+      },
+      { say: 'Now integrity. Papers are sometimes retracted: withdrawn for serious error or misconduct. Yet retracted papers still get cited.' },
+      {
+        say: 'Before you rely on a key paper, check it. It takes two minutes.',
+        board: {
+          title: 'Checking a source before you lean on it',
+          lines: [
+            'Look on the journal page for a retraction or correction notice',
+            'Search the Retraction Watch database (free via Crossref)',
+            'A reference manager like Zotero can flag retracted papers',
+            'Check whether later studies confirmed it',
+            'Cite a retraction only to discuss it',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Checking sources at the dissertation shelves',
+          at: 2,
+          intro: 'Come to the shelves. Nasser is checking the five key papers in his chapter before he sends it to his committee. Help him.',
+          steps: [
+            {
+              do: 'Open paper 3’s journal page',
+              see: 'At the top, in red: “Retraction notice.” The made-up paper was retracted last year after its data could not be reproduced. Nasser cited it twice.',
+            },
+            {
+              do: 'Decide what to do',
+              ask: 'What should Nasser do about paper 3?',
+              replies: [
+                'Remove it as evidence; mention it only if discussing the retraction',
+                'Keep it: it was peer reviewed once',
+                'Keep it but leave out the year',
+              ],
+              right: 0,
+              why: 'A retracted paper is no longer evidence. He removes the claims that rested on it, and checks whether his argument still holds without it.',
+            },
+            {
+              do: 'Run the rest through Zotero',
+              see: 'Zotero checks his library against retraction data and marks nothing else. He notes the date he checked in his log.',
+            },
+          ],
+          record: 'In your own words: why check a paper for retraction before relying on it?',
+          after: 'Two minutes per key paper. It can save a chapter, and it is part of the honest record you learned to keep in GRAD 601.',
+        },
+      },
+      { say: 'Reference managers like Zotero, which is free, store your sources, keep PDFs and notes together, and format citations in APA or any style.' },
+      { say: 'They save hours but make mistakes. Check every generated reference against the source: names, year, title, and especially capital letters.' },
+      {
+        say: 'Who counts as an author? Many fields follow the ICMJE rules, and many journals now ask what each author did, using the CRediT list of roles.',
+        board: {
+          title: 'Authorship and AI, as most journals rule today',
+          lines: [
+            'Authors made a real contribution and approve the final text',
+            'Agree on authorship order EARLY, in writing',
+            'AI tools cannot be authors: they cannot take responsibility',
+            'Disclose AI use as the journal asks (often in methods)',
+            'You are responsible for every word and every citation',
+          ],
+        },
+      },
+      { say: 'A real danger: AI chat tools can invent references that look perfect and do not exist. Never cite a paper you have not found and checked yourself.' },
+      {
+        check: {
+          ask: 'An AI tool gives you five references for your review. What must you do before citing any of them?',
+          replies: [
+            'Nothing: the tool checked them',
+            'Find and read each one yourself, and disclose the AI use as required',
+            'Cite them but list the AI as a coauthor',
+            'Change the years so they look recent',
+          ],
+          right: 1,
+          why: 'AI tools can invent or misdescribe sources. Every citation must be found, read and checked by you, and AI use disclosed as the journal requires. AI cannot be an author.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write a significance paragraph',
+          kind: 'write',
+          prompt: 'Write a significance paragraph of 4 to 6 sentences for a made-up grant: many first-year students fail college math; tutoring helps students who attend often (Chen, 2020); little is known about reaching students who rarely attend. Use the four moves.',
+          starter: 'Tutoring is important and we want money to study it.',
+          tests: [
+            { name: '4 to 6 sentences', sentences: [4, 6] },
+            { name: 'states the problem with who it affects', uses: 'first.year|students', flags: 'i' },
+            { name: 'cites Chen (2020)', uses: 'Chen,?\\s*\\(?2020', flags: 'i' },
+            { name: 'names the gap', uses: '\\b(little is known|unknown|unclear|no studies|few studies|not known|gap)\\b', flags: 'i' },
+            { name: 'says what the project will do', uses: '\\b(this|the proposed|our) (project|study|work)\\b[^.]*\\b(will|would)\\b', flags: 'i' },
+            { name: 'no “we want money”', lacks: 'want money', flags: 'i' },
+          ],
+          hints: [
+            'Move 1: the problem and who it affects. Move 2: what Chen (2020) found.',
+            'Move 3: the gap, in plain words: little is known about students who rarely attend.',
+            'Move 4: “This project will test…” and why the answer matters.',
+          ],
+          solution: 'Many first-year students fail their first college math course, and those who fail are far more likely to leave college. Tutoring can help: Chen (2020) found clear gains among students who attended often. However, little is known about how to reach students who rarely attend, who may be the ones most at risk. This project will test two ways of bringing those students to tutoring and measure their effect on pass rates. Its results will tell colleges where to spend limited tutoring funds.',
+          review: 'Does it make all four moves in order, with the gap stated plainly and the project’s aim tied to it? Would a reviewer outside the field follow it?',
+          after: 'Problem, known, gap, project. Funders read that shape every day; you just wrote one.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain why an AI tool cannot be listed as an author, and what you must still do if you use one.',
+          look: ['responsibility', 'disclose', 'check', 'citations'],
+          model: 'An author must take responsibility for the work and answer for it, and a tool cannot. If I use one, I disclose it as the journal asks, and I check every claim and citation myself, because I am responsible for every word.',
+        },
+      },
+      { say: 'That ends On the Job. In the last unit you carry one real project from start to finish: a literature review of your own.' },
+    ],
+    recap: [
+      'A grant’s significance makes four moves: the problem, what is known, the gap and why it matters, and what the project will do.',
+      'Before relying on a key paper, check for retraction on the journal page or the Retraction Watch database; Zotero can flag retracted papers.',
+      'Authors make a real contribution and agree on order early. AI cannot be an author; disclose its use, and check every citation yourself.',
+    ],
+    words: [
+      { term: 'significance', means: 'the part of a proposal that explains why a project matters and what gap it fills' },
+      { term: 'retraction', means: 'the formal withdrawal of a published paper for serious error or misconduct' },
+      { term: 'reference manager', means: 'software, such as Zotero, that stores sources and formats citations' },
+      { term: 'CRediT', means: 'a standard list of roles used to say what each author contributed' },
+      { term: 'Specific Aims', means: 'the one-page summary of goals at the front of an NIH grant proposal' },
+      { term: 'disclosure', means: 'a statement of something a reader should know, such as funding, conflicts or AI use' },
+    ],
+    homework: {
+      deed: 'Set up Zotero and check your five key sources for retractions',
+      how: 'Install Zotero (free) and its browser connector. Add the five papers most central to your question, fix any errors in their records, and check each for a retraction or correction. Generate an APA reference list and compare it with the papers. About 30 minutes.',
+      link: 'https://www.zotero.org',
+    },
+  },
+
+  // ═════════════════════════════════════ Unit 4 · Your Project (lessons 13–16)
+
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'grad602-13',
+    title: 'Your project: planning a literature review',
+    minutes: 13,
+    goals: [
+      'Choose a question of your own that a short literature review can answer',
+      'Set its scope: criteria, where you will search, and how many sources',
+      'Make a dated plan with four milestones you can keep',
+    ],
+    steps: [
+      {
+        say: 'For four lessons you carry one project and keep it: a short literature review on a question that matters to you, finished and fit to show.',
+        board: {
+          title: 'GRAD 602 · Your Project: Plan It',
+          lines: [
+            'One project, four lessons, yours to keep',
+            'A literature review of 8 to 12 sources',
+            'About 1,500 to 2,500 words',
+            'Today: the question, the scope, the plan',
+          ],
+        },
+      },
+      { say: 'Choose a question you will want to know the answer to in a year. Your field, your work, a problem in your community. Interest carries you through.' },
+      {
+        say: 'Test your question before you commit. A good review question passes these.',
+        board: {
+          title: 'Is it a good review question?',
+          lines: [
+            'FOCUSED: one population, one topic, one outcome',
+            'ANSWERABLE from published work (not a survey of your own)',
+            'NOT TOO SMALL: there are at least 8 studies',
+            'NOT TOO BIG: there are not 3,000',
+            'One sentence, ending in a question mark',
+          ],
+        },
+      },
+      { say: 'Too big: “Does technology affect learning?” Better: “Does a weekly quiz improve exam scores for college students in introductory courses?”' },
+      {
+        check: {
+          ask: 'Which question is best sized for a 2,000-word review?',
+          replies: [
+            'What is the history of education?',
+            'Does retrieval practice improve exam scores in introductory college science courses?',
+            'Is technology good or bad?',
+            'What did my roommate think of her biology class?',
+          ],
+          right: 1,
+          why: 'It names a practice, a setting and an outcome, and there is a body of published studies on it. The others are far too broad or cannot be answered from the literature.',
+        },
+      },
+      { say: 'Run a quick test search, ten minutes. Thousands of hits? Narrow. Three? Widen. You are adjusting the lens, not doing the review yet.' },
+      { say: 'Next, write your criteria and your search plan, as you did in lesson 5: who, what, which studies, when; and which two or three databases.' },
+      {
+        say: 'Then the plan. Four milestones, one for each lesson of this unit, with real dates in your calendar.',
+        board: {
+          title: 'Four milestones',
+          lines: [
+            '1. PLAN: question, criteria, search plan (today)',
+            '2. DO: search, screen, a synthesis matrix, a full draft',
+            '3. CHECK: reverse outline, citation audit, a reader',
+            '4. FINISH: abstract, polish, share it',
+            'Put each date in your calendar now',
+          ],
+        },
+      },
+      { say: 'Who will read it? Pick a real reader now: a professor, a manager, a mentor, a classmate. Knowing them shapes every choice you make.' },
+      { say: 'A worked example. Rosa, a nurse, asks: “Do bedside shift handoffs reduce errors in hospital wards?” Her reader is her unit manager.' },
+      {
+        say: 'Here is her plan, scoped for one reader and one month.',
+        board: {
+          title: 'Rosa’s plan',
+          lines: [
+            'Q: do bedside handoffs reduce errors on hospital wards?',
+            'WHO: ward nurses · WHAT: bedside vs station handoff',
+            'STUDIES: with a comparison, 2010 on',
+            'WHERE: CINAHL and PubMed · READER: her unit manager',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Rosa’s test search finds 2,400 results. What is the best next step?',
+          replies: [
+            'Read them all',
+            'Narrow it: add a required term or tighten the setting, and run it again',
+            'Pick the first ten',
+            'Change to a totally different topic',
+          ],
+          right: 1,
+          why: 'Too many results means the search, or the question, is too broad. Tighten one part and test again. Picking the first ten is not a method.',
+        },
+      },
+      { say: 'Keep everything in one folder from day one: the plan, the search log, the screening sheet, the drafts. Future you will be grateful.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write your project plan',
+          kind: 'write',
+          prompt: 'Write your one-paragraph project plan: your question (ending in ?), your reader, your criteria, two places you will search, and the date you will finish.',
+          starter: 'I will look into something about learning.',
+          tests: [
+            { name: 'states a question ending in ?', uses: '\\?' },
+            { name: 'names a reader', uses: '\\b(reader|for (my|a|the)|audience|manager|professor|mentor|supervisor|advisor|team)\\b', flags: 'i' },
+            { name: 'names criteria', uses: '\\b(include|criteria|studies (with|that|since)|published (since|after|from)|since (19|20)\\d\\d)', flags: 'i' },
+            { name: 'names where to search', uses: '\\b(PubMed|Google Scholar|Scholar|ERIC|JSTOR|PsycINFO|CINAHL|Scopus|Web of Science|library|database|SSRN|arXiv)\\b', flags: 'i' },
+            { name: 'gives a finish date', uses: '\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\b|\\b\\d{1,2}/\\d{1,2}\\b|\\b20\\d\\d-\\d\\d-\\d\\d\\b', flags: 'i' },
+            { name: 'between 50 and 160 words', words: [50, 160] },
+          ],
+          hints: [
+            'Start with the question itself, as one sentence ending in a question mark.',
+            'Then: who will read it, what studies you will include, and where you will search.',
+            'End with a date: “I will finish by May 10.”',
+          ],
+          solution: 'My question is: does retrieval practice, such as weekly low-stakes quizzes, improve exam scores in introductory college science courses? I am writing for my department’s teaching committee. I will include studies of undergraduates in introductory science courses that compare quizzing with another method, published since 2010 in English. I will search ERIC and PsycINFO through my library, and Google Scholar for anything they miss. I will have a full draft by April 20 and finish by May 10.',
+          review: 'Is the question focused and answerable from published work? Are the reader, criteria, databases and finish date all concrete?',
+          after: 'That is a plan you can hold yourself to. Pin it at the top of your project folder.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write your four milestone dates and what will be done by each. Then put them in your calendar.',
+          example: 'Apr 6 plan done · Apr 20 draft done · Apr 27 checked and revised · May 10 finished and shared.',
+        },
+      },
+      { say: 'Your homework is this plan, for real. Next time we do the work: search, screen, build a matrix and draft.' },
+    ],
+    recap: [
+      'Your project is a 1,500 to 2,500-word literature review of 8 to 12 sources on a question of your own, written for a real reader.',
+      'A good review question is focused and answerable from published work. Test-search it, then narrow or widen until the pile is workable.',
+      'Plan four dated milestones: plan, do, check, finish. Keep everything in one project folder from the first day.',
+    ],
+    words: [
+      { term: 'review question', means: 'the single focused question a literature review sets out to answer' },
+      { term: 'milestone', means: 'a dated checkpoint in a project where a defined piece is finished' },
+      { term: 'test search', means: 'a quick search to size a question before committing to it' },
+      { term: 'scope', means: 'the agreed limits of a project: which question, which studies, how much' },
+    ],
+    homework: {
+      deed: 'Write and date the plan for your own literature review',
+      how: 'Choose your question and run a 10-minute test search; narrow or widen it. Write your one-paragraph plan: question, reader, criteria, databases, finish date. Put four milestone dates in your calendar and make a project folder holding the plan and a blank search log. About 30 minutes.',
+      link: 'https://writingcenter.unc.edu/tips-and-tools/literature-reviews/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'grad602-14',
+    title: 'Your project: searching, the matrix and the draft',
+    minutes: 14,
+    goals: [
+      'Run your searches, screen them, and keep 8 to 12 sources',
+      'Build a synthesis matrix that shows your themes at a glance',
+      'Draft the review section by section, from the matrix',
+    ],
+    steps: [
+      {
+        say: 'Today is the work itself. By the end of this step of the project you will have a full rough draft. Rough is the goal. We fix it next time.',
+        board: {
+          title: 'GRAD 602 · Your Project: Do It',
+          lines: [
+            'Search and screen, with a log',
+            'Read and take one-page notes',
+            'Build the synthesis matrix',
+            'Outline by theme, then draft',
+          ],
+        },
+      },
+      { say: 'Run the searches in your plan and log each one. Screen titles and abstracts against your criteria. Keep the reasons for anything you drop.' },
+      {
+        say: 'Read your kept papers in passes, as in unit 1. For the central ones, write the one-page summary and critique from lesson 7.',
+        board: {
+          title: 'Reading for the project',
+          lines: [
+            'Pass 1 on every kept paper',
+            'Pass 2 on the central ones',
+            'A one-page note for each central paper',
+            'Check each key paper for retraction',
+          ],
+        },
+      },
+      { say: 'Aim for 8 to 12 kept sources. Fewer than 8 and the question may be too narrow; far more and you will not finish. Adjust now, not at the end.' },
+      {
+        say: 'Now the tool that turns notes into a review: the synthesis matrix. One row per source, and one column per idea, not per paper detail.',
+        board: {
+          title: 'A synthesis matrix',
+          lines: [
+            'Rows: one source each (author, year)',
+            'Columns: the ideas or themes you are tracking',
+            'Cells: what that source says about that idea, briefly',
+            'Read DOWN a column to see a theme across sources',
+            'Empty columns can point to a gap',
+          ],
+        },
+      },
+      { say: 'The trick is reading down, not across. Across a row is one paper, a summary. Down a column is one idea in many papers, a synthesis.' },
+      {
+        lab: {
+          title: 'Building a synthesis matrix at the round table',
+          at: 1,
+          intro: 'Come to the round table. Nasser has his matrix half filled for a made-up review of quizzing. Help him read it.',
+          steps: [
+            {
+              do: 'Look at the column “effect on exam scores”',
+              see: 'Five of seven cells say “higher scores.” One says “no difference.” One is empty: that study measured only how students felt.',
+            },
+            {
+              do: 'Read the “who” column',
+              ask: 'The five positive studies were in large lecture courses; the null one was a small seminar. What should the draft do?',
+              replies: [
+                'Note that the effect may depend on class size, as a possible reason',
+                'Drop the seminar study',
+                'Say quizzing always works',
+              ],
+              right: 0,
+              why: 'A pattern in another column can explain a disagreement. It is a possible reason to state with care, not a proof.',
+            },
+            {
+              do: 'Look for an empty column',
+              ask: 'The column “students who work full time” has no entries. What is that?',
+              replies: [
+                'A possible gap to name at the end',
+                'A mistake to delete',
+                'Proof that quizzing does not help them',
+              ],
+              right: 0,
+              why: 'No study looked at them. That is a gap, and naming it is how the review ends on something useful.',
+            },
+            {
+              do: 'Turn the columns into an outline',
+              see: 'Nasser writes three headings, one per strong column: “Quizzing and exam scores,” “Where it may not work,” “What students think of it.”',
+            },
+          ],
+          record: 'In your own words: why read a matrix down its columns rather than across its rows?',
+          after: 'Columns become themes, themes become sections, and the gap is the column no one filled. The draft is half planned already.',
+        },
+      },
+      {
+        check: {
+          ask: 'In a synthesis matrix, what does reading down one column give you?',
+          replies: [
+            'A summary of one paper',
+            'What many sources say about one idea, which is the raw material of a theme',
+            'The reference list',
+            'The search log',
+          ],
+          right: 1,
+          why: 'A column gathers one idea across sources. That is exactly what a synthesis paragraph needs. A row is one paper, which leads to summary.',
+        },
+      },
+      {
+        say: 'Now draft in this order. It is not the reading order, and that is on purpose.',
+        board: {
+          title: 'Drafting order',
+          lines: [
+            '1. Body sections, one per theme (from the matrix)',
+            '2. The gap (from the empty or split columns)',
+            '3. The conclusion and your answer to the question',
+            '4. The introduction, LAST, once you know what you said',
+            'Cite as you go; never “add sources later”',
+          ],
+        },
+      },
+      { say: 'Each body section opens with a theme sentence in your voice, then the synthesis paragraph shape from lesson 4: agree, differ, why, so what.' },
+      { say: 'Write fast and badly. Nasser’s line is right: a bad page can be improved, a blank one cannot. Do not stop to polish a sentence today.' },
+      { say: 'Cite as you write, even roughly, like (Chen 2020). Adding citations afterward is how ideas end up uncredited. Clean the format later.' },
+      { say: 'Stuck on a section? Write what you would say to a friend about it, out loud, then type that. Turn it scholarly in the revision.' },
+      {
+        check: {
+          ask: 'Why write the introduction last?',
+          replies: [
+            'Introductions do not matter',
+            'Until the body is written you do not know exactly what the review argues',
+            'It is shorter, so it can wait',
+            'Reviewers skip it',
+          ],
+          right: 1,
+          why: 'The introduction promises what the review delivers. You only know what that is once the body is drafted, so writing it first means rewriting it anyway.',
+        },
+      },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Draft theme sentences from a matrix',
+          kind: 'write',
+          prompt: 'From this made-up matrix, write three theme sentences, one per line, each citing its sources. Scores: Ali 2019, Bui 2021, Cole 2022 higher. Small classes: Diaz 2020 no difference. Feelings: Bui 2021, Eze 2023 students liked quizzes.',
+          starter: 'Ali (2019) studied quizzes.\nBui (2021) studied quizzes.\nCole (2022) studied quizzes.',
+          tests: [
+            { name: 'three lines', count: '^\\s*\\S.*$', min: 3, max: 3, flags: 'm' },
+            { name: 'groups the three score studies', uses: 'Ali[^\\n]*Bui[^\\n]*Cole|Ali[^\\n]*Cole[^\\n]*Bui', flags: 'i' },
+            { name: 'cites Diaz', uses: 'Diaz', flags: 'i' },
+            { name: 'cites Eze', uses: 'Eze', flags: 'i' },
+            { name: 'no line opens with a name', lacks: '^\\s*(Ali|Bui|Cole|Diaz|Eze)\\b', flags: 'im' },
+            { name: 'marks a contrast', uses: '\\b(however|but|in contrast|whereas|although|yet)\\b', flags: 'i' },
+          ],
+          hints: [
+            'One line per column: scores, small classes, feelings.',
+            'Open each with the idea, then put the sources in parentheses: (Ali, 2019; Bui, 2021; Cole, 2022).',
+            'Use “however” or “but” in the small-class line to mark the difference.',
+          ],
+          solution: 'Weekly quizzes were linked to higher exam scores in three studies (Ali, 2019; Bui, 2021; Cole, 2022).\nIn a small seminar, however, quizzing made no difference (Diaz, 2020).\nStudents also reported liking the quizzes (Bui, 2021; Eze, 2023).',
+          review: 'Does each line lead with an idea in the writer’s voice, gather its sources, and mark the disagreement?',
+          after: 'Three theme sentences: three sections. Put them at the head of your draft and write under each.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the column headings of your own matrix. Which column looks fullest, and which is nearly empty?',
+          example: 'Columns: error rates, patient satisfaction, time taken, ward type. Fullest: error rates. Nearly empty: night shifts.',
+        },
+      },
+      { say: 'Homework: the matrix and a whole rough draft. Next time we check it and make it good.' },
+    ],
+    recap: [
+      'Search, screen and log as planned; keep 8 to 12 sources, with one-page notes on the central ones.',
+      'A synthesis matrix has a row per source and a column per idea. Read down the columns: each becomes a theme, and an empty one may be a gap.',
+      'Draft body first, then gap and conclusion, then the introduction. Cite as you go, and write fast; polish comes next.',
+    ],
+    words: [
+      { term: 'synthesis matrix', means: 'a table with a row per source and a column per idea, used to find themes' },
+      { term: 'rough draft', means: 'a complete first version written for content, not polish' },
+      { term: 'theme sentence', means: 'the opening sentence of a section that states its idea and gathers its sources' },
+      { term: 'outline', means: 'the planned order of sections and their main points' },
+    ],
+    homework: {
+      deed: 'Build your synthesis matrix and write a full rough draft of your review',
+      how: 'Run and log your searches, screen them, and keep 8 to 12 sources. Fill a matrix (rows: sources; columns: ideas). Turn its strongest columns into section headings and draft the body, gap and conclusion, then the introduction, citing as you go. Save it as draft 1. Give it 45 minutes today and finish by your milestone date.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'grad602-15',
+    title: 'Your project: checking and improving the draft',
+    minutes: 14,
+    goals: [
+      'Reverse-outline your draft to find list-like and off-topic paragraphs',
+      'Audit every citation against its source and the reference list',
+      'Get one reader’s feedback and revise from it',
+    ],
+    steps: [
+      {
+        say: 'You have a rough draft. Today you make it good. Revision is not fixing commas. It is checking that the argument holds and every claim is true.',
+        board: {
+          title: 'GRAD 602 · Your Project: Check and Improve',
+          lines: [
+            'Big first: the argument (reverse outline)',
+            'Then the evidence (citation audit)',
+            'Then a reader’s eyes',
+            'Last: the sentences',
+          ],
+        },
+      },
+      { say: 'Work from big to small. Polishing a sentence in a paragraph you later cut is wasted time. Structure first, sentences last.' },
+      {
+        say: 'The reverse outline is the best tool for the big level. You outline what you actually wrote, not what you meant to.',
+        board: {
+          title: 'A reverse outline',
+          lines: [
+            'Beside each paragraph, write its point in a few words',
+            'Mark: S for synthesis, L for a list of one paper',
+            'Does each section have one theme?',
+            'Is anything off the question? Cut or move it',
+            'Do the points, read alone, make your argument?',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Reverse-outlining at the round table',
+          at: 1,
+          intro: 'Come to the round table. Nasser has printed his practice review and written a point beside each paragraph. Read his margin with him.',
+          steps: [
+            {
+              do: 'Read the margin notes',
+              see: 'Paragraph 2: “quizzes raise scores.” Paragraph 3: “Bui 2021.” Paragraph 4: “Cole 2022.” Paragraph 5: “history of testing in schools.”',
+            },
+            {
+              do: 'Judge paragraphs 3 and 4',
+              ask: 'Paragraphs 3 and 4 are each one paper. What should Nasser do?',
+              replies: [
+                'Merge them into paragraph 2’s theme as evidence',
+                'Leave them: more paragraphs look thorough',
+                'Delete both papers',
+              ],
+              right: 0,
+              why: 'A paragraph that is one paper is a summary. Folded into the theme they support, they become synthesis.',
+            },
+            {
+              do: 'Judge paragraph 5',
+              ask: 'Paragraph 5 is the history of testing. His question is about college quizzes today. What should he do?',
+              replies: [
+                'Cut it, or shrink it to one sentence of background',
+                'Make it the longest section',
+                'Move it to the conclusion',
+              ],
+              right: 0,
+              why: 'It does not answer the question. Interesting is not the test; relevant is. A sentence of background at most.',
+            },
+            {
+              do: 'Read the points alone',
+              see: 'With the merge and the cut, his margin reads as an argument: quizzes raise scores; not in small seminars; students like them; no one has studied working students.',
+            },
+          ],
+          record: 'In your own words: what did the reverse outline show that rereading the draft did not?',
+          after: 'Twenty minutes with a pencil, and the shape of the review is clear. Do it to your own draft today.',
+        },
+      },
+      {
+        say: 'Next, the citation audit. Every claim with a citation gets checked against the source. It is slow, and it is what makes you trustworthy.',
+        board: {
+          title: 'A citation audit',
+          lines: [
+            'Does the source really say what I say it says?',
+            'Did I claim cause where it found only a link?',
+            'Is every in-text citation in the reference list?',
+            'Is every reference cited in the text?',
+            'Names, years and spelling match exactly?',
+          ],
+        },
+      },
+      { say: 'The most common error is drift: over drafts, a cautious finding becomes a firm one. “Linked to” becomes “causes.” The audit catches it.' },
+      {
+        check: {
+          ask: 'Your draft says “quizzes cause higher scores (Ali, 2019).” Ali’s paper is a survey that found a link. What do you fix?',
+          replies: [
+            'Nothing: the citation is there',
+            'Change the claim to match the source: quizzes were linked to higher scores',
+            'Remove the citation',
+            'Add two more citations to make it stronger',
+          ],
+          right: 1,
+          why: 'A citation promises the source supports your sentence. If Ali found a link, the sentence must say link. More citations do not fix a wrong claim.',
+        },
+      },
+      { say: 'Fix each audit problem as you find it, and keep a short list of what you changed. It doubles as proof of a careful process.' },
+      { say: 'Then a reader. Give your draft to the reader you named in your plan, or to anyone careful. Ask three questions, not “is it good?”' },
+      {
+        say: 'Three questions that get useful answers.',
+        board: {
+          title: 'Asking a reader',
+          lines: [
+            '1. In one sentence, what does this review conclude?',
+            '2. Where did you get lost or skim?',
+            '3. Which claim did you least believe?',
+            'If their answer to 1 is not yours, fix the draft',
+            'Thank them; you need not take every suggestion',
+          ],
+        },
+      },
+      { say: 'Your campus writing center will read drafts free, for any field. In many places so will a public library’s tutoring service. Use them.' },
+      {
+        check: {
+          ask: 'Your reader says the review concludes “quizzes always work.” You meant “they help in large classes; small ones are unclear.” What does that tell you?',
+          replies: [
+            'The reader was careless',
+            'The draft hides the limit; state it plainly in the conclusion and small-class section',
+            'Nothing; readers often disagree',
+            'Add more quizzing studies',
+          ],
+          right: 1,
+          why: 'If a careful reader takes away the wrong conclusion, the draft led them there. Make the limit explicit where it matters.',
+        },
+      },
+      { say: 'Last, sentences. Run the self-editing list from lesson 8: point first, actors and verbs, hedges right, read aloud.' },
+      { say: 'Save each version with a number: draft 1, draft 2. Never write over the old one. You may want back a paragraph you cut.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Turn a list into synthesis',
+          kind: 'write',
+          prompt: 'Revise the starter, a paragraph that lists papers one by one, into a synthesis paragraph of 3 to 5 sentences that opens with a claim, groups the agreeing sources, and marks the one that differs.',
+          starter: 'Ali (2019) found quizzes raised scores. Bui (2021) found quizzes raised scores. Cole (2022) found quizzes raised scores. Diaz (2020) found no difference in a small seminar.',
+          tests: [
+            { name: '3 to 5 sentences', sentences: [3, 5] },
+            { name: 'does not open with a name', lacks: '^\\s*(Ali|Bui|Cole|Diaz)\\b', flags: 'i' },
+            { name: 'groups sources in one citation', uses: '\\((Ali|Bui|Cole),?\\s*\\d{4};\\s*(Ali|Bui|Cole)', flags: 'i' },
+            { name: 'cites Diaz', uses: 'Diaz', flags: 'i' },
+            { name: 'marks a contrast', uses: '\\b(however|but|in contrast|whereas|although|yet)\\b', flags: 'i' },
+            { name: 'offers a reason or meaning', uses: '\\b(because|may|might|suggests?|perhaps|possibly|which means|so)\\b', flags: 'i' },
+            { name: 'no repeated “found quizzes raised scores”', count: 'found quizzes raised scores', max: 0, flags: 'i' },
+          ],
+          hints: [
+            'Open with the idea: “Weekly quizzes appear to raise exam scores in large courses.”',
+            'Gather the three agreeing studies in one citation: (Ali, 2019; Bui, 2021; Cole, 2022).',
+            'Then “In a small seminar, however, Diaz (2020) found no difference,” and a possible reason.',
+          ],
+          solution: 'Weekly quizzes appear to raise exam scores in large courses (Ali, 2019; Bui, 2021; Cole, 2022). In a small seminar, however, Diaz (2020) found no difference. One possible reason is that seminar students already get frequent feedback in discussion, which may do the work a quiz does elsewhere.',
+          review: 'Does it lead with a claim, gather the agreeing sources, mark the contrast and offer a careful reason? Is it shorter and clearer than the list?',
+          after: 'Four sentences became three, and they now say something. Do this to every list paragraph your reverse outline marked.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Reverse-outline your own draft. Write the three changes it shows you need most, biggest first.',
+          example: '1. Merge paragraphs 3–4 into the first theme. 2. Cut the history section to a sentence. 3. State the small-class limit in the conclusion.',
+        },
+      },
+      { say: 'Next time: finish it, give it a title and an abstract, share it, and learn to talk about it in an interview.' },
+    ],
+    recap: [
+      'Revise from big to small: the argument first with a reverse outline, then the evidence, then a reader, then sentences.',
+      'A citation audit checks that each source says what you say, that links have not drifted into causes, and that text and reference list match.',
+      'Ask a reader what the review concludes, where they got lost and what they least believed; fix the draft where their answer differs from yours.',
+    ],
+    words: [
+      { term: 'revision', means: 'rethinking and reworking a draft’s argument and structure, not only its sentences' },
+      { term: 'reverse outline', means: 'an outline made from a finished draft, one point per paragraph, to test its structure' },
+      { term: 'citation audit', means: 'checking every citation against its source and the reference list' },
+      { term: 'claim drift', means: 'a finding growing stronger in a writer’s words than in the source, draft by draft' },
+    ],
+    homework: {
+      deed: 'Reverse-outline, audit and revise your review, with one reader’s feedback',
+      how: 'Reverse-outline your draft and make the structural changes. Audit every citation against its source and the reference list. Send the draft to one reader with the three questions from the board, revise from their answers, and save it as draft 2. About 45 minutes, plus your reader’s time.',
+      link: 'https://writingcenter.unc.edu/tips-and-tools/reorganizing-drafts/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'grad602-16',
+    title: 'Your project: finishing, sharing and naming it',
+    minutes: 13,
+    goals: [
+      'Finish your review with a clear title, an abstract and a clean reference list',
+      'Share it with its reader and keep it where it can be shown',
+      'Describe it on a résumé and in an interview, and choose what to learn next',
+    ],
+    steps: [
+      {
+        say: 'The last step of the project, and of GRAD 602. Today the review is finished, read by someone, and put where it can work for you.',
+        board: {
+          title: 'GRAD 602 · Your Project: Finish and Show',
+          lines: [
+            'A title that says what it found',
+            'An abstract of about 150 words',
+            'A clean, checked reference list',
+            'Share it, keep it, and name it',
+          ],
+        },
+      },
+      { say: 'A title tells the topic and, if you can, the answer. “Quizzing” is a label. “Weekly quizzes and exam scores in college science” is a title.' },
+      {
+        say: 'The abstract is the review in about 150 words, and most people will read only that. It has a set shape.',
+        board: {
+          title: 'The abstract of a review',
+          lines: [
+            'The question, and why it matters (1–2 sentences)',
+            'How you searched: where, what, how many sources',
+            'What the literature shows: the main themes',
+            'The gap, and what it means',
+            'No citations, no new claims',
+          ],
+        },
+      },
+      { say: 'Write it last, from the finished review. Every sentence of the abstract should match something in the body. Nothing new appears there.' },
+      {
+        check: {
+          ask: 'Which belongs in the abstract of your review?',
+          replies: [
+            'A new finding not mentioned in the body',
+            'How many sources were reviewed and where they were found',
+            'A full list of citations',
+            'A personal story about choosing the topic',
+          ],
+          right: 1,
+          why: 'Readers need to know how you searched to judge the review. New claims, citations and personal stories do not belong in an abstract.',
+        },
+      },
+      { say: 'Now the finish. Format the reference list in your chosen style, run the citation audit one last time, and read the whole thing aloud once.' },
+      { say: 'Then send it to the reader you named in your plan, with a two-line note: what it is, and the one thing you most want them to take from it.' },
+      {
+        say: 'Keep it where it can be shown. A finished review is a writing sample, and graduate programs and many employers ask for one.',
+        board: {
+          title: 'Where your review can work for you',
+          lines: [
+            'A writing sample for graduate or job applications',
+            'A page in your portfolio or personal site',
+            'The basis of a thesis chapter or grant (GRAD 604)',
+            'A brief for your workplace on a real decision',
+            'Ask your professor before posting class work publicly',
+          ],
+        },
+      },
+      { say: 'If you post it, an ORCID iD, a free identifier for researchers, keeps your work tied to you as your name or job changes.' },
+      { say: 'On a résumé, name the skill and the result, not just the task. Start with a verb. Give a number where you can.' },
+      {
+        say: 'Two résumé lines for the same project.',
+        board: {
+          title: 'Naming it on a résumé',
+          lines: [
+            'WEAK: “Wrote a literature review.”',
+            'STRONG: “Searched 3 databases, screened 400 records and',
+            '   synthesized 11 studies into a 2,000-word review on',
+            '   quizzing and exam scores for a teaching committee.”',
+            'Tailor the words to the job you want',
+          ],
+        },
+      },
+      { say: 'In an interview, tell it as a short story: the question, how you searched, what you found, what you would do next. Two minutes, no notes.' },
+      {
+        check: {
+          ask: 'An interviewer asks, “Tell me about a time you had to learn about something quickly.” What is the best use of your review?',
+          replies: [
+            'Say you once wrote a paper',
+            'Tell the story: question, search, what the evidence showed, and what you would do next',
+            'Read the abstract aloud',
+            'Avoid it: interviewers do not care about research',
+          ],
+          right: 1,
+          why: 'A short, concrete story shows the skill in action. It is exactly what employers mean by research, analysis and clear writing.',
+        },
+      },
+      { say: 'What next? GRAD 604, The Dissertation, builds this into a full chapter. And set a monthly search alert so you hear about new work.' },
+      { pause: PAUSE },
+      {
+        code: {
+          title: 'Write the abstract',
+          kind: 'write',
+          prompt: 'Write a 100 to 180 word abstract for a made-up review: does weekly quizzing raise exam scores in college science? You searched ERIC and PsycINFO and reviewed 11 studies. Most found gains in large courses; small seminars were unclear; no study looked at working students.',
+          starter: 'This is my review about quizzes. I read some papers and they were interesting.',
+          tests: [
+            { name: '100 to 180 words', words: [100, 180] },
+            { name: 'one paragraph', paragraphs: [1, 1] },
+            { name: 'states the question or aim', uses: '\\b(whether|question|asks|aim|examines|examined|reviews|reviewed)\\b', flags: 'i' },
+            { name: 'says how you searched', uses: 'ERIC|PsycINFO', flags: 'i' },
+            { name: 'gives the number of studies', uses: '\\b(11|eleven)\\b[^.]*\\bstudies\\b', flags: 'i' },
+            { name: 'names the gap', uses: 'working students|work full.time|no stud|gap|unclear|unknown', flags: 'i' },
+            { name: 'no citations in the abstract', lacks: '\\(\\w+,?\\s*\\d{4}\\)' },
+            { name: 'no “interesting”', lacks: 'interesting', flags: 'i' },
+          ],
+          hints: [
+            'Open with the question and why it matters: many students struggle in introductory science.',
+            'Then the method: ERIC and PsycINFO, the criteria in a phrase, 11 studies.',
+            'Then the themes, the gap (working students) and what it means, with no citations.',
+          ],
+          solution: 'Introductory science courses fail many college students, and weekly low-stakes quizzes are a cheap, popular remedy. This review asks whether weekly quizzing raises exam scores in college science courses. I searched ERIC and PsycINFO for studies since 2010 that compared quizzing with another approach, and included 11 studies. Most found higher exam scores in large lecture courses, and students generally reported liking the quizzes. In small seminars the evidence is unclear: the one study found no difference, perhaps because discussion already gives frequent feedback. No study examined students who work full time, who may have the least time to study. Instructors of large courses have good reason to try weekly quizzes, and the effect on working students is a clear question for future research.',
+          review: 'Does it give the question, the search, the main themes, the gap and what it means, in order, with no citations and nothing the body does not say?',
+          after: 'That abstract would sit well at the top of a writing sample. Write yours from your own finished review.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In two minutes, as if in an interview, tell the story of your literature review: question, search, findings, what next.',
+          look: ['question', 'searched', 'studies', 'found', 'next'],
+          model: 'I wanted to know whether weekly quizzes raise exam scores in college science. I searched two databases, screened about 400 records against written criteria and kept 11 studies. Most found gains in large courses; small seminars were unclear, and no one had studied working students. Next I would design a study of that group.',
+        },
+      },
+      { say: 'That is GRAD 602. You can find, read, judge, cite and synthesize the literature, and you have a finished review to show for it. Well done.' },
+    ],
+    recap: [
+      'Finish with a title that tells the topic and the answer, an abstract of about 150 words written last, and a reference list audited once more.',
+      'Send it to its reader with a two-line note, and keep it as a writing sample; ask before posting class work publicly.',
+      'On a résumé, start with a verb and give numbers; in an interview, tell it as a two-minute story of question, search, findings and next step.',
+    ],
+    words: [
+      { term: 'abstract', means: 'a short summary at the head of a paper giving its question, method, findings and meaning' },
+      { term: 'writing sample', means: 'a finished piece of your writing sent with an application to show your skill' },
+      { term: 'ORCID iD', means: 'a free, permanent identifier that links a researcher to their work' },
+      { term: 'search alert', means: 'a saved search that emails you when new matching papers appear' },
+      { term: 'portfolio', means: 'a collection of finished work kept to show employers or programs' },
+    ],
+    homework: {
+      deed: 'Finish your review, send it to its reader, and write its résumé line',
+      how: 'Give your review a title and a 150-word abstract, check the reference list, and read it aloud once. Send it to the reader you named with a two-line note. Write a résumé line with numbers, practice the two-minute story aloud once, and set a search alert on your question. About 40 minutes.',
+      link: 'https://orcid.org',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -985,5 +2986,115 @@ export const EXAM = [
     ],
     right: 3,
     why: 'It states a theme, gathers the sources under it, and hints at a difference to explain. The others announce papers one at a time, which is a list, not a synthesis.',
+  },
+  {
+    ask: 'Why should inclusion and exclusion criteria be written before you screen any papers?',
+    replies: [
+      'So the rules cannot be bent to keep only the papers that agree with you',
+      'Because databases require them before searching',
+      'So that you can skip reading abstracts',
+      'Because journals print them on the title page',
+    ],
+    right: 0,
+    why: 'Criteria set from the question in advance keep screening fair. Rules made up after reading can quietly fit the answer you hoped for.',
+  },
+  {
+    ask: 'A study reports a difference of 4 points with a 95% confidence interval of −2 to 10. What is the fair reading?',
+    replies: [
+      'No clear effect: the data fit a loss, no change or a gain',
+      'A clear gain of 4 points',
+      'Proof that there is no effect at all',
+      'A clear loss of 2 points',
+    ],
+    right: 0,
+    why: 'An interval for a difference that includes zero means the effect is not clear. That is not the same as showing there is no effect; the study may be too small to tell.',
+  },
+  {
+    ask: 'In a one-page note on a paper, why keep the summary and the critique in separate parts?',
+    replies: [
+      'Because critiques must be longer than summaries',
+      'Because journals ask for two pages',
+      'So you later know which words are the authors’ claims and which are your judgment',
+      'So the note can be skipped',
+    ],
+    right: 2,
+    why: 'Mixed together, your doubts and their findings blur. Kept apart, you can cite their claim fairly and use your critique honestly.',
+  },
+  {
+    ask: 'One survey found that people who walk more report better sleep. Which sentence is hedged right?',
+    replies: [
+      'Walking cures poor sleep.',
+      'Walking proves to improve sleep.',
+      'In one survey, people who walked more reported better sleep.',
+      'It could perhaps possibly be suggested that walking might relate to sleep.',
+    ],
+    right: 2,
+    why: 'It reports a link from one study at its true strength. Cure and prove claim cause; the last piles hedges until it says nothing.',
+  },
+  {
+    ask: 'A manager asks whether a program works and needs the answer by Friday. What should open your evidence brief?',
+    replies: [
+      'A history of the field',
+      'A list of every database searched',
+      'An apology for the short deadline',
+      'The bottom line: the answer in two or three sentences, with how strong the evidence is',
+    ],
+    right: 3,
+    why: 'Busy readers stop early. Bottom line up front lets them act; the evidence, its strength, options and sources follow.',
+  },
+  {
+    ask: 'You are asked to review a manuscript by a close former colleague. What should you do?',
+    replies: [
+      'Accept and give a kind review',
+      'Declare the conflict of interest to the editor, or decline',
+      'Accept and keep the tie to yourself',
+      'Send the manuscript to the colleague for advice',
+    ],
+    right: 1,
+    why: 'A close tie can bend judgment or seem to. Reviewers declare conflicts so the editor can decide; sharing the manuscript would also break confidentiality.',
+  },
+  {
+    ask: 'Which is the most useful comment in a referee report?',
+    replies: [
+      'With no comparison group, the paper shows a change over time, not a cause. Please soften the claim.',
+      'The methods are bad.',
+      'I would have studied something else.',
+      'This paper should not be published anywhere.',
+    ],
+    right: 0,
+    why: 'It names the problem, says why it matters to the conclusion, and offers a fix, politely. The others are vague, about taste, or unhelpful.',
+  },
+  {
+    ask: 'Which is a warning sign of a predatory journal?',
+    replies: [
+      'It charges an article fee for open access',
+      'It is listed in the DOAJ',
+      'An unsolicited email praises your work and promises publication within a week',
+      'It asks you to follow detailed author guidelines',
+    ],
+    right: 2,
+    why: 'Flattering unsolicited invitations and impossibly fast review signal that real peer review is skipped. A fee alone is common in legitimate open access journals.',
+  },
+  {
+    ask: 'An AI chat tool suggests six references for your review. What must you do before citing any of them?',
+    replies: [
+      'List the AI tool as a coauthor',
+      'Cite them as given, since the tool is reliable',
+      'Change the years to make them recent',
+      'Find and read each one yourself, and disclose the AI use as the journal requires',
+    ],
+    right: 3,
+    why: 'AI tools can invent or misdescribe sources. You are responsible for every citation, and AI cannot be an author; disclose its use as asked.',
+  },
+  {
+    ask: 'Your draft says “quizzes cause higher scores (Ali, 2019),” but Ali found only a link. What does a citation audit tell you to do?',
+    replies: [
+      'Add two more citations to the same sentence',
+      'Change the sentence so it matches the source: quizzes were linked to higher scores',
+      'Remove Ali from the reference list but keep the sentence',
+      'Nothing, because the sentence is cited',
+    ],
+    right: 1,
+    why: 'A citation promises the source supports your words. When a link has drifted into a cause, fix the claim; more citations cannot make a wrong claim right.',
   },
 ];
