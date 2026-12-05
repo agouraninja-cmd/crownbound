@@ -2152,7 +2152,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Ordered answers, like Disagree, Neutral, Agree, must stay in that order. pandas sorts text alphabetically unless you tell it the order with reindex.',
+        say: 'Ordered answers, like Disagree, Neutral, Agree, must stay in order. pandas orders counts by size, not meaning, unless you give the order with reindex.',
         board: {
           title: 'Keep answers in order',
           code: code(
@@ -2407,6 +2407,7 @@ export const LESSONS = [
           code: code(
             'bands = pd.cut(df["age"],',
             '    bins=[0, 18, 40, 65, 120],',
+            '    include_lowest=True,',
             '    labels=["0-18", "19-40",',
             '            "41-65", "66+"])',
             'df["age_band"] = bands',
@@ -2583,7 +2584,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a safe copy of a small people-table and list what you removed',
-      how: '1. Use a table of YOUR OWN info, or invent 20 fake rows (name, birth year, ZIP, sex, a visit date, a yes/no). Never use real classmates or customers. 2. Load it in a notebook. 3. Make a copy with only the columns needed to answer one question you pick. 4. Turn exact ages or years into bands with pd.cut, and a date into a month. 5. Count a group by two columns and hide any count under 5. 6. Write a five-line checklist: what you removed or generalized and why. Keep the before and after files.',
+      how: '1. Use a table of YOUR OWN info, or invent 20 fake rows (name, birth year, ZIP, sex, a visit date, a yes/no). Never use real classmates or customers. 2. Load it in a notebook. 3. Make a copy with only the columns needed to answer one question you pick. 4. Turn exact ages or years into bands with pd.cut, and a date into a month. 5. Count a group by two columns and hide any count under 5 (with only 20 rows 10 would hide everything; at work, use your organization\'s rule). 6. Write a five-line checklist: what you removed or generalized and why. Keep the before and after files.',
       link: 'https://www.hhs.gov/hipaa/index.html',
     },
   },
@@ -3066,7 +3067,8 @@ export const LESSONS = [
             '    .str.replace(" ", "_"))',
             '',
             'df["date"] = pd.to_datetime(',
-            '    df["date"], errors="coerce")',
+            '    df["date"], format="%Y-%m-%d",',
+            '    errors="coerce")',
             'df.info()',
           ),
         },
@@ -3598,7 +3600,7 @@ export const LESSONS = [
             {
               do: 'Compare three résumé lines',
               ask: 'Which one is the best?',
-              replies: ['Used Python for data analysis', 'Analyzed 20 years of daily temperatures in Python; wrote a one-page report on July highs', 'Data genius with big data skills'],
+              replies: ['Used Python for data analysis', 'Analyzed 21 years of daily temperatures in Python; wrote a one-page report on July highs', 'Data genius with big data skills'],
               right: 1,
               why: 'It says what, with what tool, and what came out. It is specific and true, so an interviewer can ask about it and get an honest answer.',
             },

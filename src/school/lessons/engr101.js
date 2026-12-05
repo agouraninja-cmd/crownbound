@@ -973,10 +973,10 @@ export const LESSONS = [
             `They multiplied instead of adding`,
           ],
           right: 1,
-          why: `200 cm × 300 cm = 60,000 cm². The student used 100 once instead of 100 twice. The size check helps: a 6 m² room is far more than a postage stamp's worth of cm².`,
+          why: `200 cm × 300 cm = 60,000 cm². The student used 100 once instead of 100 twice. The size check helps: 600 cm² is about the size of a large book, and a room is much bigger.`,
         },
       },
-      { say: `Trap four: in the U.S. a pound can be mass or force. That kind of mismatch helped lose the Mars Climate Orbiter. Write your units down.` },
+      { say: `Trap four: in the U.S. a pound can be mass or force. Mixing pound-force and newtons is what lost the Mars Climate Orbiter. Write your units down.` },
       { say: `Maribel has the testing machine set to read newtons. We will use it to practice units on a real number. Come over to her.` },
       {
         lab: {
@@ -1211,7 +1211,7 @@ export const LESSONS = [
             `2.8 + 2.1 + 2.0.`,
           ],
           solution: `Cost 0.4 × 7 = 2.8. Space 0.35 × 6 = 2.1. Ease 0.25 × 8 = 2.0. Total = 6.9.`,
-          after: `6.9: second to the wall hooks' 7.35 in the first set of weights. Now ask what would have to change for it to win.`,
+          after: `6.9: a decent score. Compare it with the other designs' totals, then ask what would have to change in the weights for it to win.`,
         },
       },
       {
@@ -1420,7 +1420,7 @@ export const LESSONS = [
     ],
     recap: [
       `A fair test changes one thing, holds the rest the same, and repeats each trial several times.`,
-      `Report the mean and the range. If the ranges barely overlap the difference is real; if they overlap a lot, test more.`,
+      `Report the mean and the range. If the ranges do not overlap, the difference is probably real; if they overlap, test more.`,
       `Choose a measuring tool finer than the difference you want to see.`,
       `Investigate a surprising result and report every trial. Never quietly delete data.`,
     ],
@@ -2177,7 +2177,8 @@ export const LESSONS = [
           title: `Safe working rules`,
           lines: [
             `Cut with scissors; ask an adult before any blade`,
-            `Test by stacking books; never stand or sit on it`,
+            `Test with books, never your laptop or monitor`,
+            `Never stand or sit on it`,
             `Load in small steps and keep fingers clear underneath`,
             `Lift only weights you handle easily`,
           ],
@@ -2332,7 +2333,7 @@ export const LESSONS = [
         },
       },
       { say: `Build the simplest version that could meet your requirements. It is a prototype. It exists to teach you something, and it may be thrown away.` },
-      { say: `One tip. Corrugated cardboard is stiffest with its flutes, the little tunnels inside, standing upright. Test a scrap both ways before you decide.` },
+      { say: `Corrugated cardboard has flutes, tiny tunnels inside. Upright, they stiffen a column; running along its span, a flat top. Test scraps both ways.` },
       { say: `Make joints from overlap and glue or tape, not from a single thin edge. Most cardboard failures start at a joint or a free edge, as the bolts did.` },
       {
         say: `Record what you actually made, not what you planned. As-built numbers are data, and you will need them for the report.`,

@@ -1111,7 +1111,7 @@ export const LESSONS = [
         },
       },
       { say: 'Signs are the easiest real Russian. They use short nouns, with no verbs, no endings to worry about, and the picture is the place around them.' },
-      { say: 'The pharmacy sign is аптека, a very common word. Stressed е says ye, so ahp-TYEH-kah. The grocery shop says продукты, and it is mih at the end.' },
+      { say: 'The pharmacy sign is аптека, a very common word. Stressed е says ye, so ahp-TYEH-kah. The grocery shop says продукты, and it ends in ih.' },
       {
         say: 'Here is a walk down a street. Read each sign slowly: letter by letter, then as a word. You know all of these letters.',
         board: {
@@ -1161,13 +1161,13 @@ export const LESSONS = [
             'ОТКРЫТО = aht-KRIH-tah  (open)',
             'ЗАКРЫТО = zah-KRIH-tah  (closed)',
             'Both end in -ыто: hard ы, then т',
-            'ОСТОРОЖНО = ah-stah-ROZH-nah  (careful)',
+            'ОСТОРОЖНО = ah-stah-ROHZH-nah  (careful)',
           ],
         },
       },
       { phrase: { text: 'открыто, закрыто', say: 'aht-KRIH-tah, zah-KRIH-tah', means: 'open, closed' } },
-      { say: 'On the metro you will also hear осторожно, careful. A friendly warning in a thousand places: ah-stah-ROZH-nah.' },
-      { speak: { text: 'осторожно', say: 'ah-stah-ROZH-nah', means: 'careful' } },
+      { say: 'On the metro you will also hear осторожно, careful. A friendly warning in a thousand places: ah-stah-ROHZH-nah.' },
+      { speak: { text: 'осторожно', say: 'ah-stah-ROHZH-nah', means: 'careful' } },
       {
         check: {
           ask: 'A shop door says ЗАКРЫТО. Should you push the door?',
@@ -1212,7 +1212,7 @@ export const LESSONS = [
           ask: 'What does the sign say?',
           replies: ['Open', 'Closed', 'Careful'],
           right: 1,
-          why: 'zah-KRIH-tah is closed. Open is aht-KRIH-tah, and careful is ah-stah-ROZH-nah.',
+          why: 'zah-KRIH-tah is closed. Open is aht-KRIH-tah, and careful is ah-stah-ROHZH-nah.',
         },
       },
       {
@@ -1242,11 +1242,11 @@ export const LESSONS = [
       { term: 'вокзал', means: 'train station', say: 'vahg-ZAHL' },
       { term: 'открыто', means: 'open', say: 'aht-KRIH-tah' },
       { term: 'закрыто', means: 'closed', say: 'zah-KRIH-tah' },
-      { term: 'осторожно', means: 'careful', say: 'ah-stah-ROZH-nah' },
+      { term: 'осторожно', means: 'careful', say: 'ah-stah-ROHZH-nah' },
     ],
     homework: {
       deed: 'Take a virtual walk down a Russian street and read eight signs',
-      how: '1. Open an online map with street-level views and move along a main street of a Russian city, such as Tverskaya Street in Moscow. 2. Stop at eight signs and shop fronts. 3. For each, write the Cyrillic, how you say it, and your guess at the meaning. 4. Check your guesses on Wiktionary. 5. Say all eight aloud once more and save the list.',
+      how: '1. Open an online map with street-level views (Yandex Maps panoramas or Google Street View, whichever covers your street) and move along a main street of a Russian city, such as Tverskaya Street in Moscow. 2. Stop at eight signs and shop fronts. 3. For each, write the Cyrillic, how you say it, and your guess at the meaning. 4. Check your guesses on Wiktionary. 5. Say all eight aloud once more and save the list.',
       link: 'https://www.google.com/maps',
     },
   },
@@ -1709,7 +1709,7 @@ export const LESSONS = [
               right: 0,
               why: 'Я немного говорю по-русски means “I speak a little Russian.” The others say “I don’t understand” and “speak more slowly.”',
             },
-            { do: 'Say goodbye', see: 'You say «Спасибо за звонок» by habit and she laughs: «Это не звонок, это магазин!» Right: звонок is a call. At a counter say «Всего доброго!» alone.' },
+            { do: 'Say goodbye', see: 'You say «Спасибо за звонок» by habit and she laughs: «Это не звонок, это киоск!» (This is not a call, this is a kiosk!) Right: звонок is a call. At a counter say «Всего доброго!» alone.' },
           ],
           record: 'Write your own service opening and your three “I do not follow” lines.',
           after: 'Honest, polite and organized. You can serve a customer without a perfect accent.',
@@ -1799,14 +1799,14 @@ export const LESSONS = [
       { phrase: { text: 'состав, мука, сахар', say: 'sah-STAHF, moo-KAH, SAH-khar', means: 'ingredients, flour, sugar' } },
       { phrase: { text: 'яйца, молоко, масло', say: 'YAY-tsah, mah-lah-KOH, MAHS-lah', means: 'eggs, milk, butter' } },
       { speak: { text: 'состав: мука, сахар, соль', say: 'sah-STAHF: moo-KAH, SAH-khar, sohl', means: 'ingredients: flour, sugar, salt' } },
-      { say: 'Weights and sizes are short. Г is grams, кг is kilograms and мл is milliliters. The numbers are the digits you know, so these are quick to read.' },
+      { say: 'Weights are short: г is grams, кг kilograms, мл milliliters. The numbers are the digits you know, so these are quick to read.' },
       {
         say: 'Now the dates. This is the trap that costs money. Russia writes the day first, then the month, then the year, with dots between them.',
         board: {
           title: 'Dates and numbers',
           lines: [
-            'Срок годности = shelf life, best before',
-            'до 05.11.2027 = until 5 November 2027',
+            'Срок годности = shelf life (a date or a span)',
+            'Годен до 05.11.2027 = good until 5 Nov 2027',
             'Not May 11! Day, month, year.',
             'Decimals use a comma: 3,2% = three point two',
           ],
@@ -2145,7 +2145,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a reason. A trip, a Russian-speaking friend, a job, or plain curiosity. The reason decides which words earn a place on the card.' },
-      { phrase: { text: 'Я учу русский язык.', say: 'yah oo-CHOO ROO-skee yah-ZIHK', means: 'I am learning Russian.' } },
+      { phrase: { text: 'Я учу русский язык.', say: 'yah oo-CHOO ROO-skee yee-ZIHK', means: 'I am learning Russian.' } },
       { say: 'That sentence is new, and it belongs in your introduction. Учу means “I am learning,” русский is Russian, and язык you know: a language.' },
       {
         say: 'Now choose your twenty. My rule: pick a word only if you will say it, read it or hear it this month. A full card beats a long list.',
@@ -2163,7 +2163,7 @@ export const LESSONS = [
       { phrase: { text: 'Меня зовут Дэн.', say: 'mee-NYAH zah-VOOT dehn', means: 'My name is Dan.' } },
       { phrase: { text: 'Спасибо, пожалуйста, извините', say: 'spah-SEE-bah, pah-ZHAH-loo-stah, eez-vee-NEE-tyeh', means: 'thank you, please, sorry' } },
       { phrase: { text: 'Здравствуйте! Привет! До свидания!', say: 'ZDRAST-vooy-tyeh! pree-VYET! dah svee-DAH-nee-yah', means: 'Hello! Hi! Goodbye!' } },
-      { speak: { text: 'Меня зовут Дэн. Я учу русский язык.', say: 'mee-NYAH zah-VOOT dehn. yah oo-CHOO ROO-skee yah-ZIHK', means: 'My name is Dan. I am learning Russian.' } },
+      { speak: { text: 'Меня зовут Дэн. Я учу русский язык.', say: 'mee-NYAH zah-VOOT dehn. yah oo-CHOO ROO-skee yee-ZIHK', means: 'My name is Dan. I am learning Russian.' } },
       { speak: { text: 'Спасибо, пожалуйста, извините', say: 'spah-SEE-bah, pah-ZHAH-loo-stah, eez-vee-NEE-tyeh', means: 'thank you, please, sorry' } },
       {
         check: {
@@ -2264,9 +2264,9 @@ export const LESSONS = [
       'Schedule four sittings of about thirty minutes and put them on your real calendar.',
     ],
     words: [
-      { term: 'я учу русский язык', means: 'I am learning Russian', say: 'yah oo-CHOO ROO-skee yah-ZIHK' },
+      { term: 'я учу русский язык', means: 'I am learning Russian', say: 'yah oo-CHOO ROO-skee yee-ZIHK' },
       { term: 'учу', means: 'I am learning', say: 'oo-CHOO' },
-      { term: 'русский язык', means: 'the Russian language', say: 'ROO-skee yah-ZIHK' },
+      { term: 'русский язык', means: 'the Russian language', say: 'ROO-skee yee-ZIHK' },
       { term: 'план', means: 'plan', say: 'plahn' },
       { term: 'цель', means: 'goal, aim', say: 'tsehl' },
       { term: 'список', means: 'list', say: 'SPEE-sahk' },
@@ -2359,7 +2359,7 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'Здравствуйте! Меня зовут Дэн.', say: 'ZDRAST-vooy-tyeh! mee-NYAH zah-VOOT dehn', means: 'Hello! My name is Dan.' } },
-      { speak: { text: 'Я учу русский язык. Очень приятно. Спасибо!', say: 'yah oo-CHOO ROO-skee yah-ZIHK. OH-chyen pree-YAHT-nah. spah-SEE-bah', means: 'I am learning Russian. Nice to meet you. Thanks!' } },
+      { speak: { text: 'Я учу русский язык. Очень приятно. Спасибо!', say: 'yah oo-CHOO ROO-skee yee-ZIHK. OH-chyen pree-YAHT-nah. spah-SEE-bah', means: 'I am learning Russian. Nice to meet you. Thanks!' } },
       { say: 'Keep a pile for the words you miss. A missed card goes back in the pile, and a card you know leaves it. The pile gets smaller every day.' },
       { say: 'Learn it by heart with spaced practice: today, tomorrow and in three days. Short, repeated sessions beat one long one, and take only minutes.' },
       {
@@ -2584,7 +2584,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your error log: your three most common mistakes, the type of each, and how you will fix it.',
-          example: '1. Unstressed о not shrunk, so rule drill. 2. Final г said as g, so friend and sad. 3. ё after ж said yo.',
+          example: '1. Unstressed о not shrunk, so rule drill. 2. Final г and д said as g and d, so друг and сад. 3. ё after ж said yo.',
         },
       },
       { pause: 'Вопросы? Any questions about testing, the error log or asking a real person? Ask me — hold V to talk, or type it.' },
@@ -2640,7 +2640,7 @@ export const LESSONS = [
       },
       { say: 'Before you show it, give yourself credit. You planned, built, tested and fixed. Most people never get past step one of a project.' },
       { say: 'Finishing is a skill. Run your test from Lesson 13 one last time. If you pass, you are done. If not, fix one thing and run it again.' },
-      { speak: { text: 'Здравствуйте! Меня зовут Дэн. Я учу русский язык.', say: 'ZDRAST-vooy-tyeh! mee-NYAH zah-VOOT dehn. yah oo-CHOO ROO-skee yah-ZIHK', means: 'Hello! My name is Dan. I am learning Russian.' } },
+      { speak: { text: 'Здравствуйте! Меня зовут Дэн. Я учу русский язык.', say: 'ZDRAST-vooy-tyeh! mee-NYAH zah-VOOT dehn. yah oo-CHOO ROO-skee yee-ZIHK', means: 'Hello! My name is Dan. I am learning Russian.' } },
       { say: 'Make the final recording. Stand up, take a breath, and say your introduction at a calm pace. One clean take is enough.' },
       { phrase: { text: 'Очень приятно. Спасибо!', say: 'OH-chyen pree-YAHT-nah. spah-SEE-bah', means: 'Nice to meet you. Thanks!' } },
       { speak: { text: 'Очень приятно. Спасибо!', say: 'OH-chyen pree-YAHT-nah. spah-SEE-bah', means: 'Nice to meet you. Thanks!' } },
@@ -2770,7 +2770,7 @@ export const LESSONS = [
       { term: 'правильно', means: 'correct', say: 'PRAH-veel-nah' },
       { term: 'медленнее', means: 'more slowly', say: 'MYED-lee-nyeh-yeh' },
       { term: 'учу', means: 'I am learning', say: 'oo-CHOO' },
-      { term: 'русский язык', means: 'the Russian language', say: 'ROO-skee yah-ZIHK' },
+      { term: 'русский язык', means: 'the Russian language', say: 'ROO-skee yee-ZIHK' },
     ],
     homework: {
       deed: 'Finish your guide, show it to someone and write your résumé line',
@@ -2896,9 +2896,9 @@ export const EXAM = [
     why: 'It has a number, a time and a result that you can check yourself. The others are wishes or cannot be measured.',
   },
   {
-    ask: 'Your error log shows that you keep saying final г as g in друг and сад. What is the best fix?',
+    ask: 'Your error log shows that you keep saying the final г of друг as g and the final д of сад as d. What is the best fix?',
     replies: ['Give up on the card', 'Learn each word separately', 'Ignore it, it is only two words', 'Learn the rule: a final voiced letter goes quiet, then drill it'],
     right: 3,
-    why: 'One rule explains many misses: final г says к, д says т. Fix the pattern, drill it and test again.',
+    why: 'One rule explains many misses: a final г says к and a final д says т. Fix the pattern, drill it and test again.',
   },
 ];

@@ -1076,7 +1076,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Arabic or romanization: “the door.”', accept: ['الْبَاب', 'الباب', 'al-bab', 'al bab', 'albab', 'al-baab', 'albaab'], hint: 'al- + bāb' } },
-      { translate: { ask: 'Write in Arabic or romanization: “the street.”', accept: ['الشَّارِع', 'الشارع', 'ash-shari', 'ash-shaari', 'ashshari', 'ash shari', 'ashshaari', 'ash-shariʿ', 'ash-sharia'], hint: 'ال + shāriʿ; the l melts into sh' } },
+      { translate: { ask: 'Write in Arabic or romanization: “the street.”', accept: ['الشَّارِع', 'الشارع', 'ash-shari', 'ash-shaari', 'ashshari', 'ash shari', 'ashshaari', 'ash-shariʿ', 'ashshariʿ', 'ash-shari3', 'ash-shaari3', 'ashshari3'], hint: 'ال + shāriʿ; the l melts into sh' } },
       {
         listen: {
           text: 'السَّيَّارَة',
@@ -1173,7 +1173,7 @@ export const LESSONS = [
           ask: 'طَاوِلَة (table) is feminine. Which says “the table is old”?',
           replies: ['الطَّاوِلَة قَدِيم', 'الطَّاوِلَة قَدِيمَة', 'طَاوِلَة الْقَدِيمَة', 'الطَّاوِلَة هُوَ قَدِيم'],
           right: 1,
-          why: 'Feminine noun with ال, so the adjective takes ة: الطاولة قديمة. The third is a phrase, and the fourth adds a “he is” that is not needed.',
+          why: 'Feminine noun with ال, so the adjective takes ة: الطاولة قديمة. The third puts ال on the adjective instead of the noun, and the fourth adds a “he is” that is not needed.',
         },
       },
       { say: 'Now “this chair is new” and “this is a new chair.” They differ only by ال, and you already know why. Compare them on the board.' },
@@ -1376,7 +1376,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the spice stall. Abu Karim keeps a small family photo by his scales, and he will tell you who is in it if you ask the right way.',
           steps: [
-            { do: 'Ask about the old man', see: 'You say “مَنْ هَذَا؟” Abu Karim beams: “هَذَا جَدِّي.” An old man in a white cap stands by a camel in the photograph.' },
+            { do: 'Ask about the old man', see: 'You say “مَنْ هَذَا؟” (“Who is this?”). Abu Karim beams: “هَذَا جَدِّي.” An old man in a white cap stands by a camel in the photograph.' },
             {
               do: 'Ask about the old woman beside him',
               ask: 'Abu Karim says “هَذِهِ جَدَّتِي.” What does he mean?',
@@ -1398,7 +1398,7 @@ export const LESSONS = [
               right: 1,
               why: 'Abūka is “your father” to a man. Abūki is to a woman, and abī is “my father.”',
             },
-            { do: 'Thank him for the tour', see: 'You say “شُكْرًا.” He answers “عَفْوًا” and wraps a tiny paper cone of cardamom for you, “for the family.” The whole stall seems to smile.' },
+            { do: 'Thank him for the tour', see: 'You say “شُكْرًا.” He answers “عَفْوًا” (“you’re welcome”) and wraps a tiny paper cone of cardamom for you, “for the family.” The whole stall seems to smile.' },
           ],
           record: 'Write four relatives of your own with the “my” form, marking where ة became ت.',
           after: 'Now you can introduce a whole family, and be exact about whose aunt is whose. People notice.',
@@ -1611,7 +1611,7 @@ export const LESSONS = [
           lines: [
             'Hi Abu Karim, here are the eight labels.',
             'I checked each Arabic word in a dictionary.',
-            'I left “organic” off the saffron: can you confirm it?',
+            'I left off claims I could not check: can you confirm them?',
             'Print on plain paper first, then on card.',
           ],
         },
@@ -1637,7 +1637,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a bilingual label sheet for eight items in your kitchen',
-      how: '1. Choose eight foods or drinks at home. 2. Look up each Arabic word in Wiktionary or a dictionary app and write it down. 3. Type the labels on a phone or computer with an Arabic keyboard: Arabic on one line, English on the next. 4. Check that every letter joins, and run the four checks on the board. 5. Print them or write them by hand on card, stick them on the items, and take a photo.',
+      how: '1. Choose eight foods or drinks at home. 2. Look up each Arabic word in Wiktionary or a dictionary app and write it down. 3. Type the labels on a phone or computer with an Arabic keyboard: Arabic on one line, English on the next. 4. Check that every letter joins, and run the four checks on the board. 5. Print them or write them by hand on card, stick them on your own items with removable tape or sticky notes (ask the people you live with first), and take a photo.',
       link: 'https://en.wiktionary.org/wiki/Wiktionary:Main_Page',
     },
   },
@@ -1934,7 +1934,7 @@ export const LESSONS = [
               right: 1,
               why: 'Never give an address or school to someone you have just met online. A kind person will understand.',
             },
-            { do: 'Send your own reply', see: 'You type “شكرا! أخي صغير.” in your keyboard. Yasmin reads it over: no joined letters broken, no personal details. “Send it,” she says. “That is a good first note.”' },
+            { do: 'Send your own reply', see: 'You type “شكرا! أخي صغير.” on your keyboard. Yasmin reads it over: no joined letters broken, no personal details. “Send it,” she says. “That is a good first note.”' },
           ],
           record: 'Write a three-line first message, using what you have learned.',
           after: 'A short note, correctly joined, with safe details only. That is what a good first message looks like.',
@@ -1981,7 +1981,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write and send a short first message in Arabic to a real person',
-      how: '1. Write a message of four lines: a greeting, your name, one line about your family, thanks. Use only words you know. 2. Type it on your phone’s Arabic keyboard and check that every letter joins. 3. Check it against a dictionary or a translator app, and fix any difference. 4. Send it to a real person: your teacher, a classmate or a language-app partner. If you have no one yet, save it in your notes and send it when you do. 5. Do not include any personal details.',
+      how: '1. Write a message of four lines: a greeting, your name, one line about your family, thanks. Use only words you know. 2. Type it on your phone’s Arabic keyboard and check that every letter joins. 3. Check it against a dictionary or a translator app, and fix any difference. 4. Send it to a real person: your teacher, a classmate or a language-app partner. If you have no one yet, save it in your notes and send it when you do. 5. Do not include personal details beyond your first name.',
     },
   },
 
@@ -2134,7 +2134,7 @@ export const LESSONS = [
       { term: 'مَكْتَبَة (maktaba)', means: 'library, bookshop', say: 'mak-TA-ba' },
       { term: 'عَائِلَة (ʿāʾila)', means: 'family', say: 'ʿAA-ʾi-la' },
       { term: 'مُوَظَّف (muwaẓẓaf)', means: 'employee, staff member', say: 'mu-waz-ZAF' },
-      { term: 'مُتَرْجِم (mutarjim)', means: 'translator, interpreter', say: 'mu-TAR-jim' },
+      { term: 'مُتَرْجِم (mutarjim)', means: 'translator', say: 'mu-TAR-jim' },
       { term: 'مُسَاعَدَة (musāʿada)', means: 'help', say: 'mu-SAA-ʿa-da' },
       { term: 'شُكْرًا (shukran)', means: 'thank you', say: 'SHUK-ran' },
     ],
@@ -2182,7 +2182,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dictionaries mark each noun m or f. Hans Wehr’s dictionary is the standard English-Arabic one, and Wiktionary is free. Use one, and tick each word.' },
+      { say: 'Wiktionary is free and marks each noun m or f: use it and tick each word. Hans Wehr’s Arabic-English dictionary is the standard print one, for later.' },
       { speak: { text: 'هَذَا سَرِير', say: 'hādhā sarīr · HAA-dhaa sa-REER', means: 'This is a bed' } },
       { speak: { text: 'هَذَا مِصْبَاح', say: 'hādhā miṣbāḥ · HAA-dhaa mis-BAAH', means: 'This is a lamp' } },
       {
@@ -2407,7 +2407,7 @@ export const LESSONS = [
               right: 0,
               why: 'A straight line keeps the word level. Uneven writing is the quickest way to make a card look wrong.',
             },
-            { do: 'Write your own card', see: 'You write بَاب in pencil, ink the body, then the two dots of the ب, then the long a mark. Yasmin holds it up to the window: “خَطُّكَ جَمِيل.” Your handwriting is beautiful.' },
+            { do: 'Write your own card', see: 'You write بَاب in pencil, ink the body, then the dot under each ب, then the short-vowel marks. Yasmin holds it up to the window: “خَطُّكَ جَمِيل.” Your handwriting is beautiful.' },
           ],
           record: 'Write your first card and note which step felt hardest.',
           after: 'Body, dots, marks: slow at first, then it becomes rhythm. Twelve cards will teach your hand the shapes.',

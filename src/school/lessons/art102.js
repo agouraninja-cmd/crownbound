@@ -1876,7 +1876,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Check the headline’s contrast',
-              see: 'Dark navy on cream is about 12 to 1 on the checker. It passes easily, and it is readable from across the room.',
+              see: 'Dark navy on cream is far above 4.5 to 1 on the checker. It passes easily, and it is readable from across the room.',
             },
             {
               do: 'Check the price tags',
@@ -2407,7 +2407,7 @@ export const LESSONS = [
             'Find the poster’s area first: 18 × 24.',
             '18 × 24 = 432, and the accent is 10 percent of it.',
           ],
-          solution: 'Area: 18 × 24 = 432 square inches. Ten percent of 432 is 43.2 square inches, about a sheet of notebook paper’s worth. The accent should be that small.',
+          solution: 'Area: 18 × 24 = 432 square inches. Ten percent of 432 is 43.2 square inches, about half a sheet of notebook paper. The accent should be that small.',
           after: 'Not much, and that is why it works. Check your own poster against that number.',
         },
       },

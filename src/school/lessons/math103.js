@@ -782,7 +782,7 @@ export const LESSONS = [
       },
       { say: 'Notice the order: sort first, then everything else. Most arithmetic slips in statistics come from skipping the sort.' },
       { say: 'Quick check on the mean: 28.6 is between 22 and 61, so it passes. But does it describe a typical day? That is a different question.' },
-      { say: 'The mean says 28.6 minutes, yet he spent 25 or less on seven of nine days. The median, 25, describes a normal morning.' },
+      { say: 'The mean says 28.6 minutes, yet he spent 25 minutes or less on six of nine days. The median, 25, describes a normal morning.' },
       {
         say: 'Now test the 61 with the fences from lesson 1. It sits far above the rest, but do not guess. Compute.',
         board: {
@@ -1207,7 +1207,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build an interval and a test from a small survey of your own',
-      how: '1. Ask 20 or more people a yes/no question, or record 15 or more of your own measurements. 2. Compute the estimate and its standard error. 3. Build a 95% interval (1.96 for a proportion; a t value from a table or =T.INV.2T(0.05, n-1) for a mean). 4. Write down the conditions and whether they hold. 5. Write two sentences on what the interval does and does not tell you.',
+      how: '1. Ask 30 or more people a yes/no question (so you can hope for at least 10 yes and 10 no answers), or record 15 or more of your own measurements. 2. Compute the estimate and its standard error. 3. Build a 95% interval (1.96 for a proportion; a t value from a table or =T.INV.2T(0.05, n-1) for a mean). 4. Write down the conditions and whether they hold. 5. Write two sentences on what the interval does and does not tell you.',
       link: 'https://www.khanacademy.org/math/statistics-probability',
     },
   },
@@ -1801,7 +1801,7 @@ export const LESSONS = [
             { name: 'States the absolute gap (2 fewer per 100)', uses: '(2|two) fewer|(2|two) (in|per|out of) 100|(2|two) percentage points' },
             { name: 'Says the trial did not settle it', uses: 'not (settle|prove|show)|does not (settle|prove)|no benefit|uncertain|range' },
             { name: 'Sends readers to a doctor or pharmacist', uses: 'doctor|pharmacist|clinician' },
-            { name: 'No overclaiming words', lacks: 'cure|proves|proven|miracle|breakthrough|works for everyone' },
+            { name: 'No overclaiming words', lacks: '\\bcures?\\b|proves that|is proven|miracle|breakthrough|works for everyone' },
           ],
           hints: [
             'Say it in counts: 6 in 100 on the drug and 8 in 100 on the placebo is about 2 fewer people per 100.',
@@ -2425,13 +2425,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check the first rival directly: list the weekday of every W and S day. If five of seven W days are Fridays, shuffling gave you a bad hand.' },
+      { say: 'Check the first rival directly: list the weekday of every day. If all W days are weekdays and most S days are weekends, the shuffle dealt a bad hand.' },
       {
         check: {
-          ask: 'Your W days were mostly Thursdays and Fridays, and your S days mostly Mondays. What should you conclude?',
+          ask: 'By the luck of the shuffle, all seven W days fell on weekdays and four of your seven S days fell on a weekend. What should you conclude?',
           replies: ['Walking caused the gain', 'Walking did nothing', 'The weekday may explain the gap, so the result is weaker than it looks', 'The p-value is zero'],
           right: 2,
-          why: 'Chance can put one weekday mostly in one group. When that happens the weekday is tangled up with the walk, and the honest reading is weaker. Report it.',
+          why: 'Chance can put weekdays mostly in one group and weekends in the other. When that happens the weekday is tangled up with the walk, and the honest reading is weaker. Report it.',
         },
       },
       {

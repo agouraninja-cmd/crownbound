@@ -1149,7 +1149,7 @@ export const LESSONS = [
       { phrase: { text: 'مَطْعَم', say: 'maṭʿam · MAT-am (heavy ṭ, then squeezed throat)', means: 'restaurant' } },
       { speak: { text: 'سُوق', say: 'sūq · SOOQ', means: 'market' } },
       { say: 'Do not read left to right out of habit. If a word comes out backward, like “bat-ak,” start again from the right edge.' },
-      { say: 'Loanwords are the easy ones. Long vowels show their sounds, so بنك reads itself, and تلفزيون, television, almost does too.' },
+      { say: 'Loanwords are the easy ones. You already know the word, so بنك reads itself from three letters, and تلفزيون, television, almost does too.' },
       {
         lab: {
           title: 'Reading the cards at the reed pen desk',
@@ -1261,7 +1261,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Before we speak it, four small words that make you polite in any shop: yes, no, please, and sorry. Please and sorry change for a man and a woman.' },
+      { say: 'Four small words make you polite in any shop: yes, no, please and sorry. Please follows the person you speak to; sorry follows the speaker.' },
       {
         say: 'نَعَم is yes, and لَا is no. For please, say مِنْ فَضْلِكَ to a man and مِنْ فَضْلِكِ to a woman. Sorry is آسِف for a man and آسِفَة for a woman.',
         board: {
@@ -1270,7 +1270,7 @@ export const LESSONS = [
             'نَعَم   naʿam — yes        لَا   lā — no',
             'مِنْ فَضْلِكَ / فَضْلِكِ   min faḍlika / faḍliki — please',
             'آسِف / آسِفَة   āsif / āsifa — sorry (man / woman)',
-            'تَفَضَّلْ   tafaḍḍal — please, here you are',
+            'تَفَضَّلْ   tafaḍḍal — please, here you are (to a man)',
           ],
         },
       },
@@ -1306,13 +1306,13 @@ export const LESSONS = [
           steps: [
             { do: 'Greet him, and answer his greeting', see: 'You say السَّلَامُ عَلَيْكُمْ and he replies وَعَلَيْكُمُ السَّلَامُ. He studies you: a new customer.' },
             {
-              do: 'He asks: مَا اسْمُكَ؟',
+              do: 'He asks: مَا اسْمُكِ؟',
               ask: 'Your name is Lena. What do you say?',
               replies: ['اِسْمِي لِينَا، وَأَنْتَ؟', 'مَا اسْمُكِ لِينَا؟', 'أَنَا آسِفَة، لِينَا'],
               right: 0,
               why: 'Ismī Līnā says your name, and wa-anta hands the question back. The second is a question and the third says “I am sorry.”',
             },
-            { do: 'Ask for the saffron politely', see: 'You say “زَعْفَرَان، مِنْ فَضْلِكَ.” He folds a twist of paper and hands it to you: “تَفَضَّلْ!” Please, here you are.' },
+            { do: 'Ask for the saffron politely', see: 'You say “زَعْفَرَان، مِنْ فَضْلِكَ.” He folds a twist of paper and hands it to you: “تَفَضَّلِي!” That is tafaḍḍalī, the woman’s form of “please, here you are.”' },
             {
               do: 'Say thanks, then decline a second jar',
               ask: 'He offers more. You want no more. What do you say?',
@@ -1354,7 +1354,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You hand a woman a cup and say “please, here you are.” Which sentence is right?',
+          ask: 'You ask a woman for something and want to say “please.” Which sentence is right?',
           replies: ['مِنْ فَضْلِكِ', 'مِنْ فَضْلِكَ', 'آسِفَة', 'لَا، شُكْرًا'],
           right: 0,
           why: 'Please to a woman ends in -ki: min faḍliki. The -ka version is for a man, āsifa is sorry, and lā shukran is no thanks.',
@@ -1362,10 +1362,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which mistake in a recording would a native speaker most likely notice first?',
-          replies: ['Using -ka with a woman', 'Using a loud voice', 'Saying hello twice', 'Speaking slowly'],
+          ask: 'On your recording you said مِنْ فَضْلِكَ to a woman. What would you fix?',
+          replies: ['The ending: it should be -ki', 'The first word', 'Nothing: -ka is for everyone', 'The speed'],
           right: 0,
-          why: 'The man and woman endings are a core of polite speech, so a wrong -ka or -ki stands out. Slow speech is fine for a learner.',
+          why: 'Please to a woman ends in -ki: min faḍliki. A learner’s slip is forgiven, but the ending is easy to fix. Slow speech is fine.',
         },
       },
       { pause: PAUSE },
@@ -1379,7 +1379,7 @@ export const LESSONS = [
     ],
     recap: [
       'A conversation keeps passing back: a greeting returns a greeting, a name returns “and you?” (وأنت؟).',
-      'Yes is نعم, no is لا; please and sorry end for the person: -ka or -ki, āsif or āsifa.',
+      'Yes is نعم, no is لا; please ends for the person you speak to (-ka or -ki), sorry for the one speaking (āsif or āsifa).',
       'Record yourself and tick a list: the reply, the endings, long vowels, throat sounds, a polite close.',
       'Review at growing gaps: tomorrow, two days later, four, then a week.',
     ],
@@ -1390,7 +1390,7 @@ export const LESSONS = [
       { term: 'مِنْ فَضْلِكِ (min faḍliki)', means: 'please (to a woman)', say: 'min FAD-li-kee' },
       { term: 'آسِف (āsif)', means: 'sorry (a man says)', say: 'AA-sif' },
       { term: 'آسِفَة (āsifa)', means: 'sorry (a woman says)', say: 'AA-si-fa' },
-      { term: 'تَفَضَّلْ (tafaḍḍal)', means: 'please, here you are', say: 'ta-FAD-dal' },
+      { term: 'تَفَضَّلْ (tafaḍḍal)', means: 'please, here you are (to a man)', say: 'ta-FAD-dal' },
       { term: 'وَأَنْتَ؟ (wa-anta)', means: 'and you? (to a man)', say: 'wa-AN-ta' },
     ],
     homework: {
@@ -1746,7 +1746,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a mini roster of eight names in a spreadsheet',
-      how: '1. In Excel or Google Sheets, make four columns: name as spelled, Arabic script, how to say it, notes.\n2. Fill eight rows from names you know or have seen: classmates, public figures, authors or characters.\n3. For each, write the Arabic script and your best plain-letters sound. Mark any you are unsure of.\n4. If you can, ask someone with an Arabic name how they spell it and say it, and update that row.\n5. Check that the Arabic column shows right to left, and save the sheet.',
+      how: '1. In Excel or Google Sheets, make four columns: name as spelled, Arabic script, how to say it, notes.\n2. Fill eight rows from names you know or have seen: public figures, authors, characters, or people who say you may use their name.\n3. For each, write the Arabic script and your best plain-letters sound. Mark any you are unsure of.\n4. If you can, ask someone with an Arabic name how they spell it and say it, and update that row.\n5. Check that the Arabic column shows right to left, and save the sheet on your own device. Do not share a list of real people’s names without their say-so.',
     },
   },
 
@@ -2095,7 +2095,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Photograph eight Arabic labels and build a mini inventory',
-      how: '1. Visit a grocery that carries Middle Eastern foods, or open an online grocer’s product pages, and photograph or screenshot eight labels with Arabic names.\n2. In Excel or Google Sheets, make columns: Arabic label, sounds like, English name, flag.\n3. Fill each row. Use the words from this lesson where you can.\n4. Put a flag on anything you could not read, and write what you would do about it.\n5. Write a three-line handoff note to an imaginary manager. Save the sheet and the note.',
+      how: '1. Visit a grocery that carries Middle Eastern foods (ask a staff member before you take photos), or open an online grocer’s product pages, and photograph or screenshot eight labels with Arabic names.\n2. In Excel or Google Sheets, make columns: Arabic label, sounds like, English name, flag.\n3. Fill each row. Use the words from this lesson where you can.\n4. Put a flag on anything you could not read, and write what you would do about it.\n5. Write a three-line handoff note to an imaginary manager. Save the sheet and the note.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 13
@@ -2304,7 +2304,7 @@ export const LESSONS = [
       },
       { say: 'Size matters. Make the Arabic at least twice the English size: a visitor reads from a step away. Calligraphers size every letter from the alif.' },
       { say: 'Use a font with Arabic letters. Arial and Times New Roman have them on most computers, and Google Docs lists Arabic fonts. Test one line first.' },
-      { say: 'Set the Arabic right to left. Word and Google Docs can set a paragraph’s direction; the button is easy to find once an Arabic keyboard is added.' },
+      { say: 'Set the Arabic right to left. Word and Google Docs can set paragraph direction: find the right-to-left button, or search help for “right-to-left.”' },
       { phrase: { text: 'أَهْلًا وَسَهْلًا', say: 'ahlan wa-sahlan · AH-lan wa SAH-lan', means: 'Welcome!' } },
       { phrase: { text: 'عَفْوًا', say: 'ʿafwan · AF-wan', means: 'You’re welcome' } },
       { phrase: { text: 'مِنْ فَضْلِكَ', say: 'min faḍlika · min FAD-li-ka', means: 'Please (to a man)' } },

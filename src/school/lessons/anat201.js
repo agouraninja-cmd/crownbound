@@ -919,7 +919,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Make a one-page burn depth cheat sheet and test it on three examples",
-      how: "1. On one page, write three headings: superficial, partial thickness, full thickness. 2. Under each, list how the burn looks, how it feels, and which skin layer is hurt. 3. Find three burn pictures in a free medical reference such as MedlinePlus, cover the captions, and write your guess for each. 4. Uncover the captions, mark each guess right or wrong, and note which clue you missed. Keep the sheet. 20 minutes.",
+      how: "1. On one page, write three headings: superficial, partial thickness, full thickness. 2. Under each, list how the burn looks, how it feels, and which skin layer is hurt. 3. Find three burn pictures in a free reliable reference such as your textbook or a hospital's patient-education page, cover the captions, and write your guess for each. 4. Uncover the captions, mark each guess right or wrong, and note which clue you missed. Keep the sheet. 20 minutes.",
       link: "https://medlineplus.gov/burns.html",
     },
   },
@@ -1287,7 +1287,7 @@ export const LESSONS = [
     homework: {
       deed: "Draw three reflex arcs and mark where a break would cause each loss",
       how: "1. On paper, draw the arc for pulling a hand from a hot pan, the knee jerk and the pupil's response to light. 2. Label receptor, sensory nerve, integration center, motor nerve and effector in each. 3. Next to each arc, write what you would see if the sensory nerve were cut, and what you would see if the motor nerve were cut. 4. Check against a free textbook figure and fix any slip. 25 minutes.",
-      link: "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-reflex-arc",
+      link: "https://openstax.org/details/books/anatomy-and-physiology-2e",
     },
   },
 
@@ -1725,6 +1725,7 @@ export const LESSONS = [
           why: "The tibia is the shin bone. Proximal means nearer the trunk, which is the knee end.",
         },
       },
+      { say: "Scope: the therapist or a licensed assistant takes chart measurements. An aide sets up and records. We practice so you can spot a wrong number." },
       { say: "Active ROM is what she does alone. Passive is what the therapist moves her through. A big gap points to weak muscles, not a stiff joint." },
       { say: "Safety first. An aide works under the therapist's plan: never push past pain, never change an exercise alone, and report pain at once." },
       { say: "Her plan includes a home exercise program: a handout of exercises with pictures. The aide may go over it with her exactly as it is written." },
@@ -1734,7 +1735,7 @@ export const LESSONS = [
         lab: {
           title: "Measuring a joint on the skeleton",
           at: 1,
-          intro: "Walk to the skeleton. Odalys has a goniometer. We will measure the elbow and talk through what Ms. Okoye's visit would look like.",
+          intro: "Walk to the skeleton. Odalys has a goniometer. We will measure the elbow as a therapist would and plan Ms. Okoye's visit.",
           steps: [
             {
               do: "Place the goniometer on the elbow",
@@ -1805,7 +1806,7 @@ export const LESSONS = [
         code: {
           title: "Write today's note",
           kind: "write",
-          prompt: "Write a short clinic note for Ms. Okoye's visit: the joint and side, an active measurement in degrees, and her pain on a 0 to 10 scale.",
+          prompt: "Write a short clinic note for Ms. Okoye's visit, recording the therapist's readings: the joint and side, an active measurement in degrees, and her pain on a 0 to 10 scale.",
           starter: "Date: ",
           tests: [
             { name: "Between 25 and 100 words", words: [25, 100] },
@@ -1818,7 +1819,7 @@ export const LESSONS = [
             "Name the joint and side first: right wrist.",
             "Then give the movement, active or passive, with a number in degrees, and end with her pain.",
           ],
-          solution: "Date: Tuesday, 2:15 PM. Measured by the aide with a goniometer.\nRight wrist extension, active: 15 degrees. Passive: 25 degrees. Left wrist extension for comparison: 70 degrees.\nMs. Okoye reports pain of 3 out of 10 at the end of the motion. No swelling seen. Report given to the therapist.",
+          solution: "Date: Tuesday, 2:15 PM. Measured by the therapist with a goniometer; recorded by the aide.\nRight wrist extension, active: 15 degrees. Passive: 25 degrees. Left wrist extension for comparison: 70 degrees.\nMs. Okoye reports pain of 3 out of 10 at the end of the motion. No swelling seen. Report given to the therapist.",
           review: "The professor looks for the joint and side, active or passive stated, a number with its unit, her own pain report, and no guesses.",
           after: "A note like that is checkable. It says what happened and nothing more.",
         },
@@ -1857,7 +1858,7 @@ export const LESSONS = [
         },
       },
       { pause: "Any questions so far? Ask me anything — hold V to talk, or type it." },
-      { say: "Aides are the eyes of the therapy team. You measure carefully, write plainly, and speak up fast." },
+      { say: "Aides are the eyes of the therapy team. You set up carefully, record plainly, and speak up fast." },
     ],
     recap: [
       "An X-ray report uses directional words and bone names you already know: transverse, distal, radius.",
@@ -2118,7 +2119,7 @@ export const LESSONS = [
           title: "Common targets for adults (U.S.)",
           lines: [
             "Before meals: about 80 to 130 mg/dL for many adults",
-            "One to two hours after a meal: under 180 mg/dL",
+            "One to two hours after a meal starts: under 180 mg/dL",
             "Low blood sugar: under 70 mg/dL",
             "Targets are personal; his care team sets his",
           ],

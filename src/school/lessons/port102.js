@@ -1640,7 +1640,7 @@ export const LESSONS = [
         say: 'Practice tip: keep a card with one verb of each family. When a new verb appears, ask which card it belongs on, and copy that pattern.',
       },
       {
-        say: 'Do not translate word by word from English. Português does not need I do or you do, so do you work? is just Você trabalha?',
+        say: 'Do not translate word by word from English. Portuguese does not need I do or you do, so do you work? is just Você trabalha?',
       },
       {
         say: 'One last check. After you write a verb, cover the ending and ask who is doing it. If you cannot tell from the ending alone, the ending is wrong.',
@@ -2058,7 +2058,7 @@ export const LESSONS = [
         say: 'Write the allergy on the comanda in clear capitals: SEM AMENDOIM. Then say it to the cook too. Two ways, so it is never lost.',
       },
       {
-        say: 'Read the menu fast: suco, vitamina, pão de queijo, coxinha, paçoca. A vitamina is fruit blended with milk, a suco is not. That matters for milk.',
+        say: 'Menu words: suco, vitamina, coxinha. A vitamina is usually fruit blended with milk; a suco usually is not. That matters for milk, so ask.',
       },
       {
         say: 'Learn the allergy words as a small set, not one by one: amendoim, leite, ovo, camarão, castanhas, glúten. Say them aloud until none makes you stop.',
@@ -2309,7 +2309,7 @@ export const LESSONS = [
         say: 'Your manager gave you the meeting. If the day, hour or guests are unclear, ask before you write. A wrong confirmation costs more than a question.',
       },
       {
-        say: 'Always say the time zone. Brazil keeps one clock for São Paulo, Brasília time, horário de Brasília. Since 2019 Brazil has had no daylight saving time.',
+        say: 'Always say the time zone. São Paulo, Rio and Brasília share one clock, horário de Brasília. Brazil has had no daylight saving time since 2019.',
       },
       {
         say: 'Brasília time is three hours behind UTC all year. New York is five hours behind UTC in winter, so in January it is two hours behind Brasília.',
@@ -3032,7 +3032,7 @@ export const LESSONS = [
         say: 'Count your sentences. Twelve is the target. If you have fifteen, cut. If you have eight, add one idea to each part.',
       },
       {
-        say: 'Use only words you are sure of. A simple sentence said well beats a fancy one said wrong. Look up new words in a dictionary such as Priberam.',
+        say: 'Use only words you are sure of. A simple sentence said well beats a fancy one said wrong. Check new words in a dictionary like Michaelis Online.',
       },
       {
         phrase: {
@@ -3506,7 +3506,7 @@ export const LESSONS = [
             { name: 'Mentions Portuguese', uses: 'Portuguese', flags: 'i' },
             { name: 'Names the level (beginner or A1)', uses: 'beginner|A1', flags: 'i' },
             { name: 'Mentions the project (recorded or introduction)', uses: 'record|introduc', flags: 'i' },
-            { name: 'Does not claim fluency', lacks: 'fluent|advanced', flags: 'i' },
+            { name: 'Does not claim fluency', lacks: '(?<!not )(?<!n\\u2019t )fluent|advanced', flags: 'i' },
             { name: 'Two to four sentences', sentences: [2, 4] },
             { name: 'About 25 to 80 words', words: [25, 80] },
           ],

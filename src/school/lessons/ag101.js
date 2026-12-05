@@ -898,7 +898,7 @@ export const LESSONS = [
         board: {
           title: 'Chain the units',
           lines: [
-            '55 bu/acre × 30 acres = 1,650 bu',
+            'Soybeans: 55 bu/acre × 30 acres = 1,650 bu',
             '1,650 bu × 60 lb = 99,000 lb',
             '1,650 bu × $11 = $18,150',
             'The units cancel as you go',
@@ -943,7 +943,7 @@ export const LESSONS = [
       { term: 'acre', means: 'a measure of land, 43,560 square feet' },
       { term: 'yield', means: 'how much a crop produces, usually bushels per acre' },
       { term: 'scale ticket', means: 'the weight slip an elevator gives for a delivered load' },
-      { term: 'test weight', means: 'the standard pounds per bushel for a grain' },
+      { term: 'bushel weight', means: 'the standard number of pounds in a bushel of a grain' },
     ],
     homework: {
       deed: 'Measure a real area and turn it into acres and a food estimate',
@@ -1095,7 +1095,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a one-page season card for a crop in your own area',
-      how: '1. Look up your area’s USDA hardiness zone and your average last spring and first fall frost dates. 2. Pick one crop and find its days to maturity on a seed company page. 3. Count the days from a planting date and check the cushion before first frost. 4. Look at this week’s U.S. Drought Monitor map for your state and write one line about it. 5. Put it all on one page.',
+      how: '1. Look up your area’s USDA hardiness zone, and find your average last spring and first fall frost dates from your state extension service or the National Weather Service. 2. Pick one crop and find its days to maturity on a seed company page. 3. Count the days from a planting date and check the cushion before first frost. 4. Look at this week’s U.S. Drought Monitor map for your state and write one line about it. 5. Put it all on one page.',
       link: 'https://planthardiness.ars.usda.gov/',
     },
   },
@@ -1301,7 +1301,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Farm work is one of the more dangerous kinds of work in the country. Almost every injury comes down to a rushed person, a machine or an animal.' },
+      { say: 'Farm work is one of the more dangerous kinds of work in the country. Many injuries come from a rushed person, a machine or an animal.' },
       {
         say: 'There are four big hazards. Learn one rule for each and you are ahead of most newcomers.',
         board: {
@@ -1424,7 +1424,7 @@ export const LESSONS = [
             { name: 'Four to eight sentences', sentences: [4, 8] },
             { name: 'Between 45 and 140 words', words: [45, 140] },
             { name: 'Gives at least one time or number', uses: '\\d' },
-            { name: 'Names something to watch or fix', uses: '\\b(loose|broken|low|late|sick|off|slow|needs|watch|check|problem|out|tag|latch|calf|cow)\\b' },
+            { name: 'Names something to watch or fix', uses: '\\b(loose|broken|low|late|sick|off|slow|needs|watch|check|problem|tag|latch)\\b' },
             { name: 'Says who was told or signed', uses: '\\b(told|called|let|signed|texted|left a note|reported|\\- ?[A-Z][a-z]+)\\b' },
           ],
           hints: [
@@ -1512,7 +1512,7 @@ export const LESSONS = [
           why: 'Many causes look the same, and a spray for the wrong one wastes money and can harm the plant. Questions and a photo come first.',
         },
       },
-      { say: 'One of the best answers is a soil test. For a few dollars, a university lab tells you the soil’s pH and its supply of main nutrients.' },
+      { say: 'One of the best answers is a soil test. For a modest fee, a university lab tells you the soil’s pH and its supply of main nutrients.' },
       {
         say: 'A soil test report comes with the lab’s own advice on how much nutrient to add. The agent helps read it. The agent does not replace it.',
         board: {
@@ -1592,7 +1592,7 @@ export const LESSONS = [
           tests: [
             { name: 'Five to nine sentences', sentences: [5, 9] },
             { name: 'Between 60 and 170 words', words: [60, 170] },
-            { name: 'Greets her', uses: '\\b(hi|hello|dear|thank)\\b', flags: 'i' },
+            { name: 'Greets her', uses: '\\b(hi|hello|dear|thank\\w*)\\b', flags: 'i' },
             { name: 'Asks at least one question', uses: '\\?' },
             { name: 'Suggests a soil test', uses: 'soil test', flags: 'i' },
             { name: 'Does not promise a cure', lacks: '\\b(guarantee|definitely|for sure|will fix)\\b', flags: 'i' },
@@ -1630,7 +1630,6 @@ export const LESSONS = [
     homework: {
       deed: 'Find your county extension office and ask it one real plant question',
       how: '1. Search the web for your county or state extension office. 2. Find its "Ask an expert" page or a phone number. 3. Choose a real question about a plant, lawn or garden near you. 4. Write the question with the details an agent would ask for, and take a photo. 5. Send it, or save it as a draft, and keep the answer or a note of the page you used.',
-      link: 'https://www.nifa.usda.gov/land-grant-colleges-and-universities-partner-website-directory',
     },
   },
 
@@ -1683,7 +1682,7 @@ export const LESSONS = [
             'Net worth = assets − liabilities.',
             '205,000 − 150,000 = ?',
           ],
-          solution: 'Net worth = $205,000 − $150,000 = $55,000. His assets grew, but his debts grew faster, so his net worth fell by $10,000.',
+          solution: 'Net worth = $205,000 − $150,000 = $55,000. That is $10,000 less than last year, so his net worth fell.',
           after: 'Bigger is not always better. A lender watches whether net worth is rising or falling.',
         },
       },
@@ -1949,7 +1948,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check your fridge temperature and trace one packaged food in your kitchen',
-      how: '1. Put a fridge thermometer in the middle of your fridge for an hour and write down the temperature (it should be 40°F or colder). 2. Pick one packaged food and copy its lot or date code, the company and the use-by date. 3. Check the current recalls page to see whether it appears. 4. Write a five-line trace sheet: product, code, source, where you bought it, what you found.',
+      how: '1. Put an appliance thermometer in a glass of water on the middle shelf for several hours or overnight, then write down the temperature (it should be 40°F or colder). 2. Pick one packaged food and copy its lot or date code, the company and the use-by date. 3. Check the current recalls page to see whether it appears. 4. Write a five-line trace sheet: product, code, source, where you bought it, what you found.',
       link: 'https://www.foodsafety.gov/recalls-and-outbreaks',
     },
   },
@@ -2245,7 +2244,7 @@ export const LESSONS = [
           lines: [
             'Tall, thin and pale: not enough light',
             'Falling over at the base: mix too wet',
-            'White fuzz, musty smell: wet and still air',
+            'Fuzz with a musty smell: wet, still air (mold)',
             'Slow and yellow: cold, or short of light',
           ],
         },
@@ -2264,7 +2263,7 @@ export const LESSONS = [
           ask: 'Your tray is damp, smells musty and has white fuzz. What should you change?',
           replies: ['Water it twice as often', 'Cover it to keep the damp in', 'Water less and add airflow, then log the change'],
           right: 2,
-          why: 'Wet mix with still air grows mold. Water less, give it air, and write down the change so you can see whether it worked.',
+          why: 'A musty smell with fuzz means mold (smell-free fuzz on roots can be harmless root hairs). Water less, add air, and log the change.',
         },
       },
       {

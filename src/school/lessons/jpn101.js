@@ -1223,7 +1223,7 @@ export const LESSONS = [
       { say: 'Practice tip: say a sentence with は, then swap in も, then の. Changing one small word at a time is how a pattern sticks in your head.' },
       { say: 'Notice how short these sentences are. You can say a lot with a topic, a noun and です. Do not hurry to make them longer.' },
       { say: 'Japanese speakers often drop words that are obvious. If everyone knows you are talking about yourself, you can leave out わたしは.' },
-      { say: 'So わたしも がくせい です can shrink to がくせい です. Start with the full sentence, and let the short one come when you feel at home.' },
+      { say: 'So わたしは がくせい です can shrink to がくせい です. Keep も when you mean “too”: nothing else carries it. Start with the full sentence first.' },
       { say: 'Next time: what to do when you do not understand. That is the skill that will keep you talking.' },
     ],
     recap: [
@@ -1278,7 +1278,7 @@ export const LESSONS = [
       { phrase: { text: 'もういちど おねがいします', say: 'mō ichido onegaishimasu · moh ee-chee-doh oh-neh-guy-shee-mahss', means: 'One more time, please' } },
       { speak: { text: 'もういちど おねがいします', say: 'mō ichido onegaishimasu · moh ee-chee-doh oh-neh-guy-shee-mahss', means: 'One more time, please' } },
       { phrase: { text: 'ゆっくり おねがいします', say: 'yukkuri onegaishimasu · yook-koo-ree oh-neh-guy-shee-mahss', means: 'Slowly, please' } },
-      { say: 'Slow is kind to both of you. Native speakers usually speed up when they see confusion, so ask early, before you are lost.' },
+      { say: 'Slow is kind to both of you. If you only nod, the speaker will keep going and you will be further behind, so ask early, before you are lost.' },
       {
         say: 'Next: say clearly whether you have understood. Japanese has a pair that sounds almost the same, so listen to the ending.',
         board: {
@@ -1292,7 +1292,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'わかりません', say: 'wakarimasen · wah-kah-ree-mah-sen', means: 'I don’t understand' } },
-      { say: 'The ending -masen means “not”. So wakarimashita is yes, wakarimasen is no. Both end in a long, polite sound, so do not mix them up.' },
+      { say: 'The ending -masen means “not”. So wakarimashita is yes, wakarimasen is no. They look alike on the page, so check the ending before you answer.' },
       { speak: { text: 'わかりました', say: 'wakarimashita · wah-kah-ree-mah-shtah', means: 'I understand; got it' } },
       {
         check: {
@@ -1463,7 +1463,7 @@ export const LESSONS = [
       { phrase: { text: 'ごちゅうもんは おきまりですか', say: 'go-chūmon wa okimari desu ka · go-choo-mon wah oh-kee-mah-ree dess kah', means: 'Have you decided on your order?' } },
       { say: 'Hear the ご and お? ごちゅうもん is “your order” and おきまり is “decided”. These polite prefixes go on the guest’s things, not on yours.' },
       {
-        say: 'You have already met a few of these prefixes: おちゃ, おなまえ. At work they are everywhere, so learn to notice whose thing it is.',
+        say: 'You have already met this お in おちゃ and in おねがいします. At work they are everywhere, so learn to notice whose thing it is.',
         board: {
           title: 'Polite prefixes: the guest’s things',
           lines: [
@@ -1666,7 +1666,7 @@ export const LESSONS = [
       },
       { say: 'This is keigo, respectful language, which JPN 302 teaches properly. Today you learn a few set phrases whole, and that is enough for a first meeting.' },
       { phrase: { text: 'どうぞ よろしく おねがい いたします', say: 'dōzo yoroshiku onegai itashimasu · doh-zoh yoh-rohsh-koo oh-neh-guy ee-tah-shee-mahss', means: 'Pleased to work with you (formal)' } },
-      { phrase: { text: 'おせわに なります', say: 'osewa ni narimasu · oh-seh-wah nee nah-ree-mahss', means: 'I will be in your care (said when you will work together)' } },
+      { phrase: { text: 'おせわに なります', say: 'osewa ni narimasu · oh-seh-wah nee nah-ree-mahss', means: 'Thank you for your help; I’ll be in your care (a standard business greeting)' } },
       {
         check: {
           ask: 'You have a card in your hands. What is the best thing to do with it in the meeting?',
@@ -1681,7 +1681,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. I will play the visitor from Tokyo, and you will do everything in order.',
           steps: [
-            { do: 'Stand and bow slightly', see: 'You stand when a visitor arrives. A bow of about fifteen degrees is plenty. I bow slightly deeper. Rank is read in small things.' },
+            { do: 'Stand and bow slightly', see: 'You stand when a visitor arrives. A light bow, fifteen to thirty degrees, is plenty. I bow slightly deeper. Rank is read in small things.' },
             {
               do: 'Offer your card',
               ask: 'Which way does the name face?',
@@ -1921,7 +1921,7 @@ export const LESSONS = [
     recap: [
       'A short message has four parts: name with さま, the opening, your point, and the closing.',
       'おせわに なって おります opens most business emails; よろしく おねがい いたします closes them.',
-      'Type romaji on a Japanese keyboard: arigatou gives ありがとう, kk gives っ, and nn gives ん.',
+      'Type romaji on a Japanese keyboard: arigatou gives ありがとう, a doubled consonant like tt gives っ, and nn gives ん.',
       'For anything important, a person checks a machine translation. Use もうしわけ ありません for a serious apology.',
     ],
     words: [
@@ -2002,7 +2002,7 @@ export const LESSONS = [
             'はい、いただきます。 — Yes, I’ll have some.',
             'いいえ、けっこうです。 — No, thank you.',
             'けっこうです alone can be unclear: add いいえ or はい',
-            'A guest may decline once to be polite; offer once more',
+            'A guest may decline once out of modesty; one more offer is fine',
           ],
         },
       },
@@ -2091,7 +2091,7 @@ export const LESSONS = [
       'A host welcomes with ようこそ, seats with どうぞ おかけください, and offers with ...は いかがですか.',
       'A guest accepts with はい、いただきます and declines with いいえ、けっこうです, with a gesture to be clear.',
       'けっこうです alone can be ambiguous. Add はい or いいえ, and ask about food and allergies ahead of time.',
-      'A welcome speech has four lines: everyone, welcome, your name, and please take your time.',
+      'A welcome speech has four lines: welcome everyone, your name, よろしく おねがいします, and ごゆっくり.',
     ],
     words: [
       { term: 'ようこそ (yōkoso)', means: 'welcome', say: 'yoh-koh-soh' },
@@ -2153,7 +2153,7 @@ export const LESSONS = [
       {
         say: 'Here are some good candidates. All are written in hiragana in everyday use, and between them they cover almost every skill from this class.',
         board: {
-          title: 'Twenty candidates',
+          title: 'Candidates for your 20',
           lines: [
             'つくえ いす まど とけい ほん かばん くつ かさ かぎ',
             'でんわ かがみ まくら ふとん さら なべ たな かべ ゆか',

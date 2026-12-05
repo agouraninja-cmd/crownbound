@@ -881,7 +881,7 @@ export const LESSONS = [
               ask: 'Why does the foam rise more slowly as time goes on?',
               replies: ['The yeast is used up in the first minute', 'The peroxide is used up, so the rate falls with its concentration', 'The room is too cold for the reaction'],
               right: 1,
-              why: 'Yeast is a catalyst, so it is not used up. What falls is the peroxide. For a first-order reaction the rate shrinks in step with the concentration.',
+              why: 'Yeast is a catalyst, so it is not used up. What falls is the peroxide. The rate of a reaction falls as its reactant is used up, and a first-order one does so in step with the concentration.',
             },
             {
               do: 'Name what the yeast changed',
@@ -892,7 +892,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: how do you know the yeast sped up the reaction without being used up?',
-          after: 'That falling rate is the first-order pattern. Now we put a clock and a log on it.',
+          after: 'A rate that falls with the reactant is the heart of first-order kinetics. Now we put a clock and a log on it.',
         },
       },
       {
@@ -2050,7 +2050,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure three batteries with a multimeter and log them',
-      how: '1) Borrow or buy a basic multimeter. Set it to DC volts. 2) Take three AA or AAA batteries you own: a new alkaline, an old alkaline and, if you have one, a rechargeable. Touch the red probe to the plus end and the black to the minus end, and write each voltage. Measure only; never join the ends together or open a battery. 3) In a table, write the voltages and compare them with the 1.5 V on the alkaline label. 4) Write two sentences on what your numbers say about each battery. Keep the table.',
+      how: '1) Borrow or buy a basic multimeter. Set it to DC volts. 2) Take three AA or AAA batteries you own: a new alkaline, an old alkaline and, if you have one, a rechargeable. Touch the red probe to the plus end and the black to the minus end, and write each voltage. Measure only; never join the ends together or open a battery. 3) In a table, write the voltages and compare them with the 1.5 V on the alkaline label (a rechargeable one is rated about 1.2 V, so it should read lower). 4) Write two sentences on what your numbers say about each battery. Keep the table.',
       link: 'https://phet.colorado.edu/en/simulations/battery-voltage',
     },
   },
@@ -2181,7 +2181,7 @@ export const LESSONS = [
             'Theoretical = 4.00 × 17.03 = 68.1 g. Percent yield = 54.5 ÷ 68.1 × 100.',
           ],
           solution: '56.0 g ÷ 28.0 g/mol = 2.00 mol N₂, which can make 4.00 mol NH₃ = 4.00 × 17.03 = 68.1 g. Percent yield = 54.5 ÷ 68.1 × 100 = 80%.',
-          after: '80% is a sensible plant number, since some stays unreacted or is lost in handling.',
+          after: '80% is a sensible number for a bench batch, since some stays unreacted or is lost in handling. A plant that recycles its gas does far better overall.',
         },
       },
       {
@@ -2409,7 +2409,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page plan for your fizz study',
-      how: '1) Get what you need: a tube of effervescent tablets (a vitamin C or tablets from a pharmacy, one brand only), a thermometer (kitchen or aquarium), a phone stopwatch, four identical cups, a measuring jug, safety glasses. 2) On one page write your question, your prediction with a reason, what you change, measure and keep fixed, your stop rule, your four target temperatures and your safety notes. 3) Draw the data table, on paper or in a spreadsheet. 4) Ask one person to read it and say what is unclear. Keep the page.',
+      how: '1) Get what you need: a tube of effervescent tablets (a vitamin or electrolyte tablet from a pharmacy; one brand only, and the water is never drunk), a thermometer (kitchen or aquarium), a phone stopwatch, four identical cups, a measuring jug, safety glasses. 2) On one page write your question, your prediction with a reason, what you change, measure and keep fixed, your stop rule, your four target temperatures and your safety notes. 3) Draw the data table, on paper or in a spreadsheet. 4) Ask one person to read it and say what is unclear. Keep the page.',
     },
   },
 
@@ -2547,7 +2547,7 @@ export const LESSONS = [
             'Add the three times, then divide by 3.',
             '58 + 62 + 66 = 186. Divide by 3.',
           ],
-          solution: '(58 + 62 + 66) ÷ 3 = 186 ÷ 3 = 62 s. The trials spread two to four seconds either side, which is a believable amount of scatter.',
+          solution: '(58 + 62 + 66) ÷ 3 = 186 ÷ 3 = 62 s. The trials sit four seconds either side of the mean, which is a believable amount of scatter.',
           after: 'In a spreadsheet, =AVERAGE(B2:D2) does this for you. Do it by hand once so you know what it means.',
         },
       },

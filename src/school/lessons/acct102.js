@@ -860,7 +860,7 @@ export const LESSONS = [
             { do: 'Find the odd line', see: 'A $75 late fee sits on April’s rent bill. Tomas pencils “one-time, remove.” It is a real cost, but it does not describe how rent behaves.' },
             {
               do: 'Check the model on June',
-              ask: 'The model is $110 + $0.10 a cup. June had 2,000 cups, so it predicts $310. June’s real bill is $312. How good is the model?',
+              ask: 'The model is $110 + $0.10 a cup. June ended at 2,000 cups, so it predicts $310. June’s real bill is $312. How good is the model?',
               replies: ['Bad, because it must match exactly', 'Good, within 1% on a month it never saw', 'Bad, because one month proves nothing'],
               right: 1,
               why: '$2 off on $312 is under 1%, and June was not used to build the line. That is a good sign. More months would make it stronger still.',
@@ -1843,9 +1843,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Labor next. From the time cards of the last similar job, a bench takes about 6 hours. A shop worker costs $22 an hour, so $132 a bench.' },
+      { say: 'Labor next. From the time cards of the last similar job, a bench takes about 6 hours. A shop worker now costs $22 an hour, so $132 a bench.' },
       {
-        say: 'Add overhead at the shop’s rate, $15 per labor hour, the same method as lesson four.',
+        say: 'Add overhead at the shop’s rate for the new year, $15 per labor hour. Rates are re-estimated each year, the same method as lesson four.',
         board: {
           title: 'One bench, full cost',
           lines: [
@@ -2087,7 +2087,7 @@ export const LESSONS = [
           why: 'Honest numbers are the job. She may still choose to buy, but with the full cost in front of her. Hiding or shrinking a figure misleads the decision.',
         },
       },
-      { say: 'Management accountants follow a written code, the Institute of Management Accountants’ Statement of Ethical Professional Practice.' },
+      { say: 'Management accountants follow a written code, the IMA’s Statement of Ethical Professional Practice. The IMA is a body for management accountants.' },
       { say: 'Keep the memo to one page: recommendation first, then numbers, assumptions, risks and what you need. A busy owner reads the top and acts.' },
       {
         say: 'Here is the layout.',
@@ -2170,7 +2170,7 @@ export const LESSONS = [
       'A make-or-buy memo compares relevant costs only, shows the flip point and lists the risks and non-cost factors.',
       'Lead with the recommendation in one sentence; then the numbers, assumptions, risks and what you need from the reader.',
       'Honest numbers are the job. A reader’s preference is a factor to note, never a reason to hide or shrink a figure.',
-      'Accountants follow written codes of ethics, such as the Institute of Management Accountants’ Statement of Ethical Professional Practice.',
+      'Accountants follow written codes of ethics, such as the IMA’s Statement of Ethical Professional Practice.',
     ],
     words: [
       { term: 'avoidable cost', means: 'a cost that would go away if you chose a different option' },
@@ -2756,7 +2756,7 @@ export const LESSONS = [
         },
       },
       { say: 'What next? ACCT 201 and 202 go deeper into reporting, and ACCT 302 teaches auditing. Keep practicing in a spreadsheet; it pays in many jobs.' },
-      { say: 'Many management accountants go on to earn the Certified Management Accountant credential from the Institute of Management Accountants.' },
+      { say: 'Many management accountants go on to earn the Certified Management Accountant credential from the IMA. Check its site for current requirements.' },
       {
         code: {
           title: 'Your résumé line',
@@ -2828,7 +2828,7 @@ export const LESSONS = [
       { term: 'one-page summary', means: 'a single page that gives a reader the question, the answer and the key assumptions' },
       { term: 'portfolio', means: 'a collection of your work you can show to an employer or client' },
       { term: 'STAR answer', means: 'an interview story told as situation, task, action and result' },
-      { term: 'CMA', means: 'Certified Management Accountant, a credential from the Institute of Management Accountants' },
+      { term: 'CMA', means: 'Certified Management Accountant, a credential from the IMA, a professional body for management accountants' },
     ],
     homework: {
       deed: 'Finish your project: one-page summary, résumé line and spoken answer',

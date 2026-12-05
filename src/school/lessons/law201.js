@@ -753,7 +753,7 @@ export const LESSONS = [
             'Students in Des Moines, Iowa plan black armbands',
             'Their protest: the Vietnam War',
             'The school hears of it and bans armbands first',
-            'Three students wear them anyway and are suspended',
+            'Students wear them anyway and are suspended',
             'They are quiet. The Court sees no real disruption of class',
           ],
         },
@@ -1429,7 +1429,7 @@ export const LESSONS = [
       },
       { say: 'Names matter for a conflict check. Before the clinic takes anyone on, it checks that it does not already work for the other side.' },
       { say: 'Dates matter because every claim has a deadline, the statute of limitations. You note the dates and leave the counting to the attorney.' },
-      { say: 'Tell Dana to keep the screenshots and not to delete the post. Deleting can look like hiding evidence. Saving what exists is safe advice.' },
+      { say: 'The clinic’s approved script asks callers to keep the screenshots and delete nothing until the attorney calls. Saving what exists is the safe step.' },
       {
         check: {
           ask: 'During intake, Dana asks, “Will we win?” What should you say?',
@@ -1556,7 +1556,7 @@ export const LESSONS = [
     homework: {
       deed: 'Write an intake memo for a real news dispute, facts only',
       how: '1. Pick a news story about a person punished by a school, city or public employer for speech. 2. Write one page: who, what, when and the papers you would ask for, using only facts in public reports. 3. End with items to confirm: conflict check, deadline, the key case. 4. Reread it and delete every prediction. Keep the memo; it is a writing sample. This is practice, not advice for anyone.',
-      link: 'https://www.law.cornell.edu/wex/unauthorized_practice_of_law',
+      link: 'https://www.law.cornell.edu/wex/statute_of_limitations',
     },
   },
 
@@ -1657,9 +1657,9 @@ export const LESSONS = [
             {
               do: 'List the possible defendants',
               ask: 'Who goes on the list to consider, and why?',
-              replies: ['The dean, for damages; the university’s policy as a possible Monell basis', 'Only the state’s governor', 'Nobody; universities cannot be sued'],
+              replies: ['The dean, for damages; the university only if it counts as a local body, not the state', 'Only the state’s governor', 'Nobody; universities cannot be sued'],
               right: 0,
-              why: 'The dean may be sued individually. A written policy that caused the harm can support a claim against a local body, if the university is one. That depends on state law, so flag it.',
+              why: 'The dean may be sued individually. Most public universities are arms of the state, immune from damages here; a local body can face a Monell claim. Flag it.',
             },
             {
               do: 'Write the defenses to expect',
@@ -1738,7 +1738,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read a real Section 1983 complaint and mark its elements',
-      how: '1. Go to CourtListener and search for a civil-rights complaint that mentions 1983 and the First Amendment. 2. Read the complaint, not just the headline. 3. Mark where it names the actor, the right, the harm and the defendants. 4. Note which defenses you would expect and one question you still have. Keep the marked copy or a one-page summary.',
+      how: '1. Go to CourtListener and search for a civil-rights complaint that mentions 1983 and the First Amendment. 2. Read the complaint, not just the headline. If CourtListener lacks one, a civil-liberties group often posts its complaints on its own site. 3. Mark where it names the actor, the right, the harm and the defendants. 4. Note which defenses you would expect and one question you still have. Keep the marked copy or a one-page summary.',
       link: 'https://www.courtlistener.com',
     },
   },
@@ -1831,7 +1831,7 @@ export const LESSONS = [
               ask: 'How is draft two best classed?',
               replies: ['Content-neutral: it limits size and number only', 'Content-based', 'Void in every case'],
               right: 0,
-              why: 'Size, height and number apply the same way to every sign. A court tests such rules with intermediate scrutiny, and they usually pass if reasonably tailored.',
+              why: 'Size, height and number apply the same way to every sign. Such rules get time, place and manner review and usually pass. Home signs get care, though: Ladue struck a near-ban, so keep limits generous.',
             },
             {
               do: 'Read draft three: signs may not block sight lines',
@@ -2100,7 +2100,7 @@ export const LESSONS = [
     homework: {
       deed: 'Read a real social-media policy and mark what a court might question',
       how: '1. Find a social-media or conduct policy from your school, a city, a county or a public library, posted online. 2. Read it and mark each rule about speech. 3. Note which rules apply to job duties and which reach off-duty speech. 4. Mark any rule that looks broad, like a ban on all criticism, and write one question you would ask a lawyer. Keep the marked copy. This is study, not advice.',
-      link: 'https://www.law.cornell.edu/wex/public_employee_speech',
+      link: 'https://www.law.cornell.edu/constitution/first_amendment',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 13

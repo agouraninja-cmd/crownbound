@@ -854,7 +854,6 @@ export const LESSONS = [
     homework: {
       deed: 'Mark the wants and beats in a one-page scene',
       how: '1. Find a short scene in a play or screenplay (ten to fifteen lines is plenty).\n2. Print it or copy it by hand.\n3. Write each character\'s want in the margin as a verb aimed at the other person.\n4. Draw a line wherever a tactic changes and label each beat in three words.\n5. Keep the marked page. It is your first rehearsal sheet.',
-      link: 'https://www.folger.edu/explore/shakespeares-works/',
     },
   },
 
@@ -1098,7 +1097,7 @@ export const LESSONS = [
           lines: [
             'Cue number: Lx 12 (light) or Sd 5 (sound)',
             'Where: the line or action that triggers it',
-            'What: fade house to black, 3 seconds',
+            'What: fade stage to black, 3 seconds',
             'The stage manager writes it in the prompt book',
           ],
         },
@@ -1111,7 +1110,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the first cue in the book',
-              see: 'It says: "Lx 12, on the line \'I will not go back\', fade house lights to black, 3 seconds." Marcus nods for you to begin.',
+              see: 'It says: "Lx 12, on the line \'I will not go back\', fade stage lights to black, 3 seconds." Marcus nods for you to begin.',
             },
             {
               do: 'Say the warning for cue 12',
@@ -1229,7 +1228,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why offstage violence? Masks and distance made fighting hard to show, so a messenger describes it. In Oedipus, the blinding is reported that way.' },
+      { say: 'Why offstage violence? Greek plays kept it offstage by custom, and masks and a huge crowd made fighting hard to show.' },
+      { say: 'So a messenger described it. In Oedipus, the blinding is reported that way.' },
       {
         check: {
           ask: 'A play has a masked chorus and a messenger who describes a death. Which stage most likely fits?',
@@ -1280,7 +1280,8 @@ export const LESSONS = [
           why: 'Detailed setting and controlled light belong to realism. A Greek or Elizabethan playwright would have had a character say where they were.',
         },
       },
-      { say: 'The musical later joined song, dance and story into one show. In plays like Oklahoma! in 1943, the songs push the plot, not just decorate it.' },
+      { say: 'The musical later joined song, dance and story into one show.' },
+      { say: 'In Oklahoma! (1943), often called the first fully integrated musical, the songs push the plot.' },
       { say: 'Here is the real skill. Take one scene and ask how each period would stage it. The scene stays the same. The theater changes everything around it.' },
       { say: 'Take a quarrel that ends in a death. Greek: a messenger reports it. Elizabethan: the actors fight on a bare platform and words set the night.' },
       { say: 'Realism would show the room, the lamp, the door slamming. Modern directors can mix all of these on purpose, borrowing a mask or a bare stage.' },
@@ -1429,7 +1430,7 @@ export const LESSONS = [
           ask: 'Which line belongs in a rehearsal report?',
           replies: [
             'Dana was careless again tonight.',
-            'Dana arrived at 7:10. Rehearsal began at 7:15 with her present.',
+            'Dana arrived at 7:10, ten minutes after her 7:00 call.',
             'The director seemed grumpy.',
           ],
           right: 1,
@@ -1491,10 +1492,10 @@ export const LESSONS = [
             { name: 'No blame words', lacks: '\\b(lazy|careless|stupid|useless|terrible|fault)\\b', flags: 'i' },
           ],
           hints: [
-            'Start with facts: "Rehearsal ran 7:05 to 10:00. Dana arrived at 7:15." Then one line per department.',
+            'Start with facts: "Rehearsal ran 7:05 to 10:00. Dana arrived at 7:10." Then one line per department.',
             'End with "Next rehearsal: tomorrow at 7 PM, scenes 3 and 4." No opinions about people.',
           ],
-          solution: 'Hi all, here is the report for tonight\'s rehearsal. We ran 7:05 to 10:00 with a break at 8:20, and Dana arrived at 7:15. Props: the teacup used in scene 2 has a cracked rim, so we need a spare by Thursday, and scene 3 needs a table. Costumes: please shorten the window curtain by six inches, per the director. Lighting: cue 4 felt late and should be looked at. Next rehearsal is tomorrow at 7 PM, scenes 3 and 4. Thanks, Marcus',
+          solution: 'Hi all, here is the report for tonight\'s rehearsal. We ran 7:05 to 10:00 with a break at 8:20, and Dana arrived at 7:10. Props: the teacup used in scene 2 has a cracked rim, so we need a spare by Thursday, and scene 3 needs a table. Costumes: please shorten the window curtain by six inches, per the director. Lighting: cue 4 felt late and should be looked at. Next rehearsal is tomorrow at 7 PM, scenes 3 and 4. Thanks, Marcus',
           review: 'Is it organized by department, factual, brief, free of blame, and does it end with the next rehearsal? Could a props lead act on it without a phone call?',
           after: 'A report like that makes everyone\'s next day easier. It is a small document that quietly holds the whole show together.',
         },
@@ -1556,7 +1557,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two calls are standard. Half hour comes thirty minutes before curtain. Places comes about five minutes before, when actors take their spots.' },
+      { say: 'Two calls are standard. Half hour comes about thirty minutes before curtain. Places comes about five minutes before, when actors take their spots.' },
+      { say: 'Some theaters call half hour at thirty-five minutes. Use your venue\'s sheet; in this class we use thirty.' },
       {
         check: {
           ask: 'Curtain is at 8:00 PM. When is the half hour call?',
@@ -1566,7 +1568,7 @@ export const LESSONS = [
             '7:55 PM',
           ],
           right: 1,
-          why: 'The half hour call is thirty minutes before curtain, so 7:30. Places comes later, around 7:55, once actors are ready to start.',
+          why: 'The half hour call is about thirty minutes before curtain, so 7:30. Places comes later, around 7:55, once actors are ready to start.',
         },
       },
       { say: 'Before a show opens, there is tech week, usually the week of the opening. For the first time the actors, lights, sound and scenery all work together.' },
@@ -1651,14 +1653,14 @@ export const LESSONS = [
     ],
     recap: [
       'A call sheet gives everyone their time, place and contact on one page.',
-      'Half hour is thirty minutes before curtain; places is about five minutes before.',
+      'Half hour is about thirty minutes before curtain; places is about five minutes before.',
       'Tech week runs cue-to-cue, tech run, dress rehearsal and previews before opening.',
       'Build every call by counting back from the one fixed time, curtain.',
     ],
     words: [
       { term: 'call', means: 'the time a person must be ready to begin work' },
       { term: 'call sheet', means: 'a one-page schedule of who arrives when and where' },
-      { term: 'half hour', means: 'the call thirty minutes before curtain' },
+      { term: 'half hour', means: 'the call about thirty minutes before curtain' },
       { term: 'places', means: 'the call, a few minutes before curtain, for actors to take starting spots' },
       { term: 'tech week', means: 'the days when actors, lights, sound and scenery first work together' },
       { term: 'cue-to-cue', means: 'a rehearsal that skips from one cue to the next to practice changes' },
@@ -1954,7 +1956,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch Bea run cue 4 on the board',
-              see: 'She moves a fader slowly. The stage warms from white to a low, amber glow over several seconds, exactly as the sheet says.',
+              see: 'She moves a fader slowly. The house lights fade to black while the stage wash eases down from 80% to 20% over six seconds, exactly as the sheet says.',
             },
             {
               do: 'Compare the sheet with what you saw',
@@ -2043,7 +2045,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Good sources are Project Gutenberg and the Folger Shakespeare Library\'s free online texts. Plays old enough to be in the public domain can be copied.' },
+      { say: 'Good sources are Project Gutenberg and the Folger Shakespeare Library\'s free online texts.' },
+      { say: 'Choose a play by a writer who died long ago, such as Shakespeare or Chekhov, in an old edition. A modern edition\'s notes may be protected.' },
       {
         check: {
           ask: 'Which scene is the best choice for a first project?',
@@ -2132,7 +2135,6 @@ export const LESSONS = [
     homework: {
       deed: 'Choose your scene and write your one-page project plan',
       how: '1. Browse a free play text and choose a two-character scene of one to two pages.\n2. Copy it into a document or print it, leaving wide margins.\n3. Write your concept in one sentence and a want for each character.\n4. Ask one friend or family member to be your reader, and write the date you will meet.\n5. Write what you will finish in each of the four sittings, and keep the page.',
-      link: 'https://www.folger.edu/explore/shakespeares-works/',
     },
   },
 
@@ -2544,7 +2546,7 @@ export const LESSONS = [
         },
       },
       { say: 'Skills carry over. You practiced planning, clear notes, staying calm under pressure and working with other people. Those matter in any job.' },
-      { say: 'Where next? Acting I builds on wants and tactics. Stagecraft goes deeper into sets, lights and sound. Playwriting and Directing go further still.' },
+      { say: 'Where next? Acting classes build on wants and tactics. Stagecraft goes deeper into sets, lights and sound. Playwriting and directing go further still.' },
       { pause: PAUSE },
       {
         code: {
@@ -2757,7 +2759,7 @@ export const EXAM = [
       '7:30 PM',
     ],
     right: 2,
-    why: 'The half hour call is thirty minutes before curtain, which is 7:00. Places comes about five minutes before curtain.',
+    why: 'The half hour call is about thirty minutes before curtain, which is 7:00. Places comes about five minutes before curtain.',
   },
   {
     ask: 'A script says: "(A bare platform. NORA: This is the forest, and it is midnight.)" and the audience believes her. Which period fits best?',

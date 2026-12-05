@@ -2251,7 +2251,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Write the one-page plan and build the blank data sheet",
-      how: "1. Write your one question, the three measures, the method and one limit on a single page (use today's writing exercise as the start). 2. Open Excel or Google Sheets. 3. Make columns: date, pulse count 1, pulse count 2, average pulse, breaths per minute, hours of sleep, notes. 4. Fill the date column for seven days, starting tomorrow. 5. In the average column, enter the formula for the first row (=(B2+C2)/2*2 gives beats per minute from two 30-second counts). Save both. About 25 minutes.",
+      how: "1. Write your one question, the three measures, the method and one limit on a single page (use today's writing exercise as the start). 2. Open Excel or Google Sheets. 3. Make columns: date, pulse count 1, pulse count 2, average pulse, breaths per minute, hours of sleep, notes. 4. Fill the date column for seven days, starting tomorrow. 5. In the average column, enter the formula for the first row (=(B2+C2)/2*2 averages the two 30-second counts, then doubles the average to give beats per minute; it equals B2+C2). Save both. About 25 minutes.",
     },
   },
 
@@ -2680,7 +2680,7 @@ export const LESSONS = [
         },
       },
       { say: "Notice the strength of this story: you found something small, said so honestly, and know what to fix. That is a person trusted with data." },
-      { say: "Where next? HSCI 201, Pathophysiology, shows these systems failing. HSCI 202, Pharmacology, shows what drugs do to them. Both build on this course." },
+      { say: "Where next? HSCI 201, Pathophysiology, shows these systems failing. HSCI 202, Pharmacology Basics, shows what drugs do to them." },
       { say: "Jobs close to this work include patient care technician, nursing assistant, EMT and medical assistant. Rules differ by state, so check yours." },
       {
         note: {

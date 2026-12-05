@@ -1178,7 +1178,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The confusing ones are E, G, I, J and U. You will say E and U wrong first, as uh and ew, and the French listener will hear exactly that.' },
+      { say: 'The confusing ones are E, G, I, J and U. You will say E and U the English way first, as ee and you, and the French listener will hear exactly that.' },
       { speak: { text: 'A, B, C, D, E', say: 'ah, bay, say, day, uh', means: 'the first five letters' } },
       { speak: { text: 'G, J, I, U', say: 'zhay, zhee, ee, ew', means: 'the letters people mix up' } },
       { say: 'Do not let U turn into the English “you.” Keep the lips round for ew, and say E as uh, never as ee.' },
@@ -1204,7 +1204,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Comment ça s’écrit ?', say: 'koh-mahN sah say-kree', means: 'How is it spelled?' } },
-      { phrase: { text: 'Ça s’écrit M, A, R, C.', say: 'sah say-kree ehm, ah, ehr, say', means: 'It is spelled M, A, R, C.' } },
+      { phrase: { text: 'Ça s’écrit M, A, R, C.', say: 'sah say-kree emm, ah, ehr, say', means: 'It is spelled M, A, R, C.' } },
       { say: 'For a double letter, say deux and the letter: deux l for the two l of Camille. The listener writes exactly what you say.' },
       { say: 'Do not apologize for asking someone to repeat. A request for a repeat is normal, and people respect it more than a wrong guess.' },
       {
@@ -1358,11 +1358,11 @@ export const LESSONS = [
         board: {
           title: 'The “et” rule',
           lines: [
-            '21 vingt et un · 31 trente et un · 61 soixante et un',
-            '71 soixante et onze',
+            '21 vingt et un · 61 soixante et un · 71 soixante et onze',
             '81 quatre-vingt-un · 91 quatre-vingt-onze (no et)',
-            'quatre-vingts takes its s only when nothing follows',
-            '80 quatre-vingts, but 82 quatre-vingt-deux',
+            'quatre-vingts keeps its s alone or before a noun',
+            '80 quatre-vingts · 80 euros: quatre-vingts euros',
+            '82 quatre-vingt-deux',
           ],
         },
       },
@@ -1374,7 +1374,7 @@ export const LESSONS = [
           why: 'No et after quatre-vingt, and no s because a number follows. So quatre-vingt-un.',
         },
       },
-      { say: 'The s on quatre-vingts is only for eighty exactly. At 82 it disappears: quatre-vingt-deux. Remember it as a number that stands alone.' },
+      { say: 'The s stays for eighty alone or before a noun: quatre-vingts euros. At 82 it goes: quatre-vingt-deux.' },
       {
         say: 'To check your own number, add it in French. In arithmetic, plus is said plews, and font means makes. Soixante plus vingt font quatre-vingts.',
         board: {
@@ -1454,8 +1454,8 @@ export const LESSONS = [
       { say: 'The cure for number mistakes is the same as for sounds: say them aloud, check them, repeat them. A French number said right is a number understood.' },
     ],
     recap: [
-      'Three traps: seize / soixante, soixante-dix / dix-sept, and soixante-seize / quatre-vingt-seize. Listen to the first word.',
-      'Et un for 21, 31, 41, 51, 61 and 71. No et for 81 and 91. Quatre-vingts keeps its s only alone.',
+      'Three traps: seize / soixante, the seventies and nineties (soixante-seize / quatre-vingt-seize), and the et rule. Listen to the first word.',
+      'Et un for 21, 31, 41, 51, 61 and 71. No et for 81 and 91. Quatre-vingts keeps its s alone or before a noun, not before another number.',
       'Check by adding: plus (plews) and font (makes). Soixante plus vingt font quatre-vingts.',
       'Money: euros first, then cents. Always say the total back to be sure.',
     ],
@@ -1856,7 +1856,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Role-play a French front desk with three made-up guests and record it',
-      how: '1. Write six French lines of a front-desk script: welcome, name, spelling, number, read-back, goodbye. 2. Invent three guests with a made-up name, a spelling and a ten-digit number (never use a real person’s number). 3. Take each guest aloud, writing the name and number on a card as you go, then read each back with c’est ça ? 4. Record the three exchanges. Keep the cards and the recording.',
+      how: '1. Write six French lines of a front-desk script: welcome, name, spelling, number, read-back, goodbye. 2. Invent three guests with a made-up name, a spelling and a ten-digit number (never use a real person’s number, and never dial or text it). 3. Take each guest aloud, writing the name and number on a card as you go, then read each back with c’est ça ? 4. Record the three exchanges. Keep the cards and the recording.',
     },
   },
 
@@ -2009,7 +2009,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Adresse e-mail', say: 'ah-drehs ee-mehl', means: 'E-mail address' } },
       { speak: { text: 'Je suis de nationalité américaine.', say: 'zhuh swee duh nah-syoh-nah-lee-tay ah-may-ree-kehn', means: 'I am of American nationality.' } },
-      { speak: { text: 'Je signe ici ?', say: 'zhuh seeny ee-see', means: 'Do I sign here?' } },
+      { speak: { text: 'Je signe ici ?', say: 'zhuh see-nyuh ee-see', means: 'Do I sign here?' } },
       { say: 'Keep a copy. Photograph or save any form before you hand it in, so you know exactly what you wrote.' },
       { translate: { ask: 'Write in French: date of birth', accept: ['date de naissance'], hint: 'Date … naissance.' } },
       { translate: { ask: 'Write in French: first name', accept: ['prénom', 'prenom'], hint: 'It begins with pré.' } },
@@ -2214,7 +2214,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Record a French voicemail and write a four-line e-mail to yourself',
-      how: '1. Write a 20-second voicemail to a made-up person at a made-up business: greeting, your name, a practice phone number said twice in pairs, thanks. 2. Record it on your phone and listen for slow, clear pairs. 3. Write a four-line e-mail in French: objet, bonjour + title, one line, cordialement. 4. Send it to yourself, and check names and accents before you press send. Keep the recording and the e-mail.',
+      how: '1. Write a 20-second voicemail to a made-up person at a made-up business: greeting, your name, a made-up phone number (not yours or anyone’s) said twice in pairs, thanks. 2. Record it on your phone and listen for slow, clear pairs. 3. Write a four-line e-mail in French: objet, bonjour + title, one line, cordialement. 4. Send it to yourself, and check names and accents before you press send. Keep the recording and the e-mail.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 13
@@ -2361,7 +2361,7 @@ export const LESSONS = [
       { translate: { ask: 'Write in French: I’m from Chicago and I’m a student. (a man)', accept: ['Je suis de Chicago et je suis étudiant.', 'Je suis de Chicago. Je suis étudiant.', 'Je suis de Chicago, je suis étudiant.'], hint: 'Je suis de … et je suis …' } },
       {
         note: {
-          prompt: 'Write your audience, tu or vous, and the six things your card will say, in English.',
+          prompt: 'Write your audience, tu or vous, and the five parts your card will say, in English.',
           example: 'Audience: my exchange partner Léa. Tu. Greeting, name, origin…',
         },
       },
@@ -2386,7 +2386,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write your project plan and ask one real person to be your listener',
-      how: '1. On one page write who your audience is, tu or vous, and why. 2. List the eight to ten sentences of your card, in English. 3. Choose a practice phone number and an e-mail you do not mind sharing (not your real number). 4. Write four dates, one for each remaining sitting. 5. Copy the five-point checklist and add the sixth: sixty seconds and one listener. 6. Message one real person and ask if they will listen to a one-minute recording this week. Keep the plan and the message.',
+      how: '1. On one page write who your audience is, tu or vous, and why. 2. List the eight to ten sentences of your card, in English. 3. Choose a practice phone number and an e-mail you do not mind sharing (not your real number). 4. Write four dates, one for each remaining sitting. 5. Copy the five-point checklist and add the sixth: sixty seconds and one listener. 6. Message one real person you already know and ask if they will listen to a one-minute recording this week. Keep the plan and the message.',
     },
   },
 
@@ -2481,7 +2481,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not aim for perfect today. A first take with mistakes is data. In the next lesson, those mistakes become your lesson plan.' },
-      { say: 'Check your script on two things before you record: every verb is a form of être, and every adjective matches who you are.' },
+      { say: 'Check your script on two things before you record: every verb is je m’appelle or a form of être, and every adjective matches who you are.' },
       { say: 'Read each number in your script twice. One wrong pair is the error a listener notices first, so give the numbers extra care.' },
       { say: 'When you finish, keep the script and the recording together in one folder. Lesson 15 should start in thirty seconds, not ten minutes.' },
       {
@@ -2510,7 +2510,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Je m’appelle Sam Lee.', say: 'zhuh mah-pehl sahm lee', means: 'My name is Sam Lee.' } },
-      { phrase: { text: 'Ça s’écrit S, A, M.', say: 'sah say-kree ehs, ah, ehm', means: 'It is spelled S, A, M.' } },
+      { phrase: { text: 'Ça s’écrit S, A, M.', say: 'sah say-kree ess, ah, emm', means: 'It is spelled S, A, M.' } },
       { phrase: { text: 'Je suis de Boston. Je suis américain.', say: 'zhuh swee duh bohs-tohN. zhuh swee zah-may-ree-kaN', means: 'I’m from Boston. I’m American.' } },
       { phrase: { text: 'Merci et à bientôt !', say: 'mehr-see ay ah byaN-toh', means: 'Thank you, and see you soon!' } },
       { speak: { text: 'Bonjour ! Je m’appelle Sam Lee.', say: 'bohN-zhoor! zhuh mah-pehl sahm lee', means: 'Hello! My name is Sam Lee.' } },
@@ -2803,7 +2803,7 @@ export const LESSONS = [
           lines: [
             'Languages: French, beginner (A1 level, in progress)',
             'Introduced myself, spelled my name, gave numbers',
-            'Took a café order; filled in a French form',
+            'Practiced a café order; filled in a sample French form',
             'Do not write “fluent.” Say what you can do.',
           ],
         },
@@ -2817,7 +2817,7 @@ export const LESSONS = [
           why: 'A1 beginner, with what you can do, is accurate and checkable. Fluent and bilingual would not survive a first question in French.',
         },
       },
-      { say: 'In an interview, keep it short and true: I am learning French. I can greet customers, take a simple order and fill in a form. I want more.' },
+      { say: 'In an interview, keep it short and true: I am learning French. I can introduce myself, say numbers and prices, and fill in a simple form. I want more.' },
       {
         say: 'And in French, too. A few real sentences let you show it in two seconds, even if the rest of the conversation is in English.',
         board: {

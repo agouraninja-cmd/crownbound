@@ -912,7 +912,7 @@ export const LESSONS = [
             'Sentence 1 ends with the full cite. Sentence 2 can end with: Id. at 345.',
             'Put the Miranda sentence last, so Id. is never left pointing at Miranda by mistake.',
           ],
-          solution: 'A person charged with a serious crime has the right to a lawyer, even if poor. Gideon v. Wainwright, 372 U.S. 335, 344 (1963). The Court called that right fundamental to a fair trial. Id. at 345. Police must also warn suspects of their rights before questioning. Miranda v. Arizona, 384 U.S. 436, 444 (1966).',
+          solution: 'A person charged with a serious crime has the right to a lawyer, even if poor. Gideon v. Wainwright, 372 U.S. 335, 344 (1963). The Court explained why that matters to a fair trial. Id. at 345. Police must also warn suspects of their rights before questioning. Miranda v. Arizona, 384 U.S. 436, 444 (1966).',
           review: 'The first Gideon cite should be full with its pinpoint and year. The second should use Id. at a page, directly after the Gideon cite, and the Miranda cite should be full on first use. Id. must never follow a different authority.',
           after: 'Every cite there lands on the right case and page. That is what clean citing looks like.',
         },
@@ -1330,13 +1330,13 @@ export const LESSONS = [
         },
       },
       { say: 'Notice the sequence: element, fact, comparison to a case, result. Do that for each element, and an honest reader can check every step.' },
-      { say: 'Now the other side. Where could Ruiz lose? The note lumped “cleaning and stove” into one figure, and the statute asks each cost stated.' },
+      { say: 'Now the other side. Where could Ruiz lose? His note said only “$300, stove,” with no repair bill, and the statute asks that each cost be stated.' },
       { say: 'Raise that yourself, and answer it. A memo that hides its weak spot is a trap for the lawyer who relies on it in court.' },
       {
         check: {
           ask: 'Which sentence belongs in a rule section, not the application?',
           replies: [
-            'Ruiz’s note listed two items under one figure.',
+            'Ruiz’s note gave one figure and no repair bill.',
             'A list is written if the tenant receives text she can keep. Hale; Ortiz.',
             'Dana likely wins on this point.',
             'Ruiz probably did not know the statute.',
@@ -1519,7 +1519,7 @@ export const LESSONS = [
             },
             {
               do: 'Flag what you do not know yet',
-              see: 'In the log’s last column, Marisol writes: “Not yet checked: whether any case calls a rejected-check list a ‘writing.’” She adds: “A gap I wrote down is a gap she can see.”',
+              see: 'In the log’s last column, Marisol writes: “Not yet checked: whether any case calls a handwritten note a ‘list.’” She adds: “A gap I wrote down is a gap she can see.”',
             },
           ],
           record: 'In your own words: what are two questions to ask before you start a research assignment, and why?',
@@ -2699,14 +2699,14 @@ export const LESSONS = [
           title: 'A résumé line',
           lines: [
             'Verb first: Researched, Wrote, Verified',
-            'Name the work: an 8-page memo on a lease clause',
+            'Name the work: a 2-page memo on a lease clause',
             'Give the size: 4 statutes, 3 cases, every cite checked',
             'Say the result: cite-checked, reviewed by a fresh reader',
           ],
         },
       },
       { say: 'Avoid “responsible for” and “worked on.” They say you were present. “Researched and wrote” says what you did. Numbers make it concrete and believable.' },
-      { say: 'Be honest about the setting. It was a self-directed project in a legal research course. That is a fine thing to be, and it is true.' },
+      { say: 'Use your own real numbers. Be honest about the setting: a self-directed project in a legal research course. That is fine, and it is true.' },
       { say: 'Interviews want a short story. Use a simple order: the situation, what you did, what happened. Thirty seconds, with one specific detail.' },
       {
         check: {
@@ -2714,7 +2714,7 @@ export const LESSONS = [
           replies: [
             'Responsible for legal research',
             'Gave legal advice on lease disputes',
-            'Researched a lease clause; wrote an 8-page memo on it; cite-checked every authority',
+            'Researched a lease clause; wrote a 2-page memo on it; cite-checked every authority',
             'Worked on a law project',
           ],
           right: 2,
@@ -2747,7 +2747,7 @@ export const LESSONS = [
         code: {
           kind: 'write',
           title: 'Write the résumé line',
-          prompt: 'Write one résumé line for the packet: a memo of about 8 pages on a lease clause, citing 2 statutes and 3 cases, with every authority cite-checked. Start with a verb. Do not claim legal advice.',
+          prompt: 'Write one résumé line for the packet: a memo of about 2 pages on a lease clause, citing 2 statutes and 3 cases, with every authority cite-checked. Start with a verb. Do not claim legal advice.',
           starter: 'Responsible for legal research.',
           tests: [
             { name: 'Starts with a strong verb', uses: '^(Researched|Wrote|Drafted|Analyzed|Verified|Authored)', flags: 'i' },
@@ -2759,11 +2759,11 @@ export const LESSONS = [
             { name: '15 to 45 words', words: [15, 45] },
           ],
           hints: [
-            'Begin: Researched a lease clause and wrote an 8-page memo…',
+            'Begin: Researched a lease clause and wrote a 2-page memo…',
             'Add the size and the checking: citing 2 statutes and 3 cases, with every cite checked.',
           ],
-          solution: 'Researched a lease clause and wrote an 8-page legal memo citing 2 statutes and 3 cases, cite-checking every authority and revising from a reader’s feedback.',
-          review: 'A strong line starts with verbs, names the work (an 8-page memo), gives the size (2 statutes, 3 cases), shows the checking habit, and stays honest: no claim of legal advice or a legal job.',
+          solution: 'Researched a lease clause and wrote a 2-page legal memo citing 2 statutes and 3 cases, cite-checking every authority and revising from a reader’s feedback.',
+          review: 'A strong line starts with verbs, names the work (a 2-page memo), gives the size (2 statutes, 3 cases), shows the checking habit, and stays honest: no claim of legal advice or a legal job.',
           after: 'That line is true, specific and checkable. A hiring manager can ask about every part of it.',
         },
       },
@@ -2784,7 +2784,7 @@ export const LESSONS = [
             'Start with the question: I wanted to know whether my lease’s guest limit applied to…',
             'Then what you did, a number, and one thing you now do differently.',
           ],
-          solution: 'I wanted to know whether a lease clause limiting overnight guests applied to a nine-night visit. I read the clause, found two statutes and three cases, and wrote an eight-page memo. I checked every citation and had a friend mark where she got lost. I learned that a confident answer needs a checked source, and now I look it up before I say it.',
+          solution: 'I wanted to know whether a lease clause limiting overnight guests applied to a nine-night visit. I read the clause, found two statutes and three cases, and wrote a two-page memo. I checked every citation and had a friend mark where she got lost. I learned that a confident answer needs a checked source, and now I look it up before I say it.',
           review: 'A good thirty-second story has a clear situation, specific actions in the first person, a number or two, and a short lesson that shows a habit worth hiring.',
           after: 'Thirty seconds, specific, true. That is a story people remember.',
         },
@@ -3011,7 +3011,7 @@ export const EXAM = [
     ask: 'Which résumé line best describes a self-directed legal research project?',
     replies: [
       'Gave legal advice on lease disputes',
-      'Researched a lease clause and wrote an 8-page memo citing 2 statutes and 3 cases, with every cite checked',
+      'Researched a lease clause and wrote a 2-page memo citing 2 statutes and 3 cases, with every cite checked',
       'Responsible for legal work',
       'Worked on a law project',
     ],

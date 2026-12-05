@@ -1761,7 +1761,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A chart’s vertical axis starts at 7 cm instead of 0, so one bar looks four times as tall as the other. What is wrong?',
+          ask: 'Bars show means of 8 cm and 10 cm, but the vertical axis starts at 7 cm, so one bar looks three times as tall. What is wrong?',
           replies: ['Nothing, it makes the difference clear', 'The bars should be wider', 'The truncated axis exaggerates the difference', 'The axis should be in meters'],
           right: 2,
           why: 'Bars show size by their length, so cutting off the bottom exaggerates the gap. Start at zero, and the 25% difference looks like 25%.',
@@ -1804,7 +1804,7 @@ export const LESSONS = [
               ask: 'What is the mean of 8, 9, 8, 9 and 6?',
               replies: ['8', '40', '6'],
               right: 0,
-              why: 'The total is 40 and there are five plants, so the mean is 8. Keep the 6 in, but add a note that that plant was damaged.',
+              why: 'The total is 40 and there are five plants, so the mean is 8. Keep the 6 in with a note that it was damaged. If you drop it, say so and give both means, 8 and 8.5.',
             },
           ],
           record: 'In your own words: what would you tell Marta about the damaged plant when you report the result?',
@@ -2764,7 +2764,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A one-page report has six parts. Readers skim, so each part should be short and easy to find.',
+        say: 'A one-page report has five parts. Readers skim, so each part should be short and easy to find.',
         board: {
           title: 'One-page report',
           lines: [

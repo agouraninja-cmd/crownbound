@@ -882,7 +882,7 @@ export const LESSONS = [
             'Divide the cases by the population: 63 ÷ 18,000.',
             'Then multiply by 1,000. Or divide 63 by 18, since 18,000 is 18 thousands.',
           ],
-          solution: '63 ÷ 18,000 = 0.0035. Times 1,000 is 3.5 per 1,000. Town C, at 3 per 1,000, has a slightly lower rate.',
+          solution: '63 ÷ 18,000 = 0.0035. Times 1,000 is 3.5 per 1,000. The town in the 72-thefts example, at 3 per 1,000, has a slightly lower rate.',
           after: 'Good. Town D has fewer thefts than a bigger town might, but the rate shows how common they are per person.',
         },
       },
@@ -1174,7 +1174,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In lesson one the school was our example. Today we pick a narrower case, so each lens has something definite to look at.' },
+      { say: 'A lens is a question to ask, not a verdict. Today we pick a narrow case, so each lens has something definite to look at.' },
       { say: 'The case: a town moves high school start time from 7:30 to 8:30 in the morning. Parents argue. Bus drivers complain. Teens cheer.' },
       {
         say: 'Remember the three questions. Each lens asks its own, and none is the whole truth.',
@@ -1471,7 +1471,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last tool: a rough margin of error. For a simple random sample, the margin is about one divided by the square root of the sample size.',
+        say: 'Last tool: a rough margin of error. For a simple random sample, at 95 percent confidence, it is about 1 divided by the square root of the sample size.',
         board: {
           title: 'A rough margin of error',
           lines: [
@@ -1704,7 +1704,7 @@ export const LESSONS = [
         },
       },
       { say: 'The case. A mid-sized company wants to know whether its hiring treats groups fairly. The HR manager hands you last year’s applicant spreadsheet.' },
-      { say: 'This is real work in the U.S. Employers are asked to look at how their hiring and promotions affect different groups, and many do it every year.' },
+      { say: 'This is real work in the U.S. Federal guidelines expect employers to keep records on how hiring affects groups, and many review them yearly.' },
       {
         say: 'The sheet has one row per applicant: group, applied, and hired. Your first number is the selection rate for each group.',
         board: {
@@ -1928,7 +1928,7 @@ export const LESSONS = [
         },
       },
       { say: 'Add one open question at the end: "What would you change?" People often say the most useful thing in their own words.' },
-      { say: 'Who do you ask? Every staff member, if it is a small team. With 40 people you do not need a sample. You want as many as possible to answer.' },
+      { say: 'Who do you ask? Every staff member, if it is a small team. With 80 people you do not need a sample. You want as many as possible to answer.' },
       {
         solve: {
           title: 'The response rate',
@@ -2084,7 +2084,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look through the glass for two minutes',
-              see: 'A tutor sits at a table with three children. One child reads aloud while the others follow. The tutor nods and says "Try that word again." A bell rings and a child gets up.',
+              see: 'A tutor sits at a table with three children. One child reads aloud while the others follow. The tutor nods, says "Try that word again," and waits about ten seconds. A bell rings and a child gets up.',
             },
             {
               do: 'Read Tomas’s first line',
@@ -2186,7 +2186,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Take 20 minutes of field notes in a public place, with no names',
-      how: '1. Choose a public place where watching is normal, such as a library, food court or bus stop. Do not photograph or record anyone.\n2. Spend 20 minutes writing notes in two columns: what you see and hear on the left, your own thoughts on the right.\n3. Do not write names or anything that identifies a person.\n4. Rewrite two judgments in your left column as descriptions. Save the page.',
+      how: '1. Choose a public place where watching is normal, such as a library, food court or bus stop. Do not photograph or record anyone.\n2. Spend 20 minutes writing notes in two columns: what you see and hear on the left, your own thoughts on the right.\n3. Do not write names or anything that identifies a person, and do not write down private conversations.\n4. Rewrite two judgments in your left column as descriptions. Save the page.',
       link: 'https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/index.html',
     },
   },
@@ -2398,11 +2398,11 @@ export const LESSONS = [
             'Median household income',
             'High school graduates, age 25+',
             'Language other than English at home',
-            'Owner-occupied vs. rented homes',
+            'Owner-occupied homes, percent',
           ],
         },
       },
-      { say: 'Copy each number exactly as shown, with its unit: dollars, percent or count. Mixing them is the commonest slip. You check for it in lesson fifteen.' },
+      { say: 'Copy each number exactly as shown, with its unit. Mixing units is the commonest slip. For renters, take 100 minus the owner-occupied rate.' },
       {
         check: {
           ask: 'QuickFacts shows a town’s median household income as $62,400 and the U.S. as $75,000. Which entry in your table is correct?',
@@ -2437,7 +2437,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the scene card',
-              see: 'At 3:10 on a weekday, a library entrance. Seven people go in over ten minutes, three leave. Two carry backpacks. One holds a stroller door open for another. A man reads the notice board for about a minute.',
+              see: 'At 3:10 on a weekday, a library entrance. Seven people go in over ten minutes, three leave. Two carry backpacks. One holds the door open for someone with a stroller. A man reads the notice board for about a minute.',
             },
             {
               do: 'Fill the left column',
@@ -2475,7 +2475,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now your observation. Stay thirty minutes. Pick a spot where watching is normal and nobody will think you are watching them.',
+        say: 'Now your observation. Stay thirty minutes at a bench or library table, where writing is normal, away from private talk.',
         board: {
           title: 'Your 30-minute observation',
           lines: [

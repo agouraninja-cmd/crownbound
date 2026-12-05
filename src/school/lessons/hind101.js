@@ -1447,7 +1447,7 @@ export const LESSONS = [
       }
     ],
     "homework": {
-      "deed": "Record six minimal pairs and listen back",
+      "deed": "Record five minimal pairs and listen back",
       "how": "1. Open the voice recorder on your phone. 2. Say each pair twice: कम काम, पल फल, बात भात, दाल डाल, तन टन. 3. Listen back and mark each pair as clear, unsure or the same. 4. Look up your unsure ones on an audio dictionary and compare. 5. Save the recording and your marks.",
       "link": "https://forvo.com"
     }
@@ -1641,7 +1641,7 @@ export const LESSONS = [
             "Name your pair, then give two ways.",
             "Try: I say it aloud; I check the row of the grid; I look at the whole word."
           ],
-          "solution": "I mix up ba and va, so I use two checks. First, I say the sound aloud: ba closes both lips, and va is softer. Second, I look at the whole word, because बहुत has a ba and फल has no va at all. If I am still not sure, I check the grid, where ba sits in the lips row.",
+          "solution": "I mix up ba and va, so I use two checks. First, I say the sound aloud: ba closes both lips, and va is softer. Second, I look at the whole word, because बहुत begins with a ba, which I can feel in my closed lips. If I am still not sure, I check the grid, where ba sits in the lips row.",
           "review": "A student who names a real pair and gives at least two real ways to tell it apart, by sound, position or word.",
           "after": "Good. A rule you wrote yourself is a rule you will remember."
         }
@@ -2657,7 +2657,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Notice you used the same four steps from Practice. Names are just words, so the same method reads them."
+        "say": "To a woman it is लिखती हैं, likhtī haiṅ (gender: HIND 102). Same four steps from Practice. Names are just words, so the same method reads them."
       },
       {
         "translate": {
@@ -2947,7 +2947,7 @@ export const LESSONS = [
             },
             {
               "do": "Read the second tag",
-              "see": "It says चीनी. Meenu points to a jar of white crystals that sits under a नमक tag. Something is wrong."
+              "see": "It says नमक. Meenu points to the jar under it. Its English label says “Sugar.” Something is wrong."
             },
             {
               "do": "Find the mismatch",
@@ -3167,8 +3167,8 @@ export const LESSONS = [
         "board": {
           "title": "Add a Hindi keyboard",
           "lines": [
-            "Phone: Settings, then Keyboards, then add Hindi",
-            "Computer: Settings, then Language, then add Hindi",
+            "Phone: Settings, find Keyboard, add Hindi",
+            "Computer: Settings, find Language, add Hindi",
             "Pick a “transliteration” or “phonetic” layout",
             "Type namaste in Roman, get नमस्ते",
             "Switch back with the globe or language key"
@@ -3500,7 +3500,7 @@ export const LESSONS = [
         "board": {
           "title": "The project: a Hindi starter kit",
           "lines": [
-            "1  A one-page chart of every letter",
+            "1  A one-page chart of the 43 basic letters",
             "2  A deck of twenty word cards",
             "3  A one-minute spoken introduction",
             "Four sittings: plan, make, check, show"

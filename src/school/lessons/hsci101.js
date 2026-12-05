@@ -1040,7 +1040,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'In unit one you took the heart, lungs, gut, kidneys, bones and nerves. Today we finish the map with four more systems and then practice sorting.',
+        say: 'In unit one you took the heart, lungs, gut, kidneys, bones, nerves and skin. Today we finish the map with four more systems and then practice sorting.',
         board: {
           title: 'Lesson 7: The Rest of the Map',
           lines: [
@@ -1089,7 +1089,7 @@ export const LESSONS = [
       },
       { say: 'A specialist in the eye is an ophthalmologist. An otoscope is the lighted tool for looking into the ear. Root plus ending gives you the term.' },
       {
-        say: 'Next the glands and the reproductive system. The endocrine glands send hormones through the blood, and many endocrine terms end in -emia.',
+        say: 'Next the glands and the reproductive system. The endocrine glands send hormones through the blood, and some endocrine terms end in -emia.',
         board: {
           title: 'Glands and reproduction',
           lines: [
@@ -1114,14 +1114,14 @@ export const LESSONS = [
         lab: {
           title: 'Sort the chart lines',
           at: 1,
-          intro: 'Come to the word wall. Dev pinned five chart lines with no system named. Say which system each belongs to, then say why.',
+          intro: 'Come to the word wall. Dev pinned four chart lines with no system named. Say which system each belongs to, then say why.',
           steps: [
             {
               do: 'Read line one: “Hematuria on urinalysis.”',
               ask: 'Hemat is blood and ur is urine. What is it?',
               replies: ['Blood in the urine', 'Too much urine', 'Pain on passing urine'],
               right: 0,
-              why: 'Hemat/o is blood and -uria is the urine, so hematuria is blood in the urine. It always needs a clinician’s attention.',
+              why: 'Hemat/o is blood and -uria is the urine, so hematuria is blood in the urine. It should always be checked by a clinician.',
             },
             {
               do: 'Read line two: “Otalgia, right ear, since Monday.”',
@@ -1143,7 +1143,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write one term from the wall that surprised you and the part you used to decode it.',
-          after: 'Five different systems, and you read all five lines. Notice that you named the system first, as in lesson two.',
+          after: 'Four systems, and you read all four lines. Notice that you named the system first, as in lesson two.',
         },
       },
       { say: 'Two tries on your own. Build each term from its meaning, and watch the spelling closely, since these are common test words.' },
@@ -1340,7 +1340,7 @@ export const LESSONS = [
             { name: 'Asks a question', uses: '\\?' },
           ],
           hints: ['Say what the chart says, in your own words.', 'Name both possible meanings: discharge and discontinue.', 'Close with a polite question: could you please tell me which you meant?'],
-          solution: 'Hello, I am reading the chart for the patient in room 4. The order says “D/C metoprolol,” and I am not sure whether you meant discharge or discontinue. Could you please tell me which one you intended, so that I do not act on a guess?',
+          solution: 'Hello, I am reading the orders for Ms. Ortiz, date of birth 3/14/1962. The order says “D/C metoprolol,” and I am not sure whether you meant discharge or discontinue. Could you please tell me which one you intended, so that I do not act on a guess?',
           review: 'Check that it names both meanings, that it is polite and short, and that it asks a clear question without blaming the writer.',
           after: 'That message takes thirty seconds to send, and it may prevent an error. Prescribers appreciate it.',
         },
@@ -1370,7 +1370,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find ten ambiguous abbreviations and write one clarifying question',
-      how: '1. Open the ISMP list of error-prone abbreviations. 2. Choose ten that have two meanings. 3. For each, write both meanings and the plain word that should replace it. 4. Pick one and write a short, polite message asking a prescriber to clarify it. 5. Keep the page.',
+      how: '1. Open the ISMP list of error-prone abbreviations. 2. Choose ten that have two meanings. 3. For each, write both meanings and the plain word that should replace it. 4. Pick one and write a short, polite message asking a prescriber to clarify it. This is practice, so do not send it to anyone. 5. Keep the page.',
       link: 'https://www.ismp.org/recommendations/error-prone-abbreviations-list',
     },
   },
@@ -1501,7 +1501,7 @@ export const LESSONS = [
             { name: 'No abbreviations left', lacks: '\\b(HTN|PO|ED|SOB|Dx|Rx)\\b' },
           ],
           hints: ['Say each abbreviation in full words.', 'Use “you” and short sentences.', 'Keep the dose, the name and the warning signs exactly as written.'],
-          solution: 'You have high blood pressure. Your medicine is lisinopril, 10 milligrams. Swallow one pill by mouth once a day. Go to the emergency department right away if you have chest pain or trouble breathing.',
+          solution: 'You have high blood pressure. Your medicine is lisinopril, 10 milligrams. Take it by mouth once a day. Go to the emergency department right away if you have chest pain or trouble breathing.',
           review: 'Check that the plan is unchanged, every abbreviation is spelled out, the words are plain, and nothing medical is added or advised beyond the page.',
           after: 'Short, plain, and the plan is unchanged. A page like that really helps a patient get home safely.',
         },
@@ -1559,6 +1559,7 @@ export const LESSONS = [
         },
       },
       { say: 'A handoff is passing information about a patient from one person to another. Many serious errors involve a handoff, so the format is a safety tool.' },
+      { say: 'A care assistant usually gives SBAR to the nurse, who calls the provider. The format is the same, so learn both sides.' },
       {
         say: 'The format is called SBAR. It was borrowed from the Navy and hospitals now use it everywhere. Four parts, always in this order.',
         board: {
@@ -1626,7 +1627,7 @@ export const LESSONS = [
           after: 'Twenty-eight is fast for an adult at rest. That number belongs in the Assessment.',
         },
       },
-      { say: 'Always use two identifiers for the patient: his full name and his date of birth. Never the room number, because patients get moved.' },
+      { say: 'Identify him by two identifiers: full name and date of birth. The room helps people find him, but patients get moved, so it never identifies him.' },
       {
         lab: {
           title: 'Build the call, part by part',
@@ -1649,7 +1650,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the third note',
-              see: 'It says: “Breathing rate 28, oxygen 89% on room air, temperature 101.5, pulse 112.” These are measured findings. They go in the Assessment, with units, and with your honest impression: “I am worried he is getting worse.”',
+              see: 'It says: “Breathing rate 28, oxygen 89% on room air, temperature 101.5 degrees, pulse 112 a minute.” These are measured findings. They go in the Assessment, with units, plus your honest impression.',
             },
             {
               do: 'Read the fourth note',
@@ -1669,7 +1670,7 @@ export const LESSONS = [
         code: {
           title: 'Write the SBAR call',
           kind: 'write',
-          prompt: 'Write the SBAR for Mr. Lee, room 12, 68, admitted yesterday with pneumonia, penicillin allergy. Now: breathing rate 28, oxygen 89% on room air, temperature 101.5, pulse 112, more short of breath than at 7 p.m. Ask for him to be seen now.',
+          prompt: 'Write the SBAR for Mr. Lee, room 12, 68, admitted yesterday with pneumonia, penicillin allergy. Now: breathing rate 28, oxygen 89% on room air, temperature 101.5 degrees, pulse 112 a minute, more short of breath than at 7 p.m. Ask for him to be seen now.',
           starter: 'Mr. Lee is worse.',
           tests: [
             { name: 'Between 50 and 140 words', words: [50, 140] },
@@ -1684,7 +1685,7 @@ export const LESSONS = [
             { name: 'Asks for him to be seen', uses: 'see him|come|evaluate|examine', flags: 'i' },
           ],
           hints: ['Start each part with its label.', 'Situation: who and what. Background: why he is here and the allergy.', 'Assessment: the numbers. Recommendation: the request, with a time.'],
-          solution: 'Situation: this is the night nurse. Mr. Lee in room 12 is more short of breath than at 7 p.m. Background: he is 68, admitted yesterday with pneumonia, and he is allergic to penicillin. Assessment: his breathing rate is 28, oxygen is 89% on room air, temperature is 101.5 and pulse is 112. I am worried he is getting worse. Recommendation: please come and see him now.',
+          solution: 'Situation: this is the night nurse. Mr. Lee in room 12 is more short of breath than at 7 p.m. Background: he is 68, admitted yesterday with pneumonia, and he is allergic to penicillin. Assessment: his breathing rate is 28, oxygen is 89% on room air, temperature is 101.5 degrees and pulse is 112 a minute. I am worried he is getting worse. Recommendation: please come and see him now.',
           review: 'Check the four labelled parts are in order, the problem is said first, the numbers carry their units, and the request is plain and asks for a time.',
           after: 'Clear, ordered and specific. A provider can act on that call in the first twenty seconds.',
         },
@@ -1788,7 +1789,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the path a visit takes from words to a bill. Your terminology is used at the first and the third step, and clarity matters at every one.',
+        say: 'Here is the path a visit takes from words to a bill. Your terminology is used at the second and third steps, and clarity matters at every one.',
         board: {
           title: 'From visit to claim',
           lines: [
@@ -2020,7 +2021,7 @@ export const LESSONS = [
             { name: 'No blame words', lacks: 'careless|stupid|messed up|lazy|idiot', flags: 'i' },
           ],
           hints: ['Say what the order said, and what the record said.', 'Say what you did, and who you told.', 'Leave out opinions and blame.'],
-          solution: 'At 8:05 a.m. I saw that the order on the screen for the patient in room 6 said Lasix 40 mg, while the medicine record said Lasix 20 mg. The dose was not given. I told the nurse at 8:07, and she is checking the order with the pharmacist.',
+          solution: 'At 8:05 a.m. I saw that the order on the screen for my assigned patient said Lasix 40 mg, while the medicine record said Lasix 20 mg. The dose was not given. I told the nurse at 8:07, and she is checking the order with the pharmacist.',
           review: 'A good note gives times, numbers and actions in order, uses neutral words, and does not blame or guess at why it happened.',
           after: 'That note helps the hospital fix the process. Facts, not blame, are what make a system safer.',
         },
@@ -2063,7 +2064,7 @@ export const LESSONS = [
     goals: [
       'Say what your Medical Word Book will hold and who it is for',
       'Choose eight body systems and five terms for each, forty in all',
-      'Set up the entry template, the sources and a four-sitting schedule',
+      'Set up the entry template, the sources and a four-stage schedule',
     ],
     steps: [
       {
@@ -2074,13 +2075,13 @@ export const LESSONS = [
             'What it is, and who it is for',
             'Eight systems, five terms each',
             'The entry template and the sources',
-            'Four sittings: plan, build, check, finish',
+            'Four stages: plan, build, check, finish',
           ],
         },
       },
       { say: 'It is a personal reference of forty terms by body system, in your own words, checked against a real dictionary. You will use it, and you can show it.' },
       {
-        say: 'First, scope. A project fails when it is too big. Forty entries is enough to be useful and small enough to finish in four sittings.',
+        say: 'First, scope. A project fails when it is too big. Forty entries is enough to be useful and small enough to finish in four stages.',
         board: {
           title: 'Eight systems, five terms each',
           lines: [
@@ -2110,10 +2111,10 @@ export const LESSONS = [
       { say: 'Use the tool you will actually open. A spreadsheet in Excel or Google Sheets works well, one row per term. A paper notebook works too.' },
       {
         check: {
-          ask: 'Which plan can you finish in four homework sittings of about 30 minutes?',
+          ask: 'Which plan is small enough to finish in four stages of homework?',
           replies: ['Every term in a medical dictionary', 'Forty terms, five for each of eight systems', 'Two hundred terms, no template', 'One long essay about all of medicine'],
           right: 1,
-          why: 'Forty entries is about ten a sitting. A fixed scope and a template make the work finishable, and finishing is what makes it yours.',
+          why: 'Forty entries is a few short sittings of work. A fixed scope and a template make the work finishable, and finishing is what makes it yours.',
         },
       },
       { say: 'Next, sources. Check every entry in a reliable one. The MedlinePlus Medical Dictionary is free, from the U.S. National Library of Medicine.' },
@@ -2138,7 +2139,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Last, the schedule. Each sitting has one job, and each lesson’s homework is that sitting. Today: plan. Next: build. Then check. Then finish and show.' },
+      { say: 'Last, the schedule. Each stage has one job, and each lesson’s homework is that stage. Today: plan. Next: build. Then check. Then finish and show.' },
       {
         solve: {
           title: 'The size of the book',
@@ -2153,7 +2154,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Entries a sitting',
-          prompt: 'You plan to build all 40 entries in the next two sittings, the same number each time. How many entries is that per sitting?',
+          prompt: 'You plan to build all 40 entries in the next two sittings of an afternoon each, the same number each time. How many entries is that per sitting?',
           answer: 20,
           unit: 'entries',
           hints: ['Divide the forty between two sittings.', '40 ÷ 2.', 'Twenty.'],
@@ -2177,7 +2178,7 @@ export const LESSONS = [
           ],
           hints: ['Start with the size: forty terms in eight systems.', 'Then say where the terms come from, and which tool you will use.', 'End with how you will check your work, such as a quiz.'],
           solution: 'My Medical Word Book will hold 40 terms, five for each of eight body systems. I will take the terms from my own reading and from MedlinePlus health topics. I will keep them in a Google Sheet, one row per term, with parts, plain meaning, how to say it and a watch-out note. I will check every entry in the MedlinePlus Medical Dictionary and quiz myself and a friend at the end.',
-          review: 'Check it has a size, a source, a tool and a way to check, and that the plan is small enough to finish in four sittings.',
+          review: 'Check it has a size, a source, a tool and a way to check, and that the plan is small enough to finish in four stages.',
           after: 'That is a real plan. Keep it where you can see it while you work.',
         },
       },
@@ -2234,7 +2235,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the method. Six steps, the same for all forty. After the first five, it will feel quick.',
+        say: 'Here is the method. Five steps, the same for all forty. After the first five, it will feel quick.',
         board: {
           title: 'Build an entry',
           lines: [
@@ -2299,13 +2300,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is how to spread the work. Twenty entries in one sitting is too many for most people, so aim for steady sittings of about ten.',
+        say: 'Here is how to spread the work. Twenty entries in one sitting is too many for most people, so spread this stage over sittings of about ten.',
         board: {
           title: 'A sensible pace',
           lines: [
-            'Sitting 1 (done): plan and template, five terms',
-            'Sitting 2: ten to twenty entries, four systems',
-            'Sitting 3: the rest, so every system has five',
+            'Stage 1 (done): plan and template, five terms',
+            'Stage 2: twenty or more entries, ten a sitting',
+            'Stage 3: the rest, so every system has five',
             'Stop when each entry would only be a copy',
           ],
         },
@@ -2378,7 +2379,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Fill at least twenty entries of your Word Book, using the six-step method',
-      how: '1. Open your template. 2. For each term, decode it by parts first, then check the MedlinePlus Medical Dictionary. 3. Write the plain meaning in your own words, how to say it in beats, and one watch-out. 4. Do at least twenty entries, covering at least four systems. 5. Leave out any term you cannot verify. Save the file.',
+      how: '1. Open your template. 2. For each term, decode it by parts first, then check the MedlinePlus Medical Dictionary. 3. Write the plain meaning in your own words, how to say it in beats, and one watch-out. 4. Do at least twenty entries over two or three sittings of about 30 minutes, covering at least four systems. 5. Leave out any term you cannot verify. Save the file.',
       link: 'https://medlineplus.gov/mplusdictionary.html',
     },
   },
@@ -2523,7 +2524,7 @@ export const LESSONS = [
             { name: 'Has no blame words', lacks: 'stupid|dumb|hopeless', flags: 'i' },
           ],
           hints: ['Name the term and what you answered.', 'Say why you think you missed it.', 'Finish with the fix: add a watch-out, redo the parts, or add a memory trick.'],
-          solution: 'Term: ileum. I said it was the hip bone. I missed it because I mixed up ileum and ilium, which are one letter apart. The fix: I will add a watch-out to the entry, ilium is the hip bone and ileum is the gut, and put both in the sound-alikes page.',
+          solution: 'Term: ileum. I said it was the hip bone. I missed it because I mixed up ileum and ilium, which are one letter apart. The fix: I will add a watch-out to the entry, ilium is the hip bone and ileum is the gut, and quiz that entry again next week.',
           review: 'Check it names the term, the wrong answer, the reason and a specific fix, and that it is matter-of-fact rather than harsh on yourself.',
           after: 'Matter-of-fact and specific. That is how a good team talks about errors.',
         },
@@ -2660,7 +2661,7 @@ export const LESSONS = [
             { name: 'Claims no certificate', lacks: 'certified|licensed|expert', flags: 'i' },
           ],
           hints: ['Start the résumé line with a verb, such as built or created.', 'Give a size and say how you checked it.', 'In the answer, say what you built, how you got it right and one thing you learned.'],
-          solution: 'Résumé line: Built a 40-term medical terminology guide organized by body system, verifying each entry against the MedlinePlus dictionary.\nInterview answer: I made a guide of forty medical terms, and checked every entry against a dictionary and a friend’s quiz. I learned that sound-alike words were my weak spot, so I added watch-out notes and fixed my mistakes.',
+          solution: 'Résumé line: Built a 40-term medical terminology guide organized by body system, verifying each entry against the MedlinePlus dictionary.\nInterview answer: I made a guide of forty medical terms. I checked every entry against a dictionary and quizzed a friend on it. I learned that sound-alike words were my weak spot, so I added watch-out notes and fixed my mistakes.',
           review: 'Check the line starts with a verb, is specific, mentions the check, and claims nothing untrue. The answer should have the three beats.',
           after: 'Specific, checked and true. That is a project an employer or a teacher can trust.',
         },

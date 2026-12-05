@@ -1231,7 +1231,7 @@ console.log(respond('GET /listings HTTP/1.1'));`,
         },
       },
       { say: 'Open the Network tab and reload. Each row is one request. Name is the file, Status the answer, Type what it is; Size and Time say how heavy and slow.' },
-      { say: 'You scan Status. Everything is 200 except one red row: harbor-view.JPG, status 404. A 404 is the asker’s side. Is the request wrong, or the file?' },
+      { say: 'You scan Status. Everything is 200 except one red row: Harbor-View.JPG, status 404. A 404 is the asker’s side. Is the request wrong, or the file?' },
       { say: 'Click the row. The request URL ends in /images/Harbor-View.JPG. But your file is named harbor-view.jpg. Capital letters, different ending.' },
       {
         say: 'On your own computer that often works anyway. Many web servers treat uppercase and lowercase in a path as different names.',
@@ -1264,7 +1264,7 @@ console.log(respond('GET /listings HTTP/1.1'));`,
           why: '401 means the server needs you to sign in first. A missing page is 404, a crash is 5xx, and a move is a 3xx redirect.',
         },
       },
-      { say: 'One more cause, and it isn’t a 404. Your page loads over https, but the image address begins with http://. Browsers block that: mixed content.' },
+      { say: 'Another cause: your page loads over https, but the image address begins with http://. Browsers upgrade or block that: mixed content.' },
       { say: 'The Console tab says so in plain words: “Mixed Content … requested an insecure image.” Fix it by using an https address, or a path on your own site.' },
       { pause: PAUSE },
       {
@@ -1807,7 +1807,7 @@ console.log(parseResponse(raw).status);`,
         },
       },
       { say: 'Also keep every field earning its place. Each extra box costs you some visitors. If you won’t use a field, delete it.' },
-      { say: 'And a label is not optional. A placeholder disappears when you type and many screen readers skip it. Always use a visible label.' },
+      { say: 'And a label is not optional. A placeholder disappears when you type and is not a dependable label for screen readers. Always use a visible label.' },
       { pause: PAUSE },
       { say: 'Now the part that matters for safety. Everything you just added runs in the visitor’s browser. They can switch it off, or send a request by hand.' },
       {
@@ -2100,7 +2100,7 @@ Sam`,
       { pause: 'Questions so far? Ask me anything — hold V to talk, or type it.' },
       { say: 'Add one automated check: Lighthouse’s accessibility audit in Chrome DevTools. It’s free, but it finds only some faults. A score of 100 isn’t proof.' },
       {
-        say: 'Now the fixes. Four of the five faults are fixed in the HTML itself. This is the markup that matters most.',
+        say: 'Now the fixes. Most are made in the HTML itself. This is the markup that matters most, and lang tells screen readers which language to speak.',
         board: {
           title: 'Fixes in the HTML',
           code: lines(
@@ -2276,7 +2276,7 @@ Sam`,
       },
       { say: 'With a good cache header, a returning visitor doesn’t download the logo again. It comes from their own device in a blink: the cheapest speed there is.' },
       {
-        say: 'Third: how much work the page does. Lighthouse and PageSpeed Insights give you three numbers called Core Web Vitals. These are the targets.',
+        say: 'Third: how the page feels. PageSpeed Insights reports three numbers called Core Web Vitals. These are the targets.',
         board: {
           title: 'Core Web Vitals: “good” targets',
           lines: ['LCP: main content shown within 2.5 seconds', 'INP: responds to a tap or click within 200 ms', 'CLS: layout shifts total 0.1 or less', 'Check yours at pagespeed.web.dev'],
@@ -2458,7 +2458,7 @@ Sam`,
   { name: 'bakery.example', type: 'A', value: '203.0.113.7' },
   { name: 'www.bakery.example', type: 'CNAME', value: 'bakery.example' },
   { name: 'shop.bakery.example', type: 'CNAME', value: 'www.bakery.example' },
-  ];
+];
 
 function resolve(name, records) {
   // 1. find the record whose name matches
@@ -2484,7 +2484,7 @@ console.log(resolve('www.bakery.example', records));`,
   { name: 'bakery.example', type: 'A', value: '203.0.113.7' },
   { name: 'www.bakery.example', type: 'CNAME', value: 'bakery.example' },
   { name: 'shop.bakery.example', type: 'CNAME', value: 'www.bakery.example' },
-  ];
+];
 
 function resolve(name, records) {
   while (true) {

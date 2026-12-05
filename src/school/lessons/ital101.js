@@ -1874,14 +1874,14 @@ export const LESSONS = [
           title: 'An email address',
           lines: [
             'anna.smith@azienda.it',
-            '= anna punto smith chiocciola azienda punto it',
+            '= anna punto smith chiocciola azienda punto i-t (the letters)',
             'trattino = hyphen · trattino basso = underscore',
             'Use place names if a letter is unclear',
             'Read it back: “È corretto?”   Is that right?',
           ],
         },
       },
-      { speak: { text: 'Anna punto smith chiocciola azienda punto it', say: 'AHN-nah POON-toh smeeth KYOHCH-choh-lah ah-DZYEHN-dah POON-toh EE-teh', means: 'anna dot smith at azienda dot it' } },
+      { speak: { text: 'Anna punto smith chiocciola azienda punto it', say: 'AHN-nah POON-toh smeeth KYOHCH-choh-lah ah-DZYEHN-dah POON-toh EE TEE', means: 'anna dot smith at azienda dot it (the letters i, t)' } },
       {
         check: {
           ask: 'The address is mia.rossi@ditta.it. What do you say for the @?',
@@ -2216,7 +2216,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The rest is easy: a question, such as E Lei, di dov’è?, then thanks and goodbye. “Studio italiano” is a ready-made block: its verb comes in ITAL 102.' },
+      { say: 'The other five: your town, a thing you like, a question (E Lei, di dov’è?), thanks, goodbye. “Studio italiano” is a block; its verb is in ITAL 102.' },
       {
         check: {
           ask: 'Your listener is a tutor you have never met, about forty. Which opening fits?',
@@ -2359,7 +2359,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That runs about twenty seconds. For sixty, add where you live in a word or two, one thing you like, in simple words, and a question for your listener.' },
+      { say: 'That runs about twenty seconds. For sixty, add where you live, one thing you like (“Mi piace la pizza” is a block) and a question for you to ask.' },
       { say: 'A question at the end turns a speech into an introduction. Match your listener: E tu, di dove sei? for a friend, E Lei, di dov’è? for a tutor.' },
       { phrase: { text: 'E tu, di dove sei?', say: 'eh TOO, dee DOH-veh SEH-ee', means: 'And you, where are you from? (tu)' } },
       { phrase: { text: 'Quanti anni ha?', say: 'KWAHN-tee AHN-nee AH', means: 'How old are you? (Lei)' } },

@@ -1180,7 +1180,7 @@ export const LESSONS = [
         lab: {
           title: 'Shield checkup',
           at: 0,
-          intro: 'Come to the demonstration table. Four habits of a small LLC owner are laid out. Tell me which help the shield and which hurt it.',
+          intro: 'Come to the demonstration table. Three habits of a small LLC owner are laid out. Tell me which help the shield and which hurt it.',
           steps: [
             {
               do: 'Read the grocery habit',
@@ -1611,13 +1611,13 @@ export const LESSONS = [
           lines: [
             'EIN: employer identification number',
             'Apply free on the IRS website',
-            'Needed for a bank account and for hiring',
+            'Usually needed for a bank account; needed to hire',
             'Paid “EIN services” are not required',
           ],
         },
       },
       {
-        say: 'Forming the LLC is the start. The shield lasts only if she keeps the business separate from herself.',
+        say: 'Forming the LLC is the start. The shield holds only if she keeps the business separate, and it never covers her own carelessness.',
         board: {
           title: 'After filing: keep it real',
           lines: [
@@ -1777,7 +1777,7 @@ export const LESSONS = [
         },
       },
       { say: 'The I-9 has two parts. The employee fills in section 1 by the first day. The employer checks original documents within three business days.' },
-      { say: 'The W-4 tells the employer how much income tax to withhold. The employer sends it in with payroll taxes. Many small shops use a payroll service.' },
+      { say: 'The W-4 tells the employer how much tax to withhold. The employer keeps it on file and deposits the tax. Many small shops use a payroll service.' },
       { say: 'A true contractor needs lighter paper: a written agreement and a W-9 with the contractor’s tax information.' },
       { say: 'At year end, a Form 1099-NEC reports what he paid the contractor, once payments pass an IRS threshold. Check the current figure.' },
       { say: 'Keep every form in a file for each worker. If an agency ever asks, records are what you show, and what you remember counts for little.' },
@@ -2181,7 +2181,7 @@ export const LESSONS = [
             'Say the service and the price in the first sentence.',
             'Finish with the one risk you would put first, from your ranking.',
           ],
-          solution: 'I plan to walk dogs for neighbors in my apartment complex for $15 a walk. My customers are working people who are away from home during the day. They pay by app at the end of each week, with a $20 deposit for a new customer. I will walk up to two dogs at a time, for 30 minutes. The biggest risk is that a dog bites someone or runs off, so I will check a customer’s insurance and write clear rules.',
+          solution: 'I plan to walk dogs for neighbors in my apartment complex for $15 a walk. My customers are working people who are away from home during the day. They pay by app at the end of each week, with a $20 deposit for a new customer. I will walk up to two dogs at a time, for 30 minutes. The biggest risk is that a dog bites someone or runs off, so I will look into liability insurance for dog walkers and write clear rules.',
           review: 'Looks for: the four facts stated, concrete numbers, and one specific top risk. A real venture or a plausible one is fine.',
           after: 'That paragraph is the front page of your file. Everything else answers a question it raises.',
         },

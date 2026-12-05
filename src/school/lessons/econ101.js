@@ -1049,7 +1049,7 @@ export const LESSONS = [
           after: 'Nine dollars and 140 units: a demand increase, just as the rule says.',
         },
       },
-      { say: 'Lena keeps a tally of the slips she sees in this room, and I have never seen a short list. Here are the usual ones.' },
+      { say: 'One habit for any shortage or surplus: compare the two quantities at the SAME price, never at two different prices.' },
       { say: 'Common mistakes: moving the wrong curve, forgetting to check both equations, and calling a ceiling that sits above the equilibrium a shortage.' },
       {
         note: {
@@ -1669,7 +1669,7 @@ export const LESSONS = [
           ask: 'Marcus lowers the price to $12 to sell more. His bag still costs $6 and fixed cost is $240. What is the new break-even?',
           replies: ['30 bags', '34 bags', '40 bags', '20 bags'],
           right: 2,
-          why: 'Margin is now $12 − $6 = $6. Break-even is 240 ÷ 6 = 40 bags. A $2 price cut raised the bar by 10 bags, so it has to win more than 10 extra sales to be worth it.',
+          why: 'Margin is now $12 − $6 = $6. Break-even is 240 ÷ 6 = 40 bags. The $2 cut lifts the bar from 30 bags to 40, a third more, so only a big jump in sales makes it worth it.',
         },
       },
       { pause: PAUSE },
@@ -1922,7 +1922,7 @@ export const LESSONS = [
           title: 'ECON 101 · Lesson 12: The Market Watcher',
           lines: [
             'The question: why did the price move?',
-            'Getting the data: FRED and the BLS',
+            'Getting the data: FRED, a free data site',
             'Percent change and real prices',
             'Demand shift or supply shift?',
             'The email with one chart',
@@ -1931,7 +1931,7 @@ export const LESSONS = [
       },
       { say: 'A good market watcher is a translator: from rows of numbers into a sentence a busy person can use.' },
       { say: 'A hardware store manager, Luis, asks: "Why did what we pay for lumber jump this year?" He wants an answer before Friday’s ordering meeting.' },
-      { say: 'Start with data. FRED, from the St. Louis Fed, is a free site of price series. The BLS publishes the consumer price index. Both give you a CSV.' },
+      { say: 'Start with data. FRED, from the St. Louis Fed, is a free site of price series, including the consumer price index. Each one downloads as a CSV file.' },
       {
         say: 'Open the file in Excel or Sheets. Put the date in one column and the price in the next. Percent change is the new value divided by the old, minus one.',
         board: {
@@ -1987,7 +1987,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the diagnosis. A price rose. Did buyers want more, or sellers offer less? The quantity tells you, so you need a second series: sales or shipments.',
+        say: 'A price rose. Did buyers want more, or sellers offer less? Quantity is the clue, so get a second series: sales or shipments. The rule fits one shift.',
         board: {
           title: 'Read price AND quantity',
           lines: [
@@ -2060,7 +2060,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain why you need both a price series and a quantity series to say if demand or supply moved.',
           look: ['price', 'quantity', 'demand', 'supply', 'direction'],
-          model: 'Price alone fits both stories. If price and quantity move the same way, demand shifted. If they move in opposite directions, supply shifted. So the quantity is needed to tell them apart.',
+          model: 'Price alone fits both stories. If price and quantity move the same way, demand most likely shifted. If they move in opposite directions, supply most likely shifted. So the quantity is needed to tell them apart.',
         },
       },
       { say: 'Before you send any chart, read it as a stranger would. Are the axes labeled, the dates clear, and the source named?' },
@@ -2608,7 +2608,7 @@ export const LESSONS = [
           ask: 'Your range says demand is elastic, and the median price is $4.13. Which recommendation fits?',
           replies: ['Raise the price to $6, since buyers will pay', 'Hold near the median; a rise would likely lose more than it gains', 'Close the café', 'Triple the number of cups'],
           right: 1,
-          why: 'Elastic demand means a price rise cuts quantity by more than it adds in price, so revenue falls. With sellers clustered near the median, staying close to it is the sensible advice.',
+          why: 'Elastic demand: a rise cuts sales by more than it adds in price, so revenue falls, and profit usually does too. With sellers clustered near the median, stay close to it.',
         },
       },
       { say: 'Put the project where others can find it. A PDF of the page, a Google Doc with a view link, a folder on your computer. It is yours, so keep a copy.' },
@@ -2618,7 +2618,7 @@ export const LESSONS = [
           title: 'A résumé line',
           lines: [
             'Start with a verb: Surveyed, Analyzed, Estimated',
-            'Include real numbers: 8 sellers, 10 residents',
+            'Include real numbers: 8 sellers, 10 people',
             'Say the result: a pricing recommendation',
             'One or two sentences, never a paragraph',
           ],
@@ -2627,7 +2627,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which résumé line is the strongest?',
-          replies: ['Interested in economics and good with numbers', 'Did a school project about prices', 'Surveyed 8 sellers and 10 residents on coffee prices; wrote a pricing brief', 'Responsible for coffee research'],
+          replies: ['Interested in economics and good with numbers', 'Did a school project about prices', 'Surveyed 8 sellers and 10 people on coffee prices; wrote a pricing brief', 'Responsible for coffee research'],
           right: 2,
           why: 'It begins with verbs, gives numbers and says what was produced. The others are vague about what you did and how much.',
         },
@@ -2666,7 +2666,7 @@ export const LESSONS = [
             'Start with "Surveyed", "Analyzed" or "Estimated", then say how many sellers and people.',
             'Finish with what you made: a one-page brief with a pricing recommendation.',
           ],
-          solution: 'Surveyed 8 local sellers and 10 residents on the price of a medium coffee, estimated demand elasticity, and wrote a one-page brief with a diagram and a pricing recommendation.',
+          solution: 'Surveyed 8 local sellers and 10 people on the price of a medium coffee, estimated demand elasticity, and wrote a one-page brief with a diagram and a pricing recommendation.',
           review: 'Look for a strong verb, real numbers, what was produced, and no first-person words.',
           after: 'That line tells an employer what you did, how much, and what came out.',
         },

@@ -1097,7 +1097,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: `Measure a real staircase and check its steps`,
-      how: `You need a tape measure and paper. 1) Pick a staircase in your home or building. 2) Measure the total rise from the lower floor to the upper floor. 3) Count the risers and the treads. 4) Divide the total rise by the number of risers to get the average riser height. 5) Measure two treads. 6) Write the numbers and compare with the 7-inch and 11-inch limits (homes may allow more).`,
+      how: `You need a tape measure and paper. 1) Pick a staircase in your home or building. 2) Measure the total rise from the lower floor to the upper floor. 3) Count the risers and the treads. 4) Divide the total rise by the number of risers to get the average riser height. 5) Measure two treads. 6) Write the numbers and compare with the 7-inch riser and 11-inch tread limits (homes may allow a riser up to 7-3/4 inches and a tread as shallow as 10 inches, so check your local code).`,
     },
   },
 
@@ -1305,9 +1305,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Start at a grid bubble to find where you are, then move room by room. Your finger on the sheet is a good tool: it keeps you from skipping a room.` },
       { say: `Never skip the legend. The same symbol can mean different things in different offices, and the legend is where each set says what it means.` },
-      { say: `Only then do you read the drawing itself. Start at the grid, find where you are, and move room by room, noting tags and callouts as you go.` },
+      { say: `Only then do you read the drawing itself. Start at a grid bubble, find where you are, and move room by room, noting tags and callouts as you go.` },
+      { say: `A finger on the sheet is a good tool: it keeps you from skipping a room or a tag. Slow and steady beats quick and wrong.` },
       {
         say: `Last comes the cross-check. Every tag should lead somewhere: a schedule row, a detail, a spec section. Every schedule row should lead back to a tag.`,
         board: {
@@ -1500,7 +1500,7 @@ export const LESSONS = [
           lines: [
             `ITEM            SHEET   QTY   UNIT  NOTE`,
             `Partition P1    A-101    20   LF    9'-0" high (assumed)`,
-            `Door 104        A-601     1   EA    20-min rated`,
+            `Door 102        A-601     1   EA    20-min rated`,
             `Floor, sales    A-101   560   SF    less storage rooms`,
           ],
         },
@@ -1547,7 +1547,7 @@ export const LESSONS = [
         board: {
           title: `Assumptions list (example)`,
           lines: [
-            `1  Partition height 9'-0": from the plan note`,
+            `1  Partition height 9'-0": assumed, plans give none`,
             `2  Flooring waste 10%: firm's usual rule`,
             `3  Storage rooms stay bare concrete`,
             `4  Raw and rounded quantities both shown`,
@@ -1570,7 +1570,7 @@ export const LESSONS = [
             },
             {
               do: `Trace the new partition`,
-              see: `You click along the partition's line. The program reports 20'-0". Dana's plan note says the partition is 9'-0" high, so you note it.`,
+              see: `You click along the partition's line. The program reports 20'-0". The plans give no height for the partition, so you carry 9'-0" as an assumption and note it.`,
             },
             {
               do: `Count the doors`,
@@ -1585,7 +1585,7 @@ export const LESSONS = [
             },
             {
               do: `List what you assumed`,
-              see: `Your assumptions list has three lines: ceiling height of the partition taken from the plan note, 10 percent flooring waste, and storage rooms left bare.`,
+              see: `Your assumptions list has three lines: partition height of 9'-0" assumed because the plans give none, 10 percent flooring waste, and storage rooms left bare.`,
             },
           ],
           record: `In your own words: why does each takeoff row carry a sheet number and a note?`,
@@ -2184,7 +2184,7 @@ export const LESSONS = [
             `Drawing area about 10" × 7" (letter paper, sideways)`,
             `Longest wall in feet × scale = inches on the sheet`,
             `Try 1/2", then 1/4", then 1/8" = 1'-0"`,
-            `Use the largest one that fits`,
+            `Use the largest one that fits, with room for strings`,
             `4-squares-per-inch graph paper: at 1/4" a square is 1 ft`,
           ],
         },
@@ -2317,7 +2317,7 @@ export const LESSONS = [
           title: `Squareness by diagonals`,
           lines: [
             `Measure corner to opposite corner, both ways`,
-            `Equal diagonals mean a true rectangle`,
+            `Equal diagonals, with opposite walls equal, mean a rectangle`,
             `A rectangle's diagonal: √(length² + width²)`,
             `12 × 16 room: √(144 + 256) = 20 ft`,
             `Unequal? Draw the real shape, not a perfect box`,
@@ -2343,7 +2343,7 @@ export const LESSONS = [
           ask: `A room measures 12 by 16 feet. The diagonals are 20'-0" and 20'-5". What does that tell you?`,
           replies: [`The room is perfectly square`, `The room is a little out of square, so you should draw its real shape`, `The tape is broken`, `The diagonals do not matter`],
           right: 1,
-          why: `Equal diagonals mean square corners. A difference of five inches means the room is a parallelogram, however slightly, so check every side again and draw what you found.`,
+          why: `Equal diagonals mean square corners. A difference of five inches means the room is out of square or a measurement is off, so check every side again and draw what you found.`,
         },
       },
       { say: `Bring your numbers with you to the drawing board. You never need to go back and measure again if the sketch is complete.` },

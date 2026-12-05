@@ -1659,7 +1659,7 @@ console.log(firstOverdraft(100, [-40, -70, 50, -90]));
     ],
     homework: {
       deed: 'Trace a real week of my money by hand, then check it',
-      how: '1. Open your bank app or a receipt pile. Write down your balance at the start of a recent week, and every amount that came in or went out that week.\n2. On paper, draw a trace table: day, change, balance after.\n3. Fill it in row by row. Circle any day the balance would have gone below a limit you choose (such as 50 dollars).\n4. In your browser console (F12), type a small loop that does the same sum and compare its final balance with your table.\n5. Keep the page with your table and the matching console result.',
+      how: '1. Open your bank app or a receipt pile (keep this page to yourself). Write down your balance at the start of a recent week, and every amount that came in or went out that week.\n2. On paper, draw a trace table: day, change, balance after.\n3. Fill it in row by row. Circle any day the balance would have gone below a limit you choose (such as 50 dollars).\n4. In your browser console (F12), type a small loop that does the same sum and compare its final balance with your table.\n5. Keep the page with your table and the matching console result.',
     },
   },
 
@@ -2522,7 +2522,7 @@ totals.flour = (totals.flour || 0) + 120.5;
         },
       },
       { say: 'Never trust a new script blind. Check it against the sheet’s own SUMIF totals the first month. Same numbers, and you can trust it.' },
-      { say: 'If they differ, one is wrong. Find which. Often it is a blank line, a typo in a category name, or text that was never turned into a number.' },
+      { say: 'If they differ, look for a blank line, a category typo, or a quoted amount like "1,200", which a plain split cannot read.' },
       { say: 'And a serious note. This file holds a real business’s money. Keep it on your own computer, and never paste it into online tools you do not trust.' },
       {
         check: {
@@ -2808,7 +2808,7 @@ console.log(totalsByCategory(['flour,120.5', 'rent,1200', 'flour,80']));
     homework: {
       deed: 'Write a real bug report and a handoff note for my own code',
       how: '1. Take the check helper or any function from your homework so far. If it has no bug, make a copy with a small one on purpose.\n2. Cut the input down to the smallest example that shows the problem.\n3. Write the report: a specific title, numbered steps, expected, actual (exact output) and where you ran it.\n4. Write a five-line handoff note: what it does, how to run it, what is done, what is not, and one next step.\n5. Read both aloud to someone, or pretend you are a stranger, and cut any line that needs a question to understand. Keep both.',
-      link: 'https://docs.github.com/en/issues/tracking-your-work-with-issues/about-issues',
+      link: 'https://docs.github.com/en/issues',
     },
   },
   // ───────────────────────────────────────────── 14
@@ -2891,7 +2891,7 @@ console.log(totalsByCategory(['flour,120.5', 'rent,1200', 'flour,80']));
           why: 'If you only compare the code with itself, a wrong answer looks fine. A hand-worked answer is an independent check. You will use these in lesson 16.',
         },
       },
-      { say: 'Step three: break it down. Four small functions, one for each answer, and one that puts them into a line. Small steps, as in lesson 1.' },
+      { say: 'Step three: break it down. Four small functions, one for each answer, plus one that puts them into a line. Small steps, as in lesson 1.' },
       {
         say: 'Here is the breakdown. You have already written two of these ideas, the loop pattern and the streak, back in Unit 1.',
         board: {
@@ -3292,7 +3292,7 @@ check('empty report', report([], 25),
         },
       },
       { say: 'Sometimes the hand answer is the wrong one. That is fine. Redo it carefully, and note what you got wrong. Never just edit it to match.' },
-      { say: 'Step three: make it readable. Someone will read this later, and that someone is you in six months, with no memory of today.' },
+      { say: 'Step two: make it readable. Someone will read this later, and that someone is you in six months, with no memory of today.' },
       {
         say: 'Four small changes make most code readable. None of them changes what it does.',
         board: {
@@ -3320,7 +3320,7 @@ check('empty report', report([], 25),
           why: 'A rename can miss one spot and break the function. Running the whole table takes a second and tells you straight away.',
         },
       },
-      { say: 'Step four: show it to one real person. Ask them to run it, and to tell you what confused them. Real teams call that a code review.' },
+      { say: 'Step three: show it to one real person. Ask them to run it, and to tell you what confused them. Real teams call that a code review.' },
       { say: 'Do not defend it while they read. Write down what they say. Confusion you hear today is a bug report you did not have to file.' },
       {
         code: {
@@ -3575,7 +3575,7 @@ check('streak run', longestStreak([30, 0, 45, 25, 25, 60, 10], 25), 4);
           ],
         },
       },
-      { say: 'Keep every word true. Interviewers ask follow-up questions, and the true version is the only one that is easy to remember.' },
+      { say: 'Keep every word true. If no bug turned up, tell a mistake a check caught. Interviewers ask follow-ups, and the true version is easiest to remember.' },
       {
         say: 'Last, where to go next. Your project can grow, and each class here gives it a new power.',
         board: {

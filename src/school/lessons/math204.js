@@ -1169,7 +1169,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Solve with an inverse',
-          prompt: 'Solve A x = b for A = [ 4  1 ; 3  2 ] and b = (9, 8). What is x, the first entry of the answer?',
+          prompt: 'Solve A x = b for A = [ 4  1 ; 3  2 ] and b = (9, 8). What is the first entry of x?',
           answer: 2,
           hints: [
             'det A = 5, so A⁻¹ = (1/5) [ 2  −1 ; −3  4 ].',
@@ -1413,7 +1413,7 @@ export const LESSONS = [
           why: 'The slope is the change in y per step in x: 1.4 hundred cups, which is 140 cups, more each week. It is a rate, not a level or a ratio.',
         },
       },
-      { say: "Forecast week 5: 0.5 + 1.4 × 5 = 7.5, about 750 cups. In a sheet, =FORECAST(5, B2:B5, A2:A5) gives 7.5 straight away." },
+      { say: "Forecast week 5: 0.5 + 1.4 × 5 = 7.5, about 750 cups. =FORECAST(5, B2:B5, A2:A5) gives 7.5 (FORECAST.LINEAR in newer Excel)." },
       { say: "SLOPE and INTERCEPT return m and c. LINEST gives more. Underneath, they solve the equations you just did. Know the method to spot nonsense." },
       { say: "Never trust a line blindly. Look at the residuals, actual minus fitted. Here they are 0.1, −0.3, 0.3 and −0.1. They are small, with no pattern." },
       {
@@ -1842,7 +1842,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Model two linked parts of a club or business you know, and write a memo',
-      how: '1. Pick two parts of something you know that supply each other, such as a kitchen and a bar, or a garden and a compost bin. 2. Guess a 2 by 2 table A with each column summing below 1, and mark every number as a guess. 3. Choose a demand d and solve with =MMULT(MINVERSE(I − A), d) in a sheet. 4. Check by hand that (I − A) x = d. Write three sentences with the totals and your assumptions.',
+      how: '1. Pick two parts of something you know that supply each other, such as a kitchen and a bar, or a garden and a compost bin. 2. Guess a 2 by 2 table A with each column summing below 1, and mark every number as a guess. 3. Choose a demand d, build I − A in four cells (1 minus A on the diagonal, minus A elsewhere), and solve with =MMULT(MINVERSE(those four cells), d). 4. Check by hand that (I − A) x = d. Write three sentences with the totals and your assumptions.',
     },
   },
 
@@ -2192,7 +2192,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Plan the project and collect 28 days of data in order',
-      how: '1. Choose a yes-or-no measure of your days and write the rule with a fixed line (for example, at least 6,000 steps). 2. Find 28 or more days in a row from your phone, calendar or notes. 3. Enter them in a sheet in order, one column of A and Q. 4. Count the pairs starting from each state and write them down. 5. Write your plan in 3 to 5 sentences. Keep the sheet private.',
+      how: '1. Choose a yes-or-no measure of your days and write the rule with a fixed line (for example, at least 6,000 steps). 2. Find 28 or more days in a row from your phone, calendar or notes. No history? Rebuild it from your calendar or notes (days you studied, say), or, just to practice, use a made-up 28-day series and label it an example. 3. Enter them in a sheet in order, one column of A and Q. 4. Count the pairs starting from each state and write them down. 5. Write your plan in 3 to 5 sentences. Keep the sheet private.',
     },
   },
 
@@ -2320,7 +2320,7 @@ export const LESSONS = [
             'Trace − 1 = 0.75 + 2/3 − 1.',
           ],
           solution: 'P(A→A) = 12/16 = 0.75 and P(Q→Q) = 8/12 = 2/3. The trace is 0.75 + 0.667 = 1.417, so the second eigenvalue is about 0.417, which is 5/12.',
-          after: 'About 0.42. Yesterday matters a fair amount for these days, but its influence halves every day or so.',
+          after: 'About 0.42. Yesterday matters a fair amount for these days, but its influence shrinks to about 40 percent of itself each day.',
         },
       },
       {
@@ -2375,14 +2375,14 @@ export const LESSONS = [
       { say: "So split your 28 days. Build the matrix from the first 21 days only. Then ask it to describe the last 7, and compare with what really happened." },
       { say: "Suppose the first 21 days give a long-run Active share of 0.60. Then the model expects about 4.2 Active days in a week. Say the last 7 days had 5." },
       {
-        say: "Is 5 against 4.2 a failure? A week is short. Chance alone moves the count by about 1.3 either way, so 5 is well within normal variation.",
+        say: "Is 5 against 4.2 a failure? A week is short. Chance moves the count by about 1.3, more if days streak, so 5 is within normal variation.",
         board: {
           title: 'Hold-out result',
           lines: [
             'Built on days 1 to 21: long-run Active share 0.60',
             'Expected Active days in the next 7: 7 × 0.6 = 4.2',
             'Actual: 5',
-            'Typical chance variation: √(7 × 0.6 × 0.4) ≈ 1.3',
+            'Typical chance wobble: √(7 × 0.6 × 0.4) ≈ 1.3, more if streaky',
             'Off by 0.8: within chance. The model holds up.',
           ],
         },
@@ -2490,7 +2490,7 @@ export const LESSONS = [
             'Say what you built on, what it predicted and what happened, in numbers.',
             'Add whether yesterday helps (the second eigenvalue) and one limit, such as how few pairs there are.',
           ],
-          solution: 'I built the matrix from my first 21 days and used it to predict my last 7. It expected about 4.2 Active days and I had 5, which is within normal chance variation. The second eigenvalue was 0.42, so yesterday does help, and the model does better than just using my overall share. The main limit is size: each probability rests on only about a dozen pairs, so it could easily be off by 0.1 or more.',
+          solution: 'I built the matrix from my first 21 days and used it to predict my last 7. It expected about 4.2 Active days and I had 5, which is within normal chance variation. The second eigenvalue was 0.42, so yesterday carries real information beyond my overall share. The main limit is size: each probability rests on only about a dozen pairs, so it could easily be off by 0.1 or more.',
           review: 'Look for: the test described with numbers, a clear statement of whether yesterday carries information, and an honest limit such as small samples. No claim that the model is proven.',
           after: 'That paragraph says what you did, what happened and how far to trust it. That is the heart of any good report.',
         },

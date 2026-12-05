@@ -774,8 +774,8 @@ export const LESSONS = [
       { say: 'The last one matters most. Texture can change between the topsoil and the subsoil, so test each horizon you care about and write down the depth.' },
       {
         check: {
-          ask: 'A wet handful forms a ribbon about two inches long. Another person says it is a sandy loam. Who is right?',
-          replies: ['The other person; sand always makes a ribbon', 'You; a two-inch ribbon points to a clay loam', 'Neither; ribbons say nothing about texture'],
+          ask: 'A wet handful forms a ribbon about an inch and a half long. Another person says it is a sandy loam. Who is right?',
+          replies: ['The other person; sand always makes a ribbon', 'You; a ribbon that long points to a clay loam', 'Neither; ribbons say nothing about texture'],
           right: 1,
           why: 'A ribbon of about one to two inches points to a clay loam. A sandy loam makes little or no ribbon, since sand grains do not stick together.',
         },
@@ -989,7 +989,7 @@ export const LESSONS = [
       { say: 'Overliming is the quiet one. People figure if some lime helps, more helps. It does not. They swap an acid problem for an iron-shortage problem.' },
       {
         check: {
-          ask: 'You limed in March and retest the same day in April; the pH has barely moved. What does that tell you?',
+          ask: 'You limed in March and retest in April; the pH has barely moved. What does that tell you?',
           replies: ['The lime failed and you should apply twice as much', 'Nothing yet; lime works over months and you should retest later', 'The soil is too buffered to ever change'],
           right: 1,
           why: 'Lime dissolves slowly. A month is too soon to judge. Retest after a few months before adding more, so you do not overlime.',
@@ -1211,7 +1211,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Time how fast water soaks into the ground in two places',
-      how: '1. Cut both ends off a tin can, so you have a ring, and press it about 2 inches into the ground. 2. Pour in one inch of water and time how long it takes to soak in. 3. Refill and time it again; the second time is the true rate. 4. Repeat in a second place, such as a path versus a flower bed or lawn. 5. Write down both second-fill times and which spot you think is more compacted, and why.',
+      how: '1. Ask an adult to help cut both ends off a clean tin can (wear gloves and bend any sharp edge flat, or use a length of plastic pipe instead), so you have a ring, and press it about 2 inches into the ground. 2. Pour in one inch of water and time how long it takes to soak in. 3. Refill and time it again; the second time is the true rate. 4. Repeat in a second place, such as a path versus a flower bed or lawn. 5. Write down both second-fill times and which spot you think is more compacted, and why.',
     },
   },
 
@@ -1380,7 +1380,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Diagnose one problem spot in a garden, lawn or field near you',
-      how: '1. Find a spot where plants or grass struggle, such as a bare patch, a yellow patch or a place that stays wet. 2. Write down the pattern: where it is, when it looks worst, what is around it. 3. Dig a small hole and note the colours, smell, feel and any hard layer. 4. List two possible causes and the cheapest test for each. 5. Do one of the tests, such as the ring test or the pencil test, and write what you found.',
+      how: '1. Find a spot on ground that is yours, or where you have the owner’s permission, where plants or grass struggle, such as a bare patch, a yellow patch or a place that stays wet. 2. Write down the pattern: where it is, when it looks worst, what is around it. 3. Dig a small hole and note the colours, smell, feel and any hard layer. 4. List two possible causes and the cheapest test for each. 5. Do one of the tests, such as the ring test or the pencil test, and write what you found.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 9
@@ -1662,7 +1662,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The survey says map unit 3 is "not limited" for septic. Marcus asks if he can skip further testing. What do you say?',
+          ask: 'Map unit 3 is well drained and "not limited" for building. Marcus asks if he can skip testing before putting in a septic system. What do you say?',
           replies: ['Yes; the survey is a legal guarantee', 'No; the survey is a general map, and a local professional must evaluate the exact spot', 'Yes, but only if he digs a hole himself'],
           right: 1,
           why: 'The survey is made at a broad scale, and small patches inside a unit can differ. Septic placement needs an on-site soil evaluation by a licensed professional.',
@@ -1710,7 +1710,7 @@ export const LESSONS = [
             'Name the good spot and the wet spot first, in plain words.',
             'End by telling him what to do before he builds: an on-site test by a licensed professional.',
           ],
-          solution: 'Marcus, here is what the soil survey shows. The hillside and the back ridge drain well and are the best places for your septic field and your house. The flat in the middle is wet in spring, with water close to the surface, so I would not build or put a septic field there. The ridge also has good soil for a garden. A survey is only a general map, so before you build, hire a licensed professional to test the exact spot. If you want, I can mark these areas on a map for you.',
+          solution: 'Marcus, here is what the soil survey shows. The back ridge drains well and is the best place for your house and, once it is tested, your septic field. The hillside drains well too, but its slope limits a septic field. The flat in the middle is wet in spring, with water close to the surface, so I would not build or put a septic field there. The ridge also has good soil for a garden. A survey is only a general map, so before you build, hire a licensed professional to test the exact spot. If you want, I can mark these areas on a map for you.',
           review: 'Is it in plain words and useful to a buyer? Does it separate good and wet areas and name the next step?',
           after: 'Plain words and a next step. That is how an adviser earns trust.',
         },
@@ -1924,7 +1924,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write an erosion control plan for a real bare spot near you',
-      how: '1. Find a real bare slope, a ditch bank, a construction edge or a bare yard patch. 2. Take a photo and measure or pace its length and width in feet to find the area in acres. 3. Write a plan of five lines: cover, a silt fence or other catch, a stone entrance if trucks go in, where to divert water, and when to inspect. 4. Check your county’s website for its rule on small sites and write one line on what it says. 5. Keep the photo and plan.',
+      how: '1. Find a real bare slope, a ditch bank or a bare yard patch you can see from public ground or that is yours (stay out of active construction sites). 2. Take a photo and measure or pace its length and width in feet to find the area in acres. 3. Write a plan of five lines: cover, a silt fence or other catch, a stone entrance if trucks go in, where to divert water, and when to inspect. 4. Check your county’s website for its rule on small sites and write one line on what it says. 5. Keep the photo and plan.',
       link: 'https://www.epa.gov/npdes/stormwater-discharges-construction-activities',
     },
   },
@@ -1961,7 +1961,7 @@ export const LESSONS = [
             'Dig a hole about 12 inches deep and 12 wide',
             'Fill with water and let it drain away. This wets the soil.',
             'Fill again and time how far it drops in an hour',
-            'About 1 to 6 inches an hour: fine for most gardens',
+            'Rule of thumb: 1 to 6 inches an hour is fine',
             'Under an inch an hour: slow. Standing after a day: poor.',
           ],
         },
@@ -2107,7 +2107,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run the drainage hole test on a real spot and write it up',
-      how: '1. Dig a hole about 12 inches deep and wide in a spot where you might plant or build. 2. Fill it with water from a hose or bucket and let it drain away. 3. Fill it again, then measure with a ruler how far the water drops in one hour. 4. Write down the number and say whether it is slow, fine or fast. 5. Fill the hole back in, and keep your notes and a photo.',
+      how: '1. Pick a spot on your own ground (or with the owner’s permission) where you might plant or build, and call 811 first if you are unsure about buried lines. Dig a hole about 12 inches deep and wide. 2. Fill it with water from a hose or bucket and let it drain away. 3. Fill it again, then measure with a ruler how far the water drops in one hour. 4. Write down the number and say whether it is slow, fine or fast. 5. Fill the hole back in, and keep your notes and a photo.',
       link: 'https://www.epa.gov/lead',
     },
   },
@@ -2424,7 +2424,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Take at least four measurements on your plot and record them',
-      how: '1. Fill in the site notes on your data sheet: date, weather, slope and cover, with a photo. 2. Dig one hole about 12 inches deep, measure the topsoil depth and describe each layer. 3. Run the infiltration ring test in two spots, timing the second fill. 4. Take a sample, do the feel test and set up a jar test. 5. Test pH with a kit in two spots, or collect a sample for your state lab. Write every number in your data sheet as you go.',
+      how: '1. Fill in the site notes on your data sheet: date, weather, slope and cover, with a photo. 2. Dig one hole about 12 inches deep, measure the topsoil depth and describe each layer. 3. Run the infiltration ring test in two spots, timing the second fill (use a ring with its edges made safe, as in lesson 7). 4. Take a sample, do the feel test and set up a jar test. 5. Test pH with a kit in two spots (follow the kit’s safety directions), or collect a sample for your state lab. Write every number in your data sheet as you go.',
     },
   },
 

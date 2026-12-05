@@ -1393,7 +1393,7 @@ export const ENG102 = [
           hints: [
             "Say it from memory: long trips to work go with unhappier employees.",
             'Say what is kept the same: pay. "...whatever they are paid".',
-            "Try: 'Reyes finds that employees with long daily trips are unhappier than those nearby, whatever they earn (Reyes 14).'",
+            "Try: 'Employees with long daily trips are unhappier than those who live nearby, whatever they earn (Reyes 14).' Name her in the sentence and the citation would be just (14).",
           ],
           solution: 'Researchers have found that employees with long daily trips, an hour or more each way, are unhappier than those who live nearby, whatever they are paid (Reyes 14).',
           review: 'A strong paraphrase keeps the idea (long commutes go with lower worker happiness regardless of pay) in new words and a new sentence shape, avoids her key phrases, and ends with (Reyes 14) before the period.',
@@ -1799,7 +1799,7 @@ export const ENG102 = [
             "Ask something specific: 'Can you tell me what you think my main point is?'",
             'Name the deadline for the scholarship, and thank them for their time.',
           ],
-          solution: "Subject: Could you read my scholarship essay by Friday?\n\nHi Ms. Alvarez,\n\nI am applying for the Rotary scholarship, which is due the following Wednesday. Attached is my 500-word draft. Could you read it and tell me what you think my main point is? I also wonder if the opening grabs you or if I should cut it. If you can send comments by Friday, I will have time to revise. Thank you so much for your help.\n\nMaya",
+          solution: "Subject: Could you read my scholarship essay by Friday?\n\nHi Ms. Alvarez,\n\nI am applying for a community scholarship, which is due the following Wednesday. Attached is my 500-word draft. Could you read it and tell me what you think my main point is? I also wonder if the opening grabs you or if I should cut it. If you can send comments by Friday, I will have time to revise. Thank you so much for your help.\n\nMaya",
           review: 'A strong request has a clear subject line, names the project and its deadline, asks one or two specific questions rather than "thoughts?", gives the reader a date, and thanks them, in a short message.',
           after: 'That email gets a reply. Busy readers help writers who make it easy.',
         },
@@ -2158,7 +2158,7 @@ export const ENG102 = [
             'Give one line of context: what most schools do now.',
             "End with the thesis: 'High schools should start later, because teenagers need more sleep to learn.'",
           ],
-          solution: 'At 7:30 on a winter morning, a sleepy student slumps at a desk, and many high schools see that every day. Most start before 8:00, though teenagers naturally fall asleep late. Schools should delay their start times, because students who sleep more pay better attention and learn more.',
+          solution: 'At 7:30 on a winter morning, a sleepy student slumps at a desk, and many high schools see that every day. Most start before 8:30, though teenagers naturally fall asleep late. Schools should delay their start times, because students who sleep more pay better attention and learn more.',
           review: 'A strong fast introduction opens with a concrete way in, gives brief context, and ends with a clear thesis and reason, in three or four sentences, with no announcing.',
           after: 'Short and aimed. Now you can get to the body while the clock is on your side.',
         },
@@ -2202,7 +2202,7 @@ export const ENG102 = [
         '1. Pick a prompt: a past exam question from class, or "Should schools start later?"',
         '2. Set a timer for 30 minutes. Read the prompt twice.',
         '3. Spend about four minutes on a plan: a thesis and three points on scratch paper.',
-        '4. Write for about 21 minutes. Put the thesis in the first paragraph.',
+        '4. Write for about 19 minutes. Put the thesis in the first paragraph.',
         '5. Reread for the last five minutes and fix what you can.',
         '6. Keep the plan and the essay together. Note which part of the clock felt hardest.',
       ].join('\n'),
@@ -2294,7 +2294,7 @@ export const ENG102 = [
         code: {
           kind: 'write',
           title: 'Sort the Comments',
-          prompt: "Rewrite the four numbered comments so each line begins with a label in capitals, FIX, ASK or KEEP, followed by a short reason that uses the word 'because'. Keep the numbers 1 to 4. Use all three labels at least once.",
+          prompt: "Keep the four numbered comments. After each one, add a label in capitals, FIX, ASK or KEEP, followed by a short reason that uses the word 'because'. Keep the numbers 1 to 4. Use all three labels at least once.",
           starter: '1. Your recommendation is buried on page two.\n2. Cut the history section; it is not about the decision.\n3. Where did the 40 percent figure come from?\n4. I would write this in a warmer tone.',
           tests: [
             { name: 'four numbered lines: 1 to 4', count: '^\\s*[1-4][.)]', min: 4, max: 4, flags: 'm' },
@@ -2447,7 +2447,7 @@ export const ENG102 = [
           why: 'A column cut to fit after the fact is usually worse than one built to fit. Length, topic and rules shape the plan.',
         },
       },
-      { say: 'No venue accepting you? Your own blog, a school newsletter, or a PDF you hand to a teacher still counts. What matters is a real reader.' },
+      { say: 'No venue yet? A blog, a newsletter or a PDF for a teacher counts. Fewer than 600 words allowed? Write to its limit.' },
       { say: 'Now sources. You will want two or three solid ones. Check each like an editor: who wrote it, how do they know, when, and who gains if you believe it?' },
       {
         say: 'A quick source check.',
@@ -2655,7 +2655,7 @@ export const ENG102 = [
         code: {
           kind: 'write',
           title: 'Draft the Opening',
-          prompt: "Draft the opening of your project essay in three to five sentences, 45 to 110 words: a way in (a scene, a fact or a question), a line of context, and your thesis with its reason (because, since or although). Skip 'In this essay' and 'Throughout history'. If you do not have a project yet, use: 'Our college should fund bus passes instead of building parking.'",
+          prompt: "Draft the opening of your project essay in three to five sentences, 45 to 110 words: a way in (a scene, a fact or a question), a line of context, and your thesis with its reason (because, since or although). Skip 'In this essay' and 'Throughout history'. No project yet? Use 'Our college should fund bus passes instead of building parking.' Invented numbers are for practice only.",
           starter: 'In this essay I will argue about my topic.',
           tests: [
             { name: 'no announcing or filler: "In this essay", "Throughout history"', lacks: 'in this (essay|paper)|this (essay|paper) will|throughout history|I will (argue|discuss|explain)', flags: 'i' },

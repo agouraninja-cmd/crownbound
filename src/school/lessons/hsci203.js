@@ -749,6 +749,1992 @@ export const LESSONS = [
       link: 'https://www.cochranelibrary.com/',
     },
   },
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'hsci203-5',
+    title: 'Worked 2x2 tables with fresh numbers',
+    minutes: 13,
+    goals: [
+      'Build a 2x2 table from prevalence, sensitivity and specificity',
+      'Find the predictive values and see how prevalence moves them',
+      'Catch the usual slips before you trust a table',
+    ],
+    steps: [
+      {
+        say: 'Welcome to unit two: practice. In unit one you met the 2x2 table. Today you run it on new numbers until it feels like plain arithmetic.',
+        board: {
+          title: 'Unit 2 · Lesson 5: Tables Until They’re Easy',
+          lines: [
+            'Start from 1,000 people, never from percentages',
+            'Prevalence gives the sick and the healthy',
+            'Sensitivity and specificity fill the four cells',
+            'Then read off what you were asked',
+          ],
+        },
+      },
+      { say: 'Here is the whole trick. Percentages are slippery, but people are not. “Twenty out of a thousand” is easier to hold than “two percent.”' },
+      {
+        say: 'Worked case. A screen for a condition: 2% of the group has it. The test catches 90% of the sick and clears 95% of the healthy. Build the table.',
+        board: {
+          title: 'Worked case: 1,000 people',
+          lines: [
+            'Sick: 2% of 1,000 = 20.   Healthy: 980',
+            'Sensitivity 90%: true positives 18, false negatives 2',
+            'Specificity 95%: true negatives 931, false positives 49',
+            'Check: 18 + 2 + 931 + 49 = 1,000',
+          ],
+        },
+      },
+      { say: 'Now ask what a patient would ask: I tested positive, so how likely is it that I have it? That is the positive predictive value, the PPV.' },
+      {
+        say: 'Count the positives: 18 true plus 49 false is 67. Of those 67, 18 are sick. So the PPV is 18 over 67, about 27%.',
+        board: {
+          title: 'Reading the table',
+          lines: [
+            'PPV = TP ÷ (TP + FP) = 18 ÷ 67 ≈ 27%',
+            'NPV = TN ÷ (TN + FN) = 931 ÷ 933 ≈ 99.8%',
+            'A good test, a rare condition: most positives are false',
+            'A negative here is very reassuring',
+          ],
+        },
+      },
+      { say: 'Sensitivity looks from the sick toward the test. PPV looks from the test result back toward the person. Same table, opposite directions.' },
+      {
+        check: {
+          ask: 'Same test (sensitivity 90%, specificity 95%), but now 10% of the group is sick. Out of 1,000 people, about what is the PPV?',
+          replies: ['About 67%', 'About 27%', 'About 90%', 'About 95%'],
+          right: 0,
+          why: 'Sick: 100, so 90 true positives. Healthy: 900, so 45 false positives. PPV = 90 ÷ 135 ≈ 67%. The test did not change; the group did.',
+        },
+      },
+      { say: 'The test is identical, yet the PPV jumped from 27% to 67%. That is why a test that is useful in a clinic can mislead when used on a whole crowd.' },
+      { say: 'Your turn. Same recipe: a thousand people, sick and healthy, four cells. Paper is fine. Take your time.' },
+      {
+        solve: {
+          title: 'PPV on a fresh case',
+          prompt: 'A test has sensitivity 80% and specificity 90%. In a group of 1,000 people, 5% have the condition. What is the PPV, as a percent?',
+          answer: 29.6,
+          tolerance: 0.3,
+          unit: '%',
+          hints: [
+            'Sick: 5% of 1,000 = 50. Healthy: 950. Work out the true positives and the false positives.',
+            'True positives = 80% of 50 = 40. False positives = 10% of 950 = 95.',
+            'PPV = 40 ÷ (40 + 95).',
+          ],
+          solution: 'Sick 50, healthy 950. TP = 0.8 × 50 = 40. FP = 0.1 × 950 = 95. PPV = 40 ÷ 135 = 0.296, so about 29.6%.',
+          after: 'Good. Most positives there are false alarms, even though the test looks decent.',
+        },
+      },
+      {
+        say: 'Now the mistakes people really make with tables. Learn their faces: you will see them in other people’s work and in your own.',
+        board: {
+          title: 'Five common slips',
+          lines: [
+            'Dividing by the wrong row or column',
+            'Mixing up “percent sick” and “percent positive”',
+            'Swapping false positives and false negatives',
+            'Forgetting prevalence when judging a positive',
+            'Calling the PPV “accuracy”',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A student finds “sensitivity” by dividing true positives by all the positive tests. What did she actually calculate?',
+          replies: ['The specificity', 'The prevalence', 'The negative predictive value', 'The positive predictive value'],
+          right: 3,
+          why: 'TP ÷ all positives is the PPV. Sensitivity divides by everyone who is sick: TP ÷ (TP + FN).',
+        },
+      },
+      {
+        say: 'Check your own work with a few habits. The four cells must add back to the group, and the sick row must equal prevalence times the group.',
+        board: {
+          title: 'Check your own table',
+          lines: [
+            'Cells add to the group size',
+            'Sick row = prevalence × group',
+            'TP ÷ sick row equals the stated sensitivity',
+            'Low prevalence: PPV well below sensitivity',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Rebuild a table from a report',
+          at: 0,
+          intro: 'Come to the demonstration table. A short report is open, with raw counts and no percentages. Let’s work back to the numbers that matter.',
+          steps: [
+            {
+              do: 'Read the report',
+              see: '“Of 200 people with the condition, 170 tested positive. Of 800 people without it, 760 tested negative.” You write 170 and 760 into the table.',
+            },
+            {
+              do: 'Find the sensitivity',
+              ask: 'Of the 200 sick people, 170 tested positive. What is the sensitivity?',
+              replies: ['76%', '85%', '95%'],
+              right: 1,
+              why: '170 ÷ 200 = 0.85, or 85%. It divides by the sick row only.',
+            },
+            {
+              do: 'Count the false positives',
+              ask: 'Of the 800 healthy people, 760 tested negative. How many tested positive by mistake?',
+              replies: ['760', '30', '40'],
+              right: 2,
+              why: '800 − 760 = 40 false positives. The specificity is 760 ÷ 800 = 95%.',
+            },
+            {
+              do: 'Find the PPV',
+              ask: 'Positives are 170 true plus 40 false. What is the PPV?',
+              replies: ['About 95%', 'About 85%', 'About 81%'],
+              right: 2,
+              why: '170 ÷ 210 ≈ 0.81. One person in five was sick in this group, so a positive is fairly convincing.',
+            },
+          ],
+          record: 'In your own words: why did the PPV here come out so much higher than in the 2% screening example?',
+          after: 'Right. Here one person in five was sick. The more common the condition, the more a positive result means.',
+        },
+      },
+      { say: 'Notice that you needed no new formula. Counts in, counts out, and a check at the end. That is real statistics at the bedside.' },
+      {
+        note: {
+          prompt: 'Write your own three-step recipe for any test question: what you start from, what you fill in, what you check.',
+          example: 'Start with 1,000 people. Fill in sick and healthy, then TP, FN, TN, FP. Check that the cells add to 1,000.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time: the same practice with risk, ratios and the number needed to treat, where baseline risk changes everything.' },
+    ],
+    recap: [
+      'Build the table from 1,000 people: prevalence splits sick from healthy, then sensitivity and specificity fill the cells.',
+      'PPV = TP ÷ (TP + FP) changes with prevalence even when the test does not.',
+      'Check that cells add to the group and that TP ÷ sick row matches the sensitivity.',
+      'Dividing by the wrong row or column is the commonest slip.',
+    ],
+    words: [
+      { term: 'natural frequencies', means: 'counts of people, like 18 out of 1,000, used in place of percentages' },
+      { term: 'negative predictive value', means: 'the chance that a person with a negative test truly does not have the condition' },
+      { term: 'false alarm', means: 'a positive test in a person who does not have the condition (a false positive)' },
+      { term: 'screening', means: 'testing people who have no symptoms to find a condition early' },
+    ],
+    homework: {
+      deed: 'Make and check a 2x2 table with made-up numbers',
+      how: '1. Invent a test: choose a prevalence, a sensitivity and a specificity. 2. Build the table for 1,000 people on paper. 3. Find sensitivity, specificity, PPV and NPV. 4. Run the three checks from class. 5. Change the prevalence and redo only the PPV. Photograph the page. About 20 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'hsci203-6',
+    title: 'Risk, ratios and NNT on fresh cases',
+    minutes: 13,
+    goals: [
+      'Work ARR, RR, RRR and NNT from trial counts',
+      'See how baseline risk changes who benefits',
+      'Weigh a benefit against a harm with NNT and NNH',
+    ],
+    steps: [
+      {
+        say: 'Last time you practiced tests. Today you practice treatments: the risk numbers from unit one, on new trials, until you can do them in your head.',
+        board: {
+          title: 'Lesson 6: Risk Numbers Until They’re Sure',
+          lines: [
+            'Risk = events ÷ people',
+            'ARR = control risk − treatment risk',
+            'RR = treatment risk ÷ control risk',
+            'NNT = 1 ÷ ARR',
+          ],
+        },
+      },
+      {
+        say: 'Worked case. Of 1,000 people on usual care, 80 have a heart attack. Of 1,000 on the new drug, 60 do. Find every number.',
+        board: {
+          title: 'Worked case',
+          lines: [
+            'Control risk 80 ÷ 1,000 = 8%.  Drug risk 60 ÷ 1,000 = 6%',
+            'ARR = 8% − 6% = 2 percentage points (0.02)',
+            'RR = 6 ÷ 8 = 0.75.   RRR = 1 − 0.75 = 25%',
+            'NNT = 1 ÷ 0.02 = 50',
+          ],
+        },
+      },
+      { say: 'Say it three ways. A quarter fewer attacks. Two fewer per hundred. Treat fifty people for the study’s length to prevent one attack.' },
+      { say: 'Always give the time frame too. “Fifty treated” means fifty treated for as long as the trial followed people, perhaps five years.' },
+      { say: 'Notice “percentage points.” The gap between 8% and 6% is 2 points, not 2%. Mixing the two is one of the most common errors in health news.' },
+      {
+        say: 'Now the idea that trips people up: baseline risk. The same relative reduction does very different amounts of good in different people.',
+        board: {
+          title: 'Same RRR, different baseline',
+          lines: [
+            'Drug cuts risk by 25% (RR 0.75)',
+            'Baseline 20%: ARR = 5 points, NNT = 20',
+            'Baseline 2%: ARR = 0.5 points, NNT = 200',
+            'ARR = baseline risk × RRR',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A drug cuts risk by 25% (RR 0.75). A patient group has a baseline risk of 2%. What is the NNT?',
+          replies: ['200', '4', '40', '25'],
+          right: 0,
+          why: 'ARR = 2% × 0.25 = 0.5 points, or 0.005. NNT = 1 ÷ 0.005 = 200. A big-sounding cut helps little when the baseline risk is small.',
+        },
+      },
+      { say: 'Your turn. A fresh trial, counts only. Work the risks first, then the ARR, then the NNT.' },
+      {
+        solve: {
+          title: 'NNT from raw counts',
+          prompt: 'In a trial, 40 of 400 people on placebo had the event. 30 of 400 people on the drug had it. What is the NNT?',
+          answer: 40,
+          unit: 'people',
+          hints: [
+            'Placebo risk = 40 ÷ 400. Drug risk = 30 ÷ 400. Write both as decimals.',
+            'Placebo risk 0.10, drug risk 0.075. ARR = 0.10 − 0.075.',
+            'ARR = 0.025. NNT = 1 ÷ 0.025.',
+          ],
+          solution: 'Placebo risk 40 ÷ 400 = 0.10. Drug risk 30 ÷ 400 = 0.075. ARR = 0.025. NNT = 1 ÷ 0.025 = 40.',
+          after: 'Yes. Forty people treated for the length of the trial to prevent one event.',
+        },
+      },
+      { say: 'Round the NNT up, because you cannot treat a fraction of a person. A computed 33.3 is reported as 34.' },
+      { say: 'Treatments also do harm. The same arithmetic gives the number needed to harm, NNH: one over the absolute risk increase.' },
+      {
+        say: 'Example: bleeding happens in 1% on placebo and 3% on the drug. The increase is 2 points, so the NNH is 50. Now weigh it against the NNT.',
+        board: {
+          title: 'Benefit against harm',
+          lines: [
+            'NNT 25 to prevent one stroke',
+            'NNH 50 to cause one serious bleed',
+            'Per 100 treated: 4 strokes avoided, 2 bleeds caused',
+            'Are the events equally serious? Judgment, not arithmetic',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A drug raises a side effect from 2% to 6%. What is the NNH?',
+          replies: ['4', '50', '33', '25'],
+          right: 3,
+          why: 'The absolute increase is 6% − 2% = 4 points, or 0.04. NNH = 1 ÷ 0.04 = 25. One extra side effect for every 25 people treated.',
+        },
+      },
+      {
+        say: 'Mistakes to catch: dividing control by treatment for RR, using 4 instead of 0.04 in the NNT, and quoting a ratio with no baseline.',
+        board: {
+          title: 'Check your own numbers',
+          lines: [
+            'RR below 1 means fewer events in the treated group',
+            'NNT is a whole number of people; round up',
+            'Convert percent to decimal before 1 ÷ ARR',
+            'Always ask: what was the baseline, and over how long?',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'One drug, two patients',
+          at: 0,
+          intro: 'Come to the demonstration table. A drug cuts the risk of a heart attack by 30% over five years. Two people are described. Let’s see who it helps more.',
+          steps: [
+            {
+              do: 'Read patient A',
+              see: 'Patient A has a five-year baseline risk of 1%. Patient B has a five-year baseline risk of 20%. The drug’s RRR is 30% for both.',
+            },
+            {
+              do: 'Work patient A',
+              ask: 'Patient A: ARR = 1% × 0.30 = 0.3 points. About what is the NNT?',
+              replies: ['3', '33', '333'],
+              right: 2,
+              why: '1 ÷ 0.003 ≈ 333 (334 if you round up). Treat about 333 low-risk people for five years to prevent one heart attack.',
+            },
+            {
+              do: 'Work patient B',
+              ask: 'Patient B: ARR = 20% × 0.30 = 6 points. About what is the NNT?',
+              replies: ['17', '6', '170'],
+              right: 0,
+              why: '1 ÷ 0.06 ≈ 16.7, which rounds up to 17. The same drug helps B about twenty times more than A.',
+            },
+          ],
+          record: 'In your own words: why does a doctor need the patient’s baseline risk, not only the drug’s RRR?',
+          after: 'Exactly. Relative reduction is a property of the drug. Absolute benefit depends on the person.',
+        },
+      },
+      {
+        explain: {
+          ask: 'A news story says a drug “cuts your risk by 30%.” What two questions would you ask before deciding it matters to you?',
+          look: ['baseline', 'absolute', 'how long', 'harm'],
+          model: 'I would ask what the baseline risk is, since a 30% cut of a tiny risk is tiny in absolute terms. I would also ask over what time and what harms it causes.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time: intervals and p-values on fresh cases, and what they can and cannot tell you.' },
+    ],
+    recap: [
+      'Work risks from counts, then ARR, RR, RRR and NNT = 1 ÷ ARR.',
+      'ARR = baseline risk × RRR, so the same drug helps high-risk people more.',
+      'NNH is 1 ÷ the absolute risk increase; weigh it against the NNT.',
+      'Convert percent to decimal, round NNT up, and always ask for baseline and time.',
+    ],
+    words: [
+      { term: 'baseline risk', means: 'the chance of the event without the treatment, in the group in question' },
+      { term: 'percentage points', means: 'the difference between two percentages, such as 8% to 6% is 2 points' },
+      { term: 'number needed to harm', means: 'how many people must be treated for one to be harmed: 1 ÷ absolute risk increase' },
+      { term: 'absolute risk increase', means: 'the risk in the treated group minus the risk in the control group, for a harm' },
+    ],
+    homework: {
+      deed: 'Turn one trial’s counts into ARR, RR and NNT',
+      how: '1. Find a trial abstract that gives event counts for each group (search PubMed for “randomized controlled trial” plus a topic you like). 2. Compute both risks, ARR, RR, RRR and NNT by hand. 3. Note the follow-up time. 4. Write one sentence in plain words. 5. Compare with the abstract’s own numbers. About 25 minutes.',
+      link: 'https://pubmed.ncbi.nlm.nih.gov/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'hsci203-7',
+    title: 'Intervals and p-values on fresh cases',
+    minutes: 13,
+    goals: [
+      'Compute a margin of error and a 95% interval for a proportion',
+      'Read an interval for a ratio and say what it rules out',
+      'Avoid the usual p-value misreadings',
+    ],
+    steps: [
+      {
+        say: 'Today is practice with uncertainty. Every study number is an estimate; the interval says how far off it could be. You compute one and read several.',
+        board: {
+          title: 'Lesson 7: Uncertainty in Practice',
+          lines: [
+            'Margin ≈ 1.96 × √( p(1−p) ÷ n ) for a proportion',
+            'A ratio’s interval that includes 1: no clear effect',
+            'p-value: how surprising the data are if nothing is going on',
+            'Size matters as much as p',
+          ],
+        },
+      },
+      {
+        say: 'Worked case. In a sample of 400 patients, 30% improved. The standard error is the square root of 0.3 times 0.7 over 400, about 0.023.',
+        board: {
+          title: 'Worked case: 30% of 400',
+          lines: [
+            'SE = √(0.3 × 0.7 ÷ 400) = √0.000525 ≈ 0.023',
+            'Margin = 1.96 × 0.023 ≈ 0.045, or 4.5 points',
+            '95% CI: 30% ± 4.5 = 25.5% to 34.5%',
+            'Plain words: the true rate is probably in that range',
+          ],
+        },
+      },
+      { say: 'This is the textbook method for a proportion, and it works best when the sample is fairly large and the percentage is not near 0 or 100.' },
+      { say: 'Your turn. Same recipe, new numbers. Work the standard error first, then the margin. A calculator is fine.' },
+      {
+        solve: {
+          title: 'Margin of error',
+          prompt: 'In a sample of 300 patients, 25% improved. Using 1.96 × √(p(1 − p) ÷ n), what is the margin of error, in percentage points?',
+          answer: 4.9,
+          tolerance: 0.1,
+          unit: 'points',
+          hints: [
+            'p = 0.25, so p(1 − p) = 0.25 × 0.75 = 0.1875. Divide by 300.',
+            '0.1875 ÷ 300 = 0.000625. Its square root is 0.025.',
+            'Margin = 1.96 × 0.025 = 0.049.',
+          ],
+          solution: 'p(1 − p) = 0.25 × 0.75 = 0.1875. ÷ 300 = 0.000625. √ = 0.025. × 1.96 = 0.049, so 4.9 percentage points.',
+          after: 'Good. So 25% ± 4.9 points: about 20% to 30%.',
+        },
+      },
+      { say: 'Look at what the formula says. The margin depends on the sample size under a square root, so precision is expensive to buy.' },
+      {
+        check: {
+          ask: 'The same 25% result comes from a sample of 1,200 instead of 300 (four times larger). What happens to the margin of error?',
+          replies: ['It stays the same', 'It quarters', 'It doubles', 'It halves'],
+          right: 3,
+          why: 'The sample size sits under a square root. Four times the people halves the margin: from 4.9 points to about 2.4.',
+        },
+      },
+      {
+        say: 'Now ratios. A trial reports a relative risk of 0.80 with a 95% interval of 0.60 to 1.05. The interval includes 1, the value for “no difference.”',
+        board: {
+          title: 'Reading a ratio’s interval',
+          lines: [
+            'RR 0.80 (0.60 to 1.05): includes 1',
+            'Compatible with a benefit, no effect or a small harm',
+            'RR 0.80 (0.70 to 0.92): excludes 1',
+            'Compatible with a benefit; how big is the open question',
+          ],
+        },
+      },
+      { say: 'Read both ends of the interval, not just the middle. The middle is the best single guess, but the ends are values the data cannot rule out.' },
+      { say: 'An interval for a ratio is read against 1, not against 0, because a ratio of 1 means the two groups did equally well.' },
+      {
+        say: 'Now the p-value, and its three most common misreadings. p equals 0.03 does not mean a 3% chance the drug fails, or a 97% chance it works.',
+        board: {
+          title: 'What a p-value is and is not',
+          lines: [
+            'Is: chance of data this extreme if there were no true effect',
+            'Not: the chance the result is a fluke',
+            'Not: the size or importance of the effect',
+            'p above 0.05 does not prove no effect',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A huge trial finds blood pressure 0.2 mmHg lower on a drug, p < 0.001. What is the best reading?',
+          replies: ['Clearly unlikely to be chance, but too small to matter clinically', 'The drug works wonderfully', 'The result must be a mistake', 'The drug has no effect'],
+          right: 0,
+          why: 'A very large sample can make a tiny difference statistically significant. Statistical significance is not clinical importance; ask how big the effect is.',
+        },
+      },
+      {
+        say: 'One more trap: many comparisons. Test ten outcomes at the 0.05 level when nothing is going on, and about 40% of the time one looks “significant.”',
+        board: {
+          title: 'Many tests, one lucky result',
+          lines: [
+            'One test at 0.05: 5% chance of a false alarm',
+            'Chance of no false alarm in n tests = 0.95ⁿ',
+            'Ten tests: 0.95¹⁰ ≈ 0.60, so about 40% at least one',
+            'Ask: was this the planned main outcome?',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Many tests',
+          prompt: 'A team tests 10 unrelated outcomes, each at the 0.05 level, and nothing is truly going on. About what percent chance is there that at least one looks significant?',
+          answer: 40,
+          tolerance: 1,
+          unit: '%',
+          hints: [
+            'The chance that one test raises no false alarm is 0.95.',
+            'For ten tests, multiply: 0.95 to the power of 10, about 0.60.',
+            'At least one false alarm = 1 − 0.60.',
+          ],
+          solution: 'No false alarm in one test: 0.95. In ten: 0.95¹⁰ ≈ 0.599. At least one: 1 − 0.599 ≈ 0.401, so about 40%.',
+          after: 'That is why a single surprising result among many outcomes deserves suspicion.',
+        },
+      },
+      { say: 'Let’s put all of this to work on three real-looking results. Read the interval first, then the p-value, then the size of the effect.' },
+      {
+        lab: {
+          title: 'Read three results',
+          at: 0,
+          intro: 'Come to the demonstration table. Three trial lines lie open. For each, tell me what the interval and the p-value let you say.',
+          steps: [
+            {
+              do: 'Read result one',
+              see: 'Trial A: relative risk 0.85, 95% CI 0.70 to 1.04, p = 0.11. The abstract says the treatment “did not work.”',
+            },
+            {
+              do: 'Judge the claim',
+              ask: 'What is the fairest reading of Trial A?',
+              replies: ['It proved the treatment is useless', 'It could not rule out a modest benefit or no effect', 'It proved the treatment works'],
+              right: 1,
+              why: 'The interval runs from a 30% reduction to a 4% increase. The trial is inconclusive, not proof of no effect.',
+            },
+            {
+              do: 'Read result two',
+              see: 'Trial B: relative risk 0.60, 95% CI 0.45 to 0.80, p = 0.0004, with 2,000 people per group.',
+            },
+            {
+              do: 'Judge the claim',
+              ask: 'What does Trial B’s interval say?',
+              replies: ['A benefit is likely and the whole interval is below 1', 'The effect is certain to be exactly 40%', 'The result is probably chance'],
+              right: 0,
+              why: 'The whole interval is below 1, so no effect is unlikely. The estimate of 40% is a best guess with a range of about 20% to 55%.',
+            },
+          ],
+          record: 'In your own words: why is “not significant” different from “no effect”?',
+          after: 'Right. Absence of evidence is not evidence of absence, especially in a small trial.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write one sentence in plain words that correctly states what a p-value of 0.03 means.',
+          example: 'If there were really no effect, data this extreme would turn up about 3 times in 100 studies.',
+        },
+      },
+      { say: 'Remember the order: the estimate, its interval, then the p-value. A good reader never starts with the p-value alone.' },
+      { pause: PAUSE },
+      { say: 'Next time: bias and confounding in short cases, and a checklist for weak evidence.' },
+    ],
+    recap: [
+      'Margin ≈ 1.96 × √(p(1−p)÷n); four times the sample halves it.',
+      'For a ratio, check whether the interval includes 1 and read both ends.',
+      'A p-value is not the chance of a fluke and says nothing of effect size.',
+      'Many tests make a lucky “significant” result likely; ask what was planned.',
+    ],
+    words: [
+      { term: 'standard error', means: 'a measure of how much an estimate would vary from sample to sample' },
+      { term: 'margin of error', means: 'about 1.96 standard errors: the plus-or-minus around an estimate' },
+      { term: 'clinical significance', means: 'whether an effect is large enough to matter to patients' },
+      { term: 'multiple comparisons', means: 'testing many outcomes, which raises the chance of a false alarm' },
+    ],
+    homework: {
+      deed: 'Compute one interval and read one ratio’s interval',
+      how: '1. Invent a sample: n = 500 with 40% improved. Compute the margin and the 95% interval by hand. 2. Then redo it with n = 2,000. 3. Find one real abstract with a relative risk or hazard ratio and a 95% CI; write whether it includes 1 and one sentence on what it rules out. Save both on one page. About 25 minutes.',
+      link: 'https://pubmed.ncbi.nlm.nih.gov/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'hsci203-8',
+    title: 'Bias, confounding and weak evidence',
+    minutes: 13,
+    goals: [
+      'Name the common biases in a short study description',
+      'Spot a confounder and say how it could distort a result',
+      'Run a five-question check on any study before trusting it',
+    ],
+    steps: [
+      {
+        say: 'Statistics tell you how precise a number is. They do not tell you whether it is the right number. For that you hunt for bias, and today you practice.',
+        board: {
+          title: 'Lesson 8: Hunting for Bias',
+          lines: [
+            'Bias: a systematic push in one direction',
+            'Confounding: a third factor muddles cause and effect',
+            'Chance is random; bias is not fixed by a bigger sample',
+            'Ask five questions of every study',
+          ],
+        },
+      },
+      { say: 'Here is the key difference. A bigger sample shrinks chance. It does nothing to bias. A million biased people give you a precise wrong answer.' },
+      {
+        say: 'Meet the usual suspects. Selection bias: the people studied differ from the people you care about. Recall bias: sick people remember differently.',
+        board: {
+          title: 'The usual suspects',
+          lines: [
+            'Selection bias: who got in, and who was left out',
+            'Recall bias: memories shaped by the outcome',
+            'Healthy-user bias: careful people do everything better',
+            'Attrition bias: dropouts differ from stayers',
+            'Publication bias: only good results get printed',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'People who take vitamins have fewer heart attacks, but they also exercise more and smoke less. What is the problem?',
+          replies: ['Recall bias', 'Publication bias', 'Confounding by lifestyle', 'Too small a sample'],
+          right: 2,
+          why: 'Lifestyle is tied to both vitamin use and heart attacks, so it can create or hide an apparent effect. Randomization is what balances it, on average, even for things nobody measured.',
+        },
+      },
+      { say: 'Confounding is the biggest worry in observational studies, because nobody assigned the exposure. People chose it, and people differ.' },
+      { say: 'When you suspect confounding, ask which way it pushes. If the confounder makes the treatment look better, the true effect may be smaller, or nothing.' },
+      {
+        say: 'Now attrition, with numbers. A trial starts with 100 people per group. Dropouts change the answer, and how they are counted decides the result.',
+        board: {
+          title: 'Counting dropouts',
+          lines: [
+            'Drug: 100 randomized, 30 stopped (side effects), 70 stayed',
+            'Of the 70, 35 improved. Of 100 on placebo, 45 improved',
+            'Completers only: 35 ÷ 70 = 50% vs 45%',
+            'Everyone randomized (intention to treat): 35 ÷ 100 = 35% vs 45%',
+          ],
+        },
+      },
+      { say: 'Attrition matters when many leave, or when they leave for different reasons in the two groups. Always find the flow of people.' },
+      { say: 'Same trial, opposite stories. Counting everyone randomized keeps groups honest. Here dropouts count as not improved, a simple stand-in.' },
+      {
+        solve: {
+          title: 'Intention to treat',
+          prompt: 'A trial randomizes 200 people to a drug. 50 stop taking it. Of the 150 who stay, 90 improve. Counting everyone randomized (intention to treat), what percent improved?',
+          answer: 45,
+          unit: '%',
+          hints: [
+            'Intention to treat keeps all 200 in the denominator.',
+            'Only 90 are known to have improved; the dropouts count as not improved.',
+            'Percent = 90 ÷ 200.',
+          ],
+          solution: 'Intention to treat divides by everyone randomized: 200. Improved: 90. 90 ÷ 200 = 0.45, or 45%. Counting only completers would give 90 ÷ 150 = 60%.',
+          after: 'Yes. The completers-only number would flatter the drug by fifteen points.',
+        },
+      },
+      {
+        check: {
+          ask: 'A paper reports only the outcomes that came out significant, and leaves out three it also measured. What worry does that raise?',
+          replies: ['Attrition bias', 'Selective reporting of results', 'Recall bias', 'Healthy-user bias'],
+          right: 1,
+          why: 'Reporting only the favorable outcomes hides the rest. A good trial registers its main outcome in advance so readers can check it was reported.',
+        },
+      },
+      {
+        say: 'Also check the outcome. A surrogate outcome, like a lab value, is not what patients live by: a better lab value may not mean fewer heart attacks.',
+        board: {
+          title: 'Five questions for any study',
+          lines: [
+            'Who was studied, and are they like my patients?',
+            'How were people assigned, and who knew?',
+            'Who dropped out, and how were they counted?',
+            'Was the outcome one patients care about?',
+            'Who paid, and was the main outcome registered?',
+          ],
+        },
+      },
+      { say: 'Let’s practice naming biases in short stories. Naming the problem is the first step to knowing how much it matters.' },
+      {
+        lab: {
+          title: 'Name the bias',
+          at: 0,
+          intro: 'Come to the demonstration table. Three short vignettes lie open. For each, name what could be going wrong.',
+          steps: [
+            {
+              do: 'Read vignette one',
+              see: 'A survey of patients in one clinic’s waiting room finds most are happy with their care. Those who left the clinic are not in it.',
+            },
+            {
+              do: 'Name the problem',
+              ask: 'What is the main threat to this survey’s conclusion?',
+              replies: ['Selection bias: unhappy people are missing', 'Recall bias', 'Too many outcomes tested'],
+              right: 0,
+              why: 'The people who left, perhaps unhappily, are not in the sample, so the picture is rosier than the truth.',
+            },
+            {
+              do: 'Read vignette two',
+              see: 'A case-control study asks mothers of babies with a defect, and mothers of healthy babies, what they ate in pregnancy. Mothers of affected babies search their memories harder.',
+            },
+            {
+              do: 'Name the problem',
+              ask: 'What is the main threat here?',
+              replies: ['Publication bias', 'Recall bias', 'Attrition bias'],
+              right: 1,
+              why: 'Mothers of affected babies may recall and report exposures differently. That is recall bias, a classic problem of case-control studies.',
+            },
+          ],
+          record: 'In your own words: which of these biases would a randomized trial remove, and which would it not?',
+          after: 'Randomization defeats confounding, but selection, attrition and reporting problems can still creep into a trial.',
+        },
+      },
+      {
+        explain: {
+          ask: 'A friend sends a story: “People who drink red wine live longer.” In your own words, what would you check before believing it?',
+          look: ['confound', 'healthy', 'randomized', 'design'],
+          model: 'I would ask what kind of study it was. If it was observational, wine drinkers may differ in income, diet and health habits, so confounding could explain it. A randomized trial would be stronger evidence.',
+        },
+      },
+      { say: 'Run the five questions on every study you meet. Most weak studies fail one of them in the first two minutes.' },
+      { pause: PAUSE },
+      { say: 'That ends practice. In unit three you leave the classroom: how people paid to read evidence actually do it at work.' },
+    ],
+    recap: [
+      'A bigger sample cures chance, never bias.',
+      'Know the suspects: selection, recall, healthy-user, attrition, publication, selective reporting.',
+      'Count everyone you randomized (intention to treat) to keep dropouts honest.',
+      'Ask five questions: who, how assigned, who dropped out, which outcome, who paid.',
+    ],
+    words: [
+      { term: 'selection bias', means: 'a flaw from who is chosen for, or lost from, a study' },
+      { term: 'recall bias', means: 'a flaw from sick and healthy people remembering the past differently' },
+      { term: 'surrogate outcome', means: 'a lab or test measure used in place of an outcome patients feel, such as cholesterol for heart attacks' },
+      { term: 'publication bias', means: 'the tendency for studies with exciting results to be printed more often' },
+      { term: 'attrition', means: 'people leaving a study before it ends' },
+    ],
+    homework: {
+      deed: 'Find the biases in one real study and rate it',
+      how: '1. Pick one study from a health news story (PubMed or the story usually links it). 2. Read the abstract and the Methods if you can get them. 3. Answer the five questions from class in two lines each. 4. Name one bias or confounder you suspect and which way it pushes. 5. Rate your trust: low, medium or high. Keep the page. About 30 minutes.',
+      link: 'https://pubmed.ncbi.nlm.nih.gov/',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'hsci203-9',
+    title: 'From a ward question to a PubMed search',
+    minutes: 13,
+    goals: [
+      'Turn a workplace question into PICO and a search string',
+      'Use AND, OR and filters to find trials and reviews in PubMed',
+      'Report what you searched and found to a manager',
+    ],
+    steps: [
+      {
+        say: 'Welcome to unit three: on the job. Today’s case. Dana, a nurse manager on a surgical ward, asks you a question and wants an answer by Friday.',
+        board: {
+          title: 'Unit 3 · Lesson 9: The Ward Question',
+          lines: [
+            'Dana asks: does daily chlorhexidine bathing lower',
+            'bloodstream infections in intensive care patients?',
+            'Your job: find the best evidence, fast, and say how',
+            'Tools: PICO, PubMed, filters, a short note back',
+          ],
+        },
+      },
+      { say: 'Notice she did not hand you a paper. She handed you a question. Most evidence work starts there, and a vague question gets you a vague pile of papers.' },
+      {
+        say: 'First, sharpen it with PICO from unit one. Who are the patients, what is done, compared with what, and what outcome counts?',
+        board: {
+          title: 'Dana’s question as PICO',
+          lines: [
+            'P: adults in an intensive care unit',
+            'I: daily chlorhexidine bathing',
+            'C: ordinary soap-and-water bathing',
+            'O: bloodstream infections',
+          ],
+        },
+      },
+      { say: 'Next, turn each part into search words. One idea has many names, so list synonyms: “bloodstream infection,” “bacteremia,” “sepsis.”' },
+      {
+        say: 'In PubMed, join synonyms with OR and join different ideas with AND. Write the operators in capitals. Use quotes around phrases.',
+        board: {
+          title: 'A search string',
+          lines: [
+            '"chlorhexidine"',
+            'AND ("bloodstream infection" OR bacteremia OR sepsis)',
+            'AND ("intensive care" OR "critical care")',
+            'OR widens a search. AND narrows it.',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your search returns 40,000 papers. Which change is most likely to narrow it?',
+          replies: ['Add another idea joined with AND', 'Add more synonyms joined with OR', 'Remove the quotation marks', 'Search for one word only'],
+          right: 0,
+          why: 'AND requires a paper to match every idea, so each AND shrinks the list. OR and fewer quotes widen it.',
+        },
+      },
+      { say: 'Now use filters. After you search, the sidebar lets you limit by article type, such as randomized controlled trial or systematic review, and by date.' },
+      {
+        say: 'Where to look matters too. PubMed indexes abstracts for free, Cochrane holds systematic reviews, and ClinicalTrials.gov lists registered trials.',
+        board: {
+          title: 'Where evidence lives',
+          lines: [
+            'PubMed: free index of abstracts (pubmed.ncbi.nlm.nih.gov)',
+            'PubMed Central: some free full text',
+            'Cochrane Library: systematic reviews',
+            'ClinicalTrials.gov: registered trials, even unfinished',
+            'Your library: full text through interlibrary loan',
+          ],
+        },
+      },
+      { say: 'Start at the top of the evidence ladder. A good systematic review has already searched and appraised the trials. Find one first, then read its trials.' },
+      {
+        check: {
+          ask: 'For Dana’s treatment question, which kind of paper should you look for first?',
+          replies: ['A single case report', 'A news article about hospitals', 'A manufacturer’s brochure', 'A recent systematic review of trials'],
+          right: 3,
+          why: 'A systematic review gathers and appraises many trials, so it sits near the top for treatment questions. A case report, news story or brochure cannot answer it.',
+        },
+      },
+      { say: 'Be careful with abstracts. The authors write them, and they can lean favorable. Use one to decide whether to read on, then read Methods.' },
+      { say: 'Keep a record: the date, the database, the exact string and how many results. If Dana asks how you know, you can repeat the search.' },
+      { say: 'Also note what you did not find. “I found no trial in ICU adults” is a real answer. Never leave out a result because you dislike it.' },
+      {
+        note: {
+          prompt: 'In your own words: why do you join synonyms with OR but different ideas with AND?',
+          example: 'Synonyms mean the same idea, so any one should count (OR). Different ideas must all be present, so I need AND.',
+        },
+      },
+      {
+        code: {
+          title: 'Reply to Dana',
+          kind: 'write',
+          prompt: 'Write your note back to Dana in 70 to 150 words. Give the question as PICO, your PubMed search string using AND and OR, and say you will start with a systematic review.',
+          starter: 'Hi Dana, I will look into this and get back to you.',
+          tests: [
+            { name: 'Between 70 and 150 words', words: [70, 150] },
+            { name: 'Uses AND in a search string', uses: '\\bAND\\b' },
+            { name: 'Uses OR in a search string', uses: '\\bOR\\b' },
+            { name: 'Names chlorhexidine', uses: 'chlorhexidine', flags: 'i' },
+            { name: 'Mentions a systematic review', uses: 'systematic review', flags: 'i' },
+            { name: 'Gives the PICO', uses: 'PICO|patients|population', flags: 'i' },
+          ],
+          hints: [
+            'Open with the question in your own words, then list who, what, compared with what, and the outcome.',
+            'Write the search on its own line: "chlorhexidine" AND ("bloodstream infection" OR bacteremia) AND ("intensive care" OR "critical care").',
+            'Close with what you will do next and when you will report back.',
+          ],
+          solution: 'Hi Dana, here is how I will answer your question. In PICO terms: patients are adults in intensive care, the intervention is daily chlorhexidine bathing, the comparison is soap-and-water bathing, and the outcome is bloodstream infections. My PubMed search is: "chlorhexidine" AND ("bloodstream infection" OR bacteremia OR sepsis) AND ("intensive care" OR "critical care"). I will filter for randomized trials and start with a systematic review, then read the Methods of the trials it relies on. I will send you a short summary and my search record by Friday.',
+          review: 'A good reply states the question as PICO, shows a search string that joins synonyms with OR and ideas with AND, says it will start with a systematic review, and promises a clear next step and a date.',
+          after: 'That is a note a manager can use: the question, the method and the plan, in one short message.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time Dana brings you an actual trial and asks whether she can trust it. You will use a checklist.' },
+    ],
+    recap: [
+      'Turn the question into PICO, then list synonyms for each part.',
+      'Join synonyms with OR and different ideas with AND; filters narrow by design and date.',
+      'Look first for a systematic review; read Methods, not only the abstract.',
+      'Record the date, database and exact search, and report what you did not find.',
+    ],
+    words: [
+      { term: 'Boolean operators', means: 'the words AND, OR and NOT that combine search terms' },
+      { term: 'systematic review', means: 'a review that searches for and appraises all the studies on a question by stated methods' },
+      { term: 'filter', means: 'a search limit such as article type or date range' },
+      { term: 'ClinicalTrials.gov', means: 'a free U.S. registry of clinical trials, including ongoing ones' },
+    ],
+    homework: {
+      deed: 'Write a PICO and run a real PubMed search',
+      how: '1. Choose a health question that matters to you (not about treating anyone). 2. Write it as PICO. 3. List synonyms and build a search string with AND and OR. 4. Run it in PubMed and apply the systematic review or randomized trial filter. 5. Save the string, the date, the result count and the links to your top three papers in a note. About 30 minutes.',
+      link: 'https://pubmed.ncbi.nlm.nih.gov/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'hsci203-10',
+    title: 'Appraising a trial with a checklist',
+    minutes: 14,
+    goals: [
+      'Walk a trial through an appraisal checklist, question by question',
+      'Spot red flags: registration mismatch, dropouts and funding',
+      'Report your appraisal to a manager in a short email',
+    ],
+    steps: [
+      {
+        say: 'Today’s case. A sales representative leaves a brochure for a new wound dressing, citing one trial. Your manager asks: should we take this seriously?',
+        board: {
+          title: 'Lesson 10: Appraising a Trial',
+          lines: [
+            'The claim: faster healing with the new dressing',
+            'The paper: one randomized trial, 300 patients',
+            'Your tools: a checklist, the registry, the flow diagram',
+            'Your product: a short email with a verdict',
+          ],
+        },
+      },
+      { say: 'You do not need a statistician. You need a checklist and the habit of reading the Methods. People paid to appraise evidence use exactly that.' },
+      {
+        say: 'Three real tools. CONSORT sets how trials are reported, with a flow diagram of every person. CASP has free checklists. Cochrane has a bias tool.',
+        board: {
+          title: 'The appraiser’s kit',
+          lines: [
+            'CONSORT flow diagram: who entered, left and was analyzed',
+            'ClinicalTrials.gov: what was planned, in advance',
+            'CASP checklists: free, question by question',
+            'Cochrane risk of bias: random sequence, concealment, blinding',
+          ],
+        },
+      },
+      { say: 'Now the questions. Was assignment truly random? Was it concealed, so the staff could not steer a patient into a group? Who was blinded?' },
+      {
+        say: 'Then: were all the people accounted for? Was the main outcome the one registered before the trial began? And who paid for it?',
+        board: {
+          title: 'Appraisal checklist',
+          lines: [
+            'Random sequence? Allocation concealed?',
+            'Who was blinded: patients, staff, assessors?',
+            'Everyone accounted for, and analyzed as randomized?',
+            'Main outcome the same as the registered one?',
+            'Who funded it, and what ties do the authors have?',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Staff enrolling patients can see the next group assignment on a posted list. What is the problem?',
+          replies: ['No problem: the sample is large', 'Recall bias', 'Concealment of allocation has failed', 'It violates the p-value rule'],
+          right: 2,
+          why: 'If staff can see the next assignment they can steer patients, which breaks randomization. Concealment keeps the sequence hidden until each patient is enrolled.',
+        },
+      },
+      { say: 'A checklist is only useful if you answer it from the paper itself. Not from the brochure, the press release or the abstract’s summary.' },
+      {
+        lab: {
+          title: 'Appraise the dressing trial',
+          at: 0,
+          intro: 'Come to the demonstration table. The dressing trial is open. Let’s go down the checklist, with the registry entry beside it.',
+          steps: [
+            {
+              do: 'Check the randomization',
+              see: 'Methods: “A computer-generated sequence was held centrally; clinics phoned for each assignment.” That is sound random sequence and concealed allocation.',
+            },
+            {
+              do: 'Check the blinding',
+              ask: 'A dressing is visible, so patients and nurses knew which they had. What could still be blinded?',
+              replies: ['The person judging healing from photographs', 'The dressing’s color', 'Nothing can be blinded'],
+              right: 0,
+              why: 'Even when treatment cannot be hidden, the outcome assessor can be blinded, for example by judging photographs without knowing the group.',
+            },
+            {
+              do: 'Read the flow diagram',
+              see: 'Randomized 150 per group. Lost to follow-up: 20 in the new-dressing group and 10 in standard care. Both groups are analyzed as randomized, with those lost counted as not healed.',
+            },
+            {
+              do: 'Compare with the registry',
+              see: 'The registry lists the main outcome as “healed at 8 weeks.” The paper’s headline outcome is “healed at 4 weeks,” which looks better. The paper’s funding line names the manufacturer.',
+            },
+            {
+              do: 'Judge the red flag',
+              ask: 'What is the biggest worry from the registry entry?',
+              replies: ['The outcome was switched after the fact', 'The sample is too large', 'The dressing is expensive'],
+              right: 0,
+              why: 'Reporting a different main outcome than the one registered suggests the authors picked the best-looking result. That is selective reporting.',
+            },
+          ],
+          record: 'In your own words: list the two strengths and the two weaknesses you found in this trial.',
+          after: 'Good appraisal is balanced: sound randomization is a real strength, and a switched outcome plus company funding are real reasons for caution.',
+        },
+      },
+      { say: 'Notice what that appraisal gave you: strengths and weaknesses side by side. Real appraisals are rarely “all good” or “all bad.”' },
+      { say: 'Funding is not proof of bias, but it is a reason to look harder. Company-funded trials tend to favor the product, so check the registry.' },
+      { say: 'Now look at size. Even a sound trial is only useful if the effect is big enough to matter. Use the numbers from the paper.' },
+      {
+        solve: {
+          title: 'Size of the effect',
+          prompt: 'In the dressing trial, 90 of 150 healed at 4 weeks with the new dressing, and 75 of 150 healed with standard care. How many patients must use the new dressing for one extra to heal?',
+          answer: 10,
+          unit: 'patients',
+          hints: [
+            'Healing rate new = 90 ÷ 150. Standard = 75 ÷ 150.',
+            'New 0.60, standard 0.50. The difference is 0.10.',
+            'Number needed to treat = 1 ÷ 0.10.',
+          ],
+          solution: 'New dressing: 90 ÷ 150 = 0.60. Standard: 75 ÷ 150 = 0.50. Difference 0.10. NNT = 1 ÷ 0.10 = 10.',
+          after: 'Ten patients for one extra healed, at 4 weeks. Useful, but only if the result holds at the registered 8 weeks.',
+        },
+      },
+      {
+        check: {
+          ask: 'In the flow diagram, 20 people left the new-dressing group and 10 left standard care. Why should you care?',
+          replies: ['Unequal dropouts can hint at a side effect or biased analysis', 'It proves the dressing is harmful', 'Dropouts never matter in a randomized trial', 'It makes the p-value invalid'],
+          right: 0,
+          why: 'Unequal losses between groups may signal a problem with the treatment or with how people were analyzed. It does not prove harm, but it is worth asking why.',
+        },
+      },
+      {
+        say: 'Now tell your manager. A good appraisal email gives a verdict first, then the reasons, then the next step. Keep it to a few sentences.',
+        board: {
+          title: 'The appraisal email',
+          lines: [
+            'Verdict: promising, but not enough to switch yet',
+            'Strengths: sound randomization, concealed allocation',
+            'Concerns: switched outcome, unequal dropouts, funding',
+            'Next step: ask the company for the registered 8-week result',
+          ],
+        },
+      },
+      { say: 'Say what you know and what you do not. “Not enough to switch yet” is a decision your manager can act on. Do not bury it in statistics.' },
+      {
+        note: {
+          prompt: 'In your own words: why is a switched main outcome a bigger worry than a small sample?',
+          example: 'A switched outcome suggests the authors picked the result that looked best, so the headline may be luck chosen after the fact.',
+        },
+      },
+      {
+        code: {
+          title: 'Email your manager',
+          kind: 'write',
+          prompt: 'Write a 70 to 150 word email to your manager giving your verdict on the dressing trial. Name the registry mismatch, the manufacturer funding and a next step.',
+          starter: 'The trial looks fine to me.',
+          tests: [
+            { name: 'Between 70 and 150 words', words: [70, 150] },
+            { name: 'Mentions the registry or registered outcome', uses: 'registry|registered', flags: 'i' },
+            { name: 'Mentions funding or the manufacturer', uses: 'funded|funding|manufacturer', flags: 'i' },
+            { name: 'Mentions randomization', uses: 'random', flags: 'i' },
+            { name: 'Gives a next step', uses: 'next step|I recommend|I suggest|ask the company', flags: 'i' },
+            { name: 'Keeps to short paragraphs', paragraphs: [1, 3] },
+          ],
+          hints: [
+            'Lead with the verdict in one sentence: promising, but not enough to switch yet.',
+            'Give one strength (the randomization was sound) and the concerns (outcome switched from 8 to 4 weeks, manufacturer funded).',
+            'End with a next step, such as asking the company for the 8-week result.',
+          ],
+          solution: 'Hi Maria, my verdict on the dressing trial: promising, but not enough to switch yet. The randomization was sound and the allocation was concealed, which are real strengths. My concerns are that the registry lists healing at 8 weeks as the main outcome while the paper reports 4 weeks, more patients left the new-dressing group than the standard group, and the manufacturer funded the study. A next step: I suggest we ask the company for the registered 8-week result before we decide. I will follow up when we hear back.',
+          review: 'A good email leads with a clear verdict, names a genuine strength and the specific concerns (switched outcome, unequal dropouts, funding), and ends with a practical next step. It is brief and plain.',
+          after: 'That is the email a manager wants: verdict, reasons and a next step.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time: the patient in front of you, and how to explain these numbers to someone who is scared.' },
+    ],
+    recap: [
+      'Use a checklist: random sequence, concealment, blinding, accounting for everyone, registered outcome, funding.',
+      'Compare the paper’s main outcome with the registry entry; a switch is a red flag.',
+      'Unequal dropouts and funding are reasons to look harder, not proof of bias.',
+      'Report a verdict first, then reasons and a next step.',
+    ],
+    words: [
+      { term: 'CONSORT', means: 'the standard for reporting a randomized trial, including a flow diagram of participants' },
+      { term: 'allocation concealment', means: 'hiding the next assignment from staff so they cannot steer patients into a group' },
+      { term: 'trial registration', means: 'listing a trial’s plan, including its main outcome, in a public registry before it starts' },
+      { term: 'selective reporting', means: 'reporting only the favorable outcomes' },
+    ],
+    homework: {
+      deed: 'Appraise one real trial with the five-question checklist',
+      how: '1. Choose a randomized trial from PubMed (open access is easiest; check PubMed Central). 2. Look it up on ClinicalTrials.gov (if you cannot find a registration, note that: it is a finding) and compare the registered main outcome with the paper’s. 3. Answer: randomization, concealment, blinding, dropouts, funding. 4. Write a 4-sentence email to an imaginary manager with a verdict and a next step. Save it. About 40 minutes.',
+      link: 'https://clinicaltrials.gov/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'hsci203-11',
+    title: 'Explaining test results to a patient',
+    minutes: 13,
+    goals: [
+      'Turn percentages into counts a worried person can picture',
+      'Explain a positive and a negative screening result honestly',
+      'Stay within your role and protect privacy while you teach',
+    ],
+    steps: [
+      {
+        say: 'Today’s case. A clinic wants a handout for patients with a positive screening result. You write the words, because the numbers are scary.',
+        board: {
+          title: 'Lesson 11: Numbers for a Worried Person',
+          lines: [
+            'Patient: “My screen was positive. Do I have it?”',
+            'Your job: say what the number means, plainly',
+            'Your limit: you explain; the clinician advises',
+            'Your tools: counts, pictures, teach-back',
+          ],
+        },
+      },
+      { say: 'Before any numbers, remember who is listening. Many adults find percentages hard, and fear makes it harder. That is not a flaw in them.' },
+      { say: 'Start with the person, not the table. A positive result is frightening, and a person who is scared hears little. Short, calm sentences help most.' },
+      {
+        say: 'Use counts, not percentages. People understand “27 out of 100” much better than “a 27% positive predictive value.” You practiced this in lesson five.',
+        board: {
+          title: 'From percent to people',
+          lines: [
+            'Test: sensitivity 90%, specificity 95%, 2% have the condition',
+            'Of 1,000 people: 67 test positive',
+            '18 of the 67 really have it. 49 do not.',
+            'Out of 100 positives, about 27 have it',
+          ],
+        },
+      },
+      { say: 'Say the second half too: about 73 of 100 positives do not have it. The honest message is “we need to look further,” not “you have it.”' },
+      {
+        check: {
+          ask: 'Which sentence best explains a positive screen (PPV about 27%) to a patient?',
+          replies: ['You have the condition.', 'The test is 95% accurate, so you are fine.', 'Out of 100 people with a result like yours, about 27 have it; we confirm next.', 'There is a 27% error in the machine.'],
+          right: 2,
+          why: 'It uses counts, is honest in both directions, and names the next step. The others either claim certainty, falsely reassure or misstate what the number means.',
+        },
+      },
+      {
+        solve: {
+          title: 'False alarms in the handout',
+          prompt: 'Sensitivity 90%, specificity 95%, and 2% of 1,000 people have the condition. How many of the 1,000 get a false positive, to put in your handout?',
+          answer: 49,
+          unit: 'people',
+          hints: [
+            'Healthy people: 98% of 1,000 = 980.',
+            'The specificity is 95%, so 5% of the healthy test positive.',
+            'False positives = 5% of 980.',
+          ],
+          solution: 'Healthy: 980. False positives = 5% × 980 = 49. So 49 of the 1,000 get a false alarm.',
+          after: 'Forty-nine false alarms against eighteen true positives. That is exactly why a positive screen needs follow-up.',
+        },
+      },
+      {
+        say: 'Now the other side. A negative result can falsely reassure if the test misses many cases. Tell people what a negative does and does not rule out.',
+        board: {
+          title: 'A weaker test, a negative result',
+          lines: [
+            'Sensitivity 50%, specificity 95%, 10% have it (of 1,000)',
+            'Sick 100: 50 caught, 50 missed',
+            'Healthy 900: 855 negative, 45 false alarms',
+            'Negatives: 905, of which 50 are sick (about 1 in 18)',
+          ],
+        },
+      },
+      { say: 'So a negative from a weak test is not “you are definitely fine.” The honest line: “this makes it less likely, and here is what to watch for.”' },
+      {
+        say: 'Three habits of good explaining. Big message first. Whole numbers out of 100 or 1,000. Then check understanding by asking them to say it back.',
+        board: {
+          title: 'Explaining well',
+          lines: [
+            'Big message first, then the numbers',
+            'Same denominator every time (out of 100)',
+            'Plain words, about an eighth-grade reading level',
+            'Teach-back: “Tell me in your own words what we found”',
+          ],
+        },
+      },
+      { say: 'Teach-back is not a quiz for the patient. It checks how well you explained. If they cannot say it back, change your explanation, not their mind.' },
+      {
+        check: {
+          ask: 'A patient says, “So I definitely have it.” After your explanation, what is the best response?',
+          replies: ['Agree quietly to avoid an argument', 'Repeat the percentages faster', 'Say the explanation again a different way, with counts, and invite questions', 'Tell them not to worry'],
+          right: 2,
+          why: 'If a patient misses the point, try another explanation, with counts and pictures, and invite questions. Brushing them off or racing through numbers does not help.',
+        },
+      },
+      { say: 'Know your limits. You explain what the numbers mean. Whether this patient needs a biopsy or treatment is for the clinician to decide with the patient.' },
+      { say: 'Privacy matters too. In the United States, HIPAA protects patient information. Practice with made-up numbers, never a real person’s results.' },
+      {
+        note: {
+          prompt: 'Write the single sentence you would say first to a scared person with a positive screen.',
+          example: 'This result means we need one more test to find out; most people with a result like this turn out to be fine.',
+        },
+      },
+      {
+        code: {
+          title: 'The handout paragraph',
+          kind: 'write',
+          prompt: 'Write a 60 to 130 word paragraph for a patient handout explaining a positive screening result where about 27 of 100 positives have the condition. Use "out of 100" and name the next step.',
+          starter: 'Your test is positive. You may have the condition.',
+          tests: [
+            { name: 'Between 60 and 130 words', words: [60, 130] },
+            { name: 'Uses "out of 100"', uses: 'out of 100', flags: 'i' },
+            { name: 'Gives the number 27', uses: '\\b27\\b' },
+            { name: 'Names a next step', uses: 'next step|confirm|follow-up|another test', flags: 'i' },
+            { name: 'Invites questions', uses: 'question|ask', flags: 'i' },
+            { name: 'Does not claim certainty', lacks: 'you (definitely|certainly) have|so you have it', flags: 'i' },
+          ],
+          hints: [
+            'Open with the big message: a positive screen means we need to look further, not that you have the condition.',
+            'Say it with counts: out of 100 people with a positive result, about 27 have the condition and about 73 do not.',
+            'End with the next step, a confirming test, and invite questions.',
+          ],
+          solution: 'A positive screening result means we need to look further. It does not mean you have the condition. Out of 100 people with a positive result like yours, about 27 do have the condition, and about 73 do not. This test is designed to catch as many cases as possible, so it sometimes raises a false alarm. The next step is another, more exact test to confirm the result. Please ask your care team any questions you have. Many people with a result like this are well after the follow-up test.',
+          review: 'A good paragraph leads with the big message, uses counts out of 100 in both directions, names the confirming test as the next step, avoids claiming certainty, and invites questions in a calm, plain voice.',
+          after: 'That is what an honest, kind handout sounds like: clear numbers, clear next step, no false certainty.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time: guidelines, certainty ratings and the one-page brief that ends this unit.' },
+    ],
+    recap: [
+      'Turn percentages into counts out of 100 or 1,000, in both directions.',
+      'A positive screen means follow-up, not a diagnosis; a negative does not rule everything out.',
+      'Big message first, plain words, then teach-back to check your explanation.',
+      'Explain what the numbers mean; the clinician advises; practice only with made-up numbers.',
+    ],
+    words: [
+      { term: 'teach-back', means: 'asking a person to say in their own words what they understood, to check your explanation' },
+      { term: 'false alarm', means: 'a positive test in a person who does not have the condition' },
+      { term: 'decision aid', means: 'a tool that lays out options and numbers to help a patient choose' },
+      { term: 'HIPAA', means: 'the U.S. law protecting the privacy of patients’ health information' },
+    ],
+    homework: {
+      deed: 'Write and test a patient-style explanation on a friend',
+      how: '1. Invent a screening test with a prevalence, sensitivity and specificity, and work the table for 1,000 people. 2. Write a four to six sentence explanation of a positive result using counts out of 100. 3. Read it to a friend or family member as a teaching exercise (no real results). 4. Ask them to say it back; note what they missed. 5. Rewrite once. Keep both versions. About 30 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'hsci203-12',
+    title: 'Guidelines, GRADE and the evidence brief',
+    minutes: 14,
+    goals: [
+      'Read a guideline’s grade and certainty rating correctly',
+      'Weigh benefits against harms with numbers per 1,000 people',
+      'Write a short evidence brief a team can act on',
+    ],
+    steps: [
+      {
+        say: 'Today’s case. Your unit director asks: should we start offering a screening that a national guideline mentions? She wants one page by Monday.',
+        board: {
+          title: 'Lesson 12: Guidelines and the Brief',
+          lines: [
+            'A guideline is a recommendation built on evidence',
+            'Ask: how strong, how certain, how recent?',
+            'Weigh benefit against harm in people per 1,000',
+            'Deliver: one page with a bottom line',
+          ],
+        },
+      },
+      { say: 'A guideline is a group’s considered advice, built from reviews of evidence. It is useful, but it is not a law, and quality depends on how it was made.' },
+      {
+        say: 'In the United States, the Preventive Services Task Force, the USPSTF, grades its recommendations with letters. Learn what each letter says.',
+        board: {
+          title: 'USPSTF letter grades',
+          lines: [
+            'A: recommended, high certainty of substantial net benefit',
+            'B: recommended, moderate or greater net benefit',
+            'C: offer selectively; the net benefit is small',
+            'D: recommended against',
+            'I: not enough evidence to say',
+          ],
+        },
+      },
+      { say: 'Guidelines are not all alike. Some are made carefully from systematic reviews; others are opinion with a logo. Ask how it was made.' },
+      { say: 'Notice grade I. It does not mean “does not work.” It means we do not know. Confusing “unknown” with “useless” is a classic error.' },
+      {
+        check: {
+          ask: 'A guideline gives a screening test grade “I.” What does that mean?',
+          replies: ['The test is harmful', 'The test is proven useless', 'Everyone should have it', 'There is not enough evidence to judge benefits and harms'],
+          right: 3,
+          why: 'Grade I means insufficient evidence. It is neither a green light nor a ban; it says the balance of benefit and harm cannot be judged yet.',
+        },
+      },
+      {
+        say: 'Next, certainty. GRADE is a common system that rates a body of evidence high, moderate, low or very low, and rates the recommendation separately.',
+        board: {
+          title: 'GRADE in one glance',
+          lines: [
+            'High: we are very sure the true effect is near the estimate',
+            'Moderate: probably near, could differ',
+            'Low: may well differ substantially',
+            'Very low: we have little confidence',
+            'Strong or conditional recommendation, set separately',
+          ],
+        },
+      },
+      { say: 'Certainty is about the evidence; strength is about the advice. They are rated separately, and they can sometimes differ.' },
+      { say: 'Observational studies start at lower certainty and randomized trials at higher, then flaws like bias or imprecision move a rating down.' },
+      {
+        say: 'Now weigh benefit and harm in people. Invented numbers for practice: per 1,000 screened for ten years, 2 deaths avoided, 120 false positives.',
+        board: {
+          title: 'Practice numbers (invented)',
+          lines: [
+            'Per 1,000 screened over 10 years:',
+            'Deaths avoided: 2',
+            'False positives: 120',
+            'Number needed to screen = 1,000 ÷ 2',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Number needed to screen',
+          prompt: 'In the invented numbers, 2 deaths are avoided per 1,000 people screened for ten years. How many people must be screened for ten years to avoid one death?',
+          answer: 500,
+          unit: 'people',
+          hints: [
+            'It works like the NNT: people screened divided by events avoided.',
+            '1,000 people avoid 2 deaths.',
+            '1,000 ÷ 2.',
+          ],
+          solution: 'Number needed to screen = people screened ÷ deaths avoided = 1,000 ÷ 2 = 500.',
+          after: 'Five hundred people screened for ten years to avoid one death. Remember what that costs in false alarms.',
+        },
+      },
+      {
+        check: {
+          ask: 'With 120 false positives and 2 deaths avoided per 1,000 screened, about how many false positives for each death avoided?',
+          replies: ['2', '120', '500', '60'],
+          right: 3,
+          why: '120 ÷ 2 = 60. For every death avoided, about 60 people get a false alarm and follow-up tests. That cost belongs in the brief next to the benefit.',
+        },
+      },
+      { say: 'Check three things in a guideline: its date, because evidence moves; who wrote it and their conflicts of interest; and whether it fits your patients.' },
+      {
+        lab: {
+          title: 'Read a guideline entry',
+          at: 0,
+          intro: 'Come to the demonstration table. A one-page guideline entry for a made-up screening test lies open. Read it like an appraiser.',
+          steps: [
+            {
+              do: 'Read the grade',
+              see: 'The entry reads: “Grade B. Moderate certainty. Written six years ago. Panel: no members reported ties to test makers.”',
+            },
+            {
+              do: 'Interpret the grade',
+              ask: 'What does grade B tell you?',
+              replies: ['It is recommended, with at least moderate certainty of a net benefit', 'It is recommended against', 'The evidence is insufficient'],
+              right: 0,
+              why: 'Grade B is a recommendation with at least moderate certainty of a net benefit. It is not the top grade, and it is not a mandate.',
+            },
+            {
+              do: 'Check the date',
+              ask: 'The guideline is six years old. What should you do before relying on it?',
+              replies: ['Nothing; guidelines never change', 'Check for a newer update or newer trials', 'Throw it out because it is old'],
+              right: 1,
+              why: 'Evidence changes. Check whether the guideline has been updated and whether important new trials have appeared, then decide.',
+            },
+          ],
+          record: 'In your own words: what three facts about a guideline do you check before recommending it?',
+          after: 'Grade, certainty and age, plus who wrote it. That takes five minutes and saves a lot of trouble.',
+        },
+      },
+      { say: 'Keep that order for every guideline: the grade, the certainty, the date, then the authors. It takes five minutes.' },
+      {
+        say: 'Now the brief. A busy director wants the bottom line first. Use the same five parts every time so readers know where to look.',
+        board: {
+          title: 'The one-page evidence brief',
+          lines: [
+            'Question (PICO, one line)',
+            'Bottom line (one or two sentences)',
+            'The evidence: design, size, absolute numbers, certainty',
+            'Limits and harms',
+            'Recommendation and who decides',
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: 'Why should the bottom line of a brief come first, and what must the numbers in it be?',
+          look: ['bottom line', 'absolute', 'busy', 'harms'],
+          model: 'A busy reader may only read the top, so the bottom line goes first. The numbers should be absolute, such as per 1,000 people, and include harms as well as benefits.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the bottom line',
+          kind: 'write',
+          prompt: 'Write the 50 to 120 word bottom-line paragraph of a brief on the invented screening, giving per-1,000 numbers for benefit and harm, the certainty, and your recommendation.',
+          starter: 'We should probably do this screening.',
+          tests: [
+            { name: 'Between 50 and 120 words', words: [50, 120] },
+            { name: 'Gives per-1,000 numbers', uses: '1,000|per thousand', flags: 'i' },
+            { name: 'Names the benefit (2 deaths avoided)', uses: '\\b2\\b' },
+            { name: 'Names the false positives (120)', uses: '\\b120\\b' },
+            { name: 'States certainty', uses: 'certainty|confidence', flags: 'i' },
+            { name: 'Makes a recommendation', uses: 'recommend', flags: 'i' },
+          ],
+          hints: [
+            'Lead with the decision you recommend, then the numbers behind it.',
+            'Say it per 1,000 people screened over ten years: 2 deaths avoided, 120 false positives.',
+            'Say how sure the evidence is, and who makes the final choice.',
+          ],
+          solution: 'Bottom line: the evidence supports offering this screening only as an informed choice, not a routine default. Per 1,000 people screened over ten years, about 2 deaths are avoided and about 120 people get a false positive result that needs follow-up. Our certainty in these figures is moderate. I recommend that clinicians discuss both numbers with each patient and let the patient decide, and that we review the guideline again when it is updated.',
+          review: 'A good bottom line leads with the recommendation, gives absolute per-1,000 numbers for both benefit and harm, states the certainty plainly, and names who decides.',
+          after: 'That paragraph, with the other four parts, is a full brief. It is what evidence work looks like in a hospital, a clinic or a health department.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next, unit four: your own project. You will fact-check a real health claim and write your own one-page brief.' },
+    ],
+    recap: [
+      'Read a guideline’s letter grade and certainty; grade I means unknown, not useless.',
+      'GRADE rates certainty high to very low; recommendation strength is set separately.',
+      'Weigh benefit and harm per 1,000 people, and count the false positives.',
+      'A brief puts the bottom line first, with absolute numbers, limits and who decides.',
+    ],
+    words: [
+      { term: 'USPSTF', means: 'the U.S. Preventive Services Task Force, which grades preventive care recommendations A, B, C, D or I' },
+      { term: 'GRADE', means: 'a system that rates certainty of evidence as high, moderate, low or very low' },
+      { term: 'number needed to screen', means: 'how many people must be screened for one to benefit' },
+      { term: 'conflict of interest', means: 'a tie, often financial, that could sway someone’s judgment' },
+      { term: 'evidence brief', means: 'a short document giving a question, the bottom line, the evidence and a recommendation' },
+    ],
+    homework: {
+      deed: 'Read one real guideline entry and summarize it in five lines',
+      how: '1. Open the USPSTF website and pick one recommendation on a topic that interests you. 2. Write its letter grade and what it means. 3. Write its date and who wrote it. 4. Find one benefit number and one harm number if the statement gives them. 5. Write a three-sentence summary a busy person could read. Save it. About 30 minutes.',
+      link: 'https://www.uspreventiveservicestaskforce.org/',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'hsci203-13',
+    title: 'Project: choose a claim and plan the check',
+    minutes: 12,
+    goals: [
+      'Pick a health claim that can really be checked in four sittings',
+      'Restate the claim as a testable question in PICO form',
+      'Write a short plan for what evidence would convince you',
+    ],
+    steps: [
+      {
+        say: 'Welcome to unit four: your project. Over four lessons you fact-check one real health claim and write a one-page evidence brief. It is yours to keep.',
+        board: {
+          title: 'Unit 4 · Lesson 13: Plan the Check',
+          lines: [
+            'The project: fact-check one claim in a one-page brief',
+            '13 plan it · 14 find the evidence',
+            '15 check and improve it · 16 finish and show it',
+            'Each lesson’s homework is that step, done for real',
+          ],
+        },
+      },
+      { say: 'Why this project? Every skill in this class lands in it: PICO, searching, appraising, absolute numbers and plain explaining. Employers value all five.' },
+      {
+        say: 'First, choose the claim. Pick a sentence you have actually seen: a headline, a label, a post. It should be about groups of people, not one person.',
+        board: {
+          title: 'A good claim to check',
+          lines: [
+            'Seen in the wild: a headline, label or post',
+            'About a treatment, habit or test and an outcome',
+            'Specific enough to search ("X lowers colds")',
+            'Not about a real individual’s health',
+            'Not something you must act on for your own care',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which is the best claim to choose for this project?',
+          replies: ['“Vitamin C supplements shorten colds in adults.”', '“My neighbor got better after a tea.”', '“Natural things are always healthier.”', '“Doctors don’t want you to know the truth.”'],
+          right: 0,
+          why: 'It names a treatment, a group and an outcome, so it can be searched and checked. The others are an anecdote, a vague slogan and a conspiracy line with nothing to test.',
+        },
+      },
+      { say: 'Be careful with claims that sell something. A label or ad has a reason to sound strong, and that is exactly why it is worth checking.' },
+      { say: 'A vague claim cannot be checked, so sharpen it. Write exactly what the claim says, in your own words, and what number or outcome it promises.' },
+      {
+        say: 'Then put it into PICO. Who is it about, what is the intervention or exposure, compared with what, and which outcome is promised?',
+        board: {
+          title: 'Example: sharpening a claim',
+          lines: [
+            'Claim: “Vitamin C protects you from colds.”',
+            'P: healthy adults.  I: daily vitamin C supplement',
+            'C: placebo or nothing',
+            'O: number of colds in a winter',
+          ],
+        },
+      },
+      {
+        say: 'Next, decide in advance what would convince you: the kind of study you would trust and the size of effect that would matter. That keeps you honest.',
+        board: {
+          title: 'Your plan on one page',
+          lines: [
+            'Claim, in the exact words you saw, and where',
+            'PICO',
+            'Best evidence I hope to find (a systematic review?)',
+            'What size of effect would matter?',
+            'Four sittings: plan, find, check, finish',
+          ],
+        },
+      },
+      { say: 'Do not worry about being right about the claim yet. At this stage you are only choosing a question you can answer honestly.' },
+      { say: 'Watch the scope. One claim, one page. If you pick a huge topic you will drown in papers. Pick something small and finish it.' },
+      {
+        solve: {
+          title: 'What would the claim mean?',
+          prompt: 'A label says a supplement “halves” your chance of catching a cold this winter. If 40 out of 100 people usually catch one, how many fewer colds per 100 would “halves” mean?',
+          answer: 20,
+          unit: 'fewer colds per 100',
+          hints: [
+            'Halving means cutting the risk in half.',
+            'Half of 40 is the new count.',
+            '40 − 20 = 20, so the difference is the answer.',
+          ],
+          solution: 'Baseline: 40 colds per 100. Halved: 20 per 100. So the claim means 20 fewer colds per 100 people. Now you know what the evidence must show.',
+          after: 'Turning a claim into a number tells you what to look for. A real trial would need to show about that.',
+        },
+      },
+      { say: 'Do this for your own claim: translate the words into a number, per 100 or per 1,000 people. Then you know what a convincing result would look like.' },
+      {
+        check: {
+          ask: 'Why decide what would convince you before you search?',
+          replies: ['It saves typing', 'It stops you from moving the goalposts after you see the results', 'Papers are easier to find that way', 'The library requires it'],
+          right: 1,
+          why: 'If you set your standard first, you cannot quietly lower it to match whatever you find. It is the same reason trials register their outcomes in advance.',
+        },
+      },
+      { say: 'Set up a project folder: a document or notebook with the claim, the plan and a log. Date every entry. Your future self will thank you.' },
+      {
+        note: {
+          prompt: 'In your own words: what claim will you check, and what result would convince you?',
+          example: 'I will check whether vitamin C supplements reduce colds in healthy adults. A review of trials showing fewer colds per 100 would convince me.',
+        },
+      },
+      {
+        code: {
+          title: 'Write your plan',
+          kind: 'write',
+          prompt: 'Write your project plan in 70 to 150 words: the claim and where you saw it, your PICO, and what evidence would convince you. Use your own claim, or the vitamin C example.',
+          starter: 'I want to check a health claim.',
+          tests: [
+            { name: 'Between 70 and 150 words', words: [70, 150] },
+            { name: 'States the claim', uses: 'claim', flags: 'i' },
+            { name: 'Gives the intervention', uses: 'intervention|treatment|supplement|habit|exposure', flags: 'i' },
+            { name: 'Gives a comparison', uses: 'compared|comparison|placebo|versus|vs\\.?', flags: 'i' },
+            { name: 'Names the outcome', uses: 'outcome|measure', flags: 'i' },
+            { name: 'Says what would convince you', uses: 'convince|enough|would show|would count', flags: 'i' },
+          ],
+          hints: [
+            'Start with the claim in the words you saw, and where you saw it.',
+            'Then list the patients, the intervention, the comparison and the outcome.',
+            'End with the kind of evidence, and the size of effect, that would convince you.',
+          ],
+          solution: 'I will check a claim I saw on a supplement label: that vitamin C supplements protect adults from colds. In PICO terms, the patients are healthy adults, the intervention is a daily vitamin C supplement, the comparison is a placebo or no supplement, and the outcome is the number of colds in a winter. A systematic review of randomized trials would be the best evidence. I would be convinced if the treated group had clearly fewer colds per 100 people, and if the interval around the result ruled out no effect.',
+          review: 'A good plan quotes the claim and its source, gives all four parts of PICO, names the best kind of evidence to look for, and says in advance what result would be enough to convince.',
+          after: 'That is a plan. Save it in your project folder: lesson 14 starts from it.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time you search for the evidence and pull out the numbers. Bring your plan.' },
+    ],
+    recap: [
+      'Choose a specific claim you have really seen, about groups of people, small enough to finish.',
+      'Restate it in PICO and translate it into a number per 100 or 1,000.',
+      'Decide in advance what evidence would convince you.',
+      'Keep a dated project folder: claim, plan and log.',
+    ],
+    words: [
+      { term: 'claim', means: 'a statement that something causes or prevents an outcome, which you can check against evidence' },
+      { term: 'scope', means: 'how much a project tries to cover; small enough to finish' },
+      { term: 'evidence brief', means: 'a one-page summary of the evidence on one question' },
+    ],
+    homework: {
+      deed: 'Project step 1: pick a claim and write your plan',
+      how: '1. Find one health claim in a headline, label or post that is about groups of people. 2. Copy its exact words and where you saw it. 3. Write its PICO. 4. Translate it into a number per 100 people. 5. Write what evidence would convince you. 6. Start a project folder (a document works) and save the page with today’s date. About 30 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'hsci203-14',
+    title: 'Project: find the evidence and pull the numbers',
+    minutes: 13,
+    goals: [
+      'Find the best available evidence on your claim',
+      'Extract design, size, numbers, funding and registration into a table',
+      'Compute an absolute effect and an NNT from what you find',
+    ],
+    steps: [
+      {
+        say: 'Today you gather evidence for your project. Bring your claim and your plan. We will search, pick the best paper and pull the numbers out of it.',
+        board: {
+          title: 'Unit 4 · Lesson 14: Find the Evidence',
+          lines: [
+            'Search PubMed with your PICO (AND, OR)',
+            'Filter: systematic review or randomized trial',
+            'Pick the best one or two sources',
+            'Fill an extraction table with the numbers',
+          ],
+        },
+      },
+      { say: 'This lesson is the work itself. Some of it is slow, and that is normal: real evidence work is mostly careful reading and careful copying.' },
+      { say: 'Start from your search skills. Build a string from your PICO, filter for systematic reviews and trials, and note the date and the number of results.' },
+      {
+        say: 'Do not read two hundred abstracts. Triage: sort by relevance, scan titles, open the best five, and look for a review or a good trial.',
+        board: {
+          title: 'Triage a search',
+          lines: [
+            'Sort by relevance; scan the titles',
+            'Open the best five abstracts',
+            'Keep: reviews and trials on your exact PICO',
+            'Reject: wrong people, wrong outcome, no data',
+            'Write down why you rejected each',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your search finds one systematic review and eleven small observational studies. Which do you read first?',
+          replies: ['The smallest observational study', 'The one with the most exciting title', 'Whichever is newest', 'The systematic review'],
+          right: 3,
+          why: 'A systematic review pools and appraises many studies, so it usually answers a treatment question best. The observational studies come after, for context.',
+        },
+      },
+      {
+        say: 'Once you have a paper, read the abstract, then go to Methods and Results. Pull out the same facts every time so papers can be compared.',
+        board: {
+          title: 'The extraction table',
+          lines: [
+            'Citation, year, design, number of people',
+            'P, I, C, O as the paper defines them',
+            'Result: counts or risks in each group',
+            'Effect, 95% interval, follow-up time',
+            'Funding, registration, main limits the authors admit',
+          ],
+        },
+      },
+      { say: 'No full text? Try PubMed Central, the journal’s open-access link or your library. An abstract alone is a weaker basis, so say so in your brief.' },
+      {
+        lab: {
+          title: 'Fill an extraction table',
+          at: 0,
+          intro: 'Come to the demonstration table. A made-up trial of the vitamin C claim is open. Pull the numbers out, one row at a time.',
+          steps: [
+            {
+              do: 'Read the design and the size',
+              see: '“Randomized, double-blind, placebo-controlled trial of daily vitamin C in 1,200 healthy adults, 600 per group, followed through one winter.”',
+            },
+            {
+              do: 'Read the result',
+              see: 'People who caught at least one cold: 180 of 600 on vitamin C and 216 of 600 on placebo. Relative risk 0.83, 95% CI 0.71 to 0.98.',
+            },
+            {
+              do: 'Find the absolute risks',
+              ask: 'What were the cold risks in the two groups?',
+              replies: ['83% and 100%', '30% on vitamin C and 36% on placebo', '18% and 21.6%'],
+              right: 1,
+              why: '180 ÷ 600 = 30% and 216 ÷ 600 = 36%. The relative risk 0.83 is 30 ÷ 36.',
+            },
+            {
+              do: 'Read the interval',
+              ask: 'The interval is 0.71 to 0.98. What does it say?',
+              replies: ['It includes 1, so no clear effect', 'It excludes 1, but only just: a modest benefit is likely', 'The effect is exactly 17%'],
+              right: 1,
+              why: 'The upper end, 0.98, is close to 1. The data point to a benefit, but a very small one is not ruled out.',
+            },
+            {
+              do: 'Note funding and registry',
+              see: 'Funding: a university grant. Registered in advance; the paper’s main outcome matches the registry entry.',
+            },
+          ],
+          record: 'In your own words: write one sentence describing this trial’s result with absolute numbers.',
+          after: 'That is the shape of your table. Fill one like it, honestly, for each source you use.',
+        },
+      },
+      {
+        say: 'Now compute the effect in absolute terms. This is the step news stories skip. It turns “cuts colds by 17%” into “six fewer per 100 people.”',
+        board: {
+          title: 'From relative to absolute',
+          lines: [
+            'Risks: 180 ÷ 600 = 30%, 216 ÷ 600 = 36%',
+            'RR = 30 ÷ 36 = 0.83; relative reduction about 17%',
+            'ARR = 36% − 30% = 6 points = 6 per 100',
+            'NNT = 1 ÷ 0.06 ≈ 17 (round up)',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Number needed to treat',
+          prompt: 'In the made-up trial the cold risk was 30% on vitamin C and 36% on placebo. How many people must take vitamin C for a winter for one fewer cold? Round up to a whole number.',
+          answer: 17,
+          unit: 'people',
+          hints: [
+            'ARR = 36% − 30% = 6 percentage points, or 0.06.',
+            'NNT = 1 ÷ 0.06.',
+            '1 ÷ 0.06 = 16.7. Round up.',
+          ],
+          solution: 'ARR = 0.36 − 0.30 = 0.06. NNT = 1 ÷ 0.06 = 16.7, which rounds up to 17.',
+          after: 'Seventeen people take vitamin C for a winter to prevent one cold, according to this made-up trial.',
+        },
+      },
+      { say: 'The made-up trial reported its counts, which makes your job easy. Real papers sometimes hide them in a table, so look in the Results section.' },
+      { say: 'Do the same on your real paper. Compute the ARR and NNT from the counts, and check them against the paper’s own numbers. If they differ, find out why.' },
+      {
+        check: {
+          ask: 'A paper reports only “relative risk 0.80, p = 0.01” and no counts. What should you do?',
+          replies: ['Report the result as is', 'Find the baseline risk in the paper or another source, then work out the absolute effect', 'Ignore the paper', 'Assume the baseline is 50%'],
+          right: 1,
+          why: 'A relative risk needs a baseline to become an absolute effect. Find the control group’s risk in the paper or a reliable source, and say where you got it.',
+        },
+      },
+      { say: 'Write the numbers with their units and their time frame. “Six fewer colds per 100 people over one winter” is complete. “Six fewer” is not.' },
+      { say: 'Keep notes on every source, including the ones you reject, and why. A short rejected list shows your reader that you did not cherry-pick.' },
+      {
+        explain: {
+          ask: 'Explain in your own words why you pull the same facts from every paper into a table.',
+          look: ['compare', 'same', 'consistent', 'missing'],
+          model: 'Using the same fields for every paper lets me compare them fairly and shows me what is missing, such as funding or the baseline risk, so I do not overlook anything.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time you check your own work like a skeptic, before anyone else does.' },
+    ],
+    recap: [
+      'Search with your PICO, filter for reviews and trials, and read the best one first.',
+      'Extract the same facts from every source: design, size, numbers, interval, funding, registration.',
+      'Compute the absolute effect and NNT from counts, and rounded NNT up.',
+      'Keep a log of sources you rejected, and why.',
+    ],
+    words: [
+      { term: 'extraction table', means: 'a table that records the same key facts from each study so they can be compared' },
+      { term: 'open access', means: 'full text that anyone can read for free' },
+      { term: 'follow-up time', means: 'how long people were watched in a study' },
+    ],
+    homework: {
+      deed: 'Project step 2: find your evidence and fill the table',
+      how: '1. Build a PubMed search from your PICO and note the date and the result count. 2. Filter for systematic reviews or randomized trials. 3. Pick the best one or two sources. 4. Fill the extraction table: design, size, PICO, counts, effect with interval, follow-up, funding, registration. 5. Compute the absolute effect and NNT from the counts. 6. Note any sources you rejected and why. About 45 minutes.',
+      link: 'https://pubmed.ncbi.nlm.nih.gov/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'hsci203-15',
+    title: 'Project: check your work like a skeptic',
+    minutes: 13,
+    goals: [
+      'Recompute your key numbers and compare them with the claim',
+      'Run the five-question bias check on your main source',
+      'Choose honest words for your verdict and test your explanation on a reader',
+    ],
+    steps: [
+      {
+        say: 'Today you turn skeptic on your own work. Good analysts attack their own draft before anyone else can. You will recompute, appraise and rewrite.',
+        board: {
+          title: 'Unit 4 · Lesson 15: Check and Improve',
+          lines: [
+            'Recompute your numbers from the counts',
+            'Run the five bias questions on your source',
+            'Look for a second source that agrees or does not',
+            'Choose honest words, then test them on a reader',
+          ],
+        },
+      },
+      {
+        say: 'Start with the numbers, where drafts go wrong. Recompute your absolute effect from the raw counts, not from the abstract’s summary.',
+        board: {
+          title: 'Recompute before you write',
+          lines: [
+            'Risk in each group from the counts',
+            'ARR, RR and NNT, with time frame',
+            'Compare with the headline’s number',
+            'Write down any gap',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Is the claim overstated?',
+          prompt: 'A press release about the made-up vitamin C trial says it “cuts colds by a third.” The trial found a cold risk of 30% on vitamin C and 36% on placebo. What was the real relative reduction, in percent?',
+          answer: 16.7,
+          tolerance: 0.3,
+          unit: '%',
+          hints: [
+            'Relative risk = 30 ÷ 36.',
+            'RR = 0.833. The relative reduction is 1 − RR.',
+            '1 − 0.833 = 0.167.',
+          ],
+          solution: 'RR = 30 ÷ 36 = 0.833. Relative reduction = 1 − 0.833 = 0.167, or about 16.7%. That is about one sixth, not one third.',
+          after: 'The press release doubled it. When you find a gap like this, put it in your brief.',
+        },
+      },
+      {
+        say: 'Next, run the five questions from lesson eight on your main source: who, how assigned, dropouts, which outcome, and who paid.',
+        board: {
+          title: 'The skeptic’s five',
+          lines: [
+            'Are the people like the ones the claim is about?',
+            'Randomized and concealed, or only observed?',
+            'Dropouts counted? Equal in both groups?',
+            'Outcome that matters, and the registered one?',
+            'Funding and conflicts: who gains from the result?',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your best source is a well-run trial in young adults, but the claim is about people over 70. What is the issue?',
+          replies: ['Recall bias', 'Publication bias', 'Attrition bias', 'The evidence may not apply to the people the claim is about'],
+          right: 3,
+          why: 'A good trial can still be the wrong evidence. Findings in one group may not carry over to another, so say so in your limits.',
+        },
+      },
+      { say: 'Be fair, not only harsh. A skeptic who finds only faults is as biased as a salesman who finds only virtues. List strengths too.' },
+      { say: 'Look for a second source. A single study can mislead. Does a review, another trial or a guideline say the same thing? Disagreement is worth reporting.' },
+      {
+        say: 'Now choose your verdict with care. Your words should match the strength of the evidence, no more and no less.',
+        board: {
+          title: 'Honest verdict words',
+          lines: [
+            'Supported: consistent, good-quality evidence',
+            'Partly supported: real but smaller, or only in some people',
+            'Not supported: good evidence of no effect',
+            'Unclear: evidence too thin or too weak to say',
+            'Avoid “proves” and “debunked” for single studies',
+          ],
+        },
+      },
+      { say: 'Say what the evidence cannot tell you, too. A good brief has one sentence beginning “This does not show…” and readers trust it more.' },
+      { say: 'Beware the pull to be dramatic. “Myth busted” is catchy, but most real answers are “modest benefit, small for most people.” Say that.' },
+      {
+        lab: {
+          title: 'Audit a draft brief',
+          at: 0,
+          intro: 'Come to the demonstration table. A classmate’s draft brief lies open. Find what a skeptic would find.',
+          steps: [
+            {
+              do: 'Read the draft’s bottom line',
+              see: '“Study proves vitamin C works. It cut colds by 17%, so everyone should take it.”',
+            },
+            {
+              do: 'Find the overstatement',
+              ask: 'Which word is the biggest problem?',
+              replies: ['“Study”', '“proves”', '“colds”'],
+              right: 1,
+              why: 'One study cannot prove anything. “Suggests” fits one trial, and the interval showed the effect could be very small.',
+            },
+            {
+              do: 'Find the missing number',
+              ask: 'What would make “cut colds by 17%” more honest?',
+              replies: ['A bolder headline', 'The absolute difference: 6 fewer colds per 100 people', 'A longer title'],
+              right: 1,
+              why: 'The absolute difference gives scale. Six fewer colds per 100 sounds modest, and that is the truth.',
+            },
+            {
+              do: 'Find the missing limit',
+              ask: 'The draft says nothing of the interval’s upper limit, 0.98. What should it add?',
+              replies: ['That a very small benefit is not ruled out', 'That the trial was too large', 'That vitamin C is harmful'],
+              right: 0,
+              why: 'An upper limit near 1 means the true effect could be tiny. A fair brief says the benefit is modest and may be small.',
+            },
+          ],
+          record: 'In your own words: rewrite the draft’s bottom line so it is true.',
+          after: 'Better: “One trial suggests vitamin C modestly reduces colds, about 6 fewer per 100 people. Benefit may be small; more evidence is needed.”',
+        },
+      },
+      { say: 'Wording is evidence too. Compare “reduces,” “is linked to” and “may reduce.” Each claims a different strength, so choose on purpose.' },
+      { say: 'Now test your explanation on a real person. Read your draft to a friend, then ask them to say it back in their own words. That is teach-back.' },
+      {
+        check: {
+          ask: 'Your friend says back the opposite of your bottom line. What is the most useful conclusion?',
+          replies: ['Your friend is not paying attention', 'The numbers are wrong', 'Your wording is unclear, so rewrite it', 'The topic is too hard for friends'],
+          right: 2,
+          why: 'Teach-back tests your writing, not the listener. If the meaning does not come across, fix the words, then try again.',
+        },
+      },
+      { say: 'Keep a note of what changed after the check: a number you fixed, a word you softened, a limit you added. That list is proof of careful work.' },
+      {
+        note: {
+          prompt: 'Write the one change you made, or will make, to your draft after checking it, and why.',
+          example: 'I changed “proves” to “suggests” and added the absolute difference, because one trial cannot prove anything.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time you finish the brief, show it, and learn how to put it on a résumé and in an interview.' },
+    ],
+    recap: [
+      'Recompute from the counts; compare with what the headline or press release says.',
+      'Run the five bias questions and look for a second source.',
+      'Match your verdict’s words to the strength of the evidence; avoid “proves” and “debunked.”',
+      'Test your draft on a reader with teach-back and fix unclear words.',
+    ],
+    words: [
+      { term: 'overstatement', means: 'claiming more than the evidence shows' },
+      { term: 'applicability', means: 'how well a study’s findings fit the people you care about' },
+      { term: 'second source', means: 'an independent review, trial or guideline you compare with your main source' },
+    ],
+    homework: {
+      deed: 'Project step 3: check your numbers, bias and wording',
+      how: '1. Recompute your absolute effect and NNT from raw counts. 2. Compare with the claim and with any headline; write the gap. 3. Answer the five bias questions for your main source in two lines each. 4. Find one second source and note whether it agrees. 5. Pick your verdict word and write the bottom line. 6. Read it to a friend, ask them to say it back, and note one fix. About 45 minutes.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'hsci203-16',
+    title: 'Project: finish the brief and show it',
+    minutes: 13,
+    goals: [
+      'Assemble a clean one-page evidence brief',
+      'Describe the project on a résumé and in an interview answer',
+      'Name what to learn next in health research',
+    ],
+    steps: [
+      {
+        say: 'Today you finish your project and learn to show it. You have a claim, a source, checked numbers and an honest verdict. Now we package them.',
+        board: {
+          title: 'Unit 4 · Lesson 16: Finish and Show',
+          lines: [
+            'Assemble the one-page brief',
+            'Check it once more, then share it',
+            'Name it on a résumé and in an interview',
+            'Choose what to learn next',
+          ],
+        },
+      },
+      {
+        say: 'A brief has five parts, in this order. The bottom line comes first, because a busy reader may stop there.',
+        board: {
+          title: 'The one-page brief',
+          lines: [
+            'Claim and where you saw it',
+            'Bottom line, with your verdict word',
+            'Evidence: design, size, absolute numbers, certainty',
+            'Limits and harms, with a second source',
+            'What to do: usually “talk with a clinician”',
+          ],
+        },
+      },
+      { say: 'Keep it to one page, about 300 to 400 words. Short is a skill. If a sentence does not help the reader decide, cut it.' },
+      { say: 'Use plain words and per-100 numbers. Write for a smart friend who is not a scientist. If they can follow it, an employer can too.' },
+      {
+        check: {
+          ask: 'Which closing line fits an evidence brief best?',
+          replies: ['“Take this supplement now.”', '“Not medical advice; discuss it with your clinician if you are considering it.”', '“Ignore your doctor.”', '“Science is always right.”'],
+          right: 1,
+          why: 'A brief informs; it does not prescribe. Pointing readers to their clinician for personal decisions is both honest and safe.',
+        },
+      },
+      {
+        solve: {
+          title: 'A number for the brief',
+          prompt: 'Your brief says risk fell from 8% to 5%. Out of 1,000 people treated, how many fewer events is that? Use this per-1,000 form in your brief.',
+          answer: 30,
+          unit: 'fewer events per 1,000',
+          hints: [
+            'The absolute difference is 8% − 5% = 3 percentage points.',
+            '3% of 1,000 is the count.',
+            '0.03 × 1,000.',
+          ],
+          solution: 'ARR = 8% − 5% = 3 points. 3% of 1,000 = 30. So 30 fewer events per 1,000 people treated.',
+          after: 'That is the kind of sentence readers remember: thirty fewer per thousand.',
+        },
+      },
+      { say: 'Do a last proofread. Read it aloud, check every number against your table, and make sure you wrote your sources and the date you looked.' },
+      { say: 'Then share it. Send it to a friend, a family member or a teacher. Ask one question: what would you do differently after reading this?' },
+      {
+        say: 'Now to show it at work. On a résumé, describe what you did and what came of it, in one line that starts with a verb.',
+        board: {
+          title: 'On a résumé',
+          lines: [
+            'Appraised randomized trial and systematic review evidence',
+            'on a consumer health claim; wrote a one-page brief with',
+            'absolute risks, NNT and certainty; tested it on a reader',
+            'Skills: PubMed, PICO, critical appraisal, plain-language writing',
+          ],
+        },
+      },
+      { say: 'Never claim more than you did. You are a student who completed a real project, and that is already worth saying. Be exact about it.' },
+      {
+        say: 'In an interview, tell the project as a short story: the situation, what you did, what you found and what you learned. Sixty to ninety seconds.',
+        board: {
+          title: 'The 60-second story',
+          lines: [
+            'Situation: a claim I saw and wanted to check',
+            'Action: PICO, search, appraisal, absolute numbers',
+            'Result: my verdict, with one number',
+            'Learned: how I would do it faster next time',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An interviewer asks, “What did you find?” Which answer is best?',
+          replies: ['“It was a myth, I busted it.”', '“It was complicated.”', '“I found a modest benefit: about 6 fewer colds per 100 people, from one good trial.”', '“I don’t remember the numbers.”'],
+          right: 2,
+          why: 'It gives a clear result with an absolute number and its source, in plain words. It shows you can communicate evidence, which is the point.',
+        },
+      },
+      {
+        say: 'What to learn next: a first biostatistics course, then epidemiology, the study of how disease spreads and what causes it.',
+        board: {
+          title: 'Where to go next',
+          lines: [
+            'Biostatistics: tests, regression, survival curves',
+            'Epidemiology: designs, bias and causation in depth',
+            'Systematic review methods (Cochrane training is free)',
+            'Practice: read one trial a week and appraise it',
+          ],
+        },
+      },
+      { say: 'Evidence-based practice runs through nursing, public health, therapy and medicine, so this skill travels with you into any health field.' },
+      {
+        explain: {
+          ask: 'In your own words, describe your project and what it taught you, as you would in an interview.',
+          look: ['claim', 'evidence', 'number', 'learned'],
+          model: 'I checked a health claim I saw. I wrote it as a question, searched PubMed, appraised the best study, turned the result into a number per 100 people and gave an honest verdict. I learned to be careful with words like proves.',
+        },
+      },
+      {
+        code: {
+          title: 'Your interview answer',
+          kind: 'write',
+          prompt: 'Write your 70 to 140 word interview answer for your project: the claim, what you did, one number from your result, and what you learned. Use your own claim and numbers.',
+          starter: 'I did a project about health.',
+          tests: [
+            { name: 'Between 70 and 140 words', words: [70, 140] },
+            { name: 'Names the claim', uses: 'claim', flags: 'i' },
+            { name: 'Says what you did (search, appraise or compare)', uses: 'search|appraise|checked|compared|read', flags: 'i' },
+            { name: 'Gives a number', uses: '\\d' },
+            { name: 'Says what you learned', uses: 'learned|learn', flags: 'i' },
+            { name: 'Avoids overclaiming', lacks: 'prov(e|ed|es) (it|that|the)|busted|debunk', flags: 'i' },
+          ],
+          hints: [
+            'Open with the situation: the claim you saw and why you wanted to check it.',
+            'Say what you did in one sentence: searched PubMed, appraised the best study, worked out absolute numbers.',
+            'End with your result, one number, and one thing you learned.',
+          ],
+          solution: 'I saw a supplement label claiming vitamin C protects adults from colds, and I wanted to check it. I wrote the claim as a PICO question, searched PubMed, and appraised the best trial I found, including whether its outcome matched its registry entry. I turned the result into absolute numbers: about 6 fewer colds per 100 people over a winter, with a small benefit possible at the low end. My verdict was partly supported. I learned to give absolute numbers and to avoid saying a single study proves anything.',
+          review: 'A good answer tells a short story: the claim, the method in one sentence, one clear number, an honest verdict and a lesson. It avoids words like proved or busted.',
+          after: 'That is a strong answer: specific, honest and short. Practice it aloud twice.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'That is the unit and the class. You can now read a study, judge it and explain it, and you have a real piece of work to show. Well done.' },
+    ],
+    recap: [
+      'A brief: claim, bottom line first, evidence with absolute numbers, limits and a second source, what to do.',
+      'Keep it to one page, in plain words, and end by pointing personal decisions to a clinician.',
+      'On a résumé and in an interview, say exactly what you did and give one real number.',
+      'Next steps: biostatistics, epidemiology, systematic review methods and reading one trial a week.',
+    ],
+    words: [
+      { term: 'bottom line', means: 'the main conclusion, placed first so a busy reader sees it' },
+      { term: 'portfolio', means: 'a collection of your finished work that you can show to others' },
+      { term: 'epidemiology', means: 'the study of how common diseases are and what causes them in populations' },
+      { term: 'biostatistics', means: 'statistics applied to health and medicine' },
+    ],
+    homework: {
+      deed: 'Project step 4: finish your brief and show it to someone',
+      how: '1. Assemble the five-part brief on one page (300 to 400 words), bottom line first, with absolute numbers and your sources and dates. 2. Proofread aloud and check every number against your table. 3. Save it as a PDF or document you can keep. 4. Send it to a friend, relative or teacher and ask what they would do differently. 5. Write one résumé line and a 60-second interview answer. 6. Keep all of it in your project folder. About 45 minutes.',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -811,5 +2797,65 @@ export const EXAM = [
     replies: ['A confounder: it proves harm', 'A placebo: it should be ignored', 'A blinded result: it is the strongest evidence', 'A surrogate outcome: it may not mean patients do better'],
     right: 3,
     why: 'A surrogate outcome stands in for what patients care about. It sometimes predicts real outcomes and sometimes does not, so look for proof that real outcomes changed.',
+  },
+  {
+    ask: 'A screen is used on 1,000 people, 4% of whom have the condition. Sensitivity is 75% and specificity is 90%. About what is the positive predictive value?',
+    replies: ['About 75%', 'About 90%', 'About 24%', 'About 50%'],
+    right: 2,
+    why: 'Sick: 40, so 30 true positives. Healthy: 960, so 96 false positives. PPV = 30 ÷ 126 ≈ 24%. Most positives are false alarms because the condition is uncommon.',
+  },
+  {
+    ask: 'A drug has a relative risk of 0.80 for an event. The baseline risk without the drug is 5%. About what is the NNT?',
+    replies: ['100', '20', '5', '500'],
+    right: 0,
+    why: 'ARR = 5% × 0.20 = 1 point, or 0.01. NNT = 1 ÷ 0.01 = 100. Dividing 1 by the baseline risk (20) would ignore the size of the effect.',
+  },
+  {
+    ask: 'A side effect occurs in 3% on placebo and 7% on a drug. What is the number needed to harm?',
+    replies: ['4', '7', '100', '25'],
+    right: 3,
+    why: 'The absolute increase is 7% − 3% = 4 points, or 0.04. NNH = 1 ÷ 0.04 = 25. One extra person is harmed for every 25 treated.',
+  },
+  {
+    ask: 'A trial reports relative risk 0.90 with a 95% interval of 0.75 to 1.08. What is the fairest reading?',
+    replies: ['It proves the treatment works', 'It is compatible with a benefit, no effect or a small harm', 'It proves there is no effect', 'The p-value must be below 0.05'],
+    right: 1,
+    why: 'The interval includes 1, so no effect is not ruled out, and its ends reach from a 25% reduction to an 8% increase. The trial is inconclusive.',
+  },
+  {
+    ask: 'A trial of 400,000 people finds a cream clears blemishes 1 point more often than placebo (41% vs 40%), p < 0.001. What is the best reading?',
+    replies: ['The cream is a breakthrough', 'Unlikely to be chance, but a tiny gain that may not matter to patients', 'The result must be an error', 'The cream has no effect'],
+    right: 1,
+    why: 'A very large sample can make a tiny difference statistically significant. Statistical significance is not clinical importance; look at the size of the effect.',
+  },
+  {
+    ask: 'A team measures 20 outcomes, finds one with p = 0.03 and puts only that one in the headline. What should you suspect?',
+    replies: ['Recall bias', 'Healthy-user bias', 'That the sample was too large', 'A chance finding from multiple comparisons'],
+    right: 3,
+    why: 'With many outcomes tested, one will often look significant by chance. Ask which outcome was planned and registered as the main one.',
+  },
+  {
+    ask: 'Which PubMed search is the broadest?',
+    replies: ['exercise OR yoga OR walking', 'exercise AND yoga AND walking', '"exercise" AND "back pain"', 'yoga AND "back pain" AND trial'],
+    right: 0,
+    why: 'OR accepts a paper that matches any term, so it widens the search. Each AND requires another match, which narrows it.',
+  },
+  {
+    ask: 'A trial’s registry entry lists “healed at 8 weeks” as its main outcome, but the paper highlights “healed at 4 weeks.” What is the worry?',
+    replies: ['The sample was too small', 'The dropouts were counted wrongly', 'Selective reporting: the outcome may have been switched to look better', 'The p-value was misread'],
+    right: 2,
+    why: 'Reporting a different main outcome than the one registered suggests the best-looking result was picked after the fact. Ask for the registered outcome.',
+  },
+  {
+    ask: 'A patient’s screening test is positive and the PPV is about 30%. Which explanation is most helpful?',
+    replies: ['“You have it.”', '“The test is 95% accurate, so you are fine.”', '“There is a 30% error in the machine.”', '“Out of 100 people with a result like yours, about 30 have it, so we need another test to find out.”'],
+    right: 3,
+    why: 'It uses counts out of 100, is honest in both directions and names the next step. The others claim certainty, falsely reassure or misstate the number.',
+  },
+  {
+    ask: 'Your brief says a drug “cuts risk by 40%.” What must you add so a reader can judge it?',
+    replies: ['The baseline risk and the absolute difference', 'A louder headline', 'The drug company’s name only', 'A picture of the pill'],
+    right: 0,
+    why: 'A relative reduction means little without the baseline. “From 5% to 3%, 2 fewer per 100” shows the real size, along with harms and limits.',
   },
 ];

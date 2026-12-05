@@ -1406,7 +1406,6 @@ export const LESSONS = [
     homework: {
       deed: 'Solve one Laplace problem and test one money model',
       how: '1. Solve y′ + 2y = e^(−t) with y(0) = 0 by Laplace, and check y(0). 2. Write B′ = rB + d for a savings goal you choose (any made-up numbers, with t in years). 3. Solve it, then check units, start and size in three written lines. 4. Photograph the page.',
-      link: 'https://tutorial.math.lamar.edu/Classes/DE/SolvingIVPs.aspx',
     },
   },
   // ───────────────────────── 9 ─────────────────────────
@@ -1446,7 +1445,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why two hours? Between about 41 and 135 degrees bacteria multiply fastest. The aim is to spend as little time in that range as you can.' },
+      { say: 'Why two hours? Between 41 and 135 degrees bacteria can multiply quickly. The aim is to spend as little time in that range as you can.' },
       { say: 'The cooler holds steady at 38 degrees. The cook takes two readings in the middle of the pot: 135 at the start and 120 after 30 minutes.' },
       {
         say: 'Newton’s law fits. The surroundings are 38, so the gap is T − 38. Two readings fix the two unknowns, the constant A and the rate k.',
@@ -1538,7 +1537,7 @@ export const LESSONS = [
             'T = 38 + 97 e^(−kt). The gap at 30 minutes is 105 − 38 = 67, so e^(−30k) = 67/97, giving k ≈ 0.01234.',
             'Reaching 70 means a gap of 32, so e^(−kt) = 32/97 and t = ln(97/32)/k.',
           ],
-          solution: 'e^(−30k) = 67/97, so k = ln(97/67)/30 = 0.3702/30 ≈ 0.01234. Then t = ln(97/32)/k = 1.109/0.01234 ≈ 89.9 minutes. That is under 120, so this pot passes the first stage.',
+          solution: 'e^(−30k) = 67/97, so k = ln(97/67)/30 = 0.3700/30 ≈ 0.01234. Then t = ln(97/32)/k = 1.109/0.01234 ≈ 89.9 minutes. That is under 120, so this pot passes the first stage.',
           after: 'About 90 minutes, so this pot passes. Same equation, a larger k, a different verdict.',
         },
       },
@@ -1563,7 +1562,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compare how fast a cup cools on the counter and in the fridge',
-      how: '1. Fill two mugs with hot tap water, hot but not scalding, and do not use boiling water. 2. Put one on the counter and one in the fridge. 3. Read each with a kitchen thermometer every 5 minutes for 30 minutes and log the times. 4. For each, use the first and last readings and the room temperature to find k, and say which is larger. 5. Write a three-sentence note about it, answer first.',
+      how: '1. Fill two mugs with hot tap water, hot but not scalding, and do not use boiling water. 2. Put one on the counter and one in the fridge. 3. Read each with a kitchen thermometer every 5 minutes for 30 minutes and log the times. 4. For each, use the first and last readings and the surrounding temperature (the room, or the fridge’s setting) to find k, and say which is larger. 5. Write a three-sentence note about it, answer first.',
       link: 'https://www.fda.gov/food/retail-food-protection/fda-food-code',
     },
   },
@@ -1840,15 +1839,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'One Euler step',
-          prompt: 'N = 1,000, S = 990, I = 10, β = 0.5 and γ = 0.25 per day. With a one-day step, how many people are infected on day 2?',
+          prompt: 'N = 1,000, S = 990, I = 10, β = 0.5 and γ = 0.25 per day. With a one-day step, how many people are infected after one day, in the second row?',
           answer: 12.45,
           tolerance: 0.05,
           hints: [
             'New cases = 0.5 × 990 × 10 / 1000 = 4.95.',
-            'I on day 2 = 10 + 4.95 − 0.25 × 10.',
+            'I after one day = 10 + 4.95 − 0.25 × 10.',
           ],
           solution: 'New cases = 0.5 × 990 × 10 / 1000 = 4.95. Recoveries = 0.25 × 10 = 2.5. So I = 10 + 4.95 − 2.5 = 12.45. The infected count grows about 24% in the first day.',
-          after: '12.45 infected on day 2: growth of about 25% a day, which is β − γ = 0.25.',
+          after: '12.45 infected after one day: growth of about 25% a day, which is β − γ = 0.25.',
         },
       },
       {
@@ -2064,7 +2063,7 @@ export const LESSONS = [
           lines: [
             'Savings:  B′ = r B + d   (deposits d per year)',
             'Loan:  L′ = r L − p   (payments p per year)',
-            'Card or other debt: the same as a loan',
+            'Card or other debt: the same, if payments are steady',
             'Real statement or invented numbers: both fine',
             'Never share account numbers or passwords',
           ],
@@ -2281,7 +2280,7 @@ export const LESSONS = [
             'A month is 1/12 of a year, so add (1/12) times that rate.',
           ],
           solution: 'Rate of change = 600 − 2,400 = −1,800 per year. A month is 1/12 of a year, so the change is −150. New balance 10,000 − 150 = 9,850 dollars.',
-          after: '9,850. The balance falls a little under 150 a month at the start, and by less later because interest shrinks.',
+          after: '9,850. The balance falls a little under 150 a month at the start, and by a little more each month later, because the interest shrinks.',
         },
       },
       {
@@ -2372,7 +2371,7 @@ export const LESSONS = [
             '0.0500',
           ],
           right: 1,
-          why: 'r = 12 ln(1.005) = 12 × 0.0049875 ≈ 0.05985. Monthly compounding earns slightly more than a plain 6%, so the matching continuous rate is slightly smaller.',
+          why: 'r = 12 ln(1.005) = 12 × 0.0049875 ≈ 0.05985. Continuous compounding earns slightly more than monthly compounding at the same rate, so matching the bank needs a slightly smaller r.',
         },
       },
       { say: 'If the gap grows steadily each month, suspect the rate. If it jumps once, suspect a single payment or fee. The shape of the gap points to its cause.' },
@@ -2424,7 +2423,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Measure a gap',
-          prompt: 'Your statement says the real balance is 5,000 dollars and your model says 4,925. What is the gap, as a percent of the real balance?',
+          prompt: 'Your statement says the real balance is 5,000 dollars and your model says 4,925. How big is the gap, as a percent of the real balance?',
           answer: 1.5,
           tolerance: 0.05,
           unit: '%',
@@ -2432,7 +2431,7 @@ export const LESSONS = [
             'The gap is 5,000 − 4,925 = 75 dollars.',
             'Divide 75 by 5,000 and multiply by 100.',
           ],
-          solution: 'Gap = 75 dollars. 75/5,000 = 0.015, so the gap is 1.5% of the real balance. Whether that is good enough depends on what you need the model for.',
+          solution: 'The model is 75 dollars low, so the gap is 75 in size. 75/5,000 = 0.015, so the gap is 1.5% of the real balance. Whether that is good enough depends on what you need the model for.',
           after: '1.5 percent. For planning a budget that is usually plenty. For checking a bank’s math, it is too loose.',
         },
       },
@@ -2528,7 +2527,7 @@ export const LESSONS = [
       },
       { say: 'Now the story of the work. For a résumé, say what you built, with what method, and the result. One line, and a number if you have one.' },
       {
-        say: 'Compare a weak line with a better one. The better one has a verb, a method, a tool and a result. Only claim what you really did.',
+        say: 'A better line has a verb, a method and a result. Claim only what you really did, and say so if your numbers were invented.',
         board: {
           title: 'A résumé line',
           lines: [

@@ -732,7 +732,7 @@ export const LESSONS = [
     minutes: 12,
     goals: [
       'Describe a family photo with the right article, mio or mia, and plurals',
-      'Catch the four slips people make with family words',
+      'Catch the five slips people make with family words',
       'Check your own sentences with a short routine',
     ],
     steps: [
@@ -742,7 +742,7 @@ export const LESSONS = [
           title: 'ITAL 102 · Lesson 5: Practice',
           lines: [
             'Describing a photo',
-            'Four slips to hunt',
+            'Five slips to hunt',
             'Suo and sua',
             'A routine to check yourself',
           ],
@@ -981,7 +981,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'You want an orange soda, an aranciata. Which order is right?',
-          replies: ['Vorrei una aranciata.', 'Vorrei un’aranciata.', 'Vorrei un aranciata.'],
+          replies: ['Vorrei uno aranciata.', 'Vorrei un’aranciata.', 'Vorrei un aranciata.'],
           right: 1,
           why: 'Aranciata is feminine and starts with a vowel, so it takes un’ with an apostrophe, never a plain un.',
         },
@@ -1339,7 +1339,7 @@ export const LESSONS = [
             '2 Which family? -are, -ere or -ire',
             '3 Stem + the ending for that person',
             '4 Any spelling flag? -care/-gare, -iare, -isc-',
-            'Then say it aloud: the stress is on the stem.',
+            'Then say it aloud and listen for where the stress falls.',
           ],
         },
       },
@@ -1351,7 +1351,7 @@ export const LESSONS = [
             'scrivano → scrivono (-ere, loro: -ono)',
             'finiscimo → finiamo (no -isc- for noi, voi)',
             'cerci → cerchi (add h to keep the c hard)',
-            'mangii → mangi (one i before another i)',
+            'mangii → mangi (the stem’s i drops before the ending i)',
             'io fai → io faccio (fare is irregular)',
           ],
         },
@@ -1366,7 +1366,7 @@ export const LESSONS = [
           why: 'Voi takes -ete for an -ere verb: scrivete. Scrivite does not exist, and scrivono is for loro.',
         },
       },
-      { say: 'If you cannot remember whether an -ire verb takes -isc-, ask a dictionary. WordReference shows finisco or dormo in brackets after each one.' },
+      { say: 'Unsure whether an -ire verb takes -isc-? Ask a dictionary. WordReference’s conjugator lists every form of finire and dormire.' },
       { phrase: { text: 'Lui finisce alle cinque.', say: 'LOO-ee fee-NEE-sheh AHL-leh CHEEN-kweh', means: 'He finishes at five.' } },
       {
         check: {
@@ -2122,7 +2122,7 @@ export const LESSONS = [
       },
       { say: 'Next: “chiudo” says I close, but the sentence is about her. Pass one, who? The fix is chiude. And “alle le sette” has le twice: alle already holds it.' },
       { phrase: { text: 'Lei apre alle sette e chiude alle due e mezza.', say: 'LEH-ee AH-preh AHL-leh SEHT-teh eh KYOO-deh AHL-leh DOO-eh eh MEHD-dzah', means: 'She opens at seven and closes at two thirty.' } },
-      { say: 'And “due e mezzo” should be mezza, because ore is feminine, so it is due e mezza. Last, “dal sette” becomes dalle sette: the hour needs le.' },
+      { say: '“Due e mezzo” is heard, but the standard form is e mezza, agreeing with ora. Last, “dal sette” becomes dalle sette: the hour needs le.' },
       {
         say: 'Now the tools. An editor uses a few good ones and knows what each is for. None of them is the final word. You are.',
         board: {
@@ -2158,10 +2158,10 @@ export const LESSONS = [
             },
             {
               do: 'Fix “due e mezzo”',
-              ask: 'Which is right for two thirty?',
+              ask: 'Which is the standard form for two thirty?',
               replies: ['le due e mezzo', 'le due e mezza', 'le due mezza'],
               right: 1,
-              why: 'Mezza agrees with ore, a feminine word, so it is e mezza. Pass three, time.',
+              why: 'Mezza agrees with ora, a feminine word, so e mezza is the standard form. You may hear e mezzo in speech, but an editor uses mezza. Pass three, time.',
             },
             {
               do: 'Fix “dal sette alle dieci”',

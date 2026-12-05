@@ -1072,7 +1072,7 @@ export const LESSONS = [
       { say: 'Marisol told me about her worst week. One user installed a free PDF tool from a search result. It came with a search-bar takeover and three popups.' },
       { say: 'Step one is the address. Real vendors use their own domain. Search results can show ads that look official and are not.' },
       {
-        say: 'Read a web address from right to left. The name just before the final dot and slash is the real owner. Anything left of it is only decoration.',
+        say: 'Stop at the first single slash. The last two names before it, such as microsoft.com, show the real owner. Anything left of them is decoration.',
         board: {
           title: 'Whose site is this?',
           lines: [
@@ -1238,7 +1238,7 @@ export const LESSONS = [
             '1. Is the outlet live? Try a lamp',
             '2. Is the power cable seated at both ends?',
             '3. Try a known-good cable or charger',
-            '4. Laptop: remove and reinsert the battery, hold power 15 s',
+            '4. Laptop: reseat a removable battery; hold power 15 s',
             '5. Any lights or fan noise? Tell the next person',
           ],
         },
@@ -1340,7 +1340,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find out why a real machine is slow and fix one thing',
-      how: '1. Choose a computer that feels slow (yours or a family member’s, with permission). 2. Ask when it started and what changed. 3. Open Task Manager or Activity Monitor and note CPU, memory and disk. 4. Open the startup list and disable one program you are sure you do not need. 5. Restart and check the same numbers again. 6. Write a short ticket: problem, cause, fix and result.',
+      how: '1. Choose a computer that feels slow (yours or a family member’s, with permission). 2. Ask when it started and what changed. 3. Open Task Manager or Activity Monitor and note CPU, memory and disk. 4. Open the startup list and disable one program you are sure you do not need, and write down its name so you can turn it back on. 5. Restart and check the same numbers again. 6. Write a short ticket: problem, cause, fix and result.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 9
@@ -1388,8 +1388,8 @@ export const LESSONS = [
         board: {
           title: 'Priority = impact × urgency',
           lines: [
-            'P1: many people stopped, or a deadline now',
-            'P2: one person stopped, or a team slowed',
+            'P1: many people stopped, or the business cannot work',
+            'P2: one person stopped, or a team slowed; a deadline raises it',
             'P3: annoying but working around it',
             'P4: a request or nice-to-have',
           ],
@@ -1595,7 +1595,7 @@ export const LESSONS = [
         board: {
           title: 'Full-disk encryption',
           lines: [
-            'Windows (Pro or higher): BitLocker',
+            'Windows Pro and up: BitLocker (Home: device encryption)',
             'Mac: FileVault',
             'Save the recovery key somewhere else, not on the laptop',
             'A lost laptop is then a loss of hardware, not data',
@@ -1679,14 +1679,14 @@ export const LESSONS = [
     words: [
       { term: 'onboarding', means: 'getting a new person set up with accounts, equipment and access' },
       { term: 'least privilege', means: 'giving only the access a job needs, and no more' },
-      { term: 'BitLocker', means: 'the encryption built into Windows Pro that locks the whole drive' },
+      { term: 'BitLocker', means: 'the encryption built into Windows Pro and higher that locks the whole drive' },
       { term: 'FileVault', means: 'the Mac’s built-in full-disk encryption' },
       { term: 'multi-factor authentication', means: 'proving who you are with two things, such as a password and a phone code' },
       { term: 'asset tag', means: 'a number on a label that identifies one company device' },
     ],
     homework: {
       deed: 'Write and test a setup checklist on your own computer',
-      how: '1. Write a ten-line setup checklist for a new laptop, covering updates, a standard account, encryption, sign-in protection, backups and a handoff note. 2. Check your own computer against it: is the disk encrypted (BitLocker or FileVault) and do you have a standard account for daily use? 3. Turn on two-step sign-in for one important account, such as your email. 4. Mark what you found, and fix one gap. Keep the checklist.',
+      how: '1. Write a ten-line setup checklist for a new laptop, covering updates, a standard account, encryption, sign-in protection, backups and a handoff note. 2. Check your own computer against it: is the disk encrypted (BitLocker or FileVault) and could you add a standard account for daily use? (Never demote your only administrator account.) 3. Turn on two-step sign-in for one important account, such as your email. 4. Mark what you found, and fix one gap. Keep the checklist.',
       link: 'https://www.cisa.gov/secure-our-world',
     },
   },
@@ -1822,7 +1822,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build an inventory of the devices in your home or club',
-      how: '1. Open a spreadsheet in Excel or Google Sheets. 2. Make columns: device, user, purchase date, warranty end, operating system and last backup. 3. Fill one row for every computer, phone and tablet you can reach in your home. Find serial numbers in Settings or on the label, and leave blanks if unknown. 4. Add a column with =EDATE and the purchase date to estimate a replacement date. 5. Sort by it. Note which device is oldest.',
+      how: '1. Open a spreadsheet in Excel or Google Sheets. 2. Make columns: device, user, purchase date, warranty end, operating system and last backup. 3. Fill one row for every computer, phone and tablet you can reach in your home. Find serial numbers in Settings or on the label, and leave blanks if unknown. 4. Add a column with =EDATE and the purchase date to estimate a replacement date (format that column as a date). 5. Sort by it. Note which device is oldest.',
     },
   },
 
@@ -2280,7 +2280,7 @@ export const LESSONS = [
         board: {
           title: 'Before the first backup',
           lines: [
-            'Enough free space on the drive (about 1.5 × the data)',
+            'Free space on the drive at least the size of the data',
             'The drive is plugged in and shows up in the file list',
             'The laptop is on power, and will not sleep',
             'You know where the backup is going',
@@ -2418,7 +2418,7 @@ export const LESSONS = [
             { name: 'At least four numbered steps', count: '^\\s*\\d+[.)] ', min: 4, flags: 'm' },
             { name: 'Names an exact place (Settings, a menu or a button)', uses: 'Settings|menu|button', flags: 'i' },
             { name: 'Says what you should see', uses: 'you (will |should )?see|appears|shows', flags: 'i' },
-            { name: 'Avoids vague words', lacks: 'make sure|etc\\.?|and so on', flags: 'i' },
+            { name: 'Avoids vague words', lacks: 'make sure|\\betc\\b|and so on', flags: 'i' },
           ],
           hints: [
             'Number your lines. Start each with a verb, such as Open, Click, Check or Plug in.',
@@ -2556,7 +2556,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 15 and 60 words', words: [15, 60] },
             { name: 'Includes a number', uses: '\\d', flags: '' },
-            { name: 'Starts with an action verb', uses: '^\\s*[-•*]?\\s*(Built|Set|Created|Backed|Tested|Restored|Documented|Inventoried|Configured|Organized|Wrote|Installed|Audited)', flags: 'im' },
+            { name: 'Starts with an action verb', uses: '^\\s*[-•*]?\\s*(Built|Set|Created|Backed|Tested|Restored|Documented|Inventoried|Configured|Organized|Wrote|Installed|Audited|Developed|Enabled|Updated|Protected|Secured|Verified|Planned|Made|Ran|Turned|Labeled|Cataloged|Compiled|Taught|Fixed)', flags: 'im' },
             { name: 'Avoids "responsible for"', lacks: 'responsible for', flags: 'i' },
             { name: 'Two lines', paragraphs: [1, 1] },
           ],
@@ -2609,8 +2609,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your binder and write the résumé lines and story',
-      how: '1. Run your done-test one last time and fix any failure. 2. Make a shareable copy: cover serial numbers and remove passwords, keys and addresses. 3. Write one portfolio page: the problem, what you did and the result, with one screenshot and your guide. 4. Write two résumé bullets with verbs and numbers. 5. Practice telling the project in two minutes out loud, and record it on your phone if you wish. 6. Pick your next step: IT 102 or a CompTIA A+ study plan.',
-      link: 'https://www.comptia.org/certifications/a',
+      how: '1. Run your done-test one last time and fix any failure. 2. Make a shareable copy: cover serial numbers and remove passwords, keys and addresses. 3. Write one portfolio page: the problem, what you did and the result, with one screenshot and your guide. 4. Write two résumé bullets with verbs and numbers, claiming only what you really did. 5. Practice telling the project in two minutes out loud, and record it on your phone if you wish. 6. Pick your next step: IT 102 or a CompTIA A+ study plan.',
     },
   },
 ];

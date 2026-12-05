@@ -857,14 +857,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the eight comments',
-              see: 'Jo: “I ride daily; a flat means I’m late.” Sam: “I ride twice a semester.” Ria: “I fix my own bike.” Lee: “I ride daily, can’t fix it.” Pat: “A weekend toy.” Kim: “Same as Lee.” Tom: “I fix my own.” Eve: “Same as Sam.”',
+              see: 'Jo: “I ride daily, can’t fix a flat.” Sam: “I ride twice a semester.” Ria: “I fix my own bike.” Lee: “I ride daily, can’t fix it.” Pat: “A weekend toy.” Kim: “Same as Lee.” Tom: “I fix my own.” Eve: “Same as Sam.”',
             },
             {
               do: 'Group them by what they do',
-              ask: 'Which two riders are the best targets for a paid repair stand?',
-              replies: ['Ria and Tom, who know bikes', 'Sam and Eve, who rarely ride', 'Lee and Kim, who ride daily and cannot fix a bike'],
+              ask: 'Which riders are the best targets for a paid repair stand?',
+              replies: ['Ria and Tom, who know bikes', 'Sam and Eve, who rarely ride', 'Jo, Lee and Kim, who ride daily and cannot fix a bike'],
               right: 2,
-              why: 'They depend on the bike and cannot repair it, so they have a real need and will pay. Jo rides daily too, so Jo is a likely customer as well.',
+              why: 'They depend on the bike and cannot repair it, so they have a real need that a paid stand could meet.',
             },
             {
               do: 'Ask Kofi what he would test first',
@@ -1095,7 +1095,7 @@ export const LESSONS = [
             'A benefit you can count: “a 30-minute workout,” “open at 4 AM.”',
             'Proof: what the customer would see, like “every class has 6 people.”',
           ],
-          solution: 'For night-shift nurses, SwiftFit is the gym that stays open all night, so you can train at 3 AM, because it has a staffed desk and 24 hours of classes of 8 people.',
+          solution: 'For night-shift nurses, SwiftFit is the gym that stays open all night, so you can train at 3 AM, because a staffed desk and classes of 8 people run all night.',
           review: 'The professor looks for one clear target, a benefit that can be counted, a reason that can be checked, and none of the empty words.',
           after: 'Much stronger. A nurse reads that and knows if it is for her.',
         },
@@ -1259,7 +1259,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A shop’s $10 and $12 prices both brought in $1,200 in a week. What should it look at next?',
-          replies: ['Which price is prettier', 'Profit, because the costs per unit may differ', 'Nothing. They are equal.', 'Only the units sold'],
+          replies: ['Which price is prettier', 'Profit, because making more units costs more', 'Nothing. They are equal.', 'Only the units sold'],
           right: 1,
           why: 'Equal revenue hides a difference: at $10 you sold more units, so you spent more making them. Profit shows which price keeps more.',
         },
@@ -1653,7 +1653,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'She could ask friends, “Would you use this?” Almost everyone says yes to be kind. Yes costs nothing. Past behavior costs something, so it is true.' },
+      { say: 'She could ask friends, “Would you use this?” Almost everyone says yes to be kind. Yes costs nothing. Past behavior is more reliable.' },
       {
         say: 'Kofi, our researcher, asks about the last time the problem happened. A real story shows the need, the cost and what people did about it.',
         board: {
@@ -1833,7 +1833,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Your next case lands in your inbox. You work for an outdoor store. The manager writes: “Can we run 20% off the water bottle this weekend?”',
+        say: 'Your next case lands in your inbox. You work for an outdoor store. The manager writes: “Can we run 20% off the water bottle this week?”',
         board: {
           title: 'MKT 201 · On the job: the discount question',
           lines: [
@@ -2293,7 +2293,7 @@ export const LESSONS = [
         },
       },
       { say: 'Keep a project folder: a document, a sheet and a place for photos. Everything you make goes there, and it becomes your portfolio.' },
-      { say: 'Write the plan’s timeline: week one, interviews and drafts; the start of week two, launch; the end of week two, count and review.' },
+      { say: 'Write the timeline: interviews and drafts first, then launch, two weeks of testing, and a count at the end.' },
       {
         note: {
           prompt: 'Write your project in one sentence, and the one thing you are most unsure about.',
@@ -2422,7 +2422,7 @@ export const LESSONS = [
             {
               do: 'Choose the better version',
               ask: 'Which repair is best?',
-              replies: ['“Dev’s Car Wash: the best wash around!”', '“Driveway wash in 20 minutes, $12. Text FLYER by Friday for $8 off your first one.”', '“Cheap, fast, great, friendly!”'],
+              replies: ['“Dev’s Car Wash: the best wash around!”', '“Driveway wash in 20 minutes, $12. Text FLYER by Friday and your first wash is $8.”', '“Cheap, fast, great, friendly!”'],
               right: 1,
               why: 'It names a clear service, a time, a price and a code word with a deadline, so Dev can count replies and fulfil a promise he can keep.',
             },
@@ -2479,8 +2479,9 @@ export const LESSONS = [
           why: 'Truth, the right to promote, and a working count come first. A message you cannot keep, or cannot measure, wastes the test.',
         },
       },
+      { say: 'Note the launch date and place, because your baseline and your result depend on them.' },
       { say: 'Privacy: a form should ask only what it needs, say why, and stay private. Do not post other people’s names, photos or details without permission.' },
-      { say: 'Launch plan: put your message out at the start of week two. Note the date and place, because your baseline and your result both depend on them.' },
+      { say: 'Launch plan: once it is checked, put it out for two weeks. Ask before posting a poster or handing out flyers, since schools and shops have rules.' },
       {
         explain: {
           ask: 'In your own words: why build the way of counting into the message before you launch?',
@@ -2506,7 +2507,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run your interviews, write your position and four Ps, build your message',
-      how: '1. Ask your three interviewees your neutral questions and write their answers.\n2. Underline what repeated, and choose your target segment by behavior.\n3. Write your positioning statement in the template.\n4. Fill in a one-page four Ps sheet, with your price worked out from cost and margin.\n5. Write your test flyer or post, with one call to action, a deadline and a way to count.\n6. Check every claim is true, then save everything in your project folder.',
+      how: '1. Ask your three interviewees your neutral questions and write their answers.\n2. Underline what repeated, and choose your target segment by behavior.\n3. Write your positioning statement in the template.\n4. Fill in a one-page four Ps sheet, with your price worked out from cost and margin.\n5. Write your test flyer or post, with one call to action, a deadline and a way to count.\n6. Check every claim is true, then save everything in your project folder.\n7. With permission for any place you post, launch it and let it run two weeks. Note the launch date, the place and how you will count.',
     },
   },
 

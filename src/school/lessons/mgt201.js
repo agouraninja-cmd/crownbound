@@ -897,7 +897,7 @@ export const LESSONS = [
             '82% of 400 is 328, and 90% of 400 is 360. Subtract.',
           ],
           solution: '0.82 × 400 = 328 on time now. 0.90 × 400 = 360 at goal. 360 − 328 = 32 more orders a month.',
-          after: 'Thirty-two orders is something a team can picture. Eight points of percentage is not.',
+          after: 'Thirty-two orders is something a team can picture. Eight percentage points is not.',
         },
       },
       { say: 'One more habit. Before you share a goal, ask: can one person own it, can they affect it, and can we see it weekly? If any answer is no, rewrite it.' },
@@ -1111,7 +1111,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make one real decision with a pre-mortem and a decision log',
-      how: '1. Choose a real choice you face: a purchase, a schedule, a class, a project plan.\n2. Say whether it is easy or costly to undo.\n3. List two or three options and any numbers you can find (cost, payback, chances).\n4. Imagine it failed in a year. Write three reasons.\n5. Decide, then write the log: date, choice, why, expected result, and a date to review.\n6. Keep the page.',
+      how: '1. Choose a real choice you face: a purchase, a schedule, a class, a project plan.\n2. Say whether it is easy or costly to undo.\n3. List two or three options and any numbers you can find (cost, payback, chances).\n4. Imagine it failed in a year. Write three reasons.\n5. Decide, then write the log: date, choice, why, expected result, and a date to review.\n6. Keep the page. Do not commit real money just for this exercise.',
     },
   },
 
@@ -1902,7 +1902,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Be honest with the numbers. Never move costs into a different month or line to make a report look better. That is fraud, and it ends careers.' },
+      { say: 'Be honest with the numbers. Never move costs into a different month or line to make a report look better. That can be fraud, and it ends careers.' },
       {
         say: 'Rashid’s boss does not want a lecture on spreadsheets. She wants four things in a few lines: what happened, why, what it means, and what you propose.',
         board: {
@@ -2104,7 +2104,7 @@ export const LESSONS = [
               ask: 'Another employee tells Rashid, privately, that Jo’s schedule feels unfair. What does Rashid do?',
               replies: ['Share Jo’s private reasons to calm things', 'Say it is handled, keep Jo’s details private, and explain the coverage fairly', 'Punish the employee for complaining'],
               right: 1,
-              why: 'Jo’s reasons are private. Explaining the arrangement without her details respects her, and punishing a complainer would be retaliation.',
+              why: 'Jo’s reasons are private. Explaining the arrangement without her details respects her, and punishing someone for raising a concern is a line a manager does not cross.',
             },
           ],
           record: 'Write the one habit you would find hardest as a manager here: speaking early, writing facts, or keeping things private.',
@@ -2353,7 +2353,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Choose your project and write its one-page charter',
-      how: '1. Pick a real two-week project with at least two other people: a club event, a study group, a donation drive, a family plan.\n2. Write the goal as one SMART sentence with a number and a date.\n3. Write what is in scope and out of scope.\n4. List people and one accountable owner per main task.\n5. Add three or four milestone dates, planned backward from the deadline.\n6. Write your top three risks and a response for each.\n7. Ask the others to read it and say yes. Save the page: it is the start of your portfolio piece.',
+      how: '1. Pick a real two-week project with at least two other people: a club event, a study group, a donation drive, a family plan.\n2. Write the goal as one SMART sentence with a number and a date.\n3. Write what is in scope and out of scope.\n4. List people and one accountable owner per main task.\n5. Add three or four milestone dates, planned backward from the deadline.\n6. Write your top three risks and a response for each.\n7. Ask the others to read it and say yes. Save the page: it is the start of your portfolio piece.\n8. Keep it safe and legal: little or no money at stake, and check venue, school or club rules first if you will sell food or collect money.',
     },
   },
 
@@ -2813,7 +2813,7 @@ export const LESSONS = [
             },
             {
               do: 'Prepare the story',
-              see: 'Rashid says, “If they ask about it, use four parts: Situation, Task, Action, Result. That is called STAR. Thirty seconds each, and give the numbers.”',
+              see: 'Rashid says, “If they ask about it, use four parts: Situation, Task, Action, Result. That is called STAR. About twenty seconds each, and give the numbers.”',
             },
           ],
           record: 'Write one bullet about your project, with a verb and at least one number.',

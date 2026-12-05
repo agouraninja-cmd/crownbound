@@ -1520,7 +1520,7 @@ export const LESSONS = [
             { name: '4 to 7 sentences', sentences: [4, 7] },
             { name: 'Starts with a greeting', uses: '^\\s*(Hello|Hi|Dear)\\b', flags: 'i' },
             { name: 'Mentions the résumé attached', uses: '\\b(r[ée]sum[ée]|attached)\\b', flags: 'i' },
-            { name: 'Mentions Tuesday and Thursday', uses: 'Tuesday', flags: 'i' },
+            { name: 'Mentions Tuesday', uses: 'Tuesday', flags: 'i' },
             { name: 'Mentions Thursday', uses: 'Thursday', flags: 'i' },
             { name: 'Mentions Our Town or the audition', uses: '\\b(Our Town|audition)\\b', flags: 'i' },
           ],
@@ -2138,7 +2138,8 @@ export const LESSONS = [
           why: 'A speech with no listener and no turn gives an actor little to play. A piece with a want, a listener and a turn gives you something to do every second.',
         },
       },
-      { say: 'Now the legal part. Old plays, like Shakespeare\'s and Chekhov\'s, are in the public domain and free to use. Most modern plays are protected.' },
+      { say: 'Now the legal part. Old plays, like Shakespeare\'s, are in the public domain and free to use. Most modern plays are protected.' },
+      { say: 'Translations count too. A modern English version of Chekhov is usually protected, so look for an old one.' },
       { say: 'A private practice tape may use a modern piece. For anything you post, use free texts or get permission. When unsure, ask a librarian.' },
       {
         check: {
@@ -2202,7 +2203,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the finish line of your own project in your words, and the date you want to be done.',
-          example: 'A 90-second tape of a monologue from Our Town, with a prep sheet, done by April 20.',
+          example: 'A 90-second tape of a monologue from Twelfth Night, with a prep sheet, done by April 20.',
         },
       },
       {
@@ -2219,9 +2220,9 @@ export const LESSONS = [
           ],
           hints: [
             'Sentence one names the piece and why. Then one sentence for each week.',
-            'Try: "I chose a speech from Our Town because it has a clear want and a turn. Week 1: cut it to 90 seconds..."',
+            'Try: "I chose a speech from Twelfth Night because it has a clear want and a turn. Week 1: cut it to 90 seconds..."',
           ],
-          solution: 'I chose a speech from Our Town because the speaker wants something and the speech has a clear turn. My finish line is one 90-second self-tape that I am proud of. Week 1: I will analyze it and cut it to 90 seconds. Week 2: I will learn it and record a first draft. Week 3: I will review it, ask for feedback and revise. Week 4: I will record the final take and share it.',
+          solution: 'I chose a speech from Twelfth Night because the speaker wants something and the speech has a clear turn. My finish line is one 90-second self-tape that I am proud of. Week 1: I will analyze it and cut it to 90 seconds. Week 2: I will learn it and record a first draft. Week 3: I will review it, ask for feedback and revise. Week 4: I will record the final take and share it.',
           review: 'Does it name a piece with a reason, a concrete finish line and a job for each of four weeks? It should be realistic for a busy week.',
           after: 'Good. Put those four dates on your calendar tonight.',
         },
@@ -2621,7 +2622,7 @@ export const LESSONS = [
         board: {
           title: 'Package the project',
           lines: [
-            'Video: LastName_FirstName_Monologue.mp4',
+            'Video: LastName_FirstName_Monologue (.mp4 or .mov)',
             'Prep sheet: one page, saved as a PDF',
             'Résumé: one page, true and current',
             'A folder with all three and a short note',

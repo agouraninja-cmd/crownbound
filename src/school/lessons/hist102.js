@@ -844,7 +844,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Your turn: how long did the trade run?',
-          prompt: 'Spain founded Manila in 1571. The Manila galleons crossed the Pacific until 1815. About how many years did that trade run?',
+          prompt: 'Spain founded Manila in 1571, and the regular galleon trade across the Pacific ran from there until 1815. (The first crossings began a few years earlier, in 1565.) Counting from 1571, about how many years did the trade run?',
           answer: 244,
           unit: 'years',
           hints: ['Subtract the start year from the end year.', '1815 − 1571 = ?'],
@@ -1427,14 +1427,14 @@ export const LESSONS = [
           why: 'It starts with what the visitor sees and promises a story. The first is jargon, and the third says nothing about this coin.',
         },
       },
-      { say: 'Ethics next. Silver like this was dug by workers, many forced Indigenous laborers, in mines such as Potosí. A fair label does not hide that.' },
+      { say: 'Ethics next. Spanish American silver was dug in brutal conditions, often by forced Indigenous laborers, above all at Potosí. A fair label says so.' },
       {
         say: 'Be careful with claims. This coin’s mine is unknown, so say “silver like this was mined,” not “this came from Potosí.” Match claim to evidence.',
         board: {
           title: 'Say only what you can support',
           lines: [
             'Known: minted 1773 in Mexico City (the record)',
-            'Known in general: such silver was mined with forced labor',
+            'Known in general: Spanish American silver cost miners dearly',
             'Unknown: this coin’s mine, and its route to the farmhouse',
           ],
         },
@@ -1503,7 +1503,7 @@ export const LESSONS = [
             { name: 'Mentions silver', uses: 'silver', flags: 'i' },
             { name: 'Gives the year 1773', uses: '1773' },
             { name: 'Mentions Mexico or Spain', uses: 'Mexico|Spain|Spanish', flags: 'i' },
-            { name: 'No hype words', lacks: 'very|amazing|incredible|fascinating', flags: 'i' },
+            { name: 'No hype words', lacks: '\\b(very|amazing|incredible|fascinating)\\b', flags: 'i' },
             { name: 'Does not invent a pirate', lacks: 'pirate', flags: 'i' },
           ],
           hints: [
@@ -1511,7 +1511,7 @@ export const LESSONS = [
             'Say what it was, when and where it was minted, and how far such coins traveled.',
             'End with the donor in a plain sentence, and keep to what the record supports.',
           ],
-          solution: 'This worn silver coin was minted in Mexico City in 1773. It is worth eight reales, and coins like it, called pieces of eight, were used as money from Europe to China. They were still accepted in the United States in the 1850s. Silver like this was mined by hard and often forced labor. A local family found the coin in a farmhouse and gave it to the museum. It shows how far world trade once reached into this town.',
+          solution: 'This worn silver coin was minted in Mexico City in 1773. It is worth eight reales, and coins like it, called pieces of eight, were used as money from Europe to China. They were still accepted in the United States in the 1850s. Silver like this was mined by hard and dangerous labor, some of it forced. A local family found the coin in a farmhouse and gave it to the museum. It shows how far world trade once reached into this town.',
           review: 'Look for a label that opens on what visitors see, keeps to claims the record supports, mentions the mining labor fairly and stays within about ninety words. Praise plain active verbs.',
           after: 'That is a museum label: one idea, plain words and nothing you cannot support.',
         },
@@ -1620,12 +1620,12 @@ export const LESSONS = [
       {
         solve: {
           title: 'Check the gap in time',
-          prompt: 'Eratosthenes estimated the Earth’s size around 240 BCE. About how many years before Columbus’s 1492 voyage was that? There is no year zero, so just add the two numbers.',
+          prompt: 'Eratosthenes estimated the Earth’s size around 240 BCE. About how many years before Columbus’s 1492 voyage was that? Just add the two numbers; the missing year zero changes the answer by one year, which does not matter here.',
           answer: 1732,
           tolerance: 15,
           unit: 'years',
           hints: ['A BCE year counts back from year 1, so add it to the CE year.', '240 + 1492 = ?'],
-          solution: '240 + 1492 = 1,732 years. The Greeks measured the Earth’s size nearly seventeen and a half centuries before Columbus sailed.',
+          solution: '240 + 1492 = 1,732 years (1,731 if you count the missing year zero; “about” is what matters). The Greeks measured the Earth’s size nearly seventeen and a half centuries before Columbus sailed.',
           after: 'So the idea of a round Earth was ancient, and the myth is about people’s ignorance, not the facts.',
         },
       },
@@ -1661,11 +1661,11 @@ export const LESSONS = [
             { name: 'Lists a source', uses: 'source', flags: 'i' },
           ],
           hints: [
-            'Open with the verdict in a few words, like “Verdict: misleading.”',
+            'Open with the verdict in a few words, like “Verdict: false.”',
             'Then give the evidence: who already knew the Earth was round, and what the real argument was about.',
             'End with the sources you used, in one sentence.',
           ],
-          solution: 'Verdict: misleading. The claim that Columbus proved the Earth was round is a myth. Educated Europeans in 1492 already knew the Earth was round, and Greek scholars such as Eratosthenes had estimated its size about 1,700 years earlier. The real argument was about size: Columbus thought the Earth was smaller than most experts did, so Asia seemed close. His voyage ended in the Caribbean and did not circle the globe. Sources: a university history page and an encyclopedia entry, both checked with a librarian.',
+          solution: 'Verdict: false. The claim that Columbus proved the Earth was round is a myth. Educated Europeans in 1492 already knew the Earth was round, and Greek scholars such as Eratosthenes had estimated its size about 1,700 years earlier. The real argument was about size: Columbus thought the Earth was smaller than most experts did, so Asia seemed close. His voyage ended in the Caribbean and did not circle the globe. Sources: a university history page and an encyclopedia entry, both checked with a librarian.',
           review: 'Look for a clear verdict, evidence that separates the two parts of the claim, accurate facts and a named source. Praise a sentence that says what is still uncertain.',
           after: 'That is a fact-check: a verdict, evidence anyone can follow, and sources.',
         },
@@ -1675,7 +1675,7 @@ export const LESSONS = [
         board: {
           title: 'The note to the editor',
           lines: [
-            'Verdict first: “Misleading. Do not run as is.”',
+            'Verdict first: “False. Do not run as is.”',
             'One-line reason: the Earth’s roundness was already known',
             'Offer: “I can write a short explainer of the real story”',
           ],
@@ -2466,7 +2466,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'List three facts from your interview you can check and one place you will look for each (a library, an archive, a website).',
-          example: 'Move in 1962: the 1950 and 1960 census at the library. Mill on Front Street: the historical society. The flood: the newspaper archive.',
+          example: 'Move in 1962: city directories and the 1950 census (open since 2022) at the library. Mill on Front Street: the historical society. The flood: the newspaper archive.',
         },
       },
       { pause: PAUSE },
@@ -2573,7 +2573,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'If your narrator agrees, a local library or historical society may take a copy. Many collect local oral histories, so ask them what they need.' },
+      { say: 'If your narrator agrees, a local library or historical society may take a copy. They will want a signed release from the narrator.' },
       {
         solve: {
           title: 'Check the word count',

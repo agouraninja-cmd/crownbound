@@ -813,8 +813,6 @@ export const LESSONS = [
       },
       { say: 'Historians do arithmetic all the time. How long did a reign last? How far did the news travel? Could a caravan really make that trip in a month?' },
       { say: 'Today’s skills are small, but they are the ones that catch mistakes in other people’s work, and in your own.' },
-      { say: 'Today’s skills are small, but they are the ones that catch mistakes in other people’s work, and in your own.' },
-      { say: 'Today’s skills are small, but they are the ones that catch mistakes in other people’s work, and in your own.' },
       {
         say: 'First, map scale. A scale such as 1 cm = 500 km says one centimeter on the page stands for 500 kilometers of ground. Multiply for distance.',
         board: {
@@ -828,8 +826,6 @@ export const LESSONS = [
         },
       },
       { say: 'That last line matters. Roads wind, rivers bend, and seas have to be sailed around. The real trip is almost always longer than the straight line.' },
-
-
 
       {
         check: {
@@ -903,10 +899,6 @@ export const LESSONS = [
       { say: 'A habit worth keeping: ask whether each answer is sensible. If your caravan crosses a continent in four days, you divided wrong.' },
       { say: 'Ancient travelers did not have speedometers, so we use rough averages like these. They are estimates, and a good historian says so out loud.' },
       { say: 'The next time you read “the journey took three months,” try the arithmetic yourself. You will learn whether the claim is believable.' },
-      { say: 'Ancient travelers did not have speedometers, so we use rough averages like these. They are estimates, and a good historian says so out loud.' },
-      { say: 'The next time you read “the journey took three months,” try the arithmetic yourself. You will learn whether the claim is believable.' },
-      { say: 'Ancient travelers did not have speedometers, so we use rough averages like these. They are estimates, and a good historian says so out loud.' },
-      { say: 'The next time you read “the journey took three months,” try the arithmetic yourself. You will learn whether the claim is believable.' },
       {
         lab: {
           title: 'The timeline wall: place events to scale',
@@ -932,7 +924,7 @@ export const LESSONS = [
               do: 'Place the start of the Han, 202 BCE',
               ask: 'How many years back is 202 BCE from 2026 CE, with no year zero?',
               replies: ['2,227 years', '2,228 years', '1,824 years'],
-              right: 1,
+              right: 0,
               why: 'Crossing the line: 2,026 + 202 − 1 = 2,227 years. Add the two years, then subtract one for the missing year zero.',
             },
             {
@@ -1011,8 +1003,6 @@ export const LESSONS = [
       },
       { say: 'Notice what that list does. It does not blame one villain. It shows conditions, then a spark, then a chain of results that nobody fully controlled.' },
       { say: 'That is the shape of a good answer to any why question: conditions first, a spark, then consequences. We will reuse it all unit.' },
-      { say: 'That is the shape of a good answer to any why question: conditions first, a spark, then consequences. We will reuse it all unit.' },
-      { say: 'That is the shape of a good answer to any why question: conditions first, a spark, then consequences. We will reuse it all unit.' },
       { say: 'Try it on a news story tonight. Ask what slow conditions made it possible, and what the spark was. The pattern fits far more than ancient history.' },
       {
         check: {
@@ -1055,8 +1045,6 @@ export const LESSONS = [
         },
       },
       { say: 'Ranking is where your own judgment comes in. You may name the strongest cause, if you give reasons and admit the others.' },
-      { say: 'Historians really do disagree about the weight of each cause for the Aztec fall. You are joining a live argument, not reciting an answer key.' },
-      { say: 'Historians really do disagree about the weight of each cause for the Aztec fall. You are joining a live argument, not reciting an answer key.' },
       { say: 'Historians really do disagree about the weight of each cause for the Aztec fall. You are joining a live argument, not reciting an answer key.' },
       {
         say: 'One more tool: a chain of effects. A led to B, and B led to C. Tracing the chain, step by step, makes an explanation clear and checkable.',
@@ -1162,8 +1150,6 @@ export const LESSONS = [
       },
       { say: 'Those numbers are what the king himself says. Historians treat them as his claim, not a count anyone checked.' },
       { say: 'Archaeologists have not dug up a count of the dead at Kalinga. So the numbers stay a claim from the person with the most reason to shape the story.' },
-      { say: 'Archaeologists have not dug up a count of the dead at Kalinga. So the numbers stay a claim from the person with the most reason to shape the story.' },
-      { say: 'Archaeologists have not dug up a count of the dead at Kalinga. So the numbers stay a claim from the person with the most reason to shape the story.' },
       {
         say: 'Here is the toolkit. Four questions will unlock almost any source: who made it, when, for whom, and for what purpose?',
         board: {
@@ -1197,8 +1183,6 @@ export const LESSONS = [
         },
       },
       { say: 'Does that mean he lied? Not necessarily. A source can be sincere and still serve a purpose. The skill is noticing both.' },
-      { say: 'Be fair to old writers. They were not trying to help you. They had their own reasons, and your job is to understand them.' },
-      { say: 'Be fair to old writers. They were not trying to help you. They had their own reasons, and your job is to understand them.' },
       { say: 'Be fair to old writers. They were not trying to help you. They had their own reasons, and your job is to understand them.' },
       {
         check: {
@@ -1246,8 +1230,6 @@ export const LESSONS = [
         },
       },
       { say: 'Next, a habit. Read the source twice. The first time, for what it says. The second time, for what it leaves out and what the writer wanted.' },
-      { say: 'Also check the translation. Most ancient sources reach us in a modern language, and a translator’s word choices can shift the meaning a little.' },
-      { say: 'Also check the translation. Most ancient sources reach us in a modern language, and a translator’s word choices can shift the meaning a little.' },
       { say: 'Also check the translation. Most ancient sources reach us in a modern language, and a translator’s word choices can shift the meaning a little.' },
       {
         note: {
@@ -1328,8 +1310,6 @@ export const LESSONS = [
       },
       { say: 'Why Han and Rome? They were about the same age and size, they never met, and they solved the same problems differently.' },
       { say: 'Historians call this the comparative method. Two cases side by side often show what one alone hides.' },
-      { say: 'Historians call this the comparative method. Two cases side by side often show what one alone hides.' },
-      { say: 'Historians call this the comparative method. Two cases side by side often show what one alone hides.' },
       {
         say: 'Step one is a table. Put the same questions to both empires. Do not describe one, then the other, then hope a pattern appears.',
         board: {
@@ -1366,8 +1346,6 @@ export const LESSONS = [
         },
       },
       { say: 'The weak claim is true, but nobody would argue with it. A strong claim takes a risk. That risk is what makes it interesting.' },
-      { say: 'Read your own claim aloud and ask: would a smart classmate disagree? If everyone would nod and move on, push it further.' },
-      { say: 'Read your own claim aloud and ask: would a smart classmate disagree? If everyone would nod and move on, push it further.' },
       { say: 'Read your own claim aloud and ask: would a smart classmate disagree? If everyone would nod and move on, push it further.' },
       { say: 'Do not worry that a claim might be wrong. A claim you can test is useful even if the evidence later changes your mind.' },
       {
@@ -1436,8 +1414,6 @@ export const LESSONS = [
         },
       },
       { say: 'Next, unit three: how people paid to work with history do their jobs today, starting with a museum wall label.' },
-
-
 
     ],
     recap: [
@@ -1600,7 +1576,7 @@ export const LESSONS = [
         code: {
           title: 'Write a wall label',
           kind: 'write',
-          prompt: 'Write a label of 40 to 75 words for this object: a pair of bronze weights from a Mesopotamian market, about 2000 BCE, used to weigh silver and grain. Say what it is, what it shows, and why it matters.',
+          prompt: 'Write a label of 40 to 75 words for this object: a pair of stone weights from a Mesopotamian market, about 2000 BCE, used to weigh silver and grain. Say what it is, what it shows, and why it matters.',
           starter: 'These are weights.',
           tests: [
             { name: 'Between 40 and 75 words', words: [40, 75] },
@@ -1615,7 +1591,7 @@ export const LESSONS = [
             'Next, one thing a visitor can look for or imagine: a buyer and a seller weighing silver.',
             'End with why it matters: fair weights let strangers trade and trust each other.',
           ],
-          solution: 'These bronze weights come from a Mesopotamian market about 4,000 years ago. A merchant placed silver on one side of a scale and a weight on the other, so a buyer and a seller could agree on a fair price. Standard weights like these made trade between strangers possible. Honest measures are one of the oldest tools of a working city.',
+          solution: 'These stone weights come from a Mesopotamian market about 4,000 years ago. A merchant placed silver on one side of a scale and a weight on the other, so a buyer and a seller could agree on a fair price. Standard weights like these made trade between strangers possible. Honest measures are one of the oldest tools of a working city.',
           review: 'Look for one clear idea, plain words, and a date. Praise concrete images such as a buyer and seller at a scale. Ask the writer to cut anything not serving the main idea.',
           after: 'That is a real label: one idea, plain words, under a minute of reading.',
         },
@@ -2509,7 +2485,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Take sourced notes and draft your intro and route paragraphs',
-      how: '1. Find two secondary sources and one older source about your thing (a library, a library website or an encyclopedia). 2. Take at least eight notes with the source beside each, marking P or Q. 3. Draft your intro (about 90 words) and route paragraph (about 220 words) with claim, evidence and explanation. 4. Mark anything you doubt with “check.” Save the file.',
+      how: '1. Find two secondary sources and one older source about your thing (your public library, its website or an encyclopedia). 2. Take at least eight notes with the source beside each, marking P or Q. 3. Draft your intro (about 90 words) and route paragraph (about 220 words) with claim, evidence and explanation. 4. Mark anything you doubt with “check.” Save the file.',
       link: 'https://www.worldhistory.org/',
     },
   },
@@ -2636,7 +2612,7 @@ export const LESSONS = [
             'Replace “in order to get” with “to get,” or fold the sentences together.',
             'Keep three facts: salt was valuable, it came from desert mines, and it was traded for gold.',
           ],
-          solution: 'Salt was valuable in the Sahara. Traders went to mines in the desert to get it, then traded it for gold. This simple trade made salt worth more than its weight in many places and helped caravan towns grow wealthy.',
+          solution: 'Salt was valuable in the Sahara. Traders went to mines in the desert to get it, then traded it for gold. That steady trade helped the caravan towns along the way grow rich.',
           review: 'Look for the same facts in fewer words and no filler. Praise any sentence that does two jobs. Ask for the fact back if the writer cut too much.',
           after: 'Same facts, fewer words. That is what editing is.',
         },

@@ -652,7 +652,7 @@ export const LESSONS = [
           title: 'Depth rule of thumb',
           lines: [
             'Depth is about 2 to 3 times the seed’s width',
-            'A pea or bean is about 1/4 inch wide: plant 1 inch deep',
+            'Pea 3/8 inch wide, bean 1/2: plant about 1 inch deep',
             'A radish seed is tiny: plant about 1/2 inch deep',
             'A lettuce seed is tinier: barely cover it, 1/8 inch',
             'Follow the packet’s number; use the rule if it is silent',
@@ -1044,9 +1044,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Six sick plants',
+          title: 'Four sick plants',
           at: 0,
-          intro: 'Come over to the demonstration table. I have six pots, each with one problem. Use what you know and work down the cheap checks.',
+          intro: 'Come over to the demonstration table. I have four pots, each with one problem. Use what you know and work down the cheap checks.',
           steps: [
             {
               do: 'Look at pot one: drooping, dry soil that pulls from the pot',
@@ -1073,7 +1073,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: which clue was the most useful for telling one problem from another?',
-          after: 'Notice that you never needed a lab test. Looking carefully and ruling things out solved four of six.',
+          after: 'Notice that you never needed a lab test. Looking carefully and ruling things out solved all four.',
         },
       },
       { say: "Change one thing at a time when you treat it. Fix three things at once and you will never know which one worked." },
@@ -2036,7 +2036,7 @@ export const LESSONS = [
         board: {
           title: 'Materials for the trial',
           lines: [
-            'Two matching pots, 6 inches or more deep, with drainage',
+            'Two matching pots, 6 inches deep and 8 across, with drainage',
             'Potting mix from a bag, enough to fill both',
             'One packet of radish seed (check the days to harvest)',
             'A saucer under each pot, a measuring cup, a ruler',
@@ -2137,7 +2137,7 @@ export const LESSONS = [
             'Sow both pots the same way, on the same day',
             'Record day zero before anything grows',
             'A short daily routine: water, look, measure',
-            'Thin at two true leaves. Note surprises.',
+            'Thin when true leaves open. Note surprises.',
           ],
         },
       },
@@ -2495,21 +2495,21 @@ export const LESSONS = [
       {
         solve: {
           title: 'Mean root weight',
-          prompt: 'Pot A produced 8 radishes with a total weight of 168 g. What was the mean weight of one radish?',
-          answer: 21,
+          prompt: 'Pot A produced 8 radishes with a total weight of 48 g. What was the mean weight of one radish?',
+          answer: 6,
           unit: 'grams',
           hints: [
             'Mean = total weight ÷ number of radishes.',
-            '168 ÷ 8.',
+            '48 ÷ 8.',
           ],
-          solution: '168 ÷ 8 = 21 g per radish.',
+          solution: '48 ÷ 8 = 6 g per radish.',
           after: 'Compare it with pot B the same way, and write both with their units in your summary.',
         },
       },
       {
         check: {
-          ask: 'You get 21 g mean root weight in A and 7 g in B. What is the right wording for your result?',
-          replies: ['Light makes all radishes three times heavier, always', 'In this trial, the bright pot’s radishes averaged three times the weight of the dim pot’s', 'The result is meaningless'],
+          ask: 'You get 6 g mean root weight in A and 1 g in B. What is the right wording for your result?',
+          replies: ['Light makes all radishes six times heavier, always', 'In this trial, the bright pot’s radishes averaged six times the weight of the dim pot’s', 'The result is meaningless'],
           right: 1,
           why: 'It is true of your two pots in this trial. Claiming it is always true goes beyond the data. Plain, specific wording is the strongest.',
         },
@@ -2533,8 +2533,8 @@ export const LESSONS = [
           title: 'The results table',
           lines: [
             'Pot | Up | Mean height | Root width | Weight',
-            'A bright | 9/10 | 80 mm | 22 mm | 21 g',
-            'B dim | 8/10 | 62 mm | 9 mm | 7 g',
+            'A bright | 9/10 | 80 mm | 22 mm | 6 g',
+            'B dim | 8/10 | 62 mm | 9 mm | 1 g',
             'Plants kept: 8 each. Water: same, measured.',
             'Limits: one trial, 8 plants, a cold window by B',
           ],
@@ -2578,7 +2578,7 @@ export const LESSONS = [
           title: 'Naming your project',
           lines: [
             'Résumé: Ran a controlled two-pot radish trial; logged',
-            '   growth for 4 weeks; found 3x root weight in bright light',
+            '   growth for 4 weeks; found 6x root weight in bright light',
             'Portfolio: your one-page summary and a photo pair',
             'Interview: situation, what I did, result, what I learned',
             'Keep every claim honest: say "in my trial"',

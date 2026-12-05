@@ -1240,17 +1240,17 @@ export const LESSONS = [
         "board": {
           "title": "The three, one line each",
           "lines": [
-            "4th: no unreasonable searches, no seizures",
+            "4th: no unreasonable searches and seizures",
             "5th: no forced self-incrimination, due process",
             "6th: a lawyer, a jury, a speedy public trial"
           ]
         }
       },
       {
-        "say": "The Sixth Amendment last. The right to a lawyer starts once the government formally charges you. Gideon made it free for those who cannot pay."
+        "say": "The Sixth Amendment last. A lawyer for trial is yours once you are formally charged. Gideon made it free."
       },
       {
-        "say": "Why then? A charge turns a person being looked at into a person being prosecuted. Now he faces the whole government and needs help."
+        "say": "Why then? A charge turns a suspect into a defendant facing the whole government. Before that, Miranda lets him ask for a lawyer during questioning."
       },
       {
         "say": "A common mistake: thinking Miranda means a case dies if the warning is missed. Usually only the unwarned statement is kept out; other evidence stays."
@@ -1285,7 +1285,7 @@ export const LESSONS = [
       "A search generally needs a warrant based on probable cause, with exceptions such as consent, plain view and emergencies.",
       "Miranda warnings are required when a person is in custody and being interrogated at the same moment.",
       "An ordinary traffic stop is generally not custody. A handcuffed arrest is.",
-      "The right to a lawyer starts at charging, and a poor defendant gets one free."
+      "The Sixth Amendment right to a lawyer starts at charging, and a poor defendant gets one free."
     ],
     "words": [
       {
@@ -1809,7 +1809,7 @@ export const LESSONS = [
         "board": {
           "title": "A docket entry",
           "lines": [
-            "Case number: 24-CM-1187 (an example)",
+            "Case number: 26-CM-1187 (an example)",
             "Charge: a misdemeanor, such as petty theft",
             "Next hearing: Thursday 9:00 AM, Courtroom 3",
             "Filings listed by date: charge, notice, motions"
@@ -1916,7 +1916,7 @@ export const LESSONS = [
         "code": {
           "title": "Reply to Mr. Alvarez",
           "kind": "write",
-          "prompt": "Write the clerk's reply, 55 to 110 words. His hearing is Thursday, March 12, at 9:00 AM, Courtroom 3, case 24-CM-1187. He asks if he should plead guilty. Give the details and do not advise him.",
+          "prompt": "Write the clerk's reply, 55 to 110 words. His hearing is Thursday, March 12, at 9:00 AM, Courtroom 3, case 26-CM-1187. He asks if he should plead guilty. Give the details and do not advise him.",
           "starter": "I think you should plead guilty and get it over with.",
           "tests": [
             {
@@ -1947,7 +1947,7 @@ export const LESSONS = [
             "Start with the plain facts: the date, the time, the room and the case number.",
             "Then say kindly that you cannot advise on the plea, and tell him where to get a lawyer."
           ],
-          "solution": "Mr. Alvarez, your hearing is Thursday, March 12, at 9:00 AM in Courtroom 3, case number 24-CM-1187. Please arrive a little early and bring photo ID. I am not able to advise you on how to plead, because that is legal advice and I am not a lawyer. You can ask the public defender's office whether you qualify for a free lawyer, or contact legal aid. The court's self-help page also lists forms and answers.",
+          "solution": "Mr. Alvarez, your hearing is Thursday, March 12, at 9:00 AM in Courtroom 3, case number 26-CM-1187. Please arrive a little early and bring photo ID. I am not able to advise you on how to plead, because that is legal advice and I am not a lawyer. You can ask the public defender's office whether you qualify for a free lawyer, or contact legal aid. The court's self-help page also lists forms and answers.",
           "review": "It should have the full hearing details, a kind tone, a clear statement that the clerk cannot advise, and a place to get a lawyer.",
           "after": "Clear, kind and inside the line. That is what a good clerk's reply looks like."
         }
@@ -2107,7 +2107,7 @@ export const LESSONS = [
         "say": "Confidentiality has limits. Some advocates keep talks private. Those in a prosecutor's office may have to share them. Say which kind you are."
       },
       {
-        "say": "If a victim is in danger now, or may harm herself, the advocate does not just listen. He gets her to emergency help at once and says so plainly."
+        "say": "If a victim is in danger now or may harm herself, the advocate gets her help at once: 911 for danger, 988 for a crisis. He says so plainly."
       },
       {
         "solve": {
@@ -2294,12 +2294,12 @@ export const LESSONS = [
         "say": "Remember Lesson 6: small counts swing. So show all four months, not just the biggest jump, and say that it is a short record."
       },
       {
-        "say": "Now the pattern. Sorting by location, 27 of the 90 reports in the past year were in one lot. COUNTIF or a pivot table gives that in seconds."
+        "say": "Now the pattern. Sorting by location, 27 of the 90 reports from January to April were in one lot. COUNTIF or a pivot table gives that in seconds."
       },
       {
         "solve": {
           "title": "One lot's share",
-          "prompt": "Of 90 vehicle break-ins in a year, 27 were in Lot B. What percent were in Lot B?",
+          "prompt": "Of 90 vehicle break-ins so far this year, 27 were in Lot B. What percent were in Lot B?",
           "answer": 30,
           "tolerance": 0.5,
           "unit": "%",
@@ -2362,7 +2362,7 @@ export const LESSONS = [
         "code": {
           "title": "Write the memo to the chief",
           "kind": "write",
-          "prompt": "Write the memo in 60 to 120 words. Facts: 90 reported break-ins this year, 27 (30 percent) in Lot B, March peaked at 30 and April fell to 20. Give a finding, a caveat and a suggestion.",
+          "prompt": "Write the memo in 60 to 120 words. Facts: 90 reported break-ins so far this year (January to April), 27 (30 percent) in Lot B, March peaked at 30 and April fell to 20. Give a finding, a caveat and a suggestion.",
           "starter": "Lot B is a bad area and dangerous people live nearby, so we need more cops.",
           "tests": [
             {
@@ -2393,7 +2393,7 @@ export const LESSONS = [
             "Start with the finding: how many break-ins and how many were in Lot B.",
             "Then a caveat that these are reported crimes only, then one practical suggestion."
           ],
-          "solution": "Chief, we had 90 reported vehicle break-ins this year. Of these, 27 (30 percent) were in Lot B. March was the high month at 30, but April fell back to 20, so the rise may not be a trend. These are reported crimes only, so the real total may be higher. I suggest we look at lighting and patrol times in Lot B and check the numbers again in three months.",
+          "solution": "Chief, we had 90 reported vehicle break-ins so far this year. Of these, 27 (30 percent) were in Lot B. March was the high month at 30, but April fell back to 20, so the rise may not be a trend. These are reported crimes only, so the real total may be higher. I suggest we look at lighting and patrol times in Lot B and check the numbers again in three months.",
           "review": "It should give a finding with numbers, say that the data are reported crimes only, and make one practical suggestion without blaming people.",
           "after": "A finding, a caveat and a suggestion, in under half a page. That is a memo a chief will read."
         }
@@ -2741,7 +2741,7 @@ export const LESSONS = [
             "Use the count alone"
           ],
           "right": 1,
-          "why": "A rate needs a population from about the same year. A fourteen-year-old population will give a false rate. Note which year each number is from."
+          "why": "A rate needs a population from about the same year. A population thirteen years out of date will give a false rate. Note which year each number is from."
         }
       },
       {
@@ -2999,7 +2999,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Fourth, privacy. Public agencies and numbers only. A private person named in a news story stays out, unless a public court record you cite names him."
+        "say": "Fourth, privacy. Public agencies and numbers only. A private person named in a news story stays out of your briefing."
       },
       {
         "say": "Two checks, not one. The first catches arithmetic slips. The second, done a day later, catches the things your tired eyes skipped the first time."
@@ -3058,7 +3058,7 @@ export const LESSONS = [
             }
           ],
           "record": "In your own words: which of these mistakes could be in your own draft?",
-          "after": "Four mistakes found: a wrong figure, a missing source, a loaded line and a stated claim with no basis. Look for the same four in yours."
+          "after": "Three mistakes found: a wrong figure, a missing source and a loaded line. Look for the same three in yours."
         }
       },
       {

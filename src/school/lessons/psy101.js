@@ -1610,7 +1610,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How long did it usually take?',
-          prompt: 'Five testers took 38, 42, 47, 51 and 120 seconds to find the time slots. What is the median time?',
+          prompt: 'After the fix, Eli retests with five new testers. They take 38, 42, 47, 51 and 120 seconds to find the time slots. What is the median time?',
           answer: 47,
           unit: 'seconds',
           hints: [
@@ -1975,7 +1975,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a help card and practice one caring sentence',
-      how: '1. Make a one-page card or phone note listing: 988 (call or text), 911, the Crisis Text Line (text HOME to 741741 in the U.S.), your school’s counseling center or your workplace EAP (look it up or ask HR), and a nearby urgent care. 2. Write three sentences you could use to check on a friend who seems down, starting with what you noticed. 3. Say one of them out loud once, so it feels natural. 4. Keep the card where you can find it fast.',
+      how: '1. Make a one-page card or phone note listing: 988 (call or text), 911, the Crisis Text Line (text HOME to 741741 in the U.S.), your school’s counseling center or your workplace EAP (look it up or ask HR), and the nearest emergency room. 2. Write three sentences you could use to check on a friend who seems down, starting with what you noticed. 3. Say one of them out loud once, so it feels natural. 4. Keep the card where you can find it fast.',
       link: 'https://988lifeline.org',
     },
   },
@@ -2289,7 +2289,7 @@ export const LESSONS = [
       },
       { say: 'Do not peek and tweak. Checking the average every day tempts you to nudge the plan. Look at the numbers once, at the end of each stretch.' },
       { say: 'Protect your data too. It is about your life, so keep the tracker where only you look, and share only what you choose.' },
-      { say: 'Keep going for the full ten days. That is the whole assignment this week. Lesson fifteen uses whatever days you have, at least four in each stretch.' },
+      { say: 'Keep going for the full ten days. Aim for five days in each stretch. Lesson fifteen can work with as few as four.' },
     ],
     recap: [
       'Record right after the behavior, with a tool such as a timer, the same way every day.',
@@ -2305,7 +2305,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run your baseline and begin your change; log every day',
-      how: '1. Finish your five baseline days: record the number right after the behavior, using a timer or counter. 2. On day six, start your one change exactly as written in your if-then plan. 3. Leave a blank, with a reason, for any missed log. 4. Add a note beside any odd day: sick, exam, trip. 5. Keep logging until you have at least five days in each stretch, and bring or save the log.',
+      how: '1. Finish your five baseline days: record the number right after the behavior, using a timer or counter. 2. On day six, start your one change exactly as written in your if-then plan. 3. Leave a blank, with a reason, for any missed log. 4. Add a note beside any odd day: sick, exam, trip. 5. Keep logging until you have five days in each stretch (four is the least lesson fifteen can use), and bring or save the log.',
     },
   },
 

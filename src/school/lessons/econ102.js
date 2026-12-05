@@ -1368,8 +1368,8 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Value a promised payment two ways',
-      how: '1. Invent a payment owed to you: $1,000 in 3 years. 2. Open the Treasury’s "Daily Treasury Par Yield Curve Rates" page and read the 3-year rate. 3. Compute its present value with that rate: 1,000 ÷ (1 + rate)^3. 4. Redo it at a rate 2 points higher and write one sentence on why the value fell. Keep your calculation.',
-      link: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve',
+      how: '1. Invent a payment owed to you: $1,000 in 3 years. 2. On the Treasury’s Interest Rate Statistics page, open "Daily Treasury Par Yield Curve Rates" and read the latest 3-year rate. 3. Compute its present value with that rate: 1,000 ÷ (1 + rate)^3. 4. Redo it at a rate 2 points higher and write one sentence on why the value fell. Keep your calculation.',
+      link: 'https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics',
     },
   },
 
@@ -1760,7 +1760,7 @@ export const LESSONS = [
       },
       { say: 'A COLA is not a merit raise. It only restores buying power. Say so in the memo, so staff do not read it as a reward or a snub.' },
       {
-        say: 'Now the cost. A 3.3 percent raise is not the whole bill. The employer also pays Social Security and Medicare tax, 7.65 percent, up to a wage cap.',
+        say: 'Now the cost. A raise is not the whole bill. The employer adds payroll tax: 6.2% Social Security (up to a wage cap) plus 1.45% Medicare.',
         board: {
           title: 'Costing the raise',
           lines: [
@@ -1857,7 +1857,7 @@ export const LESSONS = [
     recap: [
       'A COLA matches pay to a price index so buying power holds. Social Security’s method compares the Q3 average of CPI-W with the year before.',
       'Always say which index you used, and say a COLA restores buying power rather than rewarding work.',
-      'Cost a raise with employer payroll tax (7.65 percent up to the wage cap): 3.3% on $600,000 is $19,800 in wages and about $21,315 loaded.',
+      'Cost a raise with employer payroll tax (7.65 percent, less above the wage cap): 3.3% on $600,000 is $19,800 in wages, about $21,315 loaded.',
       'A good memo leads with the recommendation, shows the gap against the budget, offers options, and keeps pay data private.',
     ],
     words: [
@@ -2001,7 +2001,7 @@ export const LESSONS = [
             { name: 'Frames it as a scenario or "if"', uses: 'scenario|if the Fed|if rates' },
             { name: 'States an assumption', uses: 'assum|interest only|full balance|balance' },
             { name: 'Points him to his lender or a counselor', uses: 'lender|banker|bank|counselor' },
-            { name: 'Makes no promise or advice', lacks: '\\b(will definitely|guarantee|you should switch|switch to fixed)\\b', flags: 'i' },
+            { name: 'Makes no promise or advice', lacks: '\\b(will definitely|guarantee|you should (switch|go|lock|move|refinance)|switch to fixed)\\b', flags: 'i' },
           ],
           hints: [
             'Say what you assumed: the full $200,000 balance, interest only, held for a year.',
@@ -2290,7 +2290,7 @@ export const LESSONS = [
             'CPI: monthly, around mid-month, for the month before',
             'Jobs report: monthly, usually the first Friday',
             'FOMC: about every six weeks',
-            'GDP: three estimates a quarter, a month apart',
+            'GDP: three estimates for each quarter, a month apart',
             'Mortgage rate: weekly. Treasury yield: daily.',
           ],
         },
@@ -2398,7 +2398,7 @@ export const LESSONS = [
         say: 'Now the formulas that do the work, all in Calc. Label every column in row 1, and write the series ID and the date pulled in a note above it.',
         board: {
           title: 'Formulas in Calc',
-          code: 'Year over year (row 14, 12 rows back is row 2):\n  =Data!B14/Data!B2-1\n\nMonth to month:\n  =Data!B14/Data!B13-1\n\nReal rate (exact):\n  =(1+rate)/(1+inflation)-1\n\nFormat results as a percent.',
+          code: 'Index or level (CPIAUCSL):\n  =Data!B14/Data!B2-1\n\nA rate, such as UNRATE: use points\n  =Data!B14-Data!B2\n\nReal rate (exact):\n  =(1+rate)/(1+inflation)-1',
         },
       },
       {
@@ -2409,7 +2409,7 @@ export const LESSONS = [
           why: 'Subtract first, then divide: (B14 − B2) ÷ B2. Without the parentheses the spreadsheet divides first and gets the wrong answer. =B14/B2-1 gives the same result.',
         },
       },
-      { say: 'Next, your personal price index. You need two months of your own spending in each category. Round numbers are fine, and nobody else needs to see them.' },
+      { say: 'Next, your personal index. Weights are your own monthly spending by category. Price changes come from BLS category indexes on FRED, such as rent.' },
       {
         say: 'Each category’s weight is its share of the budget. Your inflation is the weighted average of each category’s price change.',
         board: {
@@ -2523,7 +2523,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build your dashboard sheet from real FRED data',
-      how: '1. Make a Google Sheet or Excel file with tabs Data, Calc and Dashboard. 2. Download your five series from FRED and paste them into Data. 3. In Calc, compute year over year for each and write the series ID and date pulled above each column. 4. Compute your own inflation from your spending (estimates are fine). 5. On Dashboard, add one chart with a title that states its finding, and a notes box of sources. Stop at 45 minutes; finish next time if needed.',
+      how: '1. Make a Google Sheet or Excel file with tabs Data, Calc and Dashboard. 2. Download your five series from FRED and paste them into Data. 3. In Calc, compute year over year for each and write the series ID and date pulled above each column. 4. Compute your own inflation: weights from your spending (estimates are fine), each category’s price change from its CPI series on FRED (search rent, food at home, gasoline). For rates such as UNRATE use the change in points, not percent. 5. On Dashboard, add one chart with a title that states its finding, and a notes box of sources. Stop at 45 minutes; finish next time if needed.',
       link: 'https://fred.stlouisfed.org',
     },
   },
@@ -2564,7 +2564,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The last check is the strongest. The BLS publishes its own 12-month inflation figure. Your CPI year over year should match it within rounding.' },
+      { say: 'The last check is the strongest. The BLS publishes its own 12-month figure. Unadjusted CPIAUCNS matches it; adjusted CPIAUCSL can differ by a tenth.' },
       {
         lab: {
           title: 'Four flawed sheets',
@@ -2707,7 +2707,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Audit your dashboard and have one person read it',
-      how: '1. Compare your year-over-year CPI with the BLS’s published 12-month change for the same month; they should match within rounding. 2. Check units, that every row is one month for every series, and that adjustment is the same throughout. 3. Reread each formula and count rows. 4. Hand the page to one person and ask the three questions without explaining; write down what they say. 5. Fix errors first, then clarity, and add the notes box. Save a note of what you changed.',
+      how: '1. Compare your year-over-year CPI with the BLS’s published 12-month change for the same month; they should match within rounding if you use unadjusted CPIAUCNS, and within about a tenth if you use CPIAUCSL. 2. Check units, that every row is one month for every series, and that adjustment is the same throughout. 3. Reread each formula and count rows. 4. Hand the page to one person and ask the three questions without explaining; write down what they say. 5. Fix errors first, then clarity, and add the notes box. Save a note of what you changed.',
       link: 'https://www.bls.gov/cpi/',
     },
   },
@@ -2774,7 +2774,7 @@ export const LESSONS = [
           ask: 'Which version is safest to put in a portfolio?',
           replies: ['The sheet with your real pay and rent', 'A PDF with weights as percentages and no exact amounts', 'An editable link anyone can change', 'A screenshot showing your bank balance'],
           right: 1,
-          why: 'Percentages and rounded numbers show the method without exposing your money. A PDF cannot be altered, and you control who gets it.',
+          why: 'Percentages and rounded numbers show the method without exposing your money. A PDF is a fixed copy, and you control who gets it.',
         },
       },
       { say: 'Your name is on this page, so share only what you would be glad to have read aloud. Pay and rent stay home.' },
@@ -2982,7 +2982,7 @@ export const EXAM = [
     ask: 'A speaker says the debt doubled in ten years. It did in dollars, but debt-to-GDP rose from 60% to 70%. What is the fairest rating?',
     replies: ['True, with nothing to add', 'Needs context: true in dollars, but the share of GDP rose far less', 'False, because GDP also grew', 'Meaningless, because debt never matters'],
     right: 1,
-    why: 'The dollar figure is right but unframed. The ratio rose 10 points and inflation took part of the rise, so the claim needs context rather than a flat true or false.',
+    why: 'The dollar figure is right but unframed. The ratio rose only 10 points, so the claim needs context rather than a flat true or false.',
   },
   {
     ask: 'Your dashboard shows CPI inflation of 330%. The BLS published 3.3%. What is the most likely cause?',

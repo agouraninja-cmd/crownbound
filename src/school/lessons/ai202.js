@@ -788,6 +788,2133 @@ export const LESSONS = [
       link: 'https://scikit-learn.org/stable/modules/ensemble.html',
     },
   },
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'ai202-5',
+    title: 'Regression in Practice: Baselines, MAE and Residuals',
+    minutes: 13,
+    goals: [
+      'Score a number-predicting model against a plain baseline with MAE, RMSE and R²',
+      'Read a residual plot to see what the model is missing',
+      'Report a regression result without fooling yourself',
+    ],
+    steps: [
+      {
+        say: 'Welcome to Practice. In Foundations you learned how a model learns. Now we use it on messy, realistic cases until you can do it without help.',
+        board: {
+          title: 'AI 202 · Lesson 5: Regression in practice',
+          lines: [
+            'Step 1: a baseline, the dumbest honest guess',
+            'Step 2: MAE, RMSE and R² on held-out data',
+            'Step 3: residuals, what is left over',
+            'A model must beat the baseline to earn its keep',
+          ],
+        },
+      },
+      { say: 'Our case: predict a house price, in thousands of dollars, from its size and age. A model that predicts a number is doing regression.' },
+      { say: 'Before any model, build the baseline. For regression the baseline predicts the average training price for every house. It takes one line.' },
+      { say: 'Why bother? If your fancy model barely beats "everything costs the average", you have learned almost nothing, whatever the loss looks like.' },
+      {
+        say: 'Three scores matter. MAE is the average miss in your own units. RMSE squares first, so big misses count more. R² compares you to the baseline.',
+        board: {
+          title: 'Three regression scores',
+          lines: [
+            'MAE = average of |prediction − truth|',
+            'RMSE = square root of the average of (error)²',
+            'R² = 1 − (your squared error) / (baseline squared error)',
+            'R² = 1 perfect · 0 no better than the mean · below 0 worse',
+          ],
+        },
+      },
+      { say: 'The baseline in R² uses the average of the test truths. So on test data a bad model can score below zero. That is not a bug. It is honesty.' },
+      {
+        say: 'Here are four test houses. Truth: 200, 250, 300, 350. The training average was 240, so the baseline predicts 240 for all four.',
+        board: {
+          title: 'Four test houses, in $1000s',
+          lines: [
+            'Truth:       200  250  300  350',
+            'Baseline:    240  240  240  240',
+            'Model:       210  240  320  330',
+            'Baseline errors: 40, 10, 60, 110',
+            'Model errors: 10, 10, 20, 20 (ignoring sign)',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The baseline’s MAE',
+          prompt: 'The four test houses cost 200, 250, 300 and 350 ($1000s). The baseline predicts 240 for each. What is the baseline’s MAE?',
+          answer: 55,
+          unit: '($1000s)',
+          hints: [
+            'Take each miss without its sign: 40, 10, 60, 110.',
+            'Add them: 220. Divide by 4 houses.',
+          ],
+          solution: 'Misses are |240 − 200| = 40, |240 − 250| = 10, |240 − 300| = 60, |240 − 350| = 110. Sum 220, divided by 4 is 55. The baseline is off by $55,000 on average.',
+          after: 'Hold on to 55. A model has to beat it, and by enough to matter.',
+        },
+      },
+      { say: 'The model’s misses were 10, 10, 20 and 20. Its MAE is 15. Against 55, that is a real gain. Always say both numbers together.' },
+      {
+        check: {
+          ask: 'Model A has MAE 15 and the baseline has MAE 55 on the same test houses. Which sentence is the honest way to report it?',
+          replies: [
+            'The model is off by $15,000 on average, versus $55,000 for a plain average',
+            'The model is 15% accurate',
+            'The model has an MAE of 15, which is low',
+          ],
+          right: 0,
+          why: 'Put the error in real units and set it beside the baseline. "15" alone means nothing, and MAE is an average miss, not a percent accurate.',
+        },
+      },
+      { say: 'Now code it. Real work means you can compute these scores without a library, so you know what the library is doing.' },
+      {
+        code: {
+          title: 'Regression scores from two lists',
+          kind: 'js',
+          prompt: 'Write `regressionScores(truth, pred)` that returns `[mae, rmse, r2]`. MAE is the mean of the absolute errors. RMSE is the square root of the mean of the squared errors. R² is 1 − SSE / SST, where SSE is the sum of the squared errors and SST is the sum of (truth − mean of truth)². If SST is 0, return 0 for R².\n\nOn the four houses the last line prints `MAE 15.00 RMSE 15.81 R2 0.92`.',
+          starter: 'function regressionScores(truth, pred) {\n  const n = truth.length;\n  // 1. sum |error| and error² over every pair\n  // 2. the mean of the truths, then SST\n\n  return [0, 0, 0];\n}\n\nconst truth = [200, 250, 300, 350];\nconst pred = [210, 240, 320, 330];\nconst [mae, rmse, r2] = regressionScores(truth, pred);\nconsole.log(`MAE ${mae.toFixed(2)} RMSE ${rmse.toFixed(2)} R2 ${r2.toFixed(2)}`);\n',
+          tests: [
+            { name: 'prints the scores for the four houses', logs: ['MAE 15.00 RMSE 15.81 R2 0.92'] },
+            { name: 'the plain-average baseline: 55, 65.95, −0.39', run: 'regressionScores([200, 250, 300, 350], [240, 240, 240, 240]).map((v) => +v.toFixed(2))', expect: [55, 65.95, -0.39] },
+            { name: 'a perfect model: 0, 0, 1', run: 'regressionScores([1, 2, 3], [1, 2, 3])', expect: [0, 0, 1] },
+            { name: 'truths all equal: R² is 0, not NaN', run: 'regressionScores([5, 5], [4, 6])[2]', expect: 0 },
+          ],
+          hints: [
+            'Loop over the indexes. For each one, let err = pred[i] - truth[i], then add Math.abs(err) to one sum and err * err to another.',
+            'mae = sumAbs / n and rmse = Math.sqrt(sumSq / n). The SSE is the same sum of squares you already have.',
+            'Find meanTruth, then sst = the sum of (truth[i] - meanTruth)². Return [mae, rmse, sst === 0 ? 0 : 1 - sumSq / sst].',
+          ],
+          solution: 'function regressionScores(truth, pred) {\n  const n = truth.length;\n  let sumAbs = 0, sumSq = 0, sumTruth = 0;\n  for (let i = 0; i < n; i++) {\n    const err = pred[i] - truth[i];\n    sumAbs += Math.abs(err);\n    sumSq += err * err;\n    sumTruth += truth[i];\n  }\n  const meanTruth = sumTruth / n;\n  let sst = 0;\n  for (let i = 0; i < n; i++) sst += (truth[i] - meanTruth) ** 2;\n  return [sumAbs / n, Math.sqrt(sumSq / n), sst === 0 ? 0 : 1 - sumSq / sst];\n}\n\nconst truth = [200, 250, 300, 350];\nconst pred = [210, 240, 320, 330];\nconst [mae, rmse, r2] = regressionScores(truth, pred);\nconsole.log(`MAE ${mae.toFixed(2)} RMSE ${rmse.toFixed(2)} R2 ${r2.toFixed(2)}`);\n',
+          after: 'That is what scikit-learn’s mean_absolute_error, root mean squared error and r2_score compute. Run them on the same lists and compare.',
+        },
+      },
+      {
+        say: 'Scores are one number. A residual is one miss: truth minus prediction. Plot the residuals and you can see what the model is not catching.',
+        board: {
+          title: 'Reading residuals',
+          lines: [
+            'Residual = truth − prediction, one per example',
+            'Plot residuals against the prediction or a feature',
+            'Random cloud around 0: nothing obvious is missing',
+            'A curve or a fan: a pattern the model missed',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Reading residuals',
+          at: 0,
+          intro: 'Come to the demonstration table. A wire is fitted through points, and the screen draws what is left over, the residuals.',
+          steps: [
+            {
+              do: 'Fit a line to points that really lie on a line',
+              see: 'The residuals scatter above and below zero in a shapeless cloud. Nothing is left to learn from them.',
+            },
+            {
+              do: 'Fit a straight line to points that curve like a bowl',
+              ask: 'The residuals are positive at both ends and negative in the middle, a smile. What does it tell you?',
+              replies: ['The data is random', 'A straight line is too simple: the model misses a curve', 'The learning rate is too large'],
+              right: 1,
+              why: 'A smooth pattern in the residuals means there is structure the model did not capture. Add a squared term or use a more flexible model.',
+            },
+            {
+              do: 'Add one wild point far above the others',
+              ask: 'One residual is huge. Which score jumps more, MAE or RMSE?',
+              replies: ['MAE, because it adds everything up', 'RMSE, because it squares the big miss', 'Neither moves'],
+              right: 1,
+              why: 'Squaring makes one large miss count a lot. If RMSE is far above MAE, a few big errors are hiding in the average. Go and look at them.',
+            },
+            {
+              do: 'Check the wild point against the source',
+              see: 'It was a typo: a house entered as 3,500 square feet instead of 350. Fix the data, refit, and the whole fit improves.',
+            },
+          ],
+          record: 'In your own words: what are two things you would check when RMSE is much bigger than MAE?',
+          after: 'Residuals are how a model shows you its mistakes. Read them before you tune anything.',
+        },
+      },
+      { say: 'Three habits to keep. Split before anything else. Score on test data only at the end. And name the baseline in every report.' },
+      {
+        check: {
+          ask: 'A model scores R² = −0.4 on test data. What does that say?',
+          replies: [
+            'It is 40% wrong',
+            'It predicts worse than always guessing the average of the test truths',
+            'The test set is too small to use',
+          ],
+          right: 1,
+          why: 'R² below 0 means its squared error is larger than the plain average’s. It usually points to overfitting or a broken pipeline, so look for a leak or a bad split.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the sentence you would put in a report for a house-price model: its error in dollars, the baseline beside it, and the data it was scored on.',
+          example: 'On 200 houses held out from training, the model misses by $15,000 on average, against $55,000 for guessing the average price.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next, the data itself. Most of a machine learning job is getting the inputs ready. That is where models are quietly ruined.' },
+    ],
+    recap: [
+      'Build a baseline first. For regression it predicts the training average for every example.',
+      'MAE is the average miss in real units. RMSE punishes big misses. R² is measured against the plain average and can go below zero.',
+      'Plot the residuals. A smooth pattern means the model missed structure. One huge residual means check the data.',
+      'Report the error in real units beside the baseline, on data the model never saw.',
+    ],
+    words: [
+      { term: 'baseline', means: 'a simple guess, such as the average, that every real model must beat' },
+      { term: 'MAE', means: 'mean absolute error: the average miss, in the units of what you predict' },
+      { term: 'RMSE', means: 'root mean squared error: like MAE but large misses count more' },
+      { term: 'R²', means: 'how much better than the plain average a model is; 1 is perfect, 0 is no better' },
+      { term: 'residual', means: 'truth minus prediction for one example' },
+    ],
+    homework: {
+      deed: 'Beat the average: score a regression model against its baseline',
+      how: '1. Open a Google Colab or Python notebook. 2. Load a small table with a number to predict (scikit-learn’s California housing data loads with one line, fetch_california_housing, which downloads it the first time, or use your own spreadsheet of 100 or more rows). 3. Split off 20% as test data first. 4. Score DummyRegressor (it predicts the training mean) and LinearRegression with mean_absolute_error on the test data. 5. Plot the residuals of the model. 6. Write one sentence reporting both MAEs in real units.',
+      link: 'https://scikit-learn.org/stable/modules/model_evaluation.html',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'ai202-6',
+    title: 'Getting Features Ready: Scaling, Categories and Gaps',
+    minutes: 13,
+    goals: [
+      'Scale a number with the mean and spread of the training data only',
+      'Turn categories into columns and fill missing values without peeking at test data',
+      'Spot a feature that gives away the answer',
+    ],
+    steps: [
+      {
+        say: 'Models take numbers, and real data is not tidy. Cities are words, incomes have blanks, and scales differ. Today we fix all of it safely.',
+        board: {
+          title: 'AI 202 · Lesson 6: Getting features ready',
+          lines: [
+            'Scale numbers so one does not drown the rest',
+            'One-hot encode categories into 0/1 columns',
+            'Fill missing values from the training data only',
+            'Wrap it all in a pipeline',
+          ],
+        },
+      },
+      { say: 'Start with scale. Age runs from 20 to 70. Income runs from 20,000 to 200,000. Models that use distances or step sizes will let income dominate.' },
+      {
+        say: 'Standardizing fixes it. Subtract the training mean, divide by the training standard deviation. Each feature then has mean 0 and spread 1.',
+        board: {
+          title: 'Standardizing a number',
+          lines: [
+            'z = (x − mean) / std',
+            'Ages in training: 20, 30, 40, 50, 60',
+            'mean = 40, std = √200 ≈ 14.14',
+            'A new person aged 55: z = (55 − 40) / 14.14 ≈ 1.06',
+          ],
+        },
+      },
+      { say: 'Notice where mean and std came from: the training data. A new person is scaled with those numbers, never with ones recomputed from the test data.' },
+      {
+        solve: {
+          title: 'Standardize one value',
+          prompt: 'Training ages 20, 30, 40, 50, 60 have mean 40 and standard deviation 14.14. A new customer is 25. What is the standardized age?',
+          answer: -1.06,
+          tolerance: 0.01,
+          hints: [
+            'Subtract the training mean first: 25 − 40.',
+            '−15 divided by 14.14.',
+          ],
+          solution: '(25 − 40) / 14.14 = −15 / 14.14 ≈ −1.06. Negative means below the training average, by about one standard deviation.',
+          after: 'Good. A z-score says how many spreads from typical a value is.',
+        },
+      },
+      { say: 'Scaling matters little for trees, which only compare a feature with a cut. It matters for linear models, nearest neighbors and distances.' },
+      { say: 'Next, categories. A column "city" with Austin, Boston and Chicago is not 1, 2 and 3. A model would think Chicago is three times Austin.' },
+      {
+        say: 'One-hot encoding makes one 0/1 column per category. Austin becomes [1, 0, 0], Boston [0, 1, 0]. No false ordering, at the cost of more columns.',
+        board: {
+          title: 'One-hot and missing values',
+          lines: [
+            'city: Austin, Boston, Chicago → three 0/1 columns',
+            'Tell the encoder to ignore a city it never saw in training',
+            'Missing income? Fill with the training median',
+            'The median shrugs off one billionaire; the mean does not',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A column "size" has the values small, medium and large, and a model must use it. What is the most natural encoding?',
+          replies: [
+            'One-hot columns, always, for any text column',
+            'Numbers 1, 2, 3, because the sizes have a natural order',
+            'Drop the column',
+          ],
+          right: 1,
+          why: 'Small, medium and large are ordered, so 1, 2, 3 keeps the real order. Cities have no order, so they need one-hot. Choose by what the column means.',
+        },
+      },
+      { say: 'Missing values need a decision. Dropping rows loses data and can bias what is left. Filling them with a typical value keeps the row.' },
+      { say: 'A city that shows up only at test time can crash a careless encoder. Setting handle_unknown to ignore gives it a row of zeros instead.' },
+      {
+        solve: {
+          title: 'Fill a gap',
+          prompt: 'Training incomes (in $1000s) are 30, 40, 45, 50 and 200. A new row has no income. What value does median filling put in?',
+          answer: 45,
+          unit: '($1000s)',
+          hints: [
+            'Put the incomes in order, then pick the middle one.',
+            'Five values, so the median is the third: 45. The mean would be 73.',
+          ],
+          solution: 'In order: 30, 40, 45, 50, 200. The middle value is 45. The mean is 73, dragged up by the 200, so the median is the safer fill.',
+          after: 'Add a flag column "income was missing" too: the gap itself can be a clue.',
+        },
+      },
+      {
+        code: {
+          title: 'Scale new data with training numbers',
+          kind: 'js',
+          prompt: 'Write `standardize(train, values)`. Work out the mean and the population standard deviation (divide by n, not n − 1) of `train`. Return each of `values` as (v − mean) / std. If the std is 0, use 1 in its place so nothing divides by zero.\n\nThe last line prints `1.06` for a new age of 55.',
+          starter: 'function standardize(train, values) {\n  // mean of train\n  // std of train: square root of the mean of (x - mean)²\n  // return values.map(...)\n  return [];\n}\n\nconst z = standardize([20, 30, 40, 50, 60], [55]);\nconsole.log(z[0].toFixed(2));\n',
+          tests: [
+            { name: 'prints 1.06 for a new age of 55', logs: ['1.06'] },
+            { name: 'uses the training numbers, not the new ones', run: 'standardize([0, 10], [5, 5])', expect: [0, 0] },
+            { name: 'a training column that never changes: spread 1, not NaN', run: 'standardize([5, 5], [5, 7])', expect: [0, 2] },
+            { name: 'scales several values at once', run: 'standardize([20, 30, 40, 50, 60], [40, 25]).map((v) => +v.toFixed(2))', expect: [0, -1.06] },
+          ],
+          hints: [
+            'const mean = train.reduce((a, b) => a + b, 0) / train.length;',
+            'const variance = train.reduce((a, x) => a + (x - mean) ** 2, 0) / train.length; let std = Math.sqrt(variance); if (std === 0) std = 1;',
+            'return values.map((v) => (v - mean) / std);',
+          ],
+          solution: 'function standardize(train, values) {\n  const mean = train.reduce((a, b) => a + b, 0) / train.length;\n  const variance = train.reduce((a, x) => a + (x - mean) ** 2, 0) / train.length;\n  let std = Math.sqrt(variance);\n  if (std === 0) std = 1;\n  return values.map((v) => (v - mean) / std);\n}\n\nconst z = standardize([20, 30, 40, 50, 60], [55]);\nconsole.log(z[0].toFixed(2));\n',
+          after: 'That is StandardScaler: fit on the training data, then transform anything. Notice the test numbers never touch the fit.',
+        },
+      },
+      { say: 'Remember how data leaks from unit one? Fitting a scaler on all the data is exactly that leak. A pipeline makes the right way the easy way.' },
+      {
+        say: 'Doing each step by hand invites mistakes. A pipeline bundles them, so one recipe is fitted on training data and then applied to test data.',
+        board: {
+          title: 'A pipeline in scikit-learn',
+          code: 'prep = ColumnTransformer([\n  ("num", Pipeline([\n    ("fill", SimpleImputer(strategy="median")),\n    ("scale", StandardScaler())]),\n    ["age", "income"]),\n  ("cat", OneHotEncoder(\n    handle_unknown="ignore"), ["city"]),\n])\nmodel = Pipeline([("prep", prep),\n  ("clf", LogisticRegression())])\nmodel.fit(X_train, y_train)',
+        },
+      },
+      {
+        check: {
+          ask: 'A column "cancellation call made" is in your data for predicting who will cancel. Why is it dangerous?',
+          replies: [
+            'It has too many categories',
+            'It is only known after the customer decides, so it gives away the answer',
+            'It needs scaling first',
+          ],
+          right: 1,
+          why: 'That is target leakage: the feature is only available once the outcome is nearly known. Scores look amazing in testing and the model fails when it is used for real.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why do you fit the scaler and the imputer on the training data only?',
+          look: ['training', 'test', 'leak', 'new data', 'pipeline'],
+          model: 'The test data stands in for data the model has not seen. If the scaler or imputer learns from it, information leaks and the score is too optimistic. A pipeline fits on training only and applies the result to test and new data.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next: what to do when one class is rare, and how to choose a threshold with real costs instead of guesses.' },
+    ],
+    recap: [
+      'Standardize with the training mean and spread, then reuse those numbers on test and new data.',
+      'One-hot encode unordered categories. Ordered ones, like small, medium and large, can be numbers.',
+      'Fill gaps with a training median or a flagged placeholder. Do not drop rows without looking at which ones.',
+      'A pipeline does it all safely. Watch for features that give away the answer.',
+    ],
+    words: [
+      { term: 'standardize', means: 'subtract the mean and divide by the spread, so a feature has mean 0 and spread 1' },
+      { term: 'one-hot encoding', means: 'turning a category into one 0/1 column per value' },
+      { term: 'imputation', means: 'filling a missing value with a sensible stand-in, such as the median' },
+      { term: 'pipeline', means: 'a chain of preparation steps and a model, fitted and applied as one' },
+      { term: 'target leakage', means: 'a feature that is only known because the outcome has happened' },
+    ],
+    homework: {
+      deed: 'Clean one table the safe way, with a pipeline',
+      how: '1. Pick a table with at least one text column and one column with gaps (a free dataset from the UCI repository, or the Titanic data in seaborn or Kaggle). 2. List its columns and mark each as number, unordered category, ordered category or maybe-leak. 3. Split into train and test first. 4. Build a ColumnTransformer with a median imputer and scaler for numbers and a one-hot encoder for categories. 5. Fit it inside a Pipeline with a simple model and score it on the test data. 6. Save your column list as a short text file.',
+      link: 'https://scikit-learn.org/stable/modules/compose.html',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'ai202-7',
+    title: 'Rare Events: Base Rates, Costs and the Right Threshold',
+    minutes: 13,
+    goals: [
+      'Explain why precision collapses when the thing you look for is rare',
+      'Put a price on each kind of mistake and pick a threshold by total cost',
+      'Split and score a lopsided dataset without fooling yourself',
+    ],
+    steps: [
+      {
+        say: 'Fraud, disease, cancellations, defects: the things worth catching are rare. Rare changes the arithmetic in ways that surprise even careful people.',
+        board: {
+          title: 'AI 202 · Lesson 7: Rare events',
+          lines: [
+            'Base rate: how common the thing really is',
+            'A good test can still be wrong most of the time it says yes',
+            'Price the mistakes, then choose the threshold',
+            'Keep the rare class in every split',
+          ],
+        },
+      },
+      { say: 'A fraud model: out of 10,000 transactions, 100 are fraud. That is a base rate of 1 percent. Everything else follows from that one number.' },
+      {
+        say: 'Suppose the model catches 90 percent of fraud, and wrongly flags 5 percent of honest transactions. Sounds excellent. Count what it actually flags.',
+        board: {
+          title: '10,000 transactions, 1% fraud',
+          lines: [
+            'Fraud: 100 · it catches 90 percent: 90 flagged',
+            'Honest: 9,900 · it wrongly flags 5 percent: 495',
+            'Flagged in all: 90 + 495 = 585',
+            'Really fraud: 90 of 585',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Precision at a low base rate',
+          prompt: 'Of 585 flagged transactions, 90 are really fraud. What is the precision, as a decimal?',
+          answer: 0.15,
+          tolerance: 0.005,
+          hints: [
+            'Precision = flagged and really fraud, divided by everything flagged.',
+            '90 / 585.',
+          ],
+          solution: '90 / 585 ≈ 0.154. About 15 of every 100 alarms are real. A model that is "95 percent right" on honest cases still buries the analysts in false alarms.',
+          after: 'This is the base rate effect. It is why a positive medical screening result is usually followed by a second test.',
+        },
+      },
+      { say: 'The same arithmetic sits behind a positive screening test for a rare disease. Most positives are false alarms until a second test confirms them.' },
+      { say: 'So accuracy and even the error rate on honest cases hide the problem. Precision and recall, at a stated base rate, tell the truth.' },
+      {
+        check: {
+          ask: 'The same model is used on a group where fraud is 10% instead of 1%. What happens to its precision?',
+          replies: ['It stays the same', 'It rises, since real fraud makes up more of what it flags', 'It falls to zero'],
+          right: 1,
+          why: 'The model’s catch rate and false-alarm rate are the same, but fraud is now ten times more common among the cases, so more alarms are real. Always ask what base rate a score was measured at.',
+        },
+      },
+      { say: 'Now the decision. Every mistake costs something. A false alarm costs an analyst five dollars of review. A missed fraud costs two hundred dollars.' },
+      {
+        say: 'Total cost = false alarms × their price + misses × theirs. Try the threshold that flags more, then the one that flags less. Pick the cheaper one.',
+        board: {
+          title: 'Choosing by cost',
+          lines: [
+            'False alarm = $5 · Miss = $200',
+            'Threshold A: 20 false alarms, 4 misses = 100 + 800',
+            'Threshold B: 60 false alarms, 2 misses = 300 + 400',
+            'Cheaper: B, though A has fewer false alarms',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The cheapest threshold',
+          prompt: 'Threshold C gives 100 false alarms and 1 miss. A false alarm costs $5 and a miss costs $200. What is the total cost, in dollars?',
+          answer: 700,
+          unit: 'dollars',
+          hints: [
+            'False alarms: 100 × $5.',
+            '$500 plus one miss at $200.',
+          ],
+          solution: '100 × $5 = $500 and 1 × $200 = $200, for $700. Threshold B cost $700 too, so a team might prefer B’s fewer reviews or C’s fewer missed frauds. Make the call knowingly.',
+          after: 'The model gave scores. The costs, which only the business knows, chose the threshold.',
+        },
+      },
+      { say: 'Those prices are not the model’s to know. Ask the people who run the process what an hour of review and a missed case really cost.' },
+      {
+        code: {
+          title: 'Pick the threshold with the lowest cost',
+          kind: 'js',
+          prompt: 'Write `bestThreshold(scores, truth, costFP, costFN)`. Each score is 0 to 1 and each truth is 1 (fraud) or 0. A threshold t flags every case whose score is at least t. Try each distinct score as t. For each, add up costFP × (false alarms) + costFN × (misses). Return the t with the lowest cost.\n\nThe last line prints `0.4` for the sample, where a miss costs five times a false alarm.',
+          starter: 'function bestThreshold(scores, truth, costFP, costFN) {\n  let best = null;\n  let bestCost = Infinity;\n  for (const t of scores) {\n    // count false alarms and misses when flagging score >= t\n    // cost = costFP * fp + costFN * fn\n    // keep t if the cost is lower than bestCost\n  }\n  return best;\n}\n\nconst scores = [0.9, 0.8, 0.7, 0.4, 0.3, 0.1];\nconst truth  = [1, 1, 0, 1, 0, 0];\nconsole.log(bestThreshold(scores, truth, 1, 5));\n',
+          tests: [
+            { name: 'prints 0.4 when misses cost five times a false alarm', logs: ['0.4'] },
+            { name: 'when false alarms cost five times a miss, it flags only the top two', run: 'bestThreshold([0.9, 0.8, 0.7, 0.4, 0.3, 0.1], [1, 1, 0, 1, 0, 0], 5, 1)', expect: 0.8 },
+            { name: 'works on a different list', run: 'bestThreshold([0.95, 0.6, 0.5, 0.2], [1, 0, 1, 0], 1, 10)', expect: 0.5 },
+          ],
+          hints: [
+            'For each t, loop over the cases: if scores[i] >= t it is flagged. Flagged and truth 0 is a false alarm. Not flagged and truth 1 is a miss.',
+            'let fp = 0, fn = 0; then add to them inside a loop over i; cost = costFP * fp + costFN * fn;',
+            'if (cost < bestCost) { bestCost = cost; best = t; }',
+          ],
+          solution: 'function bestThreshold(scores, truth, costFP, costFN) {\n  let best = null;\n  let bestCost = Infinity;\n  for (const t of scores) {\n    let fp = 0, fn = 0;\n    for (let i = 0; i < scores.length; i++) {\n      const flagged = scores[i] >= t;\n      if (flagged && truth[i] === 0) fp++;\n      if (!flagged && truth[i] === 1) fn++;\n    }\n    const cost = costFP * fp + costFN * fn;\n    if (cost < bestCost) {\n      bestCost = cost;\n      best = t;\n    }\n  }\n  return best;\n}\n\nconst scores = [0.9, 0.8, 0.7, 0.4, 0.3, 0.1];\nconst truth  = [1, 1, 0, 1, 0, 0];\nconsole.log(bestThreshold(scores, truth, 1, 5));\n',
+          after: 'Change the two costs and watch the best threshold move. The model stays the same: the decision is what changed.',
+        },
+      },
+      { say: 'In a notebook you would draw cost against threshold as a curve. It often has a wide, flat bottom, so a threshold anywhere along it will do.' },
+      {
+        say: 'One more habit: split with stratification, so train and test keep the same share of the rare class. A test set with 2 fraud cases tells you little.',
+        board: {
+          title: 'Splitting a lopsided dataset',
+          code: 'X_train, X_test, y_train, y_test = (\n    train_test_split(X, y,\n                     test_size=0.2,\n                     stratify=y,\n                     random_state=0))\n\n# weigh the rare class more in training\nclf = LogisticRegression(\n    class_weight="balanced")',
+        },
+      },
+      { say: 'Stratify keeps the mix. class_weight tells the model that missing a rare case matters more. Neither replaces choosing a threshold by cost.' },
+      {
+        check: {
+          ask: 'Your data has 1,000 rows and only 20 positives. You randomly set aside 10% as test data. What is the risk?',
+          replies: [
+            'The test set may hold only a few positives, so recall is very noisy',
+            'The model will be too accurate',
+            'Nothing; random splits always keep the same share',
+          ],
+          right: 0,
+          why: 'A 100-row test set expects only 2 positives, and could hold 0 or 5. Use stratify=y, and with so few positives prefer cross-validation to a single small test set.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of a rare thing you might want to catch in real life. Write what a false alarm costs, what a miss costs, and which you would avoid.',
+          example: 'Flagging late bills: a false alarm costs me a minute to check, a miss costs a $30 late fee, so I would flag generously.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next: comparing models fairly, so you pick the better one for the right reason and not by luck.' },
+    ],
+    recap: [
+      'When the thing you look for is rare, even a good model’s alarms are mostly false. Always state the base rate behind a score.',
+      'Price a false alarm and a miss, then choose the threshold with the lowest total cost.',
+      'Stratify your splits, and use class_weight or resampling, but still pick the threshold by cost.',
+      'With very few rare cases, trust cross-validation over one tiny test set.',
+    ],
+    words: [
+      { term: 'base rate', means: 'how common the thing you look for is in the real world' },
+      { term: 'stratified split', means: 'a split that keeps the same share of each class in both parts' },
+      { term: 'class weight', means: 'a setting that makes mistakes on the rare class count more in training' },
+      { term: 'false alarm', means: 'a case flagged as positive that is really negative' },
+      { term: 'miss', means: 'a real positive that the model failed to flag' },
+    ],
+    homework: {
+      deed: 'Put prices on mistakes and choose a threshold',
+      how: '1. In a notebook, load a lopsided dataset (the public credit-card fraud table on Kaggle, where about 0.2% of rows are fraud, a UCI defect dataset, or scikit-learn’s breast cancer data treated only as practice data, not medical advice). 2. Split with stratify=y. 3. Fit LogisticRegression and get predict_proba on the test set. 4. Invent plausible prices for a false alarm and a miss and write them down. 5. For thresholds from 0.05 to 0.95, compute the total cost and plot it. 6. Write two sentences: the best threshold and what would change it.',
+      link: 'https://scikit-learn.org/stable/modules/model_evaluation.html',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'ai202-8',
+    title: 'Fair Comparisons: Folds, Tuning and Ties',
+    minutes: 13,
+    goals: [
+      'Compare two models on the same folds and tell a real gain from noise',
+      'Tune settings with a grid search without spending the test set',
+      'Choose the simpler model when two are tied',
+    ],
+    steps: [
+      {
+        say: 'You will soon hold several models in your hands. The skill is picking the best one for a good reason. Most teams get this wrong in the same few ways.',
+        board: {
+          title: 'AI 202 · Lesson 8: Fair comparisons',
+          lines: [
+            'Start with a dummy model: the floor',
+            'Cross-validate every candidate on the same folds',
+            'Look at the spread, not only the average',
+            'Tune on training folds, test once at the end',
+          ],
+        },
+      },
+      { say: 'First the floor. DummyClassifier always predicts the most common class. If your tuned model barely beats it, stop and rethink the data.' },
+      { say: 'Fix random_state on every split and every model, so a colleague can rerun your notebook and get the same numbers you did.' },
+      { say: 'Now compare candidates. One train and test split is a single roll of the dice. Cross-validation rolls it five times and gives you five scores.' },
+      {
+        say: 'Compare candidates on identical folds. Report the mean and how far the scores wander. A one-point gain with a three-point wobble is not a gain.',
+        board: {
+          title: 'Five folds, two models',
+          lines: [
+            'A: 0.80  0.84  0.82  0.78  0.81 → mean 0.81',
+            'B: 0.83  0.79  0.84  0.77  0.82 → mean 0.81',
+            'Spread (best − worst): A 0.06 · B 0.07',
+            'Same average: a tie. Prefer the simpler or steadier one.',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The mean of a model’s folds',
+          prompt: 'A third model scores 0.70, 0.74, 0.72, 0.68 and 0.71 on five folds. What is its mean score?',
+          answer: 0.71,
+          tolerance: 0.005,
+          hints: [
+            'Add the five scores.',
+            'The sum is 3.55. Divide by 5.',
+          ],
+          solution: '0.70 + 0.74 + 0.72 + 0.68 + 0.71 = 3.55, and 3.55 / 5 = 0.71. Models A and B at 0.81 are clearly ahead of it, by far more than their wobble.',
+          after: 'Ten points of gap with a six-point spread: a real difference. One point would not be.',
+        },
+      },
+      {
+        check: {
+          ask: 'Model X has mean 0.82 and folds from 0.70 to 0.94. Model Y has mean 0.81 and folds from 0.80 to 0.82. Which is the safer pick?',
+          replies: [
+            'X, because its mean is higher',
+            'Y, because it is steady and only a hair lower',
+            'Neither can be compared',
+          ],
+          right: 1,
+          why: 'A one-point gap is smaller than X’s wobble, so it is probably noise. Y behaves the same on every fold, so it is the safer bet.',
+        },
+      },
+      { say: 'Next, tuning. Every model has settings you choose, like the depth of a tree. A grid search tries every combination and cross-validates each.' },
+      {
+        say: 'Count the work before you start. Four depths times three leaf sizes is twelve combinations. With five folds each, that is sixty fits.',
+        board: {
+          title: 'A grid search',
+          code: 'grid = {"max_depth": [2, 4, 8, None],\n        "min_samples_leaf": [1, 5, 20]}\nsearch = GridSearchCV(\n    DecisionTreeClassifier(random_state=0),\n    grid, cv=5, scoring="f1")\nsearch.fit(X_train, y_train)\nprint(search.best_params_)\nprint(search.best_score_)',
+        },
+      },
+      {
+        solve: {
+          title: 'Count the fits',
+          prompt: 'A grid has 5 values of one setting and 4 of another. You use 5-fold cross-validation. How many model fits does the search run? Do not count the final refit.',
+          answer: 100,
+          hints: [
+            'How many combinations of settings are there?',
+            '5 × 4 = 20 combinations, and each is fitted once per fold.',
+          ],
+          solution: '5 × 4 = 20 combinations. Each is fitted on 5 folds, so 20 × 5 = 100 fits. Big grids add up fast: add a third setting and it grows by multiplication.',
+          after: 'Keep grids small, or use RandomizedSearchCV when they get large.',
+        },
+      },
+      { say: 'The grid searched only the training data, folds inside it. That keeps the test set clean. Look at the test set once, at the very end, for the winner.' },
+      {
+        code: {
+          title: 'Pick the winner, with ties handled',
+          kind: 'js',
+          prompt: 'Write `pickBest(results)`. `results` maps a model name to an array of fold scores. Compare the mean of each, rounded to 3 decimals (Math.round(mean * 1000) / 1000). The highest mean wins. If two means tie, the smaller spread (best fold minus worst fold) wins. Return the winning name.\n\nThe last line prints `a`, because A and B tie at 0.81 and A is steadier.',
+          starter: 'function pickBest(results) {\n  let bestName = null;\n  let bestMean = -Infinity;\n  let bestSpread = Infinity;\n  for (const name of Object.keys(results)) {\n    const scores = results[name];\n    // mean rounded to 3 decimals, spread = max - min\n    // better if the mean is higher, or tied with a smaller spread\n  }\n  return bestName;\n}\n\nconst results = {\n  a: [0.80, 0.84, 0.82, 0.78, 0.81],\n  b: [0.83, 0.79, 0.84, 0.77, 0.82],\n};\nconsole.log(pickBest(results));\n',
+          tests: [
+            { name: 'prints a, the steadier of two tied models', logs: ['a'] },
+            { name: 'a higher mean beats a lower one', run: 'pickBest({ dummy: [0.5, 0.5], tree: [0.9, 0.7] })', expect: 'tree' },
+            { name: 'a clearly higher mean wins even if it wobbles more', run: 'pickBest({ x: [0.7, 0.7, 0.7], y: [0.75, 0.6, 0.8] })', expect: 'y' },
+            { name: 'order of the names does not matter', run: 'pickBest({ b: [0.83, 0.79, 0.84, 0.77, 0.82], a: [0.80, 0.84, 0.82, 0.78, 0.81] })', expect: 'a' },
+          ],
+          hints: [
+            'const mean = Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 1000) / 1000; const spread = Math.max(...scores) - Math.min(...scores);',
+            'A candidate is better when mean > bestMean, or when mean === bestMean and spread < bestSpread.',
+            'When it is better, copy the three values into bestName, bestMean and bestSpread.',
+          ],
+          solution: 'function pickBest(results) {\n  let bestName = null;\n  let bestMean = -Infinity;\n  let bestSpread = Infinity;\n  for (const name of Object.keys(results)) {\n    const scores = results[name];\n    const mean = Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 1000) / 1000;\n    const spread = Math.max(...scores) - Math.min(...scores);\n    if (mean > bestMean || (mean === bestMean && spread < bestSpread)) {\n      bestName = name;\n      bestMean = mean;\n      bestSpread = spread;\n    }\n  }\n  return bestName;\n}\n\nconst results = {\n  a: [0.80, 0.84, 0.82, 0.78, 0.81],\n  b: [0.83, 0.79, 0.84, 0.77, 0.82],\n};\nconsole.log(pickBest(results));\n',
+          after: 'A rule written down before you look is a guard against talking yourself into the model you like.',
+        },
+      },
+      { say: 'Cost counts too. A model ten times slower, or one nobody can explain, has to earn its place with a clear gain, not a hair.' },
+      { say: 'Two traps to avoid. Tuning on the test set uses it up. And trying fifty models and reporting the best score reports luck as skill.' },
+      {
+        check: {
+          ask: 'You tried 40 model settings and report the best one’s score on the test set. What is wrong?',
+          replies: [
+            'Nothing; the test set is for exactly this',
+            'The winner was chosen by looking at the test set, so its score is too optimistic',
+            'Forty is too few to be fair',
+          ],
+          right: 1,
+          why: 'With enough tries, one setting will look good on any single set by luck. Choose by cross-validation on training data, then score the single winner on the test set once.',
+        },
+      },
+      {
+        say: 'Write the report as you go. A comparison nobody can read back later is only a hunch with numbers on it.',
+        board: {
+          title: 'What the report says',
+          lines: [
+            'The dummy baseline and its score',
+            'Each candidate: mean and spread over the folds',
+            'The rule used to choose, written before looking',
+            'The winner’s one score on the test set',
+            'What the numbers cannot tell you',
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: how would you decide between two models whose cross-validation averages are almost the same?',
+          look: ['spread', 'simpler', 'folds', 'noise', 'test set'],
+          model: 'I would compare their scores fold by fold and look at the spread. If the difference is smaller than the wobble it is noise, so I would pick the simpler or steadier model, and only then score that one on the test set.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'That finishes Practice. Next unit is On the Job: how people paid to do this work scope it, explain it and keep it honest after launch.' },
+    ],
+    recap: [
+      'Always score a dummy baseline. Then cross-validate every candidate on the same folds.',
+      'Read the spread as well as the mean: a difference smaller than the wobble is noise.',
+      'A grid search multiplies: combinations times folds. Tune on training folds and test once at the end.',
+      'When models tie, choose the simpler or steadier one. Write the rule down before you look.',
+    ],
+    words: [
+      { term: 'dummy model', means: 'a trivial model, such as always guessing the most common class, used as a floor' },
+      { term: 'fold', means: 'one of the parts a dataset is cut into for cross-validation' },
+      { term: 'grid search', means: 'trying every combination of chosen settings and scoring each by cross-validation' },
+      { term: 'hyperparameter', means: 'a setting you choose before training, such as a tree’s depth' },
+      { term: 'spread', means: 'how far scores wander across folds' },
+    ],
+    homework: {
+      deed: 'Compare three models fairly and write down the winner',
+      how: '1. In a notebook, load any labeled table and split off 20% as test data. 2. Run cross_val_score (5 folds) for DummyClassifier, LogisticRegression and a DecisionTreeClassifier. 3. Write each mean and its spread in a table. 4. Run a small GridSearchCV on the tree only (about 6 combinations). 5. Choose a winner by the rule from class and score only that model on the test set. 6. Write a three-sentence note: who won, by how much, and whether the gap is bigger than the spread.',
+      link: 'https://scikit-learn.org/stable/modules/grid_search.html',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'ai202-9',
+    title: 'A Manager Asks: Scoping a Prediction Request',
+    minutes: 13,
+    goals: [
+      'Turn a vague request into a decision, a label, a baseline and a measure of value',
+      'Work out, in dollars, how good a model must be to be worth using',
+      'Write the short reply that scopes the work before any code',
+    ],
+    steps: [
+      {
+        say: 'Welcome to On the Job. Here is how this work arrives in real life. Not as a clean dataset, but as a message from a manager.',
+        board: {
+          title: 'AI 202 · Lesson 9: Scoping the request',
+          lines: [
+            '"Can you predict who will cancel?"',
+            'Ask: what decision will this drive?',
+            'Define the label, the timing and the baseline',
+            'Put a price on being right and on being wrong',
+          ],
+        },
+      },
+      { say: 'The case: you are an analyst at a subscription company. Your manager writes, "Can you build something to predict who will cancel?"' },
+      { say: 'A beginner opens a notebook. A professional asks the first question: if I give you that list, what will you do with it?' },
+      { say: 'Maybe the answer is "send a discount to the people most likely to leave". Now you know the action, its price, and what a good list is worth.' },
+      {
+        say: 'Next, define the label exactly. "Cancel" is vague. Cancel within 30 days of when? Using only what we knew on that day.',
+        board: {
+          title: 'Define the prediction',
+          lines: [
+            'Snapshot date: the day we would run the model',
+            'Label: cancelled within 30 days after the snapshot',
+            'Features: only what was known on the snapshot date',
+            'Not allowed: anything recorded after it',
+          ],
+        },
+      },
+      { say: 'That last line stops leaks. If a column such as "called to cancel" is logged after the snapshot, the model could not have known it in real use.' },
+      {
+        check: {
+          ask: 'To predict cancellations in the next 30 days, which feature is safe to use on a snapshot date of June 1?',
+          replies: [
+            'The number of logins in May',
+            'Whether the account was closed on June 12',
+            'A "cancellation survey completed" flag',
+          ],
+          right: 0,
+          why: 'Logins in May were known on June 1. The June 12 closure and the exit survey both happen after the snapshot, so using them would leak the answer.',
+        },
+      },
+      { say: 'Before any model, a baseline. Ask what the team does today, or write a rule: no login in 14 days. If the model cannot beat the rule, the rule ships.' },
+      {
+        say: 'Think of it as a ladder. Climb to the next rung only when the one below leaves money on the table.',
+        board: {
+          title: 'The baseline ladder',
+          lines: [
+            'Rung 1: how people decide today',
+            'Rung 2: one clear rule, such as no login in 14 days',
+            'Rung 3: a simple model, such as logistic regression',
+            'Rung 4: a bigger model, only if it earns its place',
+          ],
+        },
+      },
+      { say: 'Also ask whether machine learning is needed at all. If one clear rule catches most cases, a short query and a spreadsheet may be the better tool.' },
+      {
+        say: 'Now the money. A model is worth its price only if the flagged list pays for the offers. Write the numbers down with your manager.',
+        board: {
+          title: 'What a flagged customer is worth',
+          lines: [
+            'Offer cost: $5 per customer flagged',
+            'An offer saves 25% of the people who would leave',
+            'A saved customer is worth $60',
+            'Per flagged customer: precision × 0.25 × $60 − $5',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Net value of a campaign',
+          prompt: 'You flag 200 customers. 30% of them would really have left. An offer saves 25% of those leavers, each worth $60. Each offer costs $5. What is the net result in dollars?',
+          answer: -100,
+          unit: 'dollars',
+          hints: [
+            'Leavers among the flagged: 200 × 0.30 = 60. Saved: 25% of 60.',
+            '15 saved × $60 = $900. Offers cost 200 × $5 = $1,000.',
+          ],
+          solution: '60 leavers among the flagged, 15 saved, worth 15 × $60 = $900. The 200 offers cost $1,000. Net: 900 − 1,000 = −$100. At 30 percent precision this campaign loses money.',
+          after: 'A model that looks decent can still lose money. That is why the price comes first.',
+        },
+      },
+      {
+        solve: {
+          title: 'How precise must it be?',
+          prompt: 'With the same prices ($5 an offer, 25% saved, $60 a saved customer), at what precision does a flagged customer break even? Give a decimal.',
+          answer: 0.33,
+          tolerance: 0.005,
+          hints: [
+            'Break even means precision × 0.25 × 60 − 5 = 0.',
+            '0.25 × 60 = 15, so precision × 15 = 5.',
+          ],
+          solution: 'Precision × 15 = 5, so precision = 5 / 15 ≈ 0.33. Flag only customers the model is at least about one-third sure of, or the campaign loses money.',
+          after: 'Now you know the bar before you build anything: roughly one in three flags must be right.',
+        },
+      },
+      { say: 'The tools here are small: SQL or a spreadsheet to count the base rate, a data dictionary for what each column means, and a one-page brief.' },
+      {
+        check: {
+          ask: 'Your churn model flags customers at 25% precision, and the break-even is 33%. What should you tell your manager?',
+          replies: [
+            'It is nearly good enough; ship it',
+            'It would lose money at these prices; we need better precision or a cheaper offer',
+            'The prices must be wrong',
+          ],
+          right: 1,
+          why: 'Honest scoping includes saying no, or "not yet", with options. Flagging only the top scores raises precision, and a cheaper offer lowers the bar.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the scoping reply',
+          kind: 'write',
+          prompt: 'Your manager asks, "Can you predict who will cancel?" Reply in four to eight sentences. Ask what decision the prediction will drive, define a cancel (within 30 days of the snapshot), name a baseline rule, and say you will judge success in dollars.',
+          starter: 'I will build an AI model that predicts churn with high accuracy.',
+          tests: [
+            { name: 'Between 50 and 140 words', words: [50, 140] },
+            { name: 'Four to eight sentences', sentences: [4, 8] },
+            { name: 'Asks about the decision', uses: 'decision' },
+            { name: 'Defines a cancel as within 30 days', uses: '30 days|thirty days', flags: 'i' },
+            { name: 'Names a baseline', uses: 'baseline' },
+            { name: 'Judges success in dollars', uses: '\\$|dollar', flags: 'i' },
+          ],
+          hints: [
+            'Open with the question: what decision will the prediction drive, for example an offer to those likely to cancel?',
+            'Then the definition: a cancel means ending the subscription within 30 days after the snapshot date.',
+            'Close with the baseline (a simple rule like "no login in 14 days") and how you will judge success: dollars saved minus the cost of the offers.',
+          ],
+          solution: 'Happy to help. First, what decision will the prediction drive, for example an offer to the people most likely to cancel? I would define a cancel as ending the subscription within 30 days after the snapshot date. As a baseline I will try a simple rule, such as no login in 14 days, because the model has to beat it. I will judge success in dollars: the value of customers saved minus the cost of the offers sent. Can we agree on the offer cost and what a saved customer is worth?',
+          review: 'A good reply asks about the decision before promising a model, defines the label with a time window, names a baseline, and measures success in money, not accuracy.',
+          after: 'That is a real analyst’s email. Notice it promised nothing except a plan.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Pick a prediction a real group might want (late delivery, no-show). Write its decision, its label with a time window, and one leaking feature.',
+          example: 'No-shows: the decision is who gets a reminder call. Label: no-show at the appointment. A leaking feature: "cancelled by phone that morning".',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next time you have built the model. The hard part now is telling people what it can and cannot do, in words they can act on.' },
+    ],
+    recap: [
+      'Start with the decision the prediction will drive, not the algorithm.',
+      'Define the label with a time window and use only what was known on the snapshot date.',
+      'Always have a baseline, a simple rule or the current process. The model has to beat it.',
+      'Price the campaign first: break-even precision tells you the bar before you build.',
+    ],
+    words: [
+      { term: 'snapshot date', means: 'the day the model would be run; only facts known by then may be used' },
+      { term: 'label', means: 'the answer you want the model to predict, defined exactly' },
+      { term: 'data dictionary', means: 'a document that says what every column means and where it came from' },
+      { term: 'break-even', means: 'the point where what a campaign earns equals what it costs' },
+      { term: 'one-page brief', means: 'a short note that states the decision, label, baseline and measure of success' },
+    ],
+    homework: {
+      deed: 'Write a one-page brief for a prediction you could really make',
+      how: '1. Pick a prediction from your own life or a club or job you know (late assignments, missed workouts, unpaid shared bills, no-shows at a meeting). 2. On one page write: the decision it would drive; the label, with a time window; the snapshot date; five features that would be known by then and one that would leak; the baseline rule you would try first. 3. Add the prices: what acting on a wrong flag costs and what a right one saves, and compute the break-even precision. 4. Save it as a PDF or document you can show.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'ai202-10',
+    title: 'Telling the Result: Summaries, Model Cards and Handoffs',
+    minutes: 13,
+    goals: [
+      'Report a model result in the manager’s units, beside its baseline',
+      'Write the sections of a model card',
+      'Hand a model to another person so they can rerun and trust it',
+    ],
+    steps: [
+      {
+        say: 'You built the churn model. A result nobody understands is a result nobody uses. Today is about the sentences and the folder you leave behind.',
+        board: {
+          title: 'AI 202 · Lesson 10: Telling the result',
+          lines: [
+            'Lead with the answer, in the reader’s units',
+            'Put the baseline beside it',
+            'Say what it cannot do',
+            'Leave a folder someone else can rerun',
+          ],
+        },
+      },
+      { say: 'Say the test showed an F1 of 0.30. A manager hears a number with no meaning. Translate it: customers, dollars and a comparison.' },
+      {
+        say: 'The facts: 10,000 customers last month, 500 of whom left. The model flagged its top 500. The old no-login rule flagged 500 too.',
+        board: {
+          title: 'Last month, scored on unseen data',
+          lines: [
+            'Customers: 10,000 · Leavers: 500 (5%)',
+            'Model: top 500 flagged, 150 really left',
+            'Old rule: 500 flagged, 90 really left',
+            'Same list size, so a fair comparison',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'More leavers found',
+          prompt: 'Both lists hold 500 customers. The model’s list contains 150 real leavers and the old rule’s contains 90. How many more leavers does the model find?',
+          answer: 60,
+          hints: [
+            'Subtract the rule’s catch from the model’s catch.',
+            '150 − 90.',
+          ],
+          solution: '150 − 90 = 60 more real leavers, for the same 500 offers. That is the sentence a manager can act on.',
+          after: 'Same effort, sixty more people reached. That is your headline.',
+        },
+      },
+      {
+        solve: {
+          title: 'Lift over the base rate',
+          prompt: 'The model’s top 500 are 30% leavers (150 of 500). Overall 5% of customers leave. How many times more likely is a flagged customer to leave? Answer as a number of times.',
+          answer: 6,
+          unit: 'times',
+          hints: [
+            'Compare 30% with 5%.',
+            '0.30 divided by 0.05.',
+          ],
+          solution: '0.30 / 0.05 = 6. A flagged customer is six times as likely to leave as a random one. That ratio is called lift.',
+          after: 'Lift is a plain way to say how much better than picking at random.',
+        },
+      },
+      { say: 'Say the uncertainty too. One month is a sample, so say "about 150" and "in last month’s data". Never claim more precision than you have.' },
+      { say: 'Notice what the summary leaves out: no jargon, no accuracy, no algorithm name. Those belong in the appendix for the people who ask.' },
+      {
+        check: {
+          ask: 'Which opening sentence best serves a manager?',
+          replies: [
+            'Our gradient boosted model reached an AUC of 0.81',
+            'Of the 500 customers it flagged, 150 left, against 90 for the old rule on the same list',
+            'The model is 95% accurate',
+          ],
+          right: 1,
+          why: 'It uses customers, a comparison and a fair list size. Accuracy of 95% would be reached by flagging nobody when only 5% leave, so it says nothing.',
+        },
+      },
+      {
+        say: 'Add the limits, in plain words. What data was it tested on, how old is it, whom does it not cover, and when should someone check it again?',
+        board: {
+          title: 'A model card: one page',
+          lines: [
+            'Purpose and intended use; what it must not be used for',
+            'Data: where it came from, dates, who is missing',
+            'Scores: the measure, the baseline, the test data',
+            'Limits and known failures; how it was checked for bias',
+            'Owner, version, date, and when to review',
+          ],
+        },
+      },
+      { say: 'Write the limits as plainly as the results. "Not tested on customers outside the U.S." is a sentence that saves someone a bad month.' },
+      { say: 'A model card, as researchers named it, is a page of plain answers attached to a model. Many companies now keep one for every model they run.' },
+      { say: 'Keep the appendix for the curious: the algorithm, the settings, the tuning and the full table of scores. Anyone who wants them can find them.' },
+      { say: 'Now the handoff. If a colleague cannot rerun your notebook on Monday and get your numbers, your result is a rumor. A folder fixes that.' },
+      {
+        say: 'Put the code, a short README, a requirements file with library versions, the random seed, the data version and the saved model in one place.',
+        board: {
+          title: 'The handoff folder',
+          lines: [
+            'README: what it does, how to rerun, who to ask',
+            'requirements.txt: pinned library versions',
+            'Random seeds fixed; data file name and date noted',
+            'Saved model (joblib) with its version',
+            'model_card.md and the results table',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'You hand off a notebook that works on your laptop. A colleague gets a different score on hers. What was most likely missing?',
+          replies: [
+            'A bigger model',
+            'Pinned library versions, fixed random seeds and the data version',
+            'A longer README title',
+          ],
+          right: 1,
+          why: 'Different library versions, unseeded random splits or a changed data file all move the score. Writing them down is what makes a result repeatable.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the summary for the manager',
+          kind: 'write',
+          prompt: 'Write three to six sentences for the manager from the facts on the board. Lead with how many real leavers the model found on its 500-customer list and the old rule’s number, say what that means, and add one caution. Do not use the word accuracy.',
+          starter: 'The model is 95% accurate.',
+          tests: [
+            { name: 'Between 45 and 120 words', words: [45, 120] },
+            { name: 'Three to six sentences', sentences: [3, 6] },
+            { name: 'Gives the model’s 150', uses: '\\b150\\b' },
+            { name: 'Compares with the old rule or baseline', uses: 'rule|baseline' },
+            { name: 'Does not use the word accuracy', lacks: 'accura', flags: 'i' },
+            { name: 'Adds a caution (watch, review, limit or caveat)', uses: 'watch|review|limit|caveat', flags: 'i' },
+          ],
+          hints: [
+            'Lead with the result: of the 500 customers flagged, 150 really left, compared with 90 for the old rule on the same 500.',
+            'Say what it means: 60 more real leavers reached for the same number of offers.',
+            'End with a caution: it is only as good as last month’s pattern, so watch it every month and review it if results slip.',
+          ],
+          solution: 'We scored last month’s customers with data the model had never seen. Of the 500 customers it flagged, 150 really left, compared with 90 for the old no-login rule on the same 500. That is 60 more real leavers found for the same number of offers. It is only as good as last month’s pattern, so we should watch it each month and review it if the numbers slip. I would start with one small offer test before rolling it out.',
+          review: 'Look for the result in customers, the baseline beside it on a list of the same size, a plain meaning, and one honest limit. No jargon, no accuracy.',
+          after: 'That paragraph can go straight into an email. Keep the appendix for the people who ask how.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: what goes on a model card and why does it matter to the people who use the model?',
+          look: ['purpose', 'data', 'limits', 'score', 'baseline', 'owner'],
+          model: 'It says what the model is for and not for, the data it learned and was tested on, its scores beside a baseline, its known limits, and who owns it and when to review it. People who rely on the model can then judge when to trust it and when to be careful.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next: the model is live. What happens to it six months later, when the world has moved and nobody is looking?' },
+    ],
+    recap: [
+      'Report in the reader’s units: customers and dollars, beside the baseline, on a list of the same size.',
+      'Lift says how many times better than random a flagged group is.',
+      'A model card is one page: purpose, data, scores, limits, owner and review date.',
+      'A handoff folder has the code, versions, seeds, data version, saved model and a README that lets someone else reproduce it.',
+    ],
+    words: [
+      { term: 'lift', means: 'how many times more often flagged cases are positive than cases picked at random' },
+      { term: 'model card', means: 'a short page that says what a model is for, how it was tested and where it falls short' },
+      { term: 'reproducible', means: 'able to be rerun by someone else with the same result' },
+      { term: 'README', means: 'the first file in a folder, saying what it holds and how to use it' },
+      { term: 'requirements file', means: 'a list of the libraries and exact versions a project needs' },
+    ],
+    homework: {
+      deed: 'Write a model card and a plain summary for a model you built',
+      how: '1. Take any model from this class (even a tiny one) and score it against a baseline on held-out data. 2. Write a one-paragraph summary a non-expert could act on: the result in real units, the baseline, the caution. 3. Write a one-page model card with five headings: purpose and not for, data, scores, limits, owner and date. 4. Run pip freeze (or note the versions) into a requirements.txt. 5. Put all three files in one folder you could hand to a friend.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'ai202-11',
+    title: 'After Launch: Drift, Monitoring and Retraining',
+    minutes: 14,
+    goals: [
+      'Tell a broken data feed from real drift in the world',
+      'Set an alert on error and on inputs, and say when to retrain',
+      'Monitor a model when the true answers arrive late',
+    ],
+    steps: [
+      {
+        say: 'A model in a notebook is a draft. A model in use is a machine that wears. Today: how teams notice the wear before customers do.',
+        board: {
+          title: 'AI 202 · Lesson 11: After launch',
+          lines: [
+            'The world changes; the model does not',
+            'Watch the inputs, the predictions and the error',
+            'First check the pipeline, then the world',
+            'Retrain on recent data, and test before replacing',
+          ],
+        },
+      },
+      { say: 'The case: a model estimates house prices for a listing site. It was tested at an average miss of $15,000 and went live six months ago.' },
+      { say: 'Models fail quietly. Nothing crashes. The numbers just get a little worse each week, and nobody notices until a customer complains.' },
+      {
+        say: 'Teams log every prediction with its time, inputs and model version. With a log, you can chart the error, the inputs and the predictions week by week.',
+        board: {
+          title: 'What to monitor',
+          lines: [
+            'Inputs: missing values, ranges, averages versus training',
+            'Predictions: their average and spread',
+            'Error: once the true answers arrive',
+            'Alert when any of them leaves its normal range',
+          ],
+        },
+      },
+      { say: 'There are two kinds of trouble. A broken data feed is the common one. Drift is slower: the world itself moved away from the data the model learned.' },
+      {
+        lab: {
+          title: 'Reading the monitor',
+          at: 2,
+          intro: 'Come to the crystal lattice. Linh keeps the house-price model on a live screen: weekly error, input checks and a log of every prediction.',
+          steps: [
+            {
+              do: 'Open the weekly error chart',
+              see: 'For eighteen weeks the average miss sits near $15,000. From week 19 it climbs and settles near $28,000. Nothing crashed.',
+            },
+            {
+              do: 'Open the input checks for week 19',
+              ask: 'The square-footage column is blank in 40% of rows since week 19. What is the right first move?',
+              replies: [
+                'Retrain right away on the latest data',
+                'Treat it as a broken feed: find the cause and fix the pipeline',
+                'Switch to a bigger model',
+              ],
+              right: 1,
+              why: 'A sudden jump with a sudden hole in the inputs points at the data feed, not the world. Retraining on broken data would teach the model the breakage.',
+            },
+            {
+              do: 'Fix the feed and watch the chart',
+              see: 'The error falls back to about $16,000. A slower trend remains: average listing size has been creeping up for months.',
+            },
+            {
+              do: 'Compare this month’s inputs with the training data',
+              ask: 'Listings are larger than anything the model trained on, and errors creep up. What fits?',
+              replies: [
+                'Drift: retrain on recent data and test it on recent data first',
+                'Nothing; ignore it',
+                'Delete the model and the logs',
+              ],
+              right: 0,
+              why: 'The world moved. Retrain on recent examples and check the new model on a recent test set, so you know it is better before it replaces the old one.',
+            },
+            {
+              do: 'Ask Linh about late answers',
+              ask: 'The true sale price arrives about 60 days after each prediction. How do you know today that something is off?',
+              replies: [
+                'You cannot know until 60 days have passed',
+                'Watch inputs and predictions now, and score the error as true prices come in',
+                'Ask the model how sure it is',
+              ],
+              right: 1,
+              why: 'Input and prediction shifts show up immediately. The error can only be scored once the truth arrives, so the monitor tracks both.',
+            },
+          ],
+          record: 'In your own words: how do you tell a broken data feed from drift, and what do you do first in each case?',
+          after: 'Check the plumbing before you blame the world. Most outages are plumbing.',
+        },
+      },
+      {
+        say: 'Three small checks catch most trouble: how far inputs have shifted, the share of blanks in each column, and the error against its limit.',
+        board: {
+          title: 'Three checks you can code',
+          lines: [
+            'Input shift = |new mean − train mean| / train std',
+            'Blank rate: share of missing values per column',
+            'Error alert: weekly MAE above 1.5 × validation MAE',
+            'Also: has the average prediction moved?',
+          ],
+        },
+      },
+      { say: 'Numbers make alerts concrete. One simple input check is how far this month’s average has moved from training, measured in training spreads.' },
+      {
+        solve: {
+          title: 'How far have the inputs moved?',
+          prompt: 'In training, house size had mean 1,800 and standard deviation 400 square feet. This month’s listings average 2,300. By how many standard deviations has the average moved?',
+          answer: 1.25,
+          tolerance: 0.01,
+          hints: [
+            'Subtract the training mean from this month’s mean.',
+            '500 divided by 400.',
+          ],
+          solution: '(2,300 − 1,800) / 400 = 500 / 400 = 1.25 standard deviations. A shift that large in an average deserves an alert.',
+          after: 'The same idea that standardized your features now watches them.',
+        },
+      },
+      {
+        solve: {
+          title: 'An error alert',
+          prompt: 'Validation MAE was $15,000. The team alerts when a weekly MAE passes 1.5 times that. At what weekly MAE, in thousands of dollars, does the alert fire?',
+          answer: 22.5,
+          unit: '($1000s)',
+          hints: [
+            'Multiply the validation MAE by 1.5.',
+            '15 × 1.5.',
+          ],
+          solution: '15 × 1.5 = 22.5. A weekly MAE above $22,500 fires the alert. The week-19 level of $28,000 would have fired it in a few days.',
+          after: 'Pick the multiple by how costly a miss is, and how noisy the weekly numbers are.',
+        },
+      },
+      {
+        check: {
+          ask: 'A weekly error alert fires, and inputs show no change. The true prices just arrived for a market that cooled sharply. What is the most likely cause?',
+          replies: [
+            'A broken data feed',
+            'Concept drift: the link between inputs and price changed',
+            'A typo in the README',
+          ],
+          right: 1,
+          why: 'Inputs look the same but the same house now sells for less. The relationship moved, so the model must be retrained on recent sales.',
+        },
+      },
+      { say: 'Some changes are one-off, like a holiday week. Look at the calendar and last year’s chart before you retrain on a blip.' },
+      { say: 'Decide who gets the alert and what they do. An alert nobody owns is noise. Write down who looks, what they check and who may roll back.' },
+      {
+        code: {
+          title: 'A tiny input monitor',
+          kind: 'js',
+          prompt: 'Write `driftAlert(trainMean, trainStd, newValues, limit)`. Work out the mean of `newValues`. Return `true` if it differs from `trainMean` by more than `limit` training standard deviations, and `false` if not. If `newValues` is empty, return `false`.\n\nThe last line prints `true` for the sample.',
+          starter: 'function driftAlert(trainMean, trainStd, newValues, limit) {\n  if (newValues.length === 0) return false;\n  // mean of newValues\n  // how many training std away from trainMean?\n  return false;\n}\n\nconsole.log(driftAlert(1800, 400, [2200, 2400, 2300], 1));\n',
+          tests: [
+            { name: 'prints true: the new mean is 1.25 std away', logs: ['true'] },
+            { name: 'a quiet month gives false', run: 'driftAlert(1800, 400, [1750, 1900, 1850], 1)', expect: false },
+            { name: 'a drop in size counts too', run: 'driftAlert(1800, 400, [1000, 1100, 1200], 1)', expect: true },
+            { name: 'no new values: false', run: 'driftAlert(1800, 400, [], 1)', expect: false },
+          ],
+          hints: [
+            'const mean = newValues.reduce((a, b) => a + b, 0) / newValues.length;',
+            'const shift = Math.abs(mean - trainMean) / trainStd;',
+            'return shift > limit;',
+          ],
+          solution: 'function driftAlert(trainMean, trainStd, newValues, limit) {\n  if (newValues.length === 0) return false;\n  const mean = newValues.reduce((a, b) => a + b, 0) / newValues.length;\n  const shift = Math.abs(mean - trainMean) / trainStd;\n  return shift > limit;\n}\n\nconsole.log(driftAlert(1800, 400, [2200, 2400, 2300], 1));\n',
+          after: 'Real monitors check many columns and use fancier distances, but this is the core: a number, a limit and an alert.',
+        },
+      },
+      {
+        say: 'When an alert says retrain, do it with the care of the first build. A new model must prove itself against the one running.',
+        board: {
+          title: 'A careful retrain',
+          lines: [
+            'Train on recent data, including the new pattern',
+            'Test on a recent slice the model never saw',
+            'Compare with the live model on the same slice',
+            'Switch only if clearly better; keep the old to roll back',
+          ],
+        },
+      },
+      { say: 'For data that moves fast, retraining on a schedule, such as monthly, is a safe habit. For slow data, retrain when an alert says so.' },
+      {
+        check: {
+          ask: 'A holiday weekend pushes one week’s error up, and the next week it is normal again. What is the sensible response?',
+          replies: [
+            'Delete the alert, since it is noisy',
+            'Retrain at once on that one week',
+            'Note it, check the calendar, and see whether later weeks stay high',
+          ],
+          right: 2,
+          why: 'One odd week with a known cause is not drift. Retraining on a blip teaches the model a pattern that is gone. Watch whether the rise lasts.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: a model’s error has crept up. List the checks you would make, in order, before retraining.',
+          look: ['data feed', 'missing', 'inputs', 'drift', 'recent', 'retrain'],
+          model: 'First check the pipeline for missing or broken inputs. Then compare today’s inputs with the training data to see whether the world has drifted. Only then retrain on recent data, test it on a recent held-out set against the live model, and keep the old one to roll back to.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next, the hardest part of the job: a model that decides things about people, and what you owe them before it does.' },
+    ],
+    recap: [
+      'Log every prediction, then watch inputs, predictions and error over time.',
+      'A sudden jump with a hole in the inputs is a broken feed. A slow creep is drift. Check the plumbing first.',
+      'Late answers mean you watch inputs now and score error when the truth arrives.',
+      'Retrain on recent data, test on a recent slice, compare with the live model, and keep a rollback.',
+    ],
+    words: [
+      { term: 'drift', means: 'the world, or the data, moving away from what the model learned from' },
+      { term: 'concept drift', means: 'the link between inputs and the answer changing, even when the inputs look the same' },
+      { term: 'monitoring', means: 'watching a live model’s inputs, outputs and error for trouble' },
+      { term: 'alert', means: 'an automatic warning when a number leaves its normal range' },
+      { term: 'rollback', means: 'switching back to the previous version of a model' },
+    ],
+    homework: {
+      deed: 'Simulate a model going stale and write the alert that catches it',
+      how: '1. In a notebook, make a table of 500 rows with one input and a number to predict, linked by a simple rule plus noise. 2. Train a model on the first 300 rows and record its MAE on the next 100. 3. Make the last 100 rows drift: shift the input average up, or change the rule. 4. Chart the MAE in groups of 20 rows. 5. Write an alert rule, such as 1.5 times the first MAE, and note in which group it fires. 6. Write a short note: what you would check first.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'ai202-12',
+    title: 'Models That Decide About People: Fairness, Privacy, Review',
+    minutes: 14,
+    goals: [
+      'Compare a model’s results across groups and spot a gap worth escalating',
+      'Explain why dropping a sensitive column does not make a model fair',
+      'Handle personal data and say when a decision needs a person',
+    ],
+    steps: [
+      {
+        say: 'Last lesson of On the Job, and the one that matters most. When a model helps decide who gets a loan, a job or a service, its mistakes land on people.',
+        board: {
+          title: 'AI 202 · Lesson 12: Models that decide about people',
+          lines: [
+            'Check results by group, not only overall',
+            'A removed column can leave a proxy behind',
+            'Collect and share the least personal data you can',
+            'A person reviews, and a person can be appealed to',
+          ],
+        },
+      },
+      { say: 'The case: a small lender builds a model to pre-screen loan applications and fast-track the likely good ones. You are asked to check it.' },
+      { say: 'Overall numbers can look fine and hide a problem. A model that works well for most applicants can fail a smaller group again and again.' },
+      {
+        say: 'Start with the simplest check. For each group, what share of applicants does the model approve? That is the selection rate.',
+        board: {
+          title: 'Selection rates by group',
+          lines: [
+            'Group A: 100 applicants, 60 approved → 0.60',
+            'Group B: 100 applicants, 36 approved → 0.36',
+            'Ratio: lower rate ÷ higher rate = 0.36 / 0.60',
+            'In U.S. hiring, a ratio under 0.80 is a flag to investigate',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The selection ratio',
+          prompt: 'Group A has a selection rate of 0.60 and group B has 0.36. What is the lower rate divided by the higher? Give a decimal.',
+          answer: 0.6,
+          tolerance: 0.005,
+          hints: [
+            'The lower rate is B’s, the higher is A’s.',
+            '0.36 divided by 0.60.',
+          ],
+          solution: '0.36 / 0.60 = 0.60. That is well below 0.80, so it is a flag. A flag is not a verdict: groups can differ for legitimate reasons, but someone must look.',
+          after: 'The 80 percent rule of thumb comes from U.S. hiring guidance. It tells you when to look closer. It does not decide the case.',
+        },
+      },
+      { say: 'Selection rate is one lens. Another is who gets wrongly turned down. Among applicants who would have repaid, how many did the model reject?' },
+      {
+        solve: {
+          title: 'Wrongly rejected',
+          prompt: 'In group B, 50 applicants would have repaid. The model rejected 20 of them. What share of the creditworthy applicants in B was wrongly rejected? Give a decimal.',
+          answer: 0.4,
+          tolerance: 0.005,
+          hints: [
+            'Divide those wrongly rejected by all the creditworthy applicants in B.',
+            '20 divided by 50.',
+          ],
+          solution: '20 / 50 = 0.40. This is the false negative rate for group B. If group A’s is 0.15, the model is far harsher on creditworthy people in B.',
+          after: 'Report both lenses. Different fairness measures can disagree, so say which you checked.',
+        },
+      },
+      {
+        check: {
+          ask: 'A team deletes the "ethnicity" column and says the model is now fair. What is the problem?',
+          replies: [
+            'Nothing; no column means no bias',
+            'Other columns, such as zip code, can stand in for it, so the gaps may remain',
+            'Models cannot use fewer columns',
+          ],
+          right: 1,
+          why: 'A proxy is a feature that tracks a sensitive trait. Removing the column hides the problem from the model’s inputs but not from its results. Measure results by group.',
+        },
+      },
+      { say: 'And you need the group labels to measure at all. Use them to audit, in a protected place, even when the model itself never sees them.' },
+      {
+        say: 'Then the data itself. People gave it for a purpose. Collect the least you need, strip names and IDs, and keep it out of public notebooks and chats.',
+        board: {
+          title: 'Handling personal data',
+          lines: [
+            'Use only what the decision needs',
+            'Remove names, emails and ID numbers before analysis',
+            'Never post personal data in a public repo or chat',
+            'Follow your employer’s privacy and retention rules',
+            'Laws differ by place: ask your legal or compliance team',
+          ],
+        },
+      },
+      { say: 'You are the analyst, not the lawyer. In the U.S., lending and hiring laws limit what a model may use and require explanations. Escalate.' },
+      {
+        check: {
+          ask: 'The selection ratio for one group is 0.60. As the analyst, what is the right next step?',
+          replies: [
+            'Ship the model and mention it later',
+            'Quietly adjust the scores until the ratio looks better',
+            'Report it, look for the cause, and ask the responsible reviewers before deploying',
+          ],
+          right: 2,
+          why: 'A gap this large needs attention from people with the authority to decide. Quietly changing scores hides the evidence and can create new problems. Be open and escalate.',
+        },
+      },
+      { say: 'One warning about history: a model trained on past human decisions can copy their bias. Good scores on old labels are not proof of fairness.' },
+      {
+        say: 'If you find a gap there are real options. None is automatic, and some need legal sign-off first.',
+        board: {
+          title: 'When you find a gap',
+          lines: [
+            'Look for the cause: data, labels, or a proxy column',
+            'Collect better data for the group the model misses',
+            'Different thresholds by group only with legal review',
+            'Add human review of the close calls',
+            'Record what you found and did on the model card',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'A selection-ratio audit',
+          kind: 'js',
+          prompt: 'Write `selectionRatio(groups, approved)`. `groups` holds a group name for each applicant and `approved` holds 1 or 0 for the same applicants. Work out each group’s share approved, then return the lowest share divided by the highest. If no one is approved at all, return 1.\n\nThe last line prints `0.67` for the sample.',
+          starter: 'function selectionRatio(groups, approved) {\n  const total = {};\n  const yes = {};\n  // count applicants and approvals for each group\n\n  // the rate for each group, then lowest / highest\n  return 1;\n}\n\nconst groups   = ["a", "a", "b", "b", "a", "b", "a", "b"];\nconst approved = [1, 1, 0, 1, 1, 0, 0, 1];\nconsole.log(selectionRatio(groups, approved).toFixed(2));\n',
+          tests: [
+            { name: 'prints 0.67: rates 0.75 and 0.50', logs: ['0.67'] },
+            { name: 'equal rates give 1', run: 'selectionRatio(["a", "b", "a", "b"], [1, 1, 0, 0])', expect: 1 },
+            { name: 'a group never approved gives 0', run: 'selectionRatio(["a", "a", "b", "b"], [1, 1, 0, 0])', expect: 0 },
+            { name: 'three groups: lowest 0.25, highest 1', run: 'selectionRatio(["a", "a", "b", "b", "c", "c", "c", "c"], [1, 1, 1, 0, 1, 0, 0, 0])', expect: 0.25 },
+            { name: 'no one approved anywhere: 1', run: 'selectionRatio(["a", "b"], [0, 0])', expect: 1 },
+          ],
+          hints: [
+            'Loop over the indexes. For each group name g: total[g] = (total[g] || 0) + 1, and yes[g] = (yes[g] || 0) + approved[i].',
+            'Build the rates: Object.keys(total).map((g) => yes[g] / total[g]).',
+            'const hi = Math.max(...rates); if (hi === 0) return 1; return Math.min(...rates) / hi;',
+          ],
+          solution: 'function selectionRatio(groups, approved) {\n  const total = {};\n  const yes = {};\n  for (let i = 0; i < groups.length; i++) {\n    const g = groups[i];\n    total[g] = (total[g] || 0) + 1;\n    yes[g] = (yes[g] || 0) + approved[i];\n  }\n  const rates = Object.keys(total).map((g) => yes[g] / total[g]);\n  const hi = Math.max(...rates);\n  if (hi === 0) return 1;\n  return Math.min(...rates) / hi;\n}\n\nconst groups   = ["a", "a", "b", "b", "a", "b", "a", "b"];\nconst approved = [1, 1, 0, 1, 1, 0, 0, 1];\nconsole.log(selectionRatio(groups, approved).toFixed(2));\n',
+          after: 'Libraries such as Fairlearn do this and more. But the first audit really is this simple, and it is worth running every time.',
+        },
+      },
+      { say: 'Last, keep a person in the loop. A model can pre-screen, but a human reviews the close calls, and an applicant can ask for a second look.' },
+      {
+        note: {
+          prompt: 'Pick a decision about people a model might help with (a loan, a job screen). Write who a mistake could harm and what review or appeal you would want.',
+          example: 'A job screen: a qualified applicant could be rejected unseen. I would want a person to read the close calls and a way to ask for a second look.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'That closes On the Job. Next you take everything so far into one project of your own, that you will finish and keep.' },
+    ],
+    recap: [
+      'Check results by group: the selection rate and who is wrongly rejected. A ratio under 0.80 in U.S. hiring is a flag to look closer.',
+      'Dropping a sensitive column does not make a model fair, because proxies remain. Measure the results.',
+      'Collect the least personal data, strip identifiers and never post it publicly. Ask legal and compliance when unsure.',
+      'Report gaps openly, escalate, and keep a person in the loop with a way to appeal.',
+    ],
+    words: [
+      { term: 'selection rate', means: 'the share of a group that a model approves or selects' },
+      { term: 'proxy', means: 'a feature that tracks a sensitive trait, such as zip code standing in for race' },
+      { term: 'false negative rate', means: 'the share of real positives that a model missed' },
+      { term: 'audit', means: 'a careful check of a model’s results, often by group' },
+      { term: 'human in the loop', means: 'a person who reviews or can overrule the model’s decisions' },
+    ],
+    homework: {
+      deed: 'Audit a small model’s results by group',
+      how: '1. In a notebook, take a public practice dataset that has a group column (the UCI Adult income dataset, in the UCI repository, is a standard one). 2. Split the data and train a simple classifier without the group column. 3. On the test set, compute the selection rate and the false negative rate for each group. 4. Compute the lowest selection rate divided by the highest. 5. Write five sentences: what you found, one possible proxy column, and who you would tell and what you would ask them to review. Use public practice data only, never real people’s private records.',
+      link: 'https://fairlearn.org',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'ai202-13',
+    title: 'Your Project, Step 1: Plan It',
+    minutes: 12,
+    goals: [
+      'Choose a public table and a question you can honestly answer with a model',
+      'Write the metric, the baseline and the test plan before building',
+      'Do the size arithmetic that decides whether the project is sound',
+    ],
+    steps: [
+      {
+        say: 'Welcome to Your Project. Everything so far was practice for this: one project, start to finish, that you keep and can show. Four lessons.',
+        board: {
+          title: 'AI 202 · Lesson 13: Plan your project',
+          lines: [
+            'The project: predict something from a public table',
+            '13 plan it · 14 build it · 15 improve it · 16 show it',
+            'Each lesson’s homework is that step, done for real',
+            'You keep: a notebook, a model card and a repository',
+          ],
+        },
+      },
+      { say: 'The shape is simple. Pick a table of real data, choose one thing to predict, and build a model you can honestly score against a baseline.' },
+      { say: 'Choosing the data is half the battle. Pick something you are curious about, since you will stare at it for weeks: used cars, bike rentals, wine.' },
+      {
+        say: 'Use a checklist. Sources are the UCI Machine Learning Repository, Kaggle datasets, scikit-learn’s built-in data, or a log of your own life.',
+        board: {
+          title: 'A good project table',
+          lines: [
+            'At least 500 rows and 5 columns of inputs',
+            'One column to predict, with a clear meaning',
+            'Public and free to use: check the license',
+            'No private information about real people',
+            'Messy enough that there is real work to do',
+          ],
+        },
+      },
+      { say: 'Your own log, such as sleep or spending, makes a great project if it spans hundreds of days. Keep personal data out of anything you publish.' },
+      {
+        check: {
+          ask: 'Which table suits this project best?',
+          replies: [
+            '40 rows of your own lunches',
+            '5,000 used-car listings with price, age, mileage and make',
+            'A classmate’s grades, with names',
+          ],
+          right: 1,
+          why: 'It is big enough, public, and has a clear number to predict. Forty rows is too few to test honestly, and a classmate’s named grades is private information.',
+        },
+      },
+      { say: 'Next, the question. "Predict the price" is regression, a number. "Predict whether it sells" is classification, a category. Write it in one line.' },
+      {
+        say: 'Then write the brief. Five lines, before you see a single result.',
+        board: {
+          title: 'The project brief',
+          lines: [
+            'Question: predict ___ from ___',
+            'Type: a number, or a category',
+            'Metric: MAE in dollars, or precision and recall',
+            'Baseline: the average, or the commonest class',
+            'Test plan: 20% held out first, scored once at the end',
+          ],
+        },
+      },
+      { say: 'Write the metric and baseline now. Choices made after seeing scores drift toward whatever makes you look good. That is how people fool themselves.' },
+      { say: 'Do the size arithmetic now too, so nothing surprises you later. Rows decide how many examples train, test and validate.' },
+      {
+        solve: {
+          title: 'Rows in a fold',
+          prompt: 'Your table has 1,500 rows. You hold out 20% as a test set, then use 5-fold cross-validation on the rest. How many rows are in each validation fold?',
+          answer: 240,
+          hints: [
+            'First remove the test set: 20% of 1,500 is 300 rows.',
+            '1,200 rows left, split into 5 folds.',
+          ],
+          solution: 'Test: 0.20 × 1,500 = 300. Left to cross-validate: 1,200. Each of the 5 folds holds 1,200 / 5 = 240 rows for validation and trains on the other 960.',
+          after: 'Enough rows for a stable score. Watch the next one: rare cases get thin fast.',
+        },
+      },
+      {
+        solve: {
+          title: 'Rare cases in the test set',
+          prompt: 'In the same 1,500 rows, 6% are the rare class you want to catch. You split with stratify, so the 300-row test set keeps 6%. How many rare cases are in the test set?',
+          answer: 18,
+          hints: [
+            'Take 6% of 300.',
+            '0.06 × 300.',
+          ],
+          solution: '0.06 × 300 = 18 rare cases. Recall on 18 cases moves in steps of about 5.6 points per case, so it is noisy. Say so in your report.',
+          after: 'Eighteen is workable, but a project with 3 rare cases in test could not be scored.',
+        },
+      },
+      {
+        check: {
+          ask: 'Your project predicts a rare event (3% of rows). Which metric choice is honest?',
+          replies: [
+            'Accuracy, because it is the simplest',
+            'R², because it is the most common',
+            'Precision and recall for the rare class, with a threshold chosen by cost',
+          ],
+          right: 2,
+          why: 'With 3% positives, a model that never says yes is 97% accurate. Precision and recall for the rare class show what you actually care about.',
+        },
+      },
+      {
+        say: 'Last in the plan: write down the risks. Name each with your answer to it, so you are ready when it shows up.',
+        board: {
+          title: 'Risks and answers',
+          lines: [
+            'Typos and outliers → look at the worst errors by hand',
+            'A column that gives the answer away → check each column',
+            'Too few rare cases → cross-validate, report the noise',
+            'Time runs out → keep the first model simple',
+            'Personal data → use public data, publish none',
+          ],
+        },
+      },
+      { say: 'Plan the time too. Four sittings is short. A simple project that is finished beats an ambitious one that is half built.' },
+      {
+        code: {
+          title: 'Write your project brief',
+          kind: 'write',
+          prompt: 'Write the brief for your project in five to ten sentences. Say what you will predict and from what, whether the target is a number or a category, your baseline, your metric, and how you will keep a test set. Name one risk.',
+          starter: 'I want to do a machine learning project.',
+          tests: [
+            { name: 'Between 60 and 150 words', words: [60, 150] },
+            { name: 'Five to ten sentences', sentences: [5, 10] },
+            { name: 'Says what it will predict', uses: 'predict' },
+            { name: 'Names a baseline', uses: 'baseline' },
+            { name: 'Names a metric', uses: 'MAE|RMSE|precision|recall|F1|R²|R2|accuracy', flags: 'i' },
+            { name: 'Keeps a test set', uses: 'test' },
+            { name: 'Names a risk', uses: 'risk' },
+          ],
+          hints: [
+            'Start with the question: I will predict the price of used cars from a public table of listings, with about 4,000 rows.',
+            'Then say the type (a number, so regression), the baseline (the training average) and the metric (MAE in dollars).',
+            'Add the test plan (set aside 20 percent first, use it once) and one risk, such as typos in the data.',
+          ],
+          solution: 'I will predict the price of used cars from a public table of listings with about 4,000 rows and nine features. The target is the listed price in dollars, so this is a regression problem. My baseline is predicting the training average price, and I will judge the model by MAE in dollars. I will set aside 20 percent of the rows as a test set before I look at anything else, and use it once at the end. A risk is that some listings contain typos, so I will check the biggest errors by hand. I will not publish any personal data.',
+          review: 'Look for a clear question, the type of target, a baseline and a metric named before building, a test set held out first, and a real risk with an answer.',
+          after: 'That is your contract with yourself. Now it is homework time: do it for your own project.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the one-line question for your own project, and two risks you can already see.',
+          example: 'Predict a used car’s price from age, mileage and make. Risks: typo prices, and rare luxury makes.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next lesson you build: load the data, split first, score the baseline and train your first model. Bring your brief.' },
+    ],
+    recap: [
+      'Choose a public table of at least 500 rows with a clear column to predict, and keep personal data out.',
+      'Write the brief first: the question, its type, the metric, the baseline and the test plan.',
+      'Do the size arithmetic: rows per fold, and how many rare cases the test set holds.',
+      'List the risks with your answer to each before you start.',
+    ],
+    words: [
+      { term: 'project brief', means: 'a short plan stating the question, type, metric, baseline and test plan before any building' },
+      { term: 'target', means: 'the column you want the model to predict' },
+      { term: 'regression', means: 'predicting a number' },
+      { term: 'classification', means: 'predicting a category' },
+      { term: 'license', means: 'the terms under which you may use and share a dataset' },
+    ],
+    homework: {
+      deed: 'Choose your project data and write its one-page brief',
+      how: '1. Browse free tables at the UCI Machine Learning Repository, Kaggle datasets or scikit-learn’s built-in data, and pick one with at least 500 rows that interests you. 2. Download it and open it: note rows, columns and the column you will predict. 3. Read its license or terms and note whether you may share it. 4. Write the brief: the question, whether it is a number or a category, the baseline, the metric, the test plan and two risks. 5. Do the arithmetic: rows in test, rows per fold, and how many rare cases if it is a rare-event project. 6. Save the brief as a document with the data’s name and link.',
+      link: 'https://archive.ics.uci.edu',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'ai202-14',
+    title: 'Your Project, Step 2: Build the First Version',
+    minutes: 13,
+    goals: [
+      'Look at a new table and spot the usual traps before modeling',
+      'Split first, score a baseline and train a simple first model in a pipeline',
+      'Record each step so the notebook runs from top to bottom',
+    ],
+    steps: [
+      {
+        say: 'Today you build. With your brief in hand you open a notebook. The order of the steps matters more than any clever model.',
+        board: {
+          title: 'AI 202 · Lesson 14: Build the first version',
+          lines: [
+            '1. Load and look',
+            '2. Split first, with a fixed random_state',
+            '3. Score the baseline',
+            '4. Pipeline and a simple model',
+            '5. Record the numbers, commit the notebook',
+          ],
+        },
+      },
+      { say: 'Start by looking. How many rows and columns, what each holds, what is missing. Ten minutes of looking prevents hours of bugs.' },
+      {
+        say: 'A few lines of pandas tell you most of it.',
+        board: {
+          title: 'Look before you leap',
+          code: 'df = pd.read_csv("cars.csv")\nprint(df.shape)\ndf.info()\nprint(df.describe())\nprint(df.isna().mean())\ndf["price"].hist()\nprint(df["make"].value_counts())',
+        },
+      },
+      { say: 'Hunt for the usual traps: an ID column, a date stored as text, impossible values such as a negative age, and any column that gives away the answer.' },
+      { say: 'Drop ID columns and anything known only after the outcome. Write down each column you drop and why. That list goes into your model card.' },
+      {
+        check: {
+          ask: 'You are predicting a car’s price. Which column should you drop first?',
+          replies: [
+            'mileage',
+            'listing_id, a row number with no real meaning',
+            'age',
+          ],
+          right: 1,
+          why: 'A row number carries no information about the car, and a model may find a false pattern in it. Mileage and age are real reasons a price differs.',
+        },
+      },
+      { say: 'Now split, before anything else, with a fixed random_state. The test rows go in a drawer and stay there until the end of the project.' },
+      {
+        say: 'Baseline next. It is where the notebook starts, and every later number is read against it.',
+        board: {
+          title: 'Baseline first',
+          lines: [
+            'Regression: predict the training mean',
+            'Classification: always predict the commonest class',
+            'Score it on validation data, not training data',
+            'Write the number at the top of the notebook',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'The baseline’s MAE',
+          prompt: 'The training prices average $50 (in thousands). Your validation prices are 40, 60 and 80. What is the baseline’s MAE, in thousands of dollars? Round to two decimals.',
+          answer: 16.67,
+          tolerance: 0.02,
+          unit: '($1000s)',
+          hints: [
+            'The baseline predicts 50 for each. The misses are 10, 10 and 30.',
+            'Add them: 50. Divide by 3.',
+          ],
+          solution: '|50 − 40| = 10, |50 − 60| = 10, |50 − 80| = 30. The sum is 50, and 50 / 3 ≈ 16.67. A model must come in well under $16,670.',
+          after: 'Now any model has a number to beat.',
+        },
+      },
+      {
+        solve: {
+          title: 'How much better?',
+          prompt: 'The baseline’s validation MAE is 20 and your first model’s is 12. By what percent has the model cut the baseline’s error?',
+          answer: 40,
+          unit: 'percent',
+          hints: [
+            'The error fell by 20 − 12 = 8.',
+            '8 divided by the baseline’s 20.',
+          ],
+          solution: '(20 − 12) / 20 = 8 / 20 = 0.40, so the model cuts the baseline’s error by 40 percent. This is the kind of number you will put in your README.',
+          after: 'Percent cut against the baseline is an honest, plain way to say it.',
+        },
+      },
+      { say: 'For a classification project the baseline is the majority class. Writing it in code makes sure you know exactly what it is.' },
+      {
+        code: {
+          title: 'The majority-class baseline',
+          kind: 'js',
+          prompt: 'Write `majorityBaseline(labels)`. `labels` is an array of class names. Find the most common one and return `[name, accuracy]`, where accuracy is the share of labels equal to it. Assume there is no tie.\n\nThe last line prints `no 0.6` for the sample.',
+          starter: 'function majorityBaseline(labels) {\n  const counts = {};\n  // count how many times each label appears\n\n  // find the label with the highest count\n  return [null, 0];\n}\n\nconst labels = ["no", "no", "yes", "no", "yes"];\nconst [name, acc] = majorityBaseline(labels);\nconsole.log(name, acc);\n',
+          tests: [
+            { name: 'prints no 0.6 for the sample', logs: ['no 0.6'] },
+            { name: 'the commonest class of three labels', run: 'majorityBaseline(["a", "b", "b"])[0]', expect: 'b' },
+            { name: 'its accuracy is two thirds', run: '+majorityBaseline(["a", "b", "b"])[1].toFixed(2)', expect: 0.67 },
+            { name: 'a rare-event table: 97 no and 3 yes', run: 'majorityBaseline(Array(97).fill("no").concat(Array(3).fill("yes")))', expect: ['no', 0.97] },
+          ],
+          hints: [
+            'for (const label of labels) counts[label] = (counts[label] || 0) + 1;',
+            'Then loop over Object.keys(counts) and remember the key with the largest count.',
+            'Return [bestName, counts[bestName] / labels.length].',
+          ],
+          solution: 'function majorityBaseline(labels) {\n  const counts = {};\n  for (const label of labels) counts[label] = (counts[label] || 0) + 1;\n  let bestName = null;\n  for (const name of Object.keys(counts)) {\n    if (bestName === null || counts[name] > counts[bestName]) bestName = name;\n  }\n  return [bestName, counts[bestName] / labels.length];\n}\n\nconst labels = ["no", "no", "yes", "no", "yes"];\nconst [name, acc] = majorityBaseline(labels);\nconsole.log(name, acc);\n',
+          after: 'Look at the rare-event test: 97 percent accuracy for a model that does nothing. That is why you always print the baseline.',
+        },
+      },
+      {
+        say: 'Now the first real model: the pipeline from lesson 6 with a simple model, linear or logistic regression. Simple first, fancy later.',
+        board: {
+          title: 'The first model',
+          code: 'model = Pipeline([\n  ("prep", prep),\n  ("lr", LinearRegression())])\nmodel.fit(X_train, y_train)\npred = model.predict(X_val)\nprint(mean_absolute_error(y_val, pred))\n# also print the baseline beside it',
+        },
+      },
+      { say: 'Commit as you go. After each working step, save a git commit with a short message. If something breaks at midnight, you can step back.' },
+      { say: 'Before you finish, restart the notebook and run every cell from the top. A notebook that only works in the order you clicked is not finished.' },
+      {
+        check: {
+          ask: 'Your first model has near-zero error on the training rows and a large error on the validation rows. What does that suggest?',
+          replies: [
+            'Overfitting: it memorized the training data',
+            'The baseline is too low',
+            'The validation set is too clean',
+          ],
+          right: 0,
+          why: 'A big gap between training and validation error is the overfitting signal from lesson 3. Try a simpler model or more regularization, and check for leakage.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why score a baseline before the first model, and what does the baseline tell you?',
+          look: ['baseline', 'beat', 'validation', 'average', 'worth'],
+          model: 'The baseline is the score of the dumbest honest guess. It tells me how much the model actually adds. If my model barely beats it, the model is not worth its trouble, whatever its score looks like on its own.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'Next lesson you look hard at your model’s mistakes, and improve it one honest change at a time.' },
+    ],
+    recap: [
+      'Look at the data first: shape, columns, blanks, and the traps: IDs, dates as text, impossible values, leaks.',
+      'Split first with a fixed random_state, keep the test rows untouched, and score a baseline on validation data.',
+      'Build the first model as a pipeline with a simple model, and print it beside the baseline.',
+      'Commit after each step and run the whole notebook from the top before calling it done.',
+    ],
+    words: [
+      { term: 'exploratory look', means: 'checking a new table’s size, columns, blanks and oddities before modeling' },
+      { term: 'random_state', means: 'a fixed number that makes a random split repeat exactly' },
+      { term: 'majority-class baseline', means: 'the score from always predicting the commonest class' },
+      { term: 'commit', means: 'a saved snapshot of your project in git, with a short message' },
+      { term: 'run all', means: 'restarting a notebook and running every cell in order, to prove it works' },
+    ],
+    homework: {
+      deed: 'Build your project’s first version: look, split, baseline, first model',
+      how: '1. Open a new notebook (Google Colab is free) and load your project data. 2. Print its shape, info, describe and the share of missing values per column, and list any columns you will drop, with a reason each. 3. Split with a fixed random_state and put the test set aside. 4. Score the baseline on validation data and write the number in a cell at the top. 5. Build a Pipeline with your preparation steps and a simple model, score it on validation data and print it beside the baseline. 6. Use Restart and Run All, then save the notebook and, if you can, commit it with git.',
+      link: 'https://scikit-learn.org/stable/modules/compose.html',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'ai202-15',
+    title: 'Your Project, Step 3: Check Mistakes and Improve',
+    minutes: 14,
+    goals: [
+      'Read the worst errors and the error by slice to find what to fix first',
+      'Change one thing at a time and keep an experiment log',
+      'Say what feature importance shows and what it does not',
+    ],
+    steps: [
+      {
+        say: 'Your first model runs. The temptation now is to try fancy models. Resist it. First look at where the model fails: the biggest gains hide there.',
+        board: {
+          title: 'AI 202 · Lesson 15: Check and improve',
+          lines: [
+            'Read the worst errors with your own eyes',
+            'Compare the error across slices of the data',
+            'Change one thing at a time; log every result',
+            'Stop when a gain is smaller than the wobble',
+          ],
+        },
+      },
+      { say: 'Error analysis is simple. Sort the validation rows by how wrong the model was and read the top twenty. People skip it. Professionals do not.' },
+      {
+        say: 'The worst errors usually have a handful of causes. You can often name the cause in a minute of looking.',
+        board: {
+          title: 'What the worst errors usually are',
+          lines: [
+            'Typos and outliers in the data',
+            'A group the model has seen too little of',
+            'A feature people would obviously use, missing',
+            'Labels that are themselves wrong',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Find the worst errors',
+          kind: 'js',
+          prompt: 'Write `worstErrors(truth, pred, k)`. Return the indexes of the `k` rows with the largest absolute error, biggest first. If `k` is larger than the number of rows, return them all.\n\nThe last line prints `3,1` for the sample.',
+          starter: 'function worstErrors(truth, pred, k) {\n  // make a list of indexes 0 .. n-1\n  // sort it by |pred[i] - truth[i]|, largest first\n  // return the first k\n  return [];\n}\n\nconst truth = [10, 20, 30, 40];\nconst pred = [12, 25, 29, 10];\nconsole.log(worstErrors(truth, pred, 2).join(","));\n',
+          tests: [
+            { name: 'prints 3,1: the errors are 2, 5, 1 and 30', logs: ['3,1'] },
+            { name: 'three worst, biggest first', run: 'worstErrors([10, 20, 30, 40], [12, 25, 29, 10], 3)', expect: [3, 1, 0] },
+            { name: 'under-predictions count as errors too', run: 'worstErrors([100, 50], [60, 55], 1)', expect: [0] },
+            { name: 'asking for more than there are returns every row', run: 'worstErrors([1, 2], [2, 4], 5)', expect: [1, 0] },
+          ],
+          hints: [
+            'const order = truth.map((_, i) => i);',
+            'order.sort((a, b) => Math.abs(pred[b] - truth[b]) - Math.abs(pred[a] - truth[a]));',
+            'return order.slice(0, k);',
+          ],
+          solution: 'function worstErrors(truth, pred, k) {\n  const order = truth.map((_, i) => i);\n  order.sort((a, b) => Math.abs(pred[b] - truth[b]) - Math.abs(pred[a] - truth[a]));\n  return order.slice(0, k);\n}\n\nconst truth = [10, 20, 30, 40];\nconst pred = [12, 25, 29, 10];\nconsole.log(worstErrors(truth, pred, 2).join(","));\n',
+          after: 'In pandas you would sort a column of absolute errors and show the top twenty rows. Same idea.',
+        },
+      },
+      {
+        lab: {
+          title: 'Reading the worst errors',
+          at: 1,
+          intro: 'Come to the training bench. Tavita has the used-car model’s validation errors on the screen, with its training and validation curves.',
+          steps: [
+            {
+              do: 'Sort the validation rows by error and open the worst ten',
+              see: 'Three of the ten have a listed price of $1, a typing mistake. Four are rare luxury models. The other three are ordinary cars priced oddly.',
+            },
+            {
+              do: 'Think about the three $1 prices',
+              ask: 'Three of the worst ten have a price of $1. What is the first fix?',
+              replies: [
+                'Try a bigger model',
+                'Check the source and remove or correct the bad rows',
+                'Raise the learning rate',
+              ],
+              right: 1,
+              why: 'The model cannot be right about a typo. Fix the data first: it is cheaper than any model change and it also cleans the test score.',
+            },
+            {
+              do: 'Remove the typos and refit',
+              see: 'The validation MAE drops from $2,100 to $1,700 with no change to the model.',
+            },
+            {
+              do: 'Compare error by make',
+              ask: 'Luxury makes have three times the error of the rest but are 4% of the rows. What is a sensible next step?',
+              replies: [
+                'Collect more luxury examples or add a feature for trim, if it matters for the use',
+                'Delete the luxury cars without saying so',
+                'Ignore it and say nothing',
+              ],
+              right: 0,
+              why: 'A rare slice with high error is a real limit. Decide whether it matters for the use. Improve it if it does, and say so on the model card in any case.',
+            },
+            {
+              do: 'Ask Tavita to read the two curves',
+              see: 'Tavita: "Training and validation are close and flattening. This is not overfitting. More rows or better features will help more than stronger regularization."',
+            },
+          ],
+          record: 'In your own words: what are the first three things you would check when a model’s worst errors are all on a few rows?',
+          after: 'Look first, then tune. Most of the gain came from the data, not the model.',
+        },
+      },
+      { say: 'The error on average hides where it fails. Slice the errors by a column, such as make, age band or city, and compare the slices.' },
+      {
+        solve: {
+          title: 'Which slice matters?',
+          prompt: 'Over 1,000 validation rows the total absolute error is 12,000. The 50 oldest cars have an MAE of 30 each. What percent of all the error comes from those 50 cars?',
+          answer: 12.5,
+          tolerance: 0.1,
+          unit: 'percent',
+          hints: [
+            'Total error of the slice: 50 × 30.',
+            '1,500 divided by 12,000.',
+          ],
+          solution: '50 × 30 = 1,500. 1,500 / 12,000 = 0.125, so 12.5 percent. A slice can have a big error per row and still be a small part of the total, so weigh it against its share.',
+          after: 'Error per row and total error are different questions. Ask both.',
+        },
+      },
+      { say: 'Now improving. Change one thing at a time: a feature, a setting or a model. Re-run the same cross-validation, and write every result down.' },
+      {
+        say: 'Keep an experiment log. Without one you will not remember what you tried, and you will try it again.',
+        board: {
+          title: 'An experiment log',
+          lines: [
+            'v1 baseline model: CV mean 0.78, spread 0.04',
+            'v2 add a feature: 0.79, spread 0.04 → noise, drop it',
+            'v3 fix the typo rows: 0.83, spread 0.03 → keep',
+            'v4 a random forest: 0.84, spread 0.03 → small gain',
+            'Write the date and what you changed on every line',
+          ],
+        },
+      },
+      { say: 'A gain smaller than the spread is not a gain. Here, fixing the data moved the score more than any change of model could.' },
+      {
+        check: {
+          ask: 'You add two features, switch to a forest, and fix typos in one go, and the score rises. What have you learned?',
+          replies: [
+            'The forest caused the gain',
+            'The features caused the gain',
+            'That the three together helped, but not which one did',
+          ],
+          right: 2,
+          why: 'Changing several things at once hides which one mattered, and one of them may have hurt. One change per experiment, with a log, tells you what worked.',
+        },
+      },
+      {
+        say: 'There is a usual order for improvements, from cheap and likely to costly and unlikely. Follow it.',
+        board: {
+          title: 'Improvements, in a sensible order',
+          lines: [
+            'Fix the data: typos, duplicates, wrong labels',
+            'Add one feature a person would obviously use',
+            'Tune one setting with a small grid',
+            'Try one other family of model',
+          ],
+        },
+      },
+      { say: 'More data is the other big lever. A learning curve, the score as the rows grow, tells you whether collecting more would help.' },
+      { say: 'Stop when you meet your plan’s goal or when gains shrink under the spread. A finished simple model beats an unfinished clever one.' },
+      { say: 'To see which inputs the model leans on, shuffle one column and score again. If the score drops a lot, it used it. This is permutation importance.' },
+      {
+        solve: {
+          title: 'Permutation importance',
+          prompt: 'The model scores 0.84 on validation. After shuffling the age column its score is 0.71. How much did the score drop?',
+          answer: 0.13,
+          tolerance: 0.005,
+          hints: [
+            'Subtract the shuffled score from the original.',
+            '0.84 − 0.71.',
+          ],
+          solution: '0.84 − 0.71 = 0.13. Shuffling age costs 13 points, so the model leans heavily on age. A column whose shuffle costs nothing is one the model ignores.',
+          after: 'Do this for every column and you have a ranked list of what the model uses.',
+        },
+      },
+      {
+        check: {
+          ask: 'Age shows high permutation importance for car price. What can you say?',
+          replies: [
+            'The model relies on age, but that alone does not prove age causes price',
+            'Age causes price changes, which is proven',
+            'Age is a leak and must be dropped',
+          ],
+          right: 0,
+          why: 'Importance shows what the model uses, not what causes the outcome. Age may stand in for wear or model year. Describe it as what the model relies on.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write the first three lines of your experiment log: what you change first, why, and how you will know it helped.',
+          example: 'v2: remove rows with price under $100 (typos). Why: they are the worst errors. Helped if CV mean rises by more than the spread.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'One lesson left. Next you finish the project and learn to show it: the README, the model card, the résumé line and the interview story.' },
+    ],
+    recap: [
+      'Sort the errors and read the worst twenty. Typos, thin groups and missing features show up fast.',
+      'Slice the error by a column, and weigh each slice’s error per row against its share of the total.',
+      'Change one thing at a time, re-run the same cross-validation, and keep an experiment log.',
+      'Permutation importance shows what a model relies on, not what causes the outcome.',
+    ],
+    words: [
+      { term: 'error analysis', means: 'reading a model’s worst mistakes to learn what to fix first' },
+      { term: 'slice', means: 'a subgroup of the data, such as one make of car, scored on its own' },
+      { term: 'experiment log', means: 'a dated list of every change tried and its score' },
+      { term: 'permutation importance', means: 'how much a score falls when one column is shuffled' },
+      { term: 'ablation', means: 'removing one part of a model or pipeline to see what it was worth' },
+    ],
+    homework: {
+      deed: 'Find your model’s worst mistakes and make three logged improvements',
+      how: '1. In your project notebook, make a table of the 20 validation rows with the largest absolute error. 2. Read them and write a line for each pattern you see (typos, a rare group, a missing feature). 3. Compute the error for two slices (for example by category or by a bin of one number). 4. Start an experiment log in a cell or a text file. 5. Make three changes, one at a time, re-running the same cross-validation, and log the mean and spread of each. 6. Compute permutation importance with scikit-learn and write two sentences on what it does and does not show.',
+      link: 'https://scikit-learn.org/stable/modules/permutation_importance.html',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'ai202-16',
+    title: 'Your Project, Step 4: Finish It and Show It',
+    minutes: 13,
+    goals: [
+      'Publish the project with a README, a model card and a clean repository',
+      'Write one honest résumé line with the baseline beside the result',
+      'Tell the project as a short interview story, and know what to learn next',
+    ],
+    steps: [
+      {
+        say: 'This is the finish. A project nobody can read or run is a private exercise. Today you turn yours into something you can show a stranger.',
+        board: {
+          title: 'AI 202 · Lesson 16: Finish and show it',
+          lines: [
+            'A notebook that runs from top to bottom',
+            'A README a reader gets in two minutes',
+            'A model card that is honest about limits',
+            'A résumé line and a story you can defend',
+          ],
+        },
+      },
+      { say: 'A finished project has three layers: the notebook that does the work, the README that explains it fast, and the model card that admits its limits.' },
+      {
+        say: 'The README is the front door. Most readers never get past it, so it must answer the first questions fast.',
+        board: {
+          title: 'What the README holds',
+          lines: [
+            'Title and the one-sentence question',
+            'Data: source, license, size; what you dropped',
+            'Method: split, baseline, model, how you chose',
+            'Results: a table with the baseline beside the model',
+            'How to rerun it, and the limits',
+          ],
+        },
+      },
+      { say: 'Put one chart at the top: the baseline against your model, or the residuals. A reader decides in ten seconds whether to read on.' },
+      {
+        say: 'Before you publish, run a checklist. This is where people leak things they never meant to.',
+        board: {
+          title: 'Before you publish',
+          lines: [
+            'Restart and Run All: does it work?',
+            'No keys, passwords or personal data anywhere',
+            'The data’s license lets you share it, or link to it',
+            'requirements.txt and fixed random seeds',
+            'Every number in the README comes from the notebook',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your folder holds a CSV with real people’s names and emails. What do you do before publishing?',
+          replies: [
+            'Publish it; the repository is small',
+            'Remove the personal data and link to the public source instead',
+            'Rename the file',
+          ],
+          right: 1,
+          why: 'Never publish personal data you do not have the right to share, and a public repository is open to everyone. Link to the public source and keep private files out.',
+        },
+      },
+      { say: 'On GitHub, a public repository is your portfolio. One short, clean repository with a good README beats ten messy ones.' },
+      { say: 'Now words for a résumé. One line: a strong verb, what you built, the measure, and the baseline. Claim only what is true and what you can explain.' },
+      {
+        say: 'Here is a line built the honest way. Notice that the baseline sits right next to the result.',
+        board: {
+          title: 'A résumé line',
+          lines: [
+            'Built a scikit-learn model that predicts used-car prices',
+            'MAE $1,500 against $5,500 for a plain-average baseline',
+            'Scored on 800 listings held out from training',
+            'Never invent numbers or claim more than you did',
+          ],
+        },
+      },
+      { say: 'The cut in error is a number a reader remembers. Work it out, so you can say it exactly.' },
+      {
+        solve: {
+          title: 'Percent cut in error',
+          prompt: 'The baseline’s MAE is $5,500 and the model’s MAE is $1,500. By what percent did the model cut the error? Round to one decimal.',
+          answer: 72.7,
+          tolerance: 0.5,
+          unit: 'percent',
+          hints: [
+            'The error fell by 5,500 − 1,500.',
+            '4,000 divided by 5,500.',
+          ],
+          solution: '(5,500 − 1,500) / 5,500 = 4,000 / 5,500 ≈ 0.727, so the model cuts the baseline’s error by about 72.7 percent. You could write "cut error by 73%".',
+          after: 'Always say which baseline the percent is against.',
+        },
+      },
+      { say: 'Be ready to explain every word on your résumé. An interviewer will ask what the baseline was, how you split, and what you would do next.' },
+      {
+        say: 'Tell the project as a short story. The same five beats work for an interview, a portfolio page or a conversation.',
+        board: {
+          title: 'The project in a minute',
+          lines: [
+            'The problem, in one sentence',
+            'What you did, in order: split, baseline, model',
+            'The result, with the baseline beside it',
+            'One thing that went wrong and how you caught it',
+            'What you would do next',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An interviewer asks, "What went wrong?" What is the best answer?',
+          replies: [
+            'Nothing went wrong; the project was perfect',
+            'The model was bad, but I did not look into it',
+            'Typo prices skewed my first score; I found them in the worst errors and fixed them',
+          ],
+          right: 2,
+          why: 'A specific mistake, how you found it and what you did shows you check your own work. That is what employers hope for in this field.',
+        },
+      },
+      {
+        code: {
+          title: 'Résumé line and interview answer',
+          kind: 'write',
+          prompt: 'Write one résumé line for your project, then a two-sentence interview answer about what you learned and what you would do next. Use a number, name the baseline, and name your measure. Do not use hype words.',
+          starter: 'Built a machine learning model.',
+          tests: [
+            { name: 'Between 40 and 110 words', words: [40, 110] },
+            { name: 'Three to six sentences', sentences: [3, 6] },
+            { name: 'Contains a number', uses: '\\d' },
+            { name: 'Names the baseline', uses: 'baseline' },
+            { name: 'Names a measure', uses: 'MAE|RMSE|precision|recall|F1|R²|R2|error|accuracy', flags: 'i' },
+            { name: 'Says what you would do next or learned', uses: 'next|would|learned|lesson', flags: 'i' },
+            { name: 'No hype words', lacks: 'revolutioni|cutting-edge|state-of-the-art|passionate|expert in', flags: 'i' },
+          ],
+          hints: [
+            'Résumé line: a verb, what you built, the result with its measure, and the baseline in the same sentence.',
+            'Then two sentences: what went wrong or what you learned, and what you would do next.',
+            'Use real numbers from your own project. Here, invent plausible ones for practice.',
+          ],
+          solution: 'Built a regression model in Python with scikit-learn that predicts used-car prices, cutting error to $1,500 MAE from $5,500 for a plain-average baseline on 800 held-out listings. I split the data first, compared against a baseline, and checked my worst errors by hand. The biggest lesson was that two typo prices had distorted my first results, so next I would add a data check to the pipeline.',
+          review: 'Look for one concrete résumé line with a verb, a result in a named measure and the baseline beside it, then an honest answer that names a real lesson and a next step. No exaggeration.',
+          after: 'Now do it with your own real numbers. Employers trust specifics.',
+        },
+      },
+      { say: 'What next? AI 301 covers neural networks and AI 304 building products. Add SQL for pulling data, and a second project on a different kind of data.' },
+      {
+        note: {
+          prompt: 'Write two things you will do in the next month to keep this project alive: one improvement, and one way to share it.',
+          example: 'Improve: add a second model and compare. Share: send the repository link to a friend who works with data and ask for feedback.',
+        },
+      },
+      { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
+      { say: 'You began this class with a line and a loss. You finish it with a model you can explain, defend and show. That is a real skill. Well done.' },
+    ],
+    recap: [
+      'Finish with a notebook that runs top to bottom, a README, and a model card with honest limits.',
+      'Before publishing: no keys or personal data, a license that allows sharing, pinned versions and fixed seeds.',
+      'A résumé line has a verb, what you built, the result in a measure, and the baseline beside it. Never invent numbers.',
+      'Tell the project in five beats: problem, what you did, result with baseline, what went wrong, what next.',
+    ],
+    words: [
+      { term: 'README', means: 'the front-door file of a project: what it is, its result and how to rerun it' },
+      { term: 'repository', means: 'a project’s folder tracked by git and shared on a site such as GitHub' },
+      { term: 'portfolio', means: 'a small set of finished projects you show to employers' },
+      { term: 'résumé bullet', means: 'one line on a résumé naming what you did and the result' },
+      { term: 'reproducible', means: 'able to be rerun by a stranger with the same result' },
+    ],
+    homework: {
+      deed: 'Publish your project with a README, model card and résumé line',
+      how: '1. Restart and Run All on your notebook and fix anything that breaks. 2. Remove keys, passwords and personal data; if your data is public, link to it instead of copying it unless its license allows sharing. 3. Write README.md: title, the question, the data and license, the method, a results table with the baseline beside the model, how to rerun, and the limits. 4. Add model_card.md (purpose and not-for, data, scores, limits, owner and date) and requirements.txt. 5. Create a free GitHub repository and upload the folder, or keep it private if you prefer. 6. Write one résumé line and a one-minute spoken story, and say it aloud once.',
+      link: 'https://docs.github.com/en/repositories/creating-and-managing-repositories/quickstart-for-repositories',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -850,5 +2977,70 @@ export const EXAM = [
     replies: ['A decision tree', 'A random forest classifier', 'Clustering such as k-means', 'Mean squared error'],
     right: 2,
     why: 'There are no labels, so supervised methods have nothing to learn from. Clustering finds groups of similar shoppers, and people then judge whether they are useful.',
+  },
+  {
+    ask: 'A plain-average baseline predicts 100 for every test house. The true prices are 90, 110 and 130. What is its MAE?',
+    replies: ['About 16.7', 'About 10', 'About 30', 'About 23.3'],
+    right: 0,
+    why: 'The misses are 10, 10 and 30. Their sum is 50, and 50 / 3 is about 16.7. Any model you build has to beat that number to be worth using.',
+  },
+  {
+    ask: 'You predict whether a student passes a course. Which column would leak the answer?',
+    replies: ['Hours studied each week', 'Attendance in the first month', 'The grade in the prerequisite course', 'The final exam score'],
+    right: 3,
+    why: 'The final exam score is only known when the outcome is almost settled, so it would not exist at prediction time. The others are known earlier.',
+  },
+  {
+    ask: 'A disease affects 1% of 10,000 people. A test finds 80% of the sick and wrongly flags 10% of the healthy. Roughly what share of its positives are really sick?',
+    replies: ['About 80%', 'About 7%', 'About 50%', 'About 90%'],
+    right: 1,
+    why: '80 of the 100 sick are flagged, and so are 990 of the 9,900 healthy. Real positives are 80 of 1,070, about 7 percent. Rare conditions make most alarms false.',
+  },
+  {
+    ask: 'A grid search tries 3 tree depths and 4 leaf sizes with 5-fold cross-validation. How many fits does the search run, not counting a final refit?',
+    replies: ['12', '20', '60', '15'],
+    right: 2,
+    why: '3 × 4 = 12 combinations, and each is fitted on 5 folds, so 12 × 5 = 60 fits. Grids multiply quickly.',
+  },
+  {
+    ask: 'An offer costs $4, saves 20% of customers who would leave, and a saved customer is worth $50. At what precision does a flagged customer break even?',
+    replies: ['0.40', '0.08', '0.20', '0.50'],
+    right: 0,
+    why: 'Value per flagged customer is precision × 0.20 × $50 − $4, which is precision × 10 − 4. It is zero at precision 0.40.',
+  },
+  {
+    ask: 'The top 200 customers a model flags contain 40 leavers. Overall 4% of customers leave. How many times likelier is a flagged customer to leave than a random one?',
+    replies: ['2 times', '4 times', '8 times', '5 times'],
+    right: 3,
+    why: '40 of 200 is 20%. Divided by the overall 4%, that is 5. The ratio is called lift.',
+  },
+  {
+    ask: 'A house-size feature had mean 50 and standard deviation 8 in training. This month’s mean is 62. How far has the input shifted, in training standard deviations?',
+    replies: ['0.15', '1.5', '12', '6.2'],
+    right: 1,
+    why: '(62 − 50) / 8 = 12 / 8 = 1.5. A shift that large in an average is worth an alert and a look at the data feed.',
+  },
+  {
+    ask: 'A team deletes the race column, yet the model still approves one group at half the rate of another. What is the most likely reason?',
+    replies: ['A bug in the scaler', 'Pure chance, always', 'The model uses training data only', 'A proxy such as zip code still carries the information'],
+    right: 3,
+    why: 'A proxy tracks a sensitive trait even after the column is gone. Measuring results by group is how you find it, and removing a column alone does not fix it.',
+  },
+  {
+    ask: 'You add features, switch models and fix typos all at once, and the score rises. What have you learned?',
+    replies: ['The model switch caused the gain', 'The gain’s cause is unknown, since several things changed', 'The features caused the gain', 'Fixing typos caused the gain'],
+    right: 1,
+    why: 'Several changes at once hide which helped and whether one hurt. Change one thing at a time and keep an experiment log.',
+  },
+  {
+    ask: 'Which résumé line is the most honest and useful?',
+    replies: [
+      'Built a cutting-edge AI that revolutionizes pricing',
+      'Used machine learning',
+      'Built a scikit-learn model for used-car prices: MAE $1,500 against $5,500 for a plain-average baseline',
+      'Expert in all of machine learning after one project',
+    ],
+    right: 2,
+    why: 'It names the tool, the task, the measure and the baseline, so a reader can judge it. The others are hype or tell the reader nothing.',
   },
 ];

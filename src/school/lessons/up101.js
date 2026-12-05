@@ -1032,7 +1032,7 @@ export const LESSONS = [
         say: "Notice that the 35-foot height limit would have allowed three floors. FAR said no. A height limit is a ceiling, not a promise.",
       },
       {
-        say: "Each of those limits is a ceiling you must stay under. If you are under all of them, and inside the setbacks, the building fits.",
+        say: "Coverage, FAR and height are ceilings you must stay under. Setbacks are floors on distance. Meet all of them and the building fits.",
       },
       {
         say: "Each code defines floor area its own way. Some leave out garages, basements or porches. Open the definitions page before you add anything up.",
@@ -1240,7 +1240,7 @@ export const LESSONS = [
         say: "That 17 per acre feels like townhouses or small apartments, not towers. Numbers like that help you describe a project honestly to neighbors.",
       },
       {
-        say: "Compare it with the first unit’s numbers: 20 people per acre was a whole neighborhood, gross. Four homes on one lot is a net, lot-only figure.",
+        say: "Don’t set it beside the first unit’s 20 people per acre. That was people, gross, over a whole neighborhood. This is homes, net, on one lot.",
       },
       {
         say: "Common mistakes: forgetting to round down homes and up spaces, using the wrong district’s ratio, and counting a basement unit the code does not allow.",
@@ -1604,7 +1604,7 @@ export const LESSONS = [
         say: "Many counters offer a zoning verification letter. It states a parcel’s district and the uses allowed, on a date. Banks and buyers ask for them.",
       },
       {
-        say: "Planners also act under a code of ethics. The one from AICP, the planners’ institute, asks for honesty, fair treatment and clear information.",
+        say: "Planners follow a code of ethics. The AICP’s asks them to serve the public, give clear, accurate information and treat people fairly.",
       },
       {
         say: "That means the same answer for a developer and for a neighbor. Never hint at what a board will do, and never help one caller more than another.",
@@ -1644,7 +1644,7 @@ export const LESSONS = [
             },
             {
               do: "Read question two: a shed",
-              see: "A caller asks for a 10-by-12 shed. The code lets sheds up to 120 sq ft stand 5 feet from the rear line without a permit. The caller’s plan fits. You tell him, cite the section and suggest he check the building rules.",
+              see: "A caller plans a 10-by-12 shed. The code allows sheds up to 120 sq ft at least 5 feet from the rear line, and his plan fits. You cite the section and suggest he check the building rules too.",
             },
             {
               do: "Read question three: a restaurant",
@@ -1826,7 +1826,7 @@ export const LESSONS = [
         say: "Cite every fact. Name the source in the report: a survey, a county record, a site visit, a department. A fact without a source is only a claim.",
       },
       {
-        say: "Say you check the block. Four of six homes already stand closer to the rear line than 25 feet. That supports “no special privilege.”",
+        say: "Say you checked the block. Four of six homes already stand closer to the rear line than 25 feet. That supports “no special privilege.”",
       },
       {
         say: "Now the recommendation. Staff may recommend approval, approval with conditions, or denial. Say which and tie it to the findings.",
@@ -2138,7 +2138,7 @@ export const LESSONS = [
             "Open with “Good evening, my name is … and I live at 410 Birch Street.” Then give your position: support with a change.",
             "State the fact (8 feet from your bedroom windows), then “I ask that the board require, as a condition, that the enclosure move…”. End with thanks.",
           ],
-          solution: "Good evening, members of the board. My name is Dana Lee, and I live at 410 Birch Street, next door to the proposed building.\n\nI support more homes in our neighborhood, and I support this project with one change. The plans place the trash enclosure 8 feet from my bedroom windows. Trucks will empty it early in the morning, and the smell and noise will reach my home every day.\n\nI ask that the board add a condition requiring the trash enclosure to move to the far side of the lot, at least 50 feet from any neighboring home. The developer’s plan has room for that on the east side.\n\nThank you for your time and for reading the staff report so carefully.",
+          solution: "Good evening, members of the board. My name is Dana Lee, and I live at 410 Birch Street, next door to the proposed building.\n\nI support more homes in our neighborhood, and I support this project with one change. The plans place the trash enclosure 8 feet from my bedroom windows. Trucks will empty it early in the morning, and the smell and noise will reach my home every day.\n\nI ask that the board add a condition requiring the trash enclosure to move to the far side of the lot, well away from any neighboring home. Moving it to the opposite side of the lot would solve the problem.\n\nThank you for your time and for reading the staff report so carefully.",
           review: "The professor looks for a clear position, one concrete fact, a specific request framed as a condition, and a respectful tone.",
           after: "That statement can go straight into the record, and a board can act on every sentence.",
         },
@@ -2535,7 +2535,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "One more decision: when to walk. Daylight, a dry day, a quiet hour. Plan 30 to 45 minutes. Take a clipboard, a pen, and your phone for the map.",
+        say: "When to walk: daylight, a dry day, 30 to 45 minutes. Bring a clipboard, and go with a friend or tell someone where you’ll be.",
       },
       {
         say: "End today with a one-paragraph plan. It says where, why, which questions, and which sources. If you can’t write it, the plan isn’t ready yet.",
@@ -2756,7 +2756,7 @@ export const LESSONS = [
             },
             {
               do: "Total the counts",
-              see: "Twelve parcels, 11 homes, 1 vacant lot, 1 corner shop, 14 driveways along the street, 2 street trees. Counts like these become your findings.",
+              see: "Twelve parcels, 10 homes, 1 vacant lot, 1 corner shop, 14 driveways along the street, 2 street trees. Counts like these become your findings.",
             },
           ],
           record: "In your own words: why keep what the record says apart from what you saw?",
@@ -2768,7 +2768,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: "A parcel viewer says a lot is 6,000 sq ft, but your tape estimate from the sidewalk says about 5,200. What do you write?",
+          ask: "A parcel viewer says a lot is 6,000 sq ft, but your pacing-off from the sidewalk says about 5,200. What do you write?",
           replies: [
             "5,200, since you saw it",
             "6,000, with a note that it differs from your estimate",
@@ -3077,7 +3077,7 @@ export const LESSONS = [
             "A résumé line: Studied zoning on 12 parcels; found 9 of 12 …",
             "A portfolio: the two-page PDF and your map",
             "In an interview: the question, the finding, the number",
-            "Ask permission before posting anything about others",
+            "Leave owners’ names out; ask before posting about others",
           ],
         },
       },

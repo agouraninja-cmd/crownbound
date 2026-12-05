@@ -1527,7 +1527,6 @@ export const LESSONS = [
     homework: {
       deed: 'Measure the height of a building with a phone clinometer and write it up',
       how: '1. Pick a building or tall tree you may stand near, such as one on a public sidewalk. 2. Measure a distance from its base with a tape, and use a free clinometer or level app on your phone to read the angle up to the top. 3. Do it from two different distances. 4. Height = distance × tan(angle) + your eye height. Compare the two results. 5. Write a table of your field notes and three sentences for a client: your height, how close the two measurements agree, and why. Keep the page.',
-      link: 'https://www.noaa.gov',
     },
   },
 
@@ -1806,7 +1805,7 @@ export const LESSONS = [
             '44,100 samples per second ÷ 440 cycles per second',
             '≈ 100 samples in every cycle',
             'At 10,000 Hz: 44,100 / 10,000 ≈ 4.4 samples a cycle',
-            'Too few samples and the wave is lost',
+            'Under 2 samples a cycle and the wave is lost',
           ],
         },
       },
@@ -2100,7 +2099,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Next, predict the shape before collecting. Near 40° north, rough numbers are about 9¼ hours on the shortest day and 15 on the longest.',
+        say: 'Next, predict the shape before collecting. Near 40° north, rough numbers are about 9.4 hours on the shortest day and 15 on the longest.',
         board: {
           title: 'Expected numbers (a guess to check)',
           lines: [
@@ -2602,7 +2601,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your one-page report, a résumé line and a 30-second story',
-      how: '1. Make a one-page report with your question, a chart with labeled axes and units, your equation, your three test errors and mean absolute error, and one honest limit. 2. Write one résumé line with a tool and a number. 3. Write a 30-second spoken story and say it out loud once, ideally to a friend. 4. Save the page as a PDF and keep a copy in a folder named for your portfolio. Keep all three.',
+      how: '1. Make a one-page report with your question, a chart with labeled axes and units, your equation, your three test errors and mean absolute error, and one honest limit. 2. Write one résumé line with a tool and a number, using your own town and your own measured errors, never numbers from an example. 3. Write a 30-second spoken story and say it out loud once, ideally to a friend. 4. Save the page as a PDF and keep a copy in a folder named for your portfolio. Keep all three.',
     },
   },
 ];
@@ -2675,10 +2674,10 @@ export const EXAM = [
     why: 'Height is opposite the angle and 80 is adjacent, so use tangent: 80 × tan 25° ≈ 37.3 ft. The 33.8 uses sine and the 171.6 divides by the tangent.',
   },
   {
-    ask: 'In a triangle, a = 10, b = 14 and angle A = 30°. How many different triangles fit?',
+    ask: 'In a triangle, a = 12, b = 18 and angle A = 30°. How many different triangles fit?',
     replies: ['None', 'One', 'Two', 'Three'],
     right: 2,
-    why: 'The law of sines gives sin B = 0.7, so B = 44.4° or 135.6°. Both keep the angles under 180° when added to 30°, so two triangles fit.',
+    why: 'The law of sines gives sin B = 18 × 0.5 / 12 = 0.75, so B = 48.6° or 131.4°. Both keep the angles under 180° when added to 30°, so two triangles fit.',
   },
   {
     ask: 'For y = 5 + 2 cos(πt/6), what is the lowest value and when does it first happen?',
@@ -2705,16 +2704,16 @@ export const EXAM = [
     why: 'The point is left and up, so it is in quadrant II. tan⁻¹(−√3) = −60°, and adding 180° fixes the quadrant to 120°.',
   },
   {
-    ask: 'A plane has an airspeed of 100 knots, heading east, with a 30-knot wind from the north. What is its ground speed?',
-    replies: ['70 knots', '130 knots', '104.4 knots', '100 knots'],
+    ask: 'A plane has an airspeed of 80 knots, heading east, with a 60-knot wind from the north. What is its ground speed?',
+    replies: ['20 knots', '140 knots', '100 knots', '80 knots'],
     right: 2,
-    why: 'The wind is perpendicular to the heading, so ground speed is √(100² + 30²) ≈ 104.4 knots. Sizes at right angles do not simply add or subtract.',
+    why: 'The wind is perpendicular to the heading, so ground speed is √(80² + 60²) = 100 knots. Sizes at right angles do not simply add or subtract.',
   },
   {
-    ask: 'A tone has a frequency of 250 Hz. What is its period?',
-    replies: ['0.04 s', '0.004 s', '0.25 s', '250 s'],
+    ask: 'A tone has a frequency of 200 Hz. What is its period?',
+    replies: ['0.05 s', '0.005 s', '0.2 s', '200 s'],
     right: 1,
-    why: 'Period is 1 divided by frequency: 1/250 = 0.004 s, or 4 ms.',
+    why: 'Period is 1 divided by frequency: 1/200 = 0.005 s, or 5 ms.',
   },
   {
     ask: 'A doorway is 18 inches above the ground. A ramp with a 1:12 slope needs how much horizontal run?',

@@ -935,7 +935,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Size a footing and a strip on paper, then check by multiplying back',
-      how: '1. On one sheet of paper invent a column load between 10,000 and 40,000 lb and pick a soil from the table in lesson one.\n2. Find the footing area, then its square side, and round up to a size a crew could form.\n3. Invent a wall load per foot between 1,500 and 4,000 lb and find the strip width in inches.\n4. Check each: multiply your footing’s area or width back by the soil capacity. The answer must be at least the load.\n5. Look up your own address on the Web Soil Survey and write down the soil name it shows.\n6. Photograph the page.',
+      how: '1. On one sheet of paper invent a column load between 10,000 and 40,000 lb and pick a soil from the table in lesson one.\n2. Find the footing area, then its square side, and round up to a size a crew could form.\n3. Invent a wall load per foot between 1,500 and 4,000 lb and find the strip width in inches.\n4. Check each: multiply your footing’s area or width back by the soil capacity. The answer must be at least the load.\n5. Look up your own address on the Web Soil Survey and write down the soil name it shows. It is general information, not a soil test, so never size a real footing from it.\n6. Photograph the page.',
       link: 'https://websoilsurvey.nrcs.usda.gov',
     },
   },
@@ -2021,7 +2021,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Write each item so a stranger could find it and fix it: “Master bath, north wall, stud 4: notch too deep, sister the stud.” Not “check bathroom.”' },
+      { say: 'Write each item so a stranger can act: “Bath, north wall, stud 4: notch too deep, nail a full board beside it.” Not “check bathroom.”' },
       {
         check: {
           ask: 'Which punch-list item is written so a stranger could act on it?',
@@ -2094,7 +2094,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a punch list of ten real items in a room or building',
-      how: '1. Choose a room you live in or a space you are allowed to be in.\n2. Walk it slowly and find ten small things to fix or finish: a loose cover plate, a sticking door, a crack, a stain.\n3. Write each as a punch-list item with place, problem and proposed fix.\n4. Photograph each item.\n5. Fix at least one that is safe and easy, and photograph the after.\n6. Look up your city’s building department page and note one inspection it lists.',
+      how: '1. Choose a room you live in or a space you are allowed to be in.\n2. Walk it slowly and find ten small things to fix or finish: a loose cover plate, a sticking door, a crack, a stain.\n3. Write each as a punch-list item with place, problem and proposed fix.\n4. Photograph each item.\n5. Fix at least one that is safe and easy (nothing electrical, gas or structural), and photograph the after.\n6. Look up your city’s building department page and note one inspection it lists.',
       link: 'https://codes.iccsafe.org',
     },
   },
@@ -2169,7 +2169,7 @@ export const LESSONS = [
           ask: 'You want a closer look at your garage roof. What is the safe plan?',
           replies: ['Climb up a ladder for a quick look', 'Look from the ground with phone zoom, and write “seen from the ground”', 'Walk on the roof while it is dry', 'Ask a friend to hold the ladder'],
           right: 1,
-          why: 'Roof falls are a leading cause of construction injuries, and a learner has no fall protection or training. Looking from the ground and saying so is honest and safe.',
+          why: 'Falls are the leading cause of death in construction, and a roof is where many happen. A learner has no fall protection or training. Looking from the ground and saying so is honest and safe.',
         },
       },
       {
@@ -2796,7 +2796,7 @@ export const EXAM = [
     ask: 'A takeoff needs 25 studs plus 10% waste. In a spreadsheet, what does =ROUNDUP(25*1.1,0) return?',
     replies: ['28', '27', '25', '30'],
     right: 0,
-    why: '25 × 1.1 is 27.5, and ROUNDUP always goes up to the next whole number, 28. Plain ROUND could give 27, which would be short.',
+    why: '25 × 1.1 is 27.5, and ROUNDUP always goes up to the next whole number, 28. ROUNDDOWN, or chopping off the decimals, would give 27, which is short.',
   },
   {
     ask: 'A lumber delivery slip says 60 studs but you count 54. What should you do before the driver leaves?',

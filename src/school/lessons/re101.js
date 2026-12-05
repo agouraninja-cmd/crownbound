@@ -1455,7 +1455,7 @@ export const LESSONS = [
           after: 'Sixty thousand three hundred. The buyer needs that number days ahead, not at the table.',
         },
       },
-      { say: 'Real settlement statements show every line twice, once on the buyer\'s side and once on the seller\'s. A credit to one is a debit to the other.' },
+      { say: 'Real settlement statements show prorations twice, once on the buyer\'s side and once on the seller\'s. A credit to one is a debit to the other.' },
       {
         say: 'Common mistakes: using the wrong year length, counting the closing day for the wrong party, and flipping who credits whom.',
         board: {
@@ -1768,7 +1768,7 @@ export const LESSONS = [
         },
       },
       { say: 'Disclosure protects the seller too. A seller who tells the truth in writing is far harder to blame later than one who stayed quiet.' },
-      { say: 'Mrs. Ortega\'s 1962 house is covered. That form goes in the file, and the buyer\'s ten-day window starts when the contract is signed.' },
+      { say: 'Mrs. Ortega\'s 1962 house is covered. The form goes in the file, and the buyer gets a ten-day window to test unless both agree otherwise.' },
       { say: 'Here is the hardest moment for an agent. A seller says, "Don\'t mention the roof leak. Let the buyer find it."' },
       { say: 'You cannot take part in hiding a known material fact. You explain the risk to her, and if she insists, you decline to represent that listing.' },
       {
@@ -1790,7 +1790,7 @@ export const LESSONS = [
                 'Neither, until an offer arrives',
               ],
               right: 0,
-              why: 'Both are done before the house is marketed. The lead form is federal law for pre-1978 homes. The state form depends on your state.',
+              why: 'Both belong in the file from the start, ready before any offer comes in. The lead form is federal law for pre-1978 homes. The state form depends on your state.',
             },
             {
               do: 'Log a seller request',
@@ -1952,7 +1952,7 @@ export const LESSONS = [
                 'Tell the buyers to pay it after closing',
               ],
               right: 1,
-              why: 'An open lien can follow the land to the new owner. The seller must prove it is paid, and the title company must record a release before it will insure over it.',
+              why: 'An open lien can follow the land to the new owner. The seller must prove it is paid, and a release must be recorded before the title company will remove the exception.',
             },
           ],
           record: 'In your own words: what is the difference between a requirement and an exception on a commitment?',
@@ -2210,7 +2210,6 @@ export const LESSONS = [
     homework: {
       deed: 'Make a closing-week checklist for a buyer and read a sample CD',
       how: "1. Search for \"sample Closing Disclosure\" on the CFPB website and open the sample form.\n2. Find three numbers: loan amount, interest rate, cash to close.\n3. Write a one-page checklist for a buyer in the last week, using the lesson's board as a start.\n4. Add two lines of your own, such as what to do if the cash to close changes.\n5. Save the checklist. It is practice, not advice for a real buyer.",
-      link: 'https://www.consumerfinance.gov/owning-a-home/',
     },
   },
   // ───────────────────────── 13 ─────────────────────────
@@ -2380,7 +2379,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with the listing. Write down the price, the square feet, the bedrooms and baths, the year built, the lot size and the days on market.' },
-      { say: 'Next, the county record. Look up the address or parcel number. Write the owner of record, assessed value, annual tax and legal description.' },
+      { say: 'Next, the county record. Look up the parcel. Write the assessed value, annual tax and legal description. Leave the owner\'s name out.' },
       { say: 'Now compare the two sources. The numbers often differ a little. County square footage can be older or measured differently.' },
       {
         say: 'Write your facts in a table so each one shows its source. If you cannot name the source, you cannot trust the fact.',
@@ -2537,7 +2536,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Fill sections 1 to 3 of your property file with real numbers',
-      how: "1. Fill in a fact table for your project home from its listing: price, square feet, bedrooms, baths, year built, days on market.\n2. Add the county record facts: parcel number, assessed value, annual tax and the legal description.\n3. Find three comps from public sale records or a listing site's sold section. Write why each qualifies.\n4. Work each comp's price per square foot and the average.\n5. Estimate a range for your home and note what it leaves out. Save the table.",
+      how: "1. Fill in a fact table for your project home from its listing: price, square feet, bedrooms, baths, year built, days on market.\n2. Add the county record facts: parcel number, assessed value, annual tax and the legal description.\n3. Find three comps from public sale records or a listing site's sold section (some states keep sale prices off public record). Write why each qualifies.\n4. Work each comp's price per square foot and the average.\n5. Estimate a range for your home and note what it leaves out. Save the table.",
     },
   },
 
@@ -2595,7 +2594,7 @@ export const LESSONS = [
                 'Leave the year out',
               ],
               right: 1,
-              why: 'Two public sources disagree. Show both and flag it. The year matters because homes built before 1978 need the lead paint disclosure.',
+              why: 'Two public sources disagree. Show both and flag it. The year matters, for example because homes built before 1978 need the lead paint disclosure.',
             },
             {
               do: 'Check a comp',
@@ -2606,7 +2605,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the arithmetic',
-              see: 'The draft says $430,000 ÷ 1,700 = $263. The real answer is about $253. The writer divided by the wrong number, 1,630. A second way, 253 × 1,700 = $430,100, would have caught it.',
+              see: 'The draft says $430,000 ÷ 1,700 = $264. The real answer is about $253. The writer divided by the wrong number, 1,630. A second way, 253 × 1,700 = $430,100, would have caught it.',
             },
             {
               do: 'Read the tone',
@@ -2631,7 +2630,7 @@ export const LESSONS = [
         board: {
           title: 'Costs and timeline',
           lines: [
-            'Down payment: 3% to 20% of price, depending on the loan',
+            'Down payment: often 3% to 20% of price, by loan type',
             'Closing costs: often 2% to 5% of price (an estimate)',
             'Monthly: loan, taxes, insurance, and any HOA fee',
             'Timeline: about 30 to 45 days from offer to closing',
@@ -2792,7 +2791,7 @@ export const LESSONS = [
         },
       },
       { say: 'The file is also a piece for a portfolio: a folder of work you can show an employer, a teacher or a broker when they ask what you can do.' },
-      { say: 'Show it. Ask a person you trust, or a teacher, to read it and tell you what is unclear. Note their questions and fix them.' },
+      { say: 'Show it. Ask a person you trust, or a teacher, to read it and tell you what is unclear. Leave out the owner\'s name, and fix what they ask.' },
       {
         say: 'On a résumé, say exactly what you did, with numbers, and nothing you did not do.',
         board: {
@@ -2964,10 +2963,10 @@ export const EXAM = [
     why: '$5,475 ÷ 365 = $15 a day. 120 days × $15 = $1,800. The bill is unpaid and the buyer will pay it all, so the seller credits the buyer.',
   },
   {
-    ask: 'A home sells for $380,000 with a 5% commission, split evenly between brokerages. The agent keeps 65% of her brokerage\'s share. What does she earn?',
-    replies: ['$9,500', '$12,350', '$19,000', '$6,175'],
+    ask: 'A home sells for $460,000 with a 4% commission, split evenly between brokerages. The agent keeps 70% of her brokerage\'s share. What does she earn?',
+    replies: ['$9,200', '$12,880', '$18,400', '$6,440'],
     right: 3,
-    why: '5% of $380,000 is $19,000. Half is $9,500 for her brokerage. 65% of $9,500 is $6,175.',
+    why: '4% of $460,000 is $18,400. Half is $9,200 for her brokerage. 70% of $9,200 is $6,440.',
   },
   {
     ask: 'A buyer asks his agent, "Is this a good area for families like mine?" What is the careful answer?',

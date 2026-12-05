@@ -701,7 +701,7 @@ export const LESSONS = [
       { say: 'Partial fractions would also work here, but it takes three times as long. When the top is the derivative of the bottom, always try substitution first.' },
       { say: "Compare ∫ (ln x)/x dx. Here 1/x is the derivative of ln x, so substitution wins. The pieces look like a parts problem, but the tool is different." },
       {
-        say: 'Second case. A product of unlike things, a power of x times an exponential. Nothing inside is the derivative of anything else. That means parts.',
+        say: 'Second case. A product of unlike things, a power of x times a logarithm. Nothing inside is the derivative of anything else. That means parts.',
         board: {
           title: 'Case 2: unlike pieces multiplied',
           lines: [
@@ -995,7 +995,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sanity check. The region is 3 wide and at most 4 tall, so it fits in a box of area 12. An area of 4.5 is believable. An area of 40 would be a flag.' },
-      { say: 'Step five is the one people skip. A solid fits inside the box around its region. If your volume is bigger than the box, you slipped.' },
+      { say: 'Step five is the one people skip. A solid fits inside the cylinder around it. If your volume is bigger than that cylinder, you slipped.' },
       { say: "Test points beat guessing. One substitution, like x = 0, tells you which curve is on top, and you can do it in your head." },
       {
         say: 'A trap: curves that cross. Between y = x and y = x³ from −1 to 1 they cross at 0, so top and bottom swap there. Split the integral, or use symmetry.',
@@ -1138,7 +1138,7 @@ export const LESSONS = [
           lines: [
             '1. Do the terms go to 0? If not, it diverges',
             '2. Geometric? Check |r| < 1',
-            '3. Factorials or powers of n? Ratio test',
+            '3. Factorials or nth powers (3ⁿ)? Ratio test',
             '4. Looks like 1/nᵖ? Compare with a p-series',
             '5. Signs alternate? Alternating series test',
           ],
@@ -1396,14 +1396,14 @@ export const LESSONS = [
         },
       },
       {
-        say: "One more professional point: safety. A pump near water is an electrical hazard, so a licensed electrician wires it, on a grounded outlet.",
+        say: "One more professional point: safety. A pump near water is an electrical hazard, so a licensed electrician wires it, on a GFCI-protected outlet.",
         board: {
           title: 'Your email, in four parts',
           lines: [
             '1. The answer: about 138 kJ, ideal work',
             '2. The assumptions: full tank, lift to the top, no friction',
             '3. The recommendation: about 500 W motor, with margin',
-            '4. The caution: licensed electrician, grounded outlet',
+            '4. The caution: licensed electrician, GFCI outlet',
           ],
         },
       },
@@ -1423,7 +1423,7 @@ export const LESSONS = [
             'Open with the answer: about 138,000 joules of work to empty the tank.',
             'Then one sentence on why the real pump needs more: efficiency and friction. Close with the electrician.',
           ],
-          solution: 'Hi Dana, emptying your tank takes about 138,000 joules of work if the water is lifted to the rim. Real pumps lose energy to friction and efficiency, so I suggest a motor rated near 500 watts for a margin. That empties the tank in under ten minutes. Please have a licensed electrician do the wiring and use a grounded outlet near the water.',
+          solution: 'Hi Dana, emptying your tank takes about 138,000 joules of work if the water is lifted to the rim. Real pumps lose energy to friction and efficiency, so I suggest a motor rated near 500 watts for a margin. That empties the tank in under ten minutes. Please have a licensed electrician do the wiring and use a GFCI-protected outlet near the water.',
           after: 'That email has the answer, the assumption and the caution. An employer would recognize it.',
         },
       },
@@ -1449,8 +1449,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the work to lift the water in a pot, and write a four-line email',
-      how: '1. Pick a pot or bucket with straight sides. Measure its inside radius and the water depth in meters. 2. Work out the work to lift all the water to the rim with W = ρ g π r² (depth²/2), where ρ = 1000 and g = 9.8. 3. Do it again with a six-layer table in a spreadsheet and compare. 4. Write a four-line email to a friend giving the answer, your assumptions and the units. Save the sheet.',
-      link: 'https://www.khanacademy.org/science/physics/work-and-energy',
+      how: '1. Pick a small pot or bucket with straight sides and fill it with water right to the rim. Measure its inside radius and the water depth in meters. 2. Work out the work to lift all the water to the rim, which is a few joules, with W = ρ g π r² (depth²/2), where ρ = 1000 and g = 9.8. 3. Do it again with a six-layer table in a spreadsheet and compare. 4. Write a four-line email to a friend giving the answer, your assumptions and the units. Save the sheet.',
     },
   },
 
@@ -1612,7 +1611,7 @@ export const LESSONS = [
     homework: {
       deed: 'Estimate an irregular shape’s area with the trapezoid rule in a spreadsheet',
       how: '1. Draw an irregular shape like a leaf or a puddle outline on paper, or use a floor mat. 2. With a ruler, measure its width every 2 cm (or every 6 inches) along its length. 3. In Google Sheets or Excel, put the positions in one column and the widths in the next, add =(B2+B3)/2*(A3-A2) down the strips, and SUM them. 4. Redo it with every other measurement and see how much the answer moves. Save the sheet.',
-      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/a/riemann-sums-review',
+      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new',
     },
   },
 
@@ -1683,7 +1682,7 @@ export const LESSONS = [
           intro: 'Go to the chalk wall, where Chidi has graphed sine and drawn the line y = x and a cubic over it.',
           steps: [
             { do: 'Look at the line y = x against sine near zero', see: 'The two curves lie on top of each other close to the origin. By x = 1 the line is visibly higher than the sine curve.' },
-            { do: 'Add the cubic, x − x³/6', see: 'The cubic hugs sine much farther out, far past x = 1 before a gap shows. One more term buys a lot of range.' },
+            { do: 'Add the cubic, x − x³/6', see: 'The cubic hugs sine much farther out, still within about 0.01 at x = 1. One more term buys a lot of range.' },
             { do: 'Read off the gap at x = 0.5', ask: 'sin 0.5 is about 0.4794. What is the error of the line y = x there?', replies: ['About 0.0206', 'About 0.5', 'About 0.0002'], right: 0, why: 'The line gives 0.5 and sine is 0.4794, so the error is 0.0206. The bound θ³/6 = 0.125/6 ≈ 0.0208 agrees.' },
           ],
           record: 'In your own words: what does adding one more term of a Taylor series buy you?',
@@ -1776,7 +1775,6 @@ export const LESSONS = [
     homework: {
       deed: 'Time a homemade pendulum and compare it with the formula',
       how: '1. Tie a washer or small weight to a string about 1 m long. Measure from the pivot to the weight in meters, L. 2. Hold the pivot steady and let it swing about 10° to each side. Time 20 swings with a phone stopwatch and divide by 20. 3. Compare with T = 2π√(L/9.8). 4. Write two sentences on the difference and on why a swing under about 14° is the safe range. Keep your numbers. Do this in a clear space.',
-      link: 'https://www.khanacademy.org/science/physics/work-and-energy/simple-harmonic-motion-with-calculus/a/simple-harmonic-motion-of-a-pendulum',
     },
   },
 
@@ -1823,7 +1821,7 @@ export const LESSONS = [
           ask: 'Which improper integral converges?',
           replies: ['∫ from 1 to ∞ of 1/√x dx', '∫ from 1 to ∞ of 1/x dx', '∫ from 1 to ∞ of 1/x³ dx', '∫ from 1 to ∞ of x dx'],
           right: 2,
-          why: 'Like p-series, 1/xᵖ converges to infinity only when p > 1. Here p = 3, and the value is 1/2. The first has p = 1/2, the second p = 1, and the last grows.',
+          why: 'The integral of 1/xᵖ from 1 to infinity converges only when p > 1. Here p = 3, and the value is 1/2. The first has p = 1/2, the second p = 1, and the last grows.',
         },
       },
       {
@@ -1937,8 +1935,8 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a survival table for a product and write a three-line note',
-      how: '1. Pick a product with a stated life, such as a bulb or battery that lists hours. Treat that number as the mean m, and say that this is a simplification. 2. In Google Sheets or Excel, make a column of hours (0, 100, 200 up to 3m) and a second column =EXP(-A2/m). 3. Find the time when 10% have failed with =-m*LN(0.9). 4. Write a three-line note giving the number, the model and one doubt. Save the sheet.',
-      link: 'https://www.khanacademy.org/math/ap-calculus-bc/bc-integration-new/bc-6-10/v/improper-integral-with-infinite-bounds',
+      how: '1. Pick a product with a stated life, such as a bulb or battery that lists hours. Treat that number as the mean m, and say that this is a simplification (a rated life is often a median, not a mean). 2. In Google Sheets or Excel, make a column of hours (0, 100, 200 up to 3m) and a second column =EXP(-A2/m). 3. Find the time when 10% have failed with =-m*LN(0.9). 4. Write a three-line note giving the number, the model and one doubt. Save the sheet.',
+      link: 'https://www.khanacademy.org/math/ap-calculus-bc/bc-integration-new',
     },
   },
   // ───────────────────────── 13 ─────────────────────────
@@ -1970,7 +1968,7 @@ export const LESSONS = [
         board: {
           title: 'Choosing your object',
           lines: [
-            'Round in cross-section, plastic or metal, not glass',
+            'Round, thin-walled plastic (a water bottle), not glass',
             'Holds water and is open at the top',
             'Curves: a bottle, a vase, a pot or a bowl, not a plain can',
             'A can is a good test run: the answer is πr²h',
@@ -2044,6 +2042,7 @@ export const LESSONS = [
             'V depends on r², so a 1% error in r is about 2% in V',
             '1 mm too small on r = 4 cm:  2 × 0.1/4 = 5% in V',
             'String sag, a slack wrap, or a tilted ruler all matter',
+            'String reads the outside, water fills the inside: thin walls',
             'Goal: within 5% of the poured water',
           ],
         },
@@ -2126,8 +2125,8 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Choose your object and write your measurement plan and table',
-      how: '1. Choose a round, plastic or metal, open object that you can pour water into. 2. Measure its inside height in cm. Pick an even number of slices, 8 is good, and work out the gap h = H/n. 3. In a spreadsheet or on paper, make a table with columns height y, circumference C, radius r, and area πr², with a row for each mark. 4. Guess the volume, and write down how you got it. Save the plan.',
-      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-applications-of-integration-new/ab-8-7/a/disc-method',
+      how: '1. Choose a round, thin-walled plastic object (a water bottle or a plastic jug) that is open at the top and that you can pour water into. 2. Measure its height in cm. Pick an even number of slices, 8 is good, and work out the gap h = H/n. 3. In a spreadsheet or on paper, make a table with columns height y, circumference C, radius r, and area πr², with a row for each mark. 4. Guess the volume, and write down how you got it. Save the plan.',
+      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-applications-of-integration-new',
     },
   },
 
@@ -2171,14 +2170,14 @@ export const LESSONS = [
       { say: 'Measure each height twice and write both. If the two differ by more than a millimeter, measure again. That is a habit of every careful technician.' },
       { say: "Write the numbers on paper first, then type them. A typing slip in a sheet is hard to see later, and a paper record lets you check it." },
       {
-        say: 'Now the sheet. Put heights in column A and radii in column B. In column C compute the area of each disk. Then add a column for each strip.',
+        say: 'Now the sheet. Heights go in column A and circumferences in B. Column C is the radius, D the area of each disk, E the volume of each strip.',
         board: {
           title: 'Sam’s sheet: the formulas',
           lines: [
-            'B2:  =C2/(2*PI())      radius from circumference',
-            'C2:  =PI()*B2^2        area of the disk, cm²',
-            'D3:  =(C2+C3)/2*(A3-A2)   volume of one strip, cm³',
-            'D11: =SUM(D3:D10)      total volume in cm³ (= mL)',
+            'C2:  =B2/(2*PI())      radius from circumference',
+            'D2:  =PI()*C2^2        area of the disk, cm²',
+            'E3:  =(D2+D3)/2*(A3-A2)   volume of one strip, cm³',
+            'E11: =SUM(E3:E10)      total volume in cm³ (= mL)',
           ],
         },
       },
@@ -2186,7 +2185,7 @@ export const LESSONS = [
       { say: "Glance down your own area column before the cone test. The biggest area should sit where the object is widest. If it does not, a number was mistyped." },
       {
         check: {
-          ask: 'In the sheet, what does =(C2+C3)/2*(A3-A2) compute?',
+          ask: 'In the sheet, what does =(D2+D3)/2*(A3-A2) compute?',
           replies: ['The area of one disk', 'The volume of one strip between two marks', 'The total volume', 'The radius'],
           right: 1,
           why: 'It averages the two end areas and multiplies by the gap in height. That is the trapezoid rule on one strip, a thin slab with volume in cm³. SUM then adds the strips.',
@@ -2279,7 +2278,6 @@ export const LESSONS = [
     homework: {
       deed: 'Measure your object, build the sheet, and test it on a cone',
       how: '1. At every mark from your plan, wrap string round the object, mark where it closes, and measure it on a ruler. Do each twice. 2. In Google Sheets or Excel, enter the heights and circumferences, then add the radius, area, strip and total formulas from the lesson. 3. Test the same sheet on a cone of radius 4 and height 12 and see how close it gets to 201.1. 4. Write down your volume in mL. Save the sheet and a photo of your object.',
-      link: 'https://support.google.com/docs/answer/3093377',
     },
   },
 
@@ -2306,7 +2304,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'How to pour. Fill the object to the brim over a sink with a measuring cup, then pour that water back into the cup and read the level at eye height.' },
+      { say: 'How to pour. Fill the object to the brim over a sink, then pour that water into a measuring cup and read the level at eye height.' },
       { say: "Wipe the rim first and pour slowly. A spill during the pour is the most common way to lose twenty milliliters in one go." },
       { say: "Read the bottom of the curved surface. Water clings to the walls, so a few milliliters are always lost. That is a real error source." },
       {
@@ -2375,6 +2373,7 @@ export const LESSONS = [
             'String slack or sag: radius too big or small',
             'Rounding radii to 0.1 cm: 2 × 0.05/4 = 2.5% worst case',
             'Water clinging and the meniscus: a few mL',
+            'Wall thickness: string reads the outside, water the inside',
             'Rule error: a few mL, and Simpson reduces it',
           ],
         },
@@ -2432,7 +2431,7 @@ export const LESSONS = [
     homework: {
       deed: 'Pour out your object, find the percent error, and improve the estimate',
       how: '1. Fill your object to the brim over a sink, pour it into a measuring cup and read the volume at eye level. 2. In your sheet, compute the percent error against your estimate. 3. Compute a coarse estimate with every other mark, and then the Simpson combination (4 × fine − coarse)/3. Compute its percent error too. 4. List three sources of error, rank them, and write what you would change. Save the sheet.',
-      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new/ab-6-2/a/riemann-sums-review',
+      link: 'https://www.khanacademy.org/math/ap-calculus-ab/ab-integration-new',
     },
   },
 
@@ -2468,7 +2467,7 @@ export const LESSONS = [
             'Question: how much does this vase hold?',
             'Method: radius at 9 heights, disks, trapezoid and Simpson',
             'Result: 785 mL, from sheet; poured: 790 mL, 0.6% off',
-            'Limits: string precision ±1 mm; thin-walled plastic only',
+            'Limits: string ±1 mm, so a few percent; thin plastic only',
           ],
         },
       },
@@ -2477,7 +2476,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which sentence belongs under “Limits” in the report?',
-          replies: ['The method is very accurate', 'Radii were measured to about 1 mm with string, so the result is good to about 1 to 2%', 'My answer is exactly 785.0 mL', 'Calculus always gives the right answer'],
+          replies: ['The method is very accurate', 'Radii were measured to about 1 mm with string, so it is good to within a few percent', 'My answer is exactly 785.0 mL', 'Calculus always gives the right answer'],
           right: 1,
           why: 'Limits say how far to trust the number and why. Claiming exactness, or accuracy with no reason, is what a reader will not believe. A stated, specific error range earns trust.',
         },
@@ -2589,7 +2588,6 @@ export const LESSONS = [
     homework: {
       deed: 'Write your one-page report and your résumé bullet, and show them to someone',
       how: '1. Write a one-page report with five parts: question, method, result, check and limits. Put your table or a photo of the object on it. 2. Write one résumé bullet that is completely true, with a number. 3. Save the sheet and the report together in one folder. 4. Show the report to one person, a friend, a teacher or a relative, and ask what was unclear. Fix one thing they name.',
-      link: 'https://www.khanacademy.org/college-careers-more/career-content/resume-help',
     },
   },
 ];

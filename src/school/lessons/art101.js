@@ -909,7 +909,7 @@ export const LESSONS = [
       { say: 'Angles first. Beginners draw an edge steeper or flatter than it really is. Compare it to something you know is true: a vertical or a horizontal.' },
       { say: 'Hold your pencil straight up and down at arm’s length, or lay it flat across. Now ask: how far does this edge lean away from that line?' },
       {
-        say: 'Think of a clock face. A chair back that leans a little is not one o’clock; it is more like five minutes of lean off vertical. Small angles matter.',
+        say: 'Think of a clock face. A small lean is not one o’clock, which is 30 degrees; it is nearer two minutes past twelve.',
         board: {
           title: 'Measuring an angle by eye',
           lines: [
@@ -1281,7 +1281,7 @@ export const LESSONS = [
             },
             {
               do: 'Trace the glass’s round base as an ellipse',
-              see: 'Your eye level is a little above the glass, so the ellipse is a gentle, rounded oval, wider at the top rim than at the base.',
+              see: 'Your eye level is a little above the glass, so both are gentle ovals. The rim ellipse is the larger, and the base ellipse is a little rounder.',
             },
             {
               do: 'Compare your tracing with your own earlier sketch',
@@ -1310,7 +1310,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Is the drawing too small?',
-          prompt: 'In your photo, a door is 5.0 inches tall. In your drawing, the same door is 4.0 inches tall. By what percent of the photo’s height is the drawing too short?',
+          prompt: 'You print your photo to fill the same size of page as your drawing. In the photo, a door is 5.0 inches tall. In your drawing, the same door is 4.0 inches tall. By what percent of the photo’s height is the drawing too short?',
           answer: 20,
           unit: 'percent',
           hints: [
@@ -1425,7 +1425,7 @@ export const LESSONS = [
             },
             {
               do: 'Measure the window’s width and height from the floor',
-              see: 'The window is 36 inches wide and its sill sits 30 inches off the floor. You write both next to it. A desk under it would have to be lower than the sill.',
+              see: 'The window is 36 inches wide and its sill sits 30 inches off the floor. You write both next to it. A desk under it could be no taller than the sill.',
             },
             {
               do: 'Photograph the wall where the desk may go',
@@ -1437,13 +1437,13 @@ export const LESSONS = [
         },
       },
       { say: 'Next, turn the sketch into a plan. A plan is a drawing from above, scaled so that a small length on paper stands for a real length.' },
-      { say: 'The standard U.S. scale for a room plan is a quarter inch on paper for one foot in the room. People write it as one-quarter inch equals one foot.' },
+      { say: 'A common U.S. scale for a room plan is a quarter inch on paper for one foot in the room. People write it as one-quarter inch equals one foot.' },
       {
         say: 'Graph paper makes this easy. If each square is a quarter inch, each square is one foot, and you just count squares.',
         board: {
           title: 'Drawing the plan to scale',
           lines: [
-            'Standard scale: 1/4 inch on paper = 1 foot',
+            'Common scale: 1/4 inch on paper = 1 foot',
             'Graph paper at 1/4 inch: one square is one foot',
             'Draw walls, then doors, windows and furniture',
             'Write the scale and the date on the sheet',
@@ -1736,7 +1736,7 @@ export const LESSONS = [
               ask: 'Under the lens the veins branch in a net, not in parallel lines. What do you draw?',
               replies: [
                 'A net of branching veins, as you see it',
-                'Parallel lines, as most leaves have',
+                'Parallel lines, like a blade of grass',
                 'No veins, to keep it simple',
               ],
               right: 0,
@@ -1895,7 +1895,7 @@ export const LESSONS = [
           why: 'A written limit makes a fair conversation possible. Without it, you either work for free or argue about what was promised.',
         },
       },
-      { say: 'Next, rights. In the U.S., the person who draws something owns the copyright from the moment it exists. Nobody needs to register it.' },
+      { say: 'Next, rights. In the U.S., the maker owns the copyright from the moment a drawing exists. Work done as an employee usually belongs to the employer.' },
       { say: 'That means a client who pays you does not automatically own the drawing. What they get is what you agree: a license to use it, or a full transfer.' },
       {
         say: 'Say it plainly in the quote: “She may use the drawing on her website and flyers. I keep the copyright and may show it in my portfolio.”',
@@ -2056,7 +2056,7 @@ export const LESSONS = [
         },
       },
       { say: 'If your corner is not at hand every day, no problem. You only need it at your four sittings, so pick a spot you will not tidy away.' },
-      { say: 'Tell one person your plan. Saying it aloud to a friend or parent makes it far more likely that you will do it.' },
+      { say: 'Tell one person your plan. Saying it aloud to a friend or parent can make it more likely that you will do it.' },
       { say: 'Then a finish line. Decide now what done looks like: the drawing, a scan, a caption, and the thumbnails and block-in that led to it.' },
       {
         say: 'And a schedule. Four sittings of about 35 minutes each is plenty. Put them in your calendar, with the day and the hour, so they happen.',
@@ -2303,7 +2303,7 @@ export const LESSONS = [
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
       { say: 'Do not rush to detail. Details are the reward for getting the big shapes and values right, and they take the least time.' },
-      { say: 'Your homework is the real thing: sittings one and two of your project. Take your time, and keep the log.' },
+      { say: 'Your homework is the real thing: sitting two of your project. Take your time, and keep the log.' },
     ],
     recap: [
       'Set up the same way each time: same seat, same lamp, same hour if possible.',
@@ -2319,8 +2319,8 @@ export const LESSONS = [
       { term: 'drift', means: 'a slow change in a drawing caused by changing light or position' },
     ],
     homework: {
-      deed: 'Do sittings 1 and 2: block in your corner, check it, and lay in the values',
-      how: '1. Set up at your corner at the planned hour, with one lamp or steady window light. 2. Draw a light 9 by 12 inch border on good paper and keep your thumbnail beside you. 3. Block in for about 10 minutes, then run the five-minute check and correct what is off. 4. In stages, lay a pale tone over all the shadows, then mid-tones, then your darkest darks, with a clean highlight. 5. Write a three-line log. Photograph the drawing after each sitting.',
+      deed: 'Do sitting 2: block in your corner, check it, and begin the values',
+      how: '1. Set up at your corner at the planned hour, with one lamp or steady window light. 2. Draw a light 9 by 12 inch border on good paper and keep your thumbnail beside you. 3. Block in for about 10 minutes, then run the five-minute check and correct what is off. 4. Begin the stages: a pale tone over all the shadows, then mid-tones as far as the time allows, keeping a clean highlight. The darkest darks can wait for your next sittings. 5. Write a three-line log. Photograph the drawing after each sitting.',
     },
   },
 
@@ -2500,7 +2500,7 @@ export const LESSONS = [
             'Clean edges and smudges; lift highlights',
             'Add the darkest darks last, if needed',
             'Sign and date, small, in a corner',
-            'Spray fixative only outdoors, per the can',
+            'Fixative: open air or good ventilation, per the can',
           ],
         },
       },
@@ -2591,7 +2591,7 @@ export const LESSONS = [
     ],
     recap: [
       'A drawing is finished when it meets the goal you wrote. Stop there, clean it up, sign and date it.',
-      'Scan or photograph it flat at 300 dpi, and show thumbnail, block-in and finished piece on one sheet.',
+      'Scan it at 300 dpi (or photograph it flat in daylight), and show thumbnail, block-in and finished piece on one sheet.',
       'A good caption gives the title, the materials, the size and one honest line on what you practiced.',
       'On a résumé or in an interview, state the goal, what you did and what you learned, without claiming more.',
     ],
@@ -2599,7 +2599,7 @@ export const LESSONS = [
       { term: 'process sheet', means: 'one page showing the stages of a work from plan to finish' },
       { term: 'caption', means: 'a short label giving a work’s title, materials, size and purpose' },
       { term: 'portfolio', means: 'a collection of your best work, shown to teachers, clients or employers' },
-      { term: 'fixative', means: 'a spray that keeps pencil or charcoal from smudging, used only outdoors' },
+      { term: 'fixative', means: 'a spray that keeps pencil or charcoal from smudging; use it in open air, as its can says' },
       { term: 'study', means: 'a drawing made to practice a skill, not to be a final artwork' },
     ],
     homework: {

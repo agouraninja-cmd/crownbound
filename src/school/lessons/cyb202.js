@@ -906,6 +906,2191 @@ export const LESSONS = [
       how: 'On Windows open Event Viewer, then Windows Logs, Security, and look for Event ID 4625 (failed sign-ins) and 4624 (successful ones). On a Mac or Linux open Console or run the last command. Note the times and any sign-in you do not recognize. Then write a four-line triage note for one entry: what it is, what else it touched, whether to act, and your time.',
     },
   },
+  // ───────────────────────────────────────────────────────────── Lesson 5
+  {
+    id: 'cyb202-5',
+    title: 'Following a Conversation in a Capture',
+    minutes: 13,
+    goals: [
+      'Follow one TCP stream and read what the two machines said',
+      'Use flag and conversation views to spot a port scan',
+      'Check a capture for a story you can back with packet numbers',
+    ],
+    steps: [
+      {
+        say: 'Welcome to Unit 2. In Unit 1 you learned to find packets. Now you practice reading them until a capture tells you a story you can prove.',
+        board: {
+          title: 'CYB 202 · Lesson 5: Following a conversation',
+          lines: [
+            'Follow a stream: read one conversation whole',
+            'Flags: SYN, ACK and RST tell you who is knocking',
+            'Conversations: who talked most, to whom',
+            'Back every claim with packet numbers',
+          ],
+        },
+      },
+      { say: 'A packet list is like a stack of torn pages. Wireshark can tape one conversation back together for you. That is Follow TCP Stream.' },
+      { say: 'Right-click a packet, choose Follow, then TCP Stream. A window shows both sides in order, the client in one color and the server in another.' },
+      { say: 'Say the stream is plain HTTP. You read the request, the reply and any form data like a printed page. Say it is TLS. You see scrambled bytes.' },
+      {
+        say: 'Flags are the next skill. Every TCP packet carries small switches. Learn four of them and half of every capture starts to make sense.',
+        board: {
+          title: 'TCP flags you will read all career',
+          lines: [
+            'SYN   "I want to open a connection"',
+            'ACK   "I got your data"',
+            'FIN   "I am done, closing politely"',
+            'RST   "No. Reset. Nothing is listening here"',
+          ],
+        },
+      },
+      { say: 'Here is the case. A machine asks to connect and gets an RST back. That is a closed door. A SYN/ACK back means the door is open and someone answers.' },
+      {
+        say: 'A port scan is someone trying many doors fast. In a capture it has a clear look. The filter on the board finds every first knock, the bare SYN.',
+        board: {
+          title: 'Finding the knocks',
+          lines: [
+            'tcp.flags.syn == 1 && tcp.flags.ack == 0      bare SYNs',
+            'tcp.flags.reset == 1                          resets',
+            'Statistics > Conversations                    who talks to whom',
+            'Sort by Packets: the loudest pair rises to the top',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'One host sends 400 bare SYNs in ten seconds, each to a different port on one server. Most come back RST. What is this most likely?',
+          replies: ['A port scan looking for open doors', 'A busy web page loading', 'A file download', 'A normal TLS handshake'],
+          right: 0,
+          why: 'Many bare SYNs to many different ports, mostly refused, is the fingerprint of a scan. A real web page would use a few connections to one port.',
+        },
+      },
+      { say: 'Scans are not always an attack. Your own security team scans on purpose, with permission. So you ask: do I know this source? Is it on the schedule?' },
+      {
+        solve: {
+          title: 'Count the knocks per second',
+          prompt: 'In a capture, host 192.168.1.77 sent 600 bare SYN packets to 192.168.1.5 between 14:00:00 and 14:00:12, a span of 12 seconds. How many SYNs per second is that?',
+          answer: 50,
+          unit: 'SYNs per second',
+          hints: [
+            'Divide the packet count by the number of seconds.',
+            '600 divided by 12.',
+          ],
+          solution: '600 SYNs ÷ 12 seconds = 50 SYNs per second. A person browsing makes a handful of connections a second at most, so 50 a second to one machine stands out.',
+          after: 'A rate turns a feeling into a fact. Always write the number down.',
+        },
+      },
+      { say: 'The Conversations window helps when the capture is huge. It lists each pair of addresses with packets and bytes. The top rows are the loud ones.' },
+      { say: 'Loud is not the same as bad. A backup job is loud. A video call is loud. Ask the same question every time: is this expected for this machine?' },
+      {
+        lab: {
+          title: 'Follow a stream, then read a scan',
+          at: 2,
+          intro: 'Zeke has two captures on the watch wall. One is a login, one is a puzzle. Read them with the tools we just met.',
+          steps: [
+            {
+              do: 'Follow the TCP stream of packet 31',
+              see: 'A page of text opens. The client side shows POST /login. The server side shows a reply and a session cookie. Every line is readable because it is plain HTTP.',
+            },
+            {
+              do: 'Check the stream length',
+              ask: 'The stream window says 3 packets out and 5 packets back, 2,400 bytes total. What does that tell you?',
+              replies: ['It was a tiny exchange, a login and a reply', 'It is a huge file transfer', 'It is an attack'],
+              right: 0,
+              why: 'Eight packets and 2,400 bytes is small. Size and count tell you the kind of conversation before you read a word.',
+            },
+            {
+              do: 'Apply the bare SYN filter to the second capture',
+              see: 'The list shows 60 lines. All come from 192.168.1.77, to 192.168.1.5, and every destination port is different: 21, 22, 23, 25, 53, 80 and on.',
+            },
+            {
+              do: 'Count the resets',
+              ask: 'Of the 60 SYNs, 57 get an RST and 3 get a SYN/ACK (ports 22, 80 and 443). What does that tell you?',
+              replies: ['The scanner found three open services on that machine', 'The machine is broken', 'The scan failed completely'],
+              right: 0,
+              why: 'Resets mean closed. A SYN/ACK means open. The three answers are the services the machine really offers, which is exactly what the scanner wanted to learn.',
+            },
+          ],
+          record: 'In your own words: which two numbers would you put in a report about this scan?',
+          after: 'Source, count, rate, open ports. That is the core of an analyst’s note.',
+        },
+      },
+      {
+        say: 'Now you write the detector. Real tools do this in code. Count the distinct ports each source tried, and flag the ones past a limit.',
+        board: {
+          title: 'A scan detector, in words',
+          lines: [
+            'For each bare SYN, note the source and the port',
+            'Keep a set of distinct ports per source',
+            'If a source passes the limit, call it a scanner',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Spot the scanner',
+          kind: 'js',
+          prompt: 'Write `scanners(packets, limit)`. Each packet is `{ src, port }`, one bare SYN. Return an array of the sources that tried MORE than `limit` different ports, in the order they first passed it. A source that hits the same port again and again is not scanning, so count each port once.',
+          starter: [
+            "const packets = [",
+            "  { src: '192.168.1.77', port: 21 },",
+            "  { src: '192.168.1.20', port: 443 },",
+            "  { src: '192.168.1.77', port: 22 },",
+            "  { src: '192.168.1.20', port: 443 },",
+            "  { src: '192.168.1.77', port: 23 },",
+            "  { src: '192.168.1.77', port: 80 },",
+            "];",
+            "",
+            "function scanners(packets, limit) {",
+            "  // keep the distinct ports of each source; flag a source past the limit",
+            "  return [];",
+            "}",
+            "",
+            "console.log(scanners(packets, 3));",
+          ].join('\n'),
+          tests: [
+            { name: 'flags the source that tried four ports', run: 'scanners(packets, 3)', expect: ['192.168.1.77'] },
+            { name: 'a lower limit still flags only the scanner', run: 'scanners(packets, 1)', expect: ['192.168.1.77'] },
+            { name: 'repeat visits to one port are not a scan', run: "scanners([{ src: 'a', port: 80 }, { src: 'a', port: 80 }, { src: 'a', port: 80 }], 1)", expect: [] },
+            { name: 'a source is listed once', run: "scanners([{ src: 'a', port: 1 }, { src: 'a', port: 2 }, { src: 'a', port: 3 }, { src: 'a', port: 4 }], 2)", expect: ['a'] },
+            { name: 'two scanners come in the order they passed the limit', run: "scanners([{ src: 'b', port: 1 }, { src: 'a', port: 1 }, { src: 'a', port: 2 }, { src: 'b', port: 2 }], 1)", expect: ['a', 'b'] },
+            { name: 'no packets, no scanners', run: 'scanners([], 3)', expect: [] },
+          ],
+          hints: [
+            'Use an object that maps each source to a Set of ports: `seen[p.src] = seen[p.src] || new Set()`.',
+            'Add the port with `.add(p.port)`. A Set keeps each value once. Its size is `.size`.',
+            'After adding, if `seen[p.src].size > limit` and the source is not in `found` yet, push it.',
+          ],
+          solution: [
+            "const packets = [",
+            "  { src: '192.168.1.77', port: 21 },",
+            "  { src: '192.168.1.20', port: 443 },",
+            "  { src: '192.168.1.77', port: 22 },",
+            "  { src: '192.168.1.20', port: 443 },",
+            "  { src: '192.168.1.77', port: 23 },",
+            "  { src: '192.168.1.77', port: 80 },",
+            "];",
+            "",
+            "function scanners(packets, limit) {",
+            "  const seen = {};",
+            "  const found = [];",
+            "  for (const p of packets) {",
+            "    seen[p.src] = seen[p.src] || new Set();",
+            "    seen[p.src].add(p.port);",
+            "    if (seen[p.src].size > limit && !found.includes(p.src)) found.push(p.src);",
+            "  }",
+            "  return found;",
+            "}",
+            "",
+            "console.log(scanners(packets, 3));",
+          ].join('\n'),
+          after: 'An intrusion detection system does this at scale. The limit is a tuning choice, just as in the log rule from Unit 1.',
+        },
+      },
+      {
+        check: {
+          ask: 'You write “a scan happened” in a report. What makes that claim solid enough for another analyst to check?',
+          replies: ['A feeling that the traffic looked odd', 'The source address, the packet numbers, the count and the time span', 'A screenshot of the whole screen', 'The name of the user, guessed from the address'],
+          right: 1,
+          why: 'Another analyst should be able to open the same capture, jump to your packet numbers and see the same thing. Facts you can point to beat impressions.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: how do the flags tell an open port from a closed one, and why does a scan look different from a web page?',
+          look: ['SYN', 'RST', 'ports', 'open'],
+          model: 'An open port answers a SYN with a SYN/ACK. A closed one answers with an RST. A scan sends bare SYNs to many different ports in a short time, while a web page uses a few connections to one or two ports.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next time the target is the rule list itself. You will read a messy firewall and find where it lies to you.' },
+    ],
+    recap: [
+      'Follow TCP Stream tapes one conversation back together. Plain text reads like a page, and TLS shows scrambled bytes.',
+      'Flags tell the story: SYN opens, ACK confirms, FIN closes politely and RST refuses. SYN/ACK means open, RST means closed.',
+      'A scan is many bare SYNs to many ports, mostly refused, from one source. Count the ports and work out the rate.',
+      'Back every finding with source, packet numbers, count and time, so another analyst can check it.',
+    ],
+    words: [
+      { term: 'TCP stream', means: 'all the packets of one conversation, put back in order' },
+      { term: 'flag', means: 'a small switch in a TCP packet, such as SYN, ACK, FIN or RST' },
+      { term: 'RST', means: 'a reset: the machine refuses the connection' },
+      { term: 'port scan', means: 'trying many ports on a machine to learn which are open' },
+      { term: 'conversation', means: 'the traffic between one pair of addresses, as Wireshark totals it' },
+    ],
+    homework: {
+      deed: 'Capture a visit and follow its stream in Wireshark',
+      how: '1) On your own computer, start a Wireshark capture. 2) Visit http://example.com (plain HTTP) in a browser, then stop the capture. Newer browsers may switch to https on their own; if you see a padlock and no readable page, run `curl http://example.com` in a terminal instead. 3) Filter with http, right-click the GET packet, choose Follow, TCP Stream, and read the page. 4) Open Statistics, then Conversations, and note the top pair by packets. 5) Save a screenshot and two lines on what you saw. Capture only your own traffic.',
+      link: 'https://www.wireshark.org/docs/wsug_html_chunked/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'cyb202-6',
+    title: 'Reading a Messy Rule List',
+    minutes: 13,
+    goals: [
+      'Work out how many addresses a rule covers from its slash number',
+      'Find a rule that can never fire because an earlier one shadows it',
+      'Fix a rule list so it is narrow, ordered and ends in default deny',
+    ],
+    steps: [
+      {
+        say: 'Real rule lists are not clean. They grow for years. Today you inherit a messy one and fix it the way a careful engineer does.',
+        board: {
+          title: 'CYB 202 · Lesson 6: A messy rule list',
+          lines: [
+            'The slash number: how wide is a range?',
+            'Shadowed rules: written but never reached',
+            'Too wide, too old, too many',
+            'Fix it: narrow, order, default deny',
+          ],
+        },
+      },
+      { say: 'Start with width. A range like 10.0.4.0/24 is written with a slash number. The slash says how many bits are fixed. The rest are free to vary.' },
+      {
+        say: 'An address has 32 bits. Take the slash number away from 32. That many bits are free, and the range holds two to that power addresses.',
+        board: {
+          title: 'How wide is the range?',
+          lines: [
+            '/32  1 address (one machine)',
+            '/24  256 addresses (2 to the 8th)',
+            '/16  65,536 addresses',
+            '/8   16.7 million addresses',
+          ],
+        },
+      },
+      { say: 'A smaller slash number means a bigger range. People mix this up. A /16 is far wider than a /24, even though 16 is the smaller number.' },
+      {
+        solve: {
+          title: 'Size a range',
+          prompt: 'A rule allows the source range 192.168.10.0/26 into the file server. A /26 leaves 6 bits free. How many addresses does the range cover?',
+          answer: 64,
+          unit: 'addresses',
+          hints: [
+            '32 minus 26 is the number of free bits.',
+            'Two to the 6th power: 2 × 2 × 2 × 2 × 2 × 2.',
+          ],
+          solution: '32 − 26 = 6 free bits. 2 to the 6th power is 64, so the /26 range covers 64 addresses (two of them are the network and broadcast addresses, so 62 hosts).',
+          after: 'Ask this every time you read a rule. Does it need 64 addresses or just 3 machines?',
+        },
+      },
+      {
+        say: 'Now shadowing. A rule is shadowed when an earlier rule already catches everything it would. It is dead text, and it can hide a mistake.',
+        board: {
+          title: 'A shadowed rule',
+          lines: [
+            '1  allow  lan -> dmz    any port',
+            '2  deny   lan -> dmz    port 23 (Telnet)',
+            'Rule 2 is never reached. Telnet is allowed.',
+            'The author meant to block it and never did',
+          ],
+        },
+      },
+      { say: 'Here the writer thought rule 2 blocks Telnet. But rule 1 matches every port first. The deny is shadowed, and the protection is imaginary.' },
+      {
+        check: {
+          ask: 'Rule 1 allows tcp from any to the web server, port 443. Rule 2 denies tcp from the internet to the web server, port 443. What is true of rule 2?',
+          replies: ['It blocks the internet from the web server', 'It is shadowed: rule 1 already allows that traffic', 'It is the default deny', 'It applies only to replies'],
+          right: 1,
+          why: 'Rule 1 matches every source, including the internet, so rule 2 can never fire. If you want that deny to count, it must come first.',
+        },
+      },
+      { say: 'The fix for shadowing is order. Put the narrow, specific rules above the broad ones. Then check that each rule can still be reached.' },
+      {
+        code: {
+          title: 'Find the shadowed rules',
+          kind: 'js',
+          prompt: 'A rule is shadowed when an EARLIER rule with the same `from`, `to` and `port` (or one with `any` where it is specific) already catches it. Write `shadowed(rules)`. Return the 0-based positions of the rules that can never fire. A field covers another when it is `any` or equal. Rule A covers rule B when A covers B in all three fields.',
+          starter: [
+            "const rules = [",
+            "  { action: 'allow', from: 'lan', to: 'dmz', port: 'any' },",
+            "  { action: 'allow', from: 'internet', to: 'dmz', port: 443 },",
+            "  { action: 'deny', from: 'lan', to: 'dmz', port: 23 },",
+            "  { action: 'deny', from: 'any', to: 'any', port: 'any' },",
+            "];",
+            "",
+            "function covers(a, b) {",
+            "  // does a catch everything b would?",
+            "  return false;",
+            "}",
+            "",
+            "function shadowed(rules) {",
+            "  // positions of rules an earlier rule covers",
+            "  return [];",
+            "}",
+            "",
+            "console.log(shadowed(rules));",
+          ].join('\n'),
+          tests: [
+            { name: 'finds the Telnet deny hidden behind the allow-any-port', run: 'shadowed(rules)', expect: [2] },
+            { name: 'a rule that is narrower than the one above is covered', run: "covers({ from: 'lan', to: 'dmz', port: 'any' }, { from: 'lan', to: 'dmz', port: 23 })", expect: true },
+            { name: 'a narrower rule does not cover a wider one', run: "covers({ from: 'lan', to: 'dmz', port: 23 }, { from: 'lan', to: 'dmz', port: 'any' })", expect: false },
+            { name: 'a different zone is not covered', run: "covers({ from: 'lan', to: 'dmz', port: 'any' }, { from: 'internet', to: 'dmz', port: 443 })", expect: false },
+            { name: 'a clean list has none', run: "shadowed([{ action: 'allow', from: 'internet', to: 'dmz', port: 443 }, { action: 'deny', from: 'any', to: 'any', port: 'any' }])", expect: [] },
+            { name: 'two copies of one rule: the second is dead', run: "shadowed([{ action: 'allow', from: 'a', to: 'b', port: 1 }, { action: 'allow', from: 'a', to: 'b', port: 1 }])", expect: [1] },
+          ],
+          hints: [
+            'Write a tiny helper: `const cov = (x, y) => x === \'any\' || x === y;`. Then `covers` is three `cov` calls joined with &&.',
+            'For each position i, look at every earlier position j < i. If `covers(rules[j], rules[i])` is true, rule i is shadowed.',
+            'Use two loops and push i once, then `break` out of the inner loop so a rule is not listed twice.',
+          ],
+          solution: [
+            "const rules = [",
+            "  { action: 'allow', from: 'lan', to: 'dmz', port: 'any' },",
+            "  { action: 'allow', from: 'internet', to: 'dmz', port: 443 },",
+            "  { action: 'deny', from: 'lan', to: 'dmz', port: 23 },",
+            "  { action: 'deny', from: 'any', to: 'any', port: 'any' },",
+            "];",
+            "",
+            "const cov = (x, y) => x === 'any' || x === y;",
+            "",
+            "function covers(a, b) {",
+            "  return cov(a.from, b.from) && cov(a.to, b.to) && cov(a.port, b.port);",
+            "}",
+            "",
+            "function shadowed(rules) {",
+            "  const dead = [];",
+            "  for (let i = 1; i < rules.length; i++) {",
+            "    for (let j = 0; j < i; j++) {",
+            "      if (covers(rules[j], rules[i])) {",
+            "        dead.push(i);",
+            "        break;",
+            "      }",
+            "    }",
+            "  }",
+            "  return dead;",
+            "}",
+            "",
+            "console.log(shadowed(rules));",
+          ].join('\n'),
+          after: 'Rule 4 is not flagged. Nothing above it covers “any to any”. That is correct: the default deny at the end is supposed to catch the leftovers.',
+        },
+      },
+      {
+        say: 'Here is a checklist for any list you inherit. Run it top to bottom before you touch a single rule, and write down what you find.',
+        board: {
+          title: 'Checklist for an inherited rule list',
+          lines: [
+            'Any rule with any source and any port?',
+            'Any allow above a deny on the same traffic?',
+            'Any rule with no owner, reason or date?',
+            'Does the list end in default deny?',
+          ],
+        },
+      },
+      { say: 'Do not edit a live firewall in a hurry. Copy the list, change the copy, test it, and keep the old one so you can go back in a minute.' },
+      { say: 'A second habit is cleaning old rules. Every rule should have an owner, a reason and a date. A rule with none of these is a rule nobody dares remove.' },
+      { say: 'Many teams add a comment on each rule, like “Ticket 4821, web team, review in June.” When June comes, someone asks if it is still needed.' },
+      {
+        lab: {
+          title: 'Tidy the practice firewall',
+          at: 1,
+          intro: 'Anneke has a rule list she inherited and does not trust. Come to the bench and clean it up with her.',
+          steps: [
+            {
+              do: 'Read the list from the top',
+              see: 'Rule 1 allows any to any on port 3389. Rule 2 allows lan to dmz on 80 and 443. Rule 3 denies dmz to lan. Rule 4 allows internet to dmz on 443. The last line is “allow any any”.',
+            },
+            {
+              do: 'Find the most dangerous rule',
+              ask: 'Which rule is the worst, if the firewall faces the internet?',
+              replies: ['Rule 2, staff to the DMZ', 'Rule 1, Remote Desktop open to any source', 'Rule 4, internet to the web server on 443'],
+              right: 1,
+              why: 'Rule 1 lets the whole internet knock on Remote Desktop, the door ransomware crews scan for all day. Rule 4 is the one that is meant to be open.',
+            },
+            {
+              do: 'Judge the last line, allow any any',
+              ask: 'What should be done with the final “allow any any”?',
+              replies: ['Keep it: it makes sure nothing breaks', 'Replace it with deny any any, then add allows for what breaks on purpose', 'Move it to the top'],
+              right: 1,
+              why: 'It turns the firewall into an open door. Default deny first, then allow what a ticket asks for, one rule at a time.',
+            },
+            {
+              do: 'Test the cleaned list from outside',
+              see: 'Anneke tries port 3389 from outside: dropped. Port 443 to the web server: allowed. A new port she makes up: dropped. “A rule untested is a hope,” she says again.',
+            },
+          ],
+          record: 'In your own words: what three changes made the list safer?',
+          after: 'Narrow the sources, put the specific rules first and end with default deny. Three habits fix most lists.',
+        },
+      },
+      {
+        check: {
+          ask: 'A rule reads “allow any to 192.168.5.0/24 on all ports,” added “just for testing” two years ago. What is the best step?',
+          replies: ['Leave it: it has worked fine so far', 'Find its owner and its reason; if there is none, plan to remove it with a rollback ready', 'Add another allow above it', 'Move the whole network to a /16'],
+          right: 1,
+          why: 'Old, wide rules with no owner are a classic breach path. Ask who needs it, then narrow or remove it, with a way to put it back if something breaks.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write three questions you would ask about any firewall rule before you trusted it.',
+          example: 'Who asked for it? How wide is the source? Is anything above it already covering it?',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next, the road itself. You will inspect a real TLS certificate and read what it tells you about a site.' },
+    ],
+    recap: [
+      'The slash number says how many bits are fixed. A /24 covers 256 addresses and a /16 covers 65,536. A smaller number is a wider range.',
+      'A rule is shadowed when an earlier rule already catches all its traffic. Put the specific rules first.',
+      'Give every rule an owner, a reason and a review date, and remove rules nobody can explain.',
+      'End every list with default deny, and test the doors that should be shut from outside.',
+    ],
+    words: [
+      { term: 'CIDR', means: 'the slash notation for a range of addresses, as in 10.0.4.0/24' },
+      { term: 'shadowed rule', means: 'a rule that never fires because an earlier rule catches all of its traffic' },
+      { term: 'rule review', means: 'a scheduled check that every rule still has an owner and a reason' },
+      { term: 'least privilege', means: 'giving only the access a job needs, and no more' },
+    ],
+    homework: {
+      deed: 'Write a clean five-rule firewall for a small office on paper',
+      how: '1) Pick a made-up office with a staff network, a public web server and the internet. 2) Write five rules on paper, one per line: action, from, to, port. 3) Put specific rules first and end with default deny. 4) For each rule, add one line: who asked for it and why. 5) Swap one rule for a too-wide version and write how an attacker could use it. Keep the page.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'cyb202-7',
+    title: 'Inspecting a Certificate and a Connection',
+    minutes: 13,
+    goals: [
+      'Read a certificate: who it names, who issued it and when it expires',
+      'Work out how many days a certificate has left',
+      'Tell a certificate warning that matters from one that does not',
+    ],
+    steps: [
+      {
+        say: 'You know TLS hides the content. Today you check whether to believe the site on the other end. That check is the certificate.',
+        board: {
+          title: 'CYB 202 · Lesson 7: Certificates in practice',
+          lines: [
+            'Subject: the name the certificate vouches for',
+            'Issuer: the authority that signed it',
+            'Valid from, valid to: the dates it works',
+            'A mismatch or an expiry is a warning to read',
+          ],
+        },
+      },
+      { say: 'In your browser, click the padlock or site-info icon by the address and open the certificate. It is a small document with a few fixed fields.' },
+      {
+        say: 'Four fields do most of the work. Learn to find them and you can answer the question every user asks: is this site really the one I meant?',
+        board: {
+          title: 'The fields to read',
+          lines: [
+            'Subject / SAN: the names it is valid for',
+            'Issuer: who vouched for it',
+            'Not before / Not after: the valid dates',
+            'Chain: your computer trusts the issuer’s issuer',
+          ],
+        },
+      },
+      { say: 'The names matter most. A certificate for shop.example.com is wrong for pay.example.net, even if it is real and unexpired. The name must match.' },
+      { say: 'Your computer ships with a list of trusted authorities. A certificate is trusted when its chain of signatures leads back to one of them.' },
+      {
+        solve: {
+          title: 'Days left on a certificate',
+          prompt: 'A certificate says Not After: 30 June. Today is 1 June, and June has 30 days. How many days are left before it expires?',
+          answer: 29,
+          unit: 'days',
+          hints: [
+            'Count from 1 June to 30 June.',
+            '30 minus 1.',
+          ],
+          solution: 'From 1 June to 30 June is 30 − 1 = 29 days. Teams often alert at 30, 14 and 7 days left, so nobody is caught by a sudden expiry.',
+          after: 'Expired certificates take real sites down every year. A calendar reminder is a real security control.',
+        },
+      },
+      {
+        check: {
+          ask: 'A browser warns that a site’s certificate is valid, but for a different name than the one in the address bar. What should you do?',
+          replies: ['Click through: the certificate is real', 'Stop and treat it as suspect until the name is explained', 'Reload until the warning goes away', 'Switch off the browser’s security'],
+          right: 1,
+          why: 'A real certificate for the wrong name is exactly what an impostor or a misconfigured server presents. The name check is the whole point.',
+        },
+      },
+      { say: 'Versions matter too. TLS 1.2 and TLS 1.3 are the ones to use. Older SSL, TLS 1.0 and 1.1 have known weaknesses and have been retired from the web.' },
+      {
+        say: 'A tool called openssl can show a connection from the command line. The board shows a few lines of what it prints for a practice site.',
+        board: {
+          title: 'A connection, as a tool prints it',
+          lines: [
+            'subject=CN = shop.example.com',
+            'issuer=O = Example Trust CA',
+            'notBefore=Mar  1 00:00:00 2026 GMT',
+            'notAfter=May 30 23:59:59 2026 GMT',
+            'Protocol: TLSv1.3',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Read a certificate at the demonstration table',
+          at: 0,
+          intro: 'Come to the demonstration table. I have the certificate of our practice shop on the screen. Read it like an analyst.',
+          steps: [
+            {
+              do: 'Read the subject and the names',
+              see: 'Subject: shop.example.com. The alternative names list shop.example.com and www.shop.example.com. Nothing else.',
+            },
+            {
+              do: 'Compare with the address',
+              ask: 'A customer opens https://pay.shop.example.com. Does this certificate cover that name?',
+              replies: ['Yes: it begins with shop', 'No: pay.shop.example.com is not on the list of names', 'Yes: any name under example.com is covered'],
+              right: 1,
+              why: 'Only the listed names are covered. A wildcard certificate would say *.shop.example.com, and this one does not.',
+            },
+            {
+              do: 'Read the dates against today (June 2, 2026)',
+              ask: 'The certificate says valid until May 30, 2026. What is its state today?',
+              replies: ['Valid for a few more days', 'Expired: browsers will warn', 'Not yet valid'],
+              right: 1,
+              why: 'May 30 has passed. Browsers will show a full-page warning, and some customers will leave.',
+            },
+            {
+              do: 'Check the protocol line',
+              see: 'The connection used TLSv1.3. That is current. If it had said TLSv1.0, you would put “upgrade the server” in your report.',
+            },
+          ],
+          record: 'In your own words: which two checks would you do first on any certificate?',
+          after: 'Name and dates catch most real-world certificate problems.',
+        },
+      },
+      { say: 'Not every warning is an attack. A self-signed certificate on your own test server is normal. On a bank login it is a red flag. Context decides.' },
+      {
+        say: 'Here is how I rank certificate problems when a report lands on my desk. The top ones need action today, and the bottom ones go on a list.',
+        board: {
+          title: 'Certificate problems, worst first',
+          lines: [
+            'Wrong name on a public login page: act today',
+            'Expired on a live site: fix now',
+            'Weak version (TLS 1.0, 1.1): schedule it',
+            'Self-signed on an internal device: plan a fix',
+          ],
+        },
+      },
+      { say: 'Never teach users to click through warnings. A habit of clicking through is how a real interception hides among false alarms.' },
+      {
+        check: {
+          ask: 'You find a self-signed certificate on an internal printer’s web page. What is the most reasonable response?',
+          replies: ['Declare a breach', 'Note it, plan to install a proper certificate, and restrict who can reach the page', 'Ignore it forever', 'Disable TLS on the printer'],
+          right: 1,
+          why: 'Self-signed on an internal device is common and low risk, but still worth fixing and limiting. Panic and neglect are both the wrong size.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: what does a padlock in the browser promise, and what does it not promise?',
+          example: 'It promises the connection is encrypted to the named site. It does not promise the site is honest.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Remember: a padlock means the line is private. It does not mean the person at the other end is trustworthy. Phishing sites have padlocks too.' },
+      { say: 'Next, you go back to the watch wall for the daily work: reading logs and building a timeline of what happened.' },
+    ],
+    recap: [
+      'A certificate names the sites it covers, who issued it and when it is valid. The name must match the address.',
+      'Count the days left to the Not After date, and set reminders so a certificate never expires on you.',
+      'Use TLS 1.2 or 1.3. Older versions and SSL are retired.',
+      'A padlock means an encrypted line, not an honest site. Judge a warning in context, and never click through by habit.',
+    ],
+    words: [
+      { term: 'certificate', means: 'a signed document that ties a site’s name to its key' },
+      { term: 'SAN', means: 'subject alternative name: one of the names a certificate is valid for' },
+      { term: 'issuer', means: 'the authority that signed the certificate' },
+      { term: 'expiry', means: 'the date after which a certificate is no longer valid' },
+      { term: 'self-signed', means: 'a certificate signed by its own owner, not by a trusted authority' },
+    ],
+    homework: {
+      deed: 'Read the certificates of three sites you use',
+      how: '1) Open three sites you use in a browser. 2) Click the padlock or site-info icon beside the address, then the certificate details. 3) For each, write the subject, the issuer and the Not After date in a small table. 4) Work out the days left for each. 5) Note which one expires soonest. Do not change any settings.',
+      link: 'https://letsencrypt.org/how-it-works/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'cyb202-8',
+    title: 'Logs, Timelines and False Alarms',
+    minutes: 14,
+    goals: [
+      'Put log entries from different machines into one timeline',
+      'Count events by source to find the loud machine',
+      'Work out how many alerts are real when attacks are rare',
+    ],
+    steps: [
+      {
+        say: 'Back to the watch wall. An alert is only a pointer. The real work is a log search and a timeline. Today you practice both on a small case.',
+        board: {
+          title: 'CYB 202 · Lesson 8: Logs and timelines',
+          lines: [
+            'Normalize the clocks first',
+            'Sort every source into one timeline',
+            'Count by source, user and hour',
+            'Rare attacks make most alerts false',
+          ],
+        },
+      },
+      { say: 'Logs from different machines are in different formats and sometimes different time zones. The first job is to make them comparable.' },
+      {
+        say: 'Zeke’s habit is to convert everything to UTC before reading a single line. Then a firewall line and a login line sit on one clock.',
+        board: {
+          title: 'One clock, one list',
+          lines: [
+            '08:58 UTC  firewall  allow  203.0.113.50 -> web 443',
+            '09:01 UTC  web       GET /admin 403 from 203.0.113.50',
+            '09:03 UTC  auth      50 failed logins for admin',
+            '09:04 UTC  auth      login OK for admin',
+          ],
+        },
+      },
+      { say: 'Read it as a story. A visitor reached the web server, was refused at /admin, then guessed the admin password until one worked. That is an incident.' },
+      {
+        check: {
+          ask: 'A server log is in local time (UTC−5) and a firewall log is in UTC. A line in the server log says 04:00. What UTC time is that?',
+          replies: ['23:00 the day before', '04:00', '09:00', '05:00'],
+          right: 2,
+          why: 'UTC−5 means local time is five hours behind UTC, so add five hours to local time: 04:00 + 5 = 09:00 UTC.',
+        },
+      },
+      {
+        say: 'Before you search, ask four questions of any alert. They keep you from chasing the first shiny thing and missing the real one.',
+        board: {
+          title: 'Four questions for any alert',
+          lines: [
+            'Who or what is it about? (user, machine, address)',
+            'When, in UTC, and for how long?',
+            'What else did the same source touch?',
+            'Is this normal for this user or machine?',
+          ],
+        },
+      },
+      { say: 'In a SIEM, those questions become searches. You type a source address and a time window, and the tool pulls every line from every machine at once.' },
+      { say: 'Next, counting. When a log has ten thousand lines, a count by source shows you the loud machines in seconds. Most real searches are a count.' },
+      {
+        code: {
+          title: 'Count failures by source',
+          kind: 'js',
+          prompt: 'Write `topFailers(log)`. Each entry is `{ src, result }`. Count the entries whose result is \'FAIL\' for each source. Return an array of `[src, count]` pairs, the biggest count first. Ties keep the order the sources first failed.',
+          starter: [
+            "const log = [",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "  { src: '192.168.1.20', result: 'OK' },",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "  { src: '198.51.100.7', result: 'FAIL' },",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "];",
+            "",
+            "function topFailers(log) {",
+            "  // count FAIL entries for each source, biggest first",
+            "  return [];",
+            "}",
+            "",
+            "console.log(topFailers(log));",
+          ].join('\n'),
+          tests: [
+            { name: 'lists each failing source with its count, biggest first', run: 'topFailers(log)', expect: [['203.0.113.50', 3], ['198.51.100.7', 1]] },
+            { name: 'a source with only successes is left out', run: "topFailers([{ src: 'a', result: 'OK' }])", expect: [] },
+            { name: 'ties keep the order of first failure', run: "topFailers([{ src: 'b', result: 'FAIL' }, { src: 'a', result: 'FAIL' }])", expect: [['b', 1], ['a', 1]] },
+            { name: 'a later bigger count moves ahead', run: "topFailers([{ src: 'a', result: 'FAIL' }, { src: 'b', result: 'FAIL' }, { src: 'b', result: 'FAIL' }])", expect: [['b', 2], ['a', 1]] },
+            { name: 'an empty log gives an empty list', run: 'topFailers([])', expect: [] },
+          ],
+          hints: [
+            'Keep an object `counts` and add one for each FAIL: `counts[e.src] = (counts[e.src] || 0) + 1`.',
+            '`Object.entries(counts)` gives `[src, count]` pairs in the order the sources were first added.',
+            'Sort with `.sort((x, y) => y[1] - x[1])`. Modern JavaScript keeps equal items in their old order.',
+          ],
+          solution: [
+            "const log = [",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "  { src: '192.168.1.20', result: 'OK' },",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "  { src: '198.51.100.7', result: 'FAIL' },",
+            "  { src: '203.0.113.50', result: 'FAIL' },",
+            "];",
+            "",
+            "function topFailers(log) {",
+            "  const counts = {};",
+            "  for (const e of log) {",
+            "    if (e.result === 'FAIL') counts[e.src] = (counts[e.src] || 0) + 1;",
+            "  }",
+            "  return Object.entries(counts).sort((x, y) => y[1] - x[1]);",
+            "}",
+            "",
+            "console.log(topFailers(log));",
+          ].join('\n'),
+          after: 'That is a one-line search in a real log tool. Knowing what it does inside means you can trust the answer.',
+        },
+      },
+      { say: 'A hard truth about alerts: when attacks are rare, even an accurate sensor raises mostly false alarms. You met it in Unit 1. Now do the sums.' },
+      {
+        solve: {
+          title: 'How many alerts are real?',
+          prompt: 'A sensor watches 100,000 events a day. 10 are real attacks and it catches all 10. It also wrongly flags 1% of the 99,990 harmless events (round to 1,000). About what share of its alerts are real attacks? Give a percentage, rounded to the nearest whole number.',
+          answer: 1,
+          unit: 'percent',
+          accept: ['1%', '1 percent'],
+          hints: [
+            'Total alerts: the 10 real ones plus about 1,000 false ones.',
+            '10 divided by 1,010, as a percent.',
+          ],
+          solution: 'Alerts = 10 real + about 1,000 false = 1,010. Real share = 10 ÷ 1,010 ≈ 0.99%, about 1%. So about 99 in 100 alerts are noise.',
+          after: 'This is why teams tune rules and add context instead of just adding more sensors.',
+        },
+      },
+      {
+        lab: {
+          title: 'Build the timeline of a break-in',
+          at: 2,
+          intro: 'Zeke has three logs and an hour to explain them. Put the story in order with him on the watch wall.',
+          steps: [
+            {
+              do: 'Convert the clocks',
+              ask: 'The web log says 09:01 UTC, the VPN log says 04:02 in UTC−5, the file server log says 09:03 UTC. Which happened first?',
+              replies: ['The web log, 09:01 UTC', 'The VPN log: 04:02 comes before 09:01', 'The file server log'],
+              right: 0,
+              why: 'The VPN line is 04:02 + 5 hours = 09:02 UTC. So the order is web 09:01, VPN 09:02, file server 09:03. Always convert before comparing.',
+            },
+            {
+              do: 'Read the first event',
+              see: 'At 09:01 a stranger at 203.0.113.50 requests /admin on the web server and is refused with a 403.',
+            },
+            {
+              do: 'Read the next two',
+              see: 'At 09:02 the same address logs in to the VPN as “dana”, and at 09:03 the file server logs a large copy of files under her name. But dana is on holiday, and her phone is in a different time zone.',
+            },
+            {
+              do: 'Decide the next step',
+              ask: 'What is the best next step for Zeke?',
+              replies: ['Close the alert as a false positive', 'Disable dana’s account and VPN session, then keep the logs', 'Delete the VPN logs to save space'],
+              right: 1,
+              why: 'A holiday user, a stranger’s address and a file copy fit a stolen login. Cut off the account and the session, and keep every log as evidence.',
+            },
+          ],
+          record: 'In your own words: which two clues made the case against dana’s login?',
+          after: 'The timeline turned three separate lines into one clear story. That is the analyst’s craft.',
+        },
+      },
+      {
+        say: 'Alert math matters to people. Fifty false alerts a shift wears an analyst down, and a tired analyst misses the real one.',
+        board: {
+          title: 'The math of noise',
+          lines: [
+            '100,000 events a day, 10 real attacks',
+            '1% false alarm rate: about 1,000 false alerts',
+            'Real share of alerts: about 1 in 100',
+            'Fix: tune, add context, group alerts together',
+          ],
+        },
+      },
+      { say: 'Good teams also group alerts. Fifty alerts from one source in one minute become one ticket that says fifty, not fifty tickets.' },
+      { say: 'Keep your own notes in UTC with the time you did each step. Your notes become part of the evidence, as Zeke told you in the first week.' },
+      {
+        check: {
+          ask: 'A rule fires 200 times a day and never finds a real attack. What is the best response?',
+          replies: ['Leave it: more alerts are always safer', 'Tune it or add context, so analysts are not buried in noise', 'Delete all rules', 'Turn off the sensor'],
+          right: 1,
+          why: 'Noise hides the real thing. Tune the rule, raise the limit or add context, but test the change so you do not blind yourself.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why do you convert log times to one clock, and why can most alerts be false even from a good sensor?',
+          look: ['UTC', 'order', 'rare', 'false'],
+          model: 'Different machines keep different clocks and zones, so you convert them to one clock to put events in the true order. Real attacks are rare, so even a small false-alarm rate buries the few real ones in noise.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'That finishes Unit 2. Next unit goes on the job: a real alert ticket, a change request, a small client and a handoff.' },
+    ],
+    recap: [
+      'Convert every log to one clock, UTC, before reading, then sort all sources into one timeline.',
+      'A count by source, user or hour finds the loud machine fast. Know what your search tool does inside.',
+      'When attacks are rare, most alerts are false even from a good sensor. Tune the rules and add context.',
+      'Keep your own timestamped notes. They are part of the evidence.',
+    ],
+    words: [
+      { term: 'UTC', means: 'the world’s common clock, used so that logs from many places line up' },
+      { term: 'timeline', means: 'events from every source put in the true order' },
+      { term: 'normalize', means: 'to bring logs into one format and one clock so they can be compared' },
+      { term: 'tuning', means: 'adjusting a detection rule to cut false alarms without missing attacks' },
+      { term: 'noise', means: 'harmless alerts that bury the real ones' },
+    ],
+    homework: {
+      deed: 'Build a one-page timeline from your own computer’s logs',
+      how: '1) Pick one hour from yesterday. 2) On Windows open Event Viewer, Windows Logs, System and Security; on a Mac open Console; on Linux use the journal. 3) Write down five events from that hour with their times. 4) Convert every time to UTC. 5) Sort them into one list and write two lines saying what the machine was doing. Do not change any settings.',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'cyb202-9',
+    title: 'The Alert Ticket',
+    minutes: 13,
+    goals: [
+      'Work an alert from the SIEM queue to a decision',
+      'Write a ticket another analyst can act on without asking you anything',
+      'Use a runbook, and know when to escalate past it',
+    ],
+    steps: [
+      {
+        say: 'Unit 3 is the job itself. Today you are the analyst on the morning shift. An alert waits in the queue, and your work must be readable by others.',
+        board: {
+          title: 'CYB 202 · Lesson 9: The alert ticket',
+          lines: [
+            'The SIEM queue: alerts waiting for a person',
+            'The runbook: the team’s steps for this kind of alert',
+            'The ticket: what you found, what you did, what next',
+            'Escalate when it is bigger than the runbook',
+          ],
+        },
+      },
+      { say: 'Most security teams work from a queue. A SIEM raises alerts, each one lands as a ticket in a tool such as Jira, ServiceNow or a simple shared board.' },
+      { say: 'Here is today’s alert, as it appears on the screen. Read it like a story with a missing ending.' },
+      {
+        say: 'The alert is titled “Multiple failed logins followed by success.” Here are its details. Notice what is there and what you still have to look up.',
+        board: {
+          title: 'Alert 5521',
+          lines: [
+            'Account: ana.reyes (accounting)',
+            'Source: 203.0.113.50, not seen before',
+            '40 failed logins, then 1 success, 02:14 UTC',
+            'Ana’s normal hours: 14:00 to 22:00 UTC',
+          ],
+        },
+      },
+      { say: 'Your first move is the runbook: the team’s written steps for this exact alert. It saves time and keeps every analyst doing the same checks.' },
+      {
+        say: 'The runbook for this alert has four steps. Follow them in order and write down the answer to each as you go.',
+        board: {
+          title: 'Runbook: failures then success',
+          lines: [
+            '1 Is the source known? (office, VPN, travel)',
+            '2 Is the time normal for this user?',
+            '3 What did the account do after the success?',
+            '4 Contact the user by a second route',
+          ],
+        },
+      },
+      { say: 'Step one: the source is new. Step two: the login came at 02:14, twelve hours before Ana usually starts. Two flags, and you have not left your desk.' },
+      { say: 'Step three needs the logs. You search the SIEM for the account after 02:14. It opened the payroll folder and downloaded 300 files in four minutes.' },
+      {
+        check: {
+          ask: 'Which finding turns this from “suspicious” into “escalate now”?',
+          replies: ['The login was at night', 'The account downloaded 300 payroll files right after the success', 'The address was new', 'The login had 40 failures'],
+          right: 1,
+          why: 'Everything else is a sign. The mass download is the harm. Data may be leaving, so you escalate and contain at once, not after a long review.',
+        },
+      },
+      { say: 'Step four: reach the user by a second route, not by replying to the account. Phone her or ask her manager. Ana was asleep and did not log in.' },
+      {
+        say: 'Now the ticket. A good ticket answers five questions in order, so the next person can read it in thirty seconds and act. Memorize them.',
+        board: {
+          title: 'The five answers in a good ticket',
+          lines: [
+            'What happened (one sentence, with times in UTC)',
+            'What you checked and what it showed',
+            'What you did (contained, reset, escalated)',
+            'What is still unknown',
+            'What you recommend, and who should act',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which opening line is best for the ticket?',
+          replies: ['Weird login, please check', 'At 02:14 UTC ana.reyes logged in from 203.0.113.50 after 40 failures, copied 300 files', 'Ana might have been hacked, not sure', 'See attached screenshots'],
+          right: 1,
+          why: 'It says who, when, from where and what, in plain facts and in UTC. Vague lines make the next analyst start over.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the ticket',
+          kind: 'write',
+          prompt: 'Write the ticket for Alert 5521 in 70 to 160 words. Give the facts with the time in UTC, say what you did, say what is still unknown, and end with a recommendation. Mention the address 203.0.113.50.',
+          starter: 'Something weird happened on Ana\'s account. Please look into it when you can.',
+          tests: [
+            { name: '70 to 160 words', words: [70, 160] },
+            { name: 'gives the time in UTC', uses: '\\bUTC\\b' },
+            { name: 'names the source address', uses: '203\\.0\\.113\\.50' },
+            { name: 'says what was done', uses: '\\b(disabled|reset|contained|locked|isolated|escalated|blocked)\\b', flags: 'i' },
+            { name: 'says what is still unknown', uses: '\\b(unknown|not yet|unclear|still need|have not|has not)\\b', flags: 'i' },
+            { name: 'ends with a recommendation', uses: '\\brecommend', flags: 'i' },
+          ],
+          hints: [
+            'Start with one sentence of fact: the time in UTC, the account, the address, the 40 failures, the 300 files.',
+            'Then what you did: for example disabled the account, reset the password and escalated to the incident lead.',
+            'Then what is unknown (what else the login touched) and a line that starts “I recommend”.',
+          ],
+          solution: 'At 02:14 UTC the account ana.reyes logged in successfully from 203.0.113.50, an address not seen before, after 40 failed attempts. The account then downloaded about 300 files from the payroll folder in four minutes. Ana’s normal hours are 14:00 to 22:00 UTC, and she says she did not sign in. I disabled the account, reset the password and escalated to the incident lead at 02:40 UTC. Still unknown: whether any other system was reached and what is in the downloaded files. I recommend blocking 203.0.113.50 at the firewall, checking the payroll folder’s access log for other accounts and starting the incident process.',
+          review: 'Look for facts with UTC times, the actions taken, honest unknowns and a clear recommendation, in a form a stranger could act on.',
+          after: 'That is a ticket I would be glad to inherit. Facts first, honest about gaps, and a clear next step.',
+        },
+      },
+      { say: 'Notice the word unknown. Never guess to fill a gap. A guess in a ticket becomes a fact by the third person who reads it.' },
+      {
+        lab: {
+          title: 'Triage a second alert on the watch wall',
+          at: 2,
+          intro: 'Zeke has another alert in the queue. Work it with the runbook, the same four checks, and decide.',
+          steps: [
+            {
+              do: 'Read alert 5524',
+              see: 'Account: omar.k (sales). 3 failed logins, then success at 14:20 UTC from the office address. Omar works 13:00 to 21:00 UTC.',
+            },
+            {
+              do: 'Run the runbook checks',
+              ask: 'Source known, time normal, three typos then success. What is the call?',
+              replies: ['Escalate to the incident lead', 'Close it as a false positive, with a one-line reason', 'Disable Omar’s account'],
+              right: 1,
+              why: 'All four checks are normal. Close it, but write one line saying why, so the next analyst sees the reasoning and not just a closed ticket.',
+            },
+            {
+              do: 'Write the closing note',
+              see: 'Zeke types: “14:20 UTC. Known office address, normal hours, 3 typos then success, no unusual access afterward. Closed as false positive.”',
+            },
+            {
+              do: 'Ask Zeke about the first ticket',
+              ask: 'Why was it right to escalate Alert 5521 rather than keep digging alone?',
+              replies: ['Escalation means you failed', 'Possible data theft is bigger than one analyst’s runbook', 'Because it was night'],
+              right: 1,
+              why: 'Runbooks cover the routine. When data may be leaving, other people must decide, notify and contain. Escalating early is part of the job.',
+            },
+          ],
+          record: 'In your own words: what makes a closing note useful to the next analyst?',
+          after: 'Closing quickly and writing why is as important as escalating well.',
+        },
+      },
+      { say: 'One more rule from the job. Touch only what the runbook and your role allow. Disabling a stranger’s account without authority is its own incident.' },
+      {
+        note: {
+          prompt: 'Write the five answers a good ticket gives, from memory, in your own words.',
+          example: 'What happened, what I checked, what I did, what is unknown, what I recommend.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next, the other side of the desk: someone asks you to change the firewall, and you have to do it without breaking the company.' },
+    ],
+    recap: [
+      'Work an alert with the runbook: is the source known, is the time normal, what did the account do, and can you reach the user by a second route.',
+      'A good ticket answers five things: what happened, what you checked, what you did, what is unknown and what you recommend, with times in UTC.',
+      'Never guess to fill a gap. Write unknown, and say what would find out.',
+      'Escalate when data may be leaving or the runbook runs out, and close routine alerts with a one-line reason.',
+    ],
+    words: [
+      { term: 'runbook', means: 'the team’s written steps for handling one kind of alert' },
+      { term: 'ticket', means: 'a record of an alert or task, what was found and what was done' },
+      { term: 'escalate', means: 'to pass a problem to someone with more authority or skill' },
+      { term: 'false positive', means: 'an alert about something harmless' },
+      { term: 'second route', means: 'reaching a person by a different channel than the one in question' },
+    ],
+    homework: {
+      deed: 'Write a ticket for a made-up alert using the five answers',
+      how: '1) Invent an alert: an account, an address from 203.0.113.0/24, a time in UTC and one odd action. 2) Write the ticket in about 100 words using the five answers. 3) Include one honest unknown. 4) Hand it to a friend and ask what question they still have. 5) Rewrite it to answer that question. Keep both versions.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'cyb202-10',
+    title: 'The Firewall Change Request',
+    minutes: 13,
+    goals: [
+      'Review a change request for scope, risk and a way back',
+      'Plan a change inside a maintenance window with time to spare',
+      'Reply to the requester so they know what was done and what was refused',
+    ],
+    steps: [
+      {
+        say: 'A manager sends you a request: open a port on the firewall so a vendor can reach a server. Today you handle it the way professionals do.',
+        board: {
+          title: 'CYB 202 · Lesson 10: The firewall change request',
+          lines: [
+            'Ask: who, what, from where, to where, why, how long',
+            'Judge: how wide is it, what could go wrong',
+            'Plan: test, window, rollback',
+            'Tell the requester, in writing',
+          ],
+        },
+      },
+      { say: 'In a company nobody edits the firewall on a whim. A change goes through change management: a request, a review, a plan, a window and a record.' },
+      {
+        say: 'Here is the request as it arrives. Read it twice. What is missing? A good reviewer finds the gaps before anything is touched.',
+        board: {
+          title: 'Change request 1187',
+          lines: [
+            '“Please open the firewall for our vendor, Brightline.”',
+            '“They need to reach the file server. It is urgent.”',
+            'Requested by: Priya, operations',
+            'No port, no address, no end date',
+          ],
+        },
+      },
+      { say: 'It has no port, no address and no end date. If you open “the firewall for the vendor,” you may open every port to a whole company.' },
+      {
+        say: 'So you ask five questions. They fit on one hand, and they work for almost any request to open something up.',
+        board: {
+          title: 'The five questions',
+          lines: [
+            'Who exactly? (one address or a range)',
+            'To what? (one server, not the network)',
+            'Which port and protocol?',
+            'Why, and who approved it?',
+            'Until when? (every opening gets an end date)',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'The vendor says its range is 198.51.100.0/24 and it needs one server on port 443 for two weeks. Which rule is the best?',
+          replies: ['allow 198.51.100.0/24 to the whole LAN, all ports, no end', 'allow 198.51.100.0/24 to the file server, tcp 443, remove in two weeks', 'allow any to the file server, port 443', 'allow 198.51.100.0/24 to the DMZ, all ports'],
+          right: 1,
+          why: 'It names the source, the one server, the one port and an end date. Every other choice is wider than what was asked for.',
+        },
+      },
+      { say: 'Next, risk. Ask what happens if this goes wrong. If the vendor is breached, can the intruder walk through your new door to something important?' },
+      { say: 'Always write down the business reason too. In a year, the reason is the only thing that tells a reviewer whether the door can close.' },
+      { say: 'A file server on 443 is a small door. Add multi-factor authentication for the vendor’s logins and the door gets stronger. Say so in the plan.' },
+      {
+        solve: {
+          title: 'Will the change fit the window?',
+          prompt: 'The maintenance window runs 02:00 to 04:00, which is 120 minutes. The change takes 20 minutes to apply, 15 to test and 25 for peer checks. You also reserve 30 minutes to roll back if it fails. How many spare minutes remain?',
+          answer: 30,
+          unit: 'minutes',
+          hints: [
+            'Add the four blocks of time: 20, 15, 25 and 30.',
+            'Subtract that total from 120.',
+          ],
+          solution: '20 + 15 + 25 + 30 = 90 minutes planned. 120 − 90 = 30 spare minutes. A plan with no spare time and no rollback is a plan to be late.',
+          after: 'The reserve for rollback is what makes a change safe. Always plan the way back first.',
+        },
+      },
+      {
+        say: 'A change plan is short. It is what you would want in your hands at 02:00 with a cold coffee, when the person who wrote it has gone home.',
+        board: {
+          title: 'A change plan on one page',
+          lines: [
+            'The rule, exactly as it will be typed',
+            'The window and who is on call',
+            'The test: what proves it works',
+            'The rollback: how to undo it, in minutes',
+            'The review: a second person read it',
+          ],
+        },
+      },
+      { say: 'The second person matters. A peer review catches a wrong digit in an address that would have opened the wrong server. Never be the only pair of eyes.' },
+      {
+        lab: {
+          title: 'Review the request at the network bench',
+          at: 1,
+          intro: 'Come to the bench. Anneke has the practice firewall up with the request next to it. Walk the change through, step by step.',
+          steps: [
+            {
+              do: 'Read the draft rule',
+              see: 'The draft says: allow tcp, source 198.51.100.0/24, destination file server 192.168.20.15, port 443, expires in 14 days. Ticket 1187. Reviewed by Anneke.',
+            },
+            {
+              do: 'Check the rule against the request',
+              ask: 'The vendor needed only one server on 443. Does the draft ask for anything more?',
+              replies: ['Yes: it opens the whole LAN', 'No: it is one source range, one server, one port', 'Yes: it has no end date'],
+              right: 1,
+              why: 'The source range is the vendor’s, the destination is the one server, the port is 443, and it expires. That is the narrowest rule that does the job.',
+            },
+            {
+              do: 'Put the rule above default deny and apply it',
+              see: 'The rule lands at position 5, above the final deny. The firewall log shows “ticket 1187” in the rule’s comment field.',
+            },
+            {
+              do: 'Test from outside, then try a wrong port',
+              ask: 'The test to 192.168.20.15 on 443 works. The test on 3389 is dropped. What does that prove?',
+              replies: ['The rule opens only what it should', 'The firewall is broken', 'The vendor is blocked'],
+              right: 0,
+              why: 'A test must show both sides: the wanted traffic gets through, and the unwanted traffic still does not.',
+            },
+          ],
+          record: 'In your own words: what are the two tests, and what does each prove?',
+          after: 'Allowed traffic works and everything else is still blocked. That is a finished test.',
+        },
+      },
+      {
+        say: 'Last, the reply. Priya does not want a lecture. She wants to know what changed, what she must do and when it ends. Keep it short and plain.',
+        board: {
+          title: 'A reply to the requester',
+          lines: [
+            'What was done, in one sentence',
+            'What is limited (one server, port 443, 14 days)',
+            'What they must do (turn on multi-factor sign-in)',
+            'What happens next (it closes on its end date)',
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why do you plan the rollback and the end date before you make a change?',
+          look: ['rollback', 'end date', 'risk', 'undo'],
+          model: 'Any change can fail, so you plan how to undo it before you start. An end date stops a temporary door from becoming a permanent hole that nobody remembers.',
+        },
+      },
+      {
+        check: {
+          ask: 'A request says “open port 22 to everyone, we need it today.” What is your best first reply?',
+          replies: ['Done, it is open', 'Ask who needs it, to which server and until when, and offer a narrow rule', 'Refuse and say nothing more', 'Open it and tell no one'],
+          right: 1,
+          why: 'Most urgent requests have a narrow answer. Asking the five questions is quick and keeps the door small.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next: a small client with a cheap router and a worry about their Wi-Fi. A different case, with the same care.' },
+    ],
+    recap: [
+      'Never open anything on a vague request. Ask who, to what, which port, why, and until when.',
+      'Judge the width and the risk, then plan the change: the exact rule, the window, the test and the rollback.',
+      'Plan time for the rollback, and have a second person review. Every temporary opening gets an end date.',
+      'Test both ways: wanted traffic works and unwanted traffic is still blocked. Then reply to the requester in plain words.',
+    ],
+    words: [
+      { term: 'change management', means: 'the process of requesting, reviewing, planning and recording a change' },
+      { term: 'maintenance window', means: 'a set time when changes may be made' },
+      { term: 'rollback', means: 'undoing a change to return to the state before it' },
+      { term: 'peer review', means: 'a second person checks the work before it goes live' },
+      { term: 'expiry date', means: 'the day a temporary rule must be removed' },
+    ],
+    homework: {
+      deed: 'Write a change plan for a made-up request',
+      how: '1) Invent a request: a vendor needs one port on one server. 2) Answer the five questions in writing. 3) Write the exact rule, using a 198.51.100.x address for the vendor. 4) Write the test, the rollback and the end date. 5) Write the reply to the requester in four lines. Keep the page.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'cyb202-11',
+    title: 'Securing a Small Office’s Wi-Fi',
+    minutes: 14,
+    goals: [
+      'Audit a small office’s router and Wi-Fi against a short checklist',
+      'Explain a passphrase’s strength in numbers a client understands',
+      'Write findings for an owner who is not technical',
+    ],
+    steps: [
+      {
+        say: 'Not every client has a security team. A dentist’s office calls and says, “Our Wi-Fi password is on the wall. Is that bad?” Today you answer.',
+        board: {
+          title: 'CYB 202 · Lesson 11: A small office’s Wi-Fi',
+          lines: [
+            'Walk the site: router, Wi-Fi, devices',
+            'Check each item on a short list',
+            'Explain the risk in plain numbers',
+            'Report in order of what to fix first',
+          ],
+        },
+      },
+      { say: 'A small office usually has one box from the internet company that is router, firewall and Wi-Fi in one. You log in to it with the owner’s permission.' },
+      {
+        say: 'Here is the checklist I carry. It is short on purpose. Each line is a thing that gets small offices into real trouble.',
+        board: {
+          title: 'The small-office checklist',
+          lines: [
+            'Router admin password changed from the default?',
+            'Firmware up to date, automatic updates on?',
+            'Wi-Fi uses WPA3 or WPA2 with a long passphrase?',
+            'Guests and the till on separate networks?',
+            'Remote administration and WPS turned off?',
+          ],
+        },
+      },
+      { say: 'Start with the admin page. Many routers still ship with a login like admin and admin, printed in a manual anyone can find online.' },
+      { say: 'Next, Wi-Fi. WPA3 is the best choice, and WPA2 with AES is still acceptable. Open networks, WEP and the first WPA are not.' },
+      {
+        check: {
+          ask: 'The router offers Open, WEP, WPA2-AES and WPA3. New laptops support WPA3, but one old card reader supports only WPA2. What is a sensible setting?',
+          replies: ['Open, so nothing fails', 'WEP for the card reader', 'WPA2/WPA3 mixed mode, or WPA3 and move the reader to a separate WPA2 network', 'Turn encryption off during opening hours'],
+          right: 2,
+          why: 'Use the strongest mode everything can handle, and fence off the one old device rather than weaken the whole network.',
+        },
+      },
+      { say: 'The owner asks, “Is the passphrase strong enough?” Give a number, not a feeling. A number is something she can compare to the cost of changing it.' },
+      {
+        solve: {
+          title: 'How long would four random words last?',
+          prompt: 'A passphrase is four words, each picked at random from a list of 7,776 words. That is 7,776 × 7,776 × 7,776 × 7,776 possible passphrases. Assume an attacker tries 1 billion guesses a second. About how many days to try them all? Round to the nearest whole day.',
+          answer: 42,
+          tolerance: 1,
+          unit: 'days',
+          hints: [
+            '7,776 to the fourth power is about 3.66 million billion (3.66 × 10 to the 15th).',
+            'Divide by 1 billion for seconds, then by 86,400 seconds in a day.',
+          ],
+          solution: '7,776⁴ ≈ 3.66 × 10¹⁵ guesses. At 10⁹ a second that is 3.66 × 10⁶ seconds. Divide by 86,400 seconds a day: about 42 days to try them all, and on average half that. Real attacks are usually slower, so this is a cautious number.',
+          after: 'Eight random lowercase letters is about 209 billion guesses: minutes at that speed. Four random words are stronger and easier to remember.',
+        },
+      },
+      {
+        say: 'Here is how I put it to a client. These four lines are the whole argument, and they fit on a sticky note on the router.',
+        board: {
+          title: 'What makes a passphrase strong',
+          lines: [
+            'Long beats clever: use four or more random words',
+            'Random means dice or a manager, not a song or a quote',
+            'One passphrase per network, never reused',
+            'Change it when someone who knew it leaves',
+          ],
+        },
+      },
+      { say: 'The key word is random. A famous quote or a song title is not random. People guess those. Use dice, a password manager or a word list.' },
+      {
+        say: 'Now separation. The till, the office computers and customers’ phones should not share a network. A guest network is one setting on most routers.',
+        board: {
+          title: 'Three networks for a small office',
+          lines: [
+            'Staff: office computers and printer',
+            'Till: the card reader, nothing else',
+            'Guest: customers, internet only, no access to the others',
+            'Each with its own passphrase',
+          ],
+        },
+      },
+      {
+        lab: {
+          title: 'Audit the practice office router',
+          at: 1,
+          intro: 'Anneke has set up a deliberately weak office router on the bench. Run the checklist and find what is wrong.',
+          steps: [
+            {
+              do: 'Open the admin page and check the login',
+              see: 'It accepts admin and admin. The firmware date reads March 2022, and automatic updates are off.',
+            },
+            {
+              do: 'Read the Wi-Fi settings',
+              ask: 'The office SSID uses WPA2-AES and the passphrase “dentist123”. What is the biggest concern?',
+              replies: ['The encryption mode, because WPA2 is retired', 'The passphrase is short and guessable', 'The SSID is visible'],
+              right: 1,
+              why: 'WPA2-AES is fine. The passphrase is the weak link, because it is short, a word plus numbers, and likely on every cracking list.',
+            },
+            {
+              do: 'Look for guest and remote settings',
+              see: 'There is no guest network, and customers share the office Wi-Fi. Remote administration is ON, and WPS is ON.',
+            },
+            {
+              do: 'Rank the fixes',
+              ask: 'Which fix comes first?',
+              replies: ['Rename the SSID', 'Change the admin password and turn remote administration off', 'Change the router’s color'],
+              right: 1,
+              why: 'Anyone on the internet could reach a login page that accepts admin and admin. That is the quickest way for a stranger to take over the router.',
+            },
+          ],
+          record: 'In your own words: which three findings go at the top of the report, and why?',
+          after: 'Fix the way in first, then the passphrase, then the layout. Order matters as much as the list.',
+        },
+      },
+      { say: 'Get permission in writing before you touch a client’s router. Logging in to a network you were not asked to look at can be a crime.' },
+      { say: 'Write for the owner, not for engineers. “Anyone on the internet can log in to your router” lands harder than “remote administration is enabled.”' },
+      {
+        check: {
+          ask: 'Which finding line is best for a dentist, in a report?',
+          replies: ['WAN-side management exposed', 'Anyone online can try your router’s login. It takes the factory password. Fix it today.', 'Issues found with router', 'Replace the router'],
+          right: 1,
+          why: 'It says the risk in plain words, what to do and how long it takes. The owner can act on it without a translator.',
+        },
+      },
+      {
+        note: {
+          prompt: 'List the five lines of the small-office checklist from memory, in your own words.',
+          example: 'Admin password, updates, strong Wi-Fi, separate networks, remote admin and WPS off.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'The work is the same at any size: look, check, rank, and tell the owner plainly. Next, the handoff when a shift ends mid-incident.' },
+    ],
+    recap: [
+      'Audit a small office with a short list: admin password, firmware, Wi-Fi mode and passphrase, separate networks, remote admin and WPS off.',
+      'Use WPA3, or WPA2 with AES. Fence an old device into its own network rather than weaken everything.',
+      'Give strength in numbers: four random words from a 7,776-word list is about 3.7 quadrillion possibilities.',
+      'Write findings in plain words for the owner, with the risk, the fix and the time it takes, the most urgent first.',
+    ],
+    words: [
+      { term: 'WPA3', means: 'the newest Wi-Fi security standard' },
+      { term: 'passphrase', means: 'a long password made of several words' },
+      { term: 'guest network', means: 'a separate Wi-Fi network for visitors, with no access to the office' },
+      { term: 'WPS', means: 'a button and PIN shortcut for joining Wi-Fi that has known weaknesses' },
+      { term: 'firmware', means: 'the built-in software of a device such as a router' },
+    ],
+    homework: {
+      deed: 'Audit your own home Wi-Fi with the five-line checklist',
+      how: '1) Log in to your home router (its address is often on a sticker) with the owner’s permission. 2) Check the five lines: admin password, firmware date, Wi-Fi mode, guest network, remote administration and WPS. 3) Write one plain sentence per finding. 4) Fix one thing. 5) Save the page. Change nothing you do not understand, and write down the old setting first.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'cyb202-12',
+    title: 'The Shift Handoff and the Evidence',
+    minutes: 13,
+    goals: [
+      'Write a handoff note so the next shift can pick up an open case',
+      'Keep evidence in a way that proves it was not changed',
+      'Contain a machine without destroying what is on it',
+    ],
+    steps: [
+      {
+        say: 'Your shift ends at 06:00 with an incident still open. The analyst arriving must carry on without calling you at home. Today you learn the handoff.',
+        board: {
+          title: 'CYB 202 · Lesson 12: Handoff and evidence',
+          lines: [
+            'Handoff: tell the next shift all they need',
+            'Evidence: save it so it cannot be doubted',
+            'Contain: cut off the machine, keep its memory',
+            'Notify: the right people, in the right order',
+          ],
+        },
+      },
+      { say: 'Security runs all night. Cases cross shifts, and the weakest moment of any case is the handoff. Facts get lost when they live only in your head.' },
+      {
+        say: 'A handoff note has a fixed shape. It is short, and it is for someone who has never seen the case and has five minutes before the first coffee.',
+        board: {
+          title: 'The handoff note',
+          lines: [
+            'Case and status (open, contained, waiting on whom)',
+            'Timeline in UTC, five lines at most',
+            'What has been done and by whom',
+            'What is next, and what is waiting on others',
+            'Where the evidence is kept',
+          ],
+        },
+      },
+      { say: 'Write times in UTC, as in every case. The next shift may sit in a different time zone, and “this morning” means nothing across the world.' },
+      { say: 'Say “waiting on” plainly. If the case waits on the user’s manager to call back, write the name and the time you asked. Silence is not a status.' },
+      { say: 'A good handoff is also kind. Whoever takes over may be tired and new, so write as if explaining to a friend who was not there.' },
+      { say: 'Now evidence. Zeke’s rule from the first week: his own notes are evidence. So is the capture file you saved from the watch wall.' },
+      {
+        say: 'To show evidence was not changed, you take a hash of it. A hash is a short fingerprint of a file. Change one byte and the fingerprint changes.',
+        board: {
+          title: 'Fingerprinting a capture',
+          lines: [
+            'Windows: Get-FileHash capture.pcapng',
+            'Mac: shasum -a 256 capture.pcapng',
+            'Linux: sha256sum capture.pcapng',
+            'Write the hash, the time and your name in the log',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Why do you record the hash of a saved capture right away?',
+          replies: ['So the file takes less space', 'So anyone can later show the file has not been altered', 'So the capture opens faster', 'So the file is encrypted'],
+          right: 1,
+          why: 'If the hash you wrote down matches the hash later, the file is the same. If it differs, the file changed. It is how evidence is trusted.',
+        },
+      },
+      { say: 'Keep the original read-only, and work on a copy. Write a short log line each time someone handles it: who, when, why. This is the chain of custody.' },
+      { say: 'Now containment. A machine is infected. Your instinct says pull the plug. Resist it. Switching off wipes its memory, and the memory holds evidence.' },
+      {
+        say: 'The standard move is to isolate: cut the machine from the network but leave it running. Here is the order that many teams follow.',
+        board: {
+          title: 'Contain without destroying',
+          lines: [
+            'Disconnect the network (cable or isolate in the tool)',
+            'Leave the power on, do not log in or run things',
+            'Note what is on the screen, with the time',
+            'Hand it to the incident lead before anything else',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A workstation shows signs of ransomware. What do you do first?',
+          replies: ['Switch it off at once and unplug it from the wall', 'Isolate it from the network, leave it on, and tell the incident lead', 'Reinstall Windows', 'Delete the odd files'],
+          right: 1,
+          why: 'Isolation stops the spread to other machines and keeps the memory and files intact for the investigation. The lead then decides the rest.',
+        },
+      },
+      {
+        lab: {
+          title: 'Hand off a case at the watch wall',
+          at: 2,
+          intro: 'Zeke is leaving at 06:00 with a case open. Help him get the evidence safe and the handoff ready before he goes.',
+          steps: [
+            {
+              do: 'Save the capture and fingerprint it',
+              see: 'Zeke saves capture-5521.pcapng, runs sha256sum, and writes the first 12 characters of the hash and the time, 05:41 UTC, in the case log.',
+            },
+            {
+              do: 'Isolate the laptop',
+              ask: 'The laptop at 192.168.5.31 is still copying files out. What does Zeke do?',
+              replies: ['Isolate it in the tool and leave it on', 'Power it off', 'Ask the user to restart it'],
+              right: 0,
+              why: 'Cutting the network stops the theft. Leaving it on keeps what is in memory. Restarting would lose it.',
+            },
+            {
+              do: 'Note who is waiting on whom',
+              see: 'The log reads: “05:50 UTC called Ana’s manager, no answer, will retry 07:00. Waiting on: manager callback; incident lead decision on firewall block.”',
+            },
+            {
+              do: 'Check the handoff for a gap',
+              ask: 'The draft handoff says “Laptop isolated, cap file saved.” What does the next analyst still not know?',
+              replies: ['Nothing: it is complete', 'The path of the file, its hash and what the case is waiting on', 'Zeke’s phone number only'],
+              right: 1,
+              why: 'Without the location, the hash and the open items, the next person must ask Zeke or start over. Short does not mean thin.',
+            },
+          ],
+          record: 'In your own words: what three things must a handoff note always state?',
+          after: 'Status, what is waiting, and where the evidence is. Those three save the most time.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the handoff note',
+          kind: 'write',
+          prompt: 'Write the handoff note for Case 5521 in 70 to 150 words. State the status, a short timeline with UTC times, what you have done, what is waiting and on whom, and where the evidence is kept and its hash.',
+          starter: 'Case 5521 is open. The laptop has been isolated. The next shift should look at it.',
+          tests: [
+            { name: '70 to 150 words', words: [70, 150] },
+            { name: 'gives times in UTC', count: '\\bUTC\\b', min: 2 },
+            { name: 'states the status', uses: '\\b(open|contained|isolated|escalated)\\b', flags: 'i' },
+            { name: 'says what is waiting and on whom', uses: '\\bwaiting on\\b', flags: 'i' },
+            { name: 'says where the evidence is', uses: '\\b(evidence|capture|pcapng)\\b', flags: 'i' },
+            { name: 'mentions the hash', uses: '\\b(hash|sha-?256)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Open with the status in a few words, then two or three timeline lines with UTC times.',
+            'Then what was done: isolated the laptop, saved the capture, called the manager.',
+            'End with “Waiting on” and the evidence location with the first part of the hash.',
+          ],
+          solution: 'Case 5521: open, contained, escalated to the incident lead. Timeline: 02:14 UTC login from 203.0.113.50 to ana.reyes after 40 failures; 02:18 UTC about 300 payroll files copied; 05:30 UTC laptop 192.168.5.31 isolated from the network and left running. Done: account disabled, password reset, firewall block proposed. Waiting on: Ana’s manager to call back (asked 05:50 UTC, retry 07:00) and the incident lead to approve the block. Evidence: capture-5521.pcapng in the case folder, read-only, SHA-256 starts 9f3a1c07be41, saved 05:41 UTC.',
+          review: 'Look for status, a UTC timeline, actions taken, open items with names, and the evidence location and hash.',
+          after: 'The next analyst can walk in and carry on in five minutes. That is the whole job of a handoff.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why isolate an infected machine instead of switching it off, and why record a hash?',
+          look: ['memory', 'evidence', 'hash', 'changed'],
+          model: 'Switching off erases the machine’s memory, which may hold the attacker’s traces, so you cut the network and leave it on. A hash is a fingerprint that later shows a saved file has not been changed, so the evidence can be trusted.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Unit 3 is done. You can work a ticket, run a change, audit a small office and hand off a case. In Unit 4 you build a real project of your own.' },
+    ],
+    recap: [
+      'A handoff note gives status, a short UTC timeline, what was done, what is waiting on whom and where the evidence is.',
+      'A hash fingerprints a file. Record it with the time when you save a capture, and keep the original read-only.',
+      'Chain of custody is a log of who handled the evidence, when and why.',
+      'Isolate an infected machine from the network but leave it on, so its memory is kept. Then tell the incident lead.',
+    ],
+    words: [
+      { term: 'handoff', means: 'passing an open case to the next shift with everything they need' },
+      { term: 'hash', means: 'a short fingerprint of a file that changes if the file changes' },
+      { term: 'chain of custody', means: 'a record of who handled evidence, when and why' },
+      { term: 'isolate', means: 'cut a machine off from the network without switching it off' },
+      { term: 'incident lead', means: 'the person in charge of a security incident' },
+    ],
+    homework: {
+      deed: 'Fingerprint a file and write a handoff note for a made-up case',
+      how: '1) Save a short capture of your own traffic, or any small file you made. 2) Take its SHA-256 hash with the command for your system and write it down with the time. 3) Copy the file, change one character in the copy, and hash it again. 4) Write what you saw. 5) Write a 100-word handoff note for an invented case. Keep it all.',
+      link: 'https://www.wireshark.org/docs/wsug_html_chunked/',
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'cyb202-13',
+    title: 'Project: Plan Your Home Network Audit',
+    minutes: 13,
+    goals: [
+      'Set the scope and the rules of a security review of your own network',
+      'Build an inventory of what is on the network',
+      'Write the plan that the next three lessons will follow',
+    ],
+    steps: [
+      {
+        say: 'Welcome to Unit 4. Over four lessons you do one real project and keep it: a security audit of your own home network, ending in a one-page report.',
+        board: {
+          title: 'CYB 202 · Lesson 13: Plan the audit',
+          lines: [
+            'The project: audit your own home network',
+            'Lesson 13 plan · 14 do · 15 check · 16 show',
+            'The result: a one-page report you can show',
+            'Scope first: only what is yours, with permission',
+          ],
+        },
+      },
+      { say: 'Why this project? Every skill in this class fits in it. You will read traffic, check a router, look at certificates and write findings for someone.' },
+      { say: 'Scope comes first. Scope is the written list of what you may look at and what you may not. Professionals never start without one.' },
+      {
+        say: 'Here is your scope in plain words. If a line does not fit your home, change the line, never the rule behind it.',
+        board: {
+          title: 'The rules of this project',
+          lines: [
+            'Only networks and devices you own or manage',
+            'Ask the other people who live there first',
+            'Look and listen; never attack, crack or guess logins',
+            'No scanning of anyone else’s network, ever',
+            'Write down every setting before you change it',
+          ],
+        },
+      },
+      { say: 'Shared homes need care. If a flatmate’s laptop is on the router, ask before looking at it. Their device is theirs, even on your Wi-Fi.' },
+      {
+        say: 'Next, the questions the audit must answer. Four are enough. Every task in lessons 14 and 15 will serve one of them.',
+        board: {
+          title: 'Four questions for the audit',
+          lines: [
+            'What is on my network? (the inventory)',
+            'Is the router set up safely? (the checklist)',
+            'What can someone nearby see of my traffic? (capture)',
+            'Do the sites I use prove who they are? (certificates)',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your neighbor’s Wi-Fi is open and you are curious how secure the router is. What does the scope of this project say?',
+          replies: ['Scan it, since it is open', 'Leave it alone: it is not yours and you have no permission', 'Capture its traffic for practice', 'Try the default password'],
+          right: 1,
+          why: 'Scope is about permission, not about whether a door is open. Practice only on what is yours, or on sites built for it.',
+        },
+      },
+      { say: 'The inventory is the heart of a plan. You cannot protect what you do not know is there. Most people find at least one device they forgot.' },
+      {
+        solve: {
+          title: 'How many addresses can a home hold?',
+          prompt: 'Your router gives out addresses in 192.168.1.0/24. A /24 has 256 addresses, but the first (network) and last (broadcast) are not given to devices, and the router itself uses one. How many addresses are left for your devices?',
+          answer: 253,
+          unit: 'addresses',
+          hints: [
+            'Start from 256 and take away the two special addresses.',
+            'Then take away one more for the router.',
+          ],
+          solution: '256 − 2 = 254 usable addresses. The router takes one, which leaves 253 for devices. Most homes use far fewer, so a list of 30 devices is easy to check by hand.',
+          after: 'A short list is a gift. Every device on it needs a name and a reason to be there.',
+        },
+      },
+      {
+        say: 'The inventory is a simple table. You will fill it from the router’s device list. Here are the columns, and one row as an example.',
+        board: {
+          title: 'The inventory table',
+          lines: [
+            'Name · Type · Address · Whose · Keep?',
+            'Laptop · computer · 192.168.1.20 · mine · yes',
+            'TV · media · 192.168.1.31 · family · yes',
+            '? · unknown · 192.168.1.44 · ? · find out',
+          ],
+        },
+      },
+      { say: 'An unknown row is not a crisis. It is a task. Often it is a printer, a speaker or a phone with a private address setting. Find it before you judge it.' },
+      {
+        code: {
+          title: 'Write your scope and plan',
+          kind: 'write',
+          prompt: 'Write the plan for your audit in 70 to 160 words. Say whose network it is and that you have permission, list the four questions or tasks, and say what you will NOT do. Use the words “scope” and “permission”.',
+          starter: 'I will look at my network and see what is there.',
+          tests: [
+            { name: '70 to 160 words', words: [70, 160] },
+            { name: 'uses the word scope', uses: '\\bscope\\b', flags: 'i' },
+            { name: 'mentions permission', uses: '\\bpermission\\b', flags: 'i' },
+            { name: 'mentions the router', uses: '\\brouter\\b', flags: 'i' },
+            { name: 'says what is out of scope', uses: '\\b(will not|won’t|won\'t|never|not touch|out of scope)\\b', flags: 'i' },
+            { name: 'mentions the inventory', uses: '\\b(inventory|list of devices|device list)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with one sentence: whose network, and who agreed that you may review it.',
+            'Then name the four parts: inventory, router checklist, capture of your own computer, certificates.',
+            'End with what you will not do, for example no scanning of other people’s devices and no guessing logins.',
+          ],
+          solution: 'The scope of this audit is my family’s home network, which I help run. I have permission from everyone who lives here, and I told them what I will look at. I will build an inventory of every device on the router’s device list, check the router’s settings against a short checklist, capture ten minutes of my own laptop’s traffic with Wireshark, and read the certificates of three sites I use. I will write down every setting before I change it. I will not scan other people’s devices, guess any password, or touch anything outside my home.',
+          review: 'Look for ownership and permission, a clear list of tasks and an explicit statement of what is out of scope.',
+          after: 'That paragraph is the most professional page in the whole project. Keep it at the top of your report.',
+        },
+      },
+      { say: 'Next, a timetable. A project of four sittings of homework needs each sitting to have its own task. Here is how I split it.' },
+      {
+        say: 'Each sitting has one job and one thing to show at the end. If a sitting runs short, move the leftover to the next, never skip the check.',
+        board: {
+          title: 'Four sittings',
+          lines: [
+            '13: plan, scope and the first inventory',
+            '14: collect: router, capture, certificates',
+            '15: check each finding, rank, fix one',
+            '16: one-page report and how to show it',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which should you do before changing a router setting during the audit?',
+          replies: ['Change it quickly, then write it down', 'Write down the current value first, so you can put it back', 'Reset the router to factory settings', 'Ask no one'],
+          right: 1,
+          why: 'Writing the old value first gives you a way back. A change you cannot undo is a change you should not make.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: why does an audit begin with scope and an inventory?',
+          example: 'Because I need permission, and I cannot check what I have not listed.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Your homework is the plan and the first inventory. Next lesson you collect the real evidence.' },
+    ],
+    recap: [
+      'The project is a security audit of your own home network, finished as a one-page report.',
+      'Scope comes first: only what you own or manage, with the permission of the people who live there, and no attacking or guessing logins.',
+      'Four questions guide the work: what is on the network, is the router safe, what can be seen of the traffic and do the sites prove who they are.',
+      'Build an inventory table, find every unknown device, and write down any setting before changing it.',
+    ],
+    words: [
+      { term: 'scope', means: 'the written list of what you may look at and what you may not' },
+      { term: 'inventory', means: 'a list of every device on a network, with its owner and purpose' },
+      { term: 'audit', means: 'a careful, written check of something against a standard' },
+      { term: 'permission', means: 'agreement from the owner, ideally in writing, to look' },
+    ],
+    homework: {
+      deed: 'Write your audit plan and your first device inventory',
+      how: '1) Tell the people you live with that you are reviewing the home network, and get their okay. 2) Write your plan: scope, permission, four tasks, what you will not do. 3) Log in to your router and open its device list (if someone else owns the router, ask them to sit with you). 4) Copy each device into a table: name, type, address, whose, keep. 5) Mark any unknown device “find out”. Save the plan and the table.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'cyb202-14',
+    title: 'Project: Collect the Evidence',
+    minutes: 14,
+    goals: [
+      'Capture a short sample of your own computer’s traffic and read it',
+      'Review your router against the checklist and record what you find',
+      'Keep evidence in a form that you can check later',
+    ],
+    steps: [
+      {
+        say: 'Today the project moves from plan to doing. You collect evidence for each of the four questions. Collect first. Judge in the next lesson.',
+        board: {
+          title: 'CYB 202 · Lesson 14: Collect the evidence',
+          lines: [
+            'Router: the five-line checklist, with old values noted',
+            'Capture: ten minutes of your own laptop’s traffic',
+            'Certificates: three sites you use',
+            'Fingerprint and log everything you save',
+          ],
+        },
+      },
+      { say: 'A rule of every audit: collecting and judging are separate steps. If you judge as you go, you stop looking when you find the first problem.' },
+      {
+        say: 'Start with the router. Use the checklist from the small office lesson. For each line, write what you found, not what you hope.',
+        board: {
+          title: 'Router record',
+          lines: [
+            'Admin password: changed / still default',
+            'Firmware date and automatic updates: on / off',
+            'Wi-Fi mode and passphrase length',
+            'Guest network: yes / no',
+            'Remote administration and WPS: on / off',
+          ],
+        },
+      },
+      { say: 'If you cannot find a setting, write “not found.” That is a finding too. Many routers hide settings under names like Advanced or Administration.' },
+      {
+        say: 'Next, the capture. Close your browser tabs, start Wireshark on your own computer and visit three sites you use. Stop after about ten minutes.',
+        board: {
+          title: 'The ten-minute capture',
+          lines: [
+            'Start Wireshark on your own Wi-Fi or Ethernet',
+            'Visit three sites, then stop the capture',
+            'Filter: dns, then tcp.port == 443',
+            'Save as home-capture.pcapng, then hash it',
+          ],
+        },
+      },
+      { say: 'No dns lines? Your browser may use encrypted DNS. Try udp.port == 443 too (QUIC). Own traffic only. Do not hunt other devices.' },
+      {
+        solve: {
+          title: 'What share of the capture is DNS?',
+          prompt: 'Your capture holds 1,500 packets. The filter dns shows 120 of them. What percentage of the capture is DNS?',
+          answer: 8,
+          unit: 'percent',
+          accept: ['8%', '8 percent'],
+          hints: [
+            'Divide the DNS packets by the total packets.',
+            '120 divided by 1,500, times 100.',
+          ],
+          solution: '120 ÷ 1,500 = 0.08, which is 8%. DNS is small but telling: it names every site your machine looks up, even when the page itself is encrypted.',
+          after: 'Writing a percentage like this is how you turn a capture into a finding.',
+        },
+      },
+      {
+        check: {
+          ask: 'In your capture a login page to a site loads over plain http, not https. What do you record?',
+          replies: ['Nothing: it loaded fine', 'The site, the time and that its login is sent unencrypted', 'That your Wi-Fi is broken', 'That the router is hacked'],
+          right: 1,
+          why: 'A login in plain text is a finding, whatever the site is. Record the site, the time and the packet number so you can point to it.',
+        },
+      },
+      { say: 'Do not rush the router step. Take a photo or screenshot of each settings page before you touch anything. A picture is the best record of an old value.' },
+      { say: 'Now certificates. Open the padlock or site-info icon on three sites and write the name, the issuer and the Not After date, as in lesson 7.' },
+      {
+        lab: {
+          title: 'Practice collecting on a sample home',
+          at: 1,
+          intro: 'Anneke has built a sample home network on the bench. Collect its evidence the way you will collect your own.',
+          steps: [
+            {
+              do: 'Read the sample router’s device list',
+              see: 'Eleven devices. Ten have names such as laptop-ana, tv-livingroom and printer. One is listed as “unknown” at 192.168.1.44.',
+            },
+            {
+              do: 'Decide how to handle the unknown device',
+              ask: 'The unknown device is at 192.168.1.44. What is the right move for the audit?',
+              replies: ['Attack it to see what it is', 'Check the router’s vendor and name hints, ask the household, and mark “find out”', 'Block it at once and say nothing'],
+              right: 1,
+              why: 'Collect first and ask. A vendor name in the router list or a question to the household usually names it. Blocking without knowing may cut off a family member’s device.',
+            },
+            {
+              do: 'Open the sample capture and filter dns',
+              see: 'Fifteen different names looked up. Fourteen are for sites on the family’s list. One is for a name that looks like random letters, repeated every minute.',
+            },
+            {
+              do: 'Decide what to write down',
+              ask: 'What goes in the evidence log for the odd repeated name?',
+              replies: ['Nothing: it is only DNS', 'The name, the host that asked, the first time and the count', 'A guess that it is a virus'],
+              right: 1,
+              why: 'Facts only: what name, who asked, when and how often. Judging what it means is for the next lesson, with a second source.',
+            },
+          ],
+          record: 'In your own words: why is collecting kept apart from judging?',
+          after: 'You wrote facts, not conclusions. That is what makes an audit trustworthy.',
+        },
+      },
+      { say: 'A word on time. Note the real time you did each step. Later you will want to say what the network looked like at 19:02 and not guess.' },
+      { say: 'Everything you save gets a fingerprint and a log line. Take the SHA-256 hash of the capture and write the time. You learned this at the watch wall.' },
+      {
+        say: 'Keep your evidence in one folder, with one file for the router record, one for the inventory, the capture and a log. Here is the log shape.',
+        board: {
+          title: 'The evidence log',
+          lines: [
+            'Time (UTC) · What I did · File · Hash',
+            '19:02 UTC · captured 10 min · home-capture.pcapng · 9f3a…',
+            '19:20 UTC · router checklist · router.txt · b72d…',
+            '19:35 UTC · three certificates · certs.txt · e08a…',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Should your Wi-Fi passphrase and your devices’ hardware addresses go into a report you will share?',
+          replies: ['Yes, for completeness', 'No: leave them out or hide them before anyone else sees the report', 'Only the passphrase', 'Only if the report is long'],
+          right: 1,
+          why: 'Passphrases and hardware addresses identify and unlock your network. Keep them in your private evidence, and hide them in anything you share.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: what are the four pieces of evidence you collect, and what question does each one answer?',
+          look: ['inventory', 'router', 'capture', 'certificate'],
+          model: 'The inventory shows what is on the network, the router record shows whether it is set up safely, the capture shows what someone nearby could see of my traffic, and the certificates show whether the sites prove who they are.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next lesson is the careful part: check each finding with a second source, rank them and fix one thing.' },
+    ],
+    recap: [
+      'Collect first, judge later. Facts go in the log, conclusions come in the next step.',
+      'Record the router against the five-line checklist and write “not found” where a setting is hidden.',
+      'Capture ten minutes of your own traffic, filter dns and tcp.port == 443, save it and hash it.',
+      'Keep evidence in one folder with a log, and keep passphrases and hardware addresses out of anything you share.',
+    ],
+    words: [
+      { term: 'evidence log', means: 'a list of what you collected, when, in which file and its hash' },
+      { term: 'finding', means: 'one fact the audit turned up, with where it came from' },
+      { term: 'baseline', means: 'what is normal for a network, to compare later changes with' },
+      { term: 'redact', means: 'to hide private details in something before sharing it' },
+    ],
+    homework: {
+      deed: 'Collect your router record, a ten-minute capture and three certificates',
+      how: '1) Fill in the router record, writing the old value of every setting (for a password write only “default” or “custom”, never the password itself). 2) Start Wireshark on your own machine (on Windows it needs Npcap, which its installer offers), visit three sites, stop after ten minutes, save home-capture.pcapng. 3) Take its SHA-256 hash and log the time. 4) Read the certificates of the three sites: name, issuer, Not After. 5) Put it all in one folder with the evidence log. Do not change a setting yet.',
+      link: 'https://www.wireshark.org/docs/wsug_html_chunked/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'cyb202-15',
+    title: 'Project: Check, Rank and Fix',
+    minutes: 13,
+    goals: [
+      'Check a finding with a second source before you believe it',
+      'Rank findings by likelihood and impact',
+      'Fix one finding and prove that it worked',
+    ],
+    steps: [
+      {
+        say: 'You have evidence. Now comes the part that separates a careful audit from a scary list: checking each finding, ranking them and fixing one.',
+        board: {
+          title: 'CYB 202 · Lesson 15: Check, rank, fix',
+          lines: [
+            'Check: a second source for every finding',
+            'Rank: likelihood times impact',
+            'Fix: one change, with the old value noted',
+            'Retest: prove the fix did what you meant',
+          ],
+        },
+      },
+      { say: 'A finding from one source is a hunch. A router page says the firmware is old, but the router’s own update page may say it is current. Check both.' },
+      { say: 'Say your capture shows a repeated odd name. A second source could be a search for the name, the router’s device list, or the device itself.' },
+      {
+        say: 'Here is the check, in plain steps. Run it for each finding and write down the answer. Some findings will vanish, and that is a good result.',
+        board: {
+          title: 'Checking a finding',
+          lines: [
+            'Can I see it a second way?',
+            'Is there an innocent explanation?',
+            'Which device or setting does it come from?',
+            'Write: confirmed, explained or not confirmed',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'The router page says remote administration is on. The router’s status page shows it is only reachable from inside the home. What is the finding?',
+          replies: ['Confirmed: it is open to the internet', 'Not confirmed as an internet exposure; keep it on the list to turn off anyway', 'The router is hacked', 'Nothing at all'],
+          right: 1,
+          why: 'A second source changed the picture. Still, a setting nobody needs is better off, so note it as low risk and plan to turn it off.',
+        },
+      },
+      { say: 'Be honest with yourself about findings that are only interesting. A router that is a little old may be fine. A password that is the default is not.' },
+      { say: 'Next, ranking. You cannot fix everything on one evening, and a list of ten items with no order is easy to ignore.' },
+      {
+        say: 'Give each finding two scores from one to three. Likelihood is how likely it is to be used against you. Impact is how bad it would be.',
+        board: {
+          title: 'Scoring a finding',
+          lines: [
+            'Likelihood: 1 unlikely · 2 possible · 3 likely',
+            'Impact: 1 small · 2 serious · 3 severe',
+            'Score = likelihood × impact (1 to 9)',
+            '6 to 9: fix first · 3 to 4: soon · 1 to 2: note',
+          ],
+        },
+      },
+      {
+        solve: {
+          title: 'Score a finding',
+          prompt: 'A router still uses the factory admin password. It could be tried from a guest’s phone on the same Wi-Fi, so likelihood is 3. A takeover would expose everything, so impact is 3. What is the score?',
+          answer: 9,
+          hints: [
+            'Multiply likelihood by impact.',
+            '3 times 3.',
+          ],
+          solution: 'Score = 3 × 3 = 9, the top of the scale. It goes first on the list.',
+          after: 'Scores are a conversation starter, not a law. If you disagree, change the score and say why.',
+        },
+      },
+      {
+        code: {
+          title: 'Rank your findings',
+          kind: 'js',
+          prompt: 'Write `rank(findings)`. Each finding is `{ name, likelihood, impact }`. Return the names as an array, the highest score (likelihood × impact) first. For equal scores keep the order they were given in.',
+          starter: [
+            "const findings = [",
+            "  { name: 'old firmware', likelihood: 2, impact: 2 },",
+            "  { name: 'default admin password', likelihood: 3, impact: 3 },",
+            "  { name: 'no guest network', likelihood: 2, impact: 1 },",
+            "  { name: 'login page over http', likelihood: 2, impact: 2 },",
+            "];",
+            "",
+            "function rank(findings) {",
+            "  // highest likelihood × impact first; ties keep their order",
+            "  return [];",
+            "}",
+            "",
+            "console.log(rank(findings));",
+          ].join('\n'),
+          tests: [
+            { name: 'ranks the default password first and ties in order', run: 'rank(findings)', expect: ['default admin password', 'old firmware', 'login page over http', 'no guest network'] },
+            { name: 'one finding is returned as it is', run: "rank([{ name: 'a', likelihood: 1, impact: 1 }])", expect: ['a'] },
+            { name: 'a higher impact beats a higher likelihood when the product is bigger', run: "rank([{ name: 'x', likelihood: 3, impact: 1 }, { name: 'y', likelihood: 2, impact: 3 }])", expect: ['y', 'x'] },
+            { name: 'no findings gives an empty list', run: 'rank([])', expect: [] },
+            { name: 'the original list is left alone', run: "(rank(findings), findings[0].name)", expect: 'old firmware' },
+          ],
+          hints: [
+            'Make a copy first with `[...findings]`, so the original order stays.',
+            'Sort the copy with `(a, b) => b.likelihood * b.impact - a.likelihood * a.impact`.',
+            'Finish with `.map((f) => f.name)`. Sort keeps equal items in their old order.',
+          ],
+          solution: [
+            "const findings = [",
+            "  { name: 'old firmware', likelihood: 2, impact: 2 },",
+            "  { name: 'default admin password', likelihood: 3, impact: 3 },",
+            "  { name: 'no guest network', likelihood: 2, impact: 1 },",
+            "  { name: 'login page over http', likelihood: 2, impact: 2 },",
+            "];",
+            "",
+            "function rank(findings) {",
+            "  return [...findings]",
+            "    .sort((a, b) => b.likelihood * b.impact - a.likelihood * a.impact)",
+            "    .map((f) => f.name);",
+            "}",
+            "",
+            "console.log(rank(findings));",
+          ].join('\n'),
+          after: 'Security teams keep exactly this kind of list, called a risk register. Yours is the small, honest version.',
+        },
+      },
+      {
+        say: 'Fixing has its own small discipline. These four habits are what make a change safe enough to do at home on a weeknight.',
+        board: {
+          title: 'The safe fix',
+          lines: [
+            'Pick one change, not five',
+            'Write the old value, never the new password',
+            'Change it, then test the thing you meant to protect',
+            'Test that everything else still works',
+          ],
+        },
+      },
+      { say: 'One change at a time matters. If you change three settings and something breaks, you will not know which one did it.' },
+      { say: 'Do the fix at a calm time, not just before a video call or a deadline. If something breaks, you want the time and patience to undo it.' },
+      { say: 'Now fix one thing. Choose the top finding you are able to fix safely. Write down the old value, make the change and then test it.' },
+      {
+        lab: {
+          title: 'Fix and retest on the sample router',
+          at: 1,
+          intro: 'Back to Anneke’s sample home. The top finding is the default admin password. Fix it, then prove it.',
+          steps: [
+            {
+              do: 'Write down the old setting',
+              see: 'Anneke notes: “Admin password: factory default. Changed on this date, by me.” She does not write the new password on the sheet.',
+            },
+            {
+              do: 'Change the admin password',
+              ask: 'What makes a good new admin password?',
+              replies: ['The Wi-Fi name plus 123', 'A long random passphrase kept in a password manager', 'The same password as email'],
+              right: 1,
+              why: 'Long, random and unique. Reusing the email password means one breach opens both.',
+            },
+            {
+              do: 'Retest the old password',
+              see: 'The old factory login now fails. The new one works. The Wi-Fi and every device keep working.',
+            },
+            {
+              do: 'Record the result',
+              ask: 'What goes in the log for this fix?',
+              replies: ['“Fixed.”', 'Time, finding, what changed, and the retest result, without the password', 'The new password itself'],
+              right: 1,
+              why: 'The log proves the fix and the test without leaking the secret.',
+            },
+          ],
+          record: 'In your own words: why is retesting part of a fix?',
+          after: 'A fix with no retest is a hope. A retest turns it into a fact.',
+        },
+      },
+      {
+        check: {
+          ask: 'After a change, a device in the house cannot join the Wi-Fi. What is the right step?',
+          replies: ['Leave it and hope', 'Use your noted old value to undo the change, then work out the cause', 'Reset the router to factory defaults', 'Turn off security'],
+          right: 1,
+          why: 'This is why you note the old value first. Undo, restore service, then look for the cause with calm.',
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: why check findings, rank them and retest a fix, instead of just fixing everything you see?',
+          look: ['second source', 'rank', 'retest', 'one change'],
+          model: 'A second source stops you chasing false findings, ranking puts the worst first, and one change with a retest proves the fix and shows what broke if something does. Changing everything at once hides the cause of any problem.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'Next lesson you finish: one page of report, and how to say what you did to an employer.' },
+    ],
+    recap: [
+      'Check every finding with a second source and mark it confirmed, explained or not confirmed.',
+      'Score each finding by likelihood times impact, one to three each, and fix the highest scores first.',
+      'Fix one thing safely: note the old value, change it, retest it and record the result without secrets.',
+      'If a change breaks something, go back to the old value and look for the cause.',
+    ],
+    words: [
+      { term: 'risk register', means: 'a list of risks with their likelihood, impact and what is being done' },
+      { term: 'likelihood', means: 'how probable it is that something will happen' },
+      { term: 'impact', means: 'how much damage it would do' },
+      { term: 'retest', means: 'testing again after a fix to prove it worked' },
+      { term: 'confirmed', means: 'a finding seen through a second source' },
+    ],
+    homework: {
+      deed: 'Check, rank and fix one finding of your home audit',
+      how: '1) For each finding, find a second source and mark it confirmed, explained or not confirmed. 2) Give each confirmed finding likelihood and impact scores and multiply. 3) Sort the list. 4) Fix the top one you can do safely, writing the old value first (never write the password). 5) Retest and log the result. Keep the ranked list.',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'cyb202-16',
+    title: 'Project: Report It and Show It',
+    minutes: 13,
+    goals: [
+      'Write a one-page report that a non-technical person can act on',
+      'Hide private details before you share your work',
+      'Describe the project on a résumé and in an interview',
+    ],
+    steps: [
+      {
+        say: 'You have a plan, evidence, a ranked list and one real fix. Today you turn it into a one-page report, and into words an employer would understand.',
+        board: {
+          title: 'CYB 202 · Lesson 16: Report it and show it',
+          lines: [
+            'One page: summary, findings, fix, next steps',
+            'Hide private details before sharing',
+            'A résumé line with an action and a result',
+            'A short story for an interview',
+          ],
+        },
+      },
+      { say: 'Hold this in mind all lesson: you are not proving you are clever. You are showing that you are careful, honest and useful. Employers hire that.' },
+      { say: 'Reports are why security work gets done. A true finding that nobody can read changes nothing. Think of one reader: someone who lives in the house.' },
+      {
+        say: 'Here is the shape. Put the answer first. A reader who stops after the first three lines should still know what to do.',
+        board: {
+          title: 'The one-page report',
+          lines: [
+            'Summary: three sentences, the verdict and the top fix',
+            'Scope: what I looked at, with permission',
+            'Findings: ranked, each with what, why it matters, fix',
+            'Done so far, and next steps with dates',
+          ],
+        },
+      },
+      { say: 'Use plain words. “The router accepts the factory password, so anyone on the Wi-Fi could take it over” beats “default credentials observed.”' },
+      {
+        check: {
+          ask: 'Which is the best opening sentence for the summary?',
+          replies: ['This report presents findings of a network review.', 'Mostly safe, but the router’s factory password was open to anyone on Wi-Fi; I fixed it.', 'Many things were found.', 'I used Wireshark and many tools.'],
+          right: 1,
+          why: 'It gives the verdict, the top problem, the fix and the rest in one breath. A reader can stop there and still act.',
+        },
+      },
+      { say: 'Before you share, redact. Wi-Fi names, passphrases, hardware addresses, your street and the names of family members all come out or get hidden.' },
+      {
+        say: 'A few simple rules for what leaves your folder. Take them seriously, because a security report is exactly what an attacker would love to read.',
+        board: {
+          title: 'Before you share',
+          lines: [
+            'Remove passphrases and passwords, always',
+            'Hide hardware addresses and the Wi-Fi name',
+            'Say “a laptop,” not a person’s name',
+            'Share the method, not the map of your home',
+          ],
+        },
+      },
+      {
+        code: {
+          title: 'Write the summary',
+          kind: 'write',
+          prompt: 'Write the summary of your report in 60 to 130 words. Give the verdict, the top finding and the fix you made, and say what comes next. Use the words “router” and “recommend”.',
+          starter: 'I did a security audit and found some stuff. It went okay.',
+          tests: [
+            { name: '60 to 130 words', words: [60, 130] },
+            { name: 'mentions the router', uses: '\\brouter\\b', flags: 'i' },
+            { name: 'says what was fixed', uses: '\\b(changed|fixed|turned off|updated|replaced|disabled)\\b', flags: 'i' },
+            { name: 'makes a recommendation', uses: '\\brecommend', flags: 'i' },
+            { name: 'gives a number', uses: '\\d' },
+            { name: 'is three or more sentences', sentences: [3, null] },
+          ],
+          hints: [
+            'Sentence one: the verdict and the top finding.',
+            'Sentence two: what you fixed and how you proved it with a retest.',
+            'Last: how many findings remain, and what you recommend doing next, with a date.',
+          ],
+          solution: 'My home network is mostly in good shape, but the router accepted its factory admin password, so anyone on the Wi-Fi could have taken it over. I changed it to a long random passphrase, wrote the old setting in my log and confirmed that the old password now fails. The audit found 11 devices and 5 findings; 3 are confirmed and low risk. I recommend turning on automatic updates and setting up a guest network this month, then repeating the audit in six months and after any new device joins.',
+          review: 'Look for verdict first, the top finding, the fix and its retest, a count and a clear recommendation with timing.',
+          after: 'A reader could stop after that paragraph and still know what to do. That is a good summary.',
+        },
+      },
+      { say: 'Now the employer. A résumé line has an action, a thing and a result. List it as a personal project, never a job. Honest numbers beat big words.' },
+      {
+        say: 'An interview story has four parts. People call it the STAR shape: the situation, the task, the action and the result. Practice it out loud once.',
+        board: {
+          title: 'A short interview story',
+          lines: [
+            'Situation: a home network nobody had checked',
+            'Task: find what was unsafe, with permission',
+            'Action: inventory, capture, router review, ranked fix',
+            'Result: fixed the top risk and wrote it up',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which résumé line is honest and strong?',
+          replies: ['Hacked home networks', 'Audited a home network: reviewed the router, analyzed a capture, fixed the top risk', 'Network security expert', 'Used many security tools daily'],
+          right: 1,
+          why: 'It says what you did, how big it was and the result, without claiming more than you did. “Hacked” and “expert” invite hard questions you cannot answer.',
+        },
+      },
+      {
+        lab: {
+          title: 'Rehearse your project at the watch wall',
+          at: 2,
+          intro: 'Zeke is the interviewer today. He asks three questions about a project like yours. Answer in your head, then compare.',
+          steps: [
+            {
+              do: 'Hear his first question: “Tell me about this project.”',
+              ask: 'Which answer is best?',
+              replies: ['“It was easy and nothing was wrong.”', 'A thirty-second STAR story with one number and the top fix', 'A list of every tool you opened'],
+              right: 1,
+              why: 'A short story with a result is easy to remember. Tools are a means, not the point.',
+            },
+            {
+              do: 'Hear his second: “What would you do differently?”',
+              see: 'Zeke wants honesty. A good answer: “I would take a baseline capture first, so I could compare after the fix, and check my devices’ firmware earlier.”',
+            },
+            {
+              do: 'Hear his third: “How did you stay safe and legal?”',
+              ask: 'What is the answer that shows judgment?',
+              replies: ['“I scanned the neighbors for practice.”', '“Only my own network, with permission, noting every change.”', '“I turned off the firewall to see more.”'],
+              right: 1,
+              why: 'Scope and permission are the first thing a security employer wants to hear. It shows you can be trusted with real access.',
+            },
+          ],
+          record: 'In your own words: how do you describe this project in thirty seconds?',
+          after: 'You can now tell it plainly, with a result and a limit. That is what hiring teams look for in a beginner.',
+        },
+      },
+      { say: 'What next? Your project fits a path many people take after a class like this. None is required. Practice sites have free levels; exams cost money.' },
+      {
+        say: 'Pick one next step and put a date on it. Learning drifts without a date, so write the date on the page.',
+        board: {
+          title: 'Where to go from here',
+          lines: [
+            'CompTIA Network+ and Security+: common first exams',
+            'Free practice: TryHackMe and Blue Team Labs',
+            'Next class here: CYB 301, Ethical Hacking',
+            'Repeat your audit in six months',
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: 'In your own words: what makes your audit trustworthy to someone who was not there?',
+          look: ['scope', 'permission', 'evidence', 'retest'],
+          model: 'I stayed in scope with permission, collected evidence before judging, checked findings with a second source, ranked by risk, retested my fix and wrote everything down with the private details hidden.',
+        },
+      },
+      { pause: PAUSE },
+      { say: 'That completes CYB 202. You read packets, walled networks, protected data and caught intruders, and now you have a real project to prove it.' },
+    ],
+    recap: [
+      'A one-page report puts the verdict and the top fix first, then scope, ranked findings, what is done and the next steps with dates.',
+      'Redact passphrases, hardware addresses, the Wi-Fi name and personal names before sharing, and share the method rather than the map of your home.',
+      'A résumé line gives an action, a size and a result, and claims only what you did.',
+      'Tell the project as a short story, and say plainly that you stayed in scope with permission.',
+    ],
+    words: [
+      { term: 'executive summary', means: 'the first few lines of a report that give the verdict and the top action' },
+      { term: 'redaction', means: 'hiding private details in a document before sharing it' },
+      { term: 'STAR', means: 'situation, task, action, result: a shape for telling a work story' },
+      { term: 'portfolio', means: 'a collection of your work that you can show to others' },
+    ],
+    homework: {
+      deed: 'Write your one-page audit report and your résumé line',
+      how: '1) Write the one-page report: summary, scope, ranked findings, what you fixed, next steps with dates. 2) Redact passphrases, hardware addresses, the Wi-Fi name and personal names. 3) Write one résumé line with an action, a number and a result. 4) Say your thirty-second STAR story aloud once and note anything that was unclear. 5) Pick one next step and put a date on it. Keep the report in a folder you can show.',
+    },
+  },
 ];
 
 export const EXAM = [
@@ -968,5 +3153,65 @@ export const EXAM = [
     replies: ['Never trust by default: verify every user, device and request', 'Trust anything inside the office network', 'Block all traffic forever', 'Use a VPN for everyone'],
     right: 0,
     why: 'Zero trust drops the idea that the inside is safe. Every request is checked and each person gets only the access they need.',
+  },
+  {
+    ask: 'A capture shows one host sending 600 bare SYN packets to many different ports on a server in 12 seconds, most answered by RST. What does it most likely show?',
+    replies: ['A normal page load', 'A port scan, at about 50 SYNs a second', 'A TLS handshake', 'A video call'],
+    right: 1,
+    why: 'Many bare SYNs to many ports, mostly refused with RST, is the pattern of a scan. 600 ÷ 12 is 50 a second, far above a person browsing.',
+  },
+  {
+    ask: 'A rule allows source 10.0.0.0/16 into the file server. Another rule allows 10.0.4.0/24. How many addresses does the first rule cover?',
+    replies: ['65,536', '256', '16', '1,024'],
+    right: 0,
+    why: 'A /16 leaves 16 bits free, and 2 to the 16th is 65,536. A smaller slash number is a wider range.',
+  },
+  {
+    ask: 'Rule 1 allows tcp from the LAN to the DMZ on any port. Rule 2 denies tcp from the LAN to the DMZ on port 23. What is true of rule 2?',
+    replies: ['It blocks Telnet', 'It is the default deny', 'It is shadowed by rule 1 and never fires', 'It only applies to replies'],
+    right: 2,
+    why: 'Rule 1 already matches every port from the LAN to the DMZ, so rule 2 can never be reached. Put the deny above the allow.',
+  },
+  {
+    ask: 'A browser says a certificate is valid but covers shop.example.com while you opened pay.example.com. What is the right response?',
+    replies: ['Click through: the certificate is real', 'Disable TLS in the browser', 'Stop: the name does not match, so treat the site as suspect', 'Reload until it works'],
+    right: 2,
+    why: 'A real certificate for the wrong name is what an impostor or a mistake presents. The name match is the whole point of the check.',
+  },
+  {
+    ask: 'A server log is in UTC−5 and says 03:00. A firewall log is in UTC. What UTC time is the server’s line?',
+    replies: ['22:00 the day before', '03:00', '04:00', '08:00'],
+    right: 3,
+    why: 'UTC−5 is five hours behind UTC, so add five: 03:00 + 5 = 08:00 UTC. Convert before you compare logs.',
+  },
+  {
+    ask: 'A change request says “open the firewall for our vendor.” What is the best first step?',
+    replies: ['Open it, then ask questions', 'Ask who, to which server, which port, why and until when', 'Refuse without a reply', 'Open all ports to the vendor’s company'],
+    right: 1,
+    why: 'A vague request gets a narrow rule only after you ask the questions. Every opening needs a source, a target, a port, a reason and an end date.',
+  },
+  {
+    ask: 'A maintenance window is 120 minutes. A change needs 20 minutes to apply, 15 to test, 25 for review and 30 reserved for rollback. How many minutes are spare?',
+    replies: ['20', '45', '90', '30'],
+    right: 3,
+    why: '20 + 15 + 25 + 30 = 90 minutes, so 120 − 90 = 30 are spare. A plan always reserves time for the way back.',
+  },
+  {
+    ask: 'A workstation shows signs of ransomware. What do you do first?',
+    replies: ['Isolate it from the network, leave it on, and tell the incident lead', 'Switch it off and unplug it from the wall', 'Reinstall the system', 'Delete the odd files'],
+    right: 0,
+    why: 'Isolation stops the spread, and leaving the machine on keeps the memory as evidence. The incident lead decides the rest.',
+  },
+  {
+    ask: 'In a home audit, one finding has likelihood 2 and impact 3, another has likelihood 3 and impact 1. Which comes first?',
+    replies: ['The second, because its likelihood is higher', 'Neither: they are equal', 'The first, with a score of 6 against 3', 'Whichever was found first'],
+    right: 2,
+    why: 'The score is likelihood × impact: 2 × 3 = 6 against 3 × 1 = 3. The higher score goes first.',
+  },
+  {
+    ask: 'You are about to share your home audit report with a friend. What must you do first?',
+    replies: ['Add the Wi-Fi passphrase for completeness', 'Post it publicly with a map of the house', 'Nothing: a report is harmless', 'Redact passphrases, hardware addresses and personal names'],
+    right: 3,
+    why: 'A security report is exactly what an attacker would like to read. Share the method and the lessons, not the keys or the map.',
   },
 ];

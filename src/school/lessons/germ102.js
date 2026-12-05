@@ -779,7 +779,7 @@ export const LESSONS = [
             'Whose is it? mein, dein, sein, ihr',
             'Plurals: learn them with the noun',
             'Ages: Er ist neunzehn Jahre alt',
-            'Two questions to check your own work',
+            'Two decisions: the owner, the noun',
           ],
         },
       },
@@ -1167,7 +1167,7 @@ export const LESSONS = [
           lines: [
             'Montag – Freitag: 8.00 – 18.00 Uhr',
             'Samstag: 8.00 – 13.00 Uhr',
-            'Sonntag: geschlossen · Montag: Ruhetag',
+            'Sonntag: geschlossen (Ruhetag)',
             'von acht bis achtzehn Uhr = from eight until six',
             'geöffnet = open · geschlossen = closed',
           ],
@@ -1398,8 +1398,8 @@ export const LESSONS = [
       },
       { say: 'The best proofreaders read slowly and aloud. Your ears catch a missing -e or a wrong article before your eyes do. Try it on your next page.' },
       { phrase: { text: 'Ich esse gern Brötchen.', say: 'ihh ES-suh GERN BRUHT-hhen', means: 'I like eating rolls.' } },
-      { say: 'A useful word for what you like: gern. Ich esse gern Brötchen, Ich lese gern. It goes after the verb, and it is a small verb phrase on its own.' },
-      { say: 'Gern changes meaning with a verb. Ich esse gern Brot is I like eating bread. Ich esse Brot is only a fact. The word adds the feeling.' },
+      { say: 'A useful word for what you like: gern. Ich esse gern Brötchen, Ich lese gern. It goes after the verb. It is a little adverb, not a verb.' },
+      { say: 'Gern adds a feeling to a verb. Ich esse gern Brot is I like eating bread. Ich esse Brot is only a fact. The word adds the feeling.' },
       { speak: { text: 'Ich lese gern am Abend.', say: 'ihh LAY-zuh GERN ahm AH-bent', means: 'I like reading in the evening.' } },
       { phrase: { text: 'Ich stehe um sieben Uhr auf.', say: 'ihh SHTAY-uh oom ZEE-ben OOR owf', means: 'I get up at seven o’clock.' } },
       { phrase: { text: 'Er ist zwanzig Jahre alt.', say: 'air ist TSVAHN-tsihh YAH-ruh AHLT', means: 'He is twenty years old.' } },
@@ -1448,7 +1448,7 @@ export const LESSONS = [
               ask: 'Which fix is right?',
               replies: ['Du esst ein Brot.', 'Du isst ein Brot.', 'Du isst einen Brot.'],
               right: 1,
-              why: 'Capital D to start, capital B on the noun, and the vowel change with du: du isst. Du esst has no change, and Brot is neuter: ein Brot.',
+              why: 'Capitals on Du and Brot, and the vowel change: du isst, with ss since the 1996 reform (ißt is old spelling). Du esst has no change, and Brot is neuter.',
             },
             {
               do: 'Turn over: “Es ist halb drei.” (the card says 3:30)',
@@ -1620,7 +1620,7 @@ export const LESSONS = [
               why: 'Never guess about allergens. Ask the boss and tell the customer you are doing it. A bare “I don’t know” leaves her stuck.',
             },
             {
-              do: 'She orders twelve rolls for Friday',
+              do: 'She orders twelve rolls for Friday at eight o’clock',
               ask: 'What goes on the note as the pickup?',
               replies: ['Abholung: Freitag, 8 Uhr', 'Abholung: Montag, 8 Uhr', 'Bezahlt: Freitag'],
               right: 0,
@@ -1862,7 +1862,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Plan an imaginary train trip in German from real timetable data',
-      how: '1. Open bahn.de, or the DB Navigator site, and look up a trip between two German cities for next Saturday. Do not buy anything. 2. Write the departure time, the platform, any change and the arrival time. 3. Write a message to a friend in German with all three, using ab, um and an verbs. 4. Add one sentence about a delay. 5. Say it aloud and keep the page.',
+      how: '1. Open bahn.de, or the DB Navigator app, and look up a trip between two German cities for next Saturday. Do not buy anything. 2. Write the departure time, the platform, any change and the arrival time. 3. Write a message to a friend in German with all three, using ab, um and an verbs. 4. Add one sentence about a delay. 5. Say it aloud and keep the page.',
       link: 'https://www.bahn.de',
     },
   },
@@ -1931,7 +1931,7 @@ export const LESSONS = [
           ask: 'You write to Herr Petersen, a stranger. Which greeting is right?',
           replies: ['Lieber Petersen,', 'Hallo Herr Petersen,', 'Sehr geehrter Herr Petersen,'],
           right: 2,
-          why: 'A stranger in a business setting gets Sehr geehrter Herr Petersen, with -er because Herr is masculine. Hallo and Lieber are for people you know.',
+          why: 'A stranger gets Sehr geehrter Herr Petersen, with -er for Herr. Hallo Herr Petersen only suits a relaxed workplace, and Lieber is for people you know.',
         },
       },
       {
@@ -2428,8 +2428,8 @@ export const LESSONS = [
           title: 'Part four: Mein Tag',
           lines: [
             'Zuerst stehe ich um sieben Uhr auf.',
-            'Dann frühstücke ich. Ich esse gern Brot.',
-            'Um acht Uhr lerne ich Deutsch.',
+            'Dann frühstücke ich. Um acht lerne ich Deutsch.',
+            'Danach kaufe ich ein.',
             'Am Abend lese ich ein Buch.',
             'Verb second, and the front piece goes last.',
           ],
@@ -2604,7 +2604,7 @@ export const LESSONS = [
       { say: 'Count your mistakes and name each type. If most are articles, review the genders. If most are verbs, read the verb-second rule aloud.' },
       { say: 'Tools help, but not as a boss. LanguageTool is a free grammar and spelling checker for German. It can flag a wrong article or a capital.' },
       { say: 'A checker is sometimes wrong. When it flags something, ask why. If you cannot say why, look it up in DWDS before you accept the change.' },
-      { say: 'Do not paste your whole script into a translator to fix it. You learn nothing, and you may miss it when the translator changes your meaning.' },
+      { say: 'Do not paste your whole script into a translator to fix it. You learn nothing, and the translator may change your meaning without telling you.' },
       {
         say: 'Here are the tools, each with one job. They are free and they work in a browser. Use the right one for the question you have.',
         board: {
@@ -2652,7 +2652,7 @@ export const LESSONS = [
           ask: 'You listened and said “ich” with a hard sound, like the end of “Bach.” What is the fix?',
           replies: ['Say it from the back of the throat', 'Say it with a soft hhh sound, as in ich', 'Leave the word out'],
           right: 1,
-          why: 'After i, e, ä, ö, ü the ch is soft, made with the tongue near the front of the mouth, as in ich. After a, o, u it is hard, as in Bach.',
+          why: 'After i, e, ä, ö, ü, and after a consonant as in Milch, the ch is soft, made with the tongue near the front of the mouth, as in ich. After a, o, u, au it is hard, as in Bach.',
         },
       },
       { translate: { ask: 'Write in German: I correct the sentence.', accept: ['Ich korrigiere den Satz.', 'ich korrigiere den satz'], hint: 'Der Satz is masculine and is what you correct.' } },

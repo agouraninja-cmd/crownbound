@@ -798,7 +798,7 @@ export const LESSONS = [
       },
       { say: 'Trap one is the vowel. Amie, école and histoire start with a vowel sound, so sa becomes son: son amie, never “sa amie.” Ma and ta do the same.' },
       { phrase: { text: 'Sa sœur s’appelle Léa, et son amie s’appelle Zoé.', say: 'sah suhr sah-pehl lay-ah, ay sohN-nah-mee sah-pehl zoh-ay', means: 'His sister is called Léa, and his friend is called Zoé.' } },
-      { say: 'Trap two is the plural. Mes, tes, ses, nos, vos and leurs go with plural nouns, and the noun is plural too: ses amis. You hear the link: sayz-ah-mee.' },
+      { say: 'Trap two is the plural. Mes, tes, ses, nos, vos and leurs go with plural nouns: ses amis, nos parents. You hear the link: sayz-ah-mee.' },
       {
         say: 'Notre, votre and leur are easier. One form for masculine and feminine: notre père, notre mère. Add an s and change for plurals: nos, vos, leurs.',
         board: {
@@ -2178,7 +2178,7 @@ export const LESSONS = [
           why: 'Ne quittez pas means hold the line, and je vous passe means I’m putting you through to her.',
         },
       },
-      { translate: { ask: 'Write in French: She isn’t here.', accept: ['Elle n’est pas là.'], hint: 'Elle n’… pas …' } },
+      { translate: { ask: 'Write in French: She isn’t here.', accept: ['Elle n’est pas là.', 'Elle n’est pas ici.'], hint: 'Elle n’… pas …' } },
       { translate: { ask: 'Write in French: I’d like to speak to Madame Leroy.', accept: ['Je voudrais parler à Madame Leroy.'], hint: 'Je voudrais parler …' } },
       { translate: { ask: 'Write in French: Hold the line.', accept: ['Ne quittez pas.'], hint: 'Ne … pas.' } },
       {
@@ -2573,7 +2573,7 @@ export const LESSONS = [
       { phrase: { text: 'Ça s’écrit comment ?', say: 'sah say-kree koh-mahN', means: 'How is that spelled?' } },
       { phrase: { text: 'Pardon, je répète.', say: 'pahr-dohN, zhuh ray-peht', means: 'Sorry, I’ll say that again.' } },
       {
-        say: 'Real listeners hear what you cannot. Ask a French speaker: a friend, a teacher, or an exchange app like Tandem or HelloTalk. Ask for two things.',
+        say: 'Real listeners hear what you cannot. Ask a French speaker: a friend, a teacher, or an adults-only exchange app like Tandem. Ask for two things.',
         board: {
           title: 'Asking for feedback',
           lines: [
@@ -2644,7 +2644,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in French: Thank you for your help.', accept: ['Merci pour votre aide.', 'Merci de votre aide.'], hint: 'Merci … votre aide.' } },
       { translate: { ask: 'Write in French: I speak slowly.', accept: ['Je parle lentement.'], hint: 'Je … lentement.' } },
-      { translate: { ask: 'Write in French: My brother is twelve and he lives in Lyon.', accept: ['Mon frère a douze ans et il habite à Lyon.'], hint: 'Mon frère a … et il …' } },
+      { translate: { ask: 'Write in French: My brother is twelve and he lives in Lyon.', accept: ['Mon frère a douze ans et il habite à Lyon.', 'Mon frère a douze ans et habite à Lyon.', 'Mon frère a 12 ans et il habite à Lyon.'], hint: 'Mon frère a … et il …' } },
       {
         note: {
           prompt: 'Write the three fixes you will make in your script, each in one line: what, and which pass found it.',
@@ -2717,7 +2717,7 @@ export const LESSONS = [
       },
       { say: 'A portfolio entry is small: a title, one sentence about the project, the audio, the script, and three things you learned. One page is enough.' },
       {
-        say: 'Now the CV, as the French call a résumé. Be honest. The common scale runs A1 to C2. A1 means very basic everyday phrases, and that is you now.',
+        say: 'Now the CV, as the French call a résumé. Be honest. The scale runs A1 to C2. A1 is very basic everyday phrases, the honest label for a beginner.',
         board: {
           title: 'On a CV, honestly',
           lines: [

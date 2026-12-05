@@ -936,7 +936,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do six mixed limits and check each one with a table',
-      how: '1. Find these on paper: the limit of (x² − 25)/(x − 5) at 5; (√(x + 4) − 2)/x at 0; sin(4x)/(3x) at 0; (3x² + x)/(5x² − 2) at infinity; (x³ + 1)/(x + 1) at −1; (2x + 1)/(x² + 1) at infinity. 2. For each, type x = a + 0.001 and x = a − 0.001 into a calculator. 3. Write your answer and the two table values side by side. Where they disagree, find your slip.',
+      how: '1. Find these on paper: the limit of (x² − 25)/(x − 5) at 5; (√(x + 4) − 2)/x at 0; sin(4x)/(3x) at 0; (3x² + x)/(5x² − 2) at infinity; (x³ + 1)/(x + 1) at −1; (2x + 1)/(x² + 1) at infinity. 2. For each limit at a point a, type x = a + 0.001 and x = a − 0.001 into a calculator; for the two at infinity, try x = 1000 and x = 1,000,000. 3. Write your answer and the two table values side by side. Where they disagree, find your slip.',
       link: 'https://www.desmos.com/calculator',
     },
   },
@@ -1213,10 +1213,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'On 0 ≤ x ≤ 10, f′ is 0 only at x = 4, where f(4) = 20. Also f(0) = 25 and f(10) = 18. Where is the maximum?',
+          ask: 'On 0 ≤ x ≤ 10, f′ is 0 only at x = 4, where f(4) = 20. Also f(0) = 25 and f(10) = 22. Where is the maximum?',
           replies: ['x = 0, because f(0) = 25 is the largest value', 'x = 4, because f′ = 0 there', 'x = 10, the far end', 'There is no maximum'],
           right: 0,
-          why: 'Compare f at the critical point and at both ends: 20, 25 and 18. The largest is 25 at x = 0. The critical point here was actually a low spot. Always compare the ends.',
+          why: 'Compare f at the critical point and at both ends: 20, 25 and 22. The largest is 25 at x = 0. The critical point here was actually a low spot. Always compare the ends.',
         },
       },
       {
@@ -1729,7 +1729,7 @@ export const LESSONS = [
       { say: 'A tolerance is the allowed variation in a measurement. Drawings state it so that parts from different machines still fit together.' },
       { say: 'The calculus tool is linear approximation. Near a point a, a curve and its tangent line are almost the same, so f(a + h) is about f(a) + f′(a)h.' },
       {
-        say: 'Here is it at work on a number you can check on a calculator. Pick a nearby point where the root is easy.',
+        say: 'Here it is at work on a number you can check on a calculator. Pick a nearby point where the root is easy.',
         board: {
           title: 'Linear approximation',
           lines: [
@@ -1789,7 +1789,7 @@ export const LESSONS = [
           ask: 'A pin’s radius is off by 1 percent, and its volume is proportional to r². About how far off is its volume?',
           replies: ['0.5 percent', '1 percent', '2 percent', '3 percent'],
           right: 2,
-          why: 'If V ∝ r², then ΔV/V ≈ 2 · Δr/r. A 1 percent error in the radius gives about 2 percent in the volume. For a cube of r, the factor would be 3.',
+          why: 'If V ∝ r², then ΔV/V ≈ 2 · Δr/r. A 1 percent error in the radius gives about 2 percent in the volume. For r³, the factor would be 3.',
         },
       },
       { say: 'The rule hiding there is worth keeping. Errors in a squared quantity count double, and in a cubed quantity count triple.' },
@@ -1802,7 +1802,7 @@ export const LESSONS = [
             'Subject: Volume tolerance, 5.00 mm pin',
             'Radius 5.00 ± 0.05 mm (1%)',
             'Volume 3141.6 mm³, varies about ± 62.8 mm³ (± 2%)',
-            'Checked: the exact extremes differ by under 0.5 mm³',
+            'Checked: exact extremes are within 0.5 mm³ of that estimate',
             'Is ± 2% in volume acceptable to the customer?',
           ],
         },
@@ -2158,7 +2158,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is a worked example from a mug of tap-hot water in a 20 °C room. The change per interval is the difference of neighboring readings.',
+        say: 'A worked example: a mug starting at 70 °C in a 20 °C room. Yours will start cooler, from hot tap water. Each change subtracts neighboring readings.',
         board: {
           title: 'Worked example: a cooling mug',
           lines: [
@@ -2269,7 +2269,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Collect your readings and build the table with rates and a check',
-      how: '1. Take your readings: at least eight, equally spaced, written with units as you see them. Use tap-hot water for the mug, never boiling. 2. Put them in your spreadsheet. 3. Add the change, rate and central-rate columns. 4. Check that SUM of changes equals last minus first. 5. Make two charts with labeled axes. 6. Note the largest rate and when it happened. This is project step two.',
+      how: '1. Take your readings: at least eight, equally spaced, written with units as you see them. Use hot tap water for the mug (it can already scald, so carry it carefully), never boiling or kettle water, and keep the mug on a stable table. 2. Put them in your spreadsheet. 3. Add the change, rate and central-rate columns. 4. Check that SUM of changes equals last minus first. 5. Make two charts with labeled axes. 6. Note the largest rate and when it happened. This is project step two.',
       link: 'https://docs.google.com/spreadsheets/',
     },
   },
@@ -2371,9 +2371,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'The model predicts 34.3 °C at 25 minutes but the reading is 35.5 °C. What is the honest thing to write?',
-          replies: ['The model is perfect', 'The model is 1.2 °C off, about the size of thermometer error; report the gap', 'The reading must be wrong, so delete it', 'The model is useless and should be thrown away'],
+          replies: ['The model is perfect', 'The model is 1.2 °C off, close to the thermometer’s possible error; report the gap', 'The reading must be wrong, so delete it', 'The model is useless and should be thrown away'],
           right: 1,
-          why: 'A gap about as large as your instrument’s error does not condemn the model, and it does not prove it either. Report the gap, say how it compares with the error, and leave the judgment to the reader.',
+          why: 'A gap close to your instrument’s possible error does not condemn the model, and it does not prove it either. Report the gap, say how it compares with the error, and leave the judgment to the reader.',
         },
       },
       {
@@ -2464,7 +2464,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Include one forecast and say how far you trust it: at 6 percent an hour the battery hits 20 percent in about ten hours, if use stays the same.' },
+      { say: 'Include one forecast and how far you trust it: at 6 percent an hour, a battery at 82 percent reaches 20 in ten hours, if use stays the same.' },
       {
         solve: {
           title: 'A headline number',
@@ -2533,7 +2533,7 @@ export const LESSONS = [
           lines: [
             'Situation: I wanted to know how fast my tea cooled',
             'Action: logged it every 5 min; found rates in a sheet',
-            'Result: fastest first, 2.2 °C/min; about 5% of the gap',
+            'Result: fastest first, 2.2 °C/min; 5% of the gap a minute',
             'Lesson: small errors matter, so I repeated a reading',
             'Use your own numbers; never claim more than you did',
           ],

@@ -1298,7 +1298,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now add yield protection: average yield 200, 75% coverage, price $4.50, and a farmer-paid premium of $12 an acre.',
+        say: 'Now add yield protection: an insurer’s record yield of 200, 75% coverage, price $4.50, and a farmer-paid premium of $12 an acre.',
         board: {
           title: 'The bad year, with insurance',
           lines: [
@@ -1330,7 +1330,7 @@ export const LESSONS = [
             '450 + 225 − 12 = 663. Compare with $840.',
           ],
           solution: 'Revenue = 100 × $4.50 = $450. Payment = 50 × $4.50 = $225. Premium $12. Net income = 450 + 225 − 12 = $663. Minus $840 cost = −$177.',
-          after: 'Interesting. The loss is the same $177, because insurance pays for every missing bushel above the farm’s own yield. Note why.',
+          after: 'Interesting. The loss is the same $177, because below the guarantee insurance pays back every missing bushel at the same price. Note why.',
         },
       },
       {
@@ -1593,14 +1593,14 @@ export const LESSONS = [
         code: {
           title: 'Write the committee summary',
           kind: 'write',
-          prompt: 'You are Nell’s analyst. Write a short summary for the loan committee on the Brooks farm’s operating loan request. State the request, the cash left ($20,000) and the stress-test result ($4,250), and give your recommendation.',
+          prompt: 'You are Nell’s analyst. Write a short summary for the loan committee on the Brooks farm’s operating loan request. State the request, the cash left ($20,000), the stress-test result ($4,250) and the corn price you tested, and give your recommendation.',
           starter: '',
           tests: [
             { name: 'Four to seven sentences', sentences: [4, 7] },
             { name: 'Between 50 and 140 words', words: [50, 140] },
             { name: 'Gives the projected $20,000', uses: '20,000' },
             { name: 'Gives the stress-test $4,250', uses: '4,250' },
-            { name: 'Says what corn price was tested', uses: '\\$4\\.00' },
+            { name: 'Says what corn price was tested', uses: '\\$4(\\.00)?(?![\\d,.]\\d)' },
             { name: 'Makes a recommendation', uses: '\\b(recommend|approve|propose|suggest|condition)', flags: 'i' },
           ],
           hints: [
@@ -1638,7 +1638,7 @@ export const LESSONS = [
     homework: {
       deed: 'Build a one-year cash flow for a small farm or garden and write the summary',
       how: '1) Pick a model farm: use lesson nine’s numbers, or invent a small one with real prices from an extension budget. 2) In a spreadsheet, list cash in and cash out by line, with a total of each. 3) Find cash left. 4) Run one stress test with a lower crop price. 5) Write a five-sentence summary like the one in class and keep it with the sheet.',
-      link: 'https://www.fsa.usda.gov/resources/farm-loans',
+      link: 'https://www.fsa.usda.gov/',
     },
   },
 
@@ -1785,7 +1785,7 @@ export const LESSONS = [
             { name: 'Quotes $4.30', uses: '4\\.30' },
             { name: 'Quotes $4.75', uses: '4\\.75' },
             { name: 'Gives the 15-cent gain', uses: '(15 cents|\\$0?\\.15|15¢)' },
-            { name: 'Says the price is not promised', uses: '\\b(can.?t promise|no one knows|cannot promise|not guaranteed|no guarantee|may change|could change|can change)', flags: 'i' },
+            { name: 'Says the price is not promised', uses: '\\b(can.?t promise|can.?t guarantee|no one (knows|can)|cannot (promise|guarantee)|won.?t promise|not guaranteed|no guarantee|may change|could change|can change)', flags: 'i' },
           ],
           hints: [
             'Open with thanks, then give today’s bid and the spring bid.',
@@ -1849,7 +1849,7 @@ export const LESSONS = [
       },
       { say: 'USDA publishes the numbers the whole trade watches, free, on a calendar. Learn the calendar and you are never surprised.' },
       {
-        say: 'Four reports cover most of what an analyst needs. They come from different USDA agencies, and each answers a different question.',
+        say: 'Five reports cover most of what an analyst needs. They come from different USDA agencies, and each answers a different question.',
         board: {
           title: 'The reports to know',
           lines: [
@@ -2503,7 +2503,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Your table shows losses in all the low-price columns, even at a good yield. What does that tell you about the crop in this setup?',
+          ask: 'Suppose your table showed losses in all the low-price columns, even at a good yield. What does that tell you about the crop in this setup?',
           replies: [
             'The table is wrong',
             'The crop depends on price staying above a certain level, so price risk matters most',
@@ -2613,7 +2613,7 @@ export const LESSONS = [
           ask: 'Which opening line is best for a one-page brief?',
           replies: [
             'I made a spreadsheet with a lot of columns.',
-            'Corn here needs about $4.20 a bushel at 200 bu an acre; below $4.00 it loses money.',
+            'Corn here needs about $4.20 a bushel at 200 bu an acre; below that it loses money.',
             'This was a hard project.',
             'Here are my costs, in no order.',
           ],
@@ -2704,7 +2704,7 @@ export const LESSONS = [
         },
       },
       { say: 'Keep it honest. Never claim more than you did. If a source did the hard part and you adapted it, say so. That is what professionals do.' },
-      { say: 'Where next? AGBU 301 teaches enterprise budgets and whole-farm analysis. AGBU 302 teaches markets and marketing. AGBU 303 teaches finance and credit.' },
+      { say: 'Where next? AGBU 301 is farm and ranch management. AGBU 302 is commodity markets and marketing. AGBU 303 is agricultural finance and credit.' },
       { say: 'Share it. A project in a drawer helps no one, and a reader’s comment is worth more than another hour of polishing.' },
       { say: 'That is AG 201. You can read a market, find a breakeven, name a risk, and show your work. Finish the project, and keep it. It is real.' },
     ],

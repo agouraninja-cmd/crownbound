@@ -853,7 +853,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Even careful therapists differ by a few degrees. So a change of three or four degrees may be noise. A change of ten is a real change.' },
+      { say: 'Even careful therapists differ by a few degrees. So a change of three or four degrees may be noise. A change of ten is much more likely to be real.' },
       {
         check: {
           ask: 'Last week Walt bent 95 degrees. Today you read 97 with a different leg position. What do you conclude?',
@@ -1007,7 +1007,7 @@ export const LESSONS = [
               ask: 'The timed path is 10 meters and the clock reads 9.4 seconds. About what is his speed?',
               replies: ['0.94 m/s', '1.06 m/s', '9.4 m/s'],
               right: 1,
-              why: '10 ÷ 9.4 = about 1.06 m/s. Last unit he walked at 0.8. The change is real, because the setup was the same.',
+              why: '10 ÷ 9.4 = about 1.06 m/s. In unit one, at about six weeks, he walked at 0.8. If that setup matched this one, the gain is real.',
             },
           ],
           record: 'In your own words: which parts of the setup must stay the same from visit to visit?',
@@ -1714,8 +1714,8 @@ export const LESSONS = [
             'Speed is distance divided by time.',
             'Divide 10 by 9.1 and round to one decimal.',
           ],
-          solution: '10 ÷ 9.1 = about 1.10 m/s, so 1.1 m/s. Last unit he walked at 0.8 m/s.',
-          after: 'Now the Assessment writes itself: his speed rose from 0.8 to 1.1.',
+          solution: '10 ÷ 9.1 = about 1.10 m/s, so 1.1 m/s. In unit one, at about six weeks, he walked at 0.8 m/s.',
+          after: 'Now the Assessment can say his speed rose from 0.8 to 1.1, as long as the setup matched.',
         },
       },
       {
@@ -1837,11 +1837,11 @@ export const LESSONS = [
         lab: {
           title: 'A handoff at the treatment table',
           at: 2,
-          intro: 'Come to the treatment table. Priya and you are finishing a visit with Walt, and you must hand him over with a concern. Practice.',
+          intro: 'Come to the treatment table. Priya and you are finishing a visit with Mr. Hale, and you must hand him over with a concern. Practice.',
           steps: [
             {
               do: 'Notice the problem',
-              see: 'Walt, a week after a knee operation, mentions that his calf is sore. It is warm, a bit red, and larger than the other one.',
+              see: 'Mr. Hale, a week after a knee operation, mentions that his calf is sore. It is warm, a bit red, and larger than the other one.',
             },
             {
               do: 'Decide who to tell and how fast',
@@ -1856,7 +1856,7 @@ export const LESSONS = [
             },
             {
               do: 'Open with the Situation',
-              see: 'You say: "This is the PT assistant calling about Walt, seven days after his knee operation. His right calf is swollen, warm and painful."',
+              see: 'You say: "This is the PT assistant calling about Mr. Hale, seven days after his knee operation. His right calf is swollen, warm and painful."',
             },
             {
               do: 'Finish with a Recommendation',
@@ -1878,8 +1878,8 @@ export const LESSONS = [
         code: {
           title: 'Write an SBAR message',
           kind: 'write',
-          prompt: 'Write a short SBAR message to a physician: Walt’s calf is swollen, warm and painful, one week after knee surgery; his heart rate and breathing are normal. Label the four parts.',
-          starter: 'Walt’s leg is bad. Call me.',
+          prompt: 'Write a short SBAR message to a physician: Mr. Hale’s calf is swollen, warm and painful, one week after knee surgery; his heart rate and breathing are normal. Label the four parts.',
+          starter: 'His leg is bad. Call me.',
           tests: [
             { name: 'Between 50 and 150 words', words: [50, 150] },
             { name: 'Has a Situation', uses: 'Situation', flags: 'i' },
@@ -1892,7 +1892,7 @@ export const LESSONS = [
             'Start each part with its label. Keep each part to one or two sentences.',
             'In the Recommendation, say what you want and how soon.',
           ],
-          solution: 'Situation: This is the PT assistant about Walt. His right calf is swollen, warm and painful today. Background: He had a right knee operation seven days ago. Assessment: The right calf is visibly larger than the left and tender. His heart rate and breathing are normal. Recommendation: I recommend he be seen today. Can you see him now, or should I send him to urgent care?',
+          solution: 'Situation: This is the PT assistant about Mr. Hale. His right calf is swollen, warm and painful today. Background: He had a right knee operation seven days ago. Assessment: The right calf is visibly larger than the left and tender. His heart rate and breathing are normal. Recommendation: I recommend he be seen today. Can you see him now, or should I send him to urgent care?',
           review: 'Look for the four labels in order, facts with numbers, and a clear request with a time. It should be quick to read.',
           after: 'Good. A message like that is easy to act on.',
         },
@@ -2433,7 +2433,7 @@ export const LESSONS = [
           title: 'The movement report',
           lines: [
             'Setup: path, shoes, who, date, with permission',
-            'Timed 10 m walk, twice, and the speed',
+            'Timed middle 10 m of the walk, twice, and the speed',
             'Side and back views: what you see, with side and phase',
             'Posture standing: what is level, what is not',
             'Limits: what you did not and cannot tell',
@@ -2501,7 +2501,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Log one real observation and do the walking test on a friend',
-      how: '1. Complete at least one real observation visit or informational interview, then write a log entry with no names or identifying details. 2. Ask a healthy, willing friend for permission, mark a 10 m path, time two walks, and film a side and a back view. 3. Write your report draft: setup, two times, the speed, what you see, and its limits. Observe only; give no advice.',
+      how: '1. Complete at least one real observation visit or informational interview, then write a log entry with no names or identifying details. 2. Ask a healthy, willing friend for permission, mark a 14 m path with tape at 2 m and 12 m, time the middle 10 m on two walks, and film a side and a back view. 3. Write your report draft: setup, two times, the speed, what you see, and its limits. Observe only; give no advice.',
     },
   },
 
@@ -2842,7 +2842,7 @@ export const LESSONS = [
       { say: 'Remember that a portfolio is a living file. Keep adding visits and what you learn. Show it to a mentor, a teacher or an admissions advisor.' },
       { say: 'Also thank everyone who helped: the clinic, the PT who hosted you, your friend who walked the path. A short thank-you note builds a good name.' },
       { pause: PAUSE },
-      { say: 'That is PT 101, finished. You have seen what a PT does, practiced it, and built something real. Next: PT 201, where you start prescribing exercise.' },
+      { say: 'That is PT 101, finished. You have seen what a PT does, practiced it, and built something real. Next: PT 201, Therapeutic Exercise.' },
     ],
     recap: [
       'Assemble one clean file: cover note, observation log, movement report and program plan, with no patient information.',
@@ -2934,8 +2934,8 @@ export const EXAM = [
   },
   {
     ask: 'A knee starts bending at 5 degrees and ends at 100. What is its arc of motion?',
-    replies: ['105 degrees', '95 degrees', '100 degrees', '5 degrees'],
-    right: 1,
+    replies: ['95 degrees', '105 degrees', '100 degrees', '5 degrees'],
+    right: 0,
     why: 'The arc is the end minus the start: 100 − 5 = 95 degrees.',
   },
   {
@@ -2952,8 +2952,8 @@ export const EXAM = [
   },
   {
     ask: 'A patient with a recent surgery stands and says the room is spinning. What is the best action?',
-    replies: ['Walk him quickly to a chair', 'Keep him seated, stay with him, and call for help', 'Stand him up straight', 'Tell him to ignore it'],
-    right: 1,
+    replies: ['Walk him quickly to a chair', 'Stand him up straight', 'Tell him to ignore it', 'Keep him seated, stay with him, and call for help'],
+    right: 3,
     why: 'Dizziness is a stop sign. Seated and supported is safe, and a nurse or PT should check him.',
   },
   {
@@ -2976,8 +2976,8 @@ export const EXAM = [
   },
   {
     ask: 'A friend asks how a patient from your clinic is doing. What is the best reply?',
-    replies: ['Say he is fine, no name needed', 'Say you cannot discuss patients, kindly, and suggest asking him', 'Give his name and the details', 'Say yes but only in whispers'],
-    right: 1,
+    replies: ['Say he is fine, no name needed', 'Give his name and the details', 'Say you cannot discuss patients, kindly, and suggest asking him', 'Say yes but only in whispers'],
+    right: 2,
     why: 'Even confirming that someone is a patient reveals information. A kind, firm no protects privacy.',
   },
   {

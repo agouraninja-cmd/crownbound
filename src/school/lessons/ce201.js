@@ -843,11 +843,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Open Ezra’s field book',
-              see: 'BM 250.00. BS 5.12, FS 3.40 on TP1. BS 4.08, FS 6.31 on B. He then ran back to the benchmark, and the loop says 250.17 ft.',
+              see: 'BM 250.00. BS 5.12, FS 3.40 on TP1. BS 4.08, FS 5.63 back on the benchmark mark. The loop says 250.17 ft.',
             },
             {
               do: 'Run the arithmetic check',
-              see: 'ΣBS 9.20 − ΣFS 9.71 = −0.51, and 249.49 − 250.00 = −0.51. The adding is perfect: every elevation follows from the readings as written.',
+              see: 'ΣBS 9.20 − ΣFS 9.03 = +0.17, and 250.17 − 250.00 = +0.17. The adding is perfect: every elevation follows from the readings as written.',
             },
             {
               do: 'Compare the loop with the limit',
@@ -1206,8 +1206,8 @@ export const LESSONS = [
         board: {
           title: 'Misclosure and Precision',
           lines: [
-            'Linear misclosure = √(0.05² + 0.10²) = 0.112 ft',
-            'Precision = 1,134.34 ÷ 0.112 = 10,146',
+            'Linear misclosure = √(0.05² + 0.10²) = 0.1118 ft',
+            'Precision = 1,134.34 ÷ 0.1118 = 10,146',
             'Report 1 : 10,100',
             'Round the ratio down, never up',
           ],
@@ -1499,7 +1499,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find a room’s area two ways: by coordinates and by rectangles',
-      how: '1) Choose an L-shaped or irregular room, a patio or a yard bed. 2) With a tape, measure from one corner to every other corner along the walls, and sketch it on graph paper. 3) Call one corner (0, 0) and give each other corner (N, E) coordinates from your sketch, with N up the page and E to the right. 4) Compute the area with the coordinate method. 5) Split the same shape into rectangles and triangles and add their areas. 6) The two should agree. If they differ, find out which measurement or product was off, and write it down.',
+      how: '1) Choose an L-shaped or irregular room, a patio or a yard bed. 2) With a tape, measure every wall, and sketch it on graph paper. Choose a room with square corners, so each corner’s position follows from the wall lengths. 3) Call one corner (0, 0) and give each other corner (N, E) coordinates from your sketch, with N up the page and E to the right. 4) Compute the area with the coordinate method. 5) Split the same shape into rectangles and triangles and add their areas. 6) The two should agree. If they differ, find out which measurement or product was off, and write it down.',
     },
   },
   // ───────────────────────── 9 ─────────────────────────
@@ -1901,7 +1901,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two equal diagonals and the right sides prove a rectangle. It is the oldest check in construction, and it needs no instrument but a tape.' },
-      { say: 'The excavator will dig the corner hubs out. So set offset stakes, say 10 ft outside the corners, each marked with its distance.' },
+      { say: 'The excavator digs the corner hubs out, so set offset stakes about 10 ft outside, each marked with its distance. Batter boards hold string there.' },
       {
         say: 'Grade stakes tell the operator how far to dig or fill. The method is lesson one’s: shoot the benchmark, find the HI, compare each stake to the design.',
         board: {
@@ -2222,7 +2222,7 @@ export const LESSONS = [
         code: {
           title: 'A handoff note to the contractor',
           kind: 'write',
-          prompt: 'Write the note to Tomás, 60 to 130 words. Give the measured volume (148 cubic yards against 160 billed), the pipe slope as a percent, say the as-built sheets are attached, and invite his questions.',
+          prompt: 'Write the note to Tomás, 60 to 130 words. Give the measured volume (148 cubic yards against 160 billed), the pipe slope as a percent (1.0 percent: inverts 214.80 and 213.50 ft over 130 ft), say the as-built sheets are attached, and invite his questions.',
           starter: 'Tomás, volume is fine. Pipe is fine. Bill it.',
           tests: [
             { name: 'Between 60 and 130 words', words: [60, 130] },
@@ -2502,7 +2502,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A hose only reaches about 15 feet. So work as a level crew does. Mark a turning point, move the hose, and take a backsight on that point.' },
+      { say: 'A hose reaches only its own length. So work as a level crew does: mark a turning point, move the hose, and take a backsight on that point.' },
       { say: 'Pick grid points every 10 feet. Add the corners of the house, the top and toe of any slope, and the low spot where water seems to collect.' },
       { say: 'End by taking one more reading on the benchmark. That closes the loop. Write down the misclosure now, and lesson 15 will judge it.' },
       {
@@ -2565,7 +2565,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Distance between two features',
-          prompt: 'A hydrant is at station 8.00, offset 6.00. A shed corner is at station 23.00, offset 14.00. What is the straight-line distance between them?',
+          prompt: 'A hydrant is at station 8.00, offset 6.00. A shed corner is at station 23.00, offset 14.00, on the same side of the baseline. What is the straight-line distance between them?',
           answer: 17,
           tolerance: 0.02,
           unit: 'ft',

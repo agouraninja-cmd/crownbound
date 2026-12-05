@@ -1001,7 +1001,7 @@ export const LESSONS = [
             'Reserve is 130. Seventy percent of 130 is 91. Now add resting.',
           ],
           solution: 'Max = 220 − 30 = 190. Reserve = 190 − 60 = 130. 70% of 130 = 91. Target = 60 + 91 = 151 bpm.',
-          after: '151. Say it as a zone: Alex would be working moderately hard.',
+          after: '151. As a share of max that is 151 ÷ 190, about 79%, so Alex would be in the vigorous zone.',
         },
       },
       {
@@ -1385,7 +1385,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Audit your last week and write next week’s plan with a plan B',
-      how: '1. List last week’s activity bouts: minutes, day and talk-test level. 2. Count moderate-equivalent minutes (vigorous doubled) and strength days. 3. Write the gap to 150 minutes and to 2 strength days. 4. Write next week as a table: day, activity, minutes, intensity. 5. Add a plan B in one line. Keep the new plan to no more than about a 20% rise on last week if you are starting low, and ask a clinician first if you have a health condition.',
+      how: '1. List last week’s activity bouts: minutes, day and talk-test level. 2. Count moderate-equivalent minutes (vigorous doubled) and strength days. 3. Write the gap to 150 minutes and to 2 strength days. 4. Write next week as a table: day, activity, minutes, intensity. 5. Add a plan B in one line. Raise your minutes gradually: about 10% a week is the usual rule of thumb, and a little more is fine if you are starting very low. Ask a clinician first if you have a health condition.',
       link: 'https://health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines',
     },
   },
@@ -1446,7 +1446,7 @@ export const LESSONS = [
           lines: [
             'Not active now, and',
             'Known heart, lung, kidney or metabolic disease, or',
-            'Symptoms: chest pain, dizziness, short of breath at rest',
+            'Symptoms: chest pain or tightness, dizziness, odd breathlessness',
             'Then: see a clinician before starting or testing',
           ],
         },
@@ -1820,7 +1820,7 @@ export const LESSONS = [
             },
             {
               do: 'Change to small-sided games',
-              see: 'You make five teams of six. Each team plays a 3-on-3 game with three players on the side swapping in every minute. About twenty-five pegs move at once.',
+              see: 'You make five groups of six. Each group plays its own 3-on-3 game on a small court, with a quick swap rule so nobody waits long. About twenty-five of the thirty pegs move at once.',
             },
             {
               do: 'Choose the better design',
@@ -1907,7 +1907,7 @@ export const LESSONS = [
     ],
     recap: [
       'A PE teacher plans minutes: a common goal is at least half of class time at moderate-to-vigorous effort.',
-      'Long lines, long explanations and elimination games leave students standing still. Small groups and quick rotations keep them moving.',
+      'Long lines and long explanations leave students standing still. Small groups and quick rotations keep them moving.',
       'A lesson plan has an objective, a time plan that adds up, equipment, a safety line and adaptations.',
       'Safety checks and inclusion are part of the plan, and a U.S. teacher holds a state license.',
     ],
@@ -2600,13 +2600,13 @@ export const LESSONS = [
           after: '18.2 percent. A step to 120 would be nearer the rule of thumb.',
         },
       },
-      { say: 'Not every measure moves at once. Pulse often shifts first, endurance next, strength later, and a short test can be a little noisy.' },
+      { say: 'Not every measure moves at once or at the same speed, and a short test can be a little noisy.' },
       {
         check: {
           ask: 'Your resting pulse average has dropped from 70 to 66 in three weeks, but your 12-minute distance is unchanged. What is a fair reading?',
           replies: ['The program failed', 'A small improvement may be showing in one measure, and it is early to judge the rest', 'Your watch is broken'],
           right: 1,
-          why: 'Measures change at different speeds. Resting pulse can shift first. Three weeks is short, so keep the plan and watch the trend.',
+          why: 'Measures change at different speeds, and resting pulse can move before distance does. Three weeks is short, so keep the plan and watch the trend.',
         },
       },
       {

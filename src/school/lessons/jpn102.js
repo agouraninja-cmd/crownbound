@@ -1838,7 +1838,7 @@ export const LESSONS = [
         board: {
           title: "Sorting い and な",
           lines: [
-            "Ends in い (not きれい, ゆうめい)? い adjective",
+            "Ends in い (not きれい, ゆうめい, きらい)? い adjective",
             "Everything else is a な adjective",
             "Before a noun: い as is, な adds な",
             "おもしろい ほん · べんりな アプリ"
@@ -1846,7 +1846,7 @@ export const LESSONS = [
         }
       },
       {
-        say: "Careful: きれい, pretty, and ゆうめい, famous, end in い but are な adjectives. Learn them as exceptions, because they are very common words."
+        say: "Careful: きれい, pretty, ゆうめい, famous, and きらい, disliked, end in い but are な adjectives. Learn them as exceptions, because they are very common words."
       },
       {
         say: "A fresh batch of words to practice with. All of them are useful on any day, with a person or a screen.",
@@ -2149,7 +2149,7 @@ export const LESSONS = [
       }
     ],
     homework: {
-      deed: "Review ten real things in Japanese opinions",
+      deed: "Give ten real opinions in Japanese",
       how: "1. Pick ten real things from your life: a food, an app, a class, a song, a place. 2. For each, write one polite opinion in Japanese. Use at least three い adjectives, three な adjectives and two negatives, and one よくない or ちょっと. 3. Label each adjective い or な. 4. Read all ten aloud. Keep the page."
     }
   },
@@ -2247,7 +2247,7 @@ export const LESSONS = [
             "ホット コーヒー × 2",
             "アイス ココア × 1",
             "サンドイッチ × 1",
-            "Number, then item. No guessing."
+            "Item, then ×, then the count. No guessing."
           ]
         }
       },
@@ -2517,7 +2517,7 @@ export const LESSONS = [
         }
       },
       {
-        say: "Japanese forms often have a small box above the name called フリガナ, furigana. It asks how you say your name, in katakana, as you learned in Lesson 1.",
+        say: "Many forms have a small box above the name called フリガナ, furigana: how you say your name, in katakana. If it says ふりがな, it wants hiragana.",
         board: {
           title: "The name boxes",
           lines: [
@@ -2560,7 +2560,7 @@ export const LESSONS = [
         }
       },
       {
-        say: "Now email. The @ sign is アットマーク, “at mark”, and the dot is ドット. A dot-com address is read letter word by letter word, with katakana for each.",
+        say: "Now email. The @ sign is アットマーク, “at mark”, and the dot is ドット. You read an address in katakana, one piece at a time.",
         board: {
           title: "Reading an email aloud",
           lines: [
@@ -2627,7 +2627,7 @@ export const LESSONS = [
         }
       },
       {
-        say: "A word about privacy. A real hotel needs real details, including a passport number, at the real front desk. Everywhere else, they are yours alone."
+        say: "A word about privacy. A real hotel needs real details, and a foreign guest shows a passport. Everywhere else, they are yours alone."
       },
       {
         say: "So you practice with fake ones. Use a made-up phone number and an address like sam@mail.com. Never post a real passport, card or home address online."
@@ -2741,7 +2741,7 @@ export const LESSONS = [
       {
         note: {
           prompt: "Write your name in katakana, and a made-up phone number written out in Japanese digits.",
-          example: "サム スミス · ゼロ ななゼロ の よんよんなな の ごろく"
+          example: "サム スミス · ゼロ なな ゼロ の よん よん なな なな の ご ろく なな はち"
         }
       },
       {
@@ -3271,10 +3271,10 @@ export const LESSONS = [
         }
       },
       {
-        say: "Recommend what is true. If you have not tried it, say so. まだ です means “not yet”, and it is a better answer than a made-up opinion."
+        say: "Recommend what is true. Asked if you have tried it, まだ です, “not yet”, beats a made-up opinion."
       },
       {
-        say: "Now labels. Ingredient lists use many katakana words, and packaged food usually lists its ingredients and allergens. Learn the common ones.",
+        say: "Now labels. Ingredient lists use many katakana words. Allergen warnings are often in kanji, which you cannot read yet.",
         board: {
           title: "Reading a label",
           lines: [
@@ -3287,7 +3287,7 @@ export const LESSONS = [
         }
       },
       {
-        say: "A guest says アレルギー and points at a cookie. If you can read the label and are sure, tell her. If not, ask a coworker or your manager. Never guess."
+        say: "A guest says アレルギー and points at a cookie. Say one moment, and ask a coworker or your manager. Never guess from the label."
       },
       {
         explain: {
@@ -3297,7 +3297,7 @@ export const LESSONS = [
             "manager",
             "guess"
           ],
-          model: "I do not guess. I say one moment, read the label if I can, and ask a coworker or my manager before I answer."
+          model: "I do not guess. I say one moment, and I ask a coworker or my manager before I answer."
         }
       },
       {
@@ -3378,11 +3378,11 @@ export const LESSONS = [
               ask: "What is your first move?",
               replies: [
                 "Say it is fine",
-                "Read the label, and ask your manager if unsure",
+                "Say one moment, and ask your manager",
                 "Look away"
               ],
               right: 1,
-              why: "Read what you can and ask when unsure. The label and your manager know more than your memory."
+              why: "You cannot yet read an allergen label with certainty, and a wrong answer can hurt someone. Your manager knows the product."
             },
             {
               do: "Write a sign for the chili cracker",
@@ -3438,7 +3438,7 @@ export const LESSONS = [
     recap: [
       "どれ is “which one”, おすすめ is “recommended”, これ is “this”. これが おすすめ です picks one from the choices.",
       "Describe with あまい, からい and the negatives you know. If you have not tried it, say まだ です.",
-      "Ingredients are often katakana: ミルク, チーズ, ナッツ. Never guess about an allergy: read the label, and ask your manager.",
+      "Ingredients are often katakana: ミルク, チーズ, ナッツ. Never guess about an allergy: say one moment and ask a coworker or your manager.",
       "A POP sign is short and true: a name, a few good words, and a price."
     ],
     words: [
@@ -4342,11 +4342,11 @@ export const LESSONS = [
         lab: {
           title: "The error hunt at the demonstration table",
           at: 0,
-          intro: "Come to the demonstration table. I have pinned a draft to the board with four mistakes in it. Find each one, and say how you would fix it.",
+          intro: "Come to the demonstration table. I have pinned a draft to the board with three mistakes in it. Find each one, and say how you would fix it.",
           steps: [
             {
               do: "Read the draft once, aloud",
-              see: "Four lines of kana. Read it slowly. Some of it sounds strange. Mark any line that does."
+              see: "Three lines of kana. Read it slowly. Some of it sounds strange. Mark any line that does."
             },
             {
               do: "Line one says: ギターを すき です",

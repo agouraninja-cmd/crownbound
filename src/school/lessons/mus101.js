@@ -1088,7 +1088,7 @@ export const LESSONS = [
     homework: {
       deed: 'Name the key of 5 songs and write out one scale in each form',
       how: '1. Find five songs you like with printed sheet music (free pages like IMSLP or musescore.com list the key). 2. Read each key signature and name the major key and its relative minor. 3. Write out the A natural, harmonic and melodic minor scales on paper. 4. Check each with the two tests: letters once each, and the half steps. 5. Keep the page.',
-      link: 'https://www.musictheory.net/lessons/25',
+      link: 'https://www.musictheory.net/lessons',
     },
   },
 
@@ -1126,7 +1126,7 @@ export const LESSONS = [
             'Half steps: E→C is 8',
             'Major sixth = 9, minor sixth = 8',
             'Answer: minor sixth',
-            'E to D♯ is also 11 half steps but a seventh, not a sixth',
+            'E up to D♯ is 11 half steps, a seventh, not a sixth',
           ],
         },
       },
@@ -1178,7 +1178,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why bother? Inversions let a bass line move smoothly.' },
-      { say: 'A bass that goes C, then E, then F, moves by step like a walking line. Playing C, then F in root position would jump.' },
+      { say: 'A bass that goes C, then E, then F, moves in small steps with no big jumps. Playing C, then F in root position leaps a fourth.' },
       {
         lab: {
           title: 'Same chord, three bottoms',
@@ -1385,7 +1385,7 @@ export const LESSONS = [
             'C to G is a fifth by letters: C D E F G.',
             'A perfect fifth is 7 half steps.',
           ],
-          solution: 'C up to G is a perfect fifth, which is 7 half steps (C, C♯, D, D♯, E, F, F♯, G). The tune never spans more than that, which is why it is easy to sing.',
+          solution: 'C up to G is a perfect fifth, which is 7 half steps (C, C♯, D, D♯, E, F, F♯, G). This phrase never spans more than that, which is why it is easy to sing.',
           after: 'A range of a fifth. Anyone can sing that, which is part of why the tune is loved.',
         },
       },
@@ -1573,7 +1573,7 @@ export const LESSONS = [
           example: 'Key, tempo, time signature, then the section letters and repeats. I trace the route with a finger before I play.',
         },
       },
-      { say: 'Last, tell it to someone. After rehearsal, send a short note: "Charts are good. I will be ready on the bridge. " Brief, friendly, specific.' },
+      { say: 'Last, tell it to someone. After rehearsal, send a short note: "Thanks for the chart. I will be ready on the bridge." Brief and specific.' },
     ],
     recap: [
       'A lead sheet gives the key, tempo, time signature, chords, melody and lyrics. Read the header first.',
@@ -1654,7 +1654,7 @@ export const LESSONS = [
             'G, C and D shapes with capo on fret 2 sound A, D, E',
             'Capo on fret 3 with G shapes sounds B♭',
             'Easy shapes, any key',
-            'Always tune with the capo on',
+            'Tune first, then clamp it on and check',
           ],
         },
       },
@@ -1758,7 +1758,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Move a 4-chord progression to three keys and test it with a capo or keyboard',
-      how: '1. Write the chords C, Am, F, G. 2. Transpose them up a whole step (D), down 3 half steps (A) and down 2 half steps (B♭), checking each pair. 3. Play each version on a keyboard, or on a guitar with the capo on the right fret. 4. Write the progression in numbers (1, 6m, 4, 5) beside each. 5. Keep the page.',
+      how: '1. Write the chords C, Am, F, G. 2. Transpose them up a whole step (D), down 3 half steps (A) and down 2 half steps (B♭), checking each pair. 3. Play each version on a keyboard. On a guitar, a capo only raises the key, so try the D version with C shapes and the capo on fret 2. 4. Write the progression in numbers (1, 6m, 4, 5) beside each. 5. Keep the page.',
       link: 'https://www.musictheory.net/exercises',
     },
   },
@@ -2043,7 +2043,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A good email is two lines: "Here is the trumpet part for Ode to Joy, written in G. " They know what to do and that you are ready to fix it.' },
+      { say: 'A good email is two lines: "Here is the trumpet part, in D (concert C). Tell me of any mistake." They know you will fix it.' },
       { pause: 'Questions about making or sending a part? Ask now.' },
       {
         solve: {
@@ -2117,7 +2117,7 @@ export const LESSONS = [
           lines: [
             'A short tune, melody plus chords, on one page',
             'In a key that fits a real voice',
-            'A practice log and a recording to go with it',
+            'A proofreading pass and a recording to go with it',
             'Four sittings: plan, write, check, show',
             'Yours to keep, and to show',
           ],
@@ -2234,7 +2234,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: the tune you chose, its key, its range, and the key you will write it in.',
-          example: 'Amazing Grace, key of G, 3/4, lowest note D and highest B. A comfortable key for me, so I will keep G.',
+          example: 'Amazing Grace, key of G, 3/4, lowest note D and highest note the D an octave above. That fits my voice, so I will keep G.',
         },
       },
     ],
@@ -2689,7 +2689,7 @@ export const LESSONS = [
           title: 'Naming it honestly',
           lines: [
             'Wrote and transposed a 16-measure lead sheet',
-            'Used MuseScore and chord numbers',
+            'Used MuseScore (name only tools you used)',
             'Checked it against a proofreading list',
             'Recorded a demonstration take',
             'Skills: notation, transposing, chord charts',

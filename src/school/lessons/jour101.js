@@ -1037,7 +1037,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the retiree’s answer',
-              see: 'Rosa Diaz says: "I come every Saturday. It is the only place I can use a computer. Honestly, I do not know what I will do."',
+              see: 'Rosa Diaz says: "I come every Saturday. It is the only place I can use a computer. Well, that is about all I have to say."',
             },
             {
               do: 'Choose the quote',
@@ -1045,10 +1045,10 @@ export const LESSONS = [
               replies: [
                 '"I come every Saturday."',
                 '"It is the only place I can use a computer."',
-                '"Honestly, I do not know what I will do."',
+                '"Well, that is about all I have to say."',
               ],
               right: 1,
-              why: 'It tells readers exactly what is at stake for her, in a way a paraphrase would flatten. The other two repeat or trail off.',
+              why: 'It tells readers exactly what is at stake for her, in a way a paraphrase would flatten. The first is a plain fact you can state yourself, and the last is filler.',
             },
           ],
           record: 'In your own words: what are the two questions you ask before you put words in quotation marks?',
@@ -1397,11 +1397,11 @@ export const LESSONS = [
             },
             {
               do: 'Switch the title to AP style',
-              see: 'Rosalind lowercases "mayor" after the name and puts the title in front: "Mayor Dana Ortiz." The name now reads like the rest of the paper.',
+              see: 'Rosalind cuts "The mayor," and puts the title in front of the name, capitalized: "Mayor Dana Ortiz." The name now reads like the rest of the paper.',
             },
             {
               do: 'Read the edited line aloud',
-              see: 'It now reads: "Mayor Dana Ortiz said four new buses will serve 12 routes." Fourteen words instead of twenty-six. Nothing true was lost.',
+              see: 'It now reads: "Mayor Dana Ortiz said four new buses will serve 12 routes." Eleven words instead of twenty-six. Nothing true was lost.',
             },
           ],
           record: 'In your own words: which wordy habit do you think shows up most in your own writing?',
@@ -1451,7 +1451,7 @@ export const LESSONS = [
           ],
           solution: 'The Maple Grove neighborhood association voted unanimously Tuesday to install eight new streetlights on Maple Street.',
           review: 'The sentence should start with the association and an active verb, use Tuesday instead of last night, spell out eight, and drop every padding phrase while keeping the vote, the number of lights and the street.',
-          after: 'Forty-one words down to sixteen, and every fact is still there. That is the red pencil.',
+          after: 'Forty-four words down to sixteen, and every fact is still there. That is the red pencil.',
         },
       },
     ],
@@ -1496,7 +1496,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Today’s case. The Elmwood City Council meets Thursday at seven. Your editor says: cover it. You have a day to get ready and four hours to file.' },
+      { say: 'Today’s case. The Elmwood City Council meets Thursday at seven. Your editor says: cover it. Your editor wants the story by 9:30 that night.' },
       { say: 'Councils and school boards vote in public. In the U.S., every state has an open-meetings law, so you may attend. Check your state’s rules.' },
       {
         say: 'Preparation starts with the agenda packet. Councils post it online days ahead. It lists every item, often with the staff’s report attached.',
@@ -1934,7 +1934,7 @@ export const LESSONS = [
           lines: [
             'Specific: names the place and the action',
             'Active verb, present tense',
-            'About 60 to 70 characters, no more',
+            'No more than about 60 to 70 characters',
             'No hype: no "shocking" or "you won’t believe"',
           ],
         },
@@ -2015,7 +2015,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a first post and a headline for a real event today',
-      how: '1. Pick something real that happened near you today, such as a closed road, a school event or a game. 2. Write a headline of 60 to 70 characters. 3. Write a 60-word first post with the news, a source and what you do not know. 4. Compare it to how a local news site covered it. Keep the page. 25 minutes.',
+      how: '1. Pick something real that happened near you today, such as a closed road, a school event or a game. 2. Write a headline of no more than 70 characters. 3. Write a 60-word first post with the news, a source and what you do not know. 4. Compare it to how a local news site covered it. Keep the page. 25 minutes.',
     },
   },
 
@@ -2547,7 +2547,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Interview two real people and draft your first story',
-      how: '1. Message two people from your plan and set times. 2. Prepare five questions each, and ask permission before you record. 3. Interview them, getting full names, titles and one strong quote. 4. Within an hour, star the best lines in your notes. 5. Draft your first story top first, with brackets for gaps. Keep the notes and draft. 45 minutes.',
+      how: '1. Message two people from your plan and set times. 2. Prepare five questions each, and ask permission before you record. 3. Interview them (adults, or a minor only with a parent’s OK), getting full names, titles and one strong quote. 4. Within an hour, star the best lines in your notes. 5. Draft your first story top first, with brackets for gaps. Keep the notes and draft. 45 minutes.',
     },
   },
 
@@ -2881,7 +2881,7 @@ export const LESSONS = [
             'Begin with a verb like Reported or Wrote, then say what you made.',
             'Add numbers: how many stories, how many interviews, how many words, or where you published.',
           ],
-          solution: 'Reported and wrote three local news stories of about 200 words each from two interviews and one public meeting, and published them in a one-page PDF.',
+          solution: 'Reported and wrote three local news stories, about 580 words in all, from two interviews and one public meeting, and published them as a one-page PDF.',
           review: 'The line should open with a strong verb, say clearly what was made, give at least one number and make no claim that was not true. It should be one sentence.',
           after: 'That line tells an employer what you can do. Now go make it true.',
         },
@@ -2902,7 +2902,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Publish your package, write your résumé line and tell it aloud',
-      how: '1. Assemble your page with a title, date, three stories, bylines, a source list and an error line. 2. Do a last proof aloud. 3. Save it as a PDF or post it on a free page, and send the link to the people you quoted. 4. Write your résumé line. 5. Record yourself telling the project in one minute and listen back. Keep all of it. 40 minutes.',
+      how: '1. Assemble your page with a title, date, three stories, bylines, a source list and an error line. 2. Do a last proof aloud. 3. Save it as a PDF. Post it publicly only if everyone you quoted agrees (a parent, for a minor), and send them the link. 4. Write your résumé line. 5. Record yourself telling the project in one minute and listen back. Keep all of it. 40 minutes.',
     },
   },
 ];

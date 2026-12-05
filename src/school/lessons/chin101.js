@@ -866,7 +866,7 @@ export const LESSONS = [
         board: {
           title: 'The five mix-ups',
           lines: [
-            'x / sh    xī 西 west · shī 师 teacher',
+            'x / sh    xī 西 west · shī 师 master (lǎoshī)',
             'q / ch    qī 七 seven · chī 吃 eat',
             '-n / -ng  xìn 信 letter · xìng 姓 surname',
             'u / ü     lù 路 road · lǜ 绿 green',
@@ -957,10 +957,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You type xiexie on a pinyin keyboard and get 谢谢. You type shiexie and get nothing useful. What does that tell you?',
-          replies: ['Shie is not a Mandarin syllable, so the keyboard checks your spelling', 'The keyboard is broken', 'Only tones fix it', 'You must type capital letters'],
+          ask: 'You want 信 (xìn, “letter”) but you type xing, and the keyboard offers 星, 姓 and 行 but not 信. What went wrong?',
+          replies: ['You added -g: that is the syllable xìng, not xìn', 'The keyboard is broken', 'You forgot the tone mark', 'You must type capital letters'],
           right: 0,
-          why: 'Keyboards offer characters for real syllables only. Odd spellings get no useful answer, so the keyboard gives free feedback on your pinyin.',
+          why: 'A keyboard offers characters for the exact syllable you type, and -ng is not -n. Tones are not typed, so the missing mark is not the cause. A wrong spelling shows up at once.',
         },
       },
       { say: 'Keep a list of your misses. After a week you will see you repeat two or three, and those are your targets.' },
@@ -969,7 +969,7 @@ export const LESSONS = [
       { listen: { text: '跑', ask: 'Which word did you hear?', replies: ['pǎo, to run (puffed)', 'bǎo, full (not puffed)'], right: 0, why: 'There was a puff of air before the vowel: p. Pǎo means to run. Bǎo means full.' } },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
       { note: { prompt: 'Write the dictation checklist in your own words, and name the mix-up that you think is hardest for you.', example: 'Initial, final, tone, then read it back. Hardest for me: x and sh.' } },
-      { say: 'Now you can fix your own spelling. That matters, because a pinyin keyboard will not forgive a wrong syllable, and neither will a dictionary.' },
+      { say: 'Now you can fix your own spelling. That matters, because a pinyin keyboard and a dictionary both look up exactly the syllable you spell.' },
     ],
     recap: [
       'Write a syllable in order: initial, final, then the tone mark.',
@@ -1071,7 +1071,7 @@ export const LESSONS = [
             '可以 kěyǐ → kéyǐ — can, may',
             '水果 shuǐguǒ → shuíguǒ — fruit',
             'Only the first third rises',
-            'Three in a row: usually the first two rise (for now)',
+            'Three in a row: often the first two rise',
           ],
         },
       },
@@ -1358,7 +1358,7 @@ export const LESSONS = [
             'Whole words: shuiguo gives 水果 at once',
             'v stands for ü: lv gives 绿, nv gives 女',
             'Apostrophe splits: xi\'an = 西安, xian = 先',
-            'Do not type tone numbers; most keyboards ignore them',
+            'Skip tone numbers: digits choose candidates',
           ],
         },
       },
@@ -1857,7 +1857,7 @@ export const LESSONS = [
       { phrase: { text: '对吗？', say: 'Duì ma? · dway mah', means: 'Is that right?' } },
       { say: 'Tīng bu dǒng means you heard the sounds but could not make sense of them. It is polite, and it tells a tutor where to slow down.' },
       {
-        say: 'Now tell your tutor what you want: you are a beginner, and tones and pinyin come first. Many tutors let tone slips pass, so ask them not to.',
+        say: 'Now tell your tutor what you want: you are a beginner, and tones and pinyin come first. Some tutors let small tone slips pass, so ask them not to.',
         board: {
           title: 'Tell your tutor',
           lines: [
@@ -1958,7 +1958,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a first message to a tutor or partner and start a mistake log',
-      how: '1. Write a four-line message in English with one Chinese line: your level, your goal (tones first), a request for tone correction, and a thank you. 2. Send it to a real tutor or language partner through their platform, or to a Mandarin-speaking friend or teacher. 3. Start a mistake log with five rows from lessons five to twelve. 4. Keep the message and the log. Give no private details.',
+      how: '1. Write a four-line message in English with one Chinese line: your level, your goal (tones first), a request for tone correction, and a thank you. 2. Send it to a real tutor or language partner through their platform, or to a Mandarin-speaking friend or teacher. 3. Start a mistake log with five rows from lessons five to twelve. 4. Keep the message and the log. Give no private details, and do not book or pay for anything for this task.',
       link: 'https://www.italki.com',
     },
   },
@@ -2454,7 +2454,7 @@ export const LESSONS = [
       },
       { say: 'Credit your helpers. If a tutor corrected your tones, say so. It is honest, and it is how people actually learn.' },
       {
-        say: 'On a résumé or a profile, like LinkedIn’s Languages section, be honest about your level. Beginner is a respectable word. Fluent is a risk if tested.',
+        say: 'On a résumé or a LinkedIn Languages section, be honest on level. Beginner (LinkedIn says elementary) is respectable. Fluent is risky if tested.',
         board: {
           title: 'On a résumé or profile',
           lines: [
@@ -2490,7 +2490,7 @@ export const LESSONS = [
           steps: [
             { do: 'Greet Uncle Bao: 你好！', see: 'He beams and answers 你好！ Your rising ní carries across the stall.' },
             {
-              do: 'Say your name, then Uncle Bao says: 你呢？',
+              do: 'Uncle Bao tells you his name, then says: 你呢？',
               ask: 'What is Uncle Bao asking?',
               replies: ['And you?', 'What is this?', 'How much?'],
               right: 0,
@@ -2500,9 +2500,9 @@ export const LESSONS = [
             {
               do: 'Uncle Bao says your Chinese is good',
               ask: 'How do you answer praise simply and warmly?',
-              replies: ['Xièxie!', 'Bù hǎo, bù hǎo', 'Duìbuqǐ'],
+              replies: ['Xièxie!', 'Qǐng jìn', 'Duìbuqǐ'],
               right: 0,
-              why: 'Xièxie is warm and works everywhere. Many speakers also answer modestly, but a simple thank you is always safe.',
+              why: 'Xièxie is warm and works everywhere. Duìbuqǐ is sorry, and qǐng jìn is please come in. Many speakers also answer praise modestly, but a simple thank you is always safe.',
             },
             { do: 'Wave and say 再见！', see: 'Uncle Bao waves: “再见！明天见！” Goodbye, see you tomorrow. You have just presented your project.' },
           ],
@@ -2667,10 +2667,10 @@ export const EXAM = [
     why: 'Before a fourth tone, 一 is yí, and pinyin writes the change: yíxià. Before a first, second or third tone it is yì.',
   },
   {
-    ask: 'Which pair differs only by a puff of air?',
-    replies: ['xīn / xīng', 'bǎo / pǎo', 'lù / lǜ', 'xī / shī'],
-    right: 1,
-    why: 'Bǎo has no puff and pǎo does. Xīn and xīng differ in -n and -ng, lù and lǜ in the vowel, and xī and shī in the tongue.',
+    ask: 'Which word is a rising tone followed by a falling tone?',
+    replies: ['míngtiān', 'lǎoshī', 'xuéxiào', 'shàngbān'],
+    right: 2,
+    why: 'Xué rises and xiào falls. Míngtiān rises then stays high, lǎoshī is low then high, and shàngbān falls then stays high.',
   },
   {
     ask: 'Which sentence means “I am also a student”?',

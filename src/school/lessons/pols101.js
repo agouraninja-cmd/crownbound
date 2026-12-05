@@ -1804,7 +1804,7 @@ export const LESSONS = [
             'Put each heading on its own line, then the words under it.',
             'Under Options give two choices with costs, such as paint for $12,000 and guards for $38,880 a year.',
           ],
-          solution: 'Issue: Residents want safer crossings near the elementary school. We need a decision on a fix before the fall term.\n\nOptions: A. Paint a high-visibility crosswalk and add signs for $12,000 once. It is cheap, but it relies on drivers paying attention. B. Hire six crossing guards at a cost of $38,880 a year. It puts an adult in the street, but the cost repeats every year.\n\nRecommendation: I recommend Option A now and a review of guards next year, because it costs far less and gives time to see whether crashes fall. The main risk is that paint alone may not slow hurried drivers.',
+          solution: 'Issue: Residents want safer crossings near the elementary school. We need a decision on a fix before the fall term.\n\nOptions: A. Do nothing: $0, but the risk stays. B. Paint a high-visibility crosswalk and add signs for $12,000 once. It is cheap, but it relies on drivers paying attention. C. Hire six crossing guards at $38,880 a year. It puts an adult in the street, but the cost repeats every year.\n\nRecommendation: I recommend Option B now and a review of guards next year, because it costs far less and gives time to see whether crashes fall. The main risk is that paint alone may not slow hurried drivers.',
           review: 'The professor looks for the standard headings, costs with the right time frame, and a recommendation with a reason and a risk.',
           after: 'That is a memo a manager can act on, and a résumé line you can earn for real.',
         },

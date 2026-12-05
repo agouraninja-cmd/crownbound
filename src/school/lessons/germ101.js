@@ -837,9 +837,9 @@ export const LESSONS = [
       { phrase: { text: 'Winter, Sommer, Finger', say: 'VIN-tuh, ZOM-muh, FING-uh', means: 'winter, summer, finger' } },
       { say: 'Notice that every noun starts with a capital. That alone tells you which words in a sentence are things, even before you know what they mean.' },
       {
-        say: 'Where the spelling differs, it often differs in the same way. Learn four shifts and you can guess hundreds of words.',
+        say: 'Where the spelling differs, it often differs in the same way. Learn five shifts and you can guess hundreds of words.',
         board: {
-          title: 'Four shifts that repeat',
+          title: 'Five shifts that repeat',
           lines: [
             'p → pf: Apfel (apple), Pfeffer (pepper)',
             't → ss or ß: Wasser (water), Fuß (foot)',
@@ -959,7 +959,7 @@ export const LESSONS = [
       { pause: 'Fragen? Any questions about cousins, compounds or false friends? Ask me.' },
     ],
     recap: [
-      'Many words are English cousins, and four shifts repeat: p to pf, t to ss, k to ch, d to t. Say them with German sounds.',
+      'Many words are English cousins, and five shifts repeat: p to pf, t to ss, k to ch, d to t, t to z. Say them with German sounds.',
       'A compound is short words glued. Say the pieces, then run them together. The last piece gives der, die or das.',
       'Gift is poison, bekommen is to get, Rock is a skirt, Chef is a boss, also is so. Check anything that looks English.',
     ],
@@ -1196,7 +1196,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice the pattern: -e, -st, -t, -en, -t, -en. Wir, sie and Sie always share the infinitive form. That is one fewer thing to learn.' },
+      { say: 'The pattern: -e, -st, -t, -en, -t, -en. With regular verbs, wir, sie and Sie share the infinitive form. Only sein breaks it: wir sind.' },
       { phrase: { text: 'Ich lerne Deutsch. Du lernst Deutsch.', say: 'ihh LAIR-nuh DOYTCH. doo LAIRNST DOYTCH', means: 'I learn German. You learn German.' } },
       { speak: { text: 'Wir lernen Deutsch.', say: 'veer LAIR-nen DOYTCH', means: 'We are learning German.' } },
       { say: 'Say it slowly. Ich lerne, du lernst. The ending is a small sound, so do not swallow it. Every person gets its own ending.' },
@@ -1269,9 +1269,9 @@ export const LESSONS = [
           title: 'Fix the ending',
           prompt: 'You write: “Wir ___ nicht in Berlin.” Type the verb wohnen in the correct form for wir. Use one word.',
           answer: 'wohnen',
-          hints: ['Wir always takes the same form as the infinitive.', 'The infinitive is wohnen. Wir takes -en.'],
+          hints: ['With a regular verb like wohnen, wir takes the same form as the infinitive.', 'The infinitive is wohnen. Wir takes -en.'],
           solution: 'Wir takes -en, the same as the infinitive. So the sentence is: Wir wohnen nicht in Berlin.',
-          after: 'Richtig! Wir, sie and Sie never change the infinitive.',
+          after: 'Richtig! With regular verbs, wir, sie and Sie keep the infinitive form.',
         },
       },
       {
@@ -1303,7 +1303,7 @@ export const LESSONS = [
       { pause: 'Fragen? Any questions about endings, questions or nicht? Ask me.' },
     ],
     recap: [
-      'Drop -en to get the stem and add -e, -st, -t, -en, -t, -en. Wir, sie and Sie share the infinitive.',
+      'Drop -en to get the stem and add -e, -st, -t, -en, -t, -en. With regular verbs, wir, sie and Sie share the infinitive.',
       'A stem ending in t or d adds an extra e: du arbeitest, er arbeitet. Heißen has no extra s: du heißt.',
       'For a yes-or-no question put the verb first. Nicht says not. Gern after the verb says “like to.”',
     ],
@@ -1460,7 +1460,7 @@ export const LESSONS = [
               why: 'Neunzehn Euro is 19 euros and neunzig is 90 cents: 19,90 €. Say it back to be sure.',
             },
             {
-              do: 'He reads out his phone number in pairs',
+              do: 'After 030 he says: “zwölf, vierunddreißig, sechsundfünfzig”',
               ask: 'What do you write?',
               replies: ['030 12 34 56', '030 21 43 65', '003 12 34 56'],
               right: 0,
@@ -2147,7 +2147,7 @@ export const LESSONS = [
             { name: 'Says what you understood: Achtung means warning or attention', uses: 'attention|warning|careful', flags: 'i' },
             { name: 'Says do not drink', uses: 'drink', flags: 'i' },
             { name: 'Says what you are not sure of', uses: 'not sure|unsure', flags: 'i' },
-            { name: 'Suggests a next step: ask, speaker, translator or data sheet', uses: 'ask|speaker|translator|data sheet|safety', flags: 'i' },
+            { name: 'Suggests a next step: ask, speaker, translator or data sheet', uses: 'ask|speaker|translator|data sheet|professional|check with', flags: 'i' },
             { name: 'Between 25 and 100 words', words: [25, 100] },
           ],
           hints: [
@@ -2326,7 +2326,7 @@ export const LESSONS = [
             { name: 'Names the listener', uses: 'listener|audience|teacher|friend|partner|family|myself', flags: 'i' },
             { name: 'Chooses du or Sie', uses: '\\b(du|Sie)\\b' },
             { name: 'Lists what you will say: name, age, where from', uses: 'name', flags: 'i' },
-            { name: 'Gives dates or days for the four sittings', uses: 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|week|day', flags: 'i' },
+            { name: 'Gives dates or days for the four sittings', uses: 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|tonight|\\d', flags: 'i' },
             { name: 'Between 40 and 150 words', words: [40, 150] },
           ],
           hints: [
@@ -2451,7 +2451,7 @@ export const LESSONS = [
           intro: 'Come over to the demonstration table. There is a practice recorder here. Test it the way you will at home.',
           steps: [
             { do: 'Say a sentence at arm’s length', see: 'The playback is faint, the room echoes and the hiss of the recorder is louder than your voice.' },
-            { do: 'Say it a hand’s width from your mouth', see: 'Much clearer. But the p in “spiele” pops hard on the microphone.' },
+            { do: 'Say it a hand’s width from your mouth', see: 'Much clearer. But a p, as in “Pause,” pops hard on the microphone.' },
             {
               do: 'Turn the microphone slightly to one side',
               ask: 'Why does that help?',
@@ -2642,7 +2642,7 @@ export const LESSONS = [
         code: {
           title: 'Fix the draft',
           kind: 'write',
-          prompt: 'This draft has four mistakes. Rewrite it correctly in German: the capital at the start, alt, aus, the verb ending and the noun’s capital.',
+          prompt: 'This draft has five mistakes. Rewrite it correctly in German: the capital at the start, alt, aus, the verb ending and the noun’s capital.',
           starter: 'ich heiße Mia. Ich bin zwanzig Jahre. Ich komme von Kanada. Ich wohnt in Berlin. Ich studiere biologie.',
           tests: [
             { name: 'Starts with a capital: Ich heiße Mia', uses: 'Ich heiße Mia' },
@@ -2653,8 +2653,8 @@ export const LESSONS = [
             { name: 'Biologie with a capital', uses: 'Biologie' },
           ],
           hints: [
-            'There are four fixes: a capital I at the start, alt after Jahre, aus instead of von, and wohne for ich.',
-            'Also write Biologie with a capital B. Every German noun starts with one.',
+            'There are five fixes: a capital I at the start, alt after Jahre, aus instead of von, and wohne for ich.',
+            'The fifth is Biologie with a capital B. Every German noun starts with one.',
           ],
           solution: 'Ich heiße Mia. Ich bin zwanzig Jahre alt. Ich komme aus Kanada. Ich wohne in Berlin. Ich studiere Biologie.',
           review: 'The professor checks that each fix is made and that the sentences stay short and correct.',
@@ -2743,7 +2743,7 @@ export const LESSONS = [
         },
       },
       { say: 'Perfect is not the goal. A beginner who is clear, polite and correct on the basics has done the job. That is what a first level of German means.' },
-      { say: 'Languages have a standard scale. The first level, A1, means you can introduce yourself and use familiar everyday phrases. That is what you did.' },
+      { say: 'A standard scale rates languages. Its first level, A1, is introducing yourself with everyday phrases. You have begun that. Only an exam proves it.' },
       {
         say: 'Now showing it. Choose one real person. And protect yourself while you do.',
         board: {
@@ -2762,13 +2762,13 @@ export const LESSONS = [
       { phrase: { text: 'Ich bin Anfänger.', say: 'ihh bin AHN-feng-uh', means: 'I am a beginner.' } },
       { phrase: { text: 'Mein Deutsch ist noch nicht gut.', say: 'mine DOYTCH ist NOKH NIHHT GOOT', means: 'My German is not good yet.' } },
       { phrase: { text: 'Vielen Dank und bis bald!', say: 'FEE-len DAHNK oont biss BAHLT!', means: 'Thank you very much, and see you soon!' } },
-      { say: 'Now name it in three places: résumé, portfolio and interview. Be honest about your level in all three. Writing “fluent” for A1 can end an interview.' },
+      { say: 'Now name it in three places: résumé, portfolio, interview. Be honest about your level in all three. “Fluent” as a beginner can end an interview.' },
       {
         say: 'On a résumé it is a short line, and the project is proof of the line. Be exact.',
         board: {
           title: 'On a résumé',
           lines: [
-            'Languages: German (beginner, A1; in progress)',
+            'Languages: German (beginner; working toward A1)',
             'Project: recorded a 60-second German introduction',
             'Skills: pronunciation, formal and informal address',
             'Never: “fluent,” “conversational,” unless it is true',
@@ -2784,7 +2784,7 @@ export const LESSONS = [
             'Why: I wanted to learn German for …',
             'What: a one-minute recorded introduction',
             'How: planned, wrote, recorded, got feedback, improved',
-            'Result: a clear A1 introduction and a better ear',
+            'Result: a clear beginner introduction and a better ear',
           ],
         },
       },
@@ -2794,9 +2794,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which résumé line shows your German honestly after this class?',
-          replies: ['German: fluent', 'German: beginner (A1), in progress', 'German: native level'],
+          replies: ['German: fluent', 'German: beginner, working toward A1', 'German: native level'],
           right: 1,
-          why: 'A1 is the first level, and “in progress” is true. Overstating a language is easy to catch and costs you trust.',
+          why: 'Beginner and “working toward A1” are true: only an exam proves a level. Overstating a language is easy to catch and costs you trust.',
         },
       },
       {
@@ -2810,7 +2810,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'In the four-beat story of your project, which sentence is the Result?',
-          replies: ['I wanted to learn German for work', 'I recorded a one-minute introduction', 'I made a clear A1 introduction and improved my pronunciation'],
+          replies: ['I wanted to learn German for work', 'I recorded a one-minute introduction', 'I made a clear beginner introduction and improved my pronunciation'],
           right: 2,
           why: 'The Result says what you achieved and learned. The wish is the Why, and the recording is the What.',
         },
@@ -2872,14 +2872,14 @@ export const LESSONS = [
             { name: 'Says it is in German', uses: 'German' },
             { name: 'Says it was recorded', uses: 'record', flags: 'i' },
             { name: 'States the level honestly: beginner or A1', uses: 'beginner|A1', flags: 'i' },
-            { name: 'Does not overclaim fluency', lacks: 'fluent|native', flags: 'i' },
+            { name: 'Does not overclaim fluency', lacks: '(?<!not )(?<!not yet )\\b(fluent|native)\\b', flags: 'i' },
             { name: 'Three to six sentences', sentences: [3, 6] },
           ],
           hints: [
             'Start with what the project is: a recorded introduction in German of about a minute.',
             'Then say what you did, planned, wrote, recorded, got feedback, and end with your honest level: beginner, A1.',
           ],
-          solution: 'I made a one-minute recorded introduction in German. I planned it, wrote the script, recorded three takes and got feedback from a German speaker. My level is beginner, A1, and the recording shows I can say my name, where I live and what I study. Next I want to learn to talk about my day.',
+          solution: 'I made a one-minute recorded introduction in German. I planned it, wrote the script, recorded three takes and got feedback from a German speaker. My level is beginner, working toward A1, and the recording shows I can say my name, where I live and what I study. Next I want to learn to talk about my day.',
           review: 'The professor looks for plain facts, an honest level and something concrete you did, not a claim of skill.',
           after: 'That is a caption an employer can trust. Honest and specific is better than impressive.',
         },
@@ -2887,14 +2887,14 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your résumé line and your thirty-second interview answer about the project.',
-          example: 'German (beginner, A1; in progress). I recorded a one-minute introduction, got feedback, and improved my pronunciation.',
+          example: 'German (beginner; working toward A1). I recorded a one-minute introduction, got feedback, and improved my pronunciation.',
         },
       },
       { pause: 'Fragen? Any questions about showing it, naming it or what to learn next? Ask me.' },
     ],
     recap: [
       'Finish by picking the clearest take, saving it with its script, and showing it to one real person by a private link.',
-      'Name it honestly: A1 means you can introduce yourself and use familiar everyday phrases. Never claim fluent or conversational.',
+      'Name it honestly: beginner, working toward A1, which means introducing yourself with everyday phrases. Never claim fluent or conversational.',
       'Tell the project in four beats: why, what, how, result. Then keep going: ten minutes of German a day, and GERM 102 next.',
     ],
     words: [
@@ -3034,8 +3034,8 @@ export const EXAM = [
   },
   {
     ask: 'After this class, which résumé line shows your German honestly?',
-    replies: ['German: fluent', 'German: beginner (A1), in progress', 'German: native level', 'German: C2'],
+    replies: ['German: fluent', 'German: beginner, working toward A1', 'German: native level', 'German: C2'],
     right: 1,
-    why: 'A1 is the first level, and “in progress” is true. Overstating a language is easy to catch and costs you trust.',
+    why: 'Beginner and “working toward A1” are true: only an exam proves a level. Overstating a language is easy to catch and costs you trust.',
   },
 ];

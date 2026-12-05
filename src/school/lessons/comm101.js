@@ -1227,8 +1227,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say your transitions out loud when you rehearse. On paper they look obvious. Spoken, they are what lets a listener breathe.' },
       { say: 'Now the glue: transitions. A transition is a short sentence that closes one part and opens the next. Without it, listeners lose their place.' },
+      { say: 'Say your transitions out loud when you rehearse. On paper they look obvious. Spoken, they are what lets a listener breathe.' },
       {
         say: 'A good transition does two jobs in one breath: it says where you have been and it says where you are going.',
         board: {
@@ -1426,7 +1426,7 @@ export const LESSONS = [
             'Wrong word that changes the meaning: fix it, briefly',
             'Tangled sentence: pause, say it again more slowly',
             'Harmless slip: ignore it and go on',
-            'Never apologize more than once',
+            'A long apology draws more notice than the slip did',
           ],
         },
       },
@@ -1555,7 +1555,7 @@ export const LESSONS = [
     ],
     recap: [
       'When your mind blanks: pause, breathe, glance at your notes and repeat your last sentence.',
-      'Fix a stumble only if it changes the meaning. Never apologize more than once.',
+      'Fix a stumble only if it changes the meaning. Skip the long apology; it draws more notice than the slip.',
       'Know your talk well enough to give it without slides, and carry a backup copy.',
       'Mark what can be cut before you speak, and cut an example, never the close.',
     ],
@@ -1705,7 +1705,7 @@ export const LESSONS = [
             'Use the person’s name, not "To whom it may concern"',
             'Thank them for their time',
             'Mention one real thing from the conversation',
-            'Say you are keen, and sign with your name',
+            'Say you are still interested, and sign with your name',
           ],
         },
       },
@@ -2213,7 +2213,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Meet Omar, who is showing a client a new feature in ten minutes, on a video call. He has fifteen minutes to get ready, so he goes through a checklist.' },
+      { say: 'Meet Omar, who will demo a new feature to a client on a video call. It starts in fifteen minutes, so he goes through a checklist.' },
       {
         say: 'Start with the setup. Four things matter most, and most of them are free.',
         board: {
@@ -2443,7 +2443,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Share your plan with one of the three listeners. Saying it aloud shows you at once whether the point makes sense to someone else.' },
       { say: 'Choose where, too. A living room, a club meeting, a video call: the place decides the chairs, the sound and whether you need slides at all.' },
       { say: 'Then your point and your purpose. Write the point as one sentence. If it needs the word "and", you probably have two talks.' },
       {
@@ -2460,6 +2459,7 @@ export const LESSONS = [
         },
       },
       { say: 'Decide now what a good result is. For example: it ends inside five minutes, and at least two of three listeners can say your point in their own words.' },
+      { say: 'Then share the plan with one of the three listeners. Saying it aloud shows you at once whether the point makes sense to someone else.' },
       {
         lab: {
           title: 'Fill in Maya’s plan sheet',
@@ -2574,7 +2574,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page plan for your 5-minute talk and set four dates',
-      how: '1. Choose your subject and your three real listeners, by name. 2. On one page write: your point (one sentence), your purpose, three supports in order, where you will speak, and the word budget for the opening, each support and the close. 3. Write one success line you can check, such as a time limit and "two of three can state my point". 4. Put four dates on a calendar: draft and rehearse, review, give the talk. 5. Tell your three listeners the date and ask if they are free.',
+      how: '1. Choose your subject and your three real listeners, by name. 2. On one page write: your point (one sentence), your purpose, three supports in order, where you will speak, and the word budget for the opening, each support and the close. 3. Write one success line you can check, such as a time limit and "two of three can state my point". 4. Put four dates on a calendar: plan (today), draft and rehearse, review, give the talk. 5. Tell your three listeners the date and ask if they are free.',
     },
   },
 
@@ -2689,7 +2689,7 @@ export const LESSONS = [
         board: {
           title: 'Set up the recording',
           lines: [
-            'Phone propped at chest height, sideways',
+            'Phone propped at chest height, held sideways (landscape)',
             'Test the sound with a ten-second clip first',
             'Ask your listeners if they agree to be recorded',
             'Pick a quiet time and room',

@@ -1397,7 +1397,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           ],
         },
       },
-      { say: 'Write out an abbreviation the first time: service-level agreement, then SLA in brackets. After that, the short form is fine.' },
+      { say: 'Write out an abbreviation the first time: service-level agreement, then SLA in parentheses. After that, the short form is fine.' },
       {
         say: 'Last: hedging. Words like probably, I think and seems are honest when you truly are not sure.',
         board: {
@@ -1522,7 +1522,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           title: 'Choppy',
           lines: [
             'The new scheduling app launched in March.',
-            'Staff complaints rose within weeks.',
+            'Staff complaints about the login rose within weeks.',
             'The login takes four steps.',
             'Most people forget their passwords.',
             'A reset email takes about a minute.',
@@ -1535,14 +1535,14 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
         board: {
           title: 'Old before new',
           lines: [
-            'The new scheduling app launched in March, and complaints about',
-            'it rose within weeks. Most were about the login, which takes',
-            'four steps. Because of those steps, people forget their',
-            'passwords, and a reset email takes about a minute.',
+            'The new scheduling app launched in March, and staff complaints',
+            'about its login rose within weeks. The login takes four steps,',
+            'and most people forget their passwords. A reset email takes',
+            'about a minute.',
           ],
         },
       },
-      { say: 'See the chain? Each sentence starts with something we already met: the app, the complaints, the login, those steps. The new fact lands at the end.' },
+      { say: 'See the chain? Each sentence starts with something we already met: the app, the login, the passwords. The new fact lands at the end.' },
       { say: 'The end of a sentence is where the reader pays the most attention. Put the new or important fact there, not the familiar one.' },
       {
         check: {
@@ -1605,7 +1605,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           prompt: 'Rewrite so no sentence begins with a bare This. Name the thing instead: the change, the extra time, the delay. Keep all four facts: May 1 to May 15, the team surprised, testing, extra rent for the storefront.',
           starter: 'The company moved the deadline from May 1 to May 15. This surprised the team. This meant more time for testing, but it also pushed the launch. This will cost extra rent for the storefront.',
           tests: [
-            { name: 'no bare This starting a sentence', lacks: '(^|[.!?]\\s+)This\\s+(surprised|meant|will|caused|is|was)\\b', flags: 'm' },
+            { name: 'no bare This starting a sentence', lacks: '(^|[.!?]\\s+)This\\s+(surprised|meant|means|will|caused|is|was|cost|costs|pushed|pushes|made|makes)\\b', flags: 'm' },
             { name: 'keeps the dates: May 1 and May 15', uses: 'May 1\\b[\\s\\S]*May 15' },
             { name: 'keeps testing', uses: 'testing', flags: 'i' },
             { name: 'keeps the extra rent', uses: 'rent', flags: 'i' },
@@ -1685,7 +1685,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
     minutes: 12,
     goals: [
       'Explain why you miss your own mistakes',
-      'Use three proofreading tricks that really work',
+      'Use proofreading tricks that really work',
       'Check names, numbers and dates against their source',
     ],
     steps: [
@@ -1772,7 +1772,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
       },
       { pause: PAUSE },
       {
-        say: 'Practice. Here is a short note with four errors. The first two a careful eye can spot; two are real words that spell-check passes.',
+        say: 'Practice. Here is a short note with four errors. Only one is not a real word. The other three are real words, which spell-check usually passes.',
         board: {
           title: 'Find the errors',
           lines: [
@@ -1804,7 +1804,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           ],
           solution: 'Hi Dana,\n\nThe meeting is on Thursday. Please confirm you can attend from 2:00 to 3:00. I have attached the budget, which totals $4,200. If you cannot come, let me know by Wednesday.\n\nThanks,\nAlex',
           review: 'A strong answer fixes exactly four errors: the doubled the, form to from, wich to which, and let my know to let me know. Everything else (Thursday, 2:00 to 3:00, $4,200, Wednesday, the sign-off) stays exactly as written.',
-          after: 'Two of those four would pass spell-check. Reading aloud found them, and a machine would not.',
+          after: 'Three of those four are real words that spell-check usually passes. Reading aloud found them.',
         },
       },
       { say: 'Now a different kind of mistake: a contradiction. No typo here, only two facts that cannot both be true.' },
@@ -2078,7 +2078,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
       { say: 'Some work is too risky for a sheet of paper. Electrical, gas, heights, strong chemicals: the sheet says call a trained person.' },
       { say: 'In the U.S., workplaces keep safety data sheets for hazardous chemicals. Your instructions should point to the sheet, not paraphrase it from memory.' },
       {
-        say: 'U.S. federal agencies must write plainly under the Plain Writing Act of 2010. The guidelines are free at plainlanguage.gov.',
+        say: 'The U.S. Plain Writing Act of 2010 requires federal agencies to write plainly for the public. Free guidelines: plainlanguage.gov.',
         board: {
           title: 'The real test',
           lines: [
@@ -2306,8 +2306,8 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
             { name: 'the decision: April 12 at the library hall', uses: 'April 12[\\s\\S]*library hall|library hall[\\s\\S]*April 12', flags: 'i' },
             { name: 'Maria books the hall by Friday', uses: 'Maria[^.\\n]*Friday', flags: 'i' },
             { name: 'Priya sends the flyer draft Tuesday', uses: 'Priya[^.\\n]*Tuesday', flags: 'i' },
-            { name: 'Sam has a proposed date', uses: 'Sam[^.\\n]*(Friday|Monday|Wednesday|Thursday)[^.\\n]*proposed|Sam[^.\\n]*proposed[^.\\n]*(Friday|Monday|Wednesday|Thursday)', flags: 'i' },
-            { name: 'Tom has a proposed date', uses: 'Tom[^.\\n]*(Friday|Monday|Wednesday|Thursday)[^.\\n]*proposed|Tom[^.\\n]*proposed[^.\\n]*(Friday|Monday|Wednesday|Thursday)', flags: 'i' },
+            { name: 'Sam has a proposed date', uses: 'Sam[^.\\n]*((Mon|Tues|Wednes|Thurs|Fri)day|April \\d+)[^.\\n]*proposed|Sam[^.\\n]*proposed[^.\\n]*((Mon|Tues|Wednes|Thurs|Fri)day|April \\d+)', flags: 'i' },
+            { name: 'Tom has a proposed date', uses: 'Tom[^.\\n]*((Mon|Tues|Wednes|Thurs|Fri)day|April \\d+)[^.\\n]*proposed|Tom[^.\\n]*proposed[^.\\n]*((Mon|Tues|Wednes|Thurs|Fri)day|April \\d+)', flags: 'i' },
             { name: 'about the right length', words: [50, 130] },
           ],
           hints: [
@@ -2455,7 +2455,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           prompt: 'Write the reply. First sentence: the decision and why. Then offer store credit for the full price, and say how to get it: reply with the order number. Do not use unfortunately or per our policy. Keep it plain.',
           starter: 'Unfortunately, per our policy, we regret to inform you that a refund cannot be processed at this time. Your return request was reviewed. The jacket was bought 45 days ago.',
           tests: [
-            { name: 'the first sentence gives the decision', uses: '^[^.!?]*(cannot|can.t|unable)[^.!?]*refund', flags: 'i' },
+            { name: 'the first sentence gives the decision', uses: '^[^.!?]*(cannot|can.t|can not|will not|won.t|unable|not able)[^.!?]*refund', flags: 'i' },
             { name: 'states the reason: 45 days and a 30-day window', uses: '45 days[\\s\\S]*30|30[\\s\\S]*45 days', flags: 'i' },
             { name: 'offers store credit', uses: 'store credit', flags: 'i' },
             { name: 'says how to get it: the order number', uses: 'order number', flags: 'i' },
@@ -2525,7 +2525,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
       deed: 'Write a real complaint, request or refusal using the lesson, and send it',
       how: [
         '1. Pick a real thing: a bill that looks wrong, a damaged item, a late delivery, or a request you need to decline.',
-        '2. Gather the facts: dates, amounts, order or account numbers, photos.',
+        '2. Gather the facts: dates, amounts, order or account numbers, photos. Never put a full card number, a password or your Social Security number in a message.',
         '3. Write the request or decision in the first sentence.',
         '4. Give the facts in order, calmly, then a fair deadline or next step.',
         '5. Cut anything angry or vague. Send it by email or the company\'s form, and keep a copy.',
@@ -2571,7 +2571,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           ],
         },
       },
-      { say: 'Pick a topic you truly know, one you can teach in about five to eight steps. Cooking something, registering for classes, setting up a study schedule.' },
+      { say: 'Pick a topic you truly know, one you can teach in five to eight steps. Cooking something, registering for classes, setting up a study schedule.' },
       {
         say: 'Here are good topics and topics to avoid. Be strict about the second list.',
         board: {
@@ -2579,7 +2579,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           lines: [
             'GOOD: register for classes at your school',
             'GOOD: cook a simple dish; set up a study plan',
-            'AVOID: anything risky: electrical, gas, chemicals, heights',
+            'AVOID: anything risky: electrical, gas lines, chemicals, heights',
             'AVOID: medical or legal advice; things you only half know',
           ],
         },
@@ -2589,7 +2589,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
       { say: 'Now the promise: one sentence that begins, after reading this guide, my reader can. It must be small and checkable.' },
       { say: 'Cook a pot of rice is checkable. Become a better cook is not. You will know if Leo succeeded, and that is the point.' },
       {
-        say: 'Last, a rough outline: the main steps in order, in a few words each. Do not write the guide yet.',
+        say: 'Last, a rough outline: three to six main stages in order, a few words each. Steps may grow later. Do not write the guide yet.',
         board: {
           title: 'The plan page',
           lines: [
@@ -2675,7 +2675,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
       deed: 'Project step 1: choose my topic and reader, and write the plan page',
       how: [
         '1. Brainstorm three things you can do well and safely explain. Avoid anything risky or anything that needs a licensed professional.',
-        '2. Choose one. Choose a real person who has never done it and will test your guide.',
+        '2. Choose one. Choose a real person who has never done it and will test your guide. Only ask them to try it if the task is safe for them, and stay in the room while they do.',
         '3. Write a plan page: Reader, Promise, Outline (three to six steps), How I will test it.',
         '4. Check the promise: could you tell, by watching, whether it came true?',
         '5. Save the page in a folder for your project. It is your proof for today.',
@@ -2994,7 +2994,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
             { name: 'keeps low heat', uses: '\\blow\\b', flags: 'i' },
             { name: 'keeps the lid', uses: 'lid', flags: 'i' },
             { name: 'keeps 15 minutes', uses: '15 minutes' },
-            { name: 'cuts the filler', lacks: 'really|just|basically|in order to|all the way|properly', flags: 'i' },
+            { name: 'cuts the filler', lacks: 'really|\\bjust\\b|basically|in order to|all the way|properly', flags: 'i' },
             { name: 'at most 37 words', words: [15, 37] },
           ],
           hints: [
@@ -3105,7 +3105,7 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
           ],
         },
       },
-      { say: 'Thirty seconds is about eighty to a hundred words. End on what you learned. Interviewers love that more than a perfect result.' },
+      { say: 'Thirty seconds of speaking is about seventy to ninety words. End on what you learned. Interviewers often value that as much as a perfect result.' },
       { say: 'And what next? ENG 102 teaches the essay, ENG 103 reading closely, and ENG 202 takes this same skill into full workplace writing.' },
       {
         check: {
@@ -3165,26 +3165,26 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
         code: {
           kind: 'write',
           title: 'The Thirty-Second Answer',
-          prompt: 'Write your answer as one paragraph of four to eight sentences, about 80 to 100 words, in the first person. Include: you wrote a guide for your cousin Leo; he lifted the lid because step 3 said only to cook until done; you rewrote it to say low for 15 minutes; end on what you learned.',
+          prompt: 'Write your answer as one paragraph of four to eight sentences, about 70 to 90 words, in the first person. Include: you wrote a guide for your cousin Leo; he lifted the lid because step 3 said only to cook until done; you rewrote it to say low for 15 minutes; end on what you learned.',
           starter: '',
           tests: [
             { name: 'one paragraph', paragraphs: [1, 1] },
             { name: 'four to eight sentences', sentences: [4, 8] },
-            { name: 'about the right length', words: [60, 130] },
+            { name: 'about the right length', words: [55, 110] },
             { name: 'in the first person', uses: '\\bI\\b' },
             { name: 'names Leo', uses: 'Leo' },
             { name: 'the problem: the lid', uses: 'lid', flags: 'i' },
             { name: 'the fix: 15 minutes', uses: '15 minutes' },
-            { name: 'ends on a lesson learned', uses: '(learned|lesson|realized|takeaway)[^.]*\\.?\\s*$', flags: 'i' },
+            { name: 'ends on a lesson learned', uses: '(learn|taught|lesson|realiz|takeaway)[^.]*\\.?\\s*$', flags: 'i' },
           ],
           hints: [
             'Situation and task: you wrote a one-page guide to cooking rice for your cousin Leo.',
             'Action: Leo lifted the lid because step 3 said only until done. You rewrote it: cook on low for 15 minutes, do not lift the lid.',
             'Result and lesson: finish with what you learned about watching a real person use your writing.',
           ],
-          solution: 'I wrote a one-page guide to cooking rice for my cousin Leo. When he tried it, he lifted the lid early, because step 3 only said to cook until done. I realized I knew what done meant, but the guide did not say. I rewrote the step to say cook on low for 15 minutes and do not lift the lid. Two more readers then made good rice without asking me anything. The lesson I took away is to watch a real person use my writing before I call it finished.',
+          solution: 'I wrote a one-page guide to cooking rice for my cousin Leo. When he tried it, he lifted the lid early, because step 3 only said to cook until done. I realized I knew what done meant, but the guide did not say. I rewrote the step to say cook on low for 15 minutes and do not lift the lid. When I tested it again, Leo made good rice on his own. The lesson I took away is to watch a real person use my writing before I call it finished.',
           review: 'A strong answer is one paragraph in the first person with the STAR parts in order: writing the guide for Leo, his lid mistake at the vague step 3, the rewrite (low, 15 minutes, do not lift the lid), a result, and a closing line on what was learned. It is about thirty seconds spoken, and every detail is something the writer did.',
-          after: 'That is a real answer to a real interview question, and every word of it is true.',
+          after: 'That is a real answer to a real interview question. With your own facts, every word of it will be true.',
         },
       },
       {

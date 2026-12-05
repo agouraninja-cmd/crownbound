@@ -856,7 +856,7 @@ export const LESSONS = [
       {
         phrase: {
           text: 'Mi hermano mayor tiene veinticinco años.',
-          say: 'mee ehr-MAH-noh mah-YOHR TYEH-neh behn-tee-SEEN-koh AH-nyohs',
+          say: 'mee ehr-MAH-noh mah-YOHR TYEH-neh bayn-tee-SEEN-koh AH-nyohs',
           means: 'My older brother is twenty-five.',
         },
       },
@@ -1407,7 +1407,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'To ask when, put a qué hora after a: ¿A qué hora? To answer, use a las and the hour: a las ocho. For one o’clock it is a la una.',
+        say: 'To ask when, say a qué hora: ¿A qué hora? To answer, use a las and the hour: a las ocho. For one o’clock it is a la una.',
       },
       {
         phrase: {
@@ -1775,7 +1775,7 @@ export const LESSONS = [
             '✗ Ellos abre la tienda → ✓ abren',
             '✗ Nosotros comamos → ✓ comemos',
             '✗ Yo hablas español → ✓ hablo',
-            '✗ ¿Haces tú trabajas? → ✓ ¿Trabajas?',
+            '✗ ¿Haces trabajar? → ✓ ¿Trabajas?',
           ],
         },
       },
@@ -2428,7 +2428,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'To confirm an appointment, say the day, date and time, and say how early to arrive. Then repeat the name. Then send a text so it is in writing.',
+        say: 'To confirm, say the day, date, time and how early to arrive. Repeat the name. If they agree to texts, send one so it is in writing.',
         board: {
           title: 'Confirming',
           lines: [
@@ -2721,7 +2721,7 @@ export const LESSONS = [
         say: 'A team respects each coworker. Do not assume a language from a name or face, or ask a bilingual coworker to translate all day.',
       },
       {
-        say: 'Safety is different. A sign like Cuidado: piso mojado, wet floor, protects people. U.S. employers should train workers in a language they understand.',
+        say: 'Safety is different. A sign like Cuidado: piso mojado, wet floor, protects people. U.S. safety rules expect training in a language workers understand.',
       },
       {
         check: {
@@ -3225,7 +3225,7 @@ export const LESSONS = [
       {
         phrase: {
           text: 'Me llamo Sam y tengo veinte años.',
-          say: 'meh YAH-moh sahm ee TEHN-goh BEYN-teh AH-nyohs',
+          say: 'meh YAH-moh sahm ee TEHN-goh BAYN-teh AH-nyohs',
           means: 'My name is Sam and I am twenty years old.',
         },
       },
@@ -3586,7 +3586,7 @@ export const LESSONS = [
         say: 'Say each sentence out loud before you write it down. If you cannot say it smoothly, it is probably too hard for this script.',
       },
       {
-        say: 'When you record, find a quiet room and hold the phone about twenty centimeters from your mouth. Read slowly, and pause between blocks.',
+        say: 'When you record, find a quiet room and hold the phone about eight inches (twenty centimeters) from your mouth. Read slowly, and pause between blocks.',
         board: {
           title: 'Recording tips',
           lines: [
@@ -3707,7 +3707,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: how do you write from patterns, and what will you listen for in your first take? Write one sentence you will check.',
-          example: 'Voy a escuchar los verbos y mis y mi.',
+          example: 'Escucho los verbos y mi y mis.',
         },
       },
       {
@@ -3825,7 +3825,7 @@ export const LESSONS = [
         code: {
           title: 'Fix the paragraph',
           kind: 'write',
-          prompt: 'This paragraph has three mistakes. Rewrite it correctly: mi/mis, a verb ending, and a verb that should not be an infinitive.',
+          prompt: 'This paragraph has four mistakes. Rewrite it correctly: mi/mis, two verb endings, and a verb that should not be an infinitive.',
           starter: 'Mi hermanas tiene quince años. Yo vivir en Denver. Nosotros trabajo los lunes.',
           tests: [
             {
@@ -3860,7 +3860,7 @@ export const LESSONS = [
           ],
           solution: 'Mis hermanas tienen quince años. Yo vivo en Denver. Nosotros trabajamos los lunes.',
           review: 'Check plural agreement, the yo form, the nosotros form, and that all three are fixed.',
-          after: 'Three checks, three fixes. Run them on every sentence of your script.',
+          after: 'Four mistakes, four fixes. Run the checks on every sentence of your script.',
         },
       },
       {
@@ -4063,7 +4063,7 @@ export const LESSONS = [
     homework: {
       deed: 'Run four checks, get one person’s feedback and record take two',
       how: '1. Run the four checks on your script, one at a time, with a pencil. 2. Fix every mistake you find. 3. Ask one real person you trust (a teacher, a tutor, a friend or a language partner) one specific question about it, and write down what they say. 4. Record take two and listen to both takes. Keep the corrected script and both recordings.',
-      link: 'https://dle.rae.es',
+      link: 'https://www.spanishdict.com',
     },
   },
   {
@@ -4126,8 +4126,8 @@ export const LESSONS = [
               flags: 'i',
             },
             {
-              name: 'No overclaiming (fluent, expert, perfect)',
-              lacks: '\\b(fluent|expert|perfect|native)\\b',
+              name: 'No overclaiming (I am fluent, bilingual, an expert)',
+              lacks: '\\b(am|m) (fluent|bilingual|an expert|perfect)\\b',
               flags: 'i',
             },
             {

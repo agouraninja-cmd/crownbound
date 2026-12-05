@@ -1402,7 +1402,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Case: Mrs. Nguyen, 66, speaks Vietnamese and little English. She needs a heart catheterization, a test that threads a thin tube to the heart.' },
+      { say: 'Case: Mrs. Nguyen, 66, speaks Vietnamese and little English. She needs a heart catheterization, a tube threaded in to look at her arteries.' },
       { say: 'The cardiologist has asked you to be there as the team’s student. Her husband says, “I can translate. Don’t bother the interpreter.”' },
       {
         say: 'Consent is a conversation, and it has a shape. Teams that use the same shape every time miss fewer steps.',
@@ -1465,7 +1465,7 @@ export const LESSONS = [
             },
             {
               do: 'Ask for teach-back after your explanation',
-              see: 'Mrs. Nguyen says the test will “fix” her heart. Teach-back caught a gap: the test only looks, it does not treat. You explain again, with a drawing.',
+              see: 'Mrs. Nguyen says the test will “fix” her heart. Teach-back caught a gap: this test is meant to look at her arteries, not fix them. You explain again with a drawing, and ask the cardiologist to cover a blockage.',
             },
             {
               do: 'She says, “I need to think about it.”',
@@ -1593,7 +1593,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Tell the other patient too, kindly and plainly: papers went to the wrong person, and the hospital is looking into it. Do not guess what happens next.' },
+      { say: 'Ask the patient with the wrong papers to hand them back, kindly. Do not discuss the other person’s details. The privacy officer decides who is told.' },
       { say: 'Do not hide it, do not fix it quietly, and do not decide for yourself whether it counts. The privacy officer makes that call.' },
       {
         check: {
@@ -1757,7 +1757,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Case: you are a phlebotomy student. A busy nurse hands you a blood tube. The label says Carla Ruiz. The wristband on the patient says Clara Ruiz.' },
+      { say: 'Case: you are a phlebotomy student. A nurse hands you a tube labeled early. The label says Carla Ruiz. The wristband on the patient says Clara Ruiz.' },
       { say: 'The nurse is already moving on. It is probably nothing. Most of the time it is. This is when the habit has to beat the doubt.' },
       {
         say: 'Hospitals teach scripts for this moment, because stress turns people’s words to mush. One common script is CUS.',
@@ -1816,8 +1816,8 @@ export const LESSONS = [
               why: 'A repeated concern and the chain of command are exactly what the script is for. Drawing the sample would put a possible mislabel into the lab.',
             },
             {
-              do: 'Moment three: the charge nurse thanks you and relabels it',
-              see: 'Dev: “Now you file a short report so the unit sees the near miss. Most units thank people who catch errors. If yours does not, say so to the manager. That is a safety problem too.”',
+              do: 'Moment three: the charge nurse thanks you',
+              see: 'Dev: “She prints a new label at the bedside after two identifiers. Never fix one by writing on it. Then you file a short report: the near miss helps the whole unit.”',
             },
           ],
           record: 'In your own words: why are the words of a safety script blunt on purpose?',
@@ -1872,7 +1872,7 @@ export const LESSONS = [
             { name: 'Makes a request', uses: 'please|could we|can we|would you|I would like|I\'d like|I’d like', flags: 'i' },
           ],
           hints: ['Start with the facts: what the label said and what the wristband said.', 'Say that you see it as a safety concern and what you did.', 'End with a clear request: a review, a talk, or a fix.'],
-          solution: 'This morning on 3 East, a blood tube was labeled Carla Ruiz, but the patient’s wristband read Clara Ruiz. I am concerned that this is a patient safety risk. I did not draw the sample and I called the charge nurse, who relabeled the tube. I would like us to review how the labeling was done. Could we meet this week to talk about it?',
+          solution: 'This morning on 3 East, a blood tube was labeled Carla Ruiz, but the patient’s wristband read Clara Ruiz. I am concerned that this is a patient safety risk. I did not draw the sample and I called the charge nurse, who printed a new label at the bedside. I would like us to review how the labeling was done. Could we meet this week to talk about it?',
           review: 'Look for facts first, a clear safety concern, what was done, and a specific, respectful request.',
           after: 'Facts, concern, request. It works for a manager, an instructor or any boss you will ever have.',
         },
@@ -2512,7 +2512,7 @@ export const LESSONS = [
         },
       },
       { say: 'Write each answer down as she gives it, in her words. The notes become your fix list, and they show you where the form and the person differ.' },
-      { say: 'Fix what you found. Replace vague words, add a line for the case that surprised you, and resolve any two sections that disagree.' },
+      { say: 'Fix what you found, on a clean new copy, never on a signed one. Sign the new copy again with witnesses.' },
       {
         say: 'The paper test is quick. Run through it with a pen in hand.',
         board: {
@@ -2586,7 +2586,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Test your packet with your agent and write a revision note',
-      how: '1. Set a 20-minute talk with your agent. 2. Use teach-back, then ask about the three what-if cases. 3. Write down every gap. 4. Change your forms where needed, and have them re-signed if the form requires it. 5. Write a short dated revision note.',
+      how: '1. Set a 20-minute talk with your agent. 2. Use teach-back, then ask about the three what-if cases. 3. Write down every gap. 4. Change your forms where needed by making a clean new copy, never by writing on a signed one, and sign it again with witnesses or a notary as your form requires. 5. Write a short dated revision note.',
       link: 'https://theconversationproject.org/',
     },
   },
@@ -2740,7 +2740,7 @@ export const LESSONS = [
         board: {
           title: 'What to do next',
           lines: [
-            'Take HSCI 203 here, or HSCI 202 for medication safety',
+            'Take HSCI 202 (medication safety) or HSCI 203 (research) here',
             'Earn a CPR and BLS card from the Red Cross or AHA',
             'Volunteer or shadow, and write what you see',
             'Try a CNA or other entry course, and check state rules',

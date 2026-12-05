@@ -1516,13 +1516,13 @@ function networkOf(ip, prefix) {
       {
         solve: {
           title: 'How big a staff network?',
-          prompt: 'The staff network will hold 14 laptops, 6 phones, 3 printers, 1 file server and 2 access points: 26 devices. Add 50% for growth. What is the smallest prefix length that fits? Type just the number, like 24.',
+          prompt: 'The staff network will hold 14 laptops, 3 printers, 1 file server, 2 access points, 1 switch and the router: 22 devices. (The desk phones have their own network.) Add 50% for growth. What is the smallest prefix length that fits? Type just the number, like 24.',
           answer: 26,
           hints: [
-            '26 plus half of 26 is 39 addresses to plan for. Find the smallest block with at least 39 usable hosts.',
+            '22 plus half of 22 is 33 addresses to plan for. Find the smallest block with at least 33 usable hosts.',
             'A /27 holds 30 usable, too few. A /26 holds 62.',
           ],
-          solution: '26 × 1.5 = 39 devices. A /27 has 30 usable hosts, too few. A /26 has 62 usable hosts, so /26 is the smallest that fits. Real offices still use a /24 for ease of reading.',
+          solution: '22 × 1.5 = 33 devices. A /27 has 30 usable hosts, too few. A /26 has 62 usable hosts, so /26 is the smallest that fits. Real offices still use a /24 for ease of reading.',
           after: 'A /26 fits on paper. A /24 costs nothing and is easier to read. Both are fine; explain which you chose.',
         },
       },
@@ -1534,7 +1534,7 @@ function networkOf(ip, prefix) {
           steps: [
             {
               do: 'Open the inventory sheet',
-              see: 'Twenty-nine rows: laptops, phones, printers, the file server, two access points, a switch and the router. Each has its place and whether it is wired.',
+              see: 'Twenty-eight rows: laptops, phones, printers, the file server, two access points, a switch and the router. Each has its place and whether it is wired.',
             },
             {
               do: 'Place the three printers',
@@ -1663,7 +1663,7 @@ function networkOf(ip, prefix) {
           ask: 'A cable run from the patch panel to a wall jack measures 96 meters. What is the problem?',
           replies: ['It is over the 90 meter limit for the fixed cable', 'Nothing: it is under 100 meters', 'It must be fiber', 'It needs to be thicker'],
           right: 0,
-          why: 'The 100 meter channel includes patch cords at both ends, so the fixed cable may be 90 meters at most. A 96 meter run will give errors or slow speeds.',
+          why: 'The 100 meter channel includes patch cords at both ends, so the fixed cable may be 90 meters at most. A 96 meter run fails the standard and may give errors or slow speeds.',
         },
       },
       {
@@ -1695,7 +1695,7 @@ function networkOf(ip, prefix) {
         },
       },
       { say: 'Many switches can power phones and access points through the network cable. That is PoE, Power over Ethernet. No adapter, no outlet in the ceiling.' },
-      { say: 'PoE standards set power per port: 802.3af up to 15.4 watts, 802.3at up to 30, and 802.3bt up to 60 or even 90. A switch also has a total budget.' },
+      { say: 'PoE per port, at the switch: 802.3af 15.4 watts, 802.3at 30, 802.3bt 60 or even 90. The switch also has a total budget.' },
       {
         solve: {
           title: 'Check the PoE budget',
@@ -1838,7 +1838,7 @@ function networkOf(ip, prefix) {
       { say: 'Firmware is the router’s own software. New routers often ship with old firmware that has known holes. Get the update from the maker’s site.' },
       { say: 'Never switch the power off in the middle of an update. A router that loses power then can be left unusable.' },
       {
-        say: 'Then secure it before you do anything fancy. Most break-ins to home and small-office routers use a default password or a feature nobody needed.',
+        say: 'Then secure it before you do anything fancy. Many break-ins to home and small-office routers use a default password or a feature nobody needed.',
         board: {
           title: 'Secure the router first',
           lines: [
@@ -1885,14 +1885,14 @@ function networkOf(ip, prefix) {
             },
             {
               do: 'Update the new router’s firmware',
-              see: 'Version 2.1 becomes 2.3 in about three minutes. Anneke does not touch the power. The router restarts and the lights settle.',
+              see: 'Anneke loads the maker’s update file, internet cable unplugged. Version 2.1 becomes 2.3 in about three minutes. She does not touch the power, and the lights settle.',
             },
             {
-              do: 'Log in for the first time',
-              ask: 'The router asks to log in with admin and admin. What do you do first?',
+              do: 'Change the default login',
+              ask: 'The router still accepts admin and admin. What do you do before anything else?',
               replies: ['Set a long, unique admin password', 'Rename the Wi-Fi', 'Turn on remote management'],
               right: 0,
-              why: 'Defaults are published on the internet. The admin password is the first thing to change, before the router is joined to anything.',
+              why: 'Defaults are published on the internet. The admin password is the first thing to change, before the router is joined to the internet.',
             },
             {
               do: 'Create the guest network',
@@ -2005,12 +2005,12 @@ function networkOf(ip, prefix) {
         },
       },
       { say: 'At 9:05 the ladder gave the answer. Laptops reached the router but not the internet. So the fault was past the router: the link to the provider.' },
-      { say: 'The router had kept an old connection through the power blip. Restarting it made it ask the modem for a fresh address.' },
-      { say: 'The root cause was simpler: no battery backup for the modem and router. Ask "why" until you reach something you can change.' },
+      { say: 'The modem restarted in the blip. The router stayed up but never asked it for a fresh connection. Restarting the router made it ask for a new address.' },
+      { say: 'The root cause was simpler: no battery backup, so even a blip restarted the modem. Ask "why" until you reach something you can change.' },
       {
         check: {
           ask: 'Which sentence belongs in a professional outage report?',
-          replies: ['Dave knocked the plug out again.', 'Power to the modem and router was interrupted during a building power blip.', 'Whoever cleaned last night caused this.', 'Nothing could have been done.'],
+          replies: ['Dave knocked the plug out again.', 'Power to the internet modem was interrupted during a building power blip.', 'Whoever cleaned last night caused this.', 'Nothing could have been done.'],
           right: 1,
           why: 'Report what happened, not who to blame. A report about people makes them hide mistakes. A report about causes lets you prevent the next one.',
         },
@@ -2110,7 +2110,7 @@ function networkOf(ip, prefix) {
             'Then the cause in plain words, who was affected, and what fixed it.',
             'End with the one change that prevents it: a battery backup for the modem and router.',
           ],
-          solution: 'Summary: The office internet was down for about 33 minutes on Monday morning. It is working again.\n\nWhat happened: A short power blip in the building at 8:41 restarted our internet box. The router did not recover on its own, so all twelve people lost the internet until 9:15, when I restarted it and everyone confirmed they were back online.\n\nCause: The equipment has no battery backup, so even a brief power cut stops it.\n\nPrevention: I recommend a small battery backup (UPS) for the modem, router and switch. It costs less than a day of lost work, and I can install it this week.',
+          solution: 'Summary: The office internet was down for about 33 minutes on Monday morning. It is working again.\n\nWhat happened: A short power blip in the building at 8:41 restarted our internet box. The router stayed on but did not reconnect on its own, so all twelve people lost the internet until 9:15, when I restarted it and everyone confirmed they were back online.\n\nCause: The equipment has no battery backup, so even a brief power cut disturbs it.\n\nPrevention: I recommend a small battery backup (UPS) for the modem, router and switch. It costs less than a day of lost work, and I can install it this week.',
           review: 'Look for the outcome first, plain words, a clear cause with no blame, and one concrete prevention.',
           after: 'The manager now knows what happened, what it cost and what to approve. That is a good report.',
         },
@@ -2362,7 +2362,7 @@ function networkOf(ip, prefix) {
           ],
         },
       },
-      { say: 'Read the ping summary at the end: the average time and the percent lost. Write both. Loss matters as much as speed for calls and games.' },
+      { say: 'Read the ping summary: average time and percent lost. Keep one signal unit all project; Windows percent is roughly dBm = percent ÷ 2 − 100.' },
       { say: 'Write down what you see, not what you expect. If a result looks odd, repeat it. Do not erase it. An odd result can be the finding.' },
       {
         solve: {
@@ -2865,7 +2865,7 @@ export const EXAM = [
     why: 'The mask 240 makes a /28 with blocks of 16. The multiples of 16 around 150 are 144 and 160, and 150 falls in the block that starts at 144.',
   },
   {
-    ask: 'Your router lists 0.0.0.0:23 as LISTENING on an old office switch. What is the best response?',
+    ask: 'A listening report shows 0.0.0.0:23 as LISTENING on an old office switch. What is the best response?',
     replies: ['Leave it: port 23 is for web pages', 'Block port 80 instead', 'Move Telnet to port 24', 'Turn off Telnet and use SSH, which is encrypted'],
     right: 3,
     why: 'Port 23 is Telnet, which sends passwords as readable text. SSH on port 22 does the same job with encryption. Closing a door you do not need is the cheapest security.',
@@ -2877,10 +2877,10 @@ export const EXAM = [
     why: 'A fix you have not tested is a guess. Repeat the original failing test, get the user’s confirmation, and write down what was wrong and what fixed it.',
   },
   {
-    ask: 'A fixed cable from a patch panel to a wall jack measures 92 meters, with two 3 meter patch cords. What is the problem?',
-    replies: ['Nothing: 98 meters is under 100', 'The fixed cable is over the 90 meter limit', 'It must be Cat5', 'Patch cords may not be used'],
+    ask: 'A fixed cable from a patch panel to a wall jack measures 96 meters, with a 3 meter patch cord at each end. What is the problem?',
+    replies: ['Nothing: the fixed cable alone is under 100 meters', 'The fixed cable is over 90 meters and the whole channel is 102', 'It must be Cat5', 'Patch cords may not be used'],
     right: 1,
-    why: 'The 100 meter limit is for the whole channel, but the fixed part may be at most 90 meters. At 92 meters the run is out of standard and may show errors.',
+    why: 'The 100 meter limit is for the whole channel, but the fixed part may be at most 90 meters. Here the channel totals 102 meters, so the run is out of standard and may show errors.',
   },
   {
     ask: 'A switch has a 90 watt PoE budget. It will power 4 access points at 15 watts and 5 phones at 7 watts. What happens?',

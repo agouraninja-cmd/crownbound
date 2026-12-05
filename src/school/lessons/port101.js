@@ -942,7 +942,7 @@ export const LESSONS = [
     goals: [
       'Introduce one person to another and answer with prazer and igualmente',
       'Say who someone else is, where they are from and what they do, with é',
-      'Catch the three usual slips with ser: the form, the ending and the o or a',
+      'Catch the three usual slips with ser: the form, the ending and este or esta',
     ],
     steps: [
       {
@@ -1009,7 +1009,7 @@ export const LESSONS = [
           lines: [
             '1. The form: Ele sou ✗ → Ele é ✓',
             '2. The ending: Ela é brasileiro ✗ → brasileira ✓',
-            '3. The article: Este é Ana ✗ → Esta é a Ana ✓',
+            '3. Este or esta: Este é a Ana ✗ → Esta é a Ana ✓',
             'Check: who is it about? eu → sou · ele/ela → é',
           ],
         },
@@ -1034,8 +1034,8 @@ export const LESSONS = [
             { do: 'Introduce Ana to Pedro', see: 'You say “Pedro, esta é a Ana.” Pedro smiles, holds out a hand and says “Muito prazer!” Ana answers “Igualmente!”' },
             {
               do: 'Describe Pedro',
-              ask: 'The card says: Pedro, brazilian, student. Which sentence fits?',
-              replies: ['Ele é brasileira.', 'Ele é brasileiro, estudante.', 'Ela é brasileiro.', 'Ele sou brasileiro.'],
+              ask: 'The card says: Pedro, Brazilian, student. Which sentence fits?',
+              replies: ['Ele é brasileira.', 'Ele é brasileiro e estudante.', 'Ela é brasileiro.', 'Ele sou brasileiro.'],
               right: 1,
               why: 'Pedro is a man, so ele é and the o ending. Estudante is the same for men and women, and there is no o before a job.',
             },
@@ -1076,7 +1076,7 @@ export const LESSONS = [
       'Introduce a man with este é o Pedro and a woman with esta é a Ana. Answer muito prazer with igualmente or prazer.',
       'Ser for other people: ele é, ela é, você é; eles são, elas são. Nationality and work agree: brasileiro, brasileira; estudante has one form.',
       'Eu também means me too. A city after de: ela é de Chicago.',
-      'Catch three slips in your own sentences: the wrong form (ele sou), the wrong ending (ela é brasileiro), the missing article (este é Ana).',
+      'Catch three slips in your own sentences: the wrong form (ele sou), the wrong ending (ela é brasileiro), the wrong este or esta (este é a Ana).',
     ],
     words: [
       { term: 'prazer', means: 'pleasure (nice to meet you)', say: 'prah-ZEHR' },
@@ -1092,7 +1092,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write and say a six-line party introduction of two real people',
-      how: '1) Pick two people you know, or two famous people. 2) Write six lines in Portuguese: este é or esta é, the name, what each is and where each is from. Use ele é, ela é and eles são. 3) Add Muito prazer! and Igualmente! 4) Check every line against the three slips on the board: the form, the ending, the article. 5) Read it aloud twice and keep the page.',
+      how: '1) Pick two people you know, or two famous people. 2) Write six lines in Portuguese: este é or esta é, the name, what each is and where each is from. Use ele é, ela é and eles são. 3) Add Muito prazer! and Igualmente! 4) Check every line against the three slips on the board: the form, the ending, este or esta. 5) Read it aloud twice and keep the page.',
     },
   },
 
@@ -1226,7 +1226,7 @@ export const LESSONS = [
               right: 1,
               why: 'Catorze ends in -ze, so it is a teen: 14. Quarenta, with -nta, is 40.',
             },
-            { do: 'Take down a phone number', see: 'He reads “vinte e um, nove, oito, sete, seis, cinco.” You write 21 9 8 7 6 5 and read it back with “Está certo?” He nods.' },
+            { do: 'Take down a phone number', see: 'He reads “vinte e um, nove, oito, sete, meia, cinco.” You write 21 9 8 7 6 5 and read it back with “Está certo?” He nods.' },
             {
               do: 'Check the change',
               ask: 'The ticket is R$ 38 and you give him a nota de cinquenta. What is the troco?',
@@ -1234,7 +1234,7 @@ export const LESSONS = [
               right: 1,
               why: '50 minus 38 is 12: doze reais. Check it: 38 + 12 = 50.',
             },
-            { do: 'Repeat a price you missed', see: 'You say “Pode repetir, por favor?” and he says the price slowly: “Sessenta, sessenta reais.” You write R$ 60.' },
+            { do: 'Repeat a price you missed', see: 'You say “Pode repetir, por favor?” and he says the price slowly: “Sessenta reais.” You write R$ 60.' },
           ],
           record: 'Write the three number pairs you most confuse, such as 13 and 30, with the word clue that tells them apart.',
           after: 'Good catches. Reading it back is not rude: it is how clerks avoid mistakes.',
@@ -1414,7 +1414,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'Explain how to turn a statement with ser into a question and into a negative, with one example.',
-          look: ['voz', 'não', 'antes'],
+          look: ['voice', 'não', 'before'],
           model: 'A question keeps the same words and the voice rises: Você é estudante? A negative puts não before the verb: Eu não sou estudante.',
         },
       },
@@ -1781,7 +1781,7 @@ export const LESSONS = [
       },
       { say: 'Prices, change and payment are the heart of selling. You already have the numbers. Now you add the words customers use.' },
       {
-        say: 'Here is your menu. Pão de queijo is a cheese bread from the state of Minas Gerais, and many people love it. Prices are in reais.',
+        say: 'Here is your menu. Pão de queijo is cheese bread from Minas Gerais. Prices are in reais for practice; a U.S. stall would use dólares, dollars.',
         board: {
           title: 'The menu',
           lines: [
@@ -2352,7 +2352,7 @@ export const LESSONS = [
               why: 'Não has the tilde: NOWN, through the nose. Obrigado has plain vowels.',
             },
             { do: 'Add the pauses', see: 'You put a slash after every sentence: Oi, boa tarde! / Tudo bem? / Meu nome é Sam. / You breathe at each slash.' },
-            { do: 'Read it through once', see: 'You read the whole card at half speed. It takes about fifty seconds, close to the minute you are aiming for.' },
+            { do: 'Read it through once', see: 'You read the card at half speed. It takes about twenty-five seconds. With part two and a few lines of your own, you reach the minute.' },
           ],
           record: 'Write which line of your own script is the hardest to say, and why.',
           after: 'That is how a script gets ready for the microphone. Marking it saves you takes.',
@@ -2370,7 +2370,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Count the words. At a slow, clear pace, sixty to ninety words fill about a minute. Time one read-through before you record.' },
+      { say: 'Count the words. At a slow, clear pace, forty to sixty words fill about a minute. Time one read-through before you record.' },
       { say: 'Read the script aloud once without recording. Your mouth finds the tricky parts, such as a soft d or a nasal, before the microphone does.' },
       { say: 'Put the script where you can see it, but look up now and then. Reading with your head down muffles your voice. A phone propped on books works well.' },
       { say: 'Slow is good. A learner who speaks slowly and clearly is easier to understand than one who rushes. Treat each pause as a breath.' },
@@ -2426,7 +2426,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write your script, mark it, and record three takes',
-      how: '1) From your plan, write the script: eight to ten short sentences, about sixty to ninety words, only Portuguese from this class. Leave out your phone and address. 2) Read it aloud and change any sentence your mouth stumbles on. 3) Mark it: stress, soft d and t, nasal vowels, a slash for each breath. 4) In a quiet room, record three takes on your phone, a hand’s length from your mouth, slowly. 5) Save script and takes in one folder with plain names such as apresentacao-nome-take1.',
+      how: '1) From your plan, write the script: eight to ten short sentences, about forty to sixty words, only Portuguese from this class. Leave out your phone and address. 2) Read it aloud and change any sentence your mouth stumbles on. 3) Mark it: stress, soft d and t, nasal vowels, a slash for each breath. 4) In a quiet room, record three takes on your phone, a hand’s length from your mouth, slowly. 5) Save script and takes in one folder with plain names such as apresentacao-nome-take1.',
     },
   },
 
@@ -2516,7 +2516,7 @@ export const LESSONS = [
           at: 1,
           intro: 'Come over to the juice bar. Jussara has a sample recording by another learner, and she helps you find what to fix.',
           steps: [
-            { do: 'Play the sample', see: 'The learner says “Meu nome é Sam. Tenho trinta anos.” Jussara listens twice and puts tick marks on a card.' },
+            { do: 'Play the sample', see: 'The learner says “Meu nome é Sam. Tenho treze anos.” Jussara listens twice and puts tick marks on a card.' },
             {
               do: 'Find the sound problem',
               ask: 'He says “TAR-deh” for tarde. What do you tell him?',
@@ -2526,10 +2526,10 @@ export const LESSONS = [
             },
             {
               do: 'Find the number problem',
-              ask: 'He says “quarenta” but means 14. Which word should he say?',
-              replies: ['quinze', 'catorze', 'dezesseis'],
-              right: 1,
-              why: 'Fourteen is catorze. Quarenta is 40, and the -nta ending is the clue that it is a ten.',
+              ask: 'He says “treze” but he is thirty. Which word should he say?',
+              replies: ['trinta', 'quarenta', 'vinte'],
+              right: 0,
+              why: 'Thirty is trinta. Treze is 13, and the -nta ending is the clue that it is a ten.',
             },
             {
               do: 'Choose what to fix first',
@@ -2670,7 +2670,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the résumé. Put one line in a Languages or Skills section, with an honest level. Many employers use the CEFR scale: A1 for beginners to C2.',
+        say: 'Now the résumé. Put one line in a Languages or Skills section, with an honest level. Many schools and employers use the CEFR scale, A1 to C2.',
         board: {
           title: 'On a résumé',
           lines: [

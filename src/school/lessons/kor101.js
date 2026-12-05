@@ -726,7 +726,7 @@ export const LESSONS = [
       },
       { say: 'Why 스 and not just s? Korean words don’t stack consonants the way English does, so it adds a short ㅡ after the sound that has no vowel of its own.' },
       {
-        say: 'That one fact opens a hundred words. English “s,” “k,” “t,” “d,” “b” at the end of a syllable each get a ㅡ after them.',
+        say: 'That fact opens a hundred words. Most English consonants with no vowel, like “s,” “t,” “d” and “b,” get a ㅡ. A few stay a floor, like the k in 택시.',
         board: {
           title: 'Borrowed words, read aloud',
           lines: [
@@ -885,7 +885,7 @@ export const LESSONS = [
       },
       { say: 'English hears two groups, like b and p. Korean has three. So an English ear often blurs them, and what you need is practice, not talent.' },
       {
-        say: 'Here is the quick test for any consonant. Ask three questions in order. Is there a puff of air? Is the throat tight? If neither, it is plain.',
+        say: 'Here is the quick test for any consonant. Ask two questions in order. Is there a puff of air? Is the throat tight? If neither, it is plain.',
         board: {
           title: 'The quick test',
           lines: [
@@ -2152,10 +2152,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which line can you already write from units one to four?',
+          ask: 'Which line can you already write from this class so far?',
           replies: ['저는 미국 사람이에요', '어제 영화를 봤어요', '내일 시험이 있어요'],
           right: 0,
-          why: 'You learned that one in unit one. The other two use grammar from later classes.',
+          why: 'You learned that one in lesson 8. The other two use grammar from later classes.',
         },
       },
       { translate: { ask: 'Write in Korean: I study Korean (hangul or romanization)', accept: ['한국어를 공부해요', 'hangugeoreul gongbuhaeyo', 'hangugeoreul gongbuhaeyo', 'hangukeoreul gongbuhaeyo'], hint: 'hangugeoreul + gongbuhaeyo' } },
@@ -2269,7 +2269,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check that your computer shows the hangul. Most fonts do. If boxes appear, choose a font with Korean letters, such as Malgun Gothic or Noto Sans.' },
+      { say: 'Check that your computer shows the hangul. Most fonts do. If boxes appear, choose a font with Korean letters, such as Malgun Gothic or Noto Sans KR.' },
       { say: 'Stay inside what you know. Every word on the card should be one you can say aloud right now. If you can’t say it, take it out.' },
       {
         lab: {
@@ -2594,12 +2594,12 @@ export const LESSONS = [
       { say: 'Keep a copy of everything in one folder. If you use an online link, make it private or unlisted unless you want it public.' },
       { say: 'Now the résumé. Put your Korean in a skills or languages line, with an honest level. Employers value honesty more than a big word.' },
       {
-        say: 'Say what you can do, and use plain terms. The international scale for a first level is called A1. Don’t say “fluent” or “conversational.”',
+        say: 'Say what you can do, in plain terms. Don’t say “fluent,” and don’t claim an exam level you haven’t taken. “Beginner” plus what you can do is honest.',
         board: {
           title: 'Résumé lines',
           lines: [
-            'Honest: Korean, beginner (A1): reads and writes hangul,',
-            'polite introductions',
+            'Honest: Korean, beginner: reads and writes hangul,',
+            'polite introductions (self-assessed)',
             'Too much: Korean, conversational',
             'Too much: Fluent in Korean',
           ],
@@ -2667,7 +2667,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your résumé line and your thirty-second story, using what you made.',
-          example: 'Korean, beginner (A1): reads and writes hangul. I made a card and recording …',
+          example: 'Korean, beginner (self-assessed): reads and writes hangul. I made a card and recording …',
         },
       },
       { say: '수고하셨습니다! You made something real. You can read hangul, say who you are, and show your work. 화이팅!' },

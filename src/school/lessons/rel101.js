@@ -1204,7 +1204,7 @@ export const LESSONS = [
       {
         "solve": {
           "title": "Ramadan in February",
-          "prompt": "In 2025 Ramadan began around March 1. A year later it comes 11 days earlier than March 1, 2026. About which date in February 2026, a number from 1 to 28?",
+          "prompt": "In 2025 Ramadan began around March 1. In 2026 it begins about 11 days earlier than March 1. About which date in February 2026, a number from 1 to 28?",
           "answer": 18,
           "hints": [
             "March 1 minus 11 days. February 2026 has 28 days.",
@@ -1460,9 +1460,9 @@ export const LESSONS = [
           ],
           "hints": [
             "Open with a question: “What makes you say that?”",
-            "Then give the fact: many Hindus revere cows as sacred and a symbol of gentleness, and many avoid beef. Revering is not the same as worshiping a god."
+            "Then give the fact: many Hindus revere cows as sacred and a symbol of gentleness, and many avoid beef. Honoring an animal is not quite the same as treating it as God."
           ],
-          "solution": "What makes you say that? Many Hindus revere the cow as sacred, a symbol of gentleness and care, and many avoid eating beef. Revering an animal is different from worshiping it as a god, but practice varies a lot from family to family.",
+          "solution": "What makes you say that? Many Hindus revere the cow as sacred, a symbol of gentleness and care, and many avoid eating beef. Honoring an animal is not quite the same as treating it as God, and practice varies a lot from family to family.",
           "review": "A good answer asks a real question, offers one attributed fact (many Hindus revere the cow), notes the difference between revering and worshiping, and does not scold. It keeps the door open.",
           "after": "A person who feels respected stays curious. A person who feels scolded stops listening."
         }
@@ -1640,7 +1640,7 @@ export const LESSONS = [
             "From 3:45 to 5:00 is one hour and fifteen minutes."
           ],
           "solution": "Sunset 4:30 minus 45 minutes is 3:45 PM. From 3:45 to 5:00 is 75 minutes.",
-          "after": "That is the arithmetic of scheduling around Shabbat. The number changes with the sun, which is why her start time moves through the year."
+          "after": "That is the arithmetic of scheduling around Shabbat. The number changes with the sun, which is why the time she must leave moves through the year."
         }
       },
       {
@@ -2484,7 +2484,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Now the columns. Each row is one holy day. These six columns do the job.",
+        "say": "Now the columns. Each row is one holy day. Five columns do the job, and a sixth, “checked,” comes in the next lesson.",
         "board": {
           "title": "Calendar columns",
           "lines": [
@@ -2819,10 +2819,10 @@ export const LESSONS = [
             }
           ],
           "hints": [
-            "Start with when: “Passover begins at sunset on the evening of 15 Nisan,” in spring, and last several days.",
+            "Start with when: “Passover begins at sunset on the evening of 15 Nisan,” in spring, and lasts several days.",
             "Say what many Jewish families do, such as hold a seder meal and avoid leavened bread, then add what it means for lunches and meetings."
           ],
-          "solution": "Passover, a spring holy day, begins at sunset the evening before its first day and lasts about a week. Many Jewish families hold a ritual meal called a seder and avoid leavened bread during the holiday. For us, this means offering matzah-friendly food at team lunches that week, and avoiding events on the first evening.",
+          "solution": "Passover, a spring holy day, begins at sunset the evening before its first day and lasts about a week. Many Jewish families hold a ritual meal called a seder and avoid leavened bread during the holiday. For us, this means checking with colleagues who observe it before planning team lunches that week, and avoiding events on the first evening.",
           "review": "A good entry notes the sunset start, attributes with many, names a practice (the seder or avoiding leavened bread), and ends with a practical line for the group. It is in the writer’s own words and has no loaded terms.",
           "after": "Do eleven more like it, and you have a real, useful calendar."
         }

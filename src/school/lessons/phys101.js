@@ -1109,7 +1109,7 @@ export const LESSONS = [
             'h = 9.8² ÷ 19.6 = 96.04 ÷ 19.6.',
           ],
           solution: 'h = v₀² ÷ (2g) = 96.04 ÷ 19.6 = 4.9 m. Rise time is 9.8 ÷ 9.8 = 1.0 s, and the whole flight is 2.0 s.',
-          after: 'That is a toss of about two stories, and you could hardly do it with an arm. Throwing hard is harder than it looks.',
+          after: 'That is a rise of about a story and a half, and an easy toss: 9.8 m/s is only about 22 mph.',
         },
       },
       {
@@ -1275,7 +1275,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why was the acceleration so much less than g, and what happened when you added mass to the cart?',
-          after: 'Ingrid says this is how Atwood measured g in 1784 with a slow fall he could time by hand: a trick still worth knowing.',
+          after: 'Ingrid says this is the idea behind the Atwood machine, built in 1784 to slow a fall enough to time it by hand: a trick still worth knowing.',
         },
       },
       {
@@ -3115,7 +3115,7 @@ export const EXAM = [
     ask: 'An athlete is in the air for 0.40 s in a vertical jump, with legs straight at takeoff and landing. About how high is the jump? (g = 9.8 m/s²)',
     replies: ['0.20 m', '0.39 m', '0.78 m', '1.6 m'],
     right: 0,
-    why: 'The rise takes 0.20 s, so v₀ = 1.96 m/s and h = v₀² ÷ 2g = 0.196 m, or g t² ÷ 8. The 0.78 m uses the whole flight as the rise time.',
+    why: 'The rise takes 0.20 s, so v₀ = 1.96 m/s and h = v₀² ÷ 2g = 0.196 m, or g t² ÷ 8. The 0.78 m treats the whole 0.40 s as the fall time.',
   },
   {
     ask: 'A designer wants a game character\'s jump to peak at 2.0 m, 0.50 s after takeoff. What gravity setting does that need?',

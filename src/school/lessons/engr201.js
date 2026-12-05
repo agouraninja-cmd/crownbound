@@ -1153,7 +1153,7 @@ export const LESSONS = [
             'Nw(4) = 200(0.5) + 600(1.0) = 700, so Nw = 175 N. Then μs = 175 / 800.',
           ],
           solution: 'Nw(4) = 200(0.5) + 600(1.0) = 700, so Nw = 175 N. Friction F = Nw = 175 N and N = 800 N. μs = 175 / 800 = 0.219.',
-          after: '0.22, much less than the 0.375 of the shallow ladder. Steeper really does take pressure off the floor.',
+          after: '0.22. The same climber at the top of the 3-out, 4-up ladder would need about 0.66. Steeper takes pressure off the floor.',
         },
       },
       {
@@ -1682,7 +1682,7 @@ export const LESSONS = [
             '2 × 277.5.',
           ],
           solution: 'Twice the cable tension: 2 × 277.5 = 555 N. This also equals the load on one cable if the other fails: 392.4 / sin 45° = 555 N.',
-          after: '555 N. Two reasons gave the same number, which is a good sign the margin is sensible.',
+          after: '555 N. At 45° the two reasons happen to give the same number: a 2× margin and one cable failing. At other angles they differ, so check both.',
         },
       },
       {
@@ -1968,7 +1968,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Units are where careful people still fail. In 1999 a spacecraft was lost when one team’s software used pound-force and the other’s used newtons.',
+        say: 'Units trip careful people. In 1999 the Mars Climate Orbiter was lost: one team used pound-force seconds, the other newton-seconds.',
         board: {
           title: 'Units: the quiet killer',
           lines: [
@@ -2378,7 +2378,7 @@ export const LESSONS = [
             '√(6² + 9²) = √117.',
           ],
           solution: 'Length = √(6² + 9²) = √(36 + 81) = √117 = 10.82 cm. All four diagonals are this length, and the three chord bars are 12 cm.',
-          after: '10.8 cm. A cut list like this is what a shop works from.',
+          after: '10.8 cm between joint centers. A cut list like this is what a shop works from. Cut each stick a little longer, so it overlaps the joint at both ends.',
         },
       },
       { say: 'Homework is the plan page itself. Next lesson, you build.' },
@@ -2487,7 +2487,7 @@ export const LESSONS = [
             'Biggest tension: DB and BE, 0.60 × P/2 = 0.30 P each',
             'A joint holds T, so P = T / 0.30',
             'Example: T = 40 N gives P = 133 N, about 13.6 kg',
-            'Top chord DE takes P/3 in compression: it may buckle first',
+            'DE takes P/3 in compression: P = 3 × a stick’s bow load',
             'Predict both; expect the smaller to happen',
           ],
         },
@@ -2505,7 +2505,8 @@ export const LESSONS = [
           why: 'DB and BE each take 0.60 P, shared by two trusses, so 0.30 P each. Each truss’s bottom chord takes only P/6. The top chord and end diagonals are in compression.',
         },
       },
-      { say: 'Compression is harder to predict. Long thin bars bow before they crush, so write down the top chord as a second guess. You will see which one wins.' },
+      { say: 'Compression is harder: thin bars bow first. Calibrate it: stand a 12 cm stick on a kitchen scale and press with a flat book until it bows. Eyewear on.' },
+      { say: 'Each top chord carries P/3, so P = 3 × the force that bowed your stick. It is rough, since glued ends hold better. Predict both and keep the smaller.' },
       { say: 'Record everything: the date, the glue, each bar’s length, and the masses of both trusses and the cross-ties. The record is part of the project.' },
       { say: 'A word on glue: wood glue reaches full strength after hours, not minutes. Follow its label. Testing wet glue measures the glue, not your design.' },
       { say: 'If a joint is poor, rebuild it now. A truss that fails from a sloppy joint teaches you less than one that fails where the math said it would.' },
@@ -2565,7 +2566,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build your two trusses and test three sample joints',
-      how: '1. Make a paper template of the truss from your plan page. 2. Cut the bars and glue two matching trusses, then the cross-ties, following the safety rules from class: eye protection, scissors cut away from you. 3. While the glue cures, make three overlap joints as samples and let them cure too. 4. Test each sample joint by hanging a bag, adding known weight in steps, and record where each lets go. 5. Weigh both trusses. 6. Calculate your predicted failure load and write it down with a photo of the trusses.',
+      how: '1. Make a paper template of the truss from your plan page. 2. Cut the bars and glue two matching trusses, then the cross-ties, following the safety rules from class: eye protection, scissors cut away from you. 3. While the glue cures, make three overlap joints as samples and let them cure too. 4. Test each sample joint by hanging a bag, adding known weight in steps, and record where each lets go. 5. Test one loose 12 cm stick in compression: press down on it on a kitchen scale with a flat book until it bows, and note the highest reading. 6. Weigh both trusses. 7. Calculate two predictions, P = joint strength ÷ 0.30 and P = 3 × the bowing force, and write down the smaller one with a photo of the trusses.',
     },
   },
 
@@ -2746,7 +2747,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Load test your truss safely and record what happened',
-      how: '1. Set the trusses on two book stacks 24 cm apart over a soft surface, with eye protection on and others standing back. 2. Hang the bag from a string loop at the middle joint of the bottom chord and weigh it. 3. Add known weights in small steps, waiting 10 seconds each, and note every sound or bend. 4. Stop at the first failure and record the total load, then photograph the break. 5. Compute the percent difference from your prediction and the strength-to-weight ratio. 6. Name the failure mode and write down one improvement.',
+      how: '1. Set the trusses on two book stacks 24 cm apart over a soft surface, with eye protection on and others standing back. 2. Hang the bag from a string loop at the middle joint of the bottom chord and weigh it. 3. Add known weights in small steps, waiting 10 seconds each, and note every sound or bend. 4. Stop at the first failure, or at 20 kg if it still holds (keep feet and face clear of the bag), and record the total load, then photograph the break. 5. Compute the percent difference from your prediction and the strength-to-weight ratio. 6. Name the failure mode and write down one improvement.',
     },
   },
 

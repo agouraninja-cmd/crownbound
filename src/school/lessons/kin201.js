@@ -1038,7 +1038,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find your resting heart rate and set one zone',
-      how: '1) For three mornings, on waking and before getting up, count your pulse for 60 seconds. 2) Average the three numbers. 3) Estimate your max with 208 − 0.7 × age. 4) Work out the heart rate for 60% of your reserve. 5) Do a 20-minute walk at that rate and note the talk test and an RPE. Write all the numbers down.',
+      how: '1) For three mornings, on waking and before getting up, count your pulse for 60 seconds. 2) Average the three numbers. 3) Estimate your max with 208 − 0.7 × age. 4) Work out the heart rate for 60% of your reserve. 5) If you are healthy and cleared for exercise, do a 20-minute walk at that rate and note the talk test and an RPE. Write all the numbers down.',
     },
   },
 
@@ -1212,7 +1212,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a Cooper-style 12-minute test on yourself',
-      how: '1) Only if you are healthy and active. If you have any health concern, skip this and ask a clinician first. 2) Pick a flat route you can measure, such as a track. 3) Warm up for five minutes. 4) Walk or jog as far as you comfortably can in 12 minutes. 5) Measure the distance in meters and work out the estimate. 6) Write down the weather, the time and how you felt, so you can repeat it later.',
+      how: '1) Only if you are healthy and active. If you have any health concern, skip this and ask a clinician first. 2) Pick a flat route you can measure, such as a track. 3) Warm up for five minutes. 4) Walk or jog as far as you can in 12 minutes at a hard but steady pace you could hold the whole way, and stop at once for chest pain, dizziness or sharp pain. 5) Measure the distance in meters and work out the estimate. 6) Write down the weather, the time and how you felt, so you can repeat it later.',
     },
   },
 
@@ -1638,11 +1638,11 @@ export const LESSONS = [
             },
             {
               do: 'Run stages 1 and 2',
-              see: '10 km/h: HR 140, lactate 1.2, RPE 11. 12 km/h: HR 156, lactate 1.3, RPE 13, oxygen use 44 mL/kg/min.',
+              see: '10 km/h: HR 140, lactate 1.2, RPE 3. 12 km/h: HR 156, lactate 1.3, RPE 5, oxygen use 44 mL/kg/min.',
             },
             {
               do: 'Run stages 3 and 4',
-              see: '14 km/h: HR 170, lactate 2.4, RPE 16. 16 km/h: HR 184, lactate 4.6, RPE 19. She stops after 90 seconds, hands on her knees.',
+              see: '14 km/h: HR 170, lactate 2.4, RPE 7. 16 km/h: HR 184, lactate 4.6, RPE 9. She stops after 90 seconds, hands on her knees.',
             },
             {
               do: 'Care for the athlete',
@@ -1819,7 +1819,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The last line matters. Drinking more than you sweat for hours can dilute the blood’s sodium. That is hyponatremia, and it can be serious.' },
+      { say: 'Drinking more than you sweat for hours can dilute the blood’s sodium: hyponatremia, which can be serious. If unsure, drink to thirst.' },
       {
         solve: {
           title: 'Dev’s drinking plan',
@@ -1904,7 +1904,7 @@ export const LESSONS = [
             'Weight lost = 80.0 − 75.2.',
             'That is 4.8 kg. Divide by the starting weight, 80.0, and multiply by 100.',
           ],
-          solution: 'Loss = 80.0 − 75.2 = 4.8 kg. 4.8 ÷ 80.0 = 0.06, which is 6%. Divide by the starting weight, as you did with strength.',
+          solution: 'Loss = 80.0 − 75.2 = 4.8 kg. 4.8 ÷ 80.0 = 0.06, which is 6%. Divide by the starting weight, as you did with the stronger leg in lesson eight.',
           after: 'Six percent, three times the 2% line.',
         },
       },
@@ -1939,7 +1939,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page heat plan for a real workout',
-      how: '1) Pick a real workout or event you might do in warm weather. 2) Look up a forecast for that day with temperature and humidity. 3) If you can, weigh yourself before and after a one-hour workout to find your sweat rate. 4) Work out a drinking amount per hour, never more than you sweat. 5) Write three warning signs that mean stop, and what you would do. Keep it to one page.',
+      how: '1) Pick a real workout or event you might do in warm weather. 2) Look up a forecast for that day with temperature and humidity. 3) If you can, weigh yourself before and after a one-hour workout, and add what you drank, to find your sweat rate. 4) Work out a drinking amount per hour, never more than you sweat. 5) Write three warning signs that mean stop, and what you would do. Keep it to one page.',
     },
   },
 

@@ -1146,7 +1146,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Estimate first. Losing 15 percent three times is a bit less than 45 percent gone, and 55 percent of $24,000 is about $13,000. We are in range.' },
+      { say: 'Estimate first. Three 15 percent losses are under 45 percent gone, so over $13,200 is left. $14,739 fits.' },
       {
         check: {
           ask: 'A price rises 8% a year. Which factor goes in the formula?',
@@ -1449,7 +1449,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two coats means the paint has to cover the area twice. So 316 times 2 is 632 square feet of coverage.' },
-      { say: 'Always add a little extra, about ten percent, for uneven walls and spills. Many painters buy the extra and bring back what is unopened.' },
+      { say: 'Add a little extra, about ten percent, for spills. Here that is 1.99 gallons, still 2.' },
       {
         say: "The can's label says one gallon covers about 350 square feet. Divide to get gallons. The units show you what to do.",
         board: {
@@ -1602,7 +1602,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Total interest is the total paid minus what was borrowed: $20,879.40 minus $18,000, or about $2,879. That is the real cost of borrowing.' },
+      { say: 'Total interest is total paid minus borrowed: $20,879.40 − $18,000, about $2,879. Lenders round each payment, so cents may differ.' },
       {
         check: {
           ask: 'A loan has an APR of 9%. What monthly rate r goes in the payment formula?',
@@ -1770,7 +1770,7 @@ export const LESSONS = [
             'Insert a scatter chart of the data',
             'Add a trendline, choose linear or exponential',
             'Show the equation on the chart',
-            'It should match what you worked out',
+            'It should match (an exponential one reads a·e^(bx))',
           ],
         },
       },
@@ -2073,7 +2073,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Nothing here is new math. It is the first-unit idea of a changing balance, written so a computer repeats it for you.' },
+      { say: 'Nothing new here: a changing balance, written so the computer repeats it. For a debt, subtract the payment and count balances above zero.' },
       { say: 'Build in small steps and look at the sheet after each one. A bug you find after three cells is easy. After thirty it is a puzzle.' },
       {
         say: 'Start with the inputs, each in its own labeled cell, with units. This is the top of the sheet. Use your own numbers.',
@@ -2100,11 +2100,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The dollar signs lock a reference. Without them, copying the formula down slides B4 to B5, B6 and so on, which are empty cells.' },
+      { say: 'The dollar signs lock a reference. Without them, copying down slides B4 to B5, B6 and on, which are not your rate and deposit.' },
       {
         check: {
           ask: 'You copy =B9*(1+B4/12)+B3 down the column without dollar signs. What goes wrong?',
-          replies: ['Nothing: the references stay put', 'B4 and B3 slide down to empty cells, so rows below the first are wrong', 'The balance column turns negative', 'The spreadsheet refuses to copy it'],
+          replies: ['Nothing: the references stay put', 'B4 and B3 slide down to the wrong cells, so rows below the first are wrong', 'The balance column turns negative', 'The spreadsheet refuses to copy it'],
           right: 1,
           why: 'Copying moves relative references down with the formula. Row 11 would use B5 and B4 instead of the rate and deposit. The dollar signs, as in $B$4, lock them in place.',
         },
@@ -2166,7 +2166,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: what does a dollar sign in a reference like $B$4 do, and why do you need it when filling down?',
-          example: 'It locks the reference so it does not slide when the formula is copied. Without it, the rate and deposit cells move down into empty cells.',
+          example: 'It locks the reference so it does not slide when the formula is copied. Without it, the rate and deposit cells move down into the wrong cells.',
         },
       },
       { say: 'Homework is the build. Take your time with row 1 and row 2, and check them by hand before you copy the formula down.' },
@@ -2186,7 +2186,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build your money model in a spreadsheet',
-      how: '1) Open Google Sheets or Excel. 2) Make your inputs block with labels and units. 3) Make the month and balance table with =B9*(1+$B$4/12)+$B$3 style formulas, using your own cells. 4) Fill down at least 36 rows. 5) Check rows 1 and 2 by hand and write the check beside them. 6) Add the answer cell with COUNTIF and compare it to your estimate. Save the file.',
+      how: '1) Open Google Sheets or Excel. 2) Make your inputs block with labels and units. 3) Make the month and balance table with =B9*(1+$B$4/12)+$B$3 style formulas, using your own cells. 4) Fill down at least 36 rows. 5) Check rows 1 and 2 by hand and write the check beside them. 6) Add the answer cell with COUNTIF (for a debt, =COUNTIF(B9:B49,">0")) and compare it to your estimate. Save the file.',
       link: 'https://support.google.com/docs',
     },
   },
@@ -2271,7 +2271,7 @@ export const LESSONS = [
           why: 'With a rate of 4, the monthly factor is 1 + 4/12 = 1.333, and 150 × 1.3333 + 60 = $260. The correct answer is $210.50. A jump that big in one month is the clue.',
         },
       },
-      { say: 'Test three: compare with an online savings calculator, using the same inputs. If it agrees within a few cents, you can trust both.' },
+      { say: 'Test three: compare an online savings calculator with the same inputs. Close is good; check how it compounds and times deposits.' },
       { pause: 'Questions? Tell me which test you plan to run first, or which symptom you want to hear about again.' },
       {
         solve: {
@@ -2308,8 +2308,8 @@ export const LESSONS = [
           model: 'I can check the first rows by hand, and set the rate to zero so the table matches a simple line. I can also try extreme inputs like zero deposit, or compare to an online calculator.',
         },
       },
-      { say: 'Improvement now. Add a small what-if table: deposits of 50, 60, 75 and 100 with the months each takes. One look shows what each extra dollar buys.' },
-      { say: 'Then make your chart: month on the bottom, balance up the side, and a flat line at the goal. Where the two lines cross is your answer.' },
+      { say: 'Add a what-if table: deposits of 50, 60, 75 and 100. Change the deposit, read the answer cell, and type each result in.' },
+      { say: 'Then chart it: month along the bottom, balance up the side, and a column repeating the goal as a flat line. They cross at your answer.' },
     ],
     recap: [
       'Cross-check by setting the rate to zero: the table must match the simple line from your plan.',
@@ -2326,7 +2326,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Test your sheet three ways, then add a what-if table and chart',
-      how: '1) Set the rate to 0% and confirm the table matches your hand line, such as 150 + 60m. 2) Set the deposit to 0 and confirm the balance only grows by interest. 3) Compare your result to a free online savings calculator with the same inputs. 4) Write down what you found and any bug you fixed. 5) Add a what-if table of four deposit amounts and a chart of balance against the goal. Save the file.',
+      how: '1) Set the rate to 0% and confirm the table matches your hand line, such as 150 + 60m. 2) Set the deposit to 0 and confirm the balance only grows by interest. 3) Compare your result to a free online savings calculator with the same inputs, and use made-up numbers on any website. 4) Write down what you found and any bug you fixed. 5) Add a what-if table of four deposit amounts and a chart of balance against the goal. Save the file.',
     },
   },
 
@@ -2384,7 +2384,7 @@ export const LESSONS = [
             'Weak: "Responsible for a spreadsheet about money"',
             'Better: "Built a spreadsheet model that projects when a',
             'savings goal is reached, and showed a 25% larger deposit',
-            'shortens the timeline by 20%"',
+            'shortens the timeline by about 20%"',
           ],
         },
       },
@@ -2425,7 +2425,7 @@ export const LESSONS = [
             'Divide 3.5 by the original 17.5 and multiply by 100.',
           ],
           solution: '17.5 − 14 = 3.5 months saved. 3.5/17.5 = 0.2, which is 20 percent. A deposit 25% larger (75 vs 60) cuts the time by 20%, because time is inversely related to the deposit.',
-          after: 'Twenty percent. That is a finding you can put on your page: a 25% bigger deposit means 20% less waiting.',
+          after: 'Twenty percent. That is a finding you can put on your page: a 25% bigger deposit means about 20% less waiting (exactly 20% with no interest).',
         },
       },
       {
@@ -2444,9 +2444,9 @@ export const LESSONS = [
           hints: [
             'Start with a verb like Built or Modeled, not "I" or "Responsible for".',
             'Say what it is: a spreadsheet model that projects when a savings goal is reached.',
-            'End with a number: a 25% larger deposit shortens the time by 20%.',
+            'End with a number: a 25% larger deposit shortens the time by about 20%.',
           ],
-          solution: 'Built a spreadsheet model that projects when a savings goal is reached, and showed that a 25% larger monthly deposit shortens the timeline by 20%.',
+          solution: 'Built a spreadsheet model that projects when a savings goal is reached, and showed that a 25% larger monthly deposit shortens the timeline by about 20%.',
           review: 'Look for an action verb first, a clear description of what was built, and a specific number.',
           after: 'That line is specific, true and short. Interviewers love a line they can ask about.',
         },

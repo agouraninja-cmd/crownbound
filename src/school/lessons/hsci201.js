@@ -842,7 +842,7 @@ export const LESSONS = [
               ask: 'Which finding would best confirm a weak left ventricle?',
               replies: ['A low ejection fraction', 'A high white cell count', 'A high ejection fraction'],
               right: 0,
-              why: 'Ejection fraction is the share of blood the ventricle pumps out each beat. In a weak pump it is low, often under 40 percent.',
+              why: 'Ejection fraction is the share of blood the ventricle pumps out each beat. In a weak pump it is low, often 40 percent or less.',
             },
           ],
           record: 'In your own words: which comes first in left heart failure, lung signs or ankle swelling, and why?',
@@ -1029,7 +1029,7 @@ export const LESSONS = [
           after: 'You tied each number to a mechanism. That is better than memorizing ranges.',
         },
       },
-      { say: 'Trends catch what ranges miss. A hemoglobin that falls 2 g/dL in a day means bleeding, even if today’s value is still in the normal range.' },
+      { say: 'Trends catch what ranges miss. A hemoglobin that falls 2 g/dL in a day suggests bleeding, even if today’s value is still in the normal range.' },
       { say: 'A1C is the average glucose over about three months. It can be turned back into a daily average, which patients find easier to picture.' },
       {
         solve: {
@@ -1146,7 +1146,8 @@ export const LESSONS = [
             '1 pH: below 7.35 acidosis, above 7.45 alkalosis',
             '2 CO2 (normal 35–45): lungs, the respiratory side',
             '3 Bicarbonate (normal 22–26): kidneys, the metabolic side',
-            'Which one moved the same way as the pH? That is the cause',
+            'Bicarbonate moved the same way as pH: metabolic cause',
+            'CO2 moved the opposite way from pH: respiratory cause',
           ],
         },
       },
@@ -1566,7 +1567,7 @@ export const LESSONS = [
             'Put the numbers in Assessment: pulse 112, breathing 24, 98/60, 101.1 °F, low urine, confused.',
             'End with Recommendation: ask for the surgeon to see her now.',
           ],
-          solution: 'Situation: This is the night nurse on 4 West calling about Ms. Alvarez in room 12. She is getting worse. Background: She is one day after bowel surgery. At supper she was stable. Assessment: Her pulse is 112, breathing 24, blood pressure 98/60 and temperature 101.1 °F. She is confused and made 40 mL of urine in four hours. I am worried about infection. Recommendation: Please come and see her now, and tell me what orders you want.',
+          solution: 'Situation: This is the night nurse calling about Ms. Alvarez. She is getting worse. Background: She is one day after bowel surgery. At supper she was stable. Assessment: Her pulse is 112, breathing 24, blood pressure 98/60 and temperature 101.1 °F. She is confused and made 40 mL of urine in four hours. I am worried about infection. Recommendation: Please come and see her now, and tell me what orders you want.',
           review: 'The professor looks for four labeled parts, the real numbers, a clear worry and a specific request with a time.',
           after: 'That is a report a surgeon can act on. Short, labeled and specific.',
         },
@@ -1695,7 +1696,7 @@ export const LESSONS = [
             { name: 'between 20 and 80 words', words: [20, 80] },
             { name: 'has a time (like 14:10)', uses: '\\d{1,2}:\\d{2}' },
             { name: 'quotes the patient', uses: '[“"][^”"]{5,}[”"]' },
-            { name: 'gives a temperature number', uses: '\\d{2,3}(\\.\\d)?\\s*°?\\s*[FC]' },
+            { name: 'gives a temperature number', uses: '\\d{2,3}(\\.\\d)?\\s*°?\\s*[FC]\\b' },
             { name: 'no guess words', lacks: '\\b(seems|looks|appears|angry|rude)\\b', flags: 'i' },
           ],
           hints: [
@@ -1799,7 +1800,7 @@ export const LESSONS = [
         },
       },
       { say: 'Pictures help. A quick sketch of a cell, a key and a lock can explain more than a paragraph, and paper and a pen are all you need.' },
-      { say: 'Numbers help when they are small and meaningful. “Most people aim to keep feet free of sores” beats a table of statistics for a nervous patient.' },
+      { say: 'Small numbers help. “About 1 in 10 Americans has diabetes” beats a table of statistics for a nervous patient.' },
       { say: 'The mechanism makes advice stick. “Check your feet daily” is a chore. “High sugar dulls feeling in your feet, so you may miss a sore” is a reason.' },
       {
         say: 'Here is Mr. Park’s lesson in three points. Notice each point has a reason built in, and each has a clear action.',
@@ -1985,7 +1986,7 @@ export const LESSONS = [
         lab: {
           title: 'Who does what, at the skeleton',
           at: 1,
-          intro: 'Come over to the skeleton. Odalys has tagged four tasks. For each, say who may do it.',
+          intro: 'Come over to the skeleton. Odalys has tagged three tasks. For each, say who may do it.',
           steps: [
             {
               do: 'Take the resident’s breathing rate and temperature',
@@ -2025,13 +2026,13 @@ export const LESSONS = [
       {
         solve: {
           title: 'Count the warning flags',
-          prompt: 'Mr. Ortiz breathes 26 times a minute, his systolic blood pressure is 94 and he is awake and talking normally. How many qSOFA points does he score?',
+          prompt: 'Another resident, Mrs. Lund, breathes 26 times a minute, her systolic blood pressure is 94 and she is awake and talking normally. How many qSOFA points does he score?',
           answer: 2,
           tolerance: 0,
           unit: 'points',
-          hints: ['qSOFA flags: breathing 22 or more, systolic 100 or less, altered thinking.', 'Check each one. He is awake and talking normally, so that flag is not met.'],
+          hints: ['qSOFA flags: breathing 22 or more, systolic 100 or less, altered thinking.', 'Check each one. She is awake and talking normally, so that flag is not met.'],
           solution: 'Breathing 26 is at least 22: 1 point. Systolic 94 is 100 or less: 1 point. Awake and talking normally means no altered thinking: 0. Total 2, which is enough to call for urgent review.',
-          after: 'Two points calls for a closer look even when the patient seems alert. The number backs up your worry with a fact.',
+          after: 'Two points calls for a closer look even when a resident seems alert. The number backs up your worry with a fact.',
         },
       },
       {
@@ -2073,7 +2074,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page “when to call for help” card for a family household',
-      how: '1. List six warning signs from today that mean call 911 or the doctor now. 2. For each, add the mechanism in a few words, such as “clot blocks an artery.” 3. Add the number to call and your local emergency number. 4. Post it on a fridge or save it on a phone. This is general safety information, not a diagnosis.',
+      how: '1. List six warning signs from today that mean call 911 or the doctor now. 2. For each, add the mechanism in a few words, such as “clot blocks an artery.” 3. Add the number to call: 911, or your local emergency number. 4. Post it on a fridge or save it on a phone. This is general safety information, not a diagnosis.',
       link: 'https://www.cdc.gov/stroke/',
     },
   },

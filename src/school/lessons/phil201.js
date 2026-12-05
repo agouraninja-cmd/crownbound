@@ -966,7 +966,7 @@ export const LESSONS = [
         lab: {
           title: 'Fallacy or fair?',
           at: 1,
-          intro: 'Round table, please. Jun has five lines to sort. Some are fallacies, some are fair arguments that only sound similar.',
+          intro: 'Round table, please. Jun has four lines to sort. Some are fallacies, some are fair arguments that only sound similar.',
           steps: [
             {
               do: 'Read the first line',
@@ -1188,7 +1188,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Pick a rule you live by (a school, work or house rule). Write it as if-then, then write its contrapositive.',
-          example: 'Rule: If you are late, you text the team. Contrapositive: If you did not text, you were not late (or you broke the rule).',
+          example: 'Rule: If you are late, you text the team. Contrapositive: If you did not text the team, you were not late.',
         },
       },
       {
@@ -1291,7 +1291,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Rule two: use counts. Percentages hide the base rate, and counts show it. Imagine 1,000 people and count heads in the actual boxes.',
+        say: 'Rule two: use counts. Percentages hide the base rate, and counts show it. Imagine 1,000 people and count how many land in each group.',
         board: {
           title: 'The 1,000 people method',
           lines: [
@@ -2588,7 +2588,7 @@ export const LESSONS = [
           title: 'What to learn next',
           lines: [
             'PHIL 202: how thinkers argued through history',
-            'Statistics and probability (MATH classes here)',
+            'MATH 103 Statistics, here at the Commons',
             'Open Logic Project: free logic textbooks',
             'Practice: one claim a month, same template',
           ],

@@ -1254,7 +1254,7 @@ export const LESSONS = [
           why: 'Too many pushers add up to too much pressure. The animal panics, and a panicking pig is dangerous. One calm person with a sorting board does better.',
         },
       },
-      { say: 'Poultry need handling too. Approach a hen slowly, gather her wings against her body, and support her chest. Never grab her by a leg.' },
+      { say: 'Poultry need handling too. Approach a hen slowly, gather her wings against her body, and support her chest. Do not chase her or swing her by the legs.' },
       { say: 'Even careful people have close calls: a stumble, a kick that just missed. A close call is free information, if you write it down.' },
       {
         say: 'A near-miss note has three parts. Keep it short and keep blame out of it.',
@@ -1635,6 +1635,7 @@ export const LESSONS = [
         },
       },
       { say: 'A word on medicine. In the U.S., a stable hand treats only by the farm\'s written plan or the vet\'s word. Strong antibiotics need a vet\'s order.' },
+      { say: 'The breath count and skin pinch are for trained staff, on the farm\'s own animals. Never examine a sick animal that is not yours.' },
       {
         explain: {
           ask: 'In your own words: why does the stable hand report and record instead of treating the calf?',
@@ -2506,7 +2507,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 20 and 75 words', words: [20, 75] },
             { name: 'At least three numbers in all', count: '\\d+', min: 3 },
-            { name: 'Starts with a strong verb', uses: '^\\W*(planned|built|designed|costed|tracked|created|kept|reviewed|wrote|measured|compared|logged|tested)\\b', flags: 'im' },
+            { name: 'Starts with a strong verb', uses: '^\\W*(planned|built|designed|costed|tracked|created|kept|reviewed|wrote|measured|compared|logged|tested|calculated|analyzed|researched|developed|organized|budgeted|recorded|observed|presented|drafted|checked|estimated|documented)\\b', flags: 'im' },
             { name: 'Avoids weak openings', lacks: '(responsible for|helped with|worked on)', flags: 'i' },
           ],
           hints: [

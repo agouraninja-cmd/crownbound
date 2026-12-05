@@ -1244,7 +1244,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: `Draw a section of a real small building, with its roof height`,
-      how: `1. Pick a small building you can see: a shed, a garage, a porch or your home’s gable end. 2. Measure the wall height and the width of the gable with a tape (or estimate by counting siding rows or bricks). 3. Estimate the roof pitch by holding a ruler level against the slope and measuring rise over 12 inches. 4. Draw the section at a scale you choose with the pitch height worked out, and a 6-foot figure.`,
+      how: `1. Pick a small building you can see: a shed, a garage, a porch or your home’s gable end. 2. Measure the wall height and the width of the gable with a tape (or estimate by counting siding rows or bricks). 3. Estimate the roof pitch from the ground, by looking at the gable end and holding a ruler level against a photo or your drawing, or by measuring the gable’s height and half-width. Never climb on a roof or ladder for this. 4. Draw the section at a scale you choose with the pitch height worked out, and a 6-foot figure.`,
     },
   },
 
@@ -1843,7 +1843,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Free tools are enough to start: SketchUp’s free web version, a free PDF viewer, and a spreadsheet. Offices pay for more, but the habits are the same.` },
+      { say: `Free tools are enough to start: a free 3D modeler (check what is free now) and a PDF viewer. Offices pay for more, but the habits are the same.` },
       { say: `Come to the drafting tables. A plan is on screen and ready to print, and the printer settings need a careful eye.` },
       {
         lab: {
@@ -1853,7 +1853,7 @@ export const LESSONS = [
           steps: [
             {
               do: `Print with "fit to page" selected`,
-              see: `The plan comes out a little smaller than the sheet’s own scale. The scale bar reads three-quarters of its drawn length. The "1/4 inch" note is now false.`,
+              see: `The plan comes out a little smaller than the sheet’s own scale. The scale bar reads about four-fifths of its drawn length. The "1/4 inch" note is now false.`,
             },
             {
               do: `Measure the scale bar on the print`,
@@ -1903,7 +1903,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: `Print a drawing of yours, check its scale and name the file properly`,
-      how: `1. Take a drawing of a room of yours (scan it or photograph it, or draw one in a free program such as SketchUp for Web or any drawing app). 2. Add a scale bar of 10 feet. 3. Print or export it to a PDF at actual size. 4. Measure the scale bar on the print and write what you found. 5. Save the file with a name like Project_A101_Plan_2026-12-04_v1.pdf.`,
+      how: `1. Take a drawing of a room of yours (scan it or photograph it, or draw one in any free drawing app). 2. Add a scale bar of 10 feet. 3. Print or export it to a PDF at actual size. 4. Measure the scale bar on the print and write what you found. 5. Save the file with a name like Project_A101_Plan_2026-12-04_v1.pdf.`,
     },
   },
 
@@ -1964,6 +1964,7 @@ export const LESSONS = [
             `Clear opening: at least 5.7 sq ft (5.0 at ground floor)`,
             `At least 24 in high and 20 in wide`,
             `Area = height × width, in inches ÷ 144`,
+            `Sill no higher than 44 in above the floor`,
             `Check your local code before relying on this`,
           ],
         },
@@ -2337,7 +2338,7 @@ export const LESSONS = [
             },
             {
               do: `Check the diagonal`,
-              see: `The survey says the diagonals were 16'-8" and 16'-9". On paper they differ by about 1/32 inch: close enough, so the room is nearly square.`,
+              see: `The survey says the diagonals were 16'-8" and 16'-9". On paper they differ by less than 1/32 inch: close enough, so the room is nearly square.`,
             },
             {
               do: `Draw three thumbnails over it`,

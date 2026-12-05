@@ -1463,7 +1463,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Work out what a customer is worth for a business you know',
-      how: '1. Pick a business you buy from, or one you could start. 2. Estimate what one order earns after costs (gross profit). 3. Estimate how many orders an average customer places in a year. 4. Guess what the business spends to win a customer, or use a $20 flyer or post test from your own idea. 5. Compute lifetime gross profit minus the cost to win, and the payback in orders. Write two sentences on whether winning the customer is worth it.',
+      how: '1. Pick a business you buy from, or one you could start. 2. Estimate what one order earns after costs (gross profit). 3. Estimate how many orders an average customer places in a year. 4. Guess what the business spends to win a customer, or imagine a $20 flyer budget for your own idea (spend nothing yet). 5. Compute lifetime gross profit minus the cost to win, and the payback in orders. Write two sentences on whether winning the customer is worth it.',
     },
   },
   // ───────────────────────── 9 ─────────────────────────
@@ -1779,7 +1779,7 @@ export const LESSONS = [
           lines: [
             'Net earnings × 92.35% = the base',
             'Base × 15.3% = self-employment tax',
-            'Applies below the Social Security wage cap',
+            'Full 15.3% up to the Social Security cap; above it, 2.9%',
             'Often paid in quarterly estimates',
           ],
         },
@@ -1956,7 +1956,7 @@ export const LESSONS = [
             'Wages: hours × hourly rate',
             'Employer payroll tax: 7.65% of wages (a start)',
             'Plus state taxes, and often workers’ comp insurance',
-            'Pay at least your state’s minimum wage',
+            'Pay at least the highest minimum wage that applies',
           ],
         },
       },
@@ -2020,7 +2020,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a job description for a helper and price it',
-      how: '1. Imagine you run a small business you know or could start, and need a part-time helper. 2. Write a one-page job description: duties, days and hours, pay rate, and who the helper reports to. 3. Decide whether the helper is an employee or a contractor, with two reasons. 4. Compute weekly wages and add 7.65% for the employer’s payroll tax. 5. Look up your state’s minimum wage and check your rate is above it. Do not hire anyone. Keep the page.',
+      how: '1. Imagine you run a small business you know or could start, and need a part-time helper. 2. Write a one-page job description: duties, days and hours, pay rate, and who the helper reports to. 3. Decide whether the helper is an employee or a contractor, with two reasons. 4. Compute weekly wages and add 7.65% for the employer’s payroll tax. 5. Look up the minimum wage for your state and city and check your rate is above it. Do not hire anyone. Keep the page.',
       link: 'https://www.dol.gov/agencies/whd',
     },
   },
@@ -2116,7 +2116,7 @@ export const LESSONS = [
             '30 × 12 is 360. Yarn is 30 × 8.',
           ],
           solution: 'Revenue: 30 × 12 = $360. COGS: 30 × 8 = $240. Gross profit: 360 − 240 = $120.',
-          after: 'A hundred twenty. At the stall the same 30 scarves leave $360, so the shop deal has to earn its place in her time.',
+          after: 'A hundred twenty. At the stall, at $24, the same 30 scarves would leave $480, so the shop deal has to earn its place in her time.',
         },
       },
       { say: 'That is honest math. Sunniva gives up gross profit to gain a steady sale without standing in a market for ten hours. Know your own trade-off.' },
@@ -2986,7 +2986,7 @@ export const EXAM = [
     ask: 'A stall starts with $200. Week 1: $500 in, $450 out. Week 2: $100 in, $380 out. What is the cash at the end of week 2?',
     replies: ['$30', '−$30', '$270', '$130'],
     right: 1,
-    why: 'Week 1 ends at 200 + 500 − 450 = $250. Week 2: 250 + 100 − 380 = −$30. The owner would be $30 short and needs a fix before week 2.',
+    why: 'Week 1 ends at 200 + 500 − 450 = $250. Week 2: 250 + 100 − 380 = −$30. The owner would be $30 short by the end of week 2, so a fix is needed in week 2 or sooner.',
   },
   {
     ask: 'A shop spends $1,200 on ads and wins 30 customers. Each earns $18 gross profit per order and orders twice. What is the net gain per customer?',

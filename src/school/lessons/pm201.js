@@ -1526,7 +1526,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the expirations',
-              see: 'Leases ending by month: January 9, February 2, March 3, April 1, May 2, June 1, July 1, and one in each remaining month. Nine leases end in January.',
+              see: 'Leases ending by month: January 9, February 2, March 2, April 1, May 2, June 1, July 1, and one in each remaining month. Nine leases end in January.',
             },
             {
               do: 'Judge the calendar',
@@ -1736,7 +1736,7 @@ export const LESSONS = [
             'Say what you will do and name a day: “I will replace the alarms by Friday.”',
             'End with one question for her, such as approving a spending amount, and ask for her answer by a day.',
           ],
-          solution: 'Hi Ms. Delgado,\n\nThank you for walking the building with me today. I found two things that matter. First, three of the six smoke alarms are more than ten years old, which is a safety problem, and I plan to replace all of them by Friday. Second, the Unit 3 lease says $1,200 but the rent roll says $1,250, so I will collect the lease amount until you decide otherwise.\n\nI need one decision from you: may I spend up to $350 on new alarms and a check of the water heater? Please let me know by Wednesday. Next week I will send residents a letter with my contact information and where to pay.\n\nBest regards,\nSam',
+          solution: 'Hi Ms. Delgado,\n\nThank you for walking the building with me today. I found two things that matter. First, three of the six smoke alarms are either more than ten years old or carry no date, which is a safety problem, and I plan to replace all of them by Friday. Second, the Unit 3 lease says $1,200 but the rent roll says $1,250, so I will collect the lease amount until you decide otherwise.\n\nI need one decision from you: may I spend up to $350 on new alarms and a check of the water heater? Please let me know by Wednesday. Next week I will send residents a letter with my contact information and where to pay.\n\nBest regards,\nSam',
           review: 'The professor looks for the safety item first, a date, one clear decision asked of the owner, and a calm tone with no promises.',
           after: 'That email shows the owner you found the problem, have a plan and need only one answer.',
         },

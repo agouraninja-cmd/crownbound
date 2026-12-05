@@ -948,7 +948,7 @@ export const LESSONS = [
             '16.8 gallons a day × 365 days = ?',
           ],
           solution: '2.1 gal/min × 8 min = 16.8 gallons a day. 16.8 × 365 = 6,132 gallons a year.',
-          after: 'Now you try the check. Is about six thousand gallons plausible? Yes, it is a few tubs a day. A figure of 60 or 600,000 would not be.',
+          after: 'Is about six thousand gallons plausible? Yes: 16.8 gallons a day is under half a bathtub. A figure of 60 or 600,000 would not be.',
         },
       },
       {
@@ -1057,7 +1057,7 @@ export const LESSONS = [
       { say: 'So the net gain, around 20 billion tonnes, divided by 7.8 billion per ppm is about 2.5 ppm a year.' },
       { say: 'That matches the rise the Keeling curve shows, which is the check.' },
       { say: 'To hold CO₂ steady, outflow has to match inflow.' },
-      { say: 'Today the oceans and land take up about half, so cutting emissions by half would roughly stop the rise.' },
+      { say: 'Today the oceans and land take up about half. So cutting emissions by half would roughly level off CO₂, though the sinks may weaken.' },
       {
         lab: {
           title: 'Pond algae doubling',
@@ -1200,7 +1200,7 @@ export const LESSONS = [
             'That is about $0.0245 a day. Divide $4 by it.',
           ],
           solution: 'Daily savings = 0.153 × $0.16 = $0.02448. Payback = $4 ÷ $0.02448 ≈ 163 days, about five and a half months. After that the bulb saves money.',
-          after: 'A payback under a year is rare, so lighting went first for many households. Most upgrades take longer.',
+          after: 'A payback this short is unusual, which is why lighting was the first upgrade for many households. Most upgrades take years.',
         },
       },
       { say: 'Payback has a weakness. It ignores what happens after it breaks even.' },
@@ -1330,8 +1330,8 @@ export const LESSONS = [
           lines: [
             'Total: 900 tons (Town A)    600 tons (Town B)',
             'Town A has 30,000 residents; Town B has 10,000',
-            'Per person: 900 ÷ 30,000 = 0.03 tons = 60 lb',
-            'Town B: 600 ÷ 10,000 = 0.06 tons = 120 lb',
+            'Per person: 900 ÷ 30,000 = 0.03 tons = 30 kg',
+            'Town B: 600 ÷ 10,000 = 0.06 tons = 60 kg',
           ],
         },
       },
@@ -1495,7 +1495,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dana’s base load is about 600 kWh a month. In the five coldest months she uses about 1,400.' },
+      { say: 'Dana heats with electric baseboards. Her base load is about 600 kWh a month, and in the five coldest months she uses about 1,400.' },
       { say: 'So heating, in a house with electric heat, is about 800 kWh a month.' },
       {
         check: {
@@ -1585,11 +1585,11 @@ export const LESSONS = [
       { say: 'A student does not do that.' },
       {
         check: {
-          ask: 'Dana wants to seal every gap in her house tightly and her furnace burns gas. What should you advise?',
+          ask: 'Dana wants to seal every gap in her house tightly, and her water heater burns gas. What should you advise?',
           replies: [
             'Seal everything; tighter is always better',
             'Have a certified pro test combustion safety and ventilation before and after',
-            'Seal around the furnace first',
+            'Seal around the water heater’s flue first',
           ],
           right: 1,
           why: 'A tighter house can pull exhaust back into the living space. A pro tests for it. Never seal around a flue or vent yourself.',
@@ -1598,7 +1598,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the three fixes you would list first for Dana, in order, each with a few words on why it comes there.',
-          example: '1. Seal the attic gaps: cheap, large loss. 2. Add attic insulation: slows the rest. 3. Look at the furnace last, once the house is tighter.',
+          example: '1. Seal the attic gaps: cheap, large loss. 2. Add attic insulation: slows the rest. 3. Look at the heating equipment last, once the house is tighter.',
         },
       },
       { say: 'Last piece: telling the client. A good result is short and plain, with the biggest fix first, a number for each, and what she should do next.' },
@@ -1606,7 +1606,7 @@ export const LESSONS = [
         code: {
           title: 'The email to Dana',
           kind: 'write',
-          prompt: 'Write a short email to Dana (60 to 180 words). Recommend air sealing and attic insulation first, give the $96 a year figure, and say a certified auditor should check the gas furnace.',
+          prompt: 'Write a short email to Dana (60 to 180 words). Recommend air sealing and attic insulation first, give the $96 a year figure, and say a certified auditor should check her gas water heater.',
           starter: 'Hi Dana, you should fix your house.',
           tests: [
             { name: 'Between 60 and 180 words', words: [60, 180] },
@@ -1618,9 +1618,9 @@ export const LESSONS = [
           hints: [
             'Open by answering her question: heating is the biggest part, and the house leaks heat.',
             'Name the first fix and its yearly saving as an estimate.',
-            'Add the safety step for the gas furnace, then end with a next step.',
+            'Add the safety step for the gas water heater, then end with a next step.',
           ],
-          solution: 'Hi Dana, thank you for the bills. Your base use is about 600 kWh a month, and about 800 kWh more in winter goes to heating. The best first step is to seal air leaks and add attic insulation. I estimate that cuts heating by about 15%, which is around $96 a year. That is an estimate, since weather varies. Because your furnace burns gas, please have a certified energy auditor check combustion safety before and after the work. If you like, I can list the sealing jobs in order.',
+          solution: 'Hi Dana, thank you for the bills. Your base use is about 600 kWh a month, and about 800 kWh more in winter goes to heating. The best first step is to seal air leaks and add attic insulation. I estimate that cuts heating by about 15%, which is around $96 a year. That is an estimate, since weather varies. Because your water heater burns gas, please have a certified energy auditor check combustion safety before and after the work. If you like, I can list the sealing jobs in order.',
           review: 'Look for the answer first, one clear priority with a figure given as an estimate, the safety step, and a plain, friendly tone.',
           after: 'That is a result an owner can act on: one priority, one number, one safety step.',
         },
@@ -2090,7 +2090,7 @@ export const LESSONS = [
             },
             {
               do: 'Work out the share',
-              ask: 'Which pile do paper and food scraps together make up?',
+              ask: 'What share of the bin do paper and food scraps make up together?',
               replies: ['70% of the bin', '40% of the bin', '30% of the bin'],
               right: 0,
               why: '(4 + 3) kg out of 10 kg is 70%. Auditors sort and weigh because guesses about waste are usually off.',
@@ -2380,7 +2380,7 @@ export const LESSONS = [
         lab: {
           title: 'A bucket and a stopwatch',
           at: 0,
-          intro: 'Come to the demonstration table. A stopwatch, a shower head on a pipe stand, and a marked bucket are set out for a flow test.',
+          intro: 'Come to the demonstration table. A stopwatch, an older shower head on a pipe stand and a marked bucket are set out.',
           steps: [
             {
               do: 'Run the flow into the bucket for 30 seconds',

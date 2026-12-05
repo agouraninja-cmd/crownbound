@@ -1641,7 +1641,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here it is. The pin we ordered is Ø10, not Ø8, so open the bracket hole up. But 200 brackets are already made with Ø8 holes.' },
+      { say: 'Here it is. The pin we ordered is Ø10, not Ø8, so open the bracket hole up to a Ø10.5 clearance hole. But 200 brackets are already made with Ø8 holes.' },
       { say: 'Designs change all the time, and uncontrolled change is how the wrong part gets built. Companies run every change through a process.' },
       {
         say: 'The names vary by company: ECR, ECO, ECN. The steps are nearly always the same.',
@@ -1696,7 +1696,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Back to the 200 brackets. Each can be saved by opening its hole to Ø10, at four minutes a bracket. A technician costs $60 an hour. Find the rework.' },
+      { say: 'Back to the 200 brackets. Each can be saved by opening its hole to Ø10.5, at four minutes a bracket. A technician costs $60 an hour. Find the rework.' },
       {
         solve: {
           title: 'Cost of the rework',
@@ -1731,20 +1731,20 @@ export const LESSONS = [
         code: {
           title: 'Write the change note',
           kind: 'write',
-          prompt: 'Write the change note, 40 to 130 words. The bracket hole goes from Ø8 to Ø10 in revision C, because the new pin is Ø10. Say what happens to the parts already made.',
+          prompt: 'Write the change note, 40 to 130 words. The bracket hole goes from Ø8 to Ø10.5 in revision C, because the new pin is Ø10. Say what happens to the parts already made.',
           starter: '',
           tests: [
             { name: 'Between 40 and 130 words', words: [40, 130] },
             { name: 'Names the revision', uses: 'rev', flags: 'i' },
-            { name: 'Gives the new size, 10', uses: '10' },
+            { name: 'Gives the new size, 10.5', uses: '10\\.5' },
             { name: 'Says why: the pin', uses: 'pin' },
             { name: 'Covers parts already made', uses: 'existing|already|in stock|on hand' },
           ],
           hints: [
-            'Say what changed, from what, to what: the hole, Ø8 to Ø10.',
+            'Say what changed, from what, to what: the hole, Ø8 to Ø10.5.',
             'Give the reason, the new pin, then say what happens to the 200 parts that already exist.',
           ],
-          solution: 'Change note, bracket BRK-100, Rev B to Rev C. The mounting hole changes from Ø8 to Ø10, because the new pin is Ø10. The drawing and model are updated and released as Rev C. The 200 existing brackets in stock will be opened up to Ø10, then checked. Please remove all copies of Rev B from the shop floor.',
+          solution: 'Change note, bracket BRK-100, Rev B to Rev C. The mounting hole changes from Ø8 to Ø10.5, because the new pin is Ø10 and needs a clearance hole. The drawing and model are updated and released as Rev C. The 200 existing brackets in stock will be opened up to Ø10.5, then checked. Please remove all copies of Rev B from the shop floor.',
           review: 'Look for what changed from and to, the reason, the new revision letter, and a plan for parts already made.',
           after: 'A shop could act on that note without a single phone call.',
         },
@@ -2146,11 +2146,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Skip threads, springs and sculpted curves, like a toy figure. They are hard to measure and teach you less. Simple and clean beats clever.' },
+      { say: 'Skip threads, springs and curves, like a toy figure. Weigh it too: on a 1 g scale choose a part over 40 g, or borrow a 0.1 g scale.' },
       { say: 'Pick something that survives handling: nothing fragile, sharp or in use. You should be able to leave it on a table for a week.' },
-      { say: 'Ask what the part does. Knowing its job tells you which sizes matter most: the hole spacing on a bracket, the thickness of a clip.' },
+      { say: 'Ask what the part does and what it is made of. Plastic is about 1.0 to 1.4 g per cm³, aluminum 2.70, steel 7.85. Its job picks the key sizes.' },
       { say: 'Choose a part with at least three sizes you can check twice. A few checkable numbers are better than one clever shape you cannot verify.' },
-      { say: 'Tools. A ruler works, but a digital caliper is inexpensive at most hardware stores and reads to 0.01 mm. A kitchen scale gives the mass in grams.' },
+      { say: 'Tools. A digital caliper is inexpensive and reads to 0.01 mm. A ruler works, loosely. A kitchen scale gives grams, but many read only to 1 g.' },
       { say: 'For CAD, Onshape and FreeCAD are both free. Onshape’s free plan keeps documents public; FreeCAD stays on your computer. Either suits a practice part.' },
       {
         check: {
@@ -2186,7 +2186,7 @@ export const LESSONS = [
             'Block 7,200 mm³. Holes 2 × 117.8 = 235.6. Left 6,964 mm³, which is 6.964 cm³. Multiply by 1.04.',
           ],
           solution: 'Block = 40 × 30 × 6 = 7,200 mm³. Two holes = 2 × π × 2.5² × 6 ≈ 235.6 mm³. Volume = 6,964 mm³ = 6.964 cm³. Mass = 6.964 × 1.04 ≈ 7.2 g.',
-          after: 'Seven point two grams. Do the same for your part, then weigh it on lesson fifteen’s scale.',
+          after: 'Seven point two grams. Do the same for your part, then weigh it in lesson fifteen. A 7 g tag needs a scale that reads 0.1 g.',
         },
       },
       {
@@ -2481,7 +2481,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with mass. The CAD gives you volume and mass for the material you choose. Weigh the real part on a kitchen scale and compare them as a percent.' },
+      { say: 'Start with mass. Give the CAD the real material, weigh the real part and compare them as a percent. A 1 g scale on a 7 g part is already 14% off.' },
       {
         say: 'Compare against the real part, not the model. The real part is the truth.',
         board: {

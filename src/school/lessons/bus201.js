@@ -815,7 +815,6 @@ export const LESSONS = [
           why: 'AVERAGE ignores empty cells but counts a 0. Blank gives (400 + 420 + 380) ÷ 3 = 400. With a 0 it is 1,200 ÷ 4 = 300. A closed day is not a zero-sales day.',
         },
       },
-      { say: 'The same idea shows up whenever you roll up groups: rates, prices, scores. Here is the trap, in dollars.' },
       { say: 'Next trap: averaging averages. Two stores report their average order. You want the company’s average order. Do you just average the two?' },
       {
         say: 'Not unless both stores had the same number of orders. Weight each average by how many orders stand behind it.',
@@ -900,7 +899,7 @@ export const LESSONS = [
           ask: 'A bar chart shows satisfaction of 92 and 95, but the vertical axis runs from 90 to 96. What is wrong?',
           replies: ['Nothing: the numbers are right', 'The bars are too thin', 'The pie chart would be better', 'The axis starts at 90, so the bars exaggerate the gap'],
           right: 3,
-          why: 'The numbers are fine, but the second bar looks almost three times taller. Start bars at zero and the three-point gap looks as small as it is.',
+          why: 'The numbers are fine, but the second bar looks two and a half times as tall. Start bars at zero and the three-point gap looks as small as it is.',
         },
       },
       { say: 'Color matters too. Use one color for one thing, and do not rely on red against green alone, because many people cannot tell them apart.' },
@@ -1687,7 +1686,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compare two 4-week periods of your own numbers and write the reply',
-      how: '1. Choose a number you can look up for 8 weeks, such as phone screen time, spending or steps. 2. Use the earlier 4 weeks as the baseline and the recent 4 weeks as the comparison (28 days each). 3. Compute each mean and SD, the difference and the 95% interval. 4. Write a five-sentence reply to a friend: the answer, the range, one other explanation, and a next step.',
+      how: '1. Choose a number you can look up for 8 weeks, such as phone screen time, spending or steps, and a change you made 4 weeks ago, such as a new bedtime or routine. 2. Use the earlier 4 weeks as the baseline and the recent 4 weeks as the comparison (28 days each). 3. Compute each mean and SD, the difference and the 95% interval. 4. Write a five-sentence reply to a friend: the answer, the range, one other explanation, and a next step.',
       link: 'https://www.khanacademy.org/math/statistics-probability/significance-tests-confidence-intervals-two-samples',
     },
   },
@@ -1788,7 +1787,7 @@ export const LESSONS = [
               right: 1,
               why: 'The data describe the people who answered. About the other 450 receipts you know nothing yet, so claim only what you measured.',
             },
-            { do: 'Phone 20 customers picked at random from the silent group', see: 'Twelve say they are happy: 60 percent, lower than 70. A small follow-up already suggests the replies lean a little rosy.' },
+            { do: 'Ask 20 random counter customers who did not reply', see: 'Twelve say they are happy: 60 percent, lower than 70. A small follow-up already suggests the replies lean a little rosy.' },
             {
               do: 'Plan the next survey',
               ask: 'What most improves the share who answer?',
@@ -2124,7 +2123,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Month 13 comes after a quarter-end month. The months after one ran about 3 below the line, so a sensible forecast is nearer 139 than 143.' },
+      { say: 'Month 13 follows a quarter-end, and those ran about 3 below the line: aim near 139, not 143. Three quarters is thin, so check it.' },
       {
         check: {
           ask: 'The line forecasts 142.6 for month 13, but the month after each quarter-end ran about 3 under the line. What is the best forecast?',
@@ -2341,7 +2340,7 @@ export const LESSONS = [
               right: 1,
               why: 'Without a number and a rule, any day can be counted either way, and the result could be bent toward the answer she wants.',
             },
-            { do: 'Think about what else changes day to day', see: 'Maya exercises mostly on weekends, and weekends have a different routine. She decides to log the weekday as a column so she can check this later.' },
+            { do: 'Think about what else changes day to day', see: 'Maya exercises more often on weekends, and weekends have a different routine. She decides to log the weekday as a column so she can check this later.' },
             {
               do: 'Write the columns of the data sheet',
               ask: 'Which layout is best?',
@@ -2696,7 +2695,7 @@ export const LESSONS = [
               right: 0,
               why: 'A result that moves a lot when one day goes is fragile. Report both versions and say why the exam day was unusual.',
             },
-            { do: 'Split the days by weekday and weekend', see: 'Nine of her 14 exercise days were weekends, but only 4 of the 15 other days. Weekends have a different routine.' },
+            { do: 'Split the days by weekday and weekend', see: 'Six of her 14 exercise days fell on a weekend, but only 2 of the 15 other days. Weekends have a different routine.' },
             {
               do: 'Think about the tangle',
               ask: 'What problem does that create?',

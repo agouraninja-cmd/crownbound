@@ -770,10 +770,10 @@ export const LESSONS = [
         board: {
           title: 'KOR 102 · Verb drills',
           lines: [
+            'The three-step test:',
             '1. Cut 다 off the dictionary form: the stem',
-            '2. Look at the LAST vowel of the stem',
-            '3. ㅏ or ㅗ → 아요.  Any other vowel → 어요',
-            '4. Merge if the stem ends in a vowel; say it aloud',
+            '2. LAST vowel ㅏ or ㅗ → 아요.  Any other → 어요',
+            '3. Merge if the stem ends in a vowel; say it aloud',
           ],
         },
       },
@@ -1376,11 +1376,11 @@ export const LESSONS = [
             '✗ 돈이 안 있어요 → ✓ 돈이 없어요',
             '✗ 학생 안이에요 → ✓ 학생이 아니에요',
             '✗ 커피가 좋아해요 → ✓ 커피를 좋아해요',
-            '✗ 네, 안 먹어요 → ✓ 아니요, 안 먹어요',
+            '✗ 먹어요? 네, 안 먹어요 → ✓ 아니요, 안 먹어요',
           ],
         },
       },
-      { say: 'The last one is a trap. Do not say 네 and then a negative. 네 agrees with the question, so say 아니요 when the verb is negative.' },
+      { say: 'The last one is a trap. To a plain question, 네 means yes, so do not follow it with a negative. A negative answer starts with 아니요.' },
       {
         say: 'A natural conversation hands the question back. Add 은 or 는 and 요 to a word to ask “and how about…?” Use it like this.',
         board: {
@@ -1482,7 +1482,7 @@ export const LESSONS = [
     ],
     recap: [
       'The question tells the answer: have → 있어요/없어요, like → 좋아해요, noun → 이/가 아니에요, verb → 안.',
-      'Answer with the verb. 네 agrees and 아니요 disagrees, so 아니요 goes with a negative: 아니요, 안 먹어요.',
+      'Answer with the verb. To a plain question, 네 is yes and 아니요 is no, so a negative answer starts with 아니요: 아니요, 안 먹어요.',
       '“Have none” is 없어요, never 안 있어요. A noun is 아니에요, never 안 plus the noun.',
       'Hand the question back with 은/는요: 지훈은요? 저는요? And 그리고 starts a new sentence with “and.”',
     ],
@@ -1769,7 +1769,7 @@ export const LESSONS = [
           lines: [
             '뭐 좋아해요?   What do you like?',
             '한국 음식을 좋아해요?   Do you like Korean food?',
-            '네, 좋아해요. 저는요?   Yes. And you?',
+            '네, 좋아해요. 지훈은요?   Yes. And Jihoon?',
             '괜찮아요.   It’s all right.',
           ],
         },
@@ -1954,11 +1954,11 @@ export const LESSONS = [
             '9:00 → 오전 아홉 시',
             '14:00 → 오후 두 시   (14 − 12 = 2)',
             '17:00 → 오후 다섯 시',
-            '12:00 → 정오 (noon);  자정 (midnight)',
+            '12:00 → 정오 (noon);  0:00 → 자정 (midnight)',
           ],
         },
       },
-      { say: 'Watch twelve. 12:00 can be noon or midnight. Say 정오 for noon and 자정 for midnight, or ask. In a work schedule, one wrong guess can cost you a shift.' },
+      { say: 'Watch twelve. On a 12-hour sheet, “12” can be noon or midnight. Say 정오 for noon and 자정 for midnight, or ask. One wrong guess can cost you a shift.' },
       {
         say: 'Now read a full row: 수요일, 11:00~17:00, 일해요. “On Wednesday, from 11 a.m. to 5 p.m., I work.” Here is how I would say it.',
         board: {
@@ -2013,7 +2013,7 @@ export const LESSONS = [
               right: 1,
               why: 'A day takes 에, and 주말 is a time word: 주말에 쉬어요.',
             },
-            { do: 'A card says 12:00', see: 'It could be noon or midnight. You ask the manager, “정오예요?” and she nods: noon. You asked instead of guessing.' },
+            { do: 'A card says just “12,” with no 오전 or 오후', see: 'It could be noon or midnight. You ask the manager, “정오예요?” and she nods: noon. You asked instead of guessing.' },
           ],
           record: 'Write the week’s shifts as you would read them aloud, in Korean words.',
           after: 'You can now read the sheet a Korean manager sends. That is half the job done before you start.',
@@ -2904,7 +2904,7 @@ export const LESSONS = [
           title: 'The final package',
           lines: [
             'my-korean-day-page.pdf   (Korean + English)',
-            'my-korean-day-take2.mp3   (your best take)',
+            'my-korean-day-take2.m4a   (your best take)',
             'error-log.pdf   (what you learned)',
             'Keep all three in one folder, with dates',
           ],

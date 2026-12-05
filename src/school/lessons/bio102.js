@@ -891,7 +891,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a tree of five animals and test it',
-      how: '1. Take salmon, frog, lizard, pigeon and dog. 2. Make a table of four traits: four limbs (all but salmon), amniotic egg (lizard, pigeon, dog), feathers (pigeon only), hair (dog only). 3. Draw the tree that explains every trait with the fewest changes, in brackets and as a sketch. 4. Check your work against the tree-reading pages at Understanding Evolution. 5. Write two sentences on what the tree says that you did not expect. Keep the page.',
+      how: '1. Take salmon, frog, lizard, pigeon and dog. 2. Make a table of four traits: four limbs (all but salmon), amniotic egg (lizard, pigeon, dog), feathers (pigeon only), hair (dog only). 3. Draw the tree that explains every trait with the fewest changes, in brackets and as a sketch. Your four traits cannot separate the dog, lizard and pigeon, so draw those three as one three-way fork and say so. 4. Check your work against the tree-reading pages at Understanding Evolution. 5. Write two sentences on what the tree says that you did not expect. Keep the page.',
       link: 'https://evolution.berkeley.edu/',
     },
   },
@@ -1153,7 +1153,7 @@ export const LESSONS = [
         },
       },
       { say: 'Every species has a two-part Latin name, like Acer rubrum for red maple. Common names vary by place. The Latin name is the same worldwide.' },
-      { say: 'On iNaturalist, a record is Research Grade with a photo, a date, a place and agreement from other identifiers. That is how amateurs make science data.' },
+      { say: 'On iNaturalist, a record is Research Grade with a photo, date, place and most identifiers agreeing. That is how amateurs make science data.' },
       {
         say: 'Write your confidence the same way every time, so a reader knows what you mean.',
         board: {
@@ -1265,7 +1265,7 @@ export const LESSONS = [
       { term: 'dichotomous key', means: 'a set of two-way choices that leads to the name of a specimen' },
       { term: 'scientific name', means: 'the two-part Latin name of a species, the same everywhere' },
       { term: 'compound leaf', means: 'a leaf divided into separate leaflets' },
-      { term: 'research grade', means: 'an iNaturalist record with photo, date, place and agreed identification' },
+      { term: 'research grade', means: 'an iNaturalist record with photo, date, place and most identifiers agreeing' },
     ],
     homework: {
       deed: 'Write and test a key for six leaves',
@@ -1725,7 +1725,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A pesticide label is a legal document. In the U.S., using a product in a way the label does not allow is against the law.',
+        say: 'A pesticide label is a legal document. In the U.S., using a registered pesticide in a way its label does not allow is against federal law.',
         board: {
           title: 'Read the label: it is the law',
           lines: [
@@ -1991,7 +1991,7 @@ export const LESSONS = [
           after: 'Fifteen percent of ticks tested. Be careful what that number means.',
         },
       },
-      { say: 'That 15 percent is about ticks, not people. Illness needs a bite, and the germ usually needs a day or more of attachment. Most bites cause no disease.' },
+      { say: 'That 15 percent is about ticks, not people. Illness needs a bite, and Lyme usually a day attached. Still, pull ticks off promptly.' },
       {
         say: 'Write for the reader, not for yourself. Aim for a reading level near eighth grade or lower.',
         board: {
@@ -2237,7 +2237,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Draft a native planting plan for a real spot',
-      how: '1. Choose a spot you may plant or at least plan: a window box, a yard bed, or a school or community garden with permission. 2. Note the sun by checking it at morning, noon and afternoon, and the soil as dry, average or wet. 3. Use the Audubon native plants tool: enter your ZIP code and note five species that match your sun and moisture. 4. Make a table: name, height, bloom months, sun, moisture. 5. Compute plants needed from area and spacing. 6. Check each plant against your state’s invasive list. 7. Write a three-sentence pitch to whoever owns the spot. Do not plant anything dug from the wild. Keep the plan.',
+      how: '1. Choose a spot you may plant or at least plan: a window box, a yard bed, or a school or community garden with permission. 2. Note the sun by checking it at morning, noon and afternoon, and the soil as dry, average or wet. 3. Use the Audubon native plants tool: enter your ZIP code and note five species that match your sun and moisture. 4. Make a table: name, height, bloom months, sun, moisture. 5. Compute plants needed from area and spacing. 6. Check each plant against your state’s invasive list. 7. Write a three-sentence pitch to whoever owns the spot. Do not plant anything dug from the wild, and call 811 before any digging. Keep the plan.',
       link: 'https://www.audubon.org/native-plants',
     },
   },
@@ -2321,7 +2321,7 @@ export const LESSONS = [
               see: 'Two of the squares hold flowers, and three hold none. Chance gives a mix, which is just what the real patch is like.',
             },
             {
-              do: 'Choose a second set of five by the same rolls',
+              do: 'Roll again for a second set of five squares',
               ask: 'The second set gives a different count. What does that tell you?',
               replies: ['The method is broken', 'Samples vary, so more quadrats and a record of the spread help', 'Random sets are always wrong'],
               right: 1,
@@ -2596,7 +2596,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Survey both patches and enter the data',
-      how: '1. Go to patch 1 with permission, with your frame, sheet, phone and tape. 2. At each of your five chance spots follow the five steps: number, list species, estimate cover with a 25-square grid, photo the frame, photo each unknown. 3. Repeat at patch 2, at about the same time of day. 4. Enter every row in your spreadsheet the same day. 5. Upload your plant photos to iNaturalist or Seek if you wish; skip anything private. Check for ticks afterward. Do not dig or pick. Keep your sheet and photos.',
+      how: '1. Go to patch 1 with permission, with your frame, sheet, phone and tape. 2. At each of your five chance spots follow the five steps: number, list species, estimate cover with a 25-square grid, photo the frame, photo each unknown. 3. Repeat at patch 2, at about the same time of day. 4. Enter every row in your spreadsheet the same day. 5. If you upload photos to iNaturalist, know that it shows where each was taken: obscure the location, or skip uploading for private land and near your home. A second visit a week later, in the same way, makes your result steadier; enter it as its own rows. Check for ticks afterward. Do not dig or pick. Keep your sheet and photos.',
       link: 'https://www.inaturalist.org/',
     },
   },
@@ -2898,10 +2898,10 @@ export const LESSONS = [
         board: {
           title: 'Where to go from here',
           lines: [
-            'BIO 304: designing field studies with real statistics',
-            'ENVS 101: the cycles of matter and energy',
+            'BIO 304: ecology and field biology, with real study design',
+            'ENVS 101: how air, water and living things work together',
             'BIO 202: microbes, infection and resistance',
-            'Join a citizen science count, like the Backyard Bird Count',
+            'Join a citizen science count, like the Great Backyard Bird Count',
             'Volunteer with a park, nature center or land trust',
           ],
         },

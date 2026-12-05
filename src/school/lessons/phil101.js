@@ -1333,7 +1333,7 @@ export const LESSONS = [
             },
             {
               do: 'Draft a safeguard',
-              see: 'Jun writes: “Use it only to sort, never to reject. A person reads every résumé the tool flags as unclear, and applicants may ask for human review.”',
+              see: 'Jun writes: “Use it only to sort, never to reject on its own. A person reads a sample of the résumés it sets aside, plus every one it flags as unclear, and applicants may ask for human review.”',
             },
           ],
           record: 'In your own words: what is one safeguard that lets the company use the tool and still protect applicants?',
@@ -1557,7 +1557,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Program A scores 3.8 and B scores 3.6. What should the brief say?',
-          replies: ['A wins, case closed', 'They are close, so the weights matter. Show how the result changes if cost matters less', 'B wins because setup is easy', 'Scores are meaningless'],
+          replies: ['A wins, case closed', 'They are close, so the weights matter. Show how the result changes if the weights change', 'B wins because setup is easy', 'Scores are meaningless'],
           right: 1,
           why: 'A gap of 0.2 on scores that rest on judgment is not decisive. Showing how the ranking shifts when weights shift gives the director an honest picture and a basis for her own choice.',
         },
