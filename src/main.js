@@ -864,6 +864,10 @@ const ascent = initAscent({
   showDamage,
   runTalk,
   talkTo,
+  // the spot a staged talk's eye turns about, moved (the Coronation stands him somewhere new)
+  focusOn(x, z) {
+    if (talkFocus) talkFocus = { x, y: terrainHeight(x, z), z };
+  },
   isPanelOpen,
   place: () => place,
   hour: () => skyClock().getHours(),

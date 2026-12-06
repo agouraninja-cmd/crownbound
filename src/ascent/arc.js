@@ -145,24 +145,24 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     Object.assign(pit, { x: p.x, z: p.z, y: groundAt(p.x, p.z) });
     const g = new THREE.Group();
     // the hole: black, a hand above the turf, ringed with the earth thrown out of it long ago
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(1.12, 9), new THREE.MeshBasicMaterial({ color: 0x0c0a08 }));
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(1.42, 9), new THREE.MeshBasicMaterial({ color: 0x0c0a08 }));
     hole.rotation.x = -Math.PI / 2;
     hole.position.y = 0.035;
     hole.userData.keep = true;
     g.add(hole);
     for (let k = 0; k < 11; k++) {
       const a = (k / 11) * Math.PI * 2;
-      const r = 1.25 + rng() * 0.2;
-      g.add(mesh(box(0.7, 0.2 + rng() * 0.14, 0.5), tone(k % 3 ? 0x5a4630 : 0x4c5a30, 0.85 + rng() * 0.3), { x: Math.cos(a) * r, y: 0.06, z: Math.sin(a) * r, ry: -a, rx: 0.2 }));
+      const r = 1.56 + rng() * 0.2;
+      g.add(mesh(box(0.86, 0.2 + rng() * 0.14, 0.5), tone(k % 3 ? 0x5a4630 : 0x4c5a30, 0.85 + rng() * 0.3), { x: Math.cos(a) * r, y: 0.06, z: Math.sin(a) * r, ry: -a, rx: 0.2 }));
     }
     place(bake(g), S.group, p, 0);
     // the brush laid over it, once he has covered it (its own Group: shown and hidden)
     const cover = new THREE.Group();
     for (let k = 0; k < 9; k++) {
-      cover.add(mesh(cyl(0.025, 0.035, 2.5, 4), tone(k % 2 ? WOOD : WOOD_DARK, 0.8 + rng() * 0.3), { x: (k - 4) * 0.26, y: 0.1 + rng() * 0.03, z: (rng() - 0.5) * 0.2, rx: Math.PI / 2, rz: (rng() - 0.5) * 0.3 }));
+      cover.add(mesh(cyl(0.025, 0.035, 3.1, 4), tone(k % 2 ? WOOD : WOOD_DARK, 0.8 + rng() * 0.3), { x: (k - 4) * 0.33, y: 0.1 + rng() * 0.03, z: (rng() - 0.5) * 0.2, rx: Math.PI / 2, rz: (rng() - 0.5) * 0.3 }));
     }
-    for (let k = 0; k < 14; k++) {
-      cover.add(mesh(box(0.42 + rng() * 0.3, 0.05, 0.3 + rng() * 0.2), tone(k % 3 ? 0x5f7a3a : 0x7c7a3c, 0.8 + rng() * 0.35), { x: (rng() - 0.5) * 2, y: 0.14 + rng() * 0.05, z: (rng() - 0.5) * 2, ry: rng() * 3, shadow: false }));
+    for (let k = 0; k < 18; k++) {
+      cover.add(mesh(box(0.42 + rng() * 0.3, 0.05, 0.3 + rng() * 0.2), tone(k % 3 ? 0x5f7a3a : 0x7c7a3c, 0.8 + rng() * 0.35), { x: (rng() - 0.5) * 2.5, y: 0.14 + rng() * 0.05, z: (rng() - 0.5) * 2.5, ry: rng() * 3, shadow: false }));
     }
     bake(cover);
     cover.visible = false;
@@ -435,12 +435,12 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   function stepPit(dt) {
     if (sinking) {
       sinking.t += dt;
-      sinking.f.body.group.position.set(pit.x, pit.y - Math.min(1.25, sinking.t * 2.6), pit.z);
+      sinking.f.body.group.position.set(pit.x, pit.y - Math.min(1.7, sinking.t * 3.2), pit.z);
       if (sinking.t > 6) sinking = null;
     }
     if (!pit.armed) return;
     const boar = foes.alive('boar')[0];
-    if (!boar || Math.hypot(boar.x - pit.x, boar.z - pit.z) > 1.35) return;
+    if (!boar || Math.hypot(boar.x - pit.x, boar.z - pit.z) > 1.5) return;
     // over the brush with all its weight
     pit.armed = false;
     pit.cover.visible = false;

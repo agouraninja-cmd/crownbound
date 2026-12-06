@@ -96,7 +96,9 @@
   .art-name { font-size: 10px; }
   .art-note { display: none; }
 }
-body.opening #hud-arts { opacity: 0; }
+body.opening #hud-arts,
+body.talking #hud-arts,
+body.called #hud-arts { opacity: 0; } /* (the speech box stands where the row does) */
 /* the toasts rise clear of the row (a talk moves them to the top of the screen itself: ui.css) */
 body.has-arts:not(.talking):not(.called) #toasts { bottom: 74px; }
 

@@ -1127,11 +1127,11 @@ function boarMood(st, c) {
 }
 
 const BOAR = {
-  size: 1,
+  size: 1.35, // the GREAT boar: chest-high to a man (a common one is drawn at 1)
   shift: -0.03,
-  radius: 0.62,
-  height: 0.76,
-  reach: 1.1,
+  radius: 0.84,
+  height: 1.03,
+  reach: 1.45,
   gait: BOAR_GAIT,
   reachLeg: 0.3,
   crest: 0.3, // its bristles stand to this much over their drawn height

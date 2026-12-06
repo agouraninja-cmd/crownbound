@@ -78,15 +78,21 @@ export async function holdCeremony({ game, trainer, fx, sound }) {
   };
   tick();
 
-  const line = f; // from the knight out to him
-  orbitCam.glideTo(line + 1.0, 0.14, 0.05);
-  orbitCam.zoomTo(4.6);
+  // The eye. `line` looks back up the aisle at the knight, over the kneeling man's
+  // shoulder; less than that swings it round to the north side of the two of them.
+  // (Never the south: the knight's pavilion stands there, and the eye would pass
+  // through it. Never further off than 8: the reeve's barn is west of the yard.)
+  const line = f;
+  game.focusOn(post.x + ahead[0] * 1.0, post.z + ahead[1] * 1.0);
+  orbitCam.setView(line + 0.2, 0.2, 8);
+  orbitCam.glideTo(line - 0.12, 0.17, 7);
   sfx.bells();
   fade?.classList.remove('show');
 
   caption(`The men of ${CONFIG.realm.village} have come to the yard. Every door in the village stands open.`, 6);
   await wait(3600);
-  orbitCam.glideTo(line + 2.25, 0.1, 10);
+  orbitCam.glideTo(line - 1.15, 0.12, 2.8);
+  orbitCam.zoomTo(4.4);
   trainer.speaking(true);
   callOut(WHO, 'Kneel.', { seconds: 3 });
   await wait(700);
@@ -108,11 +114,13 @@ export async function holdCeremony({ game, trainer, fx, sound }) {
   const y = terrainHeight(kx, kz);
   fx.sparks(kx, y + 1.5, kz, 'star', 26, 3.4, 0.36, 1.1);
   fx.ring(kx, y + 0.06, kz, 0.4, 5.5, 1.2, 0xffd76a, 0.6);
-  orbitCam.glideTo(line + 2.9, 0.2, 6);
-  orbitCam.zoomTo(5.4);
+  orbitCam.glideTo(line - 1.35, 0.08, 2.4);
+  orbitCam.zoomTo(3.3);
   await wait(3400);
   trainer.speaking(false);
   caption('“Long live the King!”', 5);
+  orbitCam.glideTo(line - 0.08, 0.24, 3.6);
+  orbitCam.zoomTo(8);
   for (const at of [0, 500, 1000]) setTimeout(() => fx.sparks(kx + (Math.random() - 0.5) * 3, y + 2 + Math.random(), kz + (Math.random() - 0.5) * 3, 'star', 12, 2.6, 0.3, 0.9), at);
   await wait(4600);
 

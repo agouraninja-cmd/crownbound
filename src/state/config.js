@@ -400,8 +400,8 @@ export const CONFIG = {
     alpha: { hp: 22, speed: 6.6, prowl: 1.4, damage: 3, windup: 0.55, cooldown: 1.8, notice: 15 },
     // the boar charges in a straight line: charge (its pace then), run (how far), and a long warning
     boar: { hp: 95, speed: 3.4, prowl: 0.9, damage: 5, windup: 0.95, cooldown: 2.2, notice: 14, charge: 10, run: 15 },
-    bandit: { hp: 60, speed: 4.4, prowl: 1.1, damage: 3, windup: 0.55, cooldown: 1.8, notice: 14 },
-    chief: { hp: 180, speed: 4.2, prowl: 1.0, damage: 5, windup: 0.65, cooldown: 1.9, notice: 14 },
+    bandit: { hp: 80, speed: 4.4, prowl: 1.1, damage: 4, windup: 0.55, cooldown: 1.8, notice: 14 },
+    chief: { hp: 260, speed: 4.2, prowl: 1.0, damage: 6.5, windup: 0.65, cooldown: 1.9, notice: 14 },
     militia: { hp: 40, speed: 4.6, prowl: 1.2, damage: 5, windup: 0.45, cooldown: 1.5, notice: 16 },
   },
 
