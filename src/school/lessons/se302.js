@@ -2956,8 +2956,8 @@ console.log(audit(deps, advisories));
           ],
         },
       },
-      { say: 'Plus the papers: a README with a diagram, one ADR and a short runbook. That makes twelve items. Each one is a small job you have already practiced.' },
-      { say: 'For the host, use one with a free tier. Render has one as I say this, and GitHub Pages hosts static pages. Free plans change, so check the terms.' },
+      { say: 'Plus the papers: a README with a diagram, one ADR and a short runbook. That makes fifteen items. Each one is a small job you have already practiced.' },
+      { say: 'For the host, use one with a free tier. Render has one today, and GitHub Pages hosts static pages. Free plans change, so check the terms.' },
       { say: 'Write your plan in the repo, as PLAN.md. Then it travels with the code, and anyone who opens the project sees what you meant to do.' },
       { say: 'Never put a card on file for a project like this unless you understand the limits. A runaway free project should never cost you money.' },
       { pause: PAUSE },
@@ -3040,7 +3040,7 @@ console.log(audit(deps, advisories));
             'Done means the checklist: the logic out of the handlers, every setting read from env with a .env.example, two tests running in CI with GitHub Actions on every push, main protected, the app live on a free host with a known rollback, a /healthz health check, JSON logs, an uptime monitor, and a README with a diagram, one ADR and a short runbook.',
             'Out of scope: user accounts, a real database and a custom domain. Those go on a “later” list.',
             'Risk: the free host sleeps when idle, so the first request is slow and the monitor may complain. I will note it in the ADR and set the monitor to five minutes.',
-            'Session 1: config, tests and CI. Session 2: deploy, health check, logs, the monitor and a rollback drill. Session 3: README, ADR, runbook and the write-up.',
+            'Session 1: config, one test, CI, the health check and JSON logs. Session 2: deploy, a smoke test, the monitor and three drills, including a rollback. Session 3: README, ADR, runbook and the write-up.',
           ].join('\n\n'),
           review: 'A strong plan names a small app the student owns, defines done as the concrete checklist, cuts scope honestly, names a real risk with a response, and assigns work to each session.',
           after: 'That is a plan a manager would sign off on: small, concrete, and honest about what it leaves out.',
@@ -3068,7 +3068,7 @@ console.log(audit(deps, advisories));
     ],
     homework: {
       deed: 'Choose my app and write its one-page production-ready plan',
-      how: '1. Choose a small app of your own (one server, a few routes). Make sure it is in a GitHub repo you own.\n2. Copy today’s twelve-item checklist into a file in the repo, such as PLAN.md, with a box to tick for each.\n3. Write your estimate beside each item, add them up, and cut scope until it fits three 45-minute sessions.\n4. Add the rest of the plan: why this app, out of scope, one risk and your answer to it, and what each session does.\n5. Look up a free host for it and read its free-tier limits. Note them in the plan.\n6. Commit PLAN.md.',
+      how: '1. Choose a small app of your own (one server, a few routes). Make sure it is in a GitHub repo you own.\n2. Copy today’s fifteen-item checklist into a file in the repo, such as PLAN.md, with a box to tick for each.\n3. Write your estimate beside each item, add them up, and cut scope until it fits three 45-minute sessions.\n4. Add the rest of the plan: why this app, out of scope, one risk and your answer to it, and what each session does.\n5. Look up a free host for it and read its free-tier limits. Note them in the plan.\n6. Commit PLAN.md.',
       link: 'https://render.com/docs/free',
     },
   },
@@ -3111,7 +3111,7 @@ console.log(audit(deps, advisories));
           ],
         },
       },
-      { say: 'Hosts tell your app which port to use through PORT. So read process.env.PORT with a default of 3000. Hard-code 3000 and the deploy will fail.' },
+      { say: 'Hosts tell your app which port to use through PORT. So read process.env.PORT with a default of 3000. Hard-code 3000 and the deploy may fail.' },
       {
         check: {
           ask: 'You find an API key typed into server.js, committed three months ago. What do you do?',
@@ -3265,7 +3265,7 @@ console.log(JSON.stringify(health(checks)));
     ],
     homework: {
       deed: 'Build my project’s config, CI, health check and logs, and get CI green',
-      how: '1. Move every setting to env, read in one config file. Add .env.example and make sure .env is in .gitignore. Rotate any key that was ever committed.\n2. Write at least one test of a pure function with node:test, and set "test": "node --test" in package.json.\n3. Add .github/workflows/ci.yml (lesson four), push, and get a green tick. Protect main if you can.\n4. Add /healthz with today’s health function and one real check.\n5. Log each request as one JSON line: method, path, status, ms.\n6. Tick the items in PLAN.md, write what went wrong and how you fixed it, and commit.',
+      how: '1. Move every setting to env, read in one config file. Add .env.example and make sure .env is in .gitignore. Rotate any key that was ever committed.\n2. Write at least one test of a pure function with node:test, and set "test": "node --test" in package.json.\n3. Add .github/workflows/ci.yml (lesson four), push, and get a green tick. Protect main if you can.\n4. Add /healthz with today’s health function and one real check.\n5. Log each request as one JSON line: method, path, status, ms.\n6. Tick the items in PLAN.md, write what went wrong and how you fixed it, and commit.\nKeep each item to the shrunk size in your plan and stop at about 45 minutes. Anything unfinished goes at the top of next session’s list.',
       link: 'https://nodejs.org/api/test.html',
     },
   },
@@ -3430,20 +3430,20 @@ console.log(smoke(expected, actual));
           why: 'The drill did its job: it found a slow step on a calm day. Write the steps down, time it again, and the real rollback at 2 AM takes two minutes.',
         },
       },
-      { say: 'Last, score yourself honestly against the twelve-item checklist from lesson 14. Count only what is truly done and working, not “nearly”.' },
+      { say: 'Last, score yourself honestly against the fifteen-item checklist from lesson 14. Count only what is truly done and working, not “nearly”.' },
       {
         solve: {
           title: 'Your readiness score',
-          prompt: 'Of the 12 checklist items, you have done 9. As a percent, what is your readiness score?',
-          answer: 75,
+          prompt: 'Of the 15 checklist items, you have done 12. As a percent, what is your readiness score?',
+          answer: 80,
           unit: '%',
           hints: [
             'The score is done ÷ total × 100.',
-            '9 ÷ 12 = 0.75.',
-            '0.75 × 100.',
+            '12 ÷ 15 = 0.8.',
+            '0.8 × 100.',
           ],
-          solution: '9 ÷ 12 = 0.75, so the score is 75%. Three items are left: pick the one with the most risk and fix it today.',
-          after: 'Seventy-five percent with an honest list of what is left is a better report than a hundred percent nobody believes.',
+          solution: '12 ÷ 15 = 0.8, so the score is 80%. Three items are left: pick the one with the most risk and fix it today.',
+          after: 'Eighty percent with an honest list of what is left is a better report than a hundred percent nobody believes.',
         },
       },
       { say: 'Which missing item first? The one that would hurt most if it failed. No rollback plan beats a missing diagram, every time.' },
@@ -3453,7 +3453,7 @@ console.log(smoke(expected, actual));
           replies: [
             'The diagram, because it looks nicest',
             'The uptime monitor, so you learn when the live app is down',
-            'None; 75% is fine',
+            'None; 80% is fine',
             'All at once, in one huge commit',
           ],
           right: 1,
@@ -3483,7 +3483,7 @@ console.log(smoke(expected, actual));
     ],
     homework: {
       deed: 'Deploy my project, smoke-test it, run three drills and fix one gap',
-      how: '1. Deploy your app to a host with a free tier. Type its settings into the host’s environment page, never into the repo.\n2. Set the host’s health check path to /healthz if it has one.\n3. Run your smoke test by hand or with a small script: each route, its status, its time. Fix anything that fails.\n4. Add a free uptime monitor for /healthz.\n5. Run the three drills on your own app: a red CI on a branch, a rollback, a failing health check. Note each result and how long it took.\n6. Score yourself against the twelve items, fix the riskiest gap, and update PLAN.md.',
+      how: '1. Deploy your app to a host with a free tier. Type its settings into the host’s environment page, never into the repo.\n2. Set the host’s health check path to /healthz if it has one.\n3. Run your smoke test by hand or with a small script: each route, its status, its time. Fix anything that fails.\n4. Add a free uptime monitor for /healthz.\n5. Run the three drills on your own app: a red CI on a branch, a rollback, a failing health check. Note each result and how long it took.\n6. Score yourself against the fifteen items, fix the riskiest gap, and update PLAN.md.',
       link: 'https://uptimerobot.com/',
     },
   },
@@ -3617,7 +3617,7 @@ console.log(smoke(expected, actual));
       {
         note: {
           prompt: 'Write your project’s story in four lines, STAR: the situation, your task, what you did, and the result.',
-          example: 'S: my reading-log app only ran on my laptop. T: make it production-ready. A: env config, CI, deploy, /healthz, logs, monitoring, drills. R: live with 99.9% uptime this month and a 2-minute rollback.',
+          example: 'S: my reading-log app only ran on my laptop. T: make it production-ready. A: env config, CI, deploy, /healthz, logs, monitoring, drills. R: live, monitored, and a rollback drilled down to 2 minutes.',
         },
       },
       { say: 'That is SE 302. You can layer a system, keep its secrets, ship it safely and watch it live, and you have a real project to prove it. Well done.' },

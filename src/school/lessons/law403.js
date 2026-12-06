@@ -856,7 +856,6 @@ export const LESSONS = [
     homework: {
       deed: 'Build a sample marital balance sheet in a spreadsheet',
       how: '1. Open a free spreadsheet (Google Sheets or similar). 2. Make columns: item, value, debt, net, marital or separate. 3. Enter the Lees’ items from class plus two you invent. 4. Add formulas for the net and the marital total. 5. Add a row that checks both sides of the split are equal. Save it. 30 minutes.',
-      link: 'https://www.uscourts.gov/',
     },
   },
 
@@ -1163,7 +1162,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read a published sample will and mark its four checkpoints',
-      how: '1. Find a sample will on a state bar or court self-help site (many states publish a statutory will form). 2. Print or open it. 3. Mark where it is signed and witnessed, its specific gifts, its residue clause, and any clause about a beneficiary who dies first. 4. Write one line on each. 25 minutes.',
+      how: '1. Find a sample will on a state bar or court self-help site (a few states, such as California and Michigan, publish a statutory will form). 2. Print or open it. 3. Mark where it is signed and witnessed, its specific gifts, its residue clause, and any clause about a beneficiary who dies first. 4. Write one line on each. 25 minutes.',
       link: 'https://www.uniformlaws.org/acts/catalog/current',
     },
   },
@@ -1330,7 +1329,7 @@ export const LESSONS = [
         },
       },
       { say: 'First, before she tells you anything private: the conflict check. Search the firm’s records for both names, Dana and Marcus Ruiz.' },
-      { say: 'If the firm ever represented Marcus, it may not be able to take Dana’s case. You learned why in professional responsibility: loyalty and secrets.' },
+      { say: 'If the firm ever represented Marcus, it may not be able to take Dana’s case. A lawyer owes loyalty to clients and must keep their secrets.' },
       {
         say: 'Second, safety. Every good intake asks, gently and privately, whether anyone in the home has been hurt or threatened.',
         board: {
@@ -1512,7 +1511,7 @@ export const LESSONS = [
           lines: [
             'Specific: “Fridays at 5:00 p.m. at Lincoln School”',
             'Not: “reasonable visitation as agreed”',
-            'A move of more than X miles: written notice, 60 days',
+            'A move over, say, 50 miles: written notice 60 days ahead',
             'Disputes: talk, then mediation, then court',
           ],
         },
@@ -1665,7 +1664,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Disinterested means the witnesses take nothing under the will. Firms usually use two staff members, which is why Rosalind and a clerk are here today.' },
+      { say: 'Disinterested means the witnesses take nothing under the will. Firms usually use staff: today you and a clerk witness, and Rosalind notarizes.' },
       {
         lab: {
           title: 'Ruth signs at the signing table',
@@ -2311,7 +2310,7 @@ export const LESSONS = [
               ask: 'What is the gap?',
               replies: ['No contingent beneficiary', 'The sister can’t be named', 'The value is missing'],
               right: 0,
-              why: 'If Lucía dies first, the plan’s default rules decide, often her estate. Naming a contingent, such as her father, closes the gap.',
+              why: 'If Lucía dies first, the plan’s default rules decide, often paying Maya’s own estate through probate. Naming a contingent, such as her father, closes the gap.',
             },
             {
               do: 'Check the life insurance row',

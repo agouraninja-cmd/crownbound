@@ -855,7 +855,7 @@ export const LESSONS = [
           lines: [
             'Harmless flow murmur: soft, often quieter on standing',
             'Worrying: louder on standing or when straining',
-            'HCM: a smaller, emptier heart narrows the outflow',
+            'HCM: less blood in the heart narrows the outflow',
             'Worrying: any diastolic murmur, or grade 3 or louder',
             'A worrying murmur means evaluation before clearance',
           ],
@@ -2214,7 +2214,7 @@ export const LESSONS = [
           title: 'Who decides, and who is told',
           lines: [
             'Medical decisions: the team physician and trainer',
-            'NCAA Division I gives them final, independent authority',
+            'NCAA Division I rules give them independent authority',
             'The coach is told the status: out, limited or full',
             'Details only with the athlete\'s written permission',
             'Document the conversation in the athlete\'s record',
@@ -2291,7 +2291,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why this project? Because the plan you built in Lesson 10 is the one thing every venue needs and many do not have. You will make one that is real.' },
+      { say: 'Why this project? Because the plan you reviewed in Lesson 10 is the one thing every venue needs and many do not have. You will make one that is real.' },
       {
         say: 'Choose your place well. It should be one you use every week, that you can walk freely, and with someone in charge you can talk to.',
         board: {
@@ -2846,7 +2846,7 @@ export const LESSONS = [
             'Open with thanks and what you are attaching: the emergency plan and heat card.',
             'Then one time you measured (85 seconds to the AED and back), one gap, and the offer of a drill.',
           ],
-          solution: 'Thank you for letting me work on this. Attached are a draft emergency plan and a heat card for the gym, with a map and the caller\'s script. The walk from the turf to the AED and back took 85 seconds on average, a little over the 80 seconds I aimed for. I also found that the plan named a side door without saying which one, and I have marked the north door on the map. I would be glad to help run a short drill with the staff if that would be useful.',
+          solution: 'Thank you for letting me work on this. Attached are a draft emergency plan and a heat card for the gym, with a map and the caller\'s script. The walk from the turf to the AED and back took 85 seconds on average, a little over the 80 seconds I aimed for. In a test run I found that my first draft named a side door without saying which one, so I have marked the north door on the map. I would be glad to help run a short drill with the staff if that would be useful.',
           review: 'Polite, short, specific: what it is, a real number, a real gap, and an offer, with the decision left to the manager.',
           after: 'That is a professional handover. Whatever they decide, you did real work.',
         },
@@ -2870,7 +2870,7 @@ export const LESSONS = [
         board: {
           title: 'Telling it in an interview: STAR',
           lines: [
-            'Situation: my gym had no written emergency plan',
+            'Situation: my gym had no tested, written plan',
             'Task: draft one, with a heat card, for the manager',
             'Action: walked and timed it, ran a tabletop drill',
             'Result: two gaps fixed; plan posted by the desk',

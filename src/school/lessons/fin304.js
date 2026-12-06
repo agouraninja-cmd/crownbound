@@ -847,14 +847,14 @@ export const LESSONS = [
         solve: {
           title: 'What is left to assign?',
           prompt: 'Take-home pay $2,750. Rent $980, food $380, utilities $140, bus pass $90, phone $45, minimum loan payment $160, a $50 slice for yearly bills, wants $400, savings $300. How much is still unassigned?',
-          answer: 165,
+          answer: 205,
           unit: 'dollars',
           hints: [
             'Add every line, then subtract the total from take-home pay.',
-            '980 + 380 + 140 + 90 + 45 + 160 + 50 + 400 + 300 = 2,585.',
+            '980 + 380 + 140 + 90 + 45 + 160 + 50 + 400 + 300 = 2,545.',
           ],
-          solution: 'Assigned: 980 + 380 + 140 + 90 + 45 + 160 + 50 + 400 + 300 = $2,585. Unassigned: 2,750 − 2,585 = $165. Give it a job before the month starts.',
-          after: 'One hundred sixty-five dollars found. That is a month of a debt paid faster, or a start on the cushion.',
+          solution: 'Assigned: 980 + 380 + 140 + 90 + 45 + 160 + 50 + 400 + 300 = $2,545. Unassigned: 2,750 − 2,545 = $205. Give it a job before the month starts.',
+          after: 'Two hundred five dollars found. That is a month of a debt paid faster, or a start on the cushion.',
         },
       },
       {
@@ -1043,7 +1043,7 @@ export const LESSONS = [
           at: 1,
           intro: 'Walk with me to the price board. Odalys has chalked up Sam’s three debts. We will pay them down a month at a time.',
           steps: [
-            { do: 'Pay all minimums and $200 extra to Card A', see: 'Odalys wipes and rewrites. Card A drops from $3,000 to $2,750 after $60 of interest. The other two shrink by their minimums less interest.' },
+            { do: 'Pay all minimums and $200 extra to Card A', see: 'Odalys wipes and rewrites. Card A drops from $3,000 to $2,770: $290 paid, $60 of it interest. The other two shrink by their minimums less interest.' },
             {
               do: 'Jump ahead: Card A is paid off',
               ask: 'Card A is gone. Its $90 minimum and the $200 extra are free. Where should that $290 go now?',
@@ -1295,7 +1295,7 @@ export const LESSONS = [
     recap: [
       'Rule of 72: years to double ≈ 72 ÷ the yearly return in percent.',
       'A lump sum grows as PV × (1 + r)^n; a monthly habit is summed by a spreadsheet’s FV function.',
-      'Starting ten years earlier can nearly double the result; a 1% fee can cost a quarter of it.',
+      'Starting ten years earlier can more than double the result; a 1% fee can cost a quarter of it.',
       'Take the full match, roll over old 401(k)s, and check your sheet against a second calculator.',
     ],
     words: [
@@ -1879,29 +1879,29 @@ export const LESSONS = [
       },
       { say: 'She itemizes only if her deductions, like mortgage interest and charity, beat the standard deduction. For most renters they do not.' },
       {
-        say: 'The software runs the brackets. Say her tax comes to $3,450. Then compare with what her employer already withheld.',
+        say: 'The software runs the brackets. Through the 2026 brackets her tax comes to $3,460. Then compare with what her employer already withheld.',
         board: {
           title: 'Refund or balance due',
           lines: [
-            'Tax after credits: $3,450',
+            'Tax after credits: $3,460',
             'Withheld on her W-2: $3,900',
             'Withheld more than owed → refund',
             'Withheld less than owed → balance due',
-            'Due by mid-April, or file an extension',
+            'Due mid-April; an extension delays filing, not paying',
           ],
         },
       },
       {
         solve: {
           title: 'Her refund',
-          prompt: 'Priya’s tax after credits is $3,450 and $3,900 was withheld from her pay. Does she get a refund or owe? Type the amount she gets back as a positive number.',
-          answer: 450,
+          prompt: 'Priya’s tax after credits is $3,460 and $3,900 was withheld from her pay. Does she get a refund or owe? Type the amount she gets back as a positive number.',
+          answer: 440,
           unit: 'dollars',
           hints: [
             'Compare withheld with owed.',
-            '3,900 − 3,450.',
+            '3,900 − 3,460.',
           ],
-          solution: 'Withheld $3,900 − tax $3,450 = $450 more than she owed, so she gets a $450 refund.',
+          solution: 'Withheld $3,900 − tax $3,460 = $440 more than she owed, so she gets a $440 refund.',
           after: 'A small refund: her withholding is close to right. That is the target from lesson eight.',
         },
       },
@@ -1971,7 +1971,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today you are a planner. Ruth, 58, and Sam, 60, want to know one thing: can we retire at 65? Here is how that question is worked.',
+        say: 'Today you are a planner. Ruth and Glen, both 58, want to know one thing: can we retire at 65? Here is how that question is worked.',
         board: {
           title: 'The Retirement Check-In',
           lines: [
@@ -1999,7 +1999,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How big a pot?',
-          prompt: 'Ruth and Sam need $28,000 a year from savings. Using the 4% rule as a rough guide, how much should they have saved?',
+          prompt: 'Ruth and Glen need $28,000 a year from savings. Using the 4% rule as a rough guide, how much should they have saved?',
           answer: 700000,
           unit: 'dollars',
           hints: [
@@ -2027,7 +2027,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Claiming at 62',
-          prompt: 'Sam’s benefit at his full retirement age of 67 is $2,000 a month. If he claims at 62 he gets about 70% of it, for life. How much a month?',
+          prompt: 'Glen’s benefit at his full retirement age of 67 is $2,000 a month. If he claims at 62 he gets about 70% of it, for life. How much a month?',
           answer: 1400,
           unit: 'dollars',
           hints: [
@@ -2040,10 +2040,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Sam is healthy, his family lives long, and they can live on savings for a few years. Which claiming age tends to help them most?',
+          ask: 'Glen is healthy, his family lives long, and they can live on savings for a few years. Which claiming age tends to help them most?',
           replies: ['62, the earliest', 'Later, up to 70', 'It never matters', 'Before 62'],
           right: 1,
-          why: 'Waiting raises the benefit for life, and for the surviving spouse if Sam’s is the larger. Long life makes the larger check worth more. Poor health can favor claiming sooner.',
+          why: 'Waiting raises the benefit for life, and for the surviving spouse if Glen’s is the larger. Long life makes the larger check worth more. Poor health can favor claiming sooner.',
         },
       },
       {
@@ -2071,7 +2071,7 @@ export const LESSONS = [
       { say: 'The standards: a planner who is a fiduciary puts the clients first. Watch too for signs of elder financial abuse, and know how to report it.' },
       { say: 'Ask where each number came from. Spending should come from their real budget, and Social Security from their own statements at ssa.gov.' },
       { say: 'Then the levers, easiest first: work a little longer, save a little more, spend a little less, or claim Social Security later.' },
-      { say: 'Seven more years of saving and growth may well close a $60,000 gap. Show them the math, not just a hope.' },
+      { say: 'Seven more years of saving may close the $60,000 gap. Plan for 65 to 67, before Social Security starts, too.' },
       {
         note: {
           prompt: 'Write the steps from yearly spending to the size of the savings pot, in your own words.',
@@ -2083,7 +2083,7 @@ export const LESSONS = [
         code: {
           title: 'The planning letter',
           kind: 'write',
-          prompt: 'Write Ruth and Sam a letter of five to eight sentences: their $28,000 gap, the $700,000 target against their $640,000, one lever, and one honest word on risk.',
+          prompt: 'Write Ruth and Glen a letter of five to eight sentences: their $28,000 gap, the $700,000 target against their $640,000, one lever, and one honest word on risk.',
           starter: 'You will be fine.',
           tests: [
             { name: 'About 70 to 170 words', words: [70, 170] },
@@ -2097,7 +2097,7 @@ export const LESSONS = [
             'Start with the answer: close, and fixable. Then the numbers, then the levers, then the risk.',
             'Levers include working or saving a little longer, spending a bit less, or claiming Social Security later. Say plainly that markets are uncertain.',
           ],
-          solution: 'Dear Ruth and Sam, you are close to retiring at 65, and the gap is fixable. You plan to spend $70,000 a year, and Social Security should cover about $42,000, leaving a gap of $28,000. Using the 4% rule as a rough guide, that needs about $700,000 saved, against the $640,000 you have today. Saving steadily for seven more years should close most of it. Delaying Social Security past 67 is another strong lever we can compare. Markets are uncertain, so this is an estimate, not a guarantee, and we will review it every year.',
+          solution: 'Dear Ruth and Glen, you are close to retiring at 65, and the gap is fixable. You plan to spend $70,000 a year, and Social Security should cover about $42,000, leaving a gap of $28,000. Using the 4% rule as a rough guide, that needs about $700,000 saved, against the $640,000 you have today. Saving steadily for seven more years should close most of it. Delaying Social Security past 67 is another strong lever we can compare. Markets are uncertain, so this is an estimate, not a guarantee, and we will review it every year.',
           review: 'Look for the answer first, correct numbers, at least one real lever, plain words, and honest language about uncertainty with no promises.',
           after: 'Clear, honest and calm. That is the letter people keep for years.',
         },
@@ -2156,7 +2156,7 @@ export const LESSONS = [
             'Cash flow and budget, zero-based (lesson 5)',
             'Debts and the payoff order (lesson 6)',
             'Goals with dates and monthly amounts',
-            'Retirement and protection checklist (7, 8, 12)',
+            'Retirement, and a protection checklist (7, 8, 12)',
           ],
         },
       },
@@ -2378,15 +2378,15 @@ export const LESSONS = [
         solve: {
           title: 'Your 401(k) at 67',
           prompt: 'You are 37 with $20,000 in a 401(k), adding $500 a month. In a sheet, =FV(6%/12, 360, -500, -20000) gives the balance at 67. To the nearest thousand dollars, what is it?',
-          answer: 622000,
+          answer: 623000,
           tolerance: 3000,
           unit: 'dollars',
           hints: [
             'The lump sum grows to 20,000 × 1.005^360 ≈ $120,450.',
             'The $500 a month grows to about 500 × ((1.005^360 − 1) ÷ 0.005) ≈ $502,258. Add the two.',
           ],
-          solution: '1.005^360 ≈ 6.0226. Lump sum: 20,000 × 6.0226 ≈ $120,452. Monthly: 500 × (6.0226 − 1) ÷ 0.005 ≈ $502,258. Total ≈ $622,710, about $622,000.',
-          after: 'About six hundred twenty thousand, at a cautious 6%. Your own sheet will show your own number.',
+          solution: '1.005^360 ≈ 6.0226. Lump sum: 20,000 × 6.0226 ≈ $120,452. Monthly: 500 × (6.0226 − 1) ÷ 0.005 ≈ $502,258. Total ≈ $622,710, about $623,000.',
+          after: 'About six hundred twenty-three thousand, at a cautious 6%. Your own sheet will show your own number.',
         },
       },
       { say: 'Tab six: protection. A checklist, not math: health plan, renters or home, auto, disability, life if anyone depends on you, beneficiaries, a will.' },

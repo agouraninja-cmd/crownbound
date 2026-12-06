@@ -1056,7 +1056,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Under a quarter of the time is telling. Nearly half is practice with feedback. That ratio is the thing beginners get backward.' },
+      { say: 'Only ten minutes are pure telling, under a quarter. Nearly half is practice with feedback. Beginners get that ratio backward.' },
       { say: 'Next, spacing. Hermann Ebbinghaus showed in the 1880s that memory fades fast after one session. Short reviews, spread out, slow the fading.' },
       {
         check: {
@@ -1406,7 +1406,7 @@ export const LESSONS = [
             '80,000 × 1.0765 = 86,120.',
           ],
           solution: 'Raise = 0.04 × 2,000,000 = $80,000. Payroll tax on it = 0.0765 × 80,000 = $6,120. Total = $86,120 in the first year.',
-          after: 'Right. Overtime and a pay-linked match would push it higher still. Ask payroll for the real figures before you bargain.',
+          after: 'Right. Overtime and a pay match push it higher; pay above the Social Security wage base skips the 6.2%. Ask payroll for real figures.',
         },
       },
       { say: 'Mistakes I see in costing: only year one, forgetting that raises compound, and leaving out roll-up. Cost every year of the contract.' },
@@ -2116,9 +2116,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Then read for the pattern. Favorable means agree or strongly agree. Look for the lowest items and the teams that differ most.',
+        say: 'Then read for the pattern. Favorable means agree or strongly agree. Find the lowest items and the teams that differ most.',
         board: {
-          title: 'The clinic’s lowest items',
+          title: 'Three of the clinic’s items',
           lines: [
             '“I know what is expected of me”: 84% favorable',
             '“My schedule is posted in good time”: 51%',
@@ -2171,7 +2171,7 @@ export const LESSONS = [
       },
       { say: 'Now the feud. Two night-shift charge nurses clash over who covers the busy hours. Their staff are taking sides. The director asks you to mediate.' },
       {
-        say: 'First decide whether mediation fits at all. It is for disagreements between people with equal standing, not for claims of wrongdoing.',
+        say: 'First decide whether mediation fits at all. It is for disagreements over work and how people work together, not for claims of wrongdoing.',
         board: {
           title: 'Mediate, or investigate?',
           lines: [

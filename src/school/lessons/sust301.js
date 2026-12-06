@@ -1293,18 +1293,18 @@ export const LESSONS = [
           steps: [
             {
               do: 'Turn over the enteric methane card',
-              see: 'Cows belching: about 1,700 tons CO2e a year. It is the biggest card on the table.',
+              see: 'Cows belching, counting the young stock: about 1,000 tons CO2e a year. It is the biggest card on the table.',
             },
             {
               do: 'Turn over the manure, fertilizer and fuel cards',
-              see: 'Manure storage: about 900 tons CO2e. Fertilizer N2O: about 150. Diesel and electricity together: about 120.',
+              see: 'Manure storage: about 800 tons CO2e. Fertilizer N2O: about 150. Diesel and electricity together: about 120.',
             },
             {
               do: 'Rank the cards',
               ask: 'Which two sources together make up most of this dairy’s total?',
               replies: ['Fuel and electricity', 'Enteric methane and manure', 'Fertilizer and fuel'],
               right: 1,
-              why: 'About 2,600 of roughly 2,870 tons, or nine-tenths, is cows and manure. That matches what U.S. dairy inventories usually show.',
+              why: 'About 1,800 of roughly 2,070 tons, close to nine-tenths, is cows and manure. That matches what U.S. dairy farm inventories usually show.',
             },
             {
               do: 'Pick the first project',
@@ -1458,7 +1458,7 @@ export const LESSONS = [
           why: 'EQIP applications are scored and ranked, and each year’s money runs out. Promise help applying, never the payment itself.',
         },
       },
-      { say: 'Last, the follow-up. A short email the same week turns a nice visit into a plan. Write it so she could forward it to her husband or her banker.' },
+      { say: 'Last, the follow-up. A short email the same week turns a nice visit into a plan. Write it so she could forward it to her family or her banker.' },
       {
         code: {
           title: 'The follow-up email',
@@ -1801,7 +1801,7 @@ export const LESSONS = [
           example: 'Leakage: the cut here is undone by more emissions somewhere else.',
         },
       },
-      { say: 'Next time, the office again: too many good projects, too little money, and a board that wants a ranked list by Friday.' },
+      { say: 'Next time, the office again: three good projects, one budget, and a board that wants a ranked list by Friday.' },
     ],
     recap: [
       'A carbon credit is one metric ton of CO2e reduced or removed; buyers want it additional, lasting, without leakage and verified.',
@@ -1836,7 +1836,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last case of the unit. The district manager has $20,000 of state cost-share and three applications asking for more than that. She wants a ranked list.',
+        say: 'Last case of the unit. The district manager has $20,000 of state cost-share and three applications. The board wants them ranked first.',
         board: {
           title: 'SUST 301 · Lesson 12: Ranking and reporting',
           lines: [
@@ -2169,7 +2169,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'If it does not rain this week, a garden hose run onto the roof’s outflow area from the ground shows the same paths. Keep it gentle and brief.' },
+      { say: 'If it does not rain this week, run a garden hose gently into the foot of the downspout. It shows the same paths. Keep it brief.' },
       { say: 'Next, how fast does your soil drink? A rain garden only works if water soaks in within a day or two.' },
       {
         lab: {
@@ -2526,7 +2526,7 @@ export const LESSONS = [
             'Line one: a verb, what you built, how, and the result, such as “Designed a rain garden … keeps about 7,000 gallons a year on site.”',
             'Then a blank line, and the story: the situation, your steps, the number, and the change you made after feedback.',
           ],
-          solution: 'Designed a 67 sq ft rain garden for a home roof using soil infiltration tests and runoff math; keeps about 7,000 gallons a year on site.\n\nRain from our back roof was running across the yard into the street. I mapped the water, measured the roof and ran an infiltration test, then sized a rain garden to hold a 1-inch storm. After an extension volunteer reviewed it, I moved the overflow away from the neighbor’s house and made it shallower so it drains in about 8 hours. It now keeps about 7,000 gallons a year on our lot.',
+          solution: 'Designed a 67 sq ft rain garden for a home roof using soil infiltration tests and runoff math; keeps about 7,000 gallons a year on site.\n\nRain from our back roof was running across the yard into the street. I mapped the water, measured the roof and ran an infiltration test, then sized a rain garden to hold a 1-inch storm. After an extension volunteer reviewed it, I moved the overflow away from the neighbor’s house. It drains in about 8 hours and keeps about 7,000 gallons a year on our lot.',
           review: 'The professor looks for a strong verb, a real result in numbers, a clear method, and an honest change made after checking.',
           after: 'That is a line and a story an employer remembers. It shows you can plan, measure, take feedback and finish.',
         },

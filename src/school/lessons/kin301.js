@@ -1229,7 +1229,7 @@ export const LESSONS = [
           title: 'Skinfolds done consistently',
           lines: [
             'Right side of the body, the same sites each time',
-            'Mark the site; pinch 1 cm above it; read in 1–2 s',
+            'Mark the site; calipers 1 cm from the fingers; read in 1–2 s',
             'Two readings a site; a third if they differ > 1–2 mm',
             'Same tester and same calipers at the retest',
           ],
@@ -1580,7 +1580,7 @@ export const LESSONS = [
       { term: 'waiver', means: 'a legal form in which a client accepts the normal risks of using a facility' },
       { term: 'health history form', means: 'a detailed form about a client\'s illnesses, medicines, surgeries and injuries' },
       { term: 'HIPAA', means: 'the U.S. law that protects health information held by health providers and insurers' },
-      { term: 'registered dietitian', means: 'a licensed nutrition professional who can plan diets for medical conditions' },
+      { term: 'registered dietitian', means: 'a credentialed nutrition expert, licensed in many states, who can plan diets for medical conditions' },
       { term: 'stent', means: 'a small mesh tube placed in an artery to hold it open' },
     ],
     homework: {
@@ -2469,7 +2469,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The usual changes, in order of how often they help: the time of day, the length of a session, the intensity, and last, the type of exercise.' },
+      { say: 'The usual changes, smallest first: the time of day, the length of a session, the intensity, and last, the type of exercise.' },
       {
         check: {
           ask: 'Your adherence is 50% because evening sessions keep slipping. Which single change fits best?',
@@ -2637,7 +2637,7 @@ export const LESSONS = [
           lines: [
             'CPR/AED: required by every certification; renew it',
             'ACSM-CPT or NSCA-CPT: personal training',
-            'ACSM-EP: needs a bachelor\'s in exercise science',
+            'ACSM-EP: a bachelor\'s in exercise science or related field',
             'NSCA-CSCS: strength coaching; a bachelor\'s degree',
             'ACSM-CEP: clinical work; a degree and clinical hours',
           ],
@@ -2653,7 +2653,7 @@ export const LESSONS = [
           why: 'ACSM and NSCA certifications all require current CPR and AED training. It is quick to get, and it may save a life on any gym floor.',
         },
       },
-      { say: 'In this school, KIN 302 takes you next into exercise for heart disease, diabetes and older adults. It builds straight on what you did here.' },
+      { say: 'In this school, KIN 302 takes you next into physical activity in health and disease. It builds straight on what you did here.' },
       {
         explain: {
           ask: 'In your own words: what is the most important thing your project taught you about testing and prescribing exercise?',
