@@ -835,7 +835,7 @@ export const LESSONS = [
           why: 'Forty seconds is too long to guess. Leave it out and say so beside the total, so nobody compares a short total with a full one by mistake.',
         },
       },
-      { say: 'Last, check your own work by a second route. Total distance should roughly equal average speed × minutes. If the two disagree, look again.' },
+      { say: 'Last, check your own work by a second route. Total distance should roughly equal average speed × time in seconds. If they disagree, look again.' },
       { say: 'Write that check beside the total in your sheet. A reader trusts a number more when they can see how you tested it.' },
       { say: 'Come to the stats board. Hana has a printout of one player\'s high-speed run with two things wrong in it. Find them before you total it.' },
       {
@@ -927,7 +927,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Clean a real stretch of public tracking data and log every change',
-      how: '1. Open the free sample tracking data from Metrica Sports (the link) and read its README for the units and frame rate. 2. Copy one player\'s positions for about 20 seconds of play into a spreadsheet. 3. Convert positions to meters as the README explains, then compute distance and speed between frames. 4. Mark any spike or gap and fix it by your rules. 5. Write a cleaning log of three to five lines and the cleaned total distance. Save the sheet. About 40 minutes.',
+      how: '1. Open the free sample tracking data from Metrica Sports (the link) and read its README for the units and frame rate. 2. Copy one player\'s positions for about 20 seconds of play into a spreadsheet. 3. Positions are fractions of the pitch: multiply x and y by a pitch size such as 105 × 68 m (check the README), then compute distance and speed between frames. 4. Mark any spike or gap and fix it by your rules. 5. Write a cleaning log of three to five lines and the cleaned total distance. Save the sheet. About 40 minutes.',
       link: 'https://github.com/metrica-sports/sample-data',
     },
   },
@@ -1534,7 +1534,7 @@ export const LESSONS = [
         board: {
           title: 'Traffic lights (one club\'s rules)',
           lines: [
-            'Green: within 10% of plan, readiness normal',
+            'Green: within 10% of plan (or short by design), readiness normal',
             'Amber: one sign off (load, resting HR, sleep)',
             'Red: two or more signs point the same way',
             'Red means: the trainer checks in today',
@@ -1918,7 +1918,7 @@ export const LESSONS = [
             { name: 'Between 50 and 110 words', words: [50, 110] },
             { name: 'Leads with a recommendation (recommend, lean, take, prefer)', uses: '\\b(recommend|lean|take|prefer)\\b', flags: 'i' },
             { name: 'Gives at least two numbers', count: '\\d', min: 2 },
-            { name: 'Names a risk (risk, sample, snaps, level, concern)', uses: '\\b(risk|sample|level|concern)\\b', flags: 'i' },
+            { name: 'Names a risk (risk, sample, snaps, level, concern)', uses: '\\b(risk|sample|snaps|level|concern)\\b', flags: 'i' },
             { name: 'Says what would change your mind', uses: 'change my mind|would flip|would switch|unless', flags: 'i' },
           ],
           hints: [
@@ -1992,6 +1992,7 @@ export const LESSONS = [
             'FGA field goal tries, OREB offensive rebounds',
             'TOV turnovers, FTA free throw tries',
             '0.44: about how many FTA end a possession',
+            'NBA sites use 0.44; college sites often 0.475',
           ],
         },
       },
@@ -2330,8 +2331,8 @@ export const LESSONS = [
           title: 'The Weeks tab',
           lines: [
             'B total:   =SUMIF(Log!F:F, A2, Log!E:E)',
-            'C chronic: =AVERAGE(B2:B5)  (the 4 weeks before)',
-            'D ratio:   =B6/C6',
+            'C6 chronic: =AVERAGE(B2:B5)  (weeks 1–4)',
+            'D6 ratio:   =B6/C6  (week 5)',
             'Ratio starts in week 5; weeks 1–4 have none',
           ],
         },
@@ -2421,7 +2422,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build the tracker: log, weeks, measures and one chart',
-      how: '1. Put six weeks of your sessions into the Log tab: date, activity, minutes, effort, load, week. Rest days are 0; missing days blank and marked. 2. On the Weeks tab, total each week, then compute the uncoupled ratio from week 5, and monotony and strain. 3. Make one chart: weekly load as columns, the ratio as a line. 4. Write the methods and sources on the Notes tab. Save the sheet with today\'s date in its name. About 45 minutes.',
+      how: '1. Put every session you have so far, up to six weeks, into the Log tab (keep adding rows until you reach six): date, activity, minutes, effort, load, week. Rest days are 0; missing days blank and marked. 2. On the Weeks tab, total each week, then compute the uncoupled ratio from week 5, and monotony and strain. 3. Make one chart: weekly load as columns, the ratio as a line. 4. Write the methods and sources on the Notes tab. Save the sheet with today\'s date in its name. About 45 minutes.',
     },
   },
 
@@ -2520,7 +2521,7 @@ export const LESSONS = [
             '4,330 − 2,700 + 270.',
           ],
           solution: 'Wrong load 6 × 450 = 2,700; right load 6 × 45 = 270. 4,330 − 2,700 + 270 = 1,900. One typo had more than doubled the week.',
-          after: 'And the ratio for that week, and for the four weeks after it, changes too. One typo travels.',
+          after: 'And every ratio whose four-week average holds that week changes too. One typo travels.',
         },
       },
       { say: 'Now the change log entry for a fix like that one. Short, dated and exact.' },
@@ -2652,21 +2653,21 @@ export const LESSONS = [
         },
       },
       { say: 'Now, what next. Spreadsheets take you far. The next tools most teams use are Python with pandas, or R, and SQL to pull data from a database.' },
-      { say: 'There is free real tracking data to learn on: Metrica Sports\' sample games, StatsBomb\'s open event data, and the NFL\'s Big Data Bowl on Kaggle.' },
+      { say: 'Free real data to learn on: Metrica Sports\' sample tracking games, StatsBomb\'s open event data, and the NFL\'s Big Data Bowl tracking data on Kaggle.' },
       { say: 'A good first code project: redo lesson 5 in Python, computing speed and high-speed distance from one of those tracking files.' },
       { say: 'And keep reading sports science with care. Load research is lively and still argued over. Read the methods, not just the headline.' },
-      { say: 'Let us finish with two short pieces of work: how long your talk can be, and your résumé line.' },
+      { say: 'Let us finish with two short pieces of work: how many words your talk can hold, and your résumé line.' },
       {
         solve: {
-          title: 'How long is a minute?',
-          prompt: 'An interviewer says, "Tell me about a project in about a minute." People speak at about 150 words a minute. About how many words should your answer be?',
-          answer: 150,
+          title: 'How long is thirty seconds?',
+          prompt: 'Your project talk must fit in thirty seconds. People speak at about 150 words a minute. About how many words can the talk hold?',
+          answer: 75,
           unit: 'words',
           hints: [
-            'One minute at 150 words a minute.',
-            '150 × 1.',
+            'Thirty seconds is half a minute.',
+            '150 × 0.5.',
           ],
-          solution: '150 words a minute × 1 minute = 150 words. Aim a little under, about 130, to leave room to breathe.',
+          solution: '150 words a minute × 0.5 minute = 75 words. Aim a little under, about 65, to leave room to breathe. Write it out and count.',
         },
       },
       {
@@ -2700,7 +2701,7 @@ export const LESSONS = [
           model: 'I would learn Python with pandas, because most club analysts use it to clean and total tracking files far bigger than a spreadsheet can hold. I would practice on Metrica Sports\' free sample games, redoing my speed and distance work from this class in code.',
         },
       },
-      { pause: 'Any last questions? You came in reading numbers and you leave able to explain them to a coach. Go and tell the game true.' },
+      { pause: 'Any last questions? You came in reading numbers and you leave able to explain them to a coach. Now go and tell the truth about the game.' },
     ],
     recap: [
       'The one-page report: question, data, method, result with one chart, and plain limits.',

@@ -912,7 +912,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Design three CMOS gates and prove each row by row',
-      how: '1) On paper, draw at transistor level: an OAI21, Y = NOT(A·B·C + D), and a 2-input XNOR. 2) For each, write the full truth table and, on every row, mark which network conducts. 3) Count the transistors of each. 4) Build one of them in the free Falstad circuit simulator with its MOSFETs and switches, and check two rows. Keep a photo of the page and a screenshot.',
+      how: '1) On paper, draw at transistor level three gates you have not built in class: an OAI22, Y = NOT((A + B) · (C + D)); an AOI211, Y = NOT(A·B + C + D); and a 2-input XNOR. 2) For each, write the full truth table and, on every row, mark which network conducts. 3) Count the transistors of each. 4) Build one of them in the free Falstad circuit simulator with its MOSFETs and switches, and check two rows. Keep a photo of the page and a screenshot.',
       link: 'https://falstad.com/circuit/',
     },
   },
@@ -1080,8 +1080,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Sketch stick diagrams for two gates and estimate their area',
-      how: '1) On graph paper, find a common Euler path and draw the stick diagram of OAI21 and of AOI22. 2) Mark every contact and every shared node. 3) Count the poly pitches each needs and estimate its area with 9 tracks of 6 λ and an 8 λ poly pitch. 4) Optional: open the free KLayout viewer and load any example cell from the SkyWater SKY130 open PDK on GitHub to see a real one. Keep a photo of your sheet.',
-      link: 'https://www.klayout.de',
+      how: '1) On graph paper, find a common Euler path and draw the stick diagram of OAI21 and of AOI22. 2) Mark every contact and every shared node. 3) Count the poly pitches each needs and estimate its area with 9 tracks of 6 λ and an 8 λ poly pitch. 4) Redo both areas for a 7.5-track library with the same metal pitch, and write one line on what the shorter cells save. Keep a photo of your sheet.',
     },
   },
 
@@ -1173,7 +1172,7 @@ export const LESSONS = [
             'f = 60^(1/3) ≈ 3.91. D = 3 × 3.91 + (2 + 2 + 1).',
           ],
           solution: 'G = 20/9, H = 27, B = 1, so F = 60. f = 60^(1/3) ≈ 3.915. P = 2 + 2 + 1 = 5. D = 3 × 3.915 + 5 ≈ 11.74 + 5 = 16.7 τ.',
-          after: 'Right. If τ is about 4 ps in a modern process, that path takes under 70 ps.',
+          after: 'Right. If τ is about 3 ps, as in a recent process, that path takes about 50 ps.',
         },
       },
       {
@@ -1346,18 +1345,18 @@ export const LESSONS = [
         solve: {
           title: 'Does the block fit its budget?',
           prompt: 'A block switches C = 1.5 nF with α = 0.15 at V = 0.75 V and f = 1.2 GHz. It leaks 40 mA at 0.75 V. What is its total power in watts?',
-          answer: 0.1814,
+          answer: 0.1819,
           tolerance: 0.002,
           unit: 'watts',
           hints: [
             'Dynamic: 0.15 × 1.5×10⁻⁹ × 0.75² × 1.2×10⁹. C × f = 1.8.',
             'Dynamic = 0.15 × 1.8 × 0.5625 = 0.1519 W. Leakage = 0.75 × 0.040 = 0.030 W. Add.',
           ],
-          solution: 'C·f = 1.5×10⁻⁹ × 1.2×10⁹ = 1.8. V² = 0.5625. Dynamic = 0.15 × 1.8 × 0.5625 = 0.1519 W. Leakage = 0.75 × 0.040 = 0.030 W. Total ≈ 0.181 W.',
-          after: 'About 181 mW. Against a 200 mW budget that is 10 percent margin: tight, but it fits.',
+          solution: 'C·f = 1.5×10⁻⁹ × 1.2×10⁹ = 1.8. V² = 0.5625. Dynamic = 0.15 × 1.8 × 0.5625 = 0.1519 W. Leakage = 0.75 × 0.040 = 0.030 W. Total ≈ 0.182 W.',
+          after: 'About 182 mW. Against a 200 mW budget that is about 9 percent margin: tight, but it fits.',
         },
       },
-      { say: 'If it had not fit, the knobs are the ones you know: lower the voltage first, then the activity with clock gating, then the frequency.' },
+      { say: 'If it had not fit, use the knobs you know: lower the voltage if timing still closes, cut activity with clock gating, or lower the frequency.' },
       { say: 'Watch leakage. In idle mode the clock stops and dynamic power falls to nearly nothing, but leakage keeps flowing.' },
       { say: 'That is why phones switch whole idle blocks off with power gating, and wake them in microseconds when they are needed.' },
       {
@@ -1837,7 +1836,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your block is clean. Next lesson is the tapeout review itself, where you stand up and say so.' },
+      { say: 'Your block is clean. Send Aisha one line per checklist item: clean with its report date, or the waiver and its owner. Next, the tapeout review.' },
     ],
     recap: [
       'Signoff covers DRC, LVS, antenna, IR drop, electromigration and timing at every corner, all on the final layout.',

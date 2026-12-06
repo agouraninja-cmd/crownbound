@@ -796,7 +796,7 @@ export const LESSONS = [
             },
             {
               do: 'Look, feel and check the Ottawa rules',
-              see: 'The knee is swollen. The kneecap and the head of the fibula are not tender. She bends to 100 degrees and walked in on crutches but took four steps.',
+              see: 'The knee is swollen. The kneecap and the head of the fibula are not tender. She bends to 100 degrees and, though she came on crutches, takes four steps on her own.',
             },
             {
               do: 'Lachman test, healthy knee first',
@@ -866,8 +866,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a one-page knee exam card from history to tests',
-      how: '1. On paper or in a document, list the history questions: how it happened, a pop, how fast it swelled, giving way, locking. 2. Copy the five Ottawa knee rules. 3. List the tests for each ligament and the meniscus, with the knee angle. 4. Add one line: when to refer. Keep the card; you will use it again. Do not test anyone’s injured knee.',
-      link: 'https://www.ncbi.nlm.nih.gov/books/NBK538521/',
+      how: '1. On paper or in a document, list the history questions: how it happened, a pop, how fast it swelled, giving way, locking. 2. Copy the five Ottawa knee rules. 3. List the tests for each ligament and the meniscus, with the knee angle. 4. Add one line: when to refer. Keep the card; you will use it again. Do not test anyone’s injured knee; that is a licensed clinician’s job.',
     },
   },
 
@@ -1698,7 +1697,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a real email to a coach proposing an injury prevention warm-up',
-      how: '1. Watch the free FIFA 11+ videos or read its manual. 2. Write a short email to a coach you know, or a made-up one: the answer, the warm-up, how often, how you will track it, and an offer to meet. 3. Add a one-page emergency action plan checklist for their field. Send it if the coach wants it; otherwise keep it as a sample.',
+      how: '1. Watch the free FIFA 11+ videos or read its manual. 2. Write a short email to a coach you know, or a made-up one: the answer, the warm-up, how often, how you will track it, and an offer to meet. Write it as a student pointing to a free public program, not as anyone’s therapist, and suggest the team’s athletic trainer or a PT lead it. 3. Add a one-page emergency action plan checklist for their field. Send it if the coach wants it; otherwise keep it as a sample.',
       link: 'https://www.fifamedicalnetwork.com/lessons/prevention-fifa-11/',
     },
   },
@@ -2615,7 +2614,7 @@ export const LESSONS = [
       },
       { say: 'Then the handout. Rewrite your program for a client: plain words, a picture or simple drawing for each exercise, the dose, and when to stop.' },
       {
-        say: 'Good handouts follow a few rules. Test yours on someone who has never exercised.',
+        say: 'Good handouts follow a few rules. Have someone who has never exercised read yours.',
         board: {
           title: 'A good handout',
           lines: [

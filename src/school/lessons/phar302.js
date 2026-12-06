@@ -970,7 +970,7 @@ export const LESSONS = [
             'S = active drug ÷ salt form, by weight',
             'Aminophylline is about 80% theophylline: S ≈ 0.8',
             'Phenytoin sodium is about 92% phenytoin: S ≈ 0.92',
-            'Most labels state the dose as the salt; read which',
+            'A label may state the salt or the base drug: read which',
           ],
         },
       },
@@ -1011,7 +1011,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now make it real. Nobody can give 437.5 mg from a 250 mg vial without care, and nobody sells a 593 mg tablet. You round to a product.',
+        say: 'Now make it real. Nobody measures 437.5 mg to the half milligram, and nobody sells a 590 mg tablet. You round to a product.',
         board: {
           title: 'From a number to a regimen',
           lines: [
@@ -1022,7 +1022,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Rounding is fine, within reason. Many hospitals round to about 10% of the calculated dose. Then you recheck the level the rounded dose gives.' },
+      { say: 'Rounding is fine, within reason. Many hospitals allow it within about 10% of the calculated dose. Then you recheck the level the rounded dose gives.' },
       { say: 'One more real-world point. Theophylline is rarely used now, but the method is the same for any drug: target, clearance, F, S, round, recheck.' },
       {
         lab: {
@@ -1050,7 +1050,7 @@ export const LESSONS = [
               ask: 'The patient struggles to swallow tablets. What do you do?',
               replies: ['Ask whether a liquid form or a different strength suits them', 'Tell them to crush any tablet', 'Ignore it; the math is done'],
               right: 0,
-              why: 'A dose that cannot be taken does not work. Some tablets must not be crushed, such as extended-release forms, so ask the pharmacist’s reference before suggesting it.',
+              why: 'A dose that cannot be taken does not work. Some tablets must not be crushed, such as extended-release forms, so check a reference such as ISMP’s Do Not Crush list before suggesting it.',
             },
           ],
           record: 'In your own words: why recalculate the level after rounding the dose?',
@@ -1196,7 +1196,7 @@ export const LESSONS = [
         },
       },
       { say: 'Metformin’s U.S. label uses eGFR: do not start below 45, and stop below 30. Many older labels give their tables in CrCl. Read which one.' },
-      { say: 'Since 2024, FDA guidance lets new labels use either measure. So the habit stays the same: open the label and see which one its table uses.' },
+      { say: 'Current FDA guidance lets new labels use either measure. So the habit stays the same: open the label and see which one its table uses.' },
       {
         check: {
           ask: 'A man is 5 feet 2 inches tall and weighs 55 kg. Which weight would most policies use in Cockcroft–Gault?',
@@ -1361,7 +1361,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Write mcg, never µg: the µ can be misread as m. That is on the ISMP list of error-prone abbreviations, which U.S. pharmacies follow.' },
+      { say: 'Write mcg, never µg: the µ can be misread as m. That is on the ISMP list of error-prone abbreviations, which many U.S. hospitals and pharmacies use.' },
       {
         check: {
           ask: 'You calculate a pump rate of 945 mL/h for a drug that usually runs at 10 to 20 mL/h. What is the most likely slip?',
@@ -1727,14 +1727,14 @@ export const LESSONS = [
             },
             {
               do: 'Read patient three',
-              see: 'A woman on a renal drug at a reduced dose. Her creatinine fell from 2.1 to 1.0 over three days as a kidney injury healed. Her CrCl is now about 70.',
+              see: 'A woman on a kidney-cleared antibiotic at a reduced dose. Her creatinine fell from 2.1 to 1.0 over three days as a kidney injury healed. Her CrCl is now about 70.',
             },
             {
               do: 'Judge patient three',
               ask: 'What is the risk now?',
-              replies: ['Her dose may now be too low, so raise it to the normal dose', 'None; reduced doses are always safer', 'Her dose is now too high'],
+              replies: ['Her dose may now be too low; recommend raising it as the label allows', 'None; reduced doses are always safer', 'Her dose is now too high'],
               right: 0,
-              why: 'Renal review works both ways. As kidneys recover, a reduced dose can leave an infection undertreated. Increase the dose as the label allows.',
+              why: 'Renal review works both ways. As kidneys recover, a reduced dose can leave an infection undertreated. Recommend going back up as the label allows.',
             },
             {
               do: 'Read patient four',
@@ -2466,7 +2466,7 @@ export const LESSONS = [
         board: {
           title: 'Fences on the inputs',
           lines: [
-            'Weight: 1 to 300 kg; reject anything else',
+            'Weight: 30 to 300 kg; reject anything else',
             'SCr: 0.2 to 15 mg/dL; a value like 97 means µmol/L',
             'Age: 18 to 110 (Cockcroft–Gault is for adults)',
             'Message: =IF(B4="","Enter SCr", …your formula…)',
@@ -2500,7 +2500,7 @@ export const LESSONS = [
           ask: 'Your sheet and MDCalc disagree on a CrCl by about 15%. What is the most likely cause to check first?',
           replies: ['A different weight or the 0.85 factor used in one of them', 'MDCalc is broken', 'Your computer is slow', 'Spreadsheets cannot multiply'],
           right: 0,
-          why: 'Exactly 15% is the 0.85 factor for women, and other gaps often come from actual vs ideal weight. Match the inputs first, then compare the formulas.',
+          why: 'A 15% gap matches the 0.85 factor for women, and other gaps often come from actual vs ideal weight. Match the inputs first, then compare the formulas.',
         },
       },
       { say: 'Last, a second person. Hand your sheet to someone who has not seen it. Give no help. Watch where they hesitate, and write it down.' },

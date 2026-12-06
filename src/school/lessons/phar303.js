@@ -1643,9 +1643,9 @@ export const LESSONS = [
           title: 'The rate',
           lines: [
             'Total volume ≈ 50 + 7.5 = 57.5 mL',
-            'Many hospitals program the bag’s labeled volume',
-            'Rate = volume ÷ time',
-            '50 mL over 30 min = 100 mL per hour',
+            'Hospital policy says which volume to program',
+            'Rate = volume ÷ time in hours',
+            '57.5 mL over 0.5 h = 115 mL per hour',
           ],
         },
       },
@@ -2334,7 +2334,7 @@ export const LESSONS = [
         board: {
           title: 'The method',
           lines: [
-            'Pour about 100 mL of hot water over the sugar; stir',
+            'Pour about 90 mL of hot water over the sugar; stir',
             'Warm gently if needed until clear; do not boil hard',
             'Cool to room temperature',
             'Into the jug; rinse the pan in; water to 200 mL',
@@ -2365,7 +2365,7 @@ export const LESSONS = [
             },
             {
               do: 'Dissolve it in hot water',
-              see: 'She pours in about 100 mL of hot water and stirs. It turns cloudy, then slowly clear. A few grains sit at the bottom until she warms it gently.',
+              see: 'She pours in about 90 mL of hot water and stirs. It turns cloudy, then slowly clear. A few grains sit at the bottom until she warms it gently.',
             },
             {
               do: 'Check it before cooling',
@@ -2444,7 +2444,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make 200 mL of syrup and fill in its compounding record',
-      how: 'Follow your version 1 recipe. 1. Test the jug by weighing water to 200 mL; record it. 2. Weigh 170 g of sugar; record the actual grams and the bag’s best-by date or lot code. 3. Dissolve it in about 100 mL of hot water, stirring, until clear. Mind the heat. 4. Cool, pour into the jug, rinse in, add water to 200 mL, stir. 5. Weigh the empty jar, then the filled jar. Label it as kitchen syrup with the date. Take a photo. Keep it in the fridge.',
+      how: 'Follow your version 1 recipe. 1. Test the jug by weighing water to 200 mL; record it. 2. Weigh 170 g of sugar; record the actual grams and the bag’s best-by date or lot code. 3. Dissolve it in about 90 mL of hot water, stirring, until clear (more water and you may overshoot 200 mL). Mind the heat. 4. Cool, pour into the jug, rinse in, add water to 200 mL, stir. 5. Weigh the empty jar, then the filled jar. Label it as kitchen syrup with the date. Take a photo. Keep it in the fridge.',
     },
   },
 
@@ -2487,7 +2487,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Your syrup’s density',
-          prompt: 'Your full jar minus your empty jar is 262 g of syrup. The volume was 200 mL. What is its density in g/mL?',
+          prompt: 'Your full jar minus your empty jar is 262 g of syrup. Your jug test showed the 200 mL mark is true, so the volume was 200 mL. What is its density in g/mL?',
           answer: 1.31,
           tolerance: 0.005,
           unit: 'g/mL',
@@ -2498,7 +2498,8 @@ export const LESSONS = [
           solution: '262 g ÷ 200 mL = 1.31 g/mL. That is above the 1.30 floor for Syrup NF and right where a well-made batch sits. A pass.',
         },
       },
-      { say: 'Density is a rough check, not a lab assay. It cannot tell you exactly 85%. But a low number tells you clearly that something went wrong.' },
+      { say: 'Divide by the true volume from your jug test, not the printed mark. Density is rough: a batch 3% weak still reads about 1.30.' },
+      { say: 'So density cannot prove exactly 85%. But a clearly low number tells you that something went badly wrong.' },
       {
         check: {
           ask: 'A friend’s batch gives 1.25 g/mL. What is the most likely cause?',
@@ -2519,10 +2520,10 @@ export const LESSONS = [
             },
             {
               do: 'Weigh batch B',
-              ask: 'Batch B: 200 mL weighs 255 g, and its record says the jug held 206 mL at the mark. What happened?',
-              replies: ['The jug made it about 3% too dilute', 'Too much sugar went in', 'Nothing; 1.28 is fine'],
+              ask: 'Batch B: 200 mL weighs 255 g. Its record says the sugar went into a 20 g bowl on a scale that was not tared. What happened?',
+              replies: ['About 20 g too little sugar: the bowl was counted as sugar', 'Too much sugar went in', 'Nothing; 1.28 is fine'],
               right: 0,
-              why: '255 ÷ 200 is 1.28, below 1.30. The jug really held about 206 mL, so the sugar was spread through more water. The jug test explained it.',
+              why: '255 ÷ 200 is about 1.28, below the 1.30 floor. Untared, the 170 g reading included the 20 g bowl, so only about 150 g of sugar went in.',
             },
             {
               do: 'Look at batch C',
@@ -2609,7 +2610,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check your syrup, find one fix, and write version 2 of the recipe',
-      how: '1. Look at your syrup in good light and write what you see. 2. Work out its density from your jar weights (syrup grams ÷ 200 mL) and compare it with 1.30. 3. Check your label and record line by line. 4. Ask one person to read your recipe and say where they would get stuck. 5. Write version 2, dated, with each change and its reason. Keep both versions.',
+      how: '1. Look at your syrup in good light and write what you see. 2. Work out its density from your jar weights (syrup grams ÷ the true volume your jug test found) and compare it with 1.30. 3. Check your label and record line by line. 4. Ask one person to read your recipe and say where they would get stuck. 5. Write version 2, dated, with each change and its reason. Keep both versions.',
     },
   },
 
@@ -2654,7 +2655,7 @@ export const LESSONS = [
       { say: 'Keep the mistakes in. A batch with a 3% jug error that you found and fixed shows more skill than a story where nothing went wrong.' },
       {
         check: {
-          ask: 'Your density came out low on the first batch. Should it go in the portfolio?',
+          ask: 'Your jug test showed your first batch came out about 3% weak. Should that go in the portfolio?',
           replies: ['No, show only the good results', 'Yes, with how you found the cause and fixed it in version 2', 'Only if someone asks'],
           right: 1,
           why: 'Finding and fixing a problem is the skill employers want. Hiding it makes the work look less real, and honesty is the core of quality work.',
@@ -2667,7 +2668,7 @@ export const LESSONS = [
           lines: [
             'Wrote a master formulation record and batch record',
             'for a kitchen preparation, to the Syrup NF formula',
-            'Checked it by density; found and fixed a 3% jug error',
+            'Tested the jug and density; found and fixed a 3% error',
             'Strong: specific, true, with a number',
           ],
         },
@@ -2693,7 +2694,7 @@ export const LESSONS = [
             'One line for the résumé: what you wrote, what you checked, one number.',
             'Then two or three sentences: the formula, what went wrong, how version 2 fixed it.',
           ],
-          solution: 'Résumé line: Wrote a master formulation record and compounding record for a 200 mL kitchen batch made to the Syrup NF formula; checked it by density and fixed a 3% measuring error. Summary: I made simple syrup at 85% w/v and recorded every actual weight. A density of 1.28 g/mL showed it was weak; my jug test showed the jug held 206 mL at its mark. Version 2 makes it up to weight instead.',
+          solution: 'Résumé line: Wrote a master formulation record and compounding record for a 200 mL kitchen batch made to the Syrup NF formula; checked it by a jug test and density, and fixed a 3% measuring error. Summary: I made simple syrup at 85% w/v and recorded every actual weight. My jug test showed the jug held 206 mL at its 200 mL mark, so the batch was about 3% weak. Version 2 makes it up to weight instead.',
           review: 'A true, specific résumé line naming both records, a check and a number, and a short summary of the problem and its fix. No claim to have compounded medicine.',
           after: 'True, specific, and a number in it. That line will start a good conversation.',
         },
@@ -2711,7 +2712,7 @@ export const LESSONS = [
             {
               do: 'Show the two versions',
               ask: 'Ravi asks why version 2 exists. What is the best answer?',
-              replies: ['I lost version 1', 'The density check found a jug error, so version 2 makes up to weight', 'I just wanted it neater'],
+              replies: ['I lost version 1', 'The jug test found a 3% error, so version 2 makes up to weight', 'I just wanted it neater'],
               right: 1,
               why: 'A version exists for a reason found in the checks. Naming the finding and the fix shows you understand why recipes are controlled.',
             },

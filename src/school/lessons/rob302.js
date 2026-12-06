@@ -1065,7 +1065,7 @@ export const LESSONS = [
               ask: 'The model is about 3 N·m low. What is the most likely cause?',
               replies: ['The elbow motor was left out of the model', 'Gravity is stronger at the bench', 'The payload is too light to count', 'The arm is pointing up'],
               right: 0,
-              why: 'A 0.6 kg elbow motor 0.40 m out adds 0.6 × 9.81 × 0.40 = 2.4 N·m, giving 21.3 N·m. The last bit is friction and cables.',
+              why: 'A 0.6 kg elbow motor 0.40 m out adds 0.6 × 9.81 × 0.40 = 2.4 N·m, giving 21.2 N·m. The last bit is friction and cables.',
             },
             {
               do: 'Keep the upper arm level; let the forearm hang down',
@@ -1492,7 +1492,7 @@ export const LESSONS = [
       { say: 'IEC 60204-1 names three stop categories. Category 0 cuts power at once. Category 1 brakes under control, then cuts power.' },
       { say: 'Category 2 brakes under control and keeps power on, holding the arm still. The risk assessment decides which stop each case needs.' },
       {
-        say: 'Every stop takes distance. The arm keeps moving through the reaction time, then slows. Guards must sit beyond that distance.',
+        say: 'Every stop takes distance. The arm moves on through the reaction time, then slows. All of that space must be clear when it stops.',
         board: {
           title: 'Stopping distance',
           lines: [
@@ -1514,8 +1514,8 @@ export const LESSONS = [
             'During the reaction: 1.5 × 0.1 = 0.15 m.',
             'While braking: 1.5² ÷ (2 × 5) = 2.25 ÷ 10.',
           ],
-          solution: 'd = v t_r + v² / (2a) = 1.5 × 0.1 + 2.25 / 10 = 0.15 + 0.225 = 0.375 m. Guards and light curtains must sit farther away than this, plus the reach of a hand.',
-          after: 'Almost 40 cm of travel after the beam is broken. That is why guards sit back from the robot.',
+          solution: 'd = v t_r + v² / (2a) = 1.5 × 0.1 + 2.25 / 10 = 0.15 + 0.225 = 0.375 m. The tool can sweep that far after the beam breaks. Where the curtain itself goes is set by ISO 13855, from a hand’s approach speed and the whole stop time.',
+          after: 'Almost 40 cm of travel after the beam is broken. That is why the space around a robot is planned, not guessed.',
         },
       },
       {
@@ -1541,7 +1541,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the log of stop times',
-              see: 'The log shows each week’s stop time and distance. This week matches last month within a millisecond. A growing stop time means worn brakes.',
+              see: 'The log shows each week’s stop time and distance. This week matches last month within a few milliseconds. A growing stop time means worn brakes.',
             },
           ],
           record: 'Write what happened when the stop was pressed, and why a weekly log of stop times is useful.',
@@ -1562,14 +1562,14 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: list two hazards of the box arm and how you would reduce each, in the right order.',
-          example: 'Pinch at the shelf: design a gap a hand cannot be caught in. Being hit while loading: a light curtain that stops the arm, set back beyond the stopping distance.',
+          example: 'Pinch at the shelf: design a gap a hand cannot be caught in. Being hit while loading: a light curtain that stops the arm, placed by ISO 13855 so the arm stops before a hand gets near.',
         },
       },
     ],
     recap: [
       'ISO 10218-1 and -2 cover robots and robot cells; in the U.S. ANSI/A3 R15.06 adopts them.',
       'Reduce risk in order: design it out, guard it, then warn and train.',
-      'Stopping distance = v t_r + v² / (2a); guards sit beyond it.',
+      'Stopping distance = v t_r + v² / (2a); that space must be clear, and ISO 13855 sets guard distances.',
       'Gravity-loaded joints need holding brakes, tested and logged on a schedule.',
     ],
     words: [
@@ -1670,7 +1670,7 @@ export const LESSONS = [
             '√(k / J) = √(20,000 / 0.5) = √40,000 = 200 rad/s.',
             'Divide by 2π to get hertz.',
           ],
-          solution: '√(20,000 / 0.5) = 200 rad/s. f_n = 200 / (2π) = 31.8 Hz. The old tool was lighter, so the joint rang faster and the controller damped it. Now it rings within the controller’s reach.',
+          solution: '√(20,000 / 0.5) = 200 rad/s. f_n = 200 / (2π) = 31.8 Hz. The old, lighter tool rang higher, above what the hard stops stirred up. At 31.8 Hz the ringing sits low enough that every fast stop excites it.',
         },
       },
       { say: 'So a second change: the customer fitted a heavier tool. The fix may be a lighter tool, a stiffer gearbox, or retuning the controller for the new load.' },
@@ -1970,7 +1970,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Hobby servos are rated in kilogram-centimeters, a torque in old units. One kg·cm is 0.0981 N·m. Convert before you compare.',
+        say: 'Hobby servos are rated in kilogram-centimeters, a torque unit outside SI. One kg·cm is 0.0981 N·m. Convert before you compare.',
         board: {
           title: 'Reading a hobby servo',
           lines: [
@@ -2171,7 +2171,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write the five readings you would take at home and the torque each one gives.',
-          after: 'A ruler, a pencil and a kitchen scale just measured a torque to within a gram. Good testing is often that simple.',
+          after: 'A ruler, a pencil and a kitchen scale just measured a torque, with a scatter of a gram or two. Good testing is often that simple.',
         },
       },
       {
@@ -2356,7 +2356,7 @@ export const LESSONS = [
           why: 'A counterweight adds mass that must be accelerated. The motor holds less but works harder to start and stop, and the base must carry more weight.',
         },
       },
-      { say: 'Test the counterweight the same way: the scale reading should drop by its moment over L. If it does, your model of it is right too.' },
+      { say: 'Test the counterweight the same way: the reading, in kg, should drop by its moment ÷ (g × L). If it does, your model of it is right too.' },
       { pause: 'Questions on the errors or the counterweight? Tonight you fix one error and try a counterweight on your own lever.' },
       {
         note: {
@@ -2633,7 +2633,7 @@ export const EXAM = [
     ask: 'An arm moves at 2 m/s when a light curtain trips. Reaction takes 0.1 s, then it slows at 8 m/s². How far does it travel before it stops?',
     replies: ['0.45 m', '0.25 m', '0.20 m', '0.70 m'],
     right: 0,
-    why: 'd = v t_r + v² / (2a) = 2 × 0.1 + 4 / 16 = 0.20 + 0.25 = 0.45 m. Guards must sit beyond that distance.',
+    why: 'd = v t_r + v² / (2a) = 2 × 0.1 + 4 / 16 = 0.20 + 0.25 = 0.45 m. That space around the arm must be clear while it stops.',
   },
   {
     ask: 'A joint’s RMS current rises from 2 A to 3 A after the cycle time is cut. By how much does the heat in its windings rise?',
@@ -2643,9 +2643,9 @@ export const EXAM = [
   },
   {
     ask: 'A lead screw with an 8 mm lead and 50% efficiency is turned with 0.4 N·m. About what force does its nut push with?',
-    replies: ['157 N', '1.6 N', '314 N', '25 N'],
+    replies: ['157 N', '0.16 N', '314 N', '25 N'],
     right: 0,
-    why: 'F = 2π η T / L = 6.283 × 0.5 × 0.4 / 0.008 = 157 N. Leaving out the efficiency gives 314 N; forgetting to turn mm into m gives 0.157.',
+    why: 'F = 2π η T / L = 6.283 × 0.5 × 0.4 / 0.008 = 157 N. Leaving out the efficiency gives 314 N; forgetting to turn mm into m gives 0.16; leaving out 2π gives 25.',
   },
   {
     ask: 'In a lever test the predicted torque was 0.80 N·m and the measured average 0.84 N·m. What is the honest next step?',

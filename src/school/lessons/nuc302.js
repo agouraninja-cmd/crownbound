@@ -875,7 +875,7 @@ export const LESSONS = [
             'Do the four factors first: 1.65 × 0.714 × 0.87 × 1.03 = 1.056.',
             'Then multiply by the two non-leakage factors: 1.056 × 0.97 × 0.99.',
           ],
-          solution: 'k∞ = 1.65 × 0.714 × 0.87 × 1.03 = 1.0557. k_eff = 1.0557 × 0.97 × 0.99 = 1.014. About 1.4% supercritical, so rods or boron must take up some 1,400 pcm to hold it at 1.',
+          solution: 'k∞ = 1.65 × 0.714 × 0.87 × 1.03 = 1.0557. k_eff = 1.0557 × 0.97 × 0.99 = 1.014. About 1.4% supercritical: ρ = 0.014 ÷ 1.014, some 1,360 pcm, that rods or boron must hold down.',
           after: 'Now check it: is it near 1? Every factor below 1 except η and ε? Then it is believable.',
         },
       },
@@ -1145,7 +1145,7 @@ export const LESSONS = [
             'T = 0.0035 ÷ (0.08 × 0.003) = 0.0035 ÷ 0.00024.',
           ],
           solution: 'ρ = 0.003. T = (0.0065 − 0.003) ÷ (0.08 × 0.003) = 0.0035 ÷ 0.00024 = 14.6 s. Three times the reactivity gave a period nearly five times shorter, because β − ρ shrinks too.',
-          after: 'A 15-second period is fast. Many plants trip or stop a startup well before the period gets that short.',
+          after: 'A 15-second period is fast, and one group runs long for big steps: six groups give nearer 7 s. Startups stop well before that.',
         },
       },
       {
@@ -1181,25 +1181,25 @@ export const LESSONS = [
           steps: [
             {
               do: 'Withdraw a rod bank to add +100 pcm',
-              see: 'Power steps up about 18% in under a second, then climbs smoothly. After a minute the period meter settles near 69 seconds.',
+              see: 'Power steps up about 18% in under a second, then climbs smoothly. After a minute or two the period meter settles near 55 seconds.',
             },
             {
               do: 'Read the startup rate meter',
-              ask: 'The period is 69 s. What should the startup rate meter read, in decades per minute?',
-              replies: ['About 0.38', 'About 2.6', 'About 0.04'],
+              ask: 'The period meter reads 55 s. What should the startup rate meter read, in decades per minute?',
+              replies: ['About 0.47', 'About 2.1', 'About 0.05'],
               right: 0,
-              why: 'SUR = 26.06 ÷ T = 26.06 ÷ 69 = 0.38 decades per minute. The meter agrees with the hand estimate within its reading error.',
+              why: 'SUR = 26.06 ÷ T = 26.06 ÷ 55 = 0.47 decades per minute. The two meters always agree, because one is computed from the other.',
             },
             {
               do: 'Insert the bank back to the start',
-              see: 'Power dips quickly, then falls slowly. The period meter reads negative and drifts toward about −80 seconds, then the trace levels off as the rods hold it.',
+              see: 'Power dips quickly, then falls slowly. The period meter reads about −130 seconds. A falling period is never shorter than about −80 s.',
             },
             {
-              do: 'Predict a +300 pcm step before you try it',
-              ask: 'Your estimate for +300 pcm was 14.6 s. The simulator settles at 15 s. What do you conclude?',
-              replies: ['The estimate is good enough', 'The simulator is broken', 'Delayed neutrons were ignored'],
+              do: 'Compare the meter with your hand estimate',
+              ask: 'Your one-group estimate for +100 pcm was 69 s. The simulator, with six delayed groups, settles at 55 s. What do you conclude?',
+              replies: ['The estimate is rough but in the right range', 'The simulator is broken', 'Delayed neutrons do not matter'],
               right: 0,
-              why: 'Within a few percent is a good match for a one-group estimate. Real plants use six delayed groups and computer codes, but the hand number tells you what to expect.',
+              why: 'One group with λ = 0.08 averages six real groups, and it runs long, more so for bigger steps. It tells you what to expect; plants use six groups and codes for real numbers.',
             },
             {
               do: 'Scram the simulator',
@@ -1565,7 +1565,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'estimated critical position (ECP)', means: 'the predicted rod height or boron at which a core will reach criticality' },
-      { term: 'shutdown margin', means: 'how far below critical the core would be with all rods in except the single most worth one' },
+      { term: 'shutdown margin', means: 'how far below critical the core would be with all rods in except the single highest-worth rod' },
       { term: 'technical specifications', means: 'the legally binding limits and conditions in a plant’s operating license' },
       { term: 'hot zero power', means: 'a core at operating temperature but making almost no fission power' },
       { term: 'independent verification', means: 'a second qualified person checking a calculation or action separately' },
@@ -1739,7 +1739,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Name the low-power physics tests run after each refueling and why',
-      'Separate a moderator temperature coefficient from a measured one',
+      'Separate the moderator temperature coefficient from a measured isothermal one',
       'Judge a measured value against its prediction and acceptance criteria',
     ],
     steps: [
@@ -2295,7 +2295,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Use absolute names, not loose cell addresses, for the constants. If dt drifts down a row as you fill, every row after it is wrong.' },
+      { say: 'Refer to constants by name, or by an absolute address like $F$2. A plain F2 shifts as you fill down, and every row after it is wrong.' },
       { say: 'Note that both new values use the old row’s n and C. If you mix in the new row’s n by mistake, the model is no longer the one you planned.' },
       {
         solve: {
@@ -2329,13 +2329,13 @@ export const LESSONS = [
         check: {
           ask: 'Your B3 shows 0.45 instead of 1.1. What is the most likely slip?',
           replies: [
-            'ρ was typed as 0.01 or the sign of (ρ − β) is flipped',
+            'The λ × C term is missing, or C₀ was left at zero',
             'The chart is the wrong type',
             'Google Sheets cannot do this',
-            'C₀ should be zero',
+            'The time step is too small',
           ],
           right: 0,
-          why: 'A wrong ρ or a flipped sign changes the −55 term, which is the biggest number in the first step. Check the ρ cell (0.001, not 0.01) and the brackets around (ρ − β).',
+          why: 'Without the +65 from λC, the rate is −55 alone, so n = 1 − 0.01 × 55 = 0.45. Check that C2 holds 812.5 and that the n formula adds lam*C2.',
         },
       },
       { say: 'Now fill down. Select row 3, then drag or double-click the fill handle until time reaches 60. That is 6,000 rows, and the sheet handles it fine.' },
@@ -2475,7 +2475,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why does a big step blow up? The fast prompt part of the model changes on a scale of Λ ÷ (β − ρ), about two thousandths of a second.' },
+      { say: 'Why does a big step blow up? The fast prompt part of the model changes on a scale of Λ ÷ (β − ρ), about two hundredths of a second.' },
       { say: 'Euler stepping cannot leap over a change that fast. Past the limit, each step overshoots more than the last, and the numbers explode.' },
       {
         solve: {

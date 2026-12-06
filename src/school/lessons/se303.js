@@ -1182,8 +1182,8 @@ console.log(readFunnel(funnel, 20));
       {
         check: {
           ask: 'Which of these is a good vertical slice of “pay rent online”?',
-          replies: ['Design the whole payments database', 'A tenant sees the rent due this month on their page', 'Write every payment API route', 'Style all the payment screens'],
-          right: 1,
+          replies: ['A tenant sees the rent due this month on their page', 'Design the whole payments database', 'Write every payment API route', 'Style all the payment screens'],
+          right: 0,
           why: 'It touches screen, server and data, and a tenant can use it on its own. The others are layers: lots of work and nothing a user can try.',
         },
       },
@@ -1744,8 +1744,8 @@ console.log(search(units, { maxPrice: 1500 }).map((u) => u.id));
       {
         check: {
           ask: 'Your merge turned main red and three teammates are blocked. What first?',
-          replies: ['Spend the afternoon finding the root cause on main', 'Revert your merge so main is green, then fix it on a branch', 'Force-push an old version of main', 'Tell nobody and hope'],
-          right: 1,
+          replies: ['Spend the afternoon finding the root cause on main', 'Force-push an old version of main', 'Tell nobody and hope', 'Revert your merge so main is green, then fix it on a branch'],
+          right: 3,
           why: 'Reverting unblocks everyone in minutes and erases nothing. A force-push rewrites history others already pulled. The root cause still gets found, just not while the whole team waits.',
         },
       },
@@ -1819,7 +1819,7 @@ console.log(priceLabel({ price: 1500 }));
     ],
     homework: {
       deed: 'Make a merge conflict on purpose, resolve it, and protect my main branch',
-      how: '1. In your capstone repo (or a new practice repo), make a branch and change one line of a file. Commit.\n2. Switch to main, change the same line differently, and commit.\n3. Merge the branch into main. Read the markers git writes.\n4. Resolve it so both changes’ intent survives. Search for leftover markers, run your tests, commit.\n5. On GitHub, turn on a rule for main (Settings, then Branches or Rulesets): require a pull request and passing checks.\n6. Write three lines in CONFLICTS.md: what clashed, how you resolved it, and the rule you turned on.',
+      how: '1. In your capstone repo (or a new practice repo), make a branch and change one line of a file. Commit.\n2. Switch to main, change the same line differently, and commit.\n3. Merge the branch into main. Read the markers git writes.\n4. Resolve it so both changes’ intent survives. Search for leftover markers, run your tests, commit.\n5. On GitHub, turn on a rule for main (Settings, then Branches or Rulesets): require a pull request and passing checks. These rules are free on public repos; on a private repo with a free account they may need a paid plan, so make the practice repo public if you can, or just write down the rule you would set.\n6. Write three lines in CONFLICTS.md: what clashed, how you resolved it, and the rule you turned on.',
       link: 'https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line',
     },
   },
@@ -1869,8 +1869,8 @@ console.log(priceLabel({ price: 1500 }));
       {
         check: {
           ask: 'The setup steps in the README fail at step 4 on your laptop. What is the most useful thing to do?',
-          replies: ['Quietly work around it and move on', 'Ask for help, then fix the README so the next person doesn’t hit it', 'Rewrite the build system', 'Wait for someone to notice'],
-          right: 1,
+          replies: ['Ask for help, then fix the README so the next person doesn’t hit it', 'Quietly work around it and move on', 'Rewrite the build system', 'Wait for someone to notice'],
+          right: 0,
           why: 'You are the only person who sees the repo with fresh eyes. A fixed README helps every future hire, and it is a safe first change that teaches you the pull request flow.',
         },
       },
@@ -2003,7 +2003,7 @@ console.log(priceLabel({ price: 1500 }));
           ],
         },
       },
-      { say: 'You find it. Yesterday’s release changed how times are saved. Salons in Mountain time are off by an hour. That is a regression: it used to work.' },
+      { say: 'You find it. Yesterday’s release changed how times are shown. Salons in Mountain time see them an hour off. That is a regression: it used to work.' },
       {
         say: 'Now triage. Two separate questions. How bad is it, and how soon do we fix it?',
         board: {
@@ -2142,7 +2142,7 @@ console.log(triage(bugs));
       {
         note: {
           prompt: 'Write the fields of a bug ticket a teammate could act on without asking you a single question.',
-          example: 'Title: booking times one hour late in Mountain time. Steps. Expected. Actual. Who: 41 salons. Since: release 2.8.0, Monday. Severity: high. Logs and a screenshot.',
+          example: 'Title: booking times one hour late in Mountain time. Steps. Expected. Actual. Who: 41 salons. Since: release 2.7.0, Monday. Severity: high. Logs and a screenshot.',
         },
       },
       { say: 'Next time the bug is bigger: the whole site is down, and everyone is watching.' },
@@ -2209,8 +2209,8 @@ console.log(triage(bugs));
       {
         check: {
           ask: 'Bookings started failing right after your release. You don’t know why yet. What first?',
-          replies: ['Debug in production until you find the cause', 'Roll back to the last good version, then investigate', 'Wait to see if it goes away', 'Ship a quick guess at a fix'],
-          right: 1,
+          replies: ['Debug in production until you find the cause', 'Wait to see if it goes away', 'Ship a quick guess at a fix', 'Roll back to the last good version, then investigate'],
+          right: 3,
           why: 'Rolling back stops the harm in minutes with a version you know works. Debugging live or shipping a guess keeps customers broken, and can make it worse.',
         },
       },
@@ -2541,8 +2541,8 @@ console.log(triage(bugs));
       {
         check: {
           ask: 'Your average is 8 points a week. Your list holds 14 points of stories you love. What do you plan?',
-          replies: ['All 14: aim high', 'About 8, in priority order, and the rest stays on the backlog', 'None until you have more time', '14, and drop the tests to save time'],
-          right: 1,
+          replies: ['About 8, in priority order, and the rest stays on the backlog', 'All 14: aim high', 'None until you have more time', '14, and drop the tests to save time'],
+          right: 0,
           why: 'Plan to what you really finish. Finishing 8 points with tests beats starting 14 and shipping none. The rest is not lost; it waits for the next sprint.',
         },
       },
@@ -2732,8 +2732,8 @@ console.log(planSprint(backlog, 8));
       {
         check: {
           ask: 'Your burndown has been flat for three days. What does that most likely mean?',
-          replies: ['You are ahead of plan', 'Something is blocking you, or a story was bigger than its estimate', 'The chart is broken', 'Nothing: flat is normal'],
-          right: 1,
+          replies: ['You are ahead of plan', 'The chart is broken', 'Nothing: flat is normal', 'Something is blocking you, or a story was bigger than its estimate'],
+          right: 3,
           why: 'Points only drop when stories finish. Days with no drop mean a blocker, or a story that was too big to finish in a day or two. Say it in the standup and act.',
         },
       },
@@ -2836,8 +2836,8 @@ console.log(burndown(total, done), behind(total, days, done));
       { term: 'work in progress', means: 'Work started but not finished. Teams keep it small so things get done.' },
     ],
     homework: {
-      deed: 'Run my sprint for a week: standups, a burndown, and merged pull requests',
-      how: '1. Each day, write a three-line standup in STANDUP.md (yesterday, today, blockers).\n2. Work your stories in order, each on its own branch, with tests from its criteria and a pull request linked to the issue.\n3. Get each pull request reviewed (your reviewer, or yourself a day later) and merge only with CI green.\n4. Each evening, write the points left. At the end, draw the burndown on paper or in a spreadsheet, with the ideal line.\n5. If you fall behind by mid-sprint, write down what you cut or moved, and why.\n6. Aim for at least two merged pull requests by the end of the week.',
+      deed: 'Ship my sprint’s first story as a pull request; start standups and a burndown',
+      how: '1. Write today’s three-line standup at the top of STANDUP.md (yesterday, today, blockers).\n2. Take the top story (pick your smallest if the top one is big). Move its issue to In Progress and make a branch.\n3. Write a test for each of its criteria, then the code, and open a pull request linked to the issue.\n4. Ask your reviewer to look, or review it yourself tomorrow with fresh eyes. Merge only with CI green.\n5. Start BURNDOWN.md (or a spreadsheet): the date and the points left today, beside the ideal line’s number.\n6. Each day of the sprint after this, add a standup and the points left. It takes two minutes.',
       link: 'https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects',
     },
   },
@@ -2989,8 +2989,8 @@ console.log(burndown(total, done), behind(total, days, done));
       { term: 'task success rate', means: 'The share of attempts at a task that a user finished without help.' },
     ],
     homework: {
-      deed: 'Test my capstone with a real person and for accessibility, then fix two things',
-      how: '1. Write three or four realistic tasks that test your sprint goal.\n2. Ask one or two people (a friend, a family member, a classmate) to try them on your app with fake data, thinking aloud, while you take notes and stay quiet. About 15 minutes each. Ask before recording anything.\n3. Do the accessibility pass: keyboard only, labels and alt text, Lighthouse in Chrome DevTools, 200% zoom.\n4. Write FINDINGS.md: the success rate, each finding with what you saw and a fix, and now or backlog.\n5. Fix the top two, each in its own pull request with a test. Run one task again and note the change.',
+      deed: 'Test my capstone with a real person and for accessibility; fix the top problem',
+      how: '1. Write three or four realistic tasks that test your sprint goal.\n2. Ask one person (a friend, a family member, a classmate) to try them on your app with fake data, thinking aloud, while you take notes and stay quiet. About 15 minutes. Ask before recording anything.\n3. Do the accessibility pass: keyboard only, labels and alt text, Lighthouse in Chrome DevTools, 200% zoom.\n4. Write FINDINGS.md: the success rate, each finding with what you saw and a fix, and now or backlog.\n5. Fix the top finding in a small pull request with a test, and put the rest on the board. Run that task again and note the change.',
       link: 'https://www.w3.org/WAI/test-evaluate/preliminary/',
     },
   },
@@ -3034,8 +3034,8 @@ console.log(burndown(total, done), behind(total, days, done));
       {
         check: {
           ask: 'Your app is at 1.0.3. This sprint added filters and a phone layout, and nothing old broke. What is the new version?',
-          replies: ['1.0.4', '1.1.0', '2.0.0', '1.1.3'],
-          right: 1,
+          replies: ['1.0.4', '2.0.0', '1.1.3', '1.1.0'],
+          right: 3,
           why: 'New features that don’t break anything are a minor bump, and the patch number resets: 1.1.0. A patch is for fixes only; a major is for breaking changes.',
         },
       },
@@ -3127,7 +3127,7 @@ console.log(burndown(total, done), behind(total, days, done));
     ],
     homework: {
       deed: 'Release v1.1, record a demo, and add a case study and résumé line',
-      how: '1. Merge the last pull request, bump to the next minor version, tag it, and publish release notes on GitHub. Check the live site and keep the rollback steps handy.\n2. Show it to one person in five minutes (goal, demo, numbers, next), or record a three-minute screen video and add the link to your README.\n3. Hold a short retro in RETRO.md: went well, didn’t, one change.\n4. Write CASE-STUDY.md: the problem, your role, the process (spec, board, pull requests, tests, user findings), the result with numbers, and what you learned.\n5. Add one résumé line for the project, and write your STAR story where you keep interview notes.\n6. Pick what you will learn next, and write the first step down with a date.',
+      how: '1. Merge the last pull request, bump to the next minor version, tag it, and publish release notes on GitHub. Check the live site and keep the rollback steps handy.\n2. Show it to one person in five minutes (goal, demo, numbers, next), or record a three-minute screen video and add the link to your README.\n3. Hold a short retro in RETRO.md: went well, didn’t, one change.\n4. Write CASE-STUDY.md, half a page: the problem, your role, the process (spec, board, pull requests, tests, user findings), the result with numbers, and what you learned.\n5. Add one résumé line for the project, and write your STAR story where you keep interview notes.\n6. Pick what you will learn next, and write the first step down with a date.',
       link: 'https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository',
     },
   },

@@ -958,7 +958,7 @@ export const LESSONS = [
       { say: 'Calibrate the meter in the morning. Then check it against a known buffer or standard, and check it again at the end of the day.' },
       { say: "Write the check on the field sheet: the standard, what the meter read, and pass or fail. A check that is not written down did not happen." },
       {
-        say: 'A check is a reading of a standard you did not calibrate with. If it lands within your plan’s limit, the meter passes. If not, recalibrate.',
+        say: 'A check reads a known standard from a fresh pour, not the cup you calibrated in. Within your plan’s limit, the meter passes. If not, recalibrate.',
         board: {
           title: 'A calibration check',
           lines: [
@@ -2103,7 +2103,7 @@ export const LESSONS = [
             'Start with the result as a number and the benchmark it is compared with.',
             'Then one sentence on what it means, one on what to do next (talk to the county health department), and one on the limits (how many samples).',
           ],
-          solution: 'Dear Lake Association board,\n\nOur summer sampling found an E. coli geometric mean of 200 cfu/100 mL at the swimming beach, above the EPA benchmark of 126 that many states use. In plain terms, the risk of a swimmer getting sick there was higher than the standard allows on several weeks.\n\nWe recommend you share these results with the county health department, which decides on beach advisories, and keep sampling weekly next summer. One limit: this rests on fifteen samples over five weeks, so it shows a pattern, not a cause.\n\nThe full report and data are in the shared folder.\n\nBest regards,\nSam Rivera',
+          solution: 'Dear Lake Association board,\n\nOur summer sampling found an E. coli geometric mean of 200 cfu/100 mL at the swimming beach, above the EPA benchmark of 126 that many states use. In plain terms, swimmers there faced a higher risk of getting sick than the benchmark is meant to allow.\n\nWe recommend you share these results with the county health department, which decides on beach advisories, and keep sampling weekly next summer. One limit: this rests on fifteen samples over five weeks, so it shows a pattern, not a cause.\n\nThe full report and data are in the shared folder.\n\nBest regards,\nSam Rivera',
           review: 'Look for the result and benchmark as numbers first, a plain meaning, one next step and one honest limit, in a calm tone without alarm or vagueness.',
           after: 'Clear, calm and honest. That is the email a client keeps and forwards.',
         },
@@ -2529,7 +2529,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Plot the points on the printed map',
-              see: 'Twenty-five dots line the streets of the loop. One, D-09, sits in the middle of a lake two kilometers away.',
+              see: 'Twenty-five dots line the streets of the loop. The 26th, D-09, is not on the printed map at all. Zoomed out, it lands on the far side of the world.',
             },
             {
               do: 'Look at D-09’s coordinates',
@@ -2540,7 +2540,7 @@ export const LESSONS = [
                 'GPS noise; delete the drain',
               ],
               right: 0,
-              why: 'A lost minus sign throws a western point across the globe, or here, onto the wrong map. Fix it only where the photo or notes confirm where it was, and write the fix in the log.',
+              why: 'A lost minus sign throws a western point to the other side of the globe. Fix it only where the photo or notes confirm where it was, and write the fix in the log.',
             },
             {
               do: 'Scan the litter column',
