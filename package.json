@@ -10,7 +10,8 @@
     "smoke": "vite build && node scripts/smoke.mjs",
     "guide": "node scripts/guide.mjs",
     "start": "node server.js",
-    "ai-check": "node scripts/ai-proxy-check.mjs"
+    "ai-check": "node scripts/ai-proxy-check.mjs",
+    "ascent-check": "node scripts/bench/warin.node.mjs && node scripts/bench/ascent.node.mjs"
   },
   "engines": {
     "node": ">=18"

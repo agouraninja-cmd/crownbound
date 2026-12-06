@@ -1,0 +1,340 @@
+// The Four Paths and the Ascension, walked in plain node (a dev tool, not the game):
+//   node scripts/bench/ascent.node.mjs
+// The whole world is built for real — every house, collider and tree — with the
+// player, the granary's rats, Sir Warin's yard, the arts, the foes and the three
+// pieces of work, and then stepped by hand at thirty frames a second:
+//   · every art of every path is cast at a pell in the yard: it must be cast, do
+//     what its row says (a blow where it deals one), and leave him on his feet;
+//   · the plain swing strikes;
+//   · the wolves are driven off with three watch fires, the boar charges and is
+//     taken in the covered pit, the bandits' chief is talked off the road — and
+//     each of them refused to a man of too little Wisdom;
+//   · the bounties are paid in coin, and no virtue gains a point of XP anywhere.
+// Exits 1 on any fault. Seconds, where the smoke suite's `paths` and `ascension`
+// take minutes: run it after touching an art's row, arts.js, foes.js or arc.js.
+import './ascent-dom.mjs';
+const THREE = await import('three');
+const { buildWorld } = await import('../../src/scene/world.js');
+const { terrainHeight } = await import('../../src/scene/terrain.js');
+const { LAYOUT } = await import('../../src/scene/layout.js');
+const { REALM_BOUND, ROAD } = await import('../../src/scene/realm.js');
+const S = await import('../../src/state/state.js');
+const { CONFIG } = await import('../../src/state/config.js');
+const P = await import('../../src/state/paths.js');
+const { createPlayer } = await import('../../src/player/player.js');
+const { createRats } = await import('../../src/combat/rats.js');
+const { createArtFx } = await import('../../src/combat/artFx.js');
+const { createArts } = await import('../../src/combat/arts.js');
+const { createFoes } = await import('../../src/combat/foes.js');
+const { createArc } = await import('../../src/ascent/arc.js');
+const { createTrainer } = await import('../../src/ascent/trainer.js');
+
+const faults = [];
+const want = (ok, what) => {
+  if (!ok) faults.push(what);
+  return ok;
+};
+
+// ---------- the world, as ascent.js puts it together ----------
+S.loadState();
+const now = new Date(2026, 5, 15, 13, 0, 0);
+const scene = new THREE.Scene();
+const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const player = createPlayer(scene, LAYOUT.playerSpawn);
+player.bound = REALM_BOUND;
+player.trySpend = () => true; // (stamina is the smoke suite's to count)
+player.tire = () => {};
+player.setEnabled(true);
+const rats = createRats(scene);
+const fx = createArtFx(scene);
+const sound = () => {};
+const trainer = createTrainer({ scene, colliders: world.colliders, groundAt: terrainHeight, sound, fx });
+let camYaw = 0;
+const struck = []; // [art id | 'swing', what was struck, damage]
+const refused = [];
+const said = []; // every toast, caption and line of talk, as it comes
+let pick = () => 0; // which reply a talk takes: (line, replies) → index
+let arc;
+const foes = createFoes({
+  scene,
+  player,
+  colliders: () => world.colliders,
+  groundAt: terrainHeight,
+  hooks: { hurt: (amount, x, z) => player.takeDamage(amount, x, z), sound, struck: () => {}, died: (f) => arc.died(f), noticed: (f) => arc.noticed(f), truceBroken: () => arc.truceBroken(), fx },
+});
+arc = createArc({
+  scene,
+  player,
+  foes,
+  fx,
+  colliders: () => world.colliders,
+  groundAt: terrainHeight,
+  hooks: {
+    toast: (text) => said.push(text),
+    caption: (text) => said.push(text),
+    sound,
+    talk: async (npc, script) =>
+      script({
+        say: async (who, text, o = {}) => {
+          said.push(`${who}: ${text}${o.aside ? ` (${o.aside})` : ''}${o.replies ? ` [${o.replies.join(' | ')}]` : ''}`);
+          want(text.length <= 118, `a line of ${text.length} letters at a parley: ${text}`);
+          return o.replies ? pick(text, o.replies) : undefined;
+        },
+        pause: async () => {},
+      }),
+    act: (anim, seconds) => player.startArt({ anim, time: seconds, turn: false }),
+    paid: () => {},
+  },
+});
+const fixed = [...trainer.targets];
+const arts = createArts({
+  player,
+  fx,
+  targets: () => [...rats.targets, ...fixed, ...foes.targets()],
+  colliders: () => world.colliders,
+  groundAt: terrainHeight,
+  camYaw: () => camYaw,
+  hooks: {
+    struck: (target, damage, art) => struck.push([art?.id ?? 'swing', target.kind ?? target.foe?.kind ?? 'rat', damage]),
+    used: () => {},
+    blocked: (why, art) => refused.push(`${art.id}: ${why}`),
+    sound,
+    shake: () => {},
+    tip: () => null,
+    show: () => {},
+  },
+});
+
+const step = (seconds, dt = 1 / 30) => {
+  for (let t = 0; t < seconds; t += dt) {
+    player.update(dt, camYaw, world.colliders);
+    trainer.update(dt, player.pos);
+    foes.update(dt);
+    arc.update(dt);
+    arts.update(dt);
+  }
+};
+// he is stood at a spot, whole in limb as he was, turned (and his eye turned) to another
+const put = (x, z, toX, toZ) => {
+  const hp = player.hp;
+  player.respawn(x, z);
+  player.hp = hp;
+  player.setEnabled(true);
+  const yaw = Math.atan2(toX - x, toZ - z);
+  player.faceYaw(yaw);
+  camYaw = yaw - Math.PI; // (the eye stands behind him)
+};
+const st = S.getState();
+const xp = () => JSON.stringify(st.stats);
+const xp0 = xp();
+const heard = (re) => said.some((line) => re.test(line));
+
+// ---------- every art of every path, at a pell ----------
+const pell = trainer.targets[1];
+const near = new Set(['whirl', 'rising', 'falling', 'storm', 'push', 'flames', 'shout', 'tempest', 'stormstep']); // cast at arm's length
+const laid = new Set(['snare', 'caltrops']); // laid on the ground: for what walks into them, which a post never does
+const open = ROAD.at(150); // open country on the east road, clear of everything, for those two
+console.log('every art, at a pell:');
+for (const id of P.PATH_ORDER) {
+  st.rank = 'Lord';
+  st.stats[P.PATHS[id].virtue] = { level: 20, xp: 0 };
+  st.path = { id, chosenAt: 'x', learned: Object.fromEntries(P.artsOf(id).map((a) => [a.id, 'x'])), ...(id === 'wizard' ? { focus: 'staff' } : {}) };
+  const row = [];
+  for (const art of P.ARTS.filter((a) => a.path === id)) {
+    arts.reset();
+    arts.readyAll();
+    struck.length = 0;
+    refused.length = 0;
+    const from = art.id === 'lunge' || art.id === 'flash' ? 4 : near.has(art.id) ? 1.7 : 6;
+    let cast = false;
+    try {
+      if (laid.has(art.id)) {
+        // laid down the road ahead of him, and a wolf set loose beyond it: it comes for him across the thing
+        player.hp = player.maxHp;
+        put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+        step(0.3);
+        cast = arts.use(art.slot);
+        step(1.2);
+        foes.spawn('wolf', open.x + open.dx * 10, open.z + open.dz * 10, { band: 'bench' });
+        for (let i = 0; i < 240 && !struck.some((s) => s[0] === art.id); i++) step(1 / 30);
+        step(0.5);
+        foes.clear();
+      } else {
+        put(pell.x - from, pell.z, pell.x, pell.z);
+        step(0.3);
+        if (art.slot === 'air') {
+          player.launch(9.4);
+          step(0.35);
+          cast = arts.attack(); // (F in the air)
+        } else if (art.slot === 'basic') cast = arts.attack();
+        else cast = arts.use(art.slot);
+        step(art.id === 'springald' ? 6 : art.id === 'starfall' ? 5 : 3.2);
+      }
+    } catch (e) {
+      faults.push(`${art.name}: ${e.stack.split('\n').slice(0, 3).join(' | ')}`);
+      continue;
+    }
+    const blows = struck.filter((s) => s[0] === art.id);
+    const dealt = blows.reduce((n, s) => n + s[2], 0);
+    row.push(`${art.name} ${blows.length ? `${blows.length}× ${dealt.toFixed(1)}` : '—'}`);
+    want(cast, `${art.name} was not cast (${refused.join('; ') || 'no reason given'})`);
+    want(player.mode === 'normal', `${art.name} left him in mode ${player.mode}`);
+    want(['x', 'y', 'z'].every((k) => Number.isFinite(player.pos[k])), `${art.name} left him nowhere (${player.pos.x}, ${player.pos.y}, ${player.pos.z})`);
+    want(Math.abs(player.pos.y - terrainHeight(player.pos.x, player.pos.z)) < 0.05, `${art.name} left him off the ground`);
+    // a ward strikes nothing, and a shout only staggers; every other art must land — on the pell, or on the wolf
+    if (art.id !== 'ward' && art.id !== 'shout') want(blows.length > 0 && dealt > 0, `${art.name} struck nothing`);
+    if (laid.has(art.id)) want(blows.every((s) => s[1] === 'wolf'), `${art.name} struck ${blows.map((s) => s[1]).join(', ')}, not the wolf that walked into it`);
+    want(blows.every((s) => Number.isFinite(s[2]) && s[2] >= 0), `${art.name} dealt ${blows.map((s) => s[2]).join(', ')}`);
+  }
+  console.log(`  ${P.PATHS[id].name.padEnd(10)} ${row.join(' · ')}`);
+}
+arts.reset();
+
+// ---------- the plain swing ----------
+delete st.path;
+struck.length = 0;
+put(pell.x - 1.2, pell.z, pell.x, pell.z);
+arts.swing();
+want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell struck ${JSON.stringify(struck)}`);
+
+// ---------- the wolves: three watch fires ----------
+const before = (id, back) => ROAD.at(CONFIG.arc[id].at - back); // a spot on the road, short of a site
+st.rank = 'Lord';
+st.stats.wis = { level: 1, xp: 0 };
+st.path = { id: 'sword', chosenAt: 'x', learned: { lunge: 'x', whirl: 'x' } };
+st.arc = { wolves: { taken: 'x' } };
+let a = before('wolves', 30);
+put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+step(0.5);
+want(arc.state().spawned.wolves && foes.alive('wolves').length === 5, `the pack is ${foes.alive('wolves').length} (5 wanted) as he comes near`);
+want(arc.fires.length === 3, `${arc.fires.length} watch fires (3 wanted)`);
+arc.act(arc.fires[0]); // a man of little Wisdom: E at a fire only says why not
+step(1.2);
+want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not refused to a man of little Wisdom');
+said.length = 0;
+st.stats.wis = { level: CONFIG.arc.wolves.wits, xp: 0 };
+let coins = st.coins;
+for (const f of arc.fires) {
+  put(f.x + 1.2, f.z, f.x, f.z);
+  step(0.3);
+  arc.act(f);
+  step(1.3);
+}
+step(6);
+want(S.taskState('wolves') === 'done' && st.arc.wolves.how === 'wits', `the wolves after three fires: ${S.taskState('wolves')} ${JSON.stringify(st.arc.wolves)}`);
+want(st.coins - coins === CONFIG.arc.wolves.pay, `the wolves paid ${st.coins - coins} (${CONFIG.arc.wolves.pay} wanted)`);
+want(foes.alive('wolves').length === 0, 'wolves still abroad after the fires');
+console.log(`the wolves: driven off with three fires, +${st.coins - coins} coins`);
+
+// ---------- the boar: its charge, and the pit ----------
+st.arc.boar = { taken: 'x' };
+a = before('boar', 30);
+put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+step(0.5);
+const boar = foes.alive('boar')[0];
+if (want(!!boar, 'no boar as he comes near')) {
+  player.hp = player.maxHp;
+  put(boar.x + 9, boar.z, boar.x, boar.z);
+  const seen = new Set();
+  let least = player.hp;
+  for (let i = 0; i < 300; i++) {
+    step(1 / 30);
+    seen.add(boar.state);
+    least = Math.min(least, player.hp);
+  }
+  want(seen.has('windup') && seen.has('charge'), `the boar never charged (it was ${[...seen].join(', ')})`);
+  want(least < player.maxHp, 'a man stood before the boar ten seconds was not gored');
+  // a man of little Wisdom is told why the pit is no use to him
+  st.stats.wis = { level: 1, xp: 0 };
+  said.length = 0;
+  put(arc.pit.x + 1.5, arc.pit.z, arc.pit.x, arc.pit.z);
+  step(0.2);
+  arc.act(arc.pit);
+  step(1.2);
+  want(!arc.pit.armed && heard(/Wisdom/), 'the pit was not refused to a man of little Wisdom');
+  st.stats.wis = { level: CONFIG.arc.boar.wits, xp: 0 };
+  player.hp = player.maxHp;
+  coins = st.coins;
+  said.length = 0;
+  arc.act(arc.pit);
+  step(1.2);
+  // (the boar may be over the brush and into the pit before this second is out: the word of its covering is what is asked)
+  want(heard(/pit is covered/), 'the pit was not covered by a man wise enough');
+  // he keeps the pit between himself and the boar until it charges across it
+  for (let i = 0; i < 40 && S.taskState('boar') !== 'done'; i++) {
+    const b = foes.alive('boar')[0];
+    if (!b) break;
+    const dx = arc.pit.x - b.x;
+    const dz = arc.pit.z - b.z;
+    const d = Math.hypot(dx, dz) || 1;
+    put(arc.pit.x + (dx / d) * 2.2, arc.pit.z + (dz / d) * 2.2, b.x, b.z);
+    step(1.5);
+  }
+  step(2);
+  want(S.taskState('boar') === 'done' && st.arc.boar.how === 'wits', `the boar after the pit: ${S.taskState('boar')} ${JSON.stringify(st.arc.boar)}`);
+  want(st.coins - coins === CONFIG.arc.boar.pay, `the boar paid ${st.coins - coins} (${CONFIG.arc.boar.pay} wanted)`);
+  console.log(`the boar: charged (${[...seen].join(' → ')}), taken in the pit, +${st.coins - coins} coins`);
+}
+
+// ---------- the bandits: the militia, and the parley ----------
+st.folk = Object.fromEntries(Array.from({ length: CONFIG.arc.militia.friends + 1 }, (_, i) => [`neighbor${i}`, { met: 'x' }]));
+st.arc.bandits = { taken: 'x' };
+want(S.canRaiseMilitia() && S.raiseMilitia() && S.militiaStrength() > 0, 'the militia would not muster for a Lord the village knows');
+const post = arc.post;
+const camp = arc.sites.bandits;
+put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+step(1.0);
+want(foes.alive('bandits').length === 6, `the camp is ${foes.alive('bandits').length} men (6 wanted)`);
+want(foes.alive('militia', 'ally').length === S.militiaStrength(), `${foes.alive('militia', 'ally').length} of the militia fell in (${S.militiaStrength()} wanted)`);
+// a man of little Wisdom has no words that will move them
+st.stats.wis = { level: 3, xp: 0 };
+said.length = 0;
+pick = (line, replies) => Math.max(0, replies.findIndex((r) => /make you/i.test(r)));
+arc.act(post);
+for (let i = 0; i < 400 && arc.state().parleying; i++) {
+  step(1 / 30);
+  await null;
+}
+await new Promise((resolve) => setTimeout(resolve, 20));
+step(0.5);
+want(heard(/Wisdom/) && S.taskState('bandits') !== 'done' && !foes.truced(), 'an unwise man’s parley did not end in a fight');
+step(8);
+// he walks away; they are whole when he comes back, and now he has the words
+player.hp = player.maxHp;
+put(0, 0, 1, 1);
+step(0.5);
+want(foes.list.length === 0, `${foes.list.length} foes left abroad with him back in the village`);
+st.stats.wis = { level: CONFIG.arc.bandits.wits, xp: 0 };
+put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+step(1.0);
+want(foes.alive('bandits').length === 6, 'the camp was not whole again when he came back');
+said.length = 0;
+pick = () => 0;
+coins = st.coins;
+arc.act(post);
+for (let i = 0; i < 600 && S.taskState('bandits') !== 'done'; i++) {
+  step(1 / 30);
+  await null;
+}
+await new Promise((resolve) => setTimeout(resolve, 20));
+step(7);
+want(S.taskState('bandits') === 'done' && st.arc.bandits.how === 'wits', `the bandits after the parley: ${S.taskState('bandits')} ${JSON.stringify(st.arc.bandits)}`);
+want(st.coins - coins === CONFIG.arc.bandits.pay, `the bandits paid ${st.coins - coins} (${CONFIG.arc.bandits.pay} wanted)`);
+want(foes.alive('bandits').length === 0 && !foes.truced(), 'bandits (or their truce) left on the road after the parley');
+console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
+
+// ---------- and what it all paid ----------
+// (virtue levels were SET above, for the gates; what is checked is that no rule of the game added a point)
+const deeds = st.history.filter((h) => h.type === 'chapter').map((h) => h.questText);
+want(deeds.length === 4, `${deeds.length} chapter deeds written (4 wanted: the militia and the three pieces of work)`);
+want(st.history.every((h) => h.type !== 'chapter' || h.statTrained == null), 'a chapter deed names a virtue trained');
+for (const k of ['ath', 'int', 'inf']) want(st.stats[k].xp === JSON.parse(xp0)[k].xp, `${k} gained XP from the Ascension`);
+want(st.stats.wis.xp === 0, 'Wisdom gained XP from the Ascension');
+console.log(`the deed list: ${deeds.join(' · ')}`);
+
+if (faults.length) {
+  console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
+  process.exit(1);
+}
+console.log('all good: every art cast and landed, the three pieces of work ended by wits, coin paid and no XP');
+process.exit(0);
