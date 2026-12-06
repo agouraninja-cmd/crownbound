@@ -1266,7 +1266,7 @@ test('120 gets 12 off', () => {
           ],
         },
       },
-      { say: 'Labels end arguments before they start. The author sees at once which two comments matter, and which ten are just taste.' },
+      { say: 'Labels end arguments before they start. And on GitHub, put a fix in a suggested change: the author can apply it with one click.' },
       {
         check: {
           ask: 'Which of these comments should block the merge?',
@@ -1554,7 +1554,7 @@ git switch -c rescue 9f8e7d6`,
     ],
     homework: {
       deed: 'Rebase a branch onto main and revert a commit in my own repo',
-      how: '1. In a repo of yours, git switch -c practice-rebase and make two small commits.\n2. git switch main, change a different line, and commit (pretend a teammate did it).\n3. git switch practice-rebase, then git rebase main. Resolve any conflict, git add, git rebase --continue.\n4. Push the branch with git push --force-with-lease (use -u the first time).\n5. On main, make a deliberately bad commit, then undo it with git revert and its ID.\n6. Run git log --oneline --graph --all and save a screenshot. Then run git reflog and find your old, pre-rebase commits.',
+      how: '1. In a repo of yours, git switch -c practice-rebase and make two small commits. Push it once: git push -u origin practice-rebase.\n2. git switch main, change a different line, and commit (pretend a teammate did it).\n3. git switch practice-rebase, then git rebase main. Resolve any conflict, git add, git rebase --continue.\n4. Try git push: it is refused, because the rebase gave your commits new IDs. Push with git push --force-with-lease.\n5. On main, make a deliberately bad commit, then undo it with git revert and its ID.\n6. Run git log --oneline --graph --all and save a screenshot. Then run git reflog and find your old, pre-rebase commits.',
       link: 'https://git-scm.com/book/en/v2/Git-Branching-Rebasing',
     },
   },
@@ -1588,8 +1588,7 @@ git switch -c rescue 9f8e7d6`,
         say: 'A developer can only fix what they can see happen. So a good bug report is a recipe for making it happen.',
         board: {
           title: 'A Bug Report That Gets Fixed',
-          code: `Title: Pet filter shows cats-only listings
-  as "no pets"
+          code: `Title: "Pets allowed" hides cat-only listings
 
 Steps to reproduce
 1. Open /search
@@ -2122,7 +2121,7 @@ Who knows the local database setup?`,
     ],
     homework: {
       deed: 'Get an open-source project running locally and write onboarding notes',
-      how: '1. On GitHub, find a small open-source project with a “good first issue” label, in a language you know.\n2. Read its README and CONTRIBUTING file. Look at its last five merged pull requests.\n3. Clone it and follow its setup steps on your own computer. Write down every step that was missing or wrong.\n4. Save your notes as onboarding-notes.md: what you read, what you ran, what broke, how you fixed it.\n5. If a setup step really was wrong, you may open a small PR to fix the docs, following their rules. That part is optional.',
+      how: '1. On GitHub, find a small, active, well-known open-source project with a “good first issue” label, in a language you know.\n2. Read its README and CONTRIBUTING file. Look at its last five merged pull requests.\n3. Clone it and follow its setup steps on your own computer. Write down every step that was missing or wrong.\n4. Save your notes as onboarding-notes.md: what you read, what you ran, what broke, how you fixed it.\n5. If a setup step really was wrong, you may open a small PR to fix the docs, following their rules. That part is optional.',
       link: 'https://docs.github.com/en/get-started/exploring-projects-on-github/finding-ways-to-contribute-to-open-source-on-github',
     },
   },
@@ -2692,7 +2691,7 @@ Projects board:
         },
       },
       { say: 'The PR template is a file GitHub copies into every new pull request. Put your three headings in it: What, Why, How to test.' },
-      { say: 'Protecting main is free on a public repo. Then even you can’t push to main by accident. Every change has to come in by pull request.' },
+      { say: 'Protecting main is free on a public repo. Use a ruleset with nobody on its bypass list, and even you can’t push to main by accident.' },
       { say: 'On the board, set a limit of two on Doing. GitHub Projects lets you set a column limit, and shows when you go over it.' },
       {
         check: {
@@ -2783,7 +2782,7 @@ Projects board:
     ],
     homework: {
       deed: 'Set up my project repo and write its sprint plan in SPRINT.md',
-      how: '1. Choose your project and, if you can, a partner. Make (or reuse) a public GitHub repo for it.\n2. Add README.md, a short CONTRIBUTING.md with your branch and PR rules and your Definition of Done, and .github/pull_request_template.md with What, Why and How to test.\n3. In Settings, add a rule that requires a pull request before merging to main.\n4. Create a GitHub Projects board: To Do, Doing (limit 2), Review, Done.\n5. Open three to six issues with acceptance criteria and points, and put them on the board in order.\n6. Commit SPRINT.md with your goal, issues, total and dates — through a pull request, of course.',
+      how: '1. Choose your project and, if you can, a partner. Make (or reuse) a public GitHub repo for it.\n2. Add README.md, a short CONTRIBUTING.md with your branch and PR rules and your Definition of Done, and .github/pull_request_template.md with What, Why and How to test.\n3. In Settings → Rules, add a ruleset for main that requires a pull request before merging, with nobody on the bypass list.\n4. Create a GitHub Projects board: To Do, Doing (limit 2), Review, Done.\n5. Open three to six issues with acceptance criteria and points, and put them on the board in order.\n6. Commit SPRINT.md with your goal, issues, total and dates — through a pull request, of course.',
       link: 'https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository',
     },
   },
@@ -2999,10 +2998,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm test`,
         },

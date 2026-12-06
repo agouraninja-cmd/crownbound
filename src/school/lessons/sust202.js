@@ -720,9 +720,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Three mistakes come up at almost every first inspection. Look for them in your own logs.',
+        say: 'These mistakes come up at almost every first inspection. Look for them in your own logs.',
         board: {
-          title: 'Mistakes to catch',
+          title: 'Four mistakes to catch',
           lines: [
             'An input written with no brand or rate',
             'Harvest and sales that do not add up',
@@ -805,8 +805,8 @@ export const LESSONS = [
           title: 'Seeding a mix (typical rates, drilled)',
           lines: [
             'Rye alone: about 90 lb per acre',
-            'Vetch alone: about 25 lb per acre',
-            'Half and half: 45 lb rye + about 12 lb vetch',
+            'Vetch alone: about 20 lb per acre',
+            'Half and half: 45 lb rye + 10 lb vetch',
             'Broadcast instead of drilled? Add 25 to 50%',
           ],
         },
@@ -1683,7 +1683,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do a can infiltration test in two spots and write a short result',
-      how: '1. Cut both ends off a large food can, or use a 6-inch pipe. 2. With permission, press it 3 inches into the ground in two places: a lawn or bed, and a path or bare spot. 3. Pour in 1 inch of water and time how long it takes to soak in. Repeat with a second inch. 4. Work out each rate in inches per hour, and write three sentences comparing them, with the date and the weather. Look up your soil type in the Web Soil Survey.',
+      how: '1. Cut both ends off a large food can, or use a 6-inch pipe. Wear gloves: cut edges are sharp. 2. With permission, press it 3 inches into the ground in two places: a lawn or bed, and a path or bare spot. 3. Pour in 1 inch of water and time how long it takes to soak in. Repeat with a second inch. 4. Work out each rate in inches per hour, and write three sentences comparing them, with the date and the weather. Look up your soil type in the Web Soil Survey.',
       link: 'https://websoilsurvey.nrcs.usda.gov/',
     },
   },
@@ -1724,7 +1724,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Regenerative Organic Certified adds soil, animal welfare and fair labor rules on top of the organic certificate. It is the strictest of the three.' },
+      { say: 'Regenerative Organic Certified adds soil, animal welfare and fair labor rules on top of organic. It is often called the strictest of the three.' },
       { say: 'Land to Market, from the Savory Institute, works differently. It verifies measured results on the land, such as ground cover, not practices.' },
       {
         check: {
@@ -1925,7 +1925,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Safety and the law: wear gloves with soil and manure, wash your hands, and in the U.S. call 811 before you dig deeper than a garden bed.' },
+      { say: 'Safety: wear gloves with soil and manure and wash your hands. In the U.S., call or click 811 before deep digging, like posts or trees.' },
       {
         check: {
           ask: 'Which question is best for your plan?',
@@ -2005,7 +2005,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. Marisol filled two flats with garden soil. You will sow rye in one, the way you will at home.',
           steps: [
-            { do: 'Scatter seed in two passes', see: 'Half the seed goes one way, half across. The seed lies about an inch apart, with no bare patches and no clumps.' },
+            { do: 'Scatter seed in two passes', see: 'Half the seed goes one way, half across. The seed lies about half an inch apart, with no bare patches and no clumps.' },
             { do: 'Choose how to cover it', ask: 'Should you rake the seed in or leave it on top?', replies: ['Leave it on top, where birds and drying get it', 'Rake it in about half an inch, then firm the soil', 'Bury it 3 inches deep'], right: 1, why: 'Rye sprouts best when it touches moist soil, about half an inch down. On top, birds eat it and it dries out; too deep, it runs out of food before reaching light.' },
             { do: 'Water with a fine rose', see: 'The water soaks in without washing seed into piles. You mark the flat with the date and the seeding rate.' },
             { do: 'Check the flat five days later', see: 'Thin green spikes cover the flat evenly. A gap in one corner shows where the seed was scattered too thin.' },
