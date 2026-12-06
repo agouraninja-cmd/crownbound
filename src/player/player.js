@@ -513,6 +513,23 @@ export function createPlayer(scene, spawn) {
     player.rollDir = { x: dirX, z: dirZ };
   }
 
+  // Still inside something solid, by more than a hair, after the push-out? (Pushed out
+  // of one thing and into another: a place between two things too narrow for him.)
+  function jammed(colliders, p = player.pos) {
+    const r = RADIUS - 0.05;
+    for (const c of colliders) {
+      if (!reaches(c, p.y)) continue;
+      if (c.r !== undefined) {
+        if (Math.hypot(p.x - c.x, p.z - c.z) < c.r + r) return true;
+      } else if (c.cos !== undefined) {
+        const dx = p.x - c.x;
+        const dz = p.z - c.z;
+        if (Math.abs(dx * c.cos - dz * c.sin) < c.halfX + r && Math.abs(dx * c.sin + dz * c.cos) < c.halfZ + r) return true;
+      } else if (p.x > c.minX - r && p.x < c.maxX + r && p.z > c.minZ - r && p.z < c.maxZ + r) return true;
+    }
+    return false;
+  }
+
   // colliders are circles {x, z, r} (trees, rocks), axis-aligned rects
   // {minX, maxX, minZ, maxZ} (hovel walls, furniture) or rects turned on the
   // map {x, z, halfX, halfZ, cos, sin} (the neighbours' houses — cottage.js
@@ -1702,9 +1719,27 @@ export function createPlayer(scene, spawn) {
       }
     }
 
-    player.pos.x += player.vel.x * dt;
-    player.pos.z += player.vel.y * dt;
-    resolveCollisions(colliders);
+    // No hop is longer than his own girth: each is pushed out of what is solid before
+    // the next. (A walk or a run is one hop a step, as ever. A Flash Step covers a pace
+    // a frame — in one hop it would land him beyond a wall and be pushed out its far side.)
+    // And an art's rush is spent against what it cannot pass: a hop that would leave him
+    // jammed between two solid things is not taken, and the carry ends where he stands.
+    const rushing = player.mode === 'art' && !!player.art.move;
+    const hops = Math.max(1, Math.ceil((Math.hypot(player.vel.x, player.vel.y) * dt) / RADIUS));
+    for (let i = 0; i < hops; i++) {
+      const fromX = player.pos.x;
+      const fromZ = player.pos.z;
+      player.pos.x += (player.vel.x * dt) / hops;
+      player.pos.z += (player.vel.y * dt) / hops;
+      resolveCollisions(colliders);
+      if (rushing && jammed(colliders)) {
+        player.pos.x = fromX;
+        player.pos.z = fromZ;
+        player.vel.set(0, 0);
+        player.art.move = null;
+        break;
+      }
+    }
     if (player.haul && player.mode === 'normal') resolveHaul(colliders); // at work its line is clear by the laying-out
     const px = player.pos.x;
     const pz = player.pos.z;

@@ -6,6 +6,7 @@
 //   · every art of every path is cast at a pell in the yard: it must be cast, do
 //     what its row says (a blow where it deals one), and leave him on his feet;
 //   · the plain swing strikes;
+//   · no art carries him through a wall, a shut door or a rail, at any frame rate;
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
@@ -222,6 +223,49 @@ struck.length = 0;
 put(pell.x - 1.2, pell.z, pell.x, pell.z);
 arts.swing();
 want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell struck ${JSON.stringify(struck)}`);
+
+// ---------- a wall stops a man, however fast his art carries him ----------
+// (A Flash Step covers a pace a frame at sixty frames a second, and three at twenty: his
+// move is walked in hops no longer than his girth, each pushed out of what is solid.)
+st.rank = 'Lord';
+st.stats.ath = { level: 20, xp: 0 };
+st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sword').map((a) => [a.id, 'x'])) };
+{
+  const H = LAYOUT.hovel;
+  const D = LAYOUT.drill;
+  const inHovel = (p) => Math.abs(p.x - H.x) < 1.58 && Math.abs(p.z - H.z) < 1.33; // (within its four walls)
+  const inYard = (p) => Math.abs(p.x - D.x) < D.halfX && Math.abs(p.z - D.z) < D.halfZ;
+  want(!world.door.isOpen, 'the hovel door stands open: this needs it shut');
+  const slotOf = (id) => P.artById(id).slot;
+  const runs = [
+    ['flash', H.x - 0.3, H.z - 0.55, 1, 0, inHovel, 'out of the hovel through its shut door'],
+    ['flash', H.x - 0.3, H.z - 0.55, -1, 0, inHovel, 'out of the hovel through its back wall'],
+    ['flash', H.x + 2.7, H.z - 0.52, -1, 0, inHovel, 'into the hovel through its shut door'],
+    ['lunge', H.x + 0.9, H.z - 0.55, 1, 0, inHovel, 'out of the hovel through its shut door'],
+    ['lunge', H.x + 2.4, H.z - 0.52, -1, 0, inHovel, 'into the hovel through its shut door'],
+    ['flash', D.x + 1.0, D.z + 1.2, 1, 0, inYard, 'out of the yard through its east rail'],
+    ['flash', D.x + 0.5, D.z - D.halfZ + 3.0, 0, -1, inYard, 'out of the yard through its north rail'],
+    ['lunge', D.x + D.halfX - 1.2, D.z + 1.2, 1, 0, inYard, 'out of the yard through its east rail'],
+  ];
+  let held = 0;
+  for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+    for (const [id, x, z, dx, dz, within, what] of runs) {
+      arts.reset();
+      arts.readyAll();
+      put(x, z, x + dx, z + dz);
+      step(0.25, dt);
+      const was = within(player.pos);
+      const cast = arts.use(slotOf(id));
+      step(1.6, dt);
+      const ok = cast && within(player.pos) === was && player.mode === 'normal';
+      want(ok, `${P.artById(id).name} at ${Math.round(1 / dt)} frames a second carried him ${what} (cast ${cast}, now at ${player.pos.x.toFixed(2)}, ${player.pos.z.toFixed(2)})`);
+      if (ok) held++;
+    }
+  }
+  console.log(`walls: ${held} of ${runs.length * 4} fast carries stopped by a wall, a shut door or a rail (at 144, 60, 30 and 20 frames a second)`);
+}
+arts.reset();
+delete st.path;
 
 // ---------- the wolves: three watch fires ----------
 const before = (id, back) => ROAD.at(CONFIG.arc[id].at - back); // a spot on the road, short of a site
