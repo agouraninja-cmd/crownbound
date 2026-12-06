@@ -11,6 +11,9 @@
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
 //   · a man who mounts in the middle of a fight has left it: the pack goes home and is whole again;
+//   · a blow is not forgotten in a breath: struck from beyond their sight the pack comes for him, and
+//     no leash turns it home while his blows keep landing (the boar, shot from afar, charges him) —
+//     while a man who only runs is given up at the leash, as ever;
 //   · the bandits' toll post is come to along the road before any of them sees him;
 //   · the parley's truce: the chief stands where he came to for as long as the
 //     talk lasts; "Not today." lets him walk on unharmed (and outstaying it does
@@ -500,6 +503,87 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
   step(0.5);
   console.log(`the saddle: ${were} wolves were after him; mounted, they let him be, went home and are whole again`);
 }
+// A blow is not forgotten in a breath (CONFIG.arc.grudge). Struck from beyond their sight, the pack
+// comes for the man who struck one of them; while his blows keep landing no leash turns them home;
+// left alone out there, they go back and are whole again. A man who only runs is given up at the
+// leash, as ever. (Else anything could be shot dead from where it cannot see, or from past its line.)
+{
+  const site = arc.sites.wolves;
+  const pack = () => foes.alive('wolves');
+  const after = () => pack().filter((f) => f.mark === 'player').length;
+  const fromHome = (f) => Math.hypot(f.x - f.home.x, f.z - f.home.z);
+  const LEASH = CONFIG.arc.leash;
+  const out = before('wolves', 70); // far back down the road: the way he stands off, and the way he runs
+  const span = Math.hypot(out.x - site.x, out.z - site.z);
+  const at = (d) => ({ x: site.x + ((out.x - site.x) / span) * d, z: site.z + ((out.z - site.z) / span) * d }); // d paces from their ground
+  const stand = (d) => put(at(d).x, at(d).z, site.x, site.z);
+  // (the pack whole and at ease on its own ground, and he that far from it)
+  const whole = (d) => {
+    arc.reset();
+    player.hp = player.maxHp;
+    stand(d);
+    step(0.5);
+  };
+  // a step of the world with him kept on his feet: → the bites that landed in it
+  let bites = 0;
+  const live = (seconds, each = null) => {
+    for (let t = 0; t < seconds; t += 1 / 30) {
+      each?.(t);
+      step(1 / 30);
+      if (player.hp < player.maxHp) bites += 1;
+      player.hp = player.maxHp;
+    }
+  };
+  const bolt = (i) => pack()[i % pack().length].target.hit(1, player.pos.x, player.pos.z, {}); // (as a quarrel lands: one point of a wolf's eight)
+
+  // one bolt, from well beyond the sight of the keenest of them
+  const sight = Math.max(CONFIG.foes.wolf.notice, CONFIG.foes.alpha.notice) * 1.7;
+  whole(sight + 8);
+  live(1);
+  const unseen = after() === 0 && pack().every((f) => Math.hypot(f.x - player.pos.x, f.z - player.pos.z) > sight);
+  bolt(0);
+  live(0.2);
+  const came = after();
+  bites = 0;
+  live(9);
+  want(unseen && came === 5 && bites > 0, `a wolf struck from ${(sight + 8).toFixed(0)} paces, beyond their sight (${unseen}): ${came} of 5 came for him, ${bites} bites in nine seconds`);
+  const bitten = bites;
+
+  // from beyond their leash, a blow every two seconds: they come out past it to him
+  whole(LEASH + 9);
+  bites = 0;
+  let farthest = 0;
+  let shots = 0;
+  live(13, (t) => {
+    if (t >= shots * 2) bolt(shots++);
+    farthest = Math.max(farthest, ...pack().map(fromHome));
+  });
+  want(bites > 0 && farthest > LEASH + 5, `struck from ${LEASH + 9} paces off their ground (the leash is ${LEASH}): they came ${farthest.toFixed(1)} from it, ${bites} bites`);
+  // ...and left alone out there they go home, and are whole again
+  live(CONFIG.arc.grudge + 22);
+  want(pack().length === 5 && pack().every((f) => !f.mark && f.hp === f.max && fromHome(f) < f.home.r + 1.5), `left alone ${CONFIG.arc.grudge + 22} s beyond their leash: ${pack().map((f) => `${f.state} ${f.hp}/${f.max} at ${fromHome(f).toFixed(0)}${f.mark ? ' after him' : ''}`).join(', ')}`);
+
+  // a man who strikes no blow and runs: they follow to the leash and no farther
+  whole(3);
+  live(8, () => after() >= 3 && null);
+  const chased = after();
+  farthest = 0;
+  live(13, (t) => {
+    const p = at(Math.min(64, 3 + t * 5.2)); // (a wolf runs at 6.2: they are on his heels all the way)
+    player.pos.x = p.x;
+    player.pos.z = p.z;
+    farthest = Math.max(farthest, ...pack().map(fromHome));
+  });
+  live(12);
+  want(chased >= 3 && farthest > LEASH - 6 && farthest < LEASH + 2.5 && pack().every((f) => !f.mark && f.hp === f.max && fromHome(f) < f.home.r + 1.5), `a man who only ran (${chased} after him): they went ${farthest.toFixed(1)} from their ground (the leash is ${LEASH}); now ${pack().map((f) => `${f.state} at ${fromHome(f).toFixed(0)}${f.mark ? ' after him' : ''}`).join(', ')}`);
+  console.log(`a blow remembered: one bolt from ${(sight + 8).toFixed(0)} paces brought all ${came} (${bitten} bites); struck from past the leash they came ${LEASH + 9} paces out; left alone, home and whole; a man who only ran was let go at ${farthest.toFixed(1)}`);
+
+  arc.reset();
+  player.hp = player.maxHp;
+  a = before('wolves', 30);
+  put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+  step(0.5);
+}
 said.length = 0;
 st.stats.wis = { level: CONFIG.arc.wolves.wits, xp: 0 };
 let coins = st.coins;
@@ -540,6 +624,44 @@ st.arc.boar = { taken: 'x' };
 a = before('boar', 30);
 put(a.x, a.z, a.x + a.dx, a.z + a.dz);
 step(0.5);
+// The Great Arbalest carries farther than the boar sees. One quarrel from twenty-six paces: it is
+// not shot again and again where it stands — it comes for him, and charges.
+{
+  const b = foes.alive('boar')[0];
+  const mine = st.path;
+  const int = st.stats.int;
+  st.path = { id: 'artificer', chosenAt: 'x', learned: { arbalest: 'x' } };
+  st.stats.int = { level: 18, xp: 0 };
+  if (want(!!b, 'no boar to shoot at')) {
+    const d = Math.hypot(a.x - b.x, a.z - b.z) || 1;
+    put(b.x + ((a.x - b.x) / d) * 26, b.z + ((a.z - b.z) / d) * 26, b.x, b.z);
+    arts.reset();
+    arts.readyAll();
+    struck.length = 0;
+    step(0.2);
+    const cast = arts.use(6);
+    const seen = new Set();
+    let nearest = 26;
+    let gored = 0;
+    for (let i = 0; i < 30 * 14; i++) {
+      step(1 / 30);
+      seen.add(b.state);
+      nearest = Math.min(nearest, Math.hypot(b.x - player.pos.x, b.z - player.pos.z));
+      if (player.hp < player.maxHp) gored += 1;
+      player.hp = player.maxHp;
+    }
+    const hit = struck.filter((s) => s[0] === 'arbalest' && s[1] === 'boar').length;
+    want(cast && hit === 1 && seen.has('charge') && nearest < 3 && gored > 0, `the boar shot from 26 paces (cast ${cast}, ${hit} hit): it was ${[...seen].join(', ')}, came no nearer than ${nearest.toFixed(1)}, gored him ${gored} times`);
+    console.log(`the boar, shot from 26 paces with the Great Arbalest: it came for him (${[...seen].join(' → ')})`);
+  }
+  st.path = mine;
+  st.stats.int = int;
+  arts.reset();
+  arc.reset(); // (whole again for what follows)
+  player.hp = player.maxHp;
+  put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+  step(0.5);
+}
 const boar = foes.alive('boar')[0];
 if (want(!!boar, 'no boar as he comes near')) {
   player.hp = player.maxHp;

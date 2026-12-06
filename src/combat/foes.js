@@ -11,6 +11,11 @@ import { pushOut, solidAt } from './bump.js';
 // The warning is the point: every blow can be seen coming and stepped out of.
 // The boar does not chase: it paws the ground and CHARGES in a straight line, and
 // whatever it runs into at the end of that line — a tree, a rock — stuns it.
+// A foe loses him once he is well out of its sight, and gives up at CONFIG.arc.leash
+// from its own ground (it goes all the way home, and is whole again there) — but
+// NOT while a blow of his is fresh (CONFIG.arc.grudge): struck, it and its band
+// come for him from however far off. Nothing is shot dead from beyond its sight,
+// nor from the far side of its leash.
 //
 // side 'foe' fights the player and the militia; side 'ally' (the militia) fights
 // the foes, and keeps near the player when there is no one to fight.
@@ -79,6 +84,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       home: home ?? { x, z, r: 4 },
       state: 'ease', t: 0, cool: 0.6 + Math.random(), wander: null, wait: Math.random() * 2,
       mark: null, // who it is after: the player (the string 'player') or another of the list
+      roused: 0, // seconds left of a blow's memory: it does not lose him, nor turn for home, till this runs out
       windup: 0, attack: -1, struck: false, hurt: 0, dead: 0, gone: 0,
       stun: 0, slowK: 1, slowT: 0, burnDps: 0, burnT: 0, burnTick: 0, fear: 0, fearFrom: null, root: 0,
       kbX: 0, kbZ: 0, pace: 0, charge: null, near: null, bar: null, seen: false, sent: null,
@@ -167,8 +173,18 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       f.attack = -1;
       if (f.state !== 'charge') f.state = 'chase';
     }
-    // struck from out of the blue, it knows who did it
-    if (f.side === 'foe' && !f.mark && playerFair()) notice(f, 'player');
+    // struck from out of the blue, it knows who did it (fx.by: the militiaman whose blow it was; else him)
+    const by = fx.by ?? 'player';
+    if (f.side === 'foe' && !f.mark && markAlive(by)) notice(f, by);
+    // ...and a blow of HIS that drew blood is not forgotten in a breath, by it or by its band: for a
+    // while they will not lose him for being far off, and no leash turns them home (update, below)
+    if (f.side === 'foe' && damage > 0 && by === 'player' && playerFair()) {
+      for (const g of list) {
+        if (g.side !== 'foe' || (g !== f && g.hp <= 0) || !(g === f || (f.band && g.band === f.band))) continue;
+        g.roused = CONFIG.arc.grudge;
+        if (!g.mark && g.hp > 0) notice(g, 'player');
+      }
+    }
     if (damage > 0) hooks.sound(CRY[f.kind], 0.8);
     if (f.hp <= 0) die(f);
     return true;
@@ -246,7 +262,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
     if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
     if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z, f);
-    else hit(m, f.C.damage, f.x, f.z, { knock: 2.5 });
+    else hit(m, f.C.damage, f.x, f.z, { knock: 2.5, by: f });
     if (f.kind === 'bandit' || f.kind === 'chief' || f.kind === 'militia') hooks.sound('clash', 0.6);
   }
 
@@ -287,6 +303,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         if (f.burnT <= 0) f.burnDps = 0;
       }
       f.cool = Math.max(0, f.cool - dt);
+      f.roused = Math.max(0, f.roused - dt);
       f.t += dt;
 
       let dirX = 0;
@@ -294,6 +311,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       let speed = 0;
       let face = null;
       const homeD = Math.hypot(f.x - f.home.x, f.z - f.home.z);
+      // What is solid to it: the things about its own ground, found once — or, for one drawn out
+      // past its leash by a fresh blow (and for an ally, who goes where he leads), all the world's.
+      const solids = f.side === 'ally' || homeD > CONFIG.arc.leash ? colliders() : f.near;
 
       if (f.mark && !markAlive(f.mark)) {
         // A man who takes to the saddle in the middle of a fight has left it. They let a rider
@@ -319,7 +339,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         // (who it is after is looked at again each step: the nearest of the other side)
         const m = seek(f);
         if (m && m !== f.mark) notice(f, m);
-        else if (!m && f.mark && f.side === 'foe' && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
+        // (out of its sight and well beyond: it loses him — unless his blow is still fresh)
+        else if (!m && f.mark && f.side === 'foe' && f.roused === 0 && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
       }
 
       if (f.stun > 0) {
@@ -399,9 +420,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
           ch.hit.add(m);
           if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz, f);
-          else hit(m, C.damage, f.x, f.z, { knock: 6 });
+          else hit(m, C.damage, f.x, f.z, { knock: 6, by: f });
         }
-        const ahead = solidAt(f.near, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);
+        const ahead = solidAt(solids, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);
         if (ahead || ch.left <= 0) {
           f.state = 'chase';
           f.charge = null;
@@ -420,7 +441,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         const d = Math.hypot(dx, dz) || 1;
         const reach = f.body.reach + markRadius(f.mark);
         face = Math.atan2(dx, dz);
-        if (homeD > CONFIG.arc.leash && f.side === 'foe') {
+        if (homeD > CONFIG.arc.leash && f.side === 'foe' && f.roused === 0) {
           f.state = 'home';
           f.mark = null;
         } else if (f.kind === 'boar' && f.cool === 0 && d < 13 && d > 2.4 && f.root === 0) {
@@ -518,7 +539,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       }
       // (an ally is not kept to the ground it fell in on — it goes where he leads — so it is held
       // out of everything in the world, not only what stood about that spot: six men at most)
-      pushOut(f.side === 'ally' ? colliders() : f.near, f, f.body.radius);
+      pushOut(solids, f, f.body.radius);
       f.y = groundAt(f.x, f.z);
 
       if (speed > 0.05) face = Math.atan2(dirX, dirZ);

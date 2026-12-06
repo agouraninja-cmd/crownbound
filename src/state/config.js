@@ -409,6 +409,7 @@ export const CONFIG = {
     militia: { rank: 'Knight', friends: 8, max: 6 }, // villagers who must know him before they will muster; how many come
     bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11, band: 5 }, // band: the men about their chief
     leash: 34, // foes forget him this far from their own ground, and go back
+    grudge: 8, // …but not while a blow of his is this fresh (s): it comes for him then from however far off
     muster: 62, // a band whose work is taken is there once he comes this near its ground…
     dismiss: 92, // …and gone — whole again, the next time — once he is this far off
   },
