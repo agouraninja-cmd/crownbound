@@ -388,7 +388,8 @@ export const CONFIG = {
     militia: { rank: 'Knight', friends: 8, max: 6 }, // villagers who must know him before they will muster; how many come
     bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11 },
     leash: 34, // foes forget him this far from their own ground, and go back
-    reset: 70, // …and are whole again once he is this far off (or the game is opened afresh)
+    muster: 62, // a band whose work is taken is there once he comes this near its ground…
+    dismiss: 92, // …and gone — whole again, the next time — once he is this far off
   },
   // The foes of the Ascension (their bodies: src/combat/foeMesh.js; their wits: src/combat/foes.js).
   //   hp · speed (running) · prowl (at ease) · damage a blow · windup (the warning before it, s) ·

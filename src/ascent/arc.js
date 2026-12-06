@@ -26,8 +26,8 @@ import { solidAt } from '../combat/bump.js';
 // sitting's.
 
 const TASKS = ['wolves', 'boar', 'bandits'];
-const MUSTER = 62; // they are there once he is this near their ground…
-const DISMISS = 92; // …and gone again (whole, next time) when he is this far off
+const MUSTER = CONFIG.arc.muster; // they are there once he is this near their ground…
+const DISMISS = CONFIG.arc.dismiss; // …and gone again (whole, next time) when he is this far off
 const SHOWN = 170; // a site's scenery is not drawn beyond this
 const CHIEF = 'Fulk';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

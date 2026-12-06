@@ -527,6 +527,15 @@ Open questions:
 
 *Noted 2026-12-02. Ties The Campaign to The Four Crowns.*
 
+*Built 2026-12-06, at the owner's word ("Finish V5 Make it so when you turn to a squire you get to
+choose what you want to specilize in…") — see "The Four Paths and the Ascension" in CLAUDE.md. What
+was built keeps to the notes below in the four classes and their virtues, the class chosen at Squire,
+its abilities unlocked by its virtue's level, no locking to one virtue, and an artificer who keeps to
+the year (crossbow, caltrops, fire pot, snare, springald, arbalest). It differs in two things: ONE
+teacher for all four paths — Sir Warin, a knight in a training yard, as the owner asked ("there is a
+knight teaching you all the moves") — where these notes had four teachers met in a Peasant chapter;
+and no kingdom or crown by class: The Four Crowns and The Four Realms are still only ideas.*
+
 - The owner, later the same day: **"Aldermere is going to be the map of the swordsmen."** — the
   kingdom the game is played in now is the swordsman's realm (The Four Realms). Nothing was built
   from this yet.
