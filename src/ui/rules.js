@@ -84,8 +84,8 @@ function pathsSection() {
     .join('');
   return `<div class="sheet-section" data-rules-paths>
       <h2>The Four Paths</h2>
-      <p class="muted">At the rank of ${P.minRank}, Sir ${CONFIG.knight.name} — the knight in the training yard east of the
-      green — has you choose a path: once, and for good. Each grows out of ONE virtue. He teaches its six arts as
+      <p class="muted">At the rank of ${P.minRank}, Sir ${CONFIG.knight.name} — the knight in the training yard north-west of
+      the green — has you choose a path: once, and for good. Each grows out of ONE virtue. He teaches its six arts as
       that virtue reaches levels ${levels}, and every level of it past the first makes every art strike
       ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so choose the path of the
       thing you will truly keep doing.</p>
@@ -120,7 +120,7 @@ export function keysHtml() {
     ['C (held)', 'crouch'],
     ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
     ['left click or F', `swing your stick (${ST.attackCost} stamina) — or, for a wizard with wand, book or staff in hand, cast a Spark`],
-    ['1 to 6', 'the arts of your path, once Sir Warin has taught them — each costs stamina, then rests a while'],
+    ['1 to 6', `the arts of your path, once Sir ${CONFIG.knight.name} has taught them — each costs stamina, then rests a while`],
     ['X', 'a wizard’s spellcaster: wand, spell book, staff, then your weapon again'],
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],

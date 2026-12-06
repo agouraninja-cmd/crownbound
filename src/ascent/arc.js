@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { getState, taskState, takeTask, finishTask, militiaRaised, canRaiseMilitia, raiseMilitia, militiaStrength, knownFolk, heroName } from '../state/state.js';
-import { rankStep } from '../state/paths.js';
+import { rankStep, inWords } from '../state/paths.js';
 import { ROAD, walkGap } from '../scene/realm.js';
 import { mesh, bake, hull, tone, makeRng } from '../scene/meshUtils.js';
 import { box, cyl, WOOD, WOOD_DARK, WOOD_PALE, STONE, STONE_DARK, STRAW, LEATHER, IRON, ROPE } from '../scene/kit.js';
@@ -269,7 +269,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     S.told = false;
     const home = { x: S.x, z: S.z, r: 4.5 };
     if (id === 'wolves') {
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < CONFIG.arc.wolves.pack; i++) {
         const p = freeSpot(S.at(Math.cos(i * 1.7) * 2.6, Math.sin(i * 1.7) * 2.6), 0.6);
         foes.spawn('wolf', p.x, p.z, { home, band: id, seed: 11 + i, look: i });
       }
@@ -279,7 +279,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       foes.spawn('boar', S.x, S.z, { home: { x: S.x, z: S.z, r: 5 }, band: id, seed: 3 });
     } else {
       const camp = { x: S.x, z: S.z, r: 2.6 };
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < CONFIG.arc.bandits.band; i++) {
         const a = -0.6 + i * 0.75;
         const p = freeSpot(S.at(Math.sin(a) * 2.9, -0.6 - Math.cos(a) * 2.3), 0.5);
         foes.spawn('bandit', p.x, p.z, { home: camp, band: id, seed: 21 + i, look: i });
@@ -725,12 +725,14 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     return `The militia will not follow a stranger. ${short === 1 ? 'One more neighbor' : `${short} more neighbors`} must know you by name first.`;
   };
   const NAME = { wolves: 'The wolves', boar: 'The great boar', bandits: 'The bandits’ camp' };
+  // how many he is told of: the very numbers spawnBand() stands up (CONFIG.arc), said in words
+  const count = (n) => inWords(n).replace(/^./, (c) => c.toUpperCase());
   const OFFER = {
-    wolves: () => ['Wolves have come down into the Brackenwood. They took two of Hob’s ewes off the east road.', 'Four, and a big gray one that leads them. They lie up in a clearing in the wood, off the road.', `The reeve pays ${CONFIG.arc.wolves.pay} coins for the pack. Coins only — no one grows stronger killing wolves.`],
+    wolves: () => ['Wolves have come down into the Brackenwood. They took two of Hob’s ewes off the east road.', `${count(CONFIG.arc.wolves.pack)}, and a big gray one that leads them. They lie up in a clearing in the wood, off the road.`, `The reeve pays ${CONFIG.arc.wolves.pay} coins for the pack. Coins only — no one grows stronger killing wolves.`],
     boar: () => ['A boar. A great one. It has torn up the open country past the wood and put Jordan’s pony off the road.', 'It will not chase you. It charges, in a straight line, and it does not stop. Do not be on the line.', `The village will find ${CONFIG.arc.boar.pay} coins for whoever ends it.`],
     bandits: () => [
       'Bandits. A camp of them off the east road, this side of Hollin Cross, taking a toll of every cart.',
-      'Five, and the man who leads them — Fulk, they call him. That is too many for one. Even you.',
+      `${count(CONFIG.arc.bandits.band)}, and the man who leads them — ${CHIEF}, they call him. That is too many for one. Even you.`,
       militiaRaised() ? 'So take the militia. They will fall in behind you when you come near the camp.' : canRaiseMilitia() ? 'So raise the militia first. The village knows you now: they will come.' : `So raise the militia first. ${militiaShort()}`,
       `The carters of Hollin Cross have put up ${CONFIG.arc.bandits.pay} coins.`,
     ],
@@ -748,7 +750,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   // one piece of counsel: the wise way, if he is wise enough to hear it; else how to fight it — and that there is another way
   function hint(id) {
     const W = CONFIG.arc[id].wits;
-    if (id === 'wolves') return wise(id) ? 'You have some learning, so hear this: no wolf stays where three fires burn. There are old watch fires round that clearing.' : `Watch their haunches. A wolf sits back before it springs. (A wiser man might not need to fight at all: Wisdom ${W}.)`;
+    if (id === 'wolves') return wise(id) ? 'You have some learning, so hear this: no wolf stays where three fires burn. Old watch fires ring that clearing.' : `Watch their haunches. A wolf sits back before it springs. (A wiser man might not need to fight at all: Wisdom ${W}.)`;
     if (id === 'boar') return wise(id) ? 'There is an old wolf pit out there. Cover it, get it between you and the boar, and let the boar charge.' : `Let it run into a rock, and strike while it is dazed. (A wiser man would know another way: Wisdom ${W}.)`;
     return wise(id) ? 'Or talk. Their chief is no fool. Call a parley at the toll post, and make him see he has already lost.' : `Break the chief and the rest will lose heart. (A wiser man might end it without a blow: Wisdom ${W}.)`;
   }

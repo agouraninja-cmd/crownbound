@@ -192,12 +192,14 @@ function arts() {
   const extra =
     path.id === 'wizard'
       ? `<p class="muted">F (or a click) casts a Spark through the wand, book or staff in your hand; X changes which. ${
-          rankStep(getState().rank) >= rankStep(CONFIG.paths.handsFrom) ? 'As a Knight you can cast the lesser spells bare-handed, at less power.' : `From the rank of ${CONFIG.paths.handsFrom} the lesser spells can be cast bare-handed.`
+          rankStep(getState().rank) >= rankStep(CONFIG.paths.handsFrom)
+            ? `At your rank the lesser spells can also be cast bare-handed, at ${pct(CONFIG.paths.handsPower)} power.`
+            : `From the rank of ${CONFIG.paths.handsFrom} the lesser spells can be cast bare-handed.`
         }</p>`
       : path.id === 'sword'
         ? '<p class="muted">Your plain swing (F, or a click) is your path’s own blow and grows with it. In the air, once you know the Rising Cut, F is the Falling Cut.</p>'
         : path.id === 'artificer'
-          ? '<p class="muted">Each device is taught by Sir Warin and then built at the workbench in his yard.</p>'
+          ? `<p class="muted">Each device is taught by Sir ${CONFIG.knight.name} and then built at the workbench in his yard.</p>`
           : '<p class="muted">You cast with your off hand: your weapon stays in the other.</p>';
   return `<div class="sheet-section" data-ch-arts>
       <h2>The Arts of the ${P.name} <span class="sub">keys 1–6</span></h2>
@@ -217,8 +219,8 @@ function noPath() {
       <h2>The Four Paths <span class="sub">${can ? 'yours to choose' : `at the rank of ${CONFIG.paths.minRank}`}</span></h2>
       <p class="muted">${
         can
-          ? `You are a ${s.rank}: Sir ${CONFIG.knight.name}, in the training yard east of the green, will have you choose one — once, and for good.`
-          : `When you are a ${CONFIG.paths.minRank}, Sir ${CONFIG.knight.name} (in the training yard east of the green) will have you choose one — once, and for good.`
+          ? `You are a ${s.rank}: Sir ${CONFIG.knight.name}, in the training yard north-west of the green, will have you choose one — once, and for good.`
+          : `When you are a ${CONFIG.paths.minRank}, Sir ${CONFIG.knight.name} (in the training yard north-west of the green) will have you choose one — once, and for good.`
       } Each grows out of one virtue: he teaches its arts as that virtue rises, and every level of it makes them strike harder.</p>
       ${list}
     </div>`;
@@ -228,11 +230,24 @@ function ascension() {
   const s = getState();
   if (rankStep(s.rank) < 1 && !s.arc) return '';
   const WORK = { wolves: 'The wolves in the Brackenwood', boar: 'The great boar by the east road', bandits: 'The bandits’ camp short of Hollin Cross' };
+  const AFTER = { wolves: 'the wolves', boar: 'the boar', bandits: 'the bandits' };
+  // (he gives the work one piece at a time, in this order: a later piece his rank already allows waits on the one before it)
+  const ids = Object.keys(WORK);
+  const next = ids.find((id) => taskState(id) !== 'done');
   const rows = Object.entries(WORK)
-    .map(([id, name]) => {
+    .map(([id, name], i) => {
       const st = taskState(id);
       const how = s.arc?.[id]?.how;
-      const word = st === 'done' ? `Done — by ${how === 'wits' ? 'wits' : 'arms'}` : st === 'taken' ? 'In hand: follow the mark along the east road' : st === 'open' ? `Sir ${CONFIG.knight.name} has it to give` : `Work for a ${CONFIG.arc[id].rank}`;
+      const word =
+        st === 'done'
+          ? `Done — by ${how === 'wits' ? 'wits' : 'arms'}`
+          : st === 'taken'
+            ? 'In hand: follow the mark along the east road'
+            : st === 'open'
+              ? id === next
+                ? `Sir ${CONFIG.knight.name} has it to give`
+                : `After ${AFTER[ids[i - 1]]}`
+              : `Work for a ${CONFIG.arc[id].rank}`;
       return `<div class="ch-row" data-task="${id}" data-state="${st}"><span>${name}</span><b>${word}</b></div>`;
     })
     .join('');

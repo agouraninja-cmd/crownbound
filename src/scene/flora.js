@@ -247,7 +247,7 @@ export function buildFlora(scatter) {
   // (a whole yard counts: it is trodden, dug and grazed, and what stands in it
   // — a pond, a bed of leeks, a heap of chips — must not have meadow growing through)
   // (the miller's shed behind his granary is weeded the same way)
-  // (and the training yard east of the green: trampled earth, weeded the same way)
+  // (and the training yard north-west of the green: trampled earth, weeded the same way)
   const built = (x, z, pad = 0) =>
     houseGap(x, z) < 0.5 + pad || yardGap(x, z) < 0.1 + pad || shedGap(x, z) < 0.35 + pad || drillGap(x, z) < 0.3 + pad;
   const trodden = (x, z) => doorGap(x, z) < 0.9 || laneGap(x, z) < 0.5;

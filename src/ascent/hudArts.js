@@ -30,8 +30,9 @@ export function setPathLine(text) {
 }
 
 // bar: arts.bar() — [{ slot, art, state, wait }]; shown: false hides the row (no path, or a place of peace)
-// note: the small word under a tile for a state that wants one
-export function drawArtBar(bar, shown, levelWord) {
+// note(b): the small word under a tile, for a state that wants one ('' for none) — ascent.js's to say:
+// it knows the knight's name and which device is taught and waiting at the bench
+export function drawArtBar(bar, shown, note) {
   if (!row) return;
   const on = shown && bar.length > 0;
   row.classList.toggle('hidden', !on);
@@ -51,7 +52,7 @@ export function drawArtBar(bar, shown, levelWord) {
       t.state = b.state;
       t.el.dataset.state = b.state;
     }
-    const word = b.state === 'locked' ? levelWord(b.art) : b.state === 'unlearned' ? 'ask Sir Warin' : b.state === 'nofocus' ? 'X: spellcaster' : '';
+    const word = note(b) ?? '';
     if (t.word !== word) {
       t.word = word;
       t.note.textContent = word;

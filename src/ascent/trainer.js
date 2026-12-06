@@ -2,7 +2,7 @@ import { CONFIG } from '../state/config.js';
 import { LAYOUT } from '../scene/layout.js';
 import { buildTrainingYard, buildKnight } from '../scene/trainingYard.js';
 
-// Sir Warin and his yard, in the world (v5): the training yard east of the green
+// Sir Warin and his yard, in the world (v5): the training yard north-west of the green
 // (its rails, pells, straw butt, workbench and tent are src/scene/trainingYard.js)
 // stood on its ground, and the knight who keeps it stood at his post — at every
 // hour: most sittings are evening ones, and a man who comes to learn should

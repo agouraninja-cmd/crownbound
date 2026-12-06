@@ -86,9 +86,9 @@ export async function holdCeremony({ game, trainer, fx, sound, pause, later, eac
     });
 
     // The eye. `line` looks back up the aisle at the knight, over the kneeling man's
-    // shoulder; less than that swings it round to the north side of the two of them.
-    // (Never the south: the knight's pavilion stands there, and the eye would pass
-    // through it. Never further off than 8: the reeve's barn is west of the yard.)
+    // shoulder; less than that swings it round to the −z side of the two of them.
+    // (Never the +z side: the knight's pavilion stands there, and the eye would pass
+    // through it. Never further off than 8: the reeve's barn is beyond the yard's open side.)
     const line = f;
     game.focusOn(post.x + ahead[0] * 1.0, post.z + ahead[1] * 1.0);
     orbitCam.setView(line + 0.2, 0.2, 8);

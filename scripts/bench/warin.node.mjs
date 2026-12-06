@@ -78,8 +78,32 @@ const someWork = () => ({
 
 // a peasant: met and not, named and not, one level short and many
 for (const met of [true, false]) for (const name of [NAME, '']) for (const levelsToSquire of [1, 8]) await many(() => (t) => T.peasant(t, world({ met, name, rank: 'Peasant', levelsToSquire })));
-// the choosing, from several spreads of virtue
-for (const lv of [[3, 3, 3, 3], [9, 1, 1, 1], [1, 9, 1, 1], [1, 1, 9, 1], [1, 1, 1, 9], [2, 5, 4, 1]]) for (const met of [true, false]) for (const name of [NAME, '']) await many(() => (t) => T.choosing(t, world({ met, name, stats: stats(lv) })), 150);
+// the choosing, from several spreads of virtue — and at every rank a man may come to it (a save
+// already a Knight, a Lord or a King when the paths came is greeted as what he is)
+for (const rank of ['Squire', 'Knight', 'Lord', 'King'])
+  for (const lv of [[3, 3, 3, 3], [9, 1, 1, 1], [1, 9, 1, 1], [1, 1, 9, 1], [1, 1, 1, 9], [2, 5, 4, 1]])
+    for (const met of [true, false]) for (const name of [NAME, '']) await many(() => (t) => T.choosing(t, world({ met, name, rank, stats: stats(lv) })), rank === 'Squire' ? 150 : 40);
+// …greeted by his rank: only a Squire is called one
+{
+  const firstWords = async (over) => {
+    const heard = [];
+    try {
+      await T.choosing({ say: async (who, text, o = {}) => { heard.push(text); if (o.replies) throw new Error('stop'); }, pause: async () => {} }, world(over));
+    } catch (e) {
+      if (e.message !== 'stop') throw e;
+    }
+    return heard.join(' / ');
+  };
+  for (const rank of ['Knight', 'Lord', 'King']) {
+    for (const met of [true, false]) {
+      const heard = await firstWords({ rank, met });
+      if (/Squire\. Good|you, I hear, are one now/.test(heard) || !heard.includes(`A ${rank}, and no path yet.`)) bad.add(`a ${rank} with no path is greeted: ${heard}`);
+      if (!met !== /^I am Sir /.test(heard)) bad.add(`a ${rank} ${met ? 'he knows' : 'he has not met'}: ${heard}`);
+    }
+  }
+  const squire = await firstWords({ rank: 'Squire', met: false });
+  if (!/you, I hear, are one now\. \/ A Squire\. Good\./.test(squire)) bad.add(`a new Squire is greeted: ${squire}`);
+}
 // every lesson
 for (const art of P.ARTS.filter((a) => typeof a.slot === 'number')) for (const name of [NAME, '']) await many(() => (t) => T.lesson(t, world({ name, path: art.path, level: art.level }), art), 4);
 // a visit, at every state of every path

@@ -669,11 +669,14 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await load();
       const kept = await g(() => ({ building: window.__game.ascent.state().building, saved: window.__game.getState().path.building ?? null }));
       want(kept.building === 'crossbow' && kept.saved === 'crossbow', `after a reload the bench has forgotten the Crossbow (${JSON.stringify(kept)})`);
+      // …and its tile on the art bar sends him to the bench, not back to Sir Warin
+      const tileSays = () => document.querySelector('#hud-arts .art-tile[data-art="crossbow"] .art-note')?.textContent ?? null;
+      want(await until(() => document.querySelector('#hud-arts .art-tile[data-art="crossbow"] .art-note')?.textContent === 'build at bench', null, 10000), `the Crossbow's tile, taught and not yet built, reads “${await g(tileSays)}”`);
       // back to Sir Warin before it is built: he is told to build it, and is not taught it a second time
       await toWarin(Y);
       const again = await talk((shown) => shown.replies.length - 1);
       want(await free(), 'the keys never came back after the visit before the bench');
-      want(/The Crossbow is not built yet\. The bench is by the south rail\./.test(again[0]?.text ?? '') && !again[0]?.replies?.some((x) => x.startsWith('Teach me')), `with the Crossbow waiting at the bench, Sir Warin opens “${again[0]?.text}” [${again[0]?.replies}]`);
+      want(/The Crossbow is not built yet\. The bench is by the east rail\./.test(again[0]?.text ?? '') && !again[0]?.replies?.some((x) => x.startsWith('Teach me')), `with the Crossbow waiting at the bench, Sir Warin opens “${again[0]?.text}” [${again[0]?.replies}]`);
       await put(Y.bench.x, Y.bench.z, Y.bench.x + Math.sin(Y.bench.facing), Y.bench.z + Math.cos(Y.bench.facing));
       const offer = await promptOffered();
       want(/build the Crossbow/.test(offer), `the bench offers “${offer}”`);
@@ -885,7 +888,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     );
     want(k.virtues.join() === 'ath:level 4,int:level 4,wis:level 13:mine,inf:level 4', `his virtues read ${k.virtues}`);
     want(k.arts.join() === '1:firebolt:learned,2:frost:learned,3:ward:learned,4:fireball:learned,5:chain:ready,6:starfall:locked', `his arts read ${k.arts}`);
-    want(/Sir Warin can teach you this now/.test(k.artWords) && /Taught at Wisdom level 18/.test(k.artWords) && /As a Knight you can cast the lesser spells bare-handed/.test(k.artWords), 'the arts do not say how each stands');
+    want(/Sir Warin can teach you this now/.test(k.artWords) && /Taught at Wisdom level 18/.test(k.artWords) && /At your rank the lesser spells can also be cast bare-handed, at \d+% power\./.test(k.artWords), 'the arts do not say how each stands');
     want(k.tasks.join() === 'wolves:done,boar:taken,bandits:closed', `the Ascension's work reads ${k.tasks}`);
     want(/The wolves in the Brackenwood: Done — by wits/.test(k.arc) && /The great boar by the east road: In hand: follow the mark/.test(k.arc) && /The bandits’ camp short of Hollin Cross: Work for a Lord/.test(k.arc), `the Ascension reads “${k.arc}”`);
     want(k.militia === `The Brackenley militia: 3 of ${C.arc.militia.friends} neighbors know you by name`, `the militia reads “${k.militia}”`);
@@ -900,7 +903,18 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     want(await until(() => !document.querySelector('#settings-panel [data-character]') && document.querySelector('#settings-panel h1').textContent === 'Settings', null, 8000), 'the Settings tab did not come back');
     await page.click('#settings-panel [data-resume]');
     want(await until(() => window.__game.openPanelId() === null, null, 8000), '“Return to the game” did not shut the panel');
-    console.log('character check: two tabs on Esc, a peasant’s page and a Knight wizard’s');
+
+    // a Lord who has done none of the work: it is given one piece at a time, and the page says which comes first
+    await load(seed({ rank: 'Lord', levels: [12, 12, 12, 12], path: pathOf('sword', ['lunge']), met: { warin: true } }));
+    await open();
+    await toCharacter();
+    const l = await read();
+    console.log('character (lord, no work done):', JSON.stringify({ tasks: l.tasks, arc: l.arc }));
+    want(l.tasks.join() === 'wolves:open,boar:open,bandits:open', `a Lord's work reads ${l.tasks}`);
+    want(/The wolves in the Brackenwood: Sir Warin has it to give/.test(l.arc) && /The great boar by the east road: After the wolves/.test(l.arc) && /The bandits’ camp short of Hollin Cross: After the boar/.test(l.arc), `a Lord with no work done reads “${l.arc}”`);
+    await page.keyboard.press('Escape');
+    want(await until(() => window.__game.openPanelId() === null, null, 8000), 'Esc did not shut the Lord’s Character tab');
+    console.log('character check: two tabs on Esc, a peasant’s page, a Knight wizard’s, and a Lord’s work in its order');
   }
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -1409,6 +1423,17 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await load(king());
     const owed = await g(() => ({ owed: window.__game.ascent.rules.coronationOwed(), crowned: window.__game.ascent.rules.isCrowned(), worn: window.__game.ascent.armor.worn() }));
     want(owed.owed && !owed.crowned && !owed.worn.crowned && owed.worn.tier === 2, `a King not yet crowned: ${JSON.stringify(owed)}`);
+    // the Quest Board's line under the deeds: what it says of the crown, read with the Board open
+    const boardSays = async () => {
+      await g(() => window.__game.openPanel('board'));
+      await until(() => window.__game.openPanelId() === 'board', null, 10000);
+      const text = await g(() => document.querySelector('#quest-body .countdown')?.textContent ?? '');
+      await page.keyboard.press('Escape');
+      await until(() => window.__game.openPanelId() === null, null, 10000);
+      return text;
+    };
+    const waiting = await boardSays();
+    want(waiting === 'The crown is earned. Sir Warin waits in the training yard to set it on your head.', `the Board, the crown earned and not yet held: “${waiting}”`);
     const before = await vitals();
 
     // "Not yet": nothing is held, and it is asked again
@@ -1456,6 +1481,11 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await load(null);
     const kept = await g(() => ({ crowned: window.__game.ascent.rules.isCrowned(), worn: window.__game.ascent.armor.worn(), again: window.__game.ascent.rules.coronationOwed() }));
     want(kept.crowned && kept.worn.crowned && !kept.again, `after a reload: ${JSON.stringify(kept)}`);
+    // …and the Board gives the day the crown was set on his head (today), not the day it was earned (two days ago)
+    const now = new Date();
+    const told = await boardSays();
+    const day = `${now.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][now.getMonth()]} ${now.getFullYear()}`;
+    want(told === `The realm has its King — crowned ${day}.`, `the Board after the ceremony: “${told}” (wanted the day it was held, ${day})`);
     await page.keyboard.press('Escape');
     await until(() => window.__game.openPanelId() === 'settings', null, 10000);
     await page.click('#settings-panel [data-tab="character"]');

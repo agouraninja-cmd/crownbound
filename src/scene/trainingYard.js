@@ -11,6 +11,13 @@ import { skinFigure } from '../folk/skin.js';
 // bows are mended, a striped arming pavilion and the cresset that lights it.
 // This file only BUILDS them: what happens there is the game's.
 //
+// A word on the compass. In THIS FILE's comments north, south, east and west
+// are the builder's own: −z, +z, +x and −x. They are NOT the Map's (layout.js
+// NORTH, by which the Map is drawn and the sun rises): by the Map the +z fence —
+// the workbench's — is the yard's EAST side, the −z end — the straw butt's — its
+// WEST, and the open −x side looks south-east, toward the green. What the player
+// is TOLD (trainerTalk.js, the Character page, How to Play) follows the Map.
+//
 // Everything is made in WORLD coordinates and stands on the real ground — the
 // site may slope, so anything with a level top (the bench, the rack, the
 // pavilion's eave) has each leg run down to the ground under it.

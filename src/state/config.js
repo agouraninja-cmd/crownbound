@@ -404,10 +404,10 @@ export const CONFIG = {
   //   at / side: where along the east road it lies (paces from the village, and off to one side)
   //   wits: the level of Wisdom at which the other way through is open
   arc: {
-    wolves: { rank: 'Squire', pay: 60, wits: 4, at: 111, side: 9 },
+    wolves: { rank: 'Squire', pay: 60, wits: 4, at: 111, side: 9, pack: 4 }, // pack: the wolves that follow the big gray one
     boar: { rank: 'Knight', pay: 120, wits: 8, at: 202, side: -10 },
     militia: { rank: 'Knight', friends: 8, max: 6 }, // villagers who must know him before they will muster; how many come
-    bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11 },
+    bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11, band: 5 }, // band: the men about their chief
     leash: 34, // foes forget him this far from their own ground, and go back
     muster: 62, // a band whose work is taken is there once he comes this near its ground…
     dismiss: 92, // …and gone — whole again, the next time — once he is this far off
@@ -460,8 +460,8 @@ export const CONFIG = {
     nameMax: 20, // letters a name may run to
   },
 
-  // Sir Warin (src/folk/trainer.js, trainerTalk.js): the knight who keeps the training
-  // yard east of the green. He takes a Squire through the choosing of his path and
+  // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training
+  // yard north-west of the green. He takes a Squire through the choosing of his path and
   // teaches every art of it. He is "Sir <name>" wherever he is named.
   knight: {
     name: 'Warin',

@@ -674,6 +674,69 @@ for (const k of ['ath', 'int', 'inf']) want(st.stats[k].xp === JSON.parse(xp0)[k
 want(st.stats.wis.xp === 0, 'Wisdom gained XP from the Ascension');
 console.log(`the deed list: ${deeds.join(' · ')}`);
 
+// ---------- Sir Warin's work, as arc.js writes it: every line within the speech box ----------
+// (warin.node.mjs walks his talk with a stand-in for the work. These are the REAL words — what he
+// offers, what he reminds, his counsel, what each reply answers — over every state the save can be
+// in: each piece closed, open, in hand and done; a man wise enough for the other way and not; the
+// militia out of reach, one neighbor short, within reach and raised.)
+{
+  const kept = JSON.stringify(st);
+  const restore = () => {
+    for (const k of Object.keys(st)) delete st[k];
+    Object.assign(st, JSON.parse(kept));
+  };
+  const folk = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`neighbor${i}`, { met: '2026-01-01' }]));
+  const DONE = { taken: '2026-01-01', done: '2026-01-02', how: 'arms' };
+  const TAKEN = { taken: '2026-01-01' };
+  const ARCS = [{}, { wolves: TAKEN }, { wolves: DONE }, { wolves: DONE, boar: TAKEN }, { wolves: DONE, boar: DONE }, { wolves: DONE, boar: DONE, bandits: TAKEN }, { wolves: DONE, boar: DONE, bandits: DONE }];
+  const heard = new Set();
+  let longest = '';
+  let states = 0;
+  const measure = (text, what) => {
+    if (heard.has(text)) return; // (each line is weighed once, in the first state that says it)
+    heard.add(text);
+    if (text.length > longest.length) longest = text;
+    want(text.length <= 118, `a line of ${text.length} letters in Sir Warin's work (${what}): ${text}`);
+    want(!/undefined|NaN|\[object|\$\{/.test(text), `a hole in Sir Warin's work (${what}): ${text}`);
+  };
+  const near = CONFIG.arc.militia.friends;
+  for (const rank of ['Peasant', 'Squire', 'Knight', 'Lord', 'King']) {
+    for (const wis of [1, CONFIG.arc.wolves.wits, CONFIG.arc.boar.wits, CONFIG.arc.bandits.wits]) {
+      for (const known of [0, near - 1, near]) {
+        for (const raised of [false, true]) {
+          for (const done of ARCS) {
+            const set = () => {
+              restore();
+              st.rank = rank;
+              st.stats.wis.level = wis;
+              st.folk = folk(known);
+              st.arc = { ...JSON.parse(JSON.stringify(done)), ...(raised ? { militia: { raised: '2026-01-01' } } : {}) };
+            };
+            const what = `a ${rank}, Wisdom ${wis}, ${known} neighbors known${raised ? ', the militia raised' : ''}, ${JSON.stringify(done)}`;
+            set();
+            states += 1;
+            const job = arc.work();
+            for (const line of job.lines) measure(line, what);
+            for (let i = 0; i < (job.replies?.length ?? 0); i++) {
+              set(); // (a reply may take the work or raise the militia: each is answered from the same state)
+              const reply = arc.work().replies[i];
+              want(reply.label.length <= 60, `a reply of ${reply.label.length} letters in Sir Warin's work: ${reply.label}`);
+              const after = reply.run?.();
+              for (const line of after?.lines ?? []) measure(line, `${what}, after “${reply.label}”`);
+              if (after?.aside) want(after.aside.length <= 118 && !/undefined/.test(after.aside), `an aside in Sir Warin's work: ${after.aside}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  restore();
+  const told = [...heard].join(' ');
+  want(told.includes(`${P.inWords(CONFIG.arc.wolves.pack).replace(/^./, (c) => c.toUpperCase())}, and a big gray one`), 'the wolves he tells of are not the number that is stood up (CONFIG.arc.wolves.pack)');
+  want(told.includes(`${P.inWords(CONFIG.arc.bandits.band).replace(/^./, (c) => c.toUpperCase())}, and the man who leads them`), 'the bandits he tells of are not the number that is stood up (CONFIG.arc.bandits.band)');
+  console.log(`Sir Warin's work: ${heard.size} different lines over ${states} states of the save, the longest ${longest.length} letters`);
+}
+
 if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
   process.exit(1);

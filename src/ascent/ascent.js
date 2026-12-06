@@ -230,7 +230,7 @@ export function initAscent(game) {
         else if (why === 'unlearned') {
           const level = pathLevel();
           if (building === art.id) say(why, warin.toBuild(art)); // (taught, and not yet made at the bench)
-          else if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in the training yard, east of the green.`);
+          else if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in ${warin.YARD}.`);
           else say(why, `${art.name} is taught at ${virtueName(art.path)} level ${art.level}. Yours is ${level}.`);
         }
       },
@@ -297,7 +297,7 @@ export function initAscent(game) {
   let lessonReady = nextLesson(pathId(), pathLevel(), getPath()?.learned ?? {})?.id ?? null;
   let seenWarin = false; // he has been to Sir Warin this sitting: the mark that led him there is put away
   let building = artToBuild(); // an artificer's art, taught and waiting to be made at the bench (kept in the save)
-  let takenNow = null; // work taken this sitting: its mark is shown from the yard on
+  let takenNow = null; // work taken, or asked after, this sitting: its mark is shown from the yard on
 
   onChange((reason) => {
     if (reason === 'path' || reason === 'arc') dress();
@@ -315,7 +315,10 @@ export function initAscent(game) {
       }
     }
     const next = nextLesson(pathId(), pathLevel(), getPath()?.learned ?? {})?.id ?? null;
-    if (next && next !== lessonReady && !quiet) setTimeout(() => toast(warin.hasLesson(artById(next)), 'gold'), 1800);
+    // (not said of the first art of a path chosen in this very talk: Sir Warin is that moment teaching
+    // it — "Now. Your first lesson." An art that stands ready BEHIND one just learned is still told.)
+    const beingTaught = talkingWithHim && lessonReady === null;
+    if (next && next !== lessonReady && !quiet && !beingTaught) setTimeout(() => toast(warin.hasLesson(artById(next)), 'gold'), 1800);
     lessonReady = next;
   });
   const risen = (r) => {
@@ -368,13 +371,16 @@ export function initAscent(game) {
       },
       work() {
         const job = arc.work();
-        // (work taken in this talk: its mark is shown at once)
+        // The work in hand is marked from the yard on once he has asked after it: taken in this talk
+        // (the mark is shown at once), or taken on another day and asked about again — "Follow the
+        // mark" is said to a man who has a mark to follow.
+        const inHand = () => ['wolves', 'boar', 'bandits'].find((id) => taskState(id) === 'taken') ?? null;
+        takenNow = inHand() ?? takenNow;
         const replies = job.replies?.map((r) => ({
           ...r,
           run: () => {
-            const before = ['wolves', 'boar', 'bandits'].filter((id) => taskState(id) === 'taken');
             const after = r.run?.();
-            takenNow = ['wolves', 'boar', 'bandits'].find((id) => taskState(id) === 'taken' && !before.includes(id)) ?? takenNow;
+            takenNow = inHand() ?? takenNow;
             return after;
           },
         }));
@@ -415,7 +421,8 @@ export function initAscent(game) {
           }
           if (!w.path) {
             if (!canChoosePath()) return warin.peasant(t, w);
-            const id = await warin.choosing(t, w);
+            // (the crown's asking, put off, was his introduction: the choosing does not make it again)
+            const id = await warin.choosing(t, { ...w, met: w.met || !!opening });
             if (!id) return null;
             const art = nextLesson(id, pathLevel(), getPath().learned);
             if (art) await warin.lesson(t, words(), art);
@@ -490,6 +497,19 @@ export function initAscent(game) {
     return null;
   }
 
+  // the small word under an art's tile: when it will be taught, who teaches it — or, for an artificer's
+  // device taught and not yet made, where it is built — and a wizard's empty hand
+  const tileNote = (b) =>
+    b.state === 'locked'
+      ? `${virtueName(b.art.path)} ${b.art.level}`
+      : b.state === 'unlearned'
+        ? b.art.id === building
+          ? 'build at bench'
+          : `ask ${warin.WHO}`
+        : b.state === 'nofocus'
+          ? 'X: spellcaster'
+          : '';
+
   // ---------- each step (the village's sim: paused under a panel) ----------
   let barIn = 0;
   let mounted = false;
@@ -517,7 +537,7 @@ export function initAscent(game) {
     labels();
     if ((barIn -= dt) <= 0) {
       barIn = 0.12;
-      drawArtBar(arts.bar(), !!getPath(), (art) => `${virtueName(art.path)} ${art.level}`);
+      drawArtBar(arts.bar(), !!getPath(), tileNote);
     }
   }
 
@@ -542,7 +562,7 @@ export function initAscent(game) {
       if (id !== 'village') dropWaits(); // (this world is not stepped from here on: nothing may be left waiting on it)
       arts.reset();
       arc.reset();
-      drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), () => '');
+      drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), tileNote);
       foes.showBars(id === 'village');
     },
     dress,

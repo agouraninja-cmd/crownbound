@@ -599,7 +599,7 @@ function drawPlan(view, info) {
       return `<path d="M${f1(px - s)},${f1(py - s)}l${f1(2 * s)},${f1(2 * s)}M${f1(px + s)},${f1(py - s)}l${f1(-2 * s)},${f1(2 * s)}" stroke="${INK}" stroke-width="1.6"/>`;
     })()),
   ];
-  // Sir Warin's training yard: its rails (open on the west side), the pells as three dots, his pavilion a small roof
+  // Sir Warin's training yard: its rails (open on its −x side, toward the green), the pells as three dots, his pavilion a small roof
   marks.push(
     site('yard', (() => {
       const D = L.drill;

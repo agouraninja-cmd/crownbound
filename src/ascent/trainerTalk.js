@@ -1,5 +1,5 @@
-// Sir Warin's words (v5): the knight who keeps the training yard east of the
-// green. Scripts for the speech box (ui/talk.js), as the folk's are: each takes
+// Sir Warin's words (v5): the knight who keeps the training yard north-west of
+// the green (by the Map's compass). Scripts for the speech box (ui/talk.js), as the folk's are: each takes
 // `t` (say / pause) and `w`, what the words want of the world (below).
 //   peasant(t, w)    a man not yet a Squire: who he is, and what a path is
 //   choosing(t, w)   the choosing of a path — with its warning — and the first lesson
@@ -47,9 +47,12 @@ const levelsLine = (w) =>
 
 // ---------- the choosing ----------
 // The warning is the point of it: he hears how a path grows BEFORE he may say yes.
+// (A man may come to it late: a save already a Knight, a Lord or a King when the paths came is
+// greeted as what he is, not as a new Squire.)
 export async function choosing(t, w) {
-  if (!w.met) await t.say(WHO, `I am ${WHO}. I train squires — and you, I hear, are one now.`);
-  await t.say(WHO, `A Squire. Good. Then it is time you chose what kind, ${neighbor(w)}.`);
+  const squire = w.rank === CONFIG.paths.minRank;
+  if (!w.met) await t.say(WHO, squire ? `I am ${WHO}. I train squires — and you, I hear, are one now.` : `I am ${WHO}. I train squires here. You are past that, I hear — but not past learning.`);
+  await t.say(WHO, squire ? `A Squire. Good. Then it is time you chose what kind, ${neighbor(w)}.` : `A ${w.rank}, and no path yet. Then it is past time you chose one, ${neighbor(w)}.`);
   await t.say(WHO, 'There are four paths. Each one grows out of ONE of your virtues. Hear them before you choose.');
   for (;;) {
     const pick = await t.say(WHO, 'Which would you hear about?', {
@@ -89,7 +92,7 @@ export async function choosing(t, w) {
       await t.say(WHO, `The wand is quick. The book is thrifty. The staff hits hardest. Learn which you want when.`);
     }
     if (id === 'sorcerer') await t.say(WHO, 'You need nothing in your hand. Keep your weapon in one, and cast with the other.');
-    if (id === 'artificer') await t.say(WHO, 'That bench by the south rail is yours now. What you learn from me, you will build there.');
+    if (id === 'artificer') await t.say(WHO, 'That bench by the east rail is yours now. What you learn from me, you will build there.');
     if (id === 'sword') {
       await t.say(WHO, 'That is the heaviest coat I have, and you will get heavier ones. You have no magic to hide behind.');
       await t.say(WHO, 'Every art I teach strikes with what is in your hand. A trained arm makes a stick dangerous. Good steel, more so.');
@@ -128,7 +131,7 @@ export async function lesson(t, w, art) {
   if (w.atBench(art)) {
     // an artificer builds what he is taught: the art is his once it is made, at the bench
     await t.say(WHO, `Go to the bench and build it. Then come and show me the ${art.name} working.`, {
-      aside: `Build the ${art.name} at the workbench by the south rail.`,
+      aside: `Build the ${art.name} at the workbench by the east rail.`,
     });
     w.build(art);
     return art;
@@ -142,7 +145,7 @@ const tryLine = (art) =>
   art.path === 'sword'
     ? 'Now show me. On the pell — it has taken worse than you.'
     : art.path === 'wizard'
-      ? 'Now show me. The straw butt at the north end. It has been set on fire before.'
+      ? 'Now show me. The straw butt at the west end. It has been set on fire before.'
       : art.path === 'sorcerer'
         ? 'Now show me. A pell will do. Stand a little further back than you think.'
         : 'Now show me it working.';
@@ -189,7 +192,7 @@ export async function visit(t, w) {
   }
 }
 
-const unbuilt = (art) => `The ${art.name} is not built yet. The bench is by the south rail. What is it?`;
+const unbuilt = (art) => `The ${art.name} is not built yet. The bench is by the east rail. What is it?`;
 const greeting = (w) =>
   w.hour >= 20 || w.hour < 5 ? `Late for drill, ${neighbor(w)}. But I am awake. What is it?` : `Back again, ${neighbor(w)}. Good. What is it?`;
 const parting = (w) => (w.wounded ? 'You are bleeding. Bread, and your bed. Then come back.' : 'Go on, then. Do the work. It is the only thing that has ever worked.');
@@ -199,7 +202,7 @@ async function comesNext(t, w, P, V) {
   const ready = arts.filter((a) => artStatus(a, w.level, w.learned) === 'ready');
   const locked = nextLocked(w.path, w.level, w.learned);
   if (ready.length) {
-    if (ready[0].id === w.building) await t.say(WHO, `The ${ready[0].name} first. Build it at the bench by the south rail. Then we will see.`);
+    if (ready[0].id === w.building) await t.say(WHO, `The ${ready[0].name} first. Build it at the bench by the east rail. Then we will see.`);
     else await t.say(WHO, `${ready[0].name} — and you are ready for it now. Ask me to teach you.`);
     return;
   }
@@ -246,10 +249,12 @@ function sentences(text) {
 }
 
 // what the narrator says of him (main.js toasts)
-export const became = () => `You are a Squire. ${WHO} is waiting for you in the training yard, east of the green.`;
-export const owes = () => `${WHO} is waiting in the training yard, east of the green: a Squire must choose his path.`;
+// (where the yard lies is told by the Map's compass — layout.js NORTH — as the Map draws it)
+export const YARD = 'the training yard, north-west of the green';
+export const became = () => `You are a ${CONFIG.paths.minRank}. ${WHO} is waiting for you in ${YARD}.`;
+export const owes = () => `${WHO} is waiting in ${YARD}: it is time you chose your path.`;
 export const hasLesson = (art) => `${WHO} has a new art for you: ${art.name}.`;
-export const toBuild = (art) => `The ${art.name} is yours to build: the workbench in the training yard, by the south rail.`;
+export const toBuild = (art) => `The ${art.name} is yours to build: the workbench in the training yard, by the east rail.`;
 export const praise = (art) =>
   [`That is it. ${art.name}. Again, until you can do it tired.`, 'Good. Now do it a hundred times more.', `There. You will not forget ${art.name} now.`, 'Hm. Not bad at all. Again.'][
     Math.floor(Math.random() * 4)

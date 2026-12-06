@@ -5,7 +5,7 @@ import { LAYOUT } from '../src/scene/layout.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
 import { CAMPUSES, RING, MAJORS, CLASSES, ROOMS, HALLS, PATHS, GEN_ED, genEdCodes } from '../src/school/catalogue.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the Four Paths of v5 are named apart)
-import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf } from '../src/state/paths.js';
+import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, inWords } from '../src/state/paths.js';
 
 // walk the dummy's diminishing-returns curve: [{ upTo, xp }], ending where it pays nothing
 const dummy = [];
@@ -19,15 +19,18 @@ for (let h = 1; h <= 500 && xp > 0; h++) {
 }
 
 // the Four Paths (v5): each path's virtue, and its arts in the order Sir Warin teaches them
-// (`great`: a wizard's spell that wants his spellcaster even once he is a Knight)
+// (`great`: a wizard's spell that wants his spellcaster even once he is a Knight; `flies`: how far a
+// thing it looses flies, in words, read from the art's own row)
 const pathList = PATH_ORDER.map((id) => ({
   id,
   name: FOUR_PATHS[id].name,
   virtue: FOUR_PATHS[id].virtue,
-  arts: artsOf(id).map((a) => ({ name: a.name, level: a.level, slot: a.slot, great: id === 'wizard' && !a.cast.hands })),
-  // the arts with no number key: F with a spellcaster in hand ('basic'), F in the air ('air')
+  arts: artsOf(id).map((a) => ({ id: a.id, name: a.name, level: a.level, slot: a.slot, great: id === 'wizard' && !a.cast.hands, flies: a.does.find((piece) => piece.kind === 'bolt')?.range ? inWords(a.does.find((piece) => piece.kind === 'bolt').range) : null })),
+  // the arts with no number key: F with a spellcaster in hand ('basic'), F in the air ('air' — his once
+  // the art it comes with, `airWith`, is learned)
   basic: ARTS.find((a) => a.path === id && a.slot === 'basic')?.name ?? null,
   air: ARTS.find((a) => a.path === id && a.slot === 'air')?.name ?? null,
+  airWith: artById(ARTS.find((a) => a.path === id && a.slot === 'air')?.with)?.name ?? null,
 }));
 const foci = FOCUS_ORDER.map((id) => ({ id, name: FOCI[id].name, power: FOCI[id].power, cooldown: FOCI[id].cooldown, cost: FOCI[id].cost }));
 

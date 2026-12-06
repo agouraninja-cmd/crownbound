@@ -27,8 +27,10 @@ export const LAYOUT = {
   // its door (on its own +x) toward the yard. halfX/halfZ: its walls' half-size.
   millerShed: { x: 15.8, z: 7.0, rotY: 3.67, halfX: 1.0, halfZ: 1.15 },
   // Sir Warin's training yard (v5): an upright rectangle of trampled earth in the
-  // meadow east of the green, between the reeve's fold and the hill houses — open
-  // to the west, fenced on its other three sides (src/scene/trainingYard.js)
+  // meadow beyond the reeve's knoll, short of the hill houses — NORTH-WEST of the
+  // green by the Map's compass (NORTH, below), which is what the player is told.
+  // Open on its −x side (the one toward the green), fenced on its other three
+  // (src/scene/trainingYard.js, whose comments use the builder's own compass)
   drill: { x: 28, z: -5, halfX: 4.8, halfZ: 8 },
   // The miller's strip: out past his granary to the north-east, fenced, its
   // gate toward the village. Its ridges run `length` along the field's own x,

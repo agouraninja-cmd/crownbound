@@ -205,6 +205,115 @@ ascent.update(1 / 30);
 want(ascent.arts.state().turrets === 0 && told(seen.toasts, /As you mount, what you had set down is put away/), `mounted, his Springald fights on: ${JSON.stringify(ascent.arts.state())}`);
 console.log('the saddle: what he had set down is put away as he mounts');
 
+// ---------- the talk with Sir Warin, as the glue stages it ----------
+// A second glue on the same world, this one SPEAKING (introductions on: the narrator's toasts and the
+// waymark are his), its talks run through a speech box that answers as it is told to.
+{
+  const heard = [];
+  const toasts = [];
+  let answer = () => 0; // (line, replies) → which reply
+  const speaking = initAscent({
+    scene,
+    camera: null,
+    player,
+    world,
+    rats: createRats(scene),
+    dummy: createDummy(world.dummy),
+    orbitCam: { getYaw: () => 0, shake() {}, setView() {}, glideTo() {}, zoomTo() {} },
+    terrainHeight,
+    toast: (text) => toasts.push(text),
+    caption() {},
+    callOut() {},
+    sfx: new Proxy({}, { get: () => () => {} }),
+    showDamage() {},
+    runTalk: async (script) => {
+      await script({
+        say: async (who, text, o = {}) => {
+          heard.push(text);
+          return o.replies ? answer(text, o.replies) : undefined;
+        },
+        pause: async () => {},
+      });
+      return true;
+    },
+    talkTo: async (npc, script) => script(),
+    focusOn() {},
+    isPanelOpen: () => false,
+    place: () => 'village',
+    hour: () => 13,
+    introductions: true,
+  });
+  const reply = (...wanted) => (text, replies) => {
+    for (const w of wanted) {
+      const i = replies.findIndex((r) => (w instanceof RegExp ? w.test(r) : r === w));
+      if (i >= 0) return i;
+    }
+    return replies.length - 1; // (the last is always the way out)
+  };
+  const wall = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const fresh = (rank, levels, more = {}) => {
+    for (const k of ['path', 'arc', 'met', 'folk']) delete st[k];
+    st.rank = rank;
+    st.stats = { ath: { level: levels[0], xp: 0 }, int: { level: levels[1], xp: 0 }, wis: { level: levels[2], xp: 0 }, inf: { level: levels[3], xp: 0 } };
+    st.coronationAt = null;
+    Object.assign(st, more);
+    S.commit('path', 'arc', 'stats');
+    heard.length = 0;
+  };
+  put(yard.x, yard.z);
+  await step(0.2);
+
+  // a King who never took a path, meeting him for the first time and putting the crown off:
+  // he says who he is ONCE, and greets a King as a King
+  fresh('King', [18, 18, 17, 17], { coronationAt: new Date(2026, 5, 1).toISOString() });
+  answer = reply('Not yet', 'Not today');
+  await speaking.talkWithWarin();
+  const intros = heard.filter((line) => /^I am Sir /.test(line)).length;
+  want(intros === 1, `a King who puts the crown off hears him say who he is ${intros} times: ${heard.join(' / ')}`);
+  want(heard.some((line) => /^A King, and no path yet\./.test(line)) && !heard.some((line) => /A Squire\. Good/.test(line)), `a King with no path is greeted: ${heard.join(' / ')}`);
+
+  // a Squire chooses his path: nothing is said over the talk of the art he is that moment being
+  // taught — but an art that stands ready behind it is told, as it always was
+  const [first, second] = P.artsOf('sword').filter((a) => typeof a.slot === 'number');
+  for (const ath of [second.level - 1, second.level]) {
+    fresh('Squire', [ath, 3, 3, 3], { met: { warin: true } });
+    await wall(2100); // (whatever the change of save itself had to say is said and done with)
+    toasts.length = 0;
+    answer = reply(/^The Swordsman/, /^I choose the Swordsman/, /^I understand\. I choose/);
+    await speaking.talkWithWarin();
+    want(S.pathId() === 'sword' && !!S.getPath().learned[first.id], `the choosing did not end in a swordsman who knows the ${first.name} (${JSON.stringify(S.getPath())})`);
+    await wall(2100); // (the narrator's word of a new art waits 1.8 s on the wall)
+    const news = toasts.filter((x) => /has a new art for you/.test(x));
+    want(!news.some((x) => x.includes(first.name)), `over the choosing the narrator announced the art being taught: ${news.join(' / ')}`);
+    want(news.length === (ath >= second.level ? 1 : 0) && (ath < second.level || news[0].includes(second.name)), `Athleticism ${ath} at the choosing (${second.name} is taught at ${second.level}): the narrator said ${JSON.stringify(news)}`);
+  }
+  // …and away from the yard, the day his virtue reaches the next art's level, he is told
+  fresh('Squire', [second.level - 1, 3, 3, 3], { met: { warin: true }, path: { id: 'sword', chosenAt: 'x', learned: { [first.id]: 'x' } } });
+  await wall(2100);
+  toasts.length = 0;
+  st.stats.ath = { level: second.level, xp: 0 };
+  S.commit('stats');
+  await wall(2100);
+  want(told(toasts, new RegExp(`has a new art for you: ${second.name}`)), `a new art ready (${second.name}) was not announced away from the yard: ${toasts.join(' / ')}`);
+
+  // the work taken on another day and asked after again: "Follow the mark" has a mark to follow
+  fresh('Squire', [3, 3, 3, 3], { met: { warin: true }, path: { id: 'sword', chosenAt: 'x', learned: { lunge: 'x' } }, arc: { wolves: { taken: '2026-06-01' } } });
+  put(yard.x, yard.z);
+  await step(0.2);
+  const before = speaking.waymark();
+  let asked = false;
+  answer = (text, replies) => {
+    const i = asked ? -1 : replies.indexOf('Is there work for me?');
+    if (i >= 0) asked = true;
+    return i >= 0 ? i : replies.length - 1;
+  };
+  await speaking.talkWithWarin();
+  const after = speaking.waymark();
+  want(heard.some((line) => /Follow the mark\./.test(line)), `he was not reminded of the wolves: ${heard.join(' / ')}`);
+  want(before === null && after?.id === 'site-wolves', `the wolves' mark in the village: ${JSON.stringify(before?.id ?? null)} before he asks, ${JSON.stringify(after?.id ?? null)} after “Follow the mark”`);
+  console.log('Sir Warin, spoken with: one introduction, a King greeted as one, no word over his own lesson, and a mark to follow');
+}
+
 if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
   process.exit(1);
