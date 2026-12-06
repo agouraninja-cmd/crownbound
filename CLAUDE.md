@@ -318,7 +318,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The full
   Coronation ceremony (visuals, the event itself) remains v5 scope.
-- Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +5 XP for every 15 minutes it is set
+- Daily quests: up to `CONFIG.quests.dailyMax` (10) a day, each +5 XP for every 15 minutes it is set
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
@@ -3844,7 +3844,7 @@ headlessly; everything else covered by the regression suite below.
   stick ⇄ cudgel swap at the rack, the chest's one picture) rewritten; they, `body`,
   `proving`, `combat` and the render pass (cloud container, `SMOKE_WAIT=load`).
 
-- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to five
+- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to ten
   daily deeds a day, each paid in full (+25 XP, +10 coins) — the first one done still claims
   the day (stamina refill, the fire, the streak), the rest touch neither. Any quest — daily,
   weekly or monthly — may train more than one virtue: tick each in the picker and the XP is
@@ -3852,7 +3852,7 @@ headlessly; everything else covered by the regression suite below.
   posted in error can be taken down. The Tome's deed list and the Chronicler name every
   virtue a deed trained. saveVersion 14 (the one daily slot becomes the day's list). Charter,
   opening oath, test-world `daily` command and CROWNBOUND-Guide.docx (rebuilt) say so.
-  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the five
+  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the ten
   daily deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
   `proving` (on a re-run, after that fix), `chronicle`, `tome`, `guide` and the render pass
   (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's

@@ -879,12 +879,28 @@ try {
     d = await board();
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
-    // the board takes five deeds a day and no more; three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence)
+    // three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence).
+    // The day then fills to its cap: the tenth deed is taken, the eleventh is refused,
+    // and the five extras are taken down so the rest of the scenario still has these five.
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
-    if (d.deeds.length !== 5 || d.add !== 0) errors.push(`deeds: the board took ${d.deeds.length} deeds, ${d.add} hours still offered`);
+    if (d.deeds.length !== 5) errors.push(`deeds: expected 5 before filling the day, had ${d.deeds.length}`);
     const infBg = (await box(3))?.bg;
     if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
+    for (let i = 0; i < 5; i++) await setDeed(`Extra ${i}`, { hour: 8 + i });
+    d = await board();
+    if (d.deeds.length !== 10 || d.add !== 0 || !d.text.includes('The board holds 10 deeds a day'))
+      errors.push(`deeds: the board took ${d.deeds.length} of 10, ${d.add} hours still offered`);
+    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
+    d = await board();
+    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || d.deeds.length !== 10 || d.deeds.some((q) => q.text === 'One deed too many'))
+      errors.push(`deeds: an eleventh deed was taken (${eleventh?.why}, ${d.deeds.length})`);
+    for (let i = 0; i < 5; i++) {
+      await page.click('[data-deed="5"]');
+      await page.click('[data-deed-detail="5"] [data-strike]');
+    }
+    d = await board();
+    if (d.deeds.length !== 5 || d.deeds.some((q) => String(q.text).startsWith('Extra'))) errors.push(`deeds: extras not taken down (${d.deeds.length})`);
     await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
@@ -1173,10 +1189,22 @@ try {
     await page.evaluate(() => window.__game.openPanel('board'));
     const hadPlan = await page.evaluate(() => document.querySelector('[data-undone="1"] .undone-plan')?.textContent ?? '');
     if (!hadPlan.includes('after class, at the library')) errors.push(`plan: the undone row does not show the plan it had ("${hadPlan}")`);
-    for (const [i, text] of ['A', 'B', 'C', 'D', 'E'].entries()) await setDeed(text, { hour: 8 + i });
+    for (const [i, text] of 'ABCDEFGHIJ'.split('').entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
+    const fullCopy = await page.evaluate(() => document.querySelector('#quest-panel')?.textContent ?? '');
+    if (u.today.length !== 10) errors.push(`undone: the tenth deed was not taken (${u.today.length})`);
     if (!carryOff) errors.push('undone: carry offered with today’s board full');
+    if (!fullCopy.includes('The board holds 10 deeds a day') || !fullCopy.includes('Today’s board is full (10 deeds)'))
+      errors.push('undone: the full board does not say it holds 10 deeds');
+    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
+    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || (await look()).today.length !== 10)
+      errors.push(`undone: an eleventh deed was taken (${eleventh?.why})`);
+    for (let i = 0; i < 5; i++) {
+      await page.click('[data-deed="5"]');
+      await page.click('[data-deed-detail="5"] [data-strike]');
+    }
+    if ((await look()).today.length !== 5) errors.push('undone: the extras were not taken down');
     if (!u.pattern.includes('too big ×1') || !u.pattern.includes('forgot ×1')) errors.push(`undone: the pattern line "${u.pattern}"`);
     for (let i = 0; i < 3; i++) await page.click('[data-undone="0"] [data-let]');
     u = await look();
@@ -5106,8 +5134,10 @@ try {
     await cmd('daily ath inf');
     s = await st();
     want(s.quests.daily.deeds.length === 2 && s.stats.ath.xp === 10 && s.stats.inf.xp === 10 && s.streak.current === 9, `daily ath inf: ${JSON.stringify({ q: s.quests.daily, ath: s.stats.ath, inf: s.stats.inf, streak: s.streak })}`);
-    for (let i = 0; i < 3; i++) await cmd('daily');
-    want((await cmd('daily')).bad, 'a sixth daily deed was not refused');
+    for (let i = 0; i < 8; i++) await cmd('daily');
+    s = await st();
+    want(s.quests.daily.deeds.length === 10 && s.quests.daily.deeds.every((d) => d.completed), `the tenth daily deed was not taken (${s.quests.daily.deeds.length})`);
+    want((await cmd('daily')).bad, 'an eleventh daily deed was not refused');
     await cmd('reset daily');
     s = await st();
     want(s.quests.daily.deeds.length === 0 && s.stamina.current === 480, 'reset daily did not clear the board');
@@ -5124,7 +5154,7 @@ try {
     // 9) the strip
     await cmd('farm finish');
     s = await st();
-    want(s.farm.stage === 1 && s.coins === 54, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 50 from the five daily deeds + the wage
+    want(s.farm.stage === 1 && s.coins === 104, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 100 from the ten daily deeds + the wage
     want((await cmd('farm finish')).bad, 'a second job in one day was not refused');
     await cmd('farm grow');
     want((await page.evaluate(() => window.__game.farmJob())) === 'sow', 'farm grow did not bring the next job');
