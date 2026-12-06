@@ -1162,17 +1162,17 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Relative and absolute change',
-          prompt: 'In the made-up table, 72% of tutored students passed and 64% of untutored students did. By what percent did the pass rate rise, relative to the untutored rate? Round to the nearest whole percent.',
-          answer: 13,
-          tolerance: 0.6,
-          unit: '%',
+          title: 'Putting a size on it: Cohen’s d',
+          prompt: 'A made-up study gives exam averages: tutored 78, untutored 72, with a pooled standard deviation of 15 points. Cohen’s d is the difference in averages divided by the standard deviation. What is d?',
+          answer: 0.4,
+          tolerance: 0.01,
+          unit: 'standard deviations',
           hints: [
-            'The absolute rise is 72 − 64 = 8 points. Relative means: 8 out of what?',
-            'Divide the rise by the starting rate: 8 ÷ 64, then turn it into a percent.',
+            'The difference in averages is 78 − 72 = 6 points.',
+            'Divide that difference by the pooled standard deviation: 6 ÷ 15.',
           ],
-          solution: 'Absolute rise: 72 − 64 = 8 percentage points. Relative rise: 8 ÷ 64 = 0.125, about 12.5%, which rounds to 13%.',
-          after: 'Eight points or thirteen percent: both are true. A careful writer says which one, and a careless one picks the bigger-sounding number.',
+          solution: 'Difference: 78 − 72 = 6 points. d = 6 ÷ 15 = 0.4. By Cohen’s rough guide that sits between small (0.2) and medium (0.5).',
+          after: 'Six points sounds big or small depending on the test. Dividing by the spread turns it into a size you can compare with other studies.',
         },
       },
       {
@@ -1684,7 +1684,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page evidence brief on a real question for a real reader',
-      how: 'Pick a practical question someone you know faces (a manager, a club, your family). Scope it in one sentence. Spend 20 minutes finding a review and two studies. Write a one-page brief: bottom line, findings with citations, how strong, options. Send it or save it. About 45 minutes.',
+      how: 'Pick a practical question someone you know faces (a manager, a club, your family). Scope it in one sentence. Spend 20 minutes finding a review and two studies. Write a one-page brief: bottom line, findings with citations, how strong, options. Keep it to what the research says: no medical, legal or money advice for one person. Send it or save it. About 45 minutes.',
     },
   },
 
@@ -2118,7 +2118,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why check a paper for retraction before relying on it?',
-          after: 'Two minutes per key paper. It can save a chapter, and it is part of the honest record you learned to keep in GRAD 601.',
+          after: 'Two minutes per key paper. It can save a chapter. The date goes in the log, like every search since lesson 5.',
         },
       },
       { say: 'Reference managers like Zotero, which is free, store your sources, keep PDFs and notes together, and format citations in APA or any style.' },

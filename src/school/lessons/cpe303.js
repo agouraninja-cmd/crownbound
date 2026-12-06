@@ -1789,7 +1789,7 @@ console.log(toOctal("rw-r--r--"));`,
             'Divide the load by the number of cores.',
             '6.0 ÷ 4.',
           ],
-          solution: '6.0 ÷ 4 = 1.5. On average one and a half tasks want each core, so about a third of the time a task is waiting its turn. Under 1.0 per core, nobody waits for long.',
+          solution: '6.0 ÷ 4 = 1.5. On average one and a half tasks are running, ready or stuck on the disk for each core, so about a third of them are waiting at any moment. Under 1.0 per core, there is usually room.',
           after: 'A number per core is worth more than the raw load. Load 6 is a calm 16-core machine and a busy 4-core one.',
         },
       },
@@ -2407,7 +2407,7 @@ Next: we will add a load test that sends fifty requests for one seat to every re
         },
       },
       { say: 'One more thing on call means. sudo lets you read every user’s files and every customer’s data. Being able to is not permission to.' },
-      { say: 'Look only at what the problem needs, log what you did, and never copy customer data to your own laptop. Laws like GDPR and HIPAA can apply to it.' },
+      { say: 'Look only at what the problem needs, log what you did, and never copy customer data to your own laptop. Laws apply: HIPAA in the U.S., GDPR in Europe.' },
       { say: 'Finally, the handoff. At nine the day shift takes over. They need to know what happened, what you did, what is still open, and where things stand.' },
       {
         code: {
@@ -3106,7 +3106,7 @@ console.log(sjfAvgWait(w));`,
       },
       { say: 'Be honest about the limits. “Simulates; does not run real processes. Burst times are given, not guessed.” That honesty reads as skill, not weakness.' },
       {
-        say: 'The results table is the heart of it. One row for each policy, columns for average wait and turnaround. Then one sentence saying what it means.',
+        say: 'The results table is the heart of it. One row a policy, its average wait, turnaround if you like. Then one sentence on what it means.',
         board: {
           title: 'Results: test workload (A, B, C, D)',
           lines: [

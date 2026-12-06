@@ -819,10 +819,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A classmate gets a deltoid force of 105 N holding up a 35 N arm with this model. What most likely went wrong?',
+          ask: 'A classmate gets a deltoid force of 108 N holding up a 35 N arm with this model. What most likely went wrong?',
           replies: ['Nothing; 105 N is right', 'The calculator was in radians', 'He forgot the arm’s weight', 'He used kilograms'],
           right: 1,
-          why: 'sin 15 in radians is about 0.65, two and a half times sin 15°. That makes the force 2.5 times too small: about 105 N instead of 270 N.',
+          why: 'sin 15 in radians is about 0.65, two and a half times sin 15°. That makes the force 2.5 times too small: about 108 N instead of 270 N.',
         },
       },
       {
@@ -1061,7 +1061,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Seventy-five against two: bending raises the stress over thirty times. Bone is weakest in tension, near 130 MPa, so the stretched side breaks first.' },
+      { say: '75 against 2: bending raises stress over thirty times. Bone is weaker pulled than squeezed, near 130 MPa, so the stretched side fails first.' },
       {
         check: {
           ask: 'A bone bends under a blow. Where does the crack usually begin?',
@@ -1131,15 +1131,15 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Your answer for a bending stress comes out at 56,400 MPa. What is the most likely mistake?',
+          ask: 'Your answer for a bending stress comes out at 0.0564 MPa. What is the most likely mistake?',
           replies: ['The diameter was used for c', 'The moment was left in N·m while I was in mm⁴', 'The fourth power was left out', 'Nothing; bone is very strong'],
           right: 1,
-          why: 'An answer exactly 1,000 times too big is a units slip: 120 N·m is 120,000 N·mm. Mixing them makes the stress a thousand times off.',
+          why: 'An answer exactly 1,000 times too small is a units slip: 120 N·m is 120,000 N·mm. Leaving M in N·m with I in mm⁴ makes it a thousand times off.',
         },
       },
       { say: 'Implant designers use the same sum. A hip stem’s neck is the part that bends most, so its diameter is chosen by M c ÷ I, then fatigue tested.' },
       { say: 'Twisting works the same way: shear stress is T × r ÷ J, and for a round section J is simply 2I. A tube wins again.' },
-      { say: 'This is also why osteoporosis is dangerous. The bone thins from the inside and the outside, I falls fast, and an ordinary fall becomes a fracture.' },
+      { say: 'This is also why osteoporosis is dangerous. The cortex thins and grows porous, the bone weakens, and an ordinary fall can become a fracture.' },
       {
         explain: {
           ask: 'In your own words: why is a hollow tube stronger in bending than a solid rod with the same mass?',
@@ -1413,7 +1413,7 @@ export const LESSONS = [
         },
       },
       { say: 'With the shelf raised, RWL becomes 23 × 0.94 = 21.6 kg, and the lifting index falls from 1.5 to 0.7. A shelf costs less than one injury.' },
-      { say: 'Standards matter here. In the U.S., OSHA has no lifting rule of its own, but it cites the NIOSH equation when it finds a serious lifting hazard.' },
+      { say: 'In the U.S., OSHA has no lifting standard. It can still cite a serious lifting hazard under its General Duty Clause, often using the NIOSH equation.' },
       {
         check: {
           ask: 'During the visit a packer says his back hurts and asks if he has a slipped disc. What do you do?',
@@ -1585,7 +1585,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which sentence belongs in the engineer’s gait report?',
-          replies: ['The knee implant has loosened', 'Stance time on the right was 9.5% shorter than average, outside the lab’s normal range', 'The patient should have more surgery', 'The patient is not doing her exercises'],
+          replies: ['The knee implant has loosened', 'Stance symmetry index 9.5%, less time on the right (lab normal: within 10%)', 'The patient should have more surgery', 'The patient is not doing her exercises'],
           right: 1,
           why: 'The engineer reports measurements, their range and their quality. Causes and care belong to the clinicians who examine the patient.',
         },
@@ -1680,7 +1680,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A bare head striking pavement at 6.2 m/s stops in about a millimeter or two of scalp and bone. That is hundreds of g, enough to fracture a skull.' },
+      { say: 'A bare head striking pavement at 6.2 m/s stops in a few millimeters of scalp and bone. That is hundreds of g, enough to fracture a skull.' },
       {
         say: 'The U.S. Consumer Product Safety Commission sets the rule every bicycle helmet sold in the U.S. must pass.',
         board: {
@@ -1858,7 +1858,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why 5 million? From lesson 4, a leg takes about a million steps a year. Walking loads are higher than this test’s, so it is one check among several.' },
+      { say: 'Why 5 million? From lesson 4, a hip takes about a million steps a year. Stairs and stumbles load it harder, so this is one check among several.' },
       { say: 'The stem’s neck is tested separately, under its own part of the standard, because it bends in a different way from the shaft.' },
       { say: 'The machine is a servo-hydraulic or electric test frame. It runs day and night, often at a few cycles a second, kept low so the stem does not heat up.' },
       {
@@ -2033,7 +2033,7 @@ export const LESSONS = [
             'Body weight = 75 × 9.81 = 735.75 N.',
             '0.022 × 735.75.',
           ],
-          solution: 'Body weight = 75 × 9.81 = 735.75 N. Forearm and hand = 0.022 × 735.75 = 16.2 N, acting near the middle of the forearm.',
+          solution: 'Body weight = 75 × 9.81 = 735.75 N. Forearm and hand = 0.022 × 735.75 = 16.2 N, acting a little past the middle of the forearm.',
           after: 'About 16 N. Small, but leave it out at the elbow and your answer is off by a moment you could have counted.',
         },
       },
@@ -2527,7 +2527,7 @@ export const LESSONS = [
         },
       },
       { say: 'What next? Learn OpenSim, the free muscle-model software, and Python or MATLAB for force data. Then BME 303, which asks what implants are made of.' },
-      { say: 'Gait labs and university biomechanics labs often take student volunteers. Ergonomists can certify once they have a degree and experience.' },
+      { say: 'Gait and biomechanics labs often take student volunteers. In the U.S., ergonomists can become board certified with a degree and experience.' },
       {
         explain: {
           ask: 'In your own words: tell your project in one minute — the question, what you did, what you found, and what you would change.',

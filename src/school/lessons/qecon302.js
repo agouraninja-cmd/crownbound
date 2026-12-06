@@ -978,7 +978,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is the surprise. Make inspection cheaper and the manager does not inspect more. The worker works more. Her costs set his mix.' },
+      { say: 'Here is the surprise. Make inspection cheaper and the manager does not inspect more. The worker works more. Her costs set the worker’s mix.' },
       {
         check: {
           ask: 'You want to find the manager’s equilibrium chance of inspecting. Whose payoffs do you use?',
@@ -1371,7 +1371,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'revenue equivalence', means: 'the result that standard auction formats earn the same on average' },
-      { term: 'bid shading', means: 'bidding below your value in a first-price auction' },
+      { term: 'expected revenue', means: 'what the seller earns on average over many runs of the same auction' },
       { term: 'shrinking pie', means: 'a bargaining game where delay makes the total smaller' },
       { term: 'independent private values', means: 'each bidder’s value is their own and unrelated to the others’' },
     ],
@@ -1560,7 +1560,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Lesson 4 gave you bargaining in theory: the pie, the outside options, the cost of waiting. Now we put it on one sheet you can take into the room.' },
+      { say: 'Lesson 4 gave you bargaining in theory: the pie and the cost of waiting. Now we put it on one sheet you can take into the room.' },
       {
         say: 'The first word to know is BATNA: your best alternative to a negotiated agreement. Roger Fisher and William Ury named it in Getting to Yes, 1981.',
         board: {
@@ -1574,7 +1574,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Your BATNA is your outside option from lesson 4. The better it is, the stronger you are. So the first work of a negotiation is improving it.' },
+      { say: 'Your BATNA is your outside option, what you get if talks fail. The better it is, the stronger you are. So first, work to improve it.' },
       {
         say: 'The numbers. The supplier asks $11 a pound. Its beans cost it about $8, which is its walk-away. Yours is $11: above that, you would drop the blend.',
         board: {
@@ -1632,7 +1632,7 @@ export const LESSONS = [
           replies: [
             'Saying a rival quoted $9 when it quoted $10',
             'Declining to say what your walk-away price is',
-            'Claiming you have a contract ready to sign elsewhere',
+            'Claiming a contract is ready to sign elsewhere when none is',
             'Inventing a deadline from your boss',
           ],
           right: 1,
@@ -1692,7 +1692,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Prepare and hold one real negotiation about your own bill or purchase',
-      how: '1. Choose a small negotiation that is yours: a phone, internet or insurance bill, or a used item you are buying or selling. 2. Look up one real alternative, such as a competitor’s posted price, and save it. 3. Write your sheet: BATNA, walk-away, target, opening. 4. Call or message and ask, politely and truthfully. 5. Write down the result and what you would change. A “no” still counts: you practised and you know your range.',
+      how: '1. Choose a small negotiation that is yours: a phone, internet or insurance bill, or a used item you are buying or selling. 2. Look up one real alternative, such as a competitor’s posted price, and save it. 3. Write your sheet: BATNA, walk-away, target, opening. 4. Call or message and ask, politely and truthfully. 5. Write down the result and what you would change. A “no” still counts: you practiced and you know your range.',
       link: 'https://www.pon.harvard.edu/tag/batna/',
     },
   },
@@ -2040,7 +2040,7 @@ export const LESSONS = [
           why: 'The job offer is yours, it is a real game with another side, and you can find real numbers. The others are too large to model well, or are not games you play.',
         },
       },
-      { say: 'Now the numbers. Each side’s walk-away depends on its BATNA, from lesson 10. Maya can look up both from public sources.' },
+      { say: 'Now the numbers. Each side’s walk-away depends on its BATNA, from lesson 10. Maya can look up hers from public sources and estimate his.' },
       {
         say: 'Maya’s side. She found a similar apartment listed at $1,250. Moving would cost about $600 for a truck, deposits and time off.',
         board: {
@@ -2049,7 +2049,7 @@ export const LESSONS = [
             'Other apartment: $1,250 a month   listing site   firm',
             'Moving cost: $600 one time        truck quote    firm',
             'Spread over 12 months: $50 a month',
-            'Her walk-away: 1,250 + 50 = $1,300   ← compute it',
+            'Her walk-away: other rent + monthly moving cost = ?',
           ],
         },
       },
@@ -2281,7 +2281,7 @@ export const LESSONS = [
           lines: [
             'Which number, changed how much, flips the answer?',
             'Test your guesses with real data',
-            'Practise the game with a friend',
+            'Practice the game with a friend',
             'Fix, and write down what changed',
           ],
         },
@@ -2317,7 +2317,7 @@ export const LESSONS = [
       { say: 'A break point close to your estimate means that number needs real checking. One far away means you can relax about it.' },
       {
         check: {
-          ask: 'Maya’s break point for moving cost is $840 and her estimate is $600. A second truck quote comes back at $820. What should she conclude?',
+          ask: 'Maya’s break point for moving cost is $840. A fuller estimate of her total moving cost comes back at $820. What should she conclude?',
           replies: [
             'Nothing changes; the plan is safe forever',
             'The plan still holds, but only just; she should recheck her other moving costs',
@@ -2363,16 +2363,19 @@ export const LESSONS = [
           lines: [
             'How long do similar units stay listed? → listing dates',
             'What do others pay? → public listings, wage data',
-            'What will they say? → practise with a friend',
+            'What will they say? → practice with a friend',
             'Log every change: old value, new value, source',
           ],
         },
       },
+      { say: 'Maya checks: similar units in her area stayed listed about three weeks. So one empty month was a fair guess. She keeps it and notes why.' },
+      { say: 'Third test: a practice run. Ask a friend to play the landlord, with your numbers but not your walk-away. Say your opening out loud.' },
+      { say: 'People in real negotiations react to tone and timing, not only numbers. A practice run shows you where you hesitate or give too much away.' },
       {
         check: {
           ask: 'Your friend, playing the landlord, says “Fine, $1,240” at once. What does that suggest?',
           replies: [
-            'Your counter may be too high; recheck the landlord’s side',
+            'Your counter was too low, so it offended him',
             'Your opening may have been too generous; you left room unused',
             'The model is proved right',
             'You should raise your walk-away',
@@ -2382,9 +2385,6 @@ export const LESSONS = [
         },
       },
       { say: 'A practice run is only a hint, not data. But it is cheap, it is safe, and it often shows the weak spot.' },
-      { say: 'Maya checks: similar units in her area stayed listed about three weeks. So one empty month was a fair guess. She keeps it and notes why.' },
-      { say: 'Third test: a practice run. Ask a friend to play the landlord, with your numbers but not your walk-away. Say your opening out loud.' },
-      { say: 'People in real negotiations react to tone and timing, not only numbers. A practice run shows you where you hesitate or give too much away.' },
       {
         say: 'Last, keep a change log. A reader trusts a model more when they can see what was tested and fixed.',
         board: {
@@ -2405,23 +2405,23 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Find the break point, test the guesses, practise once, and log every change. Next time you finish it and show it.' },
+      { say: 'Find the break point, test the guesses, practice once, and log every change. Next time you finish it and show it.' },
     ],
     recap: [
       'Sensitivity analysis changes one input at a time; the break point is where the recommendation flips.',
       'Check hardest the numbers whose break points sit close to your estimates.',
-      'Replace guesses with real data, and practise the game once with a friend.',
+      'Replace guesses with real data, and practice the game once with a friend.',
       'Keep a change log: old value, new value, source, and whether the plan changed.',
     ],
     words: [
       { term: 'sensitivity analysis', means: 'changing one input at a time to see how the answer moves' },
       { term: 'break point', means: 'the value of an input at which the recommendation changes' },
       { term: 'change log', means: 'a record of what was changed in a model, when and why' },
-      { term: 'role-play', means: 'practising a negotiation with someone playing the other side' },
+      { term: 'role-play', means: 'practicing a negotiation with someone playing the other side' },
     ],
     homework: {
       deed: 'Test your model: find a break point, check a guess, log changes',
-      how: '1. Pick the input your recommendation depends on most. 2. Change it in your spreadsheet until the answer flips, and write down the break point. 3. Replace at least one guess with real data, such as a listing, a quote or a posted wage, and note the source. 4. Practise your opening once with a friend playing the other side. 5. Add a change log tab: old value, new value, source, effect. Save the file.',
+      how: '1. Pick the input your recommendation depends on most. 2. Change it in your spreadsheet until the answer flips, and write down the break point. 3. Replace at least one guess with real data, such as a listing, a quote or a posted wage, and note the source. 4. Practice your opening once with a friend playing the other side. 5. Add a change log tab: old value, new value, source, effect. Save the file.',
     },
   },
 
@@ -2490,7 +2490,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Practise it once out loud with a timer. Most people run long the first time. Cut the history, keep the decision.' },
+      { say: 'Practice it once out loud with a timer. Most people run long the first time. Cut the history, keep the decision.' },
       {
         say: 'On a résumé, name the skill, the tool and the result, in one line.',
         board: {
@@ -2564,7 +2564,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your strategy brief and present it to one person',
-      how: '1. Write the one-page brief: recommendation, the game, the solution, risks and break point, result or what you will watch. 2. Add one small picture of your table or tree. 3. Practise the two-minute talk with a timer. 4. Present it to one person, in person or on a call, and ask for one thing that was unclear. 5. Add a résumé line and save the brief, the spreadsheet and the line together in one folder.',
+      how: '1. Write the one-page brief: recommendation, the game, the solution, risks and break point, result or what you will watch. 2. Add one small picture of your table or tree. 3. Practice the two-minute talk with a timer. 4. Present it to one person, in person or on a call, and ask for one thing that was unclear. 5. Add a résumé line and save the brief, the spreadsheet and the line together in one folder.',
       link: 'https://oyc.yale.edu/economics/econ-159',
     },
   },

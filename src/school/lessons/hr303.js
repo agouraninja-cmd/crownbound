@@ -1193,7 +1193,7 @@ export const LESSONS = [
         },
       },
       { say: 'Employee premiums usually come out before tax, under a Section 125 cafeteria plan. That makes them cost the worker a little less.' },
-      { say: 'Watch the coverage tiers. Adding a spouse or children can triple the worker’s share, so a good offer shows the cost for each tier.' },
+      { say: 'Watch the coverage tiers. Adding a spouse or children can multiply the worker’s share, so a good offer shows the cost for each tier.' },
       {
         check: {
           ask: 'Single coverage costs $700 a month. The employer pays 80%. What does the employee pay for the year?',
@@ -1760,8 +1760,8 @@ export const LESSONS = [
         },
       },
       { say: 'The 9.96% is for 2026 plan years. The IRS resets it every year, so check the current figure before you price next year’s plan.' },
-      { say: 'When someone leaves, COBRA lets them keep the group plan, usually for 18 months, at up to 102% of the full premium. It applies at 20+ employees.' },
-      { say: 'COBRA has deadlines too. The administrator usually sends the notice, but HR must tell it about the exit on time, generally within 30 days.' },
+      { say: 'When someone leaves, COBRA lets them keep the group plan, usually for 18 months, at up to 102% of the full premium.' },
+      { say: 'Federal COBRA covers firms of 20+; many states cover smaller ones. HR must tell the plan administrator of an exit, generally within 30 days.' },
       {
         check: {
           ask: 'Ali’s plan costs $800 a month in all; he paid $200 of it. After he leaves, what is the most COBRA can charge him a month?',
@@ -1805,7 +1805,7 @@ export const LESSONS = [
             {
               do: 'Hear Tom',
               ask: 'Tom forgot to enroll and the window closed yesterday. Nothing else has changed. What do you say?',
-              replies: ['The plan’s rules decide what carries over until next year or a life event', 'You can add him quietly', 'He can enroll any time'],
+              replies: ['He waits for next year or a life event; check the SPD for any default', 'You can add him quietly', 'He can enroll any time'],
               right: 0,
               why: 'Bending the rules for one person can break the plan’s tax rules. Check the SPD, be kind, and be clear about what he can do.',
             },
@@ -1921,7 +1921,7 @@ export const LESSONS = [
         },
       },
       { say: 'The same three points work for a team bonus, an operations plan or a company profit-sharing pool. Only the measures change.' },
-      { say: 'Now remember the folly from Lesson 2. Pay reps only for new sales and renewals can slip. Add a renewal measure, or a gate on it.' },
+      { say: 'Now remember the folly from Lesson 2. Pay reps only for new sales, and renewals can slip. Add a renewal measure, or a gate on it.' },
       {
         lab: {
           title: 'Stress-test the plan',
@@ -1976,7 +1976,7 @@ export const LESSONS = [
           ask: 'Why do many sales plans avoid a hard cap on payout?',
           replies: ['Caps are illegal', 'A cap tells top reps to stop selling once they hit it', 'Caps cost too much to run', 'Reps ask for caps'],
           right: 1,
-          why: 'Past the cap, more sales pay nothing, so top reps hold deals for next year. Most plans use a windfall clause instead of a cap.',
+          why: 'Past the cap, more sales pay nothing, so top reps hold deals for next year. Many plans use a windfall clause instead.',
         },
       },
       { say: 'Model the cost for finance: run the plan for a weak, a normal and a great year across the whole team, and show all three totals.' },
@@ -2233,7 +2233,7 @@ export const LESSONS = [
       { say: 'Privacy comes first. Never use real coworkers’ pay or your employer’s private data. Public data and made-up people only.' },
       { say: 'If a real owner wants to share numbers, ask plainly, keep them private, and leave names out of anything you show later.' },
       {
-        say: 'Next pick four to six jobs, from entry level to a manager. Each needs a short summary you can match on, as in lesson five.',
+        say: 'Next pick four to six jobs, from entry level to a manager. Each needs a short summary you can match on, as in Lesson 5.',
         board: {
           title: 'Each job, on one line or two',
           lines: [
@@ -2376,7 +2376,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You have a brief and a workbook. Today you fill it with real data and build the ranges, using what you practiced in lesson five.',
+        say: 'You have a brief and a workbook. Today you fill it with real data and build the ranges, using what you practiced in Lesson 5.',
         board: {
           title: 'HR 303 · Project: Data and Ranges',
           lines: [
@@ -2435,7 +2435,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now group the jobs into grades. Sort them by market rate. Jobs within a few percent of each other usually share a grade.',
+        say: 'Now group the jobs into grades. Sort them by market rate. Jobs close in market rate usually share a grade.',
         board: {
           title: 'From jobs to grades',
           lines: [
@@ -2447,7 +2447,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Use your job evaluation from lesson one as a second opinion. If a job’s data and its worth inside the firm disagree, note it and decide.' },
+      { say: 'Use your job evaluation from Lesson 1 as a second opinion. If a job’s data and its worth inside the firm disagree, note it and decide.' },
       {
         say: 'Last, the ranges, from each midpoint and its spread.',
         board: {
@@ -2606,7 +2606,7 @@ export const LESSONS = [
         },
       },
       { say: 'Write each fix in the Roster tab: who, the new pay, the cost, and the reason. That list is what the owner will approve.' },
-      { say: 'Then a quick fairness check, as in lesson eight. Give your made-up people a made-up group, and compare compa-ratios within each grade.' },
+      { say: 'Then a quick fairness check, as in Lesson 8. Give your made-up people a made-up group, and compare compa-ratios within each grade.' },
       { say: 'If one group sits lower in the same grade with no job-related reason, such as time in the job or skill, note it and cost the fix.' },
       {
         check: {
@@ -2650,7 +2650,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'range overlap', means: 'how much of one grade’s range is shared with the next grade’s' },
-      { term: 'red circle', means: 'a pay rate above the maximum of its range' },
+      { term: 'local minimum wage', means: 'the highest of the federal, state and city minimum wages where the work is done' },
       { term: 'exempt salary floor', means: 'the least an employee can be paid a week and still be exempt from overtime' },
       { term: 'cost to minimum', means: 'the total needed to bring everyone below their range minimum up to it' },
     ],
@@ -2698,7 +2698,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Add one benefits line, using unit one. A small firm might weigh a SIMPLE IRA, where the employer usually matches up to 3% of pay.' },
+      { say: 'Add one benefits line, using Lessons 3 and 7. A small firm might weigh a SIMPLE IRA, where the employer usually matches up to 3% of pay.' },
       { say: 'Price it the same way you priced the fixes: what it costs a year, and as a percent of payroll. An idea without a cost is only a wish.' },
       {
         solve: {

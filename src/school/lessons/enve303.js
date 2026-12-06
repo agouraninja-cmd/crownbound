@@ -794,7 +794,7 @@ export const LESSONS = [
           after: 'Read as 44, it looks four times over the limit. Read right, it is just under. Units change the whole message.',
         },
       },
-      { say: 'Why it matters: above 10 mg/L as N, nitrate can harm infants’ blood. In the U.S., private well owners must test their own wells.' },
+      { say: 'Why it matters: above 10 mg/L as N, nitrate can harm infants’ blood. In the U.S., no federal rule covers private wells: owners test them themselves.' },
       {
         say: 'Alkalinity is reported as mg/L of CaCO₃, a shared yardstick. Bicarbonate has a charge of 1 and a molar mass of 61, so 61 mg/L is 1 meq/L.',
         board: {
@@ -910,7 +910,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'In lesson 2 you used a retardation factor someone handed you. Today you build it yourself from the soil and the chemical.',
+        say: 'In lesson 2 you were handed Kd. Today you build it yourself from the soil and the chemical, then turn it into R.',
         board: {
           title: 'ENVE 303 · Lesson 6: Partitioning',
           lines: [
@@ -1444,7 +1444,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Volatile chemicals escape easily, so samples are handled to a strict recipe. A bubble in the vial can lose half your answer.',
+        say: 'Volatile chemicals escape easily, so samples are handled to a strict recipe. A bubble in the vial lets the chemical escape, and the result reads low.',
         board: {
           title: 'Water samples for VOCs',
           lines: [
@@ -1563,7 +1563,7 @@ export const LESSONS = [
       },
       { say: 'Pump and treat is proven but slow. ISCO is fast but must reach every pocket of PCE. Bacteria are cheap to feed but slow to get going.' },
       { say: 'For option 3 we inject a slow food such as emulsified vegetable oil. Bacteria use it and strip chlorines from PCE, all the way to harmless ethene.' },
-      { say: 'The catch: if the right bacteria are missing, the breakdown can stall at vinyl chloride, which is worse. Labs test for the gene that finishes it.' },
+      { say: 'The catch: without the right bacteria, it can stall at vinyl chloride, which is worse. Labs test for Dehalococcoides, the microbe that finishes it.' },
       {
         say: 'Superfund cleanups are judged on nine criteria in three groups. State programs use something close. It is a good checklist for any site.',
         board: {
@@ -1653,7 +1653,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Why compare options by present worth rather than by what each costs to build?',
-          replies: ['Options with long running costs can be far dearer than their build cost suggests', 'Building costs are illegal to compare', 'Present worth is always lower'],
+          replies: ['Options with long running costs can cost far more than their build cost suggests', 'Building costs are illegal to compare', 'Present worth is always lower'],
           right: 0,
           why: 'Pump and treat may be cheap to build but runs for 30 years. Present worth puts every option’s whole life of costs into today’s dollars on one footing.',
         },
@@ -1763,14 +1763,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Is the salon at risk?',
-          prompt: 'Sub-slab soil gas under the salon has TCE at 200 µg/m³. Use the 0.03 attenuation factor to estimate TCE in indoor air, in µg/m³.',
-          answer: 6,
+          prompt: 'Sub-slab soil gas under the salon has TCE at 400 µg/m³. Use the 0.03 attenuation factor to estimate TCE in indoor air, in µg/m³.',
+          answer: 12,
           unit: 'µg/m³',
           hints: [
             'Indoor estimate = soil gas × attenuation factor.',
-            '200 × 0.03.',
+            '400 × 0.03.',
           ],
-          solution: 'Indoor estimate = 200 × 0.03 = 6 µg/m³. EPA’s residential screening level for TCE is about 2 µg/m³, so this is about three times over. Sample the indoor air promptly.',
+          solution: 'Indoor estimate = 400 × 0.03 = 12 µg/m³. A salon is a workplace, and EPA’s noncancer screening level for TCE in workplace air is about 9 µg/m³ (about 2 in a home). This is over it. Sample the indoor air promptly.',
           after: 'Over the screening level. That means sample now, not panic. But with TCE, now means now.',
         },
       },
@@ -2056,7 +2056,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Be honest about what this is. In the U.S., a Phase I for a sale must be done by an environmental professional. Yours is a student screen.' },
+      { say: 'Be honest about what this is. In the U.S., a Phase I a buyer relies on must be done by an environmental professional. Yours is a student screen.' },
       {
         check: {
           ask: 'Which is the better project question?',
@@ -2462,7 +2462,7 @@ export const LESSONS = [
           ask: 'Why must your report say it is a student screen and not a Phase I?',
           replies: ['So no one relies on it for a purchase or a legal decision it cannot support', 'Because Phase I reports are secret', 'It does not need to say so'],
           right: 0,
-          why: 'A Phase I carries legal weight in a U.S. property sale and must be done by an environmental professional. Saying what yours is keeps readers from leaning on it wrongly.',
+          why: 'A U.S. buyer may rely on a Phase I for legal protection, so it must be done by an environmental professional. Saying what yours is keeps readers from leaning on it wrongly.',
         },
       },
       { say: 'Your one figure: a map with the site, the half-mile circle, the flow arrow and each receptor, labeled. A reader should get the story from it alone.' },

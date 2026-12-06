@@ -886,7 +886,7 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Read three misses at the demonstration table',
+          title: 'Read a miss at the demonstration table',
           at: 0,
           intro: 'Come to the demonstration table. Jasper will hit forehands into the net on the side court, and you read each one.',
           steps: [
@@ -1182,7 +1182,7 @@ export const LESSONS = [
         },
       },
       { say: 'Watch what happens: the player has to look at the ball early to decide. Decisions sharpen her eyes for free.' },
-      { say: 'Now touches. A line of eight players waiting for one feed is the commonest waste in tennis. Count how often each player actually hits.' },
+      { say: 'Now touches. A line of eight players waiting for one feed is the most common waste in tennis. Count how often each player actually hits.' },
       {
         solve: {
           title: 'Touches in ten minutes',
@@ -1225,7 +1225,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the drill',
-              see: 'Eight players, one court. Each in turn takes a fed forehand from Jasper at the net, then walks to the back of the line. Twenty minutes.',
+              see: 'Eight players, two courts, but all in one line on court 1. Each in turn takes a fed forehand from Jasper, then walks to the back. Twenty minutes.',
             },
             {
               do: 'Count the touches',
@@ -1237,9 +1237,9 @@ export const LESSONS = [
             {
               do: 'Redesign it',
               ask: 'Which redesign keeps the skill and fixes the waste?',
-              replies: ['Four pairs rallying crosscourt in the four half-courts, scored to 7', 'The same line, but faster feeds', 'Two lines instead of one'],
+              replies: ['Four pairs rallying crosscourt, two pairs on each court, scored to 7', 'The same line, but faster feeds', 'Two lines instead of one'],
               right: 0,
-              why: 'Pairs in half-courts put everyone to work, live. Scoring to 7 adds pressure, and the crosscourt rule keeps the focus on the forehand.',
+              why: 'Two crosscourt pairs on each court put all eight to work, live. Scoring to 7 adds pressure, and the crosscourt rule keeps the focus on the forehand.',
             },
             {
               do: 'Add a decision',
@@ -1288,7 +1288,7 @@ export const LESSONS = [
       'Fed balls teach the shape; live balls teach the game. Climb from fed to live one rung at a time.',
       'Random practice looks messier but sticks better than blocked practice.',
       'Add a decision to every drill with a simple rule, and score it.',
-      'Count touches: pairs in half-courts beat a line of eight by many times.',
+      'Count touches: pairs rallying crosscourt beat a line of eight by many times.',
     ],
     words: [
       { term: 'closed drill', means: 'a drill where the ball comes the same way each time, with no decision to make' },
@@ -1349,7 +1349,7 @@ export const LESSONS = [
           why: 'Crossing too early shows the move, and the opponent hits behind her. Crossing as the opponent swings, not before, keeps the poach hidden.',
         },
       },
-      { say: 'The middle drill: feed balls between the pair and make them call. The rule from lesson 3 helps: the player crosscourt from the ball usually takes it.' },
+      { say: 'The middle drill: feed balls between the pair and make them call. Use the lesson 3 rule, “forehand takes the middle,” and make them call it.' },
       { say: 'Two up, two back: the pair at the net volleys, the pair at the baseline lobs and drives. Score it to 11. It trains the overhead and the retreat.' },
       {
         say: 'Signals are the other half. Before a point, the net player shows her partner a hand behind her back.',
@@ -1450,7 +1450,7 @@ export const LESSONS = [
             'Give minutes to each block and finish with live scored points.',
           ],
           solution: 'For 10 minutes we run the poach drill: a crosscourt rally, and the net player crosses when I call “now.” Then I stop calling and she reads the ball herself. For 8 minutes we feed balls down the middle and the pair must call each one. For 4 minutes I teach signals: a closed fist to stay, an open hand to poach, and the partner says yes. For the last 8 minutes they play scored points using a signal before every serve.',
-          review: 'A good plan trains the poach with a fading call, practises calling the middle, teaches simple signals, times the blocks and ends in live points. Flag plans that just play sets.',
+          review: 'A good plan trains the poach with a fading call, practices calling the middle, teaches simple signals, times the blocks and ends in live points. Flag plans that just play sets.',
           after: 'Notice the call fades: first you say “now,” then they read it. That is how a drill hands the decision to the player.',
         },
       },
@@ -1606,7 +1606,7 @@ export const LESSONS = [
       { term: 'NTRP', means: 'the USTA’s National Tennis Rating Program, a level scale from 1.5 to 7.0' },
       { term: 'UTR', means: 'Universal Tennis Rating, a rating calculated from match results' },
       { term: 'scope of practice', means: 'what a professional is trained and allowed to do; a coach refers pain to a licensed clinician' },
-      { term: 'cancellation policy', means: 'the club’s rule for how late a lesson can be cancelled without paying, often 24 hours' },
+      { term: 'cancellation policy', means: 'the club’s rule for how late a lesson can be canceled without paying, often 24 hours' },
     ],
     homework: {
       deed: 'Run a five-question intake with a real player and write a four-lesson plan',
@@ -1697,7 +1697,7 @@ export const LESSONS = [
           why: 'Stay visible and keep another adult near if you can. Never drive a child home alone or wait behind closed doors. Call the parent and follow your program’s policy.',
         },
       },
-      { say: 'At each station, think games, not drills: “keep it going” rallies, a serving target, a footwork course. Children practise more when playing.' },
+      { say: 'At each station, think games, not drills: “keep it going” rallies, a serving target, a footwork course. Children practice more when they play.' },
       {
         lab: {
           title: 'Lay out the stations',
@@ -1724,7 +1724,7 @@ export const LESSONS = [
               ask: 'It is 88°F and humid. When is the water break?',
               replies: ['Only at the end', 'Between every rotation, in the shade', 'When a child asks'],
               right: 1,
-              why: 'Children feel heat sooner than adults and do not always ask. A drink at every rotation, in the shade, is the simple rule.',
+              why: 'Children get lost in play and often do not drink until they are very thirsty. A drink at every rotation, in the shade, is the simple rule.',
             },
           ],
           record: 'In your own words: how do the stations keep every child busy?',
@@ -2051,7 +2051,7 @@ export const LESSONS = [
         },
       },
       { say: 'Many clubs now share courts between sports. Check which lines are which before a session, and keep the two games’ balls apart.' },
-      { say: 'Coach yourself first. Take a lesson in the new sport or get its basic coaching certificate before you charge for teaching it.' },
+      { say: 'Learn it yourself first. Take a lesson in the new sport or get its basic coaching certificate before you charge for teaching it.' },
       {
         lab: {
           title: 'Paddles, racquets and a shuttle',
@@ -2521,7 +2521,7 @@ export const LESSONS = [
       { say: 'Be careful with small numbers. Ten serves is a small sample: 5 of 10 one day can be 3 of 10 the next. Look for a trend across sessions.' },
       {
         check: {
-          ask: 'Maya’s rally went 4, 9, 8, 12 across the checks. Theo’s went 2, 3, 3, 3. What should you do in session four?',
+          ask: 'Maya’s best rally went 4, 9, 8, 12 across your counts so far. Theo’s went 2, 3, 3, 3. What should you do in session four?',
           replies: ['Change nothing; the average went up', 'Keep Maya’s plan and give Theo a different drill or a simpler cue', 'Drop Theo from the program', 'Give Maya the easier drill'],
           right: 1,
           why: 'Maya is improving, so keep it. Theo is flat for three sessions, so the drill or the cue is not working for him. Change his, not hers.',
@@ -2852,7 +2852,7 @@ export const EXAM = [
   },
   {
     ask: 'Eight players wait in a line for one fed ball every 4 seconds. What change gives each player the most hits?',
-    replies: ['Feed faster to the same line', 'Split into two lines of four', 'Add a lecture between feeds', 'Pairs rallying crosscourt in the half-courts, scored'],
+    replies: ['Feed faster to the same line', 'Split into two lines of four', 'Add a lecture between feeds', 'Pairs rallying crosscourt at the same time, scored'],
     right: 3,
     why: 'In pairs each player hits every few seconds instead of about once every half minute, and a score adds pressure and decisions.',
   },

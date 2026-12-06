@@ -928,7 +928,7 @@ export const LESSONS = [
             'Ask the students to grade themselves',
           ],
           right: 1,
-          why: 'Re-marking the early papers corrects drift where it happened. A flat cut punishes students you marked fairly, and leaving it unfair to the later ones.',
+          why: 'Re-marking the early papers corrects drift where it happened. A flat cut punishes students you marked fairly, and leaving it is unfair to the later ones.',
         },
       },
       { say: 'Your turn. Write one row of a rubric, with three levels that a stranger could use to mark the same way you would.' },
@@ -1011,9 +1011,9 @@ export const LESSONS = [
         board: {
           title: 'Results',
           lines: [
-            '• We surveyed 212 tutors at 4 sites over 2 years using',
+            '• We followed 212 students at 4 sites over 2 years using',
             '  a mixed-methods design with follow-up interviews',
-            '• Scores went up (p < .05) in group B vs. group A',
+            '• Scores went up 8 points (p < .05) in group B vs. A',
             '• See chart • Limitations apply • Future work',
             '[chart, legend in 9-point type, red vs. green bars]',
           ],
@@ -1062,7 +1062,7 @@ export const LESSONS = [
         },
       },
       { say: 'That 4.5 to 1 figure comes from WCAG, the web accessibility guidelines. Free contrast checkers online will test any two colors for you.' },
-      { say: 'Large text, about 18 points bold or 24 plain, may go as low as 3 to 1. Still, more contrast is kinder to a dim projector.' },
+      { say: 'Large text, 18 points and up, or 14 points bold, may go as low as 3 to 1. Still, more contrast is kinder to a dim projector.' },
       {
         check: {
           ask: 'Your chart shows two groups in red and green, with a small legend. What is the best single fix?',
@@ -1082,11 +1082,11 @@ export const LESSONS = [
           title: 'Rebuild the slide',
           kind: 'write',
           prompt: 'Rewrite the “Results” slide. First line: a claim title stating what the data show. Then at most three short lines of what goes on the slide (the chart and one or two labels). Drop methods, limitations and future work.',
-          starter: 'Results\nWe surveyed 212 tutors at 4 sites over 2 years using a mixed-methods design.\nScores went up in group B vs group A.\nLimitations apply.\nFuture work.',
+          starter: 'Results\nWe followed 212 students at 4 sites over 2 years using a mixed-methods design.\nScores went up 8 points in group B vs group A.\nLimitations apply.\nFuture work.',
           tests: [
             { name: 'The title is not just “Results”', lacks: '^\\s*results\\s*$', flags: 'im' },
             { name: 'The title states a finding (higher, raised, improved…)', uses: '^[^\\n]*\\b(higher|raised|rose|improved|increased|gained|more)\\b', flags: 'i' },
-            { name: 'No methods, limitations or future work', lacks: 'mixed-methods|limitation|future work|212 tutors', flags: 'i' },
+            { name: 'No methods, limitations or future work', lacks: 'mixed-methods|limitation|future work|212 students', flags: 'i' },
             { name: 'Mentions the chart', uses: '\\b(chart|bar|bars|graph|figure)\\b', flags: 'i' },
             { name: 'Four lines at most', count: '[^\\n]+', max: 4 },
             { name: 'Under 60 words', words: [5, 60] },
@@ -1498,7 +1498,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Some people use a “billboard” layout: the main finding as one big sentence in the middle, and the usual sections smaller round the edges.' },
+      { say: 'Some people use a “billboard” layout: the main finding as one big sentence in the middle, and the usual sections smaller around the edges.' },
       {
         check: {
           ask: 'A visitor slows down at your poster. What is the best first move?',
@@ -2076,7 +2076,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Keep the design plain: one font, two colors, big text, as in lesson seven. A free template is fine; a busy one fights your figures.' },
+      { say: 'Keep the design plain: one font, two colors, big text, strong contrast, as in lesson seven. A free template is fine; a busy one fights your figures.' },
       {
         solve: {
           title: 'How many slides?',
@@ -2101,7 +2101,7 @@ export const LESSONS = [
             'Make the talk longer',
           ],
           right: 1,
-          why: 'Backup slides keep good material ready for questions without crowding the talk. Squeezing or rushing breaks the one-idea-a-slide rule you learned in lesson seven.',
+          why: 'Backup slides keep good material ready for questions without crowding the talk. Squeezing or rushing breaks the one-idea-a-slide rule from lesson three.',
         },
       },
       {
@@ -2253,7 +2253,7 @@ export const LESSONS = [
           at: 1,
           intro: 'Come to the round table. Nasser has brought two first-year students who know nothing about your field. Give them your ten minutes.',
           steps: [
-            { do: 'Give the talk and hand out the form', see: 'Nine minutes forty seconds. Both first-years fill in the form. One writes the main point as “tutoring works”; the other as your key message.' },
+            { do: 'Give the talk and hand out the form', see: 'Eight minutes ten seconds, inside your budget. Both first-years fill in the form. One writes the main point as “tutoring works”; the other as your key message.' },
             { do: 'Read question two', see: 'Both got lost on slide four, where a regression table appears. One writes: “What does β mean?”' },
             { do: 'Choose the fix for slide four', ask: 'Which change best fixes slide four for this audience?', replies: ['Explain the β symbol in more detail', 'Replace the table with one bar chart and a claim title', 'Skip slide four and say nothing'], right: 1, why: 'Non-experts don’t need the model, only what it found. A bar chart with a claim title shows the gap at a glance, and the table moves to a backup slide.' },
             { do: 'Read question four', see: 'Both want you to keep the opening question about failing a quiz. It made them listen, they write.' },
@@ -2264,7 +2264,7 @@ export const LESSONS = [
       },
       { say: 'Now your own recording. Score it with the rubric you built in lesson six: claim, evidence, clarity, timing. Be as fair to yourself as to a student.' },
       {
-        say: 'Use the same four criteria as your testers, so the scores can be compared.',
+        say: 'If your testers are willing, have them score the same four criteria, so the scores can be compared.',
         board: {
           title: 'Scoring your recording',
           lines: [

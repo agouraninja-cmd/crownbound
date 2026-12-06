@@ -1088,7 +1088,7 @@ export const LESSONS = [
           ask: 'A system needs 40 ft at 200 gpm and 70 ft at 400 gpm. A pump gives 75 ft at 200 gpm and 60 ft at 400 gpm. Roughly where does it run?',
           replies: ['Below 200 gpm', 'Between 200 and 400 gpm', 'Above 400 gpm', 'It cannot run'],
           right: 1,
-          why: 'At 200 gpm the pump gives more head than needed; at 400 it gives less. So the curves cross between them, near 350 gpm. That crossing is where it will settle.',
+          why: 'At 200 gpm the pump gives more head than needed; at 400 it gives less. So the curves cross between them, near 360 gpm. That crossing is where it will settle.',
         },
       },
       { say: 'A clogged pipe or a closed valve raises the system curve, and the pump slides back to less flow. That is how a valve controls a pump.' },
@@ -1286,7 +1286,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Time a bucket with a hole and test the square-root law',
-      how: 'Outdoors or in a tub, make a small hole near the bottom of a plastic bucket or bottle. Fill it to a marked height, then to four times that height, and time how long a cup takes to fill from the jet at each. Is the second about half the first? Write your times and what you found.',
+      how: 'Outdoors or in a tub, poke a small hole near the bottom of a plastic bottle or bucket with a nail. Mark a height above the hole, and a second mark four times as high. Hold the water at each mark by pouring in from a jug, and time how long the jet takes to fill a cup. Is the second time about half the first? Write your times and what you found.',
     },
   },
   // ═════════════════════ Unit 3 · On the Job ═════════════════════
@@ -1375,7 +1375,7 @@ export const LESSONS = [
             'Pipe · areas · ΣCA · tc · i · Q',
             'Size · slope · full capacity · velocity',
             'Travel time in the pipe, added to the next tc',
-            'Pipe: 18 in at 1.5%, full capacity 12.9 cfs ≥ 9.9',
+            'Pipe: 18 in at 1.5%, n 0.013: full 12.9 cfs ≥ 9.9',
           ],
         },
       },
@@ -1389,7 +1389,7 @@ export const LESSONS = [
           why: 'Pavement runs off near 0.9; a false C floods the neighbors downstream. Keep the honest number and offer real options: a deeper pond, underground storage, or permeable paving.',
         },
       },
-      { say: 'Engineering codes of ethics put the public’s safety first, above the client. A drainage report signed with a false number is a danger and a crime.' },
+      { say: 'Codes of ethics put public safety above the client. A report signed with a false number endangers people and can cost an engineer the license.' },
       { pause: 'Any questions so far? Real jobs are mostly this: the manual, the tables, and honest answers to clients who want things cheaper.' },
       {
         note: {
@@ -1908,7 +1908,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Gutters can be checked from the ground with your eyes or a phone photo held up at arm’s length. Anything higher is a job for an adult with training.' },
+      { say: 'Check gutters from the ground, by eye or with a phone photo held at arm’s length. Anything higher needs a ladder, and ladders are not in this project.' },
       {
         say: 'Now the desk study. Find the roof’s footprint area on a free online map with a measuring tool, or pace the building as you did in Surveying.',
         board: {
@@ -1954,8 +1954,8 @@ export const LESSONS = [
           why: 'One downspout gets about 750 ÷ 4 ≈ 190 gallons. The barrel holds 55, so it catches about 55 of 750, roughly 7 percent of the whole roof’s water, then overflows.',
         },
       },
-      { say: 'Write down every source as you go: the map, its date, the PFDS page. Your report will list them, as a drainage report does.' },
       { say: 'That is the kind of finding this project produces: a real number that tells a family something they did not know about their own house.' },
+      { say: 'Write down every source as you go: the map, its date, the PFDS page. Your report will list them, as a drainage report does.' },
       {
         say: 'Your plan names what you will measure and how. Write it now, before the rain comes.',
         board: {
@@ -2052,7 +2052,7 @@ export const LESSONS = [
           title: 'A homemade rain gauge',
           lines: [
             'Straight sides: the depth inside is the rain depth',
-            'In the open: at least as far from a wall as it is tall',
+            'In the open: twice a wall’s or tree’s height away',
             'Read after a timed period, e.g. 30 min',
             'i (in/hr) = depth (in) ÷ time (hr)',
             '0.4 in in 30 min → i = 0.8 in/hr',
@@ -2089,20 +2089,20 @@ export const LESSONS = [
           at: 0,
           intro: 'The tank feeds the gutter at a steady rate. We will catch the downspout in a 5-gallon bucket marked at the 5-gallon line.',
           steps: [
-            { do: 'Time three fills of the bucket', see: 'The bucket reaches the line at 54, 57 and 54 seconds. Nadia writes each time in the log with its unit.' },
+            { do: 'Time three fills of the bucket', see: 'The bucket reaches the line at 48, 51 and 48 seconds. Nadia writes each time in the log with its unit.' },
             {
               do: 'Average the three times',
               ask: 'What is the average fill time?',
-              replies: ['54 s', '55 s', '57 s'],
+              replies: ['48 s', '49 s', '51 s'],
               right: 1,
-              why: '(54 + 57 + 54) ÷ 3 = 165 ÷ 3 = 55 seconds. Using one lucky time would bias the result.',
+              why: '(48 + 51 + 48) ÷ 3 = 147 ÷ 3 = 49 seconds. Using one lucky time would bias the result.',
             },
             {
               do: 'Turn time into a flow',
-              ask: 'Five gallons in 55 seconds is about how many gallons per minute?',
-              replies: ['About 0.09 gpm', 'About 5.5 gpm', 'About 11 gpm'],
+              ask: 'Five gallons in 49 seconds is about how many gallons per minute?',
+              replies: ['About 0.10 gpm', 'About 6.1 gpm', 'About 10 gpm'],
               right: 1,
-              why: '5 ÷ 55 = 0.091 gal per second; times 60 is 5.45 gpm. Dividing the other way, or forgetting the 60, gives the wrong answers here.',
+              why: '5 ÷ 49 = 0.102 gal per second; times 60 is 6.1 gpm. Dividing the other way, or forgetting the 60, gives the wrong answers here.',
             },
             { do: 'Let some water miss the bucket on purpose', see: 'The fill takes 70 seconds. A splash missing the bucket makes the flow look smaller. Hold the bucket fully under the stream.' },
           ],
@@ -2256,7 +2256,7 @@ export const LESSONS = [
         board: {
           title: 'Fixes, cheap to dear',
           lines: [
-            'Clean the gutters (a job for an adult, safely)',
+            'Clean the gutters (ladder work: hire it out)',
             'Extend the downspout: many guides say 5–10 ft out',
             'Point it at lawn, not at a driveway or the street',
             'A rain barrel: stores a little; check local rules',

@@ -918,7 +918,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find seasonal indexes for a real product in public search data',
-      how: 'Open Google Trends and search a seasonal product, such as sunscreen or snow shovels, for the United States over the past five years. Read off the interest for each month of one full year (or average the months across years). Work out the twelve monthly indexes in a sheet or on paper, check that they add to 12, and write one line on which months a store should stock up for.',
+      how: 'Open Google Trends and search a seasonal product, such as sunscreen or snow shovels, for the United States over the past five years. Search interest stands in for demand here; it is not sales, so say so in your note. Read off the interest for each month of one full year (or average the months across years). Work out the twelve monthly indexes in a sheet or on paper, check that they add to 12, and write one line on which months a store should stock up for.',
       link: 'https://trends.google.com/trends/',
     },
   },
@@ -1242,7 +1242,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure the bullwhip in your own kitchen',
-      how: 'Pick one item you use steadily, such as coffee, milk or eggs. From receipts or order history, list how much you bought each week for six to eight weeks. Beside it, write about how much you used each week (a steady estimate is fine). In a spreadsheet, use VAR.S on both columns and divide buying by using. Write two lines: is your ratio above 1, and which cause from today explains it?',
+      how: 'Pick one item you use steadily, such as coffee, milk or eggs. From receipts or order history, list how much you bought each week for six to eight weeks. Beside it, write your best honest estimate of how much you used each week; it will vary a little. In a spreadsheet, use VAR.S on both columns and divide buying by using. (If your use column is the same every week, its variance is zero and the ratio cannot be computed: you have found an item where all the swing is in the buying.) Write two lines: is your ratio above 1, and which cause from today explains it?',
     },
   },
 
@@ -1380,7 +1380,7 @@ export const LESSONS = [
         },
       },
       { say: 'If an answer looks ten times too big or too small, check the units first. That is where most slips hide.' },
-      { say: 'Report the footprint per unit too. 740 kg for 20,000 bike lights is 37 grams each. Managers and customers understand a number per item.' },
+      { say: 'Report the footprint per unit too. If the load is 20,000 boxed lamps, 740 kg is 37 grams each. Managers and customers understand a number per item.' },
       { say: 'Keep both kinds of number in the register: the score to rank the risks, and the expected loss in dollars to decide what to spend.' },
       {
         explain: {

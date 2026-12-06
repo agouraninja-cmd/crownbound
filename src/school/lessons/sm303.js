@@ -1083,7 +1083,7 @@ export const LESSONS = [
           why: 'Each fan brings the ticket price but also adds variable cost. Dividing by the full price overstates what each fan contributes, so she needs fewer fans than the truth.',
         },
       },
-      { say: 'Now the mistakes. Each one makes a sport look cheaper or dearer than it is, and every one of them has ended up in a real board report.' },
+      { say: 'Now the mistakes. Each one makes a sport look cheaper or costlier than it is, and every one of them has ended up in a real board report.' },
       {
         say: 'Before any number leaves your desk, check these.',
         board: {
@@ -1175,7 +1175,8 @@ export const LESSONS = [
       },
       { say: 'In Excel or Google Sheets, PMT gives a negative number if you enter the loan as positive, because money goes out.' },
       { say: 'So put a minus sign in front of the amount, and the payment comes out positive.' },
-      { say: 'Compare with Lesson 3. Interest-only, the same loan cost $150M in interest. Level payments pay principal down, so total interest falls to about $95M.' },
+      { say: 'Compare with Lesson 3’s interest-only bond. At 5% for 30 years, $100M interest-only costs $150M in interest.' },
+      { say: 'Level payments pay principal down as they go, so total interest on the same loan falls to about $95M.' },
       {
         solve: {
           title: 'The county’s yearly payment',
@@ -1609,7 +1610,7 @@ export const LESSONS = [
         },
       },
       { say: 'People in this office hold titles like business manager or chief financial officer for athletics.' },
-      { say: 'They live in spreadsheets and in meetings with coaches, and every coach thinks his sport deserves more.' },
+      { say: 'They live in spreadsheets and in meetings with coaches, and every coach thinks their sport deserves more.' },
       {
         say: 'The method is the same at any school.',
         board: {
@@ -2285,7 +2286,7 @@ export const LESSONS = [
             'Share: =B5/B$10 (a line ÷ total, row fixed)',
             'Cost per athlete: =B20/B21',
             'Growth for one year: =C10/B10-1',
-            'Growth per year over n years: =(F10/B10)^(1/4)-1',
+            'Growth a year, years B to F: =(F10/B10)^(1/4)-1',
             'Totals: =SUM(B2:B9), never added by hand',
           ],
         },
@@ -2323,14 +2324,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the share row',
-              see: 'Year one shows ticket revenue at 12% of the total. Years two to five show 400%, 380% and more. The formula was copied across without fixing anything.',
+              see: 'Ticket revenue shows 12% of the total. The lines below it show 400%, 380% and a #DIV/0! error. The formula was copied down without fixing anything.',
             },
             {
               do: 'Find the cause',
-              ask: 'Her formula is =B5/B10, copied across. What went wrong?',
-              replies: ['Nothing; tickets grew fast', 'The total’s cell moved when copied; it needs the row fixed, =B5/B$10', 'She should add instead of divide'],
+              ask: 'Her formula is =B5/B10, copied down the column. What went wrong?',
+              replies: ['Nothing; those lines grew fast', 'The total’s cell moved down too; it needs the row fixed, =B5/B$10', 'She should add instead of divide'],
               right: 1,
-              why: 'Copied down or across, a plain reference moves with it. Fixing the row with $ keeps every share pointing at its own column’s total.',
+              why: 'Copied down, B10 becomes B11, B12 and so on. B$10 keeps the row fixed but lets the column move, so copied across, each year still uses its own total.',
             },
             {
               do: 'Fix it and recheck',
@@ -2558,7 +2559,7 @@ export const LESSONS = [
           title: 'The one-page finance brief',
           lines: [
             'Bottom line: two sentences a busy reader can stop after',
-            'Three findings, each with a number and a chart',
+            'Three findings, each with a number, charted where it helps',
             'The what-if and what it would mean',
             'Limits of the data, said plainly',
             'Sources, with links and years',

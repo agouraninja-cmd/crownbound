@@ -784,7 +784,7 @@ export const LESSONS = [
         lab: {
           title: "Measuring a photodiode's noise floor",
           at: 1,
-          intro: "Come to the optical table. Ellis has a photodiode on a 1 MΩ amplifier, a gain-of-1000 stage after it, and an rms meter at 1 kHz bandwidth.",
+          intro: "Come to the optical table. Ellis has a photodiode on a 1 MΩ amplifier, an AC-coupled gain-of-1000 stage, and an rms meter at 1 kHz bandwidth.",
           steps: [
             { do: "Cap the photodiode and read the rms meter", see: "4.1 mV rms. Divide by the gain of 1000 and by 1 MΩ: 4.1 pA at the input. That is the resistor's Johnson noise, just as the budget said." },
             { do: "Let in light for 10 nA of photocurrent", see: "4.5 mV rms. The shot noise of the light has joined in, in quadrature: a small rise, as the budget predicted." },
@@ -876,7 +876,7 @@ export const LESSONS = [
         },
       },
       { say: "Step one, the frequency. Stay well clear of 60 Hz and its harmonics, 120 and 180. Go high enough to escape 1/f noise, often a few hundred hertz." },
-      { say: "A favorite is an odd number like 317 Hz or 1.37 kHz. Round numbers near mains harmonics invite trouble, and so do the chopper fans of other labs." },
+      { say: "A favorite is an odd number like 317 Hz or 1.37 kHz. Round numbers near mains harmonics invite trouble, and so does the chopper on the next bench." },
       {
         check: {
           ask: "Which chopper frequency is the best choice for a weak optical signal in a U.S. lab?",
@@ -937,11 +937,11 @@ export const LESSONS = [
             { do: "Set the chopper to 60 Hz and read X", see: "X jumps and wanders with no pattern. The lamp overhead flickers at 120 Hz and the wiring hums at 60. Your signal shares a frequency with the hum." },
             { do: "Move the chopper to 317 Hz", see: "X settles to 2.40 μV, steady to the third digit. Same light, same diode, new frequency: away from the hum, the lock-in hears only you." },
             {
-              do: "Change the time constant from 30 ms to 1 s",
+              do: "Change the time constant from 100 ms to 1 s",
               ask: "With a time constant ten times longer, by how much does the noise on X fall?",
               replies: ["Ten times", "About three times", "It does not change"],
               right: 1,
-              why: "ENBW falls ten times, and noise falls as its square root: √10 ≈ 3.2. The price is time. You now wait about 5 s, not 0.15 s, for each reading to settle.",
+              why: "ENBW falls ten times, and noise falls as its square root: √10 ≈ 3.2. The price is time. You now wait about 5 s, not 0.5 s, for each reading to settle.",
             },
             { do: "Press auto-phase", see: "Y drops to near zero and X rises to equal R. The lock-in turned its reference to match the signal's phase. Now X alone holds the signal." },
           ],
@@ -1157,7 +1157,7 @@ export const LESSONS = [
       { term: "radiation shield", means: "a cooled metal shell that hides a cold part from warm surfaces" },
     ],
     homework: {
-      deed: "Measure how a cold drink warms, and fit the curve",
+      deed: "Measure how a cold drink warms, and compare two curves",
       how: "Take a glass of ice water from the fridge and an inexpensive kitchen thermometer. Read its temperature every 5 minutes for an hour and write the times and readings in a spreadsheet. Plot temperature against time. Then repeat with the same glass wrapped in aluminum foil, shiny side out, or in a towel. Compare the two curves and write two sentences on what slowed the heat coming in.",
     },
   },
@@ -1258,7 +1258,7 @@ export const LESSONS = [
           ask: "Your residuals form a smile: high at both ends, low in the middle. What does that tell you?",
           replies: ["The error bars are too big", "A straight line is the wrong shape", "The data is perfect", "You need fewer points"],
           right: 1,
-          why: "A pattern in residuals means the model misses something real, here a curve. Random error bars that are too small make scatter larger, not shaped. Try adding a squared term.",
+          why: "A pattern in residuals means the model misses something real, here a curve. Error bars that are too small make the scatter look larger, not shaped. Try adding a squared term.",
         },
       },
       { say: "The smile is a classic. A thermistor's resistance against temperature is a curve, not a line. Fit the right shape, or fit only a short straight piece." },
@@ -1555,7 +1555,7 @@ export const LESSONS = [
               right: 1,
               why: "Eyewear is rated wavelength by wavelength. At 532 nm this pair cuts the beam only ten times, far too little for 2 W. Always check the OD at your laser's wavelength.",
             },
-            { do: "Follow the beam path with your eyes, not your head", see: "The beam runs at waist height, boxed in, and ends in a black beam dump. Every mirror mount is tight. A loose mount is how a beam leaves the table." },
+            { do: "Trace the beam path, head well above beam height", see: "The beam runs at waist height, boxed in, and ends in a black beam dump. Every mirror mount is tight. A loose mount is how a beam leaves the table." },
             { do: "Find the emergency stop and the logbook", see: "A red button by the door cuts power to the laser. The logbook records each use and each incident. A near miss goes in it the same day." },
           ],
           record: "List the three things you would point out first to a new student at this bench.",
@@ -2067,7 +2067,7 @@ export const LESSONS = [
       },
       { say: "Bring a checklist: two charged phones, phyphox open on both, a tape of at least 20 m, a thermometer, the notebook, a pen, and your friend." },
       { say: "Measure d between the two phones' microphones, not their middles. On most phones the microphone is at the bottom edge. Check yours online." },
-      { say: "Set each stopwatch's threshold so a clap triggers it but footsteps and voices do not. Too low a threshold is the commonest failure of the day." },
+      { say: "Set each stopwatch's threshold so a clap triggers it but footsteps and voices do not. Too low a threshold is the most common failure of the day." },
       {
         lab: {
           title: "Two microphones and a scope",
@@ -2108,7 +2108,7 @@ export const LESSONS = [
           lines: [
             "Reset both stopwatches",
             "Clap once beside phone A",
-            "Walk to B; clap once beside B",
+            "Your friend claps once beside B",
             "Read both times; write them down at once",
           ],
         },
@@ -2417,7 +2417,7 @@ export const LESSONS = [
           ],
           hints: [
             "Start each bullet with a strong verb: Designed, Measured, Analyzed, Reduced.",
-            "For example: \"- Measured 342.3 ± 2.6 m/s (0.8%, k = 2), agreeing with theory within one standard uncertainty.\"",
+            "For example: \"- Measured 342.3 ± 2.6 m/s (0.8%, k = 2), agreeing with theory within its stated uncertainty.\"",
           ],
           solution: "Speed of Sound Measurement, independent project\n- Designed a two-phone acoustic timing method in phyphox that cancels reaction time and wind.\n- Measured 342.3 ± 2.6 m/s (0.8%, k = 2) over 18 trials, built a GUM uncertainty budget and found trigger timing as the weak link.",
           review: "Look for strong verbs, a real tool, the result with ± and a percent, and a skill an employer would recognize: method design, uncertainty analysis.",
@@ -2549,7 +2549,7 @@ export const EXAM = [
     ask: "A lock-in has a first-order filter with a time constant of 0.5 s. After you change the experiment, about how long should you wait before reading?",
     replies: ["About 2.5 seconds", "No time: it reads at once", "About 0.1 seconds", "About 25 seconds"],
     right: 0,
-    why: "A first-order filter settles to about 99% in five time constants: 5 × 0.5 s = 2.5 s. Reading before that is one of the commonest lab mistakes.",
+    why: "A first-order filter settles to about 99% in five time constants: 5 × 0.5 s = 2.5 s. Reading before that is one of the most common lab mistakes.",
   },
   {
     ask: "You close the valve to the pump and the chamber's pressure climbs in a straight line that never curves over. What is the likely cause?",

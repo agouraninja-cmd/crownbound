@@ -1064,7 +1064,7 @@ export const ENG302 = [
         },
       },
       { say: `A sonnet is fourteen lines. Shakespeare's kind is built as three groups of four lines, called quatrains, and a final rhyming pair, the couplet.` },
-      { say: `Iambic pentameter means five beats a line, each da-DUM. "Shall I comPARE thee TO a SUMmer's DAY?" Tap it on the desk and you'll hear it.` },
+      { say: `The meter is the iambic pentameter you tapped out in lesson 2: five da-DUM beats a line. Today the meter is not the point. The turn is.` },
       {
         say: `Here is a sonnet that seems to insult the woman it's about. Sonnet 130, published in 1609. Read the opening with me.`,
         board: {
@@ -1257,7 +1257,7 @@ export const ENG302 = [
           ],
         },
       },
-      { say: `A player in Shakespeare's time is an actor. And Shakespeare is saying this in a theater, to people watching actors. The joke lands on the audience.` },
+      { say: `A player in Shakespeare's time is an actor. And Macbeth says this on a stage, to people watching actors. The image points back at the audience.` },
       {
         say: `And the end.`,
         board: {
@@ -1707,7 +1707,7 @@ export const ENG302 = [
           why: 'It quotes the text, invites disagreement, and asks for reasons. The first has one answer and ends the talk; the third is housekeeping.',
         },
       },
-      { say: `That quote is real. The creature tells Victor: "I was benevolent and good; misery made me a fiend." It's the novel's great argument in nine words.` },
+      { say: `That quote is real. The creature tells Victor: "I was benevolent and good; misery made me a fiend." It's the novel's great argument in ten words.` },
       {
         say: `Plan the hour in three movements, the way a good teacher plans a class.`,
         board: {
@@ -2001,7 +2001,7 @@ export const ENG302 = [
         },
       },
       { say: `A shelf-talker is the little handwritten card that says why a bookseller loved a book.` },
-      { say: `Stores say they sell a lot of copies. It's literary criticism in fifty words.` },
+      { say: `Booksellers say a good one moves real copies. It's literary criticism in fifty words.` },
       { say: `The same skill writes a newsletter review, a library display sign, a book's back-cover copy and, for that matter, a product description.` },
       { say: `Short, honest, specific.` },
       {
@@ -2222,7 +2222,7 @@ export const ENG302 = [
       },
       { say: `One idea, for example: listen for how fast it all happens. Romeo and Juliet meet, marry and die in a matter of days. Speed is the play's tragedy.` },
       { say: `Did that last sentence break my own rule?` },
-      { say: `For this play, almost nobody is surprised; the Prologue itself calls them "star-crossed lovers." Shakespeare spoils it in line six.` },
+      { say: `Not here. The Prologue calls them "star-crossed lovers" in line six and tells of their death two lines later. Shakespeare spoils it himself.` },
       { pause: PAUSE },
       { say: `Write the note. One idea, one checked quote with its act and scene, plain words, and no plot summary.` },
       {
@@ -2356,7 +2356,7 @@ export const ENG302 = [
         },
       },
       { say: `Look for patterns in your log. Three entries about the same image, the same word, the same silence? That pattern is where your claim is hiding.` },
-      { say: `A working claim is a first guess you will test, not a vow. You may change it in lesson 15. That's not failure; that's how real critics work.` },
+      { say: `A working claim is a first guess you will test, not a vow. You may change it as you draft. That's not failure; that's how real critics work.` },
       {
         check: {
           ask: 'Which working claim is strongest?',
@@ -2719,7 +2719,7 @@ export const ENG302 = [
             'The cry suggests that the marriage had confined all of her, which is why the news feels like a door opening.',
           ),
           review: 'A strong revision opens with a claim, keeps the quotation woven into its own sentence with the paragraph citation, zooms in on a word, cuts the plot summary, names and filler, and ends by saying what the passage suggests.',
-          after: 'Seventy-odd words that argue, against eighty that only retold. That is what cutting is for.',
+          after: 'About sixty-five words that argue, against seventy-five that only retold. That is what cutting is for.',
         },
       },
       {
@@ -2832,6 +2832,7 @@ export const ENG302 = [
       { say: `Many campus magazines and some writing contests take critical essays. Read their guidelines first, and only submit work you have rights to: your own.` },
       { say: `Now name it. On a résumé, a project is an action and a result.` },
       { say: `For example: "Wrote and published an 850-word critical essay on Kate Chopin, revised from reader feedback."` },
+      { say: `Say "published" only if it was. "Shared" is honest too.` },
       {
         check: {
           ask: 'In an interview someone asks, "Tell me about a piece of writing you are proud of." What is the strongest answer?',

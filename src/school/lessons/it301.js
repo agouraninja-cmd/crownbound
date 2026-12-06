@@ -873,7 +873,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Draw a two-zone design for a real site and check it against the list',
-      how: 'Pick a site or app you use (a club’s sign-up page, a small shop). Using diagrams.net (free, in the browser) or paper, draw how you would host it across two availability zones: balancer, servers, database and its standby, where uploads go. Then go down the five-point checklist from today and write pass or fix beside each line. Work out the site’s availability if each server is up 99 percent. Keep the drawing.',
+      how: 'Pick a site or app you use (a club’s sign-up page, a small shop). Using diagrams.net (free, in the browser) or paper, draw how you would host it across two availability zones: balancer, servers, database and its standby, where uploads go. Then go down the five-point checklist from today and write pass or fix beside each line. Work out the web tier’s availability if each of its two servers is up 99 percent, independently. Keep the drawing.',
       link: 'https://app.diagrams.net/',
     },
   },
@@ -2068,7 +2068,7 @@ export const LESSONS = [
             'A rule that only managers may sign in',
           ],
           right: 0,
-          why: 'Budget alerts can fire on forecast spend, so a jump is flagged within a day or so. A yearly audit finds it eleven months late.',
+          why: 'Budgets check spend several times a day and can alert on actual or forecast spend, so a jump is flagged within a day or so. A yearly audit finds it months late.',
         },
       },
       {
@@ -2611,12 +2611,12 @@ export const LESSONS = [
         check: {
           ask: 'Your budget alert is set at $5, and the site costs $0.40 a month. How can you prove the alert works?',
           replies: [
-            'Make a test budget of $0.01 and see its email arrive',
+            'Set a test budget below this month’s spend and see its email arrive',
             'Wait until the bill reaches $5',
             'Assume it works',
           ],
           right: 0,
-          why: 'A tiny test budget is crossed at once, so the email should come within a day. An alert you never saw fire is a hope, like an untested backup.',
+          why: 'A budget set just under what you have already spent is crossed at once, so the email should come within a day. An alert you never saw fire is a hope, like an untested backup.',
         },
       },
       {
@@ -2657,7 +2657,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run your test list, break your site once, and fix it in code',
-      how: 'On your own site only: run each test on the list with curl -I or a browser, and write pass or fail with the date. Ask for a page that does not exist; if it fails, add custom error responses and a 404.html in Terraform, apply, and test again. Turn on compression and set a short cache time for HTML. Run terraform destroy (empty the bucket first) and apply, and time the rebuild. Make a $0.01 test budget to see the alert arrive, then delete it. Write the README.',
+      how: 'On your own site only: run each test on the list with curl -I or a browser, and write pass or fail with the date. Ask for a page that does not exist; if it fails, add custom error responses and a 404.html in Terraform, apply, and test again. Turn on compression and set a short cache time for HTML. Run terraform destroy (empty the bucket first) and apply, and time the rebuild. Make a test budget just under this month’s spend so far (as low as $0.01, once the month shows any charge) and see its alert email arrive within a day, then delete it. Write the README.',
       link: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/GeneratingCustomErrorResponses.html',
     },
   },

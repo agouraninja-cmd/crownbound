@@ -1117,10 +1117,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A student finds buyers bear 30% of a tax where |Ed| = 0.2 and Es = 2. What went wrong?',
+          ask: 'A student finds buyers bear 9% of a tax where |Ed| = 0.2 and Es = 2. What went wrong?',
           replies: ['Nothing, the answer is right', 'The ratio is upside down: buyers should bear about 91%', 'Elasticities cannot be used for taxes', 'The tax is too small to split'],
           right: 1,
-          why: 'Buyers’ share = 2 ÷ 2.2 ≈ 91%. Demand is far less elastic than supply, so buyers must bear most. An answer that gives the inelastic side the small share has the ratio flipped.',
+          why: 'Buyers’ share = 2 ÷ 2.2 ≈ 91%. The student put |Ed| on top: 0.2 ÷ 2.2 ≈ 9%. An answer that gives the inelastic side the small share has the ratio flipped.',
         },
       },
       { pause: PAUSE },
@@ -1388,7 +1388,7 @@ export const LESSONS = [
             },
             {
               do: 'Replace the cliff with a slope',
-              see: 'Lena redraws it: the subsidy now shrinks 30 cents per dollar over $40,000. The raise costs $300 of subsidy, and the family is $500 better off.',
+              see: 'Lena redraws it: the subsidy now shrinks 30 cents per dollar over $40,000. The raise goes $500 over the line, so it costs $150 of subsidy. The family is $650 better off.',
             },
           ],
           record: 'In your own words: why might a parent turn down a raise, and how would you fix the rule?',
@@ -1415,7 +1415,7 @@ export const LESSONS = [
             'She keeps 85% of $1,200 = $1,020.',
             '1,020 − 3,000.',
           ],
-          solution: 'After tax the raise is 1,200 × 0.85 = $1,020. Crossing $30,000 ends the $3,000 benefit. Net change: 1,020 − 3,000 = −$1,980. She would need a raise of well over $3,500 just to break even.',
+          solution: 'After tax the raise is 1,200 × 0.85 = $1,020. Crossing $30,000 ends the $3,000 benefit. Net change: 1,020 − 3,000 = −$1,980. She would need a raise of about $3,530 just to break even.',
           after: 'Minus $1,980. A raise that loses money. Now you can explain why caseworkers warn people about cliffs.',
         },
       },
@@ -1696,7 +1696,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Federal agencies must analyze major rules under Executive Order 12866. The how-to is OMB’s Circular A-4. Many states have their own versions.' },
+      { say: 'Federal agencies must analyze significant rules under Executive Order 12866. The how-to is OMB’s Circular A-4. Many states have their own versions.' },
       {
         say: 'An analysis has a fixed shape.',
         board: {
@@ -2523,7 +2523,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Then make a fix list, most important first, and work down it. You will not fix everything. Fix what changes the answer or confuses the reader.' },
+      { say: 'Work down the list from the top. You will not fix everything. Fix what changes the answer or confuses the reader.' },
       {
         code: {
           title: 'What could make me wrong',

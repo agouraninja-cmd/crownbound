@@ -1388,7 +1388,7 @@ export const LESSONS = [
               ask: "What most likely happened?",
               replies: ['Some customers appear twice in the customers table, so their orders were copied', 'Finance made a typo', 'Pandas rounds large numbers'],
               right: 0,
-              why: "A customer listed twice matches each of their orders twice. The rows and the total both grew by the same half, which points straight at the join.",
+              why: "A customer listed twice matches each of their orders twice. The rows and the total both grew by about half, which points straight at the join.",
             },
             {
               do: 'Remove the repeated customers, then rejoin',
@@ -1676,7 +1676,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Research with people at a university often needs an ethics board's review first, called an IRB. Class projects are often exempt, but ask first." },
+      { say: "Research with people at a university often needs an ethics board's review first, called an IRB. A class project may need none; ask first." },
       {
         lab: {
           title: 'Judge three data requests',
@@ -2220,7 +2220,7 @@ export const LESSONS = [
           ),
         },
       },
-      { say: "Preregister lightly, as in lesson five. The question and planned analysis go in the README, dated, and committed. Git's timestamp is your proof." },
+      { say: "Preregister lightly, as in lesson five. The question and planned analysis go in the README, dated, and committed. A pushed commit is your record." },
       {
         code: {
           title: 'Write your capstone plan',
@@ -2346,7 +2346,7 @@ export const LESSONS = [
               ask: "312 requests are still open, and 9 show a negative number of days. What do you do?",
               replies: ['Set both to zero days', 'Drop both, log the counts, and note that the open ones are the slowest', 'Keep them as they are'],
               right: 1,
-              why: "Neither has a true closing time, so neither can be measured. Dropping them is fine if the log counts them and the report names the bias.",
+              why: "Neither has a usable closing time, so neither can be measured. Dropping them is fine if the log counts them and the report names the bias.",
             },
             {
               do: 'Take the median days for each neighborhood',
@@ -2871,10 +2871,10 @@ export const EXAM = [
     why: "Searching for any striking pattern and then framing it as the question is fishing. Writing the question and plan down first, dated, guards against it.",
   },
   {
-    ask: "You join a trips table to a stations table, and the trips grow from 9,210 rows to 9,540. What most likely happened?",
-    replies: ['Some stations appear more than once in the stations table', 'The join found trips that were missing', 'A header row was added', 'Joins always add a few rows'],
+    ask: "You join 12,400 delivery rows to a stores table, and the result has 12,870 rows. What most likely happened?",
+    replies: ['Some stores appear more than once in the stores table', 'The join found deliveries that were missing', 'A header row was added', 'Joins always add a few rows'],
     right: 0,
-    why: "A key that repeats in the other table copies every matching row. Remove the repeats, then confirm the count is back to 9,210.",
+    why: "A key that repeats in the other table copies every matching row. Remove the repeats, then confirm the count is back to 12,400.",
   },
   {
     ask: "A public table hides counts from 1 to 10. A row's total is 50, and its cells read 20, 24 and '<11'. What else must be done?",

@@ -976,7 +976,7 @@ export const LESSONS = [
         },
       },
       { say: 'Check your own choice the same way. Say your risk, owners and money aloud, then read your state’s fee page. If it still fits, it is right for now.' },
-      { pause: 'Questions on the three founders? Next you write a short recommendation for a friend, the way an advisor would.' },
+      { pause: 'Questions on the three founders? Next you write a short recommendation for a friend, the way an adviser would.' },
       {
         code: {
           title: 'A structure memo for a friend',
@@ -996,7 +996,7 @@ export const LESSONS = [
           ],
           solution: 'I recommend an LLC. The risk is real: a dog in your care could bite someone or be hurt, and a lawsuit could reach your savings if you stay a sole proprietor. An LLC keeps the business’s debts separate from yours, and general liability insurance pays a claim. The cost is small: in a typical state about $100 to file and $50 a year for the annual report. First, search your state’s business database to check the name is free, then file and get a free EIN.',
           review: 'The professor looks for a clear recommendation, a real risk tied to the work, a cost with a number, and a first step in order.',
-          after: 'Clear, short and in order. That is how an advisor writes.',
+          after: 'Clear, short and in order. That is how an adviser writes.',
         },
       },
       {
@@ -1560,7 +1560,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to the on-the-job unit. For four lessons you work real-looking cases the way advisors, bookkeepers and owners do today.',
+        say: 'Welcome to the on-the-job unit. For four lessons you work real-looking cases the way advisers, bookkeepers and owners do today.',
         board: {
           title: 'ENT 304 · On the job: a launch checklist',
           lines: [
@@ -1959,7 +1959,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'A broken window',
-          prompt: 'Ray’s mower throws a stone through a client’s glass door. The repair costs $6,000. His general liability deductible is $1,000. How much does the insurer pay?',
+          prompt: 'Ray’s mower throws a stone through a client’s large picture window. The repair costs $6,000. His general liability deductible is $1,000. How much does the insurer pay?',
           answer: 5000,
           unit: 'dollars',
           accept: ['$5,000', '5,000'],
@@ -2119,7 +2119,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Mia accepts. Now the paperwork. These are federal; your state adds its own.',
+        say: 'Mia accepts. Now the paperwork. The I-9 and W-4 are federal; the new-hire report and comp follow state law.',
         board: {
           title: 'First-hire paperwork',
           lines: [
@@ -2186,7 +2186,7 @@ export const LESSONS = [
             'The law requires one',
           ],
           right: 1,
-          why: 'Payroll has many deadlines and penalties. A service is not required, but for a few dollars a month per worker it keeps you on time.',
+          why: 'Payroll has many deadlines and penalties. A service is not required, but for a monthly fee it keeps you on time and files the forms for you.',
         },
       },
       { say: 'Keep each employee’s payroll records at least four years, the IRS’s rule for employment taxes.' },
@@ -2384,7 +2384,7 @@ export const LESSONS = [
             'Start with one sentence: what you sell, to whom, and where.',
             'Then list the six sections, each with the day you will research it, and add the summary at the end.',
           ],
-          solution: 'Business: math tutoring for high school students, one hour sessions at the public library.\nCity and state: Fresno, California.\n\nPlan:\n1. Structure and name: sole proprietor or LLC, the state fees, and a name search. Monday.\n2. Registrations and permits: city business license and any library rules. Monday.\n3. Sales tax: whether tutoring is taxable in my state. Tuesday.\n4. Books and taxes: a books sheet and a four-week cash forecast. Wednesday.\n5. Insurance: general liability questions for an agent. Thursday.\n6. First ten customers: names, a message and the funnel. Thursday.\nSummary: one page, written Saturday.',
+          solution: 'Business: math tutoring for high school students, one hour sessions at the public library.\nCity and state: Lansing, Michigan.\n\nPlan:\n1. Structure and name: sole proprietor or LLC, the state fees, and a name search. Monday.\n2. Registrations and permits: city business license and any library rules. Monday.\n3. Sales tax: whether tutoring is taxable in my state. Tuesday.\n4. Books and taxes: a books sheet and a four-week cash forecast. Wednesday.\n5. Insurance: general liability questions for an agent. Thursday.\n6. First ten customers: names, a message and the funnel. Thursday.\nSummary: one page, written Saturday.',
           review: 'The professor looks for one clear business, a real city and state, all six sections, and a day for each, small enough to finish.',
           after: 'That is a plan someone else could follow. Now it is yours to carry out.',
         },
@@ -2481,7 +2481,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Your startup budget',
-          prompt: 'A tutor’s startup costs: LLC filing $70, city business license $45, a domain and simple website $30, business cards $25, and the first month of insurance $40. What is the total?',
+          prompt: 'A tutor’s startup costs in a sample state: LLC filing $70, city business license $45, a domain and simple website $30, business cards $25, and the first month of insurance $40. What is the total?',
           answer: 210,
           unit: 'dollars',
           accept: ['$210'],
@@ -2539,10 +2539,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You expect 1 in 5 messages to turn into a customer. How many messages do you need for ten customers?',
-          replies: ['10', '20', '50', '100'],
+          ask: 'You expect 1 in 4 messages to turn into a customer. How many messages do you need for ten customers?',
+          replies: ['10', '14', '40', '100'],
           right: 2,
-          why: '10 ÷ (1/5) = 50 messages. Write that number in section 6; it tells you how many names you really need.',
+          why: '10 ÷ (1/4) = 40 messages. Write that number in section 6; it tells you how many names you really need.',
         },
       },
       { say: 'If you can name only four people, that is a finding, not a failure. Note it: your file then needs a channel to reach more, like a library flyer.' },
@@ -2804,7 +2804,7 @@ export const LESSONS = [
             'Start with what you sell, to whom and where. Then the structure.',
             'Then the costs and the break-even in one sentence, and the launch month in the last.',
           ],
-          solution: 'Brightpath Tutoring offers one-hour algebra sessions for high school students at the Fresno public library. I will start as a sole proprietor and form an LLC once I have ten regular students. Startup costs are $210: a city business license, a simple website, cards and the first month of insurance. Each $30 session costs me $9, so ten sessions cover the startup costs. Tutoring is not taxed in my state, and I will set aside 25% of profit each month for taxes. I could launch in September, starting with six families I already know.',
+          solution: 'Brightpath Tutoring offers one-hour algebra sessions for high school students at the Lansing public library. I will form a single-member LLC, because I work with families’ children and want my savings kept apart. Startup costs are $210: the LLC filing, a city business license, a simple website, cards and the first month of insurance. Each $30 session costs me $9, so ten sessions cover the startup costs. Tutoring is not taxed in my state, and I will set aside 25% of profit each month for taxes. I could launch in September, starting with six families I already know.',
           review: 'The professor looks for a clear business, a structure with a reason, the costs and break-even with numbers, and a realistic launch date.',
           after: 'Anyone can read that in thirty seconds and know whether to read on. That is the job of a summary.',
         },

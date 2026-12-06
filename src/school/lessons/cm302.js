@@ -812,7 +812,7 @@ export const LESSONS = [
             'A: 148,000 + gas piping 9,500 = $157,500',
             'B: 161,000 − site water (overlap) 4,000 = $157,000',
             'C: 152,500 + permit 2,800 + insulation 5,200 = $160,500',
-            'Low leveled bid: B, by $500 over A',
+            'Low leveled bid: B, $500 under A',
           ],
         },
       },
@@ -1261,7 +1261,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Before drywall goes up, the wall is open. Pipes, wires, blocking and fire blocking are all visible. Cover it, and every fix costs ten times more.` },
+      { say: `Before drywall goes up, the wall is open. Pipes, wires, blocking and fire blocking are all visible. Cover it, and every fix costs many times more.` },
       {
         say: `So the walk before cover is a hold point. Here is what a good project manager looks for, wall by wall.`,
         board: {
@@ -1815,7 +1815,7 @@ Sam`,
         },
       },
       { say: `Now time. Check the schedule. If the wall delays drywall in a suite with float, ask for no days. If it moves the critical path, ask for them now.` },
-      { say: `Most contracts say a change order with no time added means no time, forever. Ask for the days in the request, or you give them away.` },
+      { say: `Under most contracts, a change order signed with no time added settles time for that change. Ask for the days in the request, or you give them away.` },
       {
         check: {
           ask: `The owner signs a change order for $14,817 with “0 days.” Two weeks later you find the wall did delay the critical path. Usually, what now?`,
@@ -1910,7 +1910,7 @@ Sam`,
     ],
     homework: {
       deed: 'Price a real change with markups and write the request',
-      how: 'Think of a real change to a plan: a trip that grew a day, an event that added guests. Write the extra costs line by line from real prices you look up online, add a 10% contingency as your “markup,” and work out the total and any time it adds. Write a five-line request to the person who would approve it, with the price, the days and a date to decide by. Send it or save it.',
+      how: 'Think of a real change to a plan: a trip that grew a day, an event that added guests. Write the extra costs line by line from real prices you look up online, add 10% on top, as a contractor adds markup, and work out the total and any time it adds. Write a five-line request to the person who would approve it, with the price, the days and a date to decide by. Send it or save it.',
     },
   },
 
@@ -1963,7 +1963,7 @@ Sam`,
             },
             {
               do: 'Run the slump test',
-              see: 'Amos fills the cone in three layers, rods each 25 times, and lifts it straight up. The concrete sags 7 inches.',
+              see: 'Amos runs the slump test you saw in lesson four. The concrete sags 7 inches.',
             },
             {
               do: 'Judge the slump',
@@ -2856,7 +2856,7 @@ export const EXAM = [
     why: `QC is checking the work or material that exists, such as a slump test. The plan, the meeting and the training are QA: they prevent defects.`,
   },
   {
-    ask: `Three plumbing bids: A $148,000 missing $9,500 of gas piping; B $161,000 complete but with $4,000 of work already bought from another sub. Which is lower once leveled?`,
+    ask: `Two plumbing bids: A $148,000 missing $9,500 of gas piping; B $161,000 complete but with $4,000 of work already bought from another sub. Which is lower once leveled?`,
     replies: [
       `A, at $148,000`,
       `B, at $157,000 against A’s $157,500`,

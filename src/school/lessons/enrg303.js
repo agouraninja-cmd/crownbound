@@ -991,7 +991,7 @@ export const LESSONS = [
           why: 'Power goes with v³, and the cube rewards the high hours more than the low hours lose. More spread at the same mean means more energy.',
         },
       },
-      { say: 'Other slips. Using the radius as the diameter, which quarters the area. Forgetting density at altitude. Squaring instead of cubing.' },
+      { say: 'Other slips. Mixing up radius and diameter, which is off by four times in area. Forgetting density at altitude. Squaring instead of cubing.' },
       { say: 'Your safety net is Betz. If your numbers give a power coefficient above 0.593, something is wrong. Above about 0.5 is already suspect.' },
       { say: 'Real estimates read the power curve hour by hour against a year of measured wind. Capacity factor is a first sketch, not the bank’s number.' },
       {
@@ -1150,10 +1150,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A pump runs at 1.2 kW and starts at about 4 times that. The battery inverter gives 5 kW continuous and 5.5 kW surge. Will it start the pump alone?',
-          replies: ['No: the start needs about 4.8 kW of surge, and other loads may be on', 'Yes, with plenty to spare', 'Only the running power matters', 'It depends on the kWh only'],
+          ask: 'A 1.2 kW pump starts at about 4 times that. The inverter gives 5 kW continuous, 5.5 kW surge, and 0.8 kW of loads are already on. Will the pump start?',
+          replies: ['No: 4.8 kW to start plus 0.8 kW running is 5.6 kW, over the surge', 'Yes, with plenty to spare', 'Only the running power matters', 'It depends on the kWh only'],
           right: 0,
-          why: '1.2 × 4 = 4.8 kW to start. That fits under 5.5 kW only if almost nothing else is running, so it is too tight to trust. A soft starter or a larger inverter fixes it.',
+          why: '1.2 × 4 = 4.8 kW to start, plus 0.8 kW already running, is 5.6 kW: just over 5.5. A soft starter or a larger inverter fixes it.',
         },
       },
       { say: 'Cold matters too. Lithium cells give less below freezing, and most must not be charged below 0 °C. A garage in Minnesota needs a heated unit.' },
@@ -1216,16 +1216,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Cost per kWh delivered',
-          prompt: 'A home battery costs $9,000 installed, has 13.5 kWh usable and is warranted for 5,000 full cycles. What is its cost per kWh delivered over those cycles, in dollars?',
-          answer: 0.133,
+          prompt: 'A home battery costs $12,150 installed, has 13.5 kWh usable and is warranted for 5,000 full cycles. What is its cost per kWh delivered over those cycles, in dollars?',
+          answer: 0.18,
           tolerance: 0.004,
           unit: '$ per kWh',
           hints: [
             'Lifetime throughput = 5,000 × 13.5 kWh.',
-            '67,500 kWh. Divide $9,000 by it.',
+            '67,500 kWh. Divide $12,150 by it.',
           ],
-          solution: 'Throughput = 5,000 × 13.5 = 67,500 kWh. $9,000 ÷ 67,500 = $0.133 per kWh.',
-          after: 'About 13 cents for every kilowatt-hour it ever delivers, before the cost of the energy put in.',
+          solution: 'Throughput = 5,000 × 13.5 = 67,500 kWh. $12,150 ÷ 67,500 = $0.18 per kWh.',
+          after: 'About 18 cents for every kilowatt-hour it ever delivers, before the cost of the energy put in.',
         },
       },
       {
@@ -1469,9 +1469,9 @@ export const LESSONS = [
           title: 'Simple payback',
           lines: [
             'Cost: 6.8 kW × $3.00 per W = $20,400',
-            'Savings: 10,800 kWh × $0.14 = $1,512 a year',
+            'Savings: 10,800 kWh × $0.17 = $1,836 a year',
             'Payback = net cost ÷ yearly savings',
-            '$20,400 ÷ $1,512 ≈ 13.5 years, before incentives',
+            '$20,400 ÷ $1,836 ≈ 11.1 years, before incentives',
             'Assumes exports credited at the full retail rate',
           ],
         },
@@ -1556,7 +1556,7 @@ export const LESSONS = [
             'Lead with the system: 17 panels, 6.8 kW, about 11,300 kWh a year against your 10,800.',
             'Then the money with its assumption, then the process: permit, licensed installers, inspection, utility approval.',
           ],
-          solution: 'Hi Maria, thank you for sending your bills. We propose a 6.8 kW system of 17 panels on your south roof. We estimate it will make about 11,300 kWh a year, a little more than the 10,800 kWh you used last year. At $3.00 a watt it costs about $20,400 before incentives, and saves about $1,512 a year, a simple payback near 13.5 years. That estimate assumes your utility credits exports at the full retail rate; if it pays less, the payback is longer. Licensed installers would do the work under a city permit, followed by an inspection and utility approval. I am glad to walk you through any of these numbers.',
+          solution: 'Hi Maria, thank you for sending your bills. We propose a 6.8 kW system of 17 panels on your south roof. We estimate it will make about 11,300 kWh a year, a little more than the 10,800 kWh you used last year. At $3.00 a watt it costs about $20,400 before incentives, and saves about $1,836 a year at your rate of $0.17 per kWh, a simple payback near 11 years. That estimate assumes your utility credits exports at the full retail rate; if it pays less, the payback is longer. Licensed installers would do the work under a city permit, followed by an inspection and utility approval. I am glad to walk you through any of these numbers.',
           review: 'Look for the size, output and payback with numbers, the export-credit assumption stated plainly, and the permit and licensed installers named. No promise of free power.',
           after: 'Clear, honest and checkable. That is the proposal clients trust and sign.',
         },
@@ -1781,9 +1781,9 @@ export const LESSONS = [
       { term: 'data recovery', means: 'the share of logged records that are good' },
     ],
     homework: {
-      deed: 'Read a real wind project’s record and write a one-page assessment note',
-      how: '1. In the U.S. Wind Turbine Database, pick a project and note its turbines, hub height, rotor and capacity.\n2. Estimate a gross yearly energy with a 38% capacity factor, then apply 8%, 3%, 2% and 2% losses.\n3. Compute a P90 assuming 12% uncertainty.\n4. Search the project’s name with “environmental review” or “permit” and note one wildlife or neighbor issue it faced.\n5. Write a half-page note to an imaginary developer and save it.',
-      link: 'https://energy.usgs.gov/uswtdb/',
+      deed: 'Assess a real windy site with the Global Wind Atlas and write a short note',
+      how: '1. Open the Global Wind Atlas and click an open, windy spot in your state.\n2. Note the mean wind speed at 50 m and at 100 m, and fit a shear exponent: ln(v100 ÷ v50) ÷ ln 2.\n3. Read the site’s capacity factor for a turbine class, and estimate gross yearly MWh for ten 3 MW turbines.\n4. Apply 8%, 3%, 2% and 2% losses, then compute a P90 with 12% uncertainty.\n5. Find a real wind project near that spot (news or a permit record) and note one wildlife or neighbor issue it faced.\n6. Write a half-page note to an imaginary developer with your numbers and save it.',
+      link: 'https://globalwindatlas.info/',
     },
   },
 
@@ -2713,7 +2713,7 @@ export const LESSONS = [
           title: 'What to learn next',
           lines: [
             'NABCEP PV Associate: an entry solar credential',
-            'NREL SAM and HOMER: tools for solar, storage, microgrids',
+            'NREL’s SAM, and HOMER: solar, storage, microgrid tools',
             'Python with pandas: real grid and meter data',
             'The FE exam, then the PE in Power',
             'Jobs: solar designer, energy analyst, grid operator',

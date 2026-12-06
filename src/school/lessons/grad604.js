@@ -912,7 +912,7 @@ export const LESSONS = [
             '30 items × 20 seconds = 600 seconds. Divide by 60.',
           ],
           solution: '4 × 6 = 24 items, + 6 = 30 items. 30 × 20 s = 600 s = 10 minutes.',
-          after: 'Ten minutes is about the limit before people quit. Another sub-question would push it past.',
+          after: 'Ten minutes is a common target. Longer surveys lose more people, so another sub-question has a real cost.',
         },
       },
       {
@@ -1164,8 +1164,8 @@ export const LESSONS = [
           why: 'The snack changed along with the nap, so either could explain better recall. Give both groups the snack, or neither, to remove it.',
         },
       },
-      { say: 'Your turn on paper. A survey of nurses is sent only by email to their work addresses during the night shift. Which threats can you see?' },
-      { say: 'Nurses on day shifts may never see it, and busy nurses may skip it. That is selection, and probably uneven response too.' },
+      { say: 'Your turn on paper. A survey of nurses is left only in the night-shift break room, for one week. Which threats can you see?' },
+      { say: 'Day-shift nurses never see it, and the busiest nurses may skip it. That is selection, and uneven response too.' },
       { say: 'The best cheap fix for most threats is a pilot: the whole study, tried on a handful of people, before the real thing.' },
       {
         say: 'A pilot catches what reading never will.',
@@ -1633,7 +1633,7 @@ export const LESSONS = [
           title: 'IRB review levels (U.S.)',
           lines: [
             'Exempt: very low risk, e.g. an anonymous survey',
-            'Expedited: minimal risk, reviewed by one member',
+            'Expedited: minimal risk, reviewed by a designated member',
             'Full board: more than minimal risk, the whole IRB',
             'Only the IRB decides the level, not you',
           ],
@@ -1808,7 +1808,7 @@ export const LESSONS = [
         check: {
           ask: 'Why use built-in heading styles instead of making headings bold by hand?',
           replies: [
-            'They look more medieval',
+            'They look more formal',
             'The table of contents and numbering update automatically',
             'Bold text is not allowed in dissertations',
             'It makes the file smaller',
@@ -1932,7 +1932,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Set up a reference manager and a 3-2-1 backup for your writing',
-      how: 'Install a free reference manager (Zotero works) and add five sources you will cite. Pick your style guide and set the manager to it. Then set up three copies of your writing folder: your computer, a second device or drive, and a cloud folder. Write the plan in one line and save it with today’s date.',
+      how: 'Install a free reference manager (Zotero works) and add the five sources from your Lesson 6 matrix. Pick your style guide and set the manager to it. Then set up three copies of your writing folder: your computer, a second device or drive, and a cloud folder. Write the plan in one line and save it with today’s date.',
       link: 'https://www.zotero.org/',
     },
   },

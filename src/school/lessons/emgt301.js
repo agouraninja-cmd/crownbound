@@ -860,7 +860,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The units line looks dull. It is not. A real Mars orbiter was lost in 1999 when one team used pound-seconds and the other expected newton-seconds.' },
+      { say: 'Units look dull. They are not. NASA lost a Mars orbiter in 1999: one team’s software gave pound-force seconds, the other expected newton-seconds.' },
       {
         check: {
           ask: 'The display team assumed wind speed would come in km/h. The outdoor team sends m/s. Where should this have been caught?',
@@ -923,15 +923,15 @@ export const LESSONS = [
       },
       { say: 'Raw numbers do not add up. You cannot add 40 dollars to 120 grams. So each criterion gets turned into a score, usually 1 to 5 or 0 to 10.' },
       {
-        say: 'Write the scale down before you score. Here is one for cost. Notice that for cost, lower is better, so the cheapest gets the top score.',
+        say: 'Write the scale down before you score. Here is one for the microphone cost. Notice that for cost, lower is better, so the cheapest gets the top score.',
         board: {
           title: 'A written scoring scale (cost)',
           lines: [
-            '5  under $20',
-            '4  $20 to $29',
-            '3  $30 to $39',
-            '2  $40 to $49',
-            '1  $50 or more',
+            '5  under $70',
+            '4  $70 to $89',
+            '3  $90 to $109',
+            '2  $110 to $139',
+            '1  $140 or more',
           ],
         },
       },
@@ -1653,7 +1653,7 @@ export const LESSONS = [
             'SPI uses earned value and planned value only.',
             '170,000 ÷ 200,000.',
           ],
-          solution: 'SPI = 170,000 ÷ 200,000 = 0.85. The team has done 85 cents of planned work for every dollar it planned to have done by now: behind schedule.',
+          solution: 'SPI = 170,000 ÷ 200,000 = 0.85. For every dollar of work planned by today, the team has finished 85 cents’ worth: behind schedule.',
           after: 'And CPI = 170,000 ÷ 190,000 ≈ 0.89: over budget too. Both under 1. That is an amber, at least.',
         },
       },
@@ -1915,11 +1915,11 @@ export const LESSONS = [
           lines: [
             'A: cotton wicks from a jar beside each pot',
             'B: terracotta spikes on upturned bottles',
-            'C: pots standing on a tray of wet pebbles',
+            'C: pots on a capillary mat fed from an open tray',
           ],
         },
       },
-      { say: 'Screen first. R2 says no water on the shelf. Option C keeps a tray of standing water, which can tip or overflow. Keep it only if a guard fixes that.' },
+      { say: 'Screen first. R2 says no water on the shelf. Option C keeps an open tray of water, which can tip or overflow. Keep it only if a guard fixes that.' },
       {
         check: {
           ask: 'An option scores very well on cost and looks but cannot meet a must-have requirement. What do you do?',
@@ -1928,7 +1928,7 @@ export const LESSONS = [
           why: 'Must-haves are gates. Either the option is changed until it passes, or it is dropped. A good score never buys back a failed requirement.',
         },
       },
-      { say: 'Could a guard save option C? A deeper tray with a lip might. Note it, but do not spend a day on it; you have two options that already pass.' },
+      { say: 'Could a guard save option C? A deeper tray with a high lip might. Note it, but do not spend a day on it; you have two options that already pass.' },
       { say: 'Then score what is left, with weights you set before looking at results: water delivery 50, mess risk 30, cost 20. Score each 1 to 5.' },
       {
         solve: {
@@ -1949,8 +1949,8 @@ export const LESSONS = [
         board: {
           title: 'Decision record',
           lines: [
-            'Options: wicks, spikes, pebble tray',
-            'Screened: tray (shelf flooding risk)',
+            'Options: wicks, spikes, capillary mat',
+            'Screened: mat and tray (shelf flooding risk)',
             'Scores: wicks 4.3, spikes 3.5',
             'Chosen: wicks. Checked a 10-point weight shift: holds',
           ],

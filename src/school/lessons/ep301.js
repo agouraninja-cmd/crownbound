@@ -783,7 +783,7 @@ export const LESSONS = [
         board: {
           title: "How sharp the peak is",
           lines: [
-            "100 spins: Ω(60 up) / Ω(50 up) ≈ 0.13",
+            "100 spins: Ω(60 up) / Ω(50 up) ≈ 0.14",
             "10⁴ spins: a 60-40 split is about e⁻²⁰⁰ as likely",
             "A mole: never, in the age of the universe",
             "Big N turns 'most likely' into 'certain'",
@@ -1772,7 +1772,7 @@ export const LESSONS = [
       { say: "Now the hazard nobody sees. Nitrogen is not poisonous, but its gas pushes out the air. Low oxygen gives no warning: no smell, no breathlessness." },
       { say: "People have died going into a room or pit to help someone who collapsed. Low oxygen takes the rescuer too. Raise the alarm; do not rush in." },
       {
-        say: "In the U.S., OSHA calls air with less than 19.5% oxygen oxygen-deficient. Normal air is 20.9%. Below about 10% people collapse within moments.",
+        say: "In the U.S., OSHA calls air with less than 19.5% oxygen oxygen-deficient. Normal air is 20.9%. Below about 10% people can pass out within moments.",
         board: {
           title: "Oxygen after a spill (simple estimate)",
           lines: [
@@ -1877,7 +1877,6 @@ export const LESSONS = [
     homework: {
       deed: "Read a liquid nitrogen safety data sheet and write a one-page checklist",
       how: "Find a free safety data sheet (SDS) for liquid nitrogen from a gas supplier's website. Read sections 2 (hazards), 7 (handling and storage) and 8 (protection). Write a one-page checklist a new lab worker could follow: gear, storage, ventilation, spills and first aid. Note one thing that surprised you. Do not buy or handle liquid nitrogen yourself; this is a reading and writing task.",
-      link: "https://www.osha.gov/confined-spaces",
     },
   },
 
@@ -1977,7 +1976,7 @@ export const LESSONS = [
               why: "λ_max = 2,898 µm·K / 1,500 K = 1.93 µm. The silicon sensor only reaches about 1.1 µm, so we see the rising side of the hump, not the top.",
             },
             { do: "Turn the lamp up and watch its spectrum", see: "As the dimmer rises the curve grows taller and its blue end climbs fastest. The ratio of two colors tracks the temperature." },
-            { do: "Compare the lamp with the calibration source", see: "Ellis adjusts the blackbody until the two-color ratio matches the lamp's. That sets the lamp's color temperature near 2,800 K." },
+            { do: "Compare the lamp with the calibration source", see: "Ellis uses the blackbody's known curve to correct the spectrometer's response, then fits the lamp's curve. Its color temperature comes out near 2,800 K." },
           ],
           record: "In your own words: why does a calibration source with a known temperature matter?",
           after: "Every trustworthy thermometer traces back to a standard like that one.",
@@ -2039,7 +2038,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Write a one-page uncertainty note for a temperature you measure",
-      how: "Measure a temperature at home two ways: for example a pan of warm water with a kitchen probe and with a phone-paired or infrared thermometer if you have one, or your oven's dial against an oven thermometer. Keep everything below scalding and use oven mitts. Record both readings three times. Write a one-page note: the best value, the spread, which instrument you trust more and why, and how you would calibrate it (an ice-water bath at 0 °C is a simple standard).",
+      how: "Measure a temperature at home two ways: for example a pan of warm water with a kitchen probe and with a phone-paired or infrared thermometer if you have one, or your oven's dial against an oven thermometer read through the window. Keep any water below scalding and use oven mitts near the oven. Record both readings three times. Write a one-page note: the best value, the spread, which instrument you trust more and why, and how you would calibrate it (an ice-water bath at 0 °C is a simple standard).",
     },
   },
 
@@ -2400,24 +2399,24 @@ export const LESSONS = [
           title: "Radiation's share",
           lines: [
             "h_rad ≈ 4 ε σ T_mean³",
-            "T_mean ≈ 330 K, ε ≈ 0.95 for a glazed mug",
-            "h_rad ≈ 7.7 W/(m² K)",
-            "Mug's surface ≈ 0.030 m² → 0.23 W/K",
+            "T_mean ≈ 310 K, between water and room; ε ≈ 0.95",
+            "h_rad ≈ 6.4 W/(m² K)",
+            "Mug's surface ≈ 0.030 m² → 0.19 W/K",
           ],
         },
       },
       {
         solve: {
           title: "How much of the loss is radiation?",
-          prompt: "Your measured no-lid hA is 0.534 W/K. Radiation alone gives 4εσT³A = 0.232 W/K. What percentage of the total heat loss coefficient is radiation?",
-          answer: 43.4,
+          prompt: "Your measured no-lid hA is 0.534 W/K. Radiation alone gives 4εσT³A = 0.193 W/K. What percentage of the total heat loss coefficient is radiation?",
+          answer: 36.1,
           tolerance: 0.6,
           unit: "%",
           hints: [
             "Divide the radiation part by the total.",
-            "0.232 / 0.534 = 0.434.",
+            "0.193 / 0.534 = 0.361.",
           ],
-          solution: "0.232 / 0.534 = 0.434, so radiation is about 43% of the loss. The other 57% is convection to the air and evaporation from the open surface. A shiny, low-emissivity mug would cut the radiation part.",
+          solution: "0.193 / 0.534 = 0.361, so radiation is about 36% of the loss. The other 64% is convection to the air and evaporation from the open surface. A shiny, low-emissivity mug would cut the radiation part.",
           after: "That is a physics check on a kitchen result, and it holds together. Now you understand your number, not just measure it.",
         },
       },
@@ -2427,8 +2426,8 @@ export const LESSONS = [
           at: 0,
           intro: "Come to the demonstration table. Ellis has two mugs of 70 °C water, one with a lid and one without, and a small thermal camera.",
           steps: [
-            { do: "Look at the open mug through the camera", see: "The water's surface glows brightest, and a pale plume rises from it: warm, moist air carrying heat away." },
-            { do: "Look at the lidded mug", see: "The lid is warm but dimmer than the open water. No plume rises. The mug's sides look about the same as the open one's." },
+            { do: "Look at the open mug through the camera", see: "The water's surface glows brightest. Hold the back of your hand above it: warm, damp air is rising, carrying heat away." },
+            { do: "Look at the lidded mug", see: "The lid is warm but dimmer than the open water. Above it, your hand feels no damp air. The mug's sides look about the same as the open one's." },
             {
               do: "Explain the difference",
               ask: "What does the camera suggest the lid mostly stops?",
@@ -2491,7 +2490,7 @@ export const LESSONS = [
     ],
     recap: [
       "Residuals that curve show where the model is too simple: here evaporation and radiation grow faster than linearly.",
-      "Radiation acts like 4εσT³A ≈ 0.23 W/K for a mug, about 43% of the measured 0.53 W/K.",
+      "Radiation acts like 4εσT³A ≈ 0.19 W/K for a mug, about 36% of the measured 0.53 W/K.",
       "Repeat runs give a mean and a spread. A difference smaller than the spread is not yet a result.",
       "Fix one weakness at a time, rerun, and write down what changed and why.",
     ],
@@ -2599,7 +2598,7 @@ export const LESSONS = [
             "First paragraph: the question and what you found, with numbers: τ with its spread, and the lid's effect.",
             "Second paragraph: how you measured it in one or two sentences, one check you made, and one limit of the result.",
           ],
-          solution: "I measured how quickly a mug of hot water cools and how much a lid slows it. Without a lid, 300 g of water had a cooling time constant of 39.6 ± 1.3 min, a heat loss coefficient of 0.53 W/K. With a lid, τ rose to 55 min: the lid cut heat loss by about 29%, mostly by stopping evaporation.\n\nI recorded the temperature every 2 minutes for 40 minutes in three no-lid runs and one lid run, and fitted ln(T − T_room) against time. Radiation explains about 43% of the open mug's loss. Cooling from 70 °C to 30 °C produced about 16 J/K of entropy. The main limits are a ±1 °C thermometer and drafts in the room.",
+          solution: "I measured how quickly a mug of hot water cools and how much a lid slows it. Without a lid, 300 g of water had a cooling time constant of 39.6 ± 1.3 min, a heat loss coefficient of 0.53 W/K. With a lid, τ rose to 55 min: the lid cut heat loss by about 29%, mostly by stopping evaporation.\n\nI recorded the temperature every 2 minutes for 40 minutes in three no-lid runs and one lid run, and fitted ln(T − T_room) against time. Radiation explains about 36% of the open mug's loss. Cooling from 70 °C to 30 °C produced about 16 J/K of entropy. The main limits are a ±1 °C thermometer and drafts in the room.",
           review: "The result first, with numbers and an uncertainty; then a brief method, a check and an honest limit.",
           after: "That is a summary a stranger could trust. Clear, numbered, and honest about its limits.",
         },
@@ -2726,10 +2725,10 @@ export const EXAM = [
     why: "ΔS = nR ln(V₂/V₁) = R ln 2 = 5.76 J/K for one mole. Q/T gives ΔS only along a reversible path; a free expansion is irreversible. k ln 2 would be for a single molecule.",
   },
   {
-    ask: "A two-level system has states at 0 and ε. What happens to the fraction in the upper state as the temperature grows without limit?",
-    replies: ["It approaches one half", "It approaches one", "It approaches zero", "It grows past one half and then falls"],
+    ask: "Hydrogen's n = 2 level has 8 states and its ground level has 2. A student finds N₂/N₁ from e^(−ΔE/kT) alone and leaves out the degeneracies. What is wrong?",
+    replies: ["The answer is four times too small", "The answer is four times too large", "Nothing; degeneracy cancels in a ratio", "The exponent should be e^(+ΔE/kT)"],
     right: 0,
-    why: "With kT ≫ ε both Boltzmann weights approach 1, so each state holds half. Heating alone never makes the upper state the more crowded one.",
+    why: "N₂/N₁ = (g₂/g₁) e^(−ΔE/kT), and g₂/g₁ = 8/2 = 4. Dropping that factor leaves the ratio four times too small.",
   },
   {
     ask: "A furnace reads 1,200 °C. A student puts T = 1,200 into Wien's law and Stefan–Boltzmann. What is the error?",

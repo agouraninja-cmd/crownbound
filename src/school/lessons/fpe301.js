@@ -1415,7 +1415,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Worked example. A 12 m² bedroom at 780 MJ/m² holds 9,360 MJ. Burning at 3.8 MW, 3.8 MJ a second, it lasts about 2,450 s, roughly 41 minutes." },
+      { say: "Worked example. A 12 m² bedroom at 780 MJ/m² holds 9,360 MJ. Burning at 3.8 MW, 3.8 MJ a second, it lasts about 2,460 s, roughly 41 minutes." },
       { say: "Real rooms vary widely around these averages. A bedroom full of books and clothes can hold twice as much." },
       {
         lab: {
@@ -1548,7 +1548,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Investigators qualify under NFPA 1033, and many states license them. You support the licensed lead, and never enter a scene without leave and gear." },
+      { say: "Investigators qualify under NFPA 1033, and many states license them. You support the licensed lead. Never enter a scene without permission and gear." },
       {
         say: "Burn patterns are your first data. Heat rises and spreads, so patterns point back toward where the fire burned hottest and longest.",
         board: {
@@ -2051,7 +2051,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "The most common U.S. test for interior finish is ASTM E84, the tunnel test. A 24-foot sample burns along a duct, and the flame spread is scored.",
+        say: "You met the tunnel test, ASTM E84, in lesson four. It is the most common U.S. test for interior finish. Now read its full scale, as a report gives it.",
         board: {
           title: "ASTM E84 classes (flame spread index)",
           lines: [
@@ -2063,7 +2063,7 @@ export const LESSONS = [
         },
       },
       { say: "The building code says which class each space needs, by its use and whether it has sprinklers. Check the code your city adopted, usually the IBC." },
-      { say: "Restaurants are assembly occupancies, and the rules there are strict because many people share one room." },
+      { say: "A restaurant for 50 or more people is an assembly occupancy, A-2, and the rules are strict there because many people share one room." },
       { say: "Jo's panel A reports a flame spread of 20 and smoke of 350. Panel B reports 90 and 300. A is Class A. B is Class C." },
       {
         check: {
@@ -2116,9 +2116,9 @@ export const LESSONS = [
             {
               do: "Compare the two",
               ask: "What does this suggest you recommend?",
-              replies: ["Panel A for the walls; B is ruled out by its report", "Either: both burned", "Panel B: it costs less"],
+              replies: ["Panel A: Class A, and it stayed in the corner", "Either: both burned", "Panel B: it costs less"],
               right: 0,
-              why: "Panel A behaved as its Class A rating suggests, and B spread fast. But a demonstration is not a listing: the advice rests on the reports and the code's class.",
+              why: "Panel A behaved as its Class A rating suggests, and B spread fast. But a demonstration is not a listing: the advice rests on the reports and the class the code requires.",
             },
             {
               do: "Read the label on panel A's box",
@@ -2437,7 +2437,7 @@ export const LESSONS = [
             "Wood: 18 · Paper and cotton: 16",
             "Polyurethane foam: 25",
             "Polyester fabric: 22",
-            "Polyethylene and other plastics: 40 to 43",
+            "Polyethylene and polypropylene: about 43",
           ],
         },
       },
@@ -2526,7 +2526,7 @@ export const LESSONS = [
           after: "190 seconds by Babrauskas. Thomas's smaller size gives you even less.",
         },
       },
-      { say: "Do Thomas's rule the same way, with your room's own walls, floor and ceiling. For this bedroom it gives 1,250 kW, reached in 163 seconds." },
+      { say: "Do Thomas's rule the same way, with your room's own walls, floor and ceiling. For this bedroom it gives about 1,250 kW, below Babrauskas's size." },
       {
         say: "Lay it out in a table so the range is plain. This table is the heart of your review.",
         board: {
@@ -2618,7 +2618,7 @@ export const LESSONS = [
           ask: "Your table says a fast fire flashes the room over in 3,000 seconds. What is the likely error?",
           replies: ["None: fast fires are slow", "A unit or square-root slip: a fast fire takes minutes", "The room must be very large"],
           right: 1,
-          why: "A fast fire reaches 1 to 2 MW in roughly three to four minutes. 3,000 s is fifty minutes, so look for a missing square root or minutes used as seconds.",
+          why: "A fast fire reaches 1 to 2 MW in roughly two and a half to three and a half minutes. 3,000 s is fifty minutes, so look for a missing square root or minutes used as seconds.",
         },
       },
       {

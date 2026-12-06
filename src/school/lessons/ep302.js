@@ -789,7 +789,7 @@ export const LESSONS = [
         lab: {
           title: "A grating as a Fourier series",
           at: 2,
-          intro: "Come to the laser bench. A Ronchi ruling is a square wave made of glass: 100 clear and dark lines per millimeter, equal widths. Goggles on.",
+          intro: "Come to the laser bench. A Ronchi ruling is a square wave made of glass: 100 line pairs per millimeter, clear and dark of equal width. Goggles on.",
           steps: [
             { do: "Put on the goggles and send the 650 nm beam through it", see: "A row of bright dots on the screen 1.0 m away: a strong center, then dots on both sides. Each dot is one harmonic of the ruling." },
             {
@@ -811,8 +811,8 @@ export const LESSONS = [
           after: "A grating's orders are its Fourier coefficients, laid out in space. Spectrometers in every lab work this way.",
         },
       },
-      { say: "Now your turn on the grating's cousin, the spectrum of data. Every lab instrument today hands you samples, not formulas." },
-      { say: "Now sampled data. A computer never sees a smooth signal. It sees N samples taken at rate fs, which last T = N/fs seconds." },
+      { say: "The grating computed its spectrum with light. Every lab instrument today hands you samples instead, and a computer does the work." },
+      { say: "So: sampled data. A computer never sees a smooth signal. It sees N samples taken at rate fs, which last T = N/fs seconds." },
       {
         say: "The discrete Fourier transform, computed by the FFT, gives bins spaced 1/T apart, up to the Nyquist frequency fs/2. Longer records give finer bins.",
         board: {
@@ -875,7 +875,7 @@ export const LESSONS = [
       { term: "Ronchi ruling", means: "a grating of equal clear and dark lines, a square wave in glass" },
     ],
     homework: {
-      deed: "See bins and aliasing in a spectrum of your own voice",
+      deed: "See harmonics and bin spacing in a spectrum of your own voice",
       how: "Install a free audio tool: Audacity on a computer, or the phyphox app on a phone. Record yourself humming one steady note for 2 seconds. In Audacity choose Analyze > Plot Spectrum; in phyphox use Audio Spectrum. Write down the frequency of the strongest peak and of the next two peaks above it. Are they whole multiples? Change the FFT size (Audacity's Size box) from 1024 to 16384 and note how the peaks sharpen. Write three sentences on what you saw.",
       link: "https://www.audacityteam.org/",
     },
@@ -1118,7 +1118,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: "The time constant of a pole",
+          title: "An impulse response at one second",
           prompt: "A filter's transfer function is 1/((s + 1)(s + 3)). Its impulse response is (e^(−t) − e^(−3t))/2, found from the residues. What is its value at t = 1 s, to three decimals?",
           answer: 0.159,
           tolerance: 0.001,
@@ -1355,7 +1355,7 @@ export const LESSONS = [
             "1×: unbalance, a heavy spot going round",
             "2× (and 1×): misalignment between shafts",
             "Many harmonics: looseness",
-            "Odd multiples like 3.57×: a bearing defect",
+            "Non-integer multiples like 3.57×: a bearing defect",
           ],
         },
       },
@@ -1440,7 +1440,7 @@ export const LESSONS = [
           title: "The report",
           lines: [
             "Finding: unbalance on fan 3, 1× peak at 29.7 Hz",
-            "Severity: 7.1 mm/s RMS, in the 'act soon' zone",
+            "Severity: 5.2 mm/s RMS, ISO zone C: plan a fix",
             "Action: clean the blades, then balance in place",
             "When: within two weeks; recheck after",
           ],
@@ -1519,7 +1519,7 @@ export const LESSONS = [
       {
         check: {
           ask: "An aluminum sink has h = 25 W/m²K, L_c = 0.005 m and k = 167 W/mK. Can it be treated as one lump?",
-          replies: ["No, Bi is far above 0.1", "Yes, Bi is about 0.0007", "Only if it is painted", "Only at night"],
+          replies: ["No, Bi is far above 0.1", "Yes, Bi is about 0.0007", "Only if it is painted", "Only once it is hot"],
           right: 1,
           why: "Bi = 25 × 0.005 / 167 = 0.00075. Heat spreads through aluminum hundreds of times faster than air carries it away, so the whole sink sits at one temperature.",
         },
@@ -1704,7 +1704,7 @@ export const LESSONS = [
           ask: "The team raises the loop's damping so the poles move to −6 ± 6i. What changes?",
           replies: ["It settles slower with more overshoot", "It goes unstable", "It settles faster with less overshoot", "Nothing; ω_n is the same"],
           right: 2,
-          why: "σ rises from 4 to 6, so settling drops to about 0.67 s. ζ = 6/√72 = 0.71, so overshoot falls to about 4%. Moving poles left and toward the axis's 45° line does both.",
+          why: "σ rises from 4 to 6, so settling drops to about 0.67 s. ζ = 6/√72 = 0.71, so overshoot falls to about 4%. Moving the poles left, onto the 45° lines, does both.",
         },
       },
       {
@@ -1735,7 +1735,7 @@ export const LESSONS = [
         },
       },
       { say: "So feedback can do more than tune a stable system. It can hold one that would fall by itself, as long as it reacts fast enough." },
-      { say: "Safety-critical loops have standards. Cars follow ISO 26262; industrial machines IEC 61508. They ask for margins, tests, and a written trail." },
+      { say: "Safety-critical loops have standards. Cars follow ISO 26262; industrial safety systems, IEC 61508. They ask for margins, tests, and a written trail." },
       { say: "One margin the review will ask about is phase margin: how far the loop is from bursting into oscillation, read off a Bode plot." },
       { say: "A phase margin of forty-five degrees or more is a common target. Less, and small changes in the hardware can tip the loop into ringing." },
       {
@@ -1836,7 +1836,7 @@ export const LESSONS = [
             "The differences are 0.0300 and 0.0075.",
             "Their ratio is 4, and log₂ 4 = 2.",
           ],
-          solution: "0.0300/0.0075 = 4, so p = log₂ 4 = 2. The method is second-order, as the midpoint rule should be. Had p come out 1, there would be a bug or a rough spot in the problem.",
+          solution: "0.0300/0.0075 = 4, so p = log₂ 4 = 2. The method is second-order, as it was built to be. Had p come out 1, there would be a bug or a rough spot in the problem.",
           after: "A second-order method showing second order. That one ratio is the cheapest bug test there is.",
         },
       },
@@ -1988,6 +1988,7 @@ export const LESSONS = [
             "A rod tapped on its end: f = n c / (2L), c = √(E/ρ)",
             "A free bar or tube, bending: 1 : 2.756 : 5.404",
             "Hang a bar at 0.224 L from each end to free mode 1",
+            "A ruler clamped at one end: 1 : 6.267 : 17.55",
           ],
         },
       },
@@ -2192,7 +2193,7 @@ export const LESSONS = [
             "p = ½ × (−6)/(−14) = 0.214 bins. Times 5.38 Hz.",
           ],
           solution: "p = 0.5 × (−6)/(−14) = 0.214. Shift = 0.214 × 5.38 = 1.15 Hz, so the peak is at 1372.0 + 1.15 = 1373.15 Hz. The taller right neighbor pulls it right.",
-          after: "A tenth of a bin, from three numbers. Your tuner app does exactly this.",
+          after: "A tenth of a bin, from three numbers. Tuner and analyzer apps use the same trick.",
         },
       },
       {
@@ -2341,6 +2342,7 @@ export const LESSONS = [
           why: "A ratio does not depend on the alloy, so a big miss points to the setup: supports damping or shifting a mode, or a twisting or string mode mistaken for bending.",
         },
       },
+      { say: "One more thing to measure: how fast the ring dies. A ring that decays as e^(−t/τ) has a quality factor Q = π f τ." },
       {
         say: "Measure the decay from the recording itself. Read the envelope's height at a few times and fit a straight line to its logarithm.",
         board: {
@@ -2353,7 +2355,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "One more thing to measure: how fast the ring dies. A ring that decays as e^(−t/τ) has a quality factor Q = π f τ." },
       {
         lab: {
           title: "Timing a ring as it dies",
@@ -2504,7 +2505,7 @@ export const LESSONS = [
       },
       { say: "A résumé line: \"Predicted and measured an aluminum bar's vibration modes by FFT; within 0.1% of beam theory.\"" },
       { say: "Notice its parts: a strong verb, the method, and a number. A recruiter skims for exactly those three." },
-      { say: "In an interview, tell it in four beats: the situation, the task, what you did, the result." },
+      { say: "In an interview, tell it in four beats, the STAR method: the situation, the task, the action you took, the result." },
       { say: "Then say what went wrong and how you fixed it. That part shows judgment, and it impresses most." },
       {
         check: {
