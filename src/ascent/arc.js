@@ -27,7 +27,8 @@ import { solidAt } from '../combat/bump.js';
 
 const TASKS = ['wolves', 'boar', 'bandits'];
 const MUSTER = CONFIG.arc.muster; // they are there once he is this near their ground…
-const DISMISS = CONFIG.arc.dismiss; // …and gone again (whole, next time) when he is this far off
+const DISMISS = CONFIG.arc.dismiss; // …and gone again (whole, next time) when he is this far off,
+const CLEAR = CONFIG.arc.clear; // …and the last of them this far from him
 const SHOWN = 170; // a site's scenery is not drawn beyond this
 const CHIEF = 'Fulk';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -379,6 +380,10 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   function died(f) {
     if (f.side === 'ally') return;
     if (!TASKS.includes(f.band) || taskState(f.band) !== 'taken') return;
+    // a man who has fallen finishes nothing — not by the last of his burns or his springald's quarrels, nor by
+    // his militia, in the breath before he wakes at home: the band is whole again when he comes back, and
+    // "the wolves are still in the wood" (as no fire is lit and no parley won by a man who is down)
+    if (player.hp <= 0) return;
     const left = foes.alive(f.band);
     // "Break the chief and the rest will lose heart" (Sir Warin's counsel — hint() — and it is kept):
     // with their chief down, the bandits still on their feet run for it, and the camp is broken.
@@ -603,6 +608,11 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     return 'go';
   }
 
+  // A band still about him is not spirited away under his eyes at the dismiss line (his blows keep it on him
+  // past its leash, and so past that line): it is gone once the last of it is CLEAR paces off — turned
+  // for home, or outrun. Fought all the way, it follows him as far as he leads it.
+  const about = (id) => foes.alive(id).some((f) => dist(f, player.pos) < CLEAR);
+
   // ---------- each step ----------
   function update(dt) {
     stepWaits(dt);
@@ -614,7 +624,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       const taken = taskState(id) === 'taken';
       if (taken && !S.spawned && d < MUSTER) spawnBand(id);
       else if (taken && !S.spawned && d < MUSTER + AHEAD) makeOneAhead(id); // (one body a step, ahead of their line)
-      else if (S.spawned && (!taken || d > DISMISS)) dismiss(id);
+      else if (S.spawned && (!taken || (d > DISMISS && !about(id)))) dismiss(id);
     }
 
     // the watch fires: offered while the wolves' work is in hand; burning once lit
@@ -647,17 +657,20 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       }
     }
 
-    // told to walk on: the truce holds until he is clear of them — or has outstayed it
+    // told to walk on: the truce holds until no one of either side is in sight of the other — him, and the
+    // militia at his back, who would otherwise fall on the chief as he walks home — or he has outstayed it
     if (walkingOn > 0) {
       const left = foes.alive('bandits');
-      const clear = left.every((f) => dist(f, p) > f.C.notice + 2);
-      if (!foes.truced() || clear) {
+      const men = foes.alive('militia', 'ally');
+      const apart = (margin) =>
+        left.every((f) => dist(f, p) > f.C.notice + margin && men.every((m) => dist(f, m) > Math.max(f.C.notice, m.C.notice) + margin));
+      if (!foes.truced() || apart(2)) {
         walkingOn = 0;
         foes.truce(false);
       } else if ((walkingOn -= dt) <= 0) {
         walkingOn = 0;
         foes.truce(false);
-        hooks.caption('You were told to walk on. “Take him!”');
+        if (!apart(0)) hooks.caption('You were told to walk on. “Take him!”'); // (and they do: he is in their sight)
       }
     }
 

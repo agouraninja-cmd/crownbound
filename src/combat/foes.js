@@ -85,6 +85,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       state: 'ease', t: 0, cool: 0.6 + Math.random(), wander: null, wait: Math.random() * 2,
       mark: null, // who it is after: the player (the string 'player') or another of the list
       roused: 0, // seconds left of a blow's memory: it does not lose him, nor turn for home, till this runs out
+      rally: 0, // seconds left of a fellow's call: it comes to the fight it was told of, though out of its own sight
       windup: 0, attack: -1, struck: false, hurt: 0, dead: 0, gone: 0,
       stun: 0, slowK: 1, slowT: 0, burnDps: 0, burnT: 0, burnTick: 0, fear: 0, fearFrom: null, root: 0,
       kbX: 0, kbZ: 0, pace: 0, charge: null, near: null, bar: null, seen: false, sent: null,
@@ -171,6 +172,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       f.fear = Math.max(f.fear, fx.fear * W.fear);
       f.fearFrom = { x: fromX, z: fromZ };
       f.roused = 0; // (fright drives the last blow from its mind: one that runs far enough has lost him, as ever)
+      f.rally = 0;
       f.windup = 0;
       f.attack = -1;
       if (f.state !== 'charge') f.state = 'chase';
@@ -211,8 +213,13 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     if (!f.seen) {
       f.seen = true;
       hooks.noticed(f);
-      // one of a band sees him: the band knows
-      for (const g of list) if (g !== f && g.band && g.band === f.band && g.side === f.side && !g.mark && g.hp > 0) notice(g, mark);
+      // one of a band sees him: the band knows — and comes, though the fight is out of its own sight (else a
+      // bandit set upon at the edge of the camp, or a wolf at the edge of the clearing, fought alone)
+      for (const g of list) {
+        if (g === f || !g.band || g.band !== f.band || g.side !== f.side || g.mark || g.hp <= 0) continue;
+        g.rally = CONFIG.arc.rally;
+        notice(g, mark);
+      }
     }
   }
 
@@ -306,6 +313,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       }
       f.cool = Math.max(0, f.cool - dt);
       f.roused = Math.max(0, f.roused - dt);
+      f.rally = Math.max(0, f.rally - dt);
       f.t += dt;
 
       let dirX = 0;
@@ -341,8 +349,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         // (who it is after is looked at again each step: the nearest of the other side)
         const m = seek(f);
         if (m && m !== f.mark) notice(f, m);
-        // (out of its sight and well beyond: it loses him — unless his blow is still fresh)
-        else if (!m && f.mark && f.side === 'foe' && f.roused === 0 && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
+        // (out of its sight and well beyond: it loses him — unless his blow is still fresh, or its fellows' call)
+        else if (!m && f.mark && f.side === 'foe' && f.roused === 0 && f.rally === 0 && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
       }
 
       if (f.stun > 0) {

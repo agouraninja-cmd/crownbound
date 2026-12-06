@@ -205,6 +205,33 @@ ascent.update(1 / 30);
 want(ascent.arts.state().turrets === 0 && told(seen.toasts, /As you mount, what you had set down is put away/), `mounted, his Springald fights on: ${JSON.stringify(ascent.arts.state())}`);
 console.log('the saddle: what he had set down is put away as he mounts');
 
+// ---------- a device raised for a shot is put away when the shot is cut short ----------
+// The crossbow is in his hands for the length of its cast. A journey taken in the middle of it (the
+// village's world is not stepped on the road, nor at Highstrand) or a fall does not leave it there.
+{
+  const bow = P.artsOf('artificer').find((a) => a.id === 'crossbow');
+  for (const cut of ['a journey', 'a fall']) {
+    put(yard.x, yard.z);
+    await step(0.3);
+    ascent.arts.readyAll();
+    const raised = ascent.arts.use(bow.slot) && player.implement === bow.id;
+    await step(0.3);
+    if (cut === 'a journey') {
+      place = 'campus';
+      ascent.onPlace('campus');
+    } else ascent.fell();
+    await settle();
+    const there = player.implement;
+    if (cut === 'a journey') {
+      place = 'village';
+      ascent.onPlace('village');
+    }
+    await step(0.5);
+    want(raised && there === null && player.implement === null, `the ${bow.name} raised (${raised}), and ${cut} in the middle of the shot: in his hands ${JSON.stringify(there)}, then ${JSON.stringify(player.implement)}`);
+  }
+  console.log('the crossbow: put away when a journey or a fall cuts the shot short');
+}
+
 // ---------- the talk with Sir Warin, as the glue stages it ----------
 // A second glue on the same world, this one SPEAKING (introductions on: the narrator's toasts and the
 // waymark are his), its talks run through a speech box that answers as it is told to.

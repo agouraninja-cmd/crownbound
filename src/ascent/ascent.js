@@ -248,6 +248,13 @@ export function initAscent(game) {
   player.onAttack = () => (inVillage() ? arts.attack() : false);
 
   // ---------- his outfit ----------
+  // a device shown for a cast, put away with the cast cut short (a fall; a journey, which is not stepped)
+  function putAway() {
+    shown = null;
+    shownLeft = 0;
+    hand();
+  }
+
   // what is in his hand beside his weapon: a device shown for a cast, else a wizard's spellcaster
   function hand() {
     const item = shown ?? focusInHand();
@@ -558,6 +565,7 @@ export function initAscent(game) {
       dropWaits();
       arts.reset();
       arc.reset();
+      putAway();
     },
     deathLine: () => (lastHurt && clock - lastHurt.at < 8 ? DEATH[lastHurt.band] ?? null : null),
     // a journey: away from the village's world nothing of this is stepped
@@ -565,6 +573,7 @@ export function initAscent(game) {
       if (id !== 'village') dropWaits(); // (this world is not stepped from here on: nothing may be left waiting on it)
       arts.reset();
       arc.reset();
+      putAway();
       drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), tileNote);
       foes.showBars(id === 'village');
       if (id === 'village' && wordOwed) setTimeout(sayWhatWaits, 1800); // (home, with the load's word still unsaid)

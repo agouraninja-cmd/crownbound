@@ -410,8 +410,10 @@ export const CONFIG = {
     bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11, band: 5 }, // band: the men about their chief
     leash: 34, // foes forget him this far from their own ground, and go back
     grudge: 8, // …but not while a blow of his is this fresh (s): it comes for him then from however far off
+    rally: 5, // one of a band set upon brings the rest: they come this long (s), though the fight is out of their own sight
     muster: 62, // a band whose work is taken is there once he comes this near its ground…
     dismiss: 92, // …and gone — whole again, the next time — once he is this far off
+    clear: 40, // …and the last of it this far from him (a band led out, fighting, is not taken from under his eyes)
   },
   // The foes of the Ascension (their bodies: src/combat/foeMesh.js; their wits: src/combat/foes.js).
   //   hp · speed (running) · prowl (at ease) · damage a blow · windup (the warning before it, s) ·

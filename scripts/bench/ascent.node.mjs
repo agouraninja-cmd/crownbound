@@ -682,6 +682,76 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
   want(roused === 5 && calmed >= 4 && lost >= 3, `a pack struck (${roused} roused) and then frightened: ${calmed} forgot the blow, ${lost} of 5 lost him as they ran`);
   console.log(`a blow remembered: one bolt from ${(sight + 8).toFixed(0)} paces brought all ${came} (${bitten} bites); struck from past the leash they came ${LEASH + 9} paces out; left alone, home and whole; a man who only ran was let go at ${farthest.toFixed(1)}; frightened, ${lost} of 5 lost him`);
 
+  // One of the pack that sees him brings the rest (CONFIG.arc.rally): a wolf at the far edge of their
+  // ground, out of its own sight of him, comes all the same — and fright drives the call from its mind.
+  const fromHim = (f) => Math.hypot(f.x - player.pos.x, f.z - player.pos.z);
+  for (const fright of [false, true]) {
+    whole(sight + 8);
+    const far = pack().find((f) => f.kind === 'wolf');
+    far.x = at(-20).x; // (sent to the far edge of their ground: 28 paces from where he is about to stand)
+    far.z = at(-20).z;
+    stand(8);
+    live(0.1);
+    const called = far.mark === 'player' && fromHim(far) > far.C.notice * 1.7;
+    const was = fromHim(far);
+    if (fright) for (const f of pack()) f.target.hit(0, player.pos.x, player.pos.z, { fear: 4.5 });
+    live(fright ? 0.5 : CONFIG.arc.rally);
+    if (!fright) want(called && far.mark === 'player' && fromHim(far) < 4, `a wolf ${was.toFixed(0)} paces off (it sees ${far.C.notice}) when the pack saw him: told ${called}, ${far.state}, now ${fromHim(far).toFixed(1)} from him${far.mark ? ', after him' : ''}`);
+    else want(called && far.mark === null, `a wolf called to the fight from ${was.toFixed(0)} paces off, and frightened: ${far.state}${far.mark ? ', still after him' : ''}`);
+  }
+  console.log(`the pack's call: a wolf out of its own sight of him comes when the rest see him (${CONFIG.arc.rally} s), and forgets it in a fright`);
+
+  // Fought all the way, the pack follows him past the dismiss line (CONFIG.arc.dismiss) and is not taken
+  // from under his eyes there; let alone, it turns for home and is gone once the last of it is
+  // CONFIG.arc.clear paces from him. (He backs off down the road at a walk, a blow every two seconds.)
+  {
+    const road = before('wolves', 100);
+    const length = Math.hypot(road.x - site.x, road.z - site.z);
+    const toward = (d) => ({ x: site.x + ((road.x - site.x) / length) * d, z: site.z + ((road.z - site.z) / length) * d });
+    const beyond = CONFIG.arc.dismiss + 8;
+    whole(20);
+    let shots = 0;
+    live((beyond - 20) / 4.2, (t) => {
+      if (t >= shots * 2 && pack().length) bolt(shots++);
+      const p = toward(Math.min(beyond, 20 + t * 4.2));
+      player.pos.x = p.x;
+      player.pos.z = p.z;
+    });
+    const led = Math.hypot(player.pos.x - site.x, player.pos.z - site.z);
+    const there = arc.state().spawned.wolves ? pack().length : 0;
+    const onHim = after();
+    let nearest = 0;
+    let t = 0;
+    for (; t < 60 && arc.state().spawned.wolves; t += 1 / 30) {
+      nearest = Math.min(...pack().map(fromHim));
+      step(1 / 30);
+      player.hp = player.maxHp;
+    }
+    want(led > CONFIG.arc.dismiss && there === 5 && onHim >= 3, `led ${led.toFixed(0)} paces from their ground, fighting (the dismiss line is ${CONFIG.arc.dismiss}): ${there} of the pack still there, ${onHim} after him`);
+    want(!arc.state().spawned.wolves && nearest > CONFIG.arc.clear - 0.5, `let alone out there, the pack ${arc.state().spawned.wolves ? 'was never gone' : `was gone ${t.toFixed(0)} s later`}, the nearest of it ${nearest.toFixed(1)} paces from him (${CONFIG.arc.clear} wanted)`);
+    console.log(`the dismiss line: led ${led.toFixed(0)} paces out, fighting, the pack was still on him; let alone, it was gone once ${nearest.toFixed(1)} paces off`);
+  }
+
+  // A man who has fallen finishes nothing: the last of the pack, burning, dies in the breath before he
+  // wakes (main.js runs the world on behind the fade) — no wolf is down for him and nothing is paid, and
+  // he wakes (arc.reset(), as ascent.fell() has it) to the pack whole in the wood.
+  {
+    whole(6);
+    live(1);
+    const coins = st.coins;
+    const last = pack()[0];
+    for (const f of pack().slice(1)) f.target.hit(1e3, player.pos.x, player.pos.z, {});
+    last.target.hit(0, player.pos.x, player.pos.z, { burn: { dps: 60, t: 3 } });
+    player.takeDamage(1e6, last.x, last.z);
+    step(1.1);
+    const down = player.hp <= 0 && last.hp <= 0 && pack().length === 0;
+    arc.reset();
+    player.hp = player.maxHp;
+    whole(sight + 8);
+    want(down && S.taskState('wolves') === 'taken' && !st.arc.wolves.how && st.coins === coins && pack().length === 5, `the last wolf burned to death while he lay fallen (${down}): the work ${S.taskState('wolves')} ${JSON.stringify(st.arc.wolves)}, ${st.coins - coins} coins; on his waking the pack is ${pack().length}`);
+    console.log('a fallen man: the last of the pack dying of his burn as he lay there finished nothing; he woke to the pack whole');
+  }
+
   arc.reset();
   player.hp = player.maxHp;
   a = before('wolves', 30);
@@ -914,6 +984,31 @@ want(!foes.truced() && !arc.state().walkingOn, 'the truce never ended after he w
 want(!heard(/Take him/) && foes.alive('bandits').every((f) => !f.mark), 'let go, he was set upon all the same');
 want(Math.hypot(chief.x - camp.x, chief.z - camp.z) < 6, `the chief did not go back to his fire (${Math.hypot(chief.x - camp.x, chief.z - camp.z).toFixed(1)} from it)`);
 console.log('the parley: the chief held for the talk, “Not today.” lets him walk on unharmed');
+
+// ...and he does as he is told and walks back the way he came, the militia at his back: the truce holds
+// till none of them is in sight of the band — nobody falls on the chief as he goes back to his fire, and
+// nothing is won or lost for it
+{
+  await away();
+  chief = back();
+  said.length = 0;
+  coins = st.coins;
+  const men = foes.alive('militia', 'ally');
+  arc.act(post);
+  await steps(20, () => arc.state().walkingOn);
+  const told = arc.state().walkingOn && foes.truced();
+  player.walkRoute([CONFIG.arc.bandits.at - 24, CONFIG.arc.bandits.at - 62].map((d) => ({ x: ROAD.at(d).x, z: ROAD.at(d).z })), () => {});
+  let fought = null;
+  await steps(40, () => {
+    fought ??= [...foes.alive('bandits'), ...foes.alive('militia', 'ally')].find((f) => f.mark)?.kind ?? null;
+    return false;
+  });
+  player.route = null;
+  const home = Math.hypot(chief.x - camp.x, chief.z - camp.z);
+  want(told && men.length === S.militiaStrength() && fought === null && !heard(/Take him/), `“Not today.”, and he walked back the way he came with ${men.length} of the militia: ${fought ? `a ${fought} fell on the other side` : 'no fight'}, said ${said.slice(-2).join(' / ')}`);
+  want(S.taskState('bandits') === 'taken' && st.coins === coins && men.every((m) => m.hp === m.max) && chief.hp === chief.max && home < 6 && !foes.truced() && !arc.state().walkingOn, `…and after: the work ${S.taskState('bandits')}, ${st.coins - coins} coins, the militia ${men.map((m) => m.hp).join('/')}, the chief ${chief.hp}/${chief.max} ${home.toFixed(1)} from his fire, truce ${foes.truced()}`);
+  console.log('  …and walking back with the militia at his back, nobody falls on anybody');
+}
 
 // ...but a man who was let go and follows the chief into his camp has outstayed it
 await away();
