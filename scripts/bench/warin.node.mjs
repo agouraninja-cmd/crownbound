@@ -97,7 +97,7 @@ for (const id of P.PATH_ORDER) {
 // the Coronation's asking
 for (const first of [true, false]) for (const name of [NAME, '']) await many(() => (t) => C.ceremonyAsk(t, world({ name }), first), 6);
 // what the narrator says of him: a toast, which wraps — but not a paragraph
-for (const art of P.ARTS) for (const fn of ['praise', 'hasLesson']) if ((T[fn]?.(art) ?? '').length > 150) bad.add(`${fn}: ${T[fn](art)}`);
+for (const art of P.ARTS) for (const fn of ['praise', 'hasLesson', 'toBuild']) if ((T[fn]?.(art) ?? '').length > 150) bad.add(`${fn}: ${T[fn](art)}`);
 for (const f of P.FOCUS_ORDER) if (T.focusLine(f).length > 150) bad.add(`focusLine: ${T.focusLine(f)}`);
 for (const s of [T.became(), T.owes()]) if (s.length > 150) bad.add(`a toast: ${s}`);
 

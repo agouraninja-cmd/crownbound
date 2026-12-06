@@ -2192,10 +2192,11 @@ export function studySessions() {
 }
 
 // ---------- the Four Paths, and the Ascension (v5) ----------
-// state.path = { id, chosenAt, learned: { <art id>: 'YYYY-MM-DD' }, focus? } — the
+// state.path = { id, chosenAt, learned: { <art id>: 'YYYY-MM-DD' }, focus?, building? } — the
 // path chosen at the rank of Squire, once and for good; the arts Sir Warin has
 // taught him; for a wizard, the spellcaster in his hand ('wand' | 'book' |
-// 'staff', or null: his weapon). Absent = none chosen — every older save, so no
+// 'staff', or null: his weapon); for an artificer, the device taught and not
+// yet built at the bench. Absent = none chosen — every older save, so no
 // version bump. The paths and their arts are src/state/paths.js.
 
 export function getPath() {
@@ -2250,9 +2251,26 @@ export function learnArt(id) {
   if (!art || !state.path || art.path !== state.path.id || typeof art.slot !== 'number') return false;
   if (artStatus(art, pathLevel(), state.path.learned) !== 'ready') return false;
   state.path.learned = { ...state.path.learned, [id]: todayStr() };
+  if (state.path.building === id) delete state.path.building; // (an artificer's: it is built)
   state.history.push({ date: todayStr(), questText: `Learned ${art.name} from Sir ${CONFIG.knight.name}`, statTrained: null, type: 'lesson' });
   save();
   emit('path');
+  return true;
+}
+
+// An artificer's art that Sir Warin has taught and that waits to be BUILT at the
+// yard's workbench (state.path.building: its id), or null. Kept in the save, so
+// a lesson heard is not lost with the tab; learnArt clears it.
+export function artToBuild() {
+  const id = state.path?.building;
+  const art = id ? artById(id) : null;
+  return art && art.path === state.path.id && !state.path.learned[id] ? id : null;
+}
+export function setArtToBuild(id) {
+  if (!state.path) return false;
+  if (id) state.path.building = id;
+  else delete state.path.building;
+  save();
   return true;
 }
 

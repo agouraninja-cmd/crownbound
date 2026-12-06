@@ -11,6 +11,8 @@ import {
   canChoosePath,
   choosePath,
   learnArt,
+  artToBuild,
+  setArtToBuild,
   focusInHand,
   setFocus,
   taskState,
@@ -190,7 +192,8 @@ export function initAscent(game) {
         else if (why === 'focus') say(why, `You need your wand, book or staff in hand to cast (X). Bare hands come with the rank of ${CONFIG.paths.handsFrom}.`);
         else if (why === 'unlearned') {
           const level = pathLevel();
-          if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in the training yard, east of the green.`);
+          if (building === art.id) say(why, warin.toBuild(art)); // (taught, and not yet made at the bench)
+          else if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in the training yard, east of the green.`);
           else say(why, `${art.name} is taught at ${virtueName(art.path)} level ${art.level}. Yours is ${level}.`);
         }
       },
@@ -251,11 +254,12 @@ export function initAscent(game) {
   let rank = getState().rank;
   let lessonReady = nextLesson(pathId(), pathLevel(), getPath()?.learned ?? {})?.id ?? null;
   let seenWarin = false; // he has been to Sir Warin this sitting: the mark that led him there is put away
-  let building = null; // an artificer's art, taught and waiting to be made at the bench
+  let building = artToBuild(); // an artificer's art, taught and waiting to be made at the bench (kept in the save)
   let takenNow = null; // work taken this sitting: its mark is shown from the yard on
 
   onChange((reason) => {
     if (reason === 'path' || reason === 'arc') dress();
+    if (reason === 'path') building = artToBuild(); // (learned, or the path itself changed in the test world)
     if (reason !== 'stats' && reason !== 'path') return;
     const s = getState();
     if (s.rank !== rank) {
@@ -285,6 +289,7 @@ export function initAscent(game) {
       if (!inVillage()) return;
       if (coronationOwed()) toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold');
       else if (canChoosePath()) toast(warin.owes(), 'gold');
+      else if (building) toast(warin.toBuild(artById(building)), '');
       else if (lessonReady) toast(warin.hasLesson(artById(lessonReady)), '');
     }, 5200);
   }
@@ -316,6 +321,7 @@ export function initAscent(game) {
       atBench: (art) => art.path === 'artificer',
       build(art) {
         building = art.id;
+        setArtToBuild(art.id);
       },
       work() {
         const job = arc.work();
@@ -478,7 +484,10 @@ export function initAscent(game) {
     // the ceremony alone, staged as a talk is (the Proving Ground's `crown`)
     crown: () => talkTo(trainer.npc, () => holdCeremony({ game, trainer, fx, sound })),
     state: () => ({ path: pathId(), level: pathLevel(), building, toShow, armor: player.armor, hand: armor.hand?.() ?? null, seenWarin, arts: arts.state(), arc: arc.state() }),
-    setBuilding: (id) => (building = id),
+    setBuilding(id) {
+      building = id;
+      setArtToBuild(id);
+    },
     figure: characterStage, // the Character tab's figure, while it is open
     // the paths' own tables and the save's own rules, for the smoke suite to read and to try
     rules: { PATHS, PATH_ORDER, ARTS, FOCI, artById, artsOf, artStatus, nextLesson, armorTier, canChoosePath, choosePath, learnArt, pathPower, armorShare, taskState, takeTask, finishTask, militiaRaised, canRaiseMilitia, raiseMilitia, militiaStrength, knownFolk, coronationOwed, isCrowned },

@@ -665,6 +665,10 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(heard(said, /Go to the bench and build it/) && heard(said, /Build the Crossbow at the workbench/), 'he is not sent to the bench');
       const a = await g(() => ({ learned: Object.keys(window.__game.getState().path.learned), building: window.__game.ascent.state().building }));
       want(a.learned.length === 0 && a.building === 'crossbow', `before the bench: ${JSON.stringify(a)}`);
+      // a lesson heard is not lost with the tab: after a reload the device still waits at the bench
+      await load();
+      const kept = await g(() => ({ building: window.__game.ascent.state().building, saved: window.__game.getState().path.building ?? null }));
+      want(kept.building === 'crossbow' && kept.saved === 'crossbow', `after a reload the bench has forgotten the Crossbow (${JSON.stringify(kept)})`);
       await put(Y.bench.x, Y.bench.z, Y.bench.x + Math.sin(Y.bench.facing), Y.bench.z + Math.cos(Y.bench.facing));
       const offer = await promptOffered();
       want(/build the Crossbow/.test(offer), `the bench offers “${offer}”`);
@@ -672,6 +676,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await until(() => !!window.__game.getState().path.learned.crossbow, null, 20000), 'the Crossbow was never built');
       want(await until(() => window.__game.player.mode === 'normal', null, 10000), 'he never straightened from the bench');
       want(/You have built the Crossbow\. Press 1 to use it\./.test(await toasts()), 'he is not told it is built');
+      want((await g(() => window.__game.getState().path.building ?? null)) === null, 'the save still holds the Crossbow as waiting to be built');
       await put(Y.bench.x, Y.bench.z, Y.bench.x + Math.sin(Y.bench.facing), Y.bench.z + Math.cos(Y.bench.facing));
       await wait(500);
       want(!/build the Crossbow/.test(await g(() => { const p = document.getElementById('interact-prompt'); return p.classList.contains('hidden') ? '' : p.textContent; })), 'the bench still offers the Crossbow once it is built');

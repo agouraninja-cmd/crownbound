@@ -240,6 +240,7 @@ function sentences(text) {
 export const became = () => `You are a Squire. ${WHO} is waiting for you in the training yard, east of the green.`;
 export const owes = () => `${WHO} is waiting in the training yard, east of the green: a Squire must choose his path.`;
 export const hasLesson = (art) => `${WHO} has a new art for you: ${art.name}.`;
+export const toBuild = (art) => `The ${art.name} is yours to build: the workbench in the training yard, by the south rail.`;
 export const praise = (art) =>
   [`That is it. ${art.name}. Again, until you can do it tired.`, 'Good. Now do it a hundred times more.', `There. You will not forget ${art.name} now.`, 'Hm. Not bad at all. Again.'][
     Math.floor(Math.random() * 4)
