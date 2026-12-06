@@ -4591,8 +4591,7 @@ headlessly; everything else covered by the regression suite below.
   or link in them could be checked against the web from here; nothing has been seen on the owner's screen or at a
   real frame rate (how the peaks look, the blimp's flight, the shows, the board at speed, any sound); the languages'
   speech (the browser's own voices and recognizer) is untested by ear; no graduation; the Commons is still the
-  heavy peak. NOT merged and NOT deployed: the work is on the branch `claude/busy-sagan-qbnbew` (a draft pull
-  request), because that session was told to push to no other branch — `main` and the live site are as they were.
+  heavy peak. Merged into `main` and deployed to Pages with The Four Units (2026-12-06).
   Details: "The Ten Peaks" under Noted decisions.
 
 - [x] Post-v2 — "The Four Units" (2026-12-04 to 12-06), the owner: "Quadruple the coursework needed to get a
@@ -4607,7 +4606,8 @@ headlessly; everything else covered by the regression suite below.
   carries on from `claude/busy-sagan-qbnbew`) the other 170. `node scripts/lessons-check.mjs --full`: all good —
   589 classes, 9,451 lessons, 4,017 exercises, 6,727 labs, 9,715 problems, 563 final tests; catalogue-check,
   counselor.node.mjs, libui.node.mjs, classroom.node.mjs and the build pass. Not tried in a browser; the homework
-  links were not fetched (no network). NOT merged and NOT deployed.
+  links were not fetched (no network). Merged into `main` (fast-forward) and deployed to Pages 2026-12-06, the
+  render and `peaks` smoke scenarios passing on the final build.
   Lessons learned for a run this size: the agents read CLAUDE.md on every step, so the writers were given a short
   temporary copy (this file restored after); agents running together must each keep scratch files in a folder of
   their own (a shared scratch folder let writers paste lessons into each other's class files — all taken out,
