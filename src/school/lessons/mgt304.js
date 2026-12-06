@@ -829,7 +829,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A worked example: coffee shops in a city. To enter you need a lease, an espresso machine and permits. That is fairly easy, so entry is high.' },
+      { say: 'A worked example: coffee shops in a city. To enter you need a lease, an espresso machine and permits. That is easy, so the threat of entry is high.' },
       { say: 'Buyers: each one buys little, but switching costs nothing and there is a café on every corner. Buyer power is medium to high.' },
       { say: 'Suppliers: coffee beans and milk come from many sellers. The strong supplier is the landlord of a busy corner. Supplier power is medium.' },
       { say: 'Substitutes: coffee at home, the office pot, a gas station cup. Cheap and close by, so high. Rivalry: many similar shops, so high too.' },
@@ -924,7 +924,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Rashid lists tea shops as rivals in his coffee shop analysis. What is the better fix?',
+          ask: 'Rashid defined his industry as coffee shops, then listed tea shops as rivals. What is the better fix?',
           replies: [
             'Tea shops are new entrants',
             'Tea shops are a substitute: a different product that meets the same need',
@@ -956,7 +956,7 @@ export const LESSONS = [
             '1,600 + 900 + 400 + 100.',
           ],
           solution: '40² = 1,600. 30² = 900. 20² = 400. 10² = 100. HHI = 1,600 + 900 + 400 + 100 = 3,000. That is well above 1,800, so the market is highly concentrated.',
-          after: 'Three thousand. Two firms of that market together could worry a regulator if they tried to merge.',
+          after: 'Three thousand. In a market that concentrated, a merger of any two of these firms would get a close look from regulators.',
         },
       },
       { say: 'Use free sources for your facts: company websites, news stories, trade group reports and Census Bureau counts of businesses by industry.' },
@@ -1232,7 +1232,7 @@ export const LESSONS = [
             },
             {
               do: 'Score option B, busy parents',
-              see: 'Profit 4, fit 5 (the gym has small rooms and friendly trainers), risk 2 (childcare needs care and insurance). Delphine writes the numbers on the card.',
+              see: 'Profit 4, fit 5 (the gym has small rooms and friendly trainers), risk 2 (childcare brings state rules and insurance). Delphine writes the numbers on the card.',
             },
             {
               do: 'Add up option B',
@@ -1243,7 +1243,7 @@ export const LESSONS = [
             },
             {
               do: 'Compare',
-              see: 'Option A totals 1.7 and option C totals 2.8. B wins at 3.9. Delphine writes the biggest risk beside it: childcare must be licensed and run well.',
+              see: 'Option A totals 1.7 and option C totals 2.8. B wins at 3.9. Delphine writes the biggest risk beside it: childcare must meet state rules and be run well.',
             },
           ],
           record: 'Write down one criterion and weight you would add for a business you know, and why it matters.',
@@ -1345,7 +1345,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A measure is not just a name. “Customer loyalty” could mean five things. Write down all six parts, so everyone counts it the same way.',
+        say: 'A measure is not just a name. “Customer loyalty” could mean five things. Write down every part, so everyone counts it the same way.',
         board: {
           title: 'A measure, fully defined',
           lines: [
@@ -1458,7 +1458,7 @@ export const LESSONS = [
             'Hide it at the end of the page',
           ],
           right: 1,
-          why: 'Actions that do not fit spread money and attention thin. Rumelt calls coherence the heart of a good strategy.',
+          why: 'Actions that do not fit spread money and attention thin. Coherent actions are one of the three parts of Rumelt’s kernel.',
         },
       },
       { say: 'One more habit: give the page to someone outside the work and ask them to say it back to you. If they cannot, it is not yet clear.' },
@@ -2466,7 +2466,7 @@ export const LESSONS = [
                 'Coffee is not a real market',
               ],
               right: 0,
-              why: 'Market size is TAM, not SOM. The brief must show why customers would choose this café over the many others, and what share is realistic.',
+              why: 'That is the whole town’s market, not this store’s SOM. The brief must show why people would choose this café over the others, and what share is realistic.',
             },
             {
               do: 'Check the forces',
