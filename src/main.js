@@ -344,6 +344,12 @@ function drawRest() {
 }
 
 function goToRest() {
+  // (his strength came back on the way — a new day turned, the day's first deed done from a deed's sheet:
+  // he is not put to bed with a full pool. The changes that refill it rouse him at once; this is the last look.)
+  if (!staminaSpent()) {
+    rouse('Your strength is back. Up you get!');
+    return;
+  }
   restTimer = null;
   resting = true;
   player.setEnabled(false);
@@ -361,20 +367,16 @@ function retireForTheNight() {
   drawRest();
 }
 
-// up from the cot: today's deed, posted from bed, refills the pool
-function wakeFromRest(line = 'The deed is done — your strength comes flooding back. Up you get!') {
-  resting = false;
-  document.body.classList.remove('abed');
-  setRestVisible(false);
-  player.respawn(world.wakeSpot.x, world.wakeSpot.z); // on his feet beside the cot
-  toast(line, 'gold');
-  if (!isPanelOpen()) player.setEnabled(true); // else when the board closes
-}
-
-// The Proving Ground's console only (stamina handed back by a command): on
-// his feet again, from whatever stage of going to bed spent he had reached.
-function rouse() {
-  if (!abed() && !restTimer) return;
+// Strength handed back: on his feet again, from whatever stage of going to bed
+// spent he had reached — waiting to set off, on the walk home, in the tuck-in or
+// the hurry's fade, or abed under the rest card. The day's first deed (from the
+// board abed, or a deed's sheet), a new day with the game left open past
+// midnight (turnTheDay), the Proving Ground's console. Lying down, he is up
+// beside the cot; on his way, the walk is called off where he stands. The keys
+// are his unless something else holds them (a panel, a deed's sheet…).
+// `line`: what is said of it (the console says its own).
+function rouse(line = null) {
+  if (!abed() && !restTimer) return false;
   clearTimeout(restTimer);
   restTimer = null;
   const lying = resting || player.mode === 'sleep';
@@ -388,14 +390,17 @@ function rouse() {
     player.route = null; // stopped where he stood on the road home
     player.invulnerable = false;
   }
-  if (!isPanelOpen()) player.setEnabled(true);
+  if (line) toast(line, 'gold');
+  player.setEnabled(!isPanelOpen() && !keysWithheld()); // (a panel open: when it closes)
+  return true;
 }
 
 onChange((reason) => {
   if (reason === 'stamina' && staminaSpent() && !abed()) spentPending = true;
-  if (reason === 'quests' && resting && !staminaSpent()) wakeFromRest();
-  // (abed, spent, with the game left open past midnight: the new day is his — turnTheDay)
-  if (reason === 'day' && resting && !staminaSpent()) wakeFromRest('A new day — your strength is back. Up you get!');
+  // the pool full again while he is on his way to bed or in it (rouse asks which, if any): up he gets
+  if (reason === 'quests' && !staminaSpent()) rouse('The deed is done — your strength comes flooding back. Up you get!');
+  // (the game left open past midnight: the new day is his, whatever stage of going to bed he had reached — turnTheDay)
+  if (reason === 'day' && !staminaSpent()) rouse('A new day — your strength is back. Up you get!');
 });
 
 // A tab left open across a new build of the game: the files it would fetch next (a class's lessons, a peak, the
@@ -417,6 +422,7 @@ window.addEventListener('keydown', (e) => {
 // on the way home: steps along (begun once a swing or leap is over), and a
 // walk that has stalled for a few seconds is hurried instead
 function stepSpent(dt) {
+  if (spentPending && !staminaSpent()) rouse('Your strength is back. Up you get!'); // (refilled while he waited: a second look)
   if (spentPending && player.mode === 'normal' && !player.airborne && player.hp > 0 && !sleeping && !visiting) beginHomeward();
   if (!homeward || !player.route) return;
   watch.t += dt;

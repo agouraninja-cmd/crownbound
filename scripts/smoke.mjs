@@ -4665,6 +4665,99 @@ try {
     const h = await page.evaluate(() => ({ ...window.__game.spent(), mode: window.__game.player.mode }));
     console.log('hurried:', JSON.stringify(h));
     if (!hurried || h.last !== 'hurried' || h.mode !== 'sleep') errors.push(`spent: E did not hurry him home (${JSON.stringify(h)})`);
+
+    // 9) midnight with the game open (turnTheDay, from the deed clock's own check): the new day refills the
+    // pool, and he is up with his keys from whatever stage of going to bed he had reached. The save's marks of
+    // the day are set back to yesterday on the live state — what the turn finds after a real midnight.
+    const midnight = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const st = g.getState();
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        st.counters.date = st.stamina.date = st.quests.daily.date = ymd;
+        g.lock.check(); // (the interval's check: the day is turned here)
+      });
+    const upNow = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const p = g.player;
+        const st = g.getState().stamina;
+        return { ...g.spent(), mode: p.mode, enabled: p.isEnabled(), inv: p.invulnerable, route: !!p.route, stamina: st.current, flag: !!st.spent, card: !document.getElementById('rest-card').classList.contains('hidden'), abedClass: document.body.classList.contains('abed') };
+      });
+    // between the cases: should the last have put him to bed after all, a midnight abed gets him up (step 9a's
+    // own path), so that each case begins with him on his feet
+    const upFirst = async () => {
+      await until(() => !window.__game.spent().homeward && !window.__game.spent().pending && !window.__game.player.route, null, 30000);
+      await wait(2200); // (past a tuck-in's or a fade's last moments)
+      if ((await page.evaluate(() => window.__game.spent().resting))) {
+        await midnight();
+        await wait(1200);
+      }
+    };
+    const onHisFeet = (u) => !u.resting && !u.homeward && !u.pending && u.mode === 'normal' && u.enabled && !u.inv && !u.flag && u.stamina > 0 && !u.card && !u.abedClass;
+
+    // 9a) abed under the rest card (step 8 left him there)
+    await midnight();
+    await wait(1200);
+    const m0 = await upNow();
+    console.log('midnight, abed:', JSON.stringify(m0));
+    if (!onHisFeet(m0)) errors.push(`spent: a new day left him abed (${JSON.stringify(m0)})`);
+
+    // 9b) on the walk home: the walk is called off where he stands
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.respawn(4, -0.5); // by the Quest Board
+      g.drainStamina(g.getState().stamina.current);
+    });
+    const walking = await until(() => window.__game.spent().homeward && !!window.__game.player.route, null, 10000);
+    await midnight();
+    // (the old way: he walked on to his cot and was put to bed with a full pool)
+    await until(() => window.__game.spent().resting || (window.__game.player.isEnabled() && !window.__game.spent().homeward), null, 30000);
+    const m1 = await upNow();
+    await wait(3000);
+    const m1b = await upNow();
+    console.log('midnight, walking home:', JSON.stringify(m1), JSON.stringify(m1b));
+    if (!walking) errors.push('spent: he never set off home before midnight');
+    if (!onHisFeet(m1) || !onHisFeet(m1b)) errors.push(`spent: a new day on the walk home left him going to bed (${JSON.stringify(m1)} → ${JSON.stringify(m1b)})`);
+    if (!(await seenToasts()).includes('A new day')) errors.push('spent: no word of the new day');
+
+    // 9c) about to be sent home (spent under a panel; the walk waits for it to shut)
+    await upFirst();
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.drainStamina(window.__game.getState().stamina.current));
+    const pending = await page.evaluate(() => window.__game.spent().pending);
+    await midnight();
+    await page.keyboard.press('Escape');
+    await wait(3000);
+    const m2 = await upNow();
+    console.log('midnight, about to go home:', JSON.stringify({ pending }), JSON.stringify(m2));
+    if (!pending) errors.push('spent: emptied under a panel, he was not waiting to go home');
+    if (!onHisFeet(m2)) errors.push(`spent: a new day did not call off the walk home he was waiting for (${JSON.stringify(m2)})`);
+
+    // 9d) in the fade of a hurried walk home
+    await upFirst();
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.respawn(4, -0.5); // by the Quest Board again: a walk long enough to hurry
+      g.drainStamina(g.getState().stamina.current);
+    });
+    await until(() => window.__game.spent().homeward, null, 10000);
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })));
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' })));
+    await midnight();
+    await wait(2500);
+    const m3 = await upNow();
+    const fade = await page.evaluate(() => document.getElementById('fade')?.classList.contains('show') ?? false);
+    console.log('midnight, hurried:', JSON.stringify(m3), 'fade', fade);
+    if (!onHisFeet(m3) || fade) errors.push(`spent: a new day in the hurry's fade still put him to bed (${JSON.stringify(m3)}, fade ${fade})`);
+
+    // 9e) and a man truly spent on the new day is still sent home to bed
+    await upFirst();
+    await page.evaluate(() => window.__game.drainStamina(window.__game.getState().stamina.current));
+    const stillSpent = await until(() => window.__game.spent().resting, null, 30000);
+    if (!stillSpent) errors.push('spent: emptied on the new day, he was not put to bed');
   }
 
   if (scenario === 'intro') {
