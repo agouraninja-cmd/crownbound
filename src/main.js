@@ -193,6 +193,7 @@ player.onHpChange = (hp, max) => setHp(hp, max);
 const fadeEl = document.getElementById('fade');
 player.onDeath = () => {
   player.setEnabled(false);
+  leaveTalk(); // (a talk in hand — the parley, its truce just broken: he is past talking)
   fadeEl.classList.add('show');
   setTimeout(() => {
     const line = ascent.deathLine(); // (felled by a wolf, a boar, a bandit: said of them, not of the rats)
@@ -3168,9 +3169,14 @@ function step(dt) {
     player.update(dt, orbitCam.getYaw(), world.colliders);
     stepEdge(dt);
     stepRegion(dt);
-    rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
+    // On the road (the journey's card is over the world and the keys are withheld, but no panel is
+    // open) nothing fights him: the rats and the Ascension's foes hold where they stand until he is
+    // set down — or a wolf would kill, behind the card, a man who cannot lift a hand.
+    if (!travelling) {
+      rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
+      ascent.update(dt); // the arts in the air, Sir Warin's yard, the foes and their work
+    }
     dummy.update(dt);
-    ascent.update(dt); // the arts in the air, Sir Warin's yard, the foes and their work
     aimFieldSpot();
     stepHail(dt);
     stepMeeting();
@@ -3224,13 +3230,13 @@ function stepCandle(dt) {
 //   · as it starts, a second reminder, and the lock: the game covered by the deed
 //     (ui/lock.js) until it is marked done or its time is over — except at
 //     Highstrand University, where the game may be played (school is the point),
-//     over the opening, and on the road.
+//     over the opening, on the road, and for the half minute of the Coronation.
 // ?lock=0 never locks; under the smoke suite (?smoke=) it is off unless ?lock=1
 // (its deeds are set by the hour on the real date, whatever the real clock says).
 // The test world's `lock` command sets it for a sitting.
 const lockWord = new URLSearchParams(location.search).get('lock');
 let lockMode = lockWord === '0' || (new URLSearchParams(location.search).has('smoke') && lockWord !== '1') ? 'off' : 'auto';
-const lockExempt = () => place === 'campus' || introPlaying() || travelling;
+const lockExempt = () => place === 'campus' || introPlaying() || travelling || ascent.busy(); // (nor over the Coronation: it comes down when the crown is on)
 const clipDeed = (t) => (t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t);
 
 // the line written for a deed: kept on it once the AI has written it

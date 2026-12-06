@@ -67,6 +67,7 @@ const world = (over = {}) => ({
   teach: () => true,
   atBench: (a) => a.path === 'artificer',
   build: () => {},
+  building: null,
   work: () => ({ lines: ['Nothing.'], replies: null }),
   ...over,
 });
@@ -88,8 +89,11 @@ for (const id of P.PATH_ORDER) {
       const upTo = Object.fromEntries(P.artsOf(id).filter((a) => a.level <= level).map((a) => [a.id, 'x']));
       const every = Object.fromEntries(P.artsOf(id).map((a) => [a.id, 'x']));
       for (const learned of [{}, upTo, every]) {
-        for (const hour of [9, 22]) for (const wounded of [false, true]) for (const opening of [null, 'Was there something else?'])
-          await many(() => (t) => T.visit(t, world({ rank, path: id, level, learned, hour, wounded, opening, stats: stats([level, level, level, level]), work: someWork })), 6);
+        // (an artificer may have a device taught and not yet built: the art that waits for him, or none)
+        const waiting = id === 'artificer' ? P.nextLesson(id, level, learned)?.id ?? null : null;
+        for (const building of waiting ? [null, waiting] : [null])
+          for (const hour of [9, 22]) for (const wounded of [false, true]) for (const opening of [null, 'Was there something else?'])
+            await many(() => (t) => T.visit(t, world({ rank, path: id, level, learned, building, hour, wounded, opening, stats: stats([level, level, level, level]), work: someWork })), 6);
       }
     }
   }

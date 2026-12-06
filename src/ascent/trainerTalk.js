@@ -151,11 +151,18 @@ const tryLine = (art) =>
 export async function visit(t, w) {
   const P = PATHS[w.path];
   const V = virtueOf(w.path);
-  let next = nextLesson(w.path, w.level, w.learned);
+  // what he has to teach now — but not an artificer's device already taught and waiting at the bench
+  // (w.building): that one is built before anything more is taught, and is not taught twice
+  const toTeach = () => {
+    const art = nextLesson(w.path, w.level, w.learned);
+    return art && art.id !== w.building ? art : null;
+  };
+  let next = toTeach();
+  const waiting = w.building ? nextLesson(w.path, w.level, w.learned) : null;
   // (w.opening: his first words when the talk has already begun — a crown put off for another day)
-  let first = w.opening ?? (next ? `You have grown. ${V} ${w.level}. I have something new for you.` : greeting(w));
+  let first = w.opening ?? (next ? `You have grown. ${V} ${w.level}. I have something new for you.` : waiting?.id === w.building ? unbuilt(waiting) : greeting(w));
   for (;;) {
-    next = nextLesson(w.path, w.level, w.learned);
+    next = toTeach();
     const menu = [];
     if (next) menu.push({ label: `Teach me ${next.name}`, id: 'teach' });
     menu.push({ label: 'What comes next?', id: 'next' });
@@ -182,6 +189,7 @@ export async function visit(t, w) {
   }
 }
 
+const unbuilt = (art) => `The ${art.name} is not built yet. The bench is by the south rail. What is it?`;
 const greeting = (w) =>
   w.hour >= 20 || w.hour < 5 ? `Late for drill, ${neighbor(w)}. But I am awake. What is it?` : `Back again, ${neighbor(w)}. Good. What is it?`;
 const parting = (w) => (w.wounded ? 'You are bleeding. Bread, and your bed. Then come back.' : 'Go on, then. Do the work. It is the only thing that has ever worked.');
@@ -191,7 +199,8 @@ async function comesNext(t, w, P, V) {
   const ready = arts.filter((a) => artStatus(a, w.level, w.learned) === 'ready');
   const locked = nextLocked(w.path, w.level, w.learned);
   if (ready.length) {
-    await t.say(WHO, `${ready[0].name} — and you are ready for it now. Ask me to teach you.`);
+    if (ready[0].id === w.building) await t.say(WHO, `The ${ready[0].name} first. Build it at the bench by the south rail. Then we will see.`);
+    else await t.say(WHO, `${ready[0].name} — and you are ready for it now. Ask me to teach you.`);
     return;
   }
   if (!locked) {

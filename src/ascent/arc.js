@@ -52,6 +52,7 @@ function frameOf(id) {
 export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks }) {
   // hooks: toast(text, kind) · caption(text) · sound(name, vol) · talk(npc, script) → what the script returns
   //        act(anim, seconds) he stoops to a job of work · paid() the purse has changed
+  //        free() the keys are his and he is on his feet · leaveTalk() the talk in hand is called off
   const root = new THREE.Group();
   root.name = 'ascent-sites';
   scene.add(root);
@@ -290,7 +291,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     S.spawned = false;
     foes.clear(id);
     if (id === 'bandits') standDown();
-    if (id === 'bandits' && parleying) endParley();
+    if (id === 'bandits' && (parleying || walkingOn > 0)) endParley();
   }
 
   // ---------- the militia ----------
@@ -456,10 +457,15 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   }
 
   // the bandits: a parley at the toll post
-  let parleying = false;
+  let parleying = false; // called, and not yet ended: the chief on his way out, or the two of them talking
   let coming = null; // their chief on his way out to him: { chief, t, resolve }
+  // Told to walk on (or the talk left): the truce is KEPT while he goes — it ends, quietly, once he is
+  // clear of every one of them, and with a shout if he is still among them when this runs out.
+  let walkingOn = 0;
+  const WALK_ON = 12; // seconds he is given: their chief is back at his fire in eight
   function endParley() {
     parleying = false;
+    walkingOn = 0;
     foes.truce(false);
     if (coming) {
       coming.resolve(false);
@@ -472,16 +478,19 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     const chief = band.find((f) => f.kind === 'chief') ?? band[0];
     if (!chief) return;
     parleying = true;
+    walkingOn = 0;
     foes.truce(true);
     hooks.sound('horn', 0.5);
     hooks.caption('You call for a parley. Their chief is coming out to you.');
     // he comes out to a few paces off, on the camp's side of the post
     const d = dist(chief, player.pos) || 1;
     const meet = { x: player.pos.x + ((chief.x - player.pos.x) / d) * 2.7, z: player.pos.z + ((chief.z - player.pos.z) / d) * 2.7 };
+    const stood = { x: chief.x, z: chief.z }; // (where he was, by his fire: he goes back there if nothing comes of it)
     foes.send(chief, meet.x, meet.z, 3.4);
     const came = await new Promise((resolve) => (coming = { chief, t: 0, resolve }));
     coming = null;
-    if (!came || !parleying || chief.hp <= 0) {
+    // (no talk with a man who has fallen meanwhile, or is being carried home spent)
+    if (!came || !parleying || chief.hp <= 0 || !(hooks.free?.() ?? true)) {
       endParley();
       return;
     }
@@ -491,6 +500,12 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       turnTo: (x, z) => (chief.facing = Math.atan2(x - chief.x, z - chief.z)),
     };
     const outcome = await hooks.talk(npc, (t) => parleyTalk(t));
+    // The parley may have ended under the talk — steel drawn, a fall, the band dismissed. Its last word
+    // is then worth nothing: no bounty by wits for a truce that was broken.
+    if (!parleying || !foes.truced() || chief.hp <= 0) {
+      if (parleying) endParley();
+      return;
+    }
     if (outcome === 'go' && taskState('bandits') === 'taken') {
       for (const f of foes.alive('bandits')) {
         foes.flee(f, player.pos.x, player.pos.z, 6);
@@ -501,8 +516,17 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       later(5.2, () => foes.truce(false));
       return;
     }
-    endParley();
-    if (outcome === 'fight') hooks.caption(`${CHIEF} laughs, and steps back. “Take him.”`);
+    if (outcome === 'fight') {
+      endParley();
+      hooks.caption(`${CHIEF} laughs, and steps back. “Take him.”`);
+      return;
+    }
+    // "Not today.", or the talk left with nothing settled: he may go. The chief walks back to his
+    // fire, and the truce holds while he walks on (update, below).
+    parleying = false;
+    walkingOn = WALK_ON;
+    foes.send(chief, stood.x, stood.z, 2.4);
+    hooks.caption(`${CHIEF} walks back to his fire. The truce holds while you go.`);
   }
 
   async function parleyTalk(t) {
@@ -576,6 +600,20 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       while (camp.fire.puff <= 0) {
         camp.fire.puff += 0.07;
         fx.flame(camp.fire.x, camp.fire.y + 0.2, camp.fire.z, 0, 0, 0.25, 'fire');
+      }
+    }
+
+    // told to walk on: the truce holds until he is clear of them — or has outstayed it
+    if (walkingOn > 0) {
+      const left = foes.alive('bandits');
+      const clear = left.every((f) => dist(f, p) > f.C.notice + 2);
+      if (!foes.truced() || clear) {
+        walkingOn = 0;
+        foes.truce(false);
+      } else if ((walkingOn -= dt) <= 0) {
+        walkingOn = 0;
+        foes.truce(false);
+        hooks.caption('You were told to walk on. “Take him!”');
       }
     }
 
@@ -740,11 +778,13 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     waymark,
     died,
     noticed,
+    // a blow struck under the truce (foes.js hit): the parley is over, whatever was being said
     truceBroken() {
-      if (parleying) {
-        endParley();
-        hooks.caption('Steel is drawn under a truce. The talking is over.');
-      }
+      if (!parleying && walkingOn <= 0) return;
+      const talkingStill = parleying;
+      endParley();
+      if (talkingStill) hooks.leaveTalk?.(); // (the box comes down and the keys are his: he is in a fight)
+      hooks.caption('Steel is drawn under a truce. The talking is over.');
     },
     muster,
     state: () => ({
@@ -752,6 +792,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       lit: fires.map((f) => f.lit),
       pit: pit.armed,
       parleying,
+      walkingOn: walkingOn > 0,
       mustered,
       hero: heroName(),
     }),

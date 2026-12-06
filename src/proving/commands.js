@@ -101,7 +101,14 @@ export function clockText() {
 // below King again, the crown is taken back so it can be won a second time.
 function recountRank() {
   const s = getState();
-  if (rankForTotalLevels(totalLevels()) !== 'King') s.coronationAt = null;
+  if (rankForTotalLevels(totalLevels()) !== 'King') {
+    s.coronationAt = null;
+    // (and the ceremony held for it, since v5: arc.crowned — or a Squire would keep the crown on his head)
+    if (s.arc?.crowned) {
+      delete s.arc.crowned;
+      commit('arc');
+    }
+  }
   addXp('ath', 0);
   return `${s.rank}, ${totalLevels()} virtue levels in total`;
 }
@@ -253,8 +260,14 @@ export const COMMANDS = [
       const p = game.player;
       const n = wholeNumber(word, 'Health', 0, p.maxHp);
       if (n === 0) {
+        // (struck past his outfit and a ward: since v5 they would turn part of the blow, and he would stand)
+        const { armor, guard } = p;
+        p.armor = p.guard = 0;
+        p.ghost = false;
         p.takeDamage(p.hp, p.pos.x, p.pos.z);
-        return 'He falls.';
+        p.armor = armor;
+        p.guard = guard;
+        return p.hp > 0 ? 'He cannot be felled just now (in the saddle, or past harm).' : 'He falls.';
       }
       p.hp = n;
       p.onHpChange(p.hp, p.maxHp);
@@ -986,7 +999,7 @@ export const COMMANDS = [
           commit('farm');
           return 'The strip lies in stubble, waiting to be tilled.';
         case 'miller':
-          delete s.met;
+          if (s.met) delete s.met.miller; // (only the miller: Sir Warin's first meeting is `warin forget`)
           commit();
           return 'The miller no longer knows you. Go near him to be introduced.';
         case 'world':

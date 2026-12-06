@@ -1,8 +1,11 @@
 // A DOM stand-in, good enough to load the game's modules and build its world in
 // plain node (a dev tool, not the game): every element swallows what is done to
 // it, a canvas's context is a Proxy that takes any call, storage is a Map.
-// Imported FIRST by scripts/bench/ascent.node.mjs and warin.node.mjs.
+// Imported FIRST by scripts/bench/ascent.node.mjs, glue.node.mjs and warin.node.mjs.
 // (location.search is ?test=1: the Proving Ground's save slot, in that Map.)
+// A module's stylesheet (`import './ascent.css'` — vite's business) loads as nothing.
+import { register } from 'node:module';
+register(`data:text/javascript,${encodeURIComponent("export async function load(url, context, next) { return url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, context); }")}`);
 const el = () => {
   const e = {
     style: {},
@@ -26,7 +29,23 @@ const el = () => {
     textContent: '',
     width: 64,
     height: 64,
-    set innerHTML(v) {},
+    // markup set on it: one child for each element at the top of the markup (a row of tiles drawn as
+    // a string), each of which "finds" whatever is asked of it — enough for the HUD's art bar
+    set innerHTML(v) {
+      e.children = [];
+      let depth = 0;
+      for (const m of String(v).matchAll(/<(\/)?([a-zA-Z][a-zA-Z0-9]*)[^>]*?(\/)?>/g)) {
+        if (m[1]) depth -= 1;
+        else {
+          if (depth === 0) {
+            const c = el();
+            c.querySelector = () => el();
+            e.children.push(c);
+          }
+          if (!m[3] && !/^(br|hr|img|input|meta|link)$/i.test(m[2])) depth += 1;
+        }
+      }
+    },
     get innerHTML() {
       return '';
     },

@@ -422,7 +422,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         // at ease about its own ground: a few paces, a stand, a few more
         f.state = 'ease';
         f.wait -= dt;
-        if (f.wait <= 0 && !f.sent) {
+        // (under a truce nobody sets off on a prowl: the chief, come out to talk, stands where he was sent)
+        if (f.wait <= 0 && !f.sent && !peace) {
           f.wait = 2.5 + Math.random() * 4;
           const a = Math.random() * TAU;
           const r = Math.sqrt(Math.random()) * f.home.r;
@@ -435,7 +436,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           if (d < 0.5) {
             f.wander = null;
             if (f.sent) {
-              // where it was sent: it stands there, turned as it was asked, till it is let go
+              // where it was sent: it stands there a while (and for as long as a truce holds)
               f.sent = null;
               f.wait = 6;
             }

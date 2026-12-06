@@ -42,7 +42,7 @@ import { holdCeremony, ceremonyAsk } from './coronation.js';
 import { initArtBar, setPathLine, drawArtBar, nudgeArt } from './hudArts.js';
 import * as warin from './trainerTalk.js';
 import { setCharacterView, characterStage } from '../ui/character.js';
-import { talking } from '../ui/talk.js';
+import { talking, leave as leaveTalk } from '../ui/talk.js';
 
 // The Ascension Arc, wired into the game (v5). main.js gives this one handle
 // (`game`: the scene, the player, the world, its own staging and toasts) and
@@ -80,6 +80,36 @@ export function initAscent(game) {
   }
   const colliders = () => world.colliders;
   const inVillage = () => game.place() === 'village';
+
+  // ---------- a moment later, by the WORLD's clock ----------
+  // What the Ascension does "a moment after" is counted in update(dt), never by a timeout: a
+  // panel, a deed's lock or a hidden tab holds it where it stands, a slow frame cannot skip it,
+  // and a test that steps the world by hand sees it. `pause` is awaited by a scene being played
+  // out (the Coronation) and must ALWAYS come back — so when this world stops being stepped (a
+  // fall, a journey) dropWaits() answers every pause at once with false ("cut short") and
+  // forgets the rest.
+  const waits = [];
+  const later = (seconds, fn, must = false) => waits.push({ left: seconds, fn, must });
+  const pause = (seconds) => new Promise((resolve) => later(seconds, resolve, true));
+  let playing = null; // a scene being played out, stepped with the world: (dt) => void
+  const each = (fn) => {
+    playing = fn;
+    return () => {
+      if (playing === fn) playing = null;
+    };
+  };
+  function stepWaits(dt) {
+    for (let i = waits.length - 1; i >= 0; i--) {
+      const w = waits[i];
+      if ((w.left -= dt) > 0) continue;
+      waits.splice(i, 1);
+      w.fn(true);
+    }
+    playing?.(dt);
+  }
+  function dropWaits() {
+    for (const w of waits.splice(0)) if (w.must) w.fn(false);
+  }
 
   initArtBar();
   setCharacterView(() => ({ hp: player.hp, maxHp: player.maxHp })); // (the Character tab's Health row)
@@ -133,6 +163,10 @@ export function initAscent(game) {
         if (player.mode === 'normal' && !player.airborne) player.startArt({ anim, time: seconds, turn: false });
       },
       paid() {},
+      // the keys are his and he is on his feet (not fallen, not being carried home spent)
+      free: () => player.isEnabled() && player.hp > 0,
+      // the talk in hand is over (steel drawn under the truce it was held under)
+      leaveTalk,
     },
   });
   world.interactables.push(...arc.spots);
@@ -178,14 +212,16 @@ export function initAscent(game) {
       used(art) {
         if (art.id !== toShow || !trainer.within(player.pos.x, player.pos.z, 7)) return;
         toShow = null;
-        setTimeout(() => {
+        later(0.9, () => {
           trainer.nod();
           callOut(warin.WHO, warin.praise(art), { seconds: 5 });
-        }, 900);
+        });
       },
       blocked(why, art) {
         nudgeArt(art.id);
         if (why === 'cooling') return;
+        // (the keys never ask for an art at Highstrand — see the key handler — so this is said only to
+        // a call made past them: the test world's, a check's)
         if (why === 'peace') say(why, 'No arts at Highstrand. It is a place of peace.');
         else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — the Quest Board is waiting.', 'grim');
         else if (why === 'unarmed') say(why, 'Your hands are empty. Take a weapon down from the rack by your door.');
@@ -208,7 +244,8 @@ export function initAscent(game) {
       },
     },
   });
-  player.onAttack = () => (inVillage() || player.peaceful ? arts.attack() : false);
+  // (F at Highstrand never comes this far: player.js turns a swing away in a place of peace)
+  player.onAttack = () => (inVillage() ? arts.attack() : false);
 
   // ---------- his outfit ----------
   // what is in his hand beside his weapon: a device shown for a cast, else a wizard's spellcaster
@@ -313,6 +350,7 @@ export function initAscent(game) {
       path: pathId(),
       level: pathLevel(),
       learned: getPath()?.learned ?? {},
+      building, // an artificer's device, taught and not yet made at the bench: not taught a second time
       hour: game.hour(),
       wounded: player.hp < player.maxHp * 0.6,
       choose: (id) => choosePath(id),
@@ -343,6 +381,19 @@ export function initAscent(game) {
         return { ...job, replies };
       },
     };
+  }
+
+  // The Coronation, held. Its beats are counted by the world's clock (so nothing can crown him
+  // unseen), and while it runs main.js lets no deed's lock come down over it (`busy`).
+  let crowning = false;
+  async function crownHim() {
+    if (crowning) return false;
+    crowning = true;
+    try {
+      return await holdCeremony({ game, trainer, fx, sound, pause, later, each });
+    } finally {
+      crowning = false;
+    }
   }
 
   let talkingWithHim = false;
@@ -377,7 +428,7 @@ export function initAscent(game) {
           // the crowning itself: once the box has closed, with the keys still withheld
           after: async (said) => {
             trainer.speaking(false);
-            if (said === 'crown') await holdCeremony({ game, trainer, fx, sound });
+            if (said === 'crown') await crownHim();
           },
         }
       );
@@ -393,19 +444,22 @@ export function initAscent(game) {
     if (!art || player.mode !== 'normal' || player.airborne) return;
     player.faceYaw(trainer.bench.facing);
     player.startArt({ anim: 'craft', time: 2.6, turn: false });
-    for (const at of [450, 950, 1450, 1950]) setTimeout(() => sfx.tap(0.7), at);
-    setTimeout(() => {
+    for (const at of [0.45, 0.95, 1.45, 1.95]) later(at, () => sfx.tap(0.7));
+    later(2.3, () => {
       if (building !== art.id || !learnArt(art.id)) return;
       building = null;
       toShow = art.id;
       sfx.learned();
       toast(`You have built the ${art.name}. Press ${art.slot} to use it.`, 'gold');
-    }, 2300);
+    });
   }
 
   // ---------- E ----------
   const mine = new Set(['warin', 'bench', 'watchfire', 'wolfpit', 'parley']);
   function interact(a) {
+    // (his body is still an art's — a cut not finished, a leap not landed: E waits for it, or a talk
+    // would begin with him thrown into the air under the speech box)
+    if (player.mode === 'art' || player.airborne) return;
     if (a.id === 'warin') talkWithWarin();
     else if (a.id === 'bench') buildAtBench();
     else arc.act(a);
@@ -440,6 +494,7 @@ export function initAscent(game) {
   let barIn = 0;
   function update(dt) {
     clock += dt;
+    stepWaits(dt);
     if (shownLeft > 0 && (shownLeft -= dt) <= 0) {
       shown = null;
       hand();
@@ -466,12 +521,14 @@ export function initAscent(game) {
     waymark,
     // he has fallen: everything in the air is taken down, and the bands will be whole again
     fell() {
+      dropWaits();
       arts.reset();
       arc.reset();
     },
     deathLine: () => (lastHurt && clock - lastHurt.at < 8 ? DEATH[lastHurt.band] ?? null : null),
     // a journey: away from the village's world nothing of this is stepped
     onPlace(id) {
+      if (id !== 'village') dropWaits(); // (this world is not stepped from here on: nothing may be left waiting on it)
       arts.reset();
       arc.reset();
       drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), () => '');
@@ -487,7 +544,9 @@ export function initAscent(game) {
     armor,
     fx,
     // the ceremony alone, staged as a talk is (the Proving Ground's `crown`)
-    crown: () => talkTo(trainer.npc, () => holdCeremony({ game, trainer, fx, sound })),
+    crown: () => talkTo(trainer.npc, () => crownHim()),
+    // a scene of the Ascension's is being played out (the Coronation): no deed's lock comes down over it
+    busy: () => crowning,
     state: () => ({ path: pathId(), level: pathLevel(), building, toShow, armor: player.armor, hand: armor.hand?.() ?? null, seenWarin, arts: arts.state(), arc: arc.state() }),
     setBuilding(id) {
       building = id;

@@ -669,6 +669,11 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await load();
       const kept = await g(() => ({ building: window.__game.ascent.state().building, saved: window.__game.getState().path.building ?? null }));
       want(kept.building === 'crossbow' && kept.saved === 'crossbow', `after a reload the bench has forgotten the Crossbow (${JSON.stringify(kept)})`);
+      // back to Sir Warin before it is built: he is told to build it, and is not taught it a second time
+      await toWarin(Y);
+      const again = await talk((shown) => shown.replies.length - 1);
+      want(await free(), 'the keys never came back after the visit before the bench');
+      want(/The Crossbow is not built yet\. The bench is by the south rail\./.test(again[0]?.text ?? '') && !again[0]?.replies?.some((x) => x.startsWith('Teach me')), `with the Crossbow waiting at the bench, Sir Warin opens “${again[0]?.text}” [${again[0]?.replies}]`);
       await put(Y.bench.x, Y.bench.z, Y.bench.x + Math.sin(Y.bench.facing), Y.bench.z + Math.cos(Y.bench.facing));
       const offer = await promptOffered();
       want(/build the Crossbow/.test(offer), `the bench offers “${offer}”`);
@@ -730,14 +735,6 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         out.swingMode = G.player.mode;
         V.run(1.2);
         out.swing = V.taken();
-        // a place of peace (Highstrand): nothing is cast
-        V.put(pell.x - 5, pell.z, pell.x, pell.z);
-        G.player.peaceful = true;
-        s0 = V.stamina();
-        V.art(1);
-        V.run(0.4);
-        out.peace = { spent: s0 - V.stamina(), hits: V.hits.length, mode: G.player.mode };
-        G.player.peaceful = false;
         return out;
       }, [Y.pells[1]]);
       console.log('sorcerer:', JSON.stringify(r));
@@ -748,8 +745,55 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(r.push.hits.length === 1 && near(r.push.hits[0][1], r.push.dmg), `the Force Push: ${JSON.stringify(r.push)}`);
       want(r.flames.hits >= 5 && near(r.flames.each[1], r.flames.dmg), `the Burning Hands: ${JSON.stringify(r.flames)}`);
       want(r.swingMode === 'attack' && r.swing.length === 1 && r.swing[0][1] === 1, `a sorcerer's plain swing with his stick: ${r.swingMode}, ${JSON.stringify(r.swing)}`);
-      want(r.peace.spent === 0 && r.peace.hits === 0 && r.peace.mode === 'normal', 'an art was cast in a place of peace');
-      want(/No arts at Highstrand\. It is a place of peace\./.test(await toasts()), 'he is not told there are no arts at Highstrand');
+    }
+
+    // 7) Highstrand, a place of peace. He is set down on a peak (the test world's way: no journey told)
+    // and tries the keys of his path: nothing is cast, nothing spent, and nothing SAID of arts — the
+    // same digits answer a class's menus while he walks its room. The art bar is put away; he keeps his
+    // outfit; F is turned away by the game's own line. Home again, the keys are his.
+    {
+      const said0 = (await g(() => (window.__seen?.toasts ?? []).length));
+      await g(() => {
+        window.__game.places.enter('tech');
+      });
+      want(await until(() => window.__game.places.peak() === 'tech' && !window.__game.places.travelling() && window.__game.player.isEnabled(), null, 150000), 'he was never set down on a peak of Highstrand');
+      await wait(600);
+      const s0 = await g(() => window.__game.getState().stamina.current);
+      await g(() => {
+        const V = window.__v5;
+        V.art(1);
+        V.art(3);
+        V.X();
+      });
+      await frames(8);
+      const there = await g((n) => {
+        const G = window.__game;
+        return { stamina: G.getState().stamina.current, mode: G.player.mode, peaceful: G.player.peaceful, arts: G.ascent.arts.state(), bar: document.body.classList.contains('has-arts'), worn: G.ascent.armor.worn(), said: (window.__seen?.toasts ?? []).slice(n).join(' | ') };
+      }, said0);
+      console.log('at Highstrand:', JSON.stringify(there));
+      want(there.peaceful && there.stamina === s0 && there.mode === 'normal' && there.arts.bolts + there.arts.zones + there.arts.queue === 0 && Object.keys(there.arts.cooling).length === 0, `an art was cast at Highstrand: ${JSON.stringify(there)}`);
+      want(!/No arts at Highstrand|worn out|hands are empty|spellcaster|is taught at|can teach you/i.test(there.said), `the keys of his path spoke up at Highstrand: “${there.said}”`);
+      want(!there.bar, 'the art bar is still shown at Highstrand');
+      want(there.worn.path === 'sorcerer', `he lost his outfit on the way to Highstrand (${JSON.stringify(there.worn)})`);
+      await g(() => window.__v5.F());
+      want(await until(() => /No fighting at Highstrand/.test((window.__seen?.toasts ?? []).join('|')), null, 8000), 'F at Highstrand is not turned away by the game’s own line');
+      want((await g(() => window.__game.player.mode)) === 'normal' && (await g(() => window.__game.getState().stamina.current)) === s0, 'F did something at Highstrand');
+      await g(() => {
+        window.__game.places.enter('village');
+      });
+      want(await until(() => window.__game.places.place() === 'village' && !window.__game.places.travelling() && window.__game.player.isEnabled(), null, 150000), 'he never came home from Highstrand');
+      await wait(600);
+      const home = await g(([pell]) => {
+        const G = window.__game;
+        const V = window.__v5;
+        V.put(pell.x - 5, pell.z, pell.x, pell.z);
+        const s1 = V.stamina();
+        V.art(1);
+        V.run(1.4);
+        return { hits: V.taken().length, spent: s1 - V.stamina(), peaceful: G.player.peaceful };
+      }, [Y.pells[1]]);
+      await frames(4);
+      want(home.hits === 1 && home.spent > 0 && !home.peaceful && (await g(() => document.body.classList.contains('has-arts'))), `home from Highstrand, the Wild Bolt: ${JSON.stringify(home)}`);
     }
     console.log('paths check: the choosing and its warning, lessons, the four paths’ arts, the spellcasters, the bench');
   }
@@ -1066,6 +1110,38 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await until(() => window.__game.ascent.foes.list.filter((f) => f.band === 'wolves').length === 0, null, 20000), 'the pack driven off is still there');
     }
 
+    // 3b) on the road nothing fights him. With the pack on him he takes the road to Highstrand (the
+    // journey's card over the world, his keys withheld, half a minute on foot): he is set down whole,
+    // and was never killed behind the card; the pack is gone with the place.
+    await load(seed({ rank: 'Squire', levels: [2, 2, 6, 2], path: pathOf('wizard', ['firebolt', 'frost', 'ward'], { focus: 'wand' }), arc: { wolves: { taken: dstr(-1) } }, met: { warin: true } }));
+    await fighter();
+    {
+      const site = await g(() => ({ x: window.__game.ascent.arc.sites.wolves.x, z: window.__game.ascent.arc.sites.wolves.z }));
+      await put(P.wolves.x, P.wolves.z, site.x, site.z);
+      want(await until(() => window.__game.ascent.arc.state().spawned.wolves, null, 15000), 'the pack never came (the road)');
+      const said0 = await g(() => (window.__seen?.toasts ?? []).length);
+      const road = await g(([s]) => {
+        const G = window.__game;
+        const V = window.__v5;
+        V.put(s.x - 2.5, s.z, s.x, s.z);
+        const seen = V.runUntil(() => G.ascent.foes.alive('wolves').some((f) => f.mark), 10); // they have his scent
+        const hp = G.player.hp;
+        G.places.travelTo('campus', 'walk');
+        return { seen, hp, max: G.player.maxHp, travelling: G.places.travelling(), after: G.ascent.foes.alive('wolves').filter((f) => f.mark).length };
+      }, [site]);
+      want(road.seen > 0 && road.after > 0 && road.travelling, `he did not take the road with the pack on him (${JSON.stringify(road)})`);
+      await wait(4000);
+      const mid = await g(() => ({ travelling: window.__game.places.travelling(), hp: window.__game.player.hp, card: !!document.getElementById('journey') }));
+      want(mid.travelling && mid.hp === road.hp, `four seconds along the road: ${JSON.stringify(mid)} (he set out with ${road.hp})`);
+      want(await until(() => window.__game.places.place() === 'campus' && !window.__game.places.travelling(), null, 150000), 'he never arrived at Highstrand from the wolves’ clearing');
+      const there = await g((n) => ({ hp: window.__game.player.hp, foes: window.__game.ascent.foes.list.length, said: (window.__seen?.toasts ?? []).slice(n).join(' | ') }), said0);
+      console.log('the road, with the pack on him:', JSON.stringify({ ...road, arrived: there.hp }));
+      want(there.hp === road.hp && !/You wake up on your straw cot/.test(there.said), `he was set upon on the journey: ${road.hp} → ${there.hp} (“${there.said}”)`);
+      want(there.foes === 0, `${there.foes} foes still abroad with him at Highstrand`);
+      const t = await task('wolves');
+      want(t?.taken && !t.done, 'the road lost him the work');
+    }
+
     // 4) a Knight: the great boar, taken in the old wolf pit; and the militia raised
     const knows = (n) => Object.fromEntries(['flaxwife', 'clerkwife', 'thatcher', 'reeve', 'alewife', 'potter', 'wright', 'dairy', 'cottar', 'carter'].slice(0, n).map((id) => [id, { met: dstr(-10) }]));
     await load(seed({ rank: 'Knight', levels: [4, 4, 13, 4], path: pathOf('wizard', ['firebolt', 'frost', 'ward', 'fireball', 'chain'], { focus: 'staff' }), arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'wits' } }, met: { warin: true }, folk: knows(8) }));
@@ -1256,6 +1332,30 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const out = Math.hypot(camp.post.x - camp.x, camp.post.z - camp.z) || 1;
       await put(camp.post.x + ((camp.post.x - camp.x) / out) * 1.2, camp.post.z + ((camp.post.z - camp.z) / out) * 1.2, camp.post.x, camp.post.z);
       want(/call for a parley/.test(await promptOffered()), 'the toll post offers no parley (by arms)');
+      // first he only turns the toll down — “Not today.” — and is let go: their chief stood by him for
+      // the whole of the talk, the truce holds while he walks on, and standing where he is he is not set upon
+      await page.keyboard.press('KeyE');
+      want(await until(() => window.__game.folk.talking(), null, 40000), 'their chief never came out to talk (the toll turned down)');
+      const hp0 = await g(() => window.__game.player.hp);
+      await wait(7000); // (a slow reader: the world runs on behind the speech box)
+      const stood = await g(() => { const G = window.__game; const c = G.ascent.foes.alive('bandits').find((f) => f.kind === 'chief'); return c ? Math.hypot(c.x - G.player.pos.x, c.z - G.player.pos.z) : -1; });
+      want(stood > 0 && stood < 4.5, `seven seconds into his own parley their chief is ${stood.toFixed(1)} paces off`);
+      const no = await talk((shown) => shown.replies.indexOf('Not today.'));
+      want(await free(), 'the keys never came back after the toll was turned down');
+      want(heard(no, /Then walk on\. And bring your purse the next time\./), `“Not today.” was not answered (${no.map((l) => l.text).join(' / ')})`);
+      const let_ = await g(() => ({ truce: window.__game.ascent.foes.truced(), arc: window.__game.ascent.arc.state(), said: (window.__seen?.captions ?? []).join(' | ') }));
+      // (how long the truce then lasts is the world's business — the chief is back at his fire in a few seconds — so it is not asked here whether it still holds)
+      want(!let_.arc.parleying && /The truce holds while you go/.test(let_.said), `let go: ${JSON.stringify(let_)}`);
+      const waited = await g(() => {
+        const G = window.__game;
+        const t = window.__v5.runUntil(() => !G.ascent.foes.truced(), 30);
+        window.__v5.run(6);
+        return { t, hp: G.player.hp, marked: G.ascent.foes.alive('bandits').filter((f) => f.mark === 'player').length, walkingOn: G.ascent.arc.state().walkingOn, said: (window.__seen?.captions ?? []).join(' | ') };
+      });
+      console.log('“Not today.”:', JSON.stringify({ ...waited, said: undefined }));
+      want(waited.t > 0 && waited.hp === hp0 && waited.marked === 0 && !waited.walkingOn && !/Take him/.test(waited.said), `told to walk on, he was set upon where he stood: ${JSON.stringify({ ...waited, said: undefined })}`);
+      // and now the threat
+      want(/call for a parley/.test(await promptOffered()), 'the toll post offers no second parley');
       await page.keyboard.press('KeyE');
       want(await until(() => window.__game.folk.talking(), null, 40000), 'their chief never came out to talk (by arms)');
       const said = await talk((shown) => Math.max(0, shown.replies.findIndex((x) => x.startsWith('Leave this road'))));
@@ -1329,6 +1429,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     // the keys are withheld through it; he kneels; the crown is set on his head
     want(await until(() => /The men of Brackenley have come to the yard/.test((window.__seen?.captions ?? []).join('|')), null, 30000), 'the ceremony never began');
     want(!(await g(() => window.__game.player.isEnabled())), 'the keys are his during the ceremony');
+    want(await g(() => window.__game.ascent.busy()), 'the deed’s lock is not told to wait for the ceremony');
     want(await until(() => window.__game.player.mode === 'art' && window.__game.player.art?.anim === 'kneel', null, 30000), 'he never knelt');
     const guardSeen = await g(() => window.__game.scene.children.filter((o) => o.name === 'coronation-guard').length);
     await frames(3);
@@ -1343,6 +1444,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     const after = await g(() => ({ arc: window.__game.getState().arc, owed: window.__game.ascent.rules.coronationOwed(), crowned: window.__game.ascent.rules.isCrowned(), worn: window.__game.ascent.armor.worn(), mode: window.__game.player.mode, guard: window.__game.scene.children.filter((o) => o.name === 'coronation-guard').length }));
     want(after.crowned && !after.owed && after.arc.crowned === dstr(0) && after.worn.crowned, `after the ceremony: ${JSON.stringify(after)}`);
     want(after.mode === 'normal', `he is left ${after.mode}`);
+    want(!(await g(() => window.__game.ascent.busy())), 'the ceremony over, the deed’s lock is still told to wait');
     want(guardSeen >= 6 && after.guard === 0, `the guard: ${guardSeen} drawn up for the ceremony, ${after.guard} left in the yard after it`);
     samePay(before, await vitals(), 'the Coronation');
 

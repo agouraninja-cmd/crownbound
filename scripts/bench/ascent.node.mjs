@@ -9,6 +9,9 @@
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
+//   · the parley's truce: the chief stands where he came to for as long as the
+//     talk lasts; "Not today." lets him walk on unharmed (and outstaying it does
+//     not); a blow under the truce ends the talk, and its last word wins nothing;
 //   · the bounties are paid in coin, and no virtue gains a point of XP anywhere.
 // Exits 1 on any fault. Seconds, where the smoke suite's `paths` and `ascension`
 // take minutes: run it after touching an art's row, arts.js, foes.js or arc.js.
@@ -54,6 +57,12 @@ const struck = []; // [art id | 'swing', what was struck, damage]
 const refused = [];
 const said = []; // every toast, caption and line of talk, as it comes
 let pick = () => 0; // which reply a talk takes: (line, replies) → index
+// a talk held open at its next question (the world can then be stepped behind it), and a talk left
+const LEFT = Symbol('the talk was left');
+let holding = false;
+let gate = null; // { resolve, reject } of the question being held
+let deaf = false; // the talk cannot be called off (to try what its last word is then worth)
+let leftTalks = 0;
 let arc;
 const foes = createFoes({
   scene,
@@ -73,17 +82,34 @@ arc = createArc({
     toast: (text) => said.push(text),
     caption: (text) => said.push(text),
     sound,
-    talk: async (npc, script) =>
-      script({
-        say: async (who, text, o = {}) => {
-          said.push(`${who}: ${text}${o.aside ? ` (${o.aside})` : ''}${o.replies ? ` [${o.replies.join(' | ')}]` : ''}`);
-          want(text.length <= 118, `a line of ${text.length} letters at a parley: ${text}`);
-          return o.replies ? pick(text, o.replies) : undefined;
-        },
-        pause: async () => {},
-      }),
+    talk: async (npc, script) => {
+      try {
+        return await script({
+          say: async (who, text, o = {}) => {
+            said.push(`${who}: ${text}${o.aside ? ` (${o.aside})` : ''}${o.replies ? ` [${o.replies.join(' | ')}]` : ''}`);
+            want(text.length <= 118, `a line of ${text.length} letters at a parley: ${text}`);
+            if (!o.replies) return undefined;
+            for (const r of o.replies) want(r.length <= 60, `a reply of ${r.length} letters at a parley: ${r}`);
+            if (holding) await new Promise((resolve, reject) => (gate = { resolve, reject }));
+            return pick(text, o.replies);
+          },
+          pause: async () => {},
+        });
+      } catch (e) {
+        if (e !== LEFT) throw e;
+        return null; // (as ascent.js's staged() answers for a talk left part-way)
+      }
+    },
     act: (anim, seconds) => player.startArt({ anim, time: seconds, turn: false }),
     paid: () => {},
+    free: () => player.isEnabled() && player.hp > 0,
+    leaveTalk() {
+      leftTalks += 1;
+      if (deaf) return;
+      const g = gate;
+      gate = null;
+      g?.reject(LEFT);
+    },
   },
 });
 const fixed = [...trainer.targets];
@@ -299,10 +325,98 @@ await new Promise((resolve) => setTimeout(resolve, 20));
 step(0.5);
 want(heard(/Wisdom/) && S.taskState('bandits') !== 'done' && !foes.truced(), 'an unwise man’s parley did not end in a fight');
 step(8);
+
+// The truce. He walks away and comes back (they are whole again), and calls a parley only to turn
+// the toll down: "Not today." The chief has stood by him for the whole of a slow talk; he is let
+// go, and standing where he is he is not set upon — the truce ends when the chief is back at his fire.
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+const steps = async (seconds, until = () => false) => {
+  for (let t = 0; t < seconds && !until(); t += 1 / 30) {
+    step(1 / 30);
+    await settle();
+  }
+};
+const away = async () => {
+  player.hp = player.maxHp;
+  put(0, 0, 1, 1);
+  step(0.5);
+  await settle();
+};
+const back = () => {
+  put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+  step(1.0);
+  return foes.alive('bandits').find((f) => f.kind === 'chief');
+};
+const off = (f) => Math.hypot(f.x - player.pos.x, f.z - player.pos.z);
+await away();
+want(foes.list.length === 0, `${foes.list.length} foes left abroad with him back in the village`);
+let chief = back();
+want(foes.alive('bandits').length === 6 && !!chief, 'the camp was not whole again when he came back');
+said.length = 0;
+holding = true;
+pick = (line, replies) => replies.indexOf('Not today.');
+arc.act(post);
+await steps(20, () => gate);
+want(!!gate && arc.state().parleying && foes.truced(), 'the chief never came out to the parley');
+const cameTo = off(chief);
+await steps(25); // a slow reader: the world runs on behind the speech box
+want(off(chief) < cameTo + 0.6, `the chief wandered ${off(chief).toFixed(1)} paces off in the middle of his own parley (he came to ${cameTo.toFixed(1)})`);
+holding = false;
+gate.resolve();
+gate = null;
+await steps(1);
+want(heard(/Then walk on/) && foes.truced() && arc.state().walkingOn && !arc.state().parleying, `“Not today.”: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
+await steps(25); // he does not even walk on: he stands at the post
+want(player.hp === player.maxHp, `told to walk on, he was struck where he stood (health ${player.hp} of ${player.maxHp})`);
+want(!foes.truced() && !arc.state().walkingOn, 'the truce never ended after he was let go');
+want(!heard(/Take him/) && foes.alive('bandits').every((f) => !f.mark), 'let go, he was set upon all the same');
+want(Math.hypot(chief.x - camp.x, chief.z - camp.z) < 6, `the chief did not go back to his fire (${Math.hypot(chief.x - camp.x, chief.z - camp.z).toFixed(1)} from it)`);
+console.log('the parley: the chief held for the talk, “Not today.” lets him walk on unharmed');
+
+// ...but a man who was let go and follows the chief into his camp has outstayed it
+await away();
+chief = back();
+said.length = 0;
+arc.act(post);
+await steps(20, () => arc.state().walkingOn);
+want(arc.state().walkingOn, 'the second parley was not turned down');
+put(camp.x + 5, camp.z, camp.x, camp.z);
+await steps(14, () => !foes.truced());
+want(heard(/You were told to walk on/) && !foes.truced(), 'a man who stayed among them under a truce was never set upon');
+console.log('  …and outstaying it ends it');
+
+// A blow under the truce (a snare laid before, a springald still loosing) ends the talk at once —
+await away();
+st.stats.wis = { level: CONFIG.arc.bandits.wits, xp: 0 };
+chief = back();
+said.length = 0;
+holding = true;
+pick = () => 0; // (a wise man, saying everything that would have sent them off)
+coins = st.coins;
+leftTalks = 0;
+arc.act(post);
+await steps(20, () => gate);
+foes.hit(foes.alive('bandits').find((f) => f.kind === 'bandit'), 1, player.pos.x, player.pos.z);
+await steps(0.5);
+want(leftTalks === 1 && !gate && !arc.state().parleying && !foes.truced() && heard(/Steel is drawn under a truce/), `a blow under the truce: the talk left ${leftTalks} times, ${JSON.stringify(arc.state())}`);
+// — and a talk that could not be called off wins nothing by its last word
+await away();
+chief = back();
+said.length = 0;
+deaf = true;
+arc.act(post);
+await steps(20, () => gate);
+foes.hit(foes.alive('bandits').find((f) => f.kind === 'bandit'), 1, player.pos.x, player.pos.z);
+holding = false;
+gate.resolve();
+gate = null;
+await steps(1);
+deaf = false;
+want(heard(/We are leaving/) && S.taskState('bandits') === 'taken' && st.coins === coins, `the word of a broken parley was honoured: ${S.taskState('bandits')}, ${st.coins - coins} coins`);
+console.log('  …and a blow under the truce ends the talk, with nothing won by it');
+
 // he walks away; they are whole when he comes back, and now he has the words
-player.hp = player.maxHp;
-put(0, 0, 1, 1);
-step(0.5);
+await away();
 want(foes.list.length === 0, `${foes.list.length} foes left abroad with him back in the village`);
 st.stats.wis = { level: CONFIG.arc.bandits.wits, xp: 0 };
 put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
