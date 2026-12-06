@@ -344,13 +344,14 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   };
   const PAYER = { wolves: 'The reeve pays the wolf bounty', boar: 'The village pays its thanks', bandits: 'The carters of Hollin Cross pay their thanks' };
 
-  function finish(id, how) {
+  // (`said`: the caption, where the end came in a way of its own)
+  function finish(id, how, said = WON[id][how]) {
     const S = sites[id];
     const told = id === 'bandits' && how === 'arms' && mustered ? `${TOLD[id][how]}, with the militia` : TOLD[id][how];
     const res = finishTask(id, how, told);
     S.spawned = false; // (those left lying are the foes' own to clear away)
     if (!res) return;
-    hooks.caption(WON[id][how]);
+    hooks.caption(said);
     hooks.sound('fanfare', 0.8);
     later(1.6, () => {
       hooks.toast(`${PAYER[id]}: +${res.pay} coins. Sir ${CONFIG.knight.name} will want to hear of it.`, 'gold');
@@ -359,11 +360,22 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     if (id === 'bandits' && mustered) cheering = 6;
   }
 
-  // one of them has died: was it the last of its band?
+  // one of them has died: was it the last of its band — or the one the rest stood by?
   function died(f) {
     if (f.side === 'ally') return;
     if (!TASKS.includes(f.band) || taskState(f.band) !== 'taken') return;
-    if (foes.alive(f.band).length > 0) return;
+    const left = foes.alive(f.band);
+    // "Break the chief and the rest will lose heart" (Sir Warin's counsel — hint() — and it is kept):
+    // with their chief down, the bandits still on their feet run for it, and the camp is broken.
+    if (f.kind === 'chief' && left.length) {
+      for (const g of left) {
+        foes.flee(g, player.pos.x, player.pos.z, 6);
+        fleeing.push({ f: g, left: 4.6 });
+      }
+      finish(f.band, 'arms', `${CHIEF} is down, and the heart goes out of the rest: they run. The east road is free.`);
+      return;
+    }
+    if (left.length > 0) return;
     finish(f.band, f.band === 'boar' && pitted ? 'wits' : 'arms');
   }
 

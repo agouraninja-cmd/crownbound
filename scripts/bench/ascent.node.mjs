@@ -737,6 +737,48 @@ console.log(`the deed list: ${deeds.join(' · ')}`);
   console.log(`Sir Warin's work: ${heard.size} different lines over ${states} states of the save, the longest ${longest.length} letters`);
 }
 
+// ---------- "Break the chief and the rest will lose heart": Sir Warin's counsel is kept ----------
+// (the work put back in hand on a copy of the save; an ordinary bandit killed changes nothing, the
+// chief killed sends the rest running and ends it by arms, for the same pay)
+{
+  const kept = JSON.stringify(st);
+  arc.reset();
+  st.rank = 'Lord';
+  st.arc = { ...st.arc, bandits: { taken: '2026-06-01' } };
+  S.commit('arc');
+  const camp = arc.sites.bandits;
+  put(camp.x - 9, camp.z, camp.x, camp.z);
+  player.hp = player.maxHp;
+  said.length = 0;
+  for (let i = 0; i < 20 && foes.alive('bandits').length === 0; i++) step(1 / 30);
+  const band = () => foes.alive('bandits');
+  const mark = (f) => foes.targets().find((t) => t.foe === f);
+  const whole = band().length;
+  want(whole === CONFIG.arc.bandits.band + 1 && band().some((f) => f.kind === 'chief'), `the camp, mustered again: ${band().map((f) => f.kind).join(', ')}`);
+  const man = band().find((f) => f.kind === 'bandit');
+  mark(man)?.hit(man.hp + 50, player.pos.x, player.pos.z, {});
+  step(0.4);
+  want(band().length === whole - 1 && S.taskState('bandits') === 'taken' && band().every((f) => !(f.fear > 0)), `one bandit down: ${band().length} left, the work ${S.taskState('bandits')}, ${band().filter((f) => f.fear > 0).length} running`);
+  const chief = band().find((f) => f.kind === 'chief');
+  const before = st.coins;
+  player.hp = player.maxHp;
+  mark(chief)?.hit(chief.hp + 50, player.pos.x, player.pos.z, {});
+  step(0.2);
+  const running = band();
+  want(S.taskState('bandits') === 'done' && st.arc.bandits.how === 'arms', `the chief down: the work is ${S.taskState('bandits')} (${JSON.stringify(st.arc.bandits)})`);
+  want(running.length === whole - 2 && running.every((f) => f.fear > 0), `the chief down: ${running.length} left on their feet, ${running.filter((f) => f.fear > 0).length} of them running`);
+  want(st.coins - before === CONFIG.arc.bandits.pay, `the camp broken paid ${st.coins - before} (${CONFIG.arc.bandits.pay} wanted)`);
+  want(said.some((line) => /is down, and the heart goes out of the rest/.test(line)), `nothing was said of the rout: ${said.join(' / ')}`);
+  const hp = player.hp;
+  for (let i = 0; i < 240; i++) step(1 / 30);
+  want(foes.alive('bandits').length === 0 && foes.list.every((f) => f.band !== 'bandits' || f.hp <= 0), `eight seconds on, ${foes.alive('bandits').length} of the band are still about the camp`);
+  want(player.hp === hp, `a routed band still drew blood (${hp} → ${player.hp})`);
+  console.log(`the chief broken first: the ${running.length} left on their feet ran, the camp broken by arms, +${st.coins - before} coins`);
+  arc.reset();
+  for (const k of Object.keys(st)) delete st[k];
+  Object.assign(st, JSON.parse(kept));
+}
+
 if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
   process.exit(1);
