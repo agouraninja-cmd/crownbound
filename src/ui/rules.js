@@ -6,6 +6,8 @@
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, GEN_ED, genEdCodes } from '../school/catalogue.js';
+import { STAT_NAMES } from '../state/state.js';
+import { PATHS, PATH_ORDER, artsOf } from '../state/paths.js';
 
 // the open majors, as a sentence: "Three majors are open: Computer Science and Software Engineering, in the
 // Hall of Computer Science, and English & Writing, in the Scriptorium." (read from the catalogue)
@@ -61,6 +63,53 @@ function dummyRows() {
   return rows.join('');
 }
 
+// The Four Paths and the Ascension (v5): what a Squire chooses, how it grows, what Sir Warin has for him
+function pathsSection() {
+  const P = CONFIG.paths;
+  const A = CONFIG.arc;
+  const virtue = (id) => STAT_NAMES[PATHS[id].virtue];
+  const pathRows = PATH_ORDER.map(
+    (id) =>
+      `<div class="kv"><span>The ${PATHS[id].name} <i>(${virtue(id)})</i></span><span class="v">${PATHS[id].line} Outfit turns aside ${P.armor[id]
+        .map((k) => `${Math.round(k * 100)}%`)
+        .join(' / ')} of a blow.</span></div>`
+  ).join('');
+  const levels = [...new Set(artsOf('sword').map((a) => a.level))].join(', ');
+  const work = [
+    ['wolves', 'The wolves in the Brackenwood', 'three old watch fires, lit'],
+    ['boar', 'The great boar by the east road', 'an old wolf pit, covered'],
+    ['bandits', 'The bandits’ camp short of Hollin Cross', 'a parley at their toll post'],
+  ]
+    .map(([id, name, wits]) => `<div class="kv"><span>${name}</span><span class="v">work for a ${A[id].rank} · ${A[id].pay} coins · the wise way (Wisdom ${A[id].wits}): ${wits}</span></div>`)
+    .join('');
+  return `<div class="sheet-section" data-rules-paths>
+      <h2>The Four Paths</h2>
+      <p class="muted">At the rank of ${P.minRank}, Sir ${CONFIG.knight.name} — the knight in the training yard east of the
+      green — has you choose a path: once, and for good. Each grows out of ONE virtue. He teaches its six arts as
+      that virtue reaches levels ${levels}, and every level of it past the first makes every art strike
+      ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so choose the path of the
+      thing you will truly keep doing.</p>
+      ${pathRows}
+      <p class="muted" style="margin-top:8px">The three figures are a Squire’s outfit, a Knight’s and a Lord’s: it grows heavier with
+      your rank, and the swordsman’s is always the heaviest — he has no magic to hide behind. A swordsman’s blows
+      are the weapon in his hand plus his training (+${P.edge.Squire} as a Squire, +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so
+      better steel always tells; spells and devices grow with your rank instead. A wizard casts through a
+      wand (quick), a spell book (thrifty) or a staff (strongest) — and from the rank of ${P.handsFrom} with bare hands,
+      at ${Math.round(P.handsPower * 100)}% power, though the greater spells still want the spellcaster. A sorcerer casts with his
+      hands from the first day. An artificer builds each device at the workbench in the yard. Arts cost stamina,
+      like any blow; none is ever for sale. The pells and the straw butt in the yard are there to be hit.</p>
+      <h2 style="margin-top:14px">The Ascension</h2>
+      <p class="muted">Sir ${CONFIG.knight.name} also has work for those who rise — out along the east road, where the mark leads.
+      Each can be ended by arms, or by wits if your Wisdom is high enough, for the same pay. It pays coins and a
+      line in your deeds — never XP: virtue is earned only by real deeds.</p>
+      ${work}
+      <div class="kv"><span>The ${CONFIG.realm.village} militia</span><span class="v">raised by a ${A.militia.rank} whom ${A.militia.friends} neighbors know by name · up to ${A.militia.max} stand with you at the bandits’ camp</span></div>
+      <div class="kv"><span>The Coronation</span><span class="v">earned the moment you reach King · held in the yard when you are ready · the crown is yours to wear</span></div>
+      <p class="muted" style="margin-top:8px">Walk away from a fight and it is whole again when you come back; fall, and you wake at home
+      having lost nothing but your pride. Your character, your outfit and every art are on the Character tab (Esc).</p>
+    </div>`;
+}
+
 // The keys, one row each
 export function keysHtml() {
   const ST = CONFIG.stamina;
@@ -70,7 +119,9 @@ export function keysHtml() {
     ['Space', 'jump — costs no stamina'],
     ['C (held)', 'crouch'],
     ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
-    ['left click or F', `swing your stick (${ST.attackCost} stamina)`],
+    ['left click or F', `swing your stick (${ST.attackCost} stamina) — or, for a wizard with wand, book or staff in hand, cast a Spark`],
+    ['1 to 6', 'the arts of your path, once Sir Warin has taught them — each costs stamina, then rests a while'],
+    ['X', 'a wizard’s spellcaster: wand, spell book, staff, then your weapon again'],
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
@@ -285,6 +336,7 @@ export function rulesHtml() {
       ${hourWords(CONFIG.miller.abed)} until ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. If you
       fall, you wake up on your cot at home, fully healed, having lost nothing but your pride.</p>
     </div>
+    ${pathsSection()}
     <div class="sheet-section">
       <h2>Sleep &amp; the Dawn</h2>
       <p class="muted">E at your cot heals you fully and marks the night; opening the game again

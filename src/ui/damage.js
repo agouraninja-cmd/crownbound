@@ -27,8 +27,9 @@ export function showDamage(x, y, z, amount) {
   if (!layer) return;
   const el = document.createElement('div');
   el.className = 'dmg';
-  el.dataset.tier = String(Math.min(amount, 3)); // heavier weapons, bigger numbers
-  el.textContent = String(amount);
+  // (an art's blow may be a fraction: shown to a tenth while it is small, whole once it is not)
+  el.dataset.tier = String(Math.min(Math.max(1, Math.round(amount)), 3)); // heavier blows, bigger numbers
+  el.textContent = String(amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10);
   el.style.visibility = 'hidden'; // until the next frame places it
   layer.appendChild(el);
   // a little scatter so a flurry doesn't stack every number on one spot

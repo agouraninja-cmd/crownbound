@@ -443,6 +443,7 @@ function siteNotes() {
     granary: 'The granary — the miller’s store, and the rats that plague it.',
     shed: `The miller’s shed — he sleeps there from ${hourWords(CONFIG.miller.abed)} to ${hourWords(CONFIG.miller.up)}, with the door shut.`,
     dummy: 'The training dummy — honest sweat for a little Athleticism.',
+    yard: `The training yard — Sir ${CONFIG.knight.name} keeps it. A ${CONFIG.paths.minRank} chooses a path here, and learns its arts.`,
     cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
     bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
@@ -596,6 +597,16 @@ function drawPlan(view, info) {
       return `<path d="M${f1(px - s)},${f1(py - s)}l${f1(2 * s)},${f1(2 * s)}M${f1(px + s)},${f1(py - s)}l${f1(-2 * s)},${f1(2 * s)}" stroke="${INK}" stroke-width="1.6"/>`;
     })()),
   ];
+  // Sir Warin's training yard: its rails (open on the west side), the pells as three dots, his pavilion a small roof
+  marks.push(
+    site('yard', (() => {
+      const D = L.drill;
+      const c = [P(D.x - D.halfX, D.z - D.halfZ), P(D.x + D.halfX, D.z - D.halfZ), P(D.x + D.halfX, D.z + D.halfZ), P(D.x - D.halfX, D.z + D.halfZ)];
+      const line = c.map(([x, y]) => `${f1(x)},${f1(y)}`).join('L');
+      const pells = [-3, 0, 3].map((dz) => dot(D.x + D.halfX - 2.2, D.z + dz, Math.max(0.22 * k, 1.1), '#7a5a34')).join('');
+      return `<path d="M${line}Z" fill="#c9b07a" fill-opacity="0.55" stroke="none"/><path d="M${line}" fill="none" stroke="${INK}" stroke-width="${close ? 1.3 : 0.9}"/>${pells}`;
+    })())
+  );
   // the neighbours' houses, each turned as it stands
   for (const h of L.houses) marks.push(site(`house-${h.id}`, `<path d="${rect(h.x, h.z, h.length / 2, h.width / 2, h.rotY)}" class="m-roof"/>`));
   if (info.market) marks.push(site('cart', `<path d="${rect(L.cart.x, L.cart.z, 1.1, 0.7, L.cart.rotY)}" fill="#a0703c" stroke="${INK}" stroke-width="0.8"/>`));

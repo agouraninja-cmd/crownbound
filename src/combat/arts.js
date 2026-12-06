@@ -71,9 +71,11 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // ---------- how hard it lands ----------
-  // a piece's damage: its own number × the weapon in hand (a swordsman's arts) or
-  // his rank (spells and devices) × the power of the cast
-  const damageOf = (piece, power) => (piece.dmg ?? 0) * (piece.weapon ? player.attackDamage : CONFIG.paths.rankPower[rank()] ?? 1) * power;
+  // a piece's damage: its own number × the weapon in hand (a blow of steel) or his
+  // rank (spells and devices) × the power of the cast. A swordsman's training adds
+  // to whatever weapon he holds (CONFIG.paths.edge): his steel matters, and so does he.
+  const edge = () => (pathId() === 'sword' ? CONFIG.paths.edge[rank()] ?? 0 : 0);
+  const damageOf = (piece, power) => (piece.dmg ?? 0) * (piece.weapon ? player.attackDamage + edge() : CONFIG.paths.rankPower[rank()] ?? 1) * power;
   const fxOf = (piece) => ({ knock: piece.knock, stun: piece.stun, slow: piece.slow, burn: piece.burn, fear: piece.fear, root: piece.root });
 
   function land(target, damage, fromX, fromZ, effects, art) {

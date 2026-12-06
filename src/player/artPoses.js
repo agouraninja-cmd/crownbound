@@ -19,6 +19,11 @@
 // spin: [from, to, turns] — he turns that many times on the spot between those two moments.
 
 const BOTH_DOWN = { swing0: 0.1, spread0: -0.12, elbow0: -0.3 };
+// the bench's work: the tapping hand raised, and brought down
+const CRAFT_UP = { drop: 0.05, chestPitch: 0.26, headPitch: 0.3, swing0: -0.75, spread0: 0.12, elbow0: -0.75, swing1: -1.05, spread1: -0.05, elbow1: -1.55, grip: -0.25, twist: 0 };
+const CRAFT_DOWN = { drop: 0.06, chestPitch: 0.32, headPitch: 0.32, swing0: -0.75, spread0: 0.12, elbow0: -0.75, swing1: -0.78, spread1: -0.05, elbow1: -0.7, grip: 0.4, twist: 0 };
+// knelt, and still
+const KNELT = { drop: 0.44, pitch: 0.12, chestPitch: 0.22, headPitch: 0.42, swing0: -0.62, spread0: 0.14, elbow0: -0.95, swing1: -0.62, spread1: -0.14, elbow1: -0.95, grip: 0, twist: 0 };
 
 export const ART_POSES = {
   // ───── the swordsman ─────
@@ -192,6 +197,35 @@ export const ART_POSES = {
       [0.5, { drop: 0.36, pitch: 0.3, chestPitch: 0.6, headPitch: -0.3, swing0: -0.85, spread0: 0.25, elbow0: -0.45, swing1: -1.0, spread1: -0.05, elbow1: -0.2, grip: 0, twist: 0 }],
       [0.76, { drop: 0.34, pitch: 0.3, chestPitch: 0.55, headPitch: -0.3, swing0: -0.95, spread0: 0.15, elbow0: -0.25, swing1: -0.95, spread1: -0.15, elbow1: -0.25, grip: 0, twist: 0 }],
       [1, { drop: 0.06, pitch: 0.04, chestPitch: 0.1, headPitch: 0, swing0: -0.3, spread0: 0, elbow0: -0.4, swing1: -0.3, spread1: 0, elbow1: -0.4, grip: 0, twist: 0 }],
+    ],
+  },
+
+  // ───── not arts, but done with the same body ─────
+  // at the workbench: stood to it, the work held down with one hand and tapped true with the other, four times
+  craft: {
+    keys: [
+      [0, { drop: 0.02, chestPitch: 0.1, headPitch: 0.1, swing0: -0.5, spread0: 0.05, elbow0: -0.9, swing1: -0.5, spread1: -0.05, elbow1: -0.9, grip: 0, twist: 0 }],
+      [0.1, { drop: 0.05, chestPitch: 0.3, headPitch: 0.3, swing0: -0.75, spread0: 0.12, elbow0: -0.75, swing1: -1.0, spread1: -0.05, elbow1: -1.5, grip: -0.2, twist: 0 }],
+      [0.17, CRAFT_DOWN],
+      [0.3, CRAFT_UP],
+      [0.36, CRAFT_DOWN],
+      [0.49, CRAFT_UP],
+      [0.55, CRAFT_DOWN],
+      [0.68, CRAFT_UP],
+      [0.74, CRAFT_DOWN],
+      [0.9, { drop: 0.05, chestPitch: 0.26, headPitch: 0.3, swing0: -0.75, spread0: 0.12, elbow0: -0.75, swing1: -0.7, spread1: -0.1, elbow1: -0.8, grip: 0, twist: 0 }],
+      [1, { drop: 0.02, chestPitch: 0.08, headPitch: 0.05, swing0: -0.3, spread0: 0, elbow0: -0.5, swing1: -0.3, spread1: 0, elbow1: -0.5, grip: 0, twist: 0 }],
+    ],
+  },
+  // before the man who crowns him: down on his haunches, head bowed, hands on his knees — and up again a king
+  kneel: {
+    keys: [
+      [0, { drop: 0.04, pitch: 0.02, chestPitch: 0.05, headPitch: 0.05, swing0: 0.05, spread0: -0.1, elbow0: -0.3, swing1: 0.05, spread1: 0.1, elbow1: -0.3, grip: 0, twist: 0 }],
+      [0.1, KNELT],
+      [0.72, KNELT],
+      [0.8, { drop: 0.4, pitch: 0.1, chestPitch: 0.1, headPitch: -0.25, swing0: -0.5, spread0: 0.12, elbow0: -1.0, swing1: -0.5, spread1: -0.12, elbow1: -1.0, grip: 0, twist: 0 }],
+      [0.93, { drop: 0.04, pitch: 0, chestPitch: -0.06, headPitch: -0.2, swing0: 0.1, spread0: -0.18, elbow0: -0.2, swing1: 0.1, spread1: 0.18, elbow1: -0.2, grip: 0, twist: 0 }],
+      [1, { drop: 0, pitch: 0, chestPitch: -0.04, headPitch: -0.1, swing0: 0.1, spread0: -0.14, elbow0: -0.25, swing1: 0.1, spread1: 0.14, elbow1: -0.25, grip: 0, twist: 0 }],
     ],
   },
 };

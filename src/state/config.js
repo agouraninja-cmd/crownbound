@@ -361,6 +361,9 @@ export const CONFIG = {
     powerPerLevel: 0.05, // each level of the path's virtue past the first adds this to every art's power
     // spells and devices have no weapon to grow with (a sword is bought): they grow with his rank instead
     rankPower: { Peasant: 1, Squire: 1, Knight: 1.6, Lord: 2.2, King: 2.6 },
+    // a swordsman's blows are the weapon in his hand PLUS this, by his rank: a trained arm makes
+    // a stick dangerous, and good steel in it better still
+    edge: { Peasant: 0, Squire: 1, Knight: 2, Lord: 3, King: 4 },
     // the share of every blow his outfit turns aside as a Squire, a Knight and a Lord (a King wears a Lord's).
     // The swordsman's is the best: he has no magic to hide behind.
     armor: {
@@ -391,13 +394,15 @@ export const CONFIG = {
   //   hp · speed (running) · prowl (at ease) · damage a blow · windup (the warning before it, s) ·
   //   cooldown (between blows) · notice (how far off it sees him)
   foes: {
-    wolf: { hp: 10, speed: 6.2, prowl: 1.3, damage: 3, windup: 0.45, cooldown: 1.5, notice: 13 },
-    alpha: { hp: 26, speed: 6.6, prowl: 1.4, damage: 5, windup: 0.5, cooldown: 1.6, notice: 15 },
+    // (He has player.maxHp — 20 — and a rat's bite is 1: a wolf's is a rat's and a half, and five wolves
+    //  about a man who stands still will have him down in a few breaths. The blows are for stepping out of.)
+    wolf: { hp: 8, speed: 6.2, prowl: 1.3, damage: 1.5, windup: 0.5, cooldown: 1.7, notice: 13 },
+    alpha: { hp: 22, speed: 6.6, prowl: 1.4, damage: 3, windup: 0.55, cooldown: 1.8, notice: 15 },
     // the boar charges in a straight line: charge (its pace then), run (how far), and a long warning
-    boar: { hp: 95, speed: 3.4, prowl: 0.9, damage: 7, windup: 0.95, cooldown: 2.2, notice: 14, charge: 10, run: 15 },
-    bandit: { hp: 38, speed: 4.4, prowl: 1.1, damage: 4, windup: 0.5, cooldown: 1.6, notice: 14 },
-    chief: { hp: 120, speed: 4.2, prowl: 1.0, damage: 6, windup: 0.6, cooldown: 1.8, notice: 14 },
-    militia: { hp: 34, speed: 4.6, prowl: 1.2, damage: 4, windup: 0.45, cooldown: 1.5, notice: 16 },
+    boar: { hp: 95, speed: 3.4, prowl: 0.9, damage: 5, windup: 0.95, cooldown: 2.2, notice: 14, charge: 10, run: 15 },
+    bandit: { hp: 60, speed: 4.4, prowl: 1.1, damage: 3, windup: 0.55, cooldown: 1.8, notice: 14 },
+    chief: { hp: 180, speed: 4.2, prowl: 1.0, damage: 5, windup: 0.65, cooldown: 1.9, notice: 14 },
+    militia: { hp: 40, speed: 4.6, prowl: 1.2, damage: 5, windup: 0.45, cooldown: 1.5, notice: 16 },
   },
 
   // The miller's night (src/scene/millerday.js): by the player's own clock he

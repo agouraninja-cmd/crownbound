@@ -44,7 +44,7 @@ const CRY = { wolf: 'yelp', alpha: 'yelp', boar: 'squeal', bandit: 'oof', chief:
 const SNARL = { wolf: 'growl', alpha: 'growl', boar: 'grunt', bandit: null, chief: null, militia: null };
 
 export function createFoes({ scene, player, colliders, groundAt, hooks }) {
-  // hooks: hurt(amount, x, z) the player struck · sound(name, vol) · struck(foe, amount) a number to show
+  // hooks: hurt(amount, x, z, foe) the player struck · sound(name, vol) · struck(foe, amount) a number to show
   //        died(foe) · noticed(foe) the first of a band to see him · fx: the arts' effects kit (dust, sparks)
   const list = [];
   let peace = false; // a truce (the parley at the bandits' camp): nobody looks for a fight while it holds
@@ -219,7 +219,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     const d = Math.hypot(dx, dz);
     if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
     if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
-    if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z);
+    if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z, f);
     else hit(m, f.C.damage, f.x, f.z, { knock: 2.5 });
     if (f.kind === 'bandit' || f.kind === 'chief' || f.kind === 'militia') hooks.sound('clash', 0.6);
   }
@@ -361,7 +361,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           const p = markPos(m);
           if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
           ch.hit.add(m);
-          if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz);
+          if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz, f);
           else hit(m, C.damage, f.x, f.z, { knock: 6 });
         }
         const ahead = solidAt(f.near, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);

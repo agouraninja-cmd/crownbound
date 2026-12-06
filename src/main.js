@@ -48,6 +48,7 @@ import { createDummy } from './combat/dummy.js';
 import { createRats } from './combat/rats.js';
 import { CONFIG, rankProgress } from './state/config.js';
 import { initConsole } from './proving/console.js';
+import { initAscent } from './ascent/ascent.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen } from './school/session.js';
@@ -160,27 +161,12 @@ initAudio();
 const dummy = createDummy(world.dummy);
 const rats = createRats(scene);
 
-function angleDiff(a, b) {
-  let d = Math.abs(a - b) % (Math.PI * 2);
-  return d > Math.PI ? Math.PI * 2 - d : d;
-}
-
 player.onAttackSwing = () => {
   sfx.swing();
-  if (away) return; // the rats and the dummy are Brackenley's: a swing elsewhere hits nothing of theirs
-  const P = CONFIG.player;
-  const halfArc = (P.attackArcDeg * Math.PI) / 360;
-  rats.tryHit(player.pos.x, player.pos.z, player.facing, player.attackReach, halfArc, player.attackDamage);
-
-  const ddx = dummy.x - player.pos.x;
-  const ddz = dummy.z - player.pos.z;
-  if (Math.hypot(ddx, ddz) < player.attackReach + dummy.radius) {
-    if (angleDiff(Math.atan2(ddx, ddz), player.facing) < halfArc) {
-      dummy.hit(player.pos.x, player.pos.z);
-      // the blow's weight, thrown up over the dummy's head
-      showDamage(dummy.x, terrainHeight(dummy.x, dummy.z) + 2.2, dummy.z, player.attackDamage);
-    }
-  }
+  if (away) return; // the rats, the dummy and the yard are Brackenley's: a swing elsewhere hits nothing of theirs
+  // the blow lands on whatever stands in its arc — a rat, the dummy, a pell, a wolf — and its
+  // weight is thrown up over each (src/ascent/ascent.js: every target is struck the same way)
+  ascent.swing();
 };
 
 // feet on the ground: a soft thud per step, a heavier one coming down from a leap
@@ -208,9 +194,11 @@ player.onDeath = () => {
   player.setEnabled(false);
   fadeEl.classList.add('show');
   setTimeout(() => {
+    const line = ascent.deathLine(); // (felled by a wolf, a boar, a bandit: said of them, not of the rats)
+    ascent.fell();
     player.respawn(world.wakeSpot.x, world.wakeSpot.z);
     fadeEl.classList.remove('show');
-    toast('You wake up on your straw cot, aching. The rats are still there.', 'grim');
+    toast(line ?? 'You wake up on your straw cot, aching. The rats are still there.', 'grim');
     if (!isPanelOpen() && !keysWithheld()) player.setEnabled(true);
   }, 1100);
 };
@@ -772,8 +760,9 @@ function promptScreenPos(a) {
 // the E prompt is on the very same thing, under a panel, and whenever the
 // keys are not his.
 function waymarkPlace() {
-  const w = WAYMARKS[waymark];
-  if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === waymark) return null;
+  // (with none of the game's own in hand: the Ascension's — Sir Warin, the workbench, the work taken)
+  const w = WAYMARKS[waymark] ?? ascent.waymark();
+  if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === (w.id ?? waymark)) return null;
   const at = w.at();
   const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
@@ -854,6 +843,33 @@ if (world.cart) {
 // spent, never under a panel or across another talk. ?intro=0 leaves it out
 // with the rest of a newcomer's welcome (the smoke suite's old first load).
 const introductions = introParam !== '0';
+
+// ---------- the Ascension Arc (v5) ----------
+// The Four Paths, Sir Warin and his yard, the foes out along the east road and
+// the Coronation all live in src/ascent/ (ascent.js is their glue). main.js gives
+// it this handle and calls back from the loop, the swing, E, a death and a journey.
+const ascent = initAscent({
+  scene,
+  camera,
+  player,
+  world,
+  rats,
+  dummy,
+  orbitCam,
+  terrainHeight,
+  toast,
+  caption,
+  callOut,
+  sfx,
+  showDamage,
+  runTalk,
+  talkTo,
+  isPanelOpen,
+  place: () => place,
+  hour: () => skyClock().getHours(),
+  introductions,
+});
+
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
 let millerTalking = false;
 function stepMeeting() {
@@ -1724,6 +1740,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   seatedRoom = null;
   seatedAt = null;
   tray.length = 0;
+  ascent.onPlace(id); // (nothing of the Ascension is stepped away from the village's world)
   (p ? p.scene : scene).add(player.mesh.group);
   if (p) {
     player.groundAt = p.groundAt;
@@ -2398,6 +2415,8 @@ window.addEventListener('keydown', (e) => {
     mountHorse();
   } else if (a.id === 'dismount') {
     player.dismount();
+  } else if (ascent.owns(a)) {
+    ascent.interact(a); // Sir Warin, his workbench, a watch fire, the pit, the toll post
   } else {
     orbitCam.unlock();
     openPanel(a.id);
@@ -2449,6 +2468,7 @@ if (PROVING) {
       away?.setHorse?.(ownsHorse());
       horseChangedHere();
     },
+    ascent, // the Four Paths and the Ascension (src/proving/ascentCommands.js)
   });
 }
 
@@ -2459,6 +2479,7 @@ if (new URLSearchParams(location.search).has('smoke')) {
 
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
+  window.__game.ascent = ascent;
   window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = { region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
@@ -2492,6 +2513,7 @@ function step(dt) {
     stepRegion(dt);
     rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
     dummy.update(dt);
+    ascent.update(dt); // the arts in the air, Sir Warin's yard, the foes and their work
     aimFieldSpot();
     stepHail(dt);
     stepMeeting();
@@ -2703,6 +2725,7 @@ function tick() {
   showWaymark(mark?.text ?? null);
   if (mark) placeWaymark(mark.pos, mark.edge);
   updateDamage(Math.min(frameDt, MAX_CATCHUP), camera);
+  if (!away) ascent.frame(camera); // the bars over the foes
 
   renderer.render(away ? away.scene : scene, camera);
   requestAnimationFrame(tick);

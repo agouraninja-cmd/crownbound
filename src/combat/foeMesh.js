@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mesh, bake, hull, tone, makeRng, flash as flashRed } from '../scene/meshUtils.js';
 import { skinFigure } from '../folk/skin.js';
+import { buildMan, MAN } from '../folk/man.js';
 
 // The bodies of the foes on the road through the wood — a wolf and the pack's
 // leader, a great boar, the bandits and their chief — and of the village
@@ -9,6 +10,9 @@ import { skinFigure } from '../folk/skin.js';
 // builds the figure and moves its joints.
 //
 //   buildFoe(kind, { seed, look }) → { kind, group, radius, height, reach, update(dt, s), flash() }
+//     seed     all its chance: its tones, the side it favours, when it flicks an ear or shifts its weight
+//     look     for the men, which of them (a bandit's weapon: 0 cudgel · 1 falchion · 2 wood-axe; a militiaman's
+//              hat and colours: 0 · 1 · 2); nothing to a beast
 //     group    origin on the ground between its feet; with rotation.y = a it faces (sin a, cos a)
 //     radius   its collision circle
 //     height   the top of it above the ground, standing alert (a health bar hangs just over this)
@@ -22,10 +26,13 @@ import { skinFigure } from '../folk/skin.js';
 //                alert   true once it has noticed someone; false at its ease
 //     flash    the hit flash, as the rats and the dummy have it (meshUtils.flash)
 //
-// The beasts are drawn here from nothing and each is ONE skinned mesh
-// (skin.js), as the horse is. Nothing is kept between two foes but what never
-// changes (a material): any number of a kind may stand in the world at once,
-// and all a foe's chance comes of its seed.
+// The beasts are drawn here from nothing; the men are the village's own man
+// (folk/man.js) in other clothes, with this file's own way of moving him.
+// Each foe is ONE skinned mesh (skin.js), as the horse and the householders
+// are — a man's hat, shield and weapon folded in with him. Nothing is kept
+// between two foes but what never changes (a material, a table of poses): any
+// number of a kind may stand in the world at once, and all a foe's chance
+// comes of its seed.
 
 export const FOE_KINDS = ['wolf', 'alpha', 'boar', 'bandit', 'chief', 'militia'];
 
@@ -989,8 +996,8 @@ function boarMood(st, c) {
   // its blow, a toss of the tusks: the head dropped and turned aside (to 0.3), then thrown up and across with a
   // heave of the shoulders — the tusks pass their mark at 0.5, rising — on to the top of the toss (0.64), and down
   const dip = a < 0 ? 0 : bell(a, 0, 0.24, 0.32, 0.5);
-  const toss = a < 0 ? 0 : smooth(a, 0.3, 0.64) * (1 - smooth(a, 0.72, 1));
-  const surge = a < 0 ? 0 : a < 0.5 ? Math.pow(smooth(a, 0.18, 0.5), 1.3) : 1 - smooth(a, 0.6, 0.98);
+  const toss = a < 0 ? 0 : smooth(a, 0.36, 0.7) * (1 - smooth(a, 0.76, 1));
+  const surge = a < 0 ? 0 : a < 0.5 ? Math.pow(smooth(a, 0.18, 0.5), 1.3) : 1 - smooth(a, 0.62, 0.98);
   const low = K * (1 - smooth(a, 0.3, 0.5)); // its head held low, till the toss takes it
   const roused = Math.max(K, a < 0 ? 0 : 1 - smooth(a, 0.75, 1));
 
@@ -1059,22 +1066,22 @@ function boarMood(st, c) {
 
   // the blow
   if (a >= 0) {
-    c.fwd += surge * 0.2;
+    c.fwd += surge * 0.37;
     c.pitch += 0.08 * dip - 0.13 * toss;
     c.lift += 0.03 * toss - 0.015 * dip;
     c.neckP += 0.3 * dip - 0.5 * toss;
     c.headP += 0.3 * dip - 0.62 * toss;
-    c.headY += sd * (0.42 * dip - 0.5 * toss);
-    c.headR += sd * (0.3 * dip - 0.35 * toss);
-    c.neckY += sd * (0.15 * dip - 0.2 * toss);
+    c.headY += sd * (0.3 * dip - 0.3 * toss);
+    c.headR += sd * (0.22 * dip - 0.2 * toss);
+    c.neckY += sd * (0.12 * dip - 0.14 * toss);
     c.yaw += sd * (0.06 * dip - 0.08 * toss);
     c.jaw += 0.22 * bell(a, 0.3, 0.42, 0.6, 0.8);
     const hopF = bell(a, 0.2, 0.3, 0.38, 0.48) + bell(a, 0.62, 0.72, 0.84, 0.97);
     const hopH = bell(a, 0.42, 0.5, 0.56, 0.66) + bell(a, 0.66, 0.76, 0.88, 0.99);
     for (let i = 0; i < 2; i++) {
-      c.paw[i].z += 0.2 * surge * (a < 0.5 ? smooth(a, 0.2, 0.44) : 1);
+      c.paw[i].z += 0.37 * surge * (a < 0.5 ? smooth(a, 0.2, 0.44) : 1);
       c.paw[i].y += 0.045 * hopF;
-      c.paw[i + 2].z += 0.12 * surge * (a < 0.5 ? smooth(a, 0.42, 0.5) : 1);
+      c.paw[i + 2].z += 0.26 * surge * (a < 0.5 ? smooth(a, 0.4, 0.5) : 1);
       c.paw[i + 2].y += 0.035 * hopH;
       c.paw[i + 2].psi += 0.4 * bell(a, 0.2, 0.36, 0.44, 0.54);
     }
@@ -1136,7 +1143,571 @@ const BOAR = {
 
 const BEASTS = { wolf: WOLF, alpha: ALPHA, boar: BOAR };
 
+// ---------- the men ----------
+// The bandits, their chief and the village's militia are the village's own
+// man (folk/man.js) — the same jointed figure, in other clothes, with a
+// weapon — folded into one skin as the householders are, his kit with him.
+// What moves him is this file's own: a stride for a man who runs and fights
+// (the village's animator walks him at a villager's pace), his hands solved to
+// where his weapon is wanted, and a body that is a handful of held poses — at
+// ease, on guard, wound up, the blow, its follow-through, fallen — passed
+// between as his owner asks.
+const M = MAN;
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const Y_DOWN = V3(0, -1, 0);
+const X_LEFT = V3(1, 0, 0);
+const Z_FWD = V3(0, 0, 1);
+const STEEL = 0xa3a5a6;
+const IRON = 0x4b4b50;
+const RUSTY = 0x75665a;
+const ASH = 0xa98e63;
+const OAK = 0x55402d;
+const HIDE_LEATHER = 0x5d3c27;
+// a round bar along y: r0 at y0, r1 at y1
+const bar = (r0, r1, y0, y1, seg = 6) => new THREE.CylinderGeometry(r1, r0, y1 - y0, seg).translate(0, (y0 + y1) / 2, 0);
+const slab = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const pressed = (m, z) => ((m.scale.z = z), m);
+
+// A weapon is drawn along +y from the fist at its origin, its edge toward +z.
+const WEAPONS = {
+  // a cudgel: a knotted club of oak, studded
+  club(g) {
+    g.add(mesh(bar(0.017, 0.024, -0.09, 0.36), OAK));
+    g.add(mesh(bar(0.028, 0.052, 0.34, 0.5), tone(OAK, 0.9)));
+    g.add(mesh(bar(0.052, 0.038, 0.5, 0.6), tone(OAK, 0.8)));
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + 0.4;
+      g.add(mesh(slab(0.024, 0.024, 0.024, Math.sin(a) * 0.048, 0.45 + (i % 2) * 0.08, Math.cos(a) * 0.048), IRON, { shadow: false }));
+    }
+  },
+  // a falchion: a short broad blade with one edge, heavy toward its clipped point
+  falchion(g) {
+    g.add(mesh(new THREE.SphereGeometry(0.024, 5, 4).translate(0, -0.095, 0), IRON));
+    g.add(mesh(bar(0.016, 0.016, -0.085, 0.05, 5), HIDE_LEATHER));
+    g.add(mesh(slab(0.03, 0.022, 0.13, 0, 0.06, 0.005), IRON));
+    g.add(mesh(hull([[0.007, 0.07, -0.022], [-0.007, 0.07, -0.022], [0, 0.07, 0.03], [0.007, 0.5, -0.022], [-0.007, 0.5, -0.022], [0, 0.44, 0.078], [0, 0.57, 0.03], [0, 0.61, -0.018]]), STEEL));
+  },
+  // a wood-axe, off somebody's chopping block
+  axe(g) {
+    g.add(mesh(bar(0.017, 0.015, -0.12, 0.56), ASH));
+    g.add(mesh(hull([[0.02, 0.44, -0.035], [-0.02, 0.44, -0.035], [0.02, 0.52, -0.035], [-0.02, 0.52, -0.035], [0.012, 0.455, 0.05], [-0.012, 0.455, 0.05], [0.012, 0.515, 0.05], [-0.012, 0.515, 0.05], [0, 0.4, 0.15], [0, 0.565, 0.14]]), IRON));
+    g.add(mesh(hull([[0.005, 0.41, 0.142], [-0.005, 0.41, 0.142], [0, 0.4, 0.158], [0, 0.565, 0.148], [0.005, 0.555, 0.134], [-0.005, 0.555, 0.134]]), STEEL, { shadow: false }));
+  },
+  // an arming sword: wheel pommel, straight cross, a tapering blade
+  sword(g) {
+    g.add(mesh(new THREE.SphereGeometry(0.028, 6, 4).translate(0, -0.105, 0), RUSTY));
+    g.add(mesh(bar(0.016, 0.016, -0.09, 0.05, 5), HIDE_LEATHER));
+    g.add(mesh(slab(0.03, 0.024, 0.2, 0, 0.06, 0), IRON));
+    g.add(mesh(hull([[0, 0.07, 0.028], [0, 0.07, -0.028], [0.008, 0.07, 0], [-0.008, 0.07, 0], [0, 0.6, 0.018], [0, 0.6, -0.018], [0.006, 0.6, 0], [-0.006, 0.6, 0], [0, 0.72, 0]]), STEEL));
+  },
+  // a spear: an ash shaft taller than a man, a leaf of iron at its end (the fist 0.8 up it from the butt)
+  spear(g) {
+    g.add(mesh(bar(0.015, 0.013, -0.8, 0.95), ASH));
+    g.add(mesh(bar(0.018, 0.012, 0.92, 1.0, 5), IRON));
+    g.add(mesh(hull([[0, 0.99, 0], [0.007, 1.035, 0], [-0.007, 1.035, 0], [0, 1.045, 0.034], [0, 1.045, -0.034], [0, 1.15, 0]]), STEEL));
+  },
+};
+// a round shield of boards, iron-bound, its face toward +z
+function shieldKit(g) {
+  g.add(mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.03, 12).rotateX(Math.PI / 2), 0x8b6b43));
+  g.add(mesh(new THREE.CylinderGeometry(0.302, 0.302, 0.018, 12).rotateX(Math.PI / 2).translate(0, 0, -0.008), IRON));
+  g.add(mesh(new THREE.SphereGeometry(0.075, 6, 3, 0, TAU, 0, Math.PI / 2).rotateX(Math.PI / 2).translate(0, 0, 0.012), RUSTY));
+  g.add(mesh(slab(0.04, 0.56, 0.008, 0, 0, 0.017), 0x6e2f25, { shadow: false }));
+  g.add(mesh(slab(0.56, 0.04, 0.008, 0, 0, 0.017), 0x6e2f25, { shadow: false }));
+}
+// a kettle hat: an iron crown and a broad brim sloping down all round
+function kettleHat(g, colour) {
+  g.add(mesh(new THREE.SphereGeometry(0.17, 8, 3, 0, TAU, 0, Math.PI / 2).scale(1, 0.8, 1.03).translate(0, 0.232, -0.008), colour));
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.05, 10).translate(0, 0.232, -0.008), tone(colour, 0.84)));
+}
+// a coat over his tunic — a quilted jack, a mail shirt, a leather jerkin: over his chest, his shoulders and his
+// hips, the tunic's sleeves left showing (sleeves: the coat's own, to the elbow)
+function coat(rig, colour, { quilt = 0, bands = 0, skirt = 0.19, sleeves = false } = {}) {
+  kit(rig, rig.chest, (g) => {
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.181, 0.161, 0.33, 10), colour, { y: 0.16 }), 0.745));
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.106, 0.21, 0.09, 10), tone(colour, 0.95), { y: 0.358 }), 0.8));
+    // a jack's quilting: seams down it, before and behind
+    for (let i = 0; i < quilt; i++) {
+      const x = (i / (quilt - 1) - 0.5) * 0.24;
+      const z = 0.745 * Math.sqrt(0.172 * 0.172 - x * x) + 0.001;
+      for (const s of [-1, 1]) g.add(mesh(slab(0.009, 0.3, 0.008, x, 0.165, s * z), tone(colour, 0.76), { shadow: false }));
+    }
+    // mail: its rows
+    for (let i = 0; i < bands; i++) g.add(pressed(mesh(new THREE.CylinderGeometry(0.183 - 0.012 * (1 - i / bands), 0.182 - 0.014 * (1 - i / bands), 0.014, 10), tone(colour, 0.78), { y: 0.06 + (i * 0.24) / Math.max(1, bands - 1) }), 0.75));
+  });
+  kit(rig, rig.body, (g) => {
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.172, 0.172 + skirt * 0.19, skirt, 10), colour, { y: 0.065 - skirt / 2 }), 0.8));
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.173 + skirt * 0.19, 0.175 + skirt * 0.19, 0.022, 10), tone(colour, 0.78), { y: 0.065 - skirt }), 0.8));
+  });
+  if (sleeves) for (const arm of rig.arms) kit(rig, arm.upper, (g) => g.add(mesh(new THREE.CylinderGeometry(0.066, 0.06, 0.17, 8), tone(colour, 0.94), { y: -0.075 })));
+}
+// pieces put together on a Group of their own, folded, and worn as the figure's own cloth: so the whole man, his
+// hat and his weapon with him, is one skin
+function kit(rig, parent, build) {
+  const g = new THREE.Group();
+  build(g);
+  bake(g);
+  g.traverse((o) => {
+    if (o.isMesh && o.material.vertexColors) o.material = rig.cloth;
+  });
+  parent.add(g);
+  return g;
+}
+
+// ----- a man's poses -----
+// A pose is where his hips are carried and how they and his chest are turned, where his two hands are (from the
+// hip joint's middle, in the frame of his feet: x to his left, y up, z the way he faces — so his right hand
+// hangs at about [-0.24, 0.05, 0.03]), which way his weapon points (D), which way his shield faces (N), how far up
+// the shaft from his right hand his left has hold of it (grip: 0, it is his right hand's alone), and each foot's
+// place from where it stands square: [aside, lifted, forward, its pitch — toes down —, its turn].
+const POSE0 = {
+  bx: 0, by: 0, bz: 0, lean: 0, twist: 0, roll: 0, bend: 0, turn: 0, tilt: 0, headP: 0, headY: 0, headR: 0, grip: 0,
+  R: [-0.235, 0.05, 0.03], L: [0.235, 0.05, 0.03], D: [0, -1, 0], N: [1, 0, 0.1],
+  fR: [0, 0, 0, 0, 0], fL: [0, 0, 0, 0, 0],
+};
+const pose = (p) => ({ ...POSE0, ...p });
+const newPose = () => {
+  const o = {};
+  for (const k in POSE0) o[k] = typeof POSE0[k] === 'number' ? POSE0[k] : POSE0[k].slice();
+  return o;
+};
+// out = a → b by k (out may be a)
+function mixPose(out, a, b, k) {
+  for (const key in POSE0) {
+    const A = a[key];
+    const B = b[key];
+    if (typeof A === 'number') out[key] = A + (B - A) * k;
+    else for (let i = 0; i < A.length; i++) out[key][i] = A[i] + (B[i] - A[i]) * k;
+  }
+  return out;
+}
+const FOOTED = { fL: [0.01, 0, 0.13, 0, 0.12], fR: [-0.02, 0, -0.11, 0, -0.5] }; // on guard: left foot forward
+
+// one weapon in the right hand, swung down from over the shoulder (the bandits; and the chief, behind his shield)
+const CUT = {
+  ease: pose({ R: [-0.25, 0.06, 0.05], D: [0.12, -0.8, 0.58], bend: 0.07, headP: 0.07, N: [1, 0, 0.12], L: [0.25, 0.06, 0.04] }),
+  guard: pose({ R: [-0.2, 0.2, 0.26], D: [0.2, 0.86, 0.47], L: [0.2, 0.24, 0.24], N: [0.3, 0.05, 0.95], turn: -0.3, twist: -0.15, by: -0.04, lean: 0.06, bend: 0.06, ...FOOTED }),
+  windup: pose({ R: [-0.32, 0.72, -0.14], D: [-0.2, 0.5, -0.84], L: [0.16, 0.34, 0.3], N: [0.2, 0.1, 0.97], turn: -0.65, twist: -0.25, bz: -0.05, by: -0.05, lean: -0.02, bend: -0.08, ...FOOTED }),
+  impact: pose({ R: [-0.02, 0.32, 0.56], D: [0.12, -0.42, 0.9], L: [0.27, 0.12, -0.02], N: [0.85, 0, 0.5], turn: 0.5, twist: 0.15, bz: 0.14, by: -0.07, lean: 0.16, bend: 0.2, fL: [0.01, 0, 0.17, 0, 0.12], fR: [-0.02, 0, -0.11, 0.5, -0.4] }),
+  follow: pose({ R: [0.14, 0.08, 0.42], D: [0.35, -0.82, 0.45], L: [0.3, 0.1, -0.08], N: [0.9, 0, 0.4], turn: 0.75, twist: 0.2, bz: 0.16, by: -0.09, lean: 0.2, bend: 0.28, fL: [0.01, 0, 0.17, 0, 0.12], fR: [-0.02, 0, -0.11, 0.6, -0.4] }),
+  dead: pose({ R: [-0.46, 0.3, -0.07], D: [-0.55, 0.83, 0], L: [0.42, 0.0, -0.06], N: [0.1, 0, 1], bend: -0.04, turn: 0.12, headP: -0.12, headY: 0.55, fR: [-0.07, 0, -0.07, 0.55, -0.5], fL: [0.05, 0.13, -0.02, 0.45, 0.45] }),
+  // the blow's way from wound up to its mark: over the top (the hand's, and the weapon's own turning)
+  arcR: [-0.3, 1.05, 0.3],
+  arcD: [0, 1.7, 1.0],
+};
+// a spear in both hands, thrust
+const THRUST = {
+  ease: pose({ R: [-0.27, 0.2, 0.1], D: [0.02, 1, 0.03], bend: 0.04, headP: 0.04 }), // stood at his side, its butt on the ground
+  guard: pose({ R: [-0.16, 0.2, -0.08], D: [0.1, 0.06, 0.99], grip: 0.38, turn: -0.5, twist: -0.2, by: -0.04, lean: 0.05, fL: [0.01, 0, 0.16, 0, 0.1], fR: [-0.02, 0, -0.12, 0, -0.55] }),
+  windup: pose({ R: [-0.2, 0.28, -0.3], D: [0.08, 0.02, 1], grip: 0.4, turn: -0.8, twist: -0.3, bz: -0.07, by: -0.06, lean: -0.03, fL: [0.01, 0, 0.16, 0, 0.1], fR: [-0.02, 0, -0.12, 0, -0.55] }),
+  impact: pose({ R: [-0.06, 0.36, 0.32], D: [0.03, -0.05, 1], grip: 0.2, turn: -0.05, twist: 0.05, bz: 0.16, by: -0.1, lean: 0.2, bend: 0.12, fL: [0.01, 0, 0.26, 0, 0.1], fR: [-0.02, 0, -0.12, 0.5, -0.45] }),
+  follow: pose({ R: [-0.06, 0.35, 0.34], D: [0.03, -0.06, 1], grip: 0.2, turn: 0, twist: 0.06, bz: 0.17, by: -0.11, lean: 0.21, bend: 0.13, fL: [0.01, 0, 0.26, 0, 0.1], fR: [-0.02, 0, -0.12, 0.55, -0.45] }),
+  dead: pose({ R: [-0.44, 0.28, -0.07], D: [-0.3, 0.95, 0], L: [0.42, 0.02, -0.06], bend: -0.04, turn: -0.1, headP: -0.12, headY: -0.5, fR: [-0.06, 0.1, -0.02, 0.45, -0.45], fL: [0.07, 0, -0.07, 0.55, 0.5] }),
+};
+
+// A man's stride (his own measure: lengths as he was built, speeds over them).
+const MAN_GAIT = {
+  walkTo: 2.2,
+  band: 0.4,
+  top: 4.5,
+  span: 0.58, // the most ground a foot can cover while it is down
+  walk: { stride: [0.7, 1.15], duty: [0.64, 0.56], lift: 0.07, drop: 0.025, lean: 0.05, bob: 0.012, swing: 0.1 },
+  run: { stride: [1.3, 2.0], duty: [0.4, 0.3], lift: 0.17, drop: 0.05, lean: 0.2, bob: 0.03, swing: 0.17 },
+};
+const FEET_X = [-0.1, 0.1];
+const BALL = 0.09; // the ball of his foot ahead of his ankle, and his heel behind it
+const HEEL = 0.055;
+
+function createFighter(kind, F, seed, lookAsked) {
+  const dice = makeRng(seed * 613 + 17);
+  const between = (a, b) => a + dice() * (b - a);
+  const looks = F.looks;
+  const L = looks[((Math.round(lookAsked) % looks.length) + looks.length) % looks.length];
+  const rig = buildMan({ pads: false, palm: false, ...L.man });
+  for (const k of ['leggett', 'handful', 'rod', 'hook', 'shouldered']) rig[k].removeFromParent(); // the thatcher's things
+  F.dress(rig, L, dice);
+  const weapon = kit(rig, rig.chest, WEAPONS[L.weapon]);
+  const shield = F.shield ? kit(rig, rig.chest, shieldKit) : null;
+  const S = F.scale;
+  const POSES = F.poses;
+  const G = MAN_GAIT;
+
+  const group = new THREE.Group();
+  group.name = kind;
+  const fall = new THREE.Group(); // what lays him out, dead
+  group.add(fall);
+  rig.group.scale.setScalar(S);
+  fall.add(rig.group);
+  group.updateMatrixWorld(true);
+  skinFigure(rig.group, rig.cloth);
+
+  const { body, legs, chest, arms, head, eyes } = rig;
+  body.rotation.order = 'YXZ';
+  chest.rotation.order = 'YXZ';
+  head.rotation.order = 'YXZ';
+  const v = V3();
+  const w = V3();
+  const aim = V3();
+  const knee = V3();
+  const pole = V3();
+  const handR = V3();
+  const handL = V3();
+  const elbowL = V3();
+  const dir = V3();
+  const edge = V3();
+  const across = V3();
+  const q = new THREE.Quaternion();
+  const qi = new THREE.Quaternion();
+  const qbInv = new THREE.Quaternion();
+  const qcInv = new THREE.Quaternion();
+  const qInv = new THREE.Quaternion(); // from the frame of his feet into his chest's
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const basis = new THREE.Matrix4();
+  // two bones from `root` to `target` (both in the parent's frame), the middle joint bent toward `bend` (man.js)
+  function solve(upper, lower, a, b, root, target, bend) {
+    aim.copy(target).sub(root);
+    const d = clamp(aim.length(), Math.abs(a - b) + 0.01, a + b - 0.004);
+    if (aim.lengthSq() < 1e-8) aim.set(0, -1, 0);
+    aim.normalize();
+    const along = (a * a - b * b + d * d) / (2 * d);
+    const off = Math.sqrt(Math.max(0, a * a - along * along));
+    pole.copy(bend).addScaledVector(aim, -bend.dot(aim));
+    if (pole.lengthSq() < 1e-8) pole.set(0, 0, 1);
+    pole.normalize();
+    knee.copy(aim).multiplyScalar(along).addScaledVector(pole, off);
+    q.setFromUnitVectors(Y_DOWN, w.copy(knee).normalize());
+    upper.quaternion.copy(q);
+    knee.multiplyScalar(-1).addScaledVector(aim, d).normalize();
+    qi.copy(q).invert();
+    lower.quaternion.setFromUnitVectors(Y_DOWN, knee.applyQuaternion(qi));
+  }
+  const ELBOW = [V3(-0.5, -0.75, -0.45), V3(0.5, -0.75, -0.45)];
+  const KNEE = [V3(-0.15, 0, 1), V3(0.15, 0, 1)];
+  const hipAt = [V3(-M.hipX, 0, 0), V3(M.hipX, 0, 0)];
+  for (const leg of legs) leg.foot.userData.sole = [0, -M.ankle, 0]; // (for a bench: the spot under his ankle)
+  // where an arm's hand has come to (and its elbow), in the chest's frame
+  function handOf(i, out, elbowOut) {
+    const { upper, fore } = arms[i];
+    v.set(0, -M.upperArm, 0).applyQuaternion(upper.quaternion).add(upper.position);
+    if (elbowOut) elbowOut.copy(v);
+    q.copy(upper.quaternion).multiply(fore.quaternion);
+    return out.set(0, -M.forearm, 0).applyQuaternion(q).add(v);
+  }
+
+  const st = {
+    t: between(0, 40),
+    v: 0,
+    phase: dice(),
+    alert: 0,
+    windup: 0,
+    cock: 0,
+    side: dice() < 0.5 ? -1 : 1,
+    look: 0,
+    lookTo: 0,
+    lookIn: between(1, 4),
+    shift: 0,
+    shiftTo: 0,
+    shiftIn: between(2, 6),
+    blinkIn: between(1, 4),
+    blink: 0,
+  };
+  const P = newPose();
+  const Q = newPose();
+  const T = newPose();
+
+  function update(dt, s = {}) {
+    dt = clamp(dt || 0, 0, 0.1);
+    const speed = Number.isFinite(s.speed) ? s.speed / S : 0;
+    const windup = clamp01(s.windup || 0);
+    const dead = clamp01(s.dead || 0);
+    const hurt = clamp01(s.hurt || 0);
+    const a = dead > 0 || !(s.attack >= 0) ? -1 : clamp01(s.attack);
+    st.t += dt;
+    const t = st.t;
+    st.windup = dead > 0 ? 0 : toward(st.windup, windup, 16, dt);
+    // wound up: all the while his owner holds him so, and through a blow's own beginning if it had no windup
+    st.cock = dead > 0 ? 0 : toward(st.cock, Math.max(windup, a >= 0 && a < 0.5 ? 1 : 0), 24, dt);
+    st.alert = toward(st.alert, s.alert || windup > 0 || a >= 0 ? 1 : 0, 6, dt);
+
+    // ----- his stride -----
+    st.v = toward(st.v, dead > 0 ? 0 : speed, 10, dt);
+    const pace = Math.abs(st.v);
+    const go = smooth(pace, 0.04, 0.35);
+    const run = smooth(pace, G.walkTo - G.band, G.walkTo + G.band);
+    const kw = clamp01(pace / G.walkTo);
+    const kr = clamp01((pace - G.walkTo) / (G.top - G.walkTo));
+    const stride = lerp(lerp(G.walk.stride[0], G.walk.stride[1], kw), lerp(G.run.stride[0], G.run.stride[1], kr), run);
+    const duty = Math.min(lerp(lerp(G.walk.duty[0], G.walk.duty[1], kw), lerp(G.run.duty[0], G.run.duty[1], kr), run), G.span / stride);
+    st.phase = frac(st.phase + (pace * dt) / stride);
+    const ph = st.phase;
+    const gait = (k) => lerp(G.walk[k], G.run[k], run);
+
+    // ----- at his ease, his own small doings -----
+    if (dead === 0) {
+      if ((st.lookIn -= dt) <= 0) {
+        st.lookTo = dice() < 0.35 ? 0 : between(-1, 1);
+        st.lookIn = between(1.5, 5);
+      }
+      if ((st.shiftIn -= dt) <= 0) {
+        st.shiftTo = between(-1, 1);
+        st.shiftIn = between(3, 9);
+      }
+      if ((st.blinkIn -= dt) <= 0) {
+        st.blink = 0.13;
+        st.blinkIn = between(1.6, 5.5);
+      }
+    }
+    st.look = toward(st.look, st.lookTo, 2.5, dt);
+    st.shift = toward(st.shift, st.shiftTo, 1.1, dt);
+    st.blink = Math.max(0, st.blink - dt);
+
+    // ----- the pose he is in -----
+    mixPose(P, POSES.ease, POSES.guard, st.alert);
+    if (st.cock > 0.001) mixPose(P, P, POSES.windup, st.cock);
+    if (a >= 0) {
+      if (a < 0.5) {
+        // the blow, gathering pace all the way to its mark
+        const k = Math.pow(clamp01((a - 0.14) / 0.36), 2.2);
+        const k0 = (1 - k) * (1 - k);
+        const k1 = 2 * k * (1 - k);
+        const k2 = k * k;
+        const I = POSES.impact;
+        for (let i = 0; i < 3; i++) {
+          // (a cut goes over the top, by way of arcR and arcD; a thrust goes straight)
+          T.R[i] = POSES.arcR ? k0 * P.R[i] + k1 * POSES.arcR[i] + k2 * I.R[i] : P.R[i] + (I.R[i] - P.R[i]) * k;
+          T.D[i] = POSES.arcD ? k0 * P.D[i] + k1 * POSES.arcD[i] + k2 * I.D[i] : P.D[i] + (I.D[i] - P.D[i]) * k;
+        }
+        mixPose(P, P, I, k);
+        for (let i = 0; i < 3; i++) {
+          P.R[i] = T.R[i];
+          P.D[i] = T.D[i];
+        }
+      } else {
+        // through it, and back to how he stood
+        const u = clamp01((a - 0.5) / 0.13);
+        mixPose(Q, POSES.impact, POSES.follow, 1 - (1 - u) * (1 - u));
+        mixPose(P, Q, P, smooth(a, 0.62, 1));
+      }
+    }
+    const ease = (1 - st.alert) * (dead > 0 ? 0 : 1);
+    const still = 1 - go;
+    // breathing; his weight shifted from foot to foot, his eyes about him; on guard, a little spring in the knees
+    const breath = Math.sin(t * (1.7 + 1.2 * st.alert + 2.5 * run * go));
+    P.bend += 0.012 * breath;
+    P.R[1] += 0.004 * breath;
+    P.L[1] += 0.004 * breath;
+    P.bx += ease * still * st.shift * 0.022;
+    P.roll += ease * still * st.shift * 0.03;
+    P.tilt -= ease * still * st.shift * 0.03;
+    P.headY += ease * st.look * 0.6;
+    P.by += st.alert * still * 0.007 * Math.sin(t * 3.3);
+    P.R[1] += st.windup * 0.006 * Math.sin(t * 21);
+    // hurt: knocked back — his chest thrown back, his head with it, a hand flung up
+    if (hurt > 0) {
+      P.bz -= 0.07 * hurt;
+      P.by -= 0.04 * hurt;
+      P.lean -= 0.1 * hurt;
+      P.bend -= 0.2 * hurt;
+      P.turn += 0.3 * hurt * st.side;
+      P.tilt += 0.1 * hurt * st.side;
+      P.headP -= 0.3 * hurt;
+      P.L[1] += 0.14 * hurt;
+      P.L[0] += 0.08 * hurt;
+      P.R[2] -= 0.08 * hurt;
+    }
+    // dead: his knees go, and he is thrown down on his back
+    const gone = dead > 0 ? smooth(dead, 0.08, 0.7) : 0;
+    if (dead > 0) {
+      mixPose(P, P, POSES.dead, gone);
+      P.by -= 0.14 * bell(dead, 0, 0.22, 0.34, 0.7);
+      P.bend += 0.3 * bell(dead, 0, 0.2, 0.3, 0.6);
+    }
+
+    // ----- the stride's own carriage of him -----
+    const live = 1 - gone;
+    if (go > 0) {
+      const walk = go * (1 - run) * live;
+      const gal = go * run * live;
+      P.by -= go * live * gait('drop');
+      P.by -= walk * G.walk.bob * Math.cos(2 * TAU * ph) + gal * G.run.bob * Math.cos(2 * TAU * (ph - duty / 2));
+      P.lean += go * live * gait('lean');
+      const sw = go * live * Math.cos(TAU * ph); // + as his right foot comes down ahead
+      P.twist += 0.1 * sw;
+      P.turn -= 0.2 * sw;
+      const arm = gait('swing') * sw;
+      P.L[2] += arm * (P.grip > 0.05 ? 0.2 : 1);
+      P.L[1] += Math.abs(arm) * 0.35 + 0.08 * gal * (P.grip > 0.05 ? 0 : 1);
+      P.R[2] -= arm * 0.35;
+      P.roll += 0.03 * go * live * Math.sin(TAU * ph);
+    }
+
+    // ----- hips, chest, head -----
+    body.position.set(P.bx, M.hip + P.by, P.bz);
+    body.rotation.set(P.lean, P.twist, P.roll);
+    chest.rotation.set(P.bend, P.turn, P.tilt);
+    // his head keeps to what he faces, whatever his shoulders do
+    head.rotation.set(clamp(P.headP - 0.6 * (P.lean + P.bend) * live, -0.7, 0.7), clamp(P.headY - 0.85 * (P.twist + P.turn) * live, -1.2, 1.2), P.headR);
+    eyes.scale.y = dead > 0.3 || st.blink > 0 ? 0.12 : 1;
+    qbInv.copy(body.quaternion).invert();
+    qcInv.copy(chest.quaternion).invert();
+    qInv.copy(qcInv).multiply(qbInv);
+
+    // ----- his feet -----
+    const span = duty * stride * go;
+    const back = st.v < 0 ? -1 : 1;
+    for (let i = 0; i < 2; i++) {
+      const f = i ? P.fL : P.fR;
+      const p = frac(ph + i * 0.5);
+      let dz = 0;
+      let lift = 0;
+      let pitch = 0;
+      if (go > 0) {
+        if (p < duty) {
+          const u = p / duty; // down: carried back under him at his own pace — on its heel, flat, then off its toes
+          dz = span * (0.5 - u);
+          pitch = go * (-0.28 * (1 - smooth(u, 0, 0.22)) * (1 - 0.6 * run) + (0.5 + 0.2 * run) * smooth(u, 0.6, 1));
+        } else {
+          const u = (p - duty) / (1 - duty); // through the air: leaving the ground as the ground goes, and meeting it so
+          const m = ((-span * (1 - duty)) / duty) * 0.8;
+          const u2 = u * u;
+          const u3 = u2 * u;
+          dz = (2 * u3 - 3 * u2 + 1) * (-span / 2) + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * (span / 2) + (u3 - u2) * m;
+          lift = gait('lift') * go * Math.sin(Math.PI * Math.pow(u, 0.8));
+          pitch = go * ((0.5 + 0.2 * run) * (1 - smooth(u, 0, 0.3)) + (0.5 + 0.5 * run) * bell(u, 0, 0.3, 0.45, 0.8) - 0.28 * (1 - 0.6 * run) * smooth(u, 0.75, 1));
+        }
+      }
+      const th = pitch * live + f[3];
+      // the spot on the ground under his ankle; rolled, the foot turns on its ball (or back on its heel)
+      const gx = FEET_X[i] * lerp(1, 0.65, run * go) + f[0];
+      const gz = M.footZ + f[2] * lerp(still, 1, gone) + dz * back * live;
+      const gy = lift * live + f[1];
+      const c = Math.cos(th);
+      const sn = Math.sin(th);
+      const piv = th >= 0 ? BALL : -HEEL;
+      v.set(gx, gy + M.ankle * c + piv * sn, gz + piv * (1 - c) + M.ankle * sn);
+      // into the hips' frame, and the leg bent to it
+      v.sub(body.position).applyQuaternion(qbInv);
+      const { thigh, shin, foot } = legs[i];
+      solve(thigh, shin, M.thigh, M.shin, hipAt[i], v, KNEE[i]);
+      q.copy(body.quaternion).multiply(thigh.quaternion).multiply(shin.quaternion).invert();
+      foot.quaternion.copy(q).multiply(qi.setFromEuler(euler.set(th, f[4] * lerp(still, 1, gone), 0)));
+    }
+
+    // ----- his hands, and what is in them -----
+    dir.set(P.D[0], P.D[1], P.D[2]).normalize();
+    v.set(P.R[0], P.R[1], P.R[2]).applyQuaternion(qbInv).sub(chest.position).applyQuaternion(qcInv);
+    solve(arms[0].upper, arms[0].fore, M.upperArm, M.forearm, arms[0].upper.position, v, ELBOW[0]);
+    handOf(0, handR);
+    v.set(P.L[0], P.L[1], P.L[2]).applyQuaternion(qbInv).sub(chest.position).applyQuaternion(qcInv);
+    if (P.grip > 0.02) {
+      // his left hand on the shaft, ahead of his right
+      w.copy(dir).applyQuaternion(qInv).multiplyScalar(P.grip).add(handR);
+      v.lerp(w, smooth(P.grip, 0.02, 0.16));
+    }
+    solve(arms[1].upper, arms[1].fore, M.upperArm, M.forearm, arms[1].upper.position, v, ELBOW[1]);
+    // the weapon: in his right fist, pointed as the pose has it, its edge leading the way it is swung
+    edge.crossVectors(X_LEFT, dir);
+    if (edge.lengthSq() < 0.02) edge.crossVectors(dir, Z_FWD);
+    edge.normalize();
+    across.crossVectors(dir, edge);
+    weapon.position.copy(handR);
+    weapon.quaternion.setFromRotationMatrix(basis.makeBasis(across, dir, edge)).premultiply(qInv);
+    if (shield) {
+      // the shield: on his left forearm, its face turned as the pose has it
+      handOf(1, handL, elbowL);
+      dir.set(P.N[0], P.N[1], P.N[2]).normalize();
+      shield.quaternion.setFromUnitVectors(Z_FWD, dir).premultiply(qInv);
+      shield.position.copy(elbowL).lerp(handL, 0.6).addScaledVector(dir.applyQuaternion(qInv), 0.05);
+    }
+
+    // ----- fallen: turned over backward about his hips, and let down onto the ground -----
+    if (dead > 0) {
+      const th = -(Math.PI / 2 - 0.04) * Math.pow(smooth(dead, 0.06, 0.82), 1.4);
+      const drop = (M.hip - F.lies) * smooth(dead, 0, 0.75);
+      fall.rotation.set(th, 0.35 * st.side * smooth(dead, 0.1, 0.8), 0, 'YXZ');
+      fall.position.set(0, (M.hip * (1 - Math.cos(th)) - drop) * S, -M.hip * Math.sin(th) * S * 0.75);
+    } else if (fall.rotation.x !== 0) {
+      fall.rotation.set(0, 0, 0);
+      fall.position.set(0, 0, 0);
+    }
+  }
+
+  update(0);
+  group.updateMatrixWorld(true);
+  return {
+    kind,
+    group,
+    radius: F.radius,
+    height: L.height ?? F.height,
+    reach: F.reach,
+    update,
+    flash() {
+      flashRed(group, 90);
+    },
+  };
+}
+
+// ----- who they are -----
+const BANDIT = {
+  scale: 1,
+  radius: 0.3,
+  height: 1.5,
+  reach: 1.25,
+  lies: 0.16, // his hips above the ground, on his back
+  poses: CUT,
+  // by `look`: a cudgel, a falchion, a wood-axe — and the man who carries it
+  looks: [
+    { weapon: 'club', man: { tunic: 0x5c5a46, hood: 0x3d4534, head: 'hood', cape: true, chin: 'short', beard: 0x3b2f25, brow: 0x2c231b, hose: 0x473d32, shoe: 0x2e251e, belt: 0x3d2a1c }, patch: 0x7a6a4c },
+    { weapon: 'falchion', man: { tunic: 0x6b5140, head: 'bare', cape: false, chin: 'short', hair: 0x2d231b, beard: 0x2d231b, brow: 0x21180f, hose: 0x3e3931, shoe: 0x2e251e, belt: 0x2f2118, sleeves: 'rolled' }, jerkin: 0x4a3222, patch: 0x57422f },
+    { weapon: 'axe', man: { tunic: 0x514d47, hood: 0x5b3c2c, head: 'hood', cape: true, chin: 'none', brow: 0x3a2c20, hose: 0x4e4234, shoe: 0x2e251e, belt: 0x3d2a1c }, patch: 0x6d6250 },
+  ],
+  dress(rig, L, dice) {
+    if (L.jerkin) coat(rig, L.jerkin, { skirt: 0.12 });
+    // his tunic patched, and a strap across him
+    kit(rig, rig.chest, (g) => {
+      if (!L.jerkin) g.add(mesh(slab(0.075, 0.085, 0.012, 0.05 - dice() * 0.1, 0.1 + dice() * 0.05, 0.121), L.patch, { shadow: false }));
+      g.add(mesh(slab(0.034, 0.36, 0.012, 0, 0, 0).rotateZ(0.7).translate(0.0, 0.2, 0.128), tone(HIDE_LEATHER, 0.8), { shadow: false }));
+    });
+    kit(rig, rig.body, (g) => g.add(mesh(slab(0.085, 0.075, 0.012, 0, 0, 0).rotateX(-0.13).translate(-0.08 + dice() * 0.14, -0.1, 0.162), tone(L.patch, 0.9), { shadow: false })));
+  },
+};
+const CHIEF = {
+  scale: 1.12,
+  radius: 0.3,
+  height: 1.72,
+  reach: 1.5,
+  lies: 0.17,
+  poses: CUT,
+  shield: true,
+  looks: [{ weapon: 'sword', man: { tunic: 0x5b2e25, head: 'bare', cape: false, chin: 'short', hair: 0x7a4322, beard: 0xa65f30, brow: 0x6a3a1c, hose: 0x3a3029, shoe: 0x2a211b, belt: 0x2b1d14 } }],
+  dress(rig) {
+    coat(rig, 0x6f6a64, { bands: 4, skirt: 0.24, sleeves: true }); // a mail shirt, gone rusty
+    kit(rig, rig.head, (g) => kettleHat(g, RUSTY));
+  },
+};
+const MILITIA = {
+  scale: 1,
+  radius: 0.3,
+  height: 1.54,
+  reach: 1.6,
+  lies: 0.16,
+  poses: THRUST,
+  // by `look`: a kettle hat, a coif, a kettle hat — and the colours of his jack and his tunic
+  looks: [
+    { weapon: 'spear', jack: 0xb9a985, hat: 0x7b7d80, man: { tunic: 0x6f7a58, head: 'bare', cape: false, chin: 'none', hair: 0x5a4632, brow: 0x4a3828, hose: 0x5b4b3a } },
+    { weapon: 'spear', jack: 0xa59371, hat: 0, height: 1.5, man: { tunic: 0x7e5a41, head: 'coif', cape: false, chin: 'none', hose: 0x4f4335 } },
+    { weapon: 'spear', jack: 0xc3b695, hat: 0x6f6a66, man: { tunic: 0x4f6170, head: 'bare', cape: false, chin: 'short', hair: 0x8a8378, beard: 0x9a9388, brow: 0x7a7368, hose: 0x54483b } },
+  ],
+  dress(rig, L) {
+    coat(rig, L.jack, { quilt: 6, skirt: 0.2 });
+    if (L.hat) kit(rig, rig.head, (g) => kettleHat(g, L.hat));
+  },
+};
+const FIGHTERS = { bandit: BANDIT, chief: CHIEF, militia: MILITIA };
+
 export function buildFoe(kind, { seed = 1, look = 0 } = {}) {
+  const F = FIGHTERS[kind];
+  if (F) return createFighter(kind, F, seed, Number.isFinite(look) ? look : 0);
   const B = BEASTS[kind];
   if (!B) throw new Error(`buildFoe: no such foe as "${kind}" (${FOE_KINDS.join(', ')})`);
   const rig = new THREE.Group();

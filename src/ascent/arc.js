@@ -313,6 +313,20 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     foes.clear('militia');
   }
 
+  // Things that happen a moment after: counted by the WORLD's clock (this file's
+  // update), never the wall's — so a panel open over the game holds them, a slow
+  // frame cannot skip one, and a test that steps the world by hand sees them.
+  const waits = [];
+  const later = (seconds, fn) => waits.push({ left: seconds, fn });
+  function stepWaits(dt) {
+    for (let i = waits.length - 1; i >= 0; i--) {
+      const w = waits[i];
+      if ((w.left -= dt) > 0) continue;
+      waits.splice(i, 1);
+      w.fn();
+    }
+  }
+
   // ---------- an end made ----------
   const TOLD = {
     wolves: { arms: 'Killed the wolves in the Brackenwood', wits: 'Drove the wolves out of the Brackenwood with watch fires' },
@@ -334,10 +348,10 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     if (!res) return;
     hooks.caption(WON[id][how]);
     hooks.sound('fanfare', 0.8);
-    setTimeout(() => {
+    later(1.6, () => {
       hooks.toast(`${PAYER[id]}: +${res.pay} coins. Sir ${CONFIG.knight.name} will want to hear of it.`, 'gold');
       hooks.paid();
-    }, 1600);
+    });
     if (id === 'bandits' && mustered) cheering = 6;
   }
 
@@ -375,7 +389,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       return;
     }
     hooks.act('set', 0.9);
-    setTimeout(() => {
+    later(0.62, () => {
       if (fire.lit || taskState('wolves') !== 'taken') return;
       fire.lit = true;
       fire.glow = fx.takeGlow(0xffa23a, 2.6, 0.75);
@@ -396,7 +410,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       }
       finish('wolves', 'wits');
       S.spawned = false;
-    }, 620);
+    });
   }
 
   // the boar: the old wolf pit, covered
@@ -408,14 +422,14 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       return;
     }
     hooks.act('set', 1.0);
-    setTimeout(() => {
+    later(0.7, () => {
       if (taskState('boar') !== 'taken') return;
       pit.armed = true;
       pit.cover.visible = true;
       fx.dust(pit.x, pit.y, pit.z, 6, 1.2, 0.6);
       hooks.sound('set', 0.8);
       hooks.toast('The pit is covered. Get it between you and the boar — and let the boar come to you.', '');
-    }, 700);
+    });
   }
   let sinking = null; // the boar gone into the pit: { f, t }
   function stepPit(dt) {
@@ -484,7 +498,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       }
       finish('bandits', 'wits');
       parleying = false;
-      setTimeout(() => foes.truce(false), 5200);
+      later(5.2, () => foes.truce(false));
       return;
     }
     endParley();
@@ -524,6 +538,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
 
   // ---------- each step ----------
   function update(dt) {
+    stepWaits(dt);
     const p = player.pos;
     for (const id of TASKS) {
       const S = sites[id];

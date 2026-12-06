@@ -90,7 +90,10 @@ export async function choosing(t, w) {
     }
     if (id === 'sorcerer') await t.say(WHO, 'You need nothing in your hand. Keep your weapon in one, and cast with the other.');
     if (id === 'artificer') await t.say(WHO, 'That bench by the south rail is yours now. What you learn from me, you will build there.');
-    if (id === 'sword') await t.say(WHO, 'That is the heaviest coat I have, and you will get heavier ones. You have no magic to hide behind.');
+    if (id === 'sword') {
+      await t.say(WHO, 'That is the heaviest coat I have, and you will get heavier ones. You have no magic to hide behind.');
+      await t.say(WHO, 'Every art I teach you strikes with whatever is in your hand. A trained arm makes a stick dangerous. Good steel, more so.');
+    }
     await t.say(WHO, 'Now. Your first lesson.');
     return id;
   }

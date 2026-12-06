@@ -16,6 +16,7 @@
 //   &marks=1                        its collision circle, its reach and its height drawn in
 //   &man=0                          leave the player's figure out
 //   &night=1                        by moonlight
+//   &flash=1                        each photographed in its hit flash
 // window.__bench is the report: radius / height / reach as the foe gives them, its triangles and meshes (alive,
 // and lying dead), what each picture measured (its box, any NaN in a joint), how far its feet slide on the
 // ground at a walk and a run, and any error.
@@ -247,6 +248,7 @@ try {
     if (!seq && name === 'at ease') Object.assign(report, { triangles: m.tris, meshes: m.meshes });
     if (!seq && name === 'dead') report.deadMeshes = m.meshes;
     scene.add(foe.group);
+    if (q.get('flash') === '1') foe.flash(); // photographed in its hit flash
     const withMan = i === 0 && q.get('man') !== '0';
     if (withMan) scene.add(man.group);
     const col = i % cols;

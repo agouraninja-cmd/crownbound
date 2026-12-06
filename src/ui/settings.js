@@ -1,5 +1,7 @@
 // The settings (Esc): the game's own options, kept apart from the Tome, which
 // is thy character. The realm waits while they are open, as under any panel.
+// Since v5 the panel has a second tab, Character (ui/character.js): his figure
+// in his path's outfit, his virtues, his arts and the Ascension's work.
 //   Return to the game · The Reins (how the camera answers) · The Keys (a fold)
 //   · How to Play (a fold: the rules of the realm, once the Village Charter)
 //   · The Sage (what he costs; nothing to set up) · The Scribe (a copy of the save) · The Proving Ground
@@ -14,12 +16,20 @@ import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
 import { spentToday } from '../ai/voices.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
+import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
 let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
+// The panel has two tabs (v5, the owner: "In a separate tab from Settings, when you press Escape,
+// you should have a character page"): Settings, which Esc opens on, and Character (ui/character.js).
+let tab = 'settings';
+const TABS = [
+  ['settings', 'Settings'],
+  ['character', 'Character'],
+];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -54,6 +64,26 @@ export function resetSettings() {
   openFolds.clear();
   pendingImport = null;
   copyVow = false;
+  tab = 'settings';
+  disposeCharacter(); // (its figure's drawing surface is given back)
+}
+
+// which tab is shown ('settings' | 'character') — and, for main.js and the suite, a way to show one
+export const settingsTab = () => tab;
+export function showSettingsTab(id) {
+  if (!body || !TABS.some(([t]) => t === id)) return;
+  tab = id;
+  draw();
+}
+
+const tabsHtml = () => `
+    <div class="set-tabs" role="tablist">
+      ${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}"${id === tab ? ' class="chosen" aria-selected="true"' : ''}>${name}</button>`).join('')}
+    </div>`;
+function bindTabs() {
+  for (const b of body.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== tab && showSettingsTab(b.dataset.tab));
+  const title = body.closest('.panel')?.querySelector('h1');
+  if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
 export function renderSettings(el, onResume) {
@@ -63,7 +93,20 @@ export function renderSettings(el, onResume) {
 }
 
 function draw() {
-  body.innerHTML = `
+  disposeCharacter();
+  if (tab === 'character') {
+    body.innerHTML = `${tabsHtml()}
+      <div class="sheet-section set-top">
+        <p class="muted">The game is paused while this is open.</p>
+        <button class="primary" data-resume>Return to the game</button>
+      </div>
+      <div data-character></div>`;
+    body.querySelector('[data-resume]').addEventListener('click', () => resume());
+    bindTabs();
+    renderCharacter(body.querySelector('[data-character]'));
+    return;
+  }
+  body.innerHTML = `${tabsHtml()}
     <div class="sheet-section set-top">
       <p class="muted">The game is paused while this is open.</p>
       <button class="primary" data-resume>Return to the game</button>
@@ -133,6 +176,7 @@ function draw() {
 }
 
 function bind() {
+  bindTabs();
   body.querySelector('[data-resume]').addEventListener('click', () => resume());
 
   // a fold stays as he left it while the settings are open, whatever is redrawn

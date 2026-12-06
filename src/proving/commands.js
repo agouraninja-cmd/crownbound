@@ -33,6 +33,7 @@ import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { CLASSES, classById } from '../school/catalogue.js';
+import { ascentCommands } from './ascentCommands.js';
 
 // a command refused: the line is shown to the player, nothing else happens
 export class Refusal extends Error {}
@@ -417,7 +418,7 @@ export const COMMANDS = [
     about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
-      const all = places(game.world);
+      const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: yard, warin, bench, wolves, boar, bandits)
       const steed = game.steed?.();
       if (steed) all.horse = { x: steed.x + Math.cos(steed.facing) * 1.2, z: steed.z - Math.sin(steed.facing) * 1.2 }; // at her near side
       const place = (word ?? '').toLowerCase();
@@ -816,6 +817,9 @@ export const COMMANDS = [
   },
 
   // ----- starting over -----
+  // ----- the Four Paths and the Ascension (v5): src/proving/ascentCommands.js -----
+  ...ascentCommands({ fail }),
+
   {
     name: 'reset',
     group: 'Starting over',
