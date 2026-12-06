@@ -492,9 +492,20 @@ export function initAscent(game) {
 
   // ---------- each step (the village's sim: paused under a panel) ----------
   let barIn = 0;
+  let mounted = false;
   function update(dt) {
     clock += dt;
     stepWaits(dt);
+    // In the saddle no foe can reach him and he casts nothing — so nothing of his fights on for him
+    // either: what he had set down, and whatever is in the air, is put away as he mounts.
+    if (!!player.riding !== mounted) {
+      mounted = !!player.riding;
+      const a = mounted ? arts.state() : null;
+      if (a && a.zones + a.traps + a.turrets + a.bolts + a.stars + a.queue > 0) {
+        arts.reset();
+        toast('As you mount, what you had set down is put away. Nothing of yours fights on while you ride.', '');
+      }
+    }
     if (shownLeft > 0 && (shownLeft -= dt) <= 0) {
       shown = null;
       hand();

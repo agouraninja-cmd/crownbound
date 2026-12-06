@@ -9,7 +9,8 @@
 //     the guard is gone and he is on his feet after; and a ceremony cut short (the
 //     world left under it) crowns no one, leaves the crown owed and the yard clear;
 //   · an artificer's minute at the bench is the world's too, and a fall undoes it;
-//   · E waits while his body is still an art's.
+//   · E waits while his body is still an art's;
+//   · what he had set down is put away as he mounts (nothing of his fights from the saddle).
 // Exits 1 on any fault. Run it after touching ascent.js or coronation.js.
 import './ascent-dom.mjs';
 const THREE = await import('three');
@@ -184,6 +185,25 @@ want(S.getPath().learned[device.id] === undefined, 'the device is built before t
 await step(0.6);
 want(S.getPath().learned[device.id] !== undefined && told(seen.toasts, new RegExp(`You have built the ${device.name}`)), `the ${device.name} was not built at the bench`);
 console.log(`the bench: the ${device.name} built in its 2.3 seconds of the world, and not by a man who fell`);
+
+// ---------- nothing of his fights on from the saddle ----------
+const springald = P.artsOf('artificer').find((a) => a.id === 'springald');
+st.stats.int = { level: springald.level, xp: 0 };
+st.path = { id: 'artificer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('artificer').map((a) => [a.id, 'x'])) };
+S.commit('path', 'stats');
+put(yard.x, yard.z);
+await step(0.3);
+ascent.arts.readyAll();
+want(ascent.arts.use(springald.slot), 'the Springald was not set');
+await step(2.5);
+want(ascent.arts.state().turrets === 1, `the Springald set: ${JSON.stringify(ascent.arts.state())}`);
+seen.toasts.length = 0;
+player.riding = { rider: player }; // (into the saddle: player.mount's own mark — the glue alone is stepped for it)
+ascent.update(1 / 30);
+player.riding = null;
+ascent.update(1 / 30);
+want(ascent.arts.state().turrets === 0 && told(seen.toasts, /As you mount, what you had set down is put away/), `mounted, his Springald fights on: ${JSON.stringify(ascent.arts.state())}`);
+console.log('the saddle: what he had set down is put away as he mounts');
 
 if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);

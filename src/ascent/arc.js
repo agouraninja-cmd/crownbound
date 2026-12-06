@@ -381,6 +381,9 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
 
   // ---------- the wise ways ----------
 
+  // (a job of work is finished a moment after E — only by a man still at it: not fallen, not carried off meanwhile)
+  const stillAt = (spot) => player.hp > 0 && dist(spot, player.pos) < spot.radius + 2;
+
   // the wolves: three watch fires
   const fleeing = [];
   function lightFire(fire) {
@@ -391,7 +394,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     }
     hooks.act('set', 0.9);
     later(0.62, () => {
-      if (fire.lit || taskState('wolves') !== 'taken') return;
+      if (fire.lit || taskState('wolves') !== 'taken' || !stillAt(fire)) return;
       fire.lit = true;
       fire.glow = fx.takeGlow(0xffa23a, 2.6, 0.75);
       fire.glow.position.set(fire.x, fire.y + 0.7, fire.z);
@@ -424,7 +427,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     }
     hooks.act('set', 1.0);
     later(0.7, () => {
-      if (taskState('boar') !== 'taken') return;
+      if (taskState('boar') !== 'taken' || pit.armed || !stillAt(pit)) return;
       pit.armed = true;
       pit.cover.visible = true;
       fx.dust(pit.x, pit.y, pit.z, 6, 1.2, 0.6);

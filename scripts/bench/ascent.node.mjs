@@ -243,6 +243,26 @@ let coins = st.coins;
 for (const f of arc.fires) {
   put(f.x + 1.2, f.z, f.x, f.z);
   step(0.3);
+  if (f === arc.fires[2]) {
+    // the third fire, by a man who falls as he stoops to it: it does not light itself for him after
+    arc.act(f);
+    step(0.3);
+    player.takeDamage(1e6, f.x, f.z);
+    step(1.5);
+    want(player.hp <= 0 && !arc.state().lit[2] && S.taskState('wolves') === 'taken' && st.coins === coins, `a fire lit (and the bounty paid) for a man who had fallen: lit ${arc.state().lit}, ${S.taskState('wolves')}, ${st.coins - coins} coins`);
+    arc.reset(); // (as his waking at home does)
+    player.hp = player.maxHp;
+    put(f.x + 1.2, f.z, f.x, f.z);
+    step(0.5);
+    // and one begun here is not finished from somewhere else
+    arc.act(f);
+    step(0.2);
+    put(f.x + 30, f.z, f.x, f.z);
+    step(1.5);
+    want(!arc.state().lit[2] && S.taskState('wolves') === 'taken', 'a fire lit itself with him thirty paces off');
+    put(f.x + 1.2, f.z, f.x, f.z);
+    step(0.3);
+  }
   arc.act(f);
   step(1.3);
 }
