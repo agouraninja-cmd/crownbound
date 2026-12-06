@@ -357,8 +357,14 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   // a springald set down: it shoots the nearest foe by itself
   function turret(piece, power, art) {
     const [sx, sz] = fwd();
-    const x = px() + sx * 1.2;
-    const z = pz() + sz * 1.2;
+    // a long pace ahead of him — or, with a wall nearer than that, on his own side of the wall: a quarrel
+    // loosed from inside a wall, or from beyond it, would never reach a foe on his side
+    const reach = 1.2;
+    const room = 0.3;
+    const wall = rectOnLine(colliders(), px(), pz(), px() + sx * (reach + room), pz() + sz * (reach + room));
+    const out = wall < 0 ? reach : Math.max(0, wall * (reach + room) - room);
+    const x = px() + sx * out;
+    const z = pz() + sz * out;
     const g = groundAt(x, z);
     while (turrets.length) turrets.shift().laid.remove(); // one at a time
     const laid = fx.laid('springald', x, g, z, 0.5);
@@ -382,7 +388,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const solid = colliders();
     let x = px();
     let z = pz();
-    for (let d = 0.4; d <= piece.dist + 1e-6; d += 0.4) {
+    // (felt for in short steps, the last of them cut to end at his whole reach: he is told that number)
+    const steps = Math.ceil(piece.dist / 0.4 - 1e-6);
+    for (let i = 1; i <= steps; i++) {
+      const d = Math.min(piece.dist, i * 0.4);
       const nx = px() + sx * d;
       const nz = pz() + sz * d;
       if (solidAt(solid, nx, nz, 0.42)) break;

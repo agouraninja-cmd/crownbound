@@ -151,10 +151,11 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     else if (damage > 0 && f.state !== 'charge' && !GREAT[f.kind]) f.stun = Math.max(f.stun, 0.12 * W.stun);
     if (fx.root) {
       f.root = Math.max(f.root, fx.root * (f.kind === 'boar' ? 0.5 : 1)); // (the great boar breaks out in half the time)
-      // held fast is held: a rush that runs into a snare ends in it
-      if (f.state === 'charge') {
+      // held fast is held: a rush that runs into a snare ends in it, and so does one it was pawing the ground for
+      if (f.state === 'charge' || (f.state === 'windup' && f.charge)) {
         f.state = 'chase';
         f.charge = null;
+        f.windup = 0;
         f.cool = Math.max(f.cool, f.C.cooldown);
       }
     }

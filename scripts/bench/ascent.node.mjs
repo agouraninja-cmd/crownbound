@@ -6,7 +6,10 @@
 //   · every art of every path is cast at a pell in the yard: it must be cast, do
 //     what its row says (a blow where it deals one), and leave him on his feet;
 //   · the plain swing strikes;
-//   · no art carries him through a wall, a shut door or a rail, at any frame rate;
+//   · a snare ends the boar's rush — one under way, and one it is still pawing the ground for;
+//   · no art carries him through a wall, a shut door or a rail, at any frame rate; no bolt passes a
+//     thin wall; a Springald set down hard against a wall stands on his side of it and shoots;
+//   · Storm Step sets him down as far on as he is told;
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
@@ -33,6 +36,7 @@ const { CONFIG } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createRats } = await import('../../src/combat/rats.js');
+const { rectOnLine } = await import('../../src/combat/bump.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
 const { createFoes } = await import('../../src/combat/foes.js');
@@ -375,6 +379,38 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
   );
   console.log(`the snare: the boar's charge ended in it — held ${held.toFixed(1)} s where it was caught, and he was not touched`);
   foes.clear();
+
+  // …and so does a rush it was only pawing the ground for. It begins to paw with him close before it
+  // (as when its wind comes back with him that near); the snare is under it before it has set off.
+  arts.reset();
+  arts.readyAll();
+  put(open.x, open.z, bx, bz);
+  step(0.2);
+  const pawing = foes.spawn('boar', bx, bz, { band: 'bench', home: { x: bx, z: bz, r: 5 } });
+  for (let t = 0; t < 8 && !(pawing.state === 'windup' && pawing.charge); t += 1 / 30) step(1 / 30);
+  want(pawing.state === 'windup' && pawing.charge, `the boar never pawed the ground for a rush (it is in '${pawing.state}')`);
+  put(pawing.x - open.dx * 2.6, pawing.z - open.dz * 2.6, pawing.x, pawing.z);
+  const hp = player.hp;
+  want(arts.use(P.artById('snare').slot), `the Snare was not set before a pawing boar (${refused.join('; ')})`);
+  struck.length = 0;
+  let caughtIn = null; // how it stood the step before the snare took it
+  let ran = 0;
+  let rushed = false;
+  for (let t = 0; t < 6 && (!caughtIn || pawing.root > 0); t += 1 / 30) {
+    const stood = pawing.state;
+    const [x0, z0] = [pawing.x, pawing.z];
+    step(1 / 30);
+    if (!caughtIn && struck.some((s) => s[0] === 'snare')) caughtIn = stood;
+    if (!caughtIn) continue;
+    ran += Math.hypot(pawing.x - x0, pawing.z - z0);
+    if (pawing.state === 'charge') rushed = true;
+  }
+  want(
+    caughtIn === 'windup' && !rushed && ran < 0.5 && player.hp === hp,
+    `a boar snared while it pawed: it was in '${caughtIn}', then ${rushed ? 'made its rush' : 'made no rush'} and ran ${ran.toFixed(1)} paces while held, his HP ${hp} → ${player.hp}`
+  );
+  console.log(`the snare: a boar caught still pawing the ground made no rush — it ran ${ran.toFixed(1)} paces while held, and he was not touched`);
+  foes.clear();
   arts.reset();
   delete st.path;
 }
@@ -463,11 +499,61 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
   // (and the same marks are struck with no wall between: the check is not blind)
   const inRoom = loose('wizard', 'firebolt', [H.x - 0.9, H.z], [H.x + 0.9, H.z]);
   want(inRoom.hits >= 20, `Firebolt across the hovel's own room struck its mark ${inRoom.hits} times of ${inRoom.cast}`);
-  extra.length = 0;
   console.log(`walls: bolts loosed at a mark beyond a thin wall or the shut door — ${stopped} of ${shots.length} volleys of 24 stopped whole (and ${inRoom.hits} of ${inRoom.cast} strike with no wall between)`);
+
+  // A wall stops a quarrel — so a Springald is never set down IN one, or beyond it. He stands outside
+  // the hovel, turned to its shut door from hard against it and from a pace off, and sets the thing
+  // down; the mark stands in the open five paces behind him. It turns and shoots the mark.
+  st.stats.int = { level: 20, xp: 0 };
+  st.path = { id: 'artificer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('artificer').map((a) => [a.id, 'x'])) };
+  const outside = { x: H.x + 4, z: H.z - 0.52 };
+  const face = outside.x - 3 * rectOnLine(world.colliders, outside.x, outside.z, outside.x - 3, outside.z); // the door's outer face
+  want(face > H.x && face < outside.x - 1.5, `the hovel's door was not found from outside it (its face at ${face.toFixed(2)})`);
+  const gaps = [0.45, 0.7, 0.95, 1.1];
+  const quarrels = [];
+  for (const gap of gaps) {
+    arts.reset();
+    arts.readyAll();
+    hits = 0;
+    [mark.x, mark.z] = [face + gap + 5, outside.z];
+    put(face + gap, outside.z, face, outside.z);
+    step(0.2);
+    want(arts.use(P.artById('springald').slot), `the Springald was not set ${gap} from a wall (${refused.join('; ')})`);
+    step(8); // (it is set in 0.7 s, looses 0.5 s later and then every 1.5 s: five quarrels in this time)
+    quarrels.push(hits);
+    want(hits >= 4, `a Springald set down ${gap} of a pace from the hovel's door struck the mark behind him ${hits} times of 5: it was laid in the wall, or beyond it`);
+  }
+  extra.length = 0;
+  console.log(`walls: a Springald set down facing a wall from ${gaps.join(', ')} of a pace off — ${quarrels.join(', ')} of 5 quarrels struck the mark behind him`);
 }
 arts.reset();
 delete st.path;
+
+// ---------- what he is told an art does is what it does: Storm Step sets him down its whole reach on ----------
+// (the other numbers he is told are read by the engine as they stand; this one is felt for in steps)
+{
+  st.rank = 'Lord';
+  st.stats[P.PATHS.sorcerer.virtue] = { level: 20, xp: 0 };
+  st.path = { id: 'sorcerer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sorcerer').map((a) => [a.id, 'x'])) };
+  const stormStep = P.artById('stormstep');
+  const told = stormStep.does.find((piece) => piece.kind === 'blink').dist;
+  const gone = [];
+  for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+    arts.reset();
+    arts.readyAll();
+    put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+    step(0.2, dt);
+    const [x0, z0] = [player.pos.x, player.pos.z];
+    const cast = arts.use(stormStep.slot);
+    step(1.5, dt);
+    const moved = Math.hypot(player.pos.x - x0, player.pos.z - z0);
+    gone.push(moved);
+    want(cast && Math.abs(moved - told) < 0.01, `Storm Step on open ground at ${Math.round(1 / dt)} frames a second set him down ${moved.toFixed(2)} paces on (cast ${cast}); he is told ${told}`);
+  }
+  console.log(`Storm Step: told "${P.inWords(told)} paces on" — it set him down ${[...new Set(gone.map((d) => d.toFixed(2)))].join(', ')} paces on, at 144, 60, 30 and 20 frames a second`);
+  arts.reset();
+  delete st.path;
+}
 
 // ---------- the wolves: three watch fires ----------
 const before = (id, back) => ROAD.at(CONFIG.arc[id].at - back); // a spot on the road, short of a site
