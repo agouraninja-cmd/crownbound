@@ -1113,7 +1113,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the mat at 12 inches',
-              see: 'Best jump: 0.36 m high, ground contact 0.20 s. Her landing is quiet and her knees stay in line.',
+              see: 'Best jump: 0.33 m high, ground contact 0.20 s. Her landing is quiet and her knees stay in line.',
             },
             {
               do: 'Read 18 and 24 inches',
@@ -1124,7 +1124,7 @@ export const LESSONS = [
               ask: 'Which box should Priya train from?',
               replies: ['24 inches, because higher is harder', '18 inches, where her RSI is best', '12 inches, because it is safest'],
               right: 1,
-              why: 'RSI is about 1.8 at 12 in, 1.8 at 18 in and 1.3 at 24 in. At 18 she jumps highest without losing speed. At 24 the contact is too long.',
+              why: 'RSI is about 1.65 at 12 in, 1.81 at 18 in and 1.28 at 24 in. At 18 she jumps highest without losing speed. At 24 the contact is too long.',
             },
           ],
           record: 'In your own words: what told you that the 24-inch box was too high?',
@@ -1448,7 +1448,7 @@ export const LESSONS = [
             'Mon, Wed: 11+ warm-up · 4–6 accelerations · light jumps',
             'Tue, Thu: 11+ warm-up · 15–15 intervals by MAS group',
             'Fri: warm-up only, before a scrimmage',
-            'Weeks 1→3: add reps slowly; never two hard days in a row',
+            'Weeks 1→3: add reps slowly; keep speed days short and fresh',
           ],
         },
       },
@@ -1466,7 +1466,7 @@ export const LESSONS = [
             },
             {
               do: 'Lay out the cones',
-              ask: 'For 15-second efforts at 100% MAS, where go the three cone lines?',
+              ask: 'For 15-second efforts at 100% MAS, where do the three cone lines go?',
               replies: ['50, 60 and 70 m', '54, 60 and 66 m', 'All at 60 m'],
               right: 1,
               why: '3.6 × 15 = 54, 4.0 × 15 = 60 and 4.4 × 15 = 66. Three lines side by side across the field, with one start line.',
@@ -1597,7 +1597,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ninety minutes for sixty players means stations. Split them into groups, and send each group around the same stations in a different order.' },
+      { say: 'Ninety minutes for sixty players means stations. Rotate groups only through the short, fresh tests, with full rest, and save the hard one for last.' },
       { say: 'Never put a hard conditioning test before the sprints. A tired athlete runs a slow forty, and the number lies to you for months.' },
       {
         check: {
@@ -2504,7 +2504,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read his log',
-              see: '4 of 4 sessions done; the first cut short for a tight hamstring that was fine by Thursday. Best 10 m: 2.07, 2.06, 2.05, 2.04 s. Sleep fine.',
+              see: 'All 4 sessions started; the first cut short for a tight hamstring that was fine by Thursday. Best 10 m: 2.07, 2.06, 2.05, 2.04 s. Sleep fine.',
             },
             {
               do: 'Read the feedback',
@@ -2731,7 +2731,7 @@ export const LESSONS = [
       },
       { say: 'Keep everything in one folder: the plan page, the log, the clips and the report. That folder is the start of a coaching portfolio.' },
       { say: 'What next? If this work is for you, the common U.S. path is a bachelor’s degree, then the NSCA’s CSCS exam. It also requires current CPR and AED.' },
-      { say: 'Coaching courses help too: USA Track & Field’s Level 1 for sprinting, and USA Weightlifting’s for the lifts. And coach real people, under a mentor.' },
+      { say: 'Courses help too: USA Track & Field’s Level 1, which covers sprints, and USA Weightlifting’s for the lifts. And coach real people, under a mentor.' },
       {
         note: {
           prompt: 'Write the one thing you would do differently in your next block, and the next thing you want to learn.',
@@ -2848,10 +2848,10 @@ export const EXAM = [
     why: 'Distance = MAS × percent × seconds = 4.0 × 1.10 × 15 = 66 m.',
   },
   {
-    ask: 'A coach plans a vertical jump, a 300-yard shuttle and a 40-yard dash for one testing day. Which order is best?',
-    replies: ['Shuttle, 40, vertical jump', '40, shuttle, vertical jump', 'Shuttle, vertical jump, 40', 'Vertical jump, 40, shuttle'],
+    ask: 'A testing day has a 40-yard dash, a vertical jump, a pro agility test and a 300-yard shuttle. Which order is best?',
+    replies: ['Shuttle, 40, pro agility, vertical jump', '40, vertical jump, shuttle, pro agility', 'Pro agility, shuttle, vertical jump, 40', 'Vertical jump, pro agility, 40, shuttle'],
     right: 3,
-    why: 'Least tiring tests first: the jump, then the sprint, then the exhausting shuttle last, so fatigue does not spoil the fast tests.',
+    why: 'Least tiring first, as the NSCA orders it: the jump, then agility, then the sprint, and the exhausting shuttle last, so fatigue spoils nothing.',
   },
   {
     ask: 'A team’s jump heights have a standard deviation of 5 cm. Using 0.2 × the standard deviation, what is the smallest worthwhile change?',

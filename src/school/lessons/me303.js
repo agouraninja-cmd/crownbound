@@ -1107,7 +1107,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Will the pins fit?',
+          title: 'Will the blocks fit?',
           prompt: 'A slot is 40.00 ± 0.04 mm wide. Into it go two blocks, each 19.90 ± 0.03 mm. Worst case, what is the SMALLEST gap left in the slot, in millimeters?',
           answer: 0.1,
           tolerance: 0.001,
@@ -1179,12 +1179,12 @@ export const LESSONS = [
               why: 'The limits are 11.98 and 12.02, and a limit itself is in tolerance. All five pass. But one sits right on the upper limit, so the process may be drifting high.',
             },
             {
-              do: 'Measure a pin straight from the lathe',
-              see: 'It is warm to the touch and reads 12.03 mm. After ten minutes on the cold steel table it reads 12.02.',
+              do: 'Measure an 80 mm shaft straight from the lathe',
+              see: 'It is drawn 80.00 ± 0.02 and is hot from cutting, about 45 °C. It reads 80.03: out. Cooled to 22 °C, it reads 80.01: good.',
             },
           ],
-          record: 'In your own words: why did the warm pin read bigger, and what would you do before judging it?',
-          after: 'A warm part can be scrapped for nothing. Let it cool to room temperature, then measure. Good shops keep the inspection room at 20 °C.',
+          record: 'In your own words: why did the warm shaft read bigger, and what would you do before judging it?',
+          after: '80 mm × 12 µm × 23 °C is about 0.02 mm. A warm part can be scrapped for nothing. Let it cool, then measure. Inspection rooms are held near 20 °C.',
         },
       },
       { pause: PAUSE },
@@ -1417,7 +1417,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The drawing has one bore at ±0.005 mm, but nothing in the assembly seems to need it. What do you do?',
+          ask: 'The drawing holds a mounting slot’s width to ±0.01 mm, but nothing in the assembly seems to need it. What do you do?',
           replies: [
             'Quote it as drawn and say nothing',
             'Ask the customer if a looser tolerance would work',
@@ -1543,7 +1543,7 @@ export const LESSONS = [
             'Open with the part and its revision: “Here is our quote for bracket 1042, revision B.”',
             'Then the price, “$28.86 each for 200”, the lead time, “4 weeks”, one assumption, and “valid for 30 days”.',
           ],
-          solution: 'Hi Dana,\n\nHere is our quote for bracket 1042, revision B, in 6061-T6 aluminum with clear anodize.\n\n200 pieces: $28.86 each. Lead time is 4 weeks from your purchase order. We assume standard material certifications and bulk packaging. The ±0.005 mm bore tolerance is quoted as drawn, but a ±0.010 mm tolerance would lower the price if your design allows it.\n\nThis quote is valid for 30 days.\n\nBest regards,\nSam',
+          solution: 'Hi Dana,\n\nHere is our quote for bracket 1042, revision B, in 6061-T6 aluminum with clear anodize.\n\n200 pieces: $28.86 each. Lead time is 4 weeks from your purchase order. We assume standard material certifications and bulk packaging. The ±0.01 mm slot width is quoted as drawn, but ±0.05 mm would lower the price if your design allows it.\n\nThis quote is valid for 30 days.\n\nBest regards,\nSam',
           review: 'The professor looks for the part and revision, a price, a lead time, at least one stated assumption, and a validity period, in plain short sentences.',
           after: 'Clear and complete. A buyer can say yes to that email without a single question back.',
         },
@@ -1779,7 +1779,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In the U.S., OSHA sets the rules. Some states run their own OSHA-approved plans with stricter rules, so check your state.',
+        say: 'In the U.S., OSHA sets the rules. Some states run their own OSHA-approved plans, which can be stricter, so check your state.',
         board: {
           title: 'OSHA rules for a machine shop',
           lines: [
@@ -2181,7 +2181,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the two volumes. Use the four questions from lesson 5: how many, what material, what shape, what tolerance. The answers differ.',
+        say: 'Now the two volumes. Use the four questions from lesson 5: material, shape, how many, precision. Only the third changes, and it changes the answer.',
         board: {
           title: 'One part, two volumes',
           lines: [
@@ -2905,10 +2905,10 @@ export const EXAM = [
     why: 'A use-as-is disposition changes what the customer agreed to buy. Only the design owner may accept it, usually through a review board and in writing.',
   },
   {
-    ask: 'A slot is 14.0 ± 0.4 mm wide. It must take phones in cases from 9.0 to 12.8 mm thick. What is the worst-case smallest clearance?',
-    replies: ['1.2 mm', '0.8 mm', '0.4 mm', '5.0 mm'],
+    ask: 'A slot is 15.0 ± 0.5 mm wide. It must take phones in cases from 9.0 to 13.8 mm thick. What is the worst-case smallest clearance?',
+    replies: ['1.2 mm', '0.7 mm', '0.2 mm', '6.5 mm'],
     right: 1,
-    why: 'The tightest fit is the smallest slot with the thickest phone: (14.0 − 0.4) − 12.8 = 0.8 mm. Using the nominal 14.0 gives 1.2, which is not the worst case.',
+    why: 'The tightest fit is the smallest slot with the thickest phone: (15.0 − 0.5) − 13.8 = 0.7 mm. Using the nominal 15.0 gives 1.2, which is not the worst case.',
   },
   {
     ask: 'A 90° bend in 2 mm sheet, inside radius 2 mm, K = 0.44. Legs are 60 and 40 mm to the outside corner. What flat length do you cut?',

@@ -992,7 +992,7 @@ export const LESSONS = [
       },
       { say: 'With anger, do not defend yourself or the hospital. Name what you see: “You’re angry, and it sounds like you feel ignored. Tell me what happened.”' },
       { say: 'With “You’re the only one who gets me,” thank him and widen it: “I’m glad our talks help. The whole team is here for you, too.”' },
-      { say: 'Splitting is when a patient sorts staff into all good and all bad. Accept the halo and the team splits too. Tell the team, and keep the same rules.' },
+      { say: 'Splitting is when a patient sorts staff into all good and all bad. Accept the praise and the team can split. Tell the team; keep the same rules.' },
       {
         check: {
           ask: 'A patient says, “I’ll tell you something, but promise you won’t tell anyone.” What do you say?',
@@ -1111,7 +1111,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a process recording of an everyday talk and find one blocker',
-      how: '1. Ask a friend or family member if you may practice listening while they talk for ten minutes about something on their mind.\n2. Right after, write a four-column process recording of the five most important exchanges: what they said, what you said, the technique, a better reply.\n3. Use no names.\n4. Circle the one blocker you caught, and write the better line beside it. Keep the page.',
+      how: '1. Ask a friend or family member if you may practice listening while they talk for ten minutes about something on their mind.\n2. Right after, write a four-column process recording of the five most important exchanges: what they said, what you said, the technique, a better reply.\n3. Use no names.\n4. Keep it to an everyday topic. If they mention hurting themselves, stop practicing and help them reach 988 or a doctor.\n5. Circle the one blocker you caught, and write the better line beside it. Keep the page.',
     },
   },
 
@@ -2074,7 +2074,7 @@ export const LESSONS = [
             'Continuous watching, as your policy requires',
             'Breathing, circulation, skin and position',
             'Fluids, food, toilet and range of motion',
-            'Never face down; nothing on the back or neck',
+            'No face-down holds; no weight on the back or neck',
             'Document every check and the reason to continue',
           ],
         },
@@ -2139,7 +2139,7 @@ export const LESSONS = [
         },
       },
       { say: 'Many psychiatric patients have lived through trauma. Being held down can feel like that trauma again. Trauma-informed care works to prevent it.' },
-      { say: 'Use only the holds your hospital trained you in, and never improvise one. Deaths linked to restraint or seclusion must be reported to CMS.' },
+      { say: 'Use only the holds your hospital trained you in. Hospitals must report deaths linked to restraint or seclusion, as the CMS rule spells out.' },
       {
         check: {
           ask: 'Which is a proper reason for seclusion?',

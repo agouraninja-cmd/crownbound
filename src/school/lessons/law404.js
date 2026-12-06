@@ -1451,7 +1451,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'practice exam', means: 'a full exam taken under real timing to measure where you stand' },
-      { term: 'diagnostic', means: 'a test taken to find weak areas, not to get a grade' },
+      { term: 'lucky guess', means: 'a right answer you were not sure of, logged with the misses so the gap gets fixed' },
       { term: 'raw score', means: 'the number of questions right, before any scaling' },
       { term: 'scaled score', means: 'a raw score adjusted so that exams of different difficulty mean the same' },
       { term: 'second-guessing', means: 'changing an answer without a real reason' },
@@ -1511,8 +1511,8 @@ export const LESSONS = [
           lines: [
             'An applicant must not knowingly make',
             'a false statement of material fact,',
-            'or fail to disclose a fact needed to correct',
-            'a misunderstanding the board has formed.',
+            'fail to correct a misunderstanding the board has,',
+            'or knowingly fail to answer its lawful requests.',
             'Hiding a small thing can sink you; telling it rarely does.',
           ],
         },
@@ -1980,7 +1980,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The written score is scaled to the MBE, so a strong multiple-choice day lifts your essays’ scale too. That is why the MBE is your biggest lever.' },
+      { say: 'The written score is scaled using the whole group’s MBE scores. The MBE alone is half your total, so it is your biggest single lever.' },
       {
         solve: {
           title: 'How short was Theo?',
@@ -2407,7 +2407,7 @@ export const LESSONS = [
             'One line per miss: topic — cause — rule.',
             'For example: Hearsay — facts: missed what it was offered to prove — Rule: a statement not offered for its truth is not hearsay.',
           ],
-          solution: 'Hearsay — facts: I missed what it was offered to prove — Rule: a statement not offered for its truth is not hearsay.\nFirm offer — rule: I used the common-law rule — Rule: a merchant’s signed written offer for goods held open is irrevocable up to three months.\nConflicts — time: rushed at the end — Rule: a lawyer may not take a client directly adverse to a current client without informed consent in writing.',
+          solution: 'Hearsay — facts: I missed what it was offered to prove — Rule: a statement not offered for its truth is not hearsay.\nFirm offer — rule: I used the common-law rule — Rule: a merchant’s signed written offer for goods held open is irrevocable up to three months.\nConflicts — time: rushed at the end — Rule: a lawyer may not take a client directly adverse to a current client without informed consent, confirmed in writing.',
           review: 'Good entries are short and specific: a topic, an honest cause from the four, and a rule stated in one line that would answer the question next time.',
           after: 'Three lines today, dozens by the end. That log is the most valuable thing you will make in this project.',
         },
@@ -2568,11 +2568,11 @@ export const LESSONS = [
           lines: [
             'Right a week later: learned, keep spacing it',
             'Wrong twice: a new card, and a fresh look at the rule',
-            'Same miss in a new question: a facts problem',
+            'Redo right, new ones wrong: you learned the answer, not the rule',
           ],
         },
       },
-      { say: 'A miss you redo right a week later is learned. A miss you get wrong twice needs a new card and a new look.' },
+      { say: 'Look hardest at the misses you got wrong twice. Those are the rules your cards are not catching yet.' },
       { say: 'And check yourself, not just the plan. Sleep, food, rest days. If you dread the plan, it may be too big. Make it smaller and keep going.' },
       { say: 'If study stress feels heavy, talk to someone: a friend, your school’s counseling office or a lawyer assistance program.' },
       { say: 'Asking for help is part of the system too. People who pass hard exams lean on others more than they let on.' },
@@ -2944,13 +2944,13 @@ export const EXAM = [
   {
     ask: 'A bar application asks about every citation, even dismissed ones. An applicant had a dismissed citation at 19. What does Model Rule 8.1 require?',
     replies: [
-      'Disclose it, since a knowing omission of a material fact is forbidden',
+      'Disclose it, since knowingly failing to answer the board’s question is forbidden',
       'Leave it out, since it was dismissed',
       'Disclose it only if the board asks a second time',
       'Leave it out if it happened more than five years ago',
     ],
     right: 0,
-    why: 'Rule 8.1 forbids knowingly false statements of material fact in a bar application, and failing to disclose what is needed to correct a misunderstanding. If it is asked, it is answered.',
+    why: 'Rule 8.1 forbids knowing false statements of material fact and knowingly failing to answer the board’s lawful demand for information. If it is asked, it is answered.',
   },
   {
     ask: 'A student who works full time can study 20 hours a week and wants about 400 hours of preparation. How many weeks before the exam should she start?',

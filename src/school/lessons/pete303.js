@@ -921,7 +921,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Walk the core from top to bottom',
-              see: 'Clean tan sand, then a gray shaly band, then sand again, then a hard tight streak. The tags read 22, 6, 19, 4 and 21 percent.',
+              see: 'Clean tan sand, then a gray shaly band, then sand again, then a hard tight streak. The tags read 22, 6, 23, 4 and 21 percent.',
             },
             {
               do: 'Mark every foot above the 10 percent cutoff',
@@ -1358,7 +1358,7 @@ export const LESSONS = [
       'Leave shut-ins out of the fit, and cap a b above 1 with a terminal decline.',
     ],
     words: [
-      { term: 'hyperbolic decline', means: 'an Arps decline with 0 < b < 1 (or more): steep early, flatter later' },
+      { term: 'hyperbolic decline', means: 'an Arps decline with b above 0: steep early, flatter later (shale fits can exceed 1)' },
       { term: 'b-factor', means: 'the Arps exponent that sets the shape of the decline' },
       { term: 'nominal decline', means: 'the decline rate D used inside the Arps formulas' },
       { term: 'effective decline', means: 'the share of the rate actually lost over a period, such as a year' },
@@ -1367,7 +1367,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build an Arps sheet and compare three b values over ten years',
-      how: '1. In a spreadsheet, list months 0 to 120 in one column.\n2. Next to them compute rates for qi = 500 bbl/day, Di = 0.8 per year, with b = 0, 0.5 and 1 (remember t in years is months ÷ 12).\n3. Sum each column × 30.4 days for a ten-year cumulative, and chart the three curves on a log axis.\n4. Write two sentences: how much do the totals differ, and what does that say about choosing b? Save the file. (25–35 minutes.)',
+      how: '1. In a spreadsheet, list months 0 to 120 in one column.\n2. Next to them compute rates for qi = 500 bbl/day, Di = 0.8 per year, with b = 0, 0.5 and 1 (t in years is months ÷ 12; for b = 0 use qi·e^(−Di·t), since the hyperbolic formula divides by b).\n3. Sum each column × 30.4 days for a ten-year cumulative, and chart the three curves on a log axis.\n4. Write two sentences: how much do the totals differ, and what does that say about choosing b? Save the file. (25–35 minutes.)',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 9
@@ -1420,7 +1420,7 @@ export const LESSONS = [
             '120 − 15 = 105. Divide by 0.3.',
             '105 / 0.3 = 350. Multiply by 365.',
           ],
-          solution: 'Remaining = (120 − 15)/0.3 × 365 = 350 × 365 = 127,750 bbl. Time: ln(120/15)/0.3 = 2.079/0.3 ≈ 6.9 years. Check: average about 60/day × 365 × 6.9 ≈ 151,000, close enough for a curved decline.',
+          solution: 'Remaining = (120 − 15)/0.3 × 365 = 350 × 365 = 127,750 bbl. Time: ln(120/15)/0.3 = 2.079/0.3 ≈ 6.9 years. Check: the true average rate is 105 / ln 8 ≈ 50.5 a day, and 50.5 × 365 × 6.9 ≈ 127,000. It agrees.',
           after: 'About 128,000 barrels. That is the gross figure for the well. The owner’s share is that times its net revenue interest.',
         },
       },
@@ -1442,7 +1442,7 @@ export const LESSONS = [
           ask: 'Under SEC rules, which oil price goes into a U.S. public company’s year-end proved reserves?',
           replies: ['The highest price of the year', 'The analyst’s forecast for next year', 'The 12-month average of first-day-of-the-month prices', 'The price on December 31 alone'],
           right: 2,
-          why: 'Since 2010 the SEC has required the unweighted average of the first-day-of-the-month prices for the prior twelve months. It smooths out one bad or good day.',
+          why: 'Since year-end 2009 the SEC has required the unweighted average of the first-day-of-the-month prices for the prior twelve months. It smooths out one bad or good day.',
         },
       },
       { say: "Now ethics. In 2004 Shell cut its proved reserves by about a fifth, after booking volumes the rules did not support." },
@@ -1558,7 +1558,7 @@ export const LESSONS = [
             },
             {
               do: 'Shut the well in and wait',
-              see: 'Three days later the gauges come up. On the plot the early storage hump passes and a clear straight line appears after about ten hours.',
+              see: 'Three days later the gauges come up. On the plot the early storage hump passes and a clear straight line appears after about an hour.',
             },
           ],
           record: 'Write two safety steps from the gauge run and why each matters.',
@@ -1893,7 +1893,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'The pilot’s NPV at 10% is +$119,000. The manager asks what happens at a 15% rate. Which is true?',
-          replies: ['NPV rises', 'NPV falls, and may turn negative', 'NPV stays the same', 'NPV doubles'],
+          replies: ['NPV rises', 'NPV falls, so the margin gets thinner', 'NPV stays the same', 'NPV doubles'],
           right: 1,
           why: 'A higher discount rate shrinks future cash more, so NPV falls. Here it falls to about $27,000, still barely positive. Showing that helps the manager judge the risk.',
         },
@@ -2247,7 +2247,7 @@ export const LESSONS = [
           title: 'PETE 303 · Lesson 15: Check and improve',
           lines: [
             'Sensitivity: what moves the answer most?',
-            'Arithmetic checks: average rate × time',
+            'Arithmetic checks: a monthly sum, a ceiling',
             'Neighbors: does your well fit the area?',
             'Peer review and a change log',
           ],
@@ -2296,14 +2296,14 @@ export const LESSONS = [
           why: 'The input that moves the answer most is where your effort and your caveats belong. Here it is the decline, so check that fit hardest and say so in the memo.',
         },
       },
-      { say: 'Now the arithmetic check. Average your rate today and at the limit, multiply by the years left. It should land near your remaining volume.' },
-      { say: 'Exponential decline sits a little below that straight average, since it falls fast at first. Within about a fifth is a pass. Far off means a slip.' },
+      { say: 'Now the arithmetic check. Sum your forecast month by month in the sheet. The total should land within a few percent of your formula answer.' },
+      { say: 'A ceiling, too: the plain average of today’s rate and the limit, times years left. Exponential decline always lands below it. Above it means a slip.' },
       {
         say: 'Next, the neighbors. Look up two or three wells nearby in the same formation. Is your well’s decline and EUR in their range?',
         board: {
           title: 'Checks that catch slips',
           lines: [
-            'Average rate × years ≈ remaining volume',
+            'Monthly sum ≈ formula; below the plain-average ceiling',
             'EUR within the range of nearby wells',
             'Forecast joins the history with no jump',
             'Units written at the top of every column',
@@ -2333,7 +2333,7 @@ export const LESSONS = [
     ],
     recap: [
       'Sensitivity: change one input at a time. The input that moves the answer most needs the most care.',
-      'A lower price raises the economic limit and cuts reserves. Check with average rate × time and with neighbors.',
+      'A lower price raises the economic limit and cuts reserves. Check with a monthly sum and with the neighbors.',
       'Get a peer review, keep a change log, and report a low, best and high case.',
     ],
     words: [
@@ -2344,7 +2344,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a sensitivity on your well and get one peer review',
-      how: '1. In your project sheet, run price ±$20, cost ±25 percent, and D ±20 percent, one at a time. Record remaining reserves for each.\n2. Do the average-rate check, and compare your EUR with two nearby wells from the same data site.\n3. Show your sheet to one person and ask what is unclear. Fix it.\n4. Write a dated change log and your low, best and high case. Save everything. (30–45 minutes.)',
+      how: '1. In your project sheet, run price ±$20, cost ±25 percent, and D ±20 percent, one at a time. Record remaining reserves for each.\n2. Do the monthly-sum check, and compare your EUR with two nearby wells from the same data site.\n3. Show your sheet to one person and ask what is unclear. Fix it.\n4. Write a dated change log and your low, best and high case. Save everything. (30–45 minutes.)',
     },
   },
 
@@ -2674,7 +2674,7 @@ export const EXAM = [
       "The price on the last day of the year",
     ],
     right: 0,
-    why: "Since 2010 the SEC has required the unweighted 12-month average of first-day-of-the-month prices, which smooths out single good or bad days.",
+    why: "Since year-end 2009 the SEC has required the unweighted 12-month average of first-day-of-the-month prices, which smooths out single good or bad days.",
   },
   {
     ask: "A rod pump has a stroke of 86 in, runs 8 strokes a minute with a 1.5-inch plunger, and makes 135 bbl/day. About what is its pump efficiency? (PD = 0.1166·S·N·D²)",

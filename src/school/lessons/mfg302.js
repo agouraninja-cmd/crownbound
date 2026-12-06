@@ -1186,9 +1186,9 @@ export const LESSONS = [
             {
               do: 'Remove the reset rung and run more',
               ask: 'Mina deletes the reset. What happens when the next box arrives?',
-              replies: ['The count goes to 13 and Done stays on, so the pusher fires again', 'The count starts again at 1', 'The PLC stops'],
+              replies: ['The count goes to 13 and Done stays on, so the pusher stays out', 'The count starts again at 1', 'The PLC stops'],
               right: 0,
-              why: 'With no reset, the count keeps climbing past the preset and Done stays true. The pusher would fire on every box.',
+              why: 'With no reset, the count keeps climbing past the preset and Done stays true. The pusher stays out, and the next case is never counted.',
             },
             {
               do: 'Hold a box under the sensor',
@@ -1241,7 +1241,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a counter and a jam alarm in a free PLC simulator',
-      how: 'In the free online ladder simulator you used for lesson 3, build three rungs: a counter that counts a “box” button with a preset of 5, a light that comes on when it is done, and a reset button. Then add a timer that raises an alarm if the box button is held for 4 seconds. Test each, and take a screenshot of each test.',
+      how: 'In the free online ladder simulator you used for lesson 3, build three rungs: a counter that counts a “box” button with a preset of 5, a light that comes on when it is done, and a reset button. Then add a timer that raises an alarm if the box button is held for 4 seconds. Test each, and take a screenshot of each test. About 30 minutes.',
     },
   },
 
@@ -1608,7 +1608,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a setup sheet for a simple part you can hold',
-      how: 'Pick a simple object you could imagine machined: a phone stand, a bracket, a block. Sketch it with at least three dimensions and one tolerance. Then write a one-page setup sheet: stock size and material, work zero, how it is held, a tool list with rpm and feed from your calculator, the operations in order, and the dimensions to check on the first article. Save it as a document or a photo of the page.',
+      how: 'Pick a simple object you could imagine machined: a phone stand, a bracket, a block. Sketch it with at least three dimensions and one tolerance. Then write a one-page setup sheet: stock size and material, work zero, how it is held, a tool list with rpm and feed from your calculator, the operations in order, and the dimensions to check on the first article. Save it as a document or a photo of the page. About 40 minutes.',
     },
   },
 
@@ -1753,7 +1753,7 @@ export const LESSONS = [
             'New = $0.0861 a part. Saving = (0.1472 − 0.0861) × 20,000.',
           ],
           solution: 'New edge = $15 ÷ 4 = $3.75. Per edge with the change: $5.167. Per part: $5.167 ÷ 60 = $0.0861. Saving = ($0.1472 − $0.0861) × 20,000 = $1,222 a year.',
-          after: 'About $1,200 a year from a part that costs $3 more. That is the kind of number a manager can approve.',
+          after: 'About $1,200 a year from an insert that costs $3 more. That is the kind of number a manager can approve.',
         },
       },
       { say: 'Now the reply. Managers read the first lines and decide. Put the answer first and the working after it.' },
@@ -1793,7 +1793,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Price a real cutting tool and work out its cost per part',
-      how: 'On a tool supplier’s public website, look up the price of a real carbide insert or end mill. Assume a life (from the maker’s data, or 30 parts an edge) and a shop rate of $85 an hour. In a spreadsheet, work out cost per edge, change cost and cost per part. Compare it with a second, pricier tool. Write three sentences recommending one. Save the sheet.',
+      how: 'On a tool supplier’s public website, look up the price of a real carbide insert or end mill. Assume a life (from the maker’s data, or 30 parts an edge) and a shop rate of $85 an hour. In a spreadsheet, work out cost per edge, change cost and cost per part. Compare it with a second, pricier tool. Write three sentences recommending one. Save the sheet. About 30 minutes.',
     },
   },
 
@@ -1969,7 +1969,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a 5 Whys root-cause page for a real nuisance you have',
-      how: 'Pick a problem that keeps coming back in your own life: the Wi-Fi drops, you run late on Mondays, a drawer sticks. Write down when it happens and what changed. Ask “why?” until you reach a cause you can fix, try the fix, and write one paragraph on what you changed and how you will know it worked. Do not open or rewire anything plugged into the wall; that is for a qualified person.',
+      how: 'Pick a problem that keeps coming back in your own life: the Wi-Fi drops, you run late on Mondays, a drawer sticks. Write down when it happens and what changed. Ask “why?” until you reach a cause you can fix, try the fix, and write one paragraph on what you changed and how you will know it worked. Do not open or rewire anything plugged into the wall; that is for a qualified person. 20–30 minutes.',
     },
   },
 
@@ -2551,7 +2551,7 @@ export const LESSONS = [
             },
             {
               do: 'Find the cause',
-              ask: 'The walls are slightly tapered, thinner at the bottom. There was no finishing pass. What is the likely cause?',
+              ask: 'The walls are slightly tapered: the pocket is narrower at the bottom than at the top. There was no finishing pass. What is the likely cause?',
               replies: ['The tool bent under the roughing load and left extra metal low on the wall', 'The drawing is wrong', 'The calipers are worn'],
               right: 0,
               why: 'A long tool deflects under heavy cuts, most at its tip. A light finishing pass at full depth takes off the leftover metal and straightens the wall.',
@@ -2652,7 +2652,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check your program with a checklist and improve one thing',
-      how: 'Copy the program checklist from the board. Work through your G-code file line by line and mark each item pass or fail, fixing every fail. Measure your simulated part against your drawing. Then choose one improvement, make it, post again, and compare the cycle time or the result before and after. Write the revision log. Save the new file with a new version number.',
+      how: 'Copy the program checklist from the board. Work through your G-code file line by line and mark each item pass or fail, fixing every fail. Measure your simulated part against your drawing. Then choose one improvement, make it, post again, and compare the cycle time or the result before and after. Write the revision log. Save the new file with a new version number. About 40 minutes.',
     },
   },
 

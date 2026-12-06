@@ -2387,9 +2387,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Your NPV comes out 40 percent above the report’s. What do you check first?',
-          replies: ['Year 0 inside the NPV range, and units like short tons and ounces', 'Nothing; yours must be right', 'The font in the report', 'The report’s page count'],
+          replies: ['Units: short tons taken as tonnes, or grams divided by the wrong ounce', 'Nothing; yours must be right', 'The font in the report', 'The report’s page count'],
           right: 0,
-          why: 'Big gaps usually come from big slips: year 0 discounted, short tons taken as tonnes, or grams divided by the wrong ounce. Check those before anything subtle.',
+          why: 'Big gaps come from big slips. Short tons taken as tonnes add about 10 percent to every tonne, and thin margins magnify that. Check units before anything subtle.',
         },
       },
       { say: 'If yours is far off, stop and find out why before going on. The differences are where you learn the most about a plan.' },
@@ -2453,32 +2453,33 @@ export const LESSONS = [
         board: {
           title: 'Explaining the gap (a rough guide)',
           lines: [
-            'Gap % = (report − yours) ÷ report × 100',
+            'Gap % = (yours − report) ÷ report × 100',
             'Under about 5 percent: rounding and timing',
-            '5 to 15 percent: a missing cost, royalty or tax',
-            'Over 15 percent: a units slip or year 0 in the NPV',
+            'Yours too high: a missing cost, royalty or closure',
+            'Yours too low: year 0 inside NPV, a cost counted twice',
+            'Far off either way: a units slip (short tons, ounces)',
           ],
         },
       },
       {
         solve: {
           title: 'How far apart?',
-          prompt: 'Your pre-tax NPV is $410 million. The report’s pre-tax NPV is $450 million at the same rate. By what percent is yours below the report’s?',
+          prompt: 'Your pre-tax NPV is $490 million. The report’s pre-tax NPV is $450 million at the same price and rate. By what percent is yours above the report’s?',
           answer: 8.89,
           tolerance: 0.05,
           unit: '%',
           hints: [
-            'The gap is 450 − 410 = 40.',
+            'The gap is 490 − 450 = 40.',
             'Divide 40 by the report’s 450 and multiply by 100.',
           ],
-          solution: 'Gap = 450 − 410 = $40 M. 40 ÷ 450 × 100 = 8.89 percent below the report.',
-          after: 'Under nine percent. Not a units slip; look for a missing cost.',
+          solution: 'Gap = 490 − 450 = $40 M. 40 ÷ 450 × 100 = 8.89 percent above the report.',
+          after: 'Under nine percent, and yours is the higher one. That points to a cost you left out.',
         },
       },
-      { say: 'Nearly nine percent. Look for a cost you missed, such as closure, working capital or royalties, and write down what you find.' },
+      { say: 'Nearly nine percent too high. A model that leaves out a cost, such as closure, working capital or royalties, comes out too rich.' },
       {
         check: {
-          ask: 'Your NPV is 8.9 percent below the report’s. What is the right next step?',
+          ask: 'Your NPV is 8.9 percent above the report’s. What is the right next step?',
           replies: ['Raise the price until they match', 'Delete the report’s number', 'Round yours up', 'Look for a missing item, such as royalties or closure, and note it'],
           right: 3,
           why: 'The goal is to understand the gap, not to erase it. Find the item you left out or treated differently, and write it in your notes.',
@@ -2501,18 +2502,18 @@ export const LESSONS = [
       {
         solve: {
           title: 'One sensitivity case',
-          prompt: 'Your model mines 3 Mt a year, with revenue of $50 a tonne and cost of $35 a tonne. If the price falls 20 percent, what is the new yearly margin, in millions of dollars?',
-          answer: 15,
+          prompt: 'Your model mines 3 Mt a year, with revenue of $50 a tonne and operating cost of $35 a tonne. If operating cost rises 20 percent, what is the new yearly margin, in millions of dollars?',
+          answer: 24,
           unit: 'million dollars',
           hints: [
-            'New revenue = $50 × 0.80 = $40 a tonne.',
-            'Margin = 40 − 35 = $5 a tonne. Multiply by 3 Mt.',
+            'New cost = $35 × 1.20 = $42 a tonne.',
+            'Margin = 50 − 42 = $8 a tonne. Multiply by 3 Mt.',
           ],
-          solution: 'Revenue = $50 × 0.80 = $40. Margin = $40 − $35 = $5 a tonne. Yearly margin = $5 × 3 Mt = $15 million, down from $45 million.',
-          after: 'From forty-five to fifteen. Two thirds of the margin gone.',
+          solution: 'Cost = $35 × 1.20 = $42. Margin = $50 − $42 = $8 a tonne. Yearly margin = $8 × 3 Mt = $24 million, down from $45 million.',
+          after: 'Down $21 million. Now set it beside the price case.',
         },
       },
-      { say: 'A 20 percent price drop took two thirds of the margin. Read the tornado from the top: the widest bar is the risk your memo leads with.' },
+      { say: 'A 20 percent price drop would cut $30 million, more than the cost rise. So price gets the wider bar, and your memo leads with it.' },
       {
         lab: {
           title: 'Peer review at the core bench',
@@ -2682,7 +2683,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'An interviewer asks what went wrong in your project. Which answer is best?',
-          replies: ['Nothing went wrong', 'I do not remember', 'The report was bad', 'My NPV was 9 percent off; I traced it to short tons and a year-0 error and fixed both'],
+          replies: ['Nothing went wrong', 'I do not remember', 'The report was bad', 'My NPV was off; I traced it to short tons and a year-0 error, fixed both, got within 3%'],
           right: 3,
           why: 'Interviewers want to see how you find and fix mistakes. A specific slip, how you caught it, and what you changed is a strong answer.',
         },
@@ -2705,7 +2706,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: what would you say about this project in one minute in an interview?',
           look: ['model', 'report', 'NPV', 'sensitivity', 'fixed'],
-          model: 'I took a real mine’s public technical report and built my own cash-flow model from it. My first NPV was 9 percent off; I found a units slip and a year-0 error and got within 3 percent. Price was the biggest risk.',
+          model: 'I took a real mine’s public technical report and built my own cash-flow model from it. My first NPV was well off; I found a units slip and a year-0 error and got within 3 percent. Price was the biggest risk.',
         },
       },
       { pause: PAUSE },
@@ -2814,7 +2815,7 @@ export const EXAM = [
     ask: 'A pit needs 17 trucks running, and availability is 85 percent. How many trucks must the mine own?',
     replies: ['17', '18', '20', '15'],
     right: 2,
-    why: 'Owned = running ÷ availability = 17 ÷ 0.85 = 20. Owning only 17 means some days a truck short whenever one is in the shop.',
+    why: 'Owned = running ÷ availability = 17 ÷ 0.85 = 20. Owning only 17 leaves the plan short whenever a truck is in the shop.',
   },
   {
     ask: 'One shovel loads a truck in 3 minutes. Eight trucks run a 30-minute cycle. What is the match factor, and who waits?',
@@ -2847,9 +2848,9 @@ export const EXAM = [
     why: 'Reserves need at least a prefeasibility study and come only from measured and indicated resource. A qualified person signs for them.',
   },
   {
-    ask: 'Why is a reclamation bond priced at what a contractor would charge rather than what the mining company would spend?',
-    replies: ['Contractors are always cheaper', 'It keeps the bond as small as possible', 'The company chooses whichever is lower', 'If the company fails, the agency must hire a contractor to do the work'],
+    ask: 'Direct reclamation work is $4.0 million. Add 10% mobilization and 15% engineering, both on the direct cost, then 10% contingency on that subtotal. What is the bond?',
+    replies: ['$5.0 million', '$5.4 million', '$4.4 million', '$5.5 million'],
     right: 3,
-    why: 'The bond is for the day the company cannot do the work. The agency then pays a contractor, plus mobilization and oversight, so the bond must cover that cost.',
+    why: '4.0 × (1 + 0.10 + 0.15) = $5.0 M. Contingency = 10% of 5.0 = $0.5 M, so the bond is $5.5 million. Adding 35% to 4.0 gives 5.4, which skips the step.',
   },
 ];

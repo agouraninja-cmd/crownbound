@@ -457,7 +457,7 @@ export const LESSONS = [
             'It doubles',
           ],
           right: 1,
-          why: 'Dearer orders mean you should place fewer, larger ones. S is under a square root, so doubling it multiplies EOQ by √2, about 1.41.',
+          why: 'Costlier orders mean you should place fewer, larger ones. S is under a square root, so doubling it multiplies EOQ by √2, about 1.41.',
         },
       },
       {
@@ -793,7 +793,7 @@ export const LESSONS = [
         },
       },
       { say: 'Divisors differ by carrier and change from time to time. USPS uses 166 for larger boxes. Always check the carrier’s current rule.' },
-      { say: 'The lesson for a seller is simple: a smaller box saves money. Shipping a 15 lb lamp in a 38 lb box pays for 23 pounds of air.' },
+      { say: 'The lesson for a seller is simple: a smaller box saves money. A 15 lb lamp in a box billed at 38 lb pays for 23 pounds of air.' },
       {
         solve: {
           title: 'What will you be billed?',
@@ -861,7 +861,7 @@ export const LESSONS = [
               ask: 'What does quote B really cost, and which is the better buy?',
               replies: ['$576, so B is cheaper and faster', '$480, so B is far cheaper', '$576, so A is still cheaper'],
               right: 0,
-              why: 'Fuel is 20% × 480 = $96, so B = $576. B looked $60 dearer at the base rate but is $45 cheaper in full, and a day faster.',
+              why: 'Fuel is 20% × 480 = $96, so B = $576. B looked $60 higher at the base rate but is $45 cheaper in full, and a day faster.',
             },
           ],
           record: 'In your own words: why is the base rate a poor way to compare two quotes?',
@@ -890,7 +890,7 @@ export const LESSONS = [
             'Whether the carrier has a nice website',
           ],
           right: 1,
-          why: 'Home deliveries usually add a residential fee, and with no dock you need a lift gate. Those can turn the cheapest quote into the dearest.',
+          why: 'Home deliveries usually add a residential fee, and with no dock you need a lift gate. Those can turn the cheapest quote into the costliest.',
         },
       },
       {
@@ -1351,7 +1351,7 @@ export const LESSONS = [
             'Write each rate as a decimal and multiply all four.',
             '0.97 × 0.99 = 0.9603. Then × 0.98, then × 0.995.',
           ],
-          solution: '0.97 × 0.99 = 0.9603. × 0.98 = 0.9411. × 0.995 = 0.9364. That is 93.6%. Averaging the four would give 98.4% and hide one failed order in sixteen.',
+          solution: '0.97 × 0.99 = 0.9603. × 0.98 = 0.9411. × 0.995 = 0.9364. That is 93.6%. Averaging would give 98.4% and hide that about one order in sixteen fails.',
           after: 'Four numbers in the high nineties made one in the low nineties. That is the point of the measure.',
         },
       },
@@ -1955,7 +1955,7 @@ export const LESSONS = [
           after: 'Compare rates, not counts. A had more on-time loads, but B was on time more often.',
         },
       },
-      { say: 'Now the torn sofa. In lesson two you learned to note damage on the delivery receipt before signing. The driver noted a tear. Good.' },
+      { say: 'Now the torn sofa. Lesson two taught you to note damage on the delivery receipt. The customer wrote the tear on it before signing. Good.' },
       {
         say: 'In the U.S., a federal law called the Carmack Amendment makes interstate truck carriers liable for loss and damage, within limits.',
         board: {
@@ -1969,7 +1969,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Hidden damage, found after the driver left, is harder to prove. Open cartons soon and report it within days. Many carriers ask within five.' },
+      { say: 'Hidden damage, found after the driver left, is harder to prove. Open cartons soon and report it within days. Many carriers ask within five days.' },
       {
         check: {
           ask: 'A customer finds a torn sofa two days after a clean delivery. What should Sam ask them to do first?',
@@ -2487,7 +2487,7 @@ export const LESSONS = [
           after: 'Every change Rosa made came from her log, not a hunch. That is how planners improve a system.',
         },
       },
-      { say: 'Rosa also wrote down her changes: beans min up to 70, an overflow spot for donations. Next week’s log will test them.' },
+      { say: 'Rosa also wrote down her changes: beans min up to 70, max up to 150, and an overflow spot for donations. Next week’s log will test them.' },
       { say: 'The soup shows a classic rule: first in, first out, or FIFO. New stock goes behind the old, so the oldest is used first.' },
       {
         check: {

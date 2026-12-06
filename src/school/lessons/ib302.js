@@ -1068,7 +1068,7 @@ export const LESSONS = [
         },
       },
       { say: 'The euro trades at a forward premium here, because euro interest is lower. The currency with the lower rate is dearer forward. That is not a forecast.' },
-      { say: 'The first slip is forgetting to scale. Using 5% and 3% for a 90-day trade gives 1.1216, a forward far too high. Scale the rates to the days.' },
+      { say: 'The first slip is forgetting to scale. Using 5% and 3% for a 90-day trade gives 1.1214, a forward far too high. Scale the rates to the days.' },
       {
         check: {
           ask: 'A 180-day trade, dollar rate 4% a year. What goes in the formula for the dollar side?',
@@ -1658,7 +1658,7 @@ export const LESSONS = [
         },
       },
       { say: 'Before a price, screen the buyer. In the U.S., the free Consolidated Screening List checks a name against export and sanctions lists.' },
-      { say: 'Selling to a listed party can be a serious crime, whatever you knew. Large firms screen every new customer, and so should you. It takes two minutes.' },
+      { say: 'Selling to a listed party can bring heavy fines even if you did not know, and prison if you did. Screen every new customer. It takes two minutes.' },
       {
         say: 'Now the price. Your boots sell for $48 a pair at home. You want those dollars, so quote euros at the forward rate for the payment date, then hedge.',
         board: {
@@ -1987,7 +1987,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Read them for the five risks from lesson four: seizure, contract breaks, currency blocks, unrest and sudden changes in law. Note which are live.' },
+      { say: 'Read them for the five risks from lesson four: seizure, blocked transfers, violence, rule changes and sanctions. Note which are live.' },
       { say: 'Then price the risk. Expected loss is the chance a year times the loss if it happens.' },
       { say: 'It is rough, but it puts the risk in dollars, beside every other cost in the memo.' },
       {
@@ -2034,7 +2034,7 @@ export const LESSONS = [
           ask: 'A local agent says a $20,000 “fee” to an official will speed your permit. What should you do?',
           replies: ['Pay it; it is how things work there', 'Pay it through the agent so it is not yours', 'Refuse, and report it to your legal and compliance team', 'Pay half'],
           right: 2,
-          why: 'Paying an official to win a permit can break the FCPA, and paying through an agent does not protect you. Refuse and take it to legal and compliance.',
+          why: 'A payment like this can break the FCPA; its narrow exception for small routine fees does not cover it, and paying through an agent does not protect you. Refuse and report it.',
         },
       },
       { pause: 'Questions? This is a memo a junior analyst really writes. The sources and the bottom-line shape will serve you anywhere.' },
@@ -2476,7 +2476,7 @@ export const LESSONS = [
           lines: [
             'A series in the wrong direction: yen per dollar, not dollars',
             'A percent change worked from the wrong side',
-            'A 5% move written as 0.05 points',
+            'A 5% move added to the rate as +0.05',
             'Fees and spreads left out of the cost',
             'A formula that points one row too far',
           ],
@@ -2668,7 +2668,7 @@ export const LESSONS = [
         },
       },
       { say: 'The Certified Treasury Professional, or CTP, comes from the Association for Financial Professionals.' },
-      { say: 'It is a common credential in corporate treasury, taken once you have some work experience in the field.' },
+      { say: 'It is a common credential in corporate treasury. To earn it you pass an exam and show some years of work in the field.' },
       { say: 'You started this class not knowing which side of a quote was the base. You end it with a brief you can hand to an employer. Well done.' },
       { say: 'Keep the PDF in your portfolio with a short note on what you would do with more time.' },
       { pause: 'Last questions? Ask anything: about the brief, the résumé line, or the work itself.' },
@@ -2806,9 +2806,9 @@ export const EXAM = [
   },
   {
     ask: 'EUR/USD spot is 1.1000, the dollar rate is 5% a year and the euro rate 3%. Using 90/360, what is the 90-day forward, about?',
-    replies: ['1.1055', '1.0945', '1.1216', '1.1000'],
+    replies: ['1.1055', '1.0946', '1.1214', '1.1000'],
     right: 0,
-    why: '1.1000 × 1.0125 ÷ 1.0075 = 1.1055. Using unscaled annual rates gives 1.1216; flipping the fraction gives 1.0945.',
+    why: '1.1000 × 1.0125 ÷ 1.0075 = 1.1055. Using unscaled annual rates gives 1.1214; flipping the fraction gives 1.0946.',
   },
   {
     ask: 'A U.S. firm will receive ¥80 million in three months and wants protection while keeping any gain. What should it buy?',

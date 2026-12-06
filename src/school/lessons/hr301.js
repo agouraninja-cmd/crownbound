@@ -822,7 +822,7 @@ export const LESSONS = [
           why: 'Average headcount = (10 + 30) ÷ 2 = 20. Six ÷ 20 = 30%. Dividing by the end number made a fast-growing team look healthier than it is.',
         },
       },
-      { say: 'Check your own work with a sense test. Turnover over 100 percent, or a cost per hire smaller than one job ad? Stop and look again before you send it.' },
+      { say: 'Check your own work with a sense test. Turnover over 100 percent outside fast food or seasonal work? A cost per hire below one job ad? Look again.' },
       {
         explain: {
           ask: 'Why should HR split turnover by type and by team instead of reporting one company-wide number?',
@@ -866,7 +866,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today we take a messy job description and make it work. In lesson 2 you wrote one for a barista. This one grew wild over ten years at a busy office.',
+        say: 'Today we take a messy job description and make it work. In lesson 2 you studied a barista’s job. This one grew wild over ten years at a busy office.',
         board: {
           title: 'HR 301 · Practice: Job Descriptions',
           lines: [
@@ -1551,7 +1551,7 @@ export const LESSONS = [
         },
       },
       { say: 'The gap between the offer and day one matters. People who hear nothing in that gap get cold feet, and some take another offer.' },
-      { say: 'Send a welcome email within a day: start time, where to park, who meets him, what to bring for the I-9, and what to wear.' },
+      { say: 'Send a welcome email within a day: start time, parking, who meets him, what to wear, and the I-9 lists of documents he may choose from.' },
       {
         say: 'Here is the paperwork in the U.S. Each piece has its own deadline, and the I-9 is the one people miss.',
         board: {
@@ -2252,7 +2252,7 @@ export const LESSONS = [
           ],
           solution: 'Question: Tell me about a time you had to handle an upset customer on your own. A 1 answer gives no real example, or blames the customer. A 3 answer gives a real example and a reasonable fix, but says little about how it ended. A 5 answer names the situation, what the person did step by step, and the result, such as the customer coming back. A 5 answer also says what they learned or would do next time.',
           review: 'The question should be about something the job really involves, and each anchor should be clear enough that two interviewers would give the same score.',
-          after: 'Good. Write four more like it, one for each skill on your scorecard, and your guide is done.',
+          after: 'Good. Write four more like it, so every skill on your scorecard has a question, and your guide is done.',
         },
       },
       {
@@ -2593,7 +2593,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'It is the STAR pattern you heard about candidates in lesson 3: situation, task, action, result. Now you are the candidate.' },
+      { say: 'This is the STAR pattern: situation, task, action, result. It is what your lesson 3 rubric rewarded. Now you are the candidate.' },
       { say: 'Expect a follow-up: “A manager wants to skip the interviews and hire a friend. What do you do?” You know this: advise, explain the risk, one process.' },
       {
         lab: {
@@ -2740,10 +2740,10 @@ export const EXAM = [
     why: 'Cost per hire = (external + internal) ÷ hires = ($30,000 + $20,000) ÷ 25 = $2,000.',
   },
   {
-    ask: 'A hiring test passes 50% of one group of applicants and 35% of another. What does the four-fifths rule say?',
-    replies: ['No concern: 35% is more than a third', 'A flag for adverse impact: 0.35 ÷ 0.50 = 0.70, under 0.80', 'Proof of illegal discrimination', 'It applies only when fewer than ten people apply'],
+    ask: 'A screening step passes 60% of one group of applicants and 45% of another. What does the four-fifths rule say?',
+    replies: ['No concern: 45% is close to half', 'A flag for adverse impact: 0.45 ÷ 0.60 = 0.75, under 0.80', 'Proof of illegal discrimination', 'It applies only when fewer than ten people apply'],
     right: 1,
-    why: 'The lower rate divided by the higher is 0.70, below four-fifths. It is a signal to look closely at the step, not proof on its own.',
+    why: 'The lower rate divided by the higher is 0.75, below four-fifths. It is a signal to look closely at the step, not proof on its own.',
   },
   {
     ask: 'Why should each interviewer on a panel score a candidate alone before the panel talks?',
@@ -2752,16 +2752,16 @@ export const EXAM = [
     why: 'The first view voiced, often the most senior one, pulls the others toward it. Scoring alone keeps each score tied to the evidence.',
   },
   {
-    ask: 'Which of these is a SMART goal?',
-    replies: ['Be more proactive', 'Improve sales this year', 'Work on teamwork', 'Close 20 new accounts by September 30 using the referral list'],
+    ask: 'Which goal for a warehouse picker is a SMART goal?',
+    replies: ['Be faster on the floor', 'Show more ownership', 'Try harder this quarter', 'Raise accuracy from 97% to 99.5% by March 31, checked in the weekly audit'],
     right: 3,
-    why: 'It is specific, measurable, achievable, relevant and has a deadline. The others cannot be measured, so no one could tell if they were met.',
+    why: 'It says what, how much, by when and how it is measured. The others cannot be measured, so no one could tell if they were met.',
   },
   {
-    ask: 'A new hire starts work on a Tuesday. By what day, at the latest, must the employer complete Section 2 of the Form I-9?',
-    replies: ['Friday of that week', 'Monday of the next week', 'The first payday', 'Within 30 days'],
+    ask: 'In a single layoff, a 52-year-old worker is offered a separation agreement. Under federal law, how much time must the worker be given?',
+    replies: ['21 days to consider it, and 7 days to change their mind after signing', '24 hours to sign', '45 days in every case', 'No time at all'],
     right: 0,
-    why: 'Section 2 is due within three business days of the first day: Wednesday, Thursday, Friday.',
+    why: 'For workers 40 and over, federal law (the OWBPA) requires 21 days to consider, 45 in a group layoff, and 7 days to revoke after signing.',
   },
   {
     ask: 'A bar is hiring a bartender. Which interview question about age is appropriate?',

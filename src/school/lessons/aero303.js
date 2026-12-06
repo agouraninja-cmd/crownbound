@@ -990,14 +990,14 @@ export const LESSONS = [
             "Checking takeoff and forgetting landing",
             "Mixing kilograms and newtons in one column",
             "Arms from two different datums",
-            "Using %MAC from the chord's tip, not its leading edge",
+            "%MAC measured from the wrong point, not from LEMAC",
           ],
         },
       },
       { say: "A quick check on every answer: the new CG must lie between the old CG and the arm of the thing you added or took away. If not, a sign is wrong." },
       { say: "Try it on the example: the CG went from 2.40 to 2.373, and the fuel sat at 2.60. The new CG moved away from 2.60, as it should." },
       { say: "And the limits move too. Many planes have a forward limit that slides aft at higher weights. Read it off the envelope chart at your weight." },
-      { say: "Last habit: write the units in every column. A load sheet in mixed pounds and newtons has caused real incidents, and it costs nothing to label." },
+      { say: "Last habit: write the units in every column. Mixing pounds and kilograms has caused real incidents, and it costs nothing to label." },
       {
         explain: {
           ask: "In your own words: why must a pilot check the CG at landing as well as at takeoff?",
@@ -1235,7 +1235,7 @@ export const LESSONS = [
         },
       },
       { say: "Worked: π = 10. 10 to the 0.2857 is 1.93, so η_th = 1 − 1/1.93 = 0.48. An old turbojet. Modern turbofans run π near 40 and more." },
-      { say: "Notice the shape: each doubling of the pressure ratio buys less than the last. Past 50 or so, the hot parts get too hot for the gain." },
+      { say: "Notice the shape: each doubling of the pressure ratio buys less than the last. Past about 50, the compressor's exit air gets too hot for the metal." },
       {
         solve: {
           title: "Thermal efficiency at π = 30",
@@ -1312,7 +1312,7 @@ export const LESSONS = [
         board: {
           title: "Mistakes with engine numbers",
           lines: [
-            "Pressure ratio as a percent, or γ as 1.4 in the power",
+            "γ itself as the power, not (γ−1)/γ = 0.2857",
             "TSFC in lb/(lbf·h) mixed with SI thrust",
             "Grams per second left unconverted to kg per hour",
             "η_p from V₀/V_e instead of V_e/V₀",
@@ -1456,7 +1456,7 @@ export const LESSONS = [
             "e^0.478 = 1.613, so m₀ = 1,613 kg. Subtract the 1,000 kg left.",
           ],
           solution: "Δv/(Isp g₀) = 1,500 / 3,139 = 0.478. e^0.478 = 1.613. m₀ = 1,613 kg. Propellant = 1,613 − 1,000 = 613 kg.",
-          after: "More than half the dry mass in propellant, for one burn. Δv is expensive.",
+          after: "Propellant equal to 61% of what is left, for one burn. Δv is expensive.",
         },
       },
       {
@@ -1471,8 +1471,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Check: the stages' Δv's add, but their mass ratios multiply. Two stages of ratio 3 and 4 equal one impossible stage of ratio 12." },
-      { say: "That is the real reason for staging: a single stage with a mass ratio of 12 would need tanks almost weightless. Two modest stages do the same job." },
+      { say: "Check: the stages' Δv's add, but their mass ratios multiply. Two stages of ratio 3 and 4 match one single stage of ratio 12." },
+      { say: "That is why we stage: one stage of ratio 12, with a payload on top, needs nearly weightless tanks and engines. Two modest stages do it." },
       { say: "Real launchers stop at two or three stages. Each stage adds engines, plumbing and a separation that can fail, so more is not always better." },
       {
         explain: {
@@ -1737,7 +1737,7 @@ export const LESSONS = [
           lines: [
             "military standard MIL-STD-1797: ζ_sp about 0.35 or more",
             "  for the best rating in most flight phases",
-            "civil rules (FAA Part 23/25): no dangerous tendencies",
+            "civil rules (e.g. 14 CFR 25.181): short period heavily damped",
             "a lightly damped short period: the pilot overcontrols",
           ],
         },
@@ -1759,7 +1759,7 @@ export const LESSONS = [
             },
             {
               do: "Ask the pilot for a rating",
-              ask: "Ibrahim says: 'Fair, some unpleasant deficiencies, moderate pilot compensation.' Which Cooper-Harper rating is that?",
+              ask: "Ibrahim says: 'Minor but annoying deficiencies. Desired performance needs moderate compensation.' Which Cooper-Harper rating?",
               replies: ["4", "1", "9"],
               right: 0,
               why: "Cooper-Harper 4 is 'minor but annoying deficiencies, moderate compensation'. 1 is excellent, and 9 means intense effort just to keep control.",
@@ -2398,7 +2398,7 @@ export const LESSONS = [
             "Glide ratio is distance over height.",
             "10.8 ÷ 1.8.",
           ],
-          solution: "Glide ratio = 10.8 / 1.8 = 6. In still air that is also its L/D, as in AERO 301.",
+          solution: "Glide ratio = 10.8 / 1.8 = 6. In still air that is close to its L/D, as in AERO 301.",
           after: "Six. That meets the goal from the plan. One flight is not proof, though.",
         },
       },
@@ -2585,7 +2585,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Then improve. Pick the one change your data points to: a straighter wing, a better CG, a stiffer tail. Fly five more. Log it." },
+      { say: "Typical changes your data might point to: a straighter wing, a better CG, a stiffer tail. Pick one, fly five more, and log it." },
       { say: "Write down what did not work too. An honest list of failed changes saves the next engineer a week, and it might be you." },
       { say: "Wind is the hidden variable. A breeze at your back stretches every glide. Fly in still air, or into a light breeze for every set." },
       { say: "If you have a phone, film a side view of your best flight beside a measuring tape. It will be the best picture in your report." },
@@ -2937,7 +2937,7 @@ export const EXAM = [
       "Switching the satellite off early",
     ],
     right: 0,
-    why: "A backward burn lowers the perigee into thicker air, so drag brings it down within years. That burn, about 85 m/s from 550 to 250 km, is a line in the budget with a margin.",
+    why: "A backward burn lowers the perigee into thicker air, so drag brings it down within months. That burn, about 85 m/s from 550 to 250 km, is a line in the budget with a margin.",
   },
   {
     ask: "Your glider's measured neutral point is 47 mm behind the leading edge of a 100 mm chord, and its CG is at 38 mm. What is its static margin?",

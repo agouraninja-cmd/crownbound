@@ -1683,7 +1683,7 @@ export const LESSONS = [
         code: {
           title: 'Email the principal your year plan',
           kind: 'write',
-          prompt: 'Write a short email to your principal sending your grade 7 year plan. Greet her, say it is attached, name two changes from the old plan and why, and offer to meet. About 60 to 150 words.',
+          prompt: 'Write a short email to your principal sending your grade 7 year plan. Greet her, say it is attached and aligned to the state standards, name two changes from the old plan and why, and offer to meet. About 60 to 150 words.',
           starter: 'here is the plan',
           tests: [
             { name: 'About 60 to 150 words', words: [60, 150] },
@@ -1929,7 +1929,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many U.S. elementary and middle schools now use standards-based report cards. Instead of a letter, each standard gets a level.' },
+      { say: 'Many U.S. elementary schools, and some middle schools, now use standards-based report cards. Instead of a letter, each standard gets a level.' },
       {
         say: 'A common four-level scale. Schools word it differently, so learn yours.',
         board: {
@@ -2498,14 +2498,14 @@ export const LESSONS = [
             },
             {
               do: 'Score the video',
-              ask: 'On try 3 your arm went back but you stepped with the same-side foot. How many cues do you mark?',
+              ask: 'On try 3 you were side to target, your arm went back and you followed through, but you stepped with the same-side foot. How many cues do you mark?',
               replies: ['3 of 4', '4 of 4', '2 of 4'],
               right: 0,
-              why: 'Side, arm back and follow-through were there; the opposite-foot step was not. A yes-or-no checklist makes that easy to mark.',
+              why: 'Three cues were there; the opposite-foot step was not. A yes-or-no checklist makes that easy to mark.',
             },
             {
               do: 'Read the cue list again',
-              see: 'You notice you could not tell “follow through” from the video angle. The camera was behind you.',
+              see: 'On tries 4 and 5 Noor stood straight behind you. From that angle you cannot tell which foot stepped forward or whether your arm followed through.',
             },
             {
               do: 'Decide on the fix',
@@ -2829,12 +2829,12 @@ export const LESSONS = [
       },
       { say: 'Be honest about what it was. It is a designed and tested unit plan, not a unit you taught to a class. Say so if asked. Honesty builds trust.' },
       {
-        say: 'Interviews for teaching jobs often ask how you plan and how you assess. Answer with a short story: the situation, what you did, and the result.',
+        say: 'Interviews often ask how you assess. Answer with a short STAR story: the situation, your task, the action you took, and the result.',
         board: {
           title: 'An interview answer',
           lines: [
             'Q: “How do you assess students in PE?”',
-            'SITUATION: I built a grade 4 jump rope unit',
+            'SITUATION and TASK: a grade 4 jump rope unit to assess',
             'ACTION: baseline, rubric, private checklist, self-check',
             'RESULT: tested it, fixed level 2, agreement 70→90%',
           ],
@@ -2844,7 +2844,7 @@ export const LESSONS = [
         code: {
           title: 'Your résumé line and interview answer',
           kind: 'write',
-          prompt: 'Write your résumé line for the unit, then a blank line, then your answer to “How do you assess students in PE?” using situation, action and result. About 70 to 160 words.',
+          prompt: 'Write your résumé line for the unit, then a blank line, then your answer to “How do you assess students in PE?” told the STAR way: situation, task, action and result. About 70 to 160 words.',
           starter: 'I did a PE project. I am good at assessment.',
           tests: [
             { name: 'About 70 to 160 words', words: [70, 160] },
@@ -2860,7 +2860,7 @@ export const LESSONS = [
             'Say what you did (rubric, private checklist, self-check) and the result (agreement rose from 70% to 90%).',
           ],
           solution: 'Designed a 6-lesson grade 4 jump rope unit aligned to state standards, with a rubric, checklist and student self-check; raised scorer agreement from 70% to 90%.\n\nI assess what I teach, and I keep it private. In my jump rope unit, I gave a baseline check in lesson 1 and the same task in lesson 6, so every student could see growth. During class I used a cue checklist on my clipboard while everyone practiced, and students rated themselves red, yellow or green. When a friend and I tested my rubric we agreed only 70% of the time, so I rewrote level 2 and got to 90%.',
-          review: 'A résumé line that starts with a strong verb and includes a number, then a short situation-action-result answer that names the tools, the privacy and a real result. It should be honest that this was a designed and tested plan.',
+          review: 'A résumé line that starts with a strong verb and includes a number, then a short STAR answer (situation, task, action, result) that names the tools, the privacy and a real result. It should be honest that this was a designed and tested plan.',
           after: 'That is an answer a hiring panel remembers: specific, honest and student-centered.',
         },
       },
@@ -2904,7 +2904,7 @@ export const LESSONS = [
     recap: [
       'Package the unit as one PDF: cover, overview, block plan, lesson plans, assessment kit, family letter, reflection and log.',
       'Keep children’s names, scores, faces and records out of any portfolio.',
-      'Name it honestly: a résumé line with a verb, what you made and a number, and a situation-action-result answer.',
+      'Name it honestly: a résumé line with a verb, what you made and a number, and a STAR answer: situation, task, action, result.',
       'Next: PE 301, your state’s licensing rules and exams, and SHAPE America.',
     ],
     words: [

@@ -990,7 +990,7 @@ export const LESSONS = [
     homework: {
       deed: 'Write a one-page proposal for your own research question',
       how: 'Write your question, two or three scholars and the gap, your primary sources and where they are, your method, and a week-by-week plan. Open at least two of the sources online to prove they exist.',
-      link: 'https://chroniclingamerica.loc.gov',
+      link: 'https://www.loc.gov/collections/chronicling-america/',
     },
   },
 
@@ -1522,7 +1522,7 @@ export const LESSONS = [
       'Cite ideas as well as words, and check every note against its source.',
     ],
     words: [
-      { term: 'passive voice', means: 'A sentence that hides who acted, such as “wages were cut”' },
+      { term: 'passive voice', means: 'A sentence whose subject receives the action, which can hide who acted: “wages were cut”' },
       { term: 'throat-clearing', means: 'Sentences that announce what you will say instead of saying it' },
       { term: 'paraphrase', means: 'A source’s idea in your own words, still credited with a note' },
       { term: 'integrated quotation', means: 'A quotation introduced and explained within your own sentence' },
@@ -2515,7 +2515,7 @@ export const LESSONS = [
     homework: {
       deed: 'Write your project proposal and save three primary sources',
       how: 'Choose your question. Write a one-page proposal: question, sources and where they are, and a dated four-week plan. Find, open and save at least three primary sources, noting each one’s full citation.',
-      link: 'https://chroniclingamerica.loc.gov',
+      link: 'https://www.loc.gov/collections/',
     },
   },
 
@@ -2711,7 +2711,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build an evidence table and write a full rough draft',
-      how: 'From your saved sources, build an evidence table of at least eight rows. Write your thesis with a “because.” Then draft all 1,000 words in one sitting, with note markers, and save it in two places.',
+      how: 'From your saved sources, build an evidence table of at least six rows and write your thesis with a “because.” Then set a 30-minute timer and draft every section, even in a few rough sentences, with note markers. Save it in two places.',
     },
   },
 
@@ -3111,7 +3111,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your essay, give a 5-minute talk, add it to your résumé',
-      how: 'Check every note and the bibliography, give the essay an arguing title and save it as a PDF. Give a timed five-minute talk to someone and take a question. Add the project to your résumé in three lines.',
+      how: 'Check every note and the bibliography, give the essay an arguing title and save it as a PDF. Give a timed five-minute talk to a friend or relative (in person or on a call) and take one question. Add the project to your résumé in three lines.',
       link: 'https://www.historians.org',
     },
   },

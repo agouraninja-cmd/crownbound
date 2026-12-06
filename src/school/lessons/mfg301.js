@@ -910,7 +910,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Those numbers are not made up. They are an ISO H7/f7 fit at 12 mm, a common running fit. Fit tables like these are in ISO 286 and in handbooks.' },
+      { say: 'Those numbers are not made up. They are an ISO H7/f6 fit at 12 mm, a close running fit. Fit tables like these are in ISO 286 and in handbooks.' },
       { say: 'In the U.S. you will also see inch fits from ANSI tables. Same idea, different letters. Look up the table; never guess a press fit.' },
       { say: 'Now you do one. Work it on paper first, then type the answer. Write both limits down before you subtract.' },
       {
@@ -1290,7 +1290,7 @@ export const LESSONS = [
             },
             {
               do: 'Write the markup',
-              see: 'Gus writes three notes: add a 3.5 mm corner radius; can the pocket be 10 mm wide or 25 mm deep; general tolerance ±0.1 except the two bores. He emails it back before quoting.',
+              see: 'Gus writes three notes: add 2.5 mm inside corner radii; can the pocket be 10 mm wide or 25 mm deep; general tolerance ±0.1 except the two bores. He emails it back before quoting.',
             },
           ],
           record: 'Write the three markup notes in your own words, and why each saves money.',
@@ -1612,7 +1612,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure ten of the same thing and compute its Cpk',
-      how: 'Pick ten of one item and one measurement you can take: ten AA batteries’ lengths with a ruler or caliper, or ten eggs or cookies on a kitchen scale. Enter them in a spreadsheet; use AVERAGE and STDEV. Set a sensible spec (for example the stated size ± a little), compute Cpk, and plot them in order as a simple chart. Save it with two sentences on what you see. About 30 minutes.',
+      how: 'Pick ten of one item and one measurement you can take: ten AA batteries’ lengths with a ruler or caliper, or ten eggs or cookies on a kitchen scale. Enter them in a spreadsheet; use AVERAGE and STDEV. Set a sensible spec (for example the stated size ± a little), compute Cpk, and plot them in order as a simple chart. Send a friend or family member two sentences on what you found: is your "process" capable? Save the file and the message. About 30 minutes.',
     },
   },
 
@@ -1697,8 +1697,8 @@ export const LESSONS = [
           intro: 'Come to the robot arm bench. Mina needs to change the welding tip inside the cell. Walk through it with her.',
           steps: [
             {
-              do: 'Open the cell gate while the arm runs',
-              see: 'The instant the gate opens, the arm stops dead and the panel reads “Safety gate open.” The interlock cut the motion. That is an engineering control at work.',
+              do: 'Watch Mina open the gate mid-cycle',
+              see: 'The instant she opens the gate, the arm stops dead and the panel reads “Safety gate open.” The interlock cut the motion. That is an engineering control at work.',
             },
             {
               do: 'Decide if the gate stop is enough',
@@ -2442,7 +2442,7 @@ export const LESSONS = [
             'Op 10 Saw 6061-T6 block to an 85 × 45 × 35 mm blank',
             'Op 20 CNC mill: outline, lip, holes (setup 1)',
             'Op 30 Deburr all edges',
-            'Op 40 Inspect: hole spacing 60 ± 0.1, all else ±0.13',
+            'Op 40 Inspect: hole spacing 60 ± 0.05, all else ±0.13',
             'Op 50 Clear anodize (vendor), pack',
           ],
         },
@@ -2502,7 +2502,7 @@ export const LESSONS = [
             'Start with the part and what it does, then the two processes and quantities you quoted.',
             'Then the changes, the percent saving, and which process you would choose at which quantity.',
           ],
-          solution: 'I designed a wall bracket to hold a 1.5 kg router, and quoted it for CNC machining in aluminum and SLS printing in nylon at 1, 10 and 100 pieces. A printed test part showed the lip was too short, so I raised it to 30 mm. I also added a 3 mm inside corner radius, thinned the plate from 6 to 4 mm, and kept a tight tolerance only on the hole spacing. Those changes cut the CNC quote by 25% at 10 pieces. For one or two brackets I would choose printing, and from 8 pieces up I would machine them.',
+          solution: 'I designed a wall bracket to hold a 1.5 kg router, and quoted it for CNC machining in aluminum and SLS printing in nylon at 1, 10 and 100 pieces. A printed test part showed the lip was too short, so I raised it to 30 mm. I also added a 3 mm inside corner radius, thinned the plate from 6 to 4 mm, and kept a tight tolerance only on the hole spacing. Those changes cut the CNC quote by 25% at 10 pieces. For fewer than 8 brackets I would choose printing, and from 8 pieces up I would machine them.',
           review: 'The part and its job, the processes and quantities, a real design change with its reason, a number for the saving, and a clear choice.',
           after: 'That paragraph, with the pictures, is a portfolio piece an employer can read in thirty seconds.',
         },
@@ -2521,7 +2521,7 @@ export const LESSONS = [
         explain: {
           ask: 'Tell the story of your project in your own words, as you would in an interview.',
           look: ['requirement', 'quote', 'change', 'saving'],
-          model: 'I needed a bracket for my router. I wrote its requirements, sketched it, modeled it and got real quotes for machining and printing. The quote flagged a sharp corner, and a test print showed a short lip, so I fixed both and re-quoted. The CNC price fell 25%, and I chose printing for one or two and machining from eight up.',
+          model: 'I needed a bracket for my router. I wrote its requirements, sketched it, modeled it and got real quotes for machining and printing. The quote flagged a sharp corner, and a test print showed a short lip, so I fixed both and re-quoted. The CNC price fell 25%, and I chose printing below eight and machining from eight up.',
         },
       },
       { pause: PAUSE },
@@ -2605,7 +2605,8 @@ export const EXAM = [
     replies: ['900 parts', '9,000 parts', '1,000 parts', '100 parts'],
     right: 2,
     why: 'Break-even is 9,000 ÷ (10 − 1) = 1,000 parts. Above 1,000 the mold is cheaper in total. Below it, printing is.',
-  },  {
+  },
+  {
     ask: 'A die costs $30,000 and each die-cast part then costs $2.00 to make. What is the cost per part for a run of 6,000?',
     replies: ['$2.00', '$7.00', '$5.00', '$32.00'],
     right: 1,

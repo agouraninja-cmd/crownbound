@@ -1225,7 +1225,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A word on choice overload. A 2000 jam study found that fewer choices sold more. Later reviews found the effect is real but often small. Test it.' },
+      { say: 'A word on choice overload. A 2000 jam study found fewer choices sold more. Later reviews found the effect is often small or absent. Test it.' },
       { say: 'Defaults and frames are not wrong in themselves. Every form has a default and every fact is said some way. The question is whose interest they serve.' },
       {
         check: {
@@ -1297,7 +1297,7 @@ export const LESSONS = [
     words: [
       { term: 'default', means: 'the option that happens if a person does nothing' },
       { term: 'framing', means: 'presenting the same fact in a way that changes how it feels, such as gain or loss' },
-      { term: 'choice overload', means: 'when too many options make choosing harder; real but often a small effect' },
+      { term: 'choice overload', means: 'when too many options make choosing harder; in studies the effect is often small or absent' },
       { term: 'weighted score', means: 'each attribute’s score times its weight, added up' },
       { term: 'dealbreaker', means: 'a rule that removes an option however good it is otherwise' },
     ],
@@ -2012,7 +2012,7 @@ export const LESSONS = [
       { term: 'non-response bias', means: 'when the people who do not answer differ from those who do, skewing the results' },
     ],
     homework: {
-      deed: 'Work out an NPS and code comments from a real or public survey',
+      deed: 'Run a two-question NPS survey and code the comments',
       how: '1. Make a free Google Form with two questions: “How likely are you to recommend [a place you all know]?” (0–10) and “Why?”\n2. Send it to at least eight friends or classmates who know the place, with their consent.\n3. Put the answers in a spreadsheet. Work out the NPS.\n4. Code the “why” answers into themes and count them.\n5. Write three lines: the score with the response rate, the top theme with its count, and one recommendation.',
     },
   },
@@ -2053,8 +2053,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Use what you know. Social proof: “Most borrowers at this branch get reminders.” A default: the reminder box at sign-up starts checked.' },
-      { say: 'Social proof must be true. If fewer than half get reminders, say “Thousands of borrowers here get reminders,” or whatever is honest.' },
+      { say: 'Use what you know. Social proof: “Thousands of borrowers here get reminders.” A default: the reminder box at sign-up starts checked.' },
+      { say: 'Social proof must be true. Only 4% choose reminders now, so “most borrowers do” would be false. Count first, then say what is honest.' },
       { say: 'Is a checked box fair here? Yes: it is free, it serves the borrower’s own goal of avoiding fees, and unchecking it takes one tap.' },
       {
         lab: {
@@ -2064,7 +2064,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read draft A',
-              see: 'Draft A: “Get a text two days before your books are due. Most borrowers here do.” A checked box, and a plain line: “You can turn this off any time.”',
+              see: 'Draft A: “Get a text two days before your books are due. Thousands of borrowers here already do.” A checked box, and a plain line: “You can turn this off any time.”',
             },
             {
               do: 'Read drafts B and C',
@@ -2821,7 +2821,7 @@ export const LESSONS = [
           title: 'What to learn next',
           lines: [
             'MKT 302 Marketing Research: surveys and samples',
-            'A free survey tool: Google Forms, then Qualtrics',
+            'Survey tools: Google Forms (free), then Qualtrics',
             'Read: Thinking, Fast and Slow by Daniel Kahneman',
             'Jobs: UX researcher, insights analyst, brand strategist',
           ],
@@ -2974,7 +2974,7 @@ export const EXAM = [
     ask: 'A brand tester shows people a list of ten brands, then asks which brands come to mind unprompted. What is wrong with the test?',
     replies: [
       'The list was too short',
-      'Unaided recall must be asked first',
+      'Brands on a list must be shown in random order',
       'The list primed them, so the “unprompted” answers are no longer unaided',
       'Nothing, the order does not matter',
     ],

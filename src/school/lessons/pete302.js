@@ -1080,7 +1080,7 @@ export const LESSONS = [
             },
             {
               do: 'Slide the rider until the bubble centers',
-              see: 'The bubble sits centered with the rider at 10.4 ppg. You read the edge of the rider on the side toward the cup, as API RP 13B-1 describes.',
+              see: 'The bubble sits centered with the rider at 10.4 ppg. You read the scale at the rider’s marked edge, the way API RP 13B-1 and the maker’s manual describe.',
             },
             {
               do: 'Compare with the mud report',
@@ -1418,11 +1418,12 @@ export const LESSONS = [
           answer: 796.9,
           tolerance: 2,
           unit: 'psi',
+          accept: ['800'],
           hints: [
             'Kill MW = 12.0 + 390 ÷ (0.052 × 10,000) = 12.0 + 0.75 = 12.75 ppg.',
             'FCP = 750 × 12.75 ÷ 12.0.',
           ],
-          solution: 'Kill MW = 12.0 + 390 ÷ 520 = 12.75 ppg. FCP = 750 × 12.75 ÷ 12.0 = 796.9 psi. (ICP = 390 + 750 = 1,140 psi.)',
+          solution: 'Kill MW = 12.0 + 390 ÷ 520 = 12.75 ppg. FCP = 750 × 12.75 ÷ 12.0 = 796.9 psi. (ICP = 390 + 750 = 1,140 psi.) On the rig you would round kill mud up to 12.8 ppg, giving an FCP of 800 psi.',
           after: 'With ICP and FCP, you can draw the drill pipe pressure schedule for the whole kill.',
         },
       },
@@ -2232,19 +2233,19 @@ export const LESSONS = [
         },
       },
       { say: 'Then add a schedule: three working sessions, one for each of the next three lessons, each with a date you will keep.' },
-      { say: 'Normal pore pressure for many basins is about 0.465 psi per foot. Turn it into ppg, and you have the first line of your pressure window.' },
+      { say: 'Public data often gives the fracture gradient in psi per foot. Turn it into ppg, and you have the top line of your pressure window.' },
       {
         solve: {
-          title: 'The first line of the window',
-          prompt: 'Your basis of design gives a normal pore pressure gradient of 0.465 psi/ft. What equivalent mud weight is that, in ppg? Give two decimals.',
-          answer: 8.94,
+          title: 'The top line of the window',
+          prompt: 'Your basis of design assumes a fracture gradient of 0.75 psi/ft. What equivalent mud weight is that, in ppg? Give two decimals.',
+          answer: 14.42,
           tolerance: 0.02,
           unit: 'ppg',
           hints: [
             'ppg = gradient ÷ 0.052.',
-            '0.465 ÷ 0.052 = ?',
+            '0.75 ÷ 0.052 = ?',
           ],
-          solution: 'ppg = 0.465 ÷ 0.052 = 8.94 ppg. Your mud must sit above this, with a margin, and below the fracture line.',
+          solution: 'ppg = 0.75 ÷ 0.052 = 14.42 ppg. Your mud weight and ECD must stay below this, with a margin, at every open shoe.',
           after: 'Put this in the first row of your workbook, with its source beside it.',
         },
       },
@@ -2359,7 +2360,7 @@ export const LESSONS = [
             'At TD: mud weight needed = pore + trip margin',
             'Shoe must hold: max mud + trip margin + kick margin',
             'Climb up the fracture line until it falls below that',
-            'That depth is the deepest the casing above may stop',
+            'The casing above must reach at least that deep',
             'Repeat for the next string up, then surface casing',
           ],
         },
@@ -2384,9 +2385,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'At 7,000 ft the fracture gradient is 12.6 ppg; at 8,000 ft it is 13.2 ppg. The shoe must hold 13.0 ppg. Where can it go?',
-          replies: ['At 7,000 ft', 'At or below about 8,000 ft, where the rock is strong enough', 'At the surface', 'Anywhere between them'],
+          replies: ['At 7,000 ft', 'At or below about 7,700 ft, where the rock reaches 13.0 ppg', 'At the surface', 'Anywhere between them'],
           right: 1,
-          why: 'At 7,000 ft the rock would break at 12.6 ppg, below the 13.0 needed. The shoe must go deep enough that the fracture gradient is at least 13.0 ppg.',
+          why: 'The fracture gradient climbs 0.6 ppg per 1,000 ft here, so it reaches 13.0 ppg near 7,700 ft. Any shallower, the rock would break before the shoe holds 13.0.',
         },
       },
       {
@@ -2578,7 +2579,7 @@ export const LESSONS = [
             },
             {
               do: 'Lower the pump rate',
-              see: 'Wendell slows the pump. Friction falls and the shoe ECD drops to 12.5 ppg. Holes still clean at this rate on the model, but slower.',
+              see: 'Wendell slows the pump. Friction falls and the shoe ECD drops to 12.5 ppg. On the model the hole still cleans at this rate, just more slowly.',
             },
             {
               do: 'Write the change in the fix log',

@@ -874,7 +874,7 @@ export const LESSONS = [
             },
             {
               do: 'Move the probe to the hot water',
-              see: 'The display settles at 97.0 °C. The reference reads 100.0 °C, since we are near sea level. Up here the probe reads 3 degrees low.',
+              see: 'The display settles at 97.0 °C. The reference reads 100.0 °C, since we are near sea level. At this end the probe reads 3 degrees low.',
             },
             {
               do: 'Predict a corrected reading',
@@ -1456,7 +1456,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Tune a PI speed loop in a spreadsheet and save the plots',
-      how: '1. Start from your lesson 4 sheet: speed starts at 0, next speed = speed + 0.2 × (command − speed), setpoint 100.\n2. Add an integral column: integral = previous integral + Ki × error, but only when the command is not at 0 or 255.\n3. Command = Kp × error + integral, limited to 0 to 255. Fill down 40 steps.\n4. Use Kp = 2 and try Ki = 0, 0.2, 0.5 and 1.5. You should see about 67 with no integral, a slow creep with 0.2, a clean settle near 100 with 0.5, and a big overshoot near 120 with 1.5.\n5. Chart each run. Under the charts, write which you would keep and its overshoot.',
+      how: '1. Start from your lesson 4 sheet: speed starts at 0, next speed = speed + 0.2 × (command − speed), setpoint 100.\n2. Add an integral column: integral = previous integral + Ki × error, but only when the previous step’s command was not stuck at 0 or 255 (that is your anti-windup).\n3. Command = Kp × error + integral, limited to 0 to 255. Fill down 40 steps.\n4. Use Kp = 2 and try Ki = 0, 0.2, 0.5 and 1.5. You should see about 67 with no integral, a slow creep toward 100 with 0.2, a clean settle at 100 with 0.5, and an overshoot past 105 that swings back with 1.5.\n5. Chart each run. Under the charts, write which you would keep and its overshoot.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 9
@@ -1860,7 +1860,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run the spindle at 600 rpm and watch the plot',
-              see: 'The plotted speed jumps between 600 and 350 every few seconds. Hollis’s tachometer on the spindle reads a steady 600. The machine is fine; the reading is not.',
+              see: 'The plotted speed drops from 600 to 350 every few seconds. Hollis’s handheld tachometer shows no dip, only a surge to 680 just after each drop. The reading fails first.',
             },
             {
               do: 'Measure the encoder supply while it runs',
@@ -1939,7 +1939,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Break a Tinkercad circuit three ways and write a fault log for each',
-      how: '1. Rebuild one of your earlier Tinkercad circuits that works, such as the TMP36 reader or the servo sweep. Save a copy.\n2. Ask a friend to make one fault in the copy without telling you, or make three yourself: a missing ground, a wire on the wrong pin, a wrong number in the code.\n3. For each, run it, describe the symptom, then find the fault by the method: power and grounds, then the signal path, then the code.\n4. Write a five-line fault log entry for each: symptom, tests, cause, fix, retest. Save the page.',
+      how: '1. Rebuild one of your earlier Tinkercad circuits that works, such as the TMP36 reader or the servo sweep. Save a copy.\n2. Ask a friend to make three faults, one at a time, without telling you what, or make them yourself: a missing ground, a wire on the wrong pin, a wrong number in the code.\n3. For each, run it, describe the symptom, then find the fault by the method: power and grounds, then the signal path, then the code.\n4. Write a five-line fault log entry for each: symptom, tests, cause, fix, retest. Save the page.',
       link: 'https://www.tinkercad.com/circuits',
     },
   },
@@ -2006,7 +2006,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Factory sensors often send a current, 4 to 20 milliamps, instead of a voltage. Current is not lost along a long wire.',
+        say: 'Factory sensors often send a current, 4 to 20 milliamps, instead of a voltage. The voltage lost along a long wire does not change the current.',
         board: {
           title: 'The 4–20 mA signal',
           lines: [
@@ -2121,7 +2121,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why a fan? It uses every unit: a sensor you scale, a motor and its driver, timing without delay, and a control law. Computers and cars use one.' },
-      { say: 'Build it in Tinkercad Circuits, free in a browser. Own a starter kit? You may build it for real, with low-voltage parts only: a 5 V fan, USB power.' },
+      { say: 'Build it free in Tinkercad Circuits. Own a starter kit? Build it for real, low voltage only: a small 5 V fan on a AA battery pack.' },
       {
         say: 'Requirements first. Each one a number, each one testable. Here is my set. You may choose your own numbers.',
         board: {
@@ -2137,6 +2137,7 @@ export const LESSONS = [
       },
       { say: 'R3 is from real life. A small fan will not start at a low duty; it just hums. So once it is on, we never give it less than 80 out of 255.' },
       { say: 'R5 is a fail-safe. If the sensor wire falls off, the safe guess is that it is hot. A fan running for no reason is better than a part cooking.' },
+      { say: 'A loose input pin floats and can read anything. So a 100 kΩ resistor from A0 to ground pulls it to 0, which reads as −50 °C: plainly a fault.' },
       {
         check: {
           ask: 'Which of these is a requirement you can test?',
@@ -2155,7 +2156,7 @@ export const LESSONS = [
         board: {
           title: 'Block diagram and pin map',
           lines: [
-            'TMP36 → A0 → Uno → pin 9 (PWM) → 1 kΩ → transistor',
+            'TMP36 → A0 (100 kΩ to GND) → Uno → pin 9 → 1 kΩ → base',
             'Transistor switches the motor’s low side to ground',
             'Motor on its own supply, flyback diode across it',
             'Grounds joined: Uno GND and motor supply −',
@@ -2226,7 +2227,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write the fan’s requirements, block diagram, pin map and parts list',
-      how: '1. Choose your numbers: an off temperature, a gain, a full-speed temperature and a minimum duty.\n2. Write five requirements, each with a number and a way to test it.\n3. Draw the block diagram by hand or in a free drawing tool, with every pin labeled.\n4. List the parts: Uno, TMP36, NPN transistor, 1 kΩ resistor, diode, DC motor, battery or supply.\n5. Work out the duty at three temperatures and write them in a test table with an empty “measured” column. Save it all as one page.',
+      how: '1. Choose your numbers: an off temperature, a gain, a full-speed temperature and a minimum duty.\n2. Write five requirements, each with a number and a way to test it.\n3. Draw the block diagram by hand or in a free drawing tool, with every pin labeled.\n4. List the parts: Uno, TMP36, NPN transistor, 1 kΩ and 100 kΩ resistors, diode, DC motor, battery or supply.\n5. Work out the duty at three temperatures and write them in a test table with an empty “measured” column. Save it all as one page.',
       link: 'https://www.tinkercad.com/circuits',
     },
   },
@@ -2340,7 +2341,7 @@ export const LESSONS = [
         lab: {
           title: 'The real fan on the bench',
           at: 0,
-          intro: 'Come over to the demonstration table. Here is the same circuit built for real: an Uno, a TMP36, a transistor, a diode and a 5 V fan.',
+          intro: 'Come to the demonstration table. Here it is built for real: an Uno, a TMP36 with a 100 kΩ pull-down on A0, a transistor, a diode, a 5 V fan.',
           steps: [
             {
               do: 'Power it up in a 22 °C room',
@@ -2352,7 +2353,7 @@ export const LESSONS = [
             },
             {
               do: 'Pull the sensor’s signal wire out',
-              see: 'The reading jumps to a nonsense value and the fan runs full. The monitor prints “SENSOR FAULT.” The fail-safe works.',
+              see: 'The pull-down drags A0 to 0, the reading drops to −50 °C, and the fan runs full. The monitor prints “SENSOR FAULT.” The fail-safe works.',
             },
             {
               do: 'Predict the duty at 29 °C',
@@ -2391,7 +2392,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build and code the temperature-controlled fan in Tinkercad',
-      how: '1. In Tinkercad Circuits, add an Uno, a TMP36, an NPN transistor, a 1 kΩ resistor, a diode, a DC motor and a 9V battery.\n2. Wire block 1 (the sensor) and test it. Then block 2: the driver from class, with pin 9 at a fixed analogWrite of 150. Test it.\n3. Add the control law with your own numbers, on a 1,000 ms millis() timer, printing temperature and duty.\n4. Run it and move the sensor slider through your range.\n5. Save the design and a screenshot of the circuit and the Serial Monitor.',
+      how: '1. In Tinkercad Circuits, add an Uno, a TMP36, an NPN transistor, a 1 kΩ resistor, a 100 kΩ resistor (A0 to GND), a diode, a DC motor and a 9V battery.\n2. Wire block 1 (the sensor) and test it. Then block 2: the driver from class, with pin 9 at a fixed analogWrite of 150. Test it.\n3. Add the control law with your own numbers, on a 1,000 ms millis() timer, printing temperature and duty.\n4. Run it and move the sensor slider through your range.\n5. Save the design and a screenshot of the circuit and the Serial Monitor.',
       link: 'https://www.tinkercad.com/circuits',
     },
   },
@@ -2443,7 +2444,7 @@ export const LESSONS = [
           lines: [
             '1 count = 5 V ÷ 1023 ≈ 4.89 mV',
             'TMP36: 10 mV per °C → 1 count ≈ 0.49 °C',
-            'Noise of one count swings 24.9 ↔ 25.4 °C',
+            'Noise of one count swings 24.8 ↔ 25.3 °C',
             'One threshold at 25 °C → on, off, on, off',
             'The cure: hysteresis, and averaging',
           ],
@@ -2474,11 +2475,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Watch the fan near 25 °C for a minute',
-              see: 'The reading flips between 24.9 and 25.4 °C. The fan clicks on and off eleven times in a minute. That wears relays and annoys everyone.',
+              see: 'The reading flips between 24.8 and 25.3 °C. The fan clicks on and off eleven times in a minute. That wears the fan and annoys everyone.',
             },
             {
               do: 'Load revision B: on above 26, off below 25',
-              see: 'The fan stays off at 25.4. Warm the sensor to 26.4 and it turns on; it stays on as the reading wobbles around 25.5, and turns off only at 24.9.',
+              see: 'The fan stays off at 25.3. Warm the sensor to 26.2 and it turns on; it stays on as the reading wobbles between 25.3 and 25.8, and turns off only at 24.8.',
             },
             {
               do: 'Add an average of 8 readings',

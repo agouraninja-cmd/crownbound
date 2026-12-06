@@ -1048,7 +1048,7 @@ export const LESSONS = [
       { say: "This is the pure-play method. Find public firms that do only the new thing. Their betas say what the market thinks that risk is." },
       { say: "But their betas include their own debt. A firm with heavy debt has a jumpier stock. So first remove their debt: unlever." },
       {
-        say: "Here are the two formulas from unit one, one undoing the other.",
+        say: "Unit one gave you the relevering formula. Unlevering runs it backward.",
         board: {
           title: 'Unlever, then relever',
           lines: [
@@ -1133,7 +1133,7 @@ export const LESSONS = [
       },
       { say: "Last, the pecking order. Firms tend to use their own cash first, then debt, and new stock last." },
       { say: "Why last? Insiders know more than outsiders. Selling new shares can signal that insiders think they are overpriced, so the price often dips." },
-      { pause: "Any questions? Before you go, write down the one idea from today you would explain to a friend." },
+      { pause: "Any questions? Then put the pure-play method in your own words." },
       {
         note: {
           prompt: "Write the steps of the pure-play method in your own words, from choosing peers to a cost of equity.",
@@ -1740,7 +1740,7 @@ export const LESSONS = [
             'Credit rating: S&P, Moody\'s or Fitch',
             'A public sale of stock or bonds: SEC registration',
             'Underwriters: banks that sell the issue for a fee',
-            'Fees: under 1% on a typical bond; more on stock',
+            'Fees: under 1% on investment-grade bonds; more on stock',
           ],
         },
       },
@@ -1832,7 +1832,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Weigh a dividend, a buyback and keeping cash for a real surplus',
-      'Count the U.S. rules and costs that come with each choice',
+      'Know the U.S. rules and costs that come with each choice',
       'Write a balanced recommendation that names its conflicts',
     ],
     steps: [
@@ -1866,7 +1866,7 @@ export const LESSONS = [
       {
         check: {
           ask: "The $300 million came from selling a division, so it will not recur. Which payout fits best?",
-          replies: ["A permanent rise in the regular dividend", "A buyback or a one-time special dividend", "Borrow more to pay a bigger dividend", "Nothing ever"],
+          replies: ["A permanent rise in the regular dividend", "A buyback or a one-time special dividend", "Borrow more to pay a bigger dividend", "Hold it as idle cash forever"],
           right: 1,
           why: "A raised regular dividend is a promise for every year. One-time cash fits a one-time payout, so no promise has to be broken later.",
         },
@@ -2618,7 +2618,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write the one-page memo, show it to one person, add the résumé line',
-      how: "1. Write your one-page memo: bottom line, WACC, value range against the price, payout, risks, sources, and \"not investment advice\". 2. Save it as a PDF with your workbook. 3. Send it to one person you trust and ask what they would have checked. 4. Add one line about the project to your résumé or portfolio. 5. Practise \"walk me through a DCF\" out loud once, using your company.",
+      how: "1. Write your one-page memo: bottom line, WACC, value range against the price, payout, risks, sources, and \"not investment advice\". 2. Save it as a PDF with your workbook. 3. Send it to one person you trust and ask what they would have checked. 4. Add one line about the project to your résumé or portfolio. 5. Practice \"walk me through a DCF\" out loud once, using your company.",
       link: 'https://pages.stern.nyu.edu/~adamodar/',
     },
   },

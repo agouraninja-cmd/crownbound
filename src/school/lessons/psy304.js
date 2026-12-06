@@ -839,7 +839,7 @@ export const LESSONS = [
         },
       },
       { say: 'Today the order is: I show you one, you do one with me, then you write one alone. Less talk, more doing.' },
-      { say: 'Reflections are the single skill most linked to people feeling understood. Skilled listeners use far more of them than beginners do.' },
+      { say: 'Reflections are one of the skills most tied to people feeling understood. Skilled listeners use far more of them than beginners do.' },
       {
         say: 'Reflections come in depths. A simple one stays close to the words. A complex one adds the meaning or feeling under them.',
         board: {
@@ -1360,7 +1360,7 @@ export const LESSONS = [
             { name: '25 to 110 words', words: [25, 110] },
           ],
           hints: [
-            '“Always” and “alone” from one quiet day: the trap is overgeneralizing (or fortune-telling, a form of catastrophizing).',
+            '“Always” and “alone” from one quiet day: the trap is overgeneralizing (or fortune-telling, a kind of jumping to conclusions).',
             'Question: “Is one quiet day proof of always?” Step: something like “Text Maya on Saturday at noon to get coffee.”',
           ],
           solution: 'Trap: Overgeneralizing, turning one quiet day into “always.”\nQuestion: Is one day without texts proof that I will always be alone?\nBalanced thought: Today was quiet, and people often answer late. I have friends I saw last week.\nStep: Text Maya on Saturday at noon and ask her to get coffee.',
@@ -1913,7 +1913,7 @@ export const LESSONS = [
                 'Yes, doctors can always see records',
               ],
               right: 1,
-              why: 'A release must be signed and say who, what and until when. Ask her at the next visit, or before she leaves.',
+              why: 'Clinic policy and many state mental health laws want a signed release that says who, what and until when. Ask her to sign before she leaves.',
             },
           ],
           record: 'In your own words: why does item 9 skip the usual line, whatever the total score?',
@@ -3128,7 +3128,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain in your own words how this guide is an example of prevention, and which level of prevention it is.',
           look: ['prevention', 'primary', 'secondary', 'early', 'find help'],
-          model: 'It makes help easier to find before problems grow, so people can reach support early. For everyone in the group it is universal; it works mostly as secondary prevention, helping people get help early.',
+          model: 'It goes to everyone in the group, so it is universal. Its main job is helping people find help early, when a problem is starting, so it works mostly as secondary prevention.',
         },
       },
       { say: 'You started this class with a reflection. You end it with something your community can use. Thank you for the work. Go share it.' },

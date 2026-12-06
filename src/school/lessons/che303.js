@@ -978,8 +978,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Worked: L/G = 2.25 and m = 1.5, so A = 1.5. R = 0.020 / 0.001 = 20. The bracket is 20 × 1/3 + 2/3 = 7.33, and ln 7.33 = 1.99.' },
-      { say: 'Divide by ln 1.5, which is 0.405, and you get 4.9 equilibrium stages. Round up to 5.' },
+      { say: 'Worked: round the design up to L/G = 2.25, so A = 2.25 / 1.5 = 1.5. R = 0.020 / 0.001 = 20. The bracket is 20 × 1/3 + 2/3 = 7.33.' },
+      { say: 'ln 7.33 = 1.99. Divide by ln 1.5, which is 0.405, and you get 4.9 equilibrium stages. Round up to 5.' },
       {
         solve: {
           title: 'Kremser stages',
@@ -1230,7 +1230,7 @@ export const LESSONS = [
     minutes: 13,
     goals: [
       'Check a design by closing both sides of every balance',
-      'Spot a temperature cross and other impossible answers',
+      'Spot a negative end gap and other impossible answers',
       'Use rules of thumb as quick sanity checks',
     ],
     steps: [
@@ -1248,13 +1248,14 @@ export const LESSONS = [
       },
       { say: 'Most wrong answers in design reviews are not deep. They are a unit slip, a sign the wrong way round, or a number that could never happen.' },
       {
-        say: 'The first check is the temperature cross. In parallel flow, the cold stream can never leave hotter than the hot stream leaves.',
+        say: 'The first check is whether the temperatures can happen at all. In parallel flow, the cold stream can never leave hotter than the hot stream leaves.',
         board: {
-          title: 'The temperature cross',
+          title: 'Can the temperatures happen?',
           lines: [
             'Hot: 150 → 60 °C. Cold: 40 → 120 °C',
             'Parallel flow: cold out above hot out. Impossible',
             'Counter-current: ends 150 − 120 = 30 K, 60 − 40 = 20 K',
+            'Cold out above hot out is a "temperature cross"',
             'Every end gap must stay above zero, ideally above 10 K',
           ],
         },
@@ -1262,7 +1263,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A design gives counter-current end gaps of 45 K and −5 K. What do you conclude?',
-          replies: ['Use the absolute value, 5 K', 'It is impossible as drawn; the temperatures cross', 'The log-mean is about 20 K, so it is fine'],
+          replies: ['Use the absolute value, 5 K', 'It is impossible as drawn; one end gap is negative', 'The log-mean is about 20 K, so it is fine'],
           right: 1,
           why: 'A negative gap means the cold stream would have to get hotter than the hot stream at that end. Change the outlet targets, add a shell, or split the duty.',
         },
@@ -1307,7 +1308,7 @@ export const LESSONS = [
             'Turn the duty into watts: 360,000 kJ/h ÷ 3,600 s/h = 100 kJ/s = 100,000 W.',
             'A = 100,000 / (500 × 20).',
           ],
-          solution: '360,000 kJ/h = 360,000,000 J / 3,600 s = 100,000 W. A = 100,000 / (500 × 20) = 10 m². The report treated kJ/h as watts and was off by 3,600 times.',
+          solution: '360,000 kJ/h = 360,000,000 J / 3,600 s = 100,000 W. A = 100,000 / (500 × 20) = 10 m². The report treated kJ/h as kilowatts and was off by 3,600 times.',
           after: 'Right. Hours hide in many data sheets. Turn every duty into watts first.',
         },
       },
@@ -1339,21 +1340,21 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: name three checks you would do on an exchanger design before you hand it in.',
-          look: ['balance', 'units', 'temperature', 'cross', 'rule of thumb'],
+          look: ['balance', 'units', 'temperature', 'gap', 'rule of thumb'],
           model: 'I would check that the hot and cold sides give the same duty, that every unit is in watts and square meters, and that no end gap is negative or tiny. Then I would compare U and the area with rules of thumb.',
         },
       },
       { pause: PAUSE },
-      { say: 'To close: close both sides, convert every unit, never let temperatures cross, and hold each answer up against a rule of thumb.' },
+      { say: 'To close: close both sides, convert every unit, never let an end gap go negative, and hold each answer up against a rule of thumb.' },
     ],
     recap: [
       'Find both streams’ outlets from the duty, and check that the hot and cold sides carry the same heat.',
-      'No end gap may be zero or negative. That is a temperature cross, and the design is impossible as drawn.',
+      'No end gap may be zero or negative, or the design is impossible. A temperature cross needs true counter-current flow or more shells.',
       'Turn every duty into watts and every area into square meters before you divide.',
       'Compare each answer with rules of thumb. A hundredfold miss means a lost factor, not a breakthrough.',
     ],
     words: [
-      { term: 'temperature cross', means: 'a design where the cold stream would have to get hotter than the hot stream' },
+      { term: 'temperature cross', means: 'the cold stream leaving hotter than the hot stream leaves: possible only in counter-current flow, and in shell-and-tube it needs several shells' },
       { term: 'minimum approach', means: 'the smallest temperature gap allowed anywhere in an exchanger' },
       { term: 'sanity check', means: 'a quick test of whether an answer is even possible or reasonable' },
       { term: 'rule of thumb', means: 'a range from experience that most real equipment falls inside' },
@@ -1539,7 +1540,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Trend a U from sample data and write the email',
-      how: '1. In a spreadsheet, make 10 days of data for one exchanger: area 50 m², a cold stream of 10 kg/s water heated from 30 °C to an outlet that falls from 70 to 61 °C over the days, with the hot stream entering at 150 °C and leaving at a temperature that rises from 100 to 109 °C. Take the duty from the cold side. 2. Compute the duty, ΔT(lm), U and R_f each day, and chart U against day. 3. Write a 100-word email to an imaginary manager recommending clean or wait, with the numbers. Save both.',
+      how: '1. In a spreadsheet, make 10 days of data for one exchanger: area 50 m², a cold stream of 10 kg/s water heated from 30 °C to an outlet that falls from 70 to 61 °C over the days, with the hot stream entering at 150 °C and leaving at a temperature that rises from 100 to about 111 °C (so both sides of the balance agree). Take the duty from the cold side. 2. Compute the duty, ΔT(lm), U and R_f each day, and chart U against day. 3. Write a 100-word email to an imaginary manager recommending clean or wait, with the numbers. Save both.',
     },
   },
 
@@ -1739,7 +1740,7 @@ export const LESSONS = [
         board: {
           title: 'CHE 303 · Lesson 11: The off-spec column',
           lines: [
-            'The call: top product 92% when the spec is 95%',
+            'The call: top product 80 mol% ethanol; the spec is 85',
             'The tools: the control screens, lab samples, a simulator',
             'The rules: management of change and permits',
             'The output: a fix and a handoff to the next shift',
@@ -1753,24 +1754,24 @@ export const LESSONS = [
           title: 'First: the balance',
           lines: [
             'Feed 100 kmol/h at 40% ethanol: 40 kmol/h of ethanol',
-            'Distillate 40 kmol/h at 92%: 36.8 out of the top',
-            'So the bottoms, 60 kmol/h, carry 3.2: x_B = 5.3%',
-            'The lab says the bottoms are 5.4%: the balance closes',
+            'Distillate 45 kmol/h at 80%: 36 out of the top',
+            'So the bottoms, 55 kmol/h, carry 4.0: x_B = 7.3%',
+            'The lab says the bottoms are 7.2%: the balance closes',
           ],
         },
       },
       {
         solve: {
           title: 'Recovery to the top',
-          prompt: 'A column is fed 120 kmol/h at 35 mol% ethanol and makes 40 kmol/h of distillate at 93 mol%. What percent of the ethanol fed leaves at the top?',
-          answer: 88.57,
+          prompt: 'A column is fed 120 kmol/h at 35 mol% ethanol and makes 45 kmol/h of distillate at 85 mol%. What percent of the ethanol fed leaves at the top?',
+          answer: 91.07,
           tolerance: 0.1,
           unit: '%',
           hints: [
-            'Ethanol in: 120 × 0.35 = 42 kmol/h. Ethanol out the top: 40 × 0.93 = 37.2.',
-            'Recovery = 37.2 / 42.',
+            'Ethanol in: 120 × 0.35 = 42 kmol/h. Ethanol out the top: 45 × 0.85 = 38.25.',
+            'Recovery = 38.25 / 42.',
           ],
-          solution: 'In: 120 × 0.35 = 42 kmol/h. Top: 40 × 0.93 = 37.2 kmol/h. Recovery = 37.2 / 42 = 0.886, or 88.6%. The other 4.8 kmol/h must be in the 80 kmol/h of bottoms, so x_B = 6.0%.',
+          solution: 'In: 120 × 0.35 = 42 kmol/h. Top: 45 × 0.85 = 38.25 kmol/h. Recovery = 38.25 / 42 = 0.911, or 91.1%. The other 3.75 kmol/h is in the 75 kmol/h of bottoms, so x_B = 5.0%.',
           after: 'Good. Recovery and purity are both specs, and pushing one usually costs the other.',
         },
       },
@@ -1813,7 +1814,7 @@ export const LESSONS = [
       },
       { say: 'Before anyone touches the column, ask if it is a change. Under OSHA’s Process Safety Management standard, covered plants manage changes in writing.' },
       {
-        say: 'Ethanol is flammable and stored in bulk, so this plant falls under that standard. Here is where the line usually falls.',
+        say: 'Ethanol is flammable. A process holding 10,000 pounds or more is usually covered, as this one is. Here is where the line falls.',
         board: {
           title: 'Management of change (MOC)',
           lines: [
@@ -1839,21 +1840,21 @@ export const LESSONS = [
         code: {
           title: 'Shift handoff note',
           kind: 'write',
-          prompt: 'Write a shift handoff (60 to 140 words) for the off-spec column: the reflux valve stuck, reflux fell 20%, the top product fell to 92%, the valve was freed and reflux restored. Say what to watch and who to call.',
+          prompt: 'Write a shift handoff (60 to 140 words) for the off-spec column: the reflux valve stuck, reflux fell 20%, the top product fell to 80 mol% against an 85 mol% spec, the valve was freed and reflux restored. Say what to watch and who to call.',
           starter: 'Column was bad. Fixed it.',
           tests: [
             { name: '60 to 140 words', words: [60, 140] },
             { name: 'Names the reflux', uses: 'reflux', flags: 'i' },
             { name: 'Names the valve', uses: 'valve', flags: 'i' },
-            { name: 'Gives the purity reached', uses: '92' },
+            { name: 'Gives the purity reached', uses: '80' },
             { name: 'Says what to watch', uses: 'watch|monitor|keep an eye', flags: 'i' },
             { name: 'Says who to call', uses: 'call|contact|phone|page', flags: 'i' },
           ],
           hints: [
             'Four parts: what was wrong, what was done, what to watch, who to call.',
-            'Use the numbers: reflux down 20%, top product 92% against a 95% spec.',
+            'Use the numbers: reflux down 20%, top product 80 mol% against an 85 mol% spec.',
           ],
-          solution: 'Rectifier handoff, day shift.\n\nWhat was wrong: the reflux control valve stuck part-closed overnight, reflux fell about 20%, and the top product dropped to 92% ethanol against a 95% spec.\n\nWhat was done: the valve was freed at 06:40 and reflux returned to its normal setpoint. Top product was back at 94.8% by 08:00 and climbing.\n\nWhat to watch: reflux flow and the top analyzer every hour, and the valve position against its signal. Send a grab sample at noon.\n\nWho to call: if the valve sticks again, call the instrument tech on duty and then me on my cell.',
+          solution: 'Rectifier handoff, day shift.\n\nWhat was wrong: the reflux control valve stuck part-closed overnight, reflux fell about 20%, and the top product dropped to 80 mol% ethanol against an 85 mol% spec.\n\nWhat was done: the valve was freed at 06:40 and reflux returned to its normal setpoint. Top product was back at 84.8 mol% by 08:00 and climbing.\n\nWhat to watch: reflux flow and the top analyzer every hour, and the valve position against its signal. Send a grab sample at noon.\n\nWho to call: if the valve sticks again, call the instrument tech on duty and then me on my cell.',
           review: 'Looks for the four parts: what was wrong, what was done, what to watch and who to call, with the real numbers.',
           after: 'The next shift can act on that without phoning you. That is a good handoff.',
         },
@@ -1930,7 +1931,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Why can the rectifier not take ethanol all the way to 99.5%?',
-          replies: ['It would need too much steel', 'Ethanol and water form an azeotrope near 95% by volume', 'The column would flood'],
+          replies: ['It would need too much steel', 'Ethanol and water form an azeotrope near 95.6% by weight', 'The column would flood'],
           right: 1,
           why: 'At the azeotrope the vapor and liquid have the same makeup, so another tray does nothing. Something other than plain distillation must take the last water.',
         },
@@ -2020,7 +2021,7 @@ export const LESSONS = [
             'Open with “We recommend …” and the three steps.',
             'Then the reason (the azeotrope, proven at many plants), one cost, one risk, and the next step.',
           ],
-          solution: 'We recommend a three-step train: a beer column to strip ethanol from the fermented mash and its solids, a rectifier to about 95% ethanol, and molecular sieves to remove the last water. Ethanol and water form an azeotrope near 95%, so plain distillation cannot reach fuel grade, and sieves are the proven way past it at most U.S. fuel plants. The rectifier’s steam is the largest running cost, about $460,000 a year at today’s prices. The main risk is fouling in the beer column, which we will manage with cleaning access in the design. Next step: a two-week study to firm up the energy figures.',
+          solution: 'We recommend a three-step train: a beer column to strip ethanol from the fermented mash and its solids, a rectifier to about 95% ethanol, and molecular sieves to remove the last water. Ethanol and water form an azeotrope near 95.6% by weight, so plain distillation cannot reach fuel grade, and sieves are the proven way past it at most U.S. fuel plants. The rectifier’s steam is the largest running cost, about $460,000 a year at today’s prices. The main risk is fouling in the beer column, which we will manage with cleaning access in the design. Next step: a two-week study to firm up the energy figures.',
           review: 'Looks for the recommendation first, the reason, a real cost, an honest risk and a next step.',
           after: 'A client can say yes or ask the right question from that. It earns the rest of the memo a reading.',
         },
@@ -2300,7 +2301,7 @@ export const LESSONS = [
             'h A = 1,045 × 0.5155 / 600.',
           ],
           solution: 'ln 35.0 = 3.555, ln 20.9 = 3.040. Slope = −0.5155 / 600 s = −0.000859 per second. h A = 1,045 × 0.000859 = 0.90 W/K.',
-          after: 'Right. With all fifteen readings, fit a line in a spreadsheet instead of using two points.',
+          after: 'Right. With all sixteen readings, fit a line in a spreadsheet instead of using two points.',
         },
       },
       { say: 'Two points give a slope, but they cannot show whether the line is straight. With 16 readings a spreadsheet’s trendline does far better.' },
@@ -2568,7 +2569,7 @@ export const LESSONS = [
             '1,045 × 27.6 J. Divide by 1,000 for kJ.',
           ],
           solution: 'Q = 1,045 × (55.0 − 27.4) = 1,045 × 27.6 = 28,842 J = 28.8 kJ, an average of 16 W over the 30 minutes.',
-          after: 'Right. About the power of a small LED bulb, leaving one mug.',
+          after: 'Right. About the power of a bright LED bulb, leaving one mug.',
         },
       },
       { say: 'Label the chart’s axes with units, and give each case its own line and a legend. A chart without units cannot be checked.' },
@@ -2768,7 +2769,7 @@ export const EXAM = [
   },
   {
     ask: 'A counter-current exchanger design has end temperature gaps of 30 K and −4 K. What should you conclude?',
-    replies: ['Use 4 K in the log-mean', 'It is fine, since the average gap is positive', 'The temperatures cross, so the design is impossible as drawn', 'Add a fouling allowance'],
+    replies: ['Use 4 K in the log-mean', 'It is fine, since the average gap is positive', 'One end gap is negative, so the design is impossible as drawn', 'Add a fouling allowance'],
     right: 2,
     why: 'A negative gap means the cold stream would have to get hotter than the hot one at that end. Change the targets or the arrangement before sizing anything.',
   },

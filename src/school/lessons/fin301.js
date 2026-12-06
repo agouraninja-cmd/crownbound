@@ -1646,8 +1646,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Both numbers are true. The time-weighted 4.5% judges the manager. The dollar result, called a money-weighted return, is what the client lived." },
-      { say: "Firms that claim to follow GIPS, the CFA Institute's Global Investment Performance Standards, must report time-weighted returns for this reason." },
+      { say: "Both are true. The time-weighted 4.5% judges the manager. The client's dollar result, measured by a money-weighted return, is what she lived." },
+      { say: "Firms that claim GIPS, the CFA Institute's Global Investment Performance Standards, generally must report time-weighted returns for this reason." },
       {
         check: {
           ask: "Which return should judge a manager who cannot control when clients add money?",
@@ -1754,7 +1754,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a quarterly performance report for a paper portfolio',
-      how: "Take two broad index funds (one stock, one bond) as a 60/40 paper portfolio of $20,000. From a free quote site, get each fund's return for the last full quarter. Compute the portfolio's return, then a blended benchmark from two matching indexes. Assume one imaginary $5,000 deposit mid-quarter and compute the time-weighted return. Write a one-paragraph report as in class. Paper only.",
+      how: "Take two broad index funds (one stock, one bond) as a 60/40 paper portfolio of $20,000. From a free quote site, get each fund's return for the last full quarter. Compute the portfolio's return, then a blended benchmark from two matching indexes. Then assume an imaginary $5,000 deposit on the quarter's middle day: look up both funds' closing prices that day, value the portfolio just before the deposit, and chain the two halves into a time-weighted return. Compare it with the dollar gain. Write a one-paragraph report as in class. Paper only.",
       link: 'https://www.cfainstitute.org/standards/professionals/gips',
     },
   },
@@ -1813,7 +1813,7 @@ export const LESSONS = [
           lines: [
             'Window: 30 days before and after the sale',
             'Includes buys in your IRA, and your spouse’s',
-            'The loss is added to the new shares’ cost basis',
+            'Usually added to the new shares’ basis (not in an IRA)',
             'Check with a tax professional for your case',
           ],
         },
@@ -2127,10 +2127,10 @@ export const LESSONS = [
       { say: "Google Sheets has a GOOGLEFINANCE function that fetches a quote. It is handy, but prices can lag. For your report, copy each date's close in by hand." },
       {
         check: {
-          ask: "Your holdings tab totals $10,027 but you invested $10,000 an hour ago, before prices moved. What is the most likely error?",
-          replies: ["Prices moved, as expected", "A typo or a double-counted line: check against the log", "The fund paid a dividend"],
+          ask: "Valued at the same closing prices you bought at, your holdings tab totals $10,027, not the $10,000 you put in. What is the most likely error?",
+          replies: ["Prices moved, as expected", "A typo or a double-counted line: check against the log", "Gains from buying at a good price"],
           right: 1,
-          why: "An hour after buying at those same prices, the total must match what you put in. A gap means a typo, a missed or doubled line, or a wrong price.",
+          why: "At the prices you paid, the total must equal what you put in. A gap means a typo, a missed or doubled line, or a wrong price.",
         },
       },
       {
@@ -2278,10 +2278,10 @@ export const LESSONS = [
         board: {
           title: 'Return against benchmark',
           lines: [
-            'Portfolio: $10,000 → $10,240 = +2.40%',
+            'Portfolio: $10,000 → $10,270 = +2.70%',
             'Benchmark: 0.6 × 3.5 + 0.2 × 2.0 + 0.2 × 1.5 = 2.80%',
-            'Gap: −0.40 points',
-            'Likely causes: cash drag, fees, a missing dividend',
+            'Gap: −0.10 points',
+            'Likely causes: fees, a little cash, rounding',
           ],
         },
       },
@@ -2408,7 +2408,7 @@ export const LESSONS = [
       {
         check: {
           ask: "Which sentence should open your report?",
-          replies: ["Investing is a fascinating subject with a long history.", "Over eight weeks the paper portfolio returned 3.1%, against 2.6% for its benchmark.", "I learned a lot."],
+          replies: ["Investing is a fascinating subject with a long history.", "Over eight weeks the paper portfolio returned 2.7%, against 2.8% for its benchmark.", "I learned a lot."],
           right: 1,
           why: "The answer first: the result, the period and the benchmark in one sentence. Background can come later, or not at all.",
         },
@@ -2430,8 +2430,8 @@ export const LESSONS = [
       { say: "The problem-and-fix beat is the one they remember. 'I found my return was off because I had missed a dividend' shows you check your work." },
       {
         check: {
-          ask: "An interviewer asks: 'Did you beat the market?' Your paper portfolio trailed its benchmark by 0.3 points. Which answer is best?",
-          replies: ["Say yes, since it was only practice", "Say it trailed by 0.3 points, mostly fees and cash, as an index portfolio should", "Change the subject to your DCF"],
+          ask: "An interviewer asks: 'Did you beat the market?' Your paper portfolio trailed its benchmark by 0.1 points. Which answer is best?",
+          replies: ["Say yes, since it was only practice", "Say it trailed by 0.1 points, mostly fees and cash, as an index portfolio should", "Change the subject to your DCF"],
           right: 1,
           why: "The truth, with the reason, shows you understand what you built. An index portfolio is meant to track, not beat, its indexes.",
         },
@@ -2470,7 +2470,7 @@ export const LESSONS = [
             "Paragraph one: over N weeks the paper portfolio returned X%, against Y% for its blended benchmark, a gap of Z points, mostly because of…",
             "Paragraph two: Built and tracked a $10,000 simulated portfolio of three index funds for 8 weeks against a blended benchmark; wrote its investment policy and performance report.",
           ],
-          solution: "Over eight weeks the paper portfolio returned 2.40%, against 2.80% for its blended benchmark of 60% U.S. stocks, 20% international stocks and 20% U.S. bonds. It trailed by 0.40 points, mostly because about $50 sat in cash and one dividend arrived after the period ended.\n\nBuilt and tracked a $10,000 simulated portfolio of three index funds for 8 weeks against a blended benchmark; wrote its investment policy, audited the tracker and wrote a one-page performance report.",
+          solution: "Over eight weeks the paper portfolio returned 2.70%, against 2.80% for its blended benchmark of 60% U.S. stocks, 20% international stocks and 20% U.S. bonds. It trailed by 0.10 points, mostly because of fund fees and about $50 left in cash.\n\nBuilt and tracked a $10,000 simulated portfolio of three index funds for 8 weeks against a blended benchmark; wrote its investment policy, audited the tracker and wrote a one-page performance report.",
           review: "Look for the result, the benchmark and the gap in the first sentences, a plain reason, and a résumé line with numbers that clearly says the portfolio was simulated.",
           after: "Honest, specific and finished. That is what employers hire.",
         },
@@ -2478,15 +2478,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'One more check before it goes out',
-          prompt: "Your report says the portfolio grew from $10,000 to $10,186 and the benchmark returned 2.20%. By how many percentage points did the portfolio trail the benchmark?",
-          answer: 0.34,
+          prompt: "Your report says the portfolio grew from $10,000 to $10,186 and the benchmark returned 1.98%. By how many percentage points did the portfolio trail the benchmark?",
+          answer: 0.12,
           tolerance: 0.01,
           unit: 'points',
           hints: [
             "Portfolio return = 10,186 ÷ 10,000 − 1.",
-            "That is 1.86%. Subtract it from 2.20.",
+            "That is 1.86%. Subtract it from 1.98.",
           ],
-          solution: "Return = 1.86%. Gap = 2.20 − 1.86 = 0.34 points behind. Check the sentence in your report says the same number.",
+          solution: "Return = 1.86%. Gap = 1.98 − 1.86 = 0.12 points behind. Check the sentence in your report says the same number.",
           after: "Every number in the report checked once more against the sheet. Now it can go out.",
         },
       },
@@ -2613,7 +2613,7 @@ export const EXAM = [
     ask: "A client added a large deposit just before the market fell. Which return fairly judges the manager, who did not choose the deposit's timing?",
     replies: ["The money-weighted return", "The time-weighted return", "The client's dollar gain", "The best single month"],
     right: 1,
-    why: "The time-weighted return chains returns between cash flows, removing the client's timing. GIPS requires it for judging managers.",
+    why: "The time-weighted return chains returns between cash flows, removing the client's timing. GIPS generally requires it for judging managers.",
   },
   {
     ask: "A large-company U.S. stock fund trailed the S&P 500 this year but beat a small-company index. Which benchmark belongs in the report?",

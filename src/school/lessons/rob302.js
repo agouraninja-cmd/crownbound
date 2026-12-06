@@ -1037,7 +1037,7 @@ export const LESSONS = [
       },
       { say: 'In a real design review someone will ask, did you weigh the parts? A kitchen scale beats a guess. A CAD model beats both, if its materials are right.' },
       {
-        say: 'Now poses. Gravity torque goes with the cosine of the angle from level, when the whole arm is straight. Level is the worst case; straight up is zero.',
+        say: 'Now poses. As in lesson three, a straight arm’s torque goes with the cosine of its angle from level. Level is the worst case; straight up is zero.',
         board: {
           title: 'Pose and the worst case',
           lines: [
@@ -1052,32 +1052,35 @@ export const LESSONS = [
       { say: 'The third slip: using sine where cosine belongs, or giving the calculator degrees while it expects radians. Check one easy angle by hand first.' },
       {
         lab: {
-          title: 'Joint current against pose',
+          title: 'Checking a two-link model on the arm',
           at: 1,
-          intro: 'Come to the arm bench. The controller shows each joint’s motor current, and current tracks torque. Let us hold the arm in three poses and read it.',
+          intro: 'Come to the arm bench. This arm matches the worked example, and here 1 A of shoulder current makes about 10 N·m. Let us test the model.',
           steps: [
             {
-              do: 'Hold the arm straight out, level',
-              see: 'The shoulder motor draws 2.0 A to hold still. Nothing is moving, so all of that current is fighting gravity.',
+              do: 'Stretch the arm out level, 1 kg payload on',
+              see: 'The shoulder draws 2.2 A to hold still: about 22 N·m. The worked example, links and payload only, said 18.9 N·m. The model is about 3 N·m short.',
             },
             {
-              do: 'Raise the straight arm to 60° above level',
-              ask: 'What shoulder current do you expect now?',
-              replies: ['About 1.0 A', 'About 1.7 A', 'About 2.0 A', 'About 4.0 A'],
+              do: 'Look for the missing torque',
+              ask: 'The model is about 3 N·m low. What is the most likely cause?',
+              replies: ['The elbow motor was left out of the model', 'Gravity is stronger at the bench', 'The payload is too light to count', 'The arm is pointing up'],
               right: 0,
-              why: 'Torque goes with cos θ, and cos 60° = 0.5. Half the torque needs half the current: about 1.0 A. The display reads 1.02 A.',
+              why: 'A 0.6 kg elbow motor 0.40 m out adds 0.6 × 9.81 × 0.40 = 2.4 N·m, giving 21.3 N·m. The last bit is friction and cables.',
             },
             {
-              do: 'Raise it to straight up',
-              see: 'The current drops to about 0.1 A. The weight acts through the joint now, and what is left is friction and a little imbalance.',
+              do: 'Keep the upper arm level; let the forearm hang down',
+              ask: 'What happens to the shoulder torque?',
+              replies: ['It falls: the forearm and payload now sit only 0.40 m out', 'It stays the same', 'It rises'],
+              right: 0,
+              why: 'Hanging straight down, the forearm and payload sit under the elbow, 0.40 m out instead of 0.55 and 0.70 m. The model now gives 1.64 kg·m × 9.81 = 16.1 N·m.',
             },
             {
-              do: 'Lower it back to level with a 1 kg weight at the tip',
-              see: 'The current climbs to about 3.1 A. The payload sits farthest out, so a light payload makes a big difference at the shoulder.',
+              do: 'Read the current in that pose',
+              see: 'About 1.7 A, or 17 N·m: the model’s 16.1 N·m plus a little friction. With the motor counted, the model holds in both poses.',
             },
           ],
-          record: 'Write the three currents and the angles, and check that they follow cos θ.',
-          after: 'The arm just did your trigonometry for you. Reading currents like this is how engineers check a dynamics model on a real robot.',
+          record: 'Write both poses, the measured and modeled torques, and what the first gap taught you.',
+          after: 'Measure, compare with the model, explain the gap. Reading currents like this is how engineers check a dynamics model on a real robot.',
         },
       },
       { say: 'Real controllers use this. Many arms add a gravity term to their feedback, so the motors hold the weight and the PID loop only fixes the error.' },

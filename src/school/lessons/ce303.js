@@ -777,7 +777,7 @@ export const LESSONS = [
           lines: [
             'PHF = V ÷ (4 × V15)',
             'PHF = 1,840 ÷ (4 × 520) = 0.88',
-            'Design flow rate = V ÷ PHF = 2,091 veh/h',
+            'Design flow rate = V ÷ PHF = 2,080 veh/h',
             'Near 1: an even hour. Near 0.7: very peaky',
             'Typical in towns and cities: 0.85 to 0.95',
           ],
@@ -971,7 +971,7 @@ export const LESSONS = [
             'Reaction = 1.47 × 50 × 2.5 = 183.75 ft.',
             'Braking = 2,500 ÷ (30 × 0.388) = 2,500 ÷ 11.64. Add the two.',
           ],
-          solution: 'Reaction: 1.47 × 50 × 2.5 = 183.8 ft. Braking: 2,500 ÷ (30 × (0.348 + 0.04)) = 2,500 ÷ 11.64 = 214.8 ft. SSD = 398.6, about 399 ft. On the level it would be about 424 ft.',
+          solution: 'Reaction: 1.47 × 50 × 2.5 = 183.8 ft. Braking: 2,500 ÷ (30 × (0.348 + 0.04)) = 2,500 ÷ 11.64 = 214.8 ft. SSD = 398.6, about 399 ft. On the level it would be about 423 ft.',
           after: 'About 25 feet shorter than on the level. The hill does a little of the braking for you.',
         },
       },
@@ -983,7 +983,7 @@ export const LESSONS = [
             'e + f = V² ÷ (15 × R)',
             'So the bank: e = V² ÷ (15R) − f',
             'f falls as speed rises: about 0.14 at 50 mph',
-            'Caps: 8% rural, 6% where snow is common, 4% in town',
+            'Caps: 8% is common; 4% to 6% in town',
           ],
         },
       },
@@ -1061,7 +1061,7 @@ export const LESSONS = [
     ],
     recap: [
       'On a grade, braking = V² ÷ (30 × (0.348 ± G)): add an upgrade, subtract a downgrade. Reaction is unchanged.',
-      'The bank a curve needs is e = V² ÷ (15R) − f. States cap it, often at 8% rural, 6% in snow, 4% in town.',
+      'The bank a curve needs is e = V² ÷ (15R) − f. States cap it: 8% is common (12% at most, never where snow and ice are common), 4% to 6% in town.',
       'A grade from rod readings is the change in reading over the distance; a larger reading means lower ground.',
       'Check units, size and sign, and redo one key number a second way before anyone else sees it.',
     ],
@@ -1219,14 +1219,14 @@ export const LESSONS = [
     words: [
       { term: 'critical lane', means: 'The busiest lane of a phase; it decides the green that phase needs.' },
       { term: 'all-red', means: 'A short interval when every approach is red, so the box can clear.' },
-      { term: 'pedestrian clearance', means: 'Flashing don’t-walk time: the crosswalk’s length ÷ 3.5 ft/s.' },
+      { term: 'pedestrian clearance', means: 'Time to finish crossing at 3.5 ft/s after the walk ends, shown mostly as flashing don’t-walk.' },
       { term: 'v/c ratio', means: 'Volume over capacity; over 1 means demand exceeds what the green serves.' },
       { term: 'MUTCD', means: 'The Manual on Uniform Traffic Control Devices, the U.S. rule book for signs and signals.' },
       { term: 'signal warrant', means: 'A test in the MUTCD that shows a signal may be justified.' },
     ],
     homework: {
       deed: 'Time one real signal’s cycle and walk phase, and check the crossing',
-      how: '1. Choose a signalized intersection you can watch from the sidewalk. 2. With a phone stopwatch, time three full cycles (start of one green to the next) and average them. 3. Time the walk and flashing don’t-walk for one crossing. 4. Pace the crosswalk (about 2.5 ft a step) and divide by 3.5 ft/s. 5. Write a half page: is the clearance long enough by the 3.5 ft/s rule? Keep your timings with it.',
+      how: '1. Choose a signalized intersection you can watch from the sidewalk. 2. With a phone stopwatch, time three full cycles (start of one green to the next) and average them. 3. For one crossing, time the walk, and the clearance from the start of the flashing don’t-walk until cross traffic gets its green. 4. Pace the crosswalk (about 2.5 ft a step) while crossing legally on the walk signal, or measure it on a map, and divide by 3.5 ft/s. 5. Write a half page: is the clearance long enough by the 3.5 ft/s rule? Keep your timings with it.',
     },
   },
 
@@ -1352,10 +1352,10 @@ export const LESSONS = [
             { do: 'Check the first row', see: 'Elm and 3rd: 9 crashes, 3 years, 15,000 entering a day, rate 0.55. 9 × 10⁶ ÷ (365 × 3 × 15,000) is 0.55. It checks.' },
             {
               do: 'Check the second row',
-              ask: 'Pine and 5th: 6 crashes, 3 years, 12,000 a day, rate 0.0005. What went wrong?',
+              ask: 'Pine and 5th: 6 crashes, 3 years, 12,000 a day, rate 0.00000046. What went wrong?',
               replies: ['The million was left off the top', 'Too many years were used', 'The crashes were counted twice', 'Nothing is wrong'],
               right: 0,
-              why: '6 ÷ (365 × 3 × 12,000) = 0.00046. Times a million it is 0.46 per million entering vehicles. The sheet forgot the 10⁶.',
+              why: '6 ÷ (365 × 3 × 12,000) = 0.00000046. Times a million it is 0.46 per million entering vehicles. The sheet forgot the 10⁶.',
             },
             {
               do: 'Check the third row',
@@ -1696,8 +1696,8 @@ export const LESSONS = [
       { term: 'chicane', means: 'Bump-outs placed in turn so the street shifts side to side.' },
     ],
     homework: {
-      deed: 'Time 20 cars over a measured distance and find the 85th percentile',
-      how: '1. On a residential street, find two landmarks (a driveway, a pole) you can see from the sidewalk and pace the distance between them. 2. Standing back from the curb, never in the road, time 20 cars from mark to mark with a phone stopwatch. 3. Speed in mph = distance in feet ÷ seconds ÷ 1.467. 4. Sort the speeds and find the 17th. 5. Write a short reply to an imagined resident in the form of the lesson, with your numbers.',
+      deed: 'Read your city’s traffic calming rules and answer a speed complaint',
+      how: '1. Find your city’s or county’s traffic calming or neighborhood traffic program online (search its name with “traffic calming”). 2. Note the steps: petition, speed and volume thresholds, who pays, and which devices it allows. 3. Pick a residential street you know and look up its limit; note whether it is a bus or fire route if the city says. 4. Using the Linden Street numbers from today (85th percentile 34 mph on a 25 limit), write a 150-word reply to the resident: thanks, the data, why not a stop sign, and the program’s next step. 5. Keep the reply and your notes on the program together.',
     },
   },
 
@@ -2057,7 +2057,7 @@ export const LESSONS = [
             'Time = distance ÷ speed.',
             '54 ÷ 3.5.',
           ],
-          solution: 'Time = 54 ft ÷ 3.5 ft/s = 15.4 s. That is the flashing don’t-walk time this crossing should have, before any walk interval.',
+          solution: 'Time = 54 ft ÷ 3.5 ft/s = 15.4 s. That is the clearance this crossing should have after the walk interval ends: the flashing don’t-walk plus the steady don’t-walk before cross traffic gets its green.',
           after: 'Keep that number. In two lessons you will compare it with what the signal really gives.',
         },
       },
@@ -2125,7 +2125,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your site, your question, and the one number you most want to find.',
-          example: 'Elm and 3rd. Do people on foot get enough time? I most want the flashing don’t-walk time against 54 ÷ 3.5 = 15.4 s.',
+          example: 'Elm and 3rd. Do people on foot get enough time? I most want the clearance time against 54 ÷ 3.5 = 15.4 s.',
         },
       },
       { say: 'Keep everything in one folder from today: screenshots, the plan and your notes. Next lesson you go out and collect the data.' },
@@ -2251,7 +2251,7 @@ export const LESSONS = [
           why: 'A car held up by a bus is not choosing its speed. Leave it out, write a note, and time the next free-flowing car.',
         },
       },
-      { say: 'At a signal, time three full cycles, the walk and the flashing don’t-walk. Note whether people start late or get caught in the middle.' },
+      { say: 'At a signal, time three cycles and the walk. Time the clearance from the first flash of don’t-walk until cross traffic gets its green.' },
       {
         say: 'At a crosswalk with no signal, watch yielding: how many drivers stop for a person waiting to cross.',
         board: {
@@ -2310,7 +2310,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Collect your crossing data: a count, 20 speeds and the signal timings',
-      how: '1. Calibrate your pace on a known 100 feet. 2. On your planned weekday hour, from the sidewalk and in daylight, count one approach and the people crossing in 15-minute bins. 3. Time 20 free-flowing cars over a paced or mapped distance. 4. If it is signalized, time three cycles and the walk and flashing don’t-walk; if not, count yielding. 5. Take a few photos from the sidewalk and type everything into a spreadsheet that day.',
+      how: '1. Calibrate your pace on a known 100 feet. 2. On your planned weekday hour, from the sidewalk and in daylight, count one approach and the people crossing in 15-minute bins. 3. Time 20 free-flowing cars over a paced or mapped distance. 4. If it is signalized, time three cycles, the walk, and the clearance from the first flash of don’t-walk to the cross street’s green; if not, count yielding. 5. Take a few photos from the sidewalk and type everything into a spreadsheet that day.',
     },
   },
 
@@ -2384,7 +2384,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How short is the clearance?',
-          prompt: 'Your crosswalk is 63 ft long. The flashing don’t-walk you timed lasts 14 seconds. By the 3.5 ft/s rule, how many seconds short is it?',
+          prompt: 'Your crosswalk is 63 ft long. From the first flash of don’t-walk until cross traffic got its green, you timed 14 seconds. By the 3.5 ft/s rule, how many seconds short is the clearance?',
           answer: 4,
           tolerance: 0.1,
           unit: 's',
@@ -2432,7 +2432,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain the difference between a finding and a recommendation, using your own project.',
           look: ['finding', 'number', 'recommend', 'fact'],
-          model: 'A finding is a measured fact, like the flashing don’t-walk being 4 seconds short at 3.5 ft/s. A recommendation is what I suggest because of it, like retiming the signal. The finding should hold whatever anyone thinks of the fix.',
+          model: 'A finding is a measured fact, like the clearance being 4 seconds short at 3.5 ft/s. A recommendation is what I suggest because of it, like retiming the signal. The finding should hold whatever anyone thinks of the fix.',
         },
       },
       { say: 'Ask someone to check your sheet: a classmate, a teacher, a friend good with numbers. Engineers never send work only they have checked.' },
@@ -2512,7 +2512,7 @@ export const LESSONS = [
             'Then two findings, each with a number and the standard it falls short of.',
             'Last: what you suggest, and that a city engineer would design it.',
           ],
-          solution: 'On a weekday afternoon I studied the crosswalk at Elm Street and 3rd Avenue, counting traffic and timing the signal and 20 cars. The flashing don’t-walk lasts 14 seconds, but the 63 ft crossing needs 18 seconds at 3.5 ft/s. Of the cars timed, 85% went 33 mph or less on a 25 mph street. I suggest lengthening the pedestrian clearance and studying speed cushions, for the city’s engineers to review and design.',
+          solution: 'On a weekday afternoon I studied the crosswalk at Elm Street and 3rd Avenue, counting traffic and timing the signal and 20 cars. The clearance after the walk lasts 14 seconds, but the 63 ft crossing needs 18 seconds at 3.5 ft/s. Of the cars timed, 85% went 33 mph or less on a 25 mph street. I suggest lengthening the pedestrian clearance and studying speed cushions, for the city’s engineers to review and design.',
           review: 'Look for the answer first, real numbers with units, findings kept apart from suggestions, and no overclaiming.',
           after: 'Ten seconds of reading, and the reader knows what you found and what you ask. That is a summary.',
         },
@@ -2690,7 +2690,7 @@ export const EXAM = [
     ask: 'A crosswalk is 70 ft long. At the design walking speed of 3.5 ft/s, how long should the pedestrian clearance be?',
     replies: ['10 s', '24.5 s', '20 s', '35 s'],
     right: 2,
-    why: 'Clearance = length ÷ 3.5 ft/s = 70 ÷ 3.5 = 20 seconds, given as the flashing don’t-walk after the walk interval.',
+    why: 'Clearance = length ÷ 3.5 ft/s = 70 ÷ 3.5 = 20 seconds, shown after the walk interval, mostly as flashing don’t-walk.',
   },
   {
     ask: 'An intersection had 6 crashes in 2 years with 15,000 vehicles entering a day. What is its rate per million entering vehicles?',

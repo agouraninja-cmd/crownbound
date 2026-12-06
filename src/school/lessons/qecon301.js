@@ -916,7 +916,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That last line matters on the job. When one input gets dearer, the firm moves away from it, so cost rises by less than the price did.' },
+      { say: 'That last line matters on the job. When one input gets more expensive, the firm moves away from it, so cost rises by less than the price did.' },
       {
         check: {
           ask: 'With q = √(L·K), w = $9 and r = $1, which ratio K/L is cheapest?',
@@ -1375,7 +1375,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In Excel choose GRG Nonlinear, since output is not a straight line in L and K. If Solver and your algebra disagree, find out why first.' },
+      { say: 'In Excel choose GRG Nonlinear, since output is curved in L and K. In LibreOffice, pick a nonlinear engine such as DEPS or SCO under Options.' },
+      { say: 'If Solver and your algebra disagree, find out why before you report either one.' },
       { say: 'Now the ethics. Fewer labor hours can mean fewer shifts for real people. Your job is to state the numbers plainly, not hide or soften them.' },
       { say: 'Name the limits too. The function was fit to one year. Twenty percent more machine hours may need a new machine, which is not a smooth change.' },
       {
@@ -1435,7 +1436,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'In your own words: how you would explain to a manager why total cost rises by less than the wage does.',
-          example: 'Labor is only part of the cost, and when it gets dearer we shift some work to machines. Both make the cost rise less than the wage. Here a 44% wage rise means a 20% cost rise.',
+          example: 'Labor is only part of the cost, and when it costs more we shift some work to machines. Both make the cost rise less than the wage. Here a 44% wage rise means a 20% cost rise.',
         },
       },
       { say: 'Lead with the number, then what to do, then the limit. Next case: estimating how customers respond to a price.' },
@@ -1454,7 +1455,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Solve a cost-minimization problem with Solver and match your algebra',
-      how: '1. Open LibreOffice Calc (free; Tools > Solver) or Excel if you have it (Data > Solver, after turning on the add-in). 2. Put L and K in two cells, cost =w*L+r*K in a third and output =SQRT(L*K) in a fourth. 3. Set Solver to minimize cost by changing L and K, with output = 200 and L, K ≥ 0. 4. Run it with w = 25 and r = 100, then with w = 36. 5. Compare with the hand answers, $20,000 and $24,000. Save the file.',
+      how: '1. Open LibreOffice Calc (free; Tools > Solver) or Excel if you have it (Data > Solver, after turning on the add-in; choose GRG Nonlinear). In LibreOffice, choose the DEPS or SCO engine under Options. 2. Put L and K in two cells, cost =w*L+r*K in a third and output =SQRT(L*K) in a fourth. 3. Set Solver to minimize cost by changing L and K, with output = 200 and L, K ≥ 0. 4. Run it with w = 25 and r = 100, then with w = 36. 5. Compare with the hand answers, $20,000 and $24,000. Save the file.',
       link: 'https://www.libreoffice.org/',
     },
   },
@@ -1905,7 +1906,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do a simple growth accounting for the U.S. from public data',
-      how: '1. Go to FRED (free). 2. Download U.S. real GDP, a measure of total hours worked and a capital stock series (the Penn World Table series on FRED will do). 3. Find the average yearly growth of each over ten years, using log differences. 4. Use α = 0.35 and compute the residual. 5. Make a stacked bar chart of the three parts. 6. Write three sentences on what you found and one limit, with the series names and the date you downloaded them. Save the sheet.',
+      how: '1. Go to FRED (free). 2. Download U.S. real GDP, persons engaged, average hours worked and the capital stock (the Penn World Table series on FRED); hours = persons × average hours. 3. Find the average yearly growth of each over ten years, using log differences. 4. Use α = 0.35 and compute the residual. 5. Make a stacked bar chart of the three parts. 6. Write three sentences on what you found and one limit, with the series names and the date you downloaded them. Save the sheet.',
       link: 'https://fred.stlouisfed.org/',
     },
   },
@@ -2050,7 +2051,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back. Today you build your model in a spreadsheet and solve it two ways: by hand with a Lagrangian, and with Solver.',
+        say: 'Welcome back. Today you build your model in a spreadsheet and solve it two ways: by hand with the shares rule, and with Solver.',
         board: {
           title: 'QECON 301 · Lesson 14: Build and solve',
           lines: [
@@ -2090,7 +2091,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Solver must change plain number cells, not formula cells. Let it maximize utility from the trial cells, with spending at most the income.' },
+      { say: 'Solver must change plain number cells. Put utility of the trial cells in B9 and let Solver maximize it, with spending at most the income.' },
       { say: 'Now ask your question. The bus fare rises 20%, from $2.50 to $3. What does the model say?' },
       {
         say: 'Change one cell and read the answer.',
@@ -2101,7 +2102,7 @@ export const LESSONS = [
             'Spending on rides stays $180: shares are fixed',
             'Food and fun do not change at all',
             'Rides fall by 1/6, about 16.7%',
-            'Utility falls: dearer rides make you worse off',
+            'Utility falls: pricier rides make you worse off',
           ],
         },
       },
@@ -2205,7 +2206,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Test three is the price change. Cobb-Douglas said a dearer bus ride leaves food and fun untouched. Is that true for you?' },
+      { say: 'Test three is the price change. Cobb-Douglas said a pricier bus ride leaves food and fun untouched. Is that true for you?' },
       { say: 'For many people it is not. Some spending is a must: you need some rides to get to class, however high the fare. Cobb-Douglas has no floor.' },
       {
         say: 'The standard fix has a name: Stone-Geary utility. It adds a must-have amount of each good.',
@@ -2566,6 +2567,6 @@ export const EXAM = [
     ask: 'A model misses a held-out month by $12, −$18 and $6 in three categories. What is its mean absolute error?',
     replies: ['$12', '$0', '$36', '$18'],
     right: 0,
-    why: 'MAE = (12 + 18 + 6) ÷ 3 = $12. Taking absolute values stops misses of opposite sign from cancelling, which would give $0.',
+    why: 'MAE = (12 + 18 + 6) ÷ 3 = $12. Taking absolute values stops misses of opposite sign from canceling, which would give $0.',
   },
 ];

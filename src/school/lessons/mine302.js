@@ -1631,7 +1631,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Design a pillar panel, then review it with a written checklist',
-      how: '1. On paper or in your spreadsheet, design a room-and-pillar panel at 300 ft depth (convert it to meters first). Choose pillar and room widths, a 3 m height and S₁ = 30 MPa, and reach FS between 1.6 and 2.0.\n2. Size a roof bolt for a 1.0 m loosened zone with a 0.9 m anchor and 0.1 m for the plate.\n3. Write a five-line review checklist (units, inputs, second route, sense, margin).\n4. Put your own design through it and note anything you fixed. Keep the sheet and the checklist.',
+      how: '1. On paper or in your spreadsheet, design a room-and-pillar panel at 1,000 ft depth (convert it to meters first). Choose pillar and room widths, a 3 m height and S₁ = 30 MPa, and reach FS between 1.6 and 2.0.\n2. Size a roof bolt for a 1.0 m loosened zone with a 0.9 m anchor and 0.1 m for the plate.\n3. Write a five-line review checklist (units, inputs, second route, sense, margin).\n4. Put your own design through it and note anything you fixed. Keep the sheet and the checklist.',
     },
   },
 
@@ -1750,7 +1750,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is a stretch of lost core still worth logging?',
-          after: 'Missing core is a finding. Weak zones are often exactly what fails in the cut.',
+          after: 'Recovery, the gap and a labeled box: three habits that make a log a client can trust.',
         },
       },
       {
@@ -2332,7 +2332,7 @@ export const LESSONS = [
         },
       },
       { say: 'To cut vibration, change the blast: fewer pounds per delay, more delays, smaller holes or more distance. Rock can be broken many ways.' },
-      { say: 'Blasting is licensed work. In the U.S. a blaster needs state certification, and federal rules cover storing explosives. You plan; they fire.' },
+      { say: 'Blasting is licensed work. Most U.S. states require a certified blaster, and federal ATF rules cover storing explosives. You plan; they fire.' },
       {
         say: 'Now the reply. Most complaints are settled by one call returned on time and one honest letter. Few are settled by a wall of jargon.',
         board: {
@@ -2878,7 +2878,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the poles',
-              see: 'Three tight clusters: set A around 45/100, set B around 80/270, set C around 25/080. Each cluster spreads under about 10°.',
+              see: 'Three tight clusters of poles. Read as planes: set A about 45/100, set B about 80/270, set C about 25/080. Each spreads under about 10°.',
             },
             {
               do: 'Check set A for planar sliding',
@@ -3113,7 +3113,7 @@ export const LESSONS = [
         board: {
           title: 'What to learn next',
           lines: [
-            'MINE 303: mine design and operations',
+            'MINE 303: mining methods and mine design',
             'Rock engineering software used across the industry',
             'MSHA Part 46 or 48 training before work at a mine',
             'The FE exam: the first step to a PE license (U.S.)',

@@ -1859,7 +1859,7 @@ export const LESSONS = [
           title: 'The review email to marketing',
           kind: 'write',
           prompt: 'Write to the marketing lead. Say which claims pass, which fail and why, and offer a fix for each one that fails. Keep it short and friendly.',
-          starter: 'Hi Dana,\n\nThe claims on the granola bag are wrong.',
+          starter: 'Hi Dana,\n\n',
           tests: [
             { name: 'About 70 to 170 words', words: [70, 170] },
             { name: 'Covers the protein claim', uses: 'protein', flags: 'i' },
@@ -2396,7 +2396,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Make one change, guided by the comments. If five people said "not sweet enough," try cinnamon or vanilla, which make a food taste sweeter.' },
+      { say: 'Make one change, guided by the comments. If five people said "not sweet enough," try cinnamon or vanilla, which can make a food seem sweeter.' },
       { say: 'That is Formula v3. Date it, note what changed and why, and taste it against v2 yourself. A second small tasting is a bonus, if you have time.' },
       {
         check: {
@@ -2419,7 +2419,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Use the RACC for your serving size: about 40 g for granola, 30 g for crackers or cookies. Then count servings from the baked weight.' },
+      { say: 'Use the RACC for your serving size: about 60 g for granola, 30 g for crackers or cookies. Then count servings from the baked weight.' },
       {
         lab: {
           title: 'Check a student’s label draft',
@@ -2428,7 +2428,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the formula',
-              see: 'Oats 50%, honey 15%, almonds 12%, butter 10%, raisins 8%, sunflower seeds 4%, salt 1%. Baked weight 720 g. Serving 40 g.',
+              see: 'Oats 50%, honey 15%, almonds 12%, butter 10%, raisins 8%, sunflower seeds 4%, salt 1%. Baked weight 720 g. Serving 60 g, the granola RACC.',
             },
             {
               do: 'Read the Contains line',
@@ -2439,10 +2439,10 @@ export const LESSONS = [
             },
             {
               do: 'Count her servings',
-              ask: '720 g baked, 40 g a serving. How many servings in the batch?',
-              replies: ['18', '20', '12'],
+              ask: '720 g baked, 60 g a serving. How many servings in the batch?',
+              replies: ['12', '18', '20'],
               right: 0,
-              why: '720 ÷ 40 = 18 servings. Use the baked weight, not the raw mix, for servings, cost and nutrition alike.',
+              why: '720 ÷ 60 = 12 servings. Use the baked weight, not the raw mix, for servings, cost and nutrition alike.',
             },
             {
               do: 'Read her front claim',
@@ -2456,14 +2456,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Cost per serving',
-          prompt: 'The batch cost $9.00 in ingredients. It weighs 720 g baked, and a serving is 40 g. What is the ingredient cost per serving, in dollars?',
-          answer: 0.5,
+          prompt: 'The batch cost $9.00 in ingredients. It weighs 720 g baked, and a serving is 60 g. What is the ingredient cost per serving, in dollars?',
+          answer: 0.75,
           tolerance: 0.005,
           unit: 'dollars',
-          accept: ['$0.50', '50 cents'],
-          hints: ['Servings = 720 ÷ 40 = 18.', '$9.00 ÷ 18.'],
-          solution: 'Servings = 720 ÷ 40 = 18. Cost per serving = 9.00 ÷ 18 = $0.50. A 300 g bag holds 7.5 servings, so its ingredients cost about $3.75 before the bag and your time.',
-          after: 'Fifty cents a serving. Now you can compare honestly with the store bag.',
+          accept: ['$0.75', '75 cents'],
+          hints: ['Servings = 720 ÷ 60 = 12.', '$9.00 ÷ 12.'],
+          solution: 'Servings = 720 ÷ 60 = 12. Cost per serving = 9.00 ÷ 12 = $0.75. A 300 g bag holds 5 servings, so its ingredients cost about $3.75 before the bag and your time.',
+          after: 'Seventy-five cents a serving. Now you can compare honestly with the store bag.',
         },
       },
       { say: 'Add the bag or jar and a fair figure for your time. A home cook often forgets both, and they are most of the cost of a small batch.' },
@@ -2594,7 +2594,7 @@ export const LESSONS = [
             { name: 'No empty brag words', lacks: 'passionate|hard-working|team player', flags: 'i' },
           ],
           hints: ['Use verbs like Developed, Ran, Built: one per line.', 'Pull your numbers from your folder: the sugar cut, the panel size, the cost per serving.'],
-          solution: 'Developed a reduced-sugar granola, cutting added sugar 50% through three dated formula versions.\nRan a coded triangle test and preference test with 12 tasters, and used their comments to restore crunch.\nBuilt a nutrition panel from USDA data and costed the product at $0.50 a serving.',
+          solution: 'Developed a reduced-sugar granola, cutting added sugar 50% through three dated formula versions.\nRan a coded triangle test and preference test with 12 tasters, and used their comments to restore crunch.\nBuilt a nutrition panel from USDA data and costed the product at $0.75 a serving.',
           review: 'Verbs first, real numbers, the testing named, no empty adjectives.',
           after: 'Those lines would make a food company want to ask you about them.',
         },
@@ -2729,8 +2729,8 @@ export const EXAM = [
   {
     ask: 'A serving has 132 mg of sodium. What does the Nutrition Facts panel say?',
     replies: ['132 mg', '140 mg', '130 mg', '135 mg'],
-    right: 3,
-    why: 'From 5 to 140 mg, sodium rounds to the nearest 5 mg. 132 is nearer 135 than 130. Above 140 mg it would round to the nearest 10 mg.',
+    right: 2,
+    why: 'From 5 to 140 mg, sodium rounds to the nearest 5 mg. 132 is nearer 130 than 135. Above 140 mg it would round to the nearest 10 mg.',
   },
   {
     ask: 'Of 100 consumers rating a new snack’s saltiness, 48 say just about right, 45 too salty and 7 not salty enough. What does that suggest?',

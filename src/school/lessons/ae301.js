@@ -855,7 +855,7 @@ export const LESSONS = [
         },
       },
       { say: 'Work the room at the hour its gains peak. A west room peaks late in the afternoon, an east room in the morning. Software finds the worst hour for you.' },
-      { say: 'Walls and roofs in the sun get hotter than the air, so loads methods use a larger effective temperature difference for them. Software handles that.' },
+      { say: 'Walls and roofs in the sun get hotter than the air, so load methods use a larger effective temperature difference for them. Software handles that.' },
       { say: 'Moisture is counted in grains: 7,000 grains make a pound of water. The humidity ratio on the chart is often read in grains per pound of dry air.' },
       {
         say: 'The latent load of air follows a formula like the sensible one. Here it is with an example.',
@@ -1003,7 +1003,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check the coil with the rule from last lesson’s checklist: 2.6 tons on 1,000 cfm is about 385 cfm a ton. That is in the normal range.' },
+      { say: 'Check the coil against a rule of thumb: about 350 to 450 cfm a ton is normal. 2.6 tons on 1,000 cfm is about 380 cfm a ton. It fits.' },
       {
         say: 'Now the drips. Any surface colder than the air’s dew point will collect water from it. Here is where it happens most.',
         board: {
@@ -1095,8 +1095,8 @@ export const LESSONS = [
       { term: 'cooling coil', means: 'the finned tubes in an air handler that cool and dry the air passing over them' },
     ],
     homework: {
-      deed: 'Find the dew point at home and spot a surface that could sweat',
-      how: 'Read today’s indoor temperature and humidity (a cheap hygrometer, a smart thermostat, or your local weather for outdoors). Find the dew point on a psychrometric chart or a free online calculator. Then look for cold surfaces: a glass of ice water, a window in winter, a cold-water pipe. Write which ones are below the dew point and whether you saw them sweat.',
+      deed: 'Measure your kitchen’s dew point with ice water, then hunt for sweat',
+      how: 'Fill a glass or metal cup with tap water and a kitchen thermometer. Add ice a little at a time and stir. Write the temperature the moment a fog first forms on the outside: that is roughly the dew point. Compare it with the dew point from a chart or calculator, using your hygrometer or thermostat reading. Then list three cold surfaces at home (a window, a cold-water pipe, a fridge door seal) and say whether each is below that dew point.',
     },
   },
 
@@ -1252,7 +1252,7 @@ export const LESSONS = [
       },
       { say: 'Replacing like for like is the most common way homes end up oversized. The old unit may have been guessed, and the house may have been improved since.' },
       {
-        say: 'In the U.S. the homes trade works from ACCA’s manuals. Many codes require them: the International Residential Code calls for J and S.',
+        say: 'In the U.S. the homes trade works from ACCA’s manuals. Many codes require them: the International Residential Code calls for J, S and D.',
         board: {
           title: 'The ACCA manuals',
           lines: [
@@ -1632,8 +1632,8 @@ export const LESSONS = [
       { term: 'EPA Section 608', means: 'the U.S. certification required to buy and handle refrigerants in stationary equipment' },
     ],
     homework: {
-      deed: 'Check your home’s air filter and write a change schedule',
-      how: 'Find your HVAC filter (behind a return grille or slid into the air handler: do not open any panel that needs a tool or has wires). Note its size, its MERV rating and how dirty it looks. Find the maker’s change interval on the filter frame. Write a change schedule and put the next date on your calendar. If you rent, tell your landlord what you found.',
+      deed: 'Work one comfort complaint at home in order and write a service log',
+      how: 'Pick the least comfortable room at home. Ask the people who use it when and how it bothers them. Then check in order, writing each reading with its time: the thermostat setpoint and schedule; whether the register blows (a tissue held near it); the air temperature at the register and mid-room; blinds, sun, people and devices. Do not open any panel or touch wiring. End with three lines: what you found, the likely cause, and the next step (and who should do it).',
     },
   },
 
@@ -1675,7 +1675,7 @@ export const LESSONS = [
       { say: 'Every home with fuel-burning equipment or an attached garage should have CO alarms. A suspected CO leak means get out and call 911.' },
       { say: 'Lockout/tagout means the worker shuts off the power, then locks and tags it, so no one can switch it on mid-job. OSHA requires it.' },
       { say: 'Refrigerants are changing. Since 2025, new U.S. home and light commercial systems use lower-warming ones like R-454B and R-32.' },
-      { say: 'Those are rated A2L: low toxicity, mildly flammable. Technicians are trained to handle them, and the equipment has leak sensors built in.' },
+      { say: 'Those are rated A2L: low toxicity, mildly flammable. Technicians are trained to handle them, and many new systems have leak sensors built in.' },
       {
         check: {
           ask: 'A worker is about to open a rooftop unit to change a fan belt. What must happen first?',
@@ -2040,7 +2040,7 @@ export const LESSONS = [
       { say: 'First, the Unit 2 checks. Sam’s 3,800 Btu/h on 143 ft² is about 27 Btu/h per ft²: high, but a west room with big clear glass often is.' },
       { say: 'Does the log agree with the numbers? The room runs 5°F hotter than the hall in the afternoon, just when the sun is on the glass. It agrees.' },
       {
-        say: 'Next, how much cooling does the room actually get? Sam estimated the register’s air in Lesson 3’s homework and read the supply air temperature.',
+        say: 'How much cooling does the room really get? Sam timed a bag at the register, as you did in Lesson 3’s homework, and read the supply air temperature.',
         board: {
           title: 'Load against delivery',
           lines: [
@@ -2417,7 +2417,7 @@ export const EXAM = [
   },
   {
     ask: 'To cut the afternoon sun through a west window, which usually works best?',
-    replies: ['An inside blind, because it is closest to the room', 'Either one, since both block the same light', 'An outside shade or awning, because it stops the heat before it passes the glass', 'Neither changes the cooling load'],
+    replies: ['An inside blind, because it is closest to the room', 'A dark inside curtain, because it soaks up the sun', 'An outside shade or awning, because it stops the heat before it passes the glass', 'A lower thermostat setting in the afternoon'],
     right: 2,
     why: 'Heat that passes the glass is already in the room, even if a blind catches it. An outside shade turns the sun away outdoors, often cutting far more of the gain.',
   },

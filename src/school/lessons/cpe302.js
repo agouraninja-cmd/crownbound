@@ -1423,7 +1423,7 @@ console.log(step({ state: 'GREEN', since: 0 }, 100, true).state);`,
             },
             {
               do: 'Add a Serial.print to the ISR and capture again',
-              see: 'The pulses swell past a millisecond, the timer starts missing its beat, and soon the board hangs. Printing inside an ISR waits on an interrupt that cannot run.',
+              see: 'The pulses swell past a millisecond and the timer starts missing its beat. With interrupts off, the print must wait for the UART to send each character itself.',
             },
             {
               do: 'Move the print to main, behind a flag',
@@ -1590,7 +1590,7 @@ sleep_mode();             // sleeps here
 ADCSRA |= (1 << ADEN);    // ADC back on`,
         },
       },
-      { say: 'The watchdog timer can wake it every 8 seconds at most. Count wake-ups and do the real work every eighth: a reading a minute, nearly free.' },
+      { say: 'The watchdog timer can wake it every 8 seconds at most. Count wake-ups and do the real work every eighth: a reading about once a minute, nearly free.' },
       {
         check: {
           ask: 'An Arduino Uno in power-down sleep still drains a battery in days. The chip itself is under 1 µA. Where is the current going?',
@@ -1956,8 +1956,8 @@ void faster() {
               why: 'fanSpeed wrapped to 4, so PWM is about 2% duty. The fan almost stops: on an overheating machine, the opposite of what “faster” should do.',
             },
             {
-              do: 'Build with -Wall -Wextra and run cppcheck',
-              see: 'cppcheck flags a possible out-of-bounds write in addSample. The overflow passes silently: storing 260 into a uint8_t is legal C. Tools help; review is still needed.',
+              do: 'Build with -Wall -Wextra -Wconversion; run cppcheck',
+              see: '-Wconversion warns that fanSpeed + 10 may not fit a uint8_t. Nothing flags addSample: no tool can know how often it will be called. Tools help; review is still needed.',
             },
             {
               do: 'Apply the clamp and bounds check, run again',
@@ -2285,8 +2285,8 @@ void loop() {
             'No shared default passwords: banned in the UK since 2024',
             'Signed updates, and a way to deliver them for years',
             'A way to report vulnerabilities, and a support period',
-            'U.S.: the FCC’s Cyber Trust Mark labels such devices',
-            'EU: the Cyber Resilience Act brings similar duties',
+            'U.S.: the FCC’s voluntary Cyber Trust Mark label',
+            'EU: the Cyber Resilience Act, in full force from 2027',
           ],
         },
       },
@@ -2379,7 +2379,7 @@ void loop() {
         board: {
           title: 'Requirements',
           lines: [
-            'MUST: read the TMP36 every 10 s, to within 1 °C',
+            'MUST: read the TMP36 every 10 s, to within 2 °C',
             'MUST: print time and temperature over serial each read',
             'MUST: buzz and flash red above the limit; button silences',
             'MUST: no delay(); the button always answers within 50 ms',
@@ -2595,7 +2595,7 @@ void loop() {
           after: 'Checking one value by hand is how you know the code is right, not just that it runs.',
         },
       },
-      { say: 'Check step 4 against something real: a room thermometer, or in Wokwi, the knob set to 0.75 V should print 25.0 °C, give or take a count.' },
+      { say: 'Check step 4 against something real: a room thermometer, or in Wokwi, the knob at 0.75 V should print about 25 °C. One ADC count is half a degree.' },
       { say: 'The sensor jitters by a count or two. Average eight readings: add them and divide by eight. Read them quickly, back to back; that is not blocking.' },
       { say: 'Then the button, with your debouncer from lesson 2. Print each press. Then the state machine, with every timer done by millis() as in lesson 6.' },
       { say: 'The buzzer: tone(9, 2000) starts a 2 kHz note with a timer, and noTone(9) stops it. On real hardware a small transistor drives it, as in lesson 5.' },
@@ -2719,7 +2719,7 @@ void loop() {
           title: 'Test results',
           lines: [
             'T1 reads every 10 s: log times 10.00 s apart: PASS',
-            'T2 within 1 °C of a thermometer: 0.4 °C off: PASS',
+            'T2 within 2 °C of a thermometer: 0.8 °C off: PASS',
             'T3 alarm within 2 s of 30 °C: 1.1 s: PASS',
             'T4 button answers within 50 ms: 30 ms: PASS',
             'T5 sensor unplugged → FAULT: shows 49.9 °C: FAIL',
@@ -2956,7 +2956,7 @@ void loop() {
           title: 'What to learn next',
           lines: [
             'ESP32: Wi-Fi and Bluetooth, and real OTA updates',
-            'STM32 (ARM Cortex-M): what most industry uses',
+            'STM32 (ARM Cortex-M): widely used in industry',
             'An RTOS: FreeRTOS or Zephyr, tasks instead of one loop',
             'Rust on microcontrollers: the Embassy and embedded-hal crates',
             'Read the Embedded Artistry and Interrupt (Memfault) blogs',

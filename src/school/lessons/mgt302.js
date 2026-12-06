@@ -916,7 +916,7 @@ export const LESSONS = [
           why: 'Each batch now holds more finished work before it moves on, so inventory and lead time grow. Lean’s answer is to shorten the setup itself, so small batches cost little.',
         },
       },
-      { say: 'Toyota’s Shigeo Shingo taught teams to cut setups from hours to minutes, a method called SMED. Shorter setups let you run small batches cheaply.' },
+      { say: 'Shigeo Shingo, working with Toyota, taught teams to cut setups from hours to minutes, a method called SMED. Short setups make small batches cheap.' },
       { say: 'One trick of SMED: do the setup work you can while the machine still runs, such as laying out the next ink. Only the rest stops the line.' },
       { say: 'Now one more on your own, at the wall. This time, watch the demand as well as the capacity.' },
       {
@@ -1400,7 +1400,7 @@ export const LESSONS = [
             'Servers needed: keep utilization under a target',
             'Staff for the peak hour, not the daily average',
             'One shared line beats separate lines',
-            'Lateness = finish time − due date, if positive',
+            'Tardiness = finish − due date, or zero if early',
           ],
         },
       },
@@ -1460,14 +1460,14 @@ export const LESSONS = [
         board: {
           title: 'Measuring a schedule',
           lines: [
-            'Lateness of a job = finish − due date, zero if early',
+            'Lateness = finish − due date; negative means early',
             'Worst lateness: the biggest single delay',
             'Number of late jobs: broken promises',
             'Average finish time: how long customers wait',
           ],
         },
       },
-      { say: 'Now due dates. Lateness is finish time minus due date. If that is negative, the job is early, and its lateness counts as zero.' },
+      { say: 'Now due dates. Lateness is finish time minus due date. Negative means early. Count only the late part and it is called tardiness.' },
       {
         solve: {
           title: 'Earliest due date first',
@@ -1532,14 +1532,15 @@ export const LESSONS = [
     recap: [
       'Utilization with c servers = λ ÷ (c × μ). Staff the peak hour to stay under a target such as 80%.',
       'One shared line (pooling) gives shorter waits than separate lines with the same staff.',
-      'Lateness = finish − due date when positive. Earliest due date first keeps the worst lateness low.',
+      'Lateness = finish − due date; tardiness counts only the late part. Earliest due date first keeps the worst lateness low.',
       'Pick the sequencing rule by the promise you made, and tell late customers early.',
     ],
     words: [
       { term: 'servers', means: 'the people or machines that serve customers in a queue, c in the formulas' },
       { term: 'peak hour', means: 'the busiest hour of the day, which staffing must cover' },
       { term: 'pooling', means: 'sharing one queue among several servers instead of separate queues' },
-      { term: 'lateness', means: 'how long after its due date a job finishes, zero if on time' },
+      { term: 'lateness', means: 'finish time minus due date; negative when a job is early' },
+      { term: 'tardiness', means: 'lateness counted only when positive: how late a job is, zero if on time' },
       { term: 'Erlang C', means: 'a standard formula for waits in a queue with several servers' },
     ],
     homework: {
@@ -2288,7 +2289,7 @@ export const LESSONS = [
             'First line: “I recommend…” and the plan in one sentence.',
             'Then overtime at $3,000 a week against temps at $3,500, a risk such as fatigue, and a decision date.',
           ],
-          solution: 'I recommend we cover the 12-week order with voluntary overtime plus two temporary workers.\n\nWe need 100 more labor hours a week. All overtime would cost about $3,000 a week but puts every worker on 50-hour weeks for three months. Temps alone would cost about $3,500 a week. A mix of 60 overtime hours and 50 temp hours costs about $3,550 a week, or roughly $42,600 in total.\n\nThe main risk is fatigue and safety on long weeks, so I will cap overtime at 6 hours a person and track the defect rate and near misses weekly.\n\nPlease approve the plan by Friday so the agency can start temps on the 15th.',
+          solution: 'I recommend we cover the 12-week order with voluntary overtime plus about 50 temp hours a week.\n\nWe need 100 more labor hours a week. All overtime would cost about $3,000 a week but puts every worker on 50-hour weeks for three months. Temps alone would cost about $3,500 a week. A mix of 60 overtime hours and 50 temp hours costs about $3,200 a week, or roughly $38,400 in total.\n\nThe main risk is fatigue and safety on long weeks, so I will cap overtime at 6 hours a person and track the defect rate and near misses weekly.\n\nPlease approve the plan by Friday so the agency can start temps on the 15th.',
           review: 'The professor looks for the recommendation in the first line, at least two options compared with dollar figures, a named risk with how it will be watched, and a clear ask with a date.',
           after: 'Recommendation, numbers, risk, ask. A manager can decide from that in two minutes.',
         },
@@ -2679,10 +2680,10 @@ export const LESSONS = [
             { name: 'Blames no one', lacks: '\\b(lazy|disorganized|my fault|careless)\\b', flags: 'i' },
           ],
           hints: [
-            'Start with what goes wrong and how often: “On 7 of 10 mornings I searched for my keys or shoes.”',
+            'Start with what goes wrong and how often: “On 9 of 10 mornings I searched for my keys or shoes.”',
             'Then how much time it took on average and what it cost, such as missed buses. Stop there.',
           ],
-          solution: 'On 7 of 10 weekday mornings I searched for my keys or shoes before leaving. The search took 7 minutes on average and was the top cause on my Pareto chart, at 45% of all problems logged. On 3 of those mornings it made me miss the 7:45 bus. Over a month that is about 2 hours spent searching.',
+          solution: 'On 9 of 10 weekday mornings I searched for my keys or shoes before leaving. The search took 7 minutes on average and was the top cause on my Pareto chart, at 45% of all problems logged. On 3 of those mornings it made me miss the 7:45 bus. Over a month that is more than 2 hours spent searching.',
           review: 'The professor looks for facts from the log with numbers, the cost in time or lateness, and no cause, blame or fix slipped in.',
           after: 'Clear and fair. A good problem statement keeps you from fixing the wrong thing.',
         },
@@ -2949,14 +2950,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'What is the gain worth in a year?',
-          prompt: 'Your change saves 12 minutes a day, five days a week, for 48 weeks a year. How many hours a year does it save?',
-          answer: 48,
+          prompt: 'Your change saves 9 minutes a day, five days a week, for 48 weeks a year. How many hours a year does it save?',
+          answer: 36,
           unit: 'hours',
           hints: [
-            '12 × 5 × 48 gives minutes a year.',
-            '2,880 minutes ÷ 60.',
+            '9 × 5 × 48 gives minutes a year.',
+            '2,160 minutes ÷ 60.',
           ],
-          solution: '12 × 5 × 48 = 2,880 minutes. 2,880 ÷ 60 = 48 hours a year, more than a full work week, from one hook by the door.',
+          solution: '9 × 5 × 48 = 2,160 minutes. 2,160 ÷ 60 = 36 hours a year, nearly a full work week, from one hook by the door.',
           after: 'At work, multiply by the number of people doing the process and by their hourly cost, and a small fix becomes a real number.',
         },
       },
@@ -3051,7 +3052,7 @@ export const LESSONS = [
             'Résumé line: verb, what, method, result. “Cut a daily 54-minute routine to 45 minutes (17%) using PDCA and a run chart.”',
             'STAR: the situation and goal, what you logged and found, the one change you tested, and the result and how it held.',
           ],
-          solution: 'Cut a daily 54-minute routine to 45 minutes (17%) using a process map, a Pareto chart and a PDCA trial.\n\nMy weekday mornings averaged 54 minutes and I missed my bus three times a month. I set a goal to reach 45 minutes. I logged ten mornings, mapped the steps, and found that searching for keys caused 45% of the problems. I tested one fix, a hook and shoe tray by the door, for ten mornings. All ten fell below the old median, the average reached 45 minutes, and I kept logging weekly for two months to make sure it held.',
+          solution: 'Cut a daily 54-minute routine to 45 minutes (17%) using a process map, a Pareto chart and a PDCA trial.\n\nMy weekday mornings had a median of 54 minutes and I missed my bus three times a month. I set a goal to reach 45 minutes. I logged ten mornings, mapped the steps, and found that searching for keys caused 45% of the problems. I tested one fix, a hook and shoe tray by the door, for ten mornings. All ten fell below the old median, the median fell to 45 minutes, and I kept logging weekly for two months to make sure it held.',
           review: 'The professor looks for a true, specific résumé line with a method and a number, and a STAR story with the person’s own actions and a measured result that held.',
           after: 'That is a story an interviewer remembers: small, real and measured.',
         },
@@ -3181,10 +3182,10 @@ export const EXAM = [
     why: 'A long run on one side of the median is unlikely by chance. Single points and pairs move up and down with ordinary variation.',
   },
   {
-    ask: 'A shop uses 1,200 units a year. Each order costs $50 and holding one unit for a year costs $3. What is the economic order quantity?',
+    ask: 'A shop uses 2,000 units a year. Each order costs $40 and holding one unit for a year costs $4. What is the economic order quantity?',
     replies: ['400 units', '200 units', '100 units', '40 units'],
     right: 1,
-    why: 'EOQ = √(2 × 1,200 × 50 ÷ 3) = √40,000 = 200 units. It balances the cost of ordering against the cost of holding.',
+    why: 'EOQ = √(2 × 2,000 × 40 ÷ 4) = √40,000 = 200 units. It balances the cost of ordering against the cost of holding.',
   },
   {
     ask: 'A shop uses 5 units a day, its supplier takes 6 days, and it keeps 10 units of safety stock. What is the reorder point?',

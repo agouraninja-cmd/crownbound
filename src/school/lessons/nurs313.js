@@ -1149,8 +1149,8 @@ export const LESSONS = [
         board: {
           title: 'The action hierarchy',
           lines: [
-            'STRONG: forcing functions, design changes, simpler steps',
-            'INTERMEDIATE: checklists, standard equipment, more staff',
+            'STRONG: forcing functions, design changes, standard equipment',
+            'INTERMEDIATE: checklists, software alerts, more staff',
             'WEAK: training, a new policy, warning signs, double checks',
             'Weak actions help only beside stronger ones',
           ],
@@ -1366,7 +1366,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Four points in a row go 60, 64, 64, 70, then 75. How many points count toward a trend?',
+          ask: 'Five weekly values in a row are 60, 64, 64, 70 and 75. How many points count toward a trend?',
           replies: ['5', '4', '3', '2'],
           right: 1,
           why: 'Skip the repeated 64. That leaves 60, 64, 70, 75: four points rising. A trend needs five, so not yet.',
@@ -2014,8 +2014,8 @@ export const LESSONS = [
           lines: [
             'Today: sitters, about 2 at all times, at $20 an hour',
             'Proposal: a camera system watched by a trained monitor tech',
-            'One tech can watch several rooms from one screen',
-            'Cost: system and staff; savings: fewer sitter hours',
+            'One tech watches rooms on four units from one screen',
+            '4 West pays a quarter of the system and the tech post',
           ],
         },
       },
@@ -2052,7 +2052,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'ROI of video monitoring',
-          prompt: 'In year one, video monitoring would save $150,000 in sitter hours and cost $60,000 for the system and staff. What is the ROI, in percent?',
+          prompt: 'In year one, video monitoring would save 4 West $150,000 in sitter hours. Its share of the system and the tech post is $60,000. What is the ROI, in percent?',
           answer: 150,
           unit: 'percent',
           hints: [
@@ -2549,7 +2549,7 @@ export const LESSONS = [
             'Aim: raise it to 85 percent within 12 weeks. Scope: what the project includes and excludes.',
             'Team: “The nurse manager is the sponsor, and a day-shift nurse is the champion.”',
           ],
-          solution: 'Problem: in a four-week audit, only 57.5 percent of discharges on 4 West included teach-back. Aim: we will raise the share of discharges with teach-back from 57.5 percent to 85 percent within 12 weeks. The project includes adult discharges home on day and evening shift. It excludes transfers to other facilities. The nurse manager is the sponsor, and Grace is the night-shift champion.',
+          solution: 'Problem: in a four-week audit, only 57.5 percent of discharges on 4 West included teach-back. Aim: we will raise the share of discharges with teach-back from 57.5 percent to 85 percent within 12 weeks. The project includes adult discharges home on all shifts. It excludes transfers to other facilities. The nurse manager is the sponsor, and Grace is the night-shift champion.',
           review: 'The professor looks for the baseline, a SMART aim, a clear scope with something left out, and a named sponsor. It should fit on one page and invite a yes.',
           after: 'That is a charter a manager can sign. Keep it in front of you for the next three lessons.',
         },
@@ -2659,7 +2659,7 @@ export const LESSONS = [
               ask: 'Which primary driver does it belong under?',
               replies: ['Reminders at the right moment', 'Patient diet', 'Bed availability'],
               right: 0,
-              why: 'Forgetting is solved by a reminder at the moment of discharge, not by more training. That links straight to a strong change idea.',
+              why: 'Forgetting is solved by a reminder at the moment of discharge, not by more training. That points to a stronger change idea than training.',
             },
             {
               do: 'Place “add a teach-back line to the discharge checklist”',

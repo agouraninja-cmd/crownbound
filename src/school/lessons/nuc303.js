@@ -1307,7 +1307,7 @@ export const LESSONS = [
             'Energy a year = 3,400 × 365 × 0.93 megawatt-days.',
             'That is 1,154,000 MWd. Divide by 48,000 MWd per tonne.',
           ],
-          solution: 'Energy = 3,400 × 365 × 0.93 = 1,154,130 MWd. Fuel = 1,154,130 ÷ 48,000 = 24.0 tonnes of uranium a year. Spent fuel is a little lighter than that in uranium, since some was fissioned, but the assemblies hold the same heavy metal plus fission products.',
+          solution: 'Energy = 3,400 × 365 × 0.93 = 1,154,130 MWd. Fuel = 1,154,130 ÷ 48,000 = 24.0 tonnes of uranium a year. Burnup is counted per tonne of uranium loaded, so this is the uranium the discharged fuel held when it went in.',
           after: 'About 24 tonnes. Remember that size; it is how you will catch a wrong answer later.',
         },
       },
@@ -1642,7 +1642,8 @@ export const LESSONS = [
         },
       },
       { say: 'Worked: feedwater 1,830 kg/s, steam at 2,773 kJ/kg, feedwater at 965 kJ/kg. Q = 1,830 × 1,808 = 3,309,000 kW, or 3,309 MW.' },
-      { say: 'Take off about 16 MW of pump heat and the core makes about 3,293 MW, which is 96.5% of 3,411. Operations is not at 100% after all.' },
+      { say: 'Take off about 16 MW of pump heat: the core makes about 3,293 MW, 96.5% of 3,411. The neutron instruments, reading 100%, have drifted high.' },
+      { say: 'The standard specs compare the power range channels with the heat balance every 24 hours, and adjust them if they differ by more than 2%.' },
       {
         solve: {
           title: 'Your turn: core thermal power',
@@ -1666,8 +1667,8 @@ export const LESSONS = [
           why: '3,388 ÷ 3,411 = 0.993, or 99.3%. Close to full, with room under the limit. Always say the percent; that is the number people compare.',
         },
       },
-      { say: 'Now the twist. Feedwater flow is measured with a venturi, a narrowing in the pipe. Over months, deposits can build up inside it.' },
-      { say: 'A fouled venturi reads high. The plant thinks it makes more power than it does, so it runs a little low. Safe, but it loses megawatts every hour.' },
+      { say: 'But the heat balance is only as good as its flow meter. Feedwater flow is measured with a venturi, a narrowing in the pipe.' },
+      { say: 'Over months, deposits build up inside it. A fouled venturi reads high, so the plant thinks it makes more power than it does and runs a little low.' },
       {
         say: 'Better meters have paid for themselves many times over. Here is how.',
         board: {
@@ -1721,21 +1722,21 @@ export const LESSONS = [
         code: {
           title: 'Email your manager the result',
           kind: 'write',
-          prompt: 'Write a short email telling your manager the plant is at 96.5% of licensed power, not 100%. Give the number, how you got it, the likely cause (a fouled feedwater venturi) and your next step.',
+          prompt: 'Write a short email telling your manager the plant is at 96.5% of licensed power, not 100%. Give the number, how you got it, the likely cause (the nuclear instruments have drifted high) and your next step.',
           starter: 'Hi, so I did a bunch of calculations today and there is some stuff to look at maybe.',
           tests: [
             { name: 'Between 50 and 140 words', words: [50, 140] },
             { name: 'Between 3 and 8 sentences', sentences: [3, 8] },
             { name: 'Gives the number 96.5%', uses: '96\\.5' },
-            { name: 'Names the likely cause', uses: 'venturi|flow meter|feedwater flow', flags: 'i' },
+            { name: 'Names the likely cause', uses: 'nuclear instrument|neutron|power range|drift', flags: 'i' },
             { name: 'Says what you will do next', uses: 'recommend|next step|I will|I plan', flags: 'i' },
             { name: 'No vague words', lacks: 'stuff|a bunch|maybe', flags: 'i' },
           ],
           hints: [
             'Make the subject line the answer: “Unit 1 is at 96.5% of licensed power, not 100%”.',
-            'Then the number with its uncertainty, one line on the method, the likely cause, and what you recommend with a date.',
+            'Then the number with its uncertainty, one line on the method, the likely cause (instrument drift), and what you recommend with a date.',
           ],
-          solution: 'Subject: Unit 1 is at 96.5% of licensed power, not 100%\n\nHi Dana,\n\nThis morning’s heat balance shows core power of 3,293 MWt, which is 96.5% of our 3,411 MWt license, within about half a percent. I used feedwater flow and steam conditions from the plant computer and took off the coolant pump heat. The likely cause is a fouled feedwater venturi reading high. I recommend a cross-check against the ultrasonic flow meter, and I will have it to you by Thursday.\n\nThanks,\nSam',
+          solution: 'Subject: Unit 1 is at 96.5% of licensed power, not 100%\n\nHi Dana,\n\nThis morning’s heat balance shows core power of 3,293 MWt, which is 96.5% of our 3,411 MWt license, within about half a percent. I used feedwater flow and steam conditions from the plant computer and took off the coolant pump heat. The likely cause is that the power range nuclear instruments have drifted about 3.5% high. I recommend that operations adjust them to the heat balance today, and I will cross-check the feedwater flow against the ultrasonic meter by Thursday.\n\nThanks,\nSam',
           review: 'The professor looks for: the answer in the subject, the number first, how sure you are, the cause, and a dated next step. A long story before the number is the thing to fix.',
           after: 'Short, honest and useful. Managers remember the engineers who write like that.',
         },
@@ -2481,7 +2482,7 @@ export const LESSONS = [
           lines: [
             'Capacity factor: about 85 to 95% in a normal year',
             'Thermal efficiency: about 32 to 37%',
-            'Licensed power: about 1,700 to 4,000 MWt per unit',
+            'Licensed power: about 1,700 to 4,400 MWt per unit',
             'Spent fuel: about 20 to 30 tonnes a year for a large unit',
           ],
         },

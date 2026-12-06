@@ -1115,7 +1115,7 @@ export const LESSONS = [
       },
       { say: 'A fifth slip is honoring the listener but not the subject. Telling your boss about your little brother, you say 동생이 왔어요, with no 시.' },
       { say: 'Self-check: for each verb, ask who does it. Someone you respect gets 시. You and people below you do not. When you act for them, go humble.' },
-      { say: 'One more on your own: your boss asked about the report. 묻다 becomes 물으셨어요, but many people say 말씀하셨어요 or 물어보셨어요. All honor her.' },
+      { say: 'One more on your own: your boss asked about the report. 묻다 becomes 물으셨어요, and 물어보셨어요 is just as common. Both honor her.' },
       { say: 'Watch the polite word for a meal, too. 밥 becomes 식사 with elders: 식사하셨어요? is how you ask a respected person if they have eaten.' },
       { say: 'Commands get softer as they rise. 앉아 to a friend, 앉으세요 to most people, and 앉으십시오 in a formal hall or a written sign.' },
       {
@@ -2355,7 +2355,7 @@ export const LESSONS = [
           title: 'Recording tips',
           lines: [
             'A quiet room with soft things around (a closet works)',
-            'Phone 20–30 cm from your mouth',
+            'Phone about 8–12 inches (20–30 cm) from your mouth',
             'Say who speaks before each line, or change your voice',
             'Two full takes; keep the better one',
           ],
@@ -2401,7 +2401,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the first four lines of your own scene, each with its speaker and its mark (F, P, C, 시, H).',
-          example: 'Me → 아버님: 처음 뵙겠습니다 (F). Me → 민수: 민수야, 오랜만이야 (C). Me → 어머님: 초대해 주셔서 감사합니다 (P, 시).',
+          example: 'Me → 아버님: 처음 뵙겠습니다 (F, H). Me → 민수: 민수야, 오랜만이야 (C). Me → 어머님: 초대해 주셔서 감사합니다 (P, 시).',
         },
       },
       { say: '잘했어요! You have a script and a recording. Next lesson you check them, ask a real listener, and make version 2.' },
@@ -2496,7 +2496,7 @@ export const LESSONS = [
       { say: 'Keep a change log: the line number, what you changed, why, and who suggested it. It shows how you improved, and it is great to talk about later.' },
       { say: 'Then record version 2 with every fix. Keep version 1, too. Hearing the two side by side is the best proof of progress you will ever get.' },
       ph('이 문장이 자연스러워요?', 'i munjangi jayeonseureowoyo', 'ee moon-jahng-ee jah-yuhn-seu-ruh-wuh-yoh', 'Does this sentence sound natural?'),
-      ph('어색한 부분이 있으면 말해 주세요', 'eosaekan bubuni isseumyeon malhae juseyo', 'uh-seh-kahn boo-boo-nee ee-sseu-myuhn mahl-heh joo-seh-yo', 'Please tell me if any part is awkward'),
+      ph('어색한 부분이 있으면 말해 주세요', 'eosaekan bubuni isseumyeon malhae juseyo', 'uh-seh-kan boo-boo-nee ee-sseu-myuhn mahl-heh joo-seh-yoh', 'Please tell me if any part is awkward'),
       ph('한번 들어 주시겠어요?', 'hanbeon deureo jusigesseoyo', 'hahn-buhn deu-ruh joo-shee-geh-ssuh-yoh', 'Could you listen to it once?'),
       ph('고쳐 주셔서 감사합니다', 'gochyeo jusyeoseo gamsahamnida', 'goh-chuh joo-shuh-suh gahm-sah-hahm-nee-dah', 'Thank you for correcting me'),
       sp('이 문장이 자연스러워요?', 'i munjangi jayeonseureowoyo', 'ee moon-jahng-ee jah-yuhn-seu-ruh-wuh-yoh', 'Does this sentence sound natural?'),
@@ -2527,9 +2527,9 @@ export const LESSONS = [
             {
               do: 'Send her the recording',
               ask: 'Which message do you send with it?',
-              replies: ['봐 봐', '바쁘신데 죄송해요. 한번 들어 주시겠어요?', 'Check this'],
+              replies: ['이거 들어 봐', '바쁘신데 죄송해요. 한번 들어 주시겠어요?', 'Check this'],
               right: 1,
-              why: '“Sorry, I know you are busy. Could you listen to it once?” is polite and clear. 봐 봐 is 반말 to someone you have not agreed it with.',
+              why: '“Sorry, I know you are busy. Could you listen to it once?” is polite and clear. 이거 들어 봐 is 반말 to someone you have not agreed it with.',
             },
             {
               do: 'Minji: 4번 줄이 좀 어색해요',
@@ -2689,11 +2689,11 @@ export const LESSONS = [
       tr('Thank you for your time.', ['시간 내 주셔서 감사합니다', '시간 내 주셔서 감사해요', '시간 내주셔서 감사합니다', 'sigan nae jusyeoseo gamsahamnida', 'sigan nae jusyeoseo gamsahaeyo', 'sigan naejusyeoseo gamsahamnida'], 'sigan + nae jusyeoseo + gamsahamnida'),
       {
         listen: {
-          text: '한국어 얼마나 공부했어요?',
+          text: '한국어를 얼마나 오래 공부했어요?',
           ask: 'What does the interviewer want to know?',
           replies: ['Where you studied Korean', 'How long you have studied Korean', 'Why you study Korean'],
           right: 1,
-          why: '얼마나 is “how much” or “how long.” Answer with a time: 이 년 동안 공부했어요, “I studied for two years.”',
+          why: '얼마나 오래 is “how long.” Answer with a time: 이 년 동안 공부했어요, “I studied for two years.”',
         },
       },
       { pause: PAUSE },

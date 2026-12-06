@@ -891,7 +891,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Ortiz file has grown. Discovery turned up Fastlane’s delivery log, Maria’s phone records and Dale’s deposition. Let us read it like trial lawyers.' },
+      { say: 'The Ortiz file has grown. Discovery turned up Fastlane’s delivery log, Maria’s phone records and Dale’s deposition. Let’s read it like trial lawyers.' },
       {
         say: 'Here is what came in.',
         board: {
@@ -1193,7 +1193,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Record a five-minute practice direct of a friend about a real event',
-      how: '1. Ask a friend or family member to tell you about a real, ordinary event (a trip, a game, a move). 2. Question them for five minutes with open, one-fact questions in time order, and record it on your phone. 3. Play it back and count your leading questions. 4. Write down two you would ask differently.',
+      how: '1. Ask a friend or family member to tell you about a real, ordinary event (a trip, a game, a move). 2. With their OK, record five minutes on your phone as you question them with open, one-fact questions in time order. 3. Play it back and count your leading questions. 4. Write down two you would ask differently.',
     },
   },
 
@@ -1631,7 +1631,7 @@ export const LESSONS = [
           why: 'The pretrial order controls the trial, and it can be changed only to prevent manifest injustice. A witness left off it may be barred.',
         },
       },
-      { say: 'Motions in limine come next: asking the judge before trial to keep something out or let it in. Fastlane may target the log; you, talk of insurance.' },
+      { say: 'Motions in limine come next: asking the judge before trial to keep something out or let it in. Fastlane may target the log; you, Maria’s old ticket.' },
       {
         say: 'Then the instructions the jury will hear, and the questions it will answer.',
         board: {
@@ -1966,7 +1966,7 @@ export const LESSONS = [
         },
       },
       { say: 'The 2023 change made it plain: the side offering the expert must show each requirement is more likely than not met. Some courts had been looser.' },
-      { say: 'Federal courts and most states use the Daubert approach. A few states still use the older Frye test: is the method generally accepted? Check yours.' },
+      { say: 'Federal courts and most states use Daubert. Some, including New York and Illinois, still use the older Frye test: is the method generally accepted?' },
       {
         check: {
           ask: 'Under Rule 702 as amended in 2023, who must show the expert’s opinion is reliable, and how strongly?',
@@ -2090,7 +2090,7 @@ export const LESSONS = [
     ],
     recap: [
       'Under Rule 702 the judge is the gatekeeper. Since 2023 the side offering an expert must show each requirement is more likely than not met.',
-      'Most courts use Daubert; a few states still use Frye. Check the test where you practice.',
+      'Most courts use Daubert; some states, such as New York and Illinois, still use Frye. Check the test where you practice.',
       'Direct an expert in order: who she is, the data and method, the opinion in plain words. Bring out her fee yourself.',
       'Illustrative aids (Rule 107) help the jury follow but are not evidence. They must fit the data, and the tech must be tested days before.',
     ],
@@ -2098,7 +2098,7 @@ export const LESSONS = [
       { term: 'expert witness', means: 'a witness with special knowledge who may give opinions' },
       { term: 'gatekeeper', means: 'the judge’s role of screening expert opinions before the jury hears them' },
       { term: 'Daubert', means: 'the Supreme Court’s 1993 test for the reliability of expert evidence' },
-      { term: 'Frye test', means: 'an older test, still used in a few states: is the method generally accepted?' },
+      { term: 'Frye test', means: 'an older test, still used in some states: is the method generally accepted?' },
       { term: 'telematics', means: 'data a vehicle records and sends, such as speed and location each second' },
       { term: 'illustrative aid', means: 'a chart, model or animation that helps the jury understand evidence but is not itself evidence' },
     ],
@@ -2175,15 +2175,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Counting the days',
-          prompt: 'Judgment on the verdict is entered on March 3. Fastlane wants a new trial under Rule 59, which allows 28 days after entry of judgment. On what day of March is the motion due? (Assume that day is a weekday.)',
+          prompt: 'Judgment on the verdict is entered on July 3. Fastlane wants a new trial under Rule 59, which allows 28 days after entry of judgment. On what day of July is the motion due? (Assume that day is a weekday.)',
           answer: 31,
-          unit: 'March',
-          accept: ['March 31'],
+          unit: 'July',
+          accept: ['July 31'],
           hints: [
-            'Start counting the day after March 3. Day 1 is March 4.',
-            'March 3 + 28 days = March 31.',
+            'Start counting the day after July 3. Day 1 is July 4.',
+            'July 3 + 28 days = July 31.',
           ],
-          solution: 'Rule 6(a): exclude the day of entry and count every day after it, weekends included. March 3 + 28 = March 31. Had it fallen on a weekend or legal holiday, it would run to the next court day.',
+          solution: 'Rule 6(a): exclude the day of entry and count every day after it, weekends included. July 3 + 28 = July 31. Had it fallen on a weekend or legal holiday, it would run to the next court day.',
           after: 'Firms calendar these twice, by two people. One missed day can end an appeal.',
         },
       },
@@ -2232,9 +2232,9 @@ export const LESSONS = [
           ],
           hints: [
             'Line one is the result. Then the deadlines with dates, then what mattered, then your recommendation.',
-            'The jury found for Maria and awarded $185,000. Judgment was entered March 3, so Fastlane’s Rule 50(b) and 59 motions are due within 28 days … I recommend …',
+            'The jury found for Maria and awarded $185,000. Judgment was entered July 3, so Fastlane’s Rule 50(b) and 59 motions are due within 28 days … I recommend …',
           ],
-          solution: 'Jordan,\n\nThe jury found for Maria and awarded $185,000. Judgment was entered March 3, so any Rule 50(b) or Rule 59 motion from Fastlane is due within 28 days, by March 31, and the 30-day appeal clock follows. What mattered most was the log: the jury heard Dale was 14 minutes behind, and our expert’s four seconds of red closed the gap left by Walt’s deposition. I recommend we calendar both deadlines today, start our opposition outline now, and send Maria a plain summary this afternoon.\n\nAlex',
+          solution: 'Jordan,\n\nThe jury found for Maria and awarded $185,000. Judgment was entered July 3, so any Rule 50(b) or Rule 59 motion from Fastlane is due within 28 days, by July 31. The 30-day appeal clock runs from judgment unless such a motion is filed. What mattered most was the log: the jury heard Dale was 14 minutes behind, and our expert’s four seconds of red closed the gap left by Walt’s deposition. I recommend we calendar both deadlines today, start our opposition outline now, and send Maria a plain summary this afternoon.\n\nAlex',
           review: 'A good report up the chain leads with the result, gives the running deadlines with dates, says in a sentence or two what mattered, and recommends a concrete next step.',
           after: 'Result, deadlines, reason, next step. The partner can act on it from a hallway.',
         },

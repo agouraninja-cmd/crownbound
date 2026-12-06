@@ -878,7 +878,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Work it once more with the far shortcut and compare. 300 × 0.05 = 15 mm. The close-up formula is shorter by 0.7 mm, and that matters here.' },
+      { say: 'Check it the other way: 144 mm of field ÷ 69 μm = 2,087 pixels. A 7.2 mm sensor of 3.45 μm pixels is 2,087 wide. The numbers agree.' },
       { say: 'Two pixels per feature is the theory. In practice, edges land between pixels and lighting varies, so vision engineers plan on three or four.' },
       {
         solve: {
@@ -891,7 +891,7 @@ export const LESSONS = [
             'First m = 8.0 ÷ 200 = 0.04.',
             'f = 500 × 0.04 ÷ 1.04.',
           ],
-          solution: 'm = 8.0 ÷ 200 = 0.04. f = 500 × 0.04 ÷ 1.04 = 20 ÷ 1.04 = 19.2 mm. Stock lenses come in 16 mm and 25 mm, so you would pick 16 mm and get a slightly wider field, or move the camera.',
+          solution: 'm = 8.0 ÷ 200 = 0.04. f = 500 × 0.04 ÷ 1.04 = 20 ÷ 1.04 = 19.2 mm. Stock lenses come in 16 mm and 25 mm, so you would pick 16 mm and get a field about 20% wider, with coarser pixels on the belt, or move the camera.',
           after: 'And then you check a catalog, because nobody sells a 19.2 mm lens. Real design always ends at a stock part.',
         },
       },
@@ -1961,7 +1961,7 @@ export const LESSONS = [
           after: 'That is a real call. With the rule agreed in advance, nobody argues about it afterward.',
         },
       },
-      { say: 'Notice the result surprised you. That is exactly why the rule is agreed before testing, not chosen after you see the numbers.' },
+      { say: 'Notice the bare reading looked like a pass. That is exactly why the rule is agreed before testing, not chosen after you see the numbers.' },
       { say: 'Then the report. It leads with the results table, then the method, the instrument and its calibration, the uncertainty and the rule used.' },
       {
         code: {
@@ -2457,7 +2457,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure your camera’s field of view and resolution three times each',
-      how: '1) Set the phone steady and square to a wall, lens 1.50 m away. Use 1×, photo mode, 4:3, zoom off.\n2) With a helper or the self-timer, mark the frame edges with sticky notes, measure W and compute FOV = 2 arctan(W ÷ 2D). Repeat three times, re-setting the phone each time.\n3) Print or draw a bar chart (1, 1.5, 2, 3, 4 mm bars), tape it up, shoot it from 2.00 m three times and find the finest group with all bars separate.\n4) Log every reading and setting, and photograph your setup.\n5) No lasers and no Sun in the frame. Save the log and photos in one folder.',
+      how: '1) Set the phone steady and square to a wall, lens 1.50 m away. Use 1×, photo mode, 4:3, zoom off.\n2) With a helper watching the screen (or by checking a photo and moving the notes), mark the frame edges with sticky notes, measure W and compute FOV = 2 arctan(W ÷ 2D). Repeat three times, re-setting the phone each time.\n3) Print or draw a bar chart (1, 1.5, 2, 3, 4 mm bars) and check the printed bar widths with a ruler, since printers often scale pages. Tape it up, shoot it from 2.00 m three times and find the finest group with all bars separate.\n4) Log every reading and setting, and photograph your setup.\n5) No lasers and no Sun in the frame. Save the log and photos in one folder.',
     },
   },
 
@@ -2502,7 +2502,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Standard deviation of your runs',
-          prompt: 'Five resolution-distance runs gave 2.02, 1.98, 2.05, 1.95 and 2.00 meters. What is the sample standard deviation, in meters? (n − 1 in the divisor.)',
+          prompt: 'You measured the chart distance five times with a tape and got 2.02, 1.98, 2.05, 1.95 and 2.00 meters. What is the sample standard deviation, in meters? (n − 1 in the divisor.)',
           answer: 0.0381,
           tolerance: 0.001,
           unit: 'm',
@@ -2539,11 +2539,11 @@ export const LESSONS = [
         },
       },
       {
-        say: 'List the candidates and size each. A rounded “26 mm” could really be 25.3 mm. Software distortion correction changes the edges too.',
+        say: 'List the candidates and size each. A label’s “26 mm” may be loosely rounded from 25.3 mm. Distortion correction shifts the edges too.',
         board: {
           title: 'Error sources, sized',
           lines: [
-            'Rounded equivalent focal length: up to ±2%',
+            'Loosely rounded equivalent focal length: a few %',
             'D measured to the phone back, not the lens: ~0.5%',
             'Edge marks placed by eye: ±1 to 2 cm in 2 m',
             'Phone not square to the wall: a few tenths of a degree',
@@ -2551,7 +2551,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The biggest is probably the prediction, not your tape. A label rounded from 25.4 to 26 mm alone would explain most of the gap.' },
+      { say: 'The biggest is probably the prediction, not your tape. A true 25.4 mm sold as “26 mm” would alone explain most of the gap.' },
       { say: 'That is a real finding, not a failure. Engineers often discover a spec sheet rounds things, and they report it plainly.' },
       {
         say: 'Improve the method where you can. Move back to 3 m, so the same 1 cm marking error is half as large in proportion.',

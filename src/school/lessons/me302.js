@@ -963,7 +963,7 @@ export const LESSONS = [
           unit: 'W/(m²·K)',
           hints: [
             'Re = 0.8 × 0.025 / 0.801e-6 = 24,970, turbulent. So Dittus–Boelter applies.',
-            'Re^0.8 = 3,280 and Pr^0.4 = 1.97, so Nu = 0.023 × 3,280 × 1.97 = 149. Then h = 149 × 0.615 / 0.025.',
+            'Re^0.8 = 3,295 and Pr^0.4 = 1.97, so Nu = 0.023 × 3,295 × 1.97 = 149. Then h = 149 × 0.615 / 0.025.',
           ],
           solution: 'Re = 0.8 × 0.025 / 0.801×10⁻⁶ = 24,970 (turbulent). Nu = 0.023 × 24,970^0.8 × 5.42^0.4 = 149. h = Nu k / D = 149 × 0.615 / 0.025 = 3,670 W/(m²·K), inside the range for forced water.',
           after: 'About 3,700. Step five passes: forced water runs from about a hundred to twenty thousand.',
@@ -1386,7 +1386,7 @@ export const LESSONS = [
               ask: 'Why does the black plate run ten degrees cooler?',
               replies: ['Its ε of 0.9 adds an h_rad of about 6 to natural convection’s 5', 'Black paint conducts heat better', 'The polished plate has a stronger heater'],
               right: 0,
-              why: 'Polished aluminum has ε near 0.05, so it radiates almost nothing. Paint brings ε to 0.9, which roughly doubles the total h in still air and cuts the rise by about a third.',
+              why: 'Polished aluminum has ε near 0.05, so it radiates almost nothing. Paint brings ε to 0.9, which roughly doubles the total h in still air and so about halves the rise above the room.',
             },
           ],
           record: 'In your own words: when is it worth painting or anodizing a part to cool it, and when is it not?',
@@ -1428,7 +1428,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the skin temperature of one device at home, on paper and in real life',
-      how: '1. Pick a device that runs warm, such as a phone charger, a router or a game console. Read its power rating on its label.\n2. Measure its outer area roughly, in square meters.\n3. Assume half the rated power leaves as heat at the skin, h_conv = 5 and ε = 0.9, and iterate for Ts.\n4. Feel or measure the real skin with a kitchen thermometer held against it.\n5. Write both numbers and one line on why they differ. Do not open, cover or block any device.',
+      how: '1. Pick a device that runs warm and stays on, such as a Wi-Fi router, a cable box or a game console. Read its power rating on its label.\n2. Measure its outer area roughly, in square meters.\n3. Assume half the rated power leaves as heat at the skin, h_conv = 5 and ε = 0.9, and iterate for Ts.\n4. Feel or measure the real skin with a kitchen thermometer held against it.\n5. Write both numbers and one line on why they differ. Do not open, cover or block any device.',
     },
   },
 
@@ -1661,7 +1661,7 @@ export const LESSONS = [
             'Fiberglass batt R-13',
             'Sheathing 0.62 + siding 0.62 + outside film 0.17',
             'R_total = 15.5;  U = 1/15.5 = 0.065',
-            '200 ft² at ΔT = 60°F: Q = 0.065 × 200 × 60 = 774 Btu/h',
+            '200 ft² at ΔT = 60°F: Q = 200 × 60 / 15.5 = 774 Btu/h',
           ],
         },
       },
@@ -2156,16 +2156,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'The bare jar’s time constant',
-          prompt: 'A bare jar holds 0.5 kg of water (c = 4,180 J/(kg·K)). Its UA, from h_total and its skin area, is 0.45 W/K. What is its time constant τ, in minutes?',
-          answer: 77.4,
-          tolerance: 0.8,
+          prompt: 'A bare jar holds 0.5 kg of water (c = 4,180 J/(kg·K)). Its UA, from h_total and its skin area, is 0.40 W/K. What is its time constant τ, in minutes?',
+          answer: 87.1,
+          tolerance: 0.9,
           unit: 'min',
           hints: [
             'τ = mc / UA. mc = 0.5 × 4,180 = 2,090 J/K.',
-            'τ = 2,090 / 0.45 = 4,644 s. Divide by 60.',
+            'τ = 2,090 / 0.40 = 5,225 s. Divide by 60.',
           ],
-          solution: 'τ = mc / UA = 2,090 / 0.45 = 4,644 s = 77.4 minutes. From 50°C it would drop below 40°C in 4,644 × ln(1.5) = 1,880 s, about half an hour.',
-          after: 'About 77 minutes. Far from the 4.9 hours we need, so the bare jar fails. That is why we insulate.',
+          solution: 'τ = mc / UA = 2,090 / 0.40 = 5,225 s = 87.1 minutes. From 50°C it would drop below 40°C in 5,225 × ln(1.5) = 2,119 s, about 35 minutes.',
+          after: 'About 87 minutes. Far from the 4.9 hours we need, so the bare jar fails. That is why we insulate.',
         },
       },
       {
@@ -2334,7 +2334,7 @@ export const LESSONS = [
             'ln(30/21) = 0.357, so τ = 5,047 s. UA = 2,090 / τ.',
           ],
           solution: 'θi = 30 K, θ = 21 K. τ = 1,800 / ln(30/21) = 1,800 / 0.3567 = 5,047 s. UA = 2,090 / 5,047 = 0.414 W/K.',
-          after: 'Close to the paper’s 0.40 to 0.45. Your method works, so you can trust it on the insulated container.',
+          after: 'Close to the paper’s 0.40. Your method works, so you can trust it on the insulated container.',
         },
       },
       {

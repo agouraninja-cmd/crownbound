@@ -1850,18 +1850,18 @@ console.log(cartTotalCents(cart));
           after: "Cents in, cents out, and only turn it into dollars when you show it. Banks and payment services count money the same way.",
         },
       },
-      { say: "Step four's second half: add a test for the bug you just fixed. That test is a fence. The bug can never sneak back unnoticed." },
+      { say: "Then leave a regression test behind, as in lesson four. Here: a cart with '0.10' and '0.20' must total exactly 30 cents." },
       { say: "When you don't know which change broke something, git bisect halves the commits for you. You mark good or bad, and it zeroes in." },
       {
         check: {
-          ask: "Why add a test right after fixing a bug?",
+          ask: "The cart shows “04.99” instead of 4.99. Which change fixes the cause, not the symptom?",
           replies: [
-            "To make the project look bigger",
-            "So the same bug is caught at once if it ever comes back",
-            "Because tests make code run faster",
+            "Cut the leading 0 off the text before showing it",
+            "Turn each price into a number of cents before adding",
+            "Show the total with toFixed(2)",
           ],
           right: 1,
-          why: "Bugs come back when someone changes nearby code later. A test that reproduces the old bug fails the moment it returns, long before a user sees it.",
+          why: "The cause is adding strings, which joins them. Trimming or formatting the display only hides it; the next cart would still be wrong. Convert the prices, and the sum is right.",
         },
       },
       {
@@ -2104,7 +2104,7 @@ console.log(checkSignup({ email: 'ana', password: 'short', agree: false }));
     ],
     homework: {
       deed: "Run a Lighthouse audit on my capstone and fix its top two problems",
-      how: "1. Open your capstone's live link in Chrome. Open DevTools → Lighthouse, choose Mobile, and click Analyze.\n2. Save a screenshot of the four scores.\n3. Fix the top two suggestions (often an oversized image, a missing label, or low contrast).\n4. Unplug from the mouse: Tab through the whole main task with the keyboard alone. Fix anything you can't reach.\n5. Turn Wi-Fi off and try the main task. Make sure the user sees a clear message.\n6. Run Lighthouse again, screenshot the new scores, and commit a CHECKLIST.md with today's five headings.",
+      how: "1. Open your capstone's live link in Chrome. Open DevTools → Lighthouse, choose Mobile, and click Analyze.\n2. Save a screenshot of the four scores.\n3. Fix the top two suggestions (often an oversized image, a missing label, or low contrast).\n4. Put the mouse aside: Tab through the whole main task with the keyboard alone. Fix anything you can't reach.\n5. Turn Wi-Fi off and try the main task. Make sure the user sees a clear message.\n6. Run Lighthouse again, screenshot the new scores, and commit a CHECKLIST.md with today's five headings.",
       link: "https://developer.chrome.com/docs/lighthouse/overview",
     },
   },
@@ -2144,8 +2144,8 @@ console.log(checkSignup({ email: 'ana', password: 'short', agree: false }));
           ],
         },
       },
-      { say: "You reply to Rosa and ask. She answers: orders placed on her iPad after 9 PM don't show the next morning. Now you can reproduce it." },
-      { say: "It turns out the page saves the date in UTC, and the list shows “today” in local time. Late-evening orders land on tomorrow's list." },
+      { say: "You reply to Rosa and ask. She answers: orders placed on her iPad after 7 PM are missing from that day's list. Now you can reproduce it." },
+      { say: "The page saves dates in UTC. Rosa is in New York, where 7 PM in winter is already midnight UTC. So late orders land on tomorrow's list." },
       {
         check: {
           ask: "Rosa writes “orders are disappearing”. What should your first reply do?",
@@ -2239,7 +2239,7 @@ console.log(triage(issues));
           title: "Reply to Rosa",
           lines: [
             "Thanks for flagging this, it was a real bug",
-            "Orders after 9 PM were filed under the next day",
+            "Orders after 7 PM were filed under the next day",
             "No orders were lost; all now show correctly",
             "Fixed today, and I added a test so it stays fixed",
           ],
@@ -2456,7 +2456,7 @@ console.log(escapeHtml('<script>alert(1)</script>'));
       },
       { say: "Bots scan public repos for keys constantly. A key pushed to a public repo can be found and abused within minutes." },
       {
-        say: "Where secrets belong: in environment variables. On your machine, a .env file that git ignores. On the host, its secret settings.",
+        say: "You learned the rule in lesson five: keys live in environment variables. Locally, that means a .env file that git ignores.",
         board: {
           title: "Keeping a Key Out of Git",
           lines: [".env holds the key  ·  .gitignore lists .env", "The code reads process.env"],
@@ -2600,7 +2600,7 @@ console.log(redact(request));
     ],
     homework: {
       deed: "Audit my capstone for secrets and personal data, and write a privacy note",
-      how: "1. Search your capstone's code for key, token, secret and password. Move every secret into a .env file and read it from process.env on the server.\n2. Make sure .env is listed in .gitignore, and run git status to confirm it isn't tracked.\n3. If a real key was ever committed, revoke it in the provider's dashboard and make a new one.\n4. On GitHub, open your repo's Settings → Code security and turn on secret scanning if it's offered.\n5. List every piece of personal data you store and cut what you don't need.\n6. Write a short, plain privacy note (what, why, who sees it, how to delete) and link it in your footer.",
+      how: "1. Search your capstone's code for key, token, secret and password. Move every secret into a .env file and read it from process.env on the server.\n2. Make sure .env is listed in .gitignore, and run git status to confirm it isn't tracked.\n3. If a real key was ever committed, revoke it in the provider's dashboard and make a new one.\n4. On GitHub, open your repo's Settings, find the security section, and turn on secret scanning and push protection if they're offered.\n5. List every piece of personal data you store and cut what you don't need.\n6. Write a short, plain privacy note (what, why, who sees it, how to delete) and link it in your footer.",
       link: "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning",
     },
   },
@@ -2637,7 +2637,7 @@ console.log(redact(request));
             "Uptime check: is the page up, every 5 min?",
             "Error tracking: what crashed, for whom?",
             "Alert on the RATE of errors, not each one",
-            "One person on call knows they are",
+            "Someone is on call, and knows it",
           ],
         },
       },
@@ -3013,9 +3013,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
       - run: npm ci
       - run: npm test`,
         },
@@ -3033,7 +3033,7 @@ jobs:
           why: "Automatic checks never forget and never skip a step on a tired evening. With branch protection, broken code simply can't reach main.",
         },
       },
-      { say: "What does npm test run? Any test tool works. To see that there's no magic in one, build a tiny test runner yourself on your slate." },
+      { say: "In lesson four you wrote single tests. Now build the runner that runs a whole list of them, the way npm test does." },
       {
         code: {
           title: "A Tiny Test Runner",
@@ -3180,7 +3180,7 @@ console.log(runTests(add, cases));
           ],
         },
       },
-      { say: "Usability researchers have long found that a handful of testers, around five, uncovers most of the big problems. You don't need fifty." },
+      { say: "In lesson four you watched one person in a hallway test. Now measure it. Around five testers uncover most of the big problems." },
       {
         say: "Run each test the same way. Give a task, not instructions, then stay quiet and watch. Write down where they hesitate.",
         board: {

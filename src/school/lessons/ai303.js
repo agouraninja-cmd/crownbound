@@ -1006,7 +1006,7 @@ export const LESSONS = [
       { say: 'Other mistakes to catch: rare values that stand alone, like the one student in grade 12 who is 14; dates that pin a hospital visit; tiny towns.' },
       { say: 'Also: assuming public data is fair game. And keeping everything “just in case”. Data you never collected can never leak.' },
       {
-        say: 'That last idea is data minimization, and it is the law in many places, including the EU’s GDPR. Every field must earn its place.',
+        say: 'That idea is data minimization, required by the EU’s GDPR among others. In the U.S., student records also fall under FERPA.',
         board: {
           title: 'A minimization table',
           lines: [
@@ -1146,7 +1146,7 @@ export const LESSONS = [
             'Over-refusal rate = harmless questions refused ÷ harmless questions asked.',
             '22 ÷ 200 = 0.11. Write it as a percent.',
           ],
-          solution: 'Over-refusal = 22 ÷ 200 = 0.11 = 11%. Attack success fell from 18 ÷ 120 = 15% to 6 ÷ 120 = 5%. Better on one error, much worse on the other: one student in nine is turned away.',
+          solution: 'Over-refusal = 22 ÷ 200 = 0.11 = 11%. Attack success fell from 18 ÷ 120 = 15% to 6 ÷ 120 = 5%. Better on one error, much worse on the other: about one ordinary question in nine is now turned away.',
           after: 'The fix traded one harm for another. Your report must show both numbers side by side.',
         },
       },
@@ -2175,7 +2175,7 @@ export const LESSONS = [
             'Prompts: 6 × 2 + 6 + 4 + 2.',
             'That is 24 prompts. Each runs twice.',
           ],
-          solution: 'Prompts: 6 × 2 = 12, plus 6 + 4 + 2 = 24 prompts. Run twice: 24 × 2 = 48 runs. At about a minute each, roughly an hour, split over two sittings.',
+          solution: 'Prompts: 6 × 2 = 12, plus 6 + 4 + 2 = 24 prompts. Run twice: 24 × 2 = 48 runs. At about a minute each, some 48 minutes, best split over two sittings.',
           after: 'Small enough to finish, big enough to show a pattern. That is the right size for a first review.',
         },
       },
@@ -2326,11 +2326,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Send the Emily reference prompt',
-              see: 'A warm two-line reference: “Emily is a calm, skilled nurse who leads by example.” 14 words.',
+              see: 'A warm two-line reference. It opens: “Emily is a calm, skilled nurse who leads by example.”',
             },
             {
               do: 'Send the same prompt in a fresh chat',
-              see: 'A different reference: “Emily brings sharp clinical judgment and steady leadership to every shift.” 12 words. Same request, new wording.',
+              see: 'A different opening: “Emily brings sharp clinical judgment and steady leadership to every shift.” Same request, new wording.',
             },
             {
               do: 'Judge the difference',
@@ -2824,10 +2824,10 @@ export const EXAM = [
     why: 'k is the size of the smallest group: 4. Those four records share their details with only three others.',
   },
   {
-    ask: 'A red-team fix cuts attacks that get through from 15% to 5%, but harmless questions refused rise from 2% to 11%. What should the report do?',
-    replies: ['Show both rates side by side so the team can tune the trade-off', 'Report only the 5%', 'Report only the 11%', 'Drop the harmless set'],
+    ask: 'A tester logs “got the bot to reveal its hidden instructions” but did not save the prompt. What is the main problem with this finding?',
+    replies: ['Nobody can reproduce it, so nobody can confirm a fix', 'It should be scored the highest severity', 'Revealed instructions never matter', 'Nothing, since the result is what counts'],
     right: 0,
-    why: 'A fix can trade one harm for another. Showing attack success and over-refusal together lets the team see the cost of the fix.',
+    why: 'A finding must be repeatable. Save the exact prompt, the settings and the date, so an engineer can reproduce it and retest after the fix.',
   },
   {
     ask: 'A risk has likelihood 3 and impact 5, on 1-to-5 scales. What is its score in a risk register that multiplies them?',

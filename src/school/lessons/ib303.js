@@ -1714,7 +1714,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today’s case is my old job. A software firm is hiring for a team in three countries, and the hiring panel keeps choosing people just like itself.',
+        say: 'Today’s case is recruiting. A software firm is hiring for a team in three countries, and the hiring panel keeps choosing people just like itself.',
         board: {
           title: 'IB 303 · Lesson 10: Fair Hiring Across Cultures',
           lines: [
@@ -1960,7 +1960,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here, the chart showed no one accountable for priorities. So anyone in Berlin changed them. The fix: one product owner, and changes by 3 PM Berlin.' },
+      { say: 'No one was accountable for priorities, so anyone in Berlin changed them. Fix: one product owner, and changes only before 1 PM Berlin.' },
       { say: 'The team also needs a safe place to learn from this together. That place is a retrospective.' },
       {
         lab: {
@@ -2022,7 +2022,7 @@ export const LESSONS = [
             'Start: “Releases slipped because priorities changed after Bengaluru’s day ended and blocked work had no owner. We have three fixes.”',
             'Then: “Priya will start a daily handoff note on 12 January… We will track on-time releases for two sprints.”',
           ],
-          solution: 'Releases slipped because priorities changed after Bengaluru’s working day and blocked tasks had no clear owner. We have agreed on three fixes. Lena will act as the one product owner, and priority changes will close at 3 PM Berlin time from 12 January. Priya will start a daily written handoff with a blocked-by field on the same day. We will track on-time releases for the next two sprints and report the result on 26 January. I need your support to keep other managers from changing priorities directly.',
+          solution: 'Releases slipped because priorities changed after Bengaluru’s working day and blocked tasks had no clear owner. We have agreed on three fixes. Lena will act as the one product owner, and priority changes will close at 1 PM Berlin time from 12 January. Priya will start a daily written handoff with a blocked-by field on the same day. We will track on-time releases for the next two sprints and report the result on 26 January. I need your support to keep other managers from changing priorities directly.',
           review: 'Looks for the bottom line first, a cause stated as a fact about the process rather than about people, dated actions with owners, a measure of success, and a clear ask if one is needed.',
           after: 'Your manager can read that in thirty seconds and back you. That is the goal of a report.',
         },
@@ -2112,7 +2112,7 @@ export const LESSONS = [
         board: {
           title: 'Bribery laws abroad',
           lines: [
-            'FCPA: no value to foreign officials to win business',
+            'FCPA: nothing of value to foreign officials for business',
             'UK Bribery Act: also bribes between companies',
             'UK: small “facilitation” payments are illegal too',
             'UK: firms can be guilty for failing to prevent bribes',
@@ -2430,7 +2430,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Lay out the cards',
-              see: 'Five cards. Three people prefer chat, one prefers email, one prefers calls. Two are in Toronto, two in Lagos, one in Toronto works nights.',
+              see: 'Five cards. Three people prefer chat, one prefers email, one prefers calls. Three are in Toronto, one of them on nights, and two are in Lagos.',
             },
             {
               do: 'Read the frustration card',
@@ -2863,7 +2863,7 @@ export const LESSONS = [
             {
               do: 'Give the result',
               ask: 'Which result is best?',
-              replies: ['“Summaries went out the same day for six weeks, and a quiet member began to speak up.”', '“Everything was perfect after that.”', '“It went fine.”'],
+              replies: ['“Summaries went out the same day for three weeks, and a quiet member spoke up.”', '“Everything was perfect after that.”', '“It went fine.”'],
               right: 0,
               why: 'A true, specific result is believable. “Perfect” sounds false, and “fine” tells the interviewer nothing.',
             },
@@ -2904,7 +2904,7 @@ export const LESSONS = [
             'Résumé line: “Led a 5-person volunteer team across 3 time zones to write and adopt a working agreement.”',
             'Story: Situation (the group), Task (the goal), Action (survey, draft, one-week trial, feedback), Result (one true change).',
           ],
-          solution: 'Led a 5-person volunteer team across 3 time zones to write and adopt a one-page working agreement.\n\nOur club’s planning team was split between Chicago, London and Manila, and calls kept failing. I set out to agree on shared rules for how we talk and decide. I sent a short survey, wrote a draft, and asked each member for feedback, including one to one. We ran a one-week trial, and I changed the call time so it rotated. Meeting summaries then went out the same day for six weeks in a row.',
+          solution: 'Led a 5-person volunteer team across 3 time zones to write and adopt a one-page working agreement.\n\nOur club’s planning team was split between Chicago, London and Manila, and calls kept failing. I set out to agree on shared rules for how we talk and decide. I sent a short survey, wrote a draft, and asked each member for feedback, including one to one. We ran a one-week trial, and I changed the call time so it rotated. Meeting summaries then went out the same day for three weeks in a row.',
           review: 'Looks for a résumé line with a strong verb and a true number, and a STAR story with a clear situation, task, actions and an honest, specific result.',
           after: 'That is a line and a story you can use at your next interview.',
         },

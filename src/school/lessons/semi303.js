@@ -854,7 +854,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Bring up the wafer map on the screen',
-              see: 'Green fills the middle. A ring of red dies runs all around the outer edge, two or three dies deep.',
+              see: 'Green fills the middle. A ring of red dies runs all around the outer edge, one die deep.',
             },
             {
               do: 'Count the bins',
@@ -1137,7 +1137,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '14 µm sounds tiny. But the joint flexes every time the product warms and cools. A thousand flexes and the solder cracks. That is fatigue.' },
+      { say: '14 µm sounds tiny. But the joint flexes every time the product warms and cools. After enough cycles the solder cracks. That is fatigue.' },
       {
         check: {
           ask: 'You make the die twice as wide, so the corner balls sit twice as far from the center. What happens to their shear shift?',
@@ -1252,7 +1252,7 @@ export const LESSONS = [
           ask: 'A student puts 55 and 125 straight into 1/T_use − 1/T_stress. What happens?',
           replies: ['The acceleration factor comes out absurdly large', 'It comes out right, because only the difference matters', 'It comes out exactly 1'],
           right: 0,
-          why: '1/55 − 1/125 is about 0.0102, against 0.00068 in kelvin: fifteen times too big inside an exponent. The factor explodes. Add 273.15 first.',
+          why: '1/55 − 1/125 is about 0.0102, against 0.00054 in kelvin: nineteen times too big inside an exponent. The factor explodes. Add 273.15 first.',
         },
       },
       {
@@ -1446,7 +1446,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Show the bin 2 fails by site',
-              see: 'Sites 1, 2 and 4 show about 1% bin 2 each. Site 3 shows 45%. Nearly all the extra fails came from one of the four positions on the card.',
+              see: 'Sites 1, 2 and 4 show about 3% bin 2 each, as normal. Site 3 shows 43%. Nearly all the extra fails came from one of the four positions on the card.',
             },
             {
               do: 'Decide what that means',
@@ -1764,15 +1764,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'How many parts does the plan need?',
-          prompt: 'Your plan runs four stress tests: HTOL, temperature cycling, HAST and high-temperature storage. Each uses 77 parts from each of 3 lots, and no part is used twice. How many parts do you need for these four tests?',
-          answer: 924,
+          prompt: 'Your plan runs three stress tests: HTOL, temperature cycling and HAST. Each uses 77 parts from each of 3 lots, and no part is used twice. How many parts do you need for these three tests?',
+          answer: 693,
           unit: 'parts',
           hints: [
             'One test uses 77 × 3 parts.',
-            '77 × 3 = 231 per test. Times 4 tests.',
+            '77 × 3 = 231 per test. Times 3 tests.',
           ],
-          solution: '77 × 3 = 231 parts per test. 231 × 4 = 924 parts. Plan for spares too: a few extra per lot, in case one is damaged in handling.',
-          after: 'Nearly a thousand parts, all tested before and after. That is why qualification takes months and is planned early.',
+          solution: '77 × 3 = 231 parts per test. 231 × 3 = 693 parts. Storage, ESD and latch-up take their own smaller samples on top, and plan a few spares per lot for handling damage.',
+          after: 'Seven hundred parts and more, all tested before and after. That is why qualification takes months and is planned early.',
         },
       },
       { say: 'Every part is tested before and after each stress, at cold, room and hot. A part that drifts past its limits is a failure even if it still runs.' },
@@ -1811,7 +1811,7 @@ export const LESSONS = [
     recap: [
       'AEC-Q100 is the car industry’s stress-test standard. Its grade sets the temperature range: Grade 1 is −40 to +125 °C.',
       'The backbone: HTOL, temperature cycling, HAST, high-temperature storage, ESD and latch-up, with preconditioning first.',
-      'Many tests use 77 parts from each of three lots, zero failures. Four such tests need 924 parts.',
+      'Many tests use 77 parts from each of three lots, zero failures. Three such tests need 693 parts.',
       'A part outside its limits after stress has failed. Find the cause; never rerun until it passes.',
     ],
     words: [

@@ -954,7 +954,7 @@ export const LESSONS = [
             {
               do: 'Compare the middle group',
               ask: 'Customers scored 0.1 to 0.3 left at 19%. Is that bin well calibrated?',
-              replies: ['Yes, 19% sits inside 10–30%', 'No, it should be 50%', 'No, it should be 0%'],
+              replies: ['Yes, 19% is close to the bin’s average score of about 0.2', 'No, it should be 50%', 'No, it should be 0%'],
               right: 0,
               why: 'The average score in that bin is about 0.2, and 19% really left. Close agreement between score and rate is what calibrated means.',
             },
@@ -1403,10 +1403,10 @@ export const LESSONS = [
             },
             {
               do: 'Look at sales before noon on Saturdays',
-              ask: 'Saturdays sell about 10 an hour from 7 to noon and close at 4. What does that suggest?',
+              ask: 'On Saturdays the 60 sell at about 12 an hour from 7 AM until they run out near noon. The café is open until 4. What does that suggest?',
               replies: ['Demand near 60', 'Demand could be well above 60', 'Demand is under 40'],
               right: 1,
-              why: 'At 10 an hour, a full day would sell far more than 60. It is a rough guess, but it shows how much the cap hides. A test bake of 75 would tell you.',
+              why: 'At 12 an hour, the four hours after noon could sell dozens more. It is a rough guess, but it shows how much the cap hides. A test bake of 75 would tell you.',
             },
           ],
           record: 'In your own words: why is Saturday’s 60 not the true demand?',
@@ -1464,7 +1464,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'From forecast to bake',
-          prompt: 'Friday’s forecast is 180 croissants. Your backtest shows demand is at or below the forecast plus 25 on 80% of days. The critical ratio is 80%. How many should the café bake?',
+          prompt: 'At the busiest of the six cafés, Friday’s forecast is 180 croissants. Your backtest shows demand is at or below the forecast plus 25 on 80% of days. The critical ratio is 80%. How many should the café bake?',
           answer: 205,
           unit: 'croissants',
           hints: [
@@ -1664,7 +1664,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now the data itself. It is customers’ behavior. Use it only as the company’s privacy policy allows, and pull no more than the model needs.' },
-      { say: 'In the U.S., check your state: California’s privacy law gives people rights over their data. In the EU, GDPR applies. Ask your privacy team.' },
+      { say: 'In the U.S., check your state: California’s law, the CCPA, gives people rights over their data. In the EU, GDPR applies. Ask your privacy team.' },
       {
         check: {
           ask: 'A colleague suggests adding customers’ personal social media posts, scraped from the web, to improve the score. What is the right response?',
@@ -1939,7 +1939,7 @@ export const LESSONS = [
               ask: 'Which title helps most?',
               replies: ['Order forecast', 'Orders likely 44,000–52,000 next quarter: plan for 48,000', 'Figure 3'],
               right: 1,
-              why: 'A title that states the message lets a busy reader act without decoding the chart. It is the lesson of BA 302 put to work.',
+              why: 'A title that states the message lets a busy reader act without decoding the chart. Message-first titles work on any chart.',
             },
           ],
           record: 'In your own words: why should a forecast chart show a band and not just a line?',
@@ -1967,7 +1967,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say what would change your mind. “If weekly orders run over 4,200 for three weeks, I will raise the forecast.” Now she knows what to watch.' },
+      { say: 'Put it in a sentence: “If weekly orders run over 4,200 for three weeks, I will raise the forecast.” Now she knows what to watch.' },
       { say: 'And keep score in public. A small table: each quarter’s forecast, its range, the actual, inside or out. Trust grows from that table.' },
       {
         check: {

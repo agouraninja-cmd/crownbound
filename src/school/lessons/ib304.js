@@ -1024,7 +1024,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A quote says “FOB, Incoterms 2020” and nothing else. What is missing?',
-          replies: ['The named port of shipment', 'The color of the goods', 'Nothing, it is complete', 'The buyer’s birthday'],
+          replies: ['The named port of shipment', 'The name of the ship', 'Nothing, it is complete', 'The weight of the goods'],
           right: 0,
           why: 'An Incoterm works only with a named place, here the port of shipment. Without it, nobody knows where costs and risk change hands.',
         },
@@ -1379,7 +1379,7 @@ export const LESSONS = [
         },
       },
       { say: 'Classify by what the thing is and what it is made of, not by its marketing name. A “hydration system” is still a vacuum flask.' },
-      { say: 'If you are unsure of a code, U.S. Customs gives binding rulings on request, and a licensed customs broker can advise. Do not guess.' },
+      { say: 'Unsure of a code? The Census Bureau answers Schedule B questions free, and a licensed customs broker can advise. Do not guess.' },
       {
         solve: {
           title: 'The duty on a shipment',
@@ -1390,7 +1390,7 @@ export const LESSONS = [
             'Duty = rate × customs value.',
             '0.065 × $18,400 = ?',
           ],
-          solution: '0.065 × $18,400 = $1,196. Note the base: the EU values goods with freight and insurance (CIF), while the U.S. leaves out the ocean freight.',
+          solution: '0.065 × $18,400 = $1,196. Note the base: the EU values goods with freight and insurance (CIF), while the U.S. leaves out the international freight.',
           after: 'Get the code right and this number is right. Get it wrong and the whole price chain is wrong.',
         },
       },
@@ -1450,7 +1450,7 @@ export const LESSONS = [
           ask: 'A shipment has three lines under different Schedule B codes: $1,800, $3,100 and $900. Must the U.S. exporter file Electronic Export Information?',
           replies: ['No, each line is small', 'Yes, because one line is over $2,500', 'Only if the total is over $10,000', 'Only for shipments by air'],
           right: 1,
-          why: 'The test is over $2,500 for any one Schedule B code, or any export needing a license. The $3,100 line passes the line, so EEI must be filed.',
+          why: 'The test is over $2,500 for any one Schedule B code, or any export needing a license. The $3,100 line is over that limit, so EEI must be filed.',
         },
       },
       {
@@ -1529,7 +1529,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Partners are found at trade shows, through trade associations, and through the U.S. Commercial Service, which helps exporters for a fee.' },
+      { say: 'Partners are found at trade shows, via trade groups, and through the U.S. Commercial Service, which helps exporters (some help free, some for a fee).' },
       {
         say: 'Before you sign, check them. This is due diligence: confirming the partner is real, sound and clean.',
         board: {
@@ -1710,7 +1710,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Import growth, year on year',
-          prompt: 'Brindle imported $40 million of vacuum flasks four years ago and $58.564 million last year. What is the compound annual growth rate over those four years, in percent?',
+          prompt: 'Brindle imported $40 million of vacuum flasks in 2020 and $58.564 million in 2024. What is the compound annual growth rate over those four years, in percent?',
           answer: 10,
           tolerance: 0.1,
           unit: 'percent',
@@ -1811,7 +1811,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Pull five years of import data for one product and work out its CAGR',
-      how: 'Pick a product and its six-digit HS code. On UN Comtrade’s free site, find one country’s imports of it for the first and last of five years. Work out the CAGR in a spreadsheet, then write the opening line of a brief that uses it.',
+      how: 'Pick a product and its six-digit HS code. On UN Comtrade’s free site, find one country’s imports of it for the first and last of five years in a row. Work out the CAGR in a spreadsheet (five years of data is four years of growth, so years = 4), then write the opening line of a brief that uses it.',
       link: 'https://comtradeplus.un.org',
     },
   },
@@ -1908,7 +1908,7 @@ export const LESSONS = [
           ask: 'A customs officer says your shipment will clear today for a cash “fee” with no receipt, or sit for three weeks. What do you do?',
           replies: ['Pay it, everyone does', 'Have the agent pay it and bill you later', 'Decline, record it, and report it to your legal team at once', 'Pay half'],
           right: 2,
-          why: 'A cash payment to an official with no receipt looks like a bribe, and paying through an agent does not help. Decline, write it down, and escalate. Delays cost less than prosecution.',
+          why: 'At best this is a facilitation payment, which UK law and most firms ban; at worst a bribe. Paying through an agent does not help. Decline, record it and escalate.',
         },
       },
       { say: 'Ethics is also what you claim. A “made in” label or a green claim must be true where you sell, and local law decides what counts as true.' },
@@ -2699,7 +2699,7 @@ export const EXAM = [
     why: 'A letter of credit puts a bank’s promise to pay behind the deal once the right documents are shown, moving the risk from an unknown buyer to a known bank.',
   },
   {
-    ask: 'A country imported $100 million of your product two years ago and $121 million last year. What is the compound annual growth rate?',
+    ask: 'A country imported $100 million of your product in 2022 and $121 million in 2024. What is the compound annual growth rate?',
     replies: ['21%', '10%', '10.5%', '5%'],
     right: 1,
     why: '121 ÷ 100 = 1.21, and the square root of 1.21 is 1.10, so the CAGR is 10% a year. Dividing 21% by two gives 10.5%, which ignores compounding.',

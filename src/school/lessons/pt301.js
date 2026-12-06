@@ -2449,12 +2449,12 @@ export const LESSONS = [
       {
         solve: {
           title: 'Percent change',
-          prompt: 'The left heel raises went from 24 to 30 over three weeks. What is the percent change?',
-          answer: 25,
+          prompt: 'The same student’s left eyes-closed balance went from 12 to 21 seconds over three weeks. What is the percent change?',
+          answer: 75,
           unit: 'percent',
-          hints: ['Change = 30 − 24 = 6.', '6 ÷ 24 × 100 = ?'],
-          solution: '30 − 24 = 6 reps. 6 ÷ 24 = 0.25, so a 25% increase.',
-          after: 'A quarter more endurance in three weeks. That is worth reporting.',
+          hints: ['Change = 21 − 12 = 9 seconds.', '9 ÷ 12 × 100 = ?'],
+          solution: '21 − 12 = 9 seconds. 9 ÷ 12 = 0.75, so a 75% increase. Some of it may be practice at the test itself, so say so in the report.',
+          after: 'A big gain, honestly labeled. That is worth reporting.',
         },
       },
       {

@@ -730,7 +730,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Shoal a real buoy wave onto a real beach',
-      how: 'Open ndbc.noaa.gov and pick a buoy off a coast you know. Note its wave height and dominant period. In a spreadsheet or on paper, find L0, then L in 10 m and in 3 m of water with the Fenton formula. Shoal the height to 3 m depth with √(cg0 ÷ cg), using cg = √(g d), and compare it with 0.78 × 3 = 2.3 m. Does it break before it gets there? Save the sheet or photograph the page.',
+      how: 'Open ndbc.noaa.gov and pick a buoy off a coast you know. Note its wave height and dominant period. In a spreadsheet or on paper, find L0, then L in 10 m and in 3 m of water with the Fenton formula. Shoal the height to 3 m depth with √(cg0 ÷ cg), using cg = √(g d) (close enough in 3 m for periods of 8 s or more), and compare it with 0.78 × 3 = 2.3 m. Does it break before it gets there? Save the sheet or photograph the page.',
       link: 'https://www.ndbc.noaa.gov',
     },
   },
@@ -760,7 +760,7 @@ export const LESSONS = [
       },
       { say: "U.S. buoys are run by NOAA’s National Data Buoy Center, NDBC. Most report wave data each hour, and some more often." },
       { say: "In their files the column WVHT is the significant height, DPD the dominant, or peak, period, and APD the average period." },
-      { say: "A buoy file marks missing data with nines: 99.00 for a height, 99.0 for a period. The first mistake people make is averaging those in." },
+      { say: "Missing data: yearly files write 99.00 for a height and 99.0 for a period; the 45-day realtime files write MM. Never average those in." },
       {
         check: {
           ask: 'A column of hourly Hs reads 2.1, 2.4, 99.00, 2.6. What should you do with the 99.00?',
@@ -858,7 +858,7 @@ export const LESSONS = [
       { pause: "Any questions? Keep the first board beside you when you open a real buoy file tonight." },
     ],
     recap: [
-      'In NDBC files WVHT is Hs, DPD the peak period, APD the mean period; 99.00 means missing and is left out.',
+      'In NDBC files WVHT is Hs, DPD the peak period, APD the mean period; 99.00 or MM means missing and is left out.',
       'Real-sea power is about 0.49 Hs² Te kW/m, with Te about 0.9 Tp for a typical wind sea.',
       'Count waves with the mean period: N = duration ÷ period, Hmax ≈ Hs √(ln N ÷ 2).',
       'R = 1 ÷ [1 − (1 − p)^(1/n)] gives the return period for a risk p over n years; R ≈ n ÷ p is close.',
@@ -872,7 +872,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Work a month of real buoy data in a spreadsheet',
-      how: 'On ndbc.noaa.gov pick a buoy, open its realtime data page and download the standard meteorological text file (about 45 days). Open it in a free spreadsheet. Filter out 99.00 heights and 99.0 periods. Find the mean and the largest Hs, the period at that peak, its power with P ≈ 0.49 Hs² (0.9 Tp), and Hmax for a 3-hour storm. Save the sheet with your four numbers at the top.',
+      how: 'On ndbc.noaa.gov pick a buoy, open its realtime data page and download the standard meteorological text file (about 45 days). Open it in a free spreadsheet. Filter out the rows marked MM (missing) in the wave columns. Find the mean and the largest Hs, the period at that peak, its power with P ≈ 0.49 Hs² (0.9 Tp), and Hmax for a 3-hour storm. Save the sheet with your four numbers at the top.',
       link: 'https://www.ndbc.noaa.gov/faq/measdes.shtml',
     },
   },
@@ -988,7 +988,7 @@ export const LESSONS = [
       },
       { say: "The third trap is units. ρ in kilograms per cubic meter gives newtons. Write kN only when you have divided by a thousand, and say so." },
       { say: "And watch the sign. Drag uses u times |u|, so it pushes the way the water flows. Squaring a negative speed would push the pile the wrong way." },
-      { say: "Check yourself three ways: does most of the load sit near the top? Is the shear a sensible fraction of the pile's weight? Do the units close?" },
+      { say: "Check yourself three ways: does most of the load sit near the top? Does moment ÷ shear put the load's center high up? Do the units close?" },
       { pause: "Any questions? Segments, current, growth and units: four things to tick on every pile you check." },
       {
         note: {
@@ -1398,7 +1398,7 @@ export const LESSONS = [
             '0.5 × 10.06 × 1.75 × 0.6 × 7.90.',
           ],
           solution: 'H_b² = 7.896. F = 0.5 × 10.06 × 1.75 × 0.6 × 7.896 = 5.03 × 1.05 × 7.896 = 41.7 kN, acting at the storm water level, 3.6 m above the bed.',
-          after: "About 42 kN, against roughly 29 kN with no surge allowance or sea level rise. That 40 percent is the whole story of this pier.",
+          after: "About 42 kN, against about 18.5 kN at today's high tide alone. More than double: that is the whole story of this pier.",
         },
       },
       {
@@ -1944,15 +1944,15 @@ export const LESSONS = [
         board: {
           title: 'Useful formulas',
           lines: [
-            '=AVERAGEIFS(E:E, B:B, 1, E:E, "<90")   January Hs',
-            '=MAXIFS(E:E, E:E, "<90")   largest Hs',
+            '=AVERAGEIFS(I:I, B:B, 1, I:I, "<90")   January Hs',
+            '=MAXIFS(I:I, I:I, "<90")   largest Hs',
             '=PERCENTILE.INC(range, 0.99)   on clean values',
-            '=0.49*E3^2*0.9*F3   power, one row',
+            '=0.49*I3^2*0.9*J3   power, one row',
           ],
         },
       },
       { say: "Save a copy of the raw file before you change anything. If a cleaning step goes wrong, you can start again from the original." },
-      { say: "Here the column letters assume B is the month, E the wave height and F the dominant period. Yours may differ; check before you trust a single result." },
+      { say: "In NDBC's layout B is the month, I is WVHT and J is DPD. If you deleted or moved a column, yours differ; check before you trust a result." },
       { say: "One trap matters. Compute power row by row, then average the powers. Do not put the mean Hs into the power formula; that answers a different question." },
       {
         solve: {
@@ -1970,12 +1970,12 @@ export const LESSONS = [
         },
       },
       {
-        say: "Now find the worst storm. Sort by Hs, or scan a chart, and find the peak. Then count how long Hs stayed above half that peak.",
+        say: "Now find the worst storm. Sort by Hs, or scan a chart, and find the peak. Then count how long Hs stayed near it, within about ten percent.",
         board: {
           title: 'The worst storm',
           lines: [
             'Peak Hs and its date, period and direction',
-            'Hours with Hs above half the peak: duration',
+            'Hours with Hs within ~10% of the peak: duration',
             'N = duration in seconds ÷ APD',
             'Hmax ≈ Hs √(ln N ÷ 2)',
           ],
@@ -2396,10 +2396,10 @@ export const EXAM = [
     why: 'Submerged weight = 4.0 × (1 − 1,025 ÷ 7,850) = 4.0 × 0.87 = 3.48 kN/m. Catenary tension and stiffness need the weight in water.',
   },
   {
-    ask: 'A fatigue check on a weld (S–N slope m = 3) used stress amplitude where it should have used stress range. What is wrong with the life it found?',
-    replies: ['It is about 2 times too short', 'It is about 8 times too long', 'It is right: the two are the same', 'It is about 3 times too long'],
+    ask: 'You want the mean wave power over a year of hourly buoy data. Which method is right?',
+    replies: ['Put the year’s mean Hs into P ≈ 0.49 Hs² Te', 'Compute the power for each hour, then average the powers', 'Use the year’s largest Hs', 'Use the median Hs and the median period'],
     right: 1,
-    why: 'Stress range is twice the amplitude. Using half the stress with m = 3 multiplies life by 2³ = 8, an unsafe error.',
+    why: 'Power goes with Hs squared, so rough hours count for more than their share. The power of the mean Hs comes out low, often by 20 percent or more.',
   },
   {
     ask: 'A Gumbel fit to annual maximum Hs gives μ = 5.0 m and β = 0.6 m. For R = 50 years the bracket −ln(−ln(1 − 1/R)) is 3.90. What is the 50-year Hs?',

@@ -3,7 +3,7 @@
 // the wall section, openings and flashing, and fire, construction types and the
 // building code. Its stations: 0 the demonstration table (the fire samples),
 // 1 the wall section (Soren: the wall cut open layer by layer, a window
-// opening to flash), 2 the mechanical bay (not used here). The shape of a
+// opening to flash), 2 the mechanical bay (Pilar: the blower door, lesson 10). The shape of a
 // lesson is in ./index.js.
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
@@ -667,7 +667,7 @@ export const LESSONS = [
             '  → vapor retarder inside, Class I or II, or foam outside',
             'Hot-humid (zones 1–2): moist side is outside',
             '  → no poly inside; let the wall dry to the room',
-            'Mixed (zone 4): Class III paint, a wall that dries both ways',
+            'Mixed (zone 4A): Class III paint, a wall that dries both ways',
           ],
         },
       },
@@ -831,7 +831,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A floor is 97⅛" of wall plus 11⅞" of floor joist and ¾" of subfloor: 109¾" in all. About how tall is it at ¾" = 1\'-0"?',
+          ask: 'One story, floor to floor: 97⅛" of wall, 11⅞" of floor joist and ¾" of subfloor, 109¾" in all. About how tall is it drawn at ¾" = 1\'-0"?',
           replies: ['About 4.6 inches', 'About 6.9 inches', 'About 9.1 inches', 'About 82 inches'],
           right: 1,
           why: '109.75 in is 9.15 ft, and 9.15 × 0.75 = 6.86 in. Using 109.75 × 0.75 forgets to turn inches into feet first, which gives 82.',
@@ -1115,7 +1115,7 @@ export const LESSONS = [
         },
       },
       { say: 'Most drawing sets include a life-safety plan. It marks every rated wall with a hatch or a line type, and gives the hours in the legend.' },
-      { say: 'In our case the stair is enclosed by a 1-hour wall, and a 2-hour wall splits the building in two so the code lets it be larger.' },
+      { say: 'In our case the stair is enclosed by a 1-hour wall. A 2-hour fire barrier walls off a storage room, a different occupancy, as the code requires.' },
       {
         say: 'A rated wall is made of parts that were tested together. In wood framing the usual part is Type X gypsum board, which has glass fibers in its core.',
         board: {
@@ -1237,7 +1237,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find three openings in a real fire-rated wall and check them',
-      how: '1. In a public building (school, library, apartment hallway), find a door with a fire label on its hinge edge or frame. 2. Check whether it closes and latches by itself (do not prop or block it). 3. Look above the ceiling line or around pipes for red or orange firestop sealant. 4. Write a short review comment, with where, what, why and fix, for anything that looks wrong. Do not tamper with anything; if a door is propped open, tell the building staff.',
+      how: '1. In a public building (school, library, apartment hallway), find a door with a fire label on its hinge edge or frame. 2. Check whether it closes and latches by itself (do not prop or block it). 3. Where pipes or cables pass through a wall in plain view (an open ceiling, a garage, a stairwell), look for red or orange firestop sealant. Never lift ceiling tiles or open access panels. 4. Write a short review comment, with where, what, why and fix, for anything that looks wrong. Do not tamper with anything; if a door is propped open, tell the building staff.',
     },
   },
 
@@ -1427,7 +1427,7 @@ export const LESSONS = [
         },
       },
       { say: 'Fifty pascals is about what a 20-mile-an-hour wind pushes on every side at once. It makes small leaks big enough to find and measure.' },
-      { say: 'Most of the U.S. energy code now requires a whole-house test on new homes. The tester is often a third party your local code office approves.' },
+      { say: 'The energy code in most U.S. states now requires a whole-house test on new homes. The tester is often a third party the local code office approves.' },
       {
         say: 'To compare houses of different sizes we divide the leakage by the volume. Here is the arithmetic, and the usual limits.',
         board: {
@@ -1557,7 +1557,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find and list the five biggest air leaks in your home',
-      how: '1. On a cold or windy day, close the windows and turn on the kitchen and bath fans (this pulls the house a little negative). 2. Hold a thin strip of tissue near the attic hatch, outlets on outside walls, window edges, the doors and pipes under sinks. No candles or open flames. 3. List the five leaks where the tissue moves most, biggest first. 4. Write which trade would normally seal each one. Keep the list for your project.',
+      how: '1. On a cold or windy day, close the windows and turn on the kitchen and bath fans (this pulls the house a little negative). Do not do this while a fireplace or wood stove is burning, and turn the fans off when you finish. 2. Hold a thin strip of tissue near the attic hatch, outlets on outside walls, window edges, the doors and pipes under sinks. No candles or open flames. 3. List the five leaks where the tissue moves most, biggest first. 4. Write which trade would normally seal each one. Keep the list for your project.',
       link: 'https://www.energy.gov/energysaver/air-sealing-your-home',
     },
   },
@@ -2253,7 +2253,7 @@ export const LESSONS = [
           ask: 'Fix A: reflash a leaking window, $900, stops water reaching the studs. Fix B: door sweep, $25, pays back in a year. Which ranks first?',
           replies: ['B, because it pays back fastest', 'A, because water in the wall causes rot that grows more costly every year', 'Neither: wait and see', 'Whichever the owner likes the look of'],
           right: 1,
-          why: 'Payback ranks energy fixes against each other. Water damage is different: it gets worse and dearer with time. Stop water first, then do the cheap quick wins.',
+          why: 'Payback ranks energy fixes against each other. Water damage is different: it gets worse and costs more with time. Stop water first, then do the cheap quick wins.',
         },
       },
       { say: 'Where a fix needs a pro, say what to ask for: a written quote that names the method, such as a sill pan and correct laps. Then quotes compare fairly.' },
@@ -2397,7 +2397,7 @@ export const LESSONS = [
           lines: [
             'ARCH 301 Environmental Systems: heat, air and light',
             'ARCH 203 Structures: how the frame stands up',
-            'Certificates: BPI Building Analyst, RESNET HERS Rater',
+            'Certificates: BPI Building Analyst Technician, HERS Rater',
             'ICC certifications for building inspectors',
             'Jobs: envelope consultant, energy auditor, project engineer',
           ],

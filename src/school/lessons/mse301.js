@@ -1132,10 +1132,10 @@ export const LESSONS = [
       { say: "The other slip is the constant. Use Boltzmann's k for energy per atom in eV, or R for energy per mole in joules. Never one with the other's units." },
       {
         check: {
-          ask: 'Your Q comes out as 0.0007 eV. What is the most likely slip?',
-          replies: ['Using the gas constant in J/(mol·K) with eV', 'Forgetting the natural log', 'Using kelvin', 'Rounding too early'],
+          ask: 'For aluminum your Q comes out as 65,600 “eV”. What is the most likely slip?',
+          replies: ['You used R = 8.314 J/(mol·K) where k in eV/K belongs', 'You forgot the natural log', 'You used kelvin', 'You rounded too early'],
           right: 0,
-          why: 'Mixing units is the usual cause. In eV use k = 8.617×10⁻⁵ eV/K; in J/mol use R = 8.314 J/(mol·K). Q values near 1 eV, or near 100 kJ/mol, are normal.',
+          why: 'With R the answer is in J/mol: 65,600 J/mol ÷ 96,485 J/mol per eV = 0.68 eV. Use k = 8.617×10⁻⁵ eV/K for eV, R for J/mol. Q near 1 eV, or 100 kJ/mol, is normal.',
         },
       },
       {
@@ -1467,7 +1467,7 @@ export const LESSONS = [
           steps: [
             { do: 'Inspect the polished mounts', see: 'Two pucks, each with a bolt section polished to a mirror. Under the microscope, nothing but a few dark specks: inclusions.' },
             { do: 'Watch Esther etch them', see: 'In the hood, she swabs 2% nital for a few seconds, rinses with alcohol and dries with warm air. The mirror turns dull gray.' },
-            { do: 'View the good lot at 100×', see: 'Fine, even grains of tempered martensite. Counting gives about 128 grains per square inch: G = 8.' },
+            { do: 'View the good lot at 100×', see: 'Fine tempered martensite. The old (prior austenite) grains are small and even: about 128 per square inch, so G = 8.' },
             { do: 'View the cracked lot at 100×', see: 'Grains several times larger, about 8 per square inch, and the crack runs along the grain boundaries.' },
             {
               do: 'Read the evidence',
@@ -1986,7 +1986,7 @@ export const LESSONS = [
         },
       },
       { say: "When a check fails, the inspector writes a nonconformance report: what was found, against which requirement, and what happens to the material." },
-      { say: "Why the care? In 2022 a U.S. foundry’s metallurgy director pleaded guilty to faking steel test results for Navy submarines for decades." },
+      { say: "Why the care? In 2021 a U.S. foundry’s metallurgy director pleaded guilty to faking steel test results for Navy submarines for about 30 years." },
       { say: "The lesson is simple. A test result is a promise someone relies on for safety. You report the real number, even when it fails, every time." },
       {
         check: {
@@ -2051,7 +2051,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Salt is a real crystal you can hold. Its cubes are its unit cell, grown up a hundred million times. Everything from unit 1 shows up in a kitchen dish." },
+      { say: "Salt is a real crystal you can hold. Each cube is its cubic unit cell, repeated millions of times along every edge. Unit 1 shows up in a kitchen dish." },
       {
         say: "Here is what is inside every cube you will grow. Copy it; you will use these numbers in your report.",
         board: {
@@ -2059,7 +2059,7 @@ export const LESSONS = [
           lines: [
             'Rock-salt structure: an FCC lattice, basis Na + Cl',
             'a = 0.5640 nm; 4 NaCl units per cell',
-            'Cubic cell, so crystals grow as cubes',
+            'Cubic cell; its slow-growing {100} faces make cubes',
             'Density 2.16 g/cm³',
           ],
         },

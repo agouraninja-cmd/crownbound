@@ -1570,7 +1570,7 @@ export const LESSONS = [
       },
       { say: "A part lowered too slowly into oil can light the vapor above it. Quench tanks keep the oil cool, covered, and well below its flash point." },
       { say: "And honesty is part of the job. A chart or a cert is a promise. If a load went wrong, you say so." },
-      { say: "People have gone to prison for faking steel test records. Your signature on a traveler means it happened as written." },
+      { say: "People have faced criminal charges for faking steel test records. Your signature on a traveler means it happened as written." },
       {
         check: {
           ask: 'Your furnace chart shows the load sat 40 °F below the set point for half the soak. What do you do?',
@@ -1647,10 +1647,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The old crack surface shows a blue-brown temper color; the fresh break you made is bright. When did the crack form?',
+          ask: 'The old crack surface is dark with oxide from the furnace; the fresh break you made is bright. When did the crack form?',
           replies: ['During or right after the quench, before tempering', 'In service, by fatigue', 'When you broke it open', 'At the steel mill'],
           right: 0,
-          why: 'Temper colors grow only when bare steel is heated in air. A crack that took color was open while the part was in the tempering furnace, so it came from the quench.',
+          why: 'Oxide and temper colors grow only when bare steel is heated in air. A crack that took color was open while the part was in the tempering furnace, so it came from the quench.',
         },
       },
       { say: "Next the lab cuts a section across a crack. It is mounted, ground, polished to a mirror and etched with nital, a weak nitric acid in alcohol." },
@@ -1872,7 +1872,7 @@ export const LESSONS = [
             'Open with one sentence: some pins cracked, the lot is held, and nothing more will ship until inspected.',
             'Then the numbers, then "The root cause was…", then "We have…" for the fix, then a date such as December 15.',
           ],
-          solution: 'Hello Dana,\n\nWe found quench cracks in 18 of the 600 4140 pins in lot 2214, and the whole lot is contained at our plant. Every pin was checked by magnetic particle inspection, and the 582 good pins are ready to ship with their inspection records. The root cause was a traveler copied from another job, which called for a water quench instead of oil. It was not caught because new travelers had no review step. We have corrected the traveler, and from December 15 a second person reviews every new traveler before a load runs. The next three loads will be inspected 100 percent. Please let us know if you want the 582 pins sent now. Our full 8D report is attached.\n\nBest regards,\nSam',
+          solution: 'Hello Dana,\n\nThank you for flagging the cracked pins in lot 2214. The whole lot is now contained at our plant, and magnetic particle inspection found quench cracks in 18 of the 600 pins. The 582 good pins are ready to ship with their inspection records. The root cause was a traveler copied from another job, which called for a water quench instead of oil. It was not caught because new travelers had no review step. We have corrected the traveler, and from December 15 a second person reviews every new traveler before a load runs. The next three loads will be inspected 100 percent. Please let us know if you want the 582 pins sent now. Our full 8D report is attached.\n\nBest regards,\nSam',
           review: 'Answer first, numbers stated, a plain root cause with no blame on a person, a corrective action with a date, and a clear request.',
           after: 'That is an email a buyer can act on in a minute. It is honest and it closes with a next step.',
         },
@@ -2236,12 +2236,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Now the trial. Engineers prove a new spec on test coupons, small pieces of the same steel, before risking real parts. Esther will run yours." },
+      { say: "Now the trial. Engineers prove a new spec on test coupons, small pieces of the same steel, before risking real parts. Esther will run Jordan’s." },
       {
         lab: {
           title: 'Trial the chisel spec on coupons',
           at: 1,
-          intro: "Come to the furnace. Esther has three O1 coupons, the chisel’s thickness. Two are foil-wrapped; one, by mistake, is not. Let us run the spec.",
+          intro: "Come to the furnace. Esther has three O1 coupons, the chisel’s thickness. Two are foil-wrapped; one, by mistake, is not. Let us run Jordan’s spec.",
           steps: [
             {
               do: 'Austenitize at 1475 °F and quench in oil',
@@ -2358,11 +2358,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Be exact about what you did. You wrote and reviewed a spec. You did not run a production furnace. Honest claims hold up in an interview." },
+      { say: "Be exact about what you did. You wrote, checked and had a spec reviewed. You did not run a furnace or a trial. Honest claims hold up in an interview." },
       {
         solve: {
           title: 'The trial’s average hardness',
-          prompt: 'Your summary quotes the trial. The wrapped coupons read 60, 59, 61 and 60 HRC. What is the average, in HRC?',
+          prompt: 'Jordan’s summary quotes the class trial run on his spec. The wrapped coupons read 60, 59, 61 and 60 HRC. What is the average, in HRC?',
           answer: 60,
           unit: 'HRC',
           hints: [
@@ -2372,15 +2372,15 @@ export const LESSONS = [
           solution: '(60 + 59 + 61 + 60) ÷ 4 = 240 ÷ 4 = 60 HRC, with a spread of 59 to 61, inside the 58–61 target.',
         },
       },
-      { say: "Quote it with its range: average 60 HRC, readings 59 to 61, target 58 to 61. A number with its spread is believable." },
+      { say: "Quote it with its range: average 60 HRC, readings 59 to 61, target 58 to 61. Quote only data that was really measured on your work." },
       {
         say: "Now the résumé line. Start with a strong verb, name the work, and give one number. Put it under Projects.",
         board: {
           title: 'A résumé line',
           lines: [
             'Wrote a heat-treat specification for an O1 tool',
-            'steel chisel (58–61 HRC); verified with coupon',
-            'trial data and peer review; issued Rev B',
+            'steel chisel (58–61 HRC); checked against the',
+            'maker’s data sheet and peer review; issued Rev B',
           ],
         },
       },
@@ -2394,7 +2394,7 @@ export const LESSONS = [
       },
       { pause: "Any questions about showing the work? Practice saying the project out loud once before anyone asks you about it." },
       { say: "In an interview, tell it as a story: the situation, the task, what you did, and the result." },
-      { say: "The coupon that came out soft is your best part. It shows you test your own work and fix what you find." },
+      { say: "The mistake your review caught is your best part. It shows you check your own work and fix what you find." },
       {
         code: {
           title: 'Your project summary',
@@ -2413,7 +2413,7 @@ export const LESSONS = [
             'One or two sentences each: the part, the process, the check, the result.',
             'Example opening: "I wrote a heat-treat specification for my O1 steel wood chisel, which must hold an edge under mallet blows."',
           ],
-          solution: 'I wrote a heat-treat specification for my O1 steel wood chisel, which must hold a keen edge under mallet blows without chipping. From the steel maker’s data sheet I set a process: austenitize at 1475 °F, quench in warm oil, and temper twice for two hours near 400 °F, with a target of 58 to 61 HRC. I checked every number against its source and asked a machinist to review it. A coupon trial averaged 60 HRC, but one unwrapped coupon had a soft skin, so Rev B now requires foil wrap. Next I would like to study tempering charts for other tool steels.',
+          solution: 'I wrote a heat-treat specification for my O1 steel wood chisel, which must hold a keen edge under mallet blows without chipping. From the steel maker’s data sheet I set a process: austenitize at 1475 °F, quench in warm oil, and temper twice for two hours near 400 °F, with a target of 58 to 61 HRC. I checked every number against its source and asked a machinist to review it. He warned that the thin edge would lose carbon in open air, so Rev B now requires foil wrap. Next I would like to study tempering charts for other tool steels.',
           review: 'Clear part and job, a real process with numbers, an honest account of how it was checked, a result with a number, and a next step.',
           after: 'That is a summary an engineer would be glad to read. Put it beside the spec in your portfolio.',
         },

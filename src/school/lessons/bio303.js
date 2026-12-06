@@ -2,7 +2,8 @@
 // Hall of Natural Sciences). Nerves, muscles and movement; circulation and
 // breathing; digestion, kidneys and water balance; hormones and keeping the
 // body steady. Its stations: 0 the demonstration table (a nerve on the
-// oscilloscope; starch and saliva; a glucose tolerance test), 2 the
+// oscilloscope; starch and saliva; a glucose tolerance test), 1 the gel box
+// (genotyping, lesson 12), 2 the
 // spectrometer (a pulse oximeter's two lights). The shape of a lesson is in
 // ./index.js.
 
@@ -1717,7 +1718,7 @@ export const LESSONS = [
           title: 'A critical value call',
           lines: [
             'Phone the responsible nurse or doctor at once',
-            'Give the patient’s name, two IDs, test and value',
+            'Two patient IDs (name, birth date), test, value',
             'They read the value back to you',
             'Record who, when, and the read-back',
           ],
@@ -1814,7 +1815,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now Pepper’s sore paw. The veterinarian examines her and writes an order for a pain medicine. Only a licensed vet diagnoses and prescribes.' },
-      { say: 'Your part is the math and the check. Weigh in kilograms. A 55-pound dog is 25 kg; mix up pounds and kilograms and you double the dose.' },
+      { say: 'Your part is the math and the check. Weigh in kilograms. A 55-pound dog is 25 kg; use pounds as kilograms and the dose is 2.2 times too big.' },
       {
         say: 'The dose is worked out the same way every time, and a second person checks it before it is drawn up.',
         board: {
@@ -1963,7 +1964,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Find the ladder',
-              see: 'Lane 1 is a ladder of evenly spaced bands, labeled 100 to 1,000 base pairs. Small fragments ran farthest.',
+              see: 'Lane 1 is a ladder of bands of known size, from 100 to 1,000 base pairs. Small fragments ran farthest, near the bottom.',
             },
             {
               do: 'Read lane 2',

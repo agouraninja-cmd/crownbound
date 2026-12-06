@@ -1128,7 +1128,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a spreadsheet that averages layered permeability both ways',
-      how: '1. In a free spreadsheet (Google Sheets or LibreOffice Calc), make columns: thickness h, permeability k, k × h, h ÷ k.\n2. Enter these five beds: 8 ft 150 md, 3 ft 0.5 md, 12 ft 40 md, 6 ft 5 md, 10 ft 90 md.\n3. Add formulas for total kh, the arithmetic average and the harmonic average.\n4. Check your sheet with the class example (71 md and 3.85 md), then save it with a one-line note on which bed controls each average.',
+      how: '1. In a free spreadsheet (Google Sheets or LibreOffice Calc), make columns: thickness h, permeability k, k × h, h ÷ k.\n2. Enter these five beds: 8 ft 150 md, 3 ft 0.5 md, 12 ft 40 md, 6 ft 5 md, 10 ft 90 md.\n3. Add formulas for total kh, the arithmetic average and the harmonic average.\n4. Test the sheet first on the class example’s three beds: it must give 71 md and 3.85 md. Then enter the five beds, and save the sheet with a one-line note on which bed controls each average.',
     },
   },
 
@@ -1201,7 +1201,7 @@ export const LESSONS = [
             'Bg = 0.02827 × 0.88 × 640 ÷ 2,500 = 0.00637. Now take 1 ÷ Bg.',
           ],
           solution: 'p = 2,485 + 14.7 ≈ 2,500 psia. T = 180 + 460 = 640 °R. Bg = 0.02827 × 0.88 × 640 ÷ 2,500 = 0.00637 ft³/scf. Expansion = 1 ÷ 0.00637 ≈ 157 scf per reservoir ft³.',
-          after: 'Right. Leave the temperature in °F and you would get about 450, which is badly wrong.',
+          after: 'Right. Leave the temperature in °F and you would get about 560, which is badly wrong.',
         },
       },
       {
@@ -1361,7 +1361,7 @@ export const LESSONS = [
           ask: 'You use a sandstone matrix of 2.65 g/cm³ on a limestone. Which way does your porosity go wrong?',
           replies: ['It reads too low', 'It reads too high', 'It is not affected', 'It turns negative every time'],
           right: 0,
-          why: 'Density porosity is (ρma − ρb) ÷ (ρma − ρf). A matrix of 2.65 instead of 2.71 shrinks the top more than the bottom, so the porosity comes out too low.',
+          why: 'Density porosity is (ρma − ρb) ÷ (ρma − ρf). A matrix of 2.65 instead of 2.71 takes 0.06 off both, a bigger share of the smaller top, so the porosity comes out too low.',
         },
       },
       {
@@ -1394,6 +1394,7 @@ export const LESSONS = [
           after: 'Twenty percent water. A strong oil zone, if the rock is clean.',
         },
       },
+      { say: 'Step four you know: Archie with your Rw. Use the deep resistivity, which reads beyond the mud filtrate that soaked in near the hole.' },
       {
         say: 'Step five, check it all. Petrophysicists ask the same questions of every answer before anyone sees it.',
         board: {
@@ -1406,7 +1407,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Step four you know: Archie with your Rw. Use the deep resistivity, which reads beyond the mud filtrate that soaked in near the hole.' },
       { say: 'Shale holds water that conducts through the clay. That lowers Rt, so Archie reads too wet in shaly sand. Shaly-sand models correct it.' },
       { say: 'Write every parameter down: GR picks, matrix, Rw, a, m and n. Anyone checking your work needs them to repeat it.' },
       { say: 'A caliper log measures the hole’s width. Where the hole has washed out, the density tool reads mud instead of rock, and porosity looks too high.' },
@@ -1588,7 +1588,7 @@ export const LESSONS = [
               why: 'The crack, not the rock, made the high reading. Keep it in the data with a flag, and leave it out of the rock’s average. Deleting it hides a fact.',
             },
             {
-              do: 'Check a dark band under the lamp',
+              do: 'Check a bright speck under the lamp',
               see: 'A heavy, shiny gold nodule sits in one plug: pyrite. Its grain density reads 2.81 g/cm³. Now you know why, and you note it.',
             },
           ],
@@ -2028,7 +2028,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Often a quarter to a half of the oil in place is recovered, sometimes less. Working that out is reservoir engineering, the work of PETE 303.' },
+      { say: 'Often only 20 to 40 percent of the oil in place is recovered, sometimes far less. Working that out is reservoir engineering, the work of PETE 303.' },
       {
         check: {
           ask: 'A report says a field holds “12.5 million barrels of reserves”. Your number is 12.5 million STB of oil in place. What is wrong?',
@@ -2466,7 +2466,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the plugs’ grain density',
-              see: 'The plugs average 2.62 g/cm³, not 2.65: this sand holds feldspar, which is lighter than quartz. With 2.62 in your parameter cell, the log falls in line.',
+              see: 'The plugs average 2.61 g/cm³, not 2.65: this sand holds feldspar, which is lighter than quartz. With 2.61 in your parameter cell, the log falls in line.',
             },
           ],
           record: 'In your own words: how does a steady offset differ from scatter, and what does each tell you?',
@@ -2605,7 +2605,7 @@ export const LESSONS = [
       { say: 'A spreadsheet chart with depth on a reversed vertical axis works. Python with matplotlib does it well too. Label every axis with its unit.' },
       {
         check: {
-          ask: 'Where should your main answer, such as “about 20 ft of net pay, range 17–22 ft”, appear in the summary?',
+          ask: 'Where should your main answer, such as “about 21 ft of net pay, range 17–23 ft”, appear in the summary?',
           replies: ['In the first paragraph', 'Only in the last line', 'Only in the spreadsheet', 'In a footnote'],
           right: 0,
           why: 'Busy readers start at the top and may stop there. Lead with the answer and its range; the method and checks follow for those who want them.',
@@ -2669,7 +2669,7 @@ export const LESSONS = [
             'Start the first line with "Evaluated" and say what: a zone in a public well, from its LAS file.',
             'Start the second with "Built" or "Computed": the spreadsheet, porosity and water saturation, and your net pay number.',
           ],
-          solution: 'Evaluated a 60 ft sandstone in a public Kansas well from its raw LAS file (class project), finding about 21 ft of net pay.\nBuilt a spreadsheet to compute shale volume, porosity and water saturation, tested it against core data and reported a low, best and high case.',
+          solution: 'Evaluated a 60 ft sandstone in a public Kansas well from its raw LAS file (class project), finding about 21 ft of net pay.\nBuilt a spreadsheet to compute shale volume, porosity and water saturation, tested it on the well’s water zone and reported a low, best and high case.',
           review: 'Action verbs, real numbers, the tools named, and honest about it being a class project on public data.',
           after: 'That is a line an engineering recruiter will stop on. Be ready to explain every word of it.',
         },

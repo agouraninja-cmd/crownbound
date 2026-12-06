@@ -1476,7 +1476,7 @@ export const LESSONS = [
           title: 'LAW 401 · Lesson 10: The request',
           lines: [
             'Client: Brightpath, Inc., a Delaware corporation',
-            'Three founders, two directors so far',
+            'Three founders, all three on the board',
             'It wants to sell shares to its first investor',
             '“Prepare the board consent and update the cap table.”',
           ],
@@ -1647,7 +1647,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check the company’s exact legal name against the state’s records. “Greenway Landscaping” with no “LLC” is a different, unknown party.' },
+      { say: 'Check the exact legal name against the state’s records. Leave off “LLC” and the other side may argue it dealt with Marisol herself.' },
       { say: 'Check the title too. In a manager-managed LLC a manager signs; for a corporation, usually the president or another officer the bylaws name.' },
       {
         check: {
@@ -1791,7 +1791,7 @@ export const LESSONS = [
           lines: [
             'Nadia owns 50% of Rook & Vale Coffee LLC; Victor owns 50%',
             'Both are managers; they disagree on a $60,000 roaster',
-            'Nadia thinks Victor now sells beans to their cafés',
+            'Nadia thinks Victor sells beans to their café customers',
             '   through a company of his own',
             '“Run conflicts, read the agreement, write me a memo.”',
           ],
@@ -2111,10 +2111,10 @@ export const LESSONS = [
           after: 'Now write down the rule you used. A number without its reason starts arguments later.',
         },
       },
-      { say: 'Leo runs the shop full time; Priya does not. Under the uniform LLC act, as for partners, there is no default pay for work. So agree a salary.' },
+      { say: 'Leo runs the shop full time; Priya does not. Under most LLC laws, as for partners, there is no default pay for work. So agree a salary.' },
       {
         check: {
-          ask: 'Priya owns 75%. With no term on decisions, could she alone sign a five-year lease? What should the term sheet do?',
+          ask: 'Priya owns 75%. Leo worries she could sign a five-year lease or a big loan without him. What should the term sheet do?',
           replies: ['Nothing; 75% always decides everything', 'Name big decisions, like leases and loans, that need both owners', 'Give Leo no vote at all', 'Let the landlord decide'],
           right: 1,
           why: 'A minority owner who runs the business needs a say on the big, risky choices. Listing decisions that need both owners protects him and keeps the peace.',
@@ -2562,16 +2562,16 @@ export const EXAM = [
     why: 'This is an unidentified principal. The company is bound because the agent had authority, and the agent is a party too, because the seller could not know whom he served.',
   },
   {
-    ask: 'Three partners with no agreement put in $60,000, $30,000 and only labor. The firm earns $90,000. Under the default rules, how is the profit split?',
-    replies: ['$60,000, $30,000 and $0', '$45,000, $45,000 and $0', '$30,000 to each partner', 'In proportion to hours worked'],
+    ask: 'Three partners with no agreement put in $50,000, $10,000 and only labor. The firm earns $120,000. Under the default rules, how is the profit split?',
+    replies: ['$100,000, $20,000 and $0', '$60,000, $60,000 and $0', '$40,000 to each partner', 'In proportion to hours worked'],
     right: 2,
-    why: 'By default partners share profits equally, whatever each invested. Capital is tracked in capital accounts and repaid on winding up, but it does not set the profit share.',
+    why: 'By default partners share profits equally, whatever each invested: $120,000 ÷ 3. Capital is tracked in capital accounts and repaid on winding up, but it does not set the profit share.',
   },
   {
-    ask: 'A C corporation earns $100,000, pays 21% federal tax, and pays the rest as a dividend taxed at 15%. What is the total federal tax?',
-    replies: ['$21,000', '$32,850', '$36,000', '$15,000'],
+    ask: 'A C corporation earns $200,000, pays 21% federal tax, and pays the rest as a dividend taxed at 15%. What is the total federal tax?',
+    replies: ['$42,000', '$65,700', '$72,000', '$30,000'],
     right: 1,
-    why: 'Corporate tax is $21,000. The $79,000 dividend is taxed at 15%, $11,850. Together $32,850: the double tax that pass-through forms avoid.',
+    why: 'Corporate tax is $42,000. The $158,000 dividend is taxed at 15%, $23,700. Together $65,700: the double tax that pass-through forms avoid.',
   },
   {
     ask: 'A Delaware corporation has three directors. Two sign a written consent to issue shares, without a meeting; the third does not sign. What is the result?',
@@ -2580,10 +2580,10 @@ export const EXAM = [
     why: 'A board acts at a meeting with a quorum, or without one by unanimous written consent. Two of three signatures is not enough; they must meet or get the third signature.',
   },
   {
-    ask: 'Founders hold 8,000,000 shares, and no others are out. The board issues 2,000,000 new shares to an investor. What percent does the investor own?',
-    replies: ['20%', '25%', '2%', '80%'],
+    ask: 'Founders hold 9,000,000 shares, and no others are out. The board issues 3,000,000 new shares to an investor. What percent does the investor own?',
+    replies: ['25%', '33%', '3%', '75%'],
     right: 0,
-    why: 'The investor holds 2,000,000 of 10,000,000 shares after the sale, which is 20%. The founders are diluted from 100% to 80%.',
+    why: 'The investor holds 3,000,000 of 12,000,000 shares after the sale, which is 25%. Dividing by the old 9,000,000 gives the wrong 33%. The founders fall to 75%.',
   },
   {
     ask: 'Which signature on a lease most clearly makes the LLC, and not the person signing, the tenant?',
@@ -2592,10 +2592,10 @@ export const EXAM = [
     why: 'The exact legal name, then “By” with the signer’s name and title, shows she signs as the company’s agent. The others leave room to argue she signed for herself.',
   },
   {
-    ask: 'An owner of a new LLC signs a personal guarantee of its lease, capped at six months’ rent of $4,500. The LLC defaults owing $63,000. The most the landlord can collect from her?',
-    replies: ['$27,000', '$63,000', '$4,500', 'Nothing — the LLC shields her'],
+    ask: 'An owner of a new LLC signs a personal guarantee of its lease, capped at three months’ rent of $5,000. The LLC defaults owing $48,000. The most the landlord can collect from her?',
+    replies: ['$15,000', '$48,000', '$5,000', 'Nothing — the LLC shields her'],
     right: 0,
-    why: 'The guarantee is her own promise, so limited liability does not shield her, but the cap limits it: 6 × $4,500 = $27,000. The rest is a claim against the LLC.',
+    why: 'The guarantee is her own promise, so limited liability does not shield her, but the cap limits it: 3 × $5,000 = $15,000. The rest is a claim against the LLC.',
   },
   {
     ask: 'One of two LLC managers secretly sells to the company’s customers through his own business, cutting the LLC’s sales. The other owner’s claim is mainly what kind?',

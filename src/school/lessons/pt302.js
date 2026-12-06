@@ -891,7 +891,7 @@ export const LESSONS = [
       },
       { say: 'A walker set too low makes the patient stoop. Too high, and the shoulders hike up. Both make walking harder and less steady.' },
       {
-        say: 'Stairs have a rule worth memorizing, and patients remember it too.',
+        say: 'Most new patients climb step-to: both feet on each step before the next. And there is a rule worth memorizing.',
         board: {
           title: 'Stairs',
           lines: [
@@ -1407,7 +1407,7 @@ export const LESSONS = [
               why: 'Supervision or touching help is 04. She did all the work; you only steadied her.',
             },
             {
-              do: 'Walk her 50 feet in the bars',
+              do: 'Walk her 50 feet, back and forth in the bars',
               see: 'She walks with her left hand on the bar. You help advance her right leg on most steps, but she bears her own weight and does most of the work.',
             },
             {
@@ -1438,7 +1438,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: give the team a three-sentence update on Mrs. Alvarez’s mobility.',
           look: ['sit to stand', 'walk', 'code', 'goal', 'plan'],
-          model: 'Mrs. Alvarez now stands with touching help only, code 04, up from 02 at admission. She walks 50 feet in the bars with partial help, code 03; foot clearance on the right is the barrier. Next week we try an ankle brace and a hemi-walker, aiming at walking 150 feet.',
+          model: 'Mrs. Alvarez now stands with touching help only, code 04, up from 02 at admission. She walks 50 feet, back and forth in the bars, with partial help, code 03; foot clearance on the right is the barrier. Next week we try an ankle brace and a hemi-walker, aiming at walking 150 feet.',
         },
       },
       { pause: PAUSE },
@@ -1623,7 +1623,7 @@ export const LESSONS = [
     homework: {
       deed: 'Do a home-safety check of your own home with the CDC checklist',
       how: '1. Download the CDC Check for Safety brochure. 2. Walk your own home room by room, including the route from your bed to the bathroom with the lights as they are at night. 3. Write each hazard as a fact with its place, and rate it fix now, fix soon, or needs a pro. 4. Fix one easy thing, such as a cord across a path. No ladders, wiring or drilling.',
-      link: 'https://www.cdc.gov/steadi/patient.html',
+      link: 'https://www.cdc.gov/steadi/',
     },
   },
 
@@ -1711,7 +1711,7 @@ export const LESSONS = [
         lab: {
           title: 'A sliding-board transfer, and a warning sign',
           at: 2,
-          intro: 'Come to the treatment table. Priya plays Jordan in his wheelchair. He will slide to the table on a board, and he will tell you how.',
+          intro: 'Come to the treatment table. Priya plays Jordan in his wheelchair. She will slide to the table on a board and, as he would, tell you how.',
           steps: [
             {
               do: 'Set up the chair',
@@ -1719,7 +1719,7 @@ export const LESSONS = [
             },
             {
               do: 'Place the board',
-              see: 'Priya leans away; you tuck the board well under her thigh, the other end firm on the table. She says, “Hand on the board end, not under it.”',
+              see: 'Priya leans away; you tuck the board well under her thigh, the other end firm on the table. She says, “My fingers stay on top, never curled under the edge.”',
             },
             {
               do: 'Guard the slide',
@@ -2063,7 +2063,7 @@ export const LESSONS = [
     homework: {
       deed: 'Write your one-page project plan and ask your person’s permission',
       how: '1. Choose your person, an older adult you know, or your own home if no one fits. 2. Download the CDC Check for Safety and Stay Independent sheets. 3. Write your one-page plan: goal with a date, consent, rooms and route, materials, privacy, and what you will not do. 4. Send your permission message and save the reply. If they say no, thank them and use your own home.',
-      link: 'https://www.cdc.gov/steadi/patient.html',
+      link: 'https://www.cdc.gov/steadi/',
     },
   },
 
@@ -2213,7 +2213,7 @@ export const LESSONS = [
     homework: {
       deed: 'Do the home check for real and record every hazard',
       how: '1. Visit at the agreed time and do the walk-through with the person, room by room, plus the night route. 2. Record each hazard as room, fact, photo number and rating, with photos of rooms only. 3. Offer the Stay Independent sheet for them to fill in. 4. Agree on three fixes and do any easy, safe one together. Keep the record; no ladders, wiring or drilling.',
-      link: 'https://www.cdc.gov/steadi/patient.html',
+      link: 'https://www.cdc.gov/steadi/',
     },
   },
 
@@ -2275,10 +2275,10 @@ export const LESSONS = [
       { say: 'The free Eldercare Locator, online or by phone, finds the agency for any address. One call often unsticks a fix.' },
       {
         check: {
-          ask: 'After you explain the risk, your aunt still wants to keep the rug by her bed. What now?',
-          replies: ['Take the rug while she is out', 'Respect her choice, offer non-slip backing, and note her decision', 'Stop the project', 'Tell her family she is being difficult'],
-          right: 1,
-          why: 'It is her home and her choice. A safer version of what she wants often works, and an honest record shows what you advised and what she chose.',
+          ask: 'Your aunt chose a grab bar by the tub, but a week later it is stuck: she cannot afford an installer. What is a good next step?',
+          replies: ['Drill it in yourself', 'Drop it from the list', 'Help her call the Eldercare Locator to find a local home-repair program', 'Use a suction-cup bar instead'],
+          right: 2,
+          why: 'Cost is the block, so look for help with cost. Many Area Agencies on Aging know programs that install grab bars. A suction bar can pop off under a person’s weight.',
         },
       },
       { say: 'Then get feedback. Show your summary to one person: the person you helped, a family member or a teacher. Ask what is unclear.' },
@@ -2488,7 +2488,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'portfolio', means: 'a collection of your real work to show to schools or employers' },
-      { term: 'STAR story', means: 'an interview answer told as situation, task or action, result' },
+      { term: 'STAR story', means: 'an interview answer told as situation, task, action and result' },
       { term: 'A Matter of Balance', means: 'a community program, led by trained coaches, that reduces fear of falling' },
       { term: 'Doctor of Physical Therapy (DPT)', means: 'the degree a U.S. physical therapist needs before the license exam' },
     ],

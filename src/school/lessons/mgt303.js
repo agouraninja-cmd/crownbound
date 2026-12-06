@@ -812,7 +812,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Worked case. The answers came back: 40 staff move on the weekend of May 15. Desks, computers and phones work Monday at 8. Budget $20,000.' },
+      { say: 'Worked case. The answers came back: 40 staff move on the weekend of May 16. Desks, computers and phones work Monday at 8. Budget $20,000.' },
       { say: 'Out of scope: new furniture for everyone, and moving the warehouse. The office manager signs off after a walk-through on Sunday evening.' },
       {
         say: 'Here is the scope that came out of that meeting. Every line can be checked by a stranger. Copy it.',
@@ -1259,13 +1259,13 @@ export const LESSONS = [
           after: 'The numbers do not fix anything. They point at where to look, early enough to act.',
         },
       },
+      { say: 'One more: cost variance is EV minus AC, in dollars. In our website case it is 16,000 minus 20,000, which is minus $4,000. Negative means over budget.' },
       {
         note: {
           prompt: 'Write the four formulas, CPI, SPI, CV and EAC, and one sentence on what each tells a sponsor.',
           example: 'CPI = EV ÷ AC: value per dollar. SPI = EV ÷ PV: pace against plan. CV = EV − AC: dollars over or under. EAC = BAC ÷ CPI: likely final cost.',
         },
       },
-      { say: 'One more: cost variance is EV minus AC, in dollars. In our website case it is 16,000 minus 20,000, which is minus $4,000. Negative means over budget.' },
       {
         check: {
           ask: 'A manager reports, “We have spent 60% of the budget, so we are 60% done.” What is wrong?',
@@ -1314,7 +1314,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last unit you ran a sprint at the wall. Today you practice the pieces that make sprints work: good stories, honest sizes and a burndown chart.',
+        say: 'Last unit you planned a sprint at the wall. Today you practice the pieces that make sprints work: good stories, honest sizes and a burndown chart.',
         board: {
           title: 'MGT 303 · Practice: agile craft',
           lines: [
@@ -1426,7 +1426,7 @@ export const LESSONS = [
             'Days left: 10 − 6 = 4.',
             'Divide the 22 points left by 4 days.',
           ],
-          solution: 'Days left = 10 − 6 = 4. Needed pace = 22 ÷ 4 = 5.5 points a day, against 4 a day planned so far. That is a big jump, so the honest move is to talk to the product owner about dropping a story.',
+          solution: 'Days left = 10 − 6 = 4. Needed pace = 22 ÷ 4 = 5.5 points a day, against 3 a day so far (18 points in 6 days). That is a big jump, so the honest move is to talk to the product owner about dropping a story.',
           after: 'Five and a half a day. When the needed pace is far above the past pace, trim scope early, not on the last day.',
         },
       },
@@ -1593,7 +1593,7 @@ export const LESSONS = [
             },
             {
               do: 'Row: message wording',
-              ask: 'Sam the privacy officer must approve what the texts say. Which letter?',
+              ask: 'Lena writes the text wording; Sam, the privacy officer, reviews it and asks for changes first. Which letter is Sam?',
               replies: ['I', 'C', 'R'],
               right: 1,
               why: 'Sam is asked before the wording is final, and his answer can change it. That is Consulted.',
@@ -1686,7 +1686,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Week five of the clinic project. Things went wrong, as they do. Today you learn the most important habit of the job: honest status, sent on time.',
+        say: 'Late July on the clinic project. Things went wrong, as they do. Today you learn the most important habit of the job: honest status, sent on time.',
         board: {
           title: 'MGT 303 · On the job: status',
           lines: [
@@ -1949,7 +1949,7 @@ export const LESSONS = [
       { say: 'Read every contract before you plan around it. Who pays for a change, and how changes are priced, is usually written in a clause near the end.' },
       { say: 'Now ethics. Most project ethics is not dramatic. It is small pressure: shade a report, accept a gift, promise a date you know is false.' },
       {
-        say: 'PMI, the main U.S. professional body, has a Code of Ethics and Professional Conduct built on four values. Copy them.',
+        say: 'PMI, the largest professional body for project managers, has a Code of Ethics and Professional Conduct built on four values. Copy them.',
         board: {
           title: 'PMI Code: four values',
           lines: [
@@ -2071,7 +2071,7 @@ export const LESSONS = [
         },
       },
       { say: 'A good test of a handoff: could Lena run the system for a month if you were unreachable? If not, something is missing.' },
-      { say: 'Never send passwords in plain email. Use the clinic’s password manager or its IT person to hand over accounts. Then you lose your own access.' },
+      { say: 'Never send passwords in plain email. Use the clinic’s password manager or its IT person to hand over accounts. Then have your own access removed.' },
       {
         check: {
           ask: 'After go-live, a few small defects remain open. What is the best way to close the project?',
@@ -2217,7 +2217,7 @@ export const LESSONS = [
             'Someday write a novel',
           ],
           right: 1,
-          why: 'It is safe, fits the time, has a stakeholder and a measurable goal. Wiring needs a licensed electrician in most places, and “someday” has no end date.',
+          why: 'It is safe, fits the time, has a stakeholder and a measurable goal. Electrical work is dangerous and often needs a permit or a licensed electrician, and “someday” has no end date.',
         },
       },
       {
@@ -2292,7 +2292,7 @@ export const LESSONS = [
         lab: {
           title: 'Checking a plan at the wall',
           at: 2,
-          intro: 'Come to the project wall. Delphine pins up a student’s four-page plan for a portfolio website. Let’s check it before he starts.',
+          intro: 'Come to the project wall. Delphine pins up a student’s four-page plan for a portfolio website. Let’s check it before she starts.',
           steps: [
             {
               do: 'Read the charter',
@@ -2307,10 +2307,10 @@ export const LESSONS = [
             },
             {
               do: 'Read the risk register',
-              ask: 'His top risk is “I might get busy.” How should he improve it?',
+              ask: 'Her top risk is “I might get busy.” How should she improve it?',
               replies: ['Delete it; everyone gets busy', 'Make it specific, with a cause, a trigger and a response', 'Rate it 5 out of 5'],
               right: 1,
-              why: '“Finals week, May 1 to 5, may take my weekend hours; response: finish the photos by April 27” is a risk he can actually manage.',
+              why: '“Finals week, May 1 to 5, may take my weekend hours; response: finish the photos by April 27” is a risk she can actually manage.',
             },
             {
               do: 'Set the baseline',
@@ -2856,7 +2856,7 @@ export const LESSONS = [
             'Bullet first: “Planned and ran a used-book sale for my hiking club over 3 weeks, raising $260 on a $40 budget.”',
             'Then STAR: the situation, your goal, the problem and what you did about it, the result with a number, and what you learned.',
           ],
-          solution: 'Planned and ran a used-book sale for a 40-member hiking club over 3 weeks, coordinating 6 volunteers and raising $260 on a $40 budget.\n\nOur club needed money for trail tools, and I offered to run a book sale with a $300 goal. I wrote a charter, a schedule and a risk register, and tracked the work on a board. Ten days before the sale, the community center turned out to be booked. I moved the sale to the library, got the treasurer’s approval, and changed the signs within two days. We raised $260 in one day. I learned to confirm the venue in week one, and next time I would add an online preorder.',
+          solution: 'Planned and ran a used-book sale for a 40-member hiking club over 3 weeks, coordinating 6 volunteers and raising $260 on a $40 budget.\n\nOur club needed money for trail tools, and I offered to run a book sale with a $300 goal. I wrote a charter, a schedule and a risk register, and tracked the work on a board. Two weeks before the sale, the community center turned out to be booked. I moved the sale to the library, got the treasurer’s approval, and changed the signs within two days. We raised $260 in one day. I learned to confirm the venue in week one, and next time I would add an online preorder.',
           review: 'The professor looks for an action verb and numbers in the bullet, and a STAR story with a real problem, the student’s own actions, a measured result and a lesson.',
           after: 'Read it aloud twice. That is the story you will tell at your next interview, and it is true.',
         },

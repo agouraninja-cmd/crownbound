@@ -7,7 +7,7 @@
 // items, a method for reading a question, an IV-rate calculation); and a study
 // plan and test day — as the U.S. exam and practice stand today. Its stations: 0
 // the demonstration table (the assignment board, the practice cards), 1 the patient
-// bed (not used here), 2 the medication cart (Caleb’s near miss). NURS 301 taught
+// bed (the mannequin cases of lessons 8 and 10), 2 the medication cart (Caleb’s near miss). NURS 301 taught
 // the ABCs, the six steps of clinical judgment and the five rights of delegation
 // once, briefly; this class applies them to a whole shift and to exam questions,
 // and does not reteach them. NURS 313 covers leadership styles, TeamSTEPPS and
@@ -2032,7 +2032,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Count the breathing, trust the worry, call early, and close every loop. Nobody was ever faulted for calling a team that was not needed.' },
+      { say: 'Count the breathing, trust the worry, call early, and close every loop. A call that turns out not to be needed is never a mistake.' },
     ],
     recap: [
       'Warning signs come hours before most ward arrests. A rising breathing rate is often the first.',
@@ -2277,7 +2277,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Controlled substances, such as opioids, are tracked dose by dose. Many units use a locked cabinet, but the rules are the same everywhere.',
+        say: 'Opioids and other controlled drugs are tracked dose by dose, most often in an automated cabinet such as Pyxis or Omnicell, or a locked drawer.',
         board: {
           title: 'Controlled substances',
           lines: [
@@ -2397,6 +2397,28 @@ export const LESSONS = [
           ],
           right: 2,
           why: 'A room number with a date and a picture can be enough to identify someone. Privacy rules count any detail that points to a patient, not just names and faces.',
+        },
+      },
+      {
+        code: {
+          title: 'Write the event report',
+          kind: 'write',
+          prompt: 'Write the description for the event report about the 7 p.m. count: what was found, when, who was told, and how it was resolved. Facts only.',
+          starter: 'Jo was careless again and lost an oxycodone. I think something is going on with her.',
+          tests: [
+            { name: 'Between 40 and 110 words', words: [40, 110] },
+            { name: 'Gives times', count: '\\b\\d{1,2}(:\\d\\d)?\\s*(a\\.?m\\.?|p\\.?m\\.?)|\\b\\d{4}\\b', min: 2, flags: 'i' },
+            { name: 'Names the drug and the counts', uses: 'oxycodone[\\s\\S]*\\b1[34]\\b|\\b1[34]\\b[\\s\\S]*oxycodone', flags: 'i' },
+            { name: 'Says who was told (charge nurse, pharmacy)', uses: '\\b(charge nurse|pharmacy|pharmacist|supervisor)\\b', flags: 'i' },
+            { name: 'No guesses or blame', lacks: '\\b(careless|I think|probably|something is going on|stealing|lazy)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with the time and the finding: “At 7 p.m. shift count, oxycodone 5 mg tablets counted 13; the sheet said 14.”',
+            'Then who was told and when, and how it was resolved, in plain facts with times.',
+          ],
+          solution: 'At the 7 p.m. shift count, oxycodone 5 mg tablets counted 13; the count sheet said 14. Both nurses recounted and got 13. The charge nurse was told at 7:10 p.m. and pharmacy at 7:20 p.m. On review, one tablet was given at 4 p.m. and charted in the record but not signed out on the count sheet. Pharmacy and the charge nurse reconciled the count at 7:45 p.m. No patient harm.',
+          review: 'The professor looks for objective facts with times, the drug and the numbers, who was told, how it was resolved, and no guesses about anyone.',
+          after: 'Facts, times and names of who was told. That report helps the system and treats Jo fairly.',
         },
       },
       {
@@ -2538,7 +2560,7 @@ export const LESSONS = [
             },
             {
               do: 'Read her new plan',
-              see: 'Pia rewrites it: 40 a day on her four days off, an error log, one day of rest, and “70% on a mixed set by January 10.” It fits her shifts.',
+              see: 'Pia rewrites it: 40 a day on three of her four days off, the fourth for rest, an error log, and “70% on a mixed set by January 10.”',
             },
           ],
           record: 'Write which of Pia’s mistakes you are most likely to make, and how you will avoid it.',
@@ -3183,8 +3205,8 @@ export const LESSONS = [
         },
       },
       { say: 'Practice your story aloud three times, then once for a friend. Stop at about two minutes, and end on what you learned.' },
-      { say: 'What next? Schedule the exam when your board allows. Look for a new-graduate residency; many hospitals run one through the first year.' },
-      { say: 'Keep learning: ACLS when your unit needs it, a specialty certification after a few years, and a leadership course when you start to lead.' },
+      { say: 'What next? Apply to your state board, register with Pearson VUE, and book the exam once you get your Authorization to Test.' },
+      { say: 'Then look for a new-graduate residency for your first year. Later: ACLS when your unit needs it, and a specialty certification after a few years.' },
       {
         note: {
           prompt: 'Write the one sentence you will say when an interviewer asks, “Tell me about a project you are proud of.”',

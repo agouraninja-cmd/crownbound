@@ -1038,7 +1038,7 @@ export const LESSONS = [
         board: {
           title: 'A recruiting message',
           lines: [
-            'Hi Dana, I’m a student studying how runners train',
+            'Hi Jordan, I’m a student studying how runners train',
             'for a first race. I saw your post in the club chat.',
             'Could I ask you about it for 15 minutes this week?',
             'I’m not selling anything, just trying to learn.',
@@ -1261,7 +1261,7 @@ export const LESSONS = [
       },
       { say: 'The surprise pile is often the most valuable. A problem nobody mentioned, or a workaround you never imagined, can be a better business.' },
       { say: 'Watch too for differences between groups. If daily riders and weekend riders say opposite things, you may have two segments, not one.' },
-      { say: 'Stop interviewing a question once new talks stop surprising you. Founders call it saturation. Often it comes after eight to fifteen talks.' },
+      { say: 'Stop interviewing a question once new talks stop surprising you. Researchers call it saturation. Often it comes after eight to fifteen talks.' },
       {
         solve: {
           title: 'Reading the tally',
@@ -1493,14 +1493,14 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Your page has 2,000 views, 300 likes and 4 pre-orders from 400 visitors who reached the order step. Which number shows demand?',
+          ask: 'Your page got 2,000 views from 400 visitors, plus 300 likes and 4 pre-orders. Which number shows demand?',
           replies: [
-            'The 4 pre-orders from 400 visitors',
+            'The 4 pre-orders, out of 400 visitors',
             'The 2,000 views',
             'The 300 likes',
           ],
           right: 0,
-          why: 'Views and likes are vanity metrics: they cost nothing. The pre-orders are the costly step, and 4 of 400 is 1%.',
+          why: 'Views and likes are vanity metrics: they cost nothing. The pre-orders are the costly step. Divide by visitors, not views: 4 of 400 is 1%.',
         },
       },
       { say: 'Last, check your own work. Recount the raw numbers from the source, redo each division, and ask a friend to check the base you divided by.' },
@@ -1743,8 +1743,8 @@ export const LESSONS = [
         board: {
           title: 'Counting businesses (U.S.)',
           lines: [
-            'County Business Patterns: firms with employees',
-            'Nonemployer Statistics: one-person businesses',
+            'County Business Patterns: establishments with staff',
+            'Nonemployer Statistics: firms with no paid staff',
             'Industries are coded by NAICS number',
             'Trade associations publish industry surveys too',
           ],
@@ -2068,7 +2068,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '“Go” means build it. “Change” means the problem is real but the offer needs work. “Stop” means the evidence isn’t there. All three are useful.' },
+      { say: '“Go” means build it. “Change”: the problem is real, but the offer or plan needs work or more proof. “Stop”: the evidence isn’t there. All three help.' },
       { say: 'A stop is not a failure. It saves the company the cost of building the wrong thing, and it saves you from defending it for a year.' },
       {
         say: 'Here is the evidence for Dana. Read it as a manager would: what is strong, and what is still a guess?',
@@ -2392,7 +2392,7 @@ export const LESSONS = [
     title: 'Your project: run the interviews',
     minutes: 13,
     goals: [
-      'Recruit and hold at least five honest interviews',
+      'Recruit strangers and hold your first honest interviews',
       'Log every interview the same way, the same day',
       'Launch your demand test once the interviews point the way',
     ],
@@ -2577,8 +2577,8 @@ export const LESSONS = [
       { term: 'pattern', means: 'Something several people said or did independently, as against one person’s view.' },
     ],
     homework: {
-      deed: 'Hold at least five interviews and log each one the same day',
-      how: 'Send your recruiting message to everyone on your contact list. Hold at least five interviews, ideally ten, from your guide, asking consent first. Log each in a spreadsheet the same day: code, date, friend or stranger, last time in their words, workaround, cost, commitment asked and given, referral. If the problem looks real, launch your demand test honestly.',
+      deed: 'Hold your first three interviews and log each one the same day',
+      how: 'Send your recruiting message to everyone on your contact list. This week hold at least three 15-minute interviews from your guide, asking consent first; keep going toward five to ten over the sprint. Log each in a spreadsheet the same day: code, date, friend or stranger, last time in their words, workaround, cost, commitment asked and given, referral. If the problem looks real, launch your demand test honestly.',
     },
   },
 
@@ -2666,7 +2666,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'A market from your own numbers',
-          prompt: 'In the example 300 students take Chem 101 each term. Suppose 30% of those would really buy, each buying 4 chapters at $8. What is one term’s market, in dollars?',
+          prompt: 'In the example 300 students take Chem 101 each term. The tally found 3 of 10 had paid for study help, so use 30% as buyers, each buying 4 chapters at $8. What is one term’s market, in dollars?',
           answer: 2880,
           tolerance: 0,
           unit: 'dollars',
