@@ -883,7 +883,7 @@ export const LESSONS = [
             'Written as dwelling units per acre (du/ac)',
             '1 acre = 43,560 square feet',
             'Homes allowed = lot acres × du/ac',
-            'Round DOWN: you cannot build part of a home',
+            'Round DOWN unless your code says otherwise',
           ],
         },
       },
@@ -1256,7 +1256,7 @@ export const LESSONS = [
       {
         say: 'Researchers who study displacement watch a handful of signals together. No single one is enough on its own.',
         board: {
-          title: 'Signs of displacement risk',
+          title: 'Displacement signals to watch',
           lines: [
             'Many renters, few owners',
             'Rents rising faster than incomes',
@@ -1525,7 +1525,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Adjusted income is gross income minus set deductions, such as a set amount for each child and some child care and medical costs.' },
+      { say: 'Adjusted income is gross income minus set deductions: a set amount for each child, child care, and medical costs for elderly or disabled families.' },
       { say: 'Here is her file. Adjusted income is $30,000 a year. The payment standard for a two-bedroom is $1,400. The rent is $1,500.' },
       {
         solve: {
@@ -1698,7 +1698,7 @@ export const LESSONS = [
           solution: '40 × 1,100 × 12 = $528,000. × 0.95 = $501,600. Expenses 40 × 8,000 = $320,000. NOI = 501,600 − 320,000 = $181,600.',
         },
       },
-      { say: 'Notice how thin that is: $181,600 a year on a $13 million building. Affordable deals run close, so small mistakes matter.' },
+      { say: 'Notice how thin that is: $181,600 a year on a $13.5 million building. Affordable deals run close, so small mistakes matter.' },
       {
         say: 'A lender will not let every dollar of NOI go to loan payments. It wants a cushion, the debt coverage ratio, often 1.15 to 1.25 on these deals.',
         board: {
@@ -2357,14 +2357,14 @@ export const LESSONS = [
             'Say what rose, from what to what, and in which ACS periods.',
             'Add the margin of error, and say whether the change is larger than it. Leave out "destroyed" and "doubled": a rise from $900 to $1,180 is about 31 percent.',
           ],
-          solution: 'Median gross rent in the tract rose from about $900 in the 2014–2018 ACS to $1,180 (± $95) in the 2019–2023 ACS, about 31 percent before inflation. The change is much larger than the margin of error, so the rise is real.',
+          solution: 'Median gross rent in the tract rose from about $900 in the 2014–2018 ACS to $1,180 (± $95) in the 2019–2023 ACS, about 31 percent before inflation. The change is far larger than the margin of error, so it is very likely a real rise.',
           review: 'The professor looks for both numbers, both periods, the margin of error, an honest size of change, and no loaded words.',
           after: 'Notice that the honest sentence is still strong. Accuracy does not weaken a finding. It makes people believe it.',
         },
       },
       {
         check: {
-          ask: 'Your bar chart of rents starts its axis at $1,000, so a $1,180 bar looks almost three times a $1,060 bar. What do you fix?',
+          ask: 'Your bar chart of rents starts its axis at $1,000, so a $1,180 bar looks three times as long as a $1,060 bar. What do you fix?',
           replies: ['Start the bars at zero', 'Use brighter colors', 'Remove the axis labels'],
           right: 0,
           why: 'Bar length should match value. Cutting the axis makes small differences look huge. Start at zero, label the axis and units, and put the source under the chart.',
@@ -2478,7 +2478,7 @@ export const LESSONS = [
             'Open with your name and that this is a class project on housing in their area.',
             'Give your one strongest finding with its number, say the profile is attached, and end with one ask and a thank-you.',
           ],
-          solution: 'Dear Ms. Alvarez,\n\nI am a student in a housing and community development course, and I wrote a two-page housing profile of the Eastside for a class project. It is attached. The key finding: 50.4 percent of renter households in tract 2104 spend more than 30 percent of their income on rent, above the county’s 46 percent, and no subsidized buildings are within a mile. Would you be willing to meet for twenty minutes, or reply with what I may have missed? Thank you for your time and your work for the neighborhood.\n\nBest regards,\nJordan Lee',
+          solution: 'Dear Ms. Alvarez,\n\nI am a student in a housing and community development course, and I wrote a two-page housing profile of the Eastside for a class project. It is attached. The key finding: 50.4 percent of renter households in tract 2104 spend 30 percent or more of their income on rent, above the county’s 46 percent, and no subsidized buildings are within a mile. Would you be willing to meet for twenty minutes, or reply with what I may have missed? Thank you for your time and your work for the neighborhood.\n\nBest regards,\nJordan Lee',
           review: 'The professor looks for honesty about who is writing, one strong finding with its number, the attachment named, a single clear ask and courtesy.',
           after: 'Short, honest and specific. That is an email people answer.',
         },
@@ -2509,8 +2509,8 @@ export const LESSONS = [
       {
         lab: {
           title: 'A two-minute interview story',
-          at: 0,
-          intro: 'Come to the demonstration table. Delphine will play a hiring manager at a housing nonprofit. Tell her about your project.',
+          at: 1,
+          intro: 'Come to the model city. Delphine, our neighborhood advocate, has hired staff for her group. She plays the hiring manager. Tell her about your project.',
           steps: [
             {
               do: 'Open with the question',

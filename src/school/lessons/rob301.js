@@ -1597,7 +1597,7 @@ export const LESSONS = [
           title: 'Safety distance (ISO 13855)',
           lines: [
             'S = K × T + C',
-            'K = 1,600 mm/s for a walking approach',
+            'K = 2,000 mm/s; 1,600 if that gives S over 500 mm',
             'T = curtain response + robot stopping time',
             'C = 8 × (d − 14) mm for a curtain that detects d',
           ],
@@ -1606,7 +1606,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How far back does the light curtain go?',
-          prompt: 'A light curtain responds in 0.03 s and the robot stops in 0.25 s. The curtain detects anything 30 mm wide (d = 30 mm). With S = K × T + C, K = 1,600 mm/s and C = 8 × (d − 14), what is S in mm?',
+          prompt: 'A light curtain responds in 0.03 s and the robot stops in 0.25 s. The curtain detects anything 30 mm wide (d = 30 mm). With K = 2,000 mm/s, S comes out over 500 mm, so ISO 13855 lets you use K = 1,600 mm/s. With S = K × T + C and C = 8 × (d − 14), what is S in mm?',
           answer: 576,
           unit: 'mm',
           hints: [
@@ -1648,7 +1648,8 @@ export const LESSONS = [
         },
       },
       { say: 'Collaborative robots, or cobots, may work near people without a fence. But that is a property of the whole application, not of the arm alone.' },
-      { say: 'A cobot holding a knife or a hot part is not safe near people. Its force and speed limits, set from ISO/TS 15066 data, must fit the actual task.' },
+      { say: 'A cobot holding a knife or a hot part is not safe near people. Its force and speed limits must fit the actual task.' },
+      { say: 'Those limits come from body-region data first published as ISO/TS 15066, now part of ISO 10218-2.' },
       { say: 'And the ethics are plain. Never bypass an interlock to save time. If a cell is not safe, you stop it and say so. Your name is on that safety log.' },
       { pause: 'Questions? Safety is the one part of this job where “I think it is fine” is never good enough. Ask anything.' },
       {
@@ -1782,7 +1783,7 @@ export const LESSONS = [
             {
               do: 'Choose a fix',
               ask: 'What is the best first fix for a narrow peak at one frequency?',
-              replies: ['A notch filter at 120 Hz in the velocity loop', 'Double every gain', 'Remove the encoder'],
+              replies: ['A notch filter at 120 Hz on the torque command', 'Double every gain', 'Remove the encoder'],
               right: 0,
               why: 'A notch filter cuts the loop’s response in a narrow band around 120 Hz, so the controller stops exciting the bracket, without slowing everything else. Higher gains would feed the ring.',
             },
@@ -1832,7 +1833,7 @@ export const LESSONS = [
             'Start with the problem in one sentence, then what the log and the frequency test showed, with the number in Hz.',
             'Then the change, the settling time before and after (in ms or s), and a recommendation such as a stiffer camera mount.',
           ],
-          solution: 'Hi Sam, here is what we found on the pan axis. After each pan the camera rang for about 0.5 s. Our logs and a frequency test showed a sharp resonance at 120 Hz, from the camera mount flexing. We added a notch filter at 120 Hz in the velocity loop and left the other gains as they were. The axis now settles in 40 ms, with no visible shake. We saved the old and new drive settings, so either can be restored. We recommend a stiffer mount in the next revision, which would remove the cause rather than filter it.',
+          solution: 'Hi Sam, here is what we found on the pan axis. After each pan the camera rang for about 0.5 s. Our logs and a frequency test showed a sharp resonance at 120 Hz, from the camera mount flexing. We added a notch filter at 120 Hz on the torque command and left the other gains as they were. The axis now settles in 40 ms, with no visible shake. We saved the old and new drive settings, so either can be restored. We recommend a stiffer mount in the next revision, which would remove the cause rather than filter it.',
           review: 'The problem, the evidence with a number, the change, the result before and after, and an honest recommendation.',
         },
       },
@@ -2250,10 +2251,10 @@ export const LESSONS = [
       { say: 'That is why the FK check block is there. Feed your answers back in. If you do not get your target back, the sheet tells you before the arm does.' },
       {
         check: {
-          ask: 'Your sheet shows θ2 = 4,604 for an elbow angle. What is the most likely mistake?',
-          replies: ['The target is out of reach', 'The angle is in radians and was multiplied by 180 twice, or DEGREES was used twice', 'The links are too long', 'Nothing; angles can be that large'],
+          ask: 'Your sheet shows θ2 = 4,607 for an elbow angle. What is the most likely mistake?',
+          replies: ['The target is out of reach', 'The angle was converted to degrees twice, for example DEGREES() used twice', 'The links are too long', 'Nothing; angles can be that large'],
           right: 1,
-          why: 'An elbow angle must be under 180°. A number like 4,604 means a unit conversion was applied twice. Convert only once: compute in radians, show with DEGREES().',
+          why: 'An elbow angle must be under 180°. A number like 4,607 (80.4 × 57.3) means a unit conversion was applied twice. Convert only once: compute in radians, show with DEGREES().',
         },
       },
       {
@@ -2587,7 +2588,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run test point (25, 10) on both',
-              see: 'Your cardboard tip lands 0.6 cm off. The robot, sent to (0.25, 0.10) m in its own frame, lands within 0.05 mm. Same math, different hardware.',
+              see: 'Your cardboard tip lands 0.6 cm off. The robot, sent to (0.25, 0.10) m in its own frame, lands within about half a millimeter. Same math, different hardware.',
             },
             {
               do: 'Compare the two',
@@ -2612,8 +2613,8 @@ export const LESSONS = [
           lines: [
             'Built a two-link robot arm model and a',
             'spreadsheet for forward and inverse kinematics;',
-            'calibrated link lengths to cut the worst miss',
-            'from 1.4 cm to 0.6 cm over 5 test points',
+            'calibrated link lengths to bring the mean miss',
+            'down to 0.8 cm over 5 test points',
           ],
         },
       },
@@ -2668,7 +2669,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your résumé line for this project, with your own numbers, and the one thing you will learn next.',
-          example: 'Built and calibrated a two-link arm model with an FK/IK spreadsheet; worst miss cut from 1.4 to 0.6 cm. Next: the Modern Robotics book, chapter 4.',
+          example: 'Built and calibrated a two-link arm model with an FK/IK spreadsheet; mean miss 0.8 cm over 5 points. Next: the Modern Robotics book, chapter 4.',
         },
       },
     ],

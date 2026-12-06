@@ -1012,7 +1012,7 @@ export const LESSONS = [
             'n = 2.0 ÷ 0.96 rev/s. Multiply by 60 for rpm.',
           ],
           solution: 'n = 2.0 ÷ (0.4 × 2.4) = 2.083 rev/s. × 60 = 125 rpm. Check: shaft power PD = T × Va ÷ η0 = 41,330 × 2.0 ÷ 0.495 = 167 kW.',
-          after: '125 rpm and about 167 kW at the shaft. A believable harbor tug in towing mode.',
+          after: '125 rpm and about 167 kW at the shaft: a harbor tug easing a barge along, far below its full power.',
         },
       },
       {
@@ -1024,7 +1024,7 @@ export const LESSONS = [
             'D⁴ for thrust, D⁵ for torque: easy to swap',
             'Ship speed Vs instead of Va = Vs (1 - w)',
             'Fresh-water ρ for a ship at sea',
-            'An η0 over 0.8 for a ship: look again',
+            'An η0 over 0.75 for a ship: look again',
           ],
         },
       },
@@ -1360,7 +1360,7 @@ export const LESSONS = [
     words: [
       { term: 'brake power', means: 'PB: the power the engine delivers at its output shaft' },
       { term: 'sea margin', means: 'extra power allowed for wind, waves and fouling in service, often 15%' },
-      { term: 'MCR', means: 'maximum continuous rating: the most power an engine is rated to give without stopping' },
+      { term: 'MCR', means: 'maximum continuous rating: the most power an engine is rated to give continuously, with no time limit' },
       { term: 'SFOC', means: 'specific fuel oil consumption: grams of fuel burned per kilowatt-hour' },
       { term: 'slow steaming', means: 'running a ship below its design speed to save fuel' },
       { term: 'CII', means: 'Carbon Intensity Indicator: IMO\'s yearly A-to-E carbon rating for larger ships, in force since 2023' },
@@ -1631,7 +1631,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The tip-vortex threads appeared first, before the blade backs foamed. Where on a blade is the pressure lowest?',
+          ask: 'The tip-vortex threads appeared first, before the blade backs foamed. Where near a blade is the pressure lowest?',
           replies: ['At the hub', 'In the core of the tip vortex', 'On the face, the side toward the stern', 'Evenly everywhere'],
           right: 1,
           why: 'The swirling tip vortex has very low pressure in its core, so vapor forms there first. Designers unload the tips a little to delay it, trading a touch of efficiency for quiet.',
@@ -1821,7 +1821,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Work out a crew boat\'s operability from real buoy data',
-      how: 'On the NOAA National Data Buoy Center site, pick a buoy off the U.S. East Coast near an offshore wind area. Download one month of its historical wave data (WVHT column is Hs). In a spreadsheet, count the share of hourly readings below 1.0 m and below 1.5 m. Write a two-line result: working days for Boat A and Boat B that month.',
+      how: 'On the NOAA National Data Buoy Center site, pick a buoy off the U.S. East Coast near an offshore wind area. Download one month of its historical wave data (WVHT column is Hs). In a spreadsheet, count the share of readings below 1.0 m and below 1.5 m. Write a two-line result: working days for Boat A and Boat B that month.',
       link: 'https://www.ndbc.noaa.gov',
     },
   },
@@ -1877,7 +1877,7 @@ export const LESSONS = [
             '40,950 ÷ 1.5 = 27,300 s. Divide by 3600.',
           ],
           solution: 't = 40,950 ÷ 1.5 = 27,300 s = 27,300 ÷ 3600 = 7.58 hours.',
-          after: 'About seven and a half hours. Now, will the battery last?',
+          after: 'About seven and a half hours. A real plan adds one edge line so the outer strips are seen twice too. Now, the battery.',
         },
       },
       {
@@ -2021,7 +2021,7 @@ export const LESSONS = [
         },
       },
       { say: "Why does it work? Once the hull stops speeding up, the forces balance. The string pull equals the water's resistance. That is lesson one's tow rope." },
-      { say: "A U.S. penny made since 1982 weighs 2.5 grams, so pennies make neat weights. Weigh the cup on a kitchen scale if you have one." },
+      { say: "A U.S. penny made since 1983 weighs 2.5 grams, so pennies make neat weights. Weigh the cup on a kitchen scale if you have one." },
       {
         say: "Now goals you can measure. Write them before you cut anything.",
         board: {
@@ -2069,7 +2069,7 @@ export const LESSONS = [
             'sqrt(2.943) = 1.716. Divide 0.5 by it.',
           ],
           solution: 'sqrt(9.81 × 0.30) = 1.716 m/s. Fn = 0.5 ÷ 1.716 = 0.29. Below the hump at 0.4, so waves will grow with speed but not explode.',
-          after: 'Fn 0.29: the same regime as a slow cargo ship. Good. Your results will mean something.',
+          after: 'Fn 0.29: the same regime as a ferry or a fast cargo ship. Good. Your results will mean something.',
         },
       },
       {
@@ -2153,9 +2153,10 @@ export const LESSONS = [
         board: {
           title: 'The zero run',
           lines: [
-            'Hull held just clear of the water, string slack',
-            'Add pennies to the cup until the string just creeps',
-            'That mass is the rig friction',
+            'Hull floating at the start mark, cup empty',
+            'Add pennies one at a time until the hull just creeps',
+            'Still water has no grip at zero speed, so',
+            'that mass is the rig friction',
             'Subtract it from every run\'s mass',
           ],
         },
@@ -2221,7 +2222,7 @@ export const LESSONS = [
             '20 g = 0.020 kg. Multiply by 9.81.',
           ],
           solution: 'Cup + pennies = 2.5 + 20 = 22.5 g. Minus the zero run 2.5 g = 20 g = 0.020 kg. R = 0.020 × 9.81 = 0.196 N.',
-          after: 'A fifth of a newton: about the weight of a small chocolate bar. Small, but you measured it.',
+          after: 'A fifth of a newton: about the weight of four nickels. Small, but you measured it.',
         },
       },
       {

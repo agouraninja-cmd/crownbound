@@ -1896,7 +1896,7 @@ test('a decimal throws', () => {
     ],
     homework: {
       deed: 'Try to break one real form, and write negative tests for one of my functions',
-      how: '1. Pick a web form you use (a sign-up page, a store’s checkout before paying, a search box). Without submitting anything real, type junk: blanks, letters in number boxes, 0, -1, very long text, emoji.\n2. Write down what each did: a clear message, a silent fix, or nothing at all.\n3. In VS Code, take one function of yours that reads input (or today’s parseQuantity) and write three negative tests with toThrow and a message.\n4. Run them with node and keep the file.',
+      how: '1. Pick a web form you use (a sign-up page, a store’s checkout before paying, a search box). Without submitting anything real, type junk: blanks, letters in number boxes, 0, -1, very long text, emoji. This is about how the form answers a person, not about getting past its security — leave that alone.\n2. Write down what each did: a clear message, a silent fix, or nothing at all.\n3. In VS Code, take one function of yours that reads input (or today’s parseQuantity) and write three negative tests with toThrow and a message.\n4. Run them with node and keep the file.',
       link: 'https://jestjs.io/docs/expect#tothrowerror',
     },
   },
@@ -1985,7 +1985,7 @@ daysOverdue(due, now); // 10, forever`,
           ],
         },
       },
-      { say: 'Why the Z? Without a time zone, a date can mean midnight in New York or midnight in London. Your laptop and the CI server may disagree.' },
+      { say: 'Why the Z? A date and time with no zone, like 2026-03-01T00:00, is read in local time. Your laptop and the CI server may disagree.' },
       { say: 'A day is 86,400,000 milliseconds: 24 × 60 × 60 × 1000. Subtracting two dates gives milliseconds; divide to get days.' },
       {
         solve: {
@@ -2002,7 +2002,7 @@ daysOverdue(due, now); // 10, forever`,
         },
       },
       { pause: PAUSE },
-      { say: 'Your turn. Make daysOverdue testable, fix the early-return bug the tests will find, and pin it down with three tests.' },
+      { say: 'Your turn. Make daysOverdue testable, fix the negative-days bug the tests will find, and pin it down with three tests.' },
       {
         code: {
           title: 'Stop Reading the Clock',
@@ -2054,7 +2054,7 @@ test('early is 0, not negative', () => {
   expect(daysOverdue(due, new Date('2026-02-25T00:00:00Z'))).toBe(0);
 });
 `,
-          after: 'Those tests will say the same thing next year. And the early-return bug never reaches a member’s account.',
+          after: 'Those tests will say the same thing next year. And a book returned early never shows up as minus days on a member’s account.',
         },
       },
       { say: 'Mistakes to watch for: new Date() hidden deep inside a helper, dates with no time zone, and tests that call a real server.' },
@@ -2721,7 +2721,7 @@ console.log('exit code ' + result.exitCode);
     ],
     homework: {
       deed: 'Add a GitHub Actions workflow that runs my tests on every push',
-      how: '1. Pick a project of yours with a package.json and a test script (npm init -y and a "test": "node split.test.js" script is enough). Put it in a GitHub repository.\n2. Add the file .github/workflows/test.yml from today’s board. Check GitHub’s Node.js guide for the newest action versions.\n3. Commit and push. Open the repo’s Actions tab and watch it run.\n4. Break a test on purpose, push, and see it go red. Fix it and see green.\n5. Screenshot the red run and the green run.',
+      how: '1. Pick a project of yours with a package.json and a test script (npm init -y and a "test": "node split.test.js" script is enough). If you use the tiny test kit, add process.exitCode = 1; inside its catch, as in today’s exercise — or CI will stay green when a test fails. Put it in a GitHub repository.\n2. Add the file .github/workflows/test.yml from today’s board. Check GitHub’s Node.js guide for the newest action versions.\n3. Commit and push. Open the repo’s Actions tab and watch it run.\n4. Break a test on purpose, push, and see it go red. Fix it and see green.\n5. Screenshot the red run and the green run.',
       link: 'https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs',
     },
   },
@@ -2879,7 +2879,7 @@ console.log('exit code ' + result.exitCode);
     ],
     homework: {
       deed: 'Explore one app for 20 minutes and write a go / no-go note on it',
-      how: '1. Pick an app or site you use (or one of your own projects). Choose one feature: search, sign-up, a cart before paying.\n2. Spend 20 minutes trying to break it: odd input, the back button, a small phone screen, a second browser. Don’t buy or submit anything real.\n3. Write down what you tried and what you found, with steps.\n4. Write a five-sentence go / no-go note as if you were releasing it tomorrow: answer, facts, risk, recommendation, next step.\n5. Keep the note and your list.',
+      how: '1. Pick an app or site you use (or one of your own projects). Choose one feature: search, sign-up, a cart before paying.\n2. Spend 20 minutes trying to break it: odd input, the back button, a small phone screen, a second browser. Don’t buy or submit anything real, and don’t try to get past logins or security — use it as a customer would.\n3. Write down what you tried and what you found, with steps.\n4. Write a five-sentence go / no-go note as if you were releasing it tomorrow: answer, facts, risk, recommendation, next step.\n5. Keep the note and your list.',
       link: 'https://martinfowler.com/articles/practical-test-pyramid.html',
     },
   },
@@ -3234,7 +3234,7 @@ Riskiest first: the boundaries`,
       },
       { say: 'Why Vitest? It’s fast, free, works with modern JavaScript out of the box, and its tests look just like Jest’s. Learn one and you know both.' },
       {
-        say: 'Setting up takes four commands and one edit. Do it in your project folder.',
+        say: 'Setting up takes three commands and one edit. Do it in your project folder.',
         board: {
           title: 'Setup',
           code: `npm init -y
@@ -3445,7 +3445,7 @@ File     | % Stmts | % Branch | Uncovered
 grade.js |   100   |   87.5   | 4`,
         },
       },
-      { say: 'Read the last column first. It lists lines a test never reached. Open each one and ask: is this important? If so, it needs a case in the plan.' },
+      { say: 'Read the last column first: lines no test reached, or where a branch was missed. Is each one important? Then it needs a case in the plan.' },
       {
         solve: {
           title: 'Branch coverage',
@@ -3456,7 +3456,7 @@ grade.js |   100   |   87.5   | 4`,
             'Branches taken ÷ all branches, times 100.',
             '14 ÷ 16 = 0.875.',
           ],
-          solution: '14 ÷ 16 = 0.875, and 0.875 × 100 = 87.5%. Two branches — one if’s yes or no side, twice — were never taken by any test.',
+          solution: '14 ÷ 16 = 0.875, and 0.875 × 100 = 87.5%. Two branches were never taken by any test.',
           after: 'Find those two branches. Often it’s an error path nobody tried on purpose.',
         },
       },
@@ -3590,7 +3590,7 @@ test('101 throws', () => {
   expect(() => gradeFor(101)).toThrow('0 to 100');
 });
 `,
-          after: 'Twenty-five lines became eight, and the tests never went red. That’s what tests are for: change without fear.',
+          after: 'A twenty-five-line function became a small table and three lines, and the tests never went red. That’s what tests are for: change without fear.',
         },
       },
       { say: 'Last, another pair of eyes. Ask a friend, classmate or coworker to read your tests for ten minutes: “What case did I miss?”' },

@@ -820,7 +820,7 @@ export const LESSONS = [
             },
             {
               do: 'Count the security deposits',
-              see: 'The roll lists $14,400 of deposits. The deposits belong to the tenants and must be handed to the buyer at closing, so they are checked too.',
+              see: 'The roll lists $14,400 of deposits. The deposits belong to the tenants. They pass to the buyer at closing, usually as a credit, so they are checked too.',
             },
             {
               do: 'Decide what to do',
@@ -1100,7 +1100,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A lender’s LTV allows $900,000, its DSCR test allows $820,000 and its debt yield test allows $860,000. How big is the loan?',
-          replies: ['$900,000', '$860,000', '$820,000', 'The average, $860,000'],
+          replies: ['$900,000', '$860,000', '$820,000', '$2,580,000, all three added'],
           right: 2,
           why: 'Each test is a ceiling, and the loan must pass all of them. So the smallest ceiling, $820,000, is the loan.',
         },
@@ -1936,7 +1936,7 @@ export const LESSONS = [
             'Start with the decision and the price. Then the NOI or cap rate, and the DSCR or break-even.',
             'Then name the biggest risk, how you would handle it, and the condition under which you would walk away.',
           ],
-          solution: 'We recommend buying Maple Court at $2,050,000, with the loan sized to our own NOI. On our underwriting the NOI is $127,800, a 6.2% cap rate on the price. With a $1,380,000 loan the DSCR is 1.25, and the building breaks even at about 84% occupancy. Year 1 cash-on-cash is low, about 3.6%, so most of the return depends on raising rents as leases renew. The biggest risk is that rents stay flat while taxes and insurance rise. We handle it by budgeting the new tax bill now, keeping a six-month cash reserve and testing a 7% exit cap. If the seller will not credit us for the old water heaters, we would decline.',
+          solution: 'We recommend buying Maple Court at $2,050,000, with the loan sized to our own NOI. On our underwriting the NOI is $127,800, a 6.2% cap rate on the price. With a $1,380,000 loan the DSCR is 1.25, and the building breaks even at about 84% occupancy. Year 1 cash-on-cash is low, about 3.6%, so most of the return depends on raising rents as leases renew. The biggest risk is that rents stay flat while taxes and insurance rise. We handle it by budgeting the new tax bill now, keeping a six-month cash reserve and testing a 7.25% exit cap. If the seller will not credit us for the old water heaters, we would decline.',
           review: 'A clear decision, the key numbers, an honest risk with a real answer, and the condition for walking away.',
           after: 'That is a recommendation a partner can vote on. It says yes, and it says exactly when it would say no.',
         },
@@ -2245,7 +2245,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not be surprised. At today’s loan rates, many small buildings priced at low cap rates cannot carry a 75% loan. Your model shows it in numbers.' },
-      { say: 'Loans on one to four units usually follow home-mortgage rules, and owner-occupant programs such as FHA have their own. Check a lender’s public rates.' },
+      { say: 'As lesson 7 said, one to four units usually means home-mortgage rules. If you would live in one unit, FHA and similar programs have their own limits.' },
       {
         check: {
           ask: 'The DSCR is 0.89. What does that mean for the owner each year?',

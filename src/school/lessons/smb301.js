@@ -787,7 +787,7 @@ export const LESSONS = [
           after: 'Six hundred thousand dollars a game. Now you see why the network cares about every broadcast.',
         },
       },
-      { say: 'Check your own work every time. Multiply back: does the per-year figure times the years give the total? 600 thousand × 150 is 90 million. Good.' },
+      { say: 'Check your own work every time. Multiply back: the per-game figure times the games must give the yearly fee. $600 thousand × 150 is $90 million. Good.' },
       {
         say: 'Step three: who gets what. A big deal is often split among several buyers, each with its own games, nights and playoff rounds.',
         board: {
@@ -983,7 +983,7 @@ export const LESSONS = [
             'Turn the phone sideways',
           ],
           right: 0,
-          why: 'A camera exposes for the brightest thing in the frame. Put the light in front of your subject and her face will show.',
+          why: 'A bright window behind her makes the camera darken the whole picture. Put the light in front of your subject and her face will show.',
         },
       },
       { say: 'Now edit. Cut every second that does not move the story. If a shot is good but slow, trim its start so the moment lands fast.' },

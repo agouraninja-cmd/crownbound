@@ -1140,7 +1140,7 @@ export const LESSONS = [
             '120 ÷ 400 = 0.30.',
           ],
           solution: '120 ÷ 400 = 0.30, a 30% response rate. Now ask: are the 120 who answered like the 280 who did not? That is nonresponse bias.',
-          after: 'Thirty percent is common for online surveys. Report it, and compare responders with the whole roster where you can.',
+          after: 'Rates like this are common for online surveys, and many are lower. Report it, and compare responders with the whole roster where you can.',
         },
       },
       {
@@ -1431,7 +1431,7 @@ export const LESSONS = [
           after: 'Seven hours. Check: change the 12 to 20 and the median does not move at all.',
         },
       },
-      { say: 'Spread matters as much as the middle. A median of 7 hours with a range of 6 to 8 is a different village from 7 hours with a range of 3 to 12.' },
+      { say: 'Spread matters as much as the middle. A median of 7 hours with a range of 6 to 8 is a different story from 7 hours with a range of 3 to 12.' },
       { say: 'When two measures move together, a correlation, r, runs from −1 to +1. Zero means no straight-line link. And still: linked is not caused.' },
       { say: 'Draw the scatter plot before you trust r. A curve, a cluster or one wild point can make r look strong or weak when the picture says otherwise.' },
       {
@@ -1772,11 +1772,11 @@ export const LESSONS = [
         board: {
           title: 'A data management plan',
           lines: [
-            'What data, in what formats, how much',
-            'Where it is stored, and who may access it',
-            'How identities are protected',
-            'How files are named, versioned and documented',
-            'How long it is kept, then shared or destroyed',
+            'What data, in what formats? Where is it stored?',
+            'Who may access it?',
+            'How are identities protected?',
+            'How are files named, versioned and documented?',
+            'How long is it kept, then shared or destroyed?',
           ],
         },
       },
@@ -2183,7 +2183,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Listen to his first slide',
-              see: 'Nasser: “Tutoring cuts failure in half!” The slide is a bar chart. Its axis starts at 15%, so the tutored bar looks a quarter the height of the other.',
+              see: 'Nasser: “Tutoring cuts failure in half!” The slide is a bar chart. Its axis starts at 15%, so the tutored bar looks a third the height of the other.',
             },
             {
               do: 'Read the real numbers',
@@ -2320,7 +2320,7 @@ export const LESSONS = [
           lines: [
             'Two conditions: A (the habit) and B (your usual)',
             'Flip a coin each morning, or draw the order in advance',
-            'Balance it: equal days of A and B',
+            'Counterbalance: equal days of A and B',
             'Same measure, same time, every day',
             'Write it all down before day 1',
           ],
@@ -2676,7 +2676,7 @@ export const LESSONS = [
         lab: {
           title: 'Checking a result at the demonstration table',
           at: 0,
-          intro: 'Come to the demonstration table. We will test the walking result three ways before we trust it.',
+          intro: 'Come to the demonstration table. We will run three sensitivity checks on the walking result before we trust it.',
           steps: [
             {
               do: 'Drop the oddest day',
@@ -2799,7 +2799,7 @@ export const LESSONS = [
           ask: 'Which sentence belongs in your abstract’s results?',
           replies: [
             'Walking is amazing and everyone should do it.',
-            'Focus averaged 7.0 on walking days and 5.6 on usual days (7 days each; 12 of 14 complete).',
+            'Focus averaged 7.0 on walking days and 5.6 on usual days (7 days each; all 14 rated).',
             'I learned a lot about myself.',
             'This proves exercise improves focus.',
           ],
@@ -2825,7 +2825,7 @@ export const LESSONS = [
             'Give the two means, the difference and how many days were complete.',
             'End with a limit and a cautious line: “Because I was not blind to the condition, the result is suggestive, not certain.”',
           ],
-          solution: 'I asked whether a 20-minute walk after lunch changes my afternoon focus. Over 14 days, I assigned walking or my usual routine to each day at random, seven days each, and rated my focus from 1 to 10 at 4 PM. Twelve of 14 days were complete. Focus averaged 7.0 on walking days and 5.6 on usual days, a difference of 1.4 points, and walking days led in both weeks. I slept more on walking days, and I was not blind to the condition, so part of the gap may have other causes. The result is suggestive for me alone; a longer study would test it.',
+          solution: 'I asked whether a 20-minute walk after lunch changes my afternoon focus. Over 14 days, I assigned walking or my usual routine to each day at random, seven days each, and rated my focus from 1 to 10 at 4 PM. All 14 days were rated on time. Focus averaged 7.0 on walking days and 5.6 on usual days, a difference of 1.4 points, and walking days led in both weeks. I slept more on walking days, and I was not blind to the condition, so part of the gap may have other causes. The result is suggestive for me alone; a longer study would test it.',
           review: 'Does it give the question, design, numbers with sizes, a real limitation and a conclusion no stronger than the evidence? Could a stranger tell what was done in one reading?',
           after: 'That abstract would not embarrass you in front of a committee. Short, plain and true.',
         },
@@ -3066,15 +3066,15 @@ export const EXAM = [
     why: 'It is consistent, so it is reliable, but it does not give the true weight, so it is not valid. A measure can be consistently wrong.',
   },
   {
-    ask: 'Using the rule of thumb n ≈ (100 ÷ margin)², about how many completed responses does a random-sample survey need for a margin of ±5 points?',
+    ask: 'You invite 600 randomly chosen employees to a survey, and 150 complete it. What is the response rate?',
     replies: [
-      '25',
-      '100',
-      '400',
-      '2,500',
+      '15%',
+      '4%',
+      '25%',
+      '40%',
     ],
     right: 2,
-    why: '100 ÷ 5 = 20, and 20 squared is 400. Those are completed responses; you must invite more to allow for people who do not answer.',
+    why: '150 ÷ 600 = 0.25, a 25% response rate. Report it, and compare responders with the full list to check for nonresponse bias.',
   },
   {
     ask: 'Which survey item is double-barreled?',

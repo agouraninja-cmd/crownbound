@@ -1514,7 +1514,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Lambda tuning is popular in process plants because it never overshoots a setpoint change, and you can say plainly how fast the loop will be.' },
+      { say: 'Lambda tuning is popular in plants because it aims for a smooth response with no overshoot, and you can say plainly how fast the loop will be.' },
       { say: 'One trap: units. Many controllers want gain as percent output per percent of the sensor’s span, and some ask for proportional band, 100 ÷ Kc.' },
       {
         check: {
@@ -1776,9 +1776,9 @@ export const LESSONS = [
         board: {
           title: 'Static feedforward',
           lines: [
-            'Disturbance gain Kd: output change per unit of d',
-            'Process gain Kp: output change per unit of u',
-            'Feedforward: Δu = −(Kd ÷ Kp) × Δd',
+            'Disturbance gain Kdist: output change per unit of d',
+            'Process gain Kproc: output change per unit of u',
+            'Feedforward: Δu = −(Kdist ÷ Kproc) × Δd',
             'Add it to the feedback controller’s output',
           ],
         },
@@ -1790,10 +1790,10 @@ export const LESSONS = [
         board: {
           title: 'Worked: feed-rate feedforward',
           lines: [
-            'Feed +1 kg/min → temperature −0.5°C  (Kd = −0.5)',
-            'Steam +1% → temperature +2°C  (Kp = 2)',
-            'Δu = −(−0.5 ÷ 2) Δd = +0.25% per kg/min',
-            'Feed rises 8 kg/min → add 2% steam at once',
+            'Feed +1 kg/min → temperature −0.5°C  (Kdist = −0.5)',
+            'Cooling valve +1% → temperature −2°C  (Kproc = −2)',
+            'Δu = −(−0.5 ÷ −2) Δd = −0.25% per kg/min',
+            'Feed rises 8 kg/min → close the cooling valve 2%',
           ],
         },
       },
@@ -1809,14 +1809,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'A feedforward move',
-          prompt: 'Feed +1 kg/min lowers the temperature 0.5°C. Steam +1% raises it 2°C. Using Δu = −(Kd ÷ Kp) Δd, how many % of steam should feedforward add when the feed rises 8 kg/min?',
+          prompt: 'Feed +1 kg/min lowers the temperature 0.5°C. Opening the cooling valve 1% lowers it 2°C. Using Δu = −(Kdist ÷ Kproc) Δd, by how many % should feedforward close the cooling valve when the feed rises 8 kg/min?',
           answer: 2,
           unit: '%',
           hints: [
-            'Kd = −0.5 °C per kg/min and Kp = 2 °C per %.',
-            '−(−0.5 ÷ 2) = 0.25 % per kg/min. Times 8.',
+            'Kdist = −0.5 °C per kg/min and Kproc = −2 °C per %. Both signs are negative.',
+            '−(−0.5 ÷ −2) = −0.25 % per kg/min. Times 8.',
           ],
-          solution: 'Feedforward gain = −(Kd ÷ Kp) = −(−0.5 ÷ 2) = 0.25 % per kg/min. Δu = 0.25 × 8 = 2%. The 2% of cooling the extra feed brings is met by 2% more steam.',
+          solution: 'Feedforward gain = −(Kdist ÷ Kproc) = −(−0.5 ÷ −2) = −0.25 % per kg/min. Δu = −0.25 × 8 = −2%: close the valve 2%. The extra feed cools by 8 × 0.5 = 4°C; 2% less cooling water gives back 2 × 2 = 4°C.',
           after: 'The temperature barely moves, and feedback mops up the rest.',
         },
       },
@@ -1847,7 +1847,7 @@ export const LESSONS = [
     recap: [
       'Cascade nests a fast inner loop under a slow outer one; the outer sets the inner’s setpoint. Inner 3–5 times faster.',
       'Commission a cascade inner first, then outer, with the inner in Cascade mode.',
-      'Static feedforward: Δu = −(Kd ÷ Kp) Δd, added to the feedback output.',
+      'Static feedforward: Δu = −(Kdist ÷ Kproc) Δd, added to the feedback output.',
       'Feedforward acts before the error appears but is never exact, so feedback always trims what is left.',
     ],
     words: [
@@ -2241,7 +2241,7 @@ export const LESSONS = [
             'Acceleration = (1,500 − 60 × 20) ÷ 1,200.',
             'a = 300 ÷ 1,200 = 0.25 m/s². Then 20 + 0.1 × 0.25.',
           ],
-          solution: 'a = (1,500 − 1,200) ÷ 1,200 = 0.25 m/s². Next v = 20 + 0.1 × 0.25 = 20.025 m/s. Your sheet’s second row should show exactly this.',
+          solution: 'a = (1,500 − 1,200) ÷ 1,200 = 0.25 m/s². Next v = 20 + 0.1 × 0.25 = 20.025 m/s. Check a row of your own sheet the same way, by hand.',
           after: 'Check your sheet against a hand calculation like this one. It catches most formula slips.',
         },
       },
@@ -2284,7 +2284,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build the cruise control sheet and run P-only and the first PI',
-      how: '1) In your Sim tab, fill 600 rows with the formulas from today. 2) Check row two by hand: it must read 20.025 m/s with a 1,500 N force. 3) Run P-only (Kp 400, integral held at 0): note where the speed settles. 4) Run PI with Kp 400, Ti 20, the integral starting at 1,200: chart speed and force against time. 5) Save both charts.',
+      how: '1) In your Sim tab, fill 600 rows with the formulas from today. 2) Run P-only (Kp 400, integral held at 0): note where the speed settles. 3) Run PI with Kp 400, Ti 20, the integral starting at 1,200. 4) Check the row at t = 1 s by hand: raw force 1,200 + 400 × 5 = 3,200 N, clamped to 3,000, so the next speed must read 20.15 m/s. 5) Chart speed and force against time for both runs and save the charts.',
       link: 'https://support.google.com/docs/answer/190718',
     },
   },
@@ -2358,16 +2358,16 @@ export const LESSONS = [
             'B  Kp 400, Ti 8:  7%, 23 s · hill 19 s    ✗ R1',
             'C  Kp 600, Ti 10: 1.1%, 7.1 s · hill 19 s  ✓',
             'C, no anti-windup: 7%, 23 s   ✗ R1',
-            'C, car 20% heavier: 2.2%, 16.1 s   ✗ R1 by 1 s',
+            'C, car 20% heavier: 2.1%, 15.6 s   ✗ R1 by 0.6 s',
           ],
         },
       },
       { say: 'R3: at the speed change, run C asks for 4,200 N. The clamp holds it to 3,000. Turn anti-windup off and the overshoot climbs to 7%. It earns its place.' },
-      { say: 'R4: with the car 20% heavier, run C settles in about 16 s, a second late. Don’t hide it. Retune, or report the miss and why it may be acceptable.' },
+      { say: 'R4: with the car 20% heavier, run C settles in 15.6 s, too late for R1. Don’t hide it. Retune, or report the miss and why it may be acceptable.' },
       {
         check: {
-          ask: 'Your design misses one requirement by a second in the heavy-car test. What does a good engineer do?',
-          replies: ['Delete the heavy-car test', 'Change the requirement quietly', 'Report the miss, its size and the options to fix it', 'Round 16.1 s down to 15 s'],
+          ask: 'Your design misses one requirement by about half a second in the heavy-car test. What does a good engineer do?',
+          replies: ['Delete the heavy-car test', 'Change the requirement quietly', 'Report the miss, its size and the options to fix it', 'Round 15.6 s down to 15 s'],
           right: 2,
           why: 'A reported miss lets the team decide: accept it, retune, or change the spec openly. A hidden miss turns up later, in the field, where it costs far more.',
         },
@@ -2431,7 +2431,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Copy your table of runs, and under it write which run you choose and the one sentence that justifies it.',
-          example: 'Run C: it passes R1–R3 at the design weight, and misses R4 by 1 s, which I report.',
+          example: 'Run C: it passes R1–R3 at the design weight, and misses R4 by 0.6 s, which I report.',
         },
       },
       { pause: PAUSE },

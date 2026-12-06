@@ -938,21 +938,21 @@ export const LESSONS = [
       { say: 'If you get a tox of 25 micrometers or a VT of 40 volts, do not report it. Go back and find the power of ten you lost.' },
       {
         check: {
-          ask: 'A student computes VT = 96 V for a 2 nm oxide. Which mistake is most likely?',
+          ask: 'A student computes VT ≈ 965,000 V for a 2 nm oxide. Which mistake is most likely?',
           replies: [
             'A wrong value of kT/q',
             'Using φF instead of 2φF',
             'Leaving tox in nm when computing Cox',
           ],
           right: 2,
-          why: 'Using 2 instead of 2 × 10⁻⁷ makes Cox ten million times too small, so the depletion term blows up. A small slip in φF would never give 96 V.',
+          why: 'Using 2 instead of 2 × 10⁻⁷ makes Cox ten million times too small, so the 0.096 V depletion term becomes 965,000 V. A slip in φF could never do that.',
         },
       },
       {
         explain: {
           ask: 'In your own words: why does changing the gate metal shift VT one-for-one, while doubling the doping changes it only a little?',
           look: ['work function', 'flat-band', 'depletion', 'square root', 'Cox'],
-          model: 'The gate metal sets the flat-band voltage, which adds directly into VT. Doping enters through φF, a logarithm, and the depletion charge, a square root divided by a large Cox. So doubling the doping moves VT only a few tens of millivolts.',
+          model: 'The gate metal sets the flat-band voltage, which adds directly into VT. Doping enters through φF, a logarithm, and the depletion charge, a square root divided by a large Cox. So doubling the doping moves VT by less than a tenth of a volt.',
         },
       },
       { pause: PAUSE },
@@ -1500,11 +1500,11 @@ export const LESSONS = [
             },
             {
               do: 'Check a C–V structure at the edge',
-              see: 'The edge capacitor’s plateau is about 3 percent lower than the center’s. The oxide is about 3 percent thicker out there.',
+              see: 'The edge capacitor’s plateau is about 3 percent lower than the center’s, so the oxide is about 3 percent thicker out there.',
             },
           ],
           record: 'Note what you would check next to confirm the cause, and who you would ask.',
-          after: 'A thicker edge oxide raises VT, just as lesson one said. The physics points you to the furnace that grew it.',
+          after: 'Thicker oxide raises VT, but at 2 nm only by a few mV, not 25. So suspect the well implant at the edge too, not just the furnace.',
         },
       },
       { say: 'Being in spec today is not the whole story. The question a fab asks is how close to the limits the process runs. That is capability.' },
@@ -1531,7 +1531,7 @@ export const LESSONS = [
             'Cpk = 0.025 ÷ (3 × 0.010).',
           ],
           solution: 'USL − mean = 0.44 − 0.415 = 0.025 V; mean − LSL = 0.055 V. The smaller is 0.025. Cpk = 0.025 ÷ 0.030 = 0.83.',
-          after: 'Below 1. Every wafer passed, yet the process is not capable: a few percent of sites would be expected to fail sooner or later.',
+          after: 'Below 1. Every wafer passed, yet the process is not capable: about 1 site in 160 is expected above the limit.',
         },
       },
       {
@@ -1551,7 +1551,7 @@ export const LESSONS = [
       { say: 'If you exclude a point, say why in writing: a probe that missed its pad, a site on a known scratch. Others must be able to check your choice.' },
       {
         check: {
-          ask: 'One edge site reads 0.452 V, above the limit. A colleague says to delete it because the lot otherwise passes. What do you do?',
+          ask: 'Suppose one edge site had read 0.452 V, above the limit. A colleague says to delete it, since the lot otherwise passes. What do you do?',
           replies: [
             'Delete it: one site is not important',
             'Retest until it passes',
@@ -1568,15 +1568,15 @@ export const LESSONS = [
           lines: [
             'Lot 4127: all sites in spec; OK to move on',
             'VT edge sites 0.43–0.44 V vs USL 0.44; Cpk 0.83',
-            'Edge oxide ~3% thick: suspect the gate-oxide furnace',
-            'Next: furnace uniformity check before the next lot',
+            'Edge oxide ~3% thicker: explains only a few mV',
+            'Next: implant and furnace uniformity checks',
           ],
         },
       },
       {
         note: {
           prompt: 'Write your four-sentence email to Priya: the decision, the numbers, the suspected cause and the next step.',
-          example: 'Lot 4127 can move on: every VT site is in spec. Edge sites run 0.43 to 0.44 V against a 0.44 V limit, and Cpk is 0.83. The edge oxide is about 3% thick, so I suspect the gate-oxide furnace. I have asked for a uniformity check before the next lot runs.',
+          example: 'Lot 4127 can move on: every VT site is in spec. Edge sites run 0.43 to 0.44 V against a 0.44 V limit, and Cpk is 0.83. The edge oxide is only about 3% thicker, too little to explain it, so I suspect the well implant. I have asked for implant and furnace uniformity checks before the next lot.',
         },
       },
       { pause: PAUSE },
@@ -1679,7 +1679,7 @@ export const LESSONS = [
             'That is 10 mA. Multiply by 0.75 V.',
           ],
           solution: 'I = 2 × 10⁷ × 5 × 10⁻¹⁰ = 10⁻² A = 10 mA. P = 10 mA × 0.75 V = 7.5 mW. With HVT, ten times less: 0.75 mW.',
-          after: 'Against a watch battery’s few milliwatts of average budget, 7.5 mW all day is far too much. HVT it is.',
+          after: 'A whole smartwatch averages a few tens of mW. One small block taking 7.5 mW all day is far too much. HVT it is.',
         },
       },
       { say: 'But HVT is slower. Delay goes roughly as the load charge over the drive current. Less current means a longer delay.' },

@@ -1232,7 +1232,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Engineers say the same about deductibles. Take the highest deductible you could pay tomorrow without trouble, and the premium falls.' },
+      { say: 'Risk managers say the same about deductibles. Take the highest deductible you could pay tomorrow without trouble, and the premium falls.' },
       { say: 'So insuring a house is wise, though it has a negative expected value. A $40 warranty on a $60 toaster usually is not: you could just buy another.' },
       {
         check: {
@@ -1336,7 +1336,7 @@ export const LESSONS = [
           title: 'A one-way sensitivity table',
           lines: [
             'Fire chance 0.02 to 0.08 → net benefit −$12k to +$42k',
-            'Loss if it burns $0.6M to $1.4M → −$5k to +$35k',
+            'Loss if it burns $0.5M to $1.3M → −$5k to +$35k',
             'Retrofit price $25k to $35k → +$10k to +$20k',
             'Widest bar on top: the "tornado" chart',
           ],
@@ -1498,7 +1498,7 @@ export const LESSONS = [
             },
             {
               do: 'Apply "Reverse flow"',
-              see: 'Hollis points out a check valve. Without it, air could be drawn back toward the cylinder in some setups. The team records it as a safeguard already in place.',
+              see: 'Hollis notes the cylinder is always at higher pressure than the burner, so gas cannot flow back. The team writes "no credible cause" and moves on. That is a real HAZOP answer too.',
             },
             {
               do: 'Apply "No flow" while the burner is lit',
@@ -1637,7 +1637,7 @@ export const LESSONS = [
           title: 'Fault tree gates',
           lines: [
             'OR gate: any one input causes the output',
-            'OR: P ≈ 1 − (1 − a)(1 − b)(1 − c)',
+            'OR: P = 1 − (1 − a)(1 − b)(1 − c)',
             'AND gate: all inputs must happen together',
             'AND: P = a × b × c, if independent',
             'Small chances: OR is close to a + b + c',
@@ -1671,7 +1671,7 @@ export const LESSONS = [
           after: 'About 1 outage in 40 would find no backup power. For a hospital that is far too high, so we go on.',
         },
       },
-      { say: 'Most hospitals have two generators. Now there is an AND gate: both must fail. If they were independent, 0.026 × 0.026 is about 0.0007.' },
+      { say: 'Most hospitals have two generators: an AND gate, both must fail. If each had its own separate system, 0.026 × 0.026 would be about 0.0007.' },
       {
         check: {
           ask: 'Two generators share one fuel tank and one transfer switch. Why is 0.026 × 0.026 too hopeful?',
@@ -1827,7 +1827,7 @@ export const LESSONS = [
         },
       },
       { say: 'Transfer moves the money, not the hazard. Insurance pays for the fire; it does not stop the smoke reaching the stair.' },
-      { say: 'So life safety can never be transferred. You cannot buy a policy that makes people breathe in smoke.' },
+      { say: 'So life safety can never be transferred. No insurance policy makes smoke safe to breathe.' },
       { say: 'Back to the doors. Self-closing fire doors on stairs are required by code in many buildings. If code requires them, it is not a cost-benefit choice.' },
       {
         say: 'And above every budget sits the engineer’s first duty. The NSPE Code of Ethics opens with it.',
@@ -1846,7 +1846,7 @@ export const LESSONS = [
           ask: 'Your manager asks you to call a code-required repair "optional" in your report, to save money. What do you do?',
           replies: ['Write it as optional; it is the manager’s call', 'Keep it as required, explain why, and offer cheaper ways to comply', 'Leave the item out of the report'],
           right: 1,
-          why: 'You cannot misstate a code requirement. You can help find a cheaper way to meet it. Engineers who change findings under pressure lose their licenses, and people get hurt.',
+          why: 'You cannot misstate a code requirement. You can help find a cheaper way to meet it. Engineers who change findings under pressure can lose their licenses, and people get hurt.',
         },
       },
       { say: 'Where there is a real choice, money decides. A common one is a deductible: a lower premium in exchange for paying more yourself when you claim.' },
@@ -2306,7 +2306,7 @@ export const LESSONS = [
               ask: 'Which finding would make a kitchen fire most likely to hurt someone?',
               replies: ['The smoke alarm with no battery', 'The toaster under a cabinet', 'The towel on the oven handle'],
               right: 0,
-              why: 'All three matter, but a dead alarm removes the warning that gets people out. NFPA data show most U.S. home fire deaths happen in homes with no working smoke alarm.',
+              why: 'All three matter, but a dead alarm removes the warning that gets people out. NFPA data show about three in five U.S. home fire deaths happen in homes with no working smoke alarm.',
             },
             {
               do: 'Write the towel as a register row',
@@ -2437,7 +2437,7 @@ export const LESSONS = [
       },
       { say: 'Start with the five checks: units, size, chances adding to 1, one result by a second route, and the swing of each uncertain input.' },
       {
-        say: 'Then ask someone else to read it. Give them the register and one question. A reviewer with a clear job finds three times as much.',
+        say: 'Then ask someone else to read it. Give them the register and one question. A reviewer with a clear job finds far more.',
         board: {
           title: 'Asking for a review',
           lines: [

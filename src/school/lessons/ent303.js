@@ -1429,7 +1429,7 @@ export const LESSONS = [
           title: 'Costs founders forget',
           lines: [
             'U.S. employer tax: 6.2% Social Security + 1.45% Medicare',
-            'That is 7.65% on top of wages, plus state taxes',
+            'That is 7.65% on top of wages, plus unemployment taxes',
             'Payment processing fees, often around 3% of card sales',
             'Insurance, software, accounting and legal fees',
           ],
@@ -1447,7 +1447,7 @@ export const LESSONS = [
             '12,000 × 0.0765.',
           ],
           solution: 'Wages = 3 × $4,000 = $12,000. Employer tax = $12,000 × 0.0765 = $918 a month.',
-          after: 'Almost a thousand a month, and still before state unemployment tax. Check your state’s rules.',
+          after: 'Almost a thousand a month, and still before federal and state unemployment taxes. Check your state’s rules.',
         },
       },
       { say: 'Your own payroll provider or accountant will know your state’s extra taxes. Ask before you write the hiring line of the plan.' },
@@ -1479,7 +1479,7 @@ export const LESSONS = [
       },
       { say: 'Two more checks. Revenue that doubles every month for two years is a hockey stick nobody believes.' },
       { say: 'Show the months of real sales you have, then a growth rate you can defend from them.' },
-      { say: 'And make sure the numbers agree across slides. If the ask says 18 months of runway, the plan’s burn times 18 must equal the amount asked for.' },
+      { say: 'Make the numbers agree across slides. If the ask says 18 months of runway, net burn × 18, plus any cushion, should match the amount.' },
       { say: 'Last, read the plan aloud to someone outside the business. Wherever they frown, a number is missing or a word is doing too much work.' },
       { pause: 'Questions on burn, timing or the market? Next you rewrite a weak market claim yourself.' },
       {
@@ -1885,7 +1885,7 @@ export const LESSONS = [
         board: {
           title: 'Selling shares is regulated',
           lines: [
-            'In the U.S., an offer of shares or SAFEs is a security',
+            'In the U.S., shares, SAFEs and notes are securities',
             'Every sale must be registered with the SEC or exempt',
             'Startups use exemptions, each with its own rules',
             'States have rules too: check your state',
@@ -2248,7 +2248,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Worked example. Dana plans a bike-repair stand. Uses: $6,500 of tools, a $3,500 trailer, $2,000 of parts and fees. That is $12,000.' },
+      { say: 'Worked example: Dana’s bike-repair stand. Uses: $4,000 of tools, a $3,500 trailer, $1,500 of parts and fees, $3,000 of working cash. Total: $12,000.' },
       { say: 'Her sources so far: $4,000 of savings and $3,000 of pre-paid tune-ups promised by a campus club. Now you find the gap.' },
       {
         solve: {
@@ -2311,7 +2311,7 @@ export const LESSONS = [
             'Fill each line in a full sentence: “My venture is a weekend bike-repair stand on campus.”',
             'Give the uses and what you have in dollars, then the gap, then “I chose … because …”.',
           ],
-          solution: 'Venture: my business is a weekend bike-repair stand on campus. Total uses: $12,000 for tools, a trailer, parts and fees. What I have: $4,000 of savings and $3,000 of pre-paid tune-ups from the cycling club. Gap: I need $5,000 more. Source and why: I chose a microloan, because the stand will earn steady, modest profit that can repay it, and I want to keep full ownership.',
+          solution: 'Venture: my business is a weekend bike-repair stand on campus. Total uses: $12,000 for tools, a trailer, parts, fees and working cash. What I have: $4,000 of savings and $3,000 of pre-paid tune-ups from the cycling club. Gap: I need $5,000 more. Source and why: I chose a microloan, because the stand will earn steady, modest profit that can repay it, and I want to keep full ownership.',
           review: 'The professor looks for a real venture, totals in dollars, a gap that follows from them, and a source matched to the venture with a clear reason.',
           after: 'That is the spine of your memo. Everything after this makes it true and tested.',
         },
@@ -2366,7 +2366,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with the guesses you marked. For each, find one real price: a supplier’s page, a store listing, or a written quote. Note where it came from.' },
-      { say: 'Real quotes change plans. Dana’s trailer was $3,500 in her guess and $3,900 in the dealer’s listing. Better to learn it now than after you borrow.' },
+      { say: 'Quotes change plans. Dana guessed $3,500 for the trailer; the dealer listed $3,900, so she cut the parts order to hold the total. Better to know now.' },
       {
         say: 'Then the monthly budget. Revenue, then every cost, then the line that matters: net burn, or profit if revenue covers the costs.',
         board: {
@@ -2379,19 +2379,19 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Worked example. Dana expects $1,750 a month in early revenue and $3,000 of costs, loan payment included. Her net burn is $1,250 a month.' },
+      { say: 'Worked example. Dana expects $1,750 a month in early revenue and $2,000 of costs, loan payment included. Her net burn is $250 a month.' },
       {
         solve: {
           title: 'Dana’s runway',
-          prompt: 'After buying her tools, Dana has $15,000 of cash. Her costs are $3,000 a month and her revenue $1,750 a month. How many months of runway does she have?',
+          prompt: 'After setup, Dana has the $3,000 of working cash from her plan. Her costs are $2,000 a month and her revenue $1,750 a month. How many months of runway does she have?',
           answer: 12,
           unit: 'months',
           hints: [
             'Net burn = costs − revenue.',
-            '3,000 − 1,750 = 1,250.',
-            'Runway = 15,000 ÷ 1,250.',
+            '2,000 − 1,750 = 250.',
+            'Runway = 3,000 ÷ 250.',
           ],
-          solution: 'Net burn = $3,000 − $1,750 = $1,250. Runway = $15,000 ÷ $1,250 = 12 months.',
+          solution: 'Net burn = $2,000 − $1,750 = $250. Runway = $3,000 ÷ $250 = 12 months.',
           after: 'Twelve months to grow revenue past costs. Your plan should say what has to be true by then.',
         },
       },
@@ -2471,7 +2471,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain how your own venture would pay back the money you plan to raise, using your monthly budget.',
           look: ['revenue', 'costs', 'payment', 'months', 'profit'],
-          model: 'The stand makes $1,750 a month now and costs $3,000 including the $226 loan payment. When repairs reach about 30 a month, revenue passes costs and profit covers the payment.',
+          model: 'The stand makes $1,750 a month now, about 25 repairs at $70, and costs $2,000 including the $226 loan payment. At about 30 repairs a month revenue passes costs.',
         },
       },
     ],
@@ -2530,27 +2530,27 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Worked start. Dana’s costs of $3,000 become $3,600. Her revenue of $1,750 becomes $1,225. Now you finish it.' },
+      { say: 'Worked start. Dana’s costs of $2,000 become $2,400. Her revenue of $1,750 becomes $1,225. Now you finish it.' },
       {
         solve: {
           title: 'Dana’s runway under stress',
-          prompt: 'Under stress Dana’s costs are $3,600 a month and her revenue $1,225 a month. She has $15,000 of cash. How many months of runway now? One decimal place.',
-          answer: 6.3,
+          prompt: 'Under stress Dana’s costs are $2,400 a month and her revenue $1,225 a month. She has $3,000 of working cash. How many months of runway now? One decimal place.',
+          answer: 2.6,
           tolerance: 0.1,
           unit: 'months',
-          accept: ['6.32'],
+          accept: ['2.55'],
           hints: [
-            'New net burn = 3,600 − 1,225.',
-            'That is 2,375 a month.',
-            'Runway = 15,000 ÷ 2,375.',
+            'New net burn = 2,400 − 1,225.',
+            'That is 1,175 a month.',
+            'Runway = 3,000 ÷ 1,175.',
           ],
-          solution: 'Net burn = $3,600 − $1,225 = $2,375. Runway = $15,000 ÷ $2,375 = 6.3 months.',
-          after: 'From twelve months to about six. A plan that only works when everything goes right is not yet a plan.',
+          solution: 'Net burn = $2,400 − $1,225 = $1,175. Runway = $3,000 ÷ $1,175 = 2.6 months.',
+          after: 'From twelve months to under three. A plan that only works when everything goes right is not yet a plan.',
         },
       },
       {
         check: {
-          ask: 'Dana’s runway halves under the stress test. Which change improves the plan most honestly?',
+          ask: 'Dana’s runway falls from twelve months to under three under stress. Which change improves the plan most honestly?',
           replies: [
             'Delete the stress test from the memo',
             'Add a cushion to the ask, cut one cost, and test pre-sales before borrowing',
@@ -2573,7 +2573,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dana buys a used trailer, saving $2,100, and gets $2,000 more of pre-paid tune-ups. $19,100 ÷ $2,375 is about eight months under stress.' },
+      { say: 'Dana buys a used trailer for $2,100 less, keeps that as working cash, and adds a $3,525 cushion to her ask. $8,625 ÷ $1,175 is about seven months.' },
       { say: 'Now the feedback. Numbers you checked alone still have blind spots. Show the plan to one person who knows business and will be honest.' },
       {
         say: 'Free and good options exist. Pick one, book it, and bring your one page and your spreadsheet.',
@@ -2601,7 +2601,7 @@ export const LESSONS = [
               do: 'Hear his first real question',
               ask: 'He asks: “What happens if sales come in 30% slower?” What should you show him?',
               replies: [
-                'The stress test: runway falls to about six months, and the fixes you made',
+                'The stress test: runway falls under three months, and the fixes you made',
                 'A promise that sales will not be slow',
                 'A bigger revenue forecast',
               ],
@@ -2712,25 +2712,25 @@ export const LESSONS = [
       {
         solve: {
           title: 'Dana’s final ask',
-          prompt: 'Dana’s gap is $5,000. Her mentor suggests a cushion of three months of her planned net burn, which is $1,250 a month. How much should her final ask be?',
-          answer: 8750,
+          prompt: 'Dana’s gap is $5,000. Her mentor suggests a cushion of three months of her stressed net burn, which is $1,175 a month. How much should her final ask be?',
+          answer: 8525,
           unit: 'dollars',
-          accept: ['$8,750'],
+          accept: ['$8,525'],
           hints: [
             'Cushion = 3 × the monthly net burn.',
-            '3 × 1,250 = 3,750.',
+            '3 × 1,175 = 3,525.',
             'Add it to the $5,000 gap.',
           ],
-          solution: 'Cushion = 3 × $1,250 = $3,750. Ask = $5,000 + $3,750 = $8,750.',
+          solution: 'Cushion = 3 × $1,175 = $3,525. Ask = $5,000 + $3,525 = $8,525.',
           after: 'And every number in the memo must agree with it: the uses, the loan payment, the runway.',
         },
       },
       {
         check: {
-          ask: 'Dana’s memo asks for $8,750, but her uses table still totals a $5,000 gap. What must she fix?',
+          ask: 'Dana’s memo asks for $8,525, but her uses table still totals a $5,000 gap. What must she fix?',
           replies: [
             'Nothing; the reader will not notice',
-            'Add the $3,750 cushion as a line in uses so the table matches the ask',
+            'Add the $3,525 cushion as a line in uses so the table matches the ask',
             'Lower the ask to $5,000 without saying why',
             'Remove the uses table',
           ],
@@ -2748,7 +2748,7 @@ export const LESSONS = [
         board: {
           title: 'On a résumé',
           lines: [
-            'Built a funding plan for a bike-repair venture: $8,750',
+            'Built a funding plan for a bike-repair venture: $8,525',
             '   ask, sources and uses, 12-month budget, stress test',
             'Priced every cost from real quotes; mentor-reviewed',
             'Verb first, numbers in, no buzzwords',
@@ -2762,8 +2762,8 @@ export const LESSONS = [
           lines: [
             'Situation: a venture that needed $12,000',
             'Action: priced it, budgeted it, stress-tested it',
-            'Result: runway fell to six months under stress,',
-            '   so I cut a cost and raised the cushion',
+            'Result: under stress, runway fell below three months,',
+            '   so I cut a cost and added a cushion: back to 7',
           ],
         },
       },
@@ -2772,7 +2772,7 @@ export const LESSONS = [
           ask: 'Which résumé line about the project is strongest?',
           replies: [
             '“Passionate entrepreneur with great financial skills”',
-            '“Built an $8,750 funding plan with a 12-month budget and stress test, mentor-reviewed”',
+            '“Built an $8,525 funding plan with a 12-month budget and stress test, mentor-reviewed”',
             '“Did a project in a class”',
             '“Raised money for a business” (when no money was raised)',
           ],
@@ -2813,7 +2813,7 @@ export const LESSONS = [
             'Start with the venture and who it serves: “Spoke & Spanner repairs bikes for students on campus.”',
             'Then the amount and the source with “because,” and end with the ask and a milestone in months.',
           ],
-          solution: 'Spoke & Spanner repairs bikes for students on a campus of 9,000 riders. The venture needs $12,000, and $7,000 is already covered by savings and pre-sales. I chose a microloan for the rest, because steady repair income can repay it and I keep full ownership. I am asking for $8,750, including a three-month cushion, to reach 30 repairs a week within six months.',
+          solution: 'Spoke & Spanner repairs bikes for students on a campus of 9,000 riders. The venture needs $12,000, and $7,000 is already covered by savings and pre-sales. I chose a microloan for the rest, because steady repair income can repay it and I keep full ownership. I am asking for $8,525, including a three-month cushion, to reach 30 repairs a month within six months.',
           review: 'The professor looks for a clear venture and customer, a total and what is covered, a source with a reason, and an ask with an amount and a milestone.',
           after: 'That is the memo’s spine. Finish the middle from your spreadsheet and it is done.',
         },
@@ -2821,7 +2821,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the résumé line you will use for this project, and one thing you would do differently if you planned it again.',
-          example: 'Built an $8,750 funding plan with a stress-tested budget. Next time I would get quotes before the first draft.',
+          example: 'Built an $8,525 funding plan with a stress-tested budget. Next time I would get quotes before the first draft.',
         },
       },
     ],
