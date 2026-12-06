@@ -52,8 +52,8 @@ export const PATHS = {
 // spells). Each bends a spell's power, its wait and its cost.
 export const FOCI = {
   wand: { id: 'wand', name: 'Wand', power: 0.9, cooldown: 0.75, cost: 1, tell: 'Quick: spells are ready again sooner, and hit a little softer.' },
-  book: { id: 'book', name: 'Spell book', power: 1, cooldown: 1.1, cost: 0.6, tell: 'Thrifty: a spell read from the page costs far less stamina.' },
-  staff: { id: 'staff', name: 'Staff', power: 1.3, cooldown: 1.2, cost: 1.1, tell: 'Mighty: spells hit hardest, and take longer to gather again.' },
+  book: { id: 'book', name: 'Spell book', power: 1, cooldown: 1.1, cost: 0.6, tell: 'Thrifty: a spell read from the page costs far less stamina, and is a little slower to gather again.' },
+  staff: { id: 'staff', name: 'Staff', power: 1.3, cooldown: 1.2, cost: 1.1, tell: 'Mighty: spells hit hardest, cost a little more stamina, and take longer to gather again.' },
 };
 export const FOCUS_ORDER = ['wand', 'book', 'staff'];
 
@@ -77,7 +77,7 @@ export const ARTS = [
     id: 'lunge', path: S, slot: 1, name: 'Lunge', level: 1, cost: 5, cooldown: 3,
     cast: { anim: 'thrust', time: 0.5 },
     does: [{ t: 0.14, kind: 'dash', dist: 3.4, dur: 0.16, width: 1.0, dmg: 1.6, weapon: true, knock: 3 }],
-    tell: 'A thrust that carries you three paces forward, through whatever stands in the way.',
+    tell: 'A thrust that carries you {dash.dist} paces forward, through whatever stands in the way.',
     lesson: [
       'A peasant swings and hopes. You will learn to arrive. Point first, back foot driving.',
       'Don’t reach with the arm. Throw your whole weight down the line and let the point lead it.',
@@ -90,7 +90,7 @@ export const ARTS = [
       { t: 0.18, kind: 'strike', range: 2.5, arc: 360, dmg: 1.2, weapon: true, knock: 4 },
       { t: 0.38, kind: 'strike', range: 2.5, arc: 360, dmg: 0.8, weapon: true, knock: 3 },
     ],
-    tell: 'A full turn with the blade out: everything around you is cut twice and thrown back.',
+    tell: 'A full turn with the blade out: everything around you is cut {#strike} times and thrown back.',
     lesson: [
       'One man in front of you is a duel. Three around you is a Tuesday. This is for Tuesdays.',
       'Turn from the hips, not the shoulders. Keep the blade level and your eyes ahead of it.',
@@ -116,7 +116,7 @@ export const ARTS = [
     id: 'edge', path: S, slot: 4, name: 'Wind’s Edge', level: 8, cost: 9, cooldown: 5,
     cast: { anim: 'wave', time: 0.5, air: true },
     does: [{ t: 0.2, kind: 'bolt', look: 'crescent', from: 'weapon', speed: 23, range: 15, radius: 1.1, dmg: 1.3, weapon: true, pierce: 99, knock: 2 }],
-    tell: 'A cut so fast the air carries it on: a blade of wind that flies fifteen paces through all it meets.',
+    tell: 'A cut so fast the air carries it on: a blade of wind that flies {bolt.range} paces through all it meets.',
     lesson: [
       'No magic in this, whatever the wizards say. A cut fast enough keeps going after the steel stops.',
       'Snap it. All of it at the very end. If your arm isn’t sore tomorrow, you did it wrong.',
@@ -126,7 +126,7 @@ export const ARTS = [
     id: 'flash', path: S, slot: 5, name: 'Flash Step', level: 12, cost: 10, cooldown: 8,
     cast: { anim: 'flash', time: 0.5 },
     does: [{ t: 0.1, kind: 'dash', dist: 6.5, dur: 0.11, width: 1.3, dmg: 2.2, weapon: true, knock: 2, ghost: true }],
-    tell: 'Six paces in a blink, cutting everything you pass. Nothing can touch you on the way.',
+    tell: '{^dash.dist} paces in a blink, cutting everything you pass. Nothing can touch you on the way.',
     lesson: [
       'You have the legs for this now. One step — but all of your strength spent in it at once.',
       'They will see you here, and then see you behind them. What happened between is your business.',
@@ -144,7 +144,7 @@ export const ARTS = [
       { t: 0.82, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
       { t: 1.0, kind: 'bolt', look: 'crescent', from: 'weapon', speed: 24, range: 12, radius: 1.6, dmg: 2.2, weapon: true, pierce: 99, knock: 6 },
     ],
-    tell: 'Six cuts faster than the eye, and a seventh that leaves your blade as a wave of wind.',
+    tell: '{^#strike} cuts faster than the eye, and one more that leaves your blade as a wave of wind.',
     lesson: [
       'I have taught this to four people in my life. Two of them could do it. Let us see about you.',
       'Don’t count the cuts. If you can count them, they are too slow. Let the last one go.',
@@ -162,7 +162,7 @@ export const ARTS = [
     id: 'firebolt', path: W, slot: 1, name: 'Firebolt', level: 1, cost: 5, cooldown: 2.5,
     cast: { anim: 'cast', time: 0.5, hands: true },
     does: [{ t: 0.24, kind: 'bolt', look: 'fire', from: 'tip', speed: 20, range: 20, radius: 0.45, dmg: 4.5, burn: { dps: 1, t: 3 } }],
-    tell: 'A bolt of fire that flies twenty paces and leaves what it hits burning.',
+    tell: 'A bolt of fire that flies {bolt.range} paces and leaves what it hits burning.',
     lesson: [
       'I am no wizard. But I rode eleven years beside one, and I know how every one of these is done.',
       'A spell is a thing you know so well you can say it in your sleep. This one first. Point, and mean it.',
@@ -182,7 +182,7 @@ export const ARTS = [
     id: 'ward', path: W, slot: 3, name: 'Ward', level: 5, cost: 8, cooldown: 14,
     cast: { anim: 'raise', time: 0.6, hands: true },
     does: [{ t: 0.3, kind: 'ward', dur: 7, guard: 0.6 }],
-    tell: 'A shell of light around you: for seven seconds, most of every blow is turned aside.',
+    tell: 'A shell of light around you: for {ward.dur} seconds, most of every blow is turned aside.',
     lesson: [
       'You wear cloth. I wear forty pounds of mail. One of us needs a better plan for being hit.',
       'Raise it BEFORE the teeth arrive, not after. It lasts about as long as a held breath.',
@@ -197,7 +197,7 @@ export const ARTS = [
         burst: { radius: 3, dmg: 7, knock: 4, burn: { dps: 1.5, t: 4 }, look: 'fire' },
       },
     ],
-    tell: 'A ball of fire that bursts where it lands and burns everything three paces round. Needs your spellcaster.',
+    tell: 'A ball of fire that bursts where it lands and burns everything {bolt.burst.radius} paces round. Needs your spellcaster.',
     lesson: [
       'This is the first of the great spells. Your bare hand will never hold it: it wants the wand, the book or the staff.',
       'It is slow in the air. Throw it where they are GOING to be. And never, ever at your own feet.',
@@ -207,7 +207,7 @@ export const ARTS = [
     id: 'chain', path: W, slot: 5, name: 'Chain Lightning', level: 12, cost: 10, cooldown: 10,
     cast: { anim: 'cast', time: 0.6 },
     does: [{ t: 0.3, kind: 'chain', range: 13, jumps: 4, hop: 6.5, dmg: 6.5, stun: 0.7 }],
-    tell: 'Lightning that strikes the nearest foe and leaps to four more, stunning each. Needs your spellcaster.',
+    tell: 'Lightning that strikes the nearest foe and leaps to {chain.jumps} more, stunning each. Needs your spellcaster.',
     lesson: [
       'Lightning does not like to stop. Give it one enemy and it will go looking for his friends.',
       'So let them bunch up first. Patience is half of wizardry. The other half is also patience.',
@@ -217,7 +217,7 @@ export const ARTS = [
     id: 'starfall', path: W, slot: 6, name: 'Starfall', level: 18, cost: 14, cooldown: 22,
     cast: { anim: 'raise', time: 1.1 },
     does: [{ t: 0.5, kind: 'rain', dist: 9, radius: 4.5, count: 8, over: 2.2, burst: { radius: 2.1, dmg: 8, knock: 3, look: 'star' } }],
-    tell: 'Eight stars pulled down onto the ground ahead of you. Needs your spellcaster.',
+    tell: '{^rain.count} stars pulled down onto the ground ahead of you. Needs your spellcaster.',
     lesson: [
       'My wizard did this once, at a river crossing. Nobody on either bank spoke for some time after.',
       'You are asking the sky for something. Ask clearly, and then stand well back.',
@@ -257,7 +257,7 @@ export const ARTS = [
         },
       },
     ],
-    tell: 'A clay pot of pitch and quicklime, lobbed nine paces: it bursts into fire that goes on burning.',
+    tell: 'A clay pot of pitch and quicklime, lobbed {bolt.range} paces: it bursts into fire that goes on burning.',
     lesson: [
       'Pitch, quicklime, a rag and a clay pot. Mix it out of doors. I will not explain why twice.',
       'Lob it high. It bursts where it lands and the ground burns after. Mind which way the wind sits.',
@@ -267,7 +267,7 @@ export const ARTS = [
     id: 'snare', path: A, slot: 4, name: 'Snare', level: 8, cost: 6, cooldown: 8,
     cast: { anim: 'set', time: 0.8 },
     does: [{ t: 0.5, kind: 'trap', dur: 90, radius: 0.95, root: 5, dmg: 4, max: 2, look: 'snare' }],
-    tell: 'A sprung trap set at your feet. The first foe to step in it is held fast for five seconds.',
+    tell: 'A sprung trap at your feet. The first foe into it is held {trap.root} seconds; a great boar breaks out sooner.',
     lesson: [
       'A trap is a blow you strike an hour before the fight. It never tires and it never misses.',
       'Set it where they will run, not where they stand. You may have two set at a time.',
@@ -277,7 +277,7 @@ export const ARTS = [
     id: 'springald', path: A, slot: 5, name: 'Springald', level: 12, cost: 10, cooldown: 30,
     cast: { anim: 'set', time: 1.0 },
     does: [{ t: 0.7, kind: 'turret', dur: 22, every: 1.5, range: 15, bolt: { look: 'quarrel', speed: 36, range: 18, radius: 0.3, dmg: 5.5, knock: 2 } }],
-    tell: 'A small bolt-thrower set on the ground. For twenty-two seconds it shoots the nearest foe by itself.',
+    tell: 'A small bolt-thrower set on the ground. For {turret.dur} seconds it shoots the nearest foe by itself.',
     lesson: [
       'A siege engineer showed me this, the winter we sat outside a castle doing nothing. Twisted rope and two arms.',
       'Set it down and it keeps shooting while you do something cleverer. That is the whole of your craft.',
@@ -287,7 +287,7 @@ export const ARTS = [
     id: 'arbalest', path: A, slot: 6, name: 'Great Arbalest', level: 18, cost: 14, cooldown: 20,
     cast: { anim: 'aim', time: 1.3, show: 'crossbow' },
     does: [{ t: 1.0, kind: 'bolt', look: 'heavy', from: 'tip', speed: 44, range: 30, radius: 0.6, dmg: 16, pierce: 99, knock: 8 }],
-    tell: 'A steel-bowed monster wound with a crank. One bolt, thirty paces, through everything in its way.',
+    tell: 'A steel-bowed monster wound with a crank. One bolt, {bolt.range} paces, through everything in its way.',
     lesson: [
       'A steel bow no man could span by hand, and a crank so that he need not. You made the thing that makes it possible.',
       'Wind it all the way. Line up as many of them as you can. One bolt.',
@@ -329,7 +329,7 @@ export const ARTS = [
     id: 'shout', path: R, slot: 4, name: 'Commanding Shout', level: 8, cost: 9, cooldown: 14,
     cast: { anim: 'roar', time: 0.7, hands: true },
     does: [{ t: 0.25, kind: 'burst', at: 'self', radius: 7.5, arc: 360, dmg: 0, fear: 4.5, look: 'shout' }],
-    tell: 'One word with all your will behind it. Every foe within seven paces turns and runs for a time.',
+    tell: 'One word with all your will behind it. Every foe within {burst.radius} paces turns and runs.',
     lesson: [
       'I have seen a captain stop a rout with one word. He was no sorcerer. You are — so say it louder.',
       'It does not matter what the word is. It matters that nothing in you doubts it.',
@@ -343,7 +343,7 @@ export const ARTS = [
       { t: 0.12, kind: 'blink', dist: 7.5 },
       { t: 0.16, kind: 'burst', at: 'self', radius: 2.4, arc: 360, dmg: 5, stun: 0.5, look: 'lightning' },
     ],
-    tell: 'You are gone in a crack of lightning and stand seven paces on. Both places are struck.',
+    tell: 'You are gone in a crack of lightning and stand {blink.dist} paces on. Both places are struck.',
     lesson: [
       'This I cannot show you, and I would not if I could. You step, and the storm carries you.',
       'Lightning where you were, lightning where you land. Try not to land in a tree.',
@@ -357,13 +357,41 @@ export const ARTS = [
       { t: 0.65, kind: 'burst', at: 'self', radius: 6, arc: 360, dmg: 6, knock: 6, look: 'tempest' },
       { t: 1.0, kind: 'burst', at: 'self', radius: 8.5, arc: 360, dmg: 6, knock: 7, stun: 0.8, look: 'tempest' },
     ],
-    tell: 'Three rings of storm roll out from you, each wider than the last, throwing down all they reach.',
+    tell: '{^#burst} rings of storm roll out from you, each wider than the last, throwing down all they reach.',
     lesson: [
       'There is weather in you. I have felt the air change when you are angry. Today, on purpose.',
       'Let it out in three breaths. And warn me first — I am an old man and I startle.',
     ],
   },
 ];
+
+// A number, as a sentence says it: "fifteen", "twenty-two", "six and a half" (to the nearest half).
+const ONES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export function inWords(n) {
+  const halves = Math.round(n * 2);
+  const whole = Math.floor(halves / 2);
+  if (!Number.isFinite(n) || whole < 1 || whole > 99) return String(n);
+  const words = whole < 20 ? ONES[whole] : TENS[Math.floor(whole / 10)] + (whole % 10 ? `-${ONES[whole % 10]}` : '');
+  return halves % 2 ? `${words} and a half` : words;
+}
+
+// The numbers an art's `tell` gives are READ OUT OF ITS OWN ROW, so re-tuning a row cannot
+// leave its words lying. A hole in the line names a piece of `does` by its kind and then the
+// number wanted — `{bolt.range}`, `{bolt.burst.radius}` — or counts the pieces of a kind,
+// `{#strike}`; a `^` first gives it a capital, to begin a sentence. (The first piece of that
+// kind is the one read.)
+function told(art) {
+  return art.tell.replace(/\{(\^?)(#?)([\w.]+)\}/g, (hole, capital, count, what) => {
+    const [kind, ...keys] = what.split('.');
+    const pieces = art.does.filter((piece) => piece.kind === kind);
+    const value = count ? pieces.length : keys.reduce((at, key) => at?.[key], pieces[0]);
+    if (typeof value !== 'number' || (count && !value)) throw new Error(`paths.js: ${art.id}'s tell asks for ${hole}, and its row has no such number`);
+    const words = inWords(value);
+    return capital ? words[0].toUpperCase() + words.slice(1) : words;
+  });
+}
+for (const art of ARTS) art.tell = told(art);
 
 // "a Swordsman", "an Artificer": a path's name with its article, for a sentence
 export const an = (name) => `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;

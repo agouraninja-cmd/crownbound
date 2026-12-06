@@ -128,7 +128,15 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     // a plain blow makes a common foe flinch (and lose the blow it was winding up); the great ones —
     // the pack's leader, the boar, the bandits' chief — take it and come on: only a stun stops theirs
     else if (damage > 0 && f.state !== 'charge' && !GREAT[f.kind]) f.stun = Math.max(f.stun, 0.12 * W.stun);
-    if (fx.root) f.root = Math.max(f.root, fx.root * (f.kind === 'boar' ? 0.5 : 1));
+    if (fx.root) {
+      f.root = Math.max(f.root, fx.root * (f.kind === 'boar' ? 0.5 : 1)); // (the great boar breaks out in half the time)
+      // held fast is held: a rush that runs into a snare ends in it
+      if (f.state === 'charge') {
+        f.state = 'chase';
+        f.charge = null;
+        f.cool = Math.max(f.cool, f.C.cooldown);
+      }
+    }
     if (fx.slow) {
       f.slowK = Math.min(f.slowK, fx.slow.k);
       f.slowT = Math.max(f.slowT, fx.slow.t);

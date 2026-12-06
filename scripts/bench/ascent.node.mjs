@@ -243,6 +243,45 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
   want(built >= 6 && freed === built && foes.list.length === 0, `${freed} of ${built} foe geometries were given back when the band was cleared`);
 }
 
+// ---------- a snare holds what steps in it: the boar's own charge ends in one ----------
+{
+  st.rank = 'Lord';
+  st.stats.int = { level: 20, xp: 0 };
+  st.path = { id: 'artificer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('artificer').map((a) => [a.id, 'x'])) };
+  arts.reset();
+  arts.readyAll();
+  player.hp = player.maxHp;
+  const bx = open.x + open.dx * 9;
+  const bz = open.z + open.dz * 9;
+  put(open.x, open.z, bx, bz);
+  step(0.2);
+  const boar = foes.spawn('boar', bx, bz, { band: 'bench', home: { x: bx, z: bz, r: 5 } });
+  want(arts.use(P.artById('snare').slot), `the Snare was not set (${refused.join('; ')})`);
+  struck.length = 0;
+  let caught = null; // how it stood the step before the snare took it
+  let was = boar.state;
+  for (let t = 0; t < 16 && !caught; t += 1 / 30) {
+    was = boar.state;
+    step(1 / 30);
+    if (struck.some((s) => s[0] === 'snare')) caught = { was, x: boar.x, z: boar.z, hp: player.hp };
+  }
+  let held = 0;
+  for (let t = 0; t < 6 && boar.root > 0; t += 1 / 30) {
+    step(1 / 30);
+    held += 1 / 30;
+  }
+  const moved = caught ? Math.hypot(boar.x - caught.x, boar.z - caught.z) : -1;
+  const root = P.artById('snare').does[0].root;
+  want(
+    caught?.was === 'charge' && moved < 0.5 && player.hp === caught.hp && Math.abs(held - root / 2) < 0.3,
+    `a boar charging into a Snare: it was in '${caught?.was}', then moved ${moved.toFixed(1)} paces while held ${held.toFixed(1)} s (half of ${root} wanted), his HP ${caught?.hp} → ${player.hp}`
+  );
+  console.log(`the snare: the boar's charge ended in it — held ${held.toFixed(1)} s where it was caught, and he was not touched`);
+  foes.clear();
+  arts.reset();
+  delete st.path;
+}
+
 // ---------- a wall stops a man, however fast his art carries him ----------
 // (A Flash Step covers a pace a frame at sixty frames a second, and three at twenty: his
 // move is walked in hops no longer than his girth, each pushed out of what is solid.)
