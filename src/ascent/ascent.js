@@ -42,6 +42,7 @@ import { holdCeremony, ceremonyAsk } from './coronation.js';
 import { initArtBar, setPathLine, drawArtBar, nudgeArt } from './hudArts.js';
 import * as warin from './trainerTalk.js';
 import { setCharacterView, characterStage } from '../ui/character.js';
+import { talking } from '../ui/talk.js';
 
 // The Ascension Arc, wired into the game (v5). main.js gives this one handle
 // (`game`: the scene, the player, the world, its own staging and toasts) and
@@ -241,6 +242,10 @@ export function initAscent(game) {
     const el = e.target;
     if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     if (!player.isEnabled() || game.isPanelOpen()) return;
+    // These keys are the village world's. At Highstrand they do nothing and say nothing — a class's
+    // menus and quick questions are answered with the digits while he walks the room (the keys his) —
+    // and wherever a talk is in hand, its replies own them.
+    if (!inVillage() || talking()) return;
     const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
     if (digit) {
       if (getPath()) arts.use(Number(digit[1]));
