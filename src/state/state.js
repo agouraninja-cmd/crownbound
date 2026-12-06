@@ -7,6 +7,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
+import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier } from './paths.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -2188,6 +2189,171 @@ export function studySessionDone() {
 
 export function studySessions() {
   return state.library?.study?.sessions ?? 0;
+}
+
+// ---------- the Four Paths, and the Ascension (v5) ----------
+// state.path = { id, chosenAt, learned: { <art id>: 'YYYY-MM-DD' }, focus? } — the
+// path chosen at the rank of Squire, once and for good; the arts Sir Warin has
+// taught him; for a wizard, the spellcaster in his hand ('wand' | 'book' |
+// 'staff', or null: his weapon). Absent = none chosen — every older save, so no
+// version bump. The paths and their arts are src/state/paths.js.
+
+export function getPath() {
+  return state.path ?? null;
+}
+export function pathId() {
+  return state.path?.id ?? null;
+}
+
+// a path may be chosen from Squire on, and only once
+export function canChoosePath() {
+  return !state.path && rankStep(state.rank) >= rankStep(CONFIG.paths.minRank);
+}
+
+export function choosePath(id) {
+  const path = PATHS[id];
+  if (!path || !canChoosePath()) return false;
+  state.path = { id, chosenAt: new Date().toISOString(), learned: {} };
+  if (id === 'wizard') state.path.focus = 'wand'; // (a new wizard is handed his wand: ready to cast)
+  state.history.push({ date: todayStr(), questText: `Chose the path of the ${path.name}`, statTrained: null, type: 'path' });
+  save();
+  emit('path');
+  return true;
+}
+
+// the level of his path's virtue: what every art is measured against (0 with no path)
+export function pathLevel() {
+  const path = PATHS[pathId()];
+  return path ? state.stats[path.virtue].level : 0;
+}
+
+// how hard his arts strike: each level of the path's virtue past the first adds a share
+export function pathPower() {
+  return 1 + Math.max(0, pathLevel() - 1) * CONFIG.paths.powerPerLevel;
+}
+
+// the share of a blow his outfit turns aside (0 with no path)
+export function armorShare() {
+  const table = CONFIG.paths.armor[pathId()];
+  return table ? table[armorTier(state.rank)] : 0;
+}
+
+export function artLearned(id) {
+  const art = artById(id);
+  if (!art || art.path !== pathId()) return false;
+  return artStatus(art, pathLevel(), state.path.learned) === 'learned';
+}
+
+// Sir Warin teaches an art: only one of his own path, and only once its virtue is high enough
+export function learnArt(id) {
+  const art = artById(id);
+  if (!art || !state.path || art.path !== state.path.id || typeof art.slot !== 'number') return false;
+  if (artStatus(art, pathLevel(), state.path.learned) !== 'ready') return false;
+  state.path.learned = { ...state.path.learned, [id]: todayStr() };
+  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from Sir ${CONFIG.knight.name}`, statTrained: null, type: 'lesson' });
+  save();
+  emit('path');
+  return true;
+}
+
+// every art he can use now, in slot order (the path's basic and air arts among them)
+export function artsKnown() {
+  if (!state.path) return [];
+  return artsOf(state.path.id).filter((a) => !!state.path.learned[a.id]);
+}
+
+// a wizard's spellcaster in hand: 'wand' | 'book' | 'staff', or null (his weapon is in hand)
+export function focusInHand() {
+  return state.path?.id === 'wizard' ? state.path.focus ?? null : null;
+}
+export function setFocus(focus) {
+  if (state.path?.id !== 'wizard') return false;
+  if (focus !== null && !FOCI[focus]) return false;
+  state.path.focus = focus;
+  save();
+  emit('path');
+  return true;
+}
+
+// state.arc = { <task>: { taken, done?, how? }, militia?: { raised }, crowned? } — the
+// Ascension's work: `wolves`, `boar`, `bandits` each taken from Sir Warin and won
+// by 'arms' or by 'wits'; the militia raised; the Coronation held. Absent = none.
+const TASKS = ['wolves', 'boar', 'bandits'];
+
+export function getArc() {
+  return state.arc ?? {};
+}
+
+// how many of the village know him by name (the folk and the householders alike)
+export function knownFolk() {
+  return Object.values(state.folk ?? {}).filter((f) => f?.met).length;
+}
+
+// 'closed' (his rank is not yet enough) · 'open' (Sir Warin has it to give) · 'taken' · 'done'
+export function taskState(id) {
+  const t = state.arc?.[id];
+  if (t?.done) return 'done';
+  if (t?.taken) return 'taken';
+  return rankStep(state.rank) >= rankStep(CONFIG.arc[id].rank) ? 'open' : 'closed';
+}
+
+export function takeTask(id) {
+  if (!TASKS.includes(id) || taskState(id) !== 'open') return false;
+  state.arc = { ...state.arc, [id]: { taken: todayStr() } };
+  save();
+  emit('arc');
+  return true;
+}
+
+// The work done, by arms or by wits: the bounty paid once, and the deed list told.
+// Coin and a name — never XP, streak or stamina: virtue is earned only by real deeds.
+export function finishTask(id, how, told) {
+  if (!TASKS.includes(id) || taskState(id) !== 'taken') return null;
+  const pay = CONFIG.arc[id].pay;
+  state.arc = { ...state.arc, [id]: { ...state.arc[id], done: todayStr(), how } };
+  state.coins += pay;
+  state.history.push({ date: todayStr(), questText: told, statTrained: null, type: 'chapter' });
+  save();
+  emit('arc');
+  emit('coins');
+  return { pay, how };
+}
+
+// the militia: the village will muster for a Knight whom enough of them know
+export function militiaRaised() {
+  return !!state.arc?.militia?.raised;
+}
+export function canRaiseMilitia() {
+  return !militiaRaised() && rankStep(state.rank) >= rankStep(CONFIG.arc.militia.rank) && knownFolk() >= CONFIG.arc.militia.friends;
+}
+export function raiseMilitia() {
+  if (!canRaiseMilitia()) return false;
+  state.arc = { ...state.arc, militia: { raised: todayStr() } };
+  state.history.push({ date: todayStr(), questText: `Raised the militia of ${CONFIG.realm.village}`, statTrained: null, type: 'chapter' });
+  save();
+  emit('arc');
+  return true;
+}
+// how many will stand with him: more as more of the village know him
+export function militiaStrength() {
+  if (!militiaRaised()) return 0;
+  return Math.min(CONFIG.arc.militia.max, Math.max(2, Math.floor(knownFolk() / 3)));
+}
+
+// the Coronation: earned the moment he reached King (coronationAt); HELD when the
+// ceremony has been seen. From then on he wears the crown.
+export function coronationOwed() {
+  return !!state.coronationAt && !state.arc?.crowned;
+}
+export function isCrowned() {
+  return !!state.arc?.crowned;
+}
+export function holdCoronation() {
+  if (!coronationOwed()) return false;
+  state.arc = { ...state.arc, crowned: todayStr() };
+  save();
+  emit('arc');
+  return true;
 }
 
 // ---------- the Proving Ground (the test world, ?test=1) ----------

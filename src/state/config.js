@@ -354,6 +354,51 @@ export const CONFIG = {
     biteCooldown: 1.3,
     wanderRadius: 5,
   },
+  // The Four Paths (v5, The Ascension Arc): what belongs to no one art. The arts
+  // themselves — their costs, waits and blows — are src/state/paths.js.
+  paths: {
+    minRank: 'Squire', // the rank at which a path is chosen, once and for good
+    powerPerLevel: 0.05, // each level of the path's virtue past the first adds this to every art's power
+    // spells and devices have no weapon to grow with (a sword is bought): they grow with his rank instead
+    rankPower: { Peasant: 1, Squire: 1, Knight: 1.6, Lord: 2.2, King: 2.6 },
+    // the share of every blow his outfit turns aside as a Squire, a Knight and a Lord (a King wears a Lord's).
+    // The swordsman's is the best: he has no magic to hide behind.
+    armor: {
+      sword: [0.3, 0.45, 0.6],
+      artificer: [0.2, 0.3, 0.4],
+      sorcerer: [0.12, 0.2, 0.28],
+      wizard: [0.1, 0.18, 0.25],
+    },
+    handsFrom: 'Knight', // from this rank a wizard may cast his lesser spells bare-handed…
+    handsPower: 0.7, // …at this share of their power (his spellcaster does better, and the great spells need it)
+    aimCone: 0.45, // rad either side of where the camera looks, within which an art turns itself on the nearest foe
+    aimRange: 24, // …and no further off than this
+    hang: 0.4, // an art done in the air: he falls at this share of his weight while he is at it
+  },
+  // The Ascension (v5): one piece of work a rank, given by Sir Warin. Each is won by
+  // arms, or — with Wisdom enough — by wits. They pay coin and a name, never virtue.
+  //   at / side: where along the east road it lies (paces from the village, and off to one side)
+  //   wits: the level of Wisdom at which the other way through is open
+  arc: {
+    wolves: { rank: 'Squire', pay: 60, wits: 4, at: 111, side: 9 },
+    boar: { rank: 'Knight', pay: 120, wits: 8, at: 202, side: -10 },
+    militia: { rank: 'Knight', friends: 8, max: 6 }, // villagers who must know him before they will muster; how many come
+    bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11 },
+    leash: 34, // foes forget him this far from their own ground, and go back
+    reset: 70, // …and are whole again once he is this far off (or the game is opened afresh)
+  },
+  // The foes of the Ascension (their bodies: src/combat/foeMesh.js; their wits: src/combat/foes.js).
+  //   hp · speed (running) · prowl (at ease) · damage a blow · windup (the warning before it, s) ·
+  //   cooldown (between blows) · notice (how far off it sees him)
+  foes: {
+    wolf: { hp: 10, speed: 6.2, prowl: 1.3, damage: 3, windup: 0.45, cooldown: 1.5, notice: 13 },
+    alpha: { hp: 26, speed: 6.6, prowl: 1.4, damage: 5, windup: 0.5, cooldown: 1.6, notice: 15 },
+    // the boar charges in a straight line: charge (its pace then), run (how far), and a long warning
+    boar: { hp: 95, speed: 3.4, prowl: 0.9, damage: 7, windup: 0.95, cooldown: 2.2, notice: 14, charge: 10, run: 15 },
+    bandit: { hp: 38, speed: 4.4, prowl: 1.1, damage: 4, windup: 0.5, cooldown: 1.6, notice: 14 },
+    chief: { hp: 120, speed: 4.2, prowl: 1.0, damage: 6, windup: 0.6, cooldown: 1.8, notice: 14 },
+    militia: { hp: 34, speed: 4.6, prowl: 1.2, damage: 4, windup: 0.45, cooldown: 1.5, notice: 16 },
+  },
 
   // The miller's night (src/scene/millerday.js): by the player's own clock he
   // walks his rounds from `up` and goes into his shed behind the granary to
@@ -386,6 +431,15 @@ export const CONFIG = {
   // and his to rewrite in the Tome.
   hero: {
     nameMax: 20, // letters a name may run to
+  },
+
+  // Sir Warin (src/folk/trainer.js, trainerTalk.js): the knight who keeps the training
+  // yard east of the green. He takes a Squire through the choosing of his path and
+  // teaches every art of it. He is "Sir <name>" wherever he is named.
+  knight: {
+    name: 'Warin',
+    reach: 2.7, // E at him from this far off
+    watch: 9, // he turns his head to a man this near
   },
 
   // The Vow (state.js, src/state/vow.js, src/ui/vow.js): a thing he has sworn

@@ -187,4 +187,100 @@ export const sfx = {
     PEAL.forEach((freq, i) => bell(freq, i * 0.42, bus));
     return () => bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   },
+
+  // ---------- the arts of the Four Paths, and what they are used on (v5) ----------
+  // art(name, k): the sound an art makes (src/combat/arts.js names them); k its loudness
+  art: (name, k = 1) => (ART_SOUNDS[name] ?? ART_SOUNDS.cast)(k),
+  // a wolf: a snarl as it comes, a yelp struck, a howl from the pack's leader
+  growl: (vol = 1) => {
+    tone({ freq: 95 + Math.random() * 20, to: 70, type: 'sawtooth', dur: 0.32, gain: 0.16 * vol });
+    noise({ dur: 0.3, gain: 0.07 * vol, freq: 420 });
+  },
+  yelp: (vol = 1) => tone({ freq: 760, to: 420, type: 'triangle', dur: 0.14, gain: 0.24 * vol }),
+  howl: (vol = 1) => {
+    tone({ freq: 300, to: 520, type: 'triangle', dur: 0.5, gain: 0.16 * vol });
+    tone({ freq: 520, to: 380, type: 'triangle', dur: 1.1, gain: 0.16 * vol, when: 0.48 });
+  },
+  // the boar: a grunt, and a squeal struck
+  grunt: (vol = 1) => {
+    tone({ freq: 82, to: 55, type: 'sawtooth', dur: 0.24, gain: 0.22 * vol });
+    noise({ dur: 0.2, gain: 0.1 * vol, freq: 300 });
+  },
+  squeal: (vol = 1) => tone({ freq: 620, to: 980, type: 'sawtooth', dur: 0.22, gain: 0.14 * vol }),
+  // steel and wood meeting; a man hit
+  clash: (vol = 1) => {
+    noise({ dur: 0.07, gain: 0.26 * vol, freq: 3200 });
+    tone({ freq: 1400 + Math.random() * 300, to: 900, type: 'triangle', dur: 0.12, gain: 0.1 * vol });
+  },
+  oof: (vol = 1) => tone({ freq: 170, to: 95, type: 'sawtooth', dur: 0.16, gain: 0.2 * vol }),
+  // a horn blown: the militia called, a parley asked
+  horn: () => {
+    tone({ freq: 196, to: 196, type: 'sawtooth', dur: 0.5, gain: 0.14 });
+    tone({ freq: 196, to: 294, type: 'sawtooth', dur: 1.2, gain: 0.16, when: 0.5 });
+  },
+  // a lesson learned: three rising notes, plainer than a level's
+  learned: () => {
+    [392, 523, 659].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.2, gain: 0.3, when: i * 0.1 }));
+  },
+  // the crown set on his head
+  fanfare: () => {
+    [392, 392, 523, 659, 784].forEach((f, i) => tone({ freq: f, type: 'sawtooth', dur: i === 4 ? 0.9 : 0.16, gain: 0.13, when: i * 0.17 }));
+    [523, 659, 784].forEach((f) => tone({ freq: f, type: 'triangle', dur: 1.4, gain: 0.12, when: 0.7 }));
+  },
+};
+
+const ART_SOUNDS = {
+  cast: (k) => {
+    tone({ freq: 520, to: 1040, type: 'triangle', dur: 0.16, gain: 0.16 * k });
+    noise({ dur: 0.14, gain: 0.08 * k, freq: 2600 });
+  },
+  whoosh: (k) => {
+    noise({ dur: 0.2, gain: 0.26 * k, freq: 700 });
+    noise({ dur: 0.12, gain: 0.12 * k, freq: 2100, when: 0.04 });
+  },
+  twang: (k) => {
+    tone({ freq: 240, to: 120, type: 'square', dur: 0.09, gain: 0.14 * k });
+    noise({ dur: 0.05, gain: 0.2 * k, freq: 1800 });
+  },
+  throw: (k) => noise({ dur: 0.16, gain: 0.14 * k, freq: 900 }),
+  boom: (k) => {
+    tone({ freq: 120, to: 38, type: 'sine', dur: 0.5, gain: 0.5 * k });
+    noise({ dur: 0.4, gain: 0.32 * k, freq: 380 });
+  },
+  thud: (k) => {
+    tone({ freq: 110, to: 45, type: 'sine', dur: 0.26, gain: 0.45 * k });
+    noise({ dur: 0.16, gain: 0.2 * k, freq: 500 });
+  },
+  force: (k) => {
+    tone({ freq: 90, to: 260, type: 'sine', dur: 0.2, gain: 0.34 * k });
+    noise({ dur: 0.24, gain: 0.2 * k, freq: 600 });
+  },
+  zap: (k) => {
+    noise({ dur: 0.1, gain: 0.3 * k, freq: 4200 });
+    tone({ freq: 1800, to: 220, type: 'sawtooth', dur: 0.16, gain: 0.12 * k });
+    noise({ dur: 0.5, gain: 0.14 * k, freq: 260, when: 0.06 });
+  },
+  flame: (k) => {
+    for (let i = 0; i < 5; i++) noise({ dur: 0.36, gain: 0.11 * k, freq: 500 + Math.random() * 500, when: i * 0.28 });
+  },
+  shout: (k) => {
+    tone({ freq: 210, to: 150, type: 'sawtooth', dur: 0.42, gain: 0.3 * k });
+    tone({ freq: 315, to: 220, type: 'sawtooth', dur: 0.42, gain: 0.16 * k });
+    noise({ dur: 0.3, gain: 0.1 * k, freq: 1100 });
+  },
+  ward: (k) => {
+    tone({ freq: 660, to: 990, type: 'sine', dur: 0.5, gain: 0.18 * k });
+    tone({ freq: 990, to: 1320, type: 'sine', dur: 0.6, gain: 0.1 * k, when: 0.1 });
+  },
+  clink: (k) => {
+    for (let i = 0; i < 4; i++) tone({ freq: 2200 + Math.random() * 1400, type: 'triangle', dur: 0.05, gain: 0.08 * k, when: i * 0.04 + Math.random() * 0.03 });
+  },
+  set: (k) => {
+    tone({ freq: 150, to: 80, type: 'triangle', dur: 0.12, gain: 0.3 * k });
+    noise({ dur: 0.1, gain: 0.14 * k, freq: 700, when: 0.02 });
+  },
+  snap: (k) => {
+    noise({ dur: 0.05, gain: 0.34 * k, freq: 3000 });
+    tone({ freq: 900, to: 300, type: 'square', dur: 0.07, gain: 0.12 * k });
+  },
 };

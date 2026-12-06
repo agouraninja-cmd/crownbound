@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
+import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
 import { hMap, hollinColour, roadX } from './hollinLand.js';
@@ -203,6 +203,13 @@ function groundColor(x, y, z, out) {
     // the miller's shed: earth under it and trodden before its door
     const shed = shedGap(x, z);
     if (shed < 2) out.lerp(DIRT_DARK, (1 - smoothstep(shed + fray * 0.5, 0.1, 0.9)) * 0.85);
+    // the training yard: earth trampled bare by years of drill, fraying out at its
+    // open west side where men come and go
+    const drill = drillGap(x, z);
+    if (drill < 3) {
+      const out_west = x < LAYOUT.drill.x - LAYOUT.drill.halfX ? 1.4 : 0; // (worn further out on the side it is entered by)
+      out.lerp(DIRT, (1 - smoothstep(drill + fray, 0.1, 0.9 + out_west)) * (0.74 + fbm2(x * 0.45 + 17.3, z * 0.45 - 3.8, 2) * 0.22));
+    }
   }
   return out;
 }

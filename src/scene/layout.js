@@ -26,6 +26,10 @@ export const LAYOUT = {
   // where the miller sleeps: a plank shed in the grass behind his granary,
   // its door (on its own +x) toward the yard. halfX/halfZ: its walls' half-size.
   millerShed: { x: 15.8, z: 7.0, rotY: 3.67, halfX: 1.0, halfZ: 1.15 },
+  // Sir Warin's training yard (v5): an upright rectangle of trampled earth in the
+  // meadow east of the green, between the reeve's fold and the hill houses — open
+  // to the west, fenced on its other three sides (src/scene/trainingYard.js)
+  drill: { x: 28, z: -5, halfX: 4.8, halfZ: 8 },
   // The miller's strip: out past his granary to the north-east, fenced, its
   // gate toward the village. Its ridges run `length` along the field's own x,
   // side by side `spacing` apart along its z (how many: CONFIG.farm.rows);
@@ -264,6 +268,16 @@ export function shedGap(x, z) {
   const dz = z - SHED.z;
   const u = Math.abs(dx * SHED_COS - dz * SHED_SIN) - SHED.halfX;
   const v = Math.abs(dx * SHED_SIN + dz * SHED_COS) - SHED.halfZ;
+  return Math.hypot(Math.max(u, 0), Math.max(v, 0));
+}
+
+// How far outside the training yard a spot lies — 0 within its rectangle. Its
+// earth is trampled bare and nothing wild grows in it (terrain.js, flora.js:
+// weeded after the draw, like a house — never added to keepClear or dirtAmount).
+const DRILL = LAYOUT.drill;
+export function drillGap(x, z) {
+  const u = Math.abs(x - DRILL.x) - DRILL.halfX;
+  const v = Math.abs(z - DRILL.z) - DRILL.halfZ;
   return Math.hypot(Math.max(u, 0), Math.max(v, 0));
 }
 

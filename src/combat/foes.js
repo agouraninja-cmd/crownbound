@@ -1,0 +1,564 @@
+import * as THREE from 'three';
+import { CONFIG } from '../state/config.js';
+import { buildFoe } from './foeMesh.js';
+import { pushOut, solidAt } from './bump.js';
+
+// The foes of the Ascension (v5), and the militia who stand against them: their
+// wits. (Their bodies are src/combat/foeMesh.js; where they are met, and why, is
+// src/ascent/arc.js.) One small machine serves them all:
+//   at ease about their own ground → someone noticed → the chase → a WARNING held
+//   (the wolf crouched, the man's weapon drawn back) → the blow → a breath → again.
+// The warning is the point: every blow can be seen coming and stepped out of.
+// The boar does not chase: it paws the ground and CHARGES in a straight line, and
+// whatever it runs into at the end of that line — a tree, a rock — stuns it.
+//
+// side 'foe' fights the player and the militia; side 'ally' (the militia) fights
+// the foes, and keeps near the player when there is no one to fight.
+// Every foe is also a TARGET for the arts (src/combat/arts.js): hit(damage,
+// fromX, fromZ, fx) with fx = { knock, stun, slow: { k, t }, burn: { dps, t }, fear, root }.
+
+const TAU = Math.PI * 2;
+const v = new THREE.Vector3();
+const turnTo = (now, want, max) => {
+  let d = (want - now) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return now + Math.max(-max, Math.min(max, d));
+};
+const facingOff = (a, b) => {
+  let d = Math.abs(a - b) % TAU;
+  return d > Math.PI ? TAU - d : d;
+};
+
+// how each kind takes what an art does to it: knock (how far it is thrown), stun and fear (how long)
+const WEIGHT = {
+  wolf: { knock: 1, stun: 1, fear: 1 },
+  alpha: { knock: 0.7, stun: 0.8, fear: 0.6 },
+  boar: { knock: 0.2, stun: 0.4, fear: 0.3 },
+  bandit: { knock: 0.8, stun: 1, fear: 1 },
+  chief: { knock: 0.4, stun: 0.6, fear: 0.35 },
+  militia: { knock: 0.8, stun: 1, fear: 0 },
+};
+const GREAT = { alpha: true, boar: true, chief: true }; // a wider bar over these
+const CRY = { wolf: 'yelp', alpha: 'yelp', boar: 'squeal', bandit: 'oof', chief: 'oof', militia: 'oof' };
+const SNARL = { wolf: 'growl', alpha: 'growl', boar: 'grunt', bandit: null, chief: null, militia: null };
+
+export function createFoes({ scene, player, colliders, groundAt, hooks }) {
+  // hooks: hurt(amount, x, z) the player struck · sound(name, vol) · struck(foe, amount) a number to show
+  //        died(foe) · noticed(foe) the first of a band to see him · fx: the arts' effects kit (dust, sparks)
+  const list = [];
+  let peace = false; // a truce (the parley at the bandits' camp): nobody looks for a fight while it holds
+  const layer = document.createElement('div');
+  layer.id = 'foe-bars';
+  document.getElementById('hud')?.appendChild(layer);
+
+  const playerFair = () => player.hp > 0 && !player.riding && player.mode !== 'sleep';
+
+  function spawn(kind, x, z, { side = 'foe', home = null, look = 0, seed = 1, band = null, name = null } = {}) {
+    const C = CONFIG.foes[kind];
+    const body = buildFoe(kind, { seed, look });
+    const f = {
+      kind, side, band, name, body, C,
+      x, z, y: groundAt(x, z), facing: Math.random() * TAU,
+      hp: C.hp, max: C.hp,
+      home: home ?? { x, z, r: 4 },
+      state: 'ease', t: 0, cool: 0.6 + Math.random(), wander: null, wait: Math.random() * 2,
+      mark: null, // who it is after: the player (the string 'player') or another of the list
+      windup: 0, attack: -1, struck: false, hurt: 0, dead: 0, gone: 0,
+      stun: 0, slowK: 1, slowT: 0, burnDps: 0, burnT: 0, burnTick: 0, fear: 0, fearFrom: null, root: 0,
+      kbX: 0, kbZ: 0, pace: 0, charge: null, near: null, bar: null, seen: false, sent: null,
+    };
+    body.group.position.set(x, f.y, z);
+    body.group.rotation.y = f.facing;
+    scene.add(body.group);
+    // the solid things about its ground, found once (it never goes far from home)
+    f.near = colliders().filter((c) => {
+      const cx = c.x ?? (c.minX + c.maxX) / 2;
+      const cz = c.z ?? (c.minZ + c.maxZ) / 2;
+      return Math.hypot(cx - f.home.x, cz - f.home.z) < CONFIG.arc.leash + 22;
+    });
+    // as a thing the arts can strike
+    f.target = {
+      get x() {
+        return f.x;
+      },
+      get z() {
+        return f.z;
+      },
+      r: body.radius,
+      top: body.height,
+      hostile: true,
+      foe: f,
+      get alive() {
+        return f.hp > 0;
+      },
+      hit: (damage, fromX, fromZ, fx) => hit(f, damage, fromX, fromZ, fx),
+    };
+    list.push(f);
+    return f;
+  }
+
+  function remove(f) {
+    scene.remove(f.body.group);
+    f.bar?.remove();
+    const i = list.indexOf(f);
+    if (i >= 0) list.splice(i, 1);
+  }
+
+  // ---------- a blow lands on one of them ----------
+  function hit(f, damage, fromX, fromZ, fx = {}) {
+    if (f.hp <= 0) return false;
+    if (peace && damage > 0) {
+      // a blow struck under a truce ends it, for everyone
+      peace = false;
+      hooks.truceBroken?.(f);
+    }
+    const W = WEIGHT[f.kind];
+    f.hp -= damage;
+    f.hurt = 1;
+    f.body.flash();
+    const dx = f.x - fromX;
+    const dz = f.z - fromZ;
+    const d = Math.hypot(dx, dz) || 1;
+    const kb = (fx.knock ?? 3) * W.knock;
+    f.kbX += (dx / d) * kb;
+    f.kbZ += (dz / d) * kb;
+    if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
+    else if (damage > 0 && f.state !== 'charge') f.stun = Math.max(f.stun, 0.12 * W.stun);
+    if (fx.root) f.root = Math.max(f.root, fx.root * (f.kind === 'boar' ? 0.5 : 1));
+    if (fx.slow) {
+      f.slowK = Math.min(f.slowK, fx.slow.k);
+      f.slowT = Math.max(f.slowT, fx.slow.t);
+    }
+    if (fx.burn) {
+      f.burnDps = Math.max(f.burnDps, fx.burn.dps);
+      f.burnT = Math.max(f.burnT, fx.burn.t);
+    }
+    if (fx.fear && W.fear > 0) {
+      f.fear = Math.max(f.fear, fx.fear * W.fear);
+      f.fearFrom = { x: fromX, z: fromZ };
+      f.windup = 0;
+      f.attack = -1;
+      if (f.state !== 'charge') f.state = 'chase';
+    }
+    // struck from out of the blue, it knows who did it
+    if (f.side === 'foe' && !f.mark && playerFair()) notice(f, 'player');
+    if (damage > 0) hooks.sound(CRY[f.kind], 0.8);
+    if (f.hp <= 0) die(f);
+    return true;
+  }
+
+  function die(f) {
+    f.hp = 0;
+    f.state = 'dead';
+    f.dead = 0.001;
+    f.windup = 0;
+    f.attack = -1;
+    f.charge = null;
+    hooks.died(f);
+  }
+
+  function notice(f, mark) {
+    f.mark = mark;
+    if (f.state === 'ease' || f.state === 'home') {
+      f.state = 'chase';
+      if (SNARL[f.kind]) hooks.sound(SNARL[f.kind], 0.7);
+    }
+    if (!f.seen) {
+      f.seen = true;
+      hooks.noticed(f);
+      // one of a band sees him: the band knows
+      for (const g of list) if (g !== f && g.band && g.band === f.band && g.side === f.side && !g.mark && g.hp > 0) notice(g, mark);
+    }
+  }
+
+  const markPos = (m) => (m === 'player' ? player.pos : m);
+  const markAlive = (m) => (m === 'player' ? playerFair() : m && m.hp > 0);
+  const markRadius = (m) => (m === 'player' ? 0.35 : m.body.radius);
+
+  // who should this one be after? the nearest it can see of the other side
+  function seek(f) {
+    if (peace) return null;
+    let best = null;
+    let near = f.C.notice;
+    if (f.side === 'foe') {
+      if (playerFair()) {
+        const d = Math.hypot(player.pos.x - f.x, player.pos.z - f.z);
+        if (d < near) {
+          near = d;
+          best = 'player';
+        }
+      }
+      for (const g of list) {
+        if (g.side !== 'ally' || g.hp <= 0) continue;
+        const d = Math.hypot(g.x - f.x, g.z - f.z);
+        if (d < near - 0.5) {
+          near = d;
+          best = g;
+        }
+      }
+    } else {
+      for (const g of list) {
+        if (g.side !== 'foe' || g.hp <= 0) continue;
+        const d = Math.hypot(g.x - f.x, g.z - f.z);
+        if (d < near) {
+          near = d;
+          best = g;
+        }
+      }
+    }
+    return best;
+  }
+
+  function strikeMark(f) {
+    const m = f.mark;
+    if (!markAlive(m)) return;
+    const p = markPos(m);
+    const dx = p.x - f.x;
+    const dz = p.z - f.z;
+    const d = Math.hypot(dx, dz);
+    if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
+    if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
+    if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z);
+    else hit(m, f.C.damage, f.x, f.z, { knock: 2.5 });
+    if (f.kind === 'bandit' || f.kind === 'chief' || f.kind === 'militia') hooks.sound('clash', 0.6);
+  }
+
+  // ---------- each step ----------
+  function update(dt) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const f = list[i];
+      const C = f.C;
+      f.hurt = Math.max(0, f.hurt - dt * 3.2);
+
+      if (f.state === 'dead') {
+        f.dead = Math.min(1, f.dead + dt / 0.8);
+        f.gone += dt;
+        f.body.update(dt, { speed: 0, dead: f.dead, hurt: f.hurt });
+        if (f.gone > (f.side === 'ally' ? 2.2 : 7)) remove(f);
+        continue;
+      }
+
+      // what the arts have left on it
+      f.stun = Math.max(0, f.stun - dt);
+      f.root = Math.max(0, f.root - dt);
+      f.fear = Math.max(0, f.fear - dt);
+      if (f.slowT > 0 && (f.slowT -= dt) <= 0) f.slowK = 1;
+      if (f.burnT > 0) {
+        f.burnT -= dt;
+        f.burnTick -= dt;
+        if (f.burnTick <= 0) {
+          f.burnTick += 0.5;
+          const burn = f.burnDps * 0.5;
+          f.hp -= burn;
+          f.hurt = Math.max(f.hurt, 0.5);
+          hooks.struck(f, burn, true);
+          if (f.hp <= 0) {
+            die(f);
+            continue;
+          }
+        }
+        if (f.burnT <= 0) f.burnDps = 0;
+      }
+      f.cool = Math.max(0, f.cool - dt);
+      f.t += dt;
+
+      let dirX = 0;
+      let dirZ = 0;
+      let speed = 0;
+      let face = null;
+      const homeD = Math.hypot(f.x - f.home.x, f.z - f.home.z);
+
+      if (f.mark && !markAlive(f.mark)) f.mark = null;
+      if (peace && f.mark) {
+        // the truce: whatever it was about, it lets it be
+        f.mark = null;
+        f.windup = 0;
+        f.attack = -1;
+        f.charge = null;
+        f.state = 'ease';
+      }
+      if (f.state !== 'home' && f.state !== 'charge' && f.state !== 'windup' && f.state !== 'strike') {
+        // (who it is after is looked at again each step: the nearest of the other side)
+        const m = seek(f);
+        if (m && m !== f.mark) notice(f, m);
+        else if (!m && f.mark && f.side === 'foe' && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
+      }
+
+      if (f.stun > 0) {
+        // reeling: it does nothing — and a blow it was winding up is lost
+        f.windup = 0;
+        f.attack = -1;
+        if (f.state === 'windup' || f.state === 'strike' || f.state === 'charge') {
+          f.state = 'chase';
+          f.charge = null;
+          f.cool = Math.max(f.cool, 0.5);
+        }
+      } else if (f.fear > 0 && f.fearFrom) {
+        // broken: it runs from what frightened it
+        const dx = f.x - f.fearFrom.x;
+        const dz = f.z - f.fearFrom.z;
+        const d = Math.hypot(dx, dz) || 1;
+        dirX = dx / d;
+        dirZ = dz / d;
+        speed = C.speed * 0.9;
+      } else if (f.state === 'home') {
+        // gone too far from its own ground: all the way back before it will look at him again
+        const dx = f.home.x - f.x;
+        const dz = f.home.z - f.z;
+        if (homeD < 2) {
+          f.state = 'ease';
+          f.hp = f.max; // ...and it has licked its wounds
+          f.seen = false;
+        } else {
+          dirX = dx / homeD;
+          dirZ = dz / homeD;
+          speed = C.speed * 0.8;
+        }
+      } else if (f.state === 'windup') {
+        // the warning, held: it does not move, and turns only a little with him
+        const p = markPos(f.mark ?? 'player');
+        face = Math.atan2(p.x - f.x, p.z - f.z);
+        f.windup = Math.min(1, f.t / C.windup);
+        if (f.t >= C.windup) {
+          f.windup = 0;
+          if (f.kind === 'boar' && f.charge) {
+            f.state = 'charge';
+            f.t = 0;
+            f.charge.left = C.run;
+            f.charge.hit = new Set();
+            f.charge.dx = Math.sin(f.facing);
+            f.charge.dz = Math.cos(f.facing);
+            hooks.sound('grunt', 1);
+          } else {
+            f.state = 'strike';
+            f.t = 0;
+            f.attack = 0;
+            f.struck = false;
+          }
+        }
+      } else if (f.state === 'strike') {
+        f.attack = Math.min(1, f.t / 0.36);
+        if (!f.struck && f.attack >= 0.5) {
+          f.struck = true;
+          strikeMark(f);
+        }
+        if (f.t >= 0.36) {
+          f.attack = -1;
+          f.state = 'chase';
+          f.cool = C.cooldown * (0.85 + Math.random() * 0.3);
+        }
+      } else if (f.state === 'charge') {
+        // the boar's rush: a straight line, and it stops for nothing but what it cannot move
+        const ch = f.charge;
+        dirX = ch.dx;
+        dirZ = ch.dz;
+        speed = C.charge;
+        ch.left -= speed * dt;
+        const everyone = [...(playerFair() ? ['player'] : []), ...list.filter((g) => g.side !== f.side && g.hp > 0)];
+        for (const m of everyone) {
+          if (ch.hit.has(m)) continue;
+          const p = markPos(m);
+          if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
+          ch.hit.add(m);
+          if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz);
+          else hit(m, C.damage, f.x, f.z, { knock: 6 });
+        }
+        const ahead = solidAt(f.near, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);
+        if (ahead || ch.left <= 0) {
+          f.state = 'chase';
+          f.charge = null;
+          f.cool = C.cooldown;
+          if (ahead) {
+            // headlong into something solid: it stands dazed — the moment to strike
+            f.stun = 1.6;
+            hooks.sound('thud', 1);
+            hooks.fx?.dust(f.x + ch.dx * 0.6, f.y, f.z + ch.dz * 0.6, 8, 1.6, 0.8);
+          }
+        }
+      } else if (f.state === 'chase' && f.mark) {
+        const p = markPos(f.mark);
+        const dx = p.x - f.x;
+        const dz = p.z - f.z;
+        const d = Math.hypot(dx, dz) || 1;
+        const reach = f.body.reach + markRadius(f.mark);
+        face = Math.atan2(dx, dz);
+        if (homeD > CONFIG.arc.leash && f.side === 'foe') {
+          f.state = 'home';
+          f.mark = null;
+        } else if (f.kind === 'boar' && f.cool === 0 && d < 13 && d > 2.4 && f.root === 0) {
+          // far enough off for a run at him
+          f.state = 'windup';
+          f.t = 0;
+          f.charge = {};
+          hooks.sound('grunt', 0.8);
+        } else if (d < reach * 0.92 && f.cool === 0) {
+          f.state = 'windup';
+          f.t = 0;
+          f.charge = null;
+          if (SNARL[f.kind] && Math.random() < 0.5) hooks.sound(SNARL[f.kind], 0.5);
+        } else if (d > reach * 0.8) {
+          dirX = dx / d;
+          dirZ = dz / d;
+          // waiting on its next blow it does not stand in his face: it comes on slower
+          speed = C.speed * (f.cool > 0 && d < reach * 2.2 ? 0.35 : 1);
+        }
+      } else if (f.side === 'ally') {
+        // no one to fight: the militia keep near the man they came with
+        const dx = player.pos.x - f.x;
+        const dz = player.pos.z - f.z;
+        const d = Math.hypot(dx, dz) || 1;
+        if (d > 4.2) {
+          dirX = dx / d;
+          dirZ = dz / d;
+          speed = d > 9 ? C.speed : C.prowl * 1.6;
+        } else {
+          face = Math.atan2(dx, dz) + Math.PI; // looking outward, the way he looks
+        }
+        f.state = 'ease';
+      } else {
+        // at ease about its own ground: a few paces, a stand, a few more
+        f.state = 'ease';
+        f.wait -= dt;
+        if (f.wait <= 0 && !f.sent) {
+          f.wait = 2.5 + Math.random() * 4;
+          const a = Math.random() * TAU;
+          const r = Math.sqrt(Math.random()) * f.home.r;
+          f.wander = { x: f.home.x + Math.cos(a) * r, z: f.home.z + Math.sin(a) * r };
+        }
+        if (f.wander) {
+          const dx = f.wander.x - f.x;
+          const dz = f.wander.z - f.z;
+          const d = Math.hypot(dx, dz);
+          if (d < 0.5) {
+            f.wander = null;
+            if (f.sent) {
+              // where it was sent: it stands there, turned as it was asked, till it is let go
+              f.sent = null;
+              f.wait = 6;
+            }
+          } else {
+            dirX = dx / d;
+            dirZ = dz / d;
+            speed = f.sent ?? C.prowl;
+          }
+        }
+      }
+
+      if (f.root > 0 && f.state !== 'charge') speed = 0; // held fast in a snare
+      speed *= f.slowK;
+
+      // it goes where it is going, thrown by what has just struck it
+      f.x += (dirX * speed + f.kbX) * dt;
+      f.z += (dirZ * speed + f.kbZ) * dt;
+      f.kbX *= Math.max(0, 1 - dt * 7);
+      f.kbZ *= Math.max(0, 1 - dt * 7);
+      // not through one another, nor through him
+      for (const g of list) {
+        if (g === f || g.hp <= 0) continue;
+        const dx = f.x - g.x;
+        const dz = f.z - g.z;
+        const m = f.body.radius + g.body.radius;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < m * m && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          const push = (m - d) * 0.5;
+          f.x += (dx / d) * push;
+          f.z += (dz / d) * push;
+        }
+      }
+      if (f.state !== 'charge') {
+        const dx = f.x - player.pos.x;
+        const dz = f.z - player.pos.z;
+        const m = f.body.radius + 0.3;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < m * m && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          f.x += (dx / d) * (m - d);
+          f.z += (dz / d) * (m - d);
+        }
+      }
+      pushOut(f.near, f, f.body.radius);
+      f.y = groundAt(f.x, f.z);
+
+      if (speed > 0.05) face = Math.atan2(dirX, dirZ);
+      if (face !== null) f.facing = turnTo(f.facing, face, (f.state === 'windup' ? 2.2 : f.state === 'charge' ? 0 : 9) * dt);
+      f.pace += (speed - f.pace) * Math.min(1, dt * 10);
+      f.body.group.position.set(f.x, f.y, f.z);
+      f.body.group.rotation.y = f.facing;
+      f.body.update(dt, {
+        speed: f.pace,
+        windup: f.windup,
+        attack: f.attack,
+        hurt: f.hurt,
+        dead: 0,
+        alert: !!f.mark || f.side === 'ally',
+      });
+    }
+  }
+
+  // ---------- the bars over them: drawn each frame, after the camera has settled ----------
+  function frame(camera) {
+    for (const f of list) {
+      const show = f.hp > 0 && (f.hp < f.max || f.mark);
+      if (!show) {
+        if (f.bar) f.bar.style.display = 'none';
+        continue;
+      }
+      if (!f.bar) {
+        f.bar = document.createElement('div');
+        f.bar.className = `foe-bar${f.side === 'ally' ? ' friend' : ''}${GREAT[f.kind] ? ' great' : ''}`;
+        f.bar.innerHTML = '<i></i>';
+        layer.appendChild(f.bar);
+      }
+      v.set(f.x, f.y + f.body.height + 0.28, f.z).project(camera);
+      if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) {
+        f.bar.style.display = 'none';
+        continue;
+      }
+      f.bar.style.display = '';
+      f.bar.style.transform = `translate(${Math.round((v.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-v.y * 0.5 + 0.5) * window.innerHeight)}px)`;
+      f.bar.firstChild.style.width = `${Math.max(0, Math.round((f.hp / f.max) * 100))}%`;
+    }
+  }
+
+  return {
+    list,
+    spawn,
+    remove,
+    hit,
+    update,
+    frame,
+    // every living foe (not the militia) as a target for the arts
+    targets: () => list.filter((f) => f.side === 'foe' && f.hp > 0).map((f) => f.target),
+    alive: (band, side = 'foe') => list.filter((f) => f.side === side && f.hp > 0 && (!band || f.band === band)),
+    clear(band = null) {
+      for (const f of [...list]) if (!band || f.band === band) remove(f);
+    },
+    // a truce called or ended (src/ascent/arc.js, the parley): while it holds nobody seeks a fight
+    truce(on) {
+      peace = !!on;
+    },
+    truced: () => peace,
+    // one of them told to walk to a spot, at a pace of its own (under a truce: the chief comes out to talk)
+    send(f, x, z, pace) {
+      f.wander = { x, z };
+      f.sent = pace;
+      f.state = 'ease';
+    },
+    arrived: (f) => !f.sent,
+    // broken and running: from that spot, for that long (its owner takes it away after)
+    flee(f, fromX, fromZ, seconds) {
+      f.fear = seconds;
+      f.fearFrom = { x: fromX, z: fromZ };
+      f.mark = null;
+      f.windup = 0;
+      f.attack = -1;
+      f.charge = null;
+      f.state = 'chase';
+    },
+    showBars(on) {
+      layer.style.display = on ? '' : 'none';
+    },
+  };
+}

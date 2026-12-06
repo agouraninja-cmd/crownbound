@@ -80,6 +80,25 @@ export function createRats(scene) {
     sfx.coin();
   }
 
+  // A blow lands on one rat, struck from (fromX, fromZ): it staggers, is thrown
+  // back, and dies at nought. fx (an art's): knock, how hard it is thrown; stun,
+  // root or fear, how long it is out of the fight (a rat only staggers longer).
+  function strike(rat, fromX, fromZ, damage, fx = {}) {
+    if (!rat.alive) return false;
+    const dx = rat.x - fromX;
+    const dz = rat.z - fromZ;
+    const d = Math.hypot(dx, dz);
+    rat.hp -= damage;
+    rat.stun = Math.max(0.3, fx.stun ?? 0, fx.root ?? 0, (fx.fear ?? 0) * 0.5);
+    const kb = fx.knock ?? 5.5;
+    rat.kbX = (dx / (d || 1)) * kb;
+    rat.kbZ = (dz / (d || 1)) * kb;
+    flash(rat.group);
+    sfx.squeak();
+    if (rat.hp <= 0) killRat(rat);
+    return true;
+  }
+
   return {
     list: rats,
 
@@ -193,18 +212,27 @@ export function createRats(scene) {
         let diff = Math.abs(ang - dirAngle) % (Math.PI * 2);
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
         if (diff > arcRad) continue;
-
-        rat.hp -= damage;
-        rat.stun = 0.3;
-        const kb = 5.5;
-        rat.kbX = (dx / (d || 1)) * kb;
-        rat.kbZ = (dz / (d || 1)) * kb;
-        flash(rat.group);
-        sfx.squeak();
+        strike(rat, fromX, fromZ, damage);
         struck = true;
-        if (rat.hp <= 0) killRat(rat);
       }
       return struck;
     },
+
+    // each rat as a thing an art can strike (src/combat/arts.js: x, z, r, top, alive, hostile, hit)
+    targets: rats.map((rat) => ({
+      get x() {
+        return rat.x;
+      },
+      get z() {
+        return rat.z;
+      },
+      r: rat.radius,
+      top: 0.3,
+      hostile: true,
+      get alive() {
+        return rat.alive;
+      },
+      hit: (damage, fromX, fromZ, fx) => strike(rat, fromX, fromZ, damage, fx),
+    })),
   };
 }

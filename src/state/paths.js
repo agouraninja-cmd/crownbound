@@ -1,0 +1,399 @@
+// The Four Paths (v5, The Ascension Arc): what a squire may make of himself.
+// At the rank of Squire he chooses ONE, for good, and each grows from one virtue:
+//   Athleticism → the Swordsman · Wisdom → the Wizard
+//   Intelligence → the Artificer · Influence → the Sorcerer
+// A path changes how he fights and what he wears. It never changes which real
+// deeds count: every deed still trains whatever virtue it trains. But a path's
+// arts are taught only as ITS virtue rises, and they strike harder with every
+// level of it — so a path is only as strong as the real work behind it.
+//
+// Pure data and reckoning: loads in plain node (the smoke suite, the guide).
+// The arts' effects are carried out by src/combat/arts.js; the numbers that
+// belong to no one art (power a level, armor, the foci) are CONFIG.paths.
+
+export const PATH_ORDER = ['sword', 'wizard', 'artificer', 'sorcerer'];
+
+export const PATHS = {
+  sword: {
+    id: 'sword',
+    name: 'Swordsman',
+    virtue: 'ath',
+    line: 'Steel, sweat and footwork. No magic at all — and the best armor in the realm to make up for it.',
+    fights: 'You fight up close with the weapon in your hand, and learn cuts no peasant knows: a lunge, a whirl, a blade of wind thrown from a swing, and strikes made from the air.',
+    grows: 'It grows with Athleticism: lifting, sport, hard labor.',
+  },
+  wizard: {
+    id: 'wizard',
+    name: 'Wizard',
+    virtue: 'wis',
+    line: 'Spells learned from study, cast through a wand, a spell book or a staff.',
+    fights: 'You fight from a distance with spells you have learned by heart. You need your wand, book or staff in hand to cast — until you are a Knight, when the lesser spells will come from your bare hand.',
+    grows: 'It grows with Wisdom: study, reading, coursework, coding.',
+  },
+  artificer: {
+    id: 'artificer',
+    name: 'Artificer',
+    virtue: 'int',
+    line: 'A maker of weapons and machines: the crossbow, the snare, the fire pot, the bolt-thrower.',
+    fights: 'You fight with things you have built, and win before the fight starts: the ground made cruel, the trap already set, the engine that shoots while you step aside.',
+    grows: 'It grows with Intelligence: planning, discipline, judgment, money.',
+  },
+  sorcerer: {
+    id: 'sorcerer',
+    name: 'Sorcerer',
+    virtue: 'inf',
+    line: 'Power that answers to your will and your voice, thrown from your bare hands.',
+    fights: 'You need no wand and no book: the power is in you. You fight close and wild — a bolt from the palm, a shove of force, a fan of flame, a shout that breaks a pack.',
+    grows: 'It grows with Influence: business, leading, dealing with people.',
+  },
+};
+
+// The wizard's three spellcasters, and his bare hand (a Knight's, for the lesser
+// spells). Each bends a spell's power, its wait and its cost.
+export const FOCI = {
+  wand: { id: 'wand', name: 'Wand', power: 0.9, cooldown: 0.75, cost: 1, tell: 'Quick: spells are ready again sooner, and hit a little softer.' },
+  book: { id: 'book', name: 'Spell book', power: 1, cooldown: 1.1, cost: 0.6, tell: 'Thrifty: a spell read from the page costs far less stamina.' },
+  staff: { id: 'staff', name: 'Staff', power: 1.3, cooldown: 1.2, cost: 1.1, tell: 'Mighty: spells hit hardest, and take longer to gather again.' },
+};
+export const FOCUS_ORDER = ['wand', 'book', 'staff'];
+
+const S = 'sword';
+const W = 'wizard';
+const A = 'artificer';
+const R = 'sorcerer';
+
+// One row an art.
+//   slot    1–6 (the number key), 'basic' (F, with the caster's focus in hand) or 'air' (F in the air)
+//   level   the level of the path's virtue at which Sir Warin will teach it
+//   cost    stamina · cooldown seconds
+//   cast    how it is done: anim (a pose set in playerAnim.js ARTS), time (seconds he is at it),
+//           air (may be begun in the air), hands (a spell a bare hand can cast), show (an implement drawn for it)
+//   does    what happens, each piece at its moment t (seconds into the cast) — carried out by arts.js
+//   weapon: true on a piece → its dmg multiplies the weapon in his hand; otherwise dmg is the art's own
+//   tell    one line for the Character page · lesson: Sir Warin's words, teaching it
+export const ARTS = [
+  // ───────────────────────── the swordsman ─────────────────────────
+  {
+    id: 'lunge', path: S, slot: 1, name: 'Lunge', level: 1, cost: 5, cooldown: 3,
+    cast: { anim: 'thrust', time: 0.5 },
+    does: [{ t: 0.14, kind: 'dash', dist: 3.4, dur: 0.16, width: 1.0, dmg: 1.6, weapon: true, knock: 3 }],
+    tell: 'A thrust that carries you three paces forward, through whatever stands in the way.',
+    lesson: [
+      'A peasant swings and hopes. You will learn to arrive. Point first, back foot driving.',
+      'Don’t reach with the arm. Throw your whole weight down the line and let the point lead it.',
+    ],
+  },
+  {
+    id: 'whirl', path: S, slot: 2, name: 'Whirlwind', level: 3, cost: 6, cooldown: 5,
+    cast: { anim: 'spin', time: 0.62 },
+    does: [
+      { t: 0.18, kind: 'strike', range: 2.5, arc: 360, dmg: 1.2, weapon: true, knock: 4 },
+      { t: 0.38, kind: 'strike', range: 2.5, arc: 360, dmg: 0.8, weapon: true, knock: 3 },
+    ],
+    tell: 'A full turn with the blade out: everything around you is cut twice and thrown back.',
+    lesson: [
+      'One man in front of you is a duel. Three around you is a Tuesday. This is for Tuesdays.',
+      'Turn from the hips, not the shoulders. Keep the blade level and your eyes ahead of it.',
+    ],
+  },
+  {
+    id: 'rising', path: S, slot: 3, name: 'Rising Cut', level: 5, cost: 8, cooldown: 6,
+    cast: { anim: 'rise', time: 0.46 },
+    does: [{ t: 0.12, kind: 'strike', range: 2.2, arc: 130, dmg: 1.5, weapon: true, knock: 2, lift: 9.4 }],
+    tell: 'An upward cut that takes you off the ground. In the air, F brings you down in a Falling Cut.',
+    lesson: [
+      'Now the one they talk about by the fire. Cut upward, and let the cut carry you off your feet.',
+      'You will hang there a breath. Use it: swing again in the air and come down like a dropped anvil.',
+    ],
+  },
+  {
+    id: 'falling', path: S, slot: 'air', with: 'rising', name: 'Falling Cut', level: 5, cost: 5, cooldown: 0.4,
+    cast: { anim: 'fall', time: 0.3, air: true },
+    does: [{ t: 0, kind: 'plunge', speed: 17, burst: { radius: 2.4, dmg: 2.1, weapon: true, knock: 5, look: 'dust' } }],
+    tell: 'F in the air: you drop blade first, and the ground around you takes the blow.',
+  },
+  {
+    id: 'edge', path: S, slot: 4, name: 'Wind’s Edge', level: 8, cost: 9, cooldown: 5,
+    cast: { anim: 'wave', time: 0.5, air: true },
+    does: [{ t: 0.2, kind: 'bolt', look: 'crescent', from: 'weapon', speed: 23, range: 15, radius: 1.1, dmg: 1.3, weapon: true, pierce: 99, knock: 2 }],
+    tell: 'A cut so fast the air carries it on: a blade of wind that flies fifteen paces through all it meets.',
+    lesson: [
+      'No magic in this, whatever the wizards say. A cut fast enough keeps going after the steel stops.',
+      'Snap it. All of it at the very end. If your arm isn’t sore tomorrow, you did it wrong.',
+    ],
+  },
+  {
+    id: 'flash', path: S, slot: 5, name: 'Flash Step', level: 12, cost: 10, cooldown: 8,
+    cast: { anim: 'flash', time: 0.5 },
+    does: [{ t: 0.1, kind: 'dash', dist: 6.5, dur: 0.11, width: 1.3, dmg: 2.2, weapon: true, knock: 2, ghost: true }],
+    tell: 'Six paces in a blink, cutting everything you pass. Nothing can touch you on the way.',
+    lesson: [
+      'You have the legs for this now. One step — but all of your strength spent in it at once.',
+      'They will see you here, and then see you behind them. What happened between is your business.',
+    ],
+  },
+  {
+    id: 'storm', path: S, slot: 6, name: 'Storm of Blades', level: 18, cost: 14, cooldown: 16,
+    cast: { anim: 'flurry', time: 1.25 },
+    does: [
+      { t: 0.12, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 0.26, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 0.4, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 0.54, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 0.68, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 0.82, kind: 'strike', range: 2.7, arc: 150, dmg: 0.9, weapon: true, knock: 1 },
+      { t: 1.0, kind: 'bolt', look: 'crescent', from: 'weapon', speed: 24, range: 12, radius: 1.6, dmg: 2.2, weapon: true, pierce: 99, knock: 6 },
+    ],
+    tell: 'Six cuts faster than the eye, and a seventh that leaves your blade as a wave of wind.',
+    lesson: [
+      'I have taught this to four people in my life. Two of them could do it. Let us see about you.',
+      'Don’t count the cuts. If you can count them, they are too slow. Let the last one go.',
+    ],
+  },
+
+  // ───────────────────────── the wizard ─────────────────────────
+  {
+    id: 'spark', path: W, slot: 'basic', name: 'Spark', level: 1, cost: 3, cooldown: 0,
+    cast: { anim: 'flick', time: 0.36, hands: true },
+    does: [{ t: 0.16, kind: 'bolt', look: 'spark', from: 'tip', speed: 26, range: 16, radius: 0.35, dmg: 2.2 }],
+    tell: 'F with your wand, book or staff in hand: a quick spark of light, as often as you like.',
+  },
+  {
+    id: 'firebolt', path: W, slot: 1, name: 'Firebolt', level: 1, cost: 5, cooldown: 2.5,
+    cast: { anim: 'cast', time: 0.5, hands: true },
+    does: [{ t: 0.24, kind: 'bolt', look: 'fire', from: 'tip', speed: 20, range: 20, radius: 0.45, dmg: 4.5, burn: { dps: 1, t: 3 } }],
+    tell: 'A bolt of fire that flies twenty paces and leaves what it hits burning.',
+    lesson: [
+      'I am no wizard. But I rode eleven years beside one, and I know how every one of these is done.',
+      'A spell is a thing you know so well you can say it in your sleep. This one first. Point, and mean it.',
+    ],
+  },
+  {
+    id: 'frost', path: W, slot: 2, name: 'Frost Shard', level: 3, cost: 6, cooldown: 4,
+    cast: { anim: 'cast', time: 0.5, hands: true },
+    does: [{ t: 0.24, kind: 'bolt', look: 'frost', from: 'tip', speed: 24, range: 20, radius: 0.4, dmg: 3.5, pierce: 1, slow: { k: 0.5, t: 4 } }],
+    tell: 'A shard of ice that passes through the first thing it hits, and slows whatever it touches.',
+    lesson: [
+      'Fire is for ending a fight. Cold is for choosing where it happens.',
+      'A thing that is slow is a thing you can walk away from. Remember that when there are five of them.',
+    ],
+  },
+  {
+    id: 'ward', path: W, slot: 3, name: 'Ward', level: 5, cost: 8, cooldown: 14,
+    cast: { anim: 'raise', time: 0.6, hands: true },
+    does: [{ t: 0.3, kind: 'ward', dur: 7, guard: 0.6 }],
+    tell: 'A shell of light around you: for seven seconds, most of every blow is turned aside.',
+    lesson: [
+      'You wear cloth. I wear forty pounds of mail. One of us needs a better plan for being hit.',
+      'Raise it BEFORE the teeth arrive, not after. It lasts about as long as a held breath.',
+    ],
+  },
+  {
+    id: 'fireball', path: W, slot: 4, name: 'Fireball', level: 8, cost: 9, cooldown: 8,
+    cast: { anim: 'cast', time: 0.7 },
+    does: [
+      {
+        t: 0.38, kind: 'bolt', look: 'fireball', from: 'tip', speed: 14, range: 18, radius: 0.6, dmg: 3,
+        burst: { radius: 3, dmg: 7, knock: 4, burn: { dps: 1.5, t: 4 }, look: 'fire' },
+      },
+    ],
+    tell: 'A ball of fire that bursts where it lands and burns everything three paces round. Needs your spellcaster.',
+    lesson: [
+      'This is the first of the great spells. Your bare hand will never hold it: it wants the wand, the book or the staff.',
+      'It is slow in the air. Throw it where they are GOING to be. And never, ever at your own feet.',
+    ],
+  },
+  {
+    id: 'chain', path: W, slot: 5, name: 'Chain Lightning', level: 12, cost: 10, cooldown: 10,
+    cast: { anim: 'cast', time: 0.6 },
+    does: [{ t: 0.3, kind: 'chain', range: 13, jumps: 4, hop: 6.5, dmg: 6.5, stun: 0.7 }],
+    tell: 'Lightning that strikes the nearest foe and leaps on to four more, stunning each. Needs your spellcaster.',
+    lesson: [
+      'Lightning does not like to stop. Give it one enemy and it will go looking for his friends.',
+      'So let them bunch up first. Patience is half of wizardry. The other half is also patience.',
+    ],
+  },
+  {
+    id: 'starfall', path: W, slot: 6, name: 'Starfall', level: 18, cost: 14, cooldown: 22,
+    cast: { anim: 'raise', time: 1.1 },
+    does: [{ t: 0.5, kind: 'rain', dist: 9, radius: 4.5, count: 8, over: 2.2, burst: { radius: 2.1, dmg: 8, knock: 3, look: 'star' } }],
+    tell: 'Eight stars pulled down onto the ground ahead of you. Needs your spellcaster.',
+    lesson: [
+      'My wizard did this once, at a river crossing. Nobody on either bank spoke for some time after.',
+      'You are asking the sky for something. Ask clearly, and then stand well back.',
+    ],
+  },
+
+  // ───────────────────────── the artificer ─────────────────────────
+  {
+    id: 'crossbow', path: A, slot: 1, name: 'Crossbow', level: 1, cost: 4, cooldown: 3.2,
+    cast: { anim: 'aim', time: 0.62, show: 'crossbow' },
+    does: [{ t: 0.4, kind: 'bolt', look: 'quarrel', from: 'tip', speed: 36, range: 24, radius: 0.3, dmg: 5.5, knock: 2 }],
+    tell: 'A quarrel from the crossbow you built: hard, flat and far. The wait is the winding of it.',
+    lesson: [
+      'A sword takes ten years to learn. This takes an afternoon to learn and a week to build. Build it well.',
+      'Every part you cut true is a part that will not fail you. Now span it, and put a quarrel in that butt.',
+    ],
+  },
+  {
+    id: 'caltrops', path: A, slot: 2, name: 'Caltrops', level: 3, cost: 5, cooldown: 10,
+    cast: { anim: 'scatter', time: 0.5 },
+    does: [{ t: 0.24, kind: 'zone', dist: 3.2, radius: 2.7, dur: 12, tick: 0.5, dmg: 0.6, slow: { k: 0.5, t: 1.2 }, look: 'caltrops' }],
+    tell: 'A scatter of iron spikes on the ground ahead: whatever crosses is cut and slowed.',
+    lesson: [
+      'Four spikes, forged so that one always points up however it falls. Ugly. Cheap. It has won wars.',
+      'Throw them where the enemy must come, then be somewhere else. The ground will do your fighting.',
+    ],
+  },
+  {
+    id: 'firepot', path: A, slot: 3, name: 'Fire Pot', level: 5, cost: 8, cooldown: 9,
+    cast: { anim: 'lob', time: 0.6 },
+    does: [
+      {
+        t: 0.3, kind: 'bolt', look: 'pot', from: 'hand', lob: true, speed: 13, range: 9, radius: 0.4, dmg: 0,
+        burst: {
+          radius: 2.8, dmg: 5.5, knock: 3, burn: { dps: 1.5, t: 4 }, look: 'fire',
+          zone: { radius: 2.4, dur: 5, tick: 0.5, dmg: 1, burn: { dps: 1.5, t: 2 }, look: 'fire' },
+        },
+      },
+    ],
+    tell: 'A clay pot of pitch and quicklime, lobbed nine paces: it bursts into fire that goes on burning.',
+    lesson: [
+      'Pitch, quicklime, a rag and a clay pot. Mix it out of doors. I will not explain why twice.',
+      'Lob it high. It bursts where it lands and the ground burns after. Mind which way the wind sits.',
+    ],
+  },
+  {
+    id: 'snare', path: A, slot: 4, name: 'Snare', level: 8, cost: 6, cooldown: 8,
+    cast: { anim: 'set', time: 0.8 },
+    does: [{ t: 0.5, kind: 'trap', dur: 90, radius: 0.95, root: 5, dmg: 4, max: 2, look: 'snare' }],
+    tell: 'A sprung trap set at your feet. The first foe to step in it is held fast for five seconds.',
+    lesson: [
+      'A trap is a blow you strike an hour before the fight. It never tires and it never misses.',
+      'Set it where they will run, not where they stand. You may have two set at a time.',
+    ],
+  },
+  {
+    id: 'springald', path: A, slot: 5, name: 'Springald', level: 12, cost: 10, cooldown: 30,
+    cast: { anim: 'set', time: 1.0 },
+    does: [{ t: 0.7, kind: 'turret', dur: 22, every: 1.5, range: 15, bolt: { look: 'quarrel', speed: 36, range: 18, radius: 0.3, dmg: 5.5, knock: 2 } }],
+    tell: 'A small bolt-thrower set on the ground. For twenty-two seconds it shoots the nearest foe by itself.',
+    lesson: [
+      'A siege engineer showed me this, the winter we sat outside a castle doing nothing. Twisted rope and two arms.',
+      'Set it down and it keeps shooting while you do something cleverer. That is the whole of your craft.',
+    ],
+  },
+  {
+    id: 'arbalest', path: A, slot: 6, name: 'Great Arbalest', level: 18, cost: 14, cooldown: 20,
+    cast: { anim: 'aim', time: 1.3, show: 'crossbow' },
+    does: [{ t: 1.0, kind: 'bolt', look: 'heavy', from: 'tip', speed: 44, range: 30, radius: 0.6, dmg: 16, pierce: 99, knock: 8 }],
+    tell: 'A steel-bowed monster wound with a crank. One bolt, thirty paces, through everything in its way.',
+    lesson: [
+      'A steel bow no man could span by hand, and a crank so that he need not. You made the thing that makes it possible.',
+      'Wind it all the way. Line up as many of them as you can. One bolt.',
+    ],
+  },
+
+  // ───────────────────────── the sorcerer ─────────────────────────
+  {
+    id: 'wild', path: R, slot: 1, name: 'Wild Bolt', level: 1, cost: 5, cooldown: 2,
+    cast: { anim: 'palm', time: 0.42, hands: true },
+    does: [{ t: 0.18, kind: 'bolt', look: 'wild', from: 'off', speed: 19, range: 11, radius: 0.5, dmg: 4, spread: 0.07, knock: 2 }],
+    tell: 'Raw power thrown from your open palm. Not far, not neat — but it never needs a wand.',
+    lesson: [
+      'A wizard learns his power from a book. Yours was in you before you could read. I can’t teach it. I can aim it.',
+      'Open hand. Don’t think about the spell — think about the thing you want moved. Then let go.',
+    ],
+  },
+  {
+    id: 'push', path: R, slot: 2, name: 'Force Push', level: 3, cost: 6, cooldown: 6,
+    cast: { anim: 'shove', time: 0.5, hands: true },
+    does: [{ t: 0.2, kind: 'burst', at: 'self', radius: 4.6, arc: 110, dmg: 2.5, knock: 9, stun: 1, look: 'force' }],
+    tell: 'A shove of force from both hands: everything in front of you is thrown back and stunned.',
+    lesson: [
+      'You have told a room what to do and watched it happen. This is the same thing, done to a wolf.',
+      'Both hands. Push from your belly, the way you would shove a stuck cart.',
+    ],
+  },
+  {
+    id: 'flames', path: R, slot: 3, name: 'Burning Hands', level: 5, cost: 8, cooldown: 9,
+    cast: { anim: 'fan', time: 1.7, hands: true, turn: true },
+    does: [{ t: 0.15, kind: 'cone', dur: 1.5, tick: 0.2, range: 4.3, arc: 70, dmg: 1.1, burn: { dps: 1.5, t: 3 }, look: 'flame' }],
+    tell: 'A fan of fire from your spread fingers, held for a breath and a half. Turn to sweep it.',
+    lesson: [
+      'This one frightens people. It should frighten you a little too. That is how you keep your eyebrows.',
+      'Thumbs together, fingers wide. Hold it and turn with it. It is over sooner than you would like.',
+    ],
+  },
+  {
+    id: 'shout', path: R, slot: 4, name: 'Commanding Shout', level: 8, cost: 9, cooldown: 14,
+    cast: { anim: 'roar', time: 0.7, hands: true },
+    does: [{ t: 0.25, kind: 'burst', at: 'self', radius: 7.5, arc: 360, dmg: 0, fear: 4.5, look: 'shout' }],
+    tell: 'One word with all your will behind it. Every foe within seven paces turns and runs for a time.',
+    lesson: [
+      'I have seen a captain stop a rout with one word. He was no sorcerer. You are — so say it louder.',
+      'It does not matter what the word is. It matters that nothing in you doubts it.',
+    ],
+  },
+  {
+    id: 'stormstep', path: R, slot: 5, name: 'Storm Step', level: 12, cost: 10, cooldown: 9,
+    cast: { anim: 'flash', time: 0.5, hands: true },
+    does: [
+      { t: 0.1, kind: 'burst', at: 'self', radius: 2.4, arc: 360, dmg: 5, stun: 0.5, look: 'lightning' },
+      { t: 0.12, kind: 'blink', dist: 7.5 },
+      { t: 0.16, kind: 'burst', at: 'self', radius: 2.4, arc: 360, dmg: 5, stun: 0.5, look: 'lightning' },
+    ],
+    tell: 'You are gone in a crack of lightning and stand seven paces on. Both places are struck.',
+    lesson: [
+      'This I cannot show you, and I would not if I could. You step, and the storm carries you.',
+      'Lightning where you were, lightning where you land. Try not to land in a tree.',
+    ],
+  },
+  {
+    id: 'tempest', path: R, slot: 6, name: 'Tempest', level: 18, cost: 14, cooldown: 22,
+    cast: { anim: 'roar', time: 1.35, hands: true },
+    does: [
+      { t: 0.3, kind: 'burst', at: 'self', radius: 3.6, arc: 360, dmg: 6, knock: 5, look: 'tempest' },
+      { t: 0.65, kind: 'burst', at: 'self', radius: 6, arc: 360, dmg: 6, knock: 6, look: 'tempest' },
+      { t: 1.0, kind: 'burst', at: 'self', radius: 8.5, arc: 360, dmg: 6, knock: 7, stun: 0.8, look: 'tempest' },
+    ],
+    tell: 'Three rings of storm roll out from you, each wider than the last, throwing down all they reach.',
+    lesson: [
+      'There is weather in you. I have felt the air change when you are angry. Today, on purpose.',
+      'Let it out in three breaths. And warn me first — I am an old man and I startle.',
+    ],
+  },
+];
+
+const BY_ID = Object.fromEntries(ARTS.map((a) => [a.id, a]));
+export const artById = (id) => BY_ID[id] ?? null;
+
+// a path's arts in the order they are learned: its numbered six
+export const artsOf = (pathId) => ARTS.filter((a) => a.path === pathId && typeof a.slot === 'number').sort((a, b) => a.slot - b.slot);
+// the art on a slot of a path (1–6, 'basic' or 'air'), or null
+export const artOn = (pathId, slot) => ARTS.find((a) => a.path === pathId && a.slot === slot) ?? null;
+// the arts that come with another (the Falling Cut is taught with the Rising Cut)
+export const artsWith = (id) => ARTS.filter((a) => a.with === id);
+
+// How an art stands for him: 'learned', 'ready' (Sir Warin will teach it now) or
+// 'locked' (its virtue is not yet high enough). `learned` is the save's map of ids.
+export function artStatus(art, virtueLevel, learned = {}) {
+  if (learned[art.with ?? art.id]) return 'learned';
+  if (art.slot === 'basic') return 'learned'; // a path's basic comes with the path
+  return virtueLevel >= art.level ? 'ready' : 'locked';
+}
+
+// the next art he could be taught (the lowest slot ready and unlearned), or null
+export function nextLesson(pathId, virtueLevel, learned = {}) {
+  return artsOf(pathId).find((a) => artStatus(a, virtueLevel, learned) === 'ready') ?? null;
+}
+// the next art still locked (to tell him what level it wants), or null
+export function nextLocked(pathId, virtueLevel, learned = {}) {
+  return artsOf(pathId).find((a) => artStatus(a, virtueLevel, learned) === 'locked') ?? null;
+}
+
+// Ranks, as the paths count them: 0 Peasant (no path yet), 1 Squire, 2 Knight, 3 Lord, 4 King.
+const RANK_STEP = { Peasant: 0, Squire: 1, Knight: 2, Lord: 3, King: 4 };
+export const rankStep = (rank) => RANK_STEP[rank] ?? 0;
+// the armor a rank wears: 0 a Squire's, 1 a Knight's, 2 a Lord's (and a King's, under his crown)
+export const armorTier = (rank) => Math.min(2, Math.max(0, rankStep(rank) - 1));

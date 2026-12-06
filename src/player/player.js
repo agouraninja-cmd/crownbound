@@ -142,6 +142,14 @@ export function createPlayer(scene, spawn) {
     lastHurtAt: -99,
     swing: 0, // which swing the last attack was: 0 chop, 1 backhand, 2 sweep
     lastSwingAt: -99,
+    // the arts of his path (v5; src/combat/arts.js drives them through startArt and its kin)
+    art: null, // the art in hand while mode is 'art': { anim, time, turn, move }
+    armor: 0, // the share of every blow his outfit turns aside, 0..1 (main.js: his path and rank)
+    guard: 0, // ...and a wizard's ward, while it stands
+    ghost: false, // nothing touches him (a flash step in hand)
+    dropping: false, // a Falling Cut on its way down
+    implement: null, // a thing of his path in his hands (a wand, a staff, a book, a crossbow): the weapon rides on his back
+    onAttack: null, // () → true if an art took the press of F (else the plain swing is thrown)
     onHpChange: () => {},
     onDeath: () => {},
     onHurt: () => {},
@@ -253,6 +261,9 @@ export function createPlayer(scene, spawn) {
       player.onActionBlocked('peace'); // no one fights here: the weapon stays on his back
       return;
     }
+    // on a path, F may be more than a swing: a wizard's spark from the spellcaster
+    // in his hand, a swordsman's cut made in the air (main.js: src/combat/arts.js)
+    if (player.onAttack && player.onAttack()) return;
     if (player.unarmed) {
       player.onUnarmed();
       return;
@@ -1040,8 +1051,11 @@ export function createPlayer(scene, spawn) {
   }
 
   player.takeDamage = function takeDamage(amount, srcX, srcZ) {
-    if (player.invulnerable || player.hp <= 0 || player.riding) return; // (a rat nips at the hooves of a mounted man, and gets nowhere)
+    if (player.invulnerable || player.ghost || player.hp <= 0 || player.riding) return; // (a rat nips at the hooves of a mounted man, and gets nowhere)
+    // his path's outfit turns part of every blow aside, and a wizard's ward more of it
+    amount *= (1 - player.armor) * (1 - player.guard);
     player.hp = Math.max(0, player.hp - amount);
+    if (player.hp < 0.05) player.hp = 0; // (a sliver of a point is no life at all)
     player.lastHurtAt = player.time;
     const dx = player.pos.x - srcX;
     const dz = player.pos.z - srcZ;
@@ -1328,6 +1342,8 @@ export function createPlayer(scene, spawn) {
     player.hp = player.maxHp;
     player.mode = 'normal';
     player.invulnerable = false;
+    player.ghost = player.dropping = false; // no art left half done
+    player.guard = 0;
     player.lie01 = 0;
     player.rising = null;
     player.sitK = player.sit01 = player.stillFor = 0;
@@ -1341,6 +1357,7 @@ export function createPlayer(scene, spawn) {
   };
 
   player.update = function update(dt, camYaw, colliders) {
+    player.lastColliders = colliders;
     player.atEdge = false;
     player.modeT += dt;
     player.time += dt;
@@ -1500,6 +1517,23 @@ export function createPlayer(scene, spawn) {
       if (player.modeT >= P.attackDuration) player.mode = 'normal';
       // attacks root the feet — deliberate, weighty
       player.vel.multiplyScalar(Math.max(0, 1 - dt * 14));
+    }
+
+    // an art of his path: the body is the art's until it is done. His feet are
+    // planted, unless the art carries him (a lunge, a flash step) — then the
+    // keys steer nothing and he goes where it takes him.
+    if (player.mode === 'art') {
+      const a = player.art;
+      if (a.move && player.modeT < a.move.until) {
+        player.vel.set(a.move.vx, a.move.vz);
+      } else {
+        if (a.move) {
+          player.vel.multiplyScalar(0.22); // the rush is spent
+          a.move = null;
+        }
+        if (!player.airborne) player.vel.multiplyScalar(Math.max(0, 1 - dt * 14));
+      }
+      if (player.modeT >= a.time) player.mode = 'normal';
     }
 
     // at a ridge: a key to move, leap, crouch or roll calls him off it
@@ -1696,7 +1730,9 @@ export function createPlayer(scene, spawn) {
     if (player.mode === 'swim') {
       // just gone in off his feet: the water has him from the next step
     } else if (player.airborne) {
-      player.vy -= P.gravity * dt;
+      // an art done in the air: he hangs there a little while he is at it (a plunge does not)
+      const hang = player.mode === 'art' && !player.dropping && player.vy < 3 ? CONFIG.paths.hang : 1;
+      player.vy -= P.gravity * hang * dt;
       player.pos.y += player.vy * dt;
       if (player.waterAt !== NO_WATER) airOverWater(dt);
       if (surf !== null && depth >= S.entryDepth && player.vy < 0 && player.pos.y + lowestAbove() <= surf) {
@@ -1741,7 +1777,7 @@ export function createPlayer(scene, spawn) {
     // back (the field's tools manage their own)
     if (player.mode !== 'work' && !player.haul) {
       const wet = player.mode === 'swim' || player.diving;
-      stowWeapon(player.sit01 >= 0.5 && !player.unarmed ? 'laid' : player.peaceful || wet ? 'back' : 'hand');
+      stowWeapon(player.sit01 >= 0.5 && !player.unarmed ? 'laid' : player.peaceful || wet || player.implement ? 'back' : 'hand');
     }
 
     // feel the ground's tilt: it slows a climb and lays the soles to the slope
@@ -1771,6 +1807,9 @@ export function createPlayer(scene, spawn) {
     } else if (player.mode === 'work') {
       // turned to the ridge he works beside, half toward its crown
       player.facing = lerpAngle(player.facing, player.work.facing, 1 - Math.exp(-dt * P.turnLerp));
+    } else if (player.mode === 'art' && player.art.turn) {
+      // an art he holds (a fan of flame): it sweeps with where he looks
+      player.facing = lerpAngle(player.facing, camYaw + Math.PI, 1 - Math.exp(-dt * 7));
     }
     player.turnRate = dt > 1e-4 ? (player.facing - facingWas) / dt : 0;
     m.group.rotation.y = player.facing;
@@ -1781,6 +1820,39 @@ export function createPlayer(scene, spawn) {
   };
 
   player.attack = startAttack;
+
+  // ---------- the arts of his path (src/combat/arts.js drives these) ----------
+  // For `time` seconds the body is the art's: `anim` names its poses
+  // (src/player/artPoses.js); turn: it sweeps with the camera while held.
+  player.startArt = function startArt({ anim: name, time, turn = false }) {
+    if (player.mode !== 'normal') return false;
+    player.mode = 'art';
+    player.modeT = 0;
+    player.art = { anim: name, time, turn, move: null };
+    return true;
+  };
+  // carried along (vx, vz) for `seconds` of the art in hand, whatever the keys say
+  player.carry = function carry(vx, vz, seconds) {
+    if (player.mode === 'art') player.art.move = { vx, vz, until: player.modeT + seconds };
+  };
+  // thrown up off the ground (a rising cut)
+  player.launch = function launch(vy) {
+    player.vy = vy;
+    player.airborne = true;
+    airFrom = player.pos.y;
+    leapt = true;
+  };
+  // set down somewhere else at once (a blink): out of anything solid, on the ground there
+  player.teleport = function teleport(x, z) {
+    player.pos.x = x;
+    player.pos.z = z;
+    if (player.lastColliders) resolveCollisions(player.lastColliders);
+    if (!player.airborne) player.pos.y = player.groundAt(player.pos.x, player.pos.z, player.pos.y);
+  };
+  player.faceYaw = function faceYaw(yaw) {
+    player.facing = yaw;
+    m.group.rotation.y = yaw;
+  };
   // three raps of the free fist on a door before him (a neighbour's: main.js sounds them and brings her)
   player.knock = () => {
     player.knocking = 0;

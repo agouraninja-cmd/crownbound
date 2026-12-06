@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
+import { ART_POSES, sampleArt } from './artPoses.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
 // he is; this file decides how that looks, and is the only thing that turns
@@ -358,6 +359,10 @@ export function createPlayerAnimator(m) {
   let wWork = 0; // eased weight of the field-work layer
   let wGrasp = 0; // eased weight of the off hand on the hoe's shaft
   let wKnock = 0; // eased weight of a knock at a door
+  let wArt = 0; // eased weight of an art of his path (artPoses.js)
+  let artName = null; // ...which, and how far through it he is
+  let artT = 1;
+  const artPose = {};
   let wHaul = 0; // eased weight of both hands on the plough's handles
   let wPlough = 0; // ...and of his back put into it, the share in the earth
   let handles = null; // the handles' ends in the world, kept while the hands let go
@@ -616,6 +621,12 @@ export function createPlayerAnimator(m) {
     wRoll = ease(wRoll, pl.mode === 'roll' ? 1 : 0, pl.mode === 'roll' ? 30 : 11, dt);
     wBlow = ease(wBlow, pl.mode === 'attack' ? 1 : 0, pl.mode === 'attack' ? 45 : 9, dt);
     load = ease(load, pl.jumpIn > 0 ? 1 : 0, pl.jumpIn > 0 ? 35 : 20, dt);
+    const atArt = pl.mode === 'art';
+    wArt = ease(wArt, atArt ? 1 : 0, atArt ? 40 : 8, dt);
+    if (atArt) {
+      artName = pl.art.anim;
+      artT = Math.min(pl.modeT / pl.art.time, 1);
+    }
     if (pl.mode === 'attack') {
       blowT = Math.min(pl.modeT / P.attackDuration, 1);
       blowKind = pl.swing % SWINGS.length;
@@ -764,6 +775,24 @@ export function createPlayerAnimator(m) {
       mix(pose, blow, wBlow);
       pose.drop = dropWas + blow.drop * wBlow; // he sinks into it from wherever he stood
       ground[0].z += 0.1 * wBlow * smooth(blowT, 0.2, 0.6); // the off foot steps into the blow
+    }
+
+    // ---- an art of his path: its own held moments, laid over whatever he was doing ----
+    let spin = 0;
+    const track = wArt > 0.001 ? ART_POSES[artName] : null;
+    if (track) {
+      sampleArt(track, artT, artPose);
+      const dropWas = pose.drop;
+      const pitchWas = pose.pitch;
+      for (const k in artPose) if (k !== 'stride') pose[k] += (artPose[k] - pose[k]) * wArt;
+      pose.drop = dropWas + (artPose.drop ?? 0) * wArt; // he sinks into it from wherever he stood
+      pose.pitch = pitchWas + (artPose.pitch ?? 0) * wArt; // ...and leans into it
+      if (artPose.stride) {
+        ground[1].z += artPose.stride * wArt; // the weapon-side foot steps into it
+        ground[0].z -= artPose.stride * 0.45 * wArt;
+      }
+      // a whirl: the whole man turns on the spot (a full turn is no turn, so it ends where it began)
+      if (track.spin && atArt) spin = TAU * track.spin[2] * smooth(artT, track.spin[0], track.spin[1]);
     }
 
     // ---- field work: drawn back, struck, drawn back again ----
@@ -994,7 +1023,7 @@ export function createPlayerAnimator(m) {
     pose.headPitch += reelF.x * 0.6;
 
     // ---- arms, chest and head arrive a beat late; a swing is crisp, work firm ----
-    const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5, wKnock));
+    const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5, wKnock, wArt));
     for (const k of SPRUNG) pose[k] = chase(sprung[k], pose[k], stiff, 0.75, dt);
 
     // ---- lay the pose on the rig ----
@@ -1002,6 +1031,7 @@ export function createPlayerAnimator(m) {
     const leanX = pose.pitch * (1 - lie) - (Math.PI / 2) * lie; // lying back onto the pillow
     m.roller.position.set(pose.shift, lerp(standY, pl.restY + breath * 0.012, lie), 0);
     m.roller.rotation.set(leanX + turn, swimRoll, pose.bank);
+    if (spin !== 0) m.group.rotation.y = pl.facing + spin; // (player.js set it to his facing just before this)
     m.hips.rotation.set(0, pose.hipYaw, pose.hipRoll);
     m.chest.rotation.set(pose.chestPitch, pose.chestYaw, pose.chestRoll);
     m.head.rotation.set(pose.headPitch, pose.headYaw, 0);
@@ -1060,7 +1090,7 @@ export function createPlayerAnimator(m) {
     },
     // stand him up fresh (respawn): no leftover lean, sink or half-blended layer
     reset() {
-      wAir = wRoll = wBlow = wWork = wGrasp = wKnock = wHaul = wPlough = stoop = load = 0;
+      wAir = wRoll = wBlow = wWork = wGrasp = wKnock = wHaul = wPlough = stoop = load = wArt = 0;
       wSwim = wDive = wHoist = wUnder = wWade = 0;
       blowT = 1;
       lastVx = lastVz = 0;

@@ -1,0 +1,415 @@
+import * as THREE from 'three';
+import { createPuffs } from '../scene/particles.js';
+import { glowSprite } from '../scene/sprites.js';
+import { mesh, bake, tone } from '../scene/meshUtils.js';
+import { IRON, WOOD, WOOD_DARK, ROPE } from '../scene/kit.js';
+
+// What the arts look like (src/combat/arts.js decides what they DO). Everything
+// here is cheap and makes no light of its own: two puff pools (one that glows,
+// one that veils), a handful of pooled glow billboards, unlit rings and blades
+// of light, a few lightning lines, and the small solid things an artificer
+// leaves on the ground. No post-processing, no lights — the perf rule holds.
+
+const C = (hex) => new THREE.Color(hex);
+
+// the colours a look burns in: `core` its glow, `a` → `b` its sparks over their life
+export const LOOKS = {
+  spark: { core: 0xfff0b8, a: C(0xfff3c4), b: C(0xffa838) },
+  fire: { core: 0xffb050, a: C(0xffd070), b: C(0xb82a0c) },
+  fireball: { core: 0xff9a3a, a: C(0xffd070), b: C(0xb82a0c) },
+  flame: { core: 0xff9a3a, a: C(0xffe08a), b: C(0xa82408) },
+  frost: { core: 0xbfeaff, a: C(0xeafcff), b: C(0x3a78c8) },
+  wild: { core: 0xc98aff, a: C(0xf0d8ff), b: C(0x6a20b0) },
+  crescent: { core: 0xdff2ff, a: C(0xffffff), b: C(0x86b8e8) },
+  star: { core: 0xfff0b0, a: C(0xffffff), b: C(0xffb030) },
+  lightning: { core: 0xcfe6ff, a: C(0xf2faff), b: C(0x6a98ff) },
+  force: { core: 0xd8c8ff, a: C(0xf0e8ff), b: C(0x9a78f0) },
+  tempest: { core: 0xc8d4ff, a: C(0xeef2ff), b: C(0x6a60d8) },
+  shout: { core: 0xffe6a8, a: C(0xfff4d8), b: C(0xc89a38) },
+  ward: { core: 0xfff0b0, a: C(0xfff8dc), b: C(0xe0b040) },
+  dust: { core: 0xb8a078, a: C(0xc8b490), b: C(0x8a7858) },
+  quarrel: { core: 0xd8d0c0, a: C(0xd8ccb0), b: C(0x8a7858) },
+  heavy: { core: 0xe8e0d0, a: C(0xeee2c8), b: C(0x8a7858) },
+  pot: { core: 0xff9a3a, a: C(0x6a6258), b: C(0x3a3632) },
+  caltrops: { core: 0x8a8a90, a: C(0xb0b0b8), b: C(0x60606a) },
+  snare: { core: 0x8a8a90, a: C(0xb0b0b8), b: C(0x60606a) },
+};
+const lookOf = (name) => LOOKS[name] ?? LOOKS.spark;
+
+// a blade of wind: a crescent lying level, its bow forward (+z), tapering to both horns
+function crescentGeometry(r = 1, sweep = 1.25, thick = 0.34) {
+  const SEG = 10;
+  const pos = [];
+  const at = (a, rad) => [Math.sin(a) * rad, 0, Math.cos(a) * rad - r * 0.72];
+  for (let i = 0; i < SEG; i++) {
+    const a0 = -sweep + (2 * sweep * i) / SEG;
+    const a1 = -sweep + (2 * sweep * (i + 1)) / SEG;
+    const w0 = thick * Math.cos((a0 / sweep) * (Math.PI / 2));
+    const w1 = thick * Math.cos((a1 / sweep) * (Math.PI / 2));
+    const o0 = at(a0, r);
+    const o1 = at(a1, r);
+    const i0 = at(a0, r - w0);
+    const i1 = at(a1, r - w1);
+    pos.push(...o0, ...o1, ...i1, ...o0, ...i1, ...i0);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return geo;
+}
+
+const unlit = (color, opacity = 1) =>
+  new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+
+// ---------- the solid things (lit like the rest of the world) ----------
+
+function quarrelMesh(heavy = false) {
+  const g = new THREE.Group();
+  const k = heavy ? 1.7 : 1;
+  g.add(mesh(new THREE.CylinderGeometry(0.014 * k, 0.014 * k, 0.5 * k, 5), 0x8a6a42, { rx: Math.PI / 2 }));
+  g.add(mesh(new THREE.ConeGeometry(0.03 * k, 0.09 * k, 4), IRON, { z: 0.29 * k, rx: Math.PI / 2 }));
+  g.add(mesh(new THREE.BoxGeometry(0.002, 0.07 * k, 0.1 * k), 0xd8d0c0, { z: -0.2 * k }));
+  g.add(mesh(new THREE.BoxGeometry(0.07 * k, 0.002, 0.1 * k), 0xd8d0c0, { z: -0.2 * k }));
+  return bake(g) ?? g;
+}
+
+function potMesh() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.SphereGeometry(0.11, 6, 5), 0x9a5a3a, { y: 0 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.07, 6), 0x8a4e32, { y: 0.11 }));
+  g.add(mesh(new THREE.BoxGeometry(0.03, 0.08, 0.03), 0xd8c8a0, { y: 0.17 }));
+  return bake(g) ?? g;
+}
+
+// a scatter of caltrops over a round of ground: one merged mesh
+function caltropsMesh(radius, seed) {
+  const g = new THREE.Group();
+  let s = seed * 9301 + 49297;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const spike = new THREE.TetrahedronGeometry(0.075);
+  for (let i = 0; i < 26; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = Math.sqrt(rnd()) * radius * 0.92;
+    g.add(mesh(spike, tone(IRON, 0.9 + rnd() * 0.5), { x: Math.cos(a) * d, y: 0.04, z: Math.sin(a) * d, rx: rnd() * 6, ry: rnd() * 6, shadow: false }));
+  }
+  return bake(g) ?? g;
+}
+
+// a sprung trap: two iron jaws lying open on a plate, a ring and a chain
+function snareMesh() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.025, 8), tone(IRON, 0.8), { y: 0.015 }));
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 5 - 0.5) * 2.4;
+      g.add(mesh(new THREE.ConeGeometry(0.022, 0.09, 4), tone(IRON, 1.25), {
+        x: Math.sin(a) * 0.3, y: 0.05, z: side * (0.08 + Math.cos(a) * 0.22), rx: side * -0.5, shadow: false,
+      }));
+    }
+    g.add(mesh(new THREE.TorusGeometry(0.3, 0.018, 4, 10, Math.PI), IRON, { y: 0.02, z: side * 0.06, rx: Math.PI / 2, rz: side > 0 ? 0 : Math.PI }));
+  }
+  g.add(mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 6), tone(IRON, 0.9), { x: 0.4, y: 0.02, rx: Math.PI / 2 }));
+  return bake(g) ?? g;
+}
+
+// a springald: a small bolt-thrower on a trestle. `head` turns to its mark.
+function springaldMesh() {
+  const g = new THREE.Group();
+  const base = new THREE.Group();
+  for (const [x, z] of [[-0.26, -0.22], [0.26, -0.22], [-0.26, 0.22], [0.26, 0.22]]) {
+    base.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.52, 5), WOOD_DARK, { x, y: 0.25, z, rx: z * 0.5, rz: -x * 0.5 }));
+  }
+  base.add(mesh(new THREE.BoxGeometry(0.5, 0.06, 0.4), WOOD, { y: 0.5 }));
+  base.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 6), WOOD_DARK, { y: 0.58 }));
+  g.add(bake(base) ?? base);
+  const head = new THREE.Group();
+  head.position.y = 0.66;
+  head.add(mesh(new THREE.BoxGeometry(0.09, 0.07, 0.86), WOOD, { z: 0.08 })); // the stock
+  head.add(mesh(new THREE.BoxGeometry(0.44, 0.3, 0.07), WOOD_DARK, { z: 0.36 })); // the frame the skeins sit in
+  head.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 6), ROPE, { x: -0.16, z: 0.36 }));
+  head.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 6), ROPE, { x: 0.16, z: 0.36 }));
+  head.add(mesh(new THREE.BoxGeometry(0.36, 0.03, 0.04), tone(WOOD, 1.15), { x: -0.32, z: 0.3, ry: 0.5 })); // the two arms
+  head.add(mesh(new THREE.BoxGeometry(0.36, 0.03, 0.04), tone(WOOD, 1.15), { x: 0.32, z: 0.3, ry: -0.5 }));
+  head.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 5), 0x8a6a42, { y: 0.045, z: 0.2, rx: Math.PI / 2 })); // a bolt lying ready
+  head.add(mesh(new THREE.ConeGeometry(0.03, 0.09, 4), IRON, { y: 0.045, z: 0.49, rx: Math.PI / 2 }));
+  bake(head);
+  g.add(head);
+  return { group: g, head };
+}
+
+export function createArtFx(scene) {
+  const root = new THREE.Group();
+  root.name = 'art-fx';
+  scene.add(root);
+
+  const glow = createPuffs({ max: 320, additive: true }); // sparks, flame, light
+  const veil = createPuffs({ max: 110, additive: false }); // dust and smoke
+  root.add(glow.points, veil.points);
+
+  // ---- pooled glow billboards (a bolt's head, a flash) ----
+  const glows = [];
+  function takeGlow(color, size, opacity = 1) {
+    let s = glows.find((g) => !g.visible);
+    if (!s) {
+      s = glowSprite(0xffffff, 1, 1);
+      s.visible = false;
+      glows.push(s);
+      root.add(s);
+    }
+    s.material.color.set(color);
+    s.material.opacity = opacity;
+    s.scale.set(size, size, 1);
+    s.visible = true;
+    return s;
+  }
+  const freeGlow = (s) => {
+    if (s) s.visible = false;
+  };
+
+  // ---- flashes: a glow that swells and dies ----
+  const flashes = [];
+  function flashAt(x, y, z, color, size, life = 0.22) {
+    const s = takeGlow(color, size * 0.4, 0.95);
+    s.position.set(x, y, z);
+    flashes.push({ s, size, life, age: 0 });
+  }
+
+  // ---- rings on the ground: a burst's reach, a shout, a storm ----
+  const ringGeo = new THREE.RingGeometry(0.82, 1, 28);
+  ringGeo.rotateX(-Math.PI / 2);
+  const rings = [];
+  function ring(x, y, z, r0, r1, life, color, opacity = 0.75) {
+    let r = rings.find((q) => !q.mesh.visible);
+    if (!r) {
+      r = { mesh: new THREE.Mesh(ringGeo, unlit(0xffffff)) };
+      r.mesh.visible = false;
+      r.mesh.renderOrder = 2;
+      rings.push(r);
+      root.add(r.mesh);
+    }
+    Object.assign(r, { r0, r1, life, age: 0, opacity });
+    r.mesh.material.color.set(color);
+    r.mesh.position.set(x, y + 0.08, z);
+    r.mesh.scale.setScalar(r0);
+    r.mesh.visible = true;
+  }
+
+  // ---- blades of wind ----
+  const crescGeo = crescentGeometry();
+  function takeCrescent(size) {
+    const m = new THREE.Mesh(crescGeo, unlit(LOOKS.crescent.core, 0.85));
+    m.scale.setScalar(size);
+    m.renderOrder = 2;
+    root.add(m);
+    return m;
+  }
+
+  // ---- lightning: a jagged line between two points, gone in a blink ----
+  const bolts = [];
+  function lightning(ax, ay, az, bx, by, bz, life = 0.16, color = LOOKS.lightning.core) {
+    const N = 9;
+    const pts = new Float32Array(N * 3);
+    const len = Math.hypot(bx - ax, by - ay, bz - az);
+    for (let i = 0; i < N; i++) {
+      const k = i / (N - 1);
+      const j = i === 0 || i === N - 1 ? 0 : Math.min(0.5, len * 0.07);
+      pts[i * 3] = ax + (bx - ax) * k + (Math.random() - 0.5) * j * 2;
+      pts[i * 3 + 1] = ay + (by - ay) * k + (Math.random() - 0.5) * j * 2;
+      pts[i * 3 + 2] = az + (bz - az) * k + (Math.random() - 0.5) * j * 2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    line.frustumCulled = false;
+    root.add(line);
+    bolts.push({ line, life, age: 0 });
+    // light along it, so it reads as more than a hairline
+    for (let i = 1; i < N - 1; i += 2) {
+      glow.spawn({ x: pts[i * 3], y: pts[i * 3 + 1], z: pts[i * 3 + 2], vx: 0, vy: 0, vz: 0, life: 0.22, size0: 0.5, size1: 0.1, alpha: 0.8, from: LOOKS.lightning.a, to: LOOKS.lightning.b });
+    }
+    flashAt(bx, by, bz, color, 1.6, 0.2);
+  }
+
+  // ---- a burst of sparks ----
+  function sparks(x, y, z, look, n = 10, speed = 3, size = 0.34, life = 0.5) {
+    const L = lookOf(look);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const up = Math.random();
+      const v = speed * (0.4 + Math.random() * 0.8);
+      glow.spawn({
+        x, y, z, vx: Math.cos(a) * v * (1 - up * 0.5), vy: up * v * 0.9, vz: Math.sin(a) * v * (1 - up * 0.5),
+        life: life * (0.6 + Math.random() * 0.7), size0: size, size1: size * 0.2, alpha: 0.9, from: L.a, to: L.b, rise: -3, drag: 2.2,
+      });
+    }
+  }
+
+  // one puff of a trail behind something flying
+  function trail(x, y, z, look, size = 0.3) {
+    const L = lookOf(look);
+    glow.spawn({ x, y, z, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.3) * 0.5, vz: (Math.random() - 0.5) * 0.5, life: 0.32, size0: size, size1: size * 0.15, alpha: 0.75, from: L.a, to: L.b });
+  }
+
+  function dust(x, y, z, n = 8, spread = 1, size = 0.7) {
+    const L = LOOKS.dust;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = spread * (0.6 + Math.random());
+      veil.spawn({ x, y: y + 0.1, z, vx: Math.cos(a) * v, vy: 0.4 + Math.random() * 0.8, vz: Math.sin(a) * v, life: 0.7 + Math.random() * 0.5, size0: size * 0.5, size1: size * 1.6, alpha: 0.42, from: L.a, to: L.b, drag: 2.4 });
+    }
+  }
+
+  function smoke(x, y, z, n = 3, size = 0.9) {
+    for (let i = 0; i < n; i++) {
+      veil.spawn({ x: x + (Math.random() - 0.5) * 0.5, y, z: z + (Math.random() - 0.5) * 0.5, vx: (Math.random() - 0.5) * 0.4, vy: 0.9 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, life: 1.2 + Math.random() * 0.8, size0: size * 0.5, size1: size * 1.8, alpha: 0.34, from: LOOKS.pot.a, to: LOOKS.pot.b, rise: 0.4 });
+    }
+  }
+
+  // a tongue of flame: a puff thrown along (dx, dz)
+  function flame(x, y, z, dx, dz, reach, look = 'flame') {
+    const L = lookOf(look);
+    const v = reach / 0.42;
+    const a = (Math.random() - 0.5) * 0.6;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    glow.spawn({
+      x, y, z, vx: (dx * c - dz * s) * v, vy: (Math.random() - 0.3) * 1.2, vz: (dx * s + dz * c) * v,
+      life: 0.42 + Math.random() * 0.12, size0: 0.22, size1: 0.95, alpha: 0.8, from: L.a, to: L.b, rise: 2.4, drag: 1.2,
+    });
+  }
+
+  // ---- the wizard's ward: a shell of light about him ----
+  const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 1), unlit(LOOKS.ward.core, 0.13));
+  dome.visible = false;
+  dome.renderOrder = 3;
+  root.add(dome);
+  const domeEdge = new THREE.LineSegments(new THREE.EdgesGeometry(dome.geometry), new THREE.LineBasicMaterial({ color: LOOKS.ward.core, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  dome.add(domeEdge);
+  let domeT = 0;
+
+  // ---- what lies on the ground: fire, caltrops, a snare, a springald ----
+  const discGeo = new THREE.CircleGeometry(1, 24);
+  discGeo.rotateX(-Math.PI / 2);
+  function groundDisc(x, y, z, radius, color, opacity) {
+    const m = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, fog: true }));
+    m.position.set(x, y + 0.05, z);
+    m.scale.setScalar(radius);
+    m.renderOrder = 1;
+    root.add(m);
+    return m;
+  }
+
+  let seed = 1;
+  // a thing left on the ground; the caller keeps the handle and calls remove()
+  function laid(kind, x, y, z, radius) {
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    let head = null;
+    if (kind === 'caltrops') {
+      group.add(caltropsMesh(radius, seed++));
+    } else if (kind === 'snare') {
+      group.add(snareMesh());
+    } else if (kind === 'springald') {
+      const s = springaldMesh();
+      group.add(s.group);
+      head = s.head;
+    }
+    root.add(group);
+    const disc = kind === 'fire' ? groundDisc(x, y, z, radius, 0x2a1408, 0.5) : kind === 'caltrops' ? groundDisc(x, y, z, radius, 0x3a332a, 0.22) : null;
+    return {
+      group,
+      head,
+      remove() {
+        root.remove(group);
+        if (disc) {
+          root.remove(disc);
+          disc.material.dispose();
+        }
+      },
+    };
+  }
+
+  function update(dt, player) {
+    glow.update(dt);
+    veil.update(dt);
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      f.age += dt;
+      const k = f.age / f.life;
+      if (k >= 1) {
+        freeGlow(f.s);
+        flashes.splice(i, 1);
+        continue;
+      }
+      const sz = f.size * (0.4 + 0.6 * Math.sqrt(k));
+      f.s.scale.set(sz, sz, 1);
+      f.s.material.opacity = 0.95 * (1 - k);
+    }
+    for (const r of rings) {
+      if (!r.mesh.visible) continue;
+      r.age += dt;
+      const k = r.age / r.life;
+      if (k >= 1) {
+        r.mesh.visible = false;
+        continue;
+      }
+      const e = 1 - (1 - k) * (1 - k);
+      r.mesh.scale.setScalar(r.r0 + (r.r1 - r.r0) * e);
+      r.mesh.material.opacity = r.opacity * (1 - k);
+    }
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      b.age += dt;
+      if (b.age >= b.life) {
+        root.remove(b.line);
+        b.line.geometry.dispose();
+        b.line.material.dispose();
+        bolts.splice(i, 1);
+      } else {
+        b.line.material.opacity = 1 - b.age / b.life;
+      }
+    }
+    if (dome.visible && player) {
+      domeT += dt;
+      dome.position.set(player.pos.x, player.pos.y + 0.72, player.pos.z);
+      dome.rotation.y = domeT * 0.6;
+      dome.material.opacity = 0.11 + 0.04 * Math.sin(domeT * 5);
+    }
+  }
+
+  return {
+    root,
+    update,
+    takeGlow,
+    freeGlow,
+    flashAt,
+    ring,
+    takeCrescent,
+    release: (m) => {
+      root.remove(m);
+      m.material?.dispose?.();
+    },
+    quarrel: (heavy) => {
+      const q = quarrelMesh(heavy);
+      root.add(q);
+      return q;
+    },
+    pot: () => {
+      const p = potMesh();
+      root.add(p);
+      return p;
+    },
+    lightning,
+    sparks,
+    trail,
+    dust,
+    smoke,
+    flame,
+    laid,
+    setDome(on) {
+      dome.visible = on;
+    },
+    lookOf,
+  };
+}
