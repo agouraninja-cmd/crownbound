@@ -124,16 +124,17 @@ async function rule(t, w, id) {
 }
 
 // ---------- a lesson ----------
-// He teaches the art (it is learned as he finishes — nothing is lost by walking off),
+// He teaches the art (it is learned as he finishes — nothing is lost by walking off
+// under his last words: the art is his, or waits at the bench, BEFORE they are said),
 // and sends the squire to try it. Returns the art taught, or null.
 export async function lesson(t, w, art) {
   for (const line of art.lesson) await t.say(WHO, line);
   if (w.atBench(art)) {
     // an artificer builds what he is taught: the art is his once it is made, at the bench
+    w.build(art);
     await t.say(WHO, `Go to the bench and build it. Then come and show me the ${art.name} working.`, {
       aside: `Build the ${art.name} at the workbench by the east rail.`,
     });
-    w.build(art);
     return art;
   }
   if (!w.teach(art)) return null;

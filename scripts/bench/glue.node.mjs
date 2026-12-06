@@ -212,6 +212,8 @@ console.log('the saddle: what he had set down is put away as he mounts');
   const heard = [];
   const toasts = [];
   let answer = () => 0; // (line, replies) → which reply
+  const LEFT = Symbol('the talk was left');
+  let leaveAt = null; // a line he walks off under (Esc as it is being said)
   const speaking = initAscent({
     scene,
     camera: null,
@@ -226,14 +228,21 @@ console.log('the saddle: what he had set down is put away as he mounts');
     callOut() {},
     sfx: new Proxy({}, { get: () => () => {} }),
     showDamage() {},
+    // (as ui/talk.js runs one: a talk LEFT stops its script at the line it was waiting on)
     runTalk: async (script) => {
-      await script({
-        say: async (who, text, o = {}) => {
-          heard.push(text);
-          return o.replies ? answer(text, o.replies) : undefined;
-        },
-        pause: async () => {},
-      });
+      try {
+        await script({
+          say: async (who, text, o = {}) => {
+            heard.push(text);
+            if (leaveAt?.test(text)) throw LEFT;
+            return o.replies ? answer(text, o.replies) : undefined;
+          },
+          pause: async () => {},
+        });
+      } catch (e) {
+        if (e !== LEFT) throw e;
+        return false;
+      }
       return true;
     },
     talkTo: async (npc, script) => script(),
@@ -311,7 +320,26 @@ console.log('the saddle: what he had set down is put away as he mounts');
   const after = speaking.waymark();
   want(heard.some((line) => /Follow the mark\./.test(line)), `he was not reminded of the wolves: ${heard.join(' / ')}`);
   want(before === null && after?.id === 'site-wolves', `the wolves' mark in the village: ${JSON.stringify(before?.id ?? null)} before he asks, ${JSON.stringify(after?.id ?? null)} after “Follow the mark”`);
-  console.log('Sir Warin, spoken with: one introduction, a King greeted as one, no word over his own lesson, and a mark to follow');
+
+  // an artificer who walks off under the last words of a lesson has still been taught: the device
+  // waits at the bench (a swordsman's art was always his before "Now show me")
+  for (const path of ['artificer', 'sword']) {
+    const art = P.artsOf(path).filter((a) => typeof a.slot === 'number')[0];
+    fresh('Squire', [3, 3, 3, 3], { met: { warin: true } });
+    await wall(2100);
+    const choose = P.PATHS[path].name;
+    answer = reply(new RegExp(`^The ${choose}`), new RegExp(`^I choose the ${choose}`), /^I understand\. I choose/);
+    leaveAt = path === 'artificer' ? /^Go to the bench and build it\./ : /^Now show me\./;
+    await speaking.talkWithWarin();
+    leaveAt = null;
+    const said = heard[heard.length - 1];
+    if (path === 'artificer') {
+      want(/^Go to the bench/.test(said) && S.artToBuild() === art.id, `he left under “${said}”: the ${art.name} waits at the bench? ${JSON.stringify(S.getPath())}`);
+    } else {
+      want(/^Now show me/.test(said) && !!S.getPath()?.learned?.[art.id], `he left under “${said}”: the ${art.name} is his? ${JSON.stringify(S.getPath())}`);
+    }
+  }
+  console.log('Sir Warin, spoken with: one introduction, a King greeted as one, no word over his own lesson, a mark to follow, and a lesson kept by a man who walks off under its last words');
 }
 
 if (faults.length) {
