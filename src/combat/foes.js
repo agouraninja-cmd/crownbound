@@ -54,9 +54,24 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
 
   const playerFair = () => player.hp > 0 && !player.riding && player.mode !== 'sleep';
 
+  // Bodies made ahead of a muster (src/ascent/arc.js): one is a few milliseconds' work, and a whole
+  // band made in the single step he crosses their line would be a frame or two lost just there.
+  // spawn() takes the body that is waiting for it, or makes it on the spot.
+  const waiting = new Map(); // 'kind:seed:look' → a body nobody wears yet
+  const bodyKey = (kind, seed, look) => `${kind}:${seed}:${look}`;
+  // → true if this call made one (its caller makes one a step)
+  function ready(kind, { seed = 1, look = 0 } = {}) {
+    const key = bodyKey(kind, seed, look);
+    if (waiting.has(key)) return false;
+    waiting.set(key, buildFoe(kind, { seed, look }));
+    return true;
+  }
+
   function spawn(kind, x, z, { side = 'foe', home = null, look = 0, seed = 1, band = null, name = null } = {}) {
     const C = CONFIG.foes[kind];
-    const body = buildFoe(kind, { seed, look });
+    const key = bodyKey(kind, seed, look);
+    const body = waiting.get(key) ?? buildFoe(kind, { seed, look });
+    waiting.delete(key);
     const f = {
       kind, side, band, name, body, C,
       x, z, y: groundAt(x, z), facing: Math.random() * TAU,
@@ -560,6 +575,12 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     clear(band = null) {
       for (const f of [...list]) if (!band || f.band === band) remove(f);
     },
+    ready,
+    // bodies made ahead and never worn are let go (they were never drawn: nothing of theirs is held)
+    forget() {
+      waiting.clear();
+    },
+    waiting: () => waiting.size,
     // a truce called or ended (src/ascent/arc.js, the parley): while it holds nobody seeks a fight
     truce(on) {
       peace = !!on;

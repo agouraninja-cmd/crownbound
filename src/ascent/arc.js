@@ -263,29 +263,43 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
 
   // ---------- the bands ----------
 
+  // Who stands in each band: the body of each, as foeMesh.js makes it (its kind, seed and look), in
+  // the order they are stood up.
+  const each = (n, body) => Array.from({ length: n }, (_, i) => body(i));
+  const BODIES = {
+    wolves: () => [...each(CONFIG.arc.wolves.pack, (i) => ({ kind: 'wolf', seed: 11 + i, look: i })), { kind: 'alpha', seed: 5, look: 0 }],
+    boar: () => [{ kind: 'boar', seed: 3, look: 0 }],
+    bandits: () => [...each(CONFIG.arc.bandits.band, (i) => ({ kind: 'bandit', seed: 21 + i, look: i })), { kind: 'chief', seed: 9, look: 0 }],
+    militia: () => each(militiaStrength(), (i) => ({ kind: 'militia', seed: 31 + i, look: i })),
+  };
+  // One body is a few milliseconds' work, and a band of six made in the single step he crosses their
+  // line would be a frame or two lost just there. So from AHEAD paces short of that line a band's
+  // bodies are made one a step and kept waiting (foes.ready); spawnBand and muster, which stand them
+  // up, then find them made. (Come upon all at once — the test world's `go` — they are made on the
+  // spot, as they always were.)
+  const AHEAD = 14;
+  const makeOneAhead = (id) => BODIES[id]().some((body) => foes.ready(body.kind, body));
+
   function spawnBand(id) {
     const S = sites[id];
     S.spawned = true;
     S.told = false;
     const home = { x: S.x, z: S.z, r: 4.5 };
     if (id === 'wolves') {
-      for (let i = 0; i < CONFIG.arc.wolves.pack; i++) {
-        const p = freeSpot(S.at(Math.cos(i * 1.7) * 2.6, Math.sin(i * 1.7) * 2.6), 0.6);
-        foes.spawn('wolf', p.x, p.z, { home, band: id, seed: 11 + i, look: i });
-      }
-      const p = freeSpot(S.at(0.4, 1.2), 0.7);
-      foes.spawn('alpha', p.x, p.z, { home, band: id, seed: 5 });
+      BODIES.wolves().forEach(({ kind, seed, look }, i) => {
+        const p = kind === 'alpha' ? freeSpot(S.at(0.4, 1.2), 0.7) : freeSpot(S.at(Math.cos(i * 1.7) * 2.6, Math.sin(i * 1.7) * 2.6), 0.6);
+        foes.spawn(kind, p.x, p.z, { home, band: id, seed, look });
+      });
     } else if (id === 'boar') {
-      foes.spawn('boar', S.x, S.z, { home: { x: S.x, z: S.z, r: 5 }, band: id, seed: 3 });
+      const [{ kind, seed, look }] = BODIES.boar();
+      foes.spawn(kind, S.x, S.z, { home: { x: S.x, z: S.z, r: 5 }, band: id, seed, look });
     } else {
       const camp = { x: S.x, z: S.z, r: 2.6 };
-      for (let i = 0; i < CONFIG.arc.bandits.band; i++) {
+      BODIES.bandits().forEach(({ kind, seed, look }, i) => {
         const a = -0.6 + i * 0.75;
-        const p = freeSpot(S.at(Math.sin(a) * 2.9, -0.6 - Math.cos(a) * 2.3), 0.5);
-        foes.spawn('bandit', p.x, p.z, { home: camp, band: id, seed: 21 + i, look: i });
-      }
-      const p = freeSpot(S.at(0.2, 1.5), 0.6);
-      foes.spawn('chief', p.x, p.z, { home: camp, band: id, seed: 9, name: CHIEF });
+        const p = kind === 'chief' ? freeSpot(S.at(0.2, 1.5), 0.6) : freeSpot(S.at(Math.sin(a) * 2.9, -0.6 - Math.cos(a) * 2.3), 0.5);
+        foes.spawn(kind, p.x, p.z, { home: camp, band: id, seed, look, name: kind === 'chief' ? CHIEF : null });
+      });
     }
   }
 
@@ -302,12 +316,13 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   let cheering = 0;
   function muster() {
     mustered = true;
-    const n = militiaStrength();
-    for (let i = 0; i < n; i++) {
+    const men = BODIES.militia();
+    const n = men.length;
+    men.forEach(({ kind, seed, look }, i) => {
       const a = player.facing + Math.PI + (i - (n - 1) / 2) * 0.42;
       const p = freeSpot({ x: player.pos.x + Math.sin(a) * (3.4 + (i % 2) * 1.3), z: player.pos.z + Math.cos(a) * (3.4 + (i % 2) * 1.3) }, 0.5);
-      foes.spawn('militia', p.x, p.z, { side: 'ally', band: 'militia', seed: 31 + i, look: i });
-    }
+      foes.spawn(kind, p.x, p.z, { side: 'ally', band: 'militia', seed, look });
+    });
     hooks.sound('horn', 0.9);
     hooks.toast(`${n} of the ${CONFIG.realm.village} militia fall in behind you. They will follow where you lead.`, 'gold');
   }
@@ -588,6 +603,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       S.group.visible = d < SHOWN;
       const taken = taskState(id) === 'taken';
       if (taken && !S.spawned && d < MUSTER) spawnBand(id);
+      else if (taken && !S.spawned && d < MUSTER + AHEAD) makeOneAhead(id); // (one body a step, ahead of their line)
       else if (S.spawned && (!taken || d > DISMISS)) dismiss(id);
     }
 
@@ -644,7 +660,10 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     }
 
     // the militia: they fall in as he nears the camp, and go home when it is over
-    if (taskState('bandits') === 'taken' && militiaRaised() && !mustered && camp.spawned && dist(camp, p) < 50 && foes.alive('bandits').length) muster();
+    if (taskState('bandits') === 'taken' && militiaRaised() && !mustered && camp.spawned && foes.alive('bandits').length) {
+      if (dist(camp, p) < 50) muster();
+      else makeOneAhead('militia'); // (their bodies too, one a step, from the camp's line to theirs)
+    }
     if (cheering > 0 && (cheering -= dt) <= 0) {
       hooks.toast('The militia shoulder their bills and turn for home. They will tell this one for years.', '');
       standDown();
@@ -665,6 +684,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     for (const id of TASKS) if (sites[id].spawned) dismiss(id);
     endParley();
     standDown();
+    foes.forget(); // (bodies made ahead for a band he never reached)
     for (const q of fleeing) foes.remove(q.f);
     fleeing.length = 0;
     sinking = null;

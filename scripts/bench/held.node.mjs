@@ -13,7 +13,9 @@
 //     of its own behind, and no listener of its dead renderer on the materials the whole
 //     game shares (ui/character.js buildStage);
 //   · the militia, who go wherever he leads, never stand inside a solid thing of the
-//     bandits' camp (foes.js: an ally is held out of every collider in the world).
+//     bandits' camp (foes.js: an ally is held out of every collider in the world);
+//   · a band is not made all in the one step he crosses its line: its bodies are made
+//     one a step as he rides up (arc.js makeOneAhead), and the muster itself makes none.
 // Exits 1 on any fault. Run it after touching artFx.js, foeMesh.js, foes.js or
 // ui/character.js.
 import './ascent-dom.mjs';
@@ -196,6 +198,53 @@ for (const id of ['wolves', 'bandits']) {
   console.log(`the militia: ${men} men led through the bandits' camp and out of it — ${inside} of ${steps} steps inside a solid thing`);
   foes.clear();
   arc.reset();
+}
+
+// ---------- a band is not made all in one step ----------
+// He rides in along the road (sixteen paces a second, sixty steps a second). A body is a few
+// milliseconds' work: each is made a step apart, ahead of the band's line (arc.js makeOneAhead), and
+// no step of the ride makes more than one — where the whole band was once made in the step that
+// stood it up.
+{
+  const { buildFoe } = await import('../../src/combat/foeMesh.js');
+  const made = () => new THREE.BufferGeometry().id; // (three numbers every geometry it makes: the count so far)
+  let oneBody = 0; // the most geometry any one body is made of
+  for (const kind of Object.keys(CONFIG.foes)) {
+    const before = made();
+    buildFoe(kind, { seed: 1, look: 0 });
+    oneBody = Math.max(oneBody, made() - before - 1);
+  }
+  for (const id of ['wolves', 'boar', 'bandits']) {
+    foes.clear();
+    arc.reset();
+    st.arc = { [id]: { taken: 'x' }, ...(id === 'bandits' ? { militia: { raised: 'x' } } : {}) };
+    let most = 0; // the most geometry made in any one step of the ride
+    let standing = 0; // …and in a step that stood somebody up
+    let stoodUp = 0;
+    for (let at = CONFIG.arc[id].at - 110; at <= CONFIG.arc[id].at - 25; at += 16 / 60) {
+      const p = ROAD.at(at);
+      player.pos.x = p.x;
+      player.pos.z = p.z;
+      const before = made();
+      const abroad = foes.list.length;
+      arc.update(1 / 60);
+      foes.update(1 / 60);
+      const built = made() - before - 1;
+      most = Math.max(most, built);
+      if (foes.list.length > abroad) {
+        standing = Math.max(standing, built);
+        stoodUp += foes.list.length - abroad;
+      }
+    }
+    const wanted = id === 'wolves' ? CONFIG.arc.wolves.pack + 1 : id === 'boar' ? 1 : CONFIG.arc.bandits.band + 1 + S.militiaStrength();
+    want(stoodUp === wanted, `riding in on the ${id}: ${stoodUp} were stood up (${wanted} wanted)`);
+    want(most <= oneBody, `riding in on the ${id}: one step made ${most} geometries — more than one body's (${oneBody} at most)`);
+    // (the step that stands the bandits up may make the first of the militia's bodies: still one)
+    console.log(`riding in on the ${id}: ${stoodUp} stood up; no step made more than ${most} geometries (one body is up to ${oneBody}), and the steps that stood them up made ${standing}`);
+  }
+  foes.clear();
+  arc.reset();
+  want(foes.waiting() === 0, `${foes.waiting()} bodies made ahead are still kept with every band sent home`);
 }
 
 // ---------- every art, cast and seen ----------
