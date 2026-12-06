@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
-import { buildFoe } from './foeMesh.js';
+import { buildFoe, disposeFoe } from './foeMesh.js';
 import { pushOut, solidAt } from './bump.js';
 
 // The foes of the Ascension (v5), and the militia who stand against them: their
@@ -100,6 +100,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
 
   function remove(f) {
     scene.remove(f.body.group);
+    disposeFoe(f.body);
     f.bar?.remove();
     const i = list.indexOf(f);
     if (i >= 0) list.splice(i, 1);

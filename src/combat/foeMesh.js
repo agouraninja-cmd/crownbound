@@ -1705,6 +1705,18 @@ const MILITIA = {
 };
 const FIGHTERS = { bandit: BANDIT, chief: CHIEF, militia: MILITIA };
 
+// A body gone from the world for good gives its buffers back. (Each is built fresh — its one
+// merged skin and its skeleton are its own — and a band is built again every time he comes
+// near its ground: let go without this, a ride up and down the east road would leave a band's
+// worth of vertices behind it each time. The hide they wear is everyone's, and is kept.)
+export function disposeFoe(body) {
+  body.group.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry?.dispose();
+    o.skeleton?.dispose();
+  });
+}
+
 export function buildFoe(kind, { seed = 1, look = 0 } = {}) {
   const F = FIGHTERS[kind];
   if (F) return createFighter(kind, F, seed, Number.isFinite(look) ? look : 0);

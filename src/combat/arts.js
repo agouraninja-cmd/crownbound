@@ -3,7 +3,7 @@ import { CONFIG } from '../state/config.js';
 import { getState, pathId, pathPower, pathLevel, getPath, focusInHand } from '../state/state.js';
 import { FOCI, artOn, artsOf, artStatus, rankStep } from '../state/paths.js';
 import { RIG } from '../player/playerMesh.js';
-import { solidAt, angleBetween } from './bump.js';
+import { solidAt, angleBetween, rectOnLine } from './bump.js';
 
 // The arts of the Four Paths, carried out (v5). src/state/paths.js says what each
 // art is; this is what happens in the world when he does one: the blow struck,
@@ -132,7 +132,17 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     }
   }
 
-  function launchBolt(spec, power, art, { x, y, z, yaw, target, from }) {
+  // (ox, oz: where the one who looses it stands — him, or a springald)
+  function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z }) {
+    if (!spec.lob) {
+      // loosed by a hand that reaches past a wall he is pressed against: it is born on his side of it
+      const wall = rectOnLine(colliders(), ox, oz, x, z);
+      if (wall >= 0) {
+        const keep = Math.max(0, wall - 0.06);
+        x = ox + (x - ox) * keep;
+        z = oz + (z - oz) * keep;
+      }
+    }
     let a = yaw;
     if (spec.spread) a += (Math.random() - 0.5) * 2 * spec.spread;
     let range = spec.range;
@@ -170,7 +180,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const mark = aim(piece.range + 4);
     // from the hand, toward where he aims (not where the hand happens to point)
     const yaw = mark.target ? Math.atan2(mark.target.x - o.x, mark.target.z - o.z) : player.facing;
-    launchBolt(piece, power, art, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target });
+    launchBolt(piece, power, art, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target, ox: px(), oz: pz() });
     fx.flashAt(o.x, o.y, o.z, fx.lookOf(piece.look).core, piece.radius * 4 + 0.6, 0.16);
   }
 
@@ -192,10 +202,15 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       while (go > 0 && !done) {
         const step = Math.min(go, 0.4);
         go -= step;
-        b.x += b.dx * step;
-        b.z += b.dz * step;
-        b.left -= step;
-        b.gone += step;
+        // A wall in this step's way? Then it flies only as far as the wall's face. (The step's
+        // whole length is looked along, so a wall is never stepped over, however thin, nor missed
+        // for being near his hand. A pot is thrown high: over it.)
+        const wall = s.lob ? -1 : rectOnLine(solid, b.x, b.z, b.x + b.dx * step, b.z + b.dz * step);
+        const flown = wall < 0 ? step : Math.max(0, wall * step - 0.03);
+        b.x += b.dx * flown;
+        b.z += b.dz * flown;
+        b.left -= flown;
+        b.gone += flown;
         const g = groundAt(b.x, b.z);
         if (s.lob) {
           const k = 1 - b.left / b.total;
@@ -206,6 +221,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
           for (const t of live()) {
             if (b.hit.has(t)) continue;
             if (Math.hypot(t.x - b.x, t.z - b.z) > s.radius + t.r) continue;
+            if (rectOnLine(solid, b.x, b.z, t.x, t.z) >= 0) continue; // (a wide one does not reach through a wall for what stands behind it)
             b.hit.add(t);
             if (!land(t, damageOf(s, b.power), b.x - b.dx, b.z - b.dz, fxOf(s), b.art)) continue;
             fx.sparks(t.x, g + Math.min(t.top, 1) * 0.7, t.z, s.look, 7, 2.6, 0.3, 0.4);
@@ -215,7 +231,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
               break;
             }
           }
-          if (!done && b.gone > 0.6 && solidAt(solid, b.x, b.z, 0)) {
+          // (a post or a trunk stops it once it has flown a little: his own hand may be against one)
+          if (!done && (wall >= 0 || (b.gone > 0.6 && solidAt(solid, b.x, b.z, 0)))) {
             endBolt(b, i, true);
             done = true;
           }
@@ -645,7 +662,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         t.cool = p.every;
         const sx = Math.sin(t.yaw);
         const sz = Math.cos(t.yaw);
-        launchBolt(p.bolt, t.power, t.art, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark });
+        launchBolt(p.bolt, t.power, t.art, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark, ox: t.x, oz: t.z });
         hooks.sound('twang', 0.7);
       }
       if ((t.left -= dt) <= 0) {

@@ -116,10 +116,11 @@ arc = createArc({
   },
 });
 const fixed = [...trainer.targets];
+const extra = []; // marks stood up by a check of its own
 const arts = createArts({
   player,
   fx,
-  targets: () => [...rats.targets, ...fixed, ...foes.targets()],
+  targets: () => [...rats.targets, ...fixed, ...foes.targets(), ...extra],
   colliders: () => world.colliders,
   groundAt: terrainHeight,
   camYaw: () => camYaw,
@@ -226,6 +227,22 @@ put(pell.x - 1.2, pell.z, pell.x, pell.z);
 arts.swing();
 want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell struck ${JSON.stringify(struck)}`);
 
+// ---------- a foe gone from the world gives its buffers back ----------
+{
+  let built = 0;
+  let freed = 0;
+  for (const kind of ['wolf', 'alpha', 'boar', 'bandit', 'chief', 'militia']) {
+    const f = foes.spawn(kind, open.x, open.z, { band: 'bench', ...(kind === 'militia' ? { side: 'ally' } : {}) });
+    f.body.group.traverse((o) => {
+      if (!o.isMesh) return;
+      built++;
+      o.geometry.addEventListener('dispose', () => freed++);
+    });
+  }
+  foes.clear();
+  want(built >= 6 && freed === built && foes.list.length === 0, `${freed} of ${built} foe geometries were given back when the band was cleared`);
+}
+
 // ---------- a wall stops a man, however fast his art carries him ----------
 // (A Flash Step covers a pace a frame at sixty frames a second, and three at twenty: his
 // move is walked in hops no longer than his girth, each pushed out of what is solid.)
@@ -265,6 +282,53 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
     }
   }
   console.log(`walls: ${held} of ${runs.length * 4} fast carries stopped by a wall, a shut door or a rail (at 144, 60, 30 and 20 frames a second)`);
+
+  // …and a bolt, however thin the wall and however near his hand is to it. A mark stands beyond
+  // one of the hovel's walls (they are 0.12 thick) or its shut door; he looses at it from a pace
+  // off, and from hard against the wall, where his hand reaches past it.
+  let hits = 0;
+  const mark = { x: 0, z: 0, r: 0.4, top: 1.6, alive: true, hostile: true, name: 'mark', hit: () => ((hits += 1), true) };
+  extra.push(mark);
+  const loose = (pathId, artId, from, to, n = 24) => {
+    st.stats[P.PATHS[pathId].virtue] = { level: 20, xp: 0 };
+    st.path = { id: pathId, chosenAt: 'x', learned: Object.fromEntries(P.artsOf(pathId).map((a) => [a.id, 'x'])), ...(pathId === 'wizard' ? { focus: 'wand' } : {}) };
+    hits = 0;
+    let cast = 0;
+    let strayed = 0;
+    for (let i = 0; i < n; i++) {
+      const x = from[0] + (i % 6) * 0.07 - 0.17;
+      const z = from[1] + Math.floor(i / 6) * 0.07 - 0.1;
+      [mark.x, mark.z] = to;
+      arts.reset();
+      arts.readyAll();
+      put(x, z, to[0], to[1]);
+      step(0.05, 1 / 60);
+      if (inHovel(player.pos) !== inHovel({ x: from[0], z: from[1] })) strayed++; // (set down in something solid and put out the wrong side: the check's own fault)
+      if (arts.use(P.artById(artId).slot)) cast++;
+      step(2.2, 1 / 60);
+    }
+    want(strayed === 0, `${P.artById(artId).name}: ${strayed} of ${n} shots were not loosed from where the check meant`);
+    return { cast, hits };
+  };
+  // (the spots are on the hovel's one stretch of bare floor, by the door: clear of the cot and the
+  //  hearth within, and of the woodpile against the south wall without)
+  const shots = [
+    ['wizard', 'firebolt', [H.x + 0.95, H.z - 0.7], [H.x + 0.95, H.z - 6], 'out of the shut hovel through its south wall'],
+    ['wizard', 'firebolt', [H.x + 0.95, H.z - 0.95], [H.x + 0.95, H.z - 2.2], 'through the south wall from hard against it, at a mark just outside'],
+    ['artificer', 'crossbow', [H.x + 0.6, H.z - 0.52], [H.x + 5.5, H.z - 0.52], 'out of the shut hovel through its door'],
+    ['sword', 'edge', [H.x + 5.0, H.z - 0.52], [H.x + 0.6, H.z - 0.52], 'into the shut hovel through its door'],
+    ['sorcerer', 'wild', [H.x + 0.95, H.z - 0.95], [H.x + 0.95, H.z - 2.2], 'through the south wall from hard against it, from his open hand'],
+  ];
+  let stopped = 0;
+  for (const [pathId, artId, from, to, what] of shots) {
+    const r = loose(pathId, artId, from, to);
+    if (want(r.cast === 24 && r.hits === 0, `${P.artById(artId).name} struck a mark ${what}: ${r.hits} of ${r.cast} loosed`)) stopped++;
+  }
+  // (and the same marks are struck with no wall between: the check is not blind)
+  const inRoom = loose('wizard', 'firebolt', [H.x - 0.9, H.z], [H.x + 0.9, H.z]);
+  want(inRoom.hits >= 20, `Firebolt across the hovel's own room struck its mark ${inRoom.hits} times of ${inRoom.cast}`);
+  extra.length = 0;
+  console.log(`walls: bolts loosed at a mark beyond a thin wall or the shut door — ${stopped} of ${shots.length} volleys of 24 stopped whole (and ${inRoom.hits} of ${inRoom.cast} strike with no wall between)`);
 }
 arts.reset();
 delete st.path;

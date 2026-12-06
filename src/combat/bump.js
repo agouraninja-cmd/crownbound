@@ -28,6 +28,64 @@ export function solidAt(colliders, x, z, pad = 0) {
   return false;
 }
 
+// Does the straight line from (ax, az) to (bx, bz) pass through a rect — a wall, a shut
+// door, a stall? (The round things are not asked: a post or a trunk is solidAt's.) → how far
+// along the line the first is met, 0…1, or -1 for none. It is worked out, not sampled, so a
+// wall is found however thin it is and however long the line.
+export function rectOnLine(colliders, ax, az, bx, bz) {
+  let first = -1;
+  for (const c of colliders) {
+    if (c.r !== undefined) continue;
+    // the line, seen in the rect's own frame (its middle at the origin, its sides square to the axes)
+    let x0;
+    let z0;
+    let x1;
+    let z1;
+    let hx;
+    let hz;
+    if (c.cos !== undefined) {
+      x0 = (ax - c.x) * c.cos - (az - c.z) * c.sin;
+      z0 = (ax - c.x) * c.sin + (az - c.z) * c.cos;
+      x1 = (bx - c.x) * c.cos - (bz - c.z) * c.sin;
+      z1 = (bx - c.x) * c.sin + (bz - c.z) * c.cos;
+      hx = c.halfX;
+      hz = c.halfZ;
+    } else {
+      const mx = (c.minX + c.maxX) / 2;
+      const mz = (c.minZ + c.maxZ) / 2;
+      x0 = ax - mx;
+      z0 = az - mz;
+      x1 = bx - mx;
+      z1 = bz - mz;
+      hx = (c.maxX - c.minX) / 2;
+      hz = (c.maxZ - c.minZ) / 2;
+    }
+    // the part of the line (from…to, of 0…1) that lies within the rect's width, then its depth
+    let from = 0;
+    let to = 1;
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    if (Math.abs(dx) < 1e-9) {
+      if (Math.abs(x0) >= hx) continue;
+    } else {
+      const a = (-hx - x0) / dx;
+      const b = (hx - x0) / dx;
+      from = Math.max(from, Math.min(a, b));
+      to = Math.min(to, Math.max(a, b));
+    }
+    if (Math.abs(dz) < 1e-9) {
+      if (Math.abs(z0) >= hz) continue;
+    } else {
+      const a = (-hz - z0) / dz;
+      const b = (hz - z0) / dz;
+      from = Math.max(from, Math.min(a, b));
+      to = Math.min(to, Math.max(a, b));
+    }
+    if (from < to && (first < 0 || from < first)) first = from;
+  }
+  return first;
+}
+
 // put the circle (p.x, p.z, radius) out of every collider it stands in; true if it was moved
 export function pushOut(colliders, p, radius) {
   let moved = false;

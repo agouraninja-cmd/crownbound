@@ -1,6 +1,6 @@
 import { CONFIG } from '../state/config.js';
 import { coronationOwed, holdCoronation, heroName } from '../state/state.js';
-import { buildFoe } from '../combat/foeMesh.js';
+import { buildFoe, disposeFoe } from '../combat/foeMesh.js';
 import { solidAt } from '../combat/bump.js';
 import { WHO } from './trainerTalk.js';
 
@@ -139,7 +139,10 @@ export async function holdCeremony({ game, trainer, fx, sound, pause, later, eac
     if (e !== CUT) throw e;
   } finally {
     stopGuard?.();
-    for (const g of guard) scene.remove(g.group);
+    for (const g of guard) {
+      scene.remove(g.group);
+      disposeFoe(g);
+    }
     trainer.speaking(false);
     fade?.classList.remove('show');
     // (the knee is unbent with the ceremony, whatever its own count says)
