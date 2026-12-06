@@ -874,31 +874,46 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         V.band = (id) => A.foes.list.filter((f) => f.band === id && f.side === 'foe').map((f) => ({ kind: f.kind, hp: +Math.max(0, f.hp).toFixed(1), state: f.state }));
         V.alive = (id) => A.foes.alive(id).length;
         // → { t: seconds of the world, hp, bitten: [damage of each blow taken], won }
-        V.fight = (id, keys, max = 90) => {
+        // takeFirst: he holds his hand until the first blow has landed on him (twenty seconds at most).
+        // A fight is dice — set down among a pack already bunched and coming, his first whirl can
+        // kill all five before one of them bites (about one fight in five, measured in plain node) —
+        // so a scenario that means to read a foe's blow takes one on purpose, and fights after.
+        V.fight = (id, keys, { max = 90, takeFirst = false } = {}) => {
           const bitten = [];
-          let hp = p.hp;
+          // each blow counted by itself, as it lands (two wolves can bite in the same step)
+          const take = p.takeDamage;
+          p.takeDamage = (amount, x, z) => {
+            const hp = p.hp;
+            const out = take.call(p, amount, x, z);
+            if (p.hp < hp - 1e-6) bitten.push(+(hp - p.hp).toFixed(3));
+            return out;
+          };
           let t = 0;
           let k = 0;
           let next = 0;
-          while (t < max && p.hp > 0 && A.foes.alive(id).length) {
-            const foes = A.foes.alive(id);
-            let best = foes[0];
-            for (const f of foes) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < Math.hypot(best.x - p.pos.x, best.z - p.pos.z)) best = f;
-            const yaw = Math.atan2(best.x - p.pos.x, best.z - p.pos.z);
-            G.orbitCam.setView(yaw + Math.PI, 0.3, 7);
-            if (t >= next && p.mode === 'normal' && !p.airborne) {
-              const key = keys[k++ % keys.length];
-              if (key === 'F') {
-                p.faceYaw(yaw);
-                V.F();
-              } else V.art(key);
-              next = t + 0.25;
+          let held = takeFirst;
+          try {
+            while (t < max && p.hp > 0 && A.foes.alive(id).length) {
+              const foes = A.foes.alive(id);
+              let best = foes[0];
+              for (const f of foes) if (Math.hypot(f.x - p.pos.x, f.z - p.pos.z) < Math.hypot(best.x - p.pos.x, best.z - p.pos.z)) best = f;
+              const yaw = Math.atan2(best.x - p.pos.x, best.z - p.pos.z);
+              G.orbitCam.setView(yaw + Math.PI, 0.3, 7);
+              if (held && (bitten.length || t >= 20)) held = false;
+              if (!held && t >= next && p.mode === 'normal' && !p.airborne) {
+                const key = keys[k++ % keys.length];
+                if (key === 'F') {
+                  p.faceYaw(yaw);
+                  V.F();
+                } else V.art(key);
+                next = t + 0.25;
+              }
+              p.update(DT, G.orbitCam.getYaw(), G.colliders);
+              A.update(DT);
+              t += DT;
             }
-            p.update(DT, G.orbitCam.getYaw(), G.colliders);
-            A.update(DT);
-            t += DT;
-            if (p.hp < hp - 1e-6) bitten.push(+(hp - p.hp).toFixed(3));
-            hp = p.hp;
+          } finally {
+            p.takeDamage = take;
           }
           return { t: +t.toFixed(1), hp: +p.hp.toFixed(2), bitten, won: A.foes.alive(id).length === 0 && p.hp > 0 };
         };
@@ -960,7 +975,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await g(([s]) => { window.__v5.put(s.x - 7, s.z, s.x, s.z); }, [site]);
       const xp0 = (await vitals()).xp;
       const coins0 = (await vitals()).coins;
-      const fight = await g(() => window.__v5.fight('wolves', [2, 'F', 1, 'F', 3, 'F', 'F', 4, 'F']));
+      const fight = await g(() => window.__v5.fight('wolves', [2, 'F', 1, 'F', 3, 'F', 'F', 4, 'F'], { takeFirst: true }));
       console.log('wolves by arms:', JSON.stringify({ ...fight, bitten: fight.bitten.length }));
       want(fight.won, `a Squire swordsman of Athleticism 9 did not beat the wolves (${JSON.stringify(fight)})`);
       const armor = C.paths.armor.sword[0];
@@ -1154,7 +1169,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const fight = await g(([s]) => {
         const V = window.__v5;
         V.put(s.x - 8, s.z, s.x, s.z);
-        return V.fight('boar', [1, 'F', 2, 'F', 3, 'F', 'F', 4, 'F', 5, 'F'], 150);
+        return V.fight('boar', [1, 'F', 2, 'F', 3, 'F', 'F', 4, 'F', 5, 'F'], { max: 150 });
       }, [site]);
       console.log('boar by arms:', JSON.stringify({ ...fight, bitten: fight.bitten.length, blows: [...new Set(fight.bitten)] }));
       want(fight.won, `a Knight swordsman of Athleticism 16 did not kill the boar (${JSON.stringify(fight)})`);
@@ -1252,7 +1267,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const fight = await g(([camp]) => {
         const V = window.__v5;
         V.put(camp.x - 6, camp.z - 6, camp.x, camp.z);
-        return V.fight('bandits', [2, 'F', 1, 'F', 3, 'F', 'F', 4, 'F', 5, 'F', 6, 'F'], 150);
+        return V.fight('bandits', [2, 'F', 1, 'F', 3, 'F', 'F', 4, 'F', 5, 'F', 6, 'F'], { max: 150 });
       }, [camp]);
       console.log('bandits by arms:', JSON.stringify({ ...fight, bitten: fight.bitten.length }));
       want(fight.won, `a Lord swordsman with the militia did not break the camp (${JSON.stringify(fight)})`);
