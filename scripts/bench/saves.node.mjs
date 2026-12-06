@@ -1,0 +1,263 @@
+// Saves this build did not write, loaded in plain node (a dev tool, not the game):
+//   node scripts/bench/saves.node.mjs
+// The Four Paths' save fields (`path`, `arc`, `met`) are read on the first frame by
+// his outfit, the art bar and the Character page — none of which asks first. So a
+// save whose fields are not what this build writes (a hand edit, a copy from another
+// build, a damaged file) is put right or dropped as it is loaded (state.js migrate).
+// Each save below is stored, loaded through the game's own loadState(), and then the
+// REAL glue is booted on it (src/ascent/ascent.js initAscent, as main.js calls it),
+// stepped, and the Character page drawn:
+//   · a path that is none of the four, or no object at all, is no path — and a
+//     Squire may then choose again;
+//   · `learned` is always a table; a spellcaster is one of the three and a wizard's
+//     only; a device waiting at the bench is one of his own path's;
+//   · `arc` and `met` are tables or nothing;
+//   · a good save comes through untouched;
+//   · the militia counts the village only (not the horse dealer at Hollin Cross);
+//   · the crown is owed to a King and to no one else;
+//   · the Character page gives the work in its order (a later piece waits on the one before).
+// Exits 1 on any fault. Run it after touching state.js's migrate() or the save's v5 fields.
+import './ascent-dom.mjs';
+const THREE = await import('three');
+const { buildWorld } = await import('../../src/scene/world.js');
+const { terrainHeight } = await import('../../src/scene/terrain.js');
+const { LAYOUT } = await import('../../src/scene/layout.js');
+const { REALM_BOUND } = await import('../../src/scene/realm.js');
+const S = await import('../../src/state/state.js');
+const { CONFIG } = await import('../../src/state/config.js');
+const P = await import('../../src/state/paths.js');
+const { SAVE_KEY } = await import('../../src/proving/proving.js');
+const { createPlayer } = await import('../../src/player/player.js');
+const { createRats } = await import('../../src/combat/rats.js');
+const { createDummy } = await import('../../src/combat/dummy.js');
+const { initAscent } = await import('../../src/ascent/ascent.js');
+const { renderCharacter } = await import('../../src/ui/character.js');
+
+const faults = [];
+const want = (ok, what) => {
+  if (!ok) faults.push(what);
+  return ok;
+};
+
+// ---------- the world, built once; the glue, booted anew on every save ----------
+S.loadState();
+const blank = JSON.parse(S.exportSave({ vow: true }));
+const now = new Date(2026, 5, 15, 13, 0, 0);
+const scene = new THREE.Scene();
+const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const player = createPlayer(scene, LAYOUT.playerSpawn);
+player.bound = REALM_BOUND;
+player.trySpend = () => true;
+player.tire = () => {};
+player.setEnabled(true);
+const rats = createRats(scene);
+const dummy = createDummy(world.dummy);
+const boot = () =>
+  initAscent({
+    scene,
+    camera: null,
+    player,
+    world,
+    rats,
+    dummy,
+    orbitCam: { getYaw: () => 0, shake() {}, setView() {}, glideTo() {}, zoomTo() {} },
+    terrainHeight,
+    toast() {},
+    caption() {},
+    callOut() {},
+    sfx: new Proxy({}, { get: () => () => {} }),
+    showDamage() {},
+    runTalk: async () => true,
+    talkTo: async () => null,
+    focusOn() {},
+    isPanelOpen: () => false,
+    place: () => 'village',
+    hour: () => 13,
+    introductions: false,
+  });
+
+const LEVELS = { Peasant: [1, 1, 1, 1], Squire: [3, 3, 3, 3], Knight: [7, 6, 6, 6], Lord: [12, 12, 12, 12], King: [18, 18, 17, 17] };
+const stats = (lv) => ({ ath: { level: lv[0], xp: 0 }, int: { level: lv[1], xp: 0 }, wis: { level: lv[2], xp: 0 }, inf: { level: lv[3], xp: 0 } });
+const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+
+// One save: stored as text, loaded as the game loads it, booted, stepped and its page drawn.
+// → { st: the save as it now stands, page: the Character page's markup }, or null if anything threw.
+function load(what, rank, fields) {
+  const save = { ...JSON.parse(JSON.stringify(blank)), rank, stats: stats(LEVELS[rank]), ...fields };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  try {
+    const { messages } = S.loadState();
+    want(!messages.some((m) => /could not be read/.test(m.text)), `${what}: the whole save was thrown away as unreadable`);
+    const st = S.getState();
+    want(st.rank === rank, `${what}: loaded as a ${st.rank}, not a ${rank}`);
+    // the shape every reader of these fields takes for granted
+    if ('path' in st) {
+      const p = st.path;
+      want(plain(p) && Object.hasOwn(P.PATHS, p.id), `${what}: a path is kept that is none of the four (${JSON.stringify(p)})`);
+      want(plain(p?.learned), `${what}: learned is not a table (${JSON.stringify(p?.learned)})`);
+      want(!('focus' in (p ?? {})) || p.focus === null || (p.id === 'wizard' && Object.hasOwn(P.FOCI, p.focus)), `${what}: a spellcaster is kept that is not his (${JSON.stringify(p?.focus)})`);
+      want(!('building' in (p ?? {})) || P.artById(p.building)?.path === p.id, `${what}: a device is kept at the bench that is not his path's (${JSON.stringify(p?.building)})`);
+    }
+    want(!('arc' in st) || plain(st.arc), `${what}: arc is not a table (${JSON.stringify(st.arc)})`);
+    want(!('met' in st) || plain(st.met), `${what}: met is not a table (${JSON.stringify(st.met)})`);
+    // the game itself, on that save: the glue booted and stepped, the page drawn
+    const ascent = boot();
+    for (let i = 0; i < 4; i++) {
+      player.update(1 / 30, 0, world.colliders);
+      ascent.update(1 / 30);
+    }
+    ascent.arts.bar();
+    ascent.waymark();
+    let page = '';
+    renderCharacter({
+      set innerHTML(v) {
+        page = String(v);
+      },
+      querySelector: () => null,
+    });
+    want(page.includes('data-ch-virtues') && !/undefined|NaN|\[object/.test(page.replace(/<[^>]*>/g, ' ')), `${what}: the Character page is not whole`);
+    return { st, page };
+  } catch (e) {
+    faults.push(`${what}: the game does not come up on it — ${e?.stack?.split('\n').slice(0, 3).join(' | ') ?? e}`);
+    return null;
+  }
+}
+const row = (page, id) => new RegExp(`data-task="${id}" data-state="([a-z]+)"><span>[^<]*</span><b>([^<]*)</b>`).exec(page)?.slice(1).join(': ') ?? null;
+
+// ---------- a path that is none of the four is no path ----------
+let n = 0;
+for (const [what, path] of [
+  ['an id this build does not know', { id: 'swordsman', chosenAt: 'x', learned: {} }],
+  ['a path that is a word', 'sword'],
+  ['a path that is a list', ['sword']],
+  ['a path that is nothing', null],
+  ['a path that is a number', 3],
+  ['a path with no id', { learned: { lunge: 'x' } }],
+  ['an id that is a number', { id: 1, learned: {} }],
+  ['an id that is a thing every table has', { id: 'constructor', learned: {} }],
+  ['an id that is __proto__', JSON.parse('{"id":"__proto__","learned":{}}')],
+]) {
+  const out = load(what, 'Squire', { path });
+  n += 1;
+  if (!out) continue;
+  want(!('path' in out.st) && S.pathId() === null, `${what}: he is left on a path (${JSON.stringify(out.st.path)})`);
+  want(S.canChoosePath(), `${what}: a Squire with no path cannot choose one`);
+  want(out.page.includes('data-ch-nopath') && !out.page.includes('data-ch-arts'), `${what}: the Character page does not offer the four paths`);
+}
+
+// ---------- a path of the four, with parts that are not right ----------
+{
+  let out = load('a device at the bench and no table of what is learned', 'Squire', { path: { id: 'artificer', building: 'crossbow' } });
+  if (out) want(JSON.stringify(out.st.path.learned) === '{}' && S.artToBuild() === 'crossbow', `no learned, a Crossbow at the bench: ${JSON.stringify(out.st.path)} / to build ${S.artToBuild()}`);
+  for (const learned of [null, [], 'lunge', 7]) {
+    out = load(`learned: ${JSON.stringify(learned)}`, 'Squire', { path: { id: 'sword', chosenAt: 'x', learned } });
+    n += 1;
+    if (out) want(S.pathId() === 'sword' && JSON.stringify(out.st.path.learned) === '{}' && S.artsKnown().length === 0, `learned ${JSON.stringify(learned)}: ${JSON.stringify(out.st.path)}`);
+  }
+  out = load('a wizard holding a thing that is no spellcaster', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: { firebolt: 'x' }, focus: 'orb' } });
+  if (out) want(!('focus' in out.st.path) && S.focusInHand() === null && /In hand<\/span><b>(?!undefined)/.test(out.page), `a wizard's orb: ${JSON.stringify(out.st.path)}`);
+  out = load('a wizard holding a thing every table has', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: {}, focus: 'toString' } });
+  if (out) want(!('focus' in out.st.path) && S.focusInHand() === null, `a wizard's toString: ${JSON.stringify(out.st.path)}`);
+  out = load('a swordsman with a wand', 'Squire', { path: { id: 'sword', chosenAt: 'x', learned: {}, focus: 'wand' } });
+  if (out) want(!('focus' in out.st.path), `a swordsman's wand is kept: ${JSON.stringify(out.st.path)}`);
+  out = load('a wizard who put his spellcaster away', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: {}, focus: null } });
+  if (out) want(out.st.path.focus === null, `a wizard's empty hand (focus: null) is not kept as he left it: ${JSON.stringify(out.st.path)}`);
+  out = load('a swordsman with a Crossbow at the bench', 'Squire', { path: { id: 'sword', chosenAt: 'x', learned: {}, building: 'crossbow' } });
+  if (out) want(!('building' in out.st.path) && S.artToBuild() === null, `another path's device at the bench: ${JSON.stringify(out.st.path)}`);
+  for (const building of [42, null, { id: 'crossbow' }, 'nothing']) {
+    out = load(`an artificer building ${JSON.stringify(building)}`, 'Squire', { path: { id: 'artificer', chosenAt: 'x', learned: {}, building } });
+    if (out) want(!('building' in out.st.path) && S.artToBuild() === null, `building ${JSON.stringify(building)}: ${JSON.stringify(out.st.path)}`);
+  }
+  n += 9;
+}
+
+// ---------- the Ascension's table, and the introductions ----------
+for (const arc of ['done', ['wolves'], null, 5]) {
+  const out = load(`arc: ${JSON.stringify(arc)}`, 'Knight', { path: { id: 'sword', chosenAt: 'x', learned: {} }, arc });
+  n += 1;
+  if (out) want(!('arc' in out.st) && S.taskState('wolves') === 'open' && !S.militiaRaised() && !S.isCrowned(), `arc ${JSON.stringify(arc)}: ${JSON.stringify(out.st.arc)}`);
+}
+{
+  const out = load('work and a militia that are not tables', 'Knight', { path: { id: 'sword', chosenAt: 'x', learned: {} }, arc: { wolves: true, boar: 'taken', militia: 'yes' } });
+  n += 1;
+  if (out) want(JSON.stringify(out.st.arc) === '{}' && S.taskState('wolves') === 'open' && !S.militiaRaised(), `arc of odd parts: ${JSON.stringify(out.st.arc)}`);
+}
+for (const met of ['warin', ['warin'], 1]) {
+  const out = load(`met: ${JSON.stringify(met)}`, 'Squire', { met });
+  n += 1;
+  if (out) want(!('met' in out.st) && !S.hasMet('warin'), `met ${JSON.stringify(met)}: ${JSON.stringify(out.st.met)}`);
+}
+
+// ---------- a good save comes through as it was written ----------
+{
+  const path = { id: 'wizard', chosenAt: '2026-11-30T10:00:00.000Z', learned: { firebolt: '2026-11-30', frost: '2026-12-02' }, focus: 'staff' };
+  const arc = { wolves: { taken: '2026-12-01', done: '2026-12-02', how: 'wits' }, boar: { taken: '2026-12-04' }, militia: { raised: '2026-12-03' } };
+  const met = { warin: true, miller: true };
+  let out = load('a good save', 'Knight', { path, arc, met });
+  n += 1;
+  if (out) {
+    want(JSON.stringify(out.st.path) === JSON.stringify(path) && JSON.stringify(out.st.arc) === JSON.stringify(arc) && JSON.stringify(out.st.met) === JSON.stringify(met), `a good save was changed at load: ${JSON.stringify({ path: out.st.path, arc: out.st.arc, met: out.st.met })}`);
+    want(S.focusInHand() === 'staff' && S.taskState('wolves') === 'done' && S.taskState('boar') === 'taken' && S.militiaRaised() && S.hasMet('warin'), 'a good save does not read as it was written');
+    want(row(out.page, 'wolves') === 'done: Done — by wits' && /^taken: In hand/.test(row(out.page, 'boar') ?? ''), `a good save's work reads ${row(out.page, 'wolves')} / ${row(out.page, 'boar')}`);
+  }
+  const building = { id: 'artificer', chosenAt: 'x', learned: { crossbow: 'x' }, building: 'caltrops' };
+  out = load('an artificer with a device at the bench', 'Squire', { path: building });
+  n += 1;
+  if (out) want(JSON.stringify(out.st.path) === JSON.stringify(building) && S.artToBuild() === null === (S.pathLevel() < P.artById('caltrops').level), `an artificer's bench: ${JSON.stringify(out.st.path)} / to build ${S.artToBuild()}`);
+}
+
+// ---------- the militia musters for the village: the horse dealer at Hollin Cross is not of it ----------
+{
+  const need = CONFIG.arc.militia.friends;
+  const village = (k) => Object.fromEntries(Array.from({ length: k }, (_, i) => [`householder${i}`, { met: '2026-11-01' }]));
+  let out = load('a Knight one neighbor short, who has met the horse dealer', 'Knight', { path: { id: 'sword', chosenAt: 'x', learned: {} }, folk: { ...village(need - 1), dealer: { met: '2026-11-20' } } });
+  n += 1;
+  if (out) {
+    want(S.knownFolk() === need - 1 && !S.canRaiseMilitia(), `${need - 1} of the village and the dealer met: ${S.knownFolk()} counted as neighbors, the militia ${S.canRaiseMilitia() ? 'his to raise' : 'not yet his'}`);
+    want(out.page.includes(`${need - 1} of ${need} neighbors know you by name`), 'the Character page counts the dealer among his neighbors');
+  }
+  out = load('a Knight whom enough of the village know', 'Knight', { path: { id: 'sword', chosenAt: 'x', learned: {} }, folk: village(need) });
+  n += 1;
+  if (out) want(S.knownFolk() === need && S.canRaiseMilitia(), `${need} of the village met: ${S.knownFolk()} counted, the militia ${S.canRaiseMilitia() ? 'his to raise' : 'not his'}`);
+}
+
+// ---------- the crown is owed to a King, and to no one else ----------
+{
+  const at = '2026-11-20T12:00:00.000Z';
+  let out = load('a Lord whose save still carries the day a crown was earned', 'Lord', { coronationAt: at });
+  n += 1;
+  if (out) want(!S.coronationOwed() && !S.isCrowned() && out.page.includes('At the rank of King'), `a Lord with coronationAt: owed ${S.coronationOwed()}`);
+  out = load('a King whose ceremony has not been held', 'King', { coronationAt: at });
+  n += 1;
+  if (out) want(S.coronationOwed() && !S.isCrowned() && /Earned — Sir \w+ waits to crown you/.test(out.page), `a King not yet crowned: owed ${S.coronationOwed()}`);
+  out = load('a King, crowned', 'King', { coronationAt: at, arc: { crowned: '2026-11-22' } });
+  n += 1;
+  if (out) want(!S.coronationOwed() && S.isCrowned() && />Crowned</.test(out.page) && out.page.includes('King, crowned'), `a crowned King: owed ${S.coronationOwed()}, crowned ${S.isCrowned()}`);
+  out = load('a King crowned by a save that kept no day of it', 'King', { coronationAt: at, arc: { crowned: true } });
+  n += 1;
+  if (out) want(!S.coronationOwed() && S.isCrowned(), `crowned: true — owed ${S.coronationOwed()}, crowned ${S.isCrowned()}`);
+}
+
+// ---------- the work is given one piece at a time: the page says which comes first ----------
+{
+  const knight = `Sir ${CONFIG.knight.name}`;
+  let out = load('a Lord who has done none of the work', 'Lord', { path: { id: 'sword', chosenAt: 'x', learned: {} }, met: { warin: true } });
+  n += 1;
+  if (out) want(row(out.page, 'wolves') === `open: ${knight} has it to give` && row(out.page, 'boar') === 'open: After the wolves' && row(out.page, 'bandits') === 'open: After the boar', `a Lord's work reads ${['wolves', 'boar', 'bandits'].map((id) => row(out.page, id)).join(' · ')}`);
+  out = load('a Lord with the wolves in hand', 'Lord', { path: { id: 'sword', chosenAt: 'x', learned: {} }, arc: { wolves: { taken: '2026-12-01' } } });
+  n += 1;
+  if (out) want(/^taken: In hand/.test(row(out.page, 'wolves') ?? '') && row(out.page, 'boar') === 'open: After the wolves' && row(out.page, 'bandits') === 'open: After the boar', `a Lord with the wolves in hand reads ${['wolves', 'boar', 'bandits'].map((id) => row(out.page, id)).join(' · ')}`);
+  out = load('a Lord with the wolves done', 'Lord', { path: { id: 'sword', chosenAt: 'x', learned: {} }, arc: { wolves: { taken: '2026-12-01', done: '2026-12-02', how: 'arms' } } });
+  n += 1;
+  if (out) want(row(out.page, 'wolves') === 'done: Done — by arms' && row(out.page, 'boar') === `open: ${knight} has it to give` && row(out.page, 'bandits') === 'open: After the boar', `a Lord with the wolves done reads ${['wolves', 'boar', 'bandits'].map((id) => row(out.page, id)).join(' · ')}`);
+  out = load('a Squire', 'Squire', { path: { id: 'sword', chosenAt: 'x', learned: {} } });
+  n += 1;
+  if (out) want(row(out.page, 'wolves') === `open: ${knight} has it to give` && row(out.page, 'boar') === `closed: Work for a ${CONFIG.arc.boar.rank}` && row(out.page, 'bandits') === `closed: Work for a ${CONFIG.arc.bandits.rank}`, `a Squire's work reads ${['wolves', 'boar', 'bandits'].map((id) => row(out.page, id)).join(' · ')}`);
+}
+
+if (faults.length) {
+  console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`all good: ${n} saves this build did not write (and a few it did) loaded, booted, stepped and their Character page drawn`);
+process.exit(0);

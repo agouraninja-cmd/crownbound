@@ -4516,7 +4516,8 @@ try {
         at: st.coronationAt,
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
-        boardLine: document.getElementById('quest-body').textContent.includes('has its King'),
+        // (since v5 the crown is EARNED here and set on his head in Sir Warin's yard: the Board says it waits)
+        boardLine: document.getElementById('quest-body').textContent.includes('The crown is earned. Sir Warin waits in the training yard'),
         toasts: document.getElementById('toasts').textContent,
       };
     });
@@ -4525,7 +4526,7 @@ try {
     if (!crowned.at) errors.push('crown: coronationAt not recorded');
     if (crowned.histType !== 'coronation') errors.push(`crown: history type ${crowned.histType} != coronation`);
     if (crowned.hudRank !== 'King') errors.push(`crown: HUD rank "${crowned.hudRank}"`);
-    if (!crowned.boardLine) errors.push('crown: board does not proclaim the King');
+    if (!crowned.boardLine) errors.push('crown: the Board does not say the crown is earned and waiting in the yard');
     if (!crowned.toasts.includes('CORONATION')) errors.push('crown: no coronation toast rang out');
 
     // once and only once: another quest must not crown him again

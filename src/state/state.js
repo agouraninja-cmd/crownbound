@@ -208,6 +208,25 @@ function migrate(s) {
   // his name, and the folk who know him: both optional (absent = unnamed, none met) — but never some other thing
   if ('name' in s && (typeof s.name !== 'string' || !s.name.trim())) delete s.name;
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
+  // the Four Paths and the Ascension (v5): optional too (absent = no path chosen, no work taken, no one met).
+  // His outfit, the art bar and the Character page read `path` on the first frame without asking, so one this
+  // build did not write (a hand edit, a copy from another build, a damaged file) is put right here or dropped:
+  // a path that is none of the four is no path, and he may choose again
+  const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if ('path' in s) {
+    const p = s.path;
+    if (!plain(p) || typeof p.id !== 'string' || !Object.hasOwn(PATHS, p.id)) delete s.path;
+    else {
+      if (!plain(p.learned)) p.learned = {};
+      if ('focus' in p && p.focus !== null && !(p.id === 'wizard' && typeof p.focus === 'string' && Object.hasOwn(FOCI, p.focus))) delete p.focus;
+      if ('building' in p && (typeof p.building !== 'string' || artById(p.building)?.path !== p.id)) delete p.building;
+    }
+  }
+  if ('arc' in s) {
+    if (!plain(s.arc)) delete s.arc;
+    else for (const id of [...TASKS, 'militia']) if (id in s.arc && !plain(s.arc[id])) delete s.arc[id];
+  }
+  if ('met' in s && !plain(s.met)) delete s.met;
   // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
   if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
   // the vow: optional (absent = none sworn) — but never a broken one
@@ -2472,9 +2491,11 @@ export function getArc() {
   return state.arc ?? {};
 }
 
-// how many of the village know him by name (the folk and the householders alike)
+// how many of the VILLAGE know him by name: the three elders and the householders alike — but not
+// those he has met along the road (Hugh, the horse dealer at Hollin Cross, is no neighbor of Brackenley)
+const MET_ELSEWHERE = ['dealer'];
 export function knownFolk() {
-  return Object.values(state.folk ?? {}).filter((f) => f?.met).length;
+  return Object.entries(state.folk ?? {}).filter(([id, f]) => f?.met && !MET_ELSEWHERE.includes(id)).length;
 }
 
 // 'closed' (his rank is not yet enough) · 'open' (Sir Warin has it to give) · 'taken' · 'done'
@@ -2529,9 +2550,11 @@ export function militiaStrength() {
 }
 
 // the Coronation: earned the moment he reached King (coronationAt); HELD when the
-// ceremony has been seen. From then on he wears the crown.
+// ceremony has been seen. From then on he wears the crown. (Owed to a KING only:
+// the old v11 migration could leave a save a Lord again with coronationAt still
+// set — its crown waits until he truly stands at King.)
 export function coronationOwed() {
-  return !!state.coronationAt && !state.arc?.crowned;
+  return state.rank === 'King' && !!state.coronationAt && !state.arc?.crowned;
 }
 export function isCrowned() {
   return !!state.arc?.crowned;

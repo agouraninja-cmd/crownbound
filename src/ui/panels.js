@@ -40,6 +40,8 @@ import {
   heroName,
   setHeroName,
   folkMet,
+  coronationOwed,
+  isCrowned,
 } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
@@ -100,12 +102,17 @@ function virtueNames(keys) {
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// The road to the crown: the Coronation is earned at King, not scheduled
+// The road to the crown: the Coronation is earned at King, not scheduled — and
+// since v5 it is HELD, in Sir Warin's yard, when he is ready (ascent/coronation.js).
+// Between the two the crown is earned and waiting; once it is on his head, the day
+// told is the day it was set there (arc.crowned).
 function crownText() {
   const s = getState();
-  if (s.coronationAt) {
-    const d = new Date(s.coronationAt);
-    return `The realm has its King — crowned ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;
+  if (coronationOwed()) return `The crown is earned. Sir ${CONFIG.knight.name} waits in the training yard to set it on your head.`;
+  if (isCrowned()) {
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.arc.crowned);
+    const d = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : new Date(s.coronationAt ?? NaN);
+    return Number.isFinite(d.getTime()) ? `The realm has its King — crowned ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}.` : 'The realm has its King.';
   }
   const need = CONFIG.ranks.find((r) => r.title === 'King').totalLevels;
   return `The crown is not given — it is earned. ${totalLevels()} of ${need} virtue levels won.`;
