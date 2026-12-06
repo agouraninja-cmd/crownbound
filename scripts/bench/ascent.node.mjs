@@ -582,7 +582,19 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
   });
   live(12);
   want(chased >= 3 && farthest > LEASH - 6 && farthest < LEASH + 2.5 && pack().every((f) => !f.mark && f.hp === f.max && fromHome(f) < f.home.r + 1.5), `a man who only ran (${chased} after him): they went ${farthest.toFixed(1)} from their ground (the leash is ${LEASH}); now ${pack().map((f) => `${f.state} at ${fromHome(f).toFixed(0)}${f.mark ? ' after him' : ''}`).join(', ')}`);
-  console.log(`a blow remembered: one bolt from ${(sight + 8).toFixed(0)} paces brought all ${came} (${bitten} bites); struck from past the leash they came ${LEASH + 9} paces out; left alone, home and whole; a man who only ran was let go at ${farthest.toFixed(1)}`);
+  // ...and fright drives the blow from their minds (the Commanding Shout): a pack struck and then
+  // frightened runs, and those that run far enough have lost him — the respite the Shout always gave
+  whole(3);
+  live(8, () => after() >= 3 && null);
+  bolt(0);
+  live(0.2);
+  const roused = pack().filter((f) => f.roused > 0).length;
+  for (const f of pack()) f.target.hit(0, player.pos.x, player.pos.z, { fear: 4.5 });
+  const calmed = pack().filter((f) => f.fear > 0 && f.roused === 0).length;
+  let lost = 0;
+  live(6, () => (lost = Math.max(lost, 5 - after())));
+  want(roused === 5 && calmed >= 4 && lost >= 3, `a pack struck (${roused} roused) and then frightened: ${calmed} forgot the blow, ${lost} of 5 lost him as they ran`);
+  console.log(`a blow remembered: one bolt from ${(sight + 8).toFixed(0)} paces brought all ${came} (${bitten} bites); struck from past the leash they came ${LEASH + 9} paces out; left alone, home and whole; a man who only ran was let go at ${farthest.toFixed(1)}; frightened, ${lost} of 5 lost him`);
 
   arc.reset();
   player.hp = player.maxHp;

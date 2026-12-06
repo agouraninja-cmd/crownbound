@@ -169,6 +169,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     if (fx.fear && W.fear > 0) {
       f.fear = Math.max(f.fear, fx.fear * W.fear);
       f.fearFrom = { x: fromX, z: fromZ };
+      f.roused = 0; // (fright drives the last blow from its mind: one that runs far enough has lost him, as ever)
       f.windup = 0;
       f.attack = -1;
       if (f.state !== 'charge') f.state = 'chase';
