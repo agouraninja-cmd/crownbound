@@ -245,8 +245,11 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     solid(lootAt.x, lootAt.z, 0.75);
     S.group.add(camp);
 
-    // the toll post: a peeled pole by the road, a pale rag tied to it
-    const p = freeSpot(S.at(21, -6), 0.6);
+    // The toll post: a peeled pole by the road, a pale rag tied to it — on the VILLAGE
+    // side of the camp, 22 paces short of their fire. (A man walking the road out comes
+    // to it before any of them can see him: they see 14 paces, from within 6 of the fire.
+    // Past the camp, he would be seen from the road before he ever reached it.)
+    const p = freeSpot(S.at(-21, -6), 0.6);
     Object.assign(post, { x: p.x, z: p.z, y: groundAt(p.x, p.z) });
     const pole = new THREE.Group();
     pole.add(mesh(cyl(0.04, 0.055, 2.3, 6), WOOD_PALE, { y: 1.15 }));

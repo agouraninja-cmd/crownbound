@@ -579,7 +579,7 @@ export function initAscent(game) {
         bench: { x: trainer.bench.x, z: trainer.bench.z },
         wolves: before(CONFIG.arc.wolves.at - 26, 0), // on the road, short of their clearing
         boar: before(CONFIG.arc.boar.at - 26, 0),
-        bandits: before(CONFIG.arc.bandits.at + 24, 2), // on the road by their toll post
+        bandits: before(CONFIG.arc.bandits.at - 24, 2), // on the road by their toll post, short of the camp
       };
     },
   };

@@ -271,7 +271,18 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       let face = null;
       const homeD = Math.hypot(f.x - f.home.x, f.z - f.home.z);
 
-      if (f.mark && !markAlive(f.mark)) f.mark = null;
+      if (f.mark && !markAlive(f.mark)) {
+        // A man who takes to the saddle in the middle of a fight has left it. They let a rider
+        // be, as ever — and go back to their own ground and lick their wounds, as they do when
+        // he outruns them: he does not rest in the saddle and step down to foes still bleeding.
+        if (f.mark === 'player' && f.side === 'foe' && player.riding && player.hp > 0) {
+          f.state = 'home';
+          f.windup = 0;
+          f.attack = -1;
+          f.charge = null;
+        }
+        f.mark = null;
+      }
       if (peace && f.mark) {
         // the truce: whatever it was about, it lets it be
         f.mark = null;

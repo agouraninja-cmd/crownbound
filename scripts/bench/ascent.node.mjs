@@ -10,6 +10,8 @@
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
+//   · a man who mounts in the middle of a fight has left it: the pack goes home and is whole again;
+//   · the bandits' toll post is come to along the road before any of them sees him;
 //   · the parley's truce: the chief stands where he came to for as long as the
 //     talk lasts; "Not today." lets him walk on unharmed (and outstaying it does
 //     not); a blow under the truce ends the talk, and its last word wins nothing;
@@ -281,6 +283,32 @@ want(arc.fires.length === 3, `${arc.fires.length} watch fires (3 wanted)`);
 arc.act(arc.fires[0]); // a man of little Wisdom: E at a fire only says why not
 step(1.2);
 want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not refused to a man of little Wisdom');
+// The saddle is a way out of a fight, not a rest in the middle of it. Among the pack, with wolves
+// hurt, he mounts: they let him be (as ever), go back to their own ground, and are whole again.
+{
+  const site = arc.sites.wolves;
+  put(site.x + 2, site.z, site.x, site.z);
+  const after = () => foes.alive('wolves').filter((f) => f.mark === 'player').length;
+  for (let t = 0; t < 8 && after() < 3; t += 1 / 30) {
+    player.hp = player.maxHp;
+    step(1 / 30);
+  }
+  const were = after();
+  for (const f of foes.alive('wolves')) f.hp = Math.min(f.hp, 3);
+  player.riding = { rider: player }; // (in the saddle: player.mount's own mark. His body is the horse's to move — not stepped here)
+  for (let t = 0; t < 16; t += 1 / 30) {
+    foes.update(1 / 30);
+    arc.update(1 / 30);
+  }
+  const pack = foes.alive('wolves');
+  want(were >= 3 && pack.length === 5 && pack.every((f) => !f.mark && f.hp === f.max), `he mounted among the pack (${were} after him): now ${pack.map((f) => `${f.state} ${f.hp}/${f.max}${f.mark ? ' after him' : ''}`).join(', ')}`);
+  player.riding = null;
+  player.hp = player.maxHp;
+  a = before('wolves', 30);
+  put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+  step(0.5);
+  console.log(`the saddle: ${were} wolves were after him; mounted, they let him be, went home and are whole again`);
+}
 said.length = 0;
 st.stats.wis = { level: CONFIG.arc.wolves.wits, xp: 0 };
 let coins = st.coins;
@@ -372,7 +400,40 @@ st.arc.bandits = { taken: 'x' };
 want(S.canRaiseMilitia() && S.raiseMilitia() && S.militiaStrength() > 0, 'the militia would not muster for a Lord the village knows');
 const post = arc.post;
 const camp = arc.sites.bandits;
-put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+// (he stands at the post on the side away from the camp, turned to it)
+const atPost = () => {
+  const out = Math.hypot(post.x - camp.x, post.z - camp.z);
+  put(post.x + ((post.x - camp.x) / out) * 1.2, post.z + ((post.z - camp.z) / out) * 1.2, camp.x, camp.z);
+};
+// The post is come to BEFORE the camp. He walks the middle of the east road out from the village,
+// as the waymark leads him, and turns off to the post: none of them sees him, and the parley is his to call.
+{
+  const from = CONFIG.arc.bandits.at - 70;
+  const a0 = ROAD.at(from);
+  put(a0.x, a0.z, a0.x + a0.dx, a0.z + a0.dz);
+  step(0.5);
+  const way = [];
+  for (let d = from + 4; ROAD.at(d).dx * (post.x - ROAD.at(d).x) + ROAD.at(d).dz * (post.z - ROAD.at(d).z) > 0; d += 4) way.push({ x: ROAD.at(d).x, z: ROAD.at(d).z });
+  const out = Math.hypot(post.x - camp.x, post.z - camp.z);
+  way.push({ x: post.x + ((post.x - camp.x) / out) * 1.2, z: post.z + ((post.z - camp.z) / out) * 1.2 });
+  let there = false;
+  let seen = null;
+  let nearest = Infinity;
+  player.walkRoute(way, () => (there = true));
+  for (let t = 0; t < 60 && !there; t += 1 / 30) {
+    step(1 / 30);
+    nearest = Math.min(nearest, Math.hypot(player.pos.x - camp.x, player.pos.z - camp.z));
+    seen ??= foes.alive('bandits').some((f) => f.mark) ? Math.hypot(player.pos.x - camp.x, player.pos.z - camp.z) : null;
+  }
+  player.route = null;
+  step(1.0);
+  want(there && foes.alive('bandits').length === 6, `he never walked to the post (${way.length} points; the camp is ${foes.alive('bandits').length} men)`);
+  want(seen === null && !foes.alive('bandits').some((f) => f.mark), `walking the road to the toll post he was seen ${seen?.toFixed(1)} paces from the camp, before he reached it`);
+  want(!post.off, 'he walked the road to the toll post and no parley was his to call there');
+  want(nearest > CONFIG.foes.bandit.notice + 4, `the way to the post passes ${nearest.toFixed(1)} paces from their fire (they see ${CONFIG.foes.bandit.notice})`);
+  console.log(`the toll post: walked to along the road unseen (never nearer their fire than ${nearest.toFixed(1)} paces), the parley his to call`);
+}
+atPost();
 step(1.0);
 want(foes.alive('bandits').length === 6, `the camp is ${foes.alive('bandits').length} men (6 wanted)`);
 want(foes.alive('militia', 'ally').length === S.militiaStrength(), `${foes.alive('militia', 'ally').length} of the militia fell in (${S.militiaStrength()} wanted)`);
@@ -407,7 +468,7 @@ const away = async () => {
   await settle();
 };
 const back = () => {
-  put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+  atPost();
   step(1.0);
   return foes.alive('bandits').find((f) => f.kind === 'chief');
 };
@@ -483,7 +544,7 @@ console.log('  …and a blow under the truce ends the talk, with nothing won by 
 await away();
 want(foes.list.length === 0, `${foes.list.length} foes left abroad with him back in the village`);
 st.stats.wis = { level: CONFIG.arc.bandits.wits, xp: 0 };
-put(post.x + 1.0, post.z + 0.6, camp.x, camp.z);
+atPost();
 step(1.0);
 want(foes.alive('bandits').length === 6, 'the camp was not whole again when he came back');
 said.length = 0;
