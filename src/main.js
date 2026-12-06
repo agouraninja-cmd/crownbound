@@ -919,6 +919,7 @@ const ascent = initAscent({
   },
   isPanelOpen,
   place: () => place,
+  onTheRoad: () => travelling, // (a journey, or a load that is still on its way to the peak he left off on)
   hour: () => skyClock().getHours(),
   introductions,
 });
@@ -1992,6 +1993,7 @@ function peakRoadsWords(id) {
 // journey: the road is walked. The road down leaves from the Commons only.
 async function travelTo(to, how = 'walk') {
   if (travelling || abed() || sleeping || introPlaying()) return;
+  if (player.hp <= 0) return; // (felled this moment, the cot a second away: no road is taken by a man who is down)
   if (place === 'campus' ? to === 'campus' : to !== 'campus') return;
   if (place === 'campus' && peak && peak !== 'commons') {
     toast(`The road down the mountain leaves from the Commons. Cross the bridges, or take the blimp (${CONFIG.travel.blimp.fare} coins).`, '');

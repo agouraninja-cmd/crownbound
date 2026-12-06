@@ -328,16 +328,19 @@ export function initAscent(game) {
       ? `You are a Knight. Your ${PATHS[id].name.toLowerCase()}’s outfit is the heavier for it${id === 'wizard' ? ', and your bare hands can cast' : ''} — and ${warin.WHO} has harder work.`
       : `You are a Lord. Your ${PATHS[id].name.toLowerCase()}’s outfit is the finest there is — and ${warin.WHO} has work only a Lord can do.`;
   };
-  // a word at each load of what waits in the yard
-  if (!quiet) {
-    setTimeout(() => {
-      if (!inVillage()) return;
-      if (coronationOwed()) toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold');
-      else if (canChoosePath()) toast(warin.owes(), 'gold');
-      else if (building) toast(warin.toBuild(artById(building)), '');
-      else if (lessonReady) toast(warin.hasLesson(artById(lessonReady)), '');
-    }, 5200);
+  // A word at each load of what waits in the yard — said once, in the village. A load may begin him
+  // on a peak at Highstrand (he is where he left off), and for its first moments such a load is still
+  // on its way there behind the fade: the word keeps until he is home (onPlace, below).
+  let wordOwed = !quiet;
+  function sayWhatWaits() {
+    if (!wordOwed || !inVillage() || game.onTheRoad?.()) return;
+    wordOwed = false;
+    if (coronationOwed()) toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold');
+    else if (canChoosePath()) toast(warin.owes(), 'gold');
+    else if (building) toast(warin.toBuild(artById(building)), '');
+    else if (lessonReady) toast(warin.hasLesson(artById(lessonReady)), '');
   }
+  if (wordOwed) setTimeout(sayWhatWaits, 5200);
 
   // ---------- Sir Warin, spoken with ----------
   const squireAt = CONFIG.ranks.find((r) => r.title === CONFIG.paths.minRank).totalLevels;
@@ -564,6 +567,7 @@ export function initAscent(game) {
       arc.reset();
       drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), tileNote);
       foes.showBars(id === 'village');
+      if (id === 'village' && wordOwed) setTimeout(sayWhatWaits, 1800); // (home, with the load's word still unsaid)
     },
     dress,
     talkWithWarin,

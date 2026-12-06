@@ -342,6 +342,72 @@ console.log('the saddle: what he had set down is put away as he mounts');
   console.log('Sir Warin, spoken with: one introduction, a King greeted as one, no word over his own lesson, a mark to follow, and a lesson kept by a man who walks off under its last words');
 }
 
+// ---------- the word at a load of what waits in the yard: said once, and in the village ----------
+// Two more glues made as a load makes one, on a save with a path to be chosen: one that begins in the
+// village, and one that begins on a peak at Highstrand — still on the road there, behind the load's
+// fade, when the word falls due — and comes home later in the sitting.
+{
+  for (const k of ['path', 'arc', 'met', 'folk']) delete st[k];
+  st.rank = 'Squire';
+  st.stats = { ath: { level: 3, xp: 0 }, int: { level: 3, xp: 0 }, wis: { level: 3, xp: 0 }, inf: { level: 3, xp: 0 } };
+  st.coronationAt = null;
+  S.commit('path', 'arc', 'stats');
+  const load = (where) => {
+    const said = [];
+    const at = { place: where, road: where !== 'village' };
+    const glue = initAscent({
+      scene,
+      camera: null,
+      player,
+      world,
+      rats: createRats(scene),
+      dummy: createDummy(world.dummy),
+      orbitCam: { getYaw: () => 0, shake() {}, setView() {}, glideTo() {}, zoomTo() {} },
+      terrainHeight,
+      toast: (text) => said.push(text),
+      caption() {},
+      callOut() {},
+      sfx: new Proxy({}, { get: () => () => {} }),
+      showDamage() {},
+      runTalk: async () => true,
+      talkTo: async () => null,
+      focusOn() {},
+      isPanelOpen: () => false,
+      place: () => (at.road ? 'village' : at.place), // (main.js: the place is the village's until he is set down)
+      onTheRoad: () => at.road,
+      hour: () => 13,
+      introductions: true,
+    });
+    return { glue, said, at, owed: () => said.filter((x) => /it is time you chose your path/.test(x)).length };
+  };
+  const wall = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const home = load('village');
+  const away = load('campus');
+  await wall(5600);
+  want(home.owed() === 1, `a load in the village: the word of what waits was said ${home.owed()} times (${home.said.join(' / ')})`);
+  want(away.owed() === 0, `a load still on its way to a peak: the word was said behind the fade (${away.said.join(' / ')})`);
+  // he is set down on the peak…
+  away.at.road = false;
+  away.glue.onPlace('campus');
+  await wall(2200);
+  want(away.owed() === 0, `on the peak the word of the yard was said (${away.said.join(' / ')})`);
+  // …and comes home
+  away.at.place = 'village';
+  away.glue.onPlace('village');
+  await wall(2200);
+  want(away.owed() === 1, `home from the peak he began on: the word was said ${away.owed()} times (${away.said.join(' / ')})`);
+  // (and once is once: away again and home again, nothing more)
+  for (const g of [home, away]) {
+    g.at.place = 'campus';
+    g.glue.onPlace('campus');
+    g.at.place = 'village';
+    g.glue.onPlace('village');
+  }
+  await wall(2200);
+  want(home.owed() === 1 && away.owed() === 1, `the word of what waits, after another journey: ${home.owed()} and ${away.owed()} times`);
+  console.log('the word at a load: said once in the village — and kept, for a load that begins on a peak, until he is home');
+}
+
 if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
   process.exit(1);
