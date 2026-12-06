@@ -863,7 +863,6 @@ export const LESSONS = [
             'Units: eV·nm² ÷ nm² leaves eV. Good.',
             'Size: atom-scale wells give tenths of an eV to a few eV',
             'Trend: narrower well → higher energy → bluer light',
-            'Ratio: E₂ is exactly four times E₁',
           ],
         },
       },
@@ -1012,10 +1011,10 @@ export const LESSONS = [
             },
             {
               do: 'Widen the gap a little at a time',
-              ask: 'The gap goes from 0.1 to 0.2 wavelengths. What happens to the crossing beam?',
+              ask: 'The gap goes from half a wavelength to a full wavelength. What happens to the crossing beam?',
               replies: ['It dims by half', 'It dims by much more than half', 'It stays as bright'],
               right: 1,
-              why: 'The field in the gap decays exponentially, just like ψ in a barrier. Doubling the gap squares the small fraction that crosses, so it dims far more than half.',
+              why: 'The field in the gap decays exponentially, just like ψ in a barrier. Once the crossing fraction is small, doubling the gap squares it, so the beam dims far more than half.',
             },
           ],
           record: 'In your own words: how is the air gap like a quantum barrier?',
@@ -1125,7 +1124,7 @@ export const LESSONS = [
         },
       },
       { say: "Worked example: the lesson 3 state, with P = 1/5 for E₁ and 4/5 for 4E₁. ⟨E⟩ = 3.4 E₁. ⟨E²⟩ = (1/5)(1) + (4/5)(16) = 13.0 E₁²." },
-      { say: "So ΔE = √(13.0 − 3.4²) = √(13.0 − 11.56) = √1.44 = 1.2 E₁. If you average first and square after, you get zero every time. That is the slip." },
+      { say: "So ΔE = √(13.0 − 3.4²) = √(13.0 − 11.56) = √1.44 = 1.2 E₁. If you use ⟨A⟩² where ⟨A²⟩ belongs, you get zero every time. That is the slip." },
       {
         check: {
           ask: 'A particle is in a single energy eigenstate. What is the spread ΔE of many energy measurements?',
@@ -1597,8 +1596,8 @@ export const LESSONS = [
           after: 'About 2.5 nm by the model. Now we must be honest about the model.',
         },
       },
-      { say: "Real 5 nm CdSe dots glow near 610 to 620 nm, not 656. The simple box misses the pull between electron and hole, and the dot's real shape." },
-      { say: "So the model gives the direction and the rough size. It does not give the size you write on a production order." },
+      { say: "Real 5 nm CdSe dots glow near 610 to 620 nm, not 656. A one-way box is a crude stand-in for a round dot confined in all three directions." },
+      { say: "It also ignores the pull between electron and hole. It gives the direction and a rough size, but not give the size you write on a production order." },
       {
         say: "In industry, size is set by measurement. A chemist grows a batch, measures its spectrum, and reads the size from a published sizing curve.",
         board: {
@@ -1652,7 +1651,7 @@ export const LESSONS = [
             'Start with the number: the simple model gives about 2.5 nm.',
             'Then say the model is rough, and that a test batch will be measured and sized from its spectrum.',
           ],
-          solution: 'Hi Sam, for 530 nm green the simple box model gives a CdSe dot about 2.5 nm across. Please treat that as a rough estimate: the model ignores the pull between electron and hole and usually guesses too red. The real size will come from a test batch. We will grow it, measure its emission spectrum, and read the size from the published sizing curve. I will send you the measured peak and its width by next Wednesday.',
+          solution: 'Hi Sam, for 530 nm green the simple box model gives a CdSe dot about 2.5 nm across. Please treat that as a rough estimate: the model treats the dot as a simple one-way box and can be off by tens of nanometers. The real size will come from a test batch. We will grow it, measure its emission spectrum, and read the size from the published sizing curve. I will send you the measured peak and its width by next Wednesday.',
           review: 'The professor looks for the estimate with its unit, an honest statement of its limits, and a concrete measurement as the next step.',
           after: 'That is how to report a model at work: the number, its limits, and how it will be checked.',
         },
@@ -1667,7 +1666,7 @@ export const LESSONS = [
     ],
     recap: [
       'A dot glows at about E_gap plus a confinement energy that grows as 1/L²: smaller dots, bluer light.',
-      'The CdSe box estimate gives about 2.5 nm for 530 nm green, but it runs too red for real dots.',
+      'The CdSe box estimate gives about 2.5 nm for 530 nm green, but it is rough: it ran too red for 5 nm dots.',
       'Industry sets size by measuring each batch\'s spectrum and reading a sizing curve; FWHM sets color purity.',
       'Cadmium is toxic and limited under EU RoHS; many displays now use cadmium-free InP dots.',
     ],
@@ -1924,7 +1923,7 @@ export const LESSONS = [
         lab: {
           title: 'Shots by coin',
           at: 2,
-          intro: 'Come to the dice table. Two coins make one shot: both heads counts as a 1, which happens with p = 1/4, like our Ry(60°) circuit.',
+          intro: 'Come to the side table. Two coins make one shot: both heads counts as a 1, which happens with p = 1/4, like our Ry(60°) circuit.',
           steps: [
             {
               do: 'Flip the pair 40 times and count the 1s',
@@ -1945,7 +1944,7 @@ export const LESSONS = [
               why: 'A 4.6σ gap almost never happens by chance. Something is biased: a weighted coin, or a miscounted tally. On hardware it would be gate or readout error.',
             },
           ],
-          record: 'In your own words: why did the same 35% rate mean nothing at 40 shots but something at 400?',
+          record: 'In your own words: why did a rate of about one in three mean nothing at 40 shots but something at 400?',
           after: 'More shots shrink the relative scatter, so real errors stand out. That is why teams run thousands of shots.',
         },
       },
@@ -2112,7 +2111,7 @@ export const LESSONS = [
             'Question: does my solver find E₀ and E₁ to 0.1%?',
             'Tool: Google Sheets or LibreOffice Calc (free)',
             'Layout: columns x, V, ψ; h and E in their own cells',
-            'Success: E₀ and E₁ within 0.0015 of 0.5 and 1.5',
+            'Success: E₀ within 0.0005, E₁ within 0.0015 (0.1%)',
             'Schedule: build, check, show: one session each',
           ],
         },
@@ -2260,10 +2259,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You fill the step rule down, and every cell in column C shows the same number as C7. What went wrong?',
-          replies: ['E is too high', 'The formula points at fixed cells; C5 and C6 need no dollar signs', 'The chart is broken', 'h is too small'],
+          ask: 'You click C20 after filling down, and its formula still reads =2*$C$6-$C$5+…. What went wrong?',
+          replies: ['E is too high', 'The ψ cells got dollar signs; only h and E should be fixed', 'The chart is broken', 'h is too small'],
           right: 1,
-          why: 'Only h and E get dollar signs. If the ψ cells are fixed too, every row repeats the same sum. The ψ references must shift down as you fill.',
+          why: 'Only h and E get dollar signs. If the ψ cells are fixed too, every row steps from C5 and C6 instead of the two rows above it. The ψ references must shift down.',
         },
       },
       { say: "For an odd state ψ starts at zero and rises, so the tail rule is the same: up means E too low, down means too high." },
@@ -2290,7 +2289,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build the solver and find E₀ and E₁ with a bisection log',
-      how: '1. Build the sheet from today\'s layout and add a chart of ψ against x.\n2. Bisect on E for the ground state until the interval is under 0.001. Log each try.\n3. Copy to a new tab, set the odd starting values, and find E₁ the same way.\n4. Save the file with both logs. About 45 minutes.',
+      how: '1. Build the sheet from today\'s layout and add a chart of ψ against x.\n2. Bisect on E for the ground state until the interval is under 0.0001 (about 11 tries). Log each try.\n3. Copy to a new tab, set the odd starting values, and find E₁ the same way.\n4. Save the file with both logs. About 45 minutes.',
     },
   },
 
@@ -2322,10 +2321,10 @@ export const LESSONS = [
         board: {
           title: 'Test 1: against the exact answer',
           lines: [
-            'E₀ exact 0.5;  yours at h = 0.1: about 0.4997',
-            'Error 0.0003, or 0.06%',
-            'E₁ exact 1.5: find its error the same way',
-            'Write both in your log',
+            'E₀ exact 0.5;  yours at h = 0.1: about 0.4997 (0.06%)',
+            'E₁ exact 1.5;  yours at h = 0.1: about 1.4984 (0.10%)',
+            'E₁ just misses the 0.1% test: test 2 shows the fix',
+            'Write both errors in your log',
           ],
         },
       },
@@ -2346,13 +2345,13 @@ export const LESSONS = [
           after: 'Now check it against your sheet. A prediction that comes true is strong evidence the solver is right.',
         },
       },
-      { say: "My sheet gives 0.49992 at h = 0.05, an error of 0.00008. The prediction holds. If yours drops only by half, a formula is off by one row." },
+      { say: "My sheet gives 0.49992 at h = 0.05, an error of 0.00008. The prediction holds. If yours does not drop about fourfold, check the rows reach x = 5." },
       {
         check: {
-          ask: 'You halve h, and the error barely changes. What is the most likely reason?',
+          ask: 'You halve h, and the error grows instead of shrinking. What is the most likely reason?',
           replies: ['The method has no error', 'The rows still end at x = 2.5, so the tail is read too early', 'Halving h never helps', 'The exact answer is wrong'],
           right: 1,
-          why: 'With half the step and the same number of rows, the grid only reaches x = 2.5. The tail test there is too weak to pin down E. Fill the rows out to x = 5.',
+          why: 'With half the step and the same number of rows, the grid only reaches x = 2.5. The tail test there is too weak to pin down E: it lands near 0.505. Fill the rows out to x = 5.',
         },
       },
       {
@@ -2363,7 +2362,7 @@ export const LESSONS = [
             'Box from x = 0 to 1: V = 0 inside',
             'Start ψ₀ = 0, ψ₁ = h; want ψ = 0 at x = 1',
             'Exact, with ħ = m = 1: Eₙ = n²π²/2',
-            'E₁ = 4.935,  E₂ = 19.74',
+            'E₁ = 4.935,  E₂ = 19.74;  at h = 0.1 expect E₁ ≈ 4.89',
           ],
         },
       },
@@ -2379,7 +2378,7 @@ export const LESSONS = [
             '9 × 9.870 / 2 = ?',
           ],
           solution: 'E₃ = 9 × π² / 2 = 9 × 9.870 / 2 = 44.41.',
-          after: 'If your sheet gets close, the method works for a hard wall as well as a smooth well.',
+          after: 'At h = 0.1 your sheet gives about 41.2, 7% low: a state with more wiggles needs a finer step. At h = 0.025 it reaches 44.2.',
         },
       },
       { pause: 'Any questions so far? Ask if one of the three tests fails for you. A failed test is useful: it points at the bug.' },
@@ -2410,7 +2409,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write what each of your three tests showed, and one thing you changed because of them.',
-          example: 'E₀ was off by 0.06%. Halving h cut the error by four. The box gave 4.93. I fixed a missing dollar sign in column C.',
+          example: 'E₀ was off by 0.06%. Halving h cut the error by four. The box gave 4.89, then 4.92 at half the step. I fixed a missing dollar sign.',
         },
       },
     ],
@@ -2428,7 +2427,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run all three tests on your solver and log the results and fixes',
-      how: '1. Fill in your E₀ and E₁ errors at h = 0.1.\n2. Make a tab with h = 0.05 and rows out to x = 5. Check the error drops about fourfold.\n3. Make a box tab and find E₁ (about 4.935).\n4. Add a short table of tests, results and fixes. Save the file. About 45 minutes.',
+      how: '1. Fill in your E₀ and E₁ errors at h = 0.1.\n2. Make a tab with h = 0.05 and rows out to x = 5. Check the error drops about fourfold.\n3. Make a box tab and find E₁ (exact 4.935; about 4.89 at h = 0.1).\n4. Add a short table of tests, results and fixes. Save the file. About 45 minutes.',
     },
   },
 
@@ -2500,7 +2499,7 @@ export const LESSONS = [
           title: 'Naming it',
           lines: [
             'Résumé: Built a numerical Schrödinger solver;',
-            '  matched exact energies to 0.02% and verified h² error',
+            '  matched exact energies to 0.1% and verified h² error',
             'Portfolio: the sheet, the report, the chart',
             'Interview: problem, method, test, result, next step',
           ],
