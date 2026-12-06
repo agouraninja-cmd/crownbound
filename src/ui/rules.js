@@ -5,23 +5,23 @@
 // game can never leave the rules lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
-import { MAJORS, GEN_ED, genEdCodes } from '../school/catalogue.js';
+import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
+import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES } from '../state/state.js';
-import { PATHS, PATH_ORDER, artsOf } from '../state/paths.js';
+// (the catalogue's PATHS are the roads to a licensed profession; the Four Paths of v5 are named apart)
+import { PATHS as FOUR_PATHS, PATH_ORDER, artsOf } from '../state/paths.js';
 
-// the open majors, as a sentence: "Three majors are open: Computer Science and Software Engineering, in the
-// Hall of Computer Science, and English & Writing, in the Scriptorium." (read from the catalogue)
-function openMajors() {
-  const open = MAJORS.filter((m) => m.open);
-  const byHall = [];
-  for (const m of open) {
-    const at = byHall.find((x) => x.hall === m.hall);
-    if (at) at.names.push(m.name);
-    else byHall.push({ hall: m.hall, names: [m.name] });
-  }
-  const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]);
-  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-  return `${words[open.length] ?? open.length} major${open.length === 1 ? ' is' : 's are'} open: ${byHall.map((x) => `${and(x.names)}, in ${x.hall}`).join('; ')}.`;
+// the ten peaks round the ring, named with what each is: "Highstrand Commons (the Gen Ed & Liberal Arts Campus), …"
+function peaksList() {
+  const ids = (RING?.length ? RING : Object.keys(CAMPUSES ?? {})).filter((id) => CAMPUSES?.[id]);
+  return ids.map((id) => `${CAMPUSES[id].name} (${CAMPUSES[id].plain})`).join(', ');
+}
+
+// how much is taught, as a sentence read from the catalogue: "113 majors and 589 classes are taught across the
+// peaks, …" (one sentence cannot list them all any more: the counselors do)
+function howMuchIsTaught() {
+  const open = MAJORS.filter((m) => m.open).length;
+  return `${open} majors and ${CLASSES.length} classes are taught across the peaks, and the counselor on each peak knows that peak's majors.`;
 }
 
 const FIRE_LINES = {
@@ -67,10 +67,10 @@ function dummyRows() {
 function pathsSection() {
   const P = CONFIG.paths;
   const A = CONFIG.arc;
-  const virtue = (id) => STAT_NAMES[PATHS[id].virtue];
+  const virtue = (id) => STAT_NAMES[FOUR_PATHS[id].virtue];
   const pathRows = PATH_ORDER.map(
     (id) =>
-      `<div class="kv"><span>The ${PATHS[id].name} <i>(${virtue(id)})</i></span><span class="v">${PATHS[id].line} Outfit turns aside ${P.armor[id]
+      `<div class="kv"><span>The ${FOUR_PATHS[id].name} <i>(${virtue(id)})</i></span><span class="v">${FOUR_PATHS[id].line} Outfit turns aside ${P.armor[id]
         .map((k) => `${Math.round(k * 100)}%`)
         .join(' / ')} of a blow.</span></div>`
   ).join('');
@@ -127,7 +127,7 @@ export function keysHtml() {
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
     ['Esc', 'these settings — or close whatever is open'],
@@ -396,12 +396,40 @@ export function rulesHtml() {
       Grimfells. Take the road north at the signpost past Hollin Cross's yard, walk off the north edge of
       ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
-      <p class="muted">At the university the counselor at the gate helps you choose a major. ${openMajors()}
-      Every major also takes <b>general education</b>: ${genEdCodes()}, ${GEN_ED.where}. Sit at any desk
-      and your professor teaches — real programming on the slate on your desk, real writing at your writing desk,
-      with homework for your own life. Write notes in your notebook; ask anything, any time. The course catalogue's
-      Degrees tab shows what each degree is made of and how far you've got. A lesson heard through can be logged on
-      the Quest Board as a deed of Wisdom, the same as any other.</p>
+      <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
+      The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long
+      bridges join each peak to the next round the ring — walk to the gate at a bridge's far end and you cross,
+      for free. Or take the <b>blimp</b> from any peak's dock to any other: ${CONFIG.travel.blimp.fare} coins a ride,
+      paid when you choose where to go. Like the horse, it buys time, never virtue. Press M on a peak for the map
+      of the peaks; every peak has a counselor by its dock.</p>
+      <p class="muted">The counselor at the Commons' gate helps you choose a major, and knows every peak.
+      ${howMuchIsTaught()} Every major also takes <b>general education</b>: ${genEdCodes()}, ${GEN_ED.where}.
+      You may add a <b>minor</b> (five classes of any other major), and go on to a <b>doctorate</b> in any field:
+      that field's degree, then the Graduate College's four classes on the Commons. Each peak's counselor also has
+      road maps to its professions — how to become a doctor, a lawyer, a nurse, an engineer and more
+      (${PATHS.length} in all) — and will help you look for an internship or a job. The course catalogue's Degrees
+      tab shows what each degree is made of and how far you've got.</p>
+      <p class="muted"><b>A class</b> is sixteen lessons in four units. <b>Foundations</b> teaches the ideas;
+      <b>Practice</b> works them on harder, realistic cases until they are sure; <b>On the Job</b> shows how people paid
+      to do this work really do it today — the cases, the tools, the documents, the safety; and <b>Your Project</b> is
+      one real project you carry out in your own life over four lessons and keep, for a portfolio or a résumé. The
+      class menu shows one unit at a time ("Another unit…" for the rest).</p>
+      <p class="muted"><b>In class.</b> Sit at any desk and your professor teaches: real subjects, with homework for
+      your own life. You need not stay in your seat — a movement key stands you up, and you may walk the room, read
+      its displays (E) and go up to the board while the lesson goes on; any desk sits you back down. Walking out of
+      the room pauses the lesson and keeps your place. A <b>lab</b> is done at its station: follow the mark, press E
+      to go to it, and work through its steps with the people there. Problems are worked on a sheet, code on the
+      slate, writing at the writing desk, and a language is spoken aloud (or typed, if you have no microphone).
+      Write notes in your notebook; ask anything, any time. A lesson heard through can be logged on the Quest
+      Board as a deed of Wisdom, the same as any other.</p>
+      <p class="muted"><b>The final test.</b> When every lesson of a class is heard, its test is offered:
+      ${CONFIG.school.test.questions} questions, ${CONFIG.school.test.pass} right to pass. It is taken at your desk
+      and you stay seated until it is handed in — no walking about, no notebook, no questions. Fall short and you
+      may take it again at once. A class is finished when its lessons are heard and its test is passed.</p>
+      <p class="muted"><b>The Great Theater</b> stands on the Commons. Every evening on the hour from 6 to 10 PM by
+      your own clock, and on Saturday and Sunday afternoons, there is a show — a play, a concert, a talent night,
+      poems, a dance or a debate. The playbill by the door says what is on and what is next. Take any seat (E) and
+      watch. It costs nothing and pays nothing.</p>
     </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>

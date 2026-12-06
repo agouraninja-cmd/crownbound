@@ -90,6 +90,7 @@
 #sc-bar .sc-bar-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 #sc-bar .sc-btn { font-size: 14px; padding: 4px 10px; }
 #sc-bar .sc-btn.on { background: linear-gradient(#3b918b, var(--sc-teal)); color: #f6efdc; }
+#sc-bar.testing .sc-btn:not([data-act='leave']) { display: none; } /* a final test: only Leave is his */
 
 /* ---------- the board card: what is on the slate board, readable at any size ---------- */
 
@@ -550,3 +551,170 @@
 @media (prefers-reduced-motion: reduce) {
   .lib-page.turn-next, .lib-page.turn-prev, .lib-means { animation: none; }
 }
+
+/* ---------- the new kinds of step (steps.js) ---------- */
+
+/* a narrator's line in the speech box (a lab's "you see …"): no name, set in italics */
+#talk .talk-line.talk-narrate { font-style: italic; color: var(--ink-faded); }
+
+/* a problem worked on paper: the sheet over the scene, the speech box under it */
+#sc-solve {
+  position: fixed;
+  left: 50%;
+  top: 12vh;
+  transform: translateX(-50%);
+  z-index: 14;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 24vh);
+  overflow-y: auto;
+  padding: 16px 18px 12px;
+}
+#sc-solve h3 { margin: 0 0 6px; font-size: 21px; }
+#sc-solve .sc-solve-prompt { font-size: 17px; line-height: 1.4; }
+#sc-solve .sc-solve-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; } /* (a long unit wraps, leaving the box room on a phone) */
+#sc-solve input {
+  flex: 1 1 130px;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  padding: 6px 9px;
+  border: 1px solid var(--ink-faded);
+  border-radius: 3px;
+  background: rgba(255, 250, 235, 0.85);
+  color: var(--ink);
+}
+#sc-solve .sc-solve-unit { font-style: italic; color: var(--ink-faded); }
+#sc-solve .sc-solve-said { margin: 6px 0; min-height: 1.3em; font-style: italic; color: var(--ink-faded); }
+#sc-solve .sc-solve-said.right { color: #2f6b2f; font-style: normal; }
+#sc-solve .sc-solve-said.wrong { color: #8a2a1f; }
+#sc-solve .sc-solve-hints { margin: 4px 0; padding-left: 20px; font-size: 15px; }
+#sc-solve .sc-solve-how { margin: 6px 0; padding: 8px 10px; background: rgba(47, 127, 122, 0.1); border-left: 3px solid var(--sc-teal); font-size: 15px; }
+#sc-solve .sc-solve-foot { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#sc-solve .sc-left, #sc-roomcard .sc-left { flex: 1; }
+.hidden#sc-solve, #sc-solve .hidden { display: none; }
+
+/* a phrase of a language: the words large, how they are said, what they mean */
+#sc-phrase {
+  position: fixed;
+  left: 50%;
+  top: max(9vh, 96px); /* (below the lesson bar: at 9vh alone it lay over the bar's foot on a laptop's 800) */
+  transform: translateX(-50%);
+  z-index: 13;
+  width: min(520px, calc(100vw - 32px));
+  padding: 12px 18px 12px;
+  text-align: center;
+  animation: panel-in 0.25s ease-out;
+}
+#sc-phrase .sc-phrase-head { font-size: 13px; letter-spacing: 1.5px; font-variant: small-caps; color: var(--sc-teal-dark); }
+#sc-phrase .sc-phrase-text { font-size: 30px; line-height: 1.25; margin: 4px 0; }
+#sc-phrase .sc-phrase-ear { font-style: italic; color: var(--ink-faded); font-size: 22px; }
+#sc-phrase .sc-phrase-say { font-size: 16px; color: var(--ink-faded); }
+#sc-phrase .sc-phrase-means { font-size: 17px; font-style: italic; margin-top: 2px; }
+#sc-phrase .sc-phrase-heard { font-size: 15px; margin: 4px 0; min-height: 0; }
+#sc-phrase .sc-btn { margin-top: 6px; font-size: 14px; }
+
+/* an exhibit's words, or someone in the room, while a class goes on */
+#sc-roomcard {
+  position: fixed;
+  right: 16px;
+  top: 92px;
+  z-index: 14;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 14px 16px 10px;
+  animation: panel-in 0.25s ease-out;
+}
+#sc-roomcard h3 { margin: 0 0 2px; font-size: 21px; }
+#sc-roomcard .sc-roomcard-sub { font-size: 13px; letter-spacing: 1.2px; font-variant: small-caps; color: var(--sc-teal-dark); margin-bottom: 6px; }
+#sc-roomcard .sc-roomcard-text { font-size: 16px; line-height: 1.4; }
+#sc-roomcard .sc-roomcard-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* in class the speech box can hold a long question and four long answers (a final test): on a small
+   or short screen its line and its replies scroll within it rather than run it off the top of the
+   screen (the box itself not: its name tab stands out over its top edge) */
+body:has(#sc-bar) #talk .talk-line { max-height: 28vh; overflow-y: auto; }
+body:has(#sc-bar) #talk .talk-answer { max-height: 42vh; overflow-y: auto; }
+@media (max-height: 560px) {
+  /* a short screen: the phrase card small and high, so the speech box under it (its replies) stays in sight */
+  #sc-phrase { top: 6px; padding: 6px 12px 8px; }
+  #sc-phrase .sc-phrase-text { font-size: 22px; margin: 2px 0; }
+  #sc-phrase .sc-phrase-say, #sc-phrase .sc-phrase-means { font-size: 14px; }
+  /* (its "Hear it again" is among the speech box's replies too, wherever there is a voice to hear it in) */
+  #sc-phrase .sc-btn { display: none; }
+  body:has(#sc-phrase) #talk .talk-line { min-height: 0; }
+  #sc-solve { top: 8px; max-height: calc(100vh - 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sc-phrase, #sc-roomcard, #sc-links, #sc-board, #sc-ask, .sc-overlay, .sc-sheet, .sc-mic.listening { animation: none; }
+  #sc-bar .sc-bar-fill { transition: none; }
+}
+
+/* ---------- the course catalogue across the ten peaks (notebook.js openCatalogue) ---------- */
+
+.sc-peaks { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.sc-peaks button { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 9px 4px; border: 1px solid var(--parchment-edge); border-radius: 3px; background: var(--parchment-dark); cursor: pointer; line-height: 1.15; text-align: left; }
+.sc-peaks button b { font-size: 15px; }
+.sc-peaks button span { font-size: 11px; color: var(--ink-faded); letter-spacing: 0.3px; }
+.sc-peaks button.on { background: var(--sc-teal); border-color: var(--sc-teal-dark); color: var(--parchment); }
+.sc-peaks button.on span { color: rgba(246, 239, 220, 0.85); }
+.sc-peaks .sc-peak-degrees { border-style: dashed; }
+.sc-peaks button:focus-visible, .sc-tabs button:focus-visible { outline: 2px solid var(--sc-teal); outline-offset: 1px; }
+.sc-sheet .sc-tabs { flex-wrap: wrap; row-gap: 2px; }
+.sc-find { margin: 0 0 8px; }
+.sc-find input { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 5px 10px; border: 1px solid var(--parchment-edge); border-radius: 3px; background: rgba(255, 250, 235, 0.7); }
+.sc-find input:focus { outline: 2px solid var(--sc-teal); }
+.sc-find.hidden { display: none; }
+.sc-class.finished .sc-code-tag::after { content: ' ✓'; }
+.sc-degree .sc-careers { display: block; margin-top: 2px; font-style: italic; }
+@media (max-width: 640px), (max-height: 560px) {
+  /* a phone: the peaks and the halls each one line that scrolls sideways, so the list keeps the sheet */
+  .sc-peaks, .sc-sheet .sc-peaks + .sc-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; scrollbar-width: thin; }
+  .sc-peaks button, .sc-sheet .sc-peaks + .sc-tabs button { flex: none; white-space: nowrap; }
+  .sc-peaks button { padding: 2px 6px; }
+  .sc-peaks button span { display: none; }
+  .sc-sheet:has(.sc-peaks) .sc-sub { display: none; }
+}
+@media (max-width: 640px) {
+  /* a class on a phone: its code over its title, where it is taught under them */
+  .sc-class { grid-template-columns: minmax(0, 1fr); }
+  .sc-class .sc-where { text-align: left; }
+  .sc-class .sc-blurb, .sc-class .sc-meta { grid-column: 1; }
+}
+
+/* ---------- the counselor's card: the real places to look for work (counselorTalk.js) ---------- */
+
+#sc-links {
+  position: fixed;
+  right: 16px;
+  top: 92px;
+  z-index: 14;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 360px);
+  overflow-y: auto;
+  padding: 12px 16px 8px;
+  animation: panel-in 0.25s ease-out;
+  user-select: text;
+}
+#sc-links h3 { margin: 0 0 6px; font-size: 21px; }
+#sc-links ul { list-style: none; margin: 0; padding: 0; }
+#sc-links li { margin: 0 0 8px; }
+#sc-links a { font-weight: bold; color: var(--sc-teal-dark); }
+#sc-links li span { display: block; font-size: 14px; line-height: 1.3; color: var(--ink-faded); }
+#sc-links .sc-links-foot { display: flex; justify-content: flex-end; }
+#sc-links .sc-links-foot button { font: inherit; font-size: 13px; background: none; border: 1px solid var(--parchment-edge); border-radius: 3px; padding: 2px 10px; cursor: pointer; }
+
+/* a peak's bookcase (library.js openCampusShelf): its classes' books, hall by hall */
+.lib-case + .lib-case { margin-top: 18px; }
+.lib-case .lib-ch-n { min-width: 5.5em; }
+
+/* a book's pages from the ten peaks' lessons (books.js / library.js): a lab written up, a problem,
+   a language class's phrasebook, a translation, a listening */
+.lib-box.lib-lab, .lib-box.lib-solve { border-left-color: var(--sc-gold); }
+.lib-lab .lib-box-head, .lib-solve .lib-box-head { color: #7a5a14; }
+.lib-lab-steps { margin: 6px 0; padding-left: 22px; }
+.lib-lab-steps li { margin: 0 0 8px; }
+.lib-lab-steps .lib-check { margin-top: 4px; }
+.lib-lab .lib-think { margin-left: 0; }
+.lib-say { font-size: 0.85em; color: var(--ink-faded); font-weight: normal; }
+.lib-said { margin: 4px 0; font-size: 18px; font-style: italic; }

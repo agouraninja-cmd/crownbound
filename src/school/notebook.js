@@ -1,11 +1,15 @@
 import './school.css';
 import { esc, rich } from './rich.js';
 import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school } from '../state/state.js';
-import { HALLS, ROOMS, UNIVERSITY, MAJORS, GEN_ED, classById, classesOfHall, roomsOfHall, hallFor, isGenEd, majorById, codeRange } from './catalogue.js';
-import { lessonById, lessonsOf } from './lessons/index.js';
+import {
+  HALLS, ROOMS, UNIVERSITY, MAJORS, GEN_ED, CAMPUSES, RING, DOCTORAL, classById, classesOfHall, roomsOfHall, hallFor, hallOfClass, isGenEd,
+  majorById, codeRange, degreeOf, minorOf, doctorateOf, careersOf, majorsOfCampus, hallsOfCampus, classesOfCampus, planOf,
+} from './catalogue.js';
+import { lessonById, lessonsOf, lessonIds, lessonCount, loadAll, classOfLesson } from './lessons/index.js';
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
 import { paperStack } from './library.js';
+import { finishedClass, classProgress } from './progress.js'; // (finished = every lesson heard AND its final test passed)
 
 // The notebook: what he has written in his own words, lesson by lesson; the
 // words he has met (a glossary from every lesson heard); the questions he
@@ -18,8 +22,17 @@ import { paperStack } from './library.js';
 //       ruled page; saved to the notebook on "Save" (null: skipped)
 //   openNotebook({ tab }) → Promise                    the whole notebook, until it is closed
 //       tab: 'notes' | 'words' | 'asked' | 'homework' | 'papers' (the papers printed at the library)
-//   openCatalogue({ hall }) → Promise                  the course catalogue, a hall at a time (below)
+//   openCatalogue({ hall, campus }) → Promise          the course catalogue: a peak, a hall at a time, and the Degrees (below)
 //   notebookOpen()
+//   notebookMarkdown() → text      the whole notebook as Markdown — AT ONCE, from the lessons loaded
+//   loadNotebook() → Promise       every class the notebook reads from, fetched
+//
+// A class's lessons are fetched when they are wanted (lessonLoader.js), and the
+// notebook reads from every class he has heard a lesson of: it opens at once
+// with what is loaded, sends for the rest, and draws its page again when they
+// are in (till then a lesson not yet loaded is named by its number: "CS 101 ·
+// Lesson 2"). Copy and Download wait for them. The course catalogue counts
+// from the manifest and fetches nothing.
 //
 // While a sheet is open the speech box keeps its keys to itself (body.talk-held).
 
@@ -123,11 +136,22 @@ export function writeNote({ prompt, example = '', lesson = null, title = 'Your n
 // ---------- the whole notebook ----------
 
 const lessonName = (id) => {
-  const l = id ? lessonById(id) : null;
-  if (!l) return 'Loose notes';
-  const c = classById(id.split('-')[0]);
-  return `${c?.code ?? ''} · ${l.title}`;
+  if (!id) return 'Loose notes';
+  const cid = classOfLesson(id);
+  const c = classById(cid);
+  const l = lessonById(id);
+  if (l) return `${c?.code ?? ''} · ${l.title}`;
+  // its class's lessons are not loaded (yet): by its number — a lesson nobody knows is a loose note, as ever
+  const n = Number(String(id).slice(cid.length + 1));
+  return c && n >= 1 && n <= lessonCount(cid) ? `${c.code} · Lesson ${n}` : 'Loose notes';
 };
+
+// the classes the notebook reads from: of every lesson he has heard, written in or asked about
+const classesRead = () => [...new Set([...lessonsDone(), ...notes().map((n) => n.lesson), ...askedQuestions().map((q) => q.lesson)].filter(Boolean).map(classOfLesson))];
+// are any of them still to fetch?
+const lessonsOwed = () => classesRead().some((id) => lessonCount(id) && !lessonsOf(id).length);
+// all of them fetched: after it the notebook is whole (its words, its homework, every lesson's name)
+export const loadNotebook = () => loadAll(classesRead());
 
 function notesHtml() {
   const all = notes();
@@ -183,7 +207,7 @@ function homeworkHtml() {
     .join('');
 }
 
-// the whole notebook as Markdown, to take anywhere
+// the whole notebook as Markdown, to take anywhere (from the lessons loaded: loadNotebook() first makes it whole)
 export function notebookMarkdown() {
   const out = [`# ${heroName() ? `${heroName()}'s` : 'My'} notebook — Highstrand University`, ''];
   const all = notes();
@@ -260,6 +284,12 @@ export function openNotebook({ tab = 'notes' } = {}) {
       body.innerHTML = t === 'words' ? glossaryHtml() : t === 'asked' ? askedHtml() : t === 'homework' ? homeworkHtml() : notesHtml();
     };
     show(tab);
+    // lessons still to fetch: the page is drawn again when they are in (his papers have no need of them)
+    if (lessonsOwed()) {
+      loadNotebook().then(() => {
+        if (open?.root === root && current !== 'papers') show(current);
+      });
+    }
     const close = () => {
       unmount(root);
       open = null;
@@ -298,6 +328,7 @@ export function openNotebook({ tab = 'notes' } = {}) {
         return;
       }
       if (e.target.closest('[data-copy]')) {
+        await loadNotebook();
         try {
           await navigator.clipboard.writeText(notebookMarkdown());
           said.textContent = 'Copied — paste it anywhere.';
@@ -307,6 +338,7 @@ export function openNotebook({ tab = 'notes' } = {}) {
         return;
       }
       if (e.target.closest('[data-download]')) {
+        await loadNotebook();
         const blob = new Blob([notebookMarkdown()], { type: 'text/markdown' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -327,149 +359,383 @@ export function openNotebook({ tab = 'notes' } = {}) {
 
 // ---------- the course catalogue (the board in a hall's entrance) ----------
 //
-//   openCatalogue({ hall }) → Promise    the catalogue, one hall at a time: a tab
-//       each (the Hall of Computer Science, the Scriptorium — the Hall of
-//       English), each hall's rooms and professors, then its classes — by
-//       subject where a hall teaches more than one (Computer Science and
-//       Software Engineering), then by level; general education's are tagged.
-//       A last tab, Degrees, lists general education and every open degree
-//       with the classes it is made of and how far he has got (2026-12-03).
-//       hall: 'cs' | 'en' | 'degrees' — the tab it opens on (the hall whose
-//       board he is reading); by default the hall of his own studies (hallFor).
+//   openCatalogue({ hall, campus }) → Promise    the whole university's catalogue
+//       (RUNTIME §4): the ten peaks in their ring's order, each with its plain
+//       name; a peak's halls as tabs, and in each hall its rooms and professors,
+//       then its classes — by subject where a hall teaches more than one, then
+//       by level — each with its code, title, what it is, what to take first,
+//       its room and professor, and how far he has got ("2 of 4 · test not yet
+//       taken"; "its lessons are still being written" while its shelf is empty).
+//       DEGREES: his own studies first (major, minor, doctorate, general
+//       education, each counted), the PhD and the J.D. explained, then every
+//       degree a peak at a time — its classes as chips (finished ones filled),
+//       its minor, its careers — with a search box across the whole university.
+//       Only one peak's classes are ever drawn at once (~590 in all).
+//       hall: a hall's id (the board he is reading) | 'degrees'; campus: a peak
+//       (CAMPUSES' key) to open on. By default: the hall of his next class.
 
-const LEVEL = { basic: 'Basic — downstairs', intermediate: 'Intermediate — upstairs', advanced: 'Advanced — upstairs' };
+// a hall of two storeys says which floor a room is on; a hall of one does not
+const twoFloors = (h) => roomsOfHall(h).some((r) => ROOMS[r].floor === 1);
+const LEVEL_WORD = { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced' };
+// (sorted stably: a level's classes keep the catalogue's order)
+const LEVEL_ORDER = (c) => ({ basic: 0, intermediate: 1, advanced: 2 })[c.level] ?? 3;
+const levelLine = (h, level) => `${LEVEL_WORD[level] ?? cap(level)}${twoFloors(h) ? (level === 'basic' ? ' — downstairs' : ' — upstairs') : ''}`;
 
 // "Downstairs: the Quill Room (Professor Marsh), the Hearth Room (Professor Abara) · Upstairs: …"
 function hallRooms(h) {
-  const floors = [0, 1].map((f) => roomsOfHall(h).filter((r) => ROOMS[r].floor === f));
+  const two = twoFloors(h);
+  const floors = [0, 1].map((f) => roomsOfHall(h).filter((r) => (ROOMS[r].floor ?? 0) === f));
   return floors
-    .map((rooms, f) => (rooms.length ? `<span class="sc-floor"><b>${f ? 'Upstairs' : 'Downstairs'}:</b> ${rooms.map((r) => `${esc(ROOMS[r].name)} <i>(${esc(ROOMS[r].teacher.short)})</i>`).join(', ')}</span>` : ''))
+    .map((rooms, f) => (rooms.length ? `<span class="sc-floor">${two ? `<b>${f ? 'Upstairs' : 'Downstairs'}:</b> ` : '<b>Rooms:</b> '}${rooms.map((r) => `${esc(ROOMS[r].name)} <i>(${esc(ROOMS[r].teacher.short)})</i>`).join(', ')}</span>` : ''))
     .filter(Boolean)
     .join('');
 }
 
 // a class's subject, by its code: 'CS 201' → 'CS'
 const deptOf = (c) => String(c.code).replace(/\s*\d+$/, '');
-const DEPT = { CS: 'Computer Science', SE: 'Software Engineering', ENG: 'English' };
+// (named by hand: a major's name does not say what a code teaches — BUS is in a dozen degrees,
+// and the one holding the most BUS classes is Accounting)
+const DEPT = {
+  CS: 'Computer Science', SE: 'Software Engineering', ENG: 'English', GRAD: 'The Graduate College',
+  MATH: 'Mathematics', PHYS: 'Physics', CHEM: 'Chemistry', BIO: 'Biology', ENVS: 'Environmental Science',
+  PSY: 'Psychology', CJ: 'Criminal Justice', POLS: 'Political Science', SOC: 'Sociology', COMM: 'Communication',
+  JOUR: 'Journalism', HIST: 'History', PHIL: 'Philosophy', REL: 'Religious Studies', ART: 'Visual Arts',
+  THEA: 'Theater', MUS: 'Music', SPAN: 'Spanish', FREN: 'French', ITAL: 'Italian', PORT: 'Portuguese',
+  GERM: 'German', JPN: 'Japanese', CHIN: 'Chinese', KOR: 'Korean', HIND: 'Hindi', ARAB: 'Arabic', RUSS: 'Russian',
+  LAW: 'Law', PARA: 'Paralegal Studies', BUS: 'Business', ACCT: 'Accounting', ECON: 'Economics', FIN: 'Finance',
+  MKT: 'Marketing', MGT: 'Management', HR: 'Human Resources', SCM: 'Supply Chain Management', ENT: 'Entrepreneurship',
+  BA: 'Business Analytics', IB: 'International Business', QECON: 'Quantitative Economics', RE: 'Real Estate',
+  PM: 'Property Management', CM: 'Construction Management', CE: 'Civil Engineering', UP: 'Urban Planning',
+  ARCH: 'Architecture', AE: 'Architectural Engineering', ENGR: 'Engineering', AERO: 'Aerospace Engineering',
+  OCE: 'Ocean Engineering', ISE: 'Industrial & Systems Engineering', CHE: 'Chemical Engineering',
+  MSE: 'Materials Science', ENVE: 'Environmental Engineering', NUC: 'Nuclear Engineering', PETE: 'Petroleum Engineering',
+  MINE: 'Mining Engineering', ROB: 'Robotics', MFG: 'Manufacturing', AUTO: 'Automotive Engineering',
+  ENRG: 'Energy Engineering', EP: 'Engineering Physics', OPT: 'Optics & Photonics', ACOU: 'Acoustics',
+  EMGT: 'Engineering Management', FPE: 'Fire Protection Engineering', IT: 'Information Technology',
+  CYB: 'Cybersecurity', DS: 'Data Science', AI: 'Artificial Intelligence', CPE: 'Computer Engineering',
+  EE: 'Electrical Engineering', SEMI: 'Semiconductors', ME: 'Mechanical Engineering', HSCI: 'Health Science',
+  NUTR: 'Nutrition', ANAT: 'Anatomy & Physiology', NURS: 'Nursing', PT: 'Physical Therapy', ST: 'Surgical Technology',
+  DH: 'Dental Hygiene', BIOC: 'Biochemistry', PHAR: 'Pharmacy', BME: 'Biomedical Engineering', EXSC: 'Exercise Science',
+  PH: 'Public Health', EH: 'Environmental Health', HCA: 'Healthcare Administration', HIM: 'Health Information',
+  KIN: 'Kinesiology', SC: 'Strength & Conditioning', AT: 'Athletic Training', SMED: 'Sports Medicine',
+  SM: 'Sport Management', ES: 'Esports', SMB: 'Sports Media', SA: 'Sports Analytics', COACH: 'Coaching',
+  SPSY: 'Sport Psychology', PE: 'Physical Education', REC: 'Recreation', AG: 'Agriculture', ANSC: 'Animal Science',
+  CROP: 'Crop Science', HORT: 'Horticulture', SUST: 'Sustainable Agriculture', AGEN: 'Agricultural Engineering',
+  FOOD: 'Food Science', AGBU: 'Agribusiness', AGSC: 'Agricultural Systems',
+};
+// a subject's name: as above, else (a code the table has not learned) the major that holds the most of its classes
+const deptNames = new Map();
+function deptName(d) {
+  if (DEPT[d]) return DEPT[d];
+  if (!deptNames.has(d)) {
+    const pre = `${d.toLowerCase()}`;
+    let best = null;
+    let most = 0;
+    for (const m of MAJORS) {
+      const n = (m.degree ?? []).filter((id) => id.replace(/\d+$/, '') === pre).length;
+      if (n > most) [best, most] = [m, n];
+    }
+    deptNames.set(d, best ? best.name.replace(/\s*\([^)]*\)\s*$/, '') : d);
+  }
+  return deptNames.get(d);
+}
 
-function classHtml(c, done) {
-  const list = lessonsOf(c.id);
-  const heard = list.filter((l) => done.has(l.id)).length;
+// which of his studies a class belongs to: tags beside its title
+function studyTags(id, book) {
+  const tags = [];
+  if (degreeOf(book?.major).includes(id)) tags.push('your major');
+  if (minorOf(book?.minor).includes(id)) tags.push('your minor');
+  if (book?.phd?.field && doctorateOf(book.phd.field).includes(id) && !degreeOf(book?.major).includes(id)) tags.push('your PhD');
+  return tags;
+}
+
+// where a class is taught: "the Quill Room, downstairs · Professor Marsh"
+const roomLine = (c) => {
+  const r = ROOMS[c.room];
+  if (!r) return '';
+  return `${r.name}${twoFloors(r.hall) ? `, ${r.floor ? 'upstairs' : 'downstairs'}` : ''} · ${r.teacher.short}`;
+};
+
+function classHtml(c, book) {
+  const list = lessonIds(c.id);
+  const p = classProgress(book, c.id);
   const needs = c.needs.map((n) => classById(n)?.code).filter(Boolean);
-  return `<div class="sc-class">
+  const tags = studyTags(c.id, book);
+  return `<div class="sc-class${p.finished ? ' finished' : ''}" data-class="${esc(c.id)}">
       <span class="sc-code-tag">${esc(c.code)}</span>
-      <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}</span>
-      <span class="sc-where">${esc(roomName(c.room))}</span>
+      <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}${tags.map((t) => ` <span class="sc-mine">${esc(t)}</span>`).join('')}</span>
+      <span class="sc-where">${esc(roomLine(c))}</span>
       <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${esc(p.word)} <span class="sc-progress"><i style="width:${(100 * p.heard) / list.length}%"></i></span>` : 'Its lessons are still being written'}${needs.length ? ` · take ${esc(andList(needs))} first` : ''}${c.world ? ` · ${esc(c.world)}` : ''}</span>
     </div>`;
 }
 
-function hallHtml(h, done) {
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+function hallHtml(h, book) {
   const H = HALLS[h];
+  const P = CAMPUSES[H.campus];
   let html = `<div class="sc-hall-head"><h3>${esc(cap(H.name))}${H.also ? ` <span class="sc-hall-also">— ${esc(H.also)}</span>` : ''}</h3>
-    <p class="sc-hall-where">${esc(cap(H.where))}${H.mark ? `, ${esc(H.mark)}` : ''}.</p>
+    <p class="sc-hall-where">${esc(H.subject ?? '')}${H.subject ? ' · ' : ''}${esc(cap(H.where))}${H.mark ? `, ${esc(H.mark)}` : ''}${P && !String(H.where).includes(P.name) ? ` — ${esc(P.name)}` : ''}.</p>
     <p class="sc-hall-rooms">${hallRooms(h)}</p></div>`;
   const classes = classesOfHall(h);
-  const depts = [...new Set(classes.map(deptOf))];
+  // by subject (two codes of one subject under one heading), each by level
+  const subj = (c) => deptName(deptOf(c));
+  const depts = [...new Set(classes.map(subj))];
   for (const d of depts) {
-    if (depts.length > 1) html += `<h4 class="sc-dept">${esc(DEPT[d] ?? d)}</h4>`;
+    if (depts.length > 1) html += `<h4 class="sc-dept">${esc(d)}</h4>`;
     let level = null;
-    for (const c of classes.filter((k) => deptOf(k) === d)) {
+    const these = classes.filter((k) => subj(k) === d).sort((a, b) => LEVEL_ORDER(a) - LEVEL_ORDER(b));
+    for (const c of these) {
       if (c.level !== level) {
         level = c.level;
-        html += `<p class="sc-level">${esc(LEVEL[level])}${level === 'basic' && classes.filter((k) => deptOf(k) === d && k.level === 'basic').every((k) => isGenEd(k.id)) ? ` · ${esc(GEN_ED.name)}` : ''}</p>`;
+        html += `<p class="sc-level">${esc(levelLine(h, level))}${level === 'basic' && these.filter((k) => k.level === 'basic').every((k) => isGenEd(k.id)) ? ` · ${esc(GEN_ED.name)}` : ''}</p>`;
       }
-      html += classHtml(c, done);
+      html += classHtml(c, book);
     }
   }
   return html;
 }
 
-// a degree's (or general education's) classes, each with how far he has got
-function programRow(ids, done) {
+// a list of classes as chips, each with how far he has got (filled: finished)
+function programRow(ids, book) {
   return ids
     .map((id) => {
       const c = classById(id);
-      const list = lessonsOf(id);
-      const heard = list.filter((l) => done.has(l.id)).length;
-      const state = list.length && heard === list.length ? 'done' : heard ? 'begun' : '';
-      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${heard}/${list.length || c.lessons} heard">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
+      if (!c) return ''; // (a degree may name a class the catalogue does not hold yet)
+      const p = classProgress(book, id);
+      const state = p.finished ? 'done' : p.heard || p.test?.tries ? 'begun' : '';
+      return `<span class="sc-chip ${state}" title="${esc(c.title)}, on ${esc(peakOf(c.campus))} — ${esc(p.word)}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
     })
     .join('');
 }
-const finishedOf = (ids, done) => ids.filter((id) => {
-  const list = lessonsOf(id);
-  return list.length && list.every((l) => done.has(l.id));
-}).length;
-
-// the Degrees tab: general education, then every open degree
-function degreesHtml(done) {
-  const mine = majorById(school()?.major);
-  let html = `<div class="sc-hall-head"><h3>Degrees</h3>
-    <p class="sc-hall-where">Each degree is the classes listed under it. Every student also takes general education, whatever the major.${mine?.open ? ` Your major: <b>${esc(mine.name)}</b>.` : ''}</p></div>`;
-  const ge = GEN_ED.classes;
-  html += `<div class="sc-degree">
-    <h4 class="sc-dept">${esc(GEN_ED.name)} <span class="sc-gened">${esc(GEN_ED.short)}</span></h4>
-    <p class="sc-blurb">${esc(GEN_ED.about)} Taught ${esc(GEN_ED.where)}; they count toward every degree.</p>
-    <p class="sc-chips">${programRow(ge, done)}</p>
-    <span class="sc-meta">${finishedOf(ge, done)} of ${ge.length} finished</span></div>`;
-  for (const m of MAJORS.filter((k) => k.open && k.degree?.length)) {
-    const shared = MAJORS.filter((o) => o !== m && o.open && o.degree?.length).map((o) => ({ o, ids: m.degree.filter((id) => o.degree.includes(id)) })).filter((x) => x.ids.length);
-    html += `<div class="sc-degree${mine === m ? ' mine' : ''}">
-      <h4 class="sc-dept">${esc(m.name)}${mine === m ? ' <span class="sc-mine">your major</span>' : ''}</h4>
-      <p class="sc-blurb">${esc(m.about)} Taught in ${esc(m.hall)}.${shared.map((x) => ` Shares ${esc(codeRange(x.ids))} with ${esc(x.o.name)}.`).join('')}</p>
-      <p class="sc-chips">${programRow(m.degree, done)}</p>
-      <span class="sc-meta">${finishedOf(m.degree, done)} of ${m.degree.length} finished · plus general education</span></div>`;
+// a degree's classes taught on other peaks than its own, as a line: "Also on Highstrand Commons: BIO 101, CHEM 101." ('' if none)
+// (a real degree sends a student across campus; here, across the bridges — he should see where before he goes)
+function elsewhereLine(ids, home) {
+  const by = new Map();
+  for (const id of ids) {
+    const c = classById(id);
+    if (c && c.campus !== home) by.set(c.campus, [...(by.get(c.campus) ?? []), id]);
   }
-  const soon = MAJORS.filter((k) => !k.open);
-  if (soon.length) html += `<p class="sc-level">Being built</p><p class="sc-blurb sc-soon">${soon.map((k) => `${esc(k.name)} <i>(${esc(k.hall)})</i>`).join(' · ')}</p>`;
+  return [...by].map(([campus, list]) => `Also on ${esc(peakOf(campus))}: ${esc(codeRange(list))}.`).join(' ');
+}
+const finishedOf = (ids, book) => ids.filter((id) => finishedClass(book, id)).length;
+const peakOf = (c) => CAMPUSES[c]?.name ?? '';
+
+// his own studies: what he has taken on, each counted
+function mineHtml(book) {
+  const major = majorById(book?.major);
+  const minor = majorById(book?.minor);
+  const field = majorById(book?.phd?.field);
+  const ge = GEN_ED.classes;
+  let html = `<div class="sc-degree mine"><h4 class="sc-dept">Your studies</h4>`;
+  if (!major && !minor && !field) html += `<p class="sc-blurb">${book?.track === 'gened' ? 'General education for now — no major yet.' : 'No major chosen yet.'} Any counselor can help you choose: there is one on every peak.</p>`;
+  if (major) {
+    const ids = degreeOf(major.id);
+    html += `<p class="sc-blurb"><span class="sc-mine">your major</span> <b>${esc(major.name)}</b> — ${finishedOf(ids, book)} of ${ids.length} classes finished, on ${esc(peakOf(major.campus))}.${elsewhereLine(ids, major.campus) ? ` ${elsewhereLine(ids, major.campus)}` : ''}</p><p class="sc-chips">${programRow(ids, book)}</p>`;
+  }
+  html += `<p class="sc-blurb"><span class="sc-gened">${esc(GEN_ED.short)}</span> ${esc(GEN_ED.name)} — ${finishedOf(ge, book)} of ${ge.length} finished. ${esc(GEN_ED.about)} Taught ${esc(GEN_ED.where)}, on ${esc(peakOf('commons'))}.</p><p class="sc-chips">${programRow(ge, book)}</p>`;
+  if (minor) {
+    const ids = minorOf(minor.id);
+    html += `<p class="sc-blurb"><span class="sc-mine">your minor</span> <b>${esc(minor.name)}</b> — ${finishedOf(ids, book)} of ${ids.length} finished.</p><p class="sc-chips">${programRow(ids, book)}</p>`;
+  }
+  if (field) {
+    const deg = degreeOf(field.id);
+    const grad = DOCTORAL.classes;
+    html += `<p class="sc-blurb"><span class="sc-mine">your doctorate</span> <b>${esc(DOCTORAL.title(field.name))}</b> — ${book.phd.attested ? `its degree done (on your word)` : `its degree: ${finishedOf(deg, book)} of ${deg.length} finished`}; ${esc(DOCTORAL.college)}: ${finishedOf(grad, book)} of ${grad.length}.</p><p class="sc-chips">${book.phd.attested ? '' : programRow(deg.filter((id) => !degreeOf(major?.id).includes(id)), book)}${programRow(grad, book)}</p>`;
+  }
+  return `${html}</div>`;
+}
+
+// the PhD and the J.D., explained
+function doctorateHtml(book) {
+  const jd = MAJORS.find((m) => m.kind === 'professional');
+  return `<div class="sc-degree">
+    <h4 class="sc-dept">The doctorate — ${esc(DOCTORAL.short)}</h4>
+    <p class="sc-blurb">${esc(DOCTORAL.about)} Any field may lead to one: its degree first (finished here, or already finished elsewhere — on your honor), then ${esc(codeRange(DOCTORAL.classes))} at ${esc(DOCTORAL.college)} on ${esc(peakOf(classById(DOCTORAL.classes[0])?.campus ?? 'commons'))}. Ask any counselor to begin one.</p>
+    <p class="sc-chips">${programRow(DOCTORAL.classes, book)}</p>
+    ${jd ? `<p class="sc-blurb"><b>The J.D.</b> is the law’s own doctorate — a professional degree, the one a lawyer needs before the bar exam. It is a major of its own on ${esc(peakOf(jd.campus))}: ${esc(jd.name)}.</p>` : ''}
+  </div>`;
+}
+
+// one degree: its classes, its minor, its careers; his own marked
+function degreeHtml(m, book, { campus = m.campus } = {}) {
+  const ids = degreeOf(m.id);
+  const tags = [];
+  if (majorById(book?.major)?.id === m.id) tags.push('your major');
+  if (majorById(book?.minor)?.id === m.id) tags.push('your minor');
+  if (majorById(book?.phd?.field)?.id === m.id) tags.push('your doctorate’s field');
+  const careers = careersOf(m.id);
+  const minor = m.kind === 'professional' ? [] : minorOf(m.id); // (the J.D. is no one's minor: counselorTalk.js)
+  const also = elsewhereLine(ids, m.campus);
+  return `<div class="sc-degree${tags.length ? ' mine' : ''}">
+      <h4 class="sc-dept">${esc(m.name)}${m.kind === 'professional' ? ' <span class="sc-gened">professional doctorate</span>' : ''}${tags.map((t) => ` <span class="sc-mine">${esc(t)}</span>`).join('')}</h4>
+      <p class="sc-blurb">${esc(m.about)} ${m.campus !== campus ? `Taught on ${esc(peakOf(m.campus))}.` : `Taught in ${esc(m.hall)}.`}</p>
+      <p class="sc-chips">${programRow(ids, book)}</p>
+      <span class="sc-meta">${finishedOf(ids, book)} of ${ids.length} finished · plus general education${minor.length ? ` · as a minor: ${esc(codeRange(minor))}` : ''}</span>
+      ${also ? `<span class="sc-meta">${also}</span>` : ''}
+      ${careers.length ? `<span class="sc-meta sc-careers">Careers: ${esc(careers.join(' · '))}</span>` : ''}
+    </div>`;
+}
+
+// the Degrees view: his studies, the doctorate, then a peak's degrees — or, with words
+// in the search box, every degree in the university that has them
+// words as the search compares them: lower case, accents and doubled spaces gone ("Español" → "espanol")
+const plainWords = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function degreesHtml(book, campus, query) {
+  const q = plainWords(query);
+  let html = '';
+  if (!q) html += mineHtml(book) + doctorateHtml(book);
+  if (q) {
+    // a degree's name, what it is, its careers, its peak — or a class code it holds ("acct 101")
+    const code = q.replace(/\s+/g, '');
+    const hits = MAJORS.filter((m) => m.open && ([m.name, m.about, ...(m.careers ?? []), CAMPUSES[m.campus]?.name ?? '', CAMPUSES[m.campus]?.plain ?? ''].some((s) => plainWords(s).includes(q)) || (/\d/.test(code) && (m.degree ?? []).some((id) => id === code))));
+    // the doctorate is no major of a peak: asked for by name, its own box comes first
+    const phd = /^(ph\.?d\.?|doctor(ate|al)?|graduate|grad)\b/.test(q) || (q.length >= 3 && plainWords(DOCTORAL.short).includes(q));
+    if (phd) html += doctorateHtml(book);
+    if (!hits.length) return html || `<p class="sc-empty">No degree matches “${esc(query)}”. Try a subject, a job, a class’s code, or a peak’s name.</p>`;
+    for (const c of RING) {
+      const here = hits.filter((m) => m.campus === c);
+      if (!here.length) continue;
+      html += `<p class="sc-level">${esc(peakOf(c))} — ${esc(CAMPUSES[c].plain)}</p>`;
+      html += here.map((m) => degreeHtml(m, book)).join('');
+    }
+    return html;
+  }
+  const P = CAMPUSES[campus];
+  html += `<p class="sc-level">${esc(P.name)} — ${esc(P.plain)} · ${esc(P.college)}</p>`;
+  html += majorsOfCampus(campus).filter((m) => m.open).map((m) => degreeHtml(m, book, { campus })).join('');
   return html;
 }
 
 const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 
-export function openCatalogue({ hall = null } = {}) {
+// the hall of the class he should go to next (his plan's first unfinished), or general education's
+function hallOfNext(book) {
+  const next = planOf(book).find((id) => classById(id) && !finishedClass(book, id));
+  return hallOfClass(next ?? GEN_ED.start[0]) ?? hallFor(book ?? {});
+}
+
+export function openCatalogue({ hall = null, campus = null } = {}) {
   if (open) open.close();
-  const done = new Set(lessonsDone());
-  const halls = [...Object.keys(HALLS).filter((h) => classesOfHall(h).length), 'degrees'];
-  let current = halls.includes(hall) ? hall : halls.includes(hallFor(school())) ? hallFor(school()) : halls[0];
-  const tabName = (h) => (h === 'degrees' ? 'Degrees' : HALLS[h].tab ?? HALLS[h].subject ?? cap(HALLS[h].short));
-  const tabTitle = (h) => (h === 'degrees' ? 'General education and every open degree' : cap(HALLS[h].name));
+  const book = school();
+  // where it opens: a hall, the Degrees, a peak, else the hall of his next class
+  let view = hall === 'degrees' ? 'degrees' : 'hall';
+  let h = HALLS[hall] ? hall : null;
+  // (the Degrees open on his major's peak, as its button does)
+  let peak = h ? HALLS[h].campus : CAMPUSES[campus] ? campus : view === 'degrees' ? majorById(book?.major)?.campus ?? null : null;
+  if (!h) {
+    const mine = hallOfNext(book);
+    if (!peak || HALLS[mine]?.campus === peak) h = mine;
+    peak ??= HALLS[h]?.campus ?? 'commons';
+  }
+  const hallsOn = (c) => hallsOfCampus(c).filter((x) => classesOfHall(x).length);
+  if (!h || HALLS[h]?.campus !== peak) h = hallsOn(peak)[0] ?? null;
+  let query = '';
   return new Promise((resolve) => {
     const root = mount(`
       <h2>Course Catalogue</h2>
-      <p class="sc-sub">${esc(UNIVERSITY.name)} — sit at any desk in a classroom to begin. Classes build on each other, but you may sit in on any of them.</p>
-      <div class="sc-tabs" role="tablist">${halls.map((h) => `<button data-hall="${h}" role="tab" title="${esc(tabTitle(h))}">${esc(tabName(h))}</button>`).join('')}</div>
+      <p class="sc-sub">${esc(UNIVERSITY.name)} — ten campuses on ten peaks. Sit at any desk in a classroom to begin; classes build on each other, but you may sit in on any of them.</p>
+      <div class="sc-peaks" role="tablist" aria-label="The peaks">${RING.map((c) => `<button data-peak="${c}" role="tab" title="${esc(CAMPUSES[c].college)}"><b>${esc(CAMPUSES[c].name)}</b><span>${esc(CAMPUSES[c].plain.replace(/^the /, ''))}</span></button>`).join('')}<button data-peak="degrees" class="sc-peak-degrees" role="tab" title="Your studies and every degree"><b>Degrees</b><span>majors, minors, PhD</span></button></div>
+      <div class="sc-tabs" role="tablist" data-halls></div>
+      <div class="sc-find hidden" data-find><input type="search" data-search placeholder="Search every degree — a subject, a job, a peak…" aria-label="Search the degrees" /></div>
       <div class="sc-body" data-body></div>
-      <div class="sc-foot"><button class="sc-btn primary" data-close>Close</button></div>`);
+      <div class="sc-foot"><span class="sc-left" data-count></span><button class="sc-btn primary" data-close>Close</button></div>`);
     const body = root.querySelector('[data-body]');
-    const show = (h) => {
-      current = h;
-      root.querySelectorAll('[data-hall]').forEach((b) => {
-        b.classList.toggle('on', b.dataset.hall === h);
-        b.setAttribute('aria-selected', String(b.dataset.hall === h));
+    const tabs = root.querySelector('[data-halls]');
+    const find = root.querySelector('[data-find]');
+    const search = root.querySelector('[data-search]');
+    const count = root.querySelector('[data-count]');
+    const tabName = (x) => HALLS[x].tab ?? HALLS[x].subject ?? cap(HALLS[x].short);
+    const countLine = () => (query.trim() ? '' : `${majorsOfCampus(peak).filter((m) => m.open).length} degrees on ${peakOf(peak)}`);
+    const draw = () => {
+      const b = school();
+      // the tabs are drawn afresh: a tab that had the focus hands it to the one now chosen
+      // (else it falls to the bare page, and Esc and the arrows are no longer the sheet's)
+      const tabFocused = tabs.contains(document.activeElement);
+      root.querySelectorAll('[data-peak]').forEach((x) => {
+        const on = view === 'degrees' ? x.dataset.peak === 'degrees' : x.dataset.peak === peak;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', String(on));
       });
-      body.innerHTML = h === 'degrees' ? degreesHtml(done) : hallHtml(h, done);
+      if (view === 'degrees') {
+        // the peaks above choose whose degrees are listed (the Degrees button: his own peak's)
+        tabs.innerHTML = RING.map((c) => `<button data-degrees="${c}" role="tab" class="${c === peak ? 'on' : ''}" aria-selected="${c === peak}" title="${esc(CAMPUSES[c].plain)}">${esc(CAMPUSES[c].name)}</button>`).join('');
+        find.classList.remove('hidden');
+        body.innerHTML = degreesHtml(b, peak, query);
+        count.textContent = countLine();
+      } else {
+        const list = hallsOn(peak);
+        tabs.innerHTML = list.map((x) => `<button data-hall="${x}" role="tab" class="${x === h ? 'on' : ''}" aria-selected="${x === h}" title="${esc(cap(HALLS[x].name))}">${esc(tabName(x))}</button>`).join('');
+        find.classList.add('hidden');
+        body.innerHTML = h ? hallHtml(h, b) : '<p class="sc-empty">No classes are taught on this peak yet.</p>';
+        count.textContent = `${peakOf(peak)}: ${classesOfCampus(peak).length} classes in ${list.length} hall${list.length === 1 ? '' : 's'}`;
+      }
       body.scrollTop = 0;
+      if (tabFocused) (tabs.querySelector('.on') ?? root.querySelector('[data-close]')).focus();
     };
-    show(current);
+    draw();
     const close = () => {
       unmount(root);
       open = null;
       resolve();
     };
     root.addEventListener('click', (e) => {
+      const p = e.target.closest('[data-peak]');
+      if (p) {
+        if (p.dataset.peak === 'degrees') {
+          view = 'degrees';
+          peak = majorById(school()?.major)?.campus ?? peak;
+        } else {
+          view = 'hall';
+          peak = p.dataset.peak;
+          h = hallsOn(peak)[0] ?? null;
+        }
+        return draw();
+      }
+      const d = e.target.closest('[data-degrees]');
+      if (d) {
+        peak = d.dataset.degrees;
+        query = '';
+        search.value = '';
+        return draw();
+      }
       const t = e.target.closest('[data-hall]');
-      if (t) show(t.dataset.hall);
+      if (t) {
+        h = t.dataset.hall;
+        draw();
+      }
+    });
+    search.addEventListener('input', () => {
+      query = search.value;
+      body.innerHTML = degreesHtml(school(), peak, query);
+      count.textContent = countLine();
     });
     root.querySelector('[data-close]').addEventListener('click', close);
     root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
-      // ← → between the halls
-      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && halls.length > 1) {
-        const i = halls.indexOf(current);
-        show(halls[(i + (e.key === 'ArrowRight' ? 1 : halls.length - 1)) % halls.length]);
+      if (e.key === 'Escape') {
+        if (e.target === search && search.value) {
+          search.value = '';
+          query = '';
+          draw();
+          return;
+        }
+        close();
+      } else if (e.target === search) return;
+      // ← → between the halls of a peak (or the peaks of the Degrees)
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        if (view === 'degrees') {
+          peak = RING[(RING.indexOf(peak) + step + RING.length) % RING.length];
+          query = ''; // (as a peak's tab clicked: its degrees, not the search's)
+          search.value = '';
+        } else {
+          const list = hallsOn(peak);
+          if (list.length < 2) return;
+          h = list[(list.indexOf(h) + step + list.length) % list.length];
+        }
+        draw();
       }
     });
     open = { root, close };
@@ -477,8 +743,11 @@ export function openCatalogue({ hall = null } = {}) {
   });
 }
 
-// where each class is taught: "the Quill Room, downstairs · Professor Marsh"
-// (classroom.js may set its own way of saying it, as it always has)
+// the catalogue's pages as HTML, for a check in plain node (no DOM): a hall's, and the Degrees'
+export const catalogueHtml = { hall: (h, book = school()) => hallHtml(h, book), degrees: (campus, query = '', book = school()) => degreesHtml(book, campus, query), mine: (book = school()) => mineHtml(book) };
+
+// where each class is taught: "the Quill Room, downstairs · Professor Marsh" — kept for
+// classroom.js, which has always set its own way of saying it (the catalogue says it with roomLine)
 let roomName = (id) => {
   const r = ROOMS[id];
   return r ? `${r.name}, ${r.floor ? 'upstairs' : 'downstairs'} · ${r.teacher.short}` : '';
@@ -486,3 +755,4 @@ let roomName = (id) => {
 export function setRoomNames(fn) {
   roomName = fn;
 }
+export const roomNameOf = (id) => roomName(id);

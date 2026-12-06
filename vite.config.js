@@ -64,4 +64,22 @@ export default defineConfig({
   // under a sub-path alike (GitHub Pages serves it from /crownbound/)
   base: './',
   plugins: [saveMirror()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Two parts of what every load needs are cut into files of their own, so a
+        // browser that has played before keeps them across a new build of the game
+        // and fetches only what changed: three.js (which never changes) and the
+        // university's catalogue (~300 KB gzipped, which changes only when a class or
+        // a major does). Neither imports anything of the game's own, so the order the
+        // files run in is unchanged. (The lessons, the peaks and the campus are
+        // fetched when first wanted, as before — they are not touched here.)
+        manualChunks(id) {
+          if (id.includes('/node_modules/three/build/')) return 'three';
+          if (/\/src\/school\/(catalogue\.js|catalogue\/|lessons\/manifest\.js)/.test(id)) return 'catalogue';
+          return undefined;
+        },
+      },
+    },
+  },
 });

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>catalogue bench</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+    <style>
+      /* a stand-in for the library behind the sheets */
+      #scene { position: fixed; inset: 0; background: radial-gradient(ellipse at 40% 30%, #b9a27a, #5d4a30 55%, #241a0f); }
+      #scene::after { content: 'the course catalogue'; position: absolute; left: 24px; bottom: 18px; font: italic 22px 'IM Fell English', serif; color: #f1e2bf; opacity: 0.6; }
+    </style>
+  </head>
+  <body>
+    <div id="scene"></div>
+    <script type="module" src="./sheets.js"></script>
+  </body>
+</html>

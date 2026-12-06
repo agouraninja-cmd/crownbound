@@ -2,6 +2,8 @@ import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { carriesOn } from './stock.js';
+import { passMarkFor } from '../school/progress.js';
+import { majorById, minorOf, pathById, planOf } from '../school/catalogue.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -386,6 +388,22 @@ export function loadState() {
   return { messages };
 }
 
+// The game left open past midnight (a class, a show, a tab left up): the new day is
+// turned as a load would turn it — yesterday's deeds come down and what was set
+// ahead for today goes up (its reminders and its lock with it), the stamina, the
+// streak's fire, the week, the month. Returns the day's words, or null while it is
+// still the day the save last turned (counters.date, rollover's own mark).
+export function turnTheDay() {
+  if (!state || state.counters.date >= todayStr()) return null; // (a clock set back — a time zone crossed westward — turns nothing)
+  const messages = rollover();
+  state.lastPlayedAt = new Date().toISOString();
+  save();
+  emit('day');
+  emit('stamina');
+  emit('farm');
+  return messages;
+}
+
 // ---------- the opening ----------
 
 // A save begun from nothing owes its player the opening (src/ui/intro.js: the
@@ -462,6 +480,18 @@ export function addCoins(n) {
   state.coins += n;
   save();
   emit('coins');
+}
+
+// Coins paid for something that is not a ware (the blimp's fare): taken only
+// if the purse holds them, never below nothing. No history entry — a fare is a
+// ride, not a purchase. → { ok: true } | { ok: false, why: 'coins', have }
+export function spendCoins(n) {
+  const price = Math.max(0, Math.round(Number(n) || 0)); // (never NaN: a NaN fare would empty the purse into NaN)
+  if (state.coins < price) return { ok: false, why: 'coins', have: state.coins };
+  state.coins -= price;
+  save();
+  emit('coins');
+  return { ok: true };
 }
 
 // ---------- stamina ----------
@@ -1854,23 +1884,33 @@ export function recordRatKill() {
 // ---------- the roads, and Highstrand University ----------
 //
 // All of it optional (absent = none — no saveVersion bump), as the folk's are:
-//   travel   { at: 'hollin' | 'campus' } — where he was when the game was left;
+//   travel   { at: 'hollin' | 'campus', peak? } — where he was when the game was left;
 //            absent: at home in Brackenley. A load begins him where he was.
+//            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
 //   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
 //              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
-//              checks: { [lesson id]: { right, tries } } }
+//              checks: { [lesson id]: { right, tries } },
+//              tests: { [class id]: { passed?: date, best, of, tries, last? } },   (the final tests)
+//              minor?, phd?: { field, attested?, begun }, paths?: { [path id]: [step, …] } }   (advising, below)
 
 export function whereAmI() {
   return state.travel?.at ?? 'village';
 }
 
-export function setWhereAmI(at) {
+// peak: at the university, which of its ten summits (CAMPUSES' key) — kept only
+// for a peak other than the Commons, so an older save (no `peak`) is the Commons
+export function setWhereAmI(at, peak = null) {
   if (at === 'village') delete state.travel;
-  else state.travel = { at };
+  else state.travel = at === 'campus' && peak && peak !== 'commons' ? { at, peak } : { at };
   save();
   emit('travel');
+}
+
+// the peak he was on at the university ('commons' when the save names none)
+export function wherePeak() {
+  return state.travel?.at === 'campus' ? state.travel.peak ?? 'commons' : null;
 }
 
 export function ownsHorse() {
@@ -1931,6 +1971,103 @@ export function meetProfessor(id) {
   return true;
 }
 
+// ---------- advising: his major, a minor, a doctorate, the roads to a profession ----------
+//
+// The counselors' register (src/school/counselorTalk.js; RUNTIME §1, §4). All of it
+// optional in the save (absent = none; no saveVersion bump):
+//   school.major   any open major's id — one an older save names by an old id is
+//                  followed to the new one (catalogue.js MAJOR_ALIASES) when it is set
+//   school.minor   a major's id, taken as a minor (its five classes: minorOf)
+//   school.phd     { field: a major's id, attested?: true, begun: 'YYYY-MM-DD' } —
+//                  attested: he said, on his honor, that he has finished that field's
+//                  degree already (here or elsewhere)
+//   school.paths   { [path id]: [step index, …] } — the steps of a road to a licensed
+//                  profession he has ticked off (catalogue.js PATHS)
+// None of it pays anything: a deed he posts from a counselor's talk pays as any deed
+// does, when it is DONE.
+
+// a major chosen (or changed): any open major; false for one the catalogue does not hold
+// open. Every class he has finished is kept — a change of major takes nothing away.
+export function setMajor(id) {
+  const m = majorById(id);
+  if (!m?.open) return false;
+  // his minor made his major is a minor no longer (a subject is one or the other)
+  if (state.school?.minor && majorById(state.school.minor)?.id === m.id) delete state.school.minor;
+  enroll({ major: m.id, track: 'major' });
+  return true;
+}
+
+// a minor: never his own major, nor the J.D. (a professional doctorate is no one's minor)
+export function setMinor(id) {
+  const m = majorById(id);
+  if (!m || m.kind === 'professional' || !minorOf(m.id).length || majorById(state.school?.major)?.id === m.id) return false;
+  const book = schoolBook();
+  book.minor = m.id;
+  save();
+  emit('school');
+  return true;
+}
+
+export function dropMinor() {
+  if (!state.school?.minor) return false;
+  delete state.school.minor;
+  save();
+  emit('school');
+  return true;
+}
+
+// a doctorate begun in a field (a major's id): `attested` — he has finished its degree
+// already, on his honor. Begun again in another field, it is that field's from today.
+export function beginPhd({ field, attested = false } = {}) {
+  const m = majorById(field);
+  if (!m || m.kind === 'professional') return false; // (the J.D. is a doctorate of its own: a major)
+  const book = schoolBook();
+  const was = book.phd?.field === m.id ? book.phd : null;
+  book.phd = { field: m.id, begun: was?.begun ?? todayStr(), ...(attested || was?.attested ? { attested: true } : {}) };
+  save();
+  emit('school');
+  return true;
+}
+
+export function leavePhd() {
+  if (!state.school?.phd) return false;
+  delete state.school.phd;
+  save();
+  emit('school');
+  return true;
+}
+
+// the steps of a road he has ticked off (indices, in order)
+export function pathTicks(pathId) {
+  const list = state.school?.paths?.[pathId];
+  const n = pathById(pathId)?.steps.length ?? 0;
+  // (only steps the road has: a save written by hand may hold anything)
+  return Array.isArray(list) ? [...new Set(list)].filter((i) => Number.isInteger(i) && i >= 0 && i < n).sort((a, b) => a - b) : [];
+}
+
+// a step ticked off (on = true) or unticked; false for a road or step that is not there
+export function tickPath(pathId, step, on = true) {
+  const p = pathById(pathId);
+  if (!p || !Number.isInteger(step) || step < 0 || step >= p.steps.length) return false;
+  const book = schoolBook();
+  book.paths ??= {};
+  const set = new Set(pathTicks(pathId));
+  if (on) set.add(step);
+  else set.delete(step);
+  if (set.size) book.paths[pathId] = [...set].sort((a, b) => a - b);
+  else delete book.paths[pathId];
+  if (!Object.keys(book.paths).length) delete book.paths;
+  save();
+  emit('school');
+  return true;
+}
+
+// everything he has taken on, in order: his major's program (general education with it),
+// his minor's classes, his doctorate's (catalogue.js planOf)
+export function myProgram() {
+  return planOf(state.school);
+}
+
 export function lessonDone(id) {
   return !!state.school?.done?.[id];
 }
@@ -1975,6 +2112,39 @@ export function keepCode(id, step, code, passed = false) {
   const was = book.code[id][step];
   book.code[id][step] = { code: String(code).slice(0, 20000), passed: passed || !!was?.passed };
   save();
+}
+
+// The final tests (src/school/exam.js — RUNTIME §2.5): school.tests[classId] =
+// { passed?: 'YYYY-MM-DD' (the first day it was passed), best, of, tries, last? }.
+// Optional (absent = none taken); no saveVersion bump. A class is finished when
+// its lessons are heard and its test passed (src/school/progress.js).
+export function testOf(classId) {
+  return state.school?.tests?.[classId] ?? null;
+}
+
+// A test taken: `right` of `of` questions. `left`: walked out of (Esc) — it
+// counts as a try, and never as a pass. Returns { passed, first, best, pass }:
+// passed this time, passed for the first time ever, his best, the pass mark.
+// Pays nothing (the sacred rule: a lesson heard is the only deed of a class).
+export function recordTest(classId, { right = 0, of = 0, left = false } = {}) {
+  const book = schoolBook();
+  book.tests ??= {};
+  const t = (book.tests[classId] ??= { best: 0, of, tries: 0 });
+  const pass = passMarkFor(of);
+  const passed = !left && of > 0 && right >= pass;
+  const first = passed && !t.passed;
+  t.tries = (t.tries ?? 0) + 1;
+  if (!left) {
+    if (right >= (t.best ?? 0)) {
+      t.best = right;
+      t.of = of;
+    }
+    t.last = todayStr();
+  }
+  if (first) t.passed = todayStr();
+  save();
+  emit('school');
+  return { passed, first, best: t.best, pass };
 }
 
 // a quick question's tally for the lesson: right first time, and how many asked

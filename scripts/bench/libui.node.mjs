@@ -5,6 +5,11 @@
 // and the librarian's talk run against a stub speech box (every line within
 // the box's two rows, at every point of every class).
 //   node scripts/bench/libui.node.mjs        exits 1 on any failure
+//
+// A class's lessons are fetched only when wanted (src/school/lessonLoader.js),
+// so every class that has any is loaded here first; a book is then compiled,
+// and a study deck dealt, without waiting — and what the library itself waits
+// on (loadBook, loadStudyCards, the librarian's "read next") is tried as well.
 const W = new URL('../../src', import.meta.url).href;
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -17,20 +22,37 @@ const ok = (name, cond, extra = '') => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ` — ${extra}` : ''}`);
 };
 
-const { CLASSES } = await import(`${W}/school/catalogue.js`);
-const { lessonsOf } = await import(`${W}/school/lessons/index.js`);
+const cat = await import(`${W}/school/catalogue.js`);
+const { CLASSES } = cat;
+const { lessonsOf, lessonCount, lessonIds, loadAll, loadLessons, lessonById } = await import(`${W}/school/lessons/index.js`);
+const { FIRST_CLASSES } = await import('../lessons-check.mjs');
 const books = await import(`${W}/school/books.js`);
 const study = await import(`${W}/school/study.js`);
 const P = await import(`${W}/school/papers.js`);
 const S = await import(`${W}/state/state.js`);
 S.loadState();
 
+// ---- the lessons, fetched a class at a time ----
+// the classes that have lessons written (a class in the catalogue with none yet has an empty book)
+const WRITTEN = CLASSES.filter((c) => lessonCount(c.id) > 0);
+ok('before a class is fetched it has no lessons in hand, and its book no chapters', lessonsOf('cs101').length === 0 && lessonById('cs101-1') === null && books.compileBook('cs101').chapters.length === 0);
+ok('…but the manifest knows how many it has, and their ids', lessonCount('cs101') > 0 && lessonIds('cs101')[0] === 'cs101-1' && lessonIds('cs101').length === lessonCount('cs101'));
+const fetched101 = await books.loadBook('cs101');
+ok('loadBook fetches the class and compiles its book', fetched101?.chapters.length === lessonCount('cs101') && lessonsOf('cs101').length === lessonCount('cs101') && lessonById('cs101-1')?.id === 'cs101-1');
+ok('a class with no file loads as no lessons (and no error)', (await loadLessons('nope999')).length === 0 && lessonCount('nope999') === 0);
+await loadAll(WRITTEN.map((c) => c.id));
+const short = WRITTEN.filter((c) => lessonsOf(c.id).length !== lessonCount(c.id) || lessonsOf(c.id).some((l, i) => l.id !== lessonIds(c.id)[i] || lessonById(l.id) !== l));
+ok(`every class with lessons loads, each lesson under its own id (${WRITTEN.length} of ${CLASSES.length} classes)`, !short.length, short.map((c) => c.id).slice(0, 6).join(','));
+ok('the catalogue and the manifest count the same lessons', CLASSES.every((c) => c.lessons === lessonCount(c.id)), CLASSES.filter((c) => c.lessons !== lessonCount(c.id)).map((c) => c.id).slice(0, 6).join(','));
+
 // ---- the books ----
 let chapters = 0;
 let pages = 0;
 let extras = 0;
 const bad = [];
-for (const c of CLASSES) {
+const emptyBad = CLASSES.filter((c) => !lessonCount(c.id) && books.compileBook(c.id)?.chapters.length !== 0);
+if (WRITTEN.length < CLASSES.length) ok(`${CLASSES.length - WRITTEN.length} classes have no lessons yet: each has a book with no chapters`, !emptyBad.length, emptyBad.map((c) => c.id).slice(0, 6).join(','));
+for (const c of WRITTEN) {
   const b = books.compileBook(c.id);
   ok(`book ${c.id} compiles with ${c.lessons} chapters`, b && b.chapters.length === c.lessons && b.chapters.length === lessonsOf(c.id).length);
   for (const ch of b.chapters) {
@@ -42,9 +64,10 @@ for (const c of CLASSES) {
     if (ch.pages[0].kind !== 'open' || ch.pages.at(-1).kind !== 'summary') bad.push(`${ch.id} page kinds`);
     const boards = lesson.steps.filter((s) => s.board).length;
     if (ch.pages.length !== boards + 1) bad.push(`${ch.id} pages ${ch.pages.length} vs boards ${boards}`);
-    // every check, exercise, note and explain made it onto a page
-    const want = lesson.steps.filter((s) => s.check || s.code || s.note || s.explain).length;
-    const got = ch.pages.reduce((n, p) => n + (p.extras?.length ?? 0), 0);
+    // every check, exercise, note and explain made it onto a page — and every lab, problem,
+    // phrase, translation and listening of the ten peaks' lessons (phrases in a row are one box)
+    const want = lesson.steps.filter((s) => s.check || s.code || s.note || s.explain || s.lab || s.solve || s.phrase || s.speak || s.translate || s.listen).length;
+    const got = ch.pages.reduce((n, p) => n + (p.extras ?? []).reduce((k, x) => k + (x.kind === 'phrases' ? x.items.length + x.repeats : 1), 0), 0);
     extras += got;
     if (want !== got) bad.push(`${ch.id} extras ${got}/${want}`);
     // every board line and code is on its page
@@ -69,12 +92,12 @@ ok('chapterOf finds a lesson', books.chapterOf('cs202-3')?.chapter.n === 3 && bo
 ok('chapterOf refuses a stranger', books.chapterOf('cs999-1') === null && books.compileBook('nope') === null);
 
 // where he is
-ok('a newcomer is on CS 101', books.currentClass({ done: [] }) === 'cs101');
+ok('a newcomer starts with general education (ENG 101), as Maren says', books.currentClass({ done: [] }) === 'eng101');
 ok('general education starts with its own (ENG 101 first since English opened)', books.currentClass({ done: [], track: 'gened' }) === 'eng101');
 ok('a class begun is the class', books.currentClass({ done: ['cs102-1'] }) === 'cs102');
 ok('a lesson left wins', books.currentClass({ done: ['cs102-1'], resume: { lesson: 'cs103-2' } }) === 'cs103');
 const all101 = lessonsOf('cs101').map((l) => l.id);
-ok('after CS 101, the next open class', books.currentClass({ done: all101 }) === 'cs102');
+ok('after CS 101, the next open class of his degree', books.currentClass({ done: all101, major: 'cs' }) === 'cs102');
 ok('next chapter', books.nextChapter('cs101', ['cs101-1', 'cs101-2']) === 2 && books.nextChapter('cs101', all101) === null);
 const everything = CLASSES.flatMap((c) => lessonsOf(c.id).map((l) => l.id));
 ok('every class heard: none', books.currentClass({ done: everything }) === null);
@@ -91,7 +114,9 @@ const furtherBad = books.FURTHER.filter((f) => {
   return !fresh || !u || u.protocol !== 'https:' || !f.title || !f.author || !f.why || f.why.length > 120 || !CLASSES.some((c) => c.id === f.goes) || !f.kind;
 });
 ok(`the further shelf: ${books.FURTHER.length} entries, all https, each with title/author/why/class`, !furtherBad.length, furtherBad.map((f) => f.id).join(','));
-ok('every class has further reading', CLASSES.every((c) => books.furtherFor(c.id).length > 0), CLASSES.filter((c) => !books.furtherFor(c.id).length).map((c) => c.id).join(','));
+// (the further shelf was stocked for the first classes, and stays as it is: a class added since has its book alone)
+const shelved = CLASSES.filter((c) => FIRST_CLASSES.has(c.id));
+ok(`every one of the first ${shelved.length} classes has further reading`, shelved.length === FIRST_CLASSES.size && shelved.every((c) => books.furtherFor(c.id).length > 0), shelved.filter((c) => !books.furtherFor(c.id).length).map((c) => c.id).join(','));
 
 // ---- the study deck ----
 const today = '2026-12-02';
@@ -101,6 +126,8 @@ const cards = study.studyCards(heard);
 const words = cards.filter((c) => c.kind === 'word');
 const checks = cards.filter((c) => c.kind === 'check');
 ok(`cards from heard lessons (${words.length} words, ${checks.length} checks)`, words.length > 20 && checks.length === 3 + 3 + 2);
+const dealt = await study.loadStudyCards(heard);
+ok('loadStudyCards fetches the classes heard and deals the same deck', dealt.length === cards.length && dealt.every((c, i) => c.id === cards[i].id));
 ok('a word card once only', new Set(words.map((w) => w.term.toLowerCase())).size === words.length);
 ok('card ids are unique', new Set(cards.map((c) => c.id)).size === cards.length);
 let seed = 7;
@@ -216,6 +243,11 @@ function stubT(answers) {
       return undefined;
     },
     pause: async () => {},
+    // (talk.js: an ellipsis under the speaker while the promise is out; its value, or null if it fails)
+    wait: async (who, promise) => {
+      said.waits = (said.waits ?? 0) + 1;
+      return Promise.resolve(promise).catch(() => null);
+    },
     left: () => false,
   };
 }
@@ -227,7 +259,8 @@ const t1 = stubT([1]);
 const p1 = await L.librarianTalk(t1);
 ok('first time: he introduces himself, names the library, and is met', S.metProfessor('librarian') && t1.said.some((s) => /Aldous Penn/.test(s.text)) && t1.said.some((s) => /Library under the Falls/.test(s.text)), `${t1.said.length} lines`);
 ok('…says what the library is for (shelves, carrels, computers, further reading)', ['shelf', 'carrels', 'computers', 'further-reading'].every((w) => t1.said.some((s) => s.text.includes(w))));
-ok('…and where to start (CS 101)', p1 === 'cs101' && t1.said.some((s) => /CS 101 book, chapter 1/.test(s.text)));
+// (a newcomer starts with general education, ENG 101, whose book is on the Scriptorium's shelves here)
+ok('…and where to start (ENG 101, on the shelves here), the book fetched while he thinks', p1 === 'hall:en' && t1.said.some((s) => /ENG 101 book, chapter 1/.test(s.text)) && !t1.said.some((s) => /isn’t kept here/.test(s.text)) && t1.said.waits === 1);
 ok(`first-time lines fit the box (longest ${longest(t1.said)})`, !tooLong(t1.said).length, tooLong(t1.said).map((s) => s.text).join(' | '));
 // after: every branch of the menu
 const t2 = stubT([0, 0, 0, 1, 0, 2, 0, 3, 1, 2, 3]);
@@ -237,20 +270,73 @@ ok(`menu lines fit the box (longest ${longest(t2.said)})`, !tooLong(t2.said).len
 // further along: what to read next names the next chapter and a further book
 S.finishLesson('cs101-1');
 S.finishLesson('cs101-2');
-const rn = L.readNext();
-ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'cs101' && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
+const rn = await L.readNext();
+// (CS 101 is on Coppercrown since the Ten Peaks: its book in that peak's bookcase, and he says so)
+ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'campus:tech' && rn.lines.some((l) => /bookcase on Coppercrown/.test(l)) && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
 const longLines = [];
 for (const c of CLASSES) for (let i = 0; i < c.lessons; i++) {
   const done = [...CLASSES.slice(0, CLASSES.indexOf(c)).flatMap((x) => lessonsOf(x.id).map((l) => l.id)), ...lessonsOf(c.id).slice(0, i).map((l) => l.id)];
-  for (const line of L.readNext({ done, book: { track: null } }).lines) if (line.length > MAX) longLines.push(line);
+  for (const line of (await L.readNext({ done, book: { track: null } })).lines) if (line.length > MAX) longLines.push(line);
 }
 ok('every "read next" line, at every point of every class, fits', !longLines.length, longLines.slice(0, 3).join(' | '));
-const allDone = L.readNext({ done: everything, book: {} });
+const allDone = await L.readNext({ done: everything, book: {} });
 ok('every class heard: the further shelf', allDone.point === 'further' && allDone.lines.every((l) => l.length <= MAX));
-const fixed = L.librarianLines();
+const fixed = await L.librarianLines();
 ok(`his fixed lines fit (${fixed.length})`, fixed.every((l) => l.length <= MAX), fixed.filter((l) => l.length > MAX).join(' | '));
 const plain = [...t1.said, ...t2.said].map((s) => s.text).join(' ');
 ok('plain modern English (no thee/thou/thy)', !/\b(thee|thou|thy|thine|hast|dost|art thou)\b/i.test(plain));
+
+// ---- his whole plan: a major, a minor, a doctorate (the advising, 2026-12-03) ----
+const heardAll = (...cls) => cls.flatMap((c) => lessonsOf(c).map((l) => l.id));
+const genDone = heardAll('eng101', 'eng102');
+ok('a major’s degree leads (Spanish: SPAN 101)', books.currentClass({ done: [], major: 'spanish' }) === 'span101');
+ok('general education done, no minor: the catalogue’s order', books.currentClass({ done: genDone, track: 'gened' }) === 'cs101');
+ok('general education done, a minor in Spanish: SPAN 101', books.currentClass({ done: genDone, track: 'gened', minor: 'spanish' }) === 'span101');
+ok('general education done, a doctorate in Japanese: JPN 101', books.currentClass({ done: genDone, track: 'gened', phd: { field: 'japanese' } }) === 'jpn101');
+ok('the minor and the doctorate without a track still count', books.currentClass({ done: genDone, minor: 'spanish' }) === 'span101');
+// the study deck in the order of his plan
+const deck = study.studyCards(['cs101-1', 'eng101-1']);
+const planned = study.byPlan(deck, ['eng101']);
+ok('the deck by his plan: his plan’s lessons first, the rest as heard', planned[0].lesson === 'eng101-1' && planned.at(-1).lesson === 'cs101-1' && planned.length === deck.length);
+ok('…and with no plan the deck is as heard', study.byPlan(deck, []).every((c, i) => c === deck[i]));
+// the state's plan
+ok('setMajor follows an alias (engineering → mechanical)', S.setMajor('engineering') && S.school().major === 'mechanical' && S.school().track === 'major');
+ok('setMajor refuses a stranger', !S.setMajor('nope') && S.school().major === 'mechanical');
+S.setMinor('spanish');
+S.beginPhd({ field: 'japanese', attested: true });
+ok('a minor and a doctorate are kept', S.school().minor === 'spanish' && S.school().phd?.field === 'japanese' && S.school().phd.attested === true && !!S.school().phd.begun);
+// (the doctorate's degree is attested — done on his word — so only the Graduate College is left of it)
+ok('his program holds his major, general education, minor and the Graduate College', ['span101', 'eng101', 'grad601'].every((id) => S.myProgram().includes(id)) && !S.myProgram().includes('jpn101') && new Set(S.myProgram()).size === S.myProgram().length);
+ok('…and a doctorate not attested keeps its degree in the plan', (() => { const p = cat.planOf({ major: 'mechanical', phd: { field: 'japanese' } }); return p.includes('jpn101') && p.includes('grad601'); })());
+// (once GRAD 601's lessons are on the shelf)
+if (lessonCount('grad601')) ok('an attested doctorate in his own major: the Graduate College comes next', books.currentClass({ done: [], major: 'japanese', phd: { field: 'japanese', attested: true } }) === 'grad601');
+S.tickPath('professor', 2);
+S.tickPath('professor', 0);
+S.tickPath('professor', 2);
+ok('tickPath keeps a sorted list once each', JSON.stringify(S.pathTicks('professor')) === '[0,2]');
+S.tickPath('professor', 0, false);
+S.tickPath('professor', 2, false);
+ok('…and an empty one leaves the save', S.pathTicks('professor').length === 0 && !S.school().paths);
+S.dropMinor();
+S.leavePhd();
+ok('dropMinor and leavePhd', !S.school().minor && !S.school().phd);
+ok('the save keeps its version (optional fields only)', JSON.parse(store.get('crownbound_save')).saveVersion === 14);
+// the librarian, for a book kept on another peak
+S.setMajor('spanish');
+const far = await L.readNext({ done: [], book: S.school() });
+ok('read next, a class shelved on another peak: he names its bookcase', far.point === 'campus:languages' && far.lines.some((l) => /bookcase on/.test(l)) && far.lines.every((l) => l.length <= MAX), far.lines.join(' / '));
+for (const l of lessonsOf('cs101')) S.finishLesson(l.id); // (CS 101 begun above: heard to its end, so his plan leads)
+const t3 = stubT([0, 0, 4]);
+const p3 = await L.librarianTalk(t3);
+ok('"Where do I find…" the book for SPAN 101: the languages peak’s bookcase', p3 === 'campus:languages' && /SPAN 101 book[^|]*bookcase on Manytongues/.test(t3.said.map((s) => s.text).join(' ')) && !tooLong(t3.said).length, tooLong(t3.said).map((s) => s.text).join(' | '));
+const t4 = stubT([0, 1, 4]);
+await L.librarianTalk(t4);
+ok('"Another peak’s books": each peak keeps its own', t4.said.some((s) => /Each peak keeps its own/.test(s.text)) && !tooLong(t4.said).length);
+const farLines = [];
+for (const c of CLASSES.filter((x) => x.lessons)) {
+  for (const line of (await L.readNext({ done: [], book: { major: null, minor: null, phd: null, track: null, resume: { lesson: `${c.id}-1` } } })).lines) if (line.length > MAX) farLines.push(line);
+}
+ok('every class as his first: every line fits', !farLines.length, farLines.slice(0, 3).join(' | '));
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good');
 process.exit(fails ? 1 : 0);

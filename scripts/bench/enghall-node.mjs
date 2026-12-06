@@ -131,8 +131,11 @@ console.log(`the Scriptorium built in ${Date.now() - t0} ms: ${hall.colliders.le
   for (const id of ids) {
     const c = hall.classrooms[id];
     if (!c) continue;
-    say(JSON.stringify(Object.keys(c).sort()) === JSON.stringify(Object.keys(want).sort()), `classroom ${id} keys ${Object.keys(c)} — cshall's ${Object.keys(want)}`);
-    for (const k of Object.keys(want)) say(typeof c[k] === typeof want[k], `classroom ${id}.${k} is ${typeof c[k]}, cshall's ${typeof want[k]}`);
+    // (the Commons, 2026-12-03: cshall's rooms carry their lamp, hall and people; the Scriptorium's keep their own
+    // light, and campus.js names their hall — so those four are left out of the comparison)
+    const own = (o) => Object.keys(o).filter((k) => !['lamp', 'hall', 'people', 'light'].includes(k)).sort();
+    say(JSON.stringify(own(c)) === JSON.stringify(own(want)), `classroom ${id} keys ${Object.keys(c)} — cshall's ${Object.keys(want)}`);
+    for (const k of own(want)) say(typeof c[k] === typeof want[k], `classroom ${id}.${k} is ${typeof c[k]}, cshall's ${typeof want[k]}`);
     say(c.seats.length === 6, `${id}: ${c.seats.length} seats`);
     say(c.id === id && typeof c.name === 'string' && c.name.length > 3, `${id}: name ${c.name}`);
     say(c.y === (c.floor ? S.floor1 : S.floor0), `${id}: y ${c.y} on floor ${c.floor}`);
@@ -213,22 +216,22 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
   const lib = buildLibrary({ floors: lf });
   console.log(`\nthe library built in ${Date.now() - t2} ms: ${lib.colliders.length} colliders, ${lib.spots.length} spots; ${count(lib.group)}`);
   const shelves = lib.spots.filter((s) => s.kind === 'shelf');
+  // (Highstrand Commons, 2026-12-03: a shelf is a hall's — `hall:<hall id>`, its spot shelf:<hall id>:<k> — the old
+  // CS bay holds Mathematics & Physics, the Graduate College, the Alembic, the Agora and the Herald House, the old SE bay
+  // the Atheneum and the Theater, the English bay English; and a card catalogue for the whole Commons)
   const want = [
-    'cs101', 'cs102', 'cs103', 'cs104', 'cs201', 'cs202', 'cs203', 'cs301', 'cs302', 'cs303',
-    'eng101', 'eng102', 'eng103', 'eng104', 'eng201', 'eng202', 'eng203', 'eng301', 'eng302', 'eng303', 'further',
-    'se201', 'se202', 'se203', 'se301', 'se302', 'se303', // the Software Engineering bay (2026-12-03), on the north gallery
+    ...['math', 'math', 'grad', 'alembic', 'alembic', 'alembic', 'agora', 'agora', 'herald', 'herald'].map((h) => `hall:${h}`),
+    ...Array(10).fill('hall:en'), 'further', 'campus:commons',
+    ...['atheneum', 'atheneum', 'atheneum', 'theater', 'theater', 'theater'].map((h) => `hall:${h}`),
   ];
   say(JSON.stringify(shelves.map((s) => s.shelf).sort()) === JSON.stringify([...want].sort()), `the library's shelves: ${shelves.map((s) => s.shelf).join(' ')}`);
   say(new Set(lib.spots.map((s) => s.id)).size === lib.spots.length, 'two library spots share an id');
-  const TITLES = { eng101: 'Writing Clearly', eng102: 'The Essay', eng103: 'Reading Closely', eng104: 'Grammar That Matters', eng201: 'Research & Argument', eng202: 'Writing for Work', eng203: 'Creative Writing', eng301: 'Rhetoric & Persuasion', eng302: 'Great Works', eng303: 'Capstone: Your Portfolio' };
   for (const s of shelves) {
-    say(s.id === `shelf:${s.shelf}` && s.kind === 'shelf' && typeof s.label === 'string' && s.radius > 0, `shelf spot ${s.id} shape`);
-    if (TITLES[s.shelf]) {
-      say(s.label === `browse the shelf — ENG ${s.shelf.slice(3)}: ${TITLES[s.shelf]}`, `${s.id}'s label: ${s.label}`);
-      say(s.y === L.gallery && Math.abs(lf.groundAt(s.x, s.z, s.y + 0.3) - L.gallery) < 0.01, `${s.id} does not stand on the gallery`);
-    }
-    if (/^se\d/.test(s.shelf)) {
-      say(/^browse the shelf — SE \d{3}: /.test(s.label), `${s.id}'s label: ${s.label}`);
+    const h = s.shelf.startsWith('hall:') ? s.shelf.slice(5) : null;
+    const idOk = h ? new RegExp(`^shelf:${h}:\\d+$`).test(s.id) : s.id === (s.shelf === 'campus:commons' ? 'shelf:campus' : `shelf:${s.shelf}`);
+    say(idOk && s.kind === 'shelf' && typeof s.label === 'string' && s.radius > 0, `shelf spot ${s.id} shape`);
+    if (h === 'en') say(/^browse the shelves — English \(ENG \d{3}\)$/.test(s.label), `${s.id}'s label: ${s.label}`);
+    if (h === 'en' || h === 'atheneum' || h === 'theater') {
       say(s.y === L.gallery && Math.abs(lf.groundAt(s.x, s.z, s.y + 0.3) - L.gallery) < 0.01, `${s.id} does not stand on the gallery`);
     }
   }
@@ -243,9 +246,8 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
       if (d > (s.radius ?? 1) * 0.9) far.push(`${s.id} ${d.toFixed(2)}`);
     }
     say(!far.length, `from ${door} he cannot reach: ${far.join(', ')}`);
-    const eng = shelves.filter((s) => TITLES[s.shelf]).map((s) => `${s.shelf} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`);
-    const se = shelves.filter((s) => /^se\d/.test(s.shelf)).map((s) => `${s.shelf} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`);
-    console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${eng.join(' · ')}; the SE bay ${se.join(' · ')}`);
+    const bay = (re) => shelves.filter((s) => re.test(s.shelf)).map((s) => `${s.id.slice(6)} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`).join(' · ');
+    console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${bay(/^hall:en$/)}; the north bay ${bay(/^hall:(atheneum|theater)$/)}`);
   }
 }
 

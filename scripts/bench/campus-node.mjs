@@ -14,7 +14,10 @@ const { reaches } = await import('../../src/scene/floors.js');
 const { LIBRARY_BOX } = await import('../../src/scene/campus/terrain.js');
 
 const t0 = Date.now();
-const campus = buildCampus({ clock: () => new Date(2026, 5, 1, 13) });
+// the Great Theater is its own module (theater.js): built in when it is there
+const theater = await import('../../src/scene/campus/theater.js').then((m) => m.buildTheater ?? null, () => null);
+const campus = buildCampus({ clock: () => new Date(2026, 5, 1, 13), theater });
+console.log(theater ? 'the Great Theater: built (theater.js)' : 'the Great Theater: theater.js is not there yet — its lot is left empty');
 console.log(`built in ${Date.now() - t0} ms: ${campus.colliders.length} colliders, ${campus.spots.length} spots, ${Object.keys(campus.places).length} places`);
 let tris = 0;
 let meshes = 0;
@@ -44,14 +47,14 @@ for (const [id, p] of Object.entries(campus.places)) {
 for (const s of campus.spots) {
   const y = G(s.x, s.z, (s.y ?? 0) + 0.3);
   say(Math.abs(y - (s.y ?? 0)) < 0.5 || s.kind === 'teacher', `spot ${s.id}: ground ${y.toFixed(2)}, y ${s.y}`);
-  say(Math.hypot(s.x - campus.bound.x, s.z - campus.bound.z) < campus.bound.r, `spot ${s.id} outside the bound`);
+  say(!campus.bound.clamp(s), `spot ${s.id} outside the bound`);
 }
 // every spot can be stood at: some place within its reach is clear of every collider
 for (const s of campus.spots) {
   let ok = false;
   for (let k = 0; k < 24 && !ok; k++) {
     const a = (k / 24) * Math.PI * 2;
-    for (const d of [0, 0.4, 0.8, 1.2]) {
+    for (const d of [0, 0.15, 0.3, 0.4, 0.8, 1.2]) {
       if (d > s.radius * 0.9) break;
       const p = { x: s.x + Math.sin(a) * d, z: s.z + Math.cos(a) * d, y: s.y ?? 0 };
       const q = { ...p };
@@ -111,11 +114,10 @@ function push(p, colliders) {
       }
     }
   }
-  const B = campus.bound;
-  const r = Math.hypot(p.x - B.x, p.z - B.z);
-  if (r > B.r) {
-    p.x = B.x + ((p.x - B.x) * B.r) / r;
-    p.z = B.z + ((p.z - B.z) * B.r) / r;
+  const e = campus.bound.clamp(p);
+  if (e) {
+    p.x = e.x;
+    p.z = e.z;
   }
 }
 function walk(name, from, pts, { jumps = false } = {}) {
@@ -181,10 +183,23 @@ const ledge2 = walk('the ledge (place) → grotto', P.ledge, [pt(-24.5, -43.6), 
 say(Math.abs(ledge2.y - 0.05) < 0.2 && ledge2.z < -46.5, `not on the grotto's ledge (${JSON.stringify(ledge2)})`);
 const stream = walk('beach → the west footbridge → the west fall', P.beach, [pt(-14, -22.4), pt(-27, -22.4), pt(-33, -21.4), pt(-49.5, -20.8), pt(-49.5, -29.2), pt(-55, -31), pt(-49.5, -29.2), pt(-49.5, -20.8), pt(-57.6, -20.6)]);
 say(Math.abs(stream.y) < 0.05, `not at the west fall (${JSON.stringify(stream)})`);
-const studies = walk('landing → studies → commerce', P.landing, [pt(-6, 35), pt(-19, 35), pt(-21, 38.5), pt(-38.6, 38.5), pt(-38.6, 31), pt(-45.6, 31)]);
-say(Math.abs(studies.y + 3) < 0.05 && studies.x < -45.2, `not at Commerce (${JSON.stringify(studies)})`);
-const gh = walk('landing → greenhouse → belvedere', P.landing, [pt(6, 35), pt(12, 35), pt(16, 32.6), pt(26, 32.6), pt(26.4, 37), pt(32.5, 37), pt(33.6, 37)]);
-say(Math.abs(gh.y) < 0.05 && gh.x > 32, `not up the Belvedere's stair from the Greenhouse (${JSON.stringify(gh)})`);
+const agora = walk('landing → the west terrace → the Agora', P.landing, [pt(-7, 35), pt(-9.5, 35), pt(-9.5, 38.2), pt(-20, 38.2), pt(-32.25, 38.2), P['hall:agora']]);
+say(Math.abs(agora.y + 3) < 0.05 && Math.hypot(agora.x - P['hall:agora'].x, agora.z - P['hall:agora'].z) < 0.3, `not at the Agora's door (${JSON.stringify(agora)})`);
+const herald = walk('the Agora → the Herald House', agora, [pt(-45.2, 38.2), pt(-45.2, 26), P['hall:herald']]);
+say(Math.abs(herald.y + 3) < 0.05 && herald.x < -46, `not at the Herald House's door (${JSON.stringify(herald)})`);
+walk('the Herald House → its stair\'s foot', herald, [pt(-46.7, 26), pt(-46.7, 46.6), pt(-53, 46.6)]);
+const gh = walk('landing → the Alembic → the dock', P.landing, [pt(6, 35), pt(12, 35), pt(15.5, 35), P['hall:alembic'], pt(15.6, 44), pt(16.2, 59.2), pt(33, 59.2), pt(40, 60.6), pt(40, 64)]);
+say(Math.abs(gh.y + 3) < 0.05 && gh.z > 63, `not on the dock (${JSON.stringify(gh)})`);
+const bvst = walk('the dock → the Belvedere\'s stair → the Belvedere', gh, [pt(36.2, 58), pt(36.2, 47), pt(36.2, 40), pt(36.2, 38)]);
+say(Math.abs(bvst.y) < 0.05, `not up the Belvedere's stair from the dock (${JSON.stringify(bvst)})`);
+const glass = walk('the dock → the glasshouse', gh, [pt(33, 59.2), pt(26.25, 59.2), P.glasshouse, pt(26.25, 54)]);
+say(glass.z < 54.5, `not into the glasshouse (${JSON.stringify(glass)})`);
+const ath = walk('the viaduct → the Atheneum', P.observatory, [pt(41, -33.8), P['hall:atheneum']]);
+say(Math.abs(ath.y - 8) < 0.05, `not at the Atheneum (${JSON.stringify(ath)})`);
+const wb = walk('the Scriptorium → the west bridge → its gate', P.scriptorium, [pt(-24, 13.6), pt(-50, 13.6), pt(-57, 12), pt(-59, 9), P['gate:west']]);
+say(Math.abs(wb.y - 3) < 0.05 && wb.x < -110, `not across the west bridge (${JSON.stringify(wb)})`);
+const eb = walk('the hall → the east bridge → its gate', pt(46, 0), [pt(52, -1), pt(59, -1), P['gate:east']]);
+say(Math.abs(eb.y) < 0.05 && eb.x > 110, `not across the east bridge (${JSON.stringify(eb)})`);
 const obs = walk('hall → observatory', P.hall, [pt(20.5, -18.9), pt(39, -18.6), pt(39, -21), pt(39, -33.5), pt(39, -35)]);
 say(Math.abs(obs.y - 8) < 0.05, `not up on the Observatory's knob (${JSON.stringify(obs)})`);
 const bv = walk('path under the bridge → round the Belvedere', pt(30, 20.5), [pt(46.8, 21), pt(46.8, 39.4), pt(36.8, 39.9), pt(33.2, 38.6), pt(33, 37)]);
@@ -228,7 +243,20 @@ const tries = [
   ['off the stair up the crag', pt(-3, -46, 10.5), pt(-3, -40)],
   ['off the avenue', pt(3, 20), pt(9, 20)],
   ['off the landing', pt(-6, 36), pt(-6, 41)],
-  ['off the platform', pt(58, 0), pt(70, 0)],
+  ['off the platform', pt(58, 8), pt(70, 8)],
+  ['off the platform beside the bridge', pt(58, 2.2), pt(70, 2.2)],
+  ['off the west bridge\'s side', pt(-80, 9, 3), pt(-80, 16)],
+  ['off the east bridge\'s side', pt(80, -1), pt(80, -8)],
+  ['off the far end of the west bridge', pt(-112, 9, 3), pt(-125, 9)],
+  ['off the west terrace beside the bridge', pt(-58, 13, 3), pt(-66, 13)],
+  ['off the dock\'s side', pt(36, 64, -3), pt(28, 64)],
+  ['off the dock\'s end', pt(40, 66, -3), pt(40, 80)],
+  ['off the south-east terrace', pt(30, 59, -3), pt(30, 66)],
+  ['off the knob', pt(55, -33.6, 8), pt(55, -26)],
+  ['off the knob\'s east end', pt(60.4, -34, 8), pt(68, -34)],
+  ['off the west terrace down to the theater', pt(-30, 38.6, -3), pt(-30, 44)],
+  ['off the Herald House\'s foot', pt(-55, 47.4, -3), pt(-55, 54)],
+  ['off the west terrace\'s west edge', pt(-60.4, 30, -3), pt(-68, 30)],
   ['off the gate terrace down the road', pt(0, 60), pt(0, 75)],
   ['off the west edge', pt(-57, -20.5), pt(-70, -20.5)],
   ['out over the stream\'s weir', pt(-55, -24.8), pt(-70, -24.8)],
@@ -288,5 +316,104 @@ void through;
   console.log(`everywhere: ${starts} places stood on, walked eight ways each, in ${Date.now() - t1} ms: ${bad.size} faults`);
   for (const v of bad.values()) kept.push(v);
 }
+// ---------- Highstrand Commons: every room the catalogue gives it, built ----------
+{
+  const CAT = await import('../../src/school/catalogue.js');
+  const want = CAT.roomsOfCampus('commons').filter((r) => theater || CAT.ROOMS[r].hall !== 'theater');
+  const missing = want.filter((r) => !campus.classrooms[r]);
+  console.log(`the Commons' rooms: ${want.length - missing.length} of ${want.length} built${theater ? '' : ' (the theater\'s three left out: theater.js is not there)'}`);
+  for (const r of missing) kept.push(`room ${r} (${CAT.ROOMS[r].hall}) is in the catalogue but not built`);
+  for (const h of CAT.hallsOfCampus('commons')) if ((theater || h !== 'theater') && !campus.halls[h]) kept.push(`hall ${h} has no door in place.halls`);
+  for (const [id, c] of Object.entries(campus.classrooms)) {
+    if (!c.box || !c.stations?.length || !c.hall || !c.seats?.length || !c.teacher) kept.push(`classroom ${id}: wants box, stations, hall, seats and teacher`);
+    if (!campus.teachers[id]) kept.push(`classroom ${id} has no professor`);
+  }
+}
+
+// ---------- reachable on foot from the gate: every spot, station, door, the dock and both gates ----------
+// A flood over a grid of 0.6 paces from where he is set down at the gate, each step walked as a man
+// walks it (pushed out of colliders, no rise of more than a stair's tread), on every storey.
+{
+  const t2 = Date.now();
+  const STEP = Number(process.env.FLOOD_STEP) || 0.3; // fine enough for the aisle between two columns of desks (0.8 wide)
+  const CELL = 4;
+  const grid = new Map();
+  for (const c of campus.colliders) {
+    const [x0, x1, z0, z1] = c.r !== undefined ? [c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r] : [c.minX, c.maxX, c.minZ, c.maxZ];
+    if (x0 === undefined) continue;
+    for (let i = Math.floor((x0 - 1) / CELL); i <= Math.floor((x1 + 1) / CELL); i++) {
+      for (let j = Math.floor((z0 - 1) / CELL); j <= Math.floor((z1 + 1) / CELL); j++) {
+        const k = `${i},${j}`;
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(c);
+      }
+    }
+  }
+  const nearAt = (x, z) => grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
+  const seen = new Map(); // "ix,iz,level" → { x, y, z }
+  const keyOf = (x, z, y) => `${Math.round(x / STEP)},${Math.round(z / STEP)},${Math.round(y * 1.5)}`;
+  const start = campus.arrivals.gate;
+  const s0 = { x: start.x, z: start.z, y: G(start.x, start.z, start.y + 0.3) };
+  const queue = [s0];
+  seen.set(keyOf(s0.x, s0.z, s0.y), s0);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  while (queue.length) {
+    const a = queue.pop();
+    for (const [dx, dz] of dirs) {
+      const tx = Math.round(a.x / STEP + dx) * STEP;
+      const tz = Math.round(a.z / STEP + dz) * STEP;
+      const p = { x: a.x, z: a.z, y: a.y };
+      let ok = true;
+      for (let k = 1; k <= 4; k++) {
+        p.x += (tx - p.x) / (5 - k);
+        p.z += (tz - p.z) / (5 - k);
+        push(p, nearAt(p.x, p.z));
+        const y = G(p.x, p.z, p.y);
+        if (y - p.y > 0.46 || campus.waterAt(p.x, p.z) !== null) {
+          ok = false;
+          break;
+        }
+        p.y = y;
+      }
+      if (!ok || Math.hypot(p.x - tx, p.z - tz) > 0.12) continue;
+      const k = keyOf(p.x, p.z, p.y);
+      if (seen.has(k)) continue;
+      const b = { x: tx, z: tz, y: p.y };
+      seen.set(k, b);
+      queue.push(b);
+    }
+  }
+  const reached = [...seen.values()];
+  const byCell = new Map();
+  for (const r of reached) {
+    const k = `${Math.floor(r.x / CELL)},${Math.floor(r.z / CELL)}`;
+    if (!byCell.has(k)) byCell.set(k, []);
+    byCell.get(k).push(r);
+  }
+  const reach = (x, z, y, r) => {
+    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) {
+      for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
+        for (const q of byCell.get(`${i},${j}`) ?? []) if (Math.hypot(q.x - x, q.z - z) <= r && Math.abs(q.y - y) < 1.2) return true;
+      }
+    }
+    return false;
+  };
+  let n = 0;
+  const lost = [];
+  const check = (what, x, z, y, r) => {
+    n++;
+    if (!reach(x, z, y, r)) lost.push(`${what} at (${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`);
+  };
+  const wet = (x, z) => campus.waterAt(x, z) !== null;
+  for (const s of campus.spots) if (!wet(s.x, s.z)) check(`spot ${s.id}`, s.x, s.z, s.y ?? 0, Math.max(0.9, (s.radius ?? 1) * 0.95));
+  for (const [id, c] of Object.entries(campus.classrooms)) for (const st of c.stations ?? []) check(`station ${id}:${st.index}`, st.x, st.z, st.y ?? c.y, 0.9);
+  for (const [id, h] of Object.entries(campus.halls)) check(`the door of ${id}`, h.door.x, h.door.z, h.door.y, 1.0);
+  for (const b of campus.bridges) check(`the sky gate to ${b.to}`, b.gate.x, b.gate.z, b.gate.y, b.radius);
+  for (const [id, a] of Object.entries(campus.arrivals)) check(`the arrival ${id}`, a.x, a.z, a.y, 0.9);
+  for (const [id, p] of Object.entries(campus.places)) if (!p.water && !wet(p.x, p.z)) check(`place ${id}`, p.x, p.z, p.y, 0.9);
+  console.log(`reachable from the gate: ${reached.length} cells flooded in ${Date.now() - t2} ms; ${n - lost.length} of ${n} spots, stations, doors, gates and places reached`);
+  for (const l of lost) kept.push(`not reached on foot from the gate: ${l}`);
+}
+
 console.log(kept.length ? `PROBLEMS (${kept.length}):\n  ${kept.slice(0, 60).join('\n  ')}` : 'all good');
 process.exitCode = kept.length ? 1 : 0;

@@ -1023,4 +1023,2353 @@ export const ENG301 = [
       ),
     },
   },
+  // ───────────────────────────────────────────────────────────── Lesson 6
+  {
+    id: 'eng301-6',
+    title: 'Taking a Message Apart',
+    minutes: 13,
+    goals: [
+      'Run a five-question teardown on any ad, email or speech',
+      'Find the appeals in a real message and quote the words that carry them',
+      'Notice what a message leaves out, and why that matters',
+    ],
+    steps: [
+      {
+        say: `Unit one gave you the tools. Unit two is practice, and the first skill is the one I use before every job: taking a message apart.`,
+        board: {
+          title: 'ENG 301 · Lesson 6: Taking a Message Apart',
+          lines: [
+            'You cannot improve what you cannot see',
+            'You cannot resist what you cannot see',
+            'Today: a teardown you can run on anything',
+          ],
+        },
+      },
+      { say: `Editors do it, lawyers do it, and good shoppers do it without knowing. Slow down, and ask what the words are actually doing.` },
+      {
+        say: `Here is the teardown. Five questions, in order. You can run them on a text message or on a presidential address.`,
+        board: {
+          title: 'The five-question teardown',
+          lines: [
+            '1. Who is speaking, and what do they gain?',
+            '2. Who is the audience meant to be?',
+            '3. What do they want me to DO?',
+            '4. Which appeals carry it? Quote the words.',
+            '5. What is left out?',
+          ],
+        },
+      },
+      { say: `Question one is not an accusation. A gym wants members. A charity wants donations. Everyone gains something, and that is fine. Just know what it is.` },
+      {
+        say: `Let's tear down a made-up ad. Read it slowly. I will show you what I see.`,
+        board: {
+          title: 'Maple Street Fitness (a made-up ad)',
+          lines: [
+            '"Join before Friday."',
+            '"Over 4,000 members trust Maple Street."',
+            '"Our advisor, Dr. Lena Ortiz, helped design every plan."',
+            '"Don\'t be the one who waits another year."',
+          ],
+        },
+      },
+      { say: `The ask is clear: join. The audience is people who mean to get in shape but keep putting it off. Now the appeals, with the exact words.` },
+      { say: `Ethos has two parts. "Over 4,000 members" is social proof. "Dr. Lena Ortiz" borrows a doctor's authority. Pathos is the last line: regret.` },
+      { say: `Logos is thin. No price, no results, no proof the plan works. And "before Friday" is a deadline that pushes you to act before you compare.` },
+      {
+        say: `Notice how the logos is missing. The last question of the teardown is the most useful one: what is left out?`,
+        board: {
+          title: 'What is left out?',
+          lines: [
+            'Price. Contract length. How to cancel.',
+            'Results: how many members got what they came for?',
+            'Silence is information',
+            'A strong case has nothing to hide',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: `"Our advisor, Dr. Lena Ortiz, helped design every plan." Which appeal is this line mostly using?`,
+          replies: [
+            'Ethos — it borrows a doctor’s authority',
+            'Pathos — it makes the reader afraid',
+            'Logos — it proves the plan works',
+          ],
+          right: 0,
+          why: 'A title and a name lend the gym credibility. That is ethos. Whether it is earned depends on what Dr. Ortiz actually did, and the ad does not say.',
+        },
+      },
+      { say: `One careful note on numbers. "Over 4,000 members" sounds big. Ever? This year? Right now? A number needs a date and a denominator to mean anything.` },
+      {
+        check: {
+          ask: 'Which question from the teardown would most help you decide whether to join?',
+          replies: [
+            'Who is the font designer?',
+            'What does it cost, and how do I cancel?',
+            'How many exclamation points does it use?',
+          ],
+          right: 1,
+          why: 'The decision turns on what the ad leaves out. Price and cancellation are the facts a strong case would give you up front.',
+        },
+      },
+      { pause: PAUSE },
+      { say: `Your turn. Take the Maple Street ad apart in writing. Quote its own words, name the appeals, and say what is missing.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Take the Ad Apart',
+          prompt: lines(
+            `Here is the Maple Street Fitness ad: "Join before Friday. Over 4,000 members trust Maple Street. Our advisor, Dr. Lena Ortiz, helped design every plan. Don't be the one who waits another year."`,
+            '',
+            'Write a teardown in 5 to 9 sentences. Name ethos, pathos and logos, and quote at least two of the ad\'s own phrases in quotation marks. Say what the ad leaves out.',
+          ),
+          starter: 'It is a good ad.',
+          tests: [
+            { name: '5 to 9 sentences', sentences: [5, 9] },
+            { name: 'names ethos, pathos and logos', count: '\\b(ethos|pathos|logos)\\b', min: 3, flags: 'i' },
+            { name: 'quotes the ad at least twice', count: '[“"][^”"]{3,}[”"]', min: 2 },
+            { name: 'says what is left out', uses: "(left out|leaves out|leave out|missing|never says|doesn['’]t say|does not say|doesn['’]t tell|does not tell|no price|doesn['’]t mention|does not mention)", flags: 'i' },
+          ],
+          hints: [
+            'Start with who is speaking and what they want, then take the appeals one at a time.',
+            'Copy a few of the ad\'s own words inside quotation marks, and say which appeal each one carries.',
+            'Finish with what is missing: the price, the contract, how to cancel, any proof the plan works.',
+          ],
+          solution: lines(
+            'The speaker is a gym, and it wants a reader to join before Friday.',
+            'Its ethos comes from "Over 4,000 members," which is social proof, and from "Dr. Lena Ortiz," whose title borrows a doctor\'s authority.',
+            'Its pathos is the line "Don\'t be the one who waits another year," which plays on regret.',
+            'Its logos is thin: the ad gives no results and no proof that the plan works.',
+            'The Friday deadline pushes the reader to act before comparing.',
+            'What it leaves out matters most. It never says what a membership costs or how to cancel.',
+          ),
+          review: 'A strong teardown names the speaker and the ask, identifies ethos, pathos and logos with the ad\'s own quoted words, notes that the logos is weak and the deadline creates urgency, and names specific missing facts (price, contract, cancellation, results). It stays fair and specific, not just "this ad is manipulative".',
+          after: 'That is a real teardown. Notice how much easier it is to decide once you have named what is missing.',
+        },
+      },
+      { say: `Now the other direction. A teardown shows the hole; a good writer fills it. Rewrite the ad so it earns the reader's yes.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Add the Missing Logos',
+          prompt: lines(
+            'Rewrite the Maple Street ad in 3 to 6 sentences. Keep the Friday deadline if you like, but give the reader reasons: invent a price, a plain cancellation rule, and one specific result.',
+            '',
+            'Drop the line about waiting another year. Persuade with facts, not guilt.',
+          ),
+          starter: `Join before Friday. Over 4,000 members trust Maple Street. Don't be the one who waits another year.`,
+          tests: [
+            { name: '3 to 6 sentences', sentences: [3, 6] },
+            { name: 'gives a price in dollars', uses: '\\$\\s?\\d' },
+            { name: 'says how to cancel', uses: 'cancel', flags: 'i' },
+            { name: 'drops the guilt line', lacks: "don['’]t be the one", flags: 'i' },
+          ],
+          hints: [
+            'Say what it costs per month, with a dollar sign.',
+            'Add one plain sentence about cancelling: when, how, and whether there is a fee.',
+            'Give one believable result, like how many members came back every week of the first month.',
+          ],
+          solution: lines(
+            'Membership at Maple Street is $29 a month, and the Friday sign-up price stays the same for your first year.',
+            'There is no contract: you can cancel online at any time, with no fee.',
+            'In our last survey, 7 in 10 new members still came at least once a week after three months.',
+            'Come try a free class before you decide.',
+          ),
+          review: 'A strong rewrite gives a concrete price, a plain cancellation rule and one specific result, keeps a deadline only if it is honest, and replaces the guilt line with reasons and an invitation to try it first.',
+          after: 'Same gym, same Friday, and now the reader has reasons instead of pressure. That is the honest version.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Run the five-question teardown on one real ad or email you got this week. Write your five answers in a line each.',
+          example: 'Speaker: a phone company, gains a plan upgrade. Audience: current customers. Ask: upgrade by Sunday. Appeals: pathos in "don\'t lose your deal". Left out: the price after the first year.',
+        },
+      },
+      { say: `Good. Last thing. Teardown is a habit, not a hobby. Do it for ten seconds on anything that asks for your money or your vote.` },
+    ],
+    recap: [
+      'A teardown asks five questions: who speaks, who listens, what they want, which appeals carry it, and what is left out.',
+      'Quote the exact words that carry each appeal so your analysis can be checked.',
+      'What a message leaves out, like price and cancellation, often tells you most.',
+      'You can use the same teardown to improve your own writing by filling the holes.',
+    ],
+    words: [
+      { term: 'teardown', means: 'A close, step-by-step analysis of how a message is built and what it is trying to do.' },
+      { term: 'social proof', means: 'Persuading by showing that many other people already chose something.' },
+      { term: 'borrowed authority', means: 'Using someone else’s title or fame to make a claim seem stronger.' },
+      { term: 'denominator', means: 'The total a number is a part of: "300 of 1,200", where 1,200 is the denominator.' },
+      { term: 'manufactured urgency', means: 'A deadline or limit that exists mainly to rush the audience.' },
+    ],
+    homework: {
+      deed: 'Tear down one real ad or email with the five questions, then fix a part',
+      how: lines(
+        '1. Pick one real message that wants something from you: an ad, a promo email, a flyer, a fundraising letter.',
+        '2. Write the five answers: who speaks and what they gain, the audience, the ask, the appeals with the exact quoted words, and what is left out.',
+        '3. Underline the one thing you would most want to know that it does not say.',
+        '4. Rewrite one line of it so it gives that missing fact, in the same voice.',
+        '5. Keep the page. You will use it in your project.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 7
+  {
+    id: 'eng301-7',
+    title: 'Fallacies in the Wild',
+    minutes: 14,
+    goals: [
+      'Spot six harder fallacies: false authority, circular reasoning, cherry-picking, loaded questions, tu quoque and red herrings',
+      'Answer a fallacy in three calm beats',
+      'Turn a cherry-picked claim into an honest, whole one',
+    ],
+    steps: [
+      {
+        say: `Unit one gave you seven fallacies. Real life uses subtler ones, usually at speed and in the middle of an argument. Today, six more, and practice.`,
+        board: {
+          title: 'ENG 301 · Lesson 7: Fallacies in the Wild',
+          lines: [
+            'Six harder moves',
+            'Spot them in ordinary talk',
+            'Answer them in three calm beats',
+            'Fix your own cherry-picking',
+          ],
+        },
+      },
+      {
+        say: `First, false authority. An expert is worth hearing on their own subject. Quoting a famous actor on cholesterol borrows a name that has not earned it.`,
+        board: {
+          title: 'Borrowed trust and going in circles',
+          lines: [
+            'False authority: a famous name, the wrong field',
+            '"A star says this supplement works, so it does."',
+            'Circular reasoning: the conclusion is the proof',
+            '"Trust us. We would never mislead you, because we are honest."',
+          ],
+        },
+      },
+      { say: `Circular reasoning chases its own tail. "The report is reliable because it says it is." Nothing outside the claim ever backs it up.` },
+      {
+        check: {
+          ask: `"You can trust our clinic because it is the most trustworthy clinic in town." Which fallacy?`,
+          replies: [
+            'False dilemma — it offers two choices',
+            'Slippery slope — it predicts disaster',
+            'Circular reasoning — the conclusion is also the proof',
+          ],
+          right: 2,
+          why: 'The claim "trust us" is supported only by "we are trustworthy". Nothing outside it, like reviews or records, is offered as proof.',
+        },
+      },
+      {
+        say: `Cherry-picking shows only the facts that help. A loaded question smuggles in a charge. Both are quiet, and both work.`,
+        board: {
+          title: 'Hiding half the picture',
+          lines: [
+            'Cherry-picking: show only the favorable facts',
+            '"Sales are up!" (Shown: 3 good months of 12)',
+            'Loaded question: the question contains an accusation',
+            '"Why did you hide the budget problem?"',
+          ],
+        },
+      },
+      { say: `Loaded questions trap you either way. Say "I didn't hide it," and you've still accepted a budget problem. Challenge the premise first.` },
+      {
+        check: {
+          ask: `A manager asks you, "When did you stop caring about quality?" What is that?`,
+          replies: [
+            'A fair question about your habits',
+            'A red herring about something else',
+            'A loaded question — it assumes you stopped caring',
+          ],
+          right: 2,
+          why: 'Any direct answer accepts the charge. A fair version asks, "Can we talk about the quality problems on the last two orders?"',
+        },
+      },
+      {
+        say: `Two last moves, both ways of changing the subject. Tu quoque says "you did it too." A red herring drags in something unrelated.`,
+        board: {
+          title: 'Changing the subject',
+          lines: [
+            'Tu quoque ("you too"): dodge by pointing at their flaw',
+            '"You say I\'m late? You were late twice last week."',
+            'Red herring: an unrelated topic to pull you off track',
+            '"The lock? Do you know how high property taxes are?"',
+          ],
+        },
+      },
+      { say: `Tu quoque may be true and still beside the point. Maybe you were late twice. The question is whether the report was late. Pull it back.` },
+      {
+        say: `How do you answer? Not with Latin, and not with a fight. Three beats: acknowledge what is fair, say what is off plainly, return to the real question.`,
+        board: {
+          title: 'The three beats',
+          lines: [
+            '1. Acknowledge what is fair',
+            '2. Name what is off, in plain words',
+            '3. Return to the real question',
+            'Calm wins the room',
+          ],
+        },
+      },
+      { say: `Here it is on the property tax dodge. "Taxes are a real cost. But my question is about the lock. When will it be fixed?" Fair, plain, back on track.` },
+      {
+        check: {
+          ask: 'A landlord answers a repair request with "Do you know what property taxes cost?" Which reply uses the three beats best?',
+          replies: [
+            'That is a red herring, and you are being rude.',
+            'Taxes are high, I know. My question is about the lock. When will it be fixed?',
+            'Fine. Forget the lock.',
+          ],
+          right: 1,
+          why: 'It grants what is fair, ignores no one, and returns to the question. The first reply starts a fight; the third gives up.',
+        },
+      },
+      { pause: PAUSE },
+      { say: `First practice: a meeting, and someone who is using two moves at once. Reply in the three beats, and skip every Latin word.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Answer the Move',
+          prompt: lines(
+            `At a team meeting a coworker says: "You only oppose the new 7 AM start because you hate mornings. Besides, everyone else already agreed."`,
+            '',
+            'Write your reply in 3 to 6 sentences. Grant something fair, say what is off in plain words, and return to the real question with a reason that includes a number. No insults, no Latin names for fallacies.',
+          ),
+          starter: `That is ad hominem and a fallacy. You idiot.`,
+          tests: [
+            { name: '3 to 6 sentences', sentences: [3, 6] },
+            { name: 'no Latin or fallacy labels', lacks: '\\b(ad hominem|straw man|fallacy|fallacious|bandwagon|post hoc)\\b', flags: 'i' },
+            { name: 'no insults', lacks: '\\b(stupid|idiot|ridiculous|nonsense|dumb)\\b', flags: 'i' },
+            { name: 'a reason with a number', uses: '\\d|\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b', flags: 'i' },
+            { name: 'ends by returning to the question', uses: '\\?' },
+          ],
+          hints: [
+            'Beat one: say what is true in what they said. Maybe you do like your mornings.',
+            'Beat two: say, in plain words, that your preference is not the question.',
+            'Beat three: give one reason with a number about the 7 AM start, and ask them to look at it with you.',
+          ],
+          solution: lines(
+            `I do like my mornings, and that's fair to mention.`,
+            `But my preference isn't the question. The question is whether a 7 AM start helps us.`,
+            `Last month three of our five late deliveries happened on the early shift, so I'd like to look at those numbers together.`,
+            `Could we do that before we decide?`,
+          ),
+          review: 'A strong reply grants one fair thing, says plainly that a person\'s preference or a crowd agreeing is not evidence, and returns to the real question with a specific number and a calm invitation. It uses no Latin labels and no insults.',
+          after: 'Calm, plain and back on the question. Nobody was attacked, and the argument got better.',
+        },
+      },
+      { say: `One more practice. Cherry-picking is the fallacy you are most likely to commit by accident, because you want your own case to look good.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Show the Whole Chart',
+          prompt: lines(
+            'A tutor wants to advertise: "Our tutoring raised grades! Three students went from a C to an A."',
+            '',
+            'The full record for this term: 12 students. 3 went from C to A. 6 improved by one letter grade. 2 stayed the same. 1 dropped a grade.',
+            '',
+            'Rewrite the claim honestly in 2 to 5 sentences, using the whole record.',
+          ),
+          starter: 'Our tutoring raised grades! Three students went from a C to an A.',
+          tests: [
+            { name: '2 to 5 sentences', sentences: [2, 5] },
+            { name: 'gives the total of 12', uses: '\\b12\\b' },
+            { name: 'mentions the 6 who improved', uses: '\\b(6|six)\\b', flags: 'i' },
+            { name: 'admits the one who dropped', uses: '\\b(dropped|fell|went down|got worse|declined)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Lead with the total: of 12 students, how many improved in all?',
+            'Count the improvers together: 3 plus 6.',
+            'Say plainly that 2 stayed the same and 1 dropped. Honest claims still persuade.',
+          ],
+          solution: lines(
+            'Of the 12 students we tutored this term, 3 went from a C to an A and 6 improved by one letter grade.',
+            'Two stayed the same and one dropped.',
+            'Overall, 9 of 12 improved, and we are working on the other three.',
+          ),
+          review: 'A strong rewrite uses the total (12), reports the improvers (3 and 6, so 9 of 12), and admits the 2 who stayed the same and the 1 who dropped. It stays persuasive by being specific and honest rather than hiding the unflattering part.',
+          after: 'Nine of twelve is a good result, and now it is a believable one. Honest numbers are better ethos.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Write one example you heard recently of any of this lesson\'s six moves, and the three-beat answer you wish you had given.',
+          example: 'My roommate said "You never do the dishes!" (cherry-picking). Beat answer: "I missed Tuesday, that\'s fair. Can we look at the whole week and make a chart?"',
+        },
+      },
+      { say: `Good hunting. Remember the rule from unit one: a fallacy breaks the argument, not necessarily the conclusion. Be fair, even to people who are not.` },
+    ],
+    recap: [
+      'False authority, circular reasoning, cherry-picking, loaded questions, tu quoque and red herrings are the subtler cheats.',
+      'Challenge the premise of a loaded question before you answer it.',
+      'Answer a fallacy in three beats: acknowledge, name it plainly, return to the real question.',
+      'Cherry-picking is easy to commit by accident. Show the whole record, and your claim gets stronger.',
+    ],
+    words: [
+      { term: 'false authority', means: 'Quoting someone as an expert on a subject that is outside their field.' },
+      { term: 'circular reasoning', means: 'An argument whose conclusion is also its proof.' },
+      { term: 'cherry-picking', means: 'Showing only the evidence that supports your side.' },
+      { term: 'loaded question', means: 'A question that smuggles in an unproven accusation.' },
+      { term: 'tu quoque', means: 'Latin for "you too": dodging a charge by pointing at the accuser’s faults.' },
+      { term: 'red herring', means: 'An unrelated topic brought in to pull attention off the real one.' },
+    ],
+    homework: {
+      deed: 'Find three real fallacies in the news or my own life and write calm answers',
+      how: lines(
+        '1. Over two days, collect three real examples of one of this unit\'s moves: from a comment thread, a commercial, a meeting, or your own habits.',
+        '2. Write each one down word for word, and name the move in plain words (no Latin needed).',
+        '3. For each, write the three-beat answer: what is fair, what is off, the real question.',
+        '4. For one of them, check yourself: have you ever used that move? Write how you would say it fairly instead.',
+        '5. Keep the page for your project.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 8
+  {
+    id: 'eng301-8',
+    title: 'Answering Objections Before They Come',
+    minutes: 13,
+    goals: [
+      'State an objection fairly before you answer it',
+      'Concede what is true, answer the rest, and return to your ask',
+      'List the three objections your own audience is likely to raise',
+    ],
+    steps: [
+      {
+        say: `Every ask has a "but." The mark of a skilled persuader is that she gets there first. Today: objections, and what to do with them.`,
+        board: {
+          title: 'ENG 301 · Lesson 8: Answering Objections',
+          lines: [
+            'Every ask has a "but"',
+            'Say it first, fairly',
+            'Concede, answer, return',
+            'Three objections, in your own project',
+          ],
+        },
+      },
+      { say: `Beginners hide the weak spot and hope nobody notices. Everyone notices. Then the audience wonders what else you left out.` },
+      { say: `Experts do the opposite. Naming the weak point yourself is ethos in action. It says: I have thought about your side.` },
+      {
+        say: `Here's a case. Maya asks the student activities office to let the Chess Club use Room 114 every Thursday from four to six.`,
+        board: {
+          title: 'The case: the Chess Club asks for Room 114',
+          lines: [
+            'Ask: Room 114, Thursdays, 4 to 6 PM',
+            'Decider: the student activities office',
+            'Likely objection: a messy room, in the tutoring space',
+            'Maya answers it before it is asked',
+          ],
+        },
+      },
+      {
+        say: `The office worries the room will be left a mess. Maya can wait for them to say so, or she can say it first. Watch what saying it first does.`,
+        board: {
+          title: 'The four moves',
+          lines: [
+            '1. State the objection fairly, in their words',
+            '2. Concede what is true in it',
+            '3. Answer with a plan or evidence',
+            '4. Return to your ask',
+          ],
+        },
+      },
+      { say: `Move one, fairly. "You may be worried the room will be left messy." The test is whether they would say, "Yes, exactly."` },
+      { say: `Move two, concede. "That's a real concern, and a messy room would get in the way of tutoring." Granting a point costs you nothing and buys trust.` },
+      {
+        check: {
+          ask: 'Which opening states an objection fairly?',
+          replies: [
+            'Some people might say we are lazy, but they are wrong.',
+            'You may worry the room will be left messy, and that is a fair concern.',
+            'Nobody could object to chess.',
+          ],
+          right: 1,
+          why: 'A fair statement is one the other side would accept as theirs. The first twists their worry into a sneer, and the third denies the objection exists.',
+        },
+      },
+      { say: `Move three, answer, and be concrete. A promise like "we'll be careful" is nothing. A plan is something: who, when, and what happens if it fails.` },
+      {
+        say: `Look at the difference. One is a promise. The other is a plan someone can hold you to.`,
+        board: {
+          title: 'A promise versus a plan',
+          lines: [
+            'Promise: "We\'ll be careful, don\'t worry."',
+            'Plan: "We clean up in the last 10 minutes."',
+            'Plan: "Two officers sign a checklist at the door."',
+            'Plan: "If it\'s messy, you can end our Thursday slot."',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'After you concede a point, what is the best next move?',
+          replies: [
+            'Say "but" and move on quickly',
+            'Answer it with a specific plan or fact',
+            'Change the subject to your strengths',
+          ],
+          right: 1,
+          why: 'A concession only helps if it leads to an answer. Skipping to your strengths makes the audience feel their concern was brushed aside.',
+        },
+      },
+      { say: `Watch the word "but." It erases what comes before it. "I understand, but..." sounds like "I don't." Try "and" or start a new sentence.` },
+      {
+        check: {
+          ask: 'Where do you put the answer to the objection you think is most likely?',
+          replies: [
+            'Early, before they raise it, in your own words',
+            'Last, in tiny print, so no one notices',
+            'Nowhere. Wait to see if they ask',
+          ],
+          right: 0,
+          why: 'If they have to raise it, you look surprised or hiding. If you raise it, you look prepared, and you choose the wording.',
+        },
+      },
+      { pause: PAUSE },
+      { say: `Practice time. Write Maya's paragraph: the objection stated fairly, the concession, a plan, and then the ask again.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Answer the Objection',
+          prompt: lines(
+            'The Chess Club wants Room 114 on Thursdays from 4 to 6 PM. The office may worry the room will be left messy, since tutors use it other days.',
+            '',
+            'Write 4 to 7 sentences that state the worry fairly, concede what is true, give a concrete plan with a number in it, and end by asking for the room (say Thursday). Use "but" no more than once.',
+          ),
+          starter: `Don't worry about the mess. It will be fine.`,
+          tests: [
+            { name: '4 to 7 sentences', sentences: [4, 7] },
+            { name: 'states the worry fairly', uses: "(you may (be )?(worry|worried|wonder|think|concerned)|a fair (concern|point|worry)|that['’]s (a )?(fair|real|reasonable)|I understand|I know)", flags: 'i' },
+            { name: 'a plan with a number', uses: '\\d' },
+            { name: 'mentions Thursday in the ask', uses: 'Thursday', flags: 'i' },
+            { name: '"but" no more than once', count: '\\bbut\\b', max: 1, flags: 'i' },
+          ],
+          hints: [
+            'Open with the worry in their words: "You may worry..." or "I understand the concern..."',
+            'Concede what is true: tutors do use the room, and a mess would get in their way.',
+            'Give a plan with a number: how many minutes of cleanup, how many officers, what happens if it fails. Then ask.',
+          ],
+          solution: lines(
+            `I understand the concern: the room is also used for tutoring, and a messy room would get in the way.`,
+            `That's a fair worry, and the club shares it.`,
+            `We would clean up in the last 10 minutes of every Thursday session, and two officers would sign a checklist at the door.`,
+            `If the room isn't clean, you can end our slot.`,
+            `May we try it for the month of October?`,
+          ),
+          review: 'A strong paragraph states the objection in the office\'s own terms, concedes what is true, answers with a concrete plan (when, who, a number, what happens if it fails), and returns to the specific ask. It uses "but" sparingly, so the concession is not erased.',
+          after: 'Maya now sounds like someone who has thought about the office\'s job. That is ethos you cannot fake.',
+        },
+      },
+      {
+        note: {
+          prompt: 'For one real thing you want to ask for soon, list the three objections the other side is most likely to raise, in their fairest words.',
+          example: 'Asking my boss to move my shift. (1) Who covers it? (2) Will you ask again next week? (3) Is this fair to the others?',
+        },
+      },
+      { say: `Keep that list. It is the beginning of your project in unit four. Next unit, the work world, where every one of these moves is paid for.` },
+    ],
+    recap: [
+      'Name the objection first, fairly, in words your audience would accept as their own.',
+      'Concede what is true, answer with a concrete plan or fact, then return to your ask.',
+      'A promise is not an answer. A plan with a who, a when and a fallback is.',
+      'Watch "but": it erases the concession before it. Use "and", or begin a new sentence.',
+    ],
+    words: [
+      { term: 'objection', means: 'A reason the audience might have for saying no or hesitating.' },
+      { term: 'concession', means: 'Granting that part of the other side is true.' },
+      { term: 'rebuttal', means: 'Your answer to an objection.' },
+      { term: 'steelman', means: 'The strongest, fairest version of the other side’s argument.' },
+      { term: 'fallback', means: 'What happens if the plan fails, stated in advance.' },
+    ],
+    homework: {
+      deed: 'List three objections to a real ask I will make, and write my answer to each',
+      how: lines(
+        '1. Choose one real thing you plan to ask a person or office for in the next month: a schedule change, a room, a deadline extension, a purchase.',
+        '2. Write the three objections they are most likely to raise, in words they would accept as theirs.',
+        '3. For each, write one sentence of concession and one of plan, with a number or a who-and-when.',
+        '4. Ask one friend to play the decider and say the objections out loud. Answer them aloud.',
+        '5. Keep your list. It becomes your project plan in unit four.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 9
+  {
+    id: 'eng301-9',
+    title: 'Writing for the Ear',
+    minutes: 13,
+    goals: [
+      'Tell a sentence written for the eye from one written for the ear',
+      'Use short sentences, repetition, contrast and a concrete image on purpose',
+      'Rewrite stiff text so it sounds natural read aloud',
+    ],
+    steps: [
+      {
+        say: `Welcome. In my speechwriting days I learned a hard truth: a page can be forgiven, but a listener cannot reread. Today, writing for the ear.`,
+        board: {
+          title: 'ENG 301 · Lesson 9: Writing for the Ear',
+          lines: [
+            'Readers can go back. Listeners cannot.',
+            'Short, concrete, easy to follow',
+            'Repeat, contrast, signpost',
+            'Test it out loud',
+          ],
+        },
+      },
+      { say: `A reader can slow down, jump back, and skim. A listener gets each word once, at your speed. So build every sentence to be caught on the first try.` },
+      {
+        say: `Rule one: short sentences, plain words. If you run out of breath saying it, the listener ran out of attention a clause ago.`,
+        board: {
+          title: 'Eye or ear?',
+          lines: [
+            'Eye: "We endeavored to facilitate utilization of resources."',
+            'Ear: "We helped people use what we had."',
+            'One idea per sentence',
+            'The breath test: say it, and see if you can finish',
+          ],
+        },
+      },
+      {
+        say: `Rule two: repeat on purpose. On a page, repetition looks lazy. In a room, it is how people follow you. A repeated phrase is a handrail.`,
+        board: {
+          title: 'Repetition, contrast, three',
+          lines: [
+            'Repeat: "We will clean. We will check. We will return."',
+            'Contrast: "Not a handout, but a hand up."',
+            'Three: "of the people, by the people, for the people"',
+          ],
+        },
+      },
+      { say: `Lincoln said that line about government in 1863. Notice the three parts share one shape. We hear a list of three as complete.` },
+      { say: `Contrast gives a listener a clear frame: not this, but that. It also makes a point memorable. Use it once or twice, not in every paragraph.` },
+      {
+        check: {
+          ask: 'Which version is better for a listener?',
+          replies: [
+            'Utilization of the pantry increased by approximately 31.4 percent year over year.',
+            'More families used the pantry this year. About three in ten more.',
+            'The pantry experienced elevated utilization metrics.',
+          ],
+          right: 1,
+          why: 'It uses plain words, one idea per sentence, and a number you can hold in your head. The others are written for the eye.',
+        },
+      },
+      { say: `Numbers need care aloud. "$1,847,392.17" is gone before you finish it. "About one point eight million dollars" is something a person can keep.` },
+      { say: `Rule three: a concrete image beats an abstraction. "Families in need" is a category. "A mother choosing between bread and a bus pass" is a picture.` },
+      {
+        check: {
+          ask: 'Which opening best uses a concrete image?',
+          replies: [
+            'Food insecurity affects many members of our community.',
+            'Last Saturday, a man stood at our door at 8:45 holding two empty bags.',
+            'There are many reasons the pantry matters to the community.',
+          ],
+          right: 1,
+          why: 'It puts a real person at a real time with real objects. The other two are abstractions that nobody can picture.',
+        },
+      },
+      { say: `Rule four: signpost. Say where you are going: "I have two reasons." Then "first," and "second." A listener cannot see headings, so you speak them.` },
+      {
+        say: `One tool above all: read it aloud. Mark where you take breath. If a sentence needs two breaths, cut it in two.`,
+        board: {
+          title: 'The read-aloud test',
+          lines: [
+            'Read every line out loud, at speaking speed',
+            'Trip over a word? Replace it.',
+            'Need two breaths? Split it.',
+            'Sound like a form letter? Rewrite it as you\'d say it.',
+          ],
+        },
+      },
+      { pause: PAUSE },
+      { say: `Practice. Here is a stiff paragraph for a food pantry's volunteer talk. Rewrite it for the ear.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Rewrite It for the Ear',
+          prompt: lines(
+            'The paragraph below is stiff and written for the eye. Rewrite it as something you could say aloud to a room of new volunteers.',
+            '',
+            'Use 5 to 10 short sentences and plain words. Include at least one number, and one contrast ("we do not... instead, we..." or "not X but Y"). Say who the pantry is for in a concrete way.',
+          ),
+          starter: 'Our organization has endeavored to facilitate the utilization of available resources in order to maximize outcomes for participants in the community.',
+          tests: [
+            { name: '5 to 10 sentences', sentences: [5, 10] },
+            { name: '45 to 110 words', words: [45, 110] },
+            { name: 'no stiff words', lacks: '\\b(utilization|utilize|facilitate|endeavored|maximize|outcomes|leverage|synergy|participants)\\b', flags: 'i' },
+            { name: 'a number', uses: '\\d' },
+            { name: 'a contrast (not this, instead that)', uses: '\\b(not|n[’\']t)\\b[^.!?]*\\b(but|instead|rather)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with one plain sentence: what the pantry is and when it opens.',
+            'Say who it serves in a concrete way, and give one number you could say aloud: "about 300 families a month".',
+            'Add a contrast: "We do not hand out leftovers; instead, we hand out groceries people choose." Then close with what you need.',
+          ],
+          solution: lines(
+            'We run a food pantry. Every Saturday, we open at nine.',
+            'Families come in, they pick what they need, and they leave with full bags.',
+            'We do not hand out leftovers; instead, we hand out groceries people choose for themselves.',
+            'Last year, that meant about 300 families a month.',
+            'This year, we want to reach 400.',
+            'That is where you come in.',
+          ),
+          review: 'A strong rewrite uses short sentences and everyday words, says who the pantry serves in a way a listener can picture, rounds numbers to ones a person can remember, includes one clear contrast, and ends with a hand-off to the audience. It sounds natural when read aloud.',
+          after: 'Say it out loud. Hear how much easier it is on the ear? You can read it to a room tomorrow and nobody gets lost.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain why a speech needs more repetition and shorter sentences than an essay.',
+          look: ['listener', 'reread', 'once', 'repeat', 'follow'],
+          model: 'A reader can go back and reread, but a listener hears each word once at the speaker\'s pace. So a speech repeats key phrases to give the listener something to hold, uses short sentences so each idea is caught the first time, and signposts where it is going because no one can see the headings.',
+        },
+      },
+      { say: `Your homework is to record yourself. It is uncomfortable and nothing teaches faster. Next unit, we take all this to work.` },
+    ],
+    recap: [
+      'A listener hears each word once, so a speech needs shorter sentences and plainer words than an essay.',
+      'Repetition, contrast and threes give a listener something to hold.',
+      'Concrete images and rounded numbers are caught on the first hearing.',
+      'Read it aloud: if it needs two breaths or sounds like a form letter, rewrite it.',
+    ],
+    words: [
+      { term: 'repetition', means: 'Repeating a word or phrase on purpose so a listener can follow.' },
+      { term: 'contrast', means: 'Setting two ideas against each other: "not this, but that".' },
+      { term: 'signpost', means: 'A phrase that tells the listener where you are: "first", "second", "to sum up".' },
+      { term: 'concrete image', means: 'A specific, picturable detail instead of an abstract category.' },
+      { term: 'read-aloud test', means: 'Reading your draft out loud to find the places that trip, drag or need two breaths.' },
+    ],
+    homework: {
+      deed: 'Write 150 words for the ear, record myself reading it, and fix three places',
+      how: lines(
+        '1. Choose something you might really have to say aloud soon: a toast, a class update, a club announcement, a work check-in. Write about 150 words.',
+        '2. Read it aloud and record it on your phone. Listen back once.',
+        '3. Mark every place you tripped, ran out of breath, or sounded like a form letter.',
+        '4. Fix at least three: split a long sentence, swap a stiff word, round a number, or add a concrete picture.',
+        '5. Record the revised version, and keep both recordings.',
+      ),
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 10
+  {
+    id: 'eng301-10',
+    title: 'On the Job: Asking Your Manager for a Yes',
+    minutes: 14,
+    goals: [
+      'Write a request email that puts the ask first and answers the manager’s four questions',
+      'Back a request with evidence you gathered, such as a simple time log',
+      'Answer a "no" in a way that keeps the door open',
+    ],
+    steps: [
+      {
+        say: `Unit three is the working world. Today, the most common persuasion at any job: asking the person above you for a yes.`,
+        board: {
+          title: 'ENG 301 · Lesson 10: Asking Your Manager',
+          lines: [
+            'Persuading up',
+            'The manager’s four questions',
+            'Evidence from a time log',
+            'Making yes easy, and no useful',
+          ],
+        },
+      },
+      { say: `Managers are busy, they answer to someone, and they remember the last change that went wrong. Plan for that, and you are halfway there.` },
+      { say: `Here is a case. Dana works part-time at a print shop. Every Friday she spends hours copying order numbers into a spreadsheet by hand.` },
+      {
+        say: `She wants to try a shared Google Sheet with a simple form. Her manager, Ray, can say yes or no. Ray silently asks four things.`,
+        board: {
+          title: 'What a manager is silently asking',
+          lines: [
+            '1. What exactly do you want?',
+            '2. Why does it help me or the team?',
+            '3. What does it cost, and what could go wrong?',
+            '4. How will we know it worked?',
+          ],
+        },
+      },
+      { say: `Answer those four, in that order, and your email is already better than most. Start with the ask, because Ray may only read the top before a meeting.` },
+      { say: `That is the bottom-line-up-front habit from lesson two. Use it in the subject: "Request: trial of a shared sheet for Friday orders."` },
+      {
+        say: `Now evidence. "It takes forever" is a feeling. A time log is evidence, and Dana can make one in a spreadsheet in five minutes.`,
+        board: {
+          title: 'Dana’s time log (four Fridays)',
+          lines: [
+            'Friday 1: 3.0 hours · Friday 2: 3.5 hours',
+            'Friday 3: 2.5 hours · Friday 4: 3.0 hours',
+            'Average: 3 hours, about 12 hours a month',
+            'Errors found afterward: 2 wrong order numbers',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which sentence is stronger evidence in a request email?',
+          replies: [
+            'This takes forever, and everyone knows it.',
+            'I timed it for four Fridays: about 3 hours each, 12 hours a month.',
+            'I am pretty sure the sheet would be much faster.',
+          ],
+          right: 1,
+          why: 'A measured number with a time frame can be checked. The other two are opinions, and a busy manager cannot weigh opinions.',
+        },
+      },
+      {
+        say: `Honesty is the whole game. If the log says 2.5 hours, you say 2.5. Round up once, and the next number you give is doubted.`,
+      },
+      {
+        say: `Next, make yes easy. A small, time-limited trial with a review date and an easy way out is far easier to approve than a permanent change.`,
+        board: {
+          title: 'The easy yes',
+          lines: [
+            'Small: one task, one team',
+            'Time-limited: "for four weeks"',
+            'Review date: "we look at it on April 4"',
+            'Easy out: "if it isn\'t working, we go straight back"',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which request is easiest for a busy manager to approve?',
+          replies: [
+            'Let me redo the whole order process however I think best.',
+            'Let me try a new sheet for Friday orders for four weeks, with the old way as backup.',
+            'Can we talk about improving things sometime?',
+          ],
+          right: 1,
+          why: 'It names the task, the length, and a safety net. The first is too big and too open, and the third asks for nothing a manager can approve.',
+        },
+      },
+      {
+        say: `Two cautions from real workplaces. Go to your manager first, not over their head. Check company rules before moving work data into a personal tool.`,
+      },
+      { say: `Some workplaces forbid customer data in outside apps. Dana will use order numbers only, and say so. That answers a worry before Ray raises it.` },
+      {
+        say: `Here is the skeleton to follow. Subject, ask, why, evidence, trial, thanks. Short enough to read on a phone.`,
+        board: {
+          title: 'The request email',
+          lines: [
+            'Subject: Request: [the ask, in a few words]',
+            'First line: the ask, with the dates',
+            'Why it helps, with the number from your log',
+            'The trial, the safety net, the data rule',
+            'A specific next step, and thanks',
+          ],
+        },
+      },
+      { pause: PAUSE },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Request Email',
+          prompt: lines(
+            'Write Dana\'s email to her manager Ray. Start with a subject line ("Subject: ..."). Put the ask first, with a four-week trial, then give her evidence (3 hours each Friday, about 12 hours a month, 2 wrong order numbers last month).',
+            '',
+            'Say it costs nothing, the old way stays as backup, and she will use order numbers only. Close with a specific next step. Keep it between 90 and 200 words.',
+          ),
+          starter: 'Hey, can I change how we do the Friday sheet? Thanks.',
+          tests: [
+            { name: 'a subject line', uses: '^\\s*Subject:[ \\t]*\\S[^\\n]{9,}', flags: 'im' },
+            { name: '90 to 200 words', words: [90, 200] },
+            { name: 'evidence with a number', uses: '\\d' },
+            { name: 'a limited trial', uses: '\\b(trial|pilot|try it for|four weeks|4 weeks)\\b', flags: 'i' },
+            { name: 'asks clearly', uses: "\\b(could I|may I|can I|would you|could we|may we|I['’]d like|I would like|I['’]m asking|I am asking)\\b", flags: 'i' },
+            { name: 'no filler openings', lacks: "\\b(sorry to bother|just wanted to|I was wondering if maybe)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Subject line first, then one opening sentence that is the ask, with the length of the trial.',
+            'Next: the measurement. Say "I timed it" and give the hours and the errors.',
+            'End with the safety net (old way as backup, order numbers only) and a specific next step, like ten minutes on Thursday.',
+          ],
+          solution: lines(
+            'Subject: Request: trial of a shared sheet for Friday order entry',
+            '',
+            'Hi Ray,',
+            '',
+            "I'd like to try a shared Google Sheet with a simple form for Friday order entry, for four weeks, starting next Friday.",
+            '',
+            'Right now I copy order numbers by hand, and I timed it: 3 hours each Friday for the last four weeks, about 12 hours a month. Last month I also found 2 wrong order numbers after the fact.',
+            '',
+            "The form can check each number as it's typed, so I expect it to cut the time to about an hour and catch typos early. It costs nothing, and I would keep the old process as a backup. I'd use order numbers only, nothing about customers.",
+            '',
+            "If it isn't working after four weeks, we go straight back. Could we talk for 10 minutes on Thursday?",
+            '',
+            'Thanks,',
+            'Dana',
+          ),
+          review: 'A strong email has a clear subject, puts the ask and the length of the trial first, supports it with measured numbers, answers cost and risk (free, backup, data limited to order numbers), offers an easy way out, and ends with a specific next step. It is honest, short and polite.',
+          after: 'Ray can read that in a minute and know what to say. That is the whole craft of persuading up.',
+        },
+      },
+      { say: `Now the other half. Sometimes the answer is no. How you answer the no decides whether the next ask is easier or harder.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Answer the No',
+          prompt: lines(
+            'Ray replies: "Not now, we\'re too busy before the holiday rush." Write Dana\'s short answer in 3 to 5 sentences.',
+            '',
+            'Thank him, accept the answer without arguing, ask what would make a yes easier, and suggest a month to look at it again.',
+          ),
+          starter: `That's unfair, you never listen!!`,
+          tests: [
+            { name: '3 to 5 sentences', sentences: [3, 5] },
+            { name: 'thanks him', uses: '\\b(thanks|thank you)\\b', flags: 'i' },
+            { name: 'asks a question', uses: '\\?' },
+            { name: 'proposes when to look again', uses: '\\b(January|February|March|April|May|June|July|August|September|October|November|December|next (week|month|quarter)|after the)\\b', flags: 'i' },
+            { name: 'no pushing or blame', lacks: "(\\b(unfair|you never|you should)\\b|!{2,})", flags: 'i' },
+          ],
+          hints: [
+            'Open with thanks, and say that the timing makes sense.',
+            'Ask one question: what would make this easier to say yes to?',
+            'Offer to look again after the rush, and name a month.',
+          ],
+          solution: lines(
+            'Thanks for the quick answer, Ray, and that makes sense with the holiday rush.',
+            'Is there something that would make this easier to say yes to, like a smaller test or different timing?',
+            'If it helps, I can bring a one-page summary.',
+            'Could we look at it again the first week of January?',
+          ),
+          review: 'A strong reply is gracious and brief, accepts the no without blaming, asks what would change the answer, and names a specific time to revisit. It never argues or repeats the pitch.',
+          after: 'A calm no-answer keeps the door open. Managers remember who handled it well.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of something you could ask a manager, teacher or leader for. Write the ask, one number you could measure to support it, and the easy out.',
+          example: 'Ask: move my Tuesday shift one hour later for four weeks. Number: I could log how many Tuesday deliveries I miss. Easy out: back to the old shift if it hurts coverage.',
+        },
+      },
+      { say: `For homework you will measure something real. It is the most underrated step in persuasion: go get the number.` },
+    ],
+    recap: [
+      'A manager silently asks: what do you want, why does it help me, what does it cost, how will we know.',
+      'Put the ask first, and back it with a number you measured yourself, reported honestly.',
+      'Make yes easy: small, time-limited, with a review date and a way out.',
+      'Go to your manager first, check data rules, and answer a no with thanks and a question.',
+    ],
+    words: [
+      { term: 'time log', means: 'A simple record of how long a task actually takes, kept in a spreadsheet.' },
+      { term: 'trial', means: 'A limited test of a change, with a review date, before anything becomes permanent.' },
+      { term: 'business case', means: 'The reasons a change is worth making, in terms of time, cost, risk and results.' },
+      { term: 'safety net', means: 'The backup that makes a change low-risk, such as keeping the old process.' },
+      { term: 'follow-up', means: 'A short message after a no or a yes that keeps things moving.' },
+    ],
+    homework: {
+      deed: 'Time a real task for three days and draft a request email using the numbers',
+      how: lines(
+        '1. Pick a real task you do at work, school, a club or home that might be done better, and something you would want to ask for to improve it.',
+        '2. Make a time log in a spreadsheet (Excel or Google Sheets): the date, minutes spent, and any errors. Fill it in for at least three days.',
+        '3. Write the request email: a subject line, the ask with a trial length, the numbers, the cost and the safety net, a specific next step.',
+        '4. Cut every filler word. Read it aloud once.',
+        '5. Keep the log and the draft. You may use them in your project.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 11
+  {
+    id: 'eng301-11',
+    title: 'On the Job: Negotiating a Fair Deal',
+    minutes: 14,
+    goals: [
+      'Tell an interest from a position, and negotiate on interests',
+      'Prepare a number, a reason and a fallback before you negotiate',
+      'Write a counteroffer that is warm, specific and honest',
+    ],
+    steps: [
+      {
+        say: `Negotiation is persuasion with two sides talking. Pay, rent, prices, schedules, a freelance rate. Today we practice on a job offer.`,
+        board: {
+          title: 'ENG 301 · Lesson 11: Negotiating',
+          lines: [
+            'Interests, not positions',
+            'Prepare: number, reason, fallback',
+            'Counter, then stop talking',
+            'Get it in writing',
+          ],
+        },
+      },
+      { say: `Here is the case. Sam has a job offer for a junior analyst role at $52,000 a year. He likes the job. He thinks the pay is a little low.` },
+      { say: `The worst mistake is saying nothing, because many employers expect a polite counter. The second worst is making demands. Between those lies the craft.` },
+      {
+        say: `Start with a distinction. A position is what you say you want. An interest is why you want it. Interests are where deals are found.`,
+        board: {
+          title: 'Position versus interest',
+          lines: [
+            'Position: "I won\'t pay more than $1,500 in rent."',
+            'Interest: "I want to stay two more years and not move."',
+            'Landlord\'s interest: steady rent, little turnover',
+            'Two interests can fit even when positions clash',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Which statement names an interest, not a position?',
+          replies: [
+            'Your price is too high.',
+            'I want a lease I can stay in for two years without worrying about moving.',
+            'I will not pay a dollar more than $1,500.',
+          ],
+          right: 1,
+          why: 'An interest says what you actually need. The other two are positions, firm statements of what you will or will not accept.',
+        },
+      },
+      {
+        say: `Preparation is most of negotiation. Three things before you speak: your number, your reason, and your fallback.`,
+        board: {
+          title: 'Prepare three things',
+          lines: [
+            'Number: a specific figure a bit above your target',
+            'Reason: market data, skills, results you can name',
+            'Fallback: what you do if the answer is no',
+            'Know it before you walk in',
+          ],
+        },
+      },
+      { say: `For a number, research. In the U.S. the Bureau of Labor Statistics publishes typical pay by occupation. Ask people in the field, too, and use a range.` },
+      { say: `The fallback is your best alternative if no deal happens: another offer, your current job, or staying put. It is your real strength, and it is honest.` },
+      {
+        say: `Let's do the arithmetic Sam did. He wants to counter a little above the offer. A counter six percent higher than $52,000, what is it?`,
+      },
+      {
+        solve: {
+          title: 'Sam’s counter number',
+          prompt: 'The offer is $52,000 a year. Sam decides to counter 6% above it. What dollar figure does he ask for?',
+          answer: 55120,
+          tolerance: 1,
+          unit: 'dollars',
+          accept: ['$55,120', '55120', '55,120.00'],
+          hints: [
+            'Six percent of $52,000 is 0.06 × 52,000.',
+            '0.06 × 52,000 = 3,120. Add that to the offer.',
+          ],
+          solution: '6% of $52,000 is 0.06 × 52,000 = $3,120. The counter is $52,000 + $3,120 = $55,120. Sam may round to a clean $55,000 or $55,500.',
+          after: 'In the email he can round it: a clean number sounds considered, and it leaves room to land in the middle.',
+        },
+      },
+      {
+        check: {
+          ask: 'After you state your counter, what should you do?',
+          replies: [
+            'Immediately add reasons to apologize for the number',
+            'Offer to take less before they answer',
+            'Stop talking and let them respond',
+          ],
+          right: 2,
+          why: 'Apologizing or cutting your own number undoes the ask. State it calmly, give your reason, and let the other side think.',
+        },
+      },
+      {
+        say: `Pay is not only salary. If the number will not move, other pieces can. Think of an offer as a bundle, not one number.`,
+        board: {
+          title: 'The pieces of an offer',
+          lines: [
+            'Salary, and a signing bonus',
+            'Start date, and a review at six months',
+            'Remote days, and a schedule that fits your life',
+            'A training or conference budget',
+          ],
+        },
+      },
+      { say: `A spreadsheet helps here. Put each offer in a column: salary, bonus, benefits, commute. Compare totals, not just the headline number.` },
+      {
+        say: `Ethics, because this is where people slip. Never invent an offer or lie about your current pay. You may be caught, and your name is the real asset.`,
+      },
+      {
+        check: {
+          ask: 'Which is an honest use of a competing offer?',
+          replies: [
+            'Invent one, since everybody bluffs',
+            'Mention another offer only if it exists, and say it plainly',
+            'Hint at a made-up number to see what happens',
+          ],
+          right: 1,
+          why: 'A real alternative is fair to mention. Invented ones are lies, and in a small field word gets around. Rules on asking about past pay differ by state, so check yours.',
+        },
+      },
+      { say: `When you agree, get it in writing. A revised offer letter protects both sides. Ask politely: "Could you send the updated terms by email?"` },
+      { pause: PAUSE },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Counteroffer',
+          prompt: lines(
+            'Write Sam\'s reply to the recruiter, Priya. Thank her, show you are excited, and counter at $55,500 with a reason ("based on" the market research or your skills). Ask whether there is room to move toward it.',
+            '',
+            'Mention that you are open to other pieces too, such as a start date or training budget. No ultimatums. 4 to 8 sentences.',
+          ),
+          starter: `That's too low. Give me more or I walk.`,
+          tests: [
+            { name: '4 to 8 sentences', sentences: [4, 8] },
+            { name: 'thanks her', uses: '\\b(thanks|thank you)\\b', flags: 'i' },
+            { name: 'names the number in dollars', uses: '\\$\\s?\\d' },
+            { name: 'gives a reason', uses: '\\b(because|based on|given|considering)\\b', flags: 'i' },
+            { name: 'asks a question', uses: '\\?' },
+            { name: 'no ultimatum', lacks: "\\b(or I walk|take it or leave it|final offer|or else|otherwise I will)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Start by thanking Priya and saying you are excited about the role.',
+            'State $55,500 with a reason: market research, skills, projects.',
+            'Ask if there is room to move toward it, and offer to talk about other pieces too.',
+          ],
+          solution: lines(
+            `Thank you for the offer, Priya. I'm excited about the role and the team.`,
+            `Based on my research for similar roles in this area and the projects I've completed, I was hoping for a salary of $55,500.`,
+            `Is there room to move closer to that number?`,
+            `I'm also glad to talk about other pieces, like the start date or a training budget.`,
+            `I'd love to say yes once we find the right fit.`,
+          ),
+          review: 'A strong counter is warm and grateful, names a specific number with a reason grounded in research or results, asks a real question instead of demanding, shows flexibility on other terms, and contains no ultimatum or bluff.',
+          after: 'Warm, specific and flexible. Priya can say yes to that, or counter right back, and either way you are in a real conversation.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain why negotiating on interests can beat arguing about positions.',
+          look: ['interest', 'position', 'need', 'both', 'deal'],
+          model: 'A position is a firm number or demand, so two positions can only clash. An interest is the reason behind it, such as wanting stability or steady rent. Different interests often fit together, like a longer lease for lower rent, so asking what each side needs opens options that arguing over numbers never finds.',
+        },
+      },
+      { say: `Homework: practice on something real and low-stakes. Next lesson, honest marketing, where persuasion meets the rules.` },
+    ],
+    recap: [
+      'Negotiate on interests (why you want it), not only positions (what you say you want).',
+      'Prepare a number, a reason and a fallback, and research the number before you speak.',
+      'State your counter calmly, give one reason, then stop talking. Never bluff.',
+      'Compare whole offers, get the final terms in writing, and keep the other side’s trust.',
+    ],
+    words: [
+      { term: 'position', means: 'What a person says they want: a firm number or demand.' },
+      { term: 'interest', means: 'The reason behind a position: what the person actually needs.' },
+      { term: 'counteroffer', means: 'Your reply to an offer, with a different proposal.' },
+      { term: 'fallback', means: 'Your best alternative if no deal is reached (often called a BATNA).' },
+      { term: 'offer letter', means: 'The written statement of a job’s pay and terms.' },
+    ],
+    homework: {
+      deed: 'Research a real pay range and write my counteroffer to a practice offer',
+      how: lines(
+        '1. Pick a job you might really want in the next few years. Look up its typical pay on the U.S. Bureau of Labor Statistics Occupational Outlook Handbook, and note one other source.',
+        '2. Write your number, your reason (two skills or results you can name) and your fallback.',
+        '3. Write a practice counteroffer email to a made-up recruiter: thanks, number, reason, question, other terms.',
+        '4. Read it aloud. Cut anything that sounds like a demand or an apology.',
+        '5. Keep the page. You may need it for a real offer.',
+      ),
+      link: 'https://www.bls.gov/ooh/',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 12
+  {
+    id: 'eng301-12',
+    title: 'On the Job: Honest Marketing Copy',
+    minutes: 13,
+    goals: [
+      'Write a short flyer or product blurb built on a benefit, a proof and a call to action',
+      'Recognize claims that need evidence and endorsements that need disclosure',
+      'Rewrite an overclaim into an honest, specific one',
+    ],
+    steps: [
+      {
+        say: `Marketing is persuasion for a market: many readers, little time. Whether you sell cookies, tutoring or software, the same craft applies.`,
+        board: {
+          title: 'ENG 301 · Lesson 12: Honest Marketing Copy',
+          lines: [
+            'Benefit, proof, call to action',
+            'Claims need evidence',
+            'Reviews and endorsements must be real',
+            'Testing what works',
+          ],
+        },
+      },
+      { say: `Jo is a college junior who tutors high-school algebra on weekends. She needs one flyer for the library bulletin board. Let's build it.` },
+      {
+        say: `A reader gives a flyer about three seconds. So it has to do three jobs, and in this order: a benefit, a proof, and a clear next step.`,
+        board: {
+          title: 'The three jobs of a flyer',
+          lines: [
+            'Benefit: what changes for the reader',
+            'Proof: one specific fact that earns belief',
+            'Call to action: exactly what to do next',
+          ],
+        },
+      },
+      { say: `Benefit, not feature. "Three years of experience" is a feature. "Finally understand fractions before Friday's quiz" is what the reader wants.` },
+      {
+        check: {
+          ask: 'Which headline leads with a benefit for the reader?',
+          replies: [
+            'Tutor with 40 hours of training',
+            'Finally understand algebra before the next test',
+            'Jo Rivera Tutoring, now taking students',
+          ],
+          right: 1,
+          why: 'It names an outcome the reader cares about. The others describe the seller, which is fine as proof later but not as the opening promise.',
+        },
+      },
+      { say: `Proof must be specific. "Trusted by many students" proves nothing. "Tutored 12 students last year" is a fact a reader can weigh.` },
+      { say: `Call to action means one clear step, with a way to do it. "Text me at this number to book a free first 20 minutes." Not "contact us for more info."` },
+      {
+        say: `Now the rules. In the U.S., the Federal Trade Commission expects advertising to be truthful and not misleading, and claims must be backed by evidence.`,
+        board: {
+          title: 'What honest copy means',
+          lines: [
+            'True: no false or misleading claims',
+            'Backed: you have evidence before you say it',
+            'Fair: no hiding a cost or a limit',
+            'Real: reviews and endorsements are genuine',
+          ],
+        },
+      },
+      {
+        say: `Words like "guaranteed" and "the best" are red flags. "Guaranteed results" promises what you cannot control, and "best" cannot be proven.`,
+      },
+      {
+        check: {
+          ask: 'Which flyer claim would need the most evidence?',
+          replies: [
+            'Sessions are $25 an hour at the library',
+            'First 20 minutes are free',
+            'Raise your grade by two letters, guaranteed',
+          ],
+          right: 2,
+          why: 'A guaranteed grade jump is a promise nobody can keep for every student. A price and a free trial are facts about your own offer.',
+        },
+      },
+      {
+        say: `Endorsements have rules too. If a friend gets a free session and posts a glowing review, readers deserve to know it was free. Disclose it.`,
+        board: {
+          title: 'Reviews and endorsements',
+          lines: [
+            'Real: written by a real customer, in their own words',
+            'Disclosed: say if it was free, paid or a gift',
+            'Never write fake reviews, or post under another name',
+            'Never hide the bad ones to fake a perfect record',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Jo gives a friend a free session, and the friend posts a review. What should the review say?',
+          replies: [
+            'Nothing about the free session, since it was honest praise',
+            'That the session was free, so readers can weigh it',
+            'Jo should write the review and post it as the friend',
+          ],
+          right: 1,
+          why: 'A reader weighs a review differently if it was a gift. Disclose it. Never write fake reviews or post praise under someone else\'s name.',
+        },
+      },
+      {
+        say: `One practical tool: test two headlines. Put version A on half the flyers and version B on the rest, and see which gets more texts.`,
+      },
+      { say: `It is the same habit as a time log: do not guess what persuades, count it. Small tests make you better with every flyer.` },
+      { pause: PAUSE },
+      {
+        code: {
+          kind: 'write',
+          title: 'Write the Flyer',
+          prompt: lines(
+            'Write the text of Jo\'s flyer: a benefit headline, one specific proof, the price ($25 an hour), and a call to action with a way to book. Address the reader as "you".',
+            '',
+            'No "best", "#1" or "guaranteed". 45 to 120 words.',
+          ),
+          starter: 'We are the best tutors in town, guaranteed results!!!',
+          tests: [
+            { name: '45 to 120 words', words: [45, 120] },
+            { name: 'no unprovable claims', lacks: '(\\b(best|number one|guarantee|guaranteed|miracle|perfect)\\b|#1)', flags: 'i' },
+            { name: 'a price with a dollar sign', uses: '\\$\\s?\\d' },
+            { name: 'a clear next step', uses: '\\b(text|call|email|book|sign up|reply|message)\\b', flags: 'i' },
+            { name: 'speaks to the reader', count: '\\b(you|your)\\b', min: 2, flags: 'i' },
+          ],
+          hints: [
+            'Open with a headline about what changes for the student, not about you.',
+            'Add one proof that is a real fact, like how many students you have tutored, and the price.',
+            'End with exactly how to book: text, call or email, and the free first step if you offer one.',
+          ],
+          solution: lines(
+            'Finally understand algebra before the next test.',
+            '',
+            "I'm Jo, a college junior who tutored 12 high-school students last year. We work through your own homework, one problem at a time, so you see why each step works.",
+            '',
+            'Sessions are $25 an hour at the library on weekday evenings. Your first 20 minutes are free, and you can stop any time.',
+            '',
+            'Text me at the number below to book a time that fits your week.',
+          ),
+          review: 'A strong flyer opens with a benefit, gives one specific, checkable proof, states the price and any limits plainly, avoids "best" and "guaranteed", and ends with one clear way to act. It speaks to the reader as "you".',
+          after: 'Three seconds, three jobs done. A parent glancing at that knows what it is, what it costs and what to do.',
+        },
+      },
+      {
+        code: {
+          kind: 'write',
+          title: 'Fix the Overclaim',
+          prompt: lines(
+            'A bake sale flyer says: "Our cookies are the best in the city and everyone loves them!"',
+            '',
+            'Facts: they are baked from a family oatmeal recipe, 6 dozen sold out in two hours at last month\'s school fundraiser, and a half dozen is $4.',
+            '',
+            'Rewrite the line honestly in 2 to 4 sentences using these facts. No "best", no "everyone".',
+          ),
+          starter: 'Our cookies are the best in the city and everyone loves them!',
+          tests: [
+            { name: '2 to 4 sentences', sentences: [2, 4] },
+            { name: 'no "best" or "everyone"', lacks: '\\b(best|everyone|everybody|perfect)\\b', flags: 'i' },
+            { name: 'uses the real numbers', count: '\\d+', min: 2 },
+            { name: 'gives the price in dollars', uses: '\\$\\s?\\d' },
+          ],
+          hints: [
+            'Lead with the proof: what sold out, how many, how fast.',
+            'Add where the recipe comes from, and the price with a dollar sign.',
+            'End with a plain way to order.',
+          ],
+          solution: lines(
+            'Last month, we sold out of 6 dozen homemade cookies in two hours at the school fundraiser.',
+            "They're baked from a family oatmeal recipe, and a half dozen is $4.",
+            'Order by Friday and pick up on Saturday.',
+          ),
+          review: 'A strong rewrite replaces "best" and "everyone" with checkable facts (6 dozen sold out in two hours), states the recipe and price plainly, and ends with a clear next step.',
+          after: 'Six dozen in two hours is more convincing than any superlative, and it is true.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of one product, service or event you could promote. Write the benefit, one proof you could really state, and the exact next step.',
+          example: 'Event: club car wash. Benefit: a clean car in 10 minutes. Proof: we washed 40 cars last spring. Next step: show up Saturday at 10, $8 a car.',
+        },
+      },
+      { say: `The line between persuasion and trickery is whether the reader could check what you said. Stay on the checkable side.` },
+    ],
+    recap: [
+      'A flyer does three jobs in order: a benefit, one specific proof, and one clear next step.',
+      'Claims need evidence before you make them. "Guaranteed" and "best" are red flags.',
+      'Endorsements must be real, and a free gift should be disclosed. Never write fake reviews.',
+      'Test two versions and count the results rather than guessing what persuades.',
+    ],
+    words: [
+      { term: 'benefit', means: 'What changes for the reader if they act.' },
+      { term: 'feature', means: 'A fact about the product or seller, like experience or training.' },
+      { term: 'call to action', means: 'The one clear step you want the reader to take next.' },
+      { term: 'substantiation', means: 'Evidence you hold that backs up a claim before you make it.' },
+      { term: 'endorsement', means: 'A review or recommendation, which must be genuine and disclosed if gifted or paid.' },
+      { term: 'A/B test', means: 'Trying two versions of a message and counting which one works better.' },
+    ],
+    homework: {
+      deed: 'Write a real flyer for something I could offer: benefit, proof, next step',
+      how: lines(
+        '1. Choose a real or practice offer: tutoring, a club event, a bake sale, dog walking, a skill you could teach.',
+        '2. Write two different headlines, both about what changes for the reader.',
+        '3. Write one proof you could really back up, the price or cost, and one clear next step.',
+        '4. Underline every claim and write beside it the evidence you have. Cut any claim you cannot back up.',
+        '5. Show both headlines to three people and ask which one they would stop to read. Count the votes.',
+      ),
+      link: 'https://www.ftc.gov/business-guidance/advertising-marketing',
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 13
+  {
+    id: 'eng301-13',
+    title: 'On the Job: Presenting and Taking Questions',
+    minutes: 14,
+    goals: [
+      'Build slides that carry one message each',
+      'Answer a question in four steps: listen, restate, answer, check',
+      'Say "I don’t know yet" in a way that builds trust',
+    ],
+    steps: [
+      {
+        say: `Welcome to the room where most careers are decided: the five-minute presentation, and the question that follows it.`,
+        board: {
+          title: 'ENG 301 · Lesson 13: Presenting and Questions',
+          lines: [
+            'One message per slide',
+            'Slides support you, they are not you',
+            'Four steps for any question',
+            'Honest "I don\'t know yet"',
+          ],
+        },
+      },
+      { say: `Marcus works at a delivery company. He surveyed 42 customers and tried a checklist. Now he has five minutes to present it to his team.` },
+      {
+        say: `Start with the slides, which are made in PowerPoint or Google Slides. The common mistake is a wall of text that you then read aloud.`,
+        board: {
+          title: 'Slides that work',
+          lines: [
+            'One message per slide, written as a full sentence',
+            'Few words: if you read it, they stop listening',
+            'One chart, labeled, with the point in the title',
+            'About one minute per slide, often less',
+          ],
+        },
+      },
+      { say: `A headline written as a sentence carries the point before you speak. "Survey results" is a label. "Delivery speed matters most" is a claim.` },
+      {
+        check: {
+          ask: 'Which slide title works best?',
+          replies: [
+            'Late orders',
+            'Late orders fell from 14 a month to 9 after the checklist',
+            'Data and analysis of order timeliness',
+          ],
+          right: 1,
+          why: 'It states the finding and holds the evidence, so the audience can read the point at a glance. A label tells them nothing until you explain.',
+        },
+      },
+      { say: `Put your detail in the speaker notes and in backup slides at the end. Keep them ready for questions, and do not show them unless asked.` },
+      { say: `Rehearse with a timer and the real slides. Presenters nearly always run long, so cut one point rather than speed up.` },
+      {
+        say: `Now questions. People fear them, but a question means someone is listening. Four steps will carry you through any of them.`,
+        board: {
+          title: 'The four steps for a question',
+          lines: [
+            '1. Listen to the end. Do not interrupt.',
+            '2. Pause, then restate it',
+            '3. Answer briefly, with evidence',
+            '4. Check: "Does that answer it?"',
+          ],
+        },
+      },
+      { say: `Restating buys thinking time, and it makes sure you are answering what was actually asked. "If I understand, you're asking..."` },
+      {
+        check: {
+          ask: 'Someone asks a long, rambling question. What is the best first move?',
+          replies: [
+            'Start answering the part you like',
+            'Say that is not relevant',
+            'Restate the core of it in one sentence',
+          ],
+          right: 2,
+          why: 'Restating confirms what they asked and shows respect. If you got it wrong, they will correct you before you answer the wrong thing.',
+        },
+      },
+      {
+        say: `Now the hard one. You get a question you cannot answer yet. The honest move builds more trust than a bluff, if you follow the steps.`,
+        board: {
+          title: 'When you do not know',
+          lines: [
+            'Say so plainly: "I don\'t have that number yet."',
+            'Say what you do know',
+            'Commit to a date: "I\'ll send it by Thursday."',
+            'Then actually send it',
+          ],
+        },
+      },
+      { say: `A bluff can sink you. An honest "not yet" with a date does the opposite, as long as the follow-up arrives on time.` },
+      { say: `For hostile questions, answer the concern under the tone. Stay calm, keep your voice level, and never match the heat.` },
+      {
+        check: {
+          ask: 'A teammate snaps, "This will never work, will it?" What is the best reply?',
+          replies: [
+            'It will work, you just don’t understand it.',
+            'You sound worried about whether it holds up. Here is what the trial showed.',
+            'Let’s not do questions today.',
+          ],
+          right: 1,
+          why: 'It names the concern beneath the sharp tone and answers it with evidence. The first reply fights, and the third dodges.',
+        },
+      },
+      { say: `If a question wanders off topic, park it politely: "That's a good one. Can we take it offline after?" Then be sure you do.` },
+      { pause: PAUSE },
+      {
+        code: {
+          kind: 'write',
+          title: 'Answer a Question You Can’t Fully Answer',
+          prompt: lines(
+            'Marcus is asked: "What will this cost us per month after the free trial?" He does not have the paid price yet. The vendor promised a quote.',
+            '',
+            'Write his answer in 3 to 6 sentences. Restate the question, say plainly what he does not have, and commit to a day he will send it. Stay calm and polite.',
+          ),
+          starter: `Obviously it's cheap. You don't understand how this works.`,
+          tests: [
+            { name: '3 to 6 sentences', sentences: [3, 6] },
+            { name: 'restates the question', uses: "\\b(if I understand|you['’]re asking|you are asking|you want to know|so the question is|to make sure I)\\b", flags: 'i' },
+            { name: 'says plainly what he does not have', uses: "\\b(I don['’]t (know|have)|not sure yet|I['’]ll (check|find out|confirm)|I will (check|find out|confirm))\\b", flags: 'i' },
+            { name: 'commits to a day', uses: '\\b(by|before|on) (Monday|Tuesday|Wednesday|Thursday|Friday|tomorrow|next week|the end of)\\b', flags: 'i' },
+            { name: 'no defensiveness', lacks: "\\b(obviously|stupid|you don['’]t understand|as I already said)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Start by restating: "If I understand, you want to know..."',
+            'Say plainly that the paid price is not known yet, and what the vendor promised.',
+            'Name a day you will send the number, and how.',
+          ],
+          solution: lines(
+            'If I understand your question, you want to know the monthly cost once the trial ends.',
+            "The trial is free, but I don't have the paid price yet.",
+            'The vendor said they would send a quote, so I will have the number by Thursday.',
+            "I'll email it to the whole team the same day.",
+            'Does that work for the decision?',
+          ),
+          review: 'A strong answer restates the question, is plain about what is not yet known, offers what is known (the trial is free), commits to a specific day and channel, and checks that the answer is enough. It never bluffs or gets defensive.',
+          after: 'Plain, calm and specific. A team trusts the person who says "not yet, by Thursday" and then delivers.',
+        },
+      },
+      { say: `One more drill, on the slides themselves. Turn three lazy labels into three headlines that carry the point.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Headlines That Carry the Point',
+          prompt: lines(
+            'Three slide titles are just labels: "Survey results", "Late orders", "Next steps". Rewrite them as three one-sentence headlines.',
+            '',
+            'Facts: 31 of 42 surveyed customers said delivery speed matters most. Late orders fell from 14 a month to 9 after the new checklist. The request: use the checklist on all three shifts.',
+            '',
+            'Write exactly three sentences, one per line, with real numbers in the first two.',
+          ),
+          starter: 'Survey results. Late orders. Next steps.',
+          tests: [
+            { name: 'exactly three sentences', sentences: [3, 3] },
+            { name: 'no label-style titles', lacks: '\\b(overview|introduction|background|agenda|survey results|next steps)\\b', flags: 'i' },
+            { name: 'real numbers (at least four)', count: '\\d+', min: 4 },
+            { name: '20 to 60 words', words: [20, 60] },
+          ],
+          hints: [
+            'Make the first one the survey finding: how many of the 42 said what.',
+            'Make the second the change in late orders, from 14 to 9.',
+            'Make the third the request, not a label: what you want the team to do.',
+          ],
+          solution: lines(
+            'Delivery speed matters most to our customers: 31 of 42 said so.',
+            'Late orders fell from 14 a month to 9 after the checklist.',
+            'We recommend using the checklist on all three shifts.',
+          ),
+          review: 'Strong headlines are complete sentences that state a finding or request, carry the real numbers from the data, and could be read alone without Marcus saying a word. The third makes a clear recommendation.',
+          after: 'Read just those three lines and you already have the whole talk.',
+        },
+      },
+      {
+        note: {
+          prompt: 'Think of a question you dread being asked about your own work or plans. Write it, then write your honest four-step answer.',
+          example: 'Question: "Why did the project take so long?" Restate; answer with the two real causes; say what I changed; ask if that covers it.',
+        },
+      },
+      { say: `Next unit is yours. You will carry one real ask all the way from plan to result. Start thinking about what you would like to ask for.` },
+    ],
+    recap: [
+      'A slide carries one message, written as a full sentence, with few words and one labeled chart.',
+      'Answer any question in four steps: listen, restate, answer briefly, then check it landed.',
+      'Say "I don’t know yet" plainly, say what you do know, commit to a date, then deliver.',
+      'For a hostile question, answer the concern under the tone and stay calm.',
+    ],
+    words: [
+      { term: 'headline', means: 'A slide title written as a sentence that states the point.' },
+      { term: 'speaker notes', means: 'Notes under a slide that only the presenter sees.' },
+      { term: 'backup slide', means: 'An extra slide kept at the end in case someone asks for detail.' },
+      { term: 'restate', means: 'Say the question back in your own words before answering.' },
+      { term: 'park it', means: 'Politely set aside an off-topic point to handle later.' },
+    ],
+    homework: {
+      deed: 'Make a three-slide, two-minute talk and answer three tough questions',
+      how: lines(
+        '1. Choose a real thing you could present: a project update, a club plan, a result from your own time log.',
+        '2. Make three slides in PowerPoint or Google Slides. Each title is a full sentence with the point in it. Add at most one chart or picture per slide.',
+        '3. Rehearse with a timer until it fits two minutes. Cut a point before you speed up.',
+        '4. Give it to a friend and ask for three tough questions. Answer with the four steps, including one honest "I don\'t know yet" with a day.',
+        '5. Save the slides and write down which question was hardest.',
+      ),
+    },
+  },
+  // ───────────────────────────────────────────────────────────── Lesson 14
+  {
+    id: 'eng301-14',
+    title: 'Your Project: Plan the Ask',
+    minutes: 14,
+    goals: [
+      'Choose a real ask that is specific, honest and within someone’s power to grant',
+      'Write the ask as one sentence naming who, what and when',
+      'Build a one-page plan: audience, appeals, objections and a fallback',
+    ],
+    steps: [
+      {
+        say: `Unit four is your project. One real ask, carried from plan to result in four lessons. It will be yours to keep, and you will make it for real.`,
+        board: {
+          title: 'ENG 301 · Lesson 14: Plan the Ask',
+          lines: [
+            'The project: one real persuasive ask',
+            '14 plan · 15 write and rehearse',
+            '16 test and improve · 17 make it and show it',
+            'Today: choose it, and plan it',
+          ],
+        },
+      },
+      { say: `Everything so far was practice on invented people. Now you persuade a real person about a real thing, and what happens afterward is yours.` },
+      {
+        say: `First, choosing. A good project ask has five qualities. Hold your idea up against them.`,
+        board: {
+          title: 'A good project ask is…',
+          lines: [
+            'Real: you actually want it',
+            'Specific: who, what, and by when',
+            'In their power: the person can really say yes',
+            'Honest: nothing you would hide, no pressure tactics',
+            'Safe: no money at risk, no one harmed',
+          ],
+        },
+      },
+      { say: `Some examples. A deadline extension. A meeting room for your club. A schedule change at work. A study room booked for your group.` },
+      { say: `Or: a landlord repair, a fee waived, an informational chat with someone in a job you want, funding for a club event. Pick one that matters to you.` },
+      {
+        check: {
+          ask: 'Which is the best project ask?',
+          replies: [
+            'Make everyone care more about recycling',
+            'Ask the dean’s office to put two recycling bins in the library by October',
+            'Persuade my roommate to like me better',
+          ],
+          right: 1,
+          why: 'It names who can decide, what exactly to do, how many, and by when. The others are goals about feelings that no single yes can grant.',
+        },
+      },
+      {
+        say: `State it in one sentence: who, what, when. If you cannot, the ask is still vague. Vague asks get vague answers, and usually a polite no.`,
+      },
+      {
+        say: `Then the plan. It is one page, and it uses everything you have learned. Here is the list, in the order to work through it.`,
+        board: {
+          title: 'The one-page plan',
+          lines: [
+            'The ask, in one sentence',
+            'The decider, and their four audience answers',
+            'Your three appeals: ethos, logos, pathos',
+            'The three likely objections, with answers',
+            'The fallback, the format and the date',
+          ],
+        },
+      },
+      { say: `Audience first, as in lesson two: what does your decider know, care about, worry about, and what can they actually do? Name them. A real person.` },
+      {
+        say: `Then appeals. Each needs one concrete item. Logos usually means a number you must go and gather yourself.`,
+        board: {
+          title: 'One concrete item for each appeal',
+          lines: [
+            'Ethos: why they should trust you (a record, a credential)',
+            'Logos: a number, a plan or a fact you measured',
+            'Pathos: one person or one picture that makes it real',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'A student plans to ask for library bins. Which item is logos?',
+          replies: [
+            'I have organized the club recycling drive for two years',
+            'A photo of one overflowing trash can by the study tables',
+            'The library throws out about 40 bottles on a typical weekday, from my 3-day count',
+          ],
+          right: 2,
+          why: 'A measured count is evidence and reasoning. The first is ethos, a credential, and the photo is pathos, a picture that makes you feel.',
+        },
+      },
+      { say: `Objections, from lesson eight: list the three most likely, in their fair words, and write a plan for each. Then a fallback, and a date to decide by.` },
+      {
+        check: {
+          ask: 'What makes a fallback useful in a plan?',
+          replies: [
+            'It lets you threaten them if they say no',
+            'It says what you will do or ask next if the answer is no',
+            'It replaces the need to prepare for objections',
+          ],
+          right: 1,
+          why: 'A fallback is your next step, like asking again later with a smaller version. It keeps you calm, and it keeps the relationship in good shape.',
+        },
+      },
+      { pause: PAUSE },
+      { say: `First your ask in one sentence. Make it real: it is the one you will actually make.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Ask in One Sentence',
+          prompt: lines(
+            'Write your project ask in one or two sentences: who you are asking, what exactly you want, and when. (Use a real ask, or for practice, an ask like a manager approving a four-week trial of working from the library on Wednesday mornings.)',
+            '',
+            'Start with "I would like..." and name a person or office. 15 to 45 words.',
+          ),
+          starter: 'I want to talk about the schedule.',
+          tests: [
+            { name: '1 or 2 sentences', sentences: [1, 2] },
+            { name: '15 to 45 words', words: [15, 45] },
+            { name: 'names the when', uses: '\\b(by|before|on|until|every|starting|from|next|this)\\b', flags: 'i' },
+            { name: 'a clear request', uses: "\\b(I would like|I['’]d like|I am asking|I['’]m asking|could I|may I)\\b", flags: 'i' },
+            { name: 'not vague', lacks: '\\b(awareness|talk about|think about|support the idea|get people to care)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with "I would like" and name the person or office who can say yes.',
+            'Say exactly what you want them to approve or do, in plain words.',
+            'Add the when: a start date, a length, or a deadline.',
+          ],
+          solution: 'I would like my manager to approve a four-week trial of working from the library on Wednesday mornings, starting the first week of March.',
+          review: 'A strong ask names who can decide, says exactly what is wanted, and gives a time frame or length. It is a request someone can say yes or no to, not a topic.',
+          after: 'That is an ask a real person can answer. Keep it near you: every later step serves this one sentence.',
+        },
+      },
+      { say: `Now the plan itself. Write it as a short paragraph covering the decider, the three appeals, the biggest objection and your answer, and your fallback.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Your One-Page Plan',
+          prompt: lines(
+            'Write your plan in 6 to 12 sentences (90 to 220 words). Cover: who decides and what they care about, one sentence each for your ethos, pathos and logos (use those words), the biggest objection and your answer, and your fallback if the answer is no.',
+            '',
+            'Use your real project, or the manager and library-Wednesday ask as practice.',
+          ),
+          starter: 'I will ask nicely.',
+          tests: [
+            { name: '6 to 12 sentences', sentences: [6, 12] },
+            { name: '90 to 220 words', words: [90, 220] },
+            { name: 'names ethos, pathos and logos', count: '\\b(ethos|pathos|logos)\\b', min: 3, flags: 'i' },
+            { name: 'covers an objection', uses: '\\b(objection|worry|worried|concern)\\b', flags: 'i' },
+            { name: 'has a fallback', uses: "\\b(fallback|if (it|that|the answer) (doesn['’]t|does not|is no)|back to|ask again|smaller)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Open with the decider: who they are and what they care about.',
+            'One sentence each for ethos, pathos and logos. For logos, name the number you will gather.',
+            'End with the biggest objection and your answer, and what you will ask next if the answer is no.',
+          ],
+          solution: lines(
+            'My decider is my manager, Ray, who cares most about coverage and about deadlines being met.',
+            'My ethos is two years of on-time work and no missed shifts.',
+            'My logos is a log of my Wednesday mornings: I will count how many tasks I finish in the office and how many I finish at the library.',
+            'My pathos is one picture: the quiet table where I finish my reports without interruptions.',
+            "The biggest objection is that Ray worries I would be hard to reach, so I will promise to answer messages within 15 minutes and be on the phone at 10.",
+            'If the answer is no, my fallback is to ask again for a smaller trial: two Wednesdays, with the same promise.',
+            'I will send the request by email on Monday, with a quick talk on Thursday if he wants one.',
+          ),
+          review: 'A strong plan names a real decider and their concerns, gives one distinct ethos, logos and pathos item (with a measurement to gather for logos), states the likeliest objection and a concrete answer, offers a smaller fallback, and gives the format and timing.',
+          after: 'That page is your map for the next three lessons. If you lose your way, come back to it.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: why is a project ask better when it is one sentence about a specific person and a specific yes?',
+          example: 'Because a specific person can actually answer it, and a vague goal about feelings can only get a vague reply.',
+        },
+      },
+      { say: `For homework you plan for real. Choose your ask today, and set your decide-by date.` },
+    ],
+    recap: [
+      'A good project ask is real, specific, in the decider’s power, honest and safe.',
+      'Write the ask in one sentence: who, what, and when.',
+      'The one-page plan covers the decider, three appeals, three objections and a fallback.',
+      'Logos usually needs a number you go and gather yourself.',
+    ],
+    words: [
+      { term: 'decider', means: 'The person or office who can actually say yes to your ask.' },
+      { term: 'ask', means: 'The specific thing you request, stated so someone can say yes or no.' },
+      { term: 'one-page plan', means: 'A short document of your audience, appeals, objections and fallback.' },
+      { term: 'fallback', means: 'What you will do or ask next if the answer is no.' },
+    ],
+    homework: {
+      deed: 'Choose my real ask and write its one-page plan',
+      how: lines(
+        '1. Choose a real ask that matches the five qualities: real, specific, in their power, honest, safe.',
+        '2. Write the ask in one sentence: who, what, when.',
+        '3. Write the decider\'s four audience answers: what they know, care about, worry about, and can do.',
+        '4. Write your ethos, pathos and logos in one line each, and name the number or fact you still need to gather.',
+        '5. Write three likely objections with an answer each, your fallback, how you will ask (email or in person) and your decide-by date.',
+        '6. Keep the page on one sheet. It is your project file.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 15
+  {
+    id: 'eng301-15',
+    title: 'Your Project: Write and Rehearse the Pitch',
+    minutes: 14,
+    goals: [
+      'Write the ask as a short email or letter, ask first, in your decider’s words',
+      'Open a spoken version with a hook that is concrete and honest',
+      'Rehearse aloud and mark the pauses',
+    ],
+    steps: [
+      {
+        say: `Plan done. Today you write. One written version and one spoken version, because most real asks need both: an email and a conversation.`,
+        board: {
+          title: 'ENG 301 · Lesson 15: Write and Rehearse',
+          lines: [
+            'The written version',
+            'The spoken version',
+            'Gather your one number',
+            'Rehearse out loud',
+          ],
+        },
+      },
+      { say: `Open your plan. Before you draft, make sure your logos is real. Go and get the number: count it, time it, look it up. A draft without it is hollow.` },
+      {
+        say: `The written version first. It follows the skeleton from lesson ten. Subject, ask, why, evidence, objection, easy yes, next step.`,
+        board: {
+          title: 'The written version',
+          lines: [
+            'Subject: the ask, in a few words',
+            'Line one: the ask, with the date or length',
+            'Why it helps them, with your measured number',
+            'The likely worry, named, and your answer',
+            'The easy yes, and a specific next step',
+          ],
+        },
+      },
+      { say: `Write to one person, in their words. If they say "room", you say "room", not "venue". Their vocabulary is a quiet form of respect.` },
+      { say: `Keep it to about 150 to 200 words, or what fits on a phone screen without much scrolling. Every sentence has to earn its place.` },
+      {
+        check: {
+          ask: 'Where should the answer to your decider’s likeliest worry go in the email?',
+          replies: [
+            'In the middle, named fairly before you answer it',
+            'Nowhere, so you do not remind them of it',
+            'In a postscript after your signature',
+          ],
+          right: 0,
+          why: 'Raising the worry yourself shows you thought about their side, and it lets you choose the wording. Hiding it only leaves them to think of it alone.',
+        },
+      },
+      {
+        say: `Now the spoken version, for a conversation or a short talk. About one to one and a half minutes, which is roughly 130 to 200 words at a natural pace.`,
+        board: {
+          title: 'The spoken version',
+          lines: [
+            'Hook: one concrete image, number or question',
+            'Up to three points, shortest last',
+            'Answer the likely worry out loud',
+            'Close on the ask, in one sentence',
+          ],
+        },
+      },
+      { say: `The hook is a concrete picture or number, not "Thank you for your time. Today I'd like to talk about..." That sentence has sunk many a pitch.` },
+      {
+        check: {
+          ask: 'Which hook is best for asking to put recycling bins in the library?',
+          replies: [
+            'Hello, my name is Chris and I am here to talk about recycling.',
+            'Yesterday I counted 43 plastic bottles in the library trash can between noon and five.',
+            'Recycling is important for our planet and our community.',
+          ],
+          right: 1,
+          why: 'It is a specific count from a real day. The others are introductions and abstractions that tell the listener nothing they can picture.',
+        },
+      },
+      { say: `Use what you learned about the ear. Short sentences, a repeated phrase, one contrast, and numbers a listener can hold. Then say it aloud.` },
+      {
+        say: `Rehearse. Stand up, use your phone's timer, and mark your script. A slash for each pause. Capitals for the one line that must land.`,
+        board: {
+          title: 'How to rehearse',
+          lines: [
+            'Read it aloud, standing, three times',
+            'Mark pauses with / and the key line in CAPS',
+            'Time it. Cut a point before you speed up.',
+            'Say the first and last lines until you do not need notes',
+          ],
+        },
+      },
+      { pause: PAUSE },
+      { say: `Write your email first. If you chose a real ask, write it for real. If you want practice, use the manager-and-library ask.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Write the Email',
+          prompt: lines(
+            'Write your ask as an email: a subject line starting "Subject:", the ask first, one number that supports it, the decider\'s likely worry named fairly and answered, an easy way to say yes (a trial or safety net), and a specific next step. 100 to 220 words.',
+          ),
+          starter: 'Hi, I was wondering if maybe we could talk about something sometime.',
+          tests: [
+            { name: 'a subject line', uses: '^\\s*Subject:[ \\t]*\\S[^\\n]{9,}', flags: 'im' },
+            { name: '100 to 220 words', words: [100, 220] },
+            { name: 'a number', uses: '\\d' },
+            { name: 'names the likely worry', uses: "\\b(you may (be )?(worry|worried|wonder|concerned)|a fair (concern|worry|question)|I know|I understand|the worry)\\b", flags: 'i' },
+            { name: 'an easy yes (trial or backup)', uses: '\\b(trial|backup|back up|pilot|try it|go straight back|go back)\\b', flags: 'i' },
+            { name: 'no filler openings', lacks: "\\b(I was wondering if maybe|sorry to bother|just wanted to)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Subject line, then one sentence that is the ask with its length or date.',
+            'One measured number, then the worry you think they have and your plan for it.',
+            'End with the easy way out and one specific next step, like a ten-minute talk.',
+          ],
+          solution: lines(
+            'Subject: Request: four-week trial of Wednesday mornings at the library',
+            '',
+            'Hi Ray,',
+            '',
+            "I'd like to work from the library on Wednesday mornings for four weeks, starting the first week of March.",
+            '',
+            'Over the last three Wednesdays I tracked my time: I finished 7 of my 9 report tasks before noon at the library tables, compared with 4 of 9 in the open office, where I was pulled into 6 short chats.',
+            '',
+            "You may worry that I'd be hard to reach. I'll answer messages within 15 minutes and be on the phone for the 10 AM check-in. Coverage at the front desk stays the same, since Dana handles it on Wednesdays.",
+            '',
+            "If it isn't working after four weeks, I go straight back to the office. Could we talk for ten minutes on Friday?",
+            '',
+            'Thanks,',
+            'Alex',
+          ),
+          review: 'A strong email puts the ask and its length in the first line, supports it with a measured number, names the decider\'s likely worry fairly and answers it concretely, offers a clean way back, and ends with a specific next step. It is brief and in the reader\'s vocabulary.',
+          after: 'Short, honest, and easy to answer. Send nothing yet. Next lesson, we test it first.',
+        },
+      },
+      { say: `Now the opening of your spoken version. Draft only the first three or four sentences, the part that decides whether they lean in.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Spoken Opening',
+          prompt: lines(
+            'Write the first 3 to 5 sentences you would say aloud for your ask. Start with a number you counted or timed (not an introduction), and end the opening by stating the ask.',
+            '',
+            'Use short sentences and plain words. 30 to 80 words.',
+          ),
+          starter: 'Hi, today I am going to talk about my idea. Thank you for your time.',
+          tests: [
+            { name: '3 to 5 sentences', sentences: [3, 5] },
+            { name: '30 to 80 words', words: [30, 80] },
+            { name: 'opens with something concrete (a number)', uses: '^\\s*[^.!?]*\\d', flags: '' },
+            { name: 'no introduction filler', lacks: "\\b(going to talk about|today I will talk about|thank you for your time|my presentation is about)\\b", flags: 'i' },
+            { name: 'states the ask', uses: "\\b(I would like|I['’]d like|I am asking|I['’]m asking|I ask|could we|may I|I want to ask)\\b", flags: 'i' },
+          ],
+          hints: [
+            'Open with a number you counted or timed on a real day.',
+            'Say what that number means for them in one short sentence.',
+            'Finish the opening with the ask itself: "I would like..."',
+          ],
+          solution: lines(
+            'Last Wednesday I finished 7 of 9 tasks by noon at the library.',
+            'In the office, on a normal day, I finish 4.',
+            'The difference was six interruptions.',
+            "I'd like to try the library on Wednesday mornings for four weeks.",
+          ),
+          review: 'A strong opening starts with a specific number or picture, uses short sentences, builds one clear contrast, and ends on the ask. It skips greetings and throat-clearing.',
+          after: 'Say it out loud twice. Hear the rhythm: number, number, reason, ask.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain why your written email and your spoken version should not be the same text read two ways.',
+          look: ['reader', 'listener', 'short', 'repeat', 'ear'],
+          model: 'A reader can reread, skim and see headings, so the email can hold a few more details and a subject line. A listener hears each word once, so the spoken version needs shorter sentences, a concrete hook, repeated key phrases and a clear close. The facts are the same, but each is built for how it will be received.',
+        },
+      },
+      { say: `Homework: write both, then say them aloud until they feel like yours. Keep the drafts. In lesson sixteen you will test them on real people.` },
+    ],
+    recap: [
+      'Gather your one number first, then write the email: subject, ask, why, evidence, worry, easy yes, next step.',
+      'Write in the decider’s vocabulary, and keep it short enough for a phone screen.',
+      'A spoken version opens with a concrete hook, makes up to three points, answers the worry and closes on the ask.',
+      'Rehearse aloud, standing, with a timer. Mark pauses and the key line.',
+    ],
+    words: [
+      { term: 'hook', means: 'A concrete opening line, like a count or a picture, that makes listeners lean in.' },
+      { term: 'draft', means: 'A version of your writing that you expect to test and revise.' },
+      { term: 'script', means: 'The words of a spoken piece, marked for pauses and emphasis.' },
+      { term: 'next step', means: 'The specific thing you ask for at the end, such as a ten-minute talk on Friday.' },
+    ],
+    homework: {
+      deed: 'Write my email and my spoken version, and rehearse the spoken one three times',
+      how: lines(
+        '1. Gather your one number (count it, time it or look it up) and write down where it came from.',
+        '2. Write the email, 150 to 200 words: subject, ask first, the number, the likely worry named fairly and answered, an easy yes, a specific next step.',
+        '3. Write a spoken version of about 130 to 200 words (one to one and a half minutes): a concrete hook, up to three points, the worry, the ask.',
+        '4. Rehearse the spoken version standing up, three times, with a timer. Mark pauses with / and your key line in capitals.',
+        '5. Save both drafts. Do not send or give anything yet.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 16
+  {
+    id: 'eng301-16',
+    title: 'Your Project: Test It and Improve It',
+    minutes: 13,
+    goals: [
+      'Test your pitch on a real reader and a real listener',
+      'Check it for fairness, accuracy and fallacies',
+      'Keep a revision log that says what changed and why',
+    ],
+    steps: [
+      {
+        say: `You have a draft. Professionals never send a first draft of anything important. Today we test yours three ways, then improve it.`,
+        board: {
+          title: 'ENG 301 · Lesson 16: Test and Improve',
+          lines: [
+            'The reader test',
+            'The ear test',
+            'The fairness test',
+            'A revision log',
+          ],
+        },
+      },
+      {
+        say: `Test one is the reader test. Hand your email to one person who is like your decider, or at least not you. Say nothing, and watch.`,
+        board: {
+          title: 'The reader test',
+          lines: [
+            'Ask: "What do you think I am asking for?"',
+            'Ask: "What would you say, and why?"',
+            'Ask: "Where did you get lost or bored?"',
+            'Do not defend. Write down what they say.',
+          ],
+        },
+      },
+      { say: `If they cannot state your ask in their own words, the ask is not clear. That one result is worth the whole test.` },
+      { say: `Do not defend your draft while they read. Explaining it means you are fixing it in their head instead of on the page.` },
+      {
+        check: {
+          ask: 'Your test reader says, "I wasn’t sure what you wanted." What do you do?',
+          replies: [
+            'Explain it to them, then send it unchanged',
+            'Decide they are not paying attention',
+            'Rewrite the opening so the ask comes first, and test again',
+          ],
+          right: 2,
+          why: 'If a friendly reader misses the ask, a busy decider will too. The draft needs the change, not the reader.',
+        },
+      },
+      {
+        say: `Test two is the ear test. Read your spoken version aloud, standing, to one listener or into your phone. Time it.`,
+        board: {
+          title: 'The ear test',
+          lines: [
+            'Record it, and listen back once',
+            'Mark where you tripped or ran out of breath',
+            'Over time? Cut a point.',
+            'Count the "ums". Replace each with a pause.',
+          ],
+        },
+      },
+      {
+        say: `Test three is fairness, and you run it alone. It is the one that protects your ethos. Go through three questions honestly.`,
+        board: {
+          title: 'The fairness test',
+          lines: [
+            'Is every number mine, true, and sourced?',
+            'Did I state the objection in their fair words?',
+            'Any fallacy? Cherry-picking, a false choice, a loaded line?',
+            'Would I be comfortable if they saw how I reasoned?',
+          ],
+        },
+      },
+      { say: `Check each number against its source. If your count was 43 bottles on one day, say one day, not "every day". Precision builds trust.` },
+      { say: `Then the steelman, from lesson eight: write the objection as its strongest believer would. If your answer still works, it works.` },
+      {
+        check: {
+          ask: 'Your draft says "everyone agrees we need bins" but only your three friends said so. What is the problem?',
+          replies: [
+            'Nothing, because friends count as everyone',
+            'It is a hasty generalization, so say "three students I asked"',
+            'It is a red herring about friendship',
+          ],
+          right: 1,
+          why: 'Three friends are not everyone. The honest version names who you asked. It is smaller, and it is believable.',
+        },
+      },
+      { say: `Next, tighten. Cut your draft by a fifth. Delete the first sentence if it only warms up. Replace every vague word with a number or a name.` },
+      {
+        check: {
+          ask: 'Which edit most improves a pitch email?',
+          replies: [
+            'Add a paragraph about your whole history with the club',
+            'Delete the warm-up sentence and put the ask first',
+            'Use longer words so it sounds more professional',
+          ],
+          right: 1,
+          why: 'Busy readers want the ask first. Cutting the warm-up sharpens it, and plain words always beat impressive ones.',
+        },
+      },
+      { say: `Keep a revision log. Each change gets a line: what you changed and what the test showed. It teaches you more than the pitch does.` },
+      { pause: PAUSE },
+      {
+        code: {
+          kind: 'write',
+          title: 'State the Strongest Objection',
+          prompt: lines(
+            'Write the objection your decider is most likely to raise, in the strongest and fairest way they would put it: 2 to 4 sentences, in their voice ("I worry that..."), with a real reason behind it.',
+            '',
+            'Use your real project, or the manager worrying about being hard to reach on Wednesday mornings.',
+          ),
+          starter: 'They will probably just say no.',
+          tests: [
+            { name: '2 to 4 sentences', sentences: [2, 4] },
+            { name: 'in their voice, with a worry', uses: "\\b(I worry|I['’]m worried|I am worried|my concern|my worry|I['’]m concerned|I am concerned)\\b", flags: 'i' },
+            { name: 'gives a real reason', uses: '\\b(because|since|if|when|last time|so)\\b', flags: 'i' },
+            { name: 'fair, with no sneer', lacks: '\\b(lazy|silly|stupid|ridiculous|pointless|just|obviously)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Write it as the decider would say it: "I worry that..."',
+            'Give the reason behind the worry, something real and specific.',
+            'Keep it fair: no sneers, no "just", nothing you would not say to their face.',
+          ],
+          solution: lines(
+            `I worry that if you're out of the office on Wednesday mornings, I won't be able to reach you when something urgent comes up.`,
+            `Last quarter a client call was missed because two people were out at once, and I don't want that to happen again.`,
+          ),
+          review: 'A strong statement is in the decider\'s voice, names a real, specific reason (a past event, a real risk), and is fair enough that the decider would say, "yes, that is exactly it". It contains no sneer, no mockery and no weak version.',
+          after: 'Now check your draft: does it answer that worry in plain words and with a plan? If not, revise it.',
+        },
+      },
+      { say: `Write your revision log from the real tests. Be specific: what the test showed, what you changed, and why that fixes it.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'Your Revision Log',
+          prompt: lines(
+            'Write your revision log in 4 to 8 sentences. Record at least three changes you made to your pitch after testing it, using words like "changed", "cut", "added", "moved" or "replaced", and say why each helped using "because" or "so".',
+            '',
+            'Use your real tests, or for practice, imagine a test reader who missed the ask.',
+          ),
+          starter: 'I fixed it.',
+          tests: [
+            { name: '4 to 8 sentences', sentences: [4, 8] },
+            { name: 'at least three changes', count: '\\b(changed|cut|added|moved|replaced|rewrote|shortened|deleted)\\b', min: 3, flags: 'i' },
+            { name: 'a reason for each (at least three)', count: '\\b(because|so that|since|so)\\b', min: 3, flags: 'i' },
+            { name: 'mentions what the test showed', uses: '\\b(reader|listener|test|timed|recorded|said|asked)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Start with what the reader test showed, in their words.',
+            'Say what you changed, such as moving the ask to the first line, and why.',
+            'Add a change from the ear test and one from the fairness test, each with a "because".',
+          ],
+          solution: lines(
+            `My reader said she wasn't sure what I wanted, so I moved the ask to the first line because a busy reader may stop at the top.`,
+            `I cut the warm-up sentence and shortened the email by about 40 words, since it ran too long for one phone screen.`,
+            `When I recorded the spoken version, I tripped on the third sentence, so I replaced it with two short ones.`,
+            `I changed "everyone agrees" to "three students I asked", because the fairness test showed I had only asked three people.`,
+            `I added a fallback sentence so the ask still works if the answer is no.`,
+          ),
+          review: 'A strong log names the test that revealed each problem, the specific change, and why it helps. It is honest about faults, including an unfair or inflated claim it caught.',
+          after: 'Save the log. In an interview, it is proof that you improve your own work.',
+        },
+      },
+      {
+        note: {
+          prompt: 'What was the most surprising thing your test reader or listener told you? Write what they said and what you changed because of it.',
+          example: 'My friend said my second paragraph was about me, not about my manager. I rewrote it around what my manager cares about.',
+        },
+      },
+      { say: `Next time, you make the ask. Between now and then, finish your revisions and choose when you will send it.` },
+    ],
+    recap: [
+      'Test with a reader who says what they think you are asking, and do not defend your draft.',
+      'The ear test: read it aloud, time it, mark where you trip, and cut a point if it runs long.',
+      'The fairness test: every number true and sourced, the objection stated fairly, no fallacies.',
+      'Keep a revision log: what the test showed, what you changed and why.',
+    ],
+    words: [
+      { term: 'reader test', means: 'Giving a draft to someone and asking what they think you want, without explaining.' },
+      { term: 'ear test', means: 'Reading your spoken version aloud, timed, to find trips and long spots.' },
+      { term: 'fairness test', means: 'Checking your numbers, your statement of the objection and your reasoning for fairness.' },
+      { term: 'revision log', means: 'A short record of each change you made to a draft and why.' },
+      { term: 'tighten', means: 'Cut a draft shorter by removing warm-ups and vague words.' },
+    ],
+    homework: {
+      deed: 'Test my pitch on a reader and a listener, then revise it and keep a log',
+      how: lines(
+        '1. Give your email to one person without explaining it. Ask: what do you think I am asking, what would you say, where did you get lost? Write down their answers.',
+        '2. Read your spoken version aloud, standing, and record it. Time it, and mark where you tripped.',
+        '3. Run the fairness test alone: check each number against its source, write the strongest version of the objection, and look for any fallacy.',
+        '4. Revise both versions: put the ask first, cut about a fifth, replace vague words with numbers or names.',
+        '5. Write your revision log: at least three changes, each with what the test showed and why you changed it.',
+      ),
+    },
+  },
+
+  // ───────────────────────────────────────────────────────────── Lesson 17
+  {
+    id: 'eng301-17',
+    title: 'Your Project: Make the Ask and Show It',
+    minutes: 14,
+    goals: [
+      'Make the ask for real, follow up, and record the result honestly',
+      'Turn the project into one honest résumé bullet and a sixty-second interview story',
+      'Choose what to practice and study next',
+    ],
+    steps: [
+      {
+        say: `The last lesson of the unit, and the one that matters most. You make the ask. Then you show what you made, and what you learned from it.`,
+        board: {
+          title: 'ENG 301 · Lesson 17: Make the Ask and Show It',
+          lines: [
+            'Make the ask, at a good moment',
+            'Follow up, and record the result',
+            'Show it: portfolio, résumé, interview',
+            'What to practice next',
+          ],
+        },
+      },
+      {
+        say: `First, timing, which is kairos. Pick a moment when your decider is not rushed or upset. Early in the week, outside a crisis, is usually better.`,
+      },
+      { say: `Send the email, or ask in person, whichever fits. For an in-person ask, you can send the email first and talk afterward, or the other way around.` },
+      {
+        say: `Whatever the answer is, you gain. A yes is a result. A no teaches you something. And a "not yet" is a date to come back to.`,
+        board: {
+          title: 'Three answers, three next steps',
+          lines: [
+            'Yes: confirm it in writing, then do what you promised',
+            'No: thank them, and ask what would change the answer',
+            'Not yet: ask when to come back, and put it in your calendar',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your decider says yes. What is the best next step?',
+          replies: [
+            'Say thanks and do nothing until they remind you',
+            'Confirm what was agreed in a short email, and do what you promised',
+            'Ask for something bigger right away',
+          ],
+          right: 1,
+          why: 'A written confirmation prevents mix-ups, and keeping your promise is what earns the next yes. Asking for more at once can sour a win.',
+        },
+      },
+      { say: `If it is a no, thank them for their time, and ask what would change it. The answer is the most useful thing you will take from the project.` },
+      { say: `Always follow up with thanks, whatever happened. It takes one line, and it is what people remember about you.` },
+      {
+        say: `Record the result honestly, win or not. A project that ended in a no, honestly told, is better than a win that is inflated.`,
+        board: {
+          title: 'Your portfolio one-pager',
+          lines: [
+            'The ask, in one sentence',
+            'The decider, and what they cared about',
+            'Your three appeals, and one objection with your answer',
+            'The result, and the date',
+            'What you would change next time',
+          ],
+        },
+      },
+      { say: `Put that on a single page: your ask, the pitch, and the result. It is proof that you can persuade a real person for a real purpose.` },
+      {
+        check: {
+          ask: 'Your ask was turned down. How should your portfolio page handle it?',
+          replies: [
+            'Leave it out and make up a better project',
+            'Say it was approved, since they were nearly persuaded',
+            'Report the no honestly, and say what you learned and would change',
+          ],
+          right: 2,
+          why: 'An honest no with a clear lesson shows judgment and maturity. Claiming a win you did not get is a lie, and any interviewer can ask a follow-up.',
+        },
+      },
+      {
+        say: `Now your résumé. One bullet: a strong verb, what you did, a number, and the result. Everything true. Nothing about "responsible for".`,
+        board: {
+          title: 'A résumé bullet',
+          lines: [
+            'Verb + what you did + number + result',
+            '"Persuaded the dean\'s office to add 2 library recycling bins',
+            ' by presenting a one-page case with a 3-day trash count"',
+            'Not won? "Pitched…, and learned…" is honest and still strong.',
+          ],
+        },
+      },
+      {
+        say: `For an interview, tell it as a story: the situation, what you did, and the result. About sixty seconds. Say what you did, not what "we" did.`,
+        board: {
+          title: 'A sixty-second story',
+          lines: [
+            'Situation: what needed to change, and for whom',
+            'Task: what you set out to do',
+            'Action: what you did (plan, draft, test, ask)',
+            'Result: what happened, with a number if you can',
+          ],
+        },
+      },
+      { pause: PAUSE },
+      { say: `Let's write the bullet first. Use your real project, or the library recycling example if you want practice.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Résumé Bullet',
+          prompt: lines(
+            'Write one résumé bullet (one or two sentences) about your project: start with a strong verb, say what you did, include a number, and state the result or what you learned. No "responsible for" or "helped with".',
+            '',
+            '14 to 40 words. Use your real project, or: a three-day bottle count, a one-page case, and a request for two recycling bins.',
+          ),
+          starter: 'Responsible for helping with a project.',
+          tests: [
+            { name: '1 or 2 sentences', sentences: [1, 2] },
+            { name: '14 to 40 words', words: [14, 40] },
+            { name: 'includes a number', uses: '\\d' },
+            { name: 'no weak phrases', lacks: '\\b(responsible for|helped with|worked on|duties included|assisted with)\\b', flags: 'i' },
+            { name: 'starts with an action verb', uses: '^\\s*(Persuaded|Pitched|Proposed|Presented|Negotiated|Secured|Convinced|Wrote|Led|Gathered|Analyzed|Designed|Organized|Requested|Built)\\b', flags: '' },
+          ],
+          hints: [
+            'Begin with a past-tense verb like Persuaded, Pitched or Presented.',
+            'Say what you made or did, and put a real number in it: a count, a number of people, a length of time.',
+            'End with the result, or what you learned if it was a no.',
+          ],
+          solution: `Pitched the dean's office on two library recycling bins, using a three-day count of 126 discarded bottles and a one-page plan, and learned to answer cost objections up front.`,
+          review: 'A strong bullet starts with a precise past-tense verb, says what was done with a real number, and ends in a result or a lesson. It is true, specific, and avoids vague phrases like "responsible for" or "helped with".',
+          after: 'One line a hiring manager can read in four seconds, and every word of it true.',
+        },
+      },
+      { say: `Now the story. Tell it in the first person, with the four parts, and end on a result or a lesson. Write it as you would speak it.` },
+      {
+        code: {
+          kind: 'write',
+          title: 'The Sixty-Second Story',
+          prompt: lines(
+            'Write your project as an interview answer to "Tell me about a time you persuaded someone." Cover the situation, what you set out to do, what you did (plan, draft, test, ask), and the result. Say "I", not "we".',
+            '',
+            '5 to 9 sentences, 70 to 170 words. Use your real project, or the recycling ask for practice.',
+          ),
+          starter: 'I am good at persuasion.',
+          tests: [
+            { name: '5 to 9 sentences', sentences: [5, 9] },
+            { name: '70 to 170 words', words: [70, 170] },
+            { name: 'speaks in the first person', count: '\\bI\\b', min: 3 },
+            { name: 'includes a number', uses: '\\d' },
+            { name: 'ends with a result or lesson', uses: '\\b(result|in the end|as a result|that led to|I learned|so they|they agreed|they said)\\b', flags: 'i' },
+          ],
+          hints: [
+            'Open with the situation in one or two sentences: what needed to change and for whom.',
+            'Say what you did in order: gathered a number, wrote a draft, tested it on a reader, then asked.',
+            'End with what happened, including a number if you can, and one thing you learned.',
+          ],
+          solution: lines(
+            'The library trash cans were full of bottles, and there was nowhere to recycle them.',
+            'I decided to ask the dean\'s office for two recycling bins.',
+            'First, I counted discarded bottles for three days and found 126.',
+            'Then I wrote a one-page case that opened with that number, and answered the worry about cost by pointing to the free pickup.',
+            'I tested the draft on a friend, who said I buried the ask, so I moved it to the first line.',
+            'I sent it on a Monday and followed up with thanks.',
+            'In the end the office agreed to a one-month trial of two bins.',
+            'I learned that a specific number and an easy yes do most of the persuading.',
+          ),
+          review: 'A strong story gives a quick situation, a clear goal, the specific actions taken in order (measure, draft, test, ask), and a concrete result or an honest lesson. It uses "I", keeps to about a minute, and does not exaggerate.',
+          after: 'That is a story an interviewer remembers: a real number, a real change after testing, and an honest result.',
+        },
+      },
+      {
+        explain: {
+          ask: 'Explain in your own words what this project taught you about persuading a real person.',
+          look: ['audience', 'number', 'objection', 'test', 'honest'],
+          model: 'It taught me to start from what the other person cares about, to gather a real number instead of guessing, to answer their worry before they raise it, and to test my draft on someone before sending it. Staying honest, even when the answer was no, made the whole thing worth more than the result.',
+        },
+      },
+      {
+        say: `What next? ENG 302 reads great works to see how the masters did it, and ENG 303 is your portfolio. Outside class, try a debate club or Toastmasters.`,
+      },
+      { say: `Practice is the whole secret. Make one small ask every week, and test one thing about how you said it. Thank you, and good luck out there.` },
+    ],
+    recap: [
+      'Make the ask at a calm moment, then follow up with thanks and record the result honestly, win or not.',
+      'Yes: confirm in writing. No: ask what would change it. Not yet: ask when to come back.',
+      'A portfolio page, one résumé bullet and a sixty-second story turn the project into proof.',
+      'Practice with one small, honest ask a week. Study great speeches in ENG 302 and keep speaking.',
+    ],
+    words: [
+      { term: 'portfolio', means: 'A collection of your work that shows what you can do.' },
+      { term: 'résumé bullet', means: 'One line: a verb, what you did, a number and the result.' },
+      { term: 'STAR story', means: 'An interview answer in four parts: situation, task, action, result.' },
+      { term: 'follow-up', means: 'A short message afterward, such as thanks or a confirmation.' },
+      { term: 'result', means: 'What actually happened, told honestly, win or not.' },
+    ],
+    homework: {
+      deed: 'Make my real ask, follow up, and write my portfolio page, bullet and story',
+      how: lines(
+        '1. Make your ask: send the email, or ask in person, at a calm moment. Keep the date.',
+        '2. Follow up with a thank-you, whatever the answer. If it is a yes, confirm it in writing. If it is a no, ask what would change it.',
+        '3. Write your portfolio one-pager: the ask, the decider, your appeals and one objection with your answer, the result, and what you would change.',
+        '4. Write one honest résumé bullet (verb, action, number, result) and a 60-second interview story, then say the story aloud once.',
+        '5. Save all of it in one folder with your plan, drafts and revision log. That folder is your project.',
+      ),
+      link: 'https://www.toastmasters.org',
+    },
+  },
 ];

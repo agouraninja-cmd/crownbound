@@ -49,14 +49,14 @@ render.yaml           the Render Blueprint for server.js (the service crownbound
 src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
-src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
+src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6, 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of its virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page and Sir Warin's lesson — artById / artsOf / artOn / artStatus ('learned' | 'ready' | 'locked') / nextLesson / nextLocked, rankStep, armorTier
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
-vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json)
+vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
 src/scene/layout.js   where everything stands: LAYOUT positions, NORTH (the compass), the path's centreline, dirt patches, the field's own frame (fieldToWorld / worldToField / fieldGap / trackGap), the neighbours' plots and the lanes between them (houseToWorld / worldToHouse / doorstep / houseGap / yardGap / doorGap / laneGap); `drill`, Sir Warin's training yard, and drillGap (its trampled earth)
 src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() + bake() / bakeDeep() static batching, hull() for any convex solid, tint/sway/batch helpers, hit flash
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
@@ -149,17 +149,23 @@ src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, l
 src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand)
 src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (Hollin Cross's yard, his own horse in the world, his horse at Highstrand's rail); its bench scripts/bench/gait.* and gait-node.mjs
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: built into the village's own scene out along the east road (buildHollin({ scene }): root, colliders, spots — the dealer, the signpost north —, dealer, horses, sight, marks, setSold, update)
-src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
-src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown)
+src/scene/peaks/      the nine other peaks of Highstrand, each a scene of its own, all built with ONE kit: index.js (PEAKS[id]() — a lazy import a peak, by Vite's glob), kit.js (createPeak — a peak's own file declares its summit and what stands on it, and the kit makes it a PLACE main.js can enter: scene, groundAt, bound, colliders with heights, rooms, sight, spots, classrooms (box, seats, stations), teachers, counselor, people, halls' doors, the dock, the bridges' gates, arrivals, places, update, dispose, stats; its head comment is the contract), land.js (the mountain top cut into level PADS joined by STAIRS; every pad's edge walled, so nothing can be fallen off), hallkit.js (the generic teaching hall: classrooms off an arcade, a gallery and an outside stair when the catalogue gives it an upstairs, each room's desks, board, stations, exhibits and people read from the catalogue's ROOMS), people.js (every professor, counselor, assistant, student and passer-by: the village's two figures in each campus's dress, one skin each), props.js (the shared apparatus and furniture, a factory each: benches, microscopes, lathes, looms, hospital beds, a wind tunnel…), skyways.js (the blimp moored at its dock, the bridge heads and their long spans, the sky gates), palettes.js (a palette a peak: its stone, roofs, trim, banners), and a file a peak, with `<id>-parts.js` for its furnishing where it is large — tech.js (Coppercrown), languages.js (Manytongues), law.js (Gavelrock), business.js (Goldmark), construction.js (Keystone), engineering.js (Ironhold), health.js (Heartsease), sports.js (Laurelcrest), farming.js (Greenmantle); each begins with its DESIGN in a head comment — read it before changing the peak
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
 src/ascent/           the Ascension Arc (v5), everything of it that is not a rule, a body or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit, what he is told as he rises, the talk with Sir Warin staged, an artificer's workbench, the waymark, a fall, a journey; its handle is `window.__game.ascent` under ?smoke=), trainer.js (createTrainer — the yard stood in the world and its colliders, Sir Warin at his post at every hour: watching, turning to the man he talks with; the pells and the butt as targets), trainerTalk.js (his words: peasant / choosing — the four paths told, the WARNING, the yes asked twice — / lesson / visit, and the narrator's lines), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and toll post; their bands mustered and dismissed by how near he is; the wise ways; the militia; the parley; work(), what Sir Warin says of it), coronation.js (ceremonyAsk — "Are you ready?" — and holdCeremony: the guard drawn up, the knee bent, the crown), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his path under his rank, #hud-path), ascent.css
 src/ui/character.js   the Character page (v5; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his path and rank; his name, rank and path, health, stamina and the weapon in hand, the four virtues, the Four Paths (before he has chosen) or what his outfit and arts are worth, every art and how it stands, and the Ascension's work. Read-only. setCharacterView (main's live HP), characterStage (the suite's window on the figure)
+src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
 scripts/smoke-ascent.mjs  the smoke suite's four v5 scenarios — paths, character, ascension, coronation — kept in a file of their own (smoke.mjs calls runAscent): every save is SEEDED before the game's own code runs, and the arts and the fights are stepped by hand, sixty steps a second, inside the page (see Session notes)
 scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
+scripts/catalogue-check.mjs  checks the course catalogue (its spec in its head comment): every id and reference, rooms and halls and their campuses, degrees, minors, needs, a shared class written once at its home campus, lengths the speech box and the signs can hold, the paths' steps; warnings for what is odd but allowed (`node scripts/catalogue-check.mjs` — run it after touching any catalogue file)
+scripts/lessons-sync.mjs  writes src/school/lessons/manifest.js from the lesson files that are there (`--check` only says whether it is in step); run it, then lessons-check, after adding or removing a lesson file
+scripts/fixtures/lessons/  a fixture class in format v2 (sample101…) that lessons-check's `--fixtures` and the classroom benches prove themselves on
+scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls
 scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (the training yard from nine views, its colliders marked), and in plain node ascent.node.mjs (the whole world built: every art cast at a pell, the three pieces of work ended by wits) and warin.node.mjs (every line Sir Warin can say, within the speech box) over ascent-dom.mjs, their DOM stand-in — `npm run ascent-check`
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
@@ -279,10 +285,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
   // Highstrand University and the roads (2026-12-02) — all optional, absent = none (no version bump):
-  travel: { at: 'hollin' | 'campus' },                  // where he was when the game was left; absent = Brackenley.
+  travel: { at: 'hollin' | 'campus', peak? },           // where he was when the game was left; absent = Brackenley.
                                                         //   A load begins him there (not abed, not in the opening);
                                                         //   'hollin' since 2026-12-03: in Hollin Cross's yard, in the one
-                                                        //   world (kept as he walks in and out of the town)
+                                                        //   world (kept as he walks in and out of the town);
+                                                        //   peak (The Ten Peaks): which of Highstrand's ten he is on (a
+                                                        //   campus id; absent = the Commons) — set with the blimp's fare,
+                                                        //   so a reload in mid-air lands him there
   horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross (where she
                                                         //   stands in the world is not saved: by the hovel at each load)
   school: {                                             // the university's register
@@ -293,7 +302,14 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     code: { <lesson id>: { <step>: { code, passed } } },//   his work on the slate
     checks: { <lesson id>: { right, tries } },          //   the quick questions
     notes: [ { id, lesson, at, prompt?, text } ],       //   his notebook
-    asked: [ { lesson, q, a, at } ]                     //   the questions he asked and the answers (the last 100)
+    asked: [ { lesson, q, a, at } ],                    //   the questions he asked and the answers (the last 100)
+    // The Ten Peaks (2026-12-04) — all optional, absent = none:
+    minor: id,                                          //   a second major's `minor` list taken on (setMinor / dropMinor)
+    phd: { field, begun, attested? },                   //   a doctorate begun in a field (a major id); attested: its
+                                                        //   degree was earned elsewhere, on his word (planOf leaves it out)
+    paths: { <path id>: [ step index, … ] },            //   the steps of a road map to a profession he has ticked
+    tests: { <class id>: { passed?, best, of, tries, last? } }  // final tests taken; a class is FINISHED when every
+                                                        //   lesson is heard AND its test is passed (progress.js)
   },
   // the Library under the Falls (2026-12-02) — optional, absent = none (no version bump):
   papers: [ { id, kind: 'code'|'page'|'notes'|'chapter',   // what he has printed, oldest first, the newest 60 kept;
@@ -496,6 +512,14 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   reaches King; since v5 the ceremony is HELD — in the yard, when he tells Sir Warin he is ready
   (`arc.crowned`) — and he wears the crown ever after. It pays nothing. The Character page (Esc, the
   tab beside Settings) shows his figure, his virtues, his arts and this work.
+- Highstrand University (the ten peaks; since The Ten Peaks, 2026-12-04): real subjects, taught in classes of four
+  lessons and a final test (`CONFIG.school.test`: 8 questions drawn, 6 to pass, taken seated, retaken freely; the 26
+  first classes keep their longer courses). A class is finished when every lesson is heard AND its test is passed.
+  The first time a lesson is heard to the end it is logged as a daily deed of Wisdom (real study); nothing else at the
+  university pays — a test, a counselor, a show, a flight. On every peak no stamina is spent, there is no fighting,
+  and a deed's lock does not reach him. Between peaks: the bridges to the two neighbours are free, the blimp to any
+  peak is `CONFIG.travel.blimp.fare` (10) coins — comfort and speed, never virtue. A minor is five classes; a PhD is
+  a field's degree and the Graduate College's four classes. See "The Ten Peaks" under Noted decisions.
 
 ## Noted decisions (simplest reasonable choices where spec was ambiguous)
 - Daily/weekly rollover is detected on page load (sessions are short; no mid-session midnight handling).
@@ -3175,6 +3199,228 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     stabled or named anew, riding at Highstrand, jumping on horseback, a cart or the plough drawn by
     her.
 
+- The Ten Peaks (2026-12-03), the owner: "I want HI strand to be finished. … This Campus will be the gen ed
+  mountain … There will be 5 different mountain tops with campuses on them, and you will take a blimp to get to each
+  one of them. … The campuses/mountains need to be designed with thought and care based on the specialty of the
+  category that mountain is teaching. … Create a PhD and a minor option as well. … things that need to be displayed
+  or any labs that need to be done, those classrooms will have those items and people with it rather than just sitting
+  at the desk. … you also have the option to look around the classroom, walk on the board, except when you're taking
+  a test. Create a big theater that occasionally will host live performances or plays or talent shows. Kind of like a
+  bus, you have to pay 10 coin to use the blimp. So create bridges or walkways to go from campus to campus." (His list
+  named nine kinds of campus besides the first; ten peaks were built.) No rule of the village changed; no saveVersion
+  bump (every new save field is optional). What a future session must know:
+  - **The ten peaks** (src/school/catalogue/university.js `CAMPUSES`, `RING`), each a mountain top of its own, always
+    shown with its plain name: Highstrand Commons (the Gen Ed & Liberal Arts Campus — the campus that was there),
+    Manytongues (languages), Gavelrock (law), Goldmark (business), Keystone (real estate & construction), Ironhold
+    (engineering), Coppercrown (tech), Heartsease (health), Laurelcrest (sports), Greenmantle (farming & agriculture).
+    They stand in a RING in that order: each is joined to the one before and the one after by a stone bridge (free, on
+    foot), and the blimp flies from any dock to any other for `CONFIG.travel.blimp.fare` (10) coins — comfort and
+    speed, never virtue (the sacred rule). The road from the village and Hollin Cross still arrives at the Commons'
+    gate, and only there.
+  - **What is taught**: 113 majors, 589 classes, 120 rooms (a professor each) in 48 halls. The catalogue is data, one
+    file a campus under src/school/catalogue/ (the big ones split in two or three), gathered by catalogue.js, which
+    keeps every old export. `node scripts/catalogue-check.mjs` checks it all (ids, rooms, halls, degrees, minors,
+    lengths, shared classes written once at their home campus — spec in its head comment); run it after touching any
+    catalogue file. Shared classes (MATH, PHYS, CHEM, BIO on the Commons; the business core on Goldmark; the ENGR core
+    on Ironhold; …) live at ONE home campus and other degrees name them by id — so a degree can send him to another
+    peak, as a real one sends a student across campus.
+  - **Moved**: Computer Science and Software Engineering (hall `cs`, rooms wren / hale / calder / okafor, their
+    professors and all 16 classes unchanged) are on Coppercrown now. The old Hall of Computer Science on the Commons is
+    the Hall of Mathematics & Physics (hall `math`): the Lantern, Tide, Ivy and Tower Rooms keep their names and have
+    four new professors (rooms tambunan, osterhaus, ogunbanjo, mkrtchyan). The Belvedere's round room is the Graduate
+    College (hall `grad`, room eszterhazy, the dean). The four building sites are built: the Agora (psychology,
+    sociology, politics, criminal justice), the Herald House (communication, journalism), the Alembic and its
+    glasshouse (biology, chemistry, environmental science), the Atheneum on the knob (history, philosophy, religion),
+    and the Great Theater (visual arts, music, theater). A save whose `school.major` was `cs`, `software` or `english`
+    is unchanged; his lessons heard, notes and code are kept (ids did not change).
+  - **A peak is a scene of its own** (src/scene/peaks/): `PEAKS[id]()` (index.js, a dynamic import a peak) →
+    `buildPeak({ clock })` → a place object like the campus's. `place` in main.js is still `'campus'` for all ten —
+    "at the university" (no stamina, no fighting, the deed lock's exemption, N for the notebook) is true on every peak
+    — and `peak` says which. At most three peaks are kept built; the others are disposed. The nine new ones are built
+    with ONE kit (kit.js `createPeak`: pads at their heights joined by stairs, halls raised from the catalogue's rooms
+    by hallkit.js, the dock, the two bridge heads, the advisor, signs, look-outs, exhibits, a bookcase; land.js walls
+    every pad's edge so nothing can be fallen off; people.js figures; props.js the shared apparatus; skyways.js the
+    blimp and the bridges; palettes.js a palette a peak). Each peak's own file (`<id>.js`, and `<id>-parts.js` for its
+    furnishing) begins with its design in a head comment — read it before changing the peak. Budgets, held by the
+    bench: ≤ 250k triangles, ≤ 120 draw calls a view, one room light. `node scripts/bench/peaks-node.mjs [peak…]
+    --quiet` builds a peak in plain node and proves every catalogue room built, every spot, door, station and gate
+    reached from the dock, and no edge escapable; `node scripts/bench/peaks.mjs <peak> <views…>` photographs it (vite
+    on BENCH_PORT).
+  - **Each peak is its subject** (the owner: "designed with thought and care"): Coppercrown — copper domes, a clock of
+    gears, a wafer fab behind glass, a server hall, a robot yard. Manytongues — eleven language houses in a ring, each
+    in its people's building style, round a turning globe. Gavelrock — a civic axis: Lady Justice, a wall of rights, a
+    courthouse with a moot court. Goldmark — an exchange with a ticker, a bull and a bear, a bank vault, a market
+    street of student stalls, a wharf. Keystone — a town square on a survey grid, a working arch, a street of five
+    houses at five stages of building, a house staged for sale. Ironhold — a works town: a truss under a crane, a
+    rocket on its stand, a wind tunnel, a mine head, a towing basin. Heartsease — a teaching hospital in white stone
+    with a green leaf for its sign (never a red cross), a physic garden, an operating theatre under a viewing gallery.
+    Laurelcrest — a sunk stadium with a track, a fieldhouse, a pool with a diving platform, a climbing tower.
+    Greenmantle — a working farm on terraces: a red barn, trial plots, an orchard, a dairy, a glasshouse, a windmill
+    and a mill pond. Every lab room holds the real things of its lab and the people the catalogue lists (ROOMS[].lab,
+    labNote, stations, exhibits, people).
+  - **The Commons grown** (src/scene/campus/: commons.js the new halls, raised with the peaks' hall kit; theater.js;
+    terrain.js the new pads): a sky dock south-east, bridges west (to Greenmantle) and east (to Manytongues). The
+    library's shelves are a hall each now (spot shelf `hall:<id>`), with a card catalogue for the whole peak; every
+    other peak has one bookcase (shelf `campus:<id>`) — school/library.js opens either as a list of that hall's or
+    peak's class books. The Commons draws 350–520k triangles a view (it drew 330–445k before); the 300k aim was never
+    met there and is not now.
+  - **The Great Theater** (theater.js; CONFIG.theater): a portico under comedy and tragedy masks, a raked house and a
+    balcony (186 seats he can sit in — spot kind `sit`), a stage with a curtain that opens, wings, a fly tower, a
+    lighting gallery. SIX shows by the real clock — a play, a concert, a talent night, poems, a dance, a debate —
+    every evening on the hour from 6 to 10 PM and weekend matinees at 2–5, about eight minutes each, with a rehearsal
+    between; the playbill by the door (spot `playbill`) says what is on and what is next. The shows are pure functions
+    of the clock (compileShow, performerAt, curtainAt … exported), so they need no save. Watching pays nothing.
+    `node scripts/bench/theater-node.mjs`; the test world's `show <id>` starts one now.
+  - **Lessons, format v2** (src/school/lessons/index.js is still the format spec): a new class is FOUR lessons and a
+    final test — its file exports `LESSONS` (4) and `EXAM` (10 questions). New step kinds: `lab` (a procedure at one of
+    the room's stations: steps, what he sees, a reading or a prediction), `solve` (a worked problem: a number within a
+    tolerance, or a word), and for the languages `phrase`, `speak` (said aloud, judged by the browser's speech
+    recognition where there is one, else typed), `translate` and `listen`. Lessons are no longer imported up front:
+    lessonLoader.js fetches a class's file when it is first needed, and `lessons/manifest.js` (GENERATED — `node
+    scripts/lessons-sync.mjs`, never by hand) says what is on the shelf; a class with no file is "still being written"
+    wherever it shows. `node scripts/lessons-check.mjs [class…]` judges every file (shape, lengths, every solve's
+    answer, every exercise run or judged, the exam's keys spread); run the sync and then the check after touching a
+    lesson. The 26 old classes keep their five-or-more lessons and have no EXAM: their test is drawn from their
+    lessons' quick questions.
+  - **How the lessons were written** (so their trust is understood): each room's classes by one writer agent from the
+    catalogue's brief (the class's blurb, learn list, four-lesson outline, room, stations, people), judged by
+    lessons-check, then read by a second, independent critic agent told to find what is wrong (facts, every answer
+    key recomputed, a second defensible answer, the foreign words) and to correct it in place. The 90 classes a critic
+    graded below A, or did not grade, were read a second time by a stronger model; none is now below A-. In all:
+    589 classes, 2,383 lessons, 663 exercises (477 of them writing), 2,226 labs, 2,185 worked problems, 3,978 language
+    steps and 563 final tests, every one passing lessons-check. They are careful drafts by an AI, not a faculty's: a
+    real expert would still find things, and nothing could be checked against the web from the build's container (no
+    network) — dates, license rules and every link are from memory. The languages are the likeliest to hold a slip.
+    Two things a lesson writer must know: (1) the game SHOWS `accept[0]` of a `translate` step as the right answer, so
+    it is written as a textbook prints it — capitals, accents, sentence marks, the native script first where the ask
+    asks for it — while the judge (answercheck.js) ignores case, marks and accents, so plain typing still passes;
+    (2) the slate runs JavaScript only: a class whose own language is Python, SQL or Verilog practises the same idea in
+    JavaScript and its prompt says so (thirteen of the newer tech classes — AI, data science, cybersecurity, IT — got
+    thirty such exercises, each written by one agent and then solved three ways and broken by another; a slate
+    prompt may hold a fenced code block, computer.js renders it with `rich`).
+  - **Advising** (school/counselorTalk.js; state.js `setMajor`, `setMinor`, `dropMinor`, `beginPhd`, `leavePhd`,
+    `tickPath`): every peak has a counselor by its dock who knows that peak's majors (the Commons' counselor at the
+    gate knows all ten peaks and says how to reach each: bridges from here, or the blimp and its fare). A **minor** is
+    any major's `minor` list (5 classes). A **PhD** is in any field: that field's degree (finished here, or ATTESTED
+    on his word — the honor system) and then the Graduate College's GRAD 601–604 on the Commons, whose last class is
+    the dissertation in pieces; the J.D. is the law's professional doctorate, a major of its own. **Careers**: each
+    peak's `PATHS` are road maps to a licensed profession ("How to become a doctor", "… a lawyer", a nurse, a CPA, a
+    PE, an architect, a real-estate agent …, 34 in all, real exams and licenses, U.S. practice), told step by step by
+    that peak's counselor, the steps he has done ticked (`school.paths`); and she helps him look for an internship or a
+    job (JOB_HUNT: a résumé, where to look, how to ask) — advice and real links, since the game can reach nobody for
+    him. `planOf(book)` (catalogue.js) is everything he has taken on, in order: his major, general education, his
+    minor, his doctorate. `node scripts/bench/counselor.node.mjs` runs every way through every counselor's talk.
+  - **Getting about, in main.js** ("the ten peaks"): `buildPeak(id, { ready })` (the Commons from campus.js, the others
+    from scene/peaks/index.js — `import.meta.glob`, because Vite leaves a computed import unbundled; plain node falls
+    back to the import), `letGoOfPeaks` (the three most recently used kept, `CONFIG.travel.keepPeaks`; the Commons and
+    the one he is on never let go), `enterPlace(…, arrival)` with arrival keys `gate` / `dock` / `bridge:<from>`.
+    **The blimp**: E at the dock's `blimp` spot opens the chooser (`chooseByBlimp` — the peaks map, its peaks as
+    buttons; arrows, digits, Enter, Esc); `boardBlimp(to)` takes the fare through `spendCoins`, saves the destination
+    WITH the fare (a reload in mid-air lands him there), shows the flight on the peaks map while the far peak builds,
+    and sets him down at the far dock. Short of coins he hears the fare, what he has and which bridges are free, and
+    nothing is taken. A far peak that will not build: the fare given back, a plain line, he stays. No history entry.
+    **The bridges**: `stepBridges` crosses him when he walks into a sky gate (`place.bridges [{ to, gate, radius }]`)
+    on his feet with the keys his — not in a class, a talk, the water or the saddle — a card over the fade naming the
+    far peak; a gate he arrived in is held (`gatesHeld`) until he steps out of it, so he is never carried straight
+    back. **The road home** leaves only from the Commons' round edge (`edgeRoad()`; `onDeck()` says an edge on the
+    dock or a bridge head is no road); on another peak the Map's roads row and the signposts say so and name the two
+    bridges and the fare. **The peaks map** (src/ui/peaksmap.js): the ten summits round their ring in ink and wash,
+    used by M at the university, the blimp's chooser, the flight and the docks' map boards. **The waymark** follows
+    `hallWay = { campus, hall }`: on the right peak to the hall's door, on another to this peak's dock, labelled
+    "<Peak> · by blimp or bridge". **The save**: `travel.peak` (absent = the Commons); a load begins him at that
+    peak's dock (the Commons: its gate); a peak that will not build → the Commons with a line. New spot kinds read by
+    `spotLabel` / `actAway`: `blimp`, `peak-map`, `exhibit` (a card), `person` (their lines, one a press), `sit`,
+    `playbill`, `catalogue` with a hall, `shelf` with `hall:<id>` or `campus:<id>`; unknown kinds do nothing. What
+    main.js reads of a place object is listed in the head comment of src/scene/peaks/kit.js. Test hooks:
+    `__game.places` (`peak()`, `builtPeaks()`, `enter(id, arrival)`, `blimp(to)`, `crossBridge(to)`, `gatesHeld()`,
+    `failNext(id)` — the next build of that peak throws, the only way to try the ways back —, `roads()`, `hallWay()`).
+    The Proving Ground: `go <peak>` (no fare), `at <place>` on any peak, `blimp <peak>` (the real ride and its fare),
+    `peaks`, `show <id>`. The smoke suite: scenario `peaks` (two peaks, a fare refused and paid, a failed flight's
+    refund, a bridge walked, a test begun seated, a reload); `SMOKE_OUT=<dir>` serves a build other than dist/.
+  - **In class** (school/classroom.js, steps.js, exam.js, progress.js, session.js; main.js `stepClass`): he is no
+    longer held at his desk. A movement key stands him up and the lesson goes on while he walks the room, looks at
+    the displays (E at an `exhibit` reads its card) and goes up to the board; a desk of the room offers "sit back
+    down". Walking out of the room's box PAUSES the lesson (`pauseClass`; his place is kept, as with Esc). A `lab`
+    step waits at its station: a waymark hangs over it, E offers "go to <the station>" and walks him there; its
+    steps are buttons, what he sees is told as a narrator's line, a reading is asked until it is right. `solve`
+    opens a small sheet (Check, a hint at a time, "Show me how" after two wrong tries; answercheck.js judges numbers
+    with units, commas and a tolerance). The language steps can each be finished with no microphone and no AI (typed,
+    or "I said it aloud"). **The final test** (exam.js; `CONFIG.school.test`: 8 questions drawn from the class's EXAM
+    — or, for the 26 older classes, from their lessons' quick questions —, 6 to pass) is taken SEATED and he stays
+    seated: movement, N, Q, V and B do nothing until it is handed in ("except when you're taking a test"). It may be
+    taken again at once; `school.tests[classId] = { passed?, best, of, tries, last? }`. A class is FINISHED when every
+    lesson is heard AND its test is passed (`finishedClass`, `classProgress` — progress.js, pure) — so a class whose
+    lessons were all heard before the tests came reads "test not yet taken" until its test is passed. The class menu
+    shows each class's progress and "needs X" (a suggestion: "Take it anyway"). `holdClass({ room, classroom,
+    scholar, openSlate, logDeed, where, seated, seat, deskView, takesE, begin })`; `runTalk(script, { roam })` leaves
+    the keys his under a talk. `node scripts/bench/classroom.node.mjs` (the judges and the reckonings, plain node);
+    the browser bench `scripts/bench/classroom.mjs` (vite with scripts/bench/classroom.vite.config.mjs on 5232).
+  - **The theater's words and seats**: what is said on the stage is written up as a strip of ink under the scene
+    (main.js `stepStage` → `#stage-caption`; the theater says what he can hear, `shows.caption()` — null out of the
+    house) — sung lines between notes, "In rehearsal" between shows. A peak's students keep their desks
+    (`seat.taken`, kit.js): he is sat at the nearest desk nobody sits at.
+  - **What the final reviews changed** (2026-12-04; five reviewer agents each played one part of it in the real game,
+    told to break it and to mend what they found — a student through a class, a lab and a test on a far peak; advising;
+    the save and the day's rules; every word on the screen; weight). So that nobody undoes them:
+    - board.js `compose(content)` fits a board's writing to the slate at scales 1.0 down to 0.5 — 1,848 of the
+      lessons' boards ran off the slate before, none now.
+    - Arrived at a lab's station, the camera glides round behind him to face it (main.js `walkToStation`).
+    - The librarian and the library's study deck follow `planOf({ major, minor, phd })` (books.js `currentClass`); a
+      newcomer is sent to ENG 101. A career whose classes are on another campus says so; the catalogue's Degrees tab
+      says "Also on <peak>: …"; a class with every lesson heard reads "only its final test is left".
+    - A final test hides every button of the lesson bar but Leave (`#sc-bar.testing`) and writes "Final test · No
+      notes. No questions." on the board.
+    - **The day turns while the game is open** (state.js `turnTheDay()`, called each tick by main.js
+      `checkDeedTime`): rollover ran only on a load, so a class or a show sat through midnight left yesterday's
+      board up, today's deeds set ahead never came (no reminder, no lock), and a man spent stayed abed. Now the new
+      day is turned as a load turns it; abed and spent, he is woken ("A new day — your strength is back. Up you
+      get!"). A clock set back turns nothing. This is the one change of The Ten Peaks that reaches the village.
+    - classroom.js `finish()`: a first hearing is marked heard only once the deed offer has been made, so leaving at
+      the homework question no longer loses the lesson's deed; nothing is ever paid twice.
+    - Two road maps corrected (the doctor's licensing steps for M.D. and D.O.; the JLPT's months), and the game's own
+      new text made American throughout (travelling, colour, storey … in 27 lesson files).
+  - **Weight** (measured by the last reviewer, headless, against `main`): the village draws exactly what it did
+    (the suite's frame 12: 165 calls, 414,335 triangles) and steps as fast. Each of the nine new peaks is within its
+    budget everywhere a man can stand — from the dock, at every hall door and in every classroom (119 places, two
+    ways each): at most 107 draw calls and 174k triangles. A peak builds in 0.4–0.7 s behind the flight or the
+    bridge's fade. Nothing leaks over three laps of four peaks (geometries, textures and programs flat). Lessons,
+    peaks and the campus are fetched only when first wanted: a class's file is 12–24 KB, a peak 18–46 KB. What grew:
+    **the first load, 545 → 840 KB gzipped**, nearly all of it the catalogue (state.js, main.js, map.js, rules.js and
+    the test world import catalogue.js, so every player downloads all 589 classes' blurbs and every room's people);
+    and the heap — 95 MB in the village, ~230 MB on the Commons, ~340 MB with the Commons and two peaks kept.
+    vite.config.js `manualChunks` builds three.js and the catalogue as files of their own (`three-*.js`,
+    `catalogue-*.js`, both preloaded from index.html), so a returning player keeps them across a new build; neither
+    imports anything of the game's, so proving.js is still the first of the game's modules to run. The build is some
+    614 files and 28 MB. A tab left open across a deploy would ask for files that are gone: main.js listens for
+    Vite's `vite:preloadError` and tells him, once, to reload. The Commons is still the heavy peak (405–553k
+    triangles in its rooms, up to 139 calls in the theater's classroom) — its old merged meshes are drawn through
+    walls, as before the peaks. The first load could be cut back by splitting the catalogue into a light index (ids,
+    names, degrees) and its text, loaded with the school's screens — a change across state.js and main.js, not made.
+  - **Known and left** (found by the reviews, not mended — each a choice or an older matter): two tabs of the game are
+    last-writer-wins, and `save()` has no guard against a full or refused localStorage (both older than the peaks); a
+    lesson's deed is posted with an hour but no place; an exhibit's card and the board card share the top-right
+    corner; the Degrees tab's second row of peak tabs can read as a duplicate; "The Peaks of Highstrand" heads the
+    university map twice (map.js and peaksmap.js); seated in the theater his head sits below the stage's edge; the
+    chooser still offers a flight he cannot pay for (it is refused, nothing taken); a save left on another peak has
+    no waymark until he asks a counselor; a road map's five-year step is posted as one deed; Coppercrown's bookcase
+    is one list of sixty books; word cards carry no pronunciation; a speech recognizer that returns kanji fails the
+    kana comparison ("I said it aloud" always passes); some room people's lines run past 118 letters and a few first
+    names repeat across rooms; SE 303's test draws 8 from a pool of 7 (the game scales it); the writing exercises'
+    keyword tests are loose. Never judged at a real frame rate (headless Chrome draws ~3 a second here): how the
+    board reads at speed, the camera's glide, the blimp's flight, the shows.
+  - Claude's choices (the owner may revisit): TEN peaks and their names; the ring's order; bridges only between
+    neighbours (the blimp for the rest); the horse stays on the Commons (the bridges are crossed on foot); four
+    lessons and a ten-question test for a new class (the 26 first classes keep their longer courses); the test's
+    8-of-10 draw and 6 to pass, retaken freely; a minor as five classes; the PhD as a field's degree plus four
+    graduate classes, a degree earned elsewhere taken on his word; Computer Science moved to Coppercrown and its old
+    hall given to Mathematics & Physics; the theater's six shows and their hours; exhibits' cards may name real
+    people, places and years (the university teaches the real world — the setting rule already bends here); no
+    stamina, no fighting on any peak; watching a show, riding the blimp and hearing a counselor pay nothing.
+  - Not done (ask first): graduation — a ceremony or a reward for a degree, a minor or a doctorate; professors who
+    walk to a station (they turn to it); students seated in the desks; a ride across a bridge on horseback; real
+    people's voices for the languages (the browser's own speech is used); the lessons read by a human expert; other
+    players (papers handed over, a shared theater); weather on the peaks; a second blimp line down to the village.
+
 - The Four Paths and the Ascension (2026-12-06) — **v5**. The owner, over a screenshot of a local
   session that had been given this and had not finished it, "Finish working on this": "Finish V5 Make it
   so when you turn to a squire you get to choose what you want to specilize in, Athleticism you become a
@@ -4648,6 +4894,63 @@ headlessly; everything else covered by the regression suite below.
   lessons-check, counselor.node.mjs, campus-node.mjs and libui.node.mjs are all good.
   Details: "The East Road" under Noted decisions.
 
+- [x] Post-v2 — "The Ten Peaks" (2026-12-03 to 12-04), the owner: "I want HI strand to be finished." Highstrand is
+  ten mountain campuses in a ring now — Highstrand Commons (gen ed & liberal arts: the campus that was there, grown),
+  Manytongues (languages), Gavelrock (law), Goldmark (business), Keystone (real estate & construction), Ironhold
+  (engineering), Coppercrown (tech), Heartsease (health), Laurelcrest (sports), Greenmantle (farming) — each a scene
+  of its own built around what it teaches, joined to its two neighbours by a stone bridge (free, on foot) and to
+  every other by the blimp (10 coins a ride: comfort and speed, never virtue). 113 majors, 589 classes, 120
+  professors in 48 halls; every class with its lessons and a final test (2,383 lessons, 2,226 labs at stations in
+  the rooms, 2,185 worked problems, 3,978 language steps, 663 exercises, 563 final tests). In class he may stand,
+  walk the room, read the displays and talk to the people there; a lab is done at its station; the final test is
+  taken seated, with no notes and no questions. A counselor on every peak: a minor (five classes), a PhD in any
+  field (the Graduate College), the J.D., 34 career road maps (doctor, lawyer, nurse, CPA, PE, architect …) with
+  steps to tick, and help looking for an internship or a job. The Great Theater on the Commons: 186 seats, six
+  shows by the real clock, evenings and weekend matinees. Computer Science and Software Engineering moved to
+  Coppercrown (their rooms, professors, classes and every lesson id unchanged); their old hall is Mathematics &
+  Physics; the four building sites of the Commons are built. Also: the day now turns while the game is left open
+  past midnight (`turnTheDay` — before, only a load turned it). No rule of the village changed; no saveVersion
+  bump (`travel.peak`, `school.minor` / `phd` / `paths` / `tests` are optional). How to Play, the map and
+  CROWNBOUND-Guide.docx (rebuilt) tell of it.
+  Checked (cloud container, headless Chromium, `SMOKE_WAIT=load`): the whole smoke suite passes — all 45 runs (the
+  default and 44 scenarios, the new `peaks` among them), one at a time with nothing else running, on a fresh build.
+  `plough` first failed on a race in its own script (it pressed Esc within 300 ms of opening the settings, which
+  panels.js ignores by design; a quiet machine is fast enough to hit it) — the scenario now waits as a hand would,
+  and passes. catalogue-check: all good (17 warnings). lessons-check: all good for all 589 classes (one note: SE
+  303's test pool is 7 for a draw of 8; the game scales it). counselor.node: 2,340 talks, 46,260 lines.
+  classroom.node: 6,866 checks. peaks-node: all nine peaks PEAKS OK; campus-node: 675 of 675 places reached from
+  the gate; enghall-node, theater-node, libui.node, `npm run ai-check`: all good. In the real game (headless): a
+  class, a lab and a final test end to end (classroom.mjs, 52 checks), the classroom's ways in and out
+  (classroom-flow.mjs, 30), a show watched from a seat (theater-live.mjs, 17). Weight: the village draws what it
+  did; every new peak within 107 calls and 174k triangles at 119 places; no leaks; the first load grew from 545 to
+  840 KB gzipped (the catalogue).
+  NOT done or not known: the lessons are careful AI drafts read by AI critics, not by a faculty, and no fact, rule
+  or link in them could be checked against the web from here; nothing has been seen on the owner's screen or at a
+  real frame rate (how the peaks look, the blimp's flight, the shows, the board at speed, any sound); the languages'
+  speech (the browser's own voices and recognizer) is untested by ear; no graduation; the Commons is still the
+  heavy peak. Merged into `main` and deployed to Pages with The Four Units (2026-12-06).
+  Details: "The Ten Peaks" under Noted decisions.
+
+- [x] Post-v2 — "The Four Units" (2026-12-04 to 12-06), the owner: "Quadruple the coursework needed to get a
+  major. And also make sure the coursework helps them with real life work and tasks." Every class is sixteen
+  lessons in four units — Foundations, Practice, On the Job, Your Project — and its final test twenty questions
+  (the first 26 classes: their first unit, then three units of four, and no EXAM). The format, the numbers, the
+  units' jobs and the rules for real-life homework (safe, legal, free, something to show) are THE FOUR UNITS in
+  src/school/lessons/index.js; lessons-check holds every class to them, and `--full` calls a class short of its
+  four units a problem. Written by agents in two sessions, a writer and then an independent critic per class
+  (the critic re-worked every number and answer and fixed what was wrong in the file itself). The first session
+  finished 413 classes before its weekly limit; the second (this branch, `claude/eloquent-cannon-w425z7`, which
+  carries on from `claude/busy-sagan-qbnbew`) the other 170. `node scripts/lessons-check.mjs --full`: all good —
+  589 classes, 9,451 lessons, 4,017 exercises, 6,727 labs, 9,715 problems, 563 final tests; catalogue-check,
+  counselor.node.mjs, libui.node.mjs, classroom.node.mjs and the build pass. Not tried in a browser; the homework
+  links were not fetched (no network). Merged into `main` (fast-forward) and deployed to Pages 2026-12-06, the
+  render and `peaks` smoke scenarios passing on the final build.
+  Lessons learned for a run this size: the agents read CLAUDE.md on every step, so the writers were given a short
+  temporary copy (this file restored after); agents running together must each keep scratch files in a folder of
+  their own (a shared scratch folder let writers paste lessons into each other's class files — all taken out,
+  and the critics checked each file holds only its own class); commit every class the moment it passes `--full`,
+  so a usage limit loses nothing.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -5070,3 +5373,37 @@ headlessly; everything else covered by the regression suite below.
   alias) and runs build-guide.py with it. python-docx is installed for the owner's Python
   (`py -m pip install --user python-docx`, 2026-11-17).
 - Git identity is passed per-commit via `-c` flags (no global git config on this machine).
+- The Ten Peaks' own checks (2026-12-04), besides the `peaks` and `university` scenarios. Plain node, seconds each:
+  `node scripts/catalogue-check.mjs` (after any catalogue file), `node scripts/lessons-sync.mjs` then
+  `node scripts/lessons-check.mjs [class…]` (after any lesson file; all 589 classes take about twelve seconds),
+  `node scripts/bench/peaks-node.mjs [peak…] --quiet` (after moving anything on a peak), `campus-node.mjs` and
+  `enghall-node.mjs` (the Commons), `theater-node.mjs`, `classroom.node.mjs`, `counselor.node.mjs`, `libui.node.mjs`.
+  In a browser: `scripts/bench/classroom.mjs` and `classroom-flow.mjs` (vite with
+  scripts/bench/classroom.vite.config.mjs on 5232 — a class, a lab, a test and every way in and out, in the real
+  game), `theater-live.mjs` (a `vite preview` of a build on BENCH_PORT: a show watched from a seat), `peaks.mjs
+  <peak> <views…>` (photographs), `peaks-cycle.mjs` (more peaks than are kept: leaks).
+- `SMOKE_OUT=<dir>` makes the smoke suite serve a build other than dist/ and `SMOKE_PORT` moves its port, so several
+  agents can each test a private build (`npx vite build --outDir <dir> --emptyOutDir`, about eleven seconds, some
+  420 files and 20 MB now that every class's lessons are a chunk of their own).
+- `&hour=N` HOLDS the clock, and the Great Theater's shows are told by the clock: under it a show stands still.
+  theater-live.mjs loads without it; a scenario that watches a show must too.
+- 2026-12-04, the cloud container (16 GB, 4 CPUs) was killed and restarted (exit 137: out of memory) with eight
+  lesson workflows, five reviewers each building and driving a browser, and the smoke suite all running together.
+  Nothing committed was lost (every agent's work was being committed as save points every few minutes — keep doing
+  that), and each workflow was resumed from its journal. What the container holds: any number of agents that only
+  read, write and run node; at most FOUR that build and drive a browser; the smoke suite alone.
+- How The Ten Peaks was built, for whoever plans something as large: a master plan first; then the catalogue as data
+  with a checker before anything was drawn or taught; ONE kit and one proved fixture peak before nine builders each
+  raised a peak with it; engineers for the classroom and for the roads, each followed by reviewers told to break it;
+  then the lessons by 150-odd writer agents, a room each, every file judged by lessons-check and read by an
+  independent critic, and every class a critic graded below A read a second time. While that many agents ran, the
+  CLAUDE.md in the working tree was a slim copy (marked `git update-index --skip-worktree`) — every agent pays for
+  this file on every step — and the full file was restored at the end. Agents were briefed with the base COMMIT,
+  told which files were theirs, and forbidden git's history commands; the lead alone committed.
+- 2026-12-04: a scenario that opens the settings with `openPanel('settings')` and presses Esc straight after can
+  leave them OPEN — panels.js ignores an Esc within 300 ms of the settings opening (the browser's own Esc, handed
+  on) — and the realm waits under an open panel, so whatever the scenario does next in the world never happens.
+  `plough` failed that way on a quiet machine ("spent, the plough is still in his hands") after always passing on
+  a busy one; it now waits 350 ms before the key and checks `__game.openPanelId()` is null. `sage`, `farm`,
+  `miller`, `voices` and `vow` press Esc after the settings the same way; none needs the world afterwards, so none
+  has failed — but give a new scenario the wait.

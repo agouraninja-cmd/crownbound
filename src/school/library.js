@@ -2,10 +2,12 @@ import './school.css';
 import { esc, rich } from './rich.js';
 import { highlightCode } from './computer.js';
 import { SCHOOL } from './session.js';
-import { CLASSES, classById } from './catalogue.js';
-import { lessonById, lessonsOf } from './lessons/index.js';
-import { compileBook, chapterOf, chapterName, currentClass, nextChapter, FURTHER } from './books.js';
-import { studyCards, drawSession, grade, tally, suggestion, deckSummary } from './study.js';
+import { CLASSES, classById, CAMPUSES, HALLS, ROOMS, hallsOfCampus, classesOfCampus, planOf } from './catalogue.js';
+import { classProgress } from './progress.js';
+import { placeOf } from './counselorTalk.js';
+import { lessonById, lessonsOf, lessonCount, loadLessons } from './lessons/index.js';
+import { loadBook, chapterOf, chapterName, currentClass, nextChapter, FURTHER } from './books.js';
+import { loadStudyCards, drawSession, grade, tally, suggestion, deckSummary, byPlan } from './study.js';
 import { paperFile, KIND_NAME } from './papers.js';
 import {
   lessonsDone, school, notes, addNote, papers, removePaper, renamePaper,
@@ -34,6 +36,10 @@ import { todayStr } from '../state/dates.js';
 //       the papers drawn into an element of someone else's (the notebook's Papers tab)
 //
 // (The computers are workbench.js; the librarian is librarianTalk.js.)
+//
+// A class's lessons are fetched when they are wanted (lessonLoader.js): a
+// shelf waits for its book's, a carrel for the lessons he has heard, before
+// its sheet is laid out — main.js keeps the keys from the game meanwhile.
 
 // ---------- a sheet ----------
 
@@ -115,10 +121,12 @@ const LEVEL_NAME = { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Ad
 
 // ---------- a class's shelf: its book ----------
 
-export function openShelf(shelfId, { lesson = null } = {}) {
+export async function openShelf(shelfId, { lesson = null } = {}) {
   if (shelfId === 'further') return openFurther();
-  const book = compileBook(shelfId);
-  if (!book) return Promise.resolve();
+  if (String(shelfId).startsWith('campus:')) return openCampusShelf(String(shelfId).slice(7));
+  if (String(shelfId).startsWith('hall:')) return openCampusShelf(HALLS[String(shelfId).slice(5)]?.campus, String(shelfId).slice(5));
+  const book = await loadBook(shelfId);
+  if (!book) return undefined;
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
@@ -176,10 +184,16 @@ export function openShelf(shelfId, { lesson = null } = {}) {
             return `<li><button class="lib-ch${was ? ' heard' : ''}" data-ch="${i}"><span class="lib-ch-n">${c.n}</span><span class="lib-ch-t">${esc(c.title)}</span><span class="lib-ch-m">${c.minutes ? `${c.minutes} min` : ''}</span>${tag}</button></li>`;
           })
           .join('')}</ol>
-        <p class="lib-hint">Read in any order — reading ahead of class is a fine idea. <span class="sc-kbd">←</span> <span class="sc-kbd">→</span> turn the pages.</p>`;
+        ${
+          book.chapters.length
+            ? '<p class="lib-hint">Read in any order — reading ahead of class is a fine idea. <span class="sc-kbd">←</span> <span class="sc-kbd">→</span> turn the pages.</p>'
+            : // a class whose lessons are not on the shelf yet — or whose file would not come just now
+              `<p class="lib-hint">${lessonCount(book.id) ? 'This book could not be fetched just now. Close it and try again in a moment.' : 'This book’s chapters are still being written. Come back to it soon.'}</p>`
+        }`;
       btn('prev').hidden = true;
       btn('contents').hidden = true;
       btn('copy').hidden = true;
+      btn('next').hidden = !book.chapters.length;
       btn('next').textContent = `${h.size && next !== null ? `Read chapter ${next + 1}` : 'Start reading'} ›`;
       page.scrollTop = 0;
     }
@@ -282,7 +296,94 @@ export function openShelf(shelfId, { lesson = null } = {}) {
     const start = lesson ? book.chapters.findIndex((c) => c.id === lesson) : -1;
     if (start >= 0) show(start, 0);
     else contents();
-    setTimeout(() => btn('next').focus({ preventScroll: true }), 40);
+    setTimeout(() => (book.chapters.length ? btn('next') : btn('close')).focus({ preventScroll: true }), 40);
+  });
+}
+
+// ---------- a peak's bookcase: its classes' books, hall by hall ----------
+
+// The bookcase in a peak's hall (spot shelf 'campus:<id>'): every class taught
+// on that peak, by hall and room, a book each. A book is fetched only when it
+// is taken down (loadBook); closed, the bookcase is shown again where he was.
+// A shelf in the Commons' library is one hall's (spot shelf 'hall:<id>'): the same
+// sheet, with only that hall's books on it.
+async function openCampusShelf(campus, hall = null) {
+  if (!CAMPUSES[campus]) return undefined;
+  let last = null;
+  for (;;) {
+    const pick = await campusShelfSheet(campus, last, hall);
+    if (!pick) return undefined;
+    last = pick;
+    await openShelf(pick);
+  }
+}
+
+export function campusShelfHtml(campus, book = school(), hall = null) {
+  const plan = new Set(planOf(book ?? {}));
+  const halls = hallsOfCampus(campus).filter((h) => !hall || h === hall);
+  const all = classesOfCampus(campus);
+  return halls
+    .map((h) => {
+      const list = all.filter((c) => ROOMS[c.room]?.hall === h);
+      if (!list.length) return '';
+      const items = list
+        .map((c) => {
+          const p = classProgress(book, c.id);
+          const n = p.lessons;
+          const tag = p.finished
+            ? '<span class="lib-tag heard">✓ finished</span>'
+            : p.heardAll
+              ? '<span class="lib-tag next">all heard · final test next</span>'
+              : p.heard
+              ? `<span class="lib-tag next">${p.heard} of ${n} heard</span>`
+              : plan.has(c.id)
+                ? '<span class="lib-tag next">in your studies</span>'
+                : '';
+          const size = n ? `${n} chapter${n === 1 ? '' : 's'}` : 'still being written';
+          return `<li><button class="lib-ch${p.finished ? ' heard' : ''}" data-book="${esc(c.id)}"><span class="lib-ch-n">${esc(c.code)}</span><span class="lib-ch-t">${esc(c.title)}</span><span class="lib-ch-m">${size}</span>${tag}</button></li>`;
+        })
+        .join('');
+      return `<section class="lib-case"><h3 class="lib-toc-head">${esc(String(HALLS[h]?.name ?? h).replace(/^./, (x) => x.toUpperCase()))}</h3><ol class="lib-toc">${items}</ol></section>`;
+    })
+    .join('');
+}
+
+function campusShelfSheet(campus, last, hall = null) {
+  const C = CAMPUSES[campus];
+  const H = hall ? HALLS[hall] : null;
+  const count = classesOfCampus(campus).filter((c) => !hall || ROOMS[c.room]?.hall === hall).length;
+  const hallName = H ? String(H.name ?? hall).replace(/^the /, 'The ') : '';
+  return new Promise((resolve) => {
+    const root = mountSheet(
+      `<header class="lib-head">
+         <div class="lib-kicker">${H ? `The shelves of ${esc(H.name ?? hall)}` : `The bookcase of ${esc(C.name)}`}</div>
+         <h2>${esc(H ? (H.subject ?? hallName) : (C.college ?? C.plain ?? C.name))}</h2>
+         <p class="sc-sub">${count} book${count === 1 ? '' : 's'}, one a class taught ${H ? 'in that hall' : 'here'}, made from the class’s own lessons. Take one down to read it.</p>
+       </header>
+       <div class="sc-body lib-page">${campusShelfHtml(campus, school(), hall) || '<p class="lib-hint">No classes are taught here yet.</p>'}</div>
+       <div class="sc-foot"><span class="sc-left">${H ? 'The other halls have shelves of their own in this library.' : 'Books for classes on another peak stand in that peak’s bookcase.'}</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
+      { cls: 'lib-further', label: H ? `The shelves of ${H.name ?? hall}` : `The bookcase of ${C.name}` }
+    );
+    let cleanup = null;
+    const done = (pick) => {
+      unmountSheet(root, cleanup);
+      resolve(pick);
+    };
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-book]');
+      if (b) return done(b.dataset.book);
+      if (e.target.closest('[data-act="close"]')) return done(null);
+    });
+    cleanup = holdKeys(root, (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        done(null);
+      }
+    });
+    setTimeout(() => {
+      const at = (last && root.querySelector(`[data-book="${CSS.escape(last)}"]`)) || root.querySelector('[data-book]') || root.querySelector('.lib-sheet');
+      at.focus({ preventScroll: false });
+    }, 40);
   });
 }
 
@@ -340,7 +441,74 @@ function extraHtml(x, key, lesson) {
       <div class="lib-write-row"><button class="sc-btn" data-write="open">Write my answer</button>${model ? `<details><summary>${x.kind === 'think' ? 'One way to put it' : 'A good answer'}</summary><p>${inline(model)}</p></details>` : ''}</div>
     </div>`;
   }
+  // a lab, written up: what was done and what was seen; a reading or a prediction is a quick question
+  if (x.kind === 'lab') {
+    const did = (d) => `${inline(d)}${/[.!?:…]$/.test(String(d).trim()) ? '' : '.'}`; // (a step may end in its own ? or .)
+    const steps = x.steps
+      .map((st, i) =>
+        st.ask
+          ? `<li><b>${did(st.do)}</b> ${checkHtml({ ask: st.ask, replies: st.replies, right: st.right, why: st.why }, `${key}:lab:${i}`, { bare: true })}</li>`
+          : `<li><b>${did(st.do)}</b> ${inline(st.see)}</li>`
+      )
+      .join('');
+    return `<div class="lib-box lib-lab">
+      <div class="lib-box-head">In the lab</div>
+      <h4>${esc(x.title)}</h4>
+      ${x.intro ? `<p class="lib-prose">${inline(x.intro)}</p>` : ''}
+      <ol class="lib-lab-steps">${steps}</ol>
+      ${x.after ? `<p class="lib-prose">${inline(x.after)}</p>` : ''}
+      ${x.record ? thinkHtml({ kind: 'think', prompt: x.record, example: '' }, lesson) : ''}
+      <p class="lib-tip">Done for real at the station in class.</p>
+    </div>`;
+  }
+  // a problem: worked on paper; its hints and its answer behind folds
+  if (x.kind === 'solve') {
+    const answer = `${typeof x.answer === 'number' ? x.answer.toLocaleString('en-US', { maximumFractionDigits: 6 }) : x.answer ?? ''}${x.unit ? ` ${x.unit}` : ''}`;
+    return `<div class="lib-box lib-solve">
+      <div class="lib-box-head">Work it out</div>
+      <h4>${esc(x.title)}</h4>
+      <div class="lib-prompt">${rich(x.prompt)}</div>
+      ${x.hints.map((hint, i) => `<details><summary>Hint ${i + 1}</summary><p>${inline(hint)}</p></details>`).join('')}
+      <details><summary>Show the answer</summary><p><b>${esc(answer)}</b></p>${x.solution ? `<p>${inline(x.solution)}</p>` : ''}</details>
+      <p class="lib-tip">Paper and a calculator are all it takes.</p>
+    </div>`;
+  }
+  // a language class's phrases: what it says, how it sounds, what it means
+  if (x.kind === 'phrases') {
+    return `<div class="lib-box lib-phrases">
+      <div class="lib-box-head">Say it</div>
+      <dl class="sc-gloss lib-words">${x.items.map((it) => `<dt>${esc(it.text)}${it.say ? ` <i class="lib-say">${esc(it.say)}</i>` : ''}</dt><dd>${esc(it.means)}</dd>`).join('')}</dl>
+      <p class="lib-tip">Read each one out loud — twice.</p>
+    </div>`;
+  }
+  if (x.kind === 'translate') {
+    return `<div class="lib-box lib-translate">
+      <div class="lib-box-head">Translate</div>
+      <p class="lib-ask">${inline(x.ask)}</p>
+      ${x.hint ? `<details><summary>A hint</summary><p>${esc(x.hint)}</p></details>` : ''}
+      ${x.answer ? `<details><summary>Show the answer</summary><p><b>${esc(x.answer)}</b></p></details>` : ''}
+    </div>`;
+  }
+  // heard in class; in the book it is read
+  if (x.kind === 'listen') return checkHtml({ ask: x.ask, replies: x.replies, right: x.right, why: x.why }, key, { head: 'Listen', said: x.text });
   return '';
+}
+
+// a quick question with its replies in a steady shuffle (a check; a lab's reading; a listening)
+function checkHtml(x, key, { head = 'Check yourself', said = '', bare = false } = {}) {
+  const order = steadyOrder(x.replies.length, key);
+  return `<div class="${bare ? '' : 'lib-box '}lib-check" data-box="check">
+      ${bare ? '' : `<div class="lib-box-head">${esc(head)}</div>`}
+      ${said ? `<p class="lib-said">“${esc(said)}”</p>` : ''}
+      <p class="lib-ask">${inline(x.ask)}</p>
+      <div class="lib-replies">${order.map((i, k) => `<button class="lib-reply" data-reply="${i === x.right ? 'right' : 'wrong'}"><span class="lib-reply-n">${String.fromCharCode(65 + k)}</span>${inline(x.replies[i])}</button>`).join('')}</div>
+      <p class="lib-why" hidden data-why="${esc(x.why)}"></p>
+    </div>`;
+}
+
+// a box to write his own answer in, kept in his notebook (a note, an explain, a lab's record)
+function thinkHtml(x, lesson) {
+  return extraHtml(x, '', lesson);
 }
 
 // a click inside a page's box: a reply picked, an answer written
@@ -390,17 +558,21 @@ function summaryPage(book, c) {
   const hw = c.homework;
   return `<h3 class="lib-sum-head">What to remember</h3>
     <ul class="lib-recap">${c.recap.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>
-    ${c.words.length ? `<h3 class="lib-sum-head">Words</h3><dl class="sc-gloss lib-words">${c.words.map((w) => `<dt>${inline(w.term)}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>` : ''}
-    ${hw ? `<h3 class="lib-sum-head">Homework — for your own computer</h3><div class="sc-hw"><b>${esc(hw.deed)}</b>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener noreferrer">${esc(hw.link)}</a></p>` : ''}</div>` : ''}
+    ${c.words.length ? `<h3 class="lib-sum-head">Words</h3><dl class="sc-gloss lib-words">${c.words.map((w) => `<dt>${inline(w.term)}${w.say ? ` <i class="lib-say">${esc(w.say)}</i>` : ''}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>` : ''}
+    ${hw ? `<h3 class="lib-sum-head">Homework — ${book.campus === 'tech' ? 'for your own computer' : 'for real life'}</h3><div class="sc-hw"><b>${esc(hw.deed)}</b>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener noreferrer">${esc(hw.link)}</a></p>` : ''}</div>` : ''}
     <p class="lib-hint">Keep it: <b>Copy to my notebook</b> puts these takeaways in your notebook, to download and take anywhere.</p>`;
 }
 
 // ---------- the further-reading shelf ----------
 
+// the class he is on, or should take next: by his major, minor and doctorate
+const classNow = (book = school()) =>
+  currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null, minor: book?.minor ?? null, phd: book?.phd ?? null });
+
 function openFurther() {
   return new Promise((resolve) => {
     const book = school();
-    const now = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
+    const now = classNow(book);
     const order = [...CLASSES].sort((a, b) => (a.id === now ? -1 : b.id === now ? 1 : 0));
     const groups = order
       .map((c) => {
@@ -455,7 +627,14 @@ const lessonLabel = (id) => {
 
 const CHEERS = ['That is real progress.', 'Every card you study now is one you won’t forget later.', 'Short and often is how memory works. Nicely done.'];
 
-export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
+export async function openStudy({ today = todayStr(), rand = Math.random } = {}) {
+  // the deck is dealt from the lessons he has heard: their classes are fetched first
+  // (and for a newcomer CS 101's, to tell him how long his first lesson is)
+  const done = lessonsDone();
+  // the deck in the order of his studies: his major's, minor's and doctorate's lessons first
+  const cards = byPlan(await loadStudyCards(done), planOf(school() ?? {}));
+  const first = done.length ? null : classNow() ?? 'eng101';
+  if (first) await loadLessons(first);
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
@@ -474,8 +653,6 @@ export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
     const title = $('[data-title]');
     const pips = $('[data-pips]');
 
-    const done = lessonsDone();
-    const cards = studyCards(done);
     let s = null; // the sitting: { queue, i, total, results: Map(id → { card, ok }) in the order answered, again: Set, card, phase }
     let cleanup = null;
     let after = null; // what to open once this sheet has closed (a chapter to re-read)
@@ -488,9 +665,20 @@ export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
 
     function nothingYet() {
       kicker.textContent = 'A study carrel';
+      if (done.length) {
+        // lessons heard, and not a card from them: their files would not come just now (the console says why)
+        title.textContent = 'Nothing to study just now';
+        body.innerHTML = `<p class="lib-lead">The lessons you’ve heard could not be fetched just now, so there are no cards to deal.</p>
+          <p>Close this and sit down again in a moment.</p>`;
+        foot.innerHTML = `<button class="sc-btn primary" data-act="close">Close</button>`;
+        focusFirst('[data-act="close"]');
+        return;
+      }
       title.textContent = 'Nothing to study yet';
+      const c = classById(first);
+      const prof = ROOMS[c?.room]?.teacher?.short;
       body.innerHTML = `<p class="lib-lead">Studying here works on what you’ve heard in class — and you haven’t heard a lesson yet.</p>
-        <p>Head to the <b>Hall of Computer Science</b> and sit at any desk in the Lantern Room: Professor Wren’s first lesson takes about ${lessonsOf('cs101')[0]?.minutes ?? 15} minutes.</p>
+        <p>Your first class is <b>${esc(c?.code ?? '')} · ${esc(c?.title ?? '')}</b>, taught ${esc(placeOf(first, 'commons'))}. Sit at any desk there: ${esc(prof ? `${prof}’s` : 'the')} first lesson takes about ${lessonsOf(first)[0]?.minutes ?? 15} minutes.</p>
         <p>Come back after, and this carrel will quiz you on it — a few quick cards, so it sticks.</p>
         <p class="lib-hint">Or read ahead: every class has a shelf here, and its book is the class itself.</p>`;
       foot.innerHTML = `<button class="sc-btn primary" data-act="close">Close</button>`;

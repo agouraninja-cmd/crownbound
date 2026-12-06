@@ -1354,4 +1354,2168 @@ console.log(triage(feedback));
       link: 'https://docs.github.com/en/pages',
     },
   },
+  // ───────────────────────────── 6 ─────────────────────────────
+  {
+    id: "cs303-6",
+    title: "Acceptance Criteria You Can Test",
+    minutes: 12,
+    goals: [
+      "Write acceptance criteria in Given / When / Then form",
+      "Turn each criterion into a check your code must pass",
+      "Spot stories that are too big and split them",
+    ],
+    steps: [
+      {
+        say: "Welcome to Practice. In unit one you wrote user stories. Today we make them sharp enough that anyone can tell, without arguing, when one is done.",
+        board: {
+          title: "6: Acceptance Criteria",
+          lines: [
+            "A story says who wants what, and why",
+            "Criteria say exactly when it is DONE",
+            "Given … When … Then …",
+            "Each criterion becomes a test",
+          ],
+        },
+      },
+      { say: "A story without criteria is a wish. “As a reader, I want to save books so I can find them later.” Done when? Nobody can say." },
+      {
+        say: "Acceptance criteria are the checklist. A common pattern is Given, When, Then: the starting state, the action, and a result you can see.",
+        board: {
+          title: "Given / When / Then",
+          lines: [
+            "Given I am on my reading list",
+            "When I type a title and press Save",
+            "Then the book appears at the top of the list",
+            "And the box is cleared",
+          ],
+        },
+      },
+      { say: "Good criteria are observable. “It feels fast” is not. “The list shows within one second on my phone” is. You can watch it pass or fail." },
+      { say: "Cover the unhappy paths too. Given an empty title, when I press Save, then I see “Add a title first” and nothing is saved." },
+      {
+        check: {
+          ask: "Which of these is a testable acceptance criterion?",
+          replies: [
+            "The form should be user-friendly",
+            "Given an empty title, when I press Save, then nothing is saved and an error shows",
+            "The save button should work well",
+            "Readers will love saving books",
+          ],
+          right: 1,
+          why: "Only that one names a starting state, an action and a result you can see. The others are hopes. You cannot run a test called “user-friendly”.",
+        },
+      },
+      {
+        say: "Here is the worked example. One story, four criteria, and each one turns straight into a check you can run.",
+        board: {
+          title: "From Criteria to Checks",
+          lines: ["Blank title → list unchanged", "Spaces trimmed, newest first", "Same title twice → refused (any case)"],
+          code: `addBook([], '   ')     // → []
+addBook([], ' Dune ')  // → ['Dune']
+addBook(['Dune'], 'dune') // → ['Dune']
+addBook(['Dune'], 'Emma') // → ['Emma', 'Dune']`,
+        },
+      },
+      { say: "Your turn on the slate. The criteria are written for you in the prompt. Make every one of them pass." },
+      {
+        code: {
+          title: "Make the Criteria Pass",
+          kind: "js",
+          prompt: "Write `addBook(list, title)`. It returns a NEW list and never changes `list`.\n\n1. Trim the title. If it is empty, return a copy of the list unchanged.\n\n2. If a book with the same title is already there (ignoring upper and lower case), return a copy unchanged.\n\n3. If the title is longer than 100 letters, return a copy unchanged.\n\n4. Otherwise put the trimmed title FIRST and return the new list.",
+          starter: `function addBook(list, title) {
+  // 1. trim; empty → copy unchanged
+  // 2. already there (any case) → copy unchanged
+  // 3. over 100 letters → copy unchanged
+  // 4. trimmed title first
+  return list;
+}
+
+const mine = ['Dune'];
+console.log(addBook(mine, ' Emma '));
+`,
+          tests: [
+            { name: "a title is trimmed and put first", run: "addBook(['Dune'], ' Emma ')", expect: ["Emma", "Dune"] },
+            { name: "a blank title changes nothing", run: "addBook(['Dune'], '   ')", expect: ["Dune"] },
+            { name: "the same title in another case is refused", run: "addBook(['Dune'], 'DUNE')", expect: ["Dune"] },
+            { name: "a title over 100 letters is refused", run: "addBook([], 'x'.repeat(101))", expect: [] },
+            { name: "100 letters exactly is fine", run: "addBook([], 'x'.repeat(100)).length", expect: 1 },
+            { name: "the original list is never changed", run: "(() => { const a = ['Dune']; addBook(a, 'Emma'); return a; })()", expect: ["Dune"] },
+            { name: "a refused title still returns a new list", run: "(() => { const a = ['Dune']; return addBook(a, '') !== a; })()", expect: true },
+          ],
+          hints: [
+            "Start with `const t = title.trim();` and work through the criteria in order, returning `[...list]` whenever one says no.",
+            "For the duplicate check: `list.some((b) => b.toLowerCase() === t.toLowerCase())`.",
+            "The last line is `return [t, ...list];` — the spread makes a new array, so the old one is untouched.",
+          ],
+          solution: `function addBook(list, title) {
+  const t = title.trim();
+  if (t === '') return [...list];
+  const lower = t.toLowerCase();
+  if (list.some((b) => b.toLowerCase() === lower)) return [...list];
+  if (t.length > 100) return [...list];
+  return [t, ...list];
+}
+
+const mine = ['Dune'];
+console.log(addBook(mine, ' Emma '));
+`,
+          after: "Notice you never had to ask me whether it was done. The criteria answered. That is the whole point of writing them first.",
+        },
+      },
+      { say: "Now the mistakes people really make. One: criteria that describe the code, not the user. “Uses an array” is not a criterion. Nobody sees it." },
+      { say: "Two: too many criteria in one story. If a story needs fifteen, it is really three stories. Split it, and ship the first one." },
+      {
+        check: {
+          ask: "One user story has grown to 14 acceptance criteria. What is usually the best move?",
+          replies: [
+            "Build it all in one go and test it at the end",
+            "Split it into smaller stories, each with a few criteria",
+            "Delete the criteria so it looks smaller",
+            "Write the code first and the criteria afterward",
+          ],
+          right: 1,
+          why: "A huge story hides risk and takes weeks before anything works. Split it so each piece can be built, checked and shipped on its own.",
+        },
+      },
+      {
+        say: "Three: calling it done without checking. Before you tick a story, run down its criteria one by one, on a real device.",
+        board: {
+          title: "Done Means Done",
+          lines: [
+            "Every criterion checked, by hand or by test",
+            "Happy path AND unhappy paths",
+            "Tried on a phone, not just your laptop",
+            "Committed and pushed",
+          ],
+        },
+      },
+      { say: "Criteria also help you plan. Once stories are small and clear, you can size them and see how long the launch will really take." },
+      {
+        solve: {
+          title: "How Many Weeks to Launch?",
+          prompt: "Your stories for launch add up to 84 points. In the last three weeks you finished 18, 22 and 20 points. At your average pace, how many WHOLE weeks will the 84 points take? (Round up — a part week is still a week.)",
+          answer: 5,
+          unit: "weeks",
+          accept: ["5 weeks"],
+          hints: [
+            "First find your average: add the three weeks and divide by 3.",
+            "The average is 60 ÷ 3 = 20 points a week. Now 84 ÷ 20 = 4.2 weeks.",
+          ],
+          solution: "Average = (18 + 22 + 20) ÷ 3 = 20 points a week. 84 ÷ 20 = 4.2 weeks. Round up: 5 whole weeks.",
+          after: "Your real pace, not your hopeful pace. That is how teams give dates they can keep.",
+        },
+      },
+      { pause: "Questions so far? Ask me about criteria, splitting stories, or sizing them." },
+      { say: "Last habit: write criteria before you build, not after. Written afterward, they only describe whatever you happened to make." },
+      {
+        note: {
+          prompt: "Pick one story from your capstone and write three Given / When / Then criteria for it, one of them an unhappy path.",
+          example: "Given I am signed in, when I add a workout with no date, then it uses today. Given the name box is empty, when I press Save, then I see “Name it first” and nothing saves.",
+        },
+      },
+      { say: "Next time: where your data lives, and how to keep it from vanishing when you change your app." },
+    ],
+    recap: [
+      "Acceptance criteria say exactly when a story is done: Given a state, When an action, Then a result you can see.",
+      "Cover the unhappy paths, and make every criterion observable so it can become a test.",
+      "A story with too many criteria is several stories. Split it and ship the first.",
+      "Size stories with your real average pace, and round the weeks up.",
+    ],
+    words: [
+      { term: "acceptance criteria", means: "The checklist that says when a user story is done, written so anyone can check it." },
+      { term: "Given / When / Then", means: "A common way to write a criterion: the starting state, the action, the visible result." },
+      { term: "unhappy path", means: "What happens when something goes wrong or the user does something unexpected." },
+      { term: "story points", means: "A rough size for a story, used to compare work and to measure a team's pace." },
+      { term: "velocity", means: "How many story points a team usually finishes in a week or sprint." },
+    ],
+    homework: {
+      deed: "Write Given/When/Then criteria for my 3 most important user stories",
+      how: "1. Open your capstone's task list or GitHub issues.\n2. Pick the three stories that matter most to your users.\n3. Under each, write three to five criteria in Given / When / Then form. At least one per story must be an unhappy path.\n4. Read each criterion and ask: could a friend check this without asking me anything? Rewrite any that are vague.\n5. If a story needed more than six criteria, split it into two stories.\n6. Pick one criterion and check it right now on your phone. Note whether it passed.",
+      link: "https://www.atlassian.com/work-management/project-management/acceptance-criteria",
+    },
+  },
+
+  // ───────────────────────────── 7 ─────────────────────────────
+  {
+    id: "cs303-7",
+    title: "Saving Data That Survives",
+    minutes: 13,
+    goals: [
+      "Save and load app data safely with localStorage and JSON",
+      "Fall back to sensible defaults when saved data is missing or broken",
+      "Add a version number so old saves still load after you change your app",
+    ],
+    steps: [
+      {
+        say: "Today's question: when a user closes your app and comes back, is their stuff still there? Data that vanishes is the fastest way to lose a user.",
+        board: {
+          title: "7: Saving Data That Survives",
+          lines: [
+            "localStorage: small, simple, one browser only",
+            "Save as JSON text, load with JSON.parse",
+            "Missing or broken? Use defaults",
+            "Put a version number in every save",
+          ],
+        },
+      },
+      { say: "For a first product, the browser's localStorage is often enough. It keeps text under a key, for your site only, on that one browser." },
+      {
+        say: "It stores strings only. So you turn your data into JSON text to save it, and parse it back to load it.",
+        board: {
+          title: "Save and Load",
+          code: `const KEY = 'habits-save';
+function save(data) {
+  const text = JSON.stringify(data);
+  localStorage.setItem(KEY, text);
+}
+function load() {
+  const text = localStorage.getItem(KEY);
+  return text ? JSON.parse(text) : null;
+}`,
+        },
+      },
+      { say: "Know its limits. It is a few megabytes, often about five. Clearing site data erases it. And it does not follow the user to their phone." },
+      { say: "When users need their data on every device, or shared with others, you need a server and a database. That is a bigger step. Take it when users ask." },
+      {
+        check: {
+          ask: "A user saves notes on their laptop, then opens your localStorage app on their phone. What do they see?",
+          replies: [
+            "All their notes, synced",
+            "None of them: localStorage lives in one browser on one device",
+            "Half of them",
+            "An error from the phone",
+          ],
+          right: 1,
+          why: "localStorage is kept by each browser on each device. Nothing syncs it. To share data across devices you need to store it on a server.",
+        },
+      },
+      { say: "Now the bug that bites every real app. You ship version one. Then you rename a field. Old saves load, and your code reads undefined." },
+      {
+        say: "The fix: put a version number in every save. On load, check it, and upgrade old saves step by step. That upgrade is called a migration.",
+        board: {
+          title: "Versions and Migrations",
+          lines: [
+            "v1 saved { name, goal }",
+            "v2 renamed goal → target and added days: []",
+            "On load: if version is 1, move goal → target",
+            "Then fill in anything missing from defaults",
+            "Never crash on a bad save: start fresh, keep going",
+          ],
+        },
+      },
+      {
+        say: "And the worst case: the text is not JSON at all. Someone edited it, or a save was cut off. JSON.parse throws. Catch it and use defaults.",
+        board: {
+          title: "A Safe Loader, in Order",
+          lines: [
+            "1. Nothing saved? Defaults",
+            "2. Not JSON? Defaults (try / catch)",
+            "3. Old version? Migrate it",
+            "4. Fill any gaps from defaults",
+          ],
+        },
+      },
+      { say: "Your turn. Write the loader every app should have: safe, defaulted and versioned." },
+      {
+        code: {
+          title: "A Loader That Never Crashes",
+          kind: "js",
+          prompt: "Write `loadSave(text)`. It always returns an object shaped like `DEFAULTS`, with `version: 2`.\n\n1. If `text` is null or empty, return a copy of `DEFAULTS`.\n\n2. If `JSON.parse(text)` throws, return a copy of `DEFAULTS`.\n\n3. If the parsed save has `version: 1`, it has `goal` instead of `target`: move `goal` into `target` and drop `goal`.\n\n4. Fill in any field that is missing from `DEFAULTS`, and set `version` to 2.",
+          starter: `const DEFAULTS = { version: 2, name: 'Friend', target: 3, days: [] };
+
+function loadSave(text) {
+  // 1. nothing saved → copy of DEFAULTS
+  // 2. not JSON → copy of DEFAULTS
+  // 3. version 1 → goal becomes target
+  // 4. fill gaps from DEFAULTS, version 2
+  return DEFAULTS;
+}
+
+console.log(loadSave('{"version":1,"name":"Ana","goal":5}'));
+`,
+          tests: [
+            { name: "nothing saved gives the defaults", run: "loadSave(null)", expect: { version: 2, name: "Friend", target: 3, days: [] } },
+            { name: "an empty string gives the defaults", run: "loadSave('')", expect: { version: 2, name: "Friend", target: 3, days: [] } },
+            { name: "broken JSON gives the defaults", run: "loadSave('{oops')", expect: { version: 2, name: "Friend", target: 3, days: [] } },
+            { name: "a v1 save is migrated", run: "loadSave('{\"version\":1,\"name\":\"Ana\",\"goal\":5}')", expect: { version: 2, name: "Ana", target: 5, days: [] } },
+            { name: "a v2 save keeps its data", run: "loadSave('{\"version\":2,\"name\":\"Bo\",\"target\":4,\"days\":[\"2026-12-01\"]}')", expect: { version: 2, name: "Bo", target: 4, days: ["2026-12-01"] } },
+            { name: "the defaults are never changed", run: "(() => { loadSave(null).days.push('x'); return DEFAULTS.days.length; })()", expect: 0 },
+          ],
+          hints: [
+            "Wrap the parse: `let data; try { data = JSON.parse(text); } catch { return fresh(); }` where `fresh()` returns `{ ...DEFAULTS, days: [] }`.",
+            "For version 1: `if (data.version === 1) { data.target = data.goal; delete data.goal; }`.",
+            "Finish with `return { ...DEFAULTS, days: [], ...data, version: 2 };` — later spreads win, so saved fields beat defaults.",
+          ],
+          solution: `const DEFAULTS = { version: 2, name: 'Friend', target: 3, days: [] };
+
+function fresh() {
+  return { ...DEFAULTS, days: [] };
+}
+
+function loadSave(text) {
+  if (!text) return fresh();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return fresh();
+  }
+  if (!data || typeof data !== 'object') return fresh();
+  if (data.version === 1) {
+    data.target = data.goal;
+    delete data.goal;
+  }
+  return { ...fresh(), ...data, version: 2 };
+}
+
+console.log(loadSave('{"version":1,"name":"Ana","goal":5}'));
+`,
+          after: "That loader means you can change your app next month without wiping anyone's data. Real apps, and real games, do exactly this.",
+        },
+      },
+      { say: "One trap in that exercise: a copy that shares its inner array. Change one, and you change the defaults for everyone. Always copy what you hand out." },
+      {
+        check: {
+          ask: "You rename a field in version 2 of your app. What keeps version 1 users' data safe?",
+          replies: [
+            "Ask every user to clear their data",
+            "A version number in the save, and a migration that upgrades old saves on load",
+            "Never change a field name again",
+            "Catch the error and show a blank app",
+          ],
+          right: 1,
+          why: "The version tells your loader what shape it is reading. The migration moves old fields into new ones, so nobody loses anything.",
+        },
+      },
+      { say: "One more practical check: will it fit? Do the arithmetic before you choose where to store things." },
+      {
+        solve: {
+          title: "Will It Fit in localStorage?",
+          prompt: "Plan for about 5,000,000 bytes of localStorage. Each saved journal entry, as JSON, is about 2,000 bytes. About how many entries fit before you run out?",
+          answer: 2500,
+          unit: "entries",
+          accept: ["2,500 entries"],
+          hints: [
+            "Divide the space you have by the size of one entry.",
+            "5,000,000 ÷ 2,000 = ?",
+          ],
+          solution: "5,000,000 ÷ 2,000 = 2,500 entries. A daily journal would last years; a photo per entry would not fit at all.",
+          after: "Text is small. Pictures are not. Store images on a real host, not in localStorage.",
+        },
+      },
+      { pause: "Any questions about saving data, versions or migrations?" },
+      {
+        explain: {
+          ask: "Explain to a teammate why every save should carry a version number, and what happens without one.",
+          look: ["version", "migration", "old saves", "rename"],
+          model: "When we change the shape of our data, old saves still have the old shape. A version number tells the loader which shape it is reading, so a migration can upgrade it. Without one, renamed fields read as undefined and users seem to lose their data.",
+        },
+      },
+      { say: "Give users a way out too: an Export button that downloads their data as a file. It is a backup, and it builds trust." },
+    ],
+    recap: [
+      "localStorage keeps strings for one site in one browser. Save JSON with stringify, load it with parse.",
+      "Never trust a save: catch broken JSON and fall back to copies of your defaults.",
+      "Put a version in every save and migrate old ones on load, so changes never wipe user data.",
+      "Do the storage arithmetic first. Big files and data shared across devices need a server.",
+    ],
+    words: [
+      { term: "localStorage", means: "A small store of text in the browser, kept per site and per device, that survives closing the tab." },
+      { term: "JSON", means: "A text format for data. JSON.stringify turns data into it; JSON.parse turns it back." },
+      { term: "default", means: "The value used when nothing else has been given or saved." },
+      { term: "schema", means: "The shape of your data: which fields it has and what type each one is." },
+      { term: "migration", means: "Code that upgrades data saved in an old shape to the new one." },
+    ],
+    homework: {
+      deed: "Add a versioned, crash-proof loader to my capstone's saved data",
+      how: "1. Find where your capstone saves data (localStorage, a file or a database).\n2. Write down its current shape. That is version 1.\n3. Add `version: 1` to every save from now on.\n4. Write a loader like today's: missing or broken data falls back to defaults, and a version check is ready for future migrations.\n5. Test it for real: in your browser's DevTools, open Application → Local Storage, change the saved text to nonsense, and reload. The app must still open.\n6. Add an Export button that downloads the data as a .json file, and commit.",
+      link: "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+    },
+  },
+
+  // ───────────────────────────── 8 ─────────────────────────────
+  {
+    id: "cs303-8",
+    title: "Debugging: Reproduce, Isolate, Fix",
+    minutes: 13,
+    goals: [
+      "Reproduce a bug reliably before trying to fix it",
+      "Narrow a bug down with logs, breakpoints and halving",
+      "Fix the cause, not the symptom, and add a test so it stays fixed",
+    ],
+    steps: [
+      {
+        say: "Every product ships with bugs. What separates a pro is not fewer bugs. It is a calm, repeatable way to find them.",
+        board: {
+          title: "8: Debugging",
+          lines: [
+            "1. Reproduce it, every time",
+            "2. Read the error, all of it",
+            "3. Isolate: halve the search",
+            "4. Fix the cause, add a test",
+          ],
+        },
+      },
+      { say: "Step one: reproduce. Write the exact steps that make it happen. If you can't make it happen on purpose, you can't know you fixed it." },
+      { say: "Step two: read the error. The whole message, and the stack trace under it. It names the file and the line. People skip this and guess." },
+      {
+        say: "Step three: isolate. Cut the search in half each time. Is the data wrong before this function, or after? Log it at the middle and see.",
+        board: {
+          title: "Tools for Isolating",
+          lines: [
+            "console.log the value at the halfway point",
+            "DevTools: set a breakpoint, step line by line",
+            "Network tab: did the request fail?",
+            "git bisect: which commit broke it?",
+          ],
+        },
+      },
+      { say: "Breakpoints beat a wall of logs. In the browser's DevTools, open Sources, click a line number, and the code pauses there so you can look around." },
+      {
+        check: {
+          ask: "A user says “sometimes my total is wrong”. What do you do first?",
+          replies: [
+            "Rewrite the total function from scratch",
+            "Find exact steps that make the wrong total happen every time",
+            "Add more features so they forget about it",
+            "Tell them to clear their cache",
+          ],
+          right: 1,
+          why: "Without a reliable way to reproduce it, every fix is a guess and you cannot prove it worked. Get the steps first.",
+        },
+      },
+      {
+        say: "Here is a real bug from a shopping cart. Prices come from a form, so they are strings. Watch what plus does with strings.",
+        board: {
+          title: "A Real Bug",
+          lines: ["Expected 8.98, got “04.994.99”"],
+          code: `let total = 0;
+for (const item of cart) {
+  total = total + item.price; // '4.99'
+}
+// 0 + '4.99' → '04.99'  (joined, not added)`,
+        },
+      },
+      { say: "The symptom is a weird total. The cause is strings. Patching the display would hide it. Converting the prices fixes it." },
+      { say: "And there is a second bug hiding. In JavaScript, 0.1 plus 0.2 is not exactly 0.3. Money should be counted in whole cents." },
+      {
+        code: {
+          title: "Fix the Cart Total",
+          kind: "js",
+          prompt: "The cart below has prices as strings like `'4.99'`. Write `cartTotalCents(cart)` that returns the total in WHOLE CENTS.\n\n1. Each item has `price` (a string) and `qty` (a number).\n\n2. Turn each price into cents with `Math.round(Number(price) * 100)`.\n\n3. Add up cents × qty for every item and return the number.\n\n4. Skip any item whose price is not a number (`Number.isNaN`).",
+          starter: `const cart = [
+  { name: 'Bread', price: '4.99', qty: 1 },
+  { name: 'Milk', price: '3.99', qty: 2 },
+];
+
+function cartTotalCents(cart) {
+  let total = 0;
+  for (const item of cart) {
+    total = total + item.price; // the bug
+  }
+  return total;
+}
+
+console.log(cartTotalCents(cart));
+`,
+          tests: [
+            { name: "the sample cart is 1297 cents", run: "cartTotalCents(cart)", expect: 1297 },
+            { name: "an empty cart is 0", run: "cartTotalCents([])", expect: 0 },
+            { name: "0.10 and 0.20 make exactly 30", run: "cartTotalCents([{ price: '0.10', qty: 1 }, { price: '0.20', qty: 1 }])", expect: 30 },
+            { name: "a bad price is skipped", run: "cartTotalCents([{ price: 'free!', qty: 1 }, { price: '2.50', qty: 2 }])", expect: 500 },
+            { name: "it returns a number, not a string", run: "typeof cartTotalCents(cart)", expect: "number" },
+          ],
+          hints: [
+            "Inside the loop: `const cents = Math.round(Number(item.price) * 100);`",
+            "Then `if (Number.isNaN(cents)) continue;` skips a bad price.",
+            "Finally `total += cents * item.qty;` and return `total` after the loop.",
+          ],
+          solution: `const cart = [
+  { name: 'Bread', price: '4.99', qty: 1 },
+  { name: 'Milk', price: '3.99', qty: 2 },
+];
+
+function cartTotalCents(cart) {
+  let total = 0;
+  for (const item of cart) {
+    const cents = Math.round(Number(item.price) * 100);
+    if (Number.isNaN(cents)) continue;
+    total += cents * item.qty;
+  }
+  return total;
+}
+
+console.log(cartTotalCents(cart));
+`,
+          after: "Cents in, cents out, and only turn it into dollars when you show it. Banks and payment services count money the same way.",
+        },
+      },
+      { say: "Then leave a regression test behind, as in lesson four. Here: a cart with '0.10' and '0.20' must total exactly 30 cents." },
+      { say: "When you don't know which change broke something, git bisect halves the commits for you. You mark good or bad, and it zeroes in." },
+      {
+        check: {
+          ask: "The cart shows “04.99” instead of 4.99. Which change fixes the cause, not the symptom?",
+          replies: [
+            "Cut the leading 0 off the text before showing it",
+            "Turn each price into a number of cents before adding",
+            "Show the total with toFixed(2)",
+          ],
+          right: 1,
+          why: "The cause is adding strings, which joins them. Trimming or formatting the display only hides it; the next cart would still be wrong. Convert the prices, and the sum is right.",
+        },
+      },
+      {
+        solve: {
+          title: "How Many Bisect Steps?",
+          prompt: "A feature worked 100 commits ago and is broken now. git bisect halves the range at each step. At most how many steps does it take to find the commit that broke it? (Find the smallest n with 2ⁿ ≥ 100.)",
+          answer: 7,
+          unit: "steps",
+          accept: ["7 steps"],
+          hints: [
+            "Count the halvings: 100 → 50 → 25 → 13 → …",
+            "2⁶ = 64 is too small. 2⁷ = 128 covers 100.",
+          ],
+          solution: "Each step halves the range: 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1. 2⁷ = 128 ≥ 100, so at most 7 steps.",
+          after: "Seven checks instead of a hundred. Halving is the most powerful trick in debugging.",
+        },
+      },
+      { pause: "Questions about reproducing, isolating, or the tools?" },
+      {
+        say: "When you are truly stuck, explain the bug out loud, line by line, to anyone, even a rubber duck. Saying it often shows you the mistake.",
+        board: {
+          title: "When You're Stuck",
+          lines: [
+            "Explain it line by line, out loud",
+            "Check your assumptions: log what you're SURE of",
+            "Take a 10-minute walk",
+            "Ask with steps, expected, actual, what you tried",
+          ],
+        },
+      },
+      {
+        note: {
+          prompt: "Write the four debugging steps in your own words, and the one you skip most often.",
+          example: "Reproduce it with exact steps. Read the whole error. Halve the search with logs or breakpoints. Fix the cause and add a test. I skip reading the error — I start guessing.",
+        },
+      },
+      { say: "Next time we run through the checklist that turns a working app into a shippable one." },
+    ],
+    recap: [
+      "Reproduce first: exact steps that make the bug happen every time.",
+      "Read the whole error and stack trace, then halve the search with logs, breakpoints or git bisect.",
+      "Fix the cause, not the symptom. Count money in whole cents.",
+      "Add a test for every bug you fix, so it can never come back unnoticed.",
+    ],
+    words: [
+      { term: "reproduce", means: "Make a bug happen on purpose, with exact steps, every time." },
+      { term: "stack trace", means: "The list under an error showing which functions were running, with files and line numbers." },
+      { term: "breakpoint", means: "A marked line where the debugger pauses the code so you can inspect values." },
+      { term: "git bisect", means: "A git command that halves your history to find the commit that introduced a bug." },
+      { term: "regression test", means: "A test written for a fixed bug, so it is caught at once if it ever returns." },
+    ],
+    homework: {
+      deed: "Find, fix and test one real bug in my capstone, with a written bug log",
+      how: "1. Use your capstone for 10 minutes like a new user, or open your issue list, and pick one real bug.\n2. Write exact steps to reproduce it, plus what you expected and what happened.\n3. Open DevTools. Read the Console's error in full, then set a breakpoint in Sources at the suspect line and step through.\n4. Find the cause (not just the symptom) and fix it.\n5. Add a test, or at least a written check, that would have caught it.\n6. Commit with a message like “Fix: total joined prices as text (closes #12)”. Keep your notes as a short bug log in the repo.",
+      link: "https://developer.chrome.com/docs/devtools/javascript",
+    },
+  },
+
+  // ───────────────────────────── 9 ─────────────────────────────
+  {
+    id: "cs303-9",
+    title: "The Ship Checklist",
+    minutes: 13,
+    goals: [
+      "Run a pre-launch checklist covering errors, mobile, speed and access",
+      "Make a form usable by keyboard and screen reader users",
+      "Use Lighthouse to measure a page and find its biggest problem",
+    ],
+    steps: [
+      {
+        say: "Pilots run a checklist before every flight, however experienced they are. Shipping software deserves the same.",
+        board: {
+          title: "9: The Ship Checklist",
+          lines: [
+            "Works: the main task, start to finish",
+            "Fails well: clear errors, no blank screens",
+            "Phones: readable without zooming",
+            "Fast: small images, quick first load",
+            "Everyone: keyboard, labels, contrast, alt text",
+          ],
+        },
+      },
+      { say: "First line: the main task works start to finish on a fresh browser. Use a private window, so no old saved data hides a bug." },
+      { say: "Second: it fails well. Turn off your Wi-Fi and try it. A friendly “Couldn't reach the server, try again” beats a frozen spinner." },
+      { say: "Third: phones. Most of your users will open your link on one. You need the viewport meta tag, or the page shows tiny and zoomed out." },
+      {
+        say: "Fourth: speed. The usual culprit is one huge photo. Resize images to the size they're shown, and use a modern format like WebP.",
+        board: {
+          title: "Measure It: Lighthouse",
+          lines: [
+            "Chrome DevTools → Lighthouse → Analyze",
+            "Scores 0–100: Performance, Accessibility,",
+            "Best Practices, SEO",
+            "Read the top suggestion, fix it, run again",
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Your Lighthouse performance score is low, and one hero photo is 2.4 MB. What is the likely first fix?",
+          replies: [
+            "Buy a faster laptop",
+            "Resize and compress the photo to the size it is shown",
+            "Add more JavaScript to load it",
+            "Remove the page's title",
+          ],
+          right: 1,
+          why: "One oversized image can be most of a page's weight. Shrinking it to its display size and compressing it is often the single biggest speed win.",
+        },
+      },
+      { say: "Let's prove it with numbers before we move on." },
+      {
+        solve: {
+          title: "New Page Weight",
+          prompt: "Your page downloads 3,000 KB in all. The hero photo alone is 2,400 KB. You resize and compress it to 200 KB. What does the whole page weigh now, in KB?",
+          answer: 800,
+          unit: "KB",
+          accept: ["800 KB", "800kb"],
+          hints: [
+            "Take the old photo out of the total, then put the new one in.",
+            "3,000 − 2,400 + 200 = ?",
+          ],
+          solution: "3,000 − 2,400 = 600 KB without the photo. 600 + 200 = 800 KB. The page is now under a third of its old weight.",
+          after: "One change, a page nearly four times lighter. Measure first, and the biggest win usually jumps out.",
+        },
+      },
+      {
+        say: "Fifth: everyone can use it. About one in four U.S. adults has a disability. Accessibility is not extra. It is part of working.",
+        board: {
+          title: "Accessible Forms",
+          lines: [
+            "Every input has a <label for=\"…\">",
+            "Real <button>s, not clickable <div>s",
+            "Images: alt text that says what they show",
+            "Errors in words, not color alone",
+            "Tab through it: can you do everything?",
+          ],
+        },
+      },
+      { say: "A label tied to its input lets a screen reader say “Email, edit text”. A placeholder alone vanishes when you type and isn't read reliably." },
+      { say: "Your slate: a sign-up checker. Write the function that runs the form's checks and returns the messages a user would see." },
+      {
+        code: {
+          title: "Errors a Person Can Read",
+          kind: "js",
+          prompt: "Write `checkSignup(form)`. `form` has `email`, `password` and `agree` (true or false). Return an array of error messages, in this order, or `[]` if all is well.\n\n1. If the trimmed email has no `@`, or nothing before or after it: `'Enter an email like name@example.com'`.\n\n2. If the password is shorter than 12 letters: `'Use at least 12 characters'`.\n\n3. If `agree` is not true: `'Please accept the terms'`.",
+          starter: `function checkSignup(form) {
+  const errors = [];
+  // 1. email
+  // 2. password length
+  // 3. agree
+  return errors;
+}
+
+console.log(checkSignup({ email: 'ana', password: 'short', agree: false }));
+`,
+          tests: [
+            { name: "a good form has no errors", run: "checkSignup({ email: 'ana@example.com', password: 'correct horse b', agree: true })", expect: [] },
+            { name: "every error, in order", run: "checkSignup({ email: 'ana', password: 'short', agree: false })", expect: ["Enter an email like name@example.com", "Use at least 12 characters", "Please accept the terms"] },
+            { name: "nothing before the @ is an error", run: "checkSignup({ email: '@example.com', password: 'abcdefghijkl', agree: true })", expect: ["Enter an email like name@example.com"] },
+            { name: "nothing after the @ is an error", run: "checkSignup({ email: 'ana@', password: 'abcdefghijkl', agree: true })", expect: ["Enter an email like name@example.com"] },
+            { name: "spaces around the email are fine", run: "checkSignup({ email: '  ana@example.com ', password: 'abcdefghijkl', agree: true })", expect: [] },
+            { name: "12 characters exactly is enough", run: "checkSignup({ email: 'a@b.co', password: 'abcdefghijkl', agree: true })", expect: [] },
+          ],
+          hints: [
+            "For the email: `const e = form.email.trim(); const at = e.indexOf('@');` — it is bad if `at < 1` or `at === e.length - 1`.",
+            "Password: `if (form.password.length < 12) errors.push('Use at least 12 characters');`",
+            "Agree: `if (form.agree !== true) errors.push('Please accept the terms');` then return `errors`.",
+          ],
+          solution: `function checkSignup(form) {
+  const errors = [];
+  const e = form.email.trim();
+  const at = e.indexOf('@');
+  if (at < 1 || at === e.length - 1) {
+    errors.push('Enter an email like name@example.com');
+  }
+  if (form.password.length < 12) {
+    errors.push('Use at least 12 characters');
+  }
+  if (form.agree !== true) {
+    errors.push('Please accept the terms');
+  }
+  return errors;
+}
+
+console.log(checkSignup({ email: 'ana', password: 'short', agree: false }));
+`,
+          after: "Each message says what to DO, not just “invalid”. Show them in words next to each field, and the form works for everyone.",
+        },
+      },
+      {
+        check: {
+          ask: "Your form marks a wrong field only by turning its border red. Who is left out?",
+          replies: [
+            "Nobody, red is universal",
+            "People who are color-blind or use a screen reader",
+            "Only people on phones",
+          ],
+          right: 1,
+          why: "Color alone carries no meaning for a screen reader, and many people can't tell red from green. Always say the error in words, next to the field.",
+        },
+      },
+      { pause: "Questions about the checklist, Lighthouse, or accessibility?" },
+      {
+        say: "Make the checklist yours. Keep it in your repo as CHECKLIST.md, and run it before every release, not just the first one.",
+        board: {
+          title: "CHECKLIST.md",
+          lines: [
+            "[ ] Main task works in a private window",
+            "[ ] Offline: a clear message, no blank screen",
+            "[ ] Phone: readable, buttons easy to tap",
+            "[ ] Lighthouse run, top fix made",
+            "[ ] Keyboard only: every step reachable",
+          ],
+        },
+      },
+      { say: "Tick it honestly. A box you tick without checking is worse than no box, because now you believe it." },
+      {
+        explain: {
+          ask: "Explain to a friend why a “working” app is not yet ready to ship, using two items from today's checklist.",
+          look: ["phone", "error", "accessibility", "speed"],
+          model: "It can work on my laptop and still fail real users. On a phone it may be unreadable without the viewport tag, and a huge image can make it slow to load. If the form has no labels, screen reader users can't use it at all. The checklist catches those before users do.",
+        },
+      },
+      { say: "That ends Practice. Next unit, On the Job: real cases, the way paid teams handle them." },
+    ],
+    recap: [
+      "Run a checklist before every release: works, fails well, phones, speed, accessibility.",
+      "Lighthouse in Chrome DevTools scores a page; fix the top suggestion, then measure again.",
+      "Oversized images are the usual speed problem: resize to display size and compress.",
+      "Label every input, use real buttons, write alt text, and say errors in words, not color.",
+    ],
+    words: [
+      { term: "viewport meta tag", means: "A line in the page's head that tells phones to show the page at their own width." },
+      { term: "Lighthouse", means: "A free tool in Chrome DevTools that scores a page's speed, accessibility and more." },
+      { term: "accessibility", means: "Making software usable by everyone, including people with disabilities. Often shortened to a11y." },
+      { term: "screen reader", means: "Software that reads a screen aloud for people who are blind or have low vision." },
+      { term: "alt text", means: "A short description on an image, read aloud when the image can't be seen." },
+      { term: "page weight", means: "The total size of everything a page downloads, a big part of how fast it loads." },
+    ],
+    homework: {
+      deed: "Run a Lighthouse audit on my capstone and fix its top two problems",
+      how: "1. Open your capstone's live link in Chrome. Open DevTools → Lighthouse, choose Mobile, and click Analyze.\n2. Save a screenshot of the four scores.\n3. Fix the top two suggestions (often an oversized image, a missing label, or low contrast).\n4. Put the mouse aside: Tab through the whole main task with the keyboard alone. Fix anything you can't reach.\n5. Turn Wi-Fi off and try the main task. Make sure the user sees a clear message.\n6. Run Lighthouse again, screenshot the new scores, and commit a CHECKLIST.md with today's five headings.",
+      link: "https://developer.chrome.com/docs/lighthouse/overview",
+    },
+  },
+  // ───────────────────────────── 10 ─────────────────────────────
+  {
+    id: "cs303-10",
+    title: "Case: A Customer's Bug Report",
+    minutes: 13,
+    goals: [
+      "Turn a vague complaint into a clear bug report with steps to reproduce",
+      "Triage a pile of issues by severity and by how many people they hurt",
+      "Reply to a customer honestly, quickly and without blame",
+    ],
+    steps: [
+      {
+        say: "Welcome to On the Job. Each lesson now is a real case. Today's: a small bakery uses the order page you built, and the owner is upset.",
+        board: {
+          title: "10: A Customer's Bug Report",
+          lines: [
+            "From: Rosa, Hill Street Bakery",
+            "“Orders are disappearing!! Fix it please.”",
+            "Step 1: get the facts",
+            "Step 2: triage   Step 3: reply",
+          ],
+        },
+      },
+      { say: "First feeling: panic, or defending your code. Skip both. Rosa isn't wrong to be upset. Her customers' orders matter to her business." },
+      {
+        say: "Get the facts by asking the same four things every time. Many teams put them in an issue template so nobody forgets.",
+        board: {
+          title: "A Good Bug Report",
+          lines: [
+            "Steps to reproduce: exactly what was done",
+            "Expected: what should have happened",
+            "Actual: what happened instead",
+            "Where: device, browser, time, a screenshot",
+          ],
+        },
+      },
+      { say: "You reply to Rosa and ask. She answers: orders placed on her iPad after 7 PM are missing from that day's list. Now you can reproduce it." },
+      { say: "The page saves dates in UTC. Rosa is in New York, where 7 PM in winter is already midnight UTC. So late orders land on tomorrow's list." },
+      {
+        check: {
+          ask: "Rosa writes “orders are disappearing”. What should your first reply do?",
+          replies: [
+            "Explain that your code is fine and it must be her iPad",
+            "Thank her, say you are on it, and ask for steps, device and a time it happened",
+            "Say nothing until it is fixed",
+            "Ask her to reinstall the app",
+          ],
+          right: 1,
+          why: "A fast, calm reply that asks for specific facts gets you a reproducible bug and keeps her trust. Silence or blame loses the customer.",
+        },
+      },
+      {
+        say: "Meanwhile, other issues are waiting. Triage sorts them: how bad is each one, and how many people does it hurt?",
+        board: {
+          title: "Severity Levels",
+          lines: [
+            "S1 Critical: down, data lost, money wrong",
+            "S2 Major: a main task broken, no workaround",
+            "S3 Minor: broken, but there is a workaround",
+            "S4 Cosmetic: looks wrong, works fine",
+          ],
+        },
+      },
+      { say: "Rosa's bug loses orders, so it is S1. A misaligned logo is S4. Fix S1 today. An S4 can wait for a quiet afternoon." },
+      { say: "Inside a level, sort by reach: a bug hitting 300 users beats one hitting 3. That's the whole idea. Write it as code." },
+      {
+        code: {
+          title: "Triage the Issue List",
+          kind: "js",
+          prompt: "Write `triage(issues)`. Each issue has `title`, `severity` (1 is worst, 4 is least) and `users` (how many people it hits). Return the TITLES in the order to fix them.\n\n1. Lower severity number first.\n\n2. Same severity: more users first.\n\n3. Do not change the array you were given.",
+          starter: `const issues = [
+  { title: 'Logo is blurry', severity: 4, users: 500 },
+  { title: 'Late orders vanish', severity: 1, users: 40 },
+  { title: 'Receipt email slow', severity: 3, users: 120 },
+  { title: 'Checkout fails on Safari', severity: 1, users: 90 },
+];
+
+function triage(issues) {
+  return [];
+}
+
+console.log(triage(issues));
+`,
+          tests: [
+            { name: "fixed in the right order", run: "triage(issues)", expect: ["Checkout fails on Safari", "Late orders vanish", "Receipt email slow", "Logo is blurry"] },
+            { name: "an empty list gives an empty list", run: "triage([])", expect: [] },
+            { name: "the original order is unchanged", run: "(() => { triage(issues); return issues[0].title; })()", expect: "Logo is blurry" },
+            { name: "severity beats user count", run: "triage([{ title: 'a', severity: 2, users: 1 }, { title: 'b', severity: 3, users: 999 }])", expect: ["a", "b"] },
+          ],
+          hints: [
+            "Copy first: `[...issues]`, then call `.sort()` on the copy.",
+            "The compare function: `(a, b) => a.severity - b.severity || b.users - a.users`.",
+            "Finish with `.map((i) => i.title)`.",
+          ],
+          solution: `const issues = [
+  { title: 'Logo is blurry', severity: 4, users: 500 },
+  { title: 'Late orders vanish', severity: 1, users: 40 },
+  { title: 'Receipt email slow', severity: 3, users: 120 },
+  { title: 'Checkout fails on Safari', severity: 1, users: 90 },
+];
+
+function triage(issues) {
+  return [...issues]
+    .sort((a, b) => a.severity - b.severity || b.users - a.users)
+    .map((i) => i.title);
+}
+
+console.log(triage(issues));
+`,
+          after: "Real teams do this in their issue tracker with labels, like S1 and S2. The thinking is exactly your compare function.",
+        },
+      },
+      {
+        check: {
+          ask: "Which issue is S1 under today's scale?",
+          replies: [
+            "The footer's font is slightly off",
+            "Payments charge customers twice",
+            "A search filter is missing, but you can scroll instead",
+          ],
+          right: 1,
+          why: "Money wrong is critical. The font is cosmetic (S4), and a missing filter with a workaround is minor (S3).",
+        },
+      },
+      { pause: "Questions about bug reports or triage?" },
+      {
+        say: "Now the reply. Short, honest, no jargon, no blame. Say what happened, what you did, and what she should do, if anything.",
+        board: {
+          title: "Reply to Rosa",
+          lines: [
+            "Thanks for flagging this, it was a real bug",
+            "Orders after 7 PM were filed under the next day",
+            "No orders were lost; all now show correctly",
+            "Fixed today, and I added a test so it stays fixed",
+          ],
+        },
+      },
+      { say: "Keep it short enough to read on a phone. Rosa runs a bakery. She needs to know her orders are safe, not how time zones work." },
+      { say: "Notice: “no orders were lost” — only say that if you checked. Never promise what you haven't confirmed. Trust is built on accurate updates." },
+      {
+        note: {
+          prompt: "Write the four parts of a good bug report, and the first line you would send an upset customer.",
+          example: "Steps, expected, actual, where. “Thanks for telling me — I'm looking into it now. Could you tell me which device and roughly what time it happened?”",
+        },
+      },
+      { say: "Next case: a teammate's pull request lands on your desk for review." },
+    ],
+    recap: [
+      "A good bug report has steps to reproduce, expected, actual, and where (device, browser, time).",
+      "Triage by severity first (S1 down or data lost … S4 cosmetic), then by how many users it hits.",
+      "Reply fast and calmly: thank them, ask for facts, then say what happened and what you fixed.",
+      "Never promise what you haven't checked. Accurate updates build trust.",
+    ],
+    words: [
+      { term: "bug report", means: "A written description of a problem: steps, expected result, actual result, and where it happened." },
+      { term: "issue template", means: "A pre-written form for new issues, so every report asks for the same facts." },
+      { term: "triage", means: "Sorting problems so the most important ones get fixed first." },
+      { term: "severity", means: "How bad a bug is, from critical (S1) to cosmetic (S4)." },
+      { term: "UTC", means: "Coordinated Universal Time, the world's reference clock. Servers often store times in it." },
+    ],
+    homework: {
+      deed: "Add an issue template to my capstone repo and triage my open issues",
+      how: "1. In your capstone's GitHub repo, create the file .github/ISSUE_TEMPLATE/bug_report.md with four headings: Steps to reproduce, Expected, Actual, Device and browser.\n2. Open a new issue to check the template appears.\n3. Create labels S1, S2, S3 and S4 and give every open issue one.\n4. Sort your issues by severity, then by how many users each one hits. Write the top three in your README's To Do section.\n5. If anyone has reported a problem, send them a short, honest reply: thanks, what you found, and what happens next.",
+      link: "https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository",
+    },
+  },
+
+  // ───────────────────────────── 11 ─────────────────────────────
+  {
+    id: "cs303-11",
+    title: "Case: Reviewing a Pull Request",
+    minutes: 13,
+    goals: [
+      "Write a pull request description a reviewer can act on",
+      "Review a change for correctness, safety and clarity, kindly",
+      "Spot and fix untrusted text put straight into a page",
+    ],
+    steps: [
+      {
+        say: "Today's case: your teammate Dev opens a pull request adding comments to your recipe site. You are the reviewer. Nothing merges without you.",
+        board: {
+          title: "11: Reviewing a Pull Request",
+          lines: [
+            "A PR: a branch, a description, a diff",
+            "Small PRs get real reviews",
+            "Check: does it work, is it safe, is it clear?",
+            "Comment on the code, never the person",
+          ],
+        },
+      },
+      { say: "Start with the description. A good one saves the reviewer twenty minutes. A missing one means you'll be guessing." },
+      {
+        say: "Many teams use a PR template with these four parts. Dev's PR says “added comments” and nothing else. That's your first comment.",
+        board: {
+          title: "A Good PR Description",
+          lines: [
+            "What: one sentence on the change",
+            "Why: the issue or story it closes (#14)",
+            "How to test: steps a reviewer can follow",
+            "Screenshots for anything you can see",
+          ],
+        },
+      },
+      { say: "Next, size. Reviews of a few hundred lines catch far more than reviews of a few thousand. Dev's is 120 lines. Good." },
+      { say: "Did the checks pass? If tests run automatically on the PR, read the result before reading code. Red checks come first." },
+      {
+        say: "Now the code. Here is the line that shows a comment on the page. Look hard at it. What could a visitor type?",
+        board: {
+          title: "The Line in Dev's Diff",
+          code: `const div = document.createElement('div');
+div.innerHTML = '<b>' + c.name + '</b> '
+  + c.text;
+list.append(div);`,
+        },
+      },
+      { say: "If someone types a script tag into a comment, innerHTML puts it into every visitor's page. That attack is called cross-site scripting, or XSS." },
+      {
+        check: {
+          ask: "A visitor's comment is put into the page with innerHTML. What is the risk?",
+          replies: [
+            "The page loads a little slower",
+            "Their text can run as code in every other visitor's browser",
+            "The comment is shown in bold",
+            "There is no risk, browsers block it all",
+          ],
+          right: 1,
+          why: "innerHTML reads text as HTML, so markup in a comment becomes part of the page, and can run scripts or fake a login form. That is XSS, one of the most common web flaws.",
+        },
+      },
+      { say: "The safest fix is textContent, which never reads HTML. Where you must build HTML from a string, escape the five special characters first." },
+      {
+        code: {
+          title: "Escape Before You Show",
+          kind: "js",
+          prompt: "Write `escapeHtml(text)` so a comment can be shown safely. Replace each special character with its entity:\n\n`&` → `&amp;`   `<` → `&lt;`   `>` → `&gt;`   `\"` → `&quot;`   `'` → `&#39;`\n\nReplace `&` FIRST, or you will escape your own escapes. If `text` is not a string, turn it into one with `String(text)`.",
+          starter: `function escapeHtml(text) {
+  return text;
+}
+
+console.log(escapeHtml('<script>alert(1)</script>'));
+`,
+          tests: [
+            { name: "a script tag is defused", run: "escapeHtml('<script>alert(1)</script>')", expect: "&lt;script&gt;alert(1)&lt;/script&gt;" },
+            { name: "& is escaped once", run: "escapeHtml('Salt & pepper')", expect: "Salt &amp; pepper" },
+            { name: "quotes are escaped", run: "escapeHtml('\"hi\" it\\'s')", expect: "&quot;hi&quot; it&#39;s" },
+            { name: "an existing entity is escaped, not trusted", run: "escapeHtml('&lt;')", expect: "&amp;lt;" },
+            { name: "a number becomes text", run: "escapeHtml(42)", expect: "42" },
+          ],
+          hints: [
+            "Start with `String(text)`, then chain `.replace(/&/g, '&amp;')` before the rest.",
+            "Each replace needs the `g` flag, or only the first match changes.",
+            "Then `.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;')`.",
+          ],
+          solution: `function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, "&#39;");
+}
+
+console.log(escapeHtml('<script>alert(1)</script>'));
+`,
+          after: "Good. In Dev's code, though, the simplest fix is textContent on two spans. Reach for escaping only when you truly must build HTML from strings.",
+        },
+      },
+      {
+        say: "Now write the review comment. Specific, kind, and with a reason. Mark small things as nits so Dev knows what blocks the merge.",
+        board: {
+          title: "Review Comments",
+          lines: [
+            "Blocking: “innerHTML lets a comment run script",
+            "(XSS). Could we use textContent here?”",
+            "nit: “Maybe name c → comment for clarity.”",
+            "Praise: “Nice test for the empty comment!”",
+          ],
+        },
+      },
+      { say: "Then choose: Approve, Comment, or Request changes. Here it's Request changes, because of the XSS. Say clearly what would make it approvable." },
+      {
+        check: {
+          ask: "Which review comment is the most useful?",
+          replies: [
+            "“This is wrong.”",
+            "“Line 12: innerHTML with user text allows XSS. Could we use textContent instead?”",
+            "“I would have written this differently.”",
+          ],
+          right: 1,
+          why: "It points to the line, names the problem and why it matters, and suggests a fix. The others give Dev nothing to act on, and the first one stings.",
+        },
+      },
+      { pause: "Questions about pull requests or reviewing?" },
+      { say: "And when you are the author, review your own diff first. Read it top to bottom on GitHub before you ask anyone. You'll catch half the nits yourself." },
+      {
+        explain: {
+          ask: "Explain to a new teammate what makes a pull request easy to review, and how you'd comment on a problem you find.",
+          look: ["small", "description", "how to test", "specific", "kind"],
+          model: "Keep it small and focused on one change, and write what it does, why, and how to test it, with screenshots if it's visual. When I review, I point to the exact line, say what the problem is and why it matters, suggest a fix, and keep it about the code, not the person.",
+        },
+      },
+      { say: "Next case: secrets, privacy, and the data you collect." },
+    ],
+    recap: [
+      "A PR description says what, why, how to test, and shows screenshots. Small PRs get better reviews.",
+      "Review in order: checks passing, description, then the code for correctness, safety and clarity.",
+      "Never put user text into innerHTML. Use textContent, or escape &, <, >, quotes first.",
+      "Comments point to a line, say why, and suggest a fix. Mark nits so it's clear what blocks merging.",
+    ],
+    words: [
+      { term: "pull request", means: "A request to merge a branch's changes, with a description, a diff and a place to review it." },
+      { term: "diff", means: "The lines added and removed by a change, shown side by side or in red and green." },
+      { term: "XSS", means: "Cross-site scripting: an attack where text from one user runs as code in other users' browsers." },
+      { term: "escape", means: "Replace special characters so text is shown as text, never read as code." },
+      { term: "nit", means: "A small, non-blocking review comment, like a naming or spacing suggestion." },
+    ],
+    homework: {
+      deed: "Review one pull request with care, and add a PR template to my repo",
+      how: "1. Add the file .github/pull_request_template.md to your capstone repo with four headings: What, Why, How to test, Screenshots.\n2. Make one small change on a new branch, open a pull request, and fill in the template.\n3. Review your own diff on GitHub line by line and leave yourself at least one comment.\n4. Search your code for innerHTML. Anywhere it shows text a user typed, switch to textContent.\n5. If you have a friend or classmate who codes, swap a PR and review each other's: one blocking comment if you find a problem, one nit, one honest piece of praise.",
+      link: "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+    },
+  },
+
+  // ───────────────────────────── 12 ─────────────────────────────
+  {
+    id: "cs303-12",
+    title: "Case: Secrets, Privacy and Safe Defaults",
+    minutes: 13,
+    goals: [
+      "Keep API keys and passwords out of your code and your repo",
+      "Collect only the personal data a feature needs, and say so plainly",
+      "Hide secrets and personal data from your logs",
+    ],
+    steps: [
+      {
+        say: "Today's case is a bad morning. A friend's app ran up a large bill overnight. Their API key was in a public GitHub repo, and someone found it.",
+        board: {
+          title: "12: Secrets and Privacy",
+          lines: [
+            "Secrets never go in code or git",
+            "Leaked? Revoke and replace it now",
+            "Collect less, keep less",
+            "Tell users plainly what you keep",
+          ],
+        },
+      },
+      { say: "Bots scan public repos for keys constantly. A key pushed to a public repo can be found and abused within minutes." },
+      {
+        say: "You learned the rule in lesson five: keys live in environment variables. Locally, that means a .env file that git ignores.",
+        board: {
+          title: "Keeping a Key Out of Git",
+          lines: [".env holds the key  ·  .gitignore lists .env", "The code reads process.env"],
+          code: `# .gitignore
+.env
+node_modules/
+
+// server.js
+const key = process.env.API_KEY;`,
+        },
+      },
+      { say: "And a key in browser code is public, whatever you name it. Anyone can open DevTools and read it. Secret keys live on a server." },
+      {
+        check: {
+          ask: "You realize you pushed an API key to GitHub an hour ago. What do you do first?",
+          replies: [
+            "Delete the file and push again; that removes it",
+            "Revoke the key in the provider's dashboard and make a new one",
+            "Make the repo private and hope",
+            "Do nothing unless the bill goes up",
+          ],
+          right: 1,
+          why: "Git keeps history, so deleting the file leaves the key in old commits, and it may already be copied. Revoke it first, then put the new one in an environment variable.",
+        },
+      },
+      { say: "Passwords: don't build your own login if you can avoid it. Use a trusted sign-in service." },
+      { say: "If you must store passwords, never store them as typed. Store a slow, salted hash made with bcrypt or Argon2." },
+      {
+        say: "Now privacy. Every piece of personal data you keep is a risk: it can leak. The safest data is data you never collected.",
+        board: {
+          title: "Collect Less",
+          lines: [
+            "Ask: does this feature truly need it?",
+            "Birthday? Maybe just “over 13”",
+            "Delete what you no longer need",
+            "Write a plain privacy note: what, why, how long",
+          ],
+        },
+      },
+      { say: "A good test for every field on a form: if this leaked tomorrow, could I explain to the user why I had it?" },
+      { say: "Laws apply too. Europe has the GDPR, California has the CCPA, and children under 13 in the U.S. have COPPA. Check which ones apply to your users." },
+      { say: "Logs are a common leak. Developers log a whole request to debug it, and the password and token go with it into a file nobody guards." },
+      { say: "So before anything is logged, redact it: replace secret and personal values with stars. Write that helper now." },
+      {
+        code: {
+          title: "Redact Before You Log",
+          kind: "js",
+          prompt: "Write `redact(obj)`. It returns a NEW object, the same as `obj` but with secret values hidden.\n\n1. Any key whose name contains `password`, `token`, `secret` or `key` (any case) gets the value `'***'`.\n\n2. Every other value is copied as it is.\n\n3. Do not change `obj`. (One level deep is enough.)",
+          starter: `const request = {
+  user: 'ana',
+  password: 'hunter2hunter2',
+  apiKey: 'sk-live-123',
+  plan: 'free',
+};
+
+function redact(obj) {
+  return obj;
+}
+
+console.log(redact(request));
+`,
+          tests: [
+            { name: "secrets are hidden, the rest kept", run: "redact(request)", expect: { user: "ana", password: "***", apiKey: "***", plan: "free" } },
+            { name: "names are matched in any case", run: "redact({ AUTH_TOKEN: 'abc', Client_Secret: 'x' })", expect: { AUTH_TOKEN: "***", Client_Secret: "***" } },
+            { name: "the original is not changed", run: "(() => { redact(request); return request.password; })()", expect: "hunter2hunter2" },
+            { name: "an empty object stays empty", run: "redact({})", expect: {} },
+          ],
+          hints: [
+            "Make a new object: `const out = {};` then loop with `for (const [k, v] of Object.entries(obj))`.",
+            "Test the name: `/password|token|secret|key/i.test(k)`.",
+            "Inside the loop: `out[k] = SECRET.test(k) ? '***' : v;` and return `out` at the end.",
+          ],
+          solution: `const request = {
+  user: 'ana',
+  password: 'hunter2hunter2',
+  apiKey: 'sk-live-123',
+  plan: 'free',
+};
+
+const SECRET = /password|token|secret|key/i;
+
+function redact(obj) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    out[k] = SECRET.test(k) ? '***' : v;
+  }
+  return out;
+}
+
+console.log(redact(request));
+`,
+          after: "Call it everywhere you log a request or an error. One helper, used every time, protects every user's password.",
+        },
+      },
+      {
+        check: {
+          ask: "Your sign-up form asks for full name, address, phone and birthday. The app is a workout tracker. What is the best change?",
+          replies: [
+            "Keep them all, they might be useful someday",
+            "Ask only for what the tracker needs, like an email to sign in",
+            "Ask for more, so the profile looks complete",
+          ],
+          right: 1,
+          why: "Data you never collect can never leak, and fewer fields means more people finish signing up. Collect what a feature needs, and say why.",
+        },
+      },
+      { pause: "Questions about secrets, passwords, privacy or logs?" },
+      {
+        say: "Last, tell people plainly. A privacy note in everyday words, linked from your footer, is a promise. Then keep it.",
+        board: {
+          title: "A Plain Privacy Note",
+          lines: [
+            "What we keep: your email and your workouts",
+            "Why: to sign you in and show your history",
+            "Who sees it: only you; we never sell it",
+            "Delete: Settings → Delete account removes it all",
+          ],
+        },
+      },
+      {
+        note: {
+          prompt: "List every piece of personal data your capstone stores, and next to each, why it needs it, or that you will stop collecting it.",
+          example: "Email — to sign in. Display name — shown on shared lists. Birthday — not needed, removing it. IP address in logs — kept 7 days for debugging, then deleted.",
+        },
+      },
+      { say: "This isn't legal advice, and a business with real users should ask a lawyer. But these habits are the baseline every team expects." },
+    ],
+    recap: [
+      "Secrets live in environment variables: a git-ignored .env file locally, the host's settings in production.",
+      "Anything in browser code is public. A leaked key must be revoked and replaced, not just deleted.",
+      "Collect only what a feature needs, delete what you no longer need, and say it in a plain privacy note.",
+      "Redact passwords, tokens and keys before anything is logged.",
+    ],
+    words: [
+      { term: "secret", means: "A value that grants access, like an API key, token or password. It must never be public." },
+      { term: "environment variable", means: "A setting given to a program by its environment, the usual home for secrets." },
+      { term: ".gitignore", means: "A file listing paths git should never track, such as .env and node_modules." },
+      { term: "revoke", means: "Cancel a key or token so it stops working, then issue a new one." },
+      { term: "hash", means: "A one-way scramble of a password. Store the hash, never the password itself." },
+      { term: "redact", means: "Hide sensitive values, for example by replacing them with stars before logging." },
+    ],
+    homework: {
+      deed: "Audit my capstone for secrets and personal data, and write a privacy note",
+      how: "1. Search your capstone's code for key, token, secret and password. Move every secret into a .env file and read it from process.env on the server.\n2. Make sure .env is listed in .gitignore, and run git status to confirm it isn't tracked.\n3. If a real key was ever committed, revoke it in the provider's dashboard and make a new one.\n4. On GitHub, open your repo's Settings, find the security section, and turn on secret scanning and push protection if they're offered.\n5. List every piece of personal data you store and cut what you don't need.\n6. Write a short, plain privacy note (what, why, who sees it, how to delete) and link it in your footer.",
+      link: "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning",
+    },
+  },
+
+  // ───────────────────────────── 13 ─────────────────────────────
+  {
+    id: "cs303-13",
+    title: "Case: Launch Day and the Incident",
+    minutes: 13,
+    goals: [
+      "Watch a live product with uptime checks and error alerts",
+      "Respond to an outage: roll back first, update users, then fix",
+      "Write a blameless incident review that prevents a repeat",
+    ],
+    steps: [
+      {
+        say: "Final case. You launched yesterday. This morning the sign-up page fails for everyone. Users are noticing. What now?",
+        board: {
+          title: "13: Launch Day and the Incident",
+          lines: [
+            "Know first: alerts, not angry emails",
+            "Stop the bleeding: roll back",
+            "Tell people what's happening",
+            "Fix it, then learn from it, without blame",
+          ],
+        },
+      },
+      { say: "You want to hear about it from a tool, not from users. Two cheap tools do most of it: an uptime check, and error reports." },
+      {
+        say: "An uptime monitor visits your site every few minutes and emails you if it fails. Several services offer a free plan for this.",
+        board: {
+          title: "Watching a Live Product",
+          lines: [
+            "Uptime check: is the page up, every 5 min?",
+            "Error tracking: what crashed, for whom?",
+            "Alert on the RATE of errors, not each one",
+            "Someone is on call, and knows it",
+          ],
+        },
+      },
+      { say: "Why the rate? One failed request in a thousand is noise. Fifty in a hundred is a fire. An alert that cries wolf gets ignored." },
+      { say: "Write the alert rule on your slate. This one decision makes a monitoring system useful or useless." },
+      {
+        code: {
+          title: "When Should It Alert?",
+          kind: "js",
+          prompt: "Write `shouldAlert(statuses, limit)`. `statuses` is the HTTP status of each recent request, like `[200, 200, 500]`. `limit` is the share of errors allowed, like `0.05` for 5%.\n\n1. A status of 500 or more is an error.\n\n2. With fewer than 20 requests, never alert (too few to judge): return `false`.\n\n3. Otherwise return `true` if errors ÷ requests is MORE than `limit`.",
+          starter: `function shouldAlert(statuses, limit) {
+  return false;
+}
+
+const quiet = Array(99).fill(200).concat([500]);
+const fire = Array(50).fill(200).concat(Array(50).fill(503));
+console.log(shouldAlert(quiet, 0.05), shouldAlert(fire, 0.05));
+`,
+          tests: [
+            { name: "1% errors is quiet", run: "shouldAlert(quiet, 0.05)", expect: false },
+            { name: "50% errors alerts", run: "shouldAlert(fire, 0.05)", expect: true },
+            { name: "too few requests never alert", run: "shouldAlert([500, 500, 500], 0.05)", expect: false },
+            { name: "404 is not a server error", run: "shouldAlert(Array(30).fill(404), 0.05)", expect: false },
+            { name: "exactly the limit does not alert", run: "shouldAlert(Array(19).fill(200).concat([500]), 0.05)", expect: false },
+            { name: "just over the limit alerts", run: "shouldAlert(Array(18).fill(200).concat([500, 502]), 0.05)", expect: true },
+          ],
+          hints: [
+            "First: `if (statuses.length < 20) return false;`",
+            "Count errors: `const errors = statuses.filter((s) => s >= 500).length;`",
+            "Then `return errors / statuses.length > limit;`",
+          ],
+          solution: `function shouldAlert(statuses, limit) {
+  if (statuses.length < 20) return false;
+  const errors = statuses.filter((s) => s >= 500).length;
+  return errors / statuses.length > limit;
+}
+
+const quiet = Array(99).fill(200).concat([500]);
+const fire = Array(50).fill(200).concat(Array(50).fill(503));
+console.log(shouldAlert(quiet, 0.05), shouldAlert(fire, 0.05));
+`,
+          after: "A minimum count and a rate. Real error-tracking services let you set exactly these two numbers.",
+        },
+      },
+      {
+        say: "The alert fires. The first move is not debugging. It is getting users working again. Roll back to the last version that worked.",
+        board: {
+          title: "Roll Back First",
+          lines: [
+            "git revert the bad commit, push, redeploy",
+            "Or: redeploy the last good build in the host",
+            "Users working again in minutes",
+            "THEN find the cause, calmly",
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Sign-ups broke right after this morning's deploy. What is the best first move?",
+          replies: [
+            "Debug live in production until you find it",
+            "Roll back to the last good version, then investigate",
+            "Wait and see if it fixes itself",
+            "Post a new feature to distract users",
+          ],
+          right: 1,
+          why: "Rolling back restores service in minutes, and you can then find the cause without users suffering. Debugging under pressure in production often makes things worse.",
+        },
+      },
+      { say: "While it's broken, tell people. A short status note: what's broken, that you're on it, when you'll update next. Silence feels like abandonment." },
+      { say: "Teams often promise an uptime target. 99.9% sounds perfect. Work out what it really allows." },
+      {
+        solve: {
+          title: "What Does 99.9% Allow?",
+          prompt: "Your host promises 99.9% uptime. A 30-day month has 30 × 24 × 60 = 43,200 minutes. How many minutes of downtime does 99.9% allow in that month?",
+          answer: 43.2,
+          tolerance: 0.05,
+          unit: "minutes",
+          accept: ["43.2 minutes"],
+          hints: [
+            "Downtime allowed is the other 0.1% of the month.",
+            "0.1% of 43,200 is 43,200 × 0.001.",
+          ],
+          solution: "100% − 99.9% = 0.1% = 0.001. 43,200 × 0.001 = 43.2 minutes of downtime a month.",
+          after: "Under three-quarters of an hour a month. That is why quick rollbacks matter so much.",
+        },
+      },
+      { pause: "Questions about monitoring, rollbacks, or talking to users during an outage?" },
+      {
+        say: "Afterward, write it up. A blameless review asks what in the system let a mistake through, not who made it. Blame only teaches people to hide.",
+        board: {
+          title: "Incident Review",
+          lines: [
+            "Impact: who was affected, for how long",
+            "Timeline: deploy 9:02, alert 9:07, fixed 9:15",
+            "Cause: a renamed field the form still sent",
+            "Actions: a test for sign-up, a deploy check",
+          ],
+        },
+      },
+      { say: "Share it, even for a one-person project. Writing it down is how you learn, and it shows users you take their trust seriously." },
+      { say: "The action items are the point. Each should make this kind of failure harder: a test, an alert, a checklist line. Then actually do them." },
+      {
+        check: {
+          ask: "Which incident-review action item is most useful?",
+          replies: [
+            "“Be more careful next time.”",
+            "“Add an automated test that signs up a user before every deploy.”",
+            "“The developer who pushed it should apologize.”",
+          ],
+          right: 1,
+          why: "A concrete, automatic safeguard catches the next mistake whoever makes it. “Be careful” changes nothing, and blame teaches people to hide problems.",
+        },
+      },
+      {
+        explain: {
+          ask: "Explain the order of moves when your live app breaks for everyone, and why rolling back comes before debugging.",
+          look: ["roll back", "users", "status", "cause", "review"],
+          model: "First restore service by rolling back to the last good version, because users are hurt every minute it's down. Tell users what's happening. Then find the cause calmly, fix it with a test, and write a blameless review with action items so it doesn't happen again.",
+        },
+      },
+      { say: "That ends On the Job. Next unit is yours: we take your capstone to a real 1.0 release." },
+    ],
+    recap: [
+      "Hear about problems from tools: an uptime check and error tracking that alerts on a rate.",
+      "When it breaks: roll back first, tell users, then find and fix the cause.",
+      "99.9% uptime still allows about 43 minutes down in a 30-day month.",
+      "Write a blameless review: impact, timeline, cause, and concrete action items that you then do.",
+    ],
+    words: [
+      { term: "uptime", means: "The share of time a service is up and working, often given as a percentage." },
+      { term: "monitoring", means: "Tools that watch a live product and warn you when something goes wrong." },
+      { term: "rollback", means: "Putting the last working version back live, to restore service fast." },
+      { term: "incident", means: "An unplanned problem that hurts users, like an outage or lost data." },
+      { term: "postmortem", means: "A written review of an incident: what happened, why, and what will prevent a repeat." },
+      { term: "on call", means: "Being the person responsible for answering alerts during a set time." },
+    ],
+    homework: {
+      deed: "Set up an uptime check on my capstone and write a one-page rollback plan",
+      how: "1. Sign up for a free uptime monitor and point it at your capstone's live link, checking every 5 minutes, with alerts to your email.\n2. Make sure errors are visible: at least log server errors, or add a free error-tracking service.\n3. Practice a rollback once, on purpose: make a tiny harmless change, deploy it, then revert it with git revert and redeploy. Time how long it takes.\n4. Write ROLLBACK.md in your repo: the exact steps you just did, and where to post a status note.\n5. Write a short template for an incident review: Impact, Timeline, Cause, Actions.",
+      link: "https://sre.google/sre-book/postmortem-culture/",
+    },
+  },
+  // ───────────────────────────── 14 ─────────────────────────────
+  {
+    id: "cs303-14",
+    title: "Project: Plan Your 1.0 Release",
+    minutes: 13,
+    goals: [
+      "Choose the scope of a 1.0 release from real user feedback",
+      "Write it as a GitHub milestone of small issues with criteria",
+      "Set a release date you can keep, with a buffer and named risks",
+    ],
+    steps: [
+      {
+        say: "Welcome to your project. For four lessons you take your capstone from “it's live” to a real 1.0 release: plan, build, check, then show it.",
+        board: {
+          title: "14: Plan Your 1.0",
+          lines: [
+            "14 Plan  ·  15 Build  ·  16 Check  ·  17 Show",
+            "Today: what goes in 1.0, and when",
+            "Start from what users told you",
+            "End with a milestone and a date",
+          ],
+        },
+      },
+      { say: "No capstone yet? Pick the smallest idea from lesson one, ship its walking skeleton this week, and get three people to try it. Then plan from here." },
+      { say: "Start with evidence. Gather everything users said and did since launch: messages, issues, what you watched them struggle with." },
+      {
+        say: "Then sort it into three piles. Only the first pile is 1.0. The rest waits, written down so nothing is lost.",
+        board: {
+          title: "Three Piles",
+          lines: [
+            "1.0: bugs that hurt, and the top 2–3 asks",
+            "Next: good ideas, fewer people asked",
+            "No: off-mission, however clever",
+            "Rule: 1.0 fits in about two weeks",
+          ],
+        },
+      },
+      { say: "Keep the No pile kind: thank whoever asked, and tell them it isn't planned. A clear no is better than a maybe that never comes." },
+      { say: "Saying no is a skill. Every feature you add is one more thing to test, explain and keep working forever." },
+      {
+        check: {
+          ask: "Five users asked for dark mode, one asked for a chat feature, and two hit a bug that loses their data. What leads your 1.0 list?",
+          replies: [
+            "The chat feature, it's the most exciting",
+            "The data-loss bug, then dark mode",
+            "Dark mode, because the most people asked",
+            "All three at once",
+          ],
+          right: 1,
+          why: "Data loss is critical whatever the count. After that, the most-asked feature. The single chat request goes on the Next pile.",
+        },
+      },
+      {
+        say: "Each 1.0 item becomes a GitHub issue: a user story, its acceptance criteria, a size. Group them in a milestone named 1.0 with a due date.",
+        board: {
+          title: "One Issue, Ready to Build",
+          lines: [
+            "#21 Dark mode follows my phone's setting",
+            "Given my phone is in dark mode,",
+            "when I open the app, then it is dark",
+            "Size: 3 hours  ·  Milestone: 1.0",
+          ],
+        },
+      },
+      { say: "Now make it fit. You have so many hours. Take the issues in priority order, and skip any one that won't fit in what's left." },
+      {
+        code: {
+          title: "What Fits in 1.0?",
+          kind: "js",
+          prompt: "Write `planRelease(issues, hours)`. `issues` is already in priority order; each has `title` and `hours`. Return the titles that go into the release.\n\n1. Go through the issues in order.\n\n2. If an issue fits in the hours still left, take it and subtract its hours.\n\n3. If it doesn't fit, skip it and keep going: a smaller one later may still fit.",
+          starter: `const backlog = [
+  { title: 'Fix: lost data on refresh', hours: 4 },
+  { title: 'Dark mode', hours: 3 },
+  { title: 'Export to CSV', hours: 6 },
+  { title: 'Better empty state', hours: 2 },
+];
+
+function planRelease(issues, hours) {
+  return [];
+}
+
+console.log(planRelease(backlog, 10));
+`,
+          tests: [
+            { name: "takes what fits, skips what doesn't", run: "planRelease(backlog, 10)", expect: ["Fix: lost data on refresh", "Dark mode", "Better empty state"] },
+            { name: "plenty of time takes everything", run: "planRelease(backlog, 100).length", expect: 4 },
+            { name: "no time takes nothing", run: "planRelease(backlog, 0)", expect: [] },
+            { name: "an exact fit is taken", run: "planRelease([{ title: 'a', hours: 5 }], 5)", expect: ["a"] },
+          ],
+          hints: [
+            "Keep `let left = hours;` and an empty `const picked = [];`.",
+            "Loop: `for (const issue of issues) { if (issue.hours <= left) { … } }`.",
+            "Inside the if: `picked.push(issue.title); left -= issue.hours;` and return `picked` after the loop.",
+          ],
+          solution: `const backlog = [
+  { title: 'Fix: lost data on refresh', hours: 4 },
+  { title: 'Dark mode', hours: 3 },
+  { title: 'Export to CSV', hours: 6 },
+  { title: 'Better empty state', hours: 2 },
+];
+
+function planRelease(issues, hours) {
+  let left = hours;
+  const picked = [];
+  for (const issue of issues) {
+    if (issue.hours <= left) {
+      picked.push(issue.title);
+      left -= issue.hours;
+    }
+  }
+  return picked;
+}
+
+console.log(planRelease(backlog, 10));
+`,
+          after: "Export to CSV didn't fit, so it moves to the Next pile. That's planning: an honest list instead of a hopeful one.",
+        },
+      },
+      { say: "How many hours do you really have? Count them from your week, not your hopes. Then plan only about 70% of them. Things always run over." },
+      {
+        say: "Write a definition of done that every issue must meet. It's your quality bar, agreed before the work starts.",
+        board: {
+          title: "Definition of Done",
+          lines: [
+            "All its acceptance criteria pass",
+            "A test for any logic it adds",
+            "Merged through a pull request",
+            "Works on a phone; checklist run",
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "You have 20 free hours before your release date. How many hours of issues should you plan?",
+          replies: [
+            "25, to push yourself",
+            "About 14, leaving a buffer for surprises",
+            "Exactly 20",
+          ],
+          right: 1,
+          why: "Estimates run over, bugs appear, life happens. Planning around 70% leaves a buffer, so the date holds and you aren't cutting corners on the last night.",
+        },
+      },
+      { pause: "Questions about scope, issues or dates?" },
+      {
+        say: "Last, name your risks. What could stop you? Write each one with what you'll do if it happens.",
+        board: {
+          title: "Risks",
+          lines: [
+            "Risk: CSV export is harder than it looks",
+            "If so: ship 1.0 without it, add it in 1.1",
+            "Risk: exam week eats my hours",
+            "If so: move the date once, and say so",
+          ],
+        },
+      },
+      {
+        note: {
+          prompt: "Write your 1.0 plan: the three to five issues in it, your hours, your release date, and your biggest risk with what you'll do about it.",
+          example: "1.0: fix data loss (4h), dark mode (3h), better empty state (2h). 14 hours planned of 20. Release Saturday the 20th. Risk: exams — if so, cut the empty state, keep the date.",
+        },
+      },
+      { say: "Next lesson you build it, the way teams do: a branch and a pull request for every issue, with tests that run by themselves." },
+    ],
+    recap: [
+      "Plan 1.0 from evidence: bugs that hurt first, then the two or three things most users asked for.",
+      "Write each item as an issue with a story, criteria and a size, in a 1.0 milestone with a date.",
+      "Plan about 70% of your real hours, and skip what doesn't fit to the Next pile.",
+      "Agree a definition of done, and name each risk with what you'll do if it happens.",
+    ],
+    words: [
+      { term: "release", means: "A version of a product made available to users, often named with a number like 1.0." },
+      { term: "milestone", means: "A GitHub grouping of issues that must be done by a date, such as a release." },
+      { term: "scope", means: "Exactly what is in a piece of work, and just as important, what is not." },
+      { term: "definition of done", means: "The quality bar every piece of work must meet before it counts as finished." },
+      { term: "buffer", means: "Spare time left in a plan for the surprises that always come." },
+      { term: "risk", means: "Something that might go wrong, written down with what you'll do if it does." },
+    ],
+    homework: {
+      deed: "Create a 1.0 milestone with 3–5 sized issues and a release date",
+      how: "1. Gather all feedback on your capstone since launch into one list.\n2. Sort it into three piles: 1.0, Next, No.\n3. In your GitHub repo, open Issues → Milestones and create “1.0” with a due date about two weeks out.\n4. For each 1.0 item, open an issue with a user story, Given / When / Then criteria and an hour estimate, and add it to the milestone.\n5. Add up the hours. If they're over 70% of the hours you really have, move the lowest item to Next.\n6. Put your definition of done and your top two risks in the milestone's description.",
+      link: "https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones",
+    },
+  },
+
+  // ───────────────────────────── 15 ─────────────────────────────
+  {
+    id: "cs303-15",
+    title: "Project: Build It in Pull Requests",
+    minutes: 13,
+    goals: [
+      "Work each issue on its own branch and merge it by pull request",
+      "Run your tests automatically on every push with GitHub Actions",
+      "Keep main always releasable",
+    ],
+    steps: [
+      {
+        say: "Today you build your 1.0, one issue at a time, the way professional teams work. Even alone, this workflow catches mistakes and leaves a record.",
+        board: {
+          title: "15: Build It in Pull Requests",
+          lines: [
+            "One issue → one branch → one PR",
+            "Tests run by themselves on every push",
+            "Merge only when green",
+            "main is always safe to release",
+          ],
+        },
+      },
+      {
+        say: "The loop for each issue. Short-lived branches, a day or two at most, keep merges painless.",
+        board: {
+          title: "The Loop, per Issue",
+          code: `git switch -c fix-data-loss
+# build it, commit as it works
+git push -u origin fix-data-loss
+# open a PR: "Fixes #21"
+# checks green, self-review, merge
+git switch main && git pull`,
+        },
+      },
+      { say: "Write “Fixes #21” in the PR description. When the PR merges, GitHub closes the issue for you and links the two forever." },
+      { say: "Now the safety net. Tests you have to remember to run, you'll forget to run. So make the computer run them on every push." },
+      {
+        say: "GitHub Actions runs a workflow file from your repo. This one installs your project and runs npm test on every push and pull request.",
+        board: {
+          title: ".github/workflows/test.yml",
+          code: `name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test`,
+        },
+      },
+      { say: "Now every PR shows a green tick or a red cross. Turn on branch protection for main, and GitHub won't let a red PR merge." },
+      {
+        check: {
+          ask: "Why run tests automatically on every pull request, instead of by hand?",
+          replies: [
+            "It makes the app load faster for users",
+            "They run every time, even when you forget, and a failing PR can't merge",
+            "GitHub requires it for public repos",
+          ],
+          right: 1,
+          why: "Automatic checks never forget and never skip a step on a tired evening. With branch protection, broken code simply can't reach main.",
+        },
+      },
+      { say: "In lesson four you wrote single tests. Now build the runner that runs a whole list of them, the way npm test does." },
+      {
+        code: {
+          title: "A Tiny Test Runner",
+          kind: "js",
+          prompt: "Write `runTests(fn, cases)`. Each case has `name`, `input` (an array of arguments) and `want`. Return `{ passed, failed }`, where `passed` is a count and `failed` is a list of the failing cases' names.\n\n1. Call `fn(...c.input)` for each case.\n\n2. It passes if `JSON.stringify` of the result equals `JSON.stringify(c.want)`.\n\n3. If `fn` THROWS, that case fails; keep going with the rest.",
+          starter: `function add(a, b) {
+  if (typeof a !== 'number') throw new Error('not a number');
+  return a + b;
+}
+
+const cases = [
+  { name: 'adds', input: [2, 3], want: 5 },
+  { name: 'negatives', input: [-1, -1], want: -2 },
+  { name: 'wrong on purpose', input: [1, 1], want: 3 },
+  { name: 'throws', input: ['x', 1], want: 2 },
+];
+
+function runTests(fn, cases) {
+  return { passed: 0, failed: [] };
+}
+
+console.log(runTests(add, cases));
+`,
+          tests: [
+            { name: "counts passes and names failures", run: "runTests(add, cases)", expect: { passed: 2, failed: ["wrong on purpose", "throws"] } },
+            { name: "no cases, nothing run", run: "runTests(add, [])", expect: { passed: 0, failed: [] } },
+            { name: "arrays are compared by value", run: "runTests((n) => [n, n], [{ name: 'pair', input: [1], want: [1, 1] }])", expect: { passed: 1, failed: [] } },
+          ],
+          hints: [
+            "Set `let passed = 0; const failed = [];` and loop `for (const c of cases)`.",
+            "Inside, `try { const got = fn(...c.input); … } catch { failed.push(c.name); }`.",
+            "In the try: `if (JSON.stringify(got) === JSON.stringify(c.want)) passed++; else failed.push(c.name);`",
+          ],
+          solution: `function add(a, b) {
+  if (typeof a !== 'number') throw new Error('not a number');
+  return a + b;
+}
+
+const cases = [
+  { name: 'adds', input: [2, 3], want: 5 },
+  { name: 'negatives', input: [-1, -1], want: -2 },
+  { name: 'wrong on purpose', input: [1, 1], want: 3 },
+  { name: 'throws', input: ['x', 1], want: 2 },
+];
+
+function runTests(fn, cases) {
+  let passed = 0;
+  const failed = [];
+  for (const c of cases) {
+    try {
+      const got = fn(...c.input);
+      if (JSON.stringify(got) === JSON.stringify(c.want)) passed++;
+      else failed.push(c.name);
+    } catch {
+      failed.push(c.name);
+    }
+  }
+  return { passed, failed };
+}
+
+console.log(runTests(add, cases));
+`,
+          after: "That's the heart of every test framework. Real ones, like Jest or Node's built-in node:test, add nicer messages and a lot of conveniences.",
+        },
+      },
+      { say: "Notice the throwing case. A good runner never stops at the first failure. You want the whole list of what's broken in one run." },
+      { say: "Node has a test runner built in: put tests in files ending .test.js, and node --test runs them. Make that your npm test script." },
+      { say: "What about a feature that takes three PRs? Merge the pieces behind a feature flag: a simple if that keeps it hidden until it's finished." },
+      {
+        check: {
+          ask: "Dark mode is half done, and you need to ship an urgent fix today. How do you keep main releasable?",
+          replies: [
+            "Hold the fix until dark mode is done",
+            "Merge the half-done dark mode behind a feature flag that's off, and ship the fix",
+            "Release both and hope nobody notices",
+          ],
+          right: 1,
+          why: "A flag lets unfinished work live in main safely, switched off. main stays releasable, and the urgent fix goes out without waiting.",
+        },
+      },
+      { pause: "Questions about branches, PRs, Actions or flags?" },
+      {
+        say: "Keep your milestone honest as you go. Every merged PR closes an issue, and the milestone's bar fills. If it's falling behind, cut scope early.",
+        board: {
+          title: "This Week, Every Session",
+          lines: [
+            "Pull main, branch for one issue",
+            "Build to its criteria, with a test",
+            "PR with Fixes #n, green checks, merge",
+            "Check the milestone: on track? Cut early",
+          ],
+        },
+      },
+      {
+        explain: {
+          ask: "Explain to a friend why you work on branches with pull requests and automatic tests even when you're the only developer.",
+          look: ["branch", "tests", "automatic", "main", "record"],
+          model: "Each change is isolated on its own branch, so main always works and I can release any time. The pull request makes me review my own diff, and the automatic tests catch mistakes I'd miss when tired. It also leaves a clear record of what changed and why, which employers can see.",
+        },
+      },
+      { say: "Next lesson: check what you built with real people, measure it, and make it better before release." },
+    ],
+    recap: [
+      "One issue, one short-lived branch, one pull request with “Fixes #n”, merged only when green.",
+      "A GitHub Actions workflow runs npm test on every push and PR; branch protection blocks red merges.",
+      "A test runner just calls your code with inputs and compares results. node --test is built in.",
+      "Unfinished work hides behind a feature flag, so main is always releasable.",
+    ],
+    words: [
+      { term: "branch", means: "A separate line of work in git, so a change can be built without touching main." },
+      { term: "continuous integration", means: "Building and testing every change automatically as it is pushed. Often called CI." },
+      { term: "GitHub Actions", means: "GitHub's built-in service that runs workflows, like tests, when things happen in a repo." },
+      { term: "workflow", means: "A file in .github/workflows that says what Actions should run, and when." },
+      { term: "branch protection", means: "A GitHub rule that stops changes merging into a branch unless checks pass." },
+      { term: "feature flag", means: "A switch in the code that keeps a feature hidden until it is ready." },
+    ],
+    homework: {
+      deed: "Ship two 1.0 issues through pull requests with tests running in GitHub Actions",
+      how: "1. Add a test script to package.json (for example \"test\": \"node --test\") and at least one test file ending .test.js.\n2. Add .github/workflows/test.yml like today's board, push it, and watch it run in your repo's Actions tab.\n3. In Settings → Branches, add a rule for main that requires the test check to pass.\n4. Take two issues from your 1.0 milestone. For each: a new branch, the work with a test, a PR saying “Fixes #n”, a self-review, then merge when green.\n5. Check your milestone's progress bar. If you're behind, move one issue to Next today.",
+      link: "https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs",
+    },
+  },
+
+  // ───────────────────────────── 16 ─────────────────────────────
+  {
+    id: "cs303-16",
+    title: "Project: Check It and Make It Better",
+    minutes: 13,
+    goals: [
+      "Run a short usability test with real people and record the results",
+      "Measure task success and time, before and after a change",
+      "Pick and make the improvements that matter most before release",
+    ],
+    steps: [
+      {
+        say: "Your 1.0 issues are built. Before you release, check it with real people and real numbers. Your own opinion of your app is the least reliable one.",
+        board: {
+          title: "16: Check It and Make It Better",
+          lines: [
+            "Watch 3–5 people do the main task",
+            "Count: did they finish? how long?",
+            "Run your checklist and Lighthouse",
+            "Fix the top problems, measure again",
+          ],
+        },
+      },
+      { say: "In lesson four you watched one person in a hallway test. Now measure it. Around five testers uncover most of the big problems." },
+      {
+        say: "Run each test the same way. Give a task, not instructions, then stay quiet and watch. Write down where they hesitate.",
+        board: {
+          title: "Running a Usability Test",
+          lines: [
+            "Task: “Add a workout you did yesterday.”",
+            "Ask them to think out loud",
+            "Don't help, don't explain, just note",
+            "Record: finished? seconds taken? stuck where?",
+          ],
+        },
+      },
+      { say: "Test on the live release build, on the tester's own phone if you can. That's what users will really use." },
+      { say: "The hardest part is staying quiet. The moment you explain your app, the test stops measuring your app and starts measuring you." },
+      {
+        check: {
+          ask: "A tester can't find the Save button and asks you where it is. What do you do?",
+          replies: [
+            "Point to it right away",
+            "Ask “Where would you expect it to be?”, and note that they were stuck",
+            "End the test early",
+            "Tell them they're doing it wrong",
+          ],
+          right: 1,
+          why: "Their confusion IS the finding. Note it, and their answer tells you where to move the button. Pointing hides the problem you came to find.",
+        },
+      },
+      {
+        say: "Turn the sessions into two numbers: the share who finished, and the typical time. Use the median for time, so one slow tester doesn't skew it.",
+        board: {
+          title: "Two Numbers per Task",
+          lines: [
+            "Success rate = finished ÷ testers",
+            "Median time = the middle time when sorted",
+            "Before: 3 of 5, 48 s",
+            "After the fix: 5 of 5, 21 s",
+          ],
+        },
+      },
+      {
+        code: {
+          title: "Score the Sessions",
+          kind: "js",
+          prompt: "Write `score(sessions)`. Each session has `done` (true or false) and `seconds`. Return `{ rate, median }`.\n\n1. `rate` is the share that were done, as a whole percent, rounded (`Math.round`).\n\n2. `median` is the median `seconds` of the sessions that were DONE: sort them; with an odd count take the middle one, with an even count the average of the two middle ones.\n\n3. If no session was done, `median` is `null`.",
+          starter: `const before = [
+  { done: true, seconds: 48 },
+  { done: false, seconds: 120 },
+  { done: true, seconds: 35 },
+  { done: true, seconds: 61 },
+  { done: false, seconds: 90 },
+];
+
+function score(sessions) {
+  return { rate: 0, median: null };
+}
+
+console.log(score(before));
+`,
+          tests: [
+            { name: "3 of 5 done, median 48", run: "score(before)", expect: { rate: 60, median: 48 } },
+            { name: "an even count averages the middle two", run: "score([{ done: true, seconds: 20 }, { done: true, seconds: 30 }])", expect: { rate: 100, median: 25 } },
+            { name: "none done gives a null median", run: "score([{ done: false, seconds: 9 }])", expect: { rate: 0, median: null } },
+            { name: "the rate is rounded", run: "score([{ done: true, seconds: 10 }, { done: false, seconds: 5 }, { done: false, seconds: 5 }]).rate", expect: 33 },
+          ],
+          hints: [
+            "`const times = sessions.filter((s) => s.done).map((s) => s.seconds).sort((a, b) => a - b);`",
+            "`rate` is `Math.round(times.length / sessions.length * 100)`. Find `const mid = Math.floor(times.length / 2);`",
+            "Odd count: `times[mid]`. Even: `(times[mid - 1] + times[mid]) / 2`. No times: `null`.",
+          ],
+          solution: `const before = [
+  { done: true, seconds: 48 },
+  { done: false, seconds: 120 },
+  { done: true, seconds: 35 },
+  { done: true, seconds: 61 },
+  { done: false, seconds: 90 },
+];
+
+function score(sessions) {
+  const times = sessions
+    .filter((s) => s.done)
+    .map((s) => s.seconds)
+    .sort((a, b) => a - b);
+  const rate = Math.round((times.length / sessions.length) * 100);
+  if (times.length === 0) return { rate, median: null };
+  const mid = Math.floor(times.length / 2);
+  const median = times.length % 2 ? times[mid] : (times[mid - 1] + times[mid]) / 2;
+  return { rate, median };
+}
+
+console.log(score(before));
+`,
+          after: "Sort numbers with a compare function. Plain .sort() sorts as text, and 120 would land before 35. A classic bug.",
+        },
+      },
+      { say: "Now improve. List every problem you saw, and pick fixes by how many testers hit them and how much they hurt. The triage from lesson ten again." },
+      {
+        solve: {
+          title: "How Much Better?",
+          prompt: "Before your fix, 3 of 5 testers finished the main task. After it, 5 of 5 did. By how many percentage points did the success rate rise?",
+          answer: 40,
+          unit: "percentage points",
+          accept: ["40%", "40 points"],
+          hints: [
+            "Work out each rate as a percent first.",
+            "3 ÷ 5 = 60%. 5 ÷ 5 = 100%.",
+          ],
+          solution: "Before: 3 ÷ 5 = 60%. After: 5 ÷ 5 = 100%. The rise is 100 − 60 = 40 percentage points.",
+          after: "A number like that is gold in a portfolio. “Raised task success from 60% to 100%” is a sentence employers remember.",
+        },
+      },
+      { say: "Then retest the fixed version with at least two new people. People who saw the old version already know the way." },
+      { say: "Be honest about the sample. Five people is enough to find problems, not to prove a fact about everyone. Say “in my tests”, not “users love it”." },
+      {
+        check: {
+          ask: "Your testers' times were 20, 25, 30, 35 and 300 seconds. Which number best describes the typical time?",
+          replies: [
+            "The average, 82 seconds",
+            "The median, 30 seconds",
+            "The longest, 300 seconds",
+          ],
+          right: 1,
+          why: "One tester got badly stuck, and that one time drags the average up to 82. The median, 30, describes what most people actually experienced.",
+        },
+      },
+      { pause: "Questions about testing with people, or the numbers?" },
+      {
+        say: "Finally, rerun your ship checklist and Lighthouse on the release build. Fix anything that slipped. Then freeze: no new features until 1.0 is out.",
+        board: {
+          title: "Before You Release",
+          lines: [
+            "Top usability fixes made, retested",
+            "CHECKLIST.md run, every box honest",
+            "Lighthouse scores no worse than before",
+            "Feature freeze: only fixes now",
+          ],
+        },
+      },
+      { say: "Keep a short testing log in your repo: the task, the five results, what you changed, and the new numbers. You'll use it next lesson." },
+      {
+        note: {
+          prompt: "Write your test results: the task, how many finished before and after, the median times, and the one change that helped most.",
+          example: "Task: log yesterday's workout. Before: 3 of 5, median 48 s. Moved the date picker above the form. After: 5 of 5, median 21 s. Biggest help: the date picker.",
+        },
+      },
+      { say: "Next lesson is the last: release 1.0, and learn to show it so people understand what you did." },
+    ],
+    recap: [
+      "Five quiet usability tests find most big problems: give a task, watch, don't help, note where they stick.",
+      "Measure success rate and median time; sort numbers with a compare function.",
+      "Fix by how many hit a problem and how much it hurts, then measure again.",
+      "Rerun the checklist and Lighthouse, then freeze features until release.",
+    ],
+    words: [
+      { term: "usability test", means: "Watching real people try to do a task with your product, to see where it confuses them." },
+      { term: "task success rate", means: "The share of testers who finished a task, as a percent." },
+      { term: "median", means: "The middle value when numbers are sorted. Less thrown off by one extreme value than the average." },
+      { term: "think aloud", means: "Asking testers to say what they're thinking as they use the product." },
+      { term: "feature freeze", means: "A point before a release after which only fixes, no new features, go in." },
+    ],
+    homework: {
+      deed: "Run a usability test with 3–5 people and log the before-and-after numbers",
+      how: "1. Pick your capstone's main task and write it as one sentence a tester can follow.\n2. Find three to five people (friends, family, classmates). In person or on a video call, ask them to think aloud while they try it. Don't help.\n3. For each, record: finished or not, the seconds it took, and where they got stuck.\n4. Work out the success rate and the median time.\n5. Fix the top one or two problems, then test with at least two more people and record the new numbers.\n6. Save it all as TESTING.md in your repo, and rerun your checklist and Lighthouse.",
+      link: "https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/",
+    },
+  },
+
+  // ───────────────────────────── 17 ─────────────────────────────
+  {
+    id: "cs303-17",
+    title: "Project: Release It, Show It, Tell It",
+    minutes: 14,
+    goals: [
+      "Tag a release with a semantic version and write release notes",
+      "Present the project in a README, a short demo and a résumé line",
+      "Tell the story of the project in an interview, and choose what to learn next",
+    ],
+    steps: [
+      {
+        say: "Last lesson of the class. Today 1.0 goes out, and you learn to show it. Good work nobody understands is invisible, so the showing is part of the job.",
+        board: {
+          title: "17: Release, Show, Tell",
+          lines: [
+            "Tag it: v1.0.0",
+            "Release notes: what changed, in plain words",
+            "README, demo, résumé line",
+            "The interview story, and what's next",
+          ],
+        },
+      },
+      {
+        say: "Version numbers follow semantic versioning: MAJOR.MINOR.PATCH. Each part tells users what kind of change to expect.",
+        board: {
+          title: "Semantic Versioning",
+          lines: [
+            "PATCH 1.0.1: bug fixes only",
+            "MINOR 1.1.0: new features, nothing breaks",
+            "MAJOR 2.0.0: something old stops working",
+            "Bump one, reset the parts after it to 0",
+          ],
+        },
+      },
+      {
+        check: {
+          ask: "Your app is at 1.4.2. You add a CSV export, and nothing old changes. What's the next version?",
+          replies: ["1.4.3", "1.5.0", "2.0.0", "1.5.2"],
+          right: 1,
+          why: "A new feature that breaks nothing is a MINOR bump. Bump the middle number and reset PATCH to 0: 1.5.0.",
+        },
+      },
+      {
+        code: {
+          title: "Bump the Version",
+          kind: "js",
+          prompt: "Write `nextVersion(version, change)`. `version` is like `'1.4.2'`; `change` is `'major'`, `'minor'` or `'patch'`. Return the new version as a string.\n\n1. major: add 1 to the first number; the other two become 0.\n\n2. minor: add 1 to the second; the third becomes 0.\n\n3. patch: add 1 to the third.\n\n4. Any other `change`: return the version unchanged.",
+          starter: `function nextVersion(version, change) {
+  return version;
+}
+
+console.log(nextVersion('1.4.2', 'minor'));
+`,
+          tests: [
+            { name: "minor", run: "nextVersion('1.4.2', 'minor')", expect: "1.5.0" },
+            { name: "major", run: "nextVersion('1.4.2', 'major')", expect: "2.0.0" },
+            { name: "patch", run: "nextVersion('1.4.2', 'patch')", expect: "1.4.3" },
+            { name: "numbers, not text: 9 → 10", run: "nextVersion('1.9.9', 'patch')", expect: "1.9.10" },
+            { name: "the first release from 0.9.0", run: "nextVersion('0.9.0', 'major')", expect: "1.0.0" },
+            { name: "an unknown change does nothing", run: "nextVersion('1.4.2', 'huge')", expect: "1.4.2" },
+          ],
+          hints: [
+            "Split and convert: `let [major, minor, patch] = version.split('.').map(Number);`",
+            "Use if / else if for the three kinds, and return `version` for anything else.",
+            "Join it back: `return [major, minor, patch].join('.');`",
+          ],
+          solution: `function nextVersion(version, change) {
+  let [major, minor, patch] = version.split('.').map(Number);
+  if (change === 'major') {
+    major += 1;
+    minor = 0;
+    patch = 0;
+  } else if (change === 'minor') {
+    minor += 1;
+    patch = 0;
+  } else if (change === 'patch') {
+    patch += 1;
+  } else {
+    return version;
+  }
+  return [major, minor, patch].join('.');
+}
+
+console.log(nextVersion('1.4.2', 'minor'));
+`,
+          after: "npm version does exactly this for package.json. Now you know what it's doing.",
+        },
+      },
+      {
+        say: "To release: merge the last PR, then tag main and push the tag. On GitHub, draft a release from the tag and write its notes.",
+        board: {
+          title: "Releasing 1.0",
+          code: `git switch main && git pull
+git tag -a v1.0.0 -m "1.0"
+git push origin v1.0.0
+# GitHub → Releases → Draft a new release`,
+        },
+      },
+      { say: "Release notes are for users. Group them as Added, Changed, Fixed. “Fixed: your workouts no longer vanish on refresh” beats “fix state bug”." },
+      { say: "Then your README, the repo's front door. One line on what it is and who it's for, the live link, a screenshot, how to run it, what it's built with." },
+      { say: "Record a demo of two minutes or less. The problem in one sentence, then the main task done live, then one thing you're proud of. No long intros." },
+      {
+        say: "Now the résumé line. A strong one starts with an action verb, says what you built, and ends with a result in numbers.",
+        board: {
+          title: "A Strong Résumé Line",
+          lines: [
+            "Weak: “Made a workout app.”",
+            "Strong: “Built and launched a workout tracker",
+            "(JavaScript, Node) used by 12 people; raised",
+            "task success from 60% to 100% in user tests.”",
+          ],
+        },
+      },
+      { say: "Only real numbers. Your testing log, your milestone and your users are your evidence. Never round twelve users up to “hundreds”." },
+      {
+        check: {
+          ask: "Which résumé line best shows what you did?",
+          replies: [
+            "“Responsible for an app project.”",
+            "“Built and shipped a recipe site with 3 releases; cut page weight from 3 MB to 0.8 MB.”",
+            "“Very passionate about coding and learning new things.”",
+          ],
+          right: 1,
+          why: "It names a real thing built, says it shipped, and gives a measured result. The others say nothing an interviewer can check or ask about.",
+        },
+      },
+      {
+        say: "In an interview, tell it as a story. A common shape is STAR: the Situation, your Task, the Actions you took, and the Result.",
+        board: {
+          title: "Tell It: STAR",
+          lines: [
+            "Situation: my gym friends lost track of workouts",
+            "Task: build something they'd actually use",
+            "Action: MVP, 5 user tests, fixed the date picker",
+            "Result: 1.0 released, 12 users, success 60→100%",
+          ],
+        },
+      },
+      { say: "Have one honest story of something that went wrong: an outage, a bug, a cut feature. What you learned impresses more than perfection." },
+      { pause: "Questions about releasing, presenting, or the interview?" },
+      { say: "What to learn next? Follow your project. Many users want accounts: learn a database and sign-in. Code growing messy: learn TypeScript and a framework." },
+      {
+        explain: {
+          ask: "Tell me, as you would an interviewer, the story of your project using Situation, Task, Action and Result, in four sentences.",
+          look: ["situation", "built", "users", "tested", "result"],
+          model: "My roommates kept forgetting whose turn it was for chores. I set out to build a shared chore list they'd actually use. I shipped a small first version in two weeks, watched five people use it, and fixed the confusing parts they found. Version 1.0 now has 9 regular users, and in my tests task success went from 60% to 100%.",
+        },
+      },
+      { say: "You picked an idea, shrank it, built it, tested it, launched it and released a real 1.0. That's the job. Congratulations. Now keep shipping." },
+    ],
+    recap: [
+      "Semantic versions are MAJOR.MINOR.PATCH: breaking, new features, fixes. Tag the release in git and on GitHub.",
+      "Release notes are for users: Added, Changed, Fixed, in plain words.",
+      "Show it with a README, a demo under two minutes, and a résumé line with an action verb and a real number.",
+      "Tell it as a STAR story, include something that went wrong, and learn next what your users need.",
+    ],
+    words: [
+      { term: "semantic versioning", means: "Numbering releases MAJOR.MINOR.PATCH, so the number tells users what kind of change it is." },
+      { term: "tag", means: "A git label fixed to one commit, used to mark a release such as v1.0.0." },
+      { term: "release notes", means: "A plain summary for users of what was added, changed and fixed in a release." },
+      { term: "changelog", means: "A file listing every release's notes, newest first." },
+      { term: "README", means: "The front page of a repo: what the project is, its live link, and how to run it." },
+      { term: "STAR", means: "Situation, Task, Action, Result: a clear way to tell a work story in an interview." },
+    ],
+    homework: {
+      deed: "Release v1.0.0 of my capstone with notes, a README, a demo and a résumé line",
+      how: "1. Merge your last 1.0 pull request. Tag main as v1.0.0 and push the tag.\n2. On GitHub, open Releases → Draft a new release from v1.0.0, and write notes grouped as Added, Changed and Fixed. Start a CHANGELOG.md with the same.\n3. Update your README: what it is and who it's for, the live link, a screenshot, how to run it, what it's built with.\n4. Record a demo of two minutes or less with your phone or a free screen recorder, and link it in the README.\n5. Write one résumé line with an action verb and a real number, and a four-sentence STAR story. Practice saying it aloud once.\n6. Send the release link to your users with a thank-you, and pick the first issue for 1.1.",
+      link: "https://semver.org/",
+    },
+  },
 ];
