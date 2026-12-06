@@ -4595,6 +4595,25 @@ headlessly; everything else covered by the regression suite below.
   request), because that session was told to push to no other branch — `main` and the live site are as they were.
   Details: "The Ten Peaks" under Noted decisions.
 
+- [x] Post-v2 — "The Four Units" (2026-12-04 to 12-06), the owner: "Quadruple the coursework needed to get a
+  major. And also make sure the coursework helps them with real life work and tasks." Every class is sixteen
+  lessons in four units — Foundations, Practice, On the Job, Your Project — and its final test twenty questions
+  (the first 26 classes: their first unit, then three units of four, and no EXAM). The format, the numbers, the
+  units' jobs and the rules for real-life homework (safe, legal, free, something to show) are THE FOUR UNITS in
+  src/school/lessons/index.js; lessons-check holds every class to them, and `--full` calls a class short of its
+  four units a problem. Written by agents in two sessions, a writer and then an independent critic per class
+  (the critic re-worked every number and answer and fixed what was wrong in the file itself). The first session
+  finished 413 classes before its weekly limit; the second (this branch, `claude/eloquent-cannon-w425z7`, which
+  carries on from `claude/busy-sagan-qbnbew`) the other 170. `node scripts/lessons-check.mjs --full`: all good —
+  589 classes, 9,451 lessons, 4,017 exercises, 6,727 labs, 9,715 problems, 563 final tests; catalogue-check,
+  counselor.node.mjs, libui.node.mjs, classroom.node.mjs and the build pass. Not tried in a browser; the homework
+  links were not fetched (no network). NOT merged and NOT deployed.
+  Lessons learned for a run this size: the agents read CLAUDE.md on every step, so the writers were given a short
+  temporary copy (this file restored after); agents running together must each keep scratch files in a folder of
+  their own (a shared scratch folder let writers paste lessons into each other's class files — all taken out,
+  and the critics checked each file holds only its own class); commit every class the moment it passes `--full`,
+  so a usage limit loses nothing.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
