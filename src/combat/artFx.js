@@ -63,6 +63,16 @@ const unlit = (color, opacity = 1) =>
   });
 
 // ---------- the solid things (lit like the rest of the world) ----------
+// Each is put together and baked ONCE, the first time it is wanted, and handed out as copies that
+// share that baked geometry and the world's one baked material: a quarrel loosed, a pot thrown, a
+// snare or a springald set down bakes nothing, sends nothing new to the graphics card, and leaves
+// nothing behind in the renderer when it is taken up. (A scatter of caltrops is the one exception —
+// every scatter is its own — and gives its geometry back as it is cleared: laid().remove().)
+const patterns = new Map();
+function copyOf(name, build) {
+  if (!patterns.has(name)) patterns.set(name, build());
+  return patterns.get(name).clone();
+}
 
 function quarrelMesh(heavy = false) {
   const g = new THREE.Group();
@@ -113,7 +123,7 @@ function snareMesh() {
   return bake(g) ?? g;
 }
 
-// a springald: a small bolt-thrower on a trestle. `head` turns to its mark.
+// a springald: a small bolt-thrower on a trestle. Its 'head' turns to its mark.
 function springaldMesh() {
   const g = new THREE.Group();
   const base = new THREE.Group();
@@ -134,8 +144,9 @@ function springaldMesh() {
   head.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 5), 0x8a6a42, { y: 0.045, z: 0.2, rx: Math.PI / 2 })); // a bolt lying ready
   head.add(mesh(new THREE.ConeGeometry(0.03, 0.09, 4), IRON, { y: 0.045, z: 0.49, rx: Math.PI / 2 }));
   bake(head);
+  head.name = 'head';
   g.add(head);
-  return { group: g, head };
+  return g;
 }
 
 export function createArtFx(scene) {
@@ -309,11 +320,10 @@ export function createArtFx(scene) {
     if (kind === 'caltrops') {
       group.add(caltropsMesh(radius, seed++));
     } else if (kind === 'snare') {
-      group.add(snareMesh());
+      group.add(copyOf('snare', snareMesh));
     } else if (kind === 'springald') {
-      const s = springaldMesh();
-      group.add(s.group);
-      head = s.head;
+      group.add(copyOf('springald', springaldMesh));
+      head = group.getObjectByName('head');
     }
     root.add(group);
     const disc = kind === 'fire' ? groundDisc(x, y, z, radius, 0x2a1408, 0.5) : kind === 'caltrops' ? groundDisc(x, y, z, radius, 0x3a332a, 0.22) : null;
@@ -322,6 +332,8 @@ export function createArtFx(scene) {
       head,
       remove() {
         root.remove(group);
+        // (the scatter's geometry is its own; a snare's and a springald's are the shared patterns')
+        if (kind === 'caltrops') group.traverse((o) => o.geometry?.dispose());
         if (disc) {
           root.remove(disc);
           disc.material.dispose();
@@ -386,17 +398,19 @@ export function createArtFx(scene) {
     flashAt,
     ring,
     takeCrescent,
+    // a thing in flight, done with: a crescent's material is its own (its geometry is shared, as a
+    // quarrel's and a pot's are, with their material the world's — nothing of those is freed)
     release: (m) => {
       root.remove(m);
       m.material?.dispose?.();
     },
     quarrel: (heavy) => {
-      const q = quarrelMesh(heavy);
+      const q = copyOf(heavy ? 'heavy quarrel' : 'quarrel', () => quarrelMesh(heavy));
       root.add(q);
       return q;
     },
     pot: () => {
-      const p = potMesh();
+      const p = copyOf('pot', potMesh);
       root.add(p);
       return p;
     },

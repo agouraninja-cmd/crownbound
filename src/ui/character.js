@@ -25,7 +25,7 @@ export function setCharacterView(fn) {
 }
 
 // ---------- the figure ----------
-let stage = null; // { renderer, scene, camera, rig, armor, raf, turn, drag }
+let stage = null; // { renderer, scene, camera, rig, armor, materials, raf, turn, drag }
 
 function buildStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -52,9 +52,19 @@ function buildStage(canvas) {
   rig.arms[1].fore.rotation.x = -0.3;
   scene.add(rig.group);
   const armor = buildArmor(rig);
+  // Everything on this stage wears materials of its OWN — copies of the ones the whole game shares
+  // (meshUtils' BAKED and its mat() cache). three hangs a 'dispose' listener on each material a
+  // renderer draws and takes it off only when that MATERIAL is disposed; left on the shared ones,
+  // each opening of the tab would leave its dead renderer held by them for good. The copies are
+  // disposed with the stage (disposeCharacter), and the shared ones never meet this renderer.
+  const own = new Map();
+  const copy = (m) => own.get(m) ?? own.set(m, m.clone()).get(m);
+  scene.traverse((o) => {
+    if (o.material) o.material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+  });
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-  const s = { renderer, scene, camera, rig, armor, raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
+  const s = { renderer, scene, camera, rig, armor, materials: [...own.values()], raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
 
   const size = () => {
     const w = canvas.clientWidth || 300;
@@ -119,6 +129,7 @@ export function disposeCharacter() {
   stage.scene.traverse((o) => {
     if (o.isMesh || o.isSkinnedMesh) o.geometry?.dispose();
   });
+  for (const m of stage.materials) m.dispose(); // (the stage's own copies: see buildStage)
   stage.renderer.dispose();
   stage.renderer.forceContextLoss();
   stage = null;

@@ -71,7 +71,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     body.group.position.set(x, f.y, z);
     body.group.rotation.y = f.facing;
     scene.add(body.group);
-    // the solid things about its ground, found once (it never goes far from home)
+    // the solid things about its ground, found once (a foe never goes far from home)
     f.near = colliders().filter((c) => {
       const cx = c.x ?? (c.minX + c.maxX) / 2;
       const cz = c.z ?? (c.minZ + c.maxZ) / 2;
@@ -501,7 +501,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           f.z += (dz / d) * (m - d);
         }
       }
-      pushOut(f.near, f, f.body.radius);
+      // (an ally is not kept to the ground it fell in on — it goes where he leads — so it is held
+      // out of everything in the world, not only what stood about that spot: six men at most)
+      pushOut(f.side === 'ally' ? colliders() : f.near, f, f.body.radius);
       f.y = groundAt(f.x, f.z);
 
       if (speed > 0.05) face = Math.atan2(dirX, dirZ);
