@@ -1356,7 +1356,7 @@ export const LESSONS = [
         lab: {
           title: 'Seeing a matrix effect',
           at: 2,
-          intro: 'Come to the spectrometer. Priya has made two sets of iron standards: one in pure water, one in pond water. Same iron in each pair.',
+          intro: 'Come to the spectrometer. Priya has made two sets of iron standards: one in pure water, one in pond water. Same iron added to each pair.',
           steps: [
             {
               do: 'Read the standards made in pure water',
@@ -1888,7 +1888,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two limits you met in lesson 1, now with their job titles. The detection limit says "something is there." The quantitation limit says "and how much".',
+        say: 'Lesson 1 gave you the detection limit. Its partner is the quantitation limit. One says "something is there"; the other says "and how much".',
         board: {
           title: 'LOD and LOQ',
           lines: [
@@ -2167,6 +2167,7 @@ export const LESSONS = [
             'Tool: a phone light meter and a flashlight: a colorimeter',
             'Sitting 1 plan · 2 run · 3 check and improve · 4 show',
             'Cost: blue food coloring, water, cups, a syringe or spoons',
+            'Two phones: your own and one borrowed for the day',
           ],
         },
       },
@@ -2323,7 +2324,7 @@ export const LESSONS = [
         },
       },
       { say: 'Set up in a dark room. Tape the flashlight, mark the cup’s spot, and tape the detector phone so its sensor faces the cup’s far side.' },
-      { say: 'Turn the light-meter app on and wait a minute. Many phones adjust their screens and sensors as they warm up. Watch the blank until it settles.' },
+      { say: 'Turn the flashlight and the app on and wait a few minutes. An LED dims a little as it warms up. Watch the blank until it settles.' },
       {
         say: 'Go low to high. A strong standard read before a weak one can leave a little dye behind if you reuse a cup. Rinse and dry between cups anyway.',
         board: {
@@ -2664,7 +2665,7 @@ export const LESSONS = [
           lines: [
             'Action verb · method · result with a number',
             'Built a phone-based colorimeter and calibrated it',
-            '…with six standards (R² 0.998, linear to 80%)',
+            '…with a blank and five standards (R² 0.998, to 80%)',
             '…measured a blind unknown within 1.5% of its true value',
           ],
         },

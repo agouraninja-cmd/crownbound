@@ -1228,14 +1228,14 @@ export const LESSONS = [
         lab: {
           title: 'A log across the river',
           at: 1,
-          intro: 'Come to the stream table. The river splits the beetles, as in unit one. Now I lay a log across it. Let us see what a few crossings do.',
+          intro: 'Come to the stream table. The river splits the mice, as in unit one. Now I lay a log across it. Let us see what a few crossings do.',
           steps: [
             {
               do: 'Run 20 generations with no crossings',
               see: 'The two banks drift apart. By the end, the east bank has red at 0.85 and the west bank at 0.30.',
             },
             {
-              do: 'Lay the log and let one beetle cross each generation',
+              do: 'Lay the log and let one mouse cross each generation',
               see: 'The two banks now wander together. After 20 generations they sit at 0.62 and 0.51.',
             },
             {
@@ -1372,7 +1372,7 @@ export const LESSONS = [
         lab: {
           title: 'Character cards on the table',
           at: 0,
-          intro: 'Come to the demonstration table. Here are cards for five plants and an outgroup, a green alga. Let us score them and find the simplest tree.',
+          intro: 'Come to the demonstration table. Here are cards for four plants and an outgroup, a green alga. Let us score them and find the simplest tree.',
           steps: [
             {
               do: 'Score each card for four traits',
@@ -1387,10 +1387,10 @@ export const LESSONS = [
             },
             {
               do: 'Swap the moss and the rose',
-              see: 'Now veins, seeds and flowers must each appear twice or be lost. The count jumps to well over four. Parsimony throws this tree out.',
+              see: 'Now veins and seeds must each appear twice, or appear and be lost. The count rises from four to six. Parsimony throws this tree out.',
             },
             {
-              do: 'Add a fifth card: a cactus with no leaves',
+              do: 'Add one more card: a cactus with no leaves',
               ask: 'Cacti and some spurges both lost their leaves, separately. On the tree, this trait is…',
               replies: ['A shared derived trait that groups them', 'Convergence: similar, but evolved twice', 'Proof the tree is wrong'],
               right: 1,
@@ -1819,7 +1819,7 @@ export const LESSONS = [
         },
       },
       { say: 'Today Florida estimates 120 to 230 adult panthers. Still endangered, still threatened by roads and lost habitat, but no longer drifting to nothing.' },
-      { say: 'The ethics matter. Moving an endangered animal needs federal permits. You consult landowners and tribes, and you monitor for years afterward.' },
+      { say: 'The ethics matter. In the U.S., moving an endangered animal needs federal permits. You consult landowners and tribes, and monitor for years.' },
       {
         check: {
           ask: 'A manager asks why the Texas pumas helped when only eight came. What is the best short answer?',
@@ -2147,7 +2147,7 @@ export const LESSONS = [
       { say: 'It works only if farms follow it. Where refuges were thin, resistance came fast: western corn rootworm beat a Bt corn trait in Iowa by 2011.' },
       { say: 'The International Herbicide-Resistant Weed Database now lists more than 500 cases worldwide. Every one of them is natural selection.' },
       {
-        say: 'A word on roles. Extension staff and certified crop advisers give this advice. The label is the law: no one may advise use off the label.',
+        say: 'A word on roles. Extension staff and certified crop advisers give this advice. In the U.S. the pesticide label is the law; advice stays within it.',
         board: {
           title: 'Advice to a grower: what it holds',
           lines: [
@@ -2435,13 +2435,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Step four: the tree. In MEGA choose Phylogeny, then Construct Neighbor-Joining Tree. It computes distances and joins the closest pairs first.',
+        say: 'Step four: the tree. In MEGA choose Phylogeny, then Construct/Test Neighbor-Joining Tree. It computes distances and joins neighbors step by step.',
         board: {
           title: 'Neighbor-Joining, in one breath',
           lines: [
             'Compute all pairwise distances (your 28 pairs)',
-            'Join the closest pair; treat them as one',
-            'Recompute; repeat until all are joined',
+            'Join the best pair: close together, far from the rest',
+            'Treat them as one, recompute; repeat until all join',
             'Fast and good for a first tree',
             'Settings: p-distance or a model; gaps: pairwise deletion',
           ],
@@ -2507,7 +2507,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write down every setting you chose today: alignment method, distance, gap handling, tree method and outgroup.',
-          example: 'Aligned with MUSCLE in MEGA 11, trimmed to 1,140 sites. Neighbor-Joining, p-distance, pairwise deletion. Rooted on horse.',
+          example: 'Aligned with MUSCLE in MEGA, trimmed to 1,140 sites. Neighbor-Joining, p-distance, pairwise deletion. Rooted on horse.',
         },
       },
       { pause: 'Any questions about downloading, aligning or building? Ask now. Next time we test how much to trust what you built.' },
@@ -2522,7 +2522,7 @@ export const LESSONS = [
     words: [
       { term: 'alignment', means: 'lining up sequences so each column holds sites descended from one ancestral site' },
       { term: 'gap', means: 'a dash in an alignment where one sequence lacks bases the others have' },
-      { term: 'Neighbor-Joining', means: 'a fast method that builds a tree by joining the closest pairs in a distance matrix' },
+      { term: 'Neighbor-Joining', means: 'a fast method that builds a tree from a distance matrix by joining pairs of neighbors step by step' },
       { term: 'distance matrix', means: 'a table of the distance between every pair of sequences' },
       { term: 'reverse complement', means: 'a DNA sequence read backward with each base swapped for its partner' },
       { term: 'rooting', means: 'fixing the tree’s oldest point, usually on the branch to the outgroup' },
@@ -3020,9 +3020,9 @@ export const EXAM = [
   },
   {
     ask: 'A gut population starts 1% resistant (odds 1/99). Under the drug, resistant cells have relative fitness 2. About what share is resistant after 3 generations?',
-    replies: ['About 7.5%', '8%', '6%', '3%'],
+    replies: ['About 7.5%', 'About 8.1%', '6%', '3%'],
     right: 0,
-    why: 'The odds double each generation: 1/99 × 8 = 8/99. The share is 8 ÷ (99 + 8) ≈ 7.5%. Bacteria pass generations in hours, so this happens fast.',
+    why: 'The odds double each generation: 1/99 × 8 = 8/99. The share is 8 ÷ (99 + 8) ≈ 7.5%. 8.1% reads the odds as the share. Bacteria pass generations in hours.',
   },
   {
     ask: 'A breeding program has 10 males and 40 females. Using Ne = 4·Nm·Nf / (Nm + Nf), what is its effective size?',

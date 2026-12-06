@@ -1640,7 +1640,7 @@ export const LESSONS = [
         },
       },
       { say: 'You do not decide this alone. Escalate to your compliance officer, and never tell a customer how to get around a rule.' },
-      { say: 'The penalties are real: heavy fines, prison for willful breaches, and the loss of the right to export. Keep export records at least five years.' },
+      { say: 'The penalties are real: heavy fines, prison for willful breaches, and loss of export rights. Keep export records five years, sanctions records ten.' },
       {
         say: 'Telling compliance means writing an escalation. It is short, factual and neutral.',
         board: {
@@ -2416,7 +2416,7 @@ export const LESSONS = [
             'Start with “The firm should…” and your recommendation.',
             'Then one fact with its source and year in brackets, then “However, …” for the risk, and how to answer it.',
           ],
-          solution: 'The firm should keep growing its sourcing in Vietnam, with a second country as a backup. Its stability score is a solid 6.2 of 10 on our scorecard (World Bank WGI, 2024), and its factories already make a large share of the firm’s shoes. However, so much output in one country is a risk in itself, as factory closures during the pandemic showed. A second source would cost more per pair, but it would protect sales if Vietnam stalls.',
+          solution: 'The firm should keep growing its sourcing in Vietnam, with a second country as a backup. Its contract factories in Vietnam made about half of all Nike-brand shoes (Nike 10-K, fiscal 2024), so the supply base is proven. However, so much output in one country is a risk in itself, as factory closures during the pandemic showed. A second source would cost more per pair, but it would protect sales if Vietnam stalls.',
           review: 'The recommendation first, a sourced and dated number, the strongest counterpoint named and answered, and no filler.',
           after: 'Better. Same facts, but now a reader knows what to do, why, and what could go wrong.',
         },

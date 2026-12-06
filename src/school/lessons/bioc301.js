@@ -1134,7 +1134,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Many countries, and many U.S. research papers, report lipids in mmol/L. Mixing the units is a classic mistake.',
+        say: 'Most countries outside the U.S., and many research papers, report lipids in mmol/L. Mixing the units is a classic mistake.',
         board: {
           title: 'Converting units',
           lines: [
@@ -1782,7 +1782,7 @@ export const LESSONS = [
         },
       },
       { say: 'Mr. Chen is 58, with diabetes and high blood pressure. His LDL is 170 mg/dL. His doctor has prescribed atorvastatin 40 mg each night.' },
-      { say: 'Only the pharmacist counsels him; that is her license. You will prepare, listen and learn why each question matters.' },
+      { say: 'The pharmacist leads the counseling; a student counsels only under her supervision. You will prepare, listen and learn why each question matters.' },
       { say: 'Before anything is filled, the pharmacist checks the dose, his other medicines and his allergies in the pharmacy system.' },
       {
         say: 'The 2018 ACC and AHA guideline names four main groups who benefit from a statin.',
@@ -1842,7 +1842,7 @@ export const LESSONS = [
           lines: [
             'Muscle aches: the common complaint; true injury is uncommon',
             'Severe pain, weakness or dark urine: call at once',
-            'Not taken in pregnancy',
+            'Usually stopped in pregnancy: tell the doctor',
             'Grapefruit and some drugs raise levels (e.g. simvastatin)',
           ],
         },
@@ -1898,7 +1898,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the five things a patient starting a statin should know, in plain words a patient would understand.',
-          example: 'What it is for. Take it at the same time daily. Mild aches are common; severe pain or dark urine, call right away. Not in pregnancy. Labs again in a few weeks.',
+          example: 'What it is for. Take it at the same time daily. Mild aches are common; severe pain or dark urine, call right away. Tell the doctor if pregnant or planning to be. Labs again in a few weeks.',
         },
       },
       { pause: PAUSE },
@@ -1908,7 +1908,7 @@ export const LESSONS = [
       'U.S. guidelines name four statin groups: known heart disease, LDL 190+, diabetes at 40 to 75, and 10-year risk of 7.5%+ at 40 to 75.',
       'High-intensity statins lower LDL by 50% or more; moderate ones by 30% to 49%. Lipids are rechecked in 4 to 12 weeks.',
       'Muscle aches are common; severe pain, weakness or dark urine can mean rhabdomyolysis and needs care at once.',
-      'Only the pharmacist counsels at the counter; ezetimibe and PCSK9 inhibitors are the usual add-ons.',
+      'The pharmacist leads counseling at the counter; ezetimibe and PCSK9 inhibitors are the usual add-ons.',
     ],
     words: [
       { term: 'statin intensity', means: 'how much a statin dose lowers LDL: high 50%+, moderate 30–49%' },
@@ -2039,7 +2039,7 @@ export const LESSONS = [
             },
             {
               do: 'Note what fell first',
-              see: 'Glucose fell fastest, by 3 AM. The acid took until late morning. That is why teams follow ketones and the gap, not glucose alone.',
+              see: 'Glucose fell first and fastest. The acid took until late morning. That is why teams follow ketones and the gap, not glucose alone.',
             },
           ],
           record: 'In your own words: why is a normal glucose not enough to say the DKA has cleared?',
@@ -2161,9 +2161,9 @@ export const LESSONS = [
             {
               do: 'Look at card 3',
               ask: 'Card 3 is well filled but was collected at 10 hours of age. What is the concern?',
-              replies: ['Too early: PKU can be missed before feeding builds Phe', 'None at all', 'It is too late to be useful'],
+              replies: ['Too early: PKU can be missed before Phe has had time to build up', 'No concern at all', 'It is too late to be useful'],
               right: 0,
-              why: 'Phenylalanine rises once the baby has been feeding. Very early samples can miss PKU, so a repeat card is requested.',
+              why: 'Phenylalanine climbs over the first days after birth, as the baby feeds. A card taken before 24 hours can miss PKU, so a repeat card is requested.',
             },
             {
               do: 'Test card 1',
@@ -2393,7 +2393,7 @@ export const LESSONS = [
             'Because the professor likes lists',
           ],
           right: 1,
-          why: 'Rules set in advance stop you from moving the goal to fit what you made. Labs pre-register their rules for the same reason.',
+          why: 'Rules set in advance stop you from moving the goal to fit what you made. Scientists pre-register a study’s rules for the same reason.',
         },
       },
       { say: 'Now put the plan in one paragraph. Name the test, the reader, two sources and your finish line.' },
@@ -2916,7 +2916,7 @@ export const LESSONS = [
         board: {
           title: 'What to learn next',
           lines: [
-            'BIOC 302: the cell machinery under these pathways',
+            'BIOC 302: molecular and cell biology, genes to proteins',
             'MCAT: biochemistry is a large share of two sections',
             'Volunteer where health information is given out',
             'Make a second guide for a different test',
@@ -3084,7 +3084,7 @@ export const EXAM = [
       'Non-HDL cholesterol (total minus HDL)',
       'The Friedewald LDL',
       'The LDL after doubling the triglycerides',
-      'None of the numbers',
+      'Triglycerides divided by 5',
     ],
     right: 0,
     why: 'The Friedewald formula fails at triglycerides of 400 mg/dL or more. Non-HDL needs no guess about VLDL, so it still counts all the plaque-forming cholesterol.',

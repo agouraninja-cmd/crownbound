@@ -791,7 +791,7 @@ export const LESSONS = [
               ask: 'What power is the engine making?',
               replies: ['25.1 kW', '240 kW', '12.6 kW'],
               right: 0,
-              why: 'ω = 2,000 × 0.1047 = 209 rad/s. P = 120 × 209 = 25.1 kW. Forgetting the 2π ÷ 60 gives 240,000 W: wrong by a factor of ten.',
+              why: 'ω = 2,000 × 0.1047 = 209 rad/s. P = 120 × 209 = 25.1 kW. Forgetting the 2π ÷ 60 gives 240,000 W: about ten times too big.',
             },
             {
               do: 'Work out the BSFC',
@@ -2677,16 +2677,16 @@ export const EXAM = [
     why: "η = 3,600 ÷ (BSFC × LHV) = 3,600 ÷ (250 × 43) = 0.335, about 33.5 percent.",
   },
   {
-    ask: "A scan tool shows a total fuel trim of +22% at idle but only +3% at 2,500 rpm. What is the likeliest cause?",
+    ask: "A scan tool shows a total fuel trim of +25% at idle but only +2% at 3,000 rpm. What is the likeliest cause?",
     replies: ["A vacuum leak after the airflow sensor", "A weak fuel pump", "A rich mixture", "A failed catalytic converter"],
     right: 0,
     why: "A leak is a fixed trickle of unmeasured air, a large share at idle and lost in the flow at speed. A weak pump shows worst at high load.",
   },
   {
-    ask: "A loaded van needs 5,000 N at the wheels on its steepest hill. Torque is 300 N·m, wheel radius 0.35 m, efficiency 0.90. What overall ratio does it need at least?",
-    replies: ["4.2", "6.5", "17", "0.15"],
+    ask: "A loaded truck needs 6,000 N at the wheels on its steepest hill. Torque is 250 N·m, wheel radius 0.33 m, efficiency 0.90. What overall ratio does it need at least?",
+    replies: ["7.9", "8.8", "24", "0.11"],
     right: 1,
-    why: "G = F × r ÷ (T × η) = 5,000 × 0.35 ÷ (300 × 0.90) = 1,750 ÷ 270 = 6.5. Real first gears carry margin above that.",
+    why: "G = F × r ÷ (T × η) = 6,000 × 0.33 ÷ (250 × 0.90) = 1,980 ÷ 225 = 8.8. Leaving out the efficiency gives 7.9, too low. Real first gears carry margin above that.",
   },
   {
     ask: "One car goes from 10 to 20 mpg and another from 30 to 50 mpg, each over 10,000 miles. Which saves more fuel?",

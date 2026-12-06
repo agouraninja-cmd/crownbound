@@ -1250,10 +1250,10 @@ export const LESSONS = [
       { say: 'The usual mistakes: forgetting to project, dividing by the wrong number, and netting an overstatement against an understatement so both vanish.' },
       {
         check: {
-          ask: 'A $30,000 overstatement in receivables and a $28,000 understatement in payables are found. Should Beatrix report the net $2,000 only?',
+          ask: 'She finds receivables overstated by $30,000 and payables overstated by $28,000. Net assets are off by only $2,000. Should she report the net only?',
           replies: ['Yes, the net is what counts', 'No: list both; each may matter alone and they hit different lines', 'Yes, if they are in the same month', 'No, she should ignore both'],
           right: 1,
-          why: 'Offsetting can hide errors that matter on their own, and they distort different accounts and ratios. Each goes on the summary in full.',
+          why: 'Offsetting hides errors that matter on their own: each one distorts its own line and ratios such as the current ratio. Each goes on the summary in full.',
         },
       },
       {
@@ -1496,7 +1496,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Observe a client’s inventory count and make test counts both ways',
-      'Spot damaged, slow or someone else’s stock and value it rightly',
+      'Spot damaged, slow or someone else’s stock and value it correctly',
       'Work safely in a warehouse and write up the count',
     ],
     steps: [
@@ -2391,7 +2391,7 @@ export const LESSONS = [
           after: 'Review yourself first. It is the fastest way to get better, and seniors notice.',
         },
       },
-      { say: 'Now review your own file with the commonest review notes from lesson eleven: source, legend, conclusion, exception follow-up, tie-out.' },
+      { say: 'Then tie out. Each finding on your summary should point to the workpaper that found it, and each total should agree to the records.' },
       { say: 'If any finding has no clear root cause, say so. “Cause unknown, watch next month” is honest; a guessed cause is not.' },
       { say: 'Fix what the review finds. Then correct the records, and mark on your summary which findings were corrected, just as a client would.' },
       { say: 'If you audited a club’s records, share findings with the treasurer kindly and privately first, as in lesson twelve. They are a partner, not a suspect.' },

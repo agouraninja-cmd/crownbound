@@ -1166,7 +1166,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write each of the four errors, its cause and its fix, one line each.',
-          after: 'Good. Notice that two of the four needed no change in dose at all, only in placement or setup.',
+          after: 'Good. Notice that only one of the four was about the setting. The other three were placement, aim or movement, and no dose change fixes those.',
         },
       },
       { say: 'Clinics track retakes because each one is a second dose with no new information. Watching the number tells you which error to train away.' },
@@ -1182,7 +1182,7 @@ export const LESSONS = [
             '3% of 400 = 12. Subtract.',
           ],
           solution: '8% × 400 = 32 retakes. 3% × 400 = 12 retakes. 32 − 12 = 20 fewer retakes a month, so about 240 fewer unneeded exposures a year.',
-          after: 'Twenty patients a month who did not need a second dose. That is ALARA done with your hands.',
+          after: 'Twenty fewer second doses every month. That is ALARA done with your hands.',
         },
       },
       {
@@ -1342,7 +1342,7 @@ export const LESSONS = [
             },
             {
               do: 'Decide about #30',
-              ask: 'The dark band under #30\'s composite is the same size as three years ago, with smooth edges. What is the best report?',
+              ask: 'The dark band under #30\'s composite is the same size as on the 2021 images, with smooth edges. What is the best report?',
               replies: [
                 '"Recurrent decay on #30"',
                 '"Dark band under #30 composite, unchanged since 2021; please review"',
@@ -1462,7 +1462,7 @@ export const LESSONS = [
             'Bubbles and voids: poor mixing or tray loaded with air',
             'Tray showing through: tray touched the teeth',
             'Torn edges: removed too early or too slowly',
-            'Grainy: mixed too short or too thin',
+            'Grainy: mixed too briefly, or too little water',
             'Distorted model: poured too late',
           ],
         },
@@ -1876,7 +1876,7 @@ export const LESSONS = [
         lab: {
           title: 'Bitewings for a patient who gags',
           at: 1,
-          intro: 'Come to the dental chair. Marcus is playing Mr. Briggs today, with a strong gag reflex. The machine is off. Get two bitewings planned and placed.',
+          intro: 'Come to the dental chair. Marcus is playing Mr. Briggs today, with a strong gag reflex. The machine is off. Plan and place his four bitewings.',
           steps: [
             {
               do: 'Prepare him before touching anything',
@@ -1891,7 +1891,7 @@ export const LESSONS = [
             },
             {
               do: 'Place the receptor in one move',
-              see: 'You slide the sensor along the tongue side, then down into place in one smooth move, and he bites. He hums as you asked. You step back for the exposure.',
+              see: 'You slide the sensor along the tongue side, then down into place in one smooth move, and he bites. He hums as you asked. You step back, as you would for the exposure.',
             },
             {
               do: 'He gags on the last molar image',
@@ -2026,7 +2026,7 @@ export const LESSONS = [
             'Divide the reading by the limit.',
             '0.4 ÷ 50 = 0.008. Multiply by 100.',
           ],
-          solution: '0.4 ÷ 50 = 0.008, and 0.008 × 100 = 0.8% of the yearly limit. Most dental readings are even lower; a reading this size would still be worth a look at where she stands.',
+          solution: '0.4 ÷ 50 = 0.008, and 0.008 × 100 = 0.8% of the yearly limit. Most dental readings are even lower, so a reading like this is still worth a quick look at her habits.',
           after: 'Badges are not for fear. They prove the habits work, and catch it when one slips.',
         },
       },
@@ -2042,19 +2042,19 @@ export const LESSONS = [
           why: 'An unusual reading points to a habit: standing too close, in the beam, or holding a receptor, or a badge left in the operatory. Find the cause and fix it.',
         },
       },
-      { say: 'Then the log review. Last month you took about 300 images and had 24 retakes. Ten of them were cone cuts. That tells you where to coach.' },
+      { say: 'Then the log review. Last month you took about 300 images and had 24 retakes. Ten had the root tips cut off. That tells you where to coach.' },
       {
         solve: {
           title: 'The biggest cause of retakes',
-          prompt: 'Of 24 retakes last month, 10 were cone cuts. What percent of the retakes were cone cuts?',
+          prompt: 'Of 24 retakes last month, 10 had the root tips cut off. What percent of the retakes was that?',
           answer: 41.7,
           tolerance: 0.1,
           unit: '%',
           hints: [
-            'Divide the cone cuts by all the retakes.',
+            'Divide the root-tip retakes by all the retakes.',
             '10 ÷ 24 = 0.4167. Multiply by 100.',
           ],
-          solution: '10 ÷ 24 = 0.4167, so about 41.7% of retakes were cone cuts. Coaching the whole team on lining up the aiming ring would cut the biggest cause first.',
+          solution: '10 ÷ 24 = 0.4167, so about 41.7% of retakes were missing root tips. Coaching the team to seat the receptor deeper in the holder would cut the biggest cause first.',
         },
       },
       { say: 'Finish by telling the manager in two or three lines what you checked, what you found and what you suggest. A finding without a fix is half a job.' },
@@ -2192,7 +2192,7 @@ export const LESSONS = [
           after: 'Plan the week\'s stone, and you never run out halfway through a pour.',
         },
       },
-      { say: 'Now Daniel himself. Teenagers gag less than they fear, but they hate looking silly. Keep it quick and matter-of-fact.' },
+      { say: 'Now Daniel himself. Teenagers often worry more about looking silly than about the tray. Keep it quick and matter-of-fact.' },
       {
         lab: {
           title: 'Impressions for Daniel\'s mouthguard',

@@ -919,7 +919,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Kai’s return, on your own',
-          prompt: 'Kai is single. Wages $38,000, bank interest $500. He put $1,000 into an HSA on his own (an adjustment). His itemized costs total $5,000. Practice standard deduction $15,000; brackets 10% to $10,000, 12% from $10,000 to $40,000. He had $2,900 withheld. What is his refund?',
+          prompt: 'Kai is single. Wages $38,000, bank interest $500. He has a qualifying high-deductible health plan and put $1,000 into an HSA on his own (an adjustment). His itemized costs total $5,000. Practice standard deduction $15,000; brackets 10% to $10,000, 12% from $10,000 to $40,000. He had $2,900 withheld. What is his refund?',
           answer: 400,
           unit: 'dollars',
           accept: ['$400'],
@@ -989,7 +989,7 @@ export const LESSONS = [
             'Inherited: value on the date of death (stepped up)',
             'Gift: usually the giver’s own basis carries over',
             'Reinvested dividends: added to basis',
-            'Wash sale: the lost loss is added to the new shares',
+            'Wash sale: the disallowed loss adds to the new shares’ basis',
           ],
         },
       },
@@ -1356,7 +1356,7 @@ export const LESSONS = [
         },
       },
       { say: 'Most rejected e-filed returns fail on a name or Social Security number that does not match, or a dependent already claimed. Check those first.' },
-      { say: 'Found a mistake after filing? Send an amended return, Form 1040-X. To claim a refund it is generally due within three years of filing.' },
+      { say: 'Found a mistake after filing? File Form 1040-X. A refund claim is due within three years of filing, or two years of paying, if later.' },
       {
         solve: {
           title: 'Quarterly payment by the safe harbor',
@@ -1495,7 +1495,7 @@ export const LESSONS = [
           why: 'A dependent must meet set tests. You ask the questions, record the answers, and claim him only if the tests are met. That is due diligence.',
         },
       },
-      { say: 'Her move matters for the state, not the federal return. She will likely file part-year resident returns in Ohio. Texas has no state income tax.' },
+      { say: 'Her move matters for the state, not the federal return. She will likely file a part-year resident return in Ohio. Texas has no state income tax.' },
       { say: 'State rules differ a lot. A preparer checks each state’s own instructions every year, and says so when a case is outside what they know.' },
       { say: 'Last, the side business. A self-employed person owes SE tax once net earnings reach $400 for the year. Below that, none.' },
       {
@@ -1773,7 +1773,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Helen sold shares for $10,000 and left the sale off her return. The broker did not report her basis, so the IRS treated all $10,000 as gain.' },
+      { say: 'Helen sold shares for $10,000 and left the sale off her return. Her 1099-B showed no basis, so the IRS treated all $10,000 as gain.' },
       { say: 'At her 22% rate, that is $2,200. But she paid $8,500 for those shares eight months earlier. Her real gain is only $1,500.' },
       {
         check: {

@@ -854,7 +854,7 @@ export const LESSONS = [
       },
       { say: 'Now reheat. Expand the steam partway, send it back to the boiler, heat it again, then expand the rest. Two gains come from one idea.' },
       { say: 'First, heat is added at a high average temperature twice, which lifts efficiency a little.' },
-      { say: 'Second, the exhaust ends much drier, and dry exhaust saves the last row of blades from wear. Most big coal and nuclear-size units use it.' },
+      { say: 'Second, the exhaust ends much drier, which saves the last blades from wear. Most large coal units use it; nuclear units reheat with steam instead.' },
       { pause: 'Any questions on real turbines or reheat? The efficiency ratio trips nearly everyone once, so ask now.' },
       {
         lab: {
@@ -981,8 +981,8 @@ export const LESSONS = [
           title: 'Why gas turbines are so sensitive',
           lines: [
             'Net = turbine − compressor, two large numbers',
-            'Turbine 2% worse: net falls by about 12 kJ/kg (4%)',
-            'Compressor 2% worse: net falls by about 8 kJ/kg (3%)',
+            'Turbine 2 points worse: net falls about 14 kJ/kg (5%)',
+            'Compressor 2 points worse: net falls about 8 kJ/kg (3%)',
             'Fix: hotter turbine inlet, cooled blades, clean compressor',
           ],
         },
@@ -1460,7 +1460,7 @@ export const LESSONS = [
             'Extra fuel: 2.628 billion × 150 Btu = 394,200 MMBtu. Multiply by $3.50.',
           ],
           solution: 'Energy: 500,000 × 8,760 × 0.60 = 2.628 billion kWh. Extra heat: × 150 Btu = 394.2 billion Btu = 394,200 MMBtu. Cost: 394,200 × $3.50 = $1,379,700 a year.',
-          after: 'Almost $1.4 million a year. A compressor wash costs a small fraction of that, so the email nearly writes itself.',
+          after: 'Almost $1.4 million a year; the 100 Btu/kWh from fouling is about $920,000 of it. A wash costs a small fraction of that.',
         },
       },
       { say: 'Now write the email. A manager reads the first two lines and decides. Put the finding, the cost and the recommendation there.' },
@@ -1480,9 +1480,9 @@ export const LESSONS = [
           ],
           hints: [
             'Start with one sentence that answers “why”: most of the rise is compressor fouling, the rest is summer weather.',
-            'Then the cost (about $1.4 million a year at today’s gas price), then the recommendation and when, then what you will check after.',
+            'Then the cost: $1.4 million a year in all, about $0.9 million of it from fouling. Then the fix and when, then how you will check it.',
           ],
-          solution: 'Subject: Heat rate rise: cause and fix\n\nHi Maria,\n\nMost of the 150 Btu/kWh heat rate rise since March is compressor fouling on the gas turbine. About 50 Btu/kWh is warmer weather, which is normal.\n\nThe fouling is costing us about $1.4 million a year in extra gas at $3.50 per MMBtu. Compressor discharge pressure is down 2% at full load; the condenser looks normal.\n\nI recommend an offline compressor wash at the outage on the 14th, and a check of the inlet filters the same day. I will rerun the corrected heat rate the week after and send you the result.\n\nThanks,\nSam',
+          solution: 'Subject: Heat rate rise: cause and fix\n\nHi Maria,\n\nMost of the 150 Btu/kWh heat rate rise since March is compressor fouling on the gas turbine. About 50 Btu/kWh is warmer weather, which is normal.\n\nIn all, the rise costs about $1.4 million a year in extra gas at $3.50 per MMBtu. The fouling share, about $0.9 million, is the part we can win back. Compressor discharge pressure is down 2% at full load; the condenser looks normal.\n\nI recommend an offline compressor wash at the outage on the 14th, and a check of the inlet filters the same day. I will rerun the corrected heat rate the week after and send you the result.\n\nThanks,\nSam',
           review: 'Does it lead with the cause, give the yearly cost with its basis, recommend a specific action and date, and say how the result will be checked?',
           after: 'Short, numbered, actionable. Managers forward emails like that up the chain.',
         },
@@ -2014,7 +2014,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'No bills of your own? Ask a family member for the yearly kWh. Failing that, a typical U.S. home uses about 10,500 to 11,000 kWh a year.' },
+      { say: 'No bills of your own? Ask a family member for the yearly kWh. Failing that, a typical U.S. home uses about 10,000 to 11,000 kWh a year.' },
       { say: 'Safety first. Read a meter only from outside its cover, and never open an electrical panel. This project is reading and arithmetic only.' },
       { say: 'Privacy too. Keep account numbers and your address out of anything you share. A report needs your kWh and region, nothing more.' },
       {
@@ -2079,7 +2079,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write your project plan: question, data and sources, sheet layout',
-      how: '1. Write your project question. 2. Get 12 months of electricity use in kWh, from your bills, your online account, a family member, or the typical 10,500–11,000 kWh if none is available (say which). 3. Enter your ZIP code in EPA’s Power Profiler and write your eGRID region and its CO₂ rate. 4. Find your utility’s fuel mix. 5. Make the three-tab sheet and type in the inputs with units and sources. Save it as Project Plan.',
+      how: '1. Write your project question. 2. Get 12 months of electricity use in kWh, from your bills, your online account, a family member, or the typical 10,000–11,000 kWh if none is available (say which). 3. Enter your ZIP code in EPA’s Power Profiler and write your eGRID region and its CO₂ rate. 4. Find your utility’s fuel mix. 5. Make the three-tab sheet and type in the inputs with units and sources. Save it as Project Plan.',
       link: 'https://www.epa.gov/egrid/power-profiler',
     },
   },
@@ -2232,7 +2232,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write your three steps in your own words, with the numbers you got for your own home.',
-          example: 'Used 10,800 kWh; generated 11,368 kWh. Gas burned about 34 MMBtu. CO₂ from my region’s rate: about 4.3 metric tons. Standby of my TV: 70 kWh a year.',
+          example: 'Used 10,800 kWh; generated 11,368 kWh. Gas burned about 34 MMBtu. CO₂ at my region’s 800 lb/MWh: about 3.9 metric tons. Standby of my TV: 70 kWh a year.',
         },
       },
       { say: 'Put the measured device on its own line of the Inputs tab, with the date you measured it.' },
@@ -2286,7 +2286,7 @@ export const LESSONS = [
         board: {
           title: 'Benchmarks for a sanity check',
           lines: [
-            'U.S. home: about 10,500–11,000 kWh a year',
+            'U.S. home: about 10,000–11,000 kWh a year',
             'Gas power: about 0.4 kg CO₂ per kWh (unit one)',
             'Coal power: about 0.9–1.0 kg CO₂ per kWh',
             'U.S. grid: roughly 800 lb CO₂ per MWh lately',

@@ -1646,7 +1646,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Mark the sample points',
-              see: 'You mark eight points, one in the middle of each strip, away from the ends. Each gets an ID from the protocol: N-1A, N-1B, N-2A and so on.',
+              see: 'You mark eight sample areas, one mid-strip in each strip, away from the ends. Each sample mixes 10–15 cores and gets an ID: N-1A, N-1B, N-2A and so on.',
             },
             {
               do: 'Write the bag labels',
@@ -1760,12 +1760,12 @@ export const LESSONS = [
         check: {
           ask: 'A fungicide was sprayed on Maria’s strips this morning. Its label REI is 12 hours. When can you walk in to count?',
           replies: [
-            'Not until 12 hours have passed, unless you wear the label’s early-entry PPE',
+            'Not until the 12 hours have passed',
             'Right away, if you hurry',
             'Whenever Maria says',
           ],
           right: 0,
-          why: 'The REI is on the label and is law. Walk in after it ends, or only as the label allows for early entry with the right protective gear.',
+          why: 'The REI is on the label and is law. The narrow early-entry exceptions in the Worker Protection Standard don’t cover hand work like counting plants.',
         },
       },
       { say: 'Now animals. A study on livestock at a university needs approval first, from its animal care and use committee, often called the IACUC.' },
@@ -1825,16 +1825,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Feed efficiency',
-          prompt: 'Over those 84 days each steer ate 1,890 lb of feed (dry matter) and gained 210 lb. What is the feed-to-gain ratio?',
-          answer: 9,
+          prompt: 'Over those 84 days each steer ate 1,470 lb of feed (dry matter) and gained 210 lb. What is the feed-to-gain ratio?',
+          answer: 7,
           tolerance: 0.01,
           unit: 'lb feed per lb gain',
           hints: [
             'Feed:gain is feed eaten divided by weight gained.',
-            '1,890 ÷ 210.',
+            '1,470 ÷ 210.',
             'It comes out as a whole number.',
           ],
-          solution: 'Feed:gain = 1,890 ÷ 210 = 9.0 lb of feed per pound of gain.',
+          solution: 'Feed:gain = 1,470 ÷ 210 = 7.0 lb of feed per pound of gain.',
           after: 'In a trial of two rations, the pen with the lower feed:gain made each pound of beef on less feed.',
         },
       },
@@ -1861,7 +1861,7 @@ export const LESSONS = [
               do: 'Read card two',
               ask: 'A farmer wants to test a pesticide at twice the label rate “to see.” What do you say?',
               replies: [
-                'No: using it off-label breaks the law; test labeled rates only',
+                'No: going over the label rate breaks the law; test labeled rates only',
                 'Yes, on a small strip',
                 'Yes, if nobody eats the crop',
               ],
@@ -1944,7 +1944,8 @@ export const LESSONS = [
         },
       },
       { say: 'Read it with your checklist. The gap of 3 is under the LSD of 6, so the trial didn’t detect a yield loss. It also can’t rule out a small one.' },
-      { say: 'Now the money. Even if the 3-bushel gap were real, she loses 3 × $4.40 = $13.20 and saves $24. Either way, the lower rate came out ahead.' },
+      { say: 'Now the money. Even if the 3-bushel gap were real, she loses 3 × $4.40 = $13.20 and saves $24. On the best estimate, the lower rate came out ahead.' },
+      { say: 'But be honest about the edge. A loss near the break-even of 5.5 bushels can’t be ruled out yet with four pairs. That is why we repeat it.' },
       {
         solve: {
           title: 'Net change from the lower rate',
@@ -2003,7 +2004,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A chart’s yield axis runs from 200 to 205, so 204 looks twice as tall as 201. What’s wrong?',
+          ask: 'A chart’s yield axis runs from 200 to 205, so the bar at 204 looks four times as tall as 201. What’s wrong?',
           replies: [
             'The cut axis makes a small gap look large',
             'Nothing: it shows the data',
@@ -2855,24 +2856,24 @@ export const EXAM = [
   {
     ask: 'A fungicide label gives a restricted-entry interval (REI) of 12 hours. What does that mean for a researcher taking counts?',
     replies: [
-      'Stay out for 12 hours after spraying, unless wearing the label’s early-entry protection',
+      'Stay out of the field until 12 hours after spraying',
       'Count within 12 hours, before the product wears off',
       'Spray again after 12 hours',
       'It applies only to the farmer, not to researchers',
     ],
     right: 0,
-    why: 'The label is the law. The REI is the time before anyone may enter the treated field without the protection the label requires.',
+    why: 'The label is the law. The REI is the time after spraying before workers may enter to work; only narrow, protected exceptions are allowed.',
   },
   {
-    ask: 'Steers gain 210 lb over 84 days on feed and eat 1,890 lb of feed each. What are their average daily gain and feed:gain?',
+    ask: 'Steers gain 210 lb over 84 days on feed and eat 1,470 lb of feed each. What are their average daily gain and feed:gain?',
     replies: [
-      '2.5 lb a day; 0.11',
-      '210 lb a day; 9.0',
-      '9.0 lb a day; 2.5',
-      '2.5 lb a day; 9.0',
+      '2.5 lb a day; 0.14',
+      '210 lb a day; 7.0',
+      '7.0 lb a day; 2.5',
+      '2.5 lb a day; 7.0',
     ],
     right: 3,
-    why: 'ADG = 210 ÷ 84 = 2.5 lb a day. Feed:gain = 1,890 ÷ 210 = 9.0 lb of feed for each pound gained.',
+    why: 'ADG = 210 ÷ 84 = 2.5 lb a day. Feed:gain = 1,470 ÷ 210 = 7.0 lb of feed for each pound gained.',
   },
   {
     ask: 'Lowering nitrogen saves $24 an acre, and corn sells for $4.40 a bushel. About how big a yield loss could the lower rate take and still break even?',
@@ -2886,7 +2887,7 @@ export const EXAM = [
     why: 'Break-even loss = savings ÷ price = $24 ÷ $4.40 = 5.45 bu/acre. A smaller loss leaves the farmer ahead.',
   },
   {
-    ask: 'A chart’s yield axis runs from 200 to 205, so a bar at 204 looks twice as tall as one at 201. What is the problem?',
+    ask: 'A chart’s yield axis runs from 200 to 205, so a bar at 204 looks four times as tall as one at 201. What is the problem?',
     replies: [
       'The bars should be lines',
       'The units are missing from the title',

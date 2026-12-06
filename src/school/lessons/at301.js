@@ -1578,7 +1578,7 @@ export const LESSONS = [
               why: 'Water that hot raises the risk of burns even through towels. Fix the setting, log it, and wait until it is back in range.',
             },
             {
-              do: 'Check the stim unit',
+              do: 'Check the ultrasound unit',
               see: 'The ultrasound unit’s sticker says it was inspected fourteen months ago. You tag it “Do not use”, set it aside, and write it in the equipment log for service.',
             },
             {
@@ -1731,7 +1731,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Check extension',
-              see: 'Lying on her back with the heel on a rolled towel, the knee rests 3 degrees short of straight. The other knee straightens to 0, slightly past.',
+              see: 'Lying on her back with the heel on a rolled towel, the knee rests 3 degrees short of straight. The other knee straightens fully, a little past 0.',
             },
             {
               do: 'Straight-leg raise',
@@ -2206,10 +2206,11 @@ export const LESSONS = [
         },
       },
       { say: 'Why ankles? Ankle sprains are among the most common injuries in sport, and balance training is one of the best-studied ways to lower the risk.' },
+      { say: 'Training to lower the risk before any injury happens is called prehab. That is what you are building here.' },
       {
         say: 'Lesson 13 plans it. Lesson 14 starts it. Lesson 15 checks and improves it. Lesson 16 finishes it and shows how to talk about it.',
         board: {
-          title: 'The four sittings',
+          title: 'The four lessons',
           lines: [
             '13 Plan: safety, measures, goal, schedule',
             '14 Do: write the doses and run the first sessions',
@@ -2324,7 +2325,7 @@ export const LESSONS = [
       },
       { say: 'Last, sources. Check your program against your course notes and one reliable page, such as AAOS OrthoInfo on ankle sprains and their exercises.' },
       { pause: PAUSE },
-      { say: 'Safe scope, fair baseline, a goal you can check, and a schedule you can keep. Next sitting, you start the work.' },
+      { say: 'Safe scope, fair baseline, a goal you can check, and a schedule you can keep. Next lesson, you start the work.' },
     ],
     recap: [
       'The project: a four-week ankle balance and strength program for your own healthy body, measured before and after.',
@@ -2718,7 +2719,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Your final symmetry',
-          prompt: 'At the final retest your left knee-to-wall is 10.2 cm and your right is 11.5 cm. What is the limb symmetry index, as a percent, rounded to a whole number?',
+          prompt: 'At baseline your knee-to-wall was 8.0 cm on the left and 11.5 cm on the right. At the final retest the left is 10.2 cm and the right is still 11.5 cm. What is the limb symmetry index, as a percent, rounded to a whole number?',
           answer: 89,
           unit: '%',
           tolerance: 0.6,
@@ -2818,7 +2819,8 @@ export const LESSONS = [
           after: 'Clear, honest and short. You can give that talk anywhere.',
         },
       },
-      { say: 'Where next? In the U.S., becoming an athletic trainer takes a master’s degree from an accredited program, the BOC exam, and your state’s license.' },
+      { say: 'Where next? In the U.S., an athletic trainer needs a master’s degree from an accredited program and the BOC exam.' },
+      { say: 'Nearly every state also requires a license, so check your state’s rules.' },
       { say: 'Here, AT 302 comes next: the medical side of the job, concussion and illness. And this project’s habit, measure and adjust, goes with you everywhere.' },
       {
         check: {
@@ -2843,7 +2845,7 @@ export const LESSONS = [
       'Run the final retest the same way and put baseline, halfway and final side by side, with the LSI.',
       'Write a one-page report: question, method, results, what changed and why, limits and next steps.',
       'Be honest about limits: one person, no comparison group, and not proof or medical advice.',
-      'Name it on a résumé with a number; in the U.S., an athletic trainer needs a master’s degree, the BOC exam and a state license.',
+      'Name it on a résumé with a number; in the U.S., an athletic trainer needs a master’s degree, the BOC exam and, in nearly every state, a license.',
     ],
     words: [
       { term: 'case report', means: 'a written account of one person’s situation, treatment and result' },

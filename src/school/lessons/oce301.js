@@ -762,7 +762,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The classic slip is leaving out lightship. Without it you would get a KG of about 4.2 m and a ship that looks far safer than she is." },
+      { say: "The classic slip is leaving out lightship. Without it you would get a KG of about 3.7 m and a ship that looks far safer than she is." },
       { say: "A second slip: mixing up VCG and LCG, the longitudinal center. Both sit in the same booklet. Label your columns and the mix-up cannot happen." },
       {
         say: "KM is read from her hydrostatic table at her displacement. When it falls between two rows, interpolate in a straight line.",
@@ -1540,16 +1540,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Heel from crowding',
-          prompt: 'The boat, with fly bridge and full load, has Δ = 45 t and GM 1.20 m. Thirty passengers at 0.084 t each crowd 1.5 m to one side. What is the heel angle, in degrees?',
+          prompt: 'The boat, with fly bridge and full load, has Δ = 49 t and GM 1.10 m. Thirty passengers at 0.084 t each crowd 1.5 m to one side. What is the heel angle, in degrees?',
           answer: 4.0,
           tolerance: 0.05,
           unit: 'degrees',
           hints: [
             'w = 30 × 0.084 = 2.52 t. Moment = 2.52 × 1.5 = 3.78 t·m.',
-            'tan φ = 3.78 ÷ (45 × 1.20) = 0.07. Take the arctangent.',
+            'tan φ = 3.78 ÷ (49 × 1.10) = 0.070. Take the arctangent.',
           ],
-          solution: 'w = 2.52 t; moment = 3.78 t·m. tan φ = 3.78 ÷ (45 × 1.20) = 3.78 ÷ 54 = 0.07, so φ = 4.0°.',
-          after: "A modest heel. But it only holds if her real GM is 1.20 m, and that needs the new KG proved.",
+          solution: 'w = 2.52 t; moment = 3.78 t·m. tan φ = 3.78 ÷ (49 × 1.10) = 3.78 ÷ 53.9 = 0.070, so φ = 4.0°.',
+          after: "A modest heel. But it only holds if her real GM is 1.10 m when fully loaded, and that needs the new KG proved.",
         },
       },
       { say: "So your numbers say it may work. But they are your estimate, not an approval. The real answer goes through the Coast Guard's marine inspection office." },
@@ -1592,7 +1592,7 @@ export const LESSONS = [
             'Open with thanks and what you looked at: the fly bridge weight and the passenger crowding.',
             'Give the KG rise of about 9 cm and the 4 degree heel, then say the Coast Guard must review the change before more passengers board.',
           ],
-          solution: 'Thank you for sending the plans. I checked how the fly bridge and more passengers would affect her stability. The fly bridge raises her center of gravity by about 9 cm. If her GM is still 1.2 m after that, thirty passengers crowding one rail would heel her about 4 degrees, which looks acceptable. These are my estimates, not an approval. Because the change affects stability, the Coast Guard must review it before she carries more passengers, and they may ask for a new stability test. I can prepare the calculations for their review next week.',
+          solution: 'Thank you for sending the plans. I checked how the fly bridge and more passengers would affect her stability. The fly bridge raises her center of gravity by about 9 cm. If her GM is 1.1 m when fully loaded, thirty passengers crowding one rail would heel her about 4 degrees, which looks acceptable. These are my estimates, not an approval. Because the change affects stability, the Coast Guard must review it before she carries more passengers, and they may ask for a new stability test. I can prepare the calculations for their review next week.',
           review: 'A good reply is warm and honest: what was checked, the key numbers, and a clear statement that Coast Guard review is needed before the change is used.',
           after: "Clear, kind and honest. Clients trust the engineer who tells them the real path.",
         },
@@ -1758,7 +1758,7 @@ export const LESSONS = [
     ],
     recap: [
       'The Golden Ray capsized in 2019 because her real GM was smaller than calculated, after ballast was entered wrongly.',
-      'Removing low weight on paper that is not really aboard raises the real KG: a printout is only as good as its inputs.',
+      'Low weight counted on paper but not really aboard hides a higher real KG: a printout is only as good as its inputs.',
       'Open doors and openings invalidate the stability curve once water gets in.',
       'Findings state facts and causes fairly, without blame, and end in a recommendation.',
     ],
@@ -1809,14 +1809,14 @@ export const LESSONS = [
           title: 'The example model',
           lines: [
             'Box 0.20 m long, 0.14 m wide, 0.08 m high',
-            'Box mass 0.10 kg; ballast: a 0.50 kg jar of water',
+            'Box mass 0.10 kg; ballast: a 0.50 kg cup of washers',
             'Total Δ = 0.60 kg, in fresh water (1,000 kg/m³)',
             'Waterplane Aw = 0.20 × 0.14 = 0.028 m²',
           ],
         },
       },
       { say: "Measure the outside, and check the sides are really vertical. Many boxes taper a little. Note how much; it will matter in lesson fifteen." },
-      { say: "Weigh the box and the ballast on a kitchen scale. Use a jar of water as ballast, filled to the top, so it is heavy, cheap and does not slosh." },
+      { say: "Weigh the box and the ballast on a kitchen scale. Use a small cup packed with steel washers as ballast: heavy, cheap, and nothing in it sloshes." },
       {
         solve: {
           title: 'Predict the draft',
@@ -1943,7 +1943,7 @@ export const LESSONS = [
       { term: 'project plan', means: 'A short page of the question, method, predictions and safety steps.' },
       { term: 'data sheet', means: 'A table prepared before a test to record every reading.' },
       { term: 'prediction', means: 'A number worked out before the test, to be checked by it.' },
-      { term: 'ballast jar', means: 'In the project, a jar of water used as known, movable weight.' },
+      { term: 'ballast cup', means: 'In the project, a cup packed with washers used as a known, movable weight.' },
     ],
     homework: {
       deed: 'Choose your model hull, measure it and write the plan',
@@ -2130,14 +2130,14 @@ export const LESSONS = [
         },
       },
       { say: "The second method is the weights table from lesson six, in grams and millimeters. Weigh each part and estimate its center height." },
-      { say: "To find a part's center height, balance it on its side across a pencil, or for a uniform jar of water use half the water's depth plus the jar's base." },
+      { say: "Find a part's center height by balancing it on its side across a pencil. For the cup of washers, use half the stack's height plus the cup's base." },
       {
         say: "Copy the example table. The box's center is a little below half its height, since the bottom is thicker.",
         board: {
           title: 'KG from weighed parts',
           lines: [
             'Box 0.10 kg at 35 mm → 3.5 kg·mm',
-            'Ballast jar 0.50 kg at 44 mm → 22.0 kg·mm',
+            'Ballast cup 0.50 kg at 44 mm → 22.0 kg·mm',
             'KG = 25.5 ÷ 0.60 = 42.5 mm',
             'GM predicted = 87.0 − 42.5 = 44.5 mm',
           ],
@@ -2165,7 +2165,7 @@ export const LESSONS = [
           title: 'Sources of error',
           lines: [
             'Sides that taper: Aw changes with draft',
-            'Water sloshing in the jar: free surface',
+            'Water splashed into the box: free surface',
             'Center heights guessed, not measured',
             'Pendulum read to ±1 mm out of 16',
             'Ripples and a thread that sticks',
@@ -2174,13 +2174,13 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The ballast jar is only half full of water. Which way does that push the measured GM?',
+          ask: 'Say you had used a half-full jar of water as ballast instead. Which way would that push the measured GM?',
           replies: ['Up, because water is heavy', 'Down: the sloshing water acts like a higher G', 'No effect at all', 'It only changes the draft'],
           right: 1,
           why: 'A half-full jar has a free surface, so the measured GM is the fluid GM, smaller than the solid one. Fill the jar to the top, or use sand.',
         },
       },
-      { say: "Find the size. The jar is 60 mm across inside. For a round surface, i = π d⁴ ÷ 64 = 0.64 × 10⁻⁶ m⁴. The loss is ρ i ÷ Δ, about 1 mm." },
+      { say: "Find the size. Say the jar is 60 mm across inside. For a round surface, i = π d⁴ ÷ 64 = 0.64 × 10⁻⁶ m⁴. The loss is ρ i ÷ Δ, about 1 mm." },
       { say: "A reading error of 1 mm in 16 is about 6 percent by itself. So most of our gap is probably the pendulum. Bigger shifts would shrink it." },
       {
         check: {
@@ -2190,11 +2190,11 @@ export const LESSONS = [
           why: 'A longer pendulum magnifies the deflection, so the same ±1 mm reading error is a smaller share of it. Bigger, safe shifts help the same way.',
         },
       },
-      { say: "Now improve the model itself. Its ballast jar stands on a block. Take the block out and set the jar on the floor of the box: 30 mm lower." },
+      { say: "Now improve the model itself. Its ballast cup stands on a block. Take the block out and set the cup on the floor of the box: 30 mm lower." },
       {
         solve: {
           title: 'GM after lowering the ballast',
-          prompt: 'Lowering the 0.50 kg ballast jar by 30 mm in the 0.60 kg model lowers G by w d ÷ Δ. Starting from the measured GM of 41.7 mm, what should the new GM be, in millimeters?',
+          prompt: 'Lowering the 0.50 kg ballast cup by 30 mm in the 0.60 kg model lowers G by w d ÷ Δ. Starting from the measured GM of 41.7 mm, what should the new GM be, in millimeters?',
           answer: 66.7,
           tolerance: 0.3,
           unit: 'mm',
@@ -2206,7 +2206,7 @@ export const LESSONS = [
           after: "Predict it, then incline again. If you measure near 67 mm, your whole method holds up.",
         },
       },
-      { say: "Notice the same rule as Dana's tank and the Golden Ray: keep weight low. The project shows it with your own hands." },
+      { say: "Notice the same rule as the loll in Dana's tank and the Golden Ray: keep weight low. The project shows it with your own hands." },
       { say: "Then incline it again, the same way, and compare the new GM with the prediction. Two conditions that both check out make a strong result." },
       {
         say: "Record the before and after side by side. Copy the layout.",
@@ -2230,7 +2230,7 @@ export const LESSONS = [
     recap: [
       'Check a measurement a second way: here, KG from weighed parts against KG from the inclining.',
       'Express the gap as a percent, then list each error, its direction and its rough size.',
-      'A longer pendulum and bigger safe shifts cut reading error; a full jar removes free surface.',
+      'A longer pendulum and bigger safe shifts cut reading error; a dry box, with no water inside, removes free surface.',
       'Lowering weight w by d lowers G by w d ÷ Δ and raises GM by the same amount.',
     ],
     words: [

@@ -925,9 +925,9 @@ export const LESSONS = [
         board: {
           title: 'Objectives at three levels',
           lines: [
-            'Process: 10 classes, 150 parents, by June 30, 2027',
+            'Process: 20 classes, 400 families, by June 30, 2027',
             'Learning: 90% name 3 safe-sleep rules after class',
-            'Behavior: back sleeping from 60% to 75% by June 2028',
+            'Behavior: back sleeping from 60% to 80% by June 2028',
             'Impact: sleep deaths, tracked by the county over years',
           ],
         },
@@ -1076,10 +1076,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is a sentence from a typical leaflet. Read it, and count how many ideas it is carrying at once.' },
-      { say: 'The writer was not careless. Experts write the way they were trained to talk to each other. Editing for the public is a separate skill.' },
+      { say: 'Leaflets are often hard to read. The writer was not careless. Experts write the way they were trained to talk to each other.' },
+      { say: 'Editing for the public is a separate skill. Next comes a sentence from a typical leaflet. Count how many ideas it carries at once.' },
       {
-        say: 'This one sentence is 40 words long and carries four ideas. A tired parent will lose it by the second comma.',
+        say: 'This one sentence is 30 words long and carries four ideas. A tired parent will lose it by the second comma.',
         board: {
           title: 'Before',
           lines: [
@@ -1639,13 +1639,14 @@ export const LESSONS = [
           title: 'Where proven programs are listed',
           lines: [
             'The Community Guide: CDC-supported reviews of evidence',
-            'Its verdicts: recommended, or not enough evidence',
+            'Verdicts: recommended, against, or not enough evidence',
             'USPSTF: who should be screened, and how often',
             'Your state health department’s program toolkits',
           ],
         },
       },
-      { say: '"Not enough evidence" does not mean it fails. It means nobody has shown it works yet. Spend scarce money on the recommended ones first.' },
+      { say: '"Recommended against" means the evidence shows it fails or harms. "Not enough evidence" does not mean it fails.' },
+      { say: 'It means nobody has shown it works yet. Spend scarce money on the recommended ones first.' },
       {
         say: 'For cancer screening, the Guide recommends several approaches. Notice how they match the Health Belief Model and the rings you know.',
         board: {
@@ -1668,7 +1669,7 @@ export const LESSONS = [
             'A pamphlet in the waiting room',
           ],
           right: 2,
-          why: 'It combines three recommended pieces: a structural barrier removed (no trip, no prep), a patient reminder and a provider reminder. The others are not well supported.',
+          why: 'It combines three recommended pieces: a barrier removed (no trip, no prep), a patient reminder and a provider reminder. A pamphlet alone helps little; fairs and fear ads lack evidence.',
         },
       },
       {
@@ -2084,10 +2085,10 @@ export const LESSONS = [
             'Nothing; it is only a survey',
             'Ask the funder to approve the article',
             'Delete the data first',
-            'Have an IRB review the plan, and get informed consent from participants',
+            'Have an IRB review the plan, including how participants give informed consent',
           ],
           right: 3,
-          why: 'Publishing to build general knowledge counts as research with people. An IRB must review it, and participants must agree knowing what it is for.',
+          why: 'Publishing to build general knowledge counts as research with people. An IRB reviews it before data are collected and decides how consent must be asked.',
         },
       },
       {
@@ -2228,6 +2229,9 @@ export const LESSONS = [
       { say: 'Pick two or three techniques, not all five. A plan you can keep beats a perfect plan you drop by Wednesday.' },
       {
         say: 'Be patient. In one well-known study, new habits took a median of 66 days to feel automatic, with a huge range. Four weeks is a strong start.',
+      },
+      {
+        say: 'Before you change anything, you need a starting point. That is your baseline week, and it works the same way as a program baseline.',
         board: {
           title: 'Your baseline week',
           lines: [
@@ -2419,7 +2423,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now the slips. You will miss a day. Everyone does. In the habit study I mentioned, missing a single day did not undo progress.' },
-      { say: 'What hurts is the story you tell after: "I blew it, so why bother?" A slip is one day. A relapse is giving up. Do not let one become the other.' },
+      { say: 'What hurts is the story after: "I blew it, so why bother?" A slip, or lapse, is one day. A relapse is giving up. Do not let one become the other.' },
       {
         say: 'So plan for the slip before it happens. A coping plan is an if-then plan for an obstacle.',
         board: {
@@ -2760,7 +2764,7 @@ export const LESSONS = [
         board: {
           title: 'What to learn next',
           lines: [
-            'Program evaluation and epidemiology (PH 301)',
+            'Epidemiology (PH 301) and program evaluation',
             'Motivational interviewing: a counseling style',
             'CHES: the health education credential, from NCHEC',
             'Community health worker training: check your state',

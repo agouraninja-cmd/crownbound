@@ -1068,7 +1068,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Balance every line of a real explanation of benefits',
-      how: '1. Find an explanation of benefits (EOB) of your own, from your insurer’s website or app. If you have none, make one up from the lines in this lesson.\n2. For each line, write the charge, the allowed amount, what the plan paid and what you owe.\n3. Prove each line: charge = plan paid + discount + your share.\n4. Write one sentence on anything that does not balance or that you would ask about. Keep your member ID off anything you share.',
+      how: '1. Find an explanation of benefits (EOB) of your own, from your insurer’s website or app. If you have none, make one up from the lines in this lesson.\n2. For each line, write the charge, the allowed amount, what the plan paid and what you owe.\n3. Prove each line: charge = plan paid + discount + your share + anything marked not covered.\n4. Write one sentence on anything that does not balance or that you would ask about. Keep your member ID off anything you share.',
       link: 'https://www.healthcare.gov/glossary/',
     },
   },
@@ -1126,7 +1126,7 @@ export const LESSONS = [
         },
       },
       { say: 'Next, one visit to a hospital-owned clinic often makes two claims. The doctor bills a professional claim. The hospital bills a facility claim.' },
-      { say: 'Medicare’s physician fee schedule has two rates for this. In a facility the practice cost RVUs are lower, because the hospital is paid for the room.' },
+      { say: 'Medicare’s physician fee schedule has two rates for this. In a facility the practice expense RVUs are lower: the hospital is paid for the room.' },
       {
         check: {
           ask: 'A patient gets two bills for one clinic visit in a hospital’s outpatient building, one from the doctor and one from the hospital. Is that a duplicate?',
@@ -1653,7 +1653,7 @@ export const LESSONS = [
             'Give the four numbers in a short list or one sentence each.',
             'End with what you will do next and when you will report again.',
           ],
-          solution: 'Subject: Revenue cycle numbers, week of June 9\n\nHi Dana,\n\nDays in A/R rose to 45, up from 42 last month. Most of the rise is one payer whose payments slowed after a system change on their side.\n\nThe rest is steady: net collection rate 95%, denial rate 7%, and A/R over 90 days at 11% of the total.\n\nNext steps: I will call the payer’s provider line today and list the claims older than 30 days. I will also send the front desk last month’s authorization denials. I will report again next Monday.\n\nThanks,\nSam',
+          solution: 'Subject: Revenue cycle numbers, week of June 9\n\nHi Lena,\n\nDays in A/R rose to 45, up from 42 last month. Most of the rise is one payer whose payments slowed after a system change on their side.\n\nThe rest is steady: net collection rate 95%, denial rate 7%, and A/R over 90 days at 11% of the total.\n\nNext steps: I will call the payer’s provider line today and list the claims older than 30 days. I will also send the front desk last month’s authorization denials. I will report again next Monday.\n\nThanks,\nSam',
           review: 'It leads with the change that matters, gives the numbers plainly, explains the likely cause and commits to a next step and a date.',
           after: 'A manager can read that in thirty seconds and knows exactly where things stand. That is the skill.',
         },
@@ -2194,9 +2194,9 @@ export const LESSONS = [
           title: 'The patient’s share',
           lines: [
             'Deductible part: MIN($B$1, B6)',
-            'Coinsurance part: $B$2 * MAX(0, B6 − $B$1)',
+            'Coinsurance part: $B$2 * MAX(0, B6 - $B$1)',
             'Share: MIN($B$3, deductible part + coinsurance part)',
-            'Plan pays: B6 − share',
+            'Plan pays: B6 - share',
           ],
         },
       },
@@ -2295,7 +2295,7 @@ export const LESSONS = [
     homework: {
       deed: 'Project step 2: build the estimate spreadsheet for your service',
       how: '1. In Google Sheets or Excel, put your plan’s three inputs at the top, each labeled.\n2. Add a row for each hospital with its facility and professional allowed amounts (or the cash price, if no negotiated rate is posted), and a source and date for each.\n3. Write the share formula, work one row by hand, and check the sheet agrees.\n4. Add a column for what the plan pays and one chart of the patient’s share at each hospital. Save it in your project folder.',
-      link: 'https://support.google.com/docs/answer/46977',
+      link: 'https://support.microsoft.com/en-us/office/switch-between-relative-absolute-and-mixed-references-dfec08cd-ae65-4f56-839e-5f0d8d0baca9',
     },
   },
 
@@ -2495,7 +2495,7 @@ export const LESSONS = [
       },
       { say: 'Now the résumé. One line, with an action, the work and a number. Employers skim; a concrete result catches the eye.' },
       {
-        say: 'Here is the shape, with two real examples.',
+        say: 'Here is the shape, and one project told that way.',
         board: {
           title: 'A résumé line',
           lines: [
@@ -2675,7 +2675,7 @@ export const EXAM = [
   },
   {
     ask: 'A provider wrote only “CHF.” The chart shows a low ejection fraction and IV diuretics. Which query is compliant?',
-    replies: ['One listing the signs and asking type and acuity, with other and undetermined as options', 'One asking the provider to write acute on chronic systolic heart failure', 'One explaining that a more specific diagnosis would raise the DRG', 'None: the coder should choose the code from the signs'],
+    replies: ['One listing the signs and asking type and acuity, with other and undetermined as options', 'One asking the provider to write acute on chronic systolic heart failure', 'One explaining that a more specific diagnosis would raise the DRG', 'No query: the coder picks the code from the signs'],
     right: 0,
     why: 'A compliant query shows the clinical signs and offers fair choices without leading. It never names one answer or mentions payment, and coders never diagnose from signs.',
   },

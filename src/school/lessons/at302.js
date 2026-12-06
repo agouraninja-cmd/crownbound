@@ -903,17 +903,17 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'During the one-foot stance an athlete opens her eyes, then steps down, then lifts her hands off her hips, all within two seconds. How many errors?',
+          ask: 'In the one-foot stance an athlete opens her eyes early on, steps down halfway through, and lifts her hands off her hips near the end. How many errors?',
           replies: [
             'One, since it was all one stumble',
             'Three: each listed error is counted',
             'None, if she recovers quickly',
           ],
           right: 1,
-          why: 'Each error on the list counts once as it happens: eyes open, a step, hands off hips. Count the same way every time, or the comparison with baseline means nothing.',
+          why: 'Three separate errors at three moments count three. Several errors at the very same moment count as one. Count the same way every time, or baseline means nothing.',
         },
       },
-      { say: 'Two trainers counting the same athlete should get the same number. Practice counting with a partner until your totals agree within one error.' },
+      { say: 'Errors that happen at the same moment count as one. Practice counting with a partner until your totals agree within one error.' },
       {
         say: 'A score alone means little. What matters is the change from this athlete’s own baseline, taken before the season while healthy.',
         board: {
@@ -1262,7 +1262,7 @@ export const LESSONS = [
         },
       },
       { say: 'The 24-hour rule is common in schools and colleges. It means no fever for a whole day with no fever reducer hiding it.' },
-      { say: 'Mono needs its own care. The spleen can swell, and a blow can rupture it. No contact or heavy lifting until a physician clears it, often 3–4 weeks.' },
+      { say: 'Mono, from lesson 2, is the gray case to remember: no contact or heavy lifting until a physician clears the spleen, often at least a month.' },
       {
         say: 'Now skin. Contact sports, wrestling most of all, pass infections skin to skin and through mats. You look before every practice and match.',
         board: {
@@ -1431,7 +1431,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'SBAR came from aviation and the military and is now used across hospitals. It works because nobody has to guess where the important part is.' },
+      { say: 'SBAR began in the U.S. Navy and is now used across hospitals. It works because nobody has to guess where the important part is.' },
       { say: 'Keep it under a minute when someone is struggling. The paramedic needs the numbers and the medicines, not the story of the season.' },
       { say: 'End by asking them to repeat it back. If they say four puffs and you said two, you just caught an error before it reached the hospital.' },
       {
@@ -1669,13 +1669,13 @@ export const LESSONS = [
             { name: 'Says when you will update them', uses: 'update|follow up|let you know|by (monday|tuesday|wednesday|thursday|friday)', flags: 'i' },
             { name: 'Between 60 and 160 words', words: [60, 160] },
             { name: 'At least two paragraphs', paragraphs: [2, null] },
-            { name: 'No game play-by-play or blame', lacks: 'dirty hit|ref|fault|idiot', flags: 'i' },
+            { name: 'No game play-by-play or blame', lacks: 'dirty hit|\\bref\\b|referee|fault|idiot', flags: 'i' },
           ],
           hints: [
             'Open with who you are and that his mother gave written permission. Then the fact: a concussion on Friday, and how he is today.',
             'List two or three adjustments: rest breaks, extra time, no tests this week, less screen work. Close with when you will update them.',
           ],
-          solution: 'Hi Ms. Lopez and Mr. Grant,\n\nI am the athletic trainer for the football team. With his mother’s written permission, I am letting you know that Theo has a concussion from Friday’s game. Today he still has a mild headache, and screens and bright light make it worse.\n\nFor the next week, he may need rest breaks in a quiet place, extra time on assignments, and no tests or quizzes for now. Less screen work would help.\n\nI will check on him daily and update you by Wednesday, or sooner if anything changes.\n\nThank you,\nJordan Reyes, ATC',
+          solution: 'Hi Ms. Lopez and Mr. Grant,\n\nI am the athletic trainer for the football team. With his mother’s written permission, I am letting you know that Theo has a concussion from Friday’s game. Today he still has a mild headache, and screens and bright light make it worse.\n\nFor the next week, he may need rest breaks in a quiet place, extra time on assignments, and no tests or quizzes for now. Less screen work would help.\n\nI will check on him daily and update you by Wednesday, or sooner if anything changes.\n\nThank you,\nAlex Kim, ATC',
           review: 'Permission stated, the fact without extra detail, concrete adjustments, and a clear follow-up. Short enough to read between classes.',
           after: 'The school knows enough to help and no more. That is privacy and care at once.',
         },
@@ -1858,7 +1858,7 @@ export const LESSONS = [
           lines: [
             'Section 504 and the ADA: no exclusion for diabetes',
             'A 504 plan lists her school accommodations',
-            'She may check sugar and treat a low anywhere',
+            'Usually: she checks sugar and treats a low on the spot',
             'State laws say who may give glucagon or insulin',
             'Check your state and your school’s policy',
           ],
@@ -3232,7 +3232,7 @@ export const EXAM = [
     why: 'An incident report records facts a camera could confirm: time, place, what happened, care given and who was told. Blame and opinion do not belong.',
   },
   {
-    ask: 'During a tabletop drill of your venue plan, your round trip to the AED takes 3 minutes 40 seconds against a 3-minute target. What is the best response?',
+    ask: 'On the walk-through of your venue plan, your round trip to the AED takes 3 minutes 40 seconds against a 3-minute target. What is the best response?',
     replies: [
       'Change the target to 4 minutes',
       'Ignore it, since a real runner would be faster',

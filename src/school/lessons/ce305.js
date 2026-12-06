@@ -1371,7 +1371,7 @@ export const LESSONS = [
       },
       { say: 'Which code edition applies is set by the state or city that issues the permit, not by the engineer’s preference. Always check the local adoption.' },
       {
-        say: 'On a framing plan, a beam is a line with its size written along it. A number in brackets is the count of shear studs; a c= is a camber.',
+        say: 'On a framing plan, a beam is a line with its size written along it. A number in brackets is often the count of shear studs; a c= is a camber.',
         board: {
           title: 'Reading a framing plan callout',
           lines: [
@@ -2174,7 +2174,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Required Zx is 51.6 × 12 ÷ 45, or 13.8 cubic inches. Three shapes work. The lightest by weight is usually the cheapest.',
+        say: 'Required Zx is 51.6 × 12 ÷ 45, or 13.8 cubic inches. One light shape just misses; two work. The lightest that works is usually the cheapest.',
         board: {
           title: 'Step 2: choosing the beam (Zx ≥ 13.8 in³)',
           lines: [
@@ -2386,7 +2386,7 @@ export const LESSONS = [
               ask: 'Rn = Fnv × Ab = 54 ksi × 0.442 in². What is the nominal shear strength?',
               replies: ['23.9 kips', '17.9 kips', '54 kips'],
               right: 0,
-              why: 'Rn = 54 × 0.442 = 23.9 kips. The 17.9 is φRn, after the 0.75. The nominal strength is what the bolt is expected to hold on average or better.',
+              why: 'Rn = 54 × 0.442 = 23.9 kips. The 17.9 is φRn, after the 0.75. The nominal strength is the least a sound bolt is expected to hold; real bolts usually beat it.',
             },
             { do: 'Pull until the bolt breaks', see: 'The load climbs, the plates slip a little as the bolt bears in its holes, and at about 30 kips the bolt shears with a bang. The two halves show a clean, flat cut across the threads.' },
             {

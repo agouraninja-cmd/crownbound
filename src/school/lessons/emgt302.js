@@ -1,5 +1,5 @@
 // EMGT 302 — Leading Technical Teams & Organizations. Professor Marisol Quispe, the Echo Room, in the
-// Proving Works. Four lessons and the final test; the shape is written at the top of ./index.js.
+// Proving Works. Sixteen lessons in four units and the final test; the shape is written at the top of ./index.js.
 
 export const LESSONS = [
   // ───────────────────────── 1 ─────────────────────────
@@ -689,7 +689,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The commonest trap has a famous name. In 1974, Oncken and Wass wrote in Harvard Business Review about "the monkey on your back".' },
+      { say: 'The most common trap has a famous name. In 1974, Oncken and Wass wrote in Harvard Business Review about "the monkey on your back".' },
       {
         say: 'An engineer stops you in the hall: "We have a problem with the test data." You say, "Let me think about it." Whose move is it now?',
         board: {
@@ -1376,7 +1376,7 @@ export const LESSONS = [
             'Describe the first week in a sentence: setup, a small first task.',
             'Give one measurable 30-day goal and the day and time of your first one-on-one.',
           ],
-          solution: 'Hi Jordan,\n\nWelcome to the firmware team! We are glad you are joining us on Monday. Your buddy is Ana, who has been here three years and knows where everything lives. Your laptop and lab access are ready, and your first task is a small fix to the update logger that you can ship this week. By the end of your first 30 days, the goal is that you can build, test and flash the firmware on your own and have fixed two real bugs. Our first one-on-one is Monday at 2 p.m. Bring any questions.\n\nSee you soon,\nBea',
+          solution: 'Hi Jordan,\n\nWelcome to the firmware team! We are glad you are joining us on Monday. Your buddy is Ana, who has been here three years and knows where everything lives. Your laptop and lab access are ready, and your first task is a small fix to the update logger that you can ship this week. By the end of your first 30 days, the goal is that you can build, test and flash the firmware on your own and have fixed two real bugs. Our first one-on-one is Monday at 2 p.m. Bring any questions.\n\nSee you soon',
           review: 'Check that the email is warm, names a buddy, gives a concrete first week, a measurable 30-day goal and the first one-on-one.',
           after: 'She will walk in knowing who to ask, what to do first and what success looks like. That is most of good onboarding.',
         },
@@ -1549,7 +1549,7 @@ export const LESSONS = [
             'List the agreements: the course, pairing with Ana, reviews on time from the 15th.',
             'Set the Friday check-in and ask him to tell you if you got anything wrong.',
           ],
-          solution: 'Hi Marcus,\n\nThank you for being so open today. Here is what we agreed. You will take the two-week cloud course on company time, starting Monday. You will pair with Ana on Tuesdays and Thursdays. From the 15th, code reviews come back within two working days. We will check in every Friday at 3 p.m. to see how it is going. If I got anything wrong or missed something, please tell me and I will fix the note.\n\nBea',
+          solution: 'Hi Marcus,\n\nThank you for being so open today. Here is what we agreed. You will take the two-week cloud course on company time, starting Monday. You will pair with Ana on Tuesdays and Thursdays. From the 15th, code reviews come back within two working days. We will check in every Friday at 3 p.m. to see how it is going. If I got anything wrong or missed something, please tell me and I will fix the note.',
           review: 'Look for thanks, specific agreements with dates, a check-in, an invitation to correct, and a respectful tone with no labels.',
           after: 'Clear, kind and on the record. If anyone asks later what was agreed, this note answers.',
         },
@@ -1664,9 +1664,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which is the best action item from this postmortem?',
-          replies: ['Be more careful with configs', 'Kai should not deploy again', 'Discuss configs at a future meeting', 'Add automatic tests for config changes; owner Ana; due March 14'],
+          replies: ['Be more careful with configs', 'The engineer who ran the change should not deploy again', 'Discuss configs at a future meeting', 'Add automatic tests for config changes; owner Ana; due March 14'],
           right: 3,
-          why: 'It fixes a gap in the system and has an owner and a date. "Be careful" changes nothing, and blaming Kai teaches the team to hide mistakes.',
+          why: 'It fixes a gap in the system and has an owner and a date. "Be careful" changes nothing, and blaming the engineer teaches the team to hide mistakes.',
         },
       },
       { say: 'How bad was it? Many teams set a service level objective, an SLO: say, 99.9% of each 30-day month up. What is left over is the error budget.' },
@@ -1699,7 +1699,7 @@ export const LESSONS = [
             { name: 'Says who was affected', uses: 'customer|device|user', flags: 'i' },
             { name: 'Names the cause', uses: 'config', flags: 'i' },
             { name: 'Says what comes next', uses: 'next|will|by (monday|tuesday|wednesday|thursday|friday|march)', flags: 'i' },
-            { name: 'No blame on a person', lacks: 'fault|blame|careless|Kai', flags: 'i' },
+            { name: 'No blame on a person', lacks: 'fault|blame|careless', flags: 'i' },
           ],
           hints: [
             'Open with one sentence: what broke, when and for how long.',
@@ -1784,15 +1784,15 @@ export const LESSONS = [
           ask: 'Which interview question fits a structured interview for a firmware role?',
           replies: ['"Tell me about a time you tracked down a hard bug. What did you do?"', '"So, what do you do for fun?"', '"Where did you grow up?"', '"Do you have kids?"'],
           right: 0,
-          why: 'It is about the job, asked of every candidate, and can be scored. The others are off topic, and asking about family or origin can be illegal in the U.S.',
+          why: 'It is about the job, asked of every candidate, and can be scored. The others are off topic, and asking about family or origin invites discrimination claims in the U.S.',
         },
       },
       {
-        say: 'In the U.S., federal law forbids hiring choices based on these, enforced by the EEOC. Many states add more. Copy the main ones.',
+        say: 'In the U.S., federal law, enforced by the EEOC, bars hiring choices based on traits like these. Many states add more. Copy the main ones.',
         board: {
           title: 'Do not ask about (U.S.)',
           lines: [
-            'Age, race, color, religion, national origin',
+            'Age (40+), race, color, religion, national origin',
             'Sex, pregnancy, marriage or family plans',
             'Disability or medical history',
             'Allowed: "Can you do the job\'s essential tasks?"',
@@ -1917,7 +1917,7 @@ export const LESSONS = [
       { say: 'Pick a group you belong to: a club, a study group, coworkers, volunteers, roommates. Pick a goal they already want, not one you impose.' },
       { say: 'Good examples: a club runs its first workshop, a study group builds an exam guide, a team cleans up its shared drive, volunteers run a food drive.' },
       { say: 'Keep it small, legal and safe. No money that is not yours to spend, nothing dangerous, and nothing that needs a license or a professional.' },
-      { say: 'Our example: Ana leads four classmates to build a shared study guide for a hard course, finished a week before the final exam.' },
+      { say: 'Our example: Rosa leads four classmates to build a shared study guide for a hard course, finished a week before the final exam.' },
       {
         say: 'Write it all on one page, a team charter. Copy its parts.',
         board: {
@@ -1942,10 +1942,10 @@ export const LESSONS = [
       {
         say: 'For roles, use a RACI chart. For each task: who does it, who answers for it, who is asked, who is told.',
         board: {
-          title: 'RACI for Ana\'s guide',
+          title: 'RACI for Rosa\'s guide',
           lines: [
             'R Responsible: does the work (one chapter each)',
-            'A Accountable: owns the result; exactly one (Ana)',
+            'A Accountable: owns the result; exactly one (Rosa)',
             'C Consulted: asked first (the teaching assistant)',
             'I Informed: kept up to date (the rest of the class)',
           ],
@@ -1956,7 +1956,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Does the plan fit?',
-          prompt: 'Ana\'s team is 5 people. Over 3 weeks, each can give 3 hours a week. Her task list adds up to 52 hours. How many hours over the team\'s capacity is the plan?',
+          prompt: 'Rosa\'s team is 5 people. Over 3 weeks, each can give 3 hours a week. Her task list adds up to 52 hours. How many hours over the team\'s capacity is the plan?',
           answer: 7,
           unit: 'hours',
           hints: [
@@ -1976,7 +1976,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Name your rhythm, then your risks. Here is Ana\'s.',
+        say: 'Name your rhythm, then your risks. Here is Rosa\'s.',
         board: {
           title: 'Rhythm and risks',
           lines: [
@@ -2088,9 +2088,9 @@ export const LESSONS = [
       { say: 'Match control to person and risk, as in unit one: "recommend, I decide" for a new member on a key task, "decide, then tell me" for the trusted.' },
       { say: 'Now track. The simplest tool is a burn-up chart: work done each week against the total. A shared spreadsheet or a sticky-note board is enough.' },
       {
-        say: 'Read Ana\'s chart after week one.',
+        say: 'Read Rosa\'s chart after week one.',
         board: {
-          title: 'Ana\'s guide after week 1',
+          title: 'Rosa\'s guide after week 1',
           lines: [
             'Total: 12 chapters in 3 weeks',
             'Plan: 4 chapters a week',
@@ -2102,7 +2102,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'What pace is needed now?',
-          prompt: 'Ana\'s team must finish 12 chapters in 3 weeks. After week 1 they have finished 3. How many chapters a week must they finish in the 2 weeks left to make the date?',
+          prompt: 'Rosa\'s team must finish 12 chapters in 3 weeks. After week 1 they have finished 3. How many chapters a week must they finish in the 2 weeks left to make the date?',
           answer: 4.5,
           unit: 'chapters a week',
           hints: [
@@ -2269,9 +2269,9 @@ export const LESSONS = [
       },
       { say: 'Many teams run a short retrospective here too: fifteen minutes, three columns, start, stop, continue. Everyone writes before anyone speaks.' },
       {
-        say: 'Now do the arithmetic on your own form. Here is how Ana read hers.',
+        say: 'Now do the arithmetic on your own form. Here is how Rosa read hers.',
         board: {
-          title: 'Ana\'s pulse check, 5 answers',
+          title: 'Rosa\'s pulse check, 5 answers',
           lines: [
             '"I can raise a problem": 4, 5, 2, 4, 3',
             'Average: add them, divide by 5',
@@ -2371,7 +2371,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How close to the goal?',
-          prompt: 'Ana\'s goal was a guide covering 12 chapters. On the day, the team delivered 11 finished chapters. What percent of the goal was met? Round to one decimal place.',
+          prompt: 'Rosa\'s goal was a guide covering 12 chapters. On the day, the team delivered 11 finished chapters. What percent of the goal was met? Round to one decimal place.',
           answer: 91.7,
           accept: ['91.67'],
           unit: '%',
@@ -2609,7 +2609,7 @@ export const EXAM = [
     ask: 'In a U.S. job interview, which question may an interviewer ask?',
     replies: ['"Are you legally authorized to work in the U.S.?"', '"How old are you?"', '"Are you planning to have children?"', '"What country were you born in?"'],
     right: 0,
-    why: 'Work authorization may be asked. Age, family plans and national origin are protected under federal law enforced by the EEOC and must stay out of hiring.',
+    why: 'Work authorization may be asked. Age, national origin and family plans (tied to sex and pregnancy) are off limits under federal law the EEOC enforces.',
   },
   {
     ask: 'Two people are each marked Accountable for the same task on a RACI chart. What is the likely problem?',

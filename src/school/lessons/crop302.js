@@ -750,7 +750,7 @@ export const LESSONS = [
         lab: {
           title: 'Counting a genetics ear',
           at: 0,
-          intro: 'Come to the demonstration table. This ear of corn is a real teaching ear, the child of two Rr Su su parents. Let us count it row by row.',
+          intro: 'Come to the demonstration table. This is a real teaching ear. Its kernels are the children of two Rr Su su parents. Let us count it row by row.',
           steps: [
             {
               do: 'Look closely at the kernels',
@@ -1180,7 +1180,8 @@ export const LESSONS = [
       },
       { say: 'Always do the arithmetic yourself. Reports round, and a quick sum catches a typo or a site left out of an average.' },
       { say: 'Hybrid B also averages 205. So A and B are close on average, but look how differently they get there.' },
-      { say: 'B is great on two sites and poor on two. A is steady, and beats the check by at least 3 bushels everywhere. A farmer with mixed fields may prefer A.' },
+      { say: 'B is great on two sites and poor on two. A is steady: it edges the check everywhere, by 3 to 10 bushels. A farmer with mixed fields may prefer A.' },
+      { say: 'But be careful. None of A’s gaps over the check clears the LSD of 12. Steady, yes; proven better than the check at any one site, no.' },
       {
         check: {
           ask: 'Hybrid B wins big on sites 1 and 3 and loses big on 2 and 4. What should you ask next?',
@@ -1197,7 +1198,7 @@ export const LESSONS = [
             'CV = plot-to-plot noise as a percent of the mean',
             'Under about 10% for corn yield: a good trial',
             'Over about 15%: read it with great caution',
-            'A gap smaller than the LSD is not a real gap',
+            'A gap smaller than the LSD is not shown to be real',
           ],
         },
       },
@@ -1240,10 +1241,10 @@ export const LESSONS = [
           ],
           hints: [
             'Start with the two averages: A 210 and B 205.',
-            'Say A beat the check at every site, while B swung from 170 to 240.',
+            'Say A edged the check at every site, though no gap cleared the LSD, while B swung from 170 to 240.',
             'Explain the LSD of 12 in plain words, and end with a fair suggestion.',
           ],
-          solution: 'Across the four sites, Hybrid A averaged 210 bu/acre and Hybrid B 205. A was steady: it beat the check at every location. B was not stable. It yielded 230 and 240 on two sites but only 170 and 180 on the others. The LSD at each site was 12, so gaps smaller than that may just be noise. If your fields are like sites 2 and 4, A is the safer choice. I would plant A on most acres and try B on one field to see how it fits.',
+          solution: 'Across the four sites, Hybrid A averaged 210 bu/acre and Hybrid B 205. A was steady: it edged the check at every location, though never by more than the LSD. B was not stable. It yielded 230 and 240 on two sites but only 170 and 180 on the others. The LSD at each site was 12, so gaps smaller than that may just be noise. If your fields are like sites 2 and 4, A is the safer choice. I would plant A on most acres and try B on one field to see how it fits.',
           review: 'Gives both means correctly, explains the LSD in plain words, compares stability across sites, and makes a cautious, fair recommendation.',
           after: 'That is a fair, useful note. Advice that shows the numbers earns trust.',
         },
@@ -1558,8 +1559,8 @@ export const LESSONS = [
       { term: 'AOSA', means: 'the Association of Official Seed Analysts, which writes the U.S. rules for testing seed' },
     ],
     homework: {
-      deed: 'Read and explain a real seed label or packet',
-      how: '1. Find a seed packet at home or in a store, or a photo of a farm seed tag online.\n2. Copy down every number on it: germination, purity, weed seed, other crop seed, test date or packed-for year.\n3. Work out the pure live seed percent if purity and germination are given.\n4. Write two sentences: is this seed fresh enough, and how much extra would you plant for germination?',
+      deed: 'Check a real seed label against your state’s seed law, like an inspector',
+      how: '1. Find your state department of agriculture’s seed program page (search your state and "seed law labeling").\n2. Note what it says a label must show, for farm seed and for vegetable or flower packets.\n3. Take two real labels: packets at home or in a store, or a photo of a farm seed tag online.\n4. Check each against the list. Is anything missing? How old is the test date or packed-for year?\n5. Write a three-sentence label-check memo for each, as a state seed inspector would. Keep it; do not send it to anyone.',
       link: 'https://www.aosaseed.com',
     },
   },
@@ -1949,7 +1950,7 @@ export const LESSONS = [
           ask: 'Why have someone else label the bags A and B?',
           replies: ['To save time', 'So you count without knowing which lot is which, and cannot favor one', 'Because the rules require two people', 'It makes the seed sprout faster'],
           right: 1,
-          why: 'This is blinding. If you know which bag holds the new seed, you may judge borderline seedlings kinder there without meaning to. Coded bags keep the count honest.',
+          why: 'This is blinding. If you know which bag holds the new seed, you may judge borderline seedlings more kindly there without meaning to. Coded bags keep the count honest.',
         },
       },
       {
@@ -2051,7 +2052,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Unroll rep A-1 gently',
-              see: 'Most seeds have a white root and a small green shoot. Two have split coats but no root. One has a short, brown, twisted root. One has fuzzy white mold.',
+              see: 'Most seeds have a white root and a small green shoot. One has a split coat but no root. One has a short, brown, twisted root. One has fuzzy white mold.',
             },
             {
               do: 'Judge the sprout with a brown, twisted root',
@@ -2192,7 +2193,7 @@ export const LESSONS = [
           lines: [
             'Lot A, new packet:  23, 22, 24, 23',
             'Lot B, old packet:  17, 20, 15, 18',
-            'Day 4 share of the final: A most, B about two-thirds',
+            'By day 4: A had nearly all its seedlings, B about two-thirds',
             'Notes: B-3 had two moldy seeds',
           ],
         },

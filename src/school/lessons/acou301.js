@@ -740,8 +740,8 @@ export const LESSONS = [
           lines: [
             'L = 10 · log10( 10^(L1/10) + 10^(L2/10) + … )',
             'Quick table: difference 0–1 dB → add 3 to the louder',
-            'difference 2–4 dB → add 2',
-            'difference 5–9 dB → add 1;  10 dB or more → add 0',
+            'difference 2–3 dB → add 2',
+            'difference 4–9 dB → add 1;  10 dB or more → add 0',
           ],
         },
       },
@@ -751,7 +751,7 @@ export const LESSONS = [
           ask: 'Two pumps each read 90 dB alone at the same spot. What do they read together?',
           replies: ['180 dB', '93 dB', '96 dB', '90 dB'],
           right: 1,
-          why: 'Two equal levels add up to twice the energy, which is +3 dB. 90 + 3 = 93 dB. Doubling the decibel number would mean a hundred million times the energy.',
+          why: 'Two equal levels add up to twice the energy, which is +3 dB. 90 + 3 = 93 dB. Doubling the decibel number would mean a billion times the energy.',
         },
       },
       { say: 'Now the reverse. You want one machine’s level, but the room has background noise you cannot switch off. Measure with it on, then with it off.' },
@@ -950,7 +950,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Indoors, once you are far from a source, the reflected sound takes over and the level stops falling. That is next course’s reverberant field.' },
+      { say: 'Indoors, once you are far from a source, the reflected sound takes over and the level stops falling. ACOU 302 covers that reverberant field.' },
       { say: 'Two problems now. Work them on paper, and say out loud: point or line? Then check your answer is lower than where you started.' },
       {
         solve: {
@@ -964,7 +964,7 @@ export const LESSONS = [
             'Each doubling of a point source costs 6 dB: 82 − 18.',
           ],
           solution: 'L2 = 82 − 20 log10(40 / 5) = 82 − 20 × 0.903 = 82 − 18.1 = 63.9, about 64 dB. Three doublings at 6 dB each give the same answer.',
-          after: 'Good. In many towns a night limit at a property line is in the 50s of dBA, so this generator could break it. Check your local code.',
+          after: 'Good. Many towns set a night limit at a property line of about 45 to 55 dBA, so this generator could break it. Check your local code.',
         },
       },
       {
@@ -1372,7 +1372,7 @@ export const LESSONS = [
           why: '95 dBA is 5 dB over 90, one halving of 8 hours: 4 hours. Under NIOSH’s 85/3 advice, 95 dBA would allow under 1 hour, which is why the two differ so much.',
         },
       },
-      { say: 'Most surveys use NIOSH’s numbers as the goal and OSHA’s as the legal floor. Tell the client which is which, every time.' },
+      { say: 'Most surveys use NIOSH’s numbers as the goal and OSHA’s as the legal minimum. Tell the client which is which, every time.' },
       { say: 'Now the tools. A sound level meter reads the level where it stands. A dosimeter clips to a worker’s shoulder and logs a whole shift.' },
       {
         say: 'Instruments are graded by the standard IEC 61672: Class 1 for precise work, Class 2 for general surveys. A phone app is neither.',
@@ -1569,7 +1569,7 @@ export const LESSONS = [
           ask: 'A worker is at 105 dBA TWA. Earplugs alone will not bring her under 85. What is the usual next step for protectors?',
           replies: ['Two pairs of earplugs at once', 'Plugs and muffs together', 'Cotton wool', 'Turning up her radio to mask it'],
           right: 1,
-          why: 'Dual protection, plugs under muffs, adds roughly 5 dB over the better one alone. At such levels, cutting time at the source matters even more.',
+          why: 'Dual protection, plugs under muffs, adds roughly 5 dB over the better one alone. At such levels, cutting the noise at the source matters even more.',
         },
       },
       {
@@ -1726,7 +1726,7 @@ export const LESSONS = [
             '68 − 16.9 − 8.',
           ],
           solution: 'Lp = 68 − 20 log10(7) − 8 = 68 − 16.9 − 8 = 43.1 dBA. A wall behind the unit would add about 3 dB more, by the Q rule from lesson six.',
-          after: 'About 43 dBA at the window. Many local codes set night limits near 45 to 50 dBA at a property line, so check Raj’s.',
+          after: 'About 43 dBA at the window. Many local codes set night limits of about 45 to 55 dBA at a property line, so check Raj’s.',
         },
       },
       {
@@ -1863,7 +1863,7 @@ export const LESSONS = [
             { name: 'Names the 90 dBA OSHA limit', uses: 'OSHA' },
             { name: 'Recommends a hearing conservation program', uses: 'hearing conservation', flags: 'i' },
             { name: 'Names an engineering fix (blade, enclosure, collector)', uses: 'blade|enclos|collector', flags: 'i' },
-            { name: 'States a limit of the survey', uses: 'one day|only measured|limit', flags: 'i' },
+            { name: 'States a limit of the survey', uses: 'one day|single day|only measured|measured only|one limit|did not (cover|measure)', flags: 'i' },
           ],
           hints: [
             'Open with one sentence: yes, the saw station is over the legal limit. Then give the dose and the TWA.',
@@ -2199,7 +2199,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure your room by your plan and fill in a full field sheet',
-      how: '1. Make a field sheet with the columns from class. 2. Take your planned Leq readings, with notes on what you heard, on at least two different nights or days. 3. Measure noise reduction: read just outside your window or door, then just inside, shut and then open. 4. Play a slow sine sweep at a low volume, never loud, and log the frequencies that boom. 5. Compute the energy-average Leq. Save the sheet.',
+      how: '1. Make a field sheet with the columns from class. 2. Take your planned Leq readings, with notes on what you heard, on at least two different nights or days. 3. Measure noise reduction: read just outside your window or door (from the ground, a porch or a balcony, never leaning out of a window), then just inside, shut and then open. 4. Play a slow sine sweep at a low volume, never loud, and log the frequencies that boom. 5. Compute the energy-average Leq. Save the sheet.',
     },
   },
 
@@ -2268,7 +2268,7 @@ export const LESSONS = [
         board: {
           title: 'Problem and fix',
           lines: [
-            'Low traffic rumble → seal gaps, heavy curtain, close window',
+            'Low traffic rumble → close and seal the window first',
             'Echo, chatter, harsh voices → rugs, soft furnishings',
             'Boomy bass at the desk → move off a mode peak',
             'A humming appliance → its feet, its setting, its place',
@@ -2280,7 +2280,7 @@ export const LESSONS = [
           ask: 'Your room’s problem is a low rumble of trucks at night. Which fix is likely to help most?',
           replies: ['A thin foam panel on the wall', 'Sealing the window gaps and a heavy curtain', 'A bigger rug', 'Moving your lamp'],
           right: 1,
-          why: 'Low rumble comes in through the window and its gaps. Sealing and mass work on that path. Thin foam and rugs mostly absorb higher frequencies.',
+          why: 'Low rumble comes in through the window and its gaps. Sealing blocks that path, and a heavy curtain helps a little more. Thin foam and rugs mostly absorb higher frequencies.',
         },
       },
       { say: 'In short: traffic rumble is low frequency and needs mass and sealing. Echo and chatter are higher and want soft surfaces.' },
@@ -2317,7 +2317,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How much quieter, in loudness?',
-          prompt: 'A fix brings a room from 38 to 33 dBA. Using the sone rule, loudness changes by a factor of 2^(−5/10). By what percent did the loudness fall, to the nearest whole percent?',
+          prompt: 'A fix brings a noisy room from 55 to 50 dBA. Treating dBA roughly as phons (the sone rule holds above 40), loudness changes by a factor of 2^(−5/10). By what percent did the loudness fall, to the nearest whole percent?',
           answer: 29,
           tolerance: 1,
           unit: 'percent',
@@ -2349,7 +2349,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Try one safe fix in your room and measure before and after',
-      how: '1. From your field sheet, name your biggest problem and your spread. 2. Choose one cheap, safe fix with no tools, wiring or climbing: seal a gap, hang a heavy blanket or curtain, add a rug, move your bed or desk, put a fridge or fan on a softer setting. 3. Measure three readings before and three after, same spot, settings and time. 4. Write the averages, the change, and whether it beats your spread. Keep the sheet and a photo of the fix.',
+      how: '1. From your field sheet, name your biggest problem and your spread. 2. Choose one cheap, safe fix with no tools, wiring or climbing: seal a gap, hang a heavy blanket or curtain on a rod you can reach from the floor, add a rug, move your bed or desk, put a fridge or fan on a softer setting. 3. Measure three readings before and three after, same spot, settings and time. 4. Write the averages, the change, and whether it beats your spread. Keep the sheet and a photo of the fix.',
     },
   },
 
@@ -2406,7 +2406,7 @@ export const LESSONS = [
           lines: [
             'Planned and ran a night-time noise survey of a bedroom',
             'Measured 35 dBA Leq vs. a 30 dBA WHO guideline',
-            'Cut it 3 dB with a no-cost seal; verified by re-test',
+            'Cut it 3 dB with a low-cost seal; verified by re-test',
             'Predicted room modes; confirmed within 2 Hz',
           ],
         },
@@ -2597,7 +2597,7 @@ export const EXAM = [
     ask: 'A worker’s TWA is 100 dBA. She wears earmuffs labeled NRR 27. Using OSHA’s derated method, (NRR − 7) / 2, what is her estimated protected level?',
     replies: ['73 dBA', '80 dBA', '93 dBA', '90 dBA'],
     right: 3,
-    why: '(27 − 7) / 2 = 10 dB of real-world protection. 100 − 10 = 90 dBA. That is still at OSHA’s limit, so source controls are needed.',
+    why: '(27 − 7) / 2 = 10 dB of real-world protection. 100 − 10 = 90 dBA, still far above 85 dBA, so source controls are needed.',
   },
   {
     ask: 'A heat pump has a sound power level of 65 dBA and sits on hard ground. Using Lp = LW − 20 log10(r) − 8, what level is expected 10 m away?',

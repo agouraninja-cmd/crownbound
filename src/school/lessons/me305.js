@@ -1039,7 +1039,7 @@ export const LESSONS = [
         check: {
           ask: 'A hole should be at true position within Ø0.2 mm. It measures 0.06 mm off in x and 0.08 mm off in y. Does it pass?',
           replies: [
-            'Yes, both are under 0.1',
+            'No: its position is Ø0.28, outside the zone',
             'No: the zone allows only 0.1 mm each way, and y is 0.08',
             'Yes: its position is Ø0.20, right at the limit',
             'No: 0.06 + 0.08 = 0.14 is too far',
@@ -1090,8 +1090,8 @@ export const LESSONS = [
           after: '±0.23 by RSS against ±0.35 worst case. And notice the biggest tolerance dominates. To shrink the stack, tighten that one part first.',
         },
       },
+      { say: 'That point saves real money. Tightening the ±0.05 part barely moves the stack. Tightening the ±0.20 part moves it a lot.' },
       { say: 'A common slip: mixing a ±0.1 and a 0/−0.2 tolerance. Center the second one first: it is −0.1 ±0.1. Then stack.' },
-      { say: 'That last point saves real money. Tightening the ±0.05 part barely moves the stack. Tightening the ±0.20 part moves it a lot.' },
       {
         lab: {
           title: 'Measuring a turned pin with a micrometer',
@@ -1316,12 +1316,12 @@ export const LESSONS = [
       { term: 'hand check', means: 'a quick calculation done before simulation, to know what answer to expect' },
       { term: 'mesh convergence', means: 'refining the elements until the result stops changing' },
       { term: 'singularity', means: 'a spot, like a perfectly sharp corner, where the computed stress grows without limit' },
-      { term: 'second moment of area', means: 'I: a shape’s resistance to bending stiffness; b h³ / 12 for a rectangle' },
+      { term: 'second moment of area', means: 'I: how much a cross-section’s shape resists bending; b h³ / 12 for a rectangle' },
       { term: 'boundary condition', means: 'how a model is held and loaded; most simulation errors are here' },
     ],
     homework: {
       deed: 'Predict and measure a ruler’s tip deflection, then explain the gap',
-      how: '1. Clamp or pin a wooden or plastic ruler under a heavy book so 20 cm sticks out past the table edge.\n2. Measure its width and thickness. Look up its stiffness E (pine about 9,000 MPa, acrylic about 3,000 MPa).\n3. Hang a known weight at the tip in a bag (10 coins, a small water bottle). Predict δ = F L³ / (3 E I).\n4. Measure the real drop against a ruler held upright.\n5. Write both numbers and one sentence on why they differ. About 30 minutes.',
+      how: '1. Clamp or pin a wooden or plastic ruler under a heavy book so 20 cm sticks out past the table edge.\n2. Measure its width and thickness. Look up its stiffness E (pine about 9,000 MPa, acrylic about 3,000 MPa).\n3. Hang a light, known weight at the tip in a small bag: ten U.S. nickels are 50 g, about 0.49 N. Keep the drop small, under a tenth of the overhang. Predict δ = F L³ / (3 E I).\n4. Measure the real drop against a ruler held upright.\n5. Write both numbers and one sentence on why they differ. About 30 minutes.',
     },
   },
 
@@ -1375,7 +1375,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Always say n, the number tested. A mean from five parts is a guess; from fifty, a fact. Readers need to know which they are looking at.' },
+      { say: 'Always say n, the number tested. From only five parts even s is rough, so a small sample needs more margin than three deviations.' },
       {
         check: {
           ask: 'Design A’s failures average 520 lb with a standard deviation of 40. Design B’s average 490 with a deviation of 8. The need is 450 lb. Which is safer?',
@@ -1596,7 +1596,7 @@ export const LESSONS = [
           lines: [
             'Item · Part no. · Description · Qty · Unit $ · Total',
             '1 · SL-101 · Frame weldment · 1 · $240 · $240',
-            '2 · McM-xxxx · Caster, 4 in, locking · 4 · $18 · $72',
+            '2 · CA-104 · Caster, 4 in, locking · 4 · $18 · $72',
             '3 · SL-201 · Lift arm · 1 · $95 · $95',
             'Keep 10–15% contingency for what you forgot',
           ],
@@ -1668,7 +1668,6 @@ export const LESSONS = [
     homework: {
       deed: 'Write a one-page charter and a task schedule for a real project of yours',
       how: '1. Pick a real project you mean to do this season: fix a bike, build a shelf, plan a trip, a school project.\n2. Write a charter: the problem, what is in scope and out, the deliverables, a budget, a deadline, and what success looks like.\n3. List six to ten tasks with how long each takes and what each waits for.\n4. Find the critical path by hand, or draw the bars in a spreadsheet as a Gantt chart.\n5. Mark the zero-slack tasks. Keep the page. About 35 minutes.',
-      link: 'https://www.cdc.gov/niosh/ergonomics/about/lifting.html',
     },
   },
 
@@ -1781,7 +1780,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write the five parts of an engineering change order, as you would fill them in for a change to something you own.',
+          prompt: 'Write the parts of an engineering change order, as you would fill them in for a change to something you own.',
           example: 'What changes, why, what it affects (stock, orders, field), disposition (rework, use as is, scrap), cost and who approves.',
         },
       },
@@ -2052,10 +2051,10 @@ export const LESSONS = [
             '3.30 n = 3,000, so n = 3,000 ÷ 3.30.',
           ],
           solution: '4.20 n = 3,000 + 0.90 n → 3.30 n = 3,000 → n = 909.1. Below about 909 parts the laser is cheaper; above it, the die pays for itself.',
-          after: 'About 910. For a hundred prototypes, laser. For ten thousand a year, the die, and every part after 910 earns money.',
+          after: 'About 910. For a hundred prototypes, laser. For ten thousand a year, the die: every part past 910 saves money.',
         },
       },
-      { say: 'When the first part comes off the line, check it against everything the drawing says. That is a first article inspection, an FAI.' },
+      { say: 'Check the first part off the line against all the drawing says: a first article inspection, or FAI. Aerospace uses the AS9102 form.' },
       { say: 'The inspector numbers every dimension and note on the drawing with a balloon, then records a measured value against each balloon.' },
       {
         lab: {
@@ -2890,7 +2889,7 @@ export const EXAM = [
       'A stress concentration at one corner',
     ],
     right: 1,
-    why: 'A factor of a thousand everywhere is the mark of a units slip, such as millimeters read as meters. A corner raises stress locally, not across the whole part.',
+    why: 'A factor of a thousand everywhere is the mark of a units slip, such as a load typed in kilonewtons, not newtons. A corner raises stress locally, not across the whole part.',
   },
   {
     ask: 'Three test pieces fail at 10, 12 and 14 kN. What are the mean and the sample standard deviation (n − 1)?',

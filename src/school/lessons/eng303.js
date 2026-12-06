@@ -1040,7 +1040,7 @@ export const ENG303 = [
     ],
     steps: [
       {
-        say: `Unit one gave you the four kinds of pieces. Unit two is practice. Today we sharpen the personal essay: the scene that shows.`,
+        say: `Unit one took you from plan to publish. Unit two is practice. Today we sharpen the personal essay: the scene that shows.`,
         board: {
           title: 'ENG 303 · Lesson 6: The Scene That Shows',
           lines: [
@@ -1406,9 +1406,9 @@ export const ENG303 = [
           why: 'Your name is on it, so it is already your opinion. "Really," "very" and "It is important to note" add length, not meaning.',
         },
       },
-      { say: `Worked example. "Due to the fact that we were in a situation where we had no money" is fourteen words. "Because we were broke" is four.` },
+      { say: `Worked example. "Due to the fact that we were in a situation where we had no money" is fifteen words. "Because we were broke" is four.` },
       { say: `The mistake people really make: cutting the specific detail and keeping the filler. Cut "very," never the name, the number or the place.` },
-      { say: `Your turn. This paragraph is 77 words. Bring it to 45 or fewer, keeping every fact.` },
+      { say: `Your turn. This paragraph is 80 words. Bring it to 45 or fewer, keeping every fact.` },
       {
         code: {
           kind: 'write',
@@ -1567,7 +1567,7 @@ export const ENG303 = [
           kind: 'write',
           title: 'Proofread the Paragraph',
           prompt: lines(
-            'Fix every error in this paragraph. There are six: wrong twins, a misspelled word and a missing word. Keep everything else the same.',
+            'Fix every error in this paragraph. There are six: five sound-alike words used wrongly and one doubled word. Keep everything else the same.',
           ),
           starter: 'Thank you for you\'re time on Tuesday. Their are three pieces in my portfolio, and each one shows it\'s own skill. I have attached the the essay you asked about. I am more confident in my editing then in my design, and I hope to here from you soon.',
           tests: [

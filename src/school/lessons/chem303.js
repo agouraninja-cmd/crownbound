@@ -1516,7 +1516,7 @@ export const LESSONS = [
         },
       },
       { say: 'A lithium-ion cell moves lithium ions from a graphite anode to a metal-oxide cathode. Its free energy comes out as about 3.6 to 3.7 volts.' },
-      { say: 'Under the hood is lesson 2 again: E = −ΔG ÷ nF. A higher-voltage chemistry stores more free energy per electron moved.' },
+      { say: 'Under the hood is lesson 6 again: E° = −ΔG° ÷ nF. A higher-voltage chemistry stores more free energy per electron moved.' },
       {
         say: 'Energy is voltage times charge. A datasheet gives charge in amp-hours, so volts times amp-hours gives watt-hours, the unit everyone uses.',
         board: {
@@ -1682,7 +1682,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many drugs break down by first-order kinetics, often by reacting with water: hydrolysis. Aspirin turning to vinegar-smelling acetic acid is one.' },
+      { say: 'Many drugs break down by first-order kinetics, often by hydrolysis: reacting with water. Old aspirin that smells of vinegar has done just that.' },
       { say: 'Moisture speeds hydrolysis. That is why tablets come in blister packs with a desiccant, and why a steamy bathroom is a poor medicine cabinet.' },
       {
         say: 'Shelf life is usually set where the drug falls to 90% of its labeled amount. For first order, that time has a neat formula.',
@@ -1831,7 +1831,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read three medicine labels and compute a shelf life on paper',
-      how: 'Without opening or taking anything, read the storage line and expiry date on three medicines or vitamins at home (for example "Store at 20–25 °C"). Write each down. Then, for a drug with k = 0.0030 per month at 25 °C, compute t₉₀, and with Ea = 83 kJ/mol, how much shorter it would be stored in a 35 °C car. Write three sentences on why a hot glovebox is a bad medicine cabinet.',
+      how: 'Without opening or taking anything, read the storage line and expiry date on three medicines or vitamins at home (for example "Store at 20–25 °C"). Write each down. Then, for a drug with k = 0.0030 per month at 25 °C, compute t₉₀, and with Ea = 83 kJ/mol, how much shorter that shelf life would be if it were kept in a 35 °C car. Then write a three-sentence message to someone in your household on why a hot car or a steamy bathroom is a bad place for medicine, and send it or keep it.',
     },
   },
 
@@ -1946,7 +1946,7 @@ export const LESSONS = [
       },
       { say: 'Water vapor absorbs the most of all, but its amount follows temperature. CO₂ and methane are what people add, so they drive the change.' },
       { say: 'The tools are real and free: the NIST Chemistry WebBook for spectra and bond data, HITRAN for every absorption line, and NOAA for measured CO₂.' },
-      { say: 'The ethics here is to say what is measured and what is modeled, and how sure you are. A briefing that overstates or understates both do harm.' },
+      { say: 'The ethics here is to say what is measured and what is modeled, and how sure you are. Overstating does harm, and so does understating.' },
       { say: 'And brief for your reader. A council member needs the mechanism in a sentence, the evidence in a sentence, and what it means for her town.' },
       {
         note: {
@@ -2116,7 +2116,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read the CSB report on T2 Laboratories and write five lessons',
-      how: 'Find the U.S. Chemical Safety Board\'s investigation of the 2007 T2 Laboratories explosion (its summary page or its video). Write five short lessons a plant should learn from it, and for each, name which part of this lesson it connects to: Arrhenius, cooling, procedures, hazard analysis or management of change. Keep it to one page.',
+      how: 'Find the U.S. Chemical Safety Board\'s investigation of the 2007 T2 Laboratories explosion (its summary page or its video). Write five short lessons a plant should learn from it, and for each, name which part of this lesson it connects to: Arrhenius, cooling, procedures, hazard analysis or management of change. End with a three-sentence summary you could send to a plant manager. Keep it to one page.',
       link: 'https://www.csb.gov/',
     },
   },
@@ -2142,7 +2142,7 @@ export const LESSONS = [
             'Question: how does temperature change a fizzing tablet\'s rate?',
             'Goal: its apparent activation energy, in kJ/mol',
             'Sittings: 13 plan · 14 do · 15 check · 16 show',
-            'Cost: a tube of tablets, a thermometer, a timer',
+            'Cost: a box of tablets, a thermometer, a timer',
           ],
         },
       },
@@ -2269,7 +2269,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write your tablet-and-temperature plan and gather the materials',
-      how: '1) Write the one-paragraph plan with your prediction of Ea. 2) Make a data table: five target temperatures × three trials, with columns for start temperature, end temperature and seconds. 3) Gather one tube of effervescent tablets (vitamin C or an antacid, all from one pack), a kitchen thermometer, a timer, a 250 mL measuring cup, a plastic cup or glass, ice and hot tap water. 4) Write the safety rules at the top. Keep the page.',
+      how: '1) Write the one-paragraph plan with your prediction of Ea. 2) Make a data table: five target temperatures × three trials, with columns for start temperature, end temperature and seconds. 3) Gather about 20 effervescent tablets of one brand and one box (vitamin C or an antacid), a kitchen thermometer, a timer, a 250 mL measuring cup, a plastic cup or glass, ice and hot tap water. 4) Write the safety rules at the top. Keep the page.',
     },
   },
 
@@ -2304,7 +2304,7 @@ export const LESSONS = [
             '1. Measure 200 mL of water at the target temperature',
             '2. Read and write the start temperature',
             '3. Drop the tablet in and start the timer together',
-            '4. Stop at the last bubble from the tablet itself',
+            '4. Stop the moment the last of the tablet is gone',
             '5. Read the end temperature, write it all, pour away',
           ],
         },
@@ -2475,10 +2475,10 @@ export const LESSONS = [
         board: {
           title: 'A sample fit',
           lines: [
-            '5 °C: 148 s · 15 °C: 85 s · 25 °C: 50 s',
-            '35 °C: 31 s · 45 °C: 19 s',
+            '5 °C: 150 s · 15 °C: 100 s · 25 °C: 46 s',
+            '35 °C: 38 s · 45 °C: 19 s',
             'Slope (y = ln t, x = 1/T in K⁻¹): 4,500 K',
-            'RSQ = 0.993: a good straight line',
+            'RSQ = 0.976: a straight line, with some scatter',
           ],
         },
       },
@@ -2510,15 +2510,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'A two-point check',
-          prompt: 'A simpler check uses only two points: 120 s at 5 °C and 20 s at 45 °C. Use Ea = R ln(t_cold ÷ t_hot) ÷ (1/278.15 − 1/318.15), with R = 8.314. What is Ea in kJ/mol?',
-          answer: 33.0,
+          prompt: 'Check the sample sheet with only its two ends: 150 s at 5 °C and 19 s at 45 °C. Use Ea = R ln(t_cold ÷ t_hot) ÷ (1/278.15 − 1/318.15), with R = 8.314. What is Ea in kJ/mol?',
+          answer: 38.0,
           tolerance: 0.3,
           unit: 'kJ/mol',
           hints: [
-            'ln(120 ÷ 20) = ln 6 = 1.792. 1/278.15 − 1/318.15 = 4.520 × 10⁻⁴ K⁻¹.',
-            '8.314 × 1.792 = 14.90. Divide by 4.520 × 10⁻⁴, then change J to kJ.',
+            'ln(150 ÷ 19) = ln 7.895 = 2.066. 1/278.15 − 1/318.15 = 4.520 × 10⁻⁴ K⁻¹.',
+            '8.314 × 2.066 = 17.18. Divide by 4.520 × 10⁻⁴, then change J to kJ.',
           ],
-          solution: 'ln 6 = 1.7918. 8.314 × 1.7918 = 14.897. Divided by 4.520 × 10⁻⁴ K⁻¹: 32,960 J/mol = 33.0 kJ/mol.',
+          solution: 'ln(150 ÷ 19) = 2.0662. 8.314 × 2.0662 = 17.178. Divided by 4.520 × 10⁻⁴ K⁻¹: 38,010 J/mol = 38.0 kJ/mol, close to the fit\'s 37.4.',
           after: 'Two points give a rough answer that leans on its two ends. The fit through all five is better; the two-point value says it is in the right range.',
         },
       },
@@ -2555,7 +2555,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Look at the sizes. Two seconds on a 148 s cold trial is about 1%; two seconds on a 19 s hot trial is about 10%.' },
+      { say: 'Look at the sizes. Two seconds on a 150 s cold trial is about 1%; two seconds on a 19 s hot trial is about 10%.' },
       { say: 'The fast hot trials carry the largest share of timing error. An honest improvement: run two extra trials at 45 °C and see if the slope moves.' },
       {
         explain: {
@@ -2824,7 +2824,7 @@ export const EXAM = [
     why: '2 to the power m = 8, so m = 3. The factor in the rate is the factor in the concentration raised to the order.',
   },
   {
-    ask: 'Replacing H with D in a bond lowers its vibration wavenumber by about √2. Why?',
+    ask: 'Replacing H with D in a bond lowers its vibration wavenumber by a factor of about √2. Why?',
     replies: ['The bond becomes weaker', 'The reduced mass rises while the force constant stays the same', 'Deuterium has more electrons', 'The bond loses its dipole'],
     right: 1,
     why: 'The electrons, and so the bond\'s stiffness, are unchanged. Only the mass changes, and the wavenumber goes as √(k ÷ μ), so a heavier atom vibrates more slowly.',

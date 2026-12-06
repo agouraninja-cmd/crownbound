@@ -1795,7 +1795,7 @@ export const LESSONS = [
               ask: 'What is the most likely reason for the band’s low jogging readings?',
               replies: ['The arm swing’s rhythm is being counted as the pulse', 'The heart slowed during the jog', 'The chest strap is wrong'],
               right: 0,
-              why: 'Arm swing at a jog has its own rhythm, often near the step rate. An optical sensor can lock onto it instead of the pulse. That is a known failure, and why tests must include motion.',
+              why: 'Arm swing and footfalls at a jog have their own rhythm. An optical sensor can lock onto it instead of the pulse and read well off. That is a known failure, and why tests must include motion.',
             },
           ],
           record: 'In your own words: why would a test only at rest have given a false picture of this band?',
@@ -2384,7 +2384,7 @@ export const LESSONS = [
             '0.8 − 4.9 = ?',
           ],
           solution: '1.96 × 2.5 = 4.9. Lower limit = 0.8 − 4.9 = −4.1. Upper limit = 0.8 + 4.9 = 5.7. So most readings fall within about −4 to +6 beats of the reference.',
-          after: 'Now set it against your rule. Limits inside ±5 would mean nearly every reading meets it; these just touch the edge.',
+          after: 'Now set it against your rule. Limits inside ±5 would mean nearly every reading meets it. Here the upper limit, 5.7, sits just past the edge.',
         },
       },
       { say: 'With only 15 pairs these limits are rough. Say so in your report. Real validation studies use many more people and many more readings.' },
@@ -2430,7 +2430,7 @@ export const LESSONS = [
           why: 'With no recorded cause there is no honest reason to exclude them. Keep them, look for a pattern, and if you add readings, report all of it.',
         },
       },
-      { say: 'Improve one thing. If the after-walk pairs were messy, add more of them, or count for 15 seconds right at the device’s reading. Note what you changed.' },
+      { say: 'Improve one thing. If the after-walk pairs were messy, add more of them, or wait a minute after the walk so the rate is steadier. Note the change.' },
       { say: 'Last, a reader test. Give your draft results to one person and ask them to tell you back how well the device did.' },
       { say: 'Whatever they get wrong is a sentence of yours to fix. If they cannot say the main result, your first line is not doing its job.' },
       {
@@ -2578,10 +2578,10 @@ export const LESSONS = [
       { say: 'PhysioNet is free and real: thousands of recorded ECGs with the experts’ labels. It is where many researchers first test a new filter or detector.' },
       {
         check: {
-          ask: 'An interviewer asks, “Was your watch accurate?” Which answer is strongest?',
-          replies: ['“Yes, totally.”', '“13 of 15 pairs met my ±5 rule; it was weakest after exercise.”', '“I don’t know.”', '“Watches are never accurate.”'],
+          ask: 'An interviewer asks, “What would you do differently next time?” Which answer is strongest?',
+          replies: ['“Nothing; it went perfectly.”', '“Use a chest strap as the reference and test more people, to widen what I can claim.”', '“Buy a more expensive watch.”', '“I would skip the plan and just collect data.”'],
           right: 1,
-          why: 'It gives the rule, the result, the weak spot and an honest limit. Interviewers trust a candidate who knows exactly what their data can and cannot show.',
+          why: 'It names the study’s real weak points and a concrete fix for each. Interviewers trust a candidate who knows exactly what their data can and cannot show.',
         },
       },
       {
@@ -2724,7 +2724,7 @@ export const EXAM = [
   },
   {
     ask: 'A sleeping athlete’s monitor alarms all night for a heart rate of 48 against a default low limit of 50. What is the right fix?',
-    replies: ['Turn off the heart-rate alarm', 'The care team sets a limit that fits this patient, under hospital policy', 'Turn the volume down', 'The engineer raises the limit without telling anyone'],
+    replies: ['Turn off the heart-rate alarm', 'The care team sets a limit that fits this patient, under hospital policy', 'Turn the volume down', 'The engineer lowers the limit without telling anyone'],
     right: 1,
     why: 'Setting a patient’s alarm limits is a clinical decision made by the care team under policy. Switching alarms off or muting them hides real danger.',
   },

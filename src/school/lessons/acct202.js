@@ -1424,7 +1424,7 @@ export const LESSONS = [
             { do: 'Check the invoices folder', see: 'Two invoices: a filler for $18,000 and a chiller for $12,000. Together $30,000. Tomas: “The roll-forward and the papers agree.”' },
             {
               do: 'Place the item',
-              ask: 'A third invoice: a $9,000 truck bought by signing a note, no cash paid. Where does it go?',
+              ask: 'A third invoice: a $9,000 truck, booked in the Vehicles account, bought by signing a note. No cash paid. Where does it go?',
               replies: ['Investing outflow of $9,000', 'Financing inflow of $9,000', 'A non-cash disclosure, not in the sections'],
               right: 2,
               why: 'No cash moved, so it is not in any section. It is disclosed separately as a non-cash investing and financing activity.',
@@ -2076,7 +2076,7 @@ export const LESSONS = [
         board: {
           title: 'Limits to check first',
           lines: [
-            'Loan covenants: our agreement bars dividends above 2.75',
+            'Loan covenants: no dividends while debt/EBITDA > 2.75',
             'State law: no payout that leaves the company insolvent',
             'Tax: dividends are taxed to the owners',
             'Public companies: a 1% excise tax on net buybacks',
@@ -2572,7 +2572,7 @@ export const LESSONS = [
       { say: 'Now improve the words. Give your Findings tab to a friend or family member. Ask them to answer your five questions from it in five minutes.' },
       { say: 'Where they stall, your writing is unclear. Fix the sentence, not the reader. Short words, the number first, and what it means for the company.' },
       {
-        say: 'Keep a short change log, as you did for your books in ACCT 201. A reviewer wants to see what changed and why.',
+        say: 'Keep a short change log, the way working accountants track edits to a file. A reviewer wants to see what changed and why.',
         board: {
           title: 'Change log',
           lines: [

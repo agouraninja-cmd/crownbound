@@ -1017,7 +1017,7 @@ export const LESSONS = [
           title: 'Deflection limits (U.S. codes)',
           lines: [
             'Floors, live load: L/360',
-            'Ceilings with plaster or drywall: about L/240',
+            'Ceilings: L/240 with drywall, L/360 with plaster',
             'L in inches: 14 ft = 168 in, 168 ÷ 360 = 0.47 in',
             'Tile and stone floors often want L/480 or stiffer',
             'Sag under a uniform load grows with span to the 4th',
@@ -1063,25 +1063,25 @@ export const LESSONS = [
           steps: [
             {
               do: 'Zero the gauge and hang 100 lb at mid-span',
-              see: 'The needle swings and settles: 0.10 in of sag. Lift the weight off and it comes back to zero. The wood behaved like a spring.',
+              see: 'The needle swings and settles: 0.05 in of sag. Lift the weight off and it comes back to zero. The wood behaved like a spring.',
             },
             {
               do: 'Add a second 100 lb',
               ask: 'Predict the sag under 200 lb.',
-              replies: ['0.10 in', '0.20 in', '0.40 in'],
+              replies: ['0.05 in', '0.10 in', '0.20 in'],
               right: 1,
-              why: 'Below its limit, wood sags in proportion to load. Double the load, double the sag: 0.20 in. The gauge agrees.',
+              why: 'Below its limit, wood sags in proportion to load. Double the load, double the sag: 0.10 in. The gauge agrees.',
             },
             {
               do: 'Compare with the floor limit',
-              ask: 'The span is 96 in. Does 0.20 in pass L/360?',
-              replies: ['Yes: 96 ÷ 360 = 0.27 in, more than 0.20', 'No: the limit is 0.10 in', 'It cannot be told without the wood species'],
+              ask: 'The span is 96 in. Does 0.10 in pass L/360?',
+              replies: ['Yes: 96 ÷ 360 = 0.27 in, more than 0.10', 'No: the limit is 0.05 in', 'It cannot be told without the wood species'],
               right: 0,
-              why: 'L/360 is 96 ÷ 360 = 0.27 in. A sag of 0.20 in is under it, so this joist passes for this load.',
+              why: 'L/360 is 96 ÷ 360 = 0.27 in. A sag of 0.10 in is under it, so this joist passes for this load.',
             },
             {
               do: 'Move the stands to 4 ft apart and hang 100 lb',
-              see: 'The needle barely moves: about 0.01 in. Half the span, one eighth of the sag. For a load at one point, sag grows with the span cubed.',
+              see: 'The needle barely moves: under 0.01 in. Half the span, one eighth of the sag. For a load at one point, sag grows with the span cubed.',
             },
           ],
           record: 'In your own words: why does a short span feel so much stiffer than a long one?',
@@ -1201,9 +1201,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A porch needs a 15 ft tall post. A 4x4 has a slenderness ratio of 51. What is the best fix?',
-          replies: ['Paint it', 'Use a 6x6 (5.5 in): 180 ÷ 5.5 = 33', 'Cut the footing smaller', 'Use more nails at the top'],
+          replies: ['Use a 4x4 of a higher grade', 'Use a 6x6 (5.5 in): 180 ÷ 5.5 = 33', 'Make the footing bigger', 'Use more nails at the top'],
           right: 1,
-          why: 'A wider post cuts the ratio. 180 ÷ 5.5 = 33, well under 50. Bracing it partway up would also work. Nails and paint do nothing for buckling.',
+          why: 'A wider post cuts the ratio. 180 ÷ 5.5 = 33, well under 50. Bracing it partway up would also work. A higher grade, a bigger footing or more nails do little or nothing for slenderness.',
         },
       },
       {
@@ -1604,7 +1604,7 @@ export const LESSONS = [
             '(2) 1-3/4 x 11-7/8 LVL: two LVL plies, nailed together',
             'HD1: a hold-down, its type in the schedule',
             'SW2: a shear wall type, its nailing in the schedule',
-            'A dashed beam is hidden above; a solid one, flush',
+            'Dashed or solid beam lines: check the legend',
           ],
         },
       },
@@ -1618,7 +1618,7 @@ export const LESSONS = [
       },
       { say: "LVL means laminated veneer lumber: thin wood veneers glued in a stack. It is stronger and straighter than sawn lumber and comes in long lengths." },
       {
-        say: "A drawing set is ordered the same way almost everywhere, so you always know where to look.",
+        say: "Most structural sets are ordered much like this, so you soon know where to look.",
         board: {
           title: 'A typical structural set',
           lines: [
@@ -1672,12 +1672,12 @@ export const LESSONS = [
             },
             {
               do: 'Look at the nail heads',
-              see: 'Several heads are driven deep into the OSB, past its face. Overdriven nails cut the panel and lose strength. Soren marks them to be supplemented.',
+              see: 'Several heads are driven deep into the OSB, past its face. Overdriven nails cut the panel and lose strength. You mark them: extra nails needed.',
             },
             {
               do: 'Check each end of the wall for its hold-down',
               ask: 'The left end has HD1 bolted on. The right end has none. Is that acceptable?',
-              replies: ['Yes, one is enough', 'No: wind and quakes can tip it either way, so both ends need one', 'Yes, if the wall is painted'],
+              replies: ['Yes, one is enough', 'No: wind and quakes can tip it either way, so both ends need one', 'Yes, if the anchor bolts are close together'],
               right: 1,
               why: 'Overturning goes both ways. The drawings show HD1 at both ends, so the missing one goes on the punch list.',
             },
@@ -1774,7 +1774,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A plumber has notched the bottom of a 2x10 joist 2 inches deep at the middle of its span. Is it allowed?',
-          replies: ['Yes, 2 in is small', 'Yes, if he paints it', 'Yes, since it is in the bottom', 'No: no notches in the middle third, and 2 in is past 1/6 of 9.25 in'],
+          replies: ['Yes, 2 in is small', 'Yes, if he glues a strip of wood over it', 'Yes, since it is in the bottom', 'No: no notches in the middle third, and 2 in is past 1/6 of 9.25 in'],
           right: 3,
           why: 'The bottom at mid-span is where tension is highest. The code forbids notches in the middle third, and 1/6 of 9.25 is about 1.5 in anyway. It needs a repair.',
         },
@@ -1786,7 +1786,7 @@ export const LESSONS = [
           lines: [
             'Bearing or outside wall: notch up to 25% of the width',
             'Non-bearing wall: notch up to 40%',
-            'Bore up to 40% (60% if the stud is doubled)',
+            'Bore: 40% in bearing walls (60% if doubled), 60% others',
             'Keep 5/8 in of wood to each edge',
             'Steel plates guard wires and pipes near the face',
           ],
@@ -1810,7 +1810,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'An electrician wants to drill a 1 in hole through a roof truss chord. What do you tell him?',
-          replies: ['Fine, it is a small hole', 'No: trusses are not to be cut or drilled unless the truss engineer approves', 'Only on Tuesdays', 'Fine, if it is in the middle'],
+          replies: ['Fine, it is a small hole', 'No: trusses are not to be cut or drilled unless the truss engineer approves', 'Fine, if he fills the hole with glue after', 'Fine, if it is in the middle'],
           right: 1,
           why: 'Truss members are sized tightly, and the plates and chords work as a unit. Any cut needs a written repair from the truss designer.',
         },
@@ -1830,7 +1830,7 @@ export const LESSONS = [
     ],
     recap: [
       'Sawn joists: notches ≤ 1/6 of the depth and never in the middle third of the span; end notches ≤ 1/4; holes ≤ 1/3, at least 2 in from the edges.',
-      'Studs: notch 25% in bearing walls, 40% in others; bore up to 40%, or 60% if doubled. I-joists follow the maker’s chart; trusses are never cut.',
+      'Studs: notch 25% in bearing walls, 40% in others; bore 40% in bearing (60% if doubled), 60% in others. Trusses: never cut.',
       'A bad cut gets a repair, a photo and a report. Never hide damage behind a finish.',
     ],
     words: [
@@ -1974,7 +1974,7 @@ export const LESSONS = [
             'Lead with where: sheet S2, the north foundation wall, near which room or gridline.',
             'Then what you found, a proposed fix (shift each bolt about 8 in either side of the pipe), and a date, such as before the inspection on Friday.',
           ],
-          solution: 'RFI 07, sheet S2, north foundation wall.\n\nAt the north wall under the kitchen, a gas pipe runs where two anchor bolts at 4 ft on center are drawn. The pipe is live and cannot be moved without the gas company.\n\nCould we shift those two bolts about 8 in to either side of the pipe, keeping every other spacing at 4 ft? A photo and a sketch with dimensions are attached.\n\nWe need an answer by Thursday, before the framing inspection on Friday.',
+          solution: 'RFI 07, sheet S2, north foundation wall.\n\nAt the north wall under the kitchen, a gas pipe runs where two anchor bolts at 4 ft on center are drawn. The pipe is live, and moving it would need a licensed plumber and a separate permit.\n\nCould we shift those two bolts about 8 in to either side of the pipe, keeping every other spacing at 4 ft? A photo and a sketch with dimensions are attached.\n\nWe need an answer by Thursday, before the framing inspection on Friday.',
           review: 'Is the location exact, the problem stated plainly, a fix proposed, a deadline given, and is there one clear question the engineer can answer quickly?',
           after: 'That RFI can be answered in one line. Clear questions get fast answers, and the record protects the job.',
         },
@@ -2161,7 +2161,7 @@ export const LESSONS = [
         },
       },
       { say: "Measure the joist itself, not its name. A 2x10 is 1.5 by 9.25 inches. Older houses may have full-size or odd lumber, so write what the tape says." },
-      { say: "Direction first: in a basement you see it. Upstairs, the nail lines in the subfloor and the way the floor squeaks usually run across the joists." },
+      { say: "Direction first: in a basement you see it. Upstairs, rows of nail or screw heads in a bare subfloor follow the joists, so they show the direction." },
       { say: "Spacing: measure from one joist's edge to the next joist's same edge, over several joists, and divide. It's almost always 12, 16 or 24 inches." },
       {
         solve: {
@@ -2481,7 +2481,7 @@ export const LESSONS = [
             'Give numbers: spans, loads, span used',
             'Say the tools: span tables, the AWC calculator, the IRC',
             'Do not say: designed, engineered, certified',
-            'In most states "engineer" is a licensed title',
+            '"Professional engineer" is licensed in every state',
           ],
         },
       },
@@ -2621,16 +2621,16 @@ export const EXAM = [
     why: 'A span table is only valid for the species, grade, loads and spacing it lists. Then the row for your joist size gives the span you may use.',
   },
   {
-    ask: 'A deck beam rests on two supports 10 ft apart and runs 2 ft past the right one. A 500 lb load sits on its tip. What happens at the left support?',
-    replies: ['It pulls down 100 lb: the beam lifts there and must be tied down', 'It pushes up 500 lb', 'It carries nothing at all', 'It pushes up 600 lb'],
+    ask: 'A deck beam rests on two supports 8 ft apart and runs 3 ft past the right one. A 400 lb load sits on its tip. What happens at the left support?',
+    replies: ['It pulls down 150 lb: the beam lifts there and must be tied down', 'It pushes up 400 lb', 'It carries nothing at all', 'It pushes up 550 lb'],
     right: 0,
-    why: 'Moments about the left give R_right = 500 × 12 ÷ 10 = 600 lb up, so R_left = 500 − 600 = −100 lb. A negative reaction is uplift, and the support needs a tie.',
+    why: 'Moments about the left give R_right = 400 × 11 ÷ 8 = 550 lb up, so R_left = 400 − 550 = −150 lb. A negative reaction is uplift, and the support needs a tie.',
   },
   {
-    ask: 'A joist has a bending moment of 2,000 lb-ft and a section modulus of 20 in³. What is its bending stress?',
-    replies: ['100 psi', '1,200 psi', '40,000 psi', '10 psi'],
+    ask: 'A joist has a bending moment of 1,500 lb-ft and a section modulus of 15 in³. What is its bending stress?',
+    replies: ['100 psi', '1,200 psi', '22,500 psi', '8 psi'],
     right: 1,
-    why: 'Change M to inches first: 2,000 × 12 = 24,000 lb-in. Then f = M ÷ S = 24,000 ÷ 20 = 1,200 psi. Forgetting the 12 gives 100, twelve times too small.',
+    why: 'Change M to inches first: 1,500 × 12 = 18,000 lb-in. Then f = M ÷ S = 18,000 ÷ 15 = 1,200 psi. Forgetting the 12 gives 100, twelve times too small.',
   },
   {
     ask: 'A floor joist spans 12 ft. What is the most it may sag under live load at the common floor limit of L/360?',
@@ -2678,6 +2678,6 @@ export const EXAM = [
     ask: 'Your student load-path study shows joists at 84% of the allowed span. Which line belongs in your report?',
     replies: ['"The floor is certified safe."', '"Engineered by me."', '"Joists use 84% of the allowed span in the AWC table for No. 2 SPF. Visual study only."', '"No problems anywhere, guaranteed."'],
     right: 2,
-    why: 'It states the result, its basis and its limit. Only a licensed professional may certify a structure, and in most states "engineer" is a licensed title.',
+    why: 'It states the result, its basis and its limit. Only a licensed professional may certify a structure, and "Professional Engineer" is a licensed title in every U.S. state.',
   },
 ];

@@ -986,7 +986,7 @@ export const LESSONS = [
             {
               do: 'Check axes, units and source',
               ask: 'What is still missing?',
-              replies: ['A note of the unit and source: “cups sold, café till records”', 'More colors', 'A 3D effect on the blue bars'],
+              replies: ['A note of the unit and source: “cups sold, café register records”', 'More colors', 'A 3D effect on the blue bars'],
               right: 0,
               why: 'A reader should know what is counted and where it came from. A short line under the chart does it, and it lets anyone check the numbers.',
             },
@@ -1307,7 +1307,7 @@ export const LESSONS = [
               right: 0,
               why: 'Following one row from raw data to its tile proves the formulas really pick it up. Three such checks catch most broken formulas.',
             },
-            { do: 'Add the notes line', see: 'Under the tiles: “Source: shop orders export. Jan–Jun. Refreshed 3 July. Orders counted by billing region.” Now a reader can trust it and check it.' },
+            { do: 'Add the notes line', see: 'Under the tiles: “Source: shop orders export. Jan–Jun. Refreshed July 3. Orders counted by billing region.” Now a reader can trust it and check it.' },
           ],
           record: 'In your own words: which check found a real problem, and how would you have missed it?',
           after: 'Two bugs found before the manager saw them. That is a good day. Every analyst’s dashboards have bugs; good ones find them first.',
@@ -1440,7 +1440,7 @@ export const LESSONS = [
               ask: 'The company uses Microsoft 365 and nobody has a Tableau license. What is a sensible tool?',
               replies: ['Excel or Power BI, which they already have', 'Buy a new tool before starting', 'Hand-drawn charts photographed each week'],
               right: 0,
-              why: 'Use what the company already pays for and supports. A dashboard in an unsupported tool dies when you go on holiday.',
+              why: 'Use what the company already pays for and supports. A dashboard in an unsupported tool dies when you go on vacation.',
             },
             { do: 'Sketch the mockup on the board', see: 'Top: on-time rate, deliveries, failed attempts, each with a target. Middle: on-time by depot by week. Bottom: late deliveries by hour of day.' },
             { do: 'Read it back to Dana', see: 'Corinne-as-Dana points at the hour chart: “That one I didn’t ask for, but it’s the one that tells me when to add drivers.” Keep it.' },
@@ -1669,7 +1669,7 @@ export const LESSONS = [
       { term: 'aggregate', means: 'combined into group totals or averages rather than shown row by row' },
       { term: 'suppression', means: 'hiding a small count so that no one can be identified' },
       { term: 'access control', means: 'rules about who may see which data, set in the tool' },
-      { term: 'no-show', means: 'a booked appointment the patient neither attended nor cancelled' },
+      { term: 'no-show', means: 'a booked appointment the patient neither attended nor canceled' },
     ],
     homework: {
       deed: 'Write a privacy note for a dashboard built on people’s data',
@@ -1701,7 +1701,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The standard most organizations follow is WCAG, the Web Content Accessibility Guidelines. U.S. government sites must meet accessibility rules too.' },
+      { say: 'The common standard is WCAG, the Web Content Accessibility Guidelines. A 2024 U.S. rule asks city and state websites to meet WCAG 2.1 AA.' },
       { say: 'About 8% of men and 0.5% of women have color vision deficiency, mostly red-green. In any big room, several can’t tell your red from your green.' },
       {
         solve: {
@@ -2134,7 +2134,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the model whiteboard. Bao will pitch his project plan in one minute, and we will test it the way a manager would.',
           steps: [
-            { do: 'Hear Bao’s plan', see: '“My café job. The owner wonders which hours to staff. I have 90 days of till totals by hour, with her written OK. Decision: the weekday staffing rota.”' },
+            { do: 'Hear Bao’s plan', see: '“My café job. The owner wonders which hours to staff. I have 90 days of register totals by hour, with her written OK. Decision: the weekday staffing schedule.”' },
             {
               do: 'Test the question',
               ask: 'What is the sharpest version of his question?',
@@ -2142,7 +2142,7 @@ export const LESSONS = [
               right: 0,
               why: 'It names the measure, the threshold and the decision. The owner can act on the answer the next week.',
             },
-            { do: 'Check the data and permission', see: 'Till totals by hour, no names, owner’s permission in an email. Ninety days is enough to see weekday patterns. The plan passes.' },
+            { do: 'Check the data and permission', see: 'Register totals by hour, no names, owner’s permission in an email. Ninety days is enough to see weekday patterns. The plan passes.' },
             {
               do: 'Look at his sketch',
               ask: 'His sketch has twelve charts. What do you advise?',
@@ -2321,7 +2321,7 @@ export const LESSONS = [
               right: 0,
               why: 'A filter on the raw data gives an independent count. It matches: 24. She ticks it off on the Notes tab.',
             },
-            { do: 'Read her footer', see: '“Source: cycling app export, 1 Jan–31 Dec. 4 duplicate rides removed. Speed = miles ÷ moving hours.” Anyone could check her work.' },
+            { do: 'Read her footer', see: '“Source: cycling app export, Jan. 1–Dec. 31. 4 duplicate rides removed. Speed = miles ÷ moving hours.” Anyone could check her work.' },
           ],
           record: 'In your own words: which number on your own page will be hardest to trace, and how will you check it?',
           after: 'Clean data, three tiles, an honest line and a footer. Her page took two evenings. Yours can too.',
@@ -2627,14 +2627,14 @@ export const LESSONS = [
             {
               do: 'Corinne reads his résumé line',
               ask: 'Which version would she rather read?',
-              replies: ['“Built an Excel staffing dashboard from 90 days of till data; owner cut a shift.”', '“Responsible for data visualization tasks.”', '“Excellent with charts.”'],
+              replies: ['“Built an Excel staffing dashboard from 90 days of register data; owner cut a shift.”', '“Responsible for data visualization tasks.”', '“Excellent with charts.”'],
               right: 0,
               why: 'It says what he built, with what, from what, and what changed. The other two could describe anyone and prove nothing.',
             },
             { do: 'She asks him an interview question', see: '“Tell me about a time your analysis was wrong.” Bao uses his change log: the title testers did not understand, the fix, and the retest.' },
             {
               do: 'Check what he published',
-              ask: 'His page uses the café’s till data. What must be true before he posts it online?',
+              ask: 'His page uses the café’s register data. What must be true before he posts it online?',
               replies: ['The owner agreed, and nothing private or sensitive is shown', 'Nothing, data is free to post', 'It must be in 3D'],
               right: 0,
               why: 'Business data belongs to the business. Get the owner’s OK, or share an anonymized version, or describe it in words with the numbers removed.',

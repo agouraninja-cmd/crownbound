@@ -1166,7 +1166,6 @@ export const LESSONS = [
     homework: {
       deed: 'Edit one page of your own writing for passive voice and jargon',
       how: 'Take one page you wrote recently, such as an email or a school paper. Underline every passive sentence and every piece of jargon. Rewrite each one in plain active words. Keep both versions. Twenty minutes.',
-      link: 'https://www.plainlanguage.gov/guidelines/conversational/use-active-voice/',
     },
   },
 
@@ -1280,7 +1279,7 @@ export const LESSONS = [
             },
             {
               do: 'Finish and step down',
-              see: 'Odalys: “No further questions.” The judge thanks you. You nod, gather nothing you did not bring, and leave without looking at either table.',
+              see: 'Odalys: “No further questions.” The judge thanks you. You nod, leave any exhibits on the stand, and walk out without looking at either table.',
             },
           ],
           record: 'In your own words: which trap caught you, or nearly did? What will you do differently?',
@@ -1319,7 +1318,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Record yourself answering five cross-examination questions about your report',
-      how: 'Use the facts-only report you wrote for lesson three. Have a friend, or your phone’s timer and a list, ask five hard questions about it. Record your answers on your phone. Play it back and mark one place you volunteered, guessed or argued. Twenty minutes.',
+      how: 'Use the facts-only report you wrote for lesson three. Write five hard questions a defense lawyer might ask about it. Have a friend read them to you, or read each aloud yourself, and record your answers on your phone. Play it back and mark one place you volunteered, guessed or argued. Twenty minutes.',
     },
   },
   // ═════════════════════════════════════════════════ Unit 3 · On the Job
@@ -1924,7 +1923,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Hours awake',
-          prompt: 'Jess woke at 05:30 yesterday for a day of errands, then started her overnight shift at 18:00. Her shift ends at 03:30 if you send her home early. How many hours will she have been awake at 03:30?',
+          prompt: 'Jess woke at 05:30 yesterday for a day of errands, then started her overnight shift at 18:00. You send her home early, at 03:30. How many hours will she have been awake then?',
           answer: 22,
           unit: 'hours',
           hints: ['From 05:30 to midnight is 18.5 hours.', 'Then add the 3.5 hours from midnight to 03:30.'],
@@ -2575,7 +2574,7 @@ export const LESSONS = [
           after: 'Three minutes, specific and honest. That is how you will sound in an interview.',
         },
       },
-      { say: 'Now name it on a résumé. Put it under projects or coursework. Say what you did, with numbers, in plain words.' },
+      { say: 'Now name it on a résumé. Put it under projects or coursework. Say what you did, with your real numbers, in plain words.' },
       {
         say: 'A résumé line, and an interview answer, look like this.',
         board: {

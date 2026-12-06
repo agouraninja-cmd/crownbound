@@ -1186,7 +1186,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Units are the classic error. 1 lb per acre is 1.12 kg per hectare. A rate typed in kilograms where pounds were meant puts on 12 percent too much.' },
+      { say: 'Units are the classic error. 1 lb per acre is 1.12 kg per hectare. A kg/ha number typed into a lb/ac box puts on 12 percent too much.' },
       {
         check: {
           ask: 'A zone is 20 ft wide. The sprayer boom is 90 ft and changes rate for the whole boom at once. What happens?',
@@ -1210,7 +1210,7 @@ export const LESSONS = [
             },
             {
               do: 'Measure the smallest zone',
-              see: 'One zone is a 15 ft sliver along a waterway. The planter shuts off by row, so it can follow it, but you note it in the file.',
+              see: 'One zone is a 15 ft sliver along a waterway. The planter has an electric drive on each row, so it can follow it, but you note it.',
             },
             {
               do: 'Set the default rate',
@@ -1459,7 +1459,7 @@ export const LESSONS = [
       },
       { say: 'Monday, 7 AM, planting season. A farmer calls: auto-steer wanders a foot off the line on one field, fine on the others. He is losing hours.' },
       {
-        say: 'Ask before you drive out. Good questions on the phone solve a third of these calls without the trip.',
+        say: 'Ask before you drive out. Good questions on the phone solve many of these calls without the trip.',
         board: {
           title: 'The first five minutes on the phone',
           lines: [
@@ -1615,7 +1615,7 @@ export const LESSONS = [
       'Write the ticket as Complaint, Cause, Correction, with the numbers and the proof.',
     ],
     words: [
-      { term: 'RTK fixed', means: 'the receiver has solved the carrier wave fully and holds about an inch' },
+      { term: 'RTK fixed', means: 'the receiver has resolved the carrier-wave cycle count and holds about an inch' },
       { term: 'RTK float', means: 'corrections are arriving but not fully solved; accuracy is inches to a foot' },
       { term: 'correction age', means: 'how many seconds old the latest correction is' },
       { term: 'PDOP', means: 'a number for how well the visible satellites are spread; lower is better' },
@@ -1909,7 +1909,7 @@ export const LESSONS = [
           lines: [
             'Follow the state’s nutrient rules and any manure plan',
             'Many agronomists hold the CCA credential',
-            'Pesticide advice needs a license in most states',
+            'Some states license pesticide advisers: check yours',
             'If you sell the product, say so to the client',
             'Recommend what pays, not what sells',
           ],
@@ -1927,11 +1927,11 @@ export const LESSONS = [
               ask: 'The file rates read 30 and 38, and the display’s product is set to "lb/ac". What do you do?',
               replies: ['Run it; units do not matter', 'Change the product to UAN-32 in gal/ac to match the file', 'Divide every rate by 3.54'],
               right: 1,
-              why: 'The display must know the rate is gallons of UAN-32. Read as pounds, the rig would apply about a third of the nitrogen planned.',
+              why: 'The display must know the rate is gallons of UAN-32. Read as pounds of product, the rig would put on about a tenth of the nitrogen planned.',
             },
             {
               do: 'Set the default rate',
-              see: 'You set 34 gal/ac, the field average, for outside the zones or if the file is lost.',
+              see: 'You set 35 gal/ac, the field average (2,800 ÷ 80), for outside the zones or if the file is lost.',
             },
             {
               do: 'Dry-run the field in simulation',
@@ -1952,7 +1952,7 @@ export const LESSONS = [
           ask: 'The display shows the product set to lb/ac while the file is in gallons of UAN-32. What happens if you run it?',
           replies: ['It applies far less nitrogen than planned', 'Exactly the planned nitrogen', 'Far too much water only', 'The rig refuses to start'],
           right: 0,
-          why: 'Thirty-four read as pounds of product is about a third of the nitrogen in 34 gallons. Units must match, or the crop runs short.',
+          why: '34 lb of UAN-32 holds about 11 lb of N; 34 gallons hold about 120 lb. Units must match, or the crop runs badly short.',
         },
       },
       { say: 'Later, check the result: in-season tissue tests or a late-season stalk nitrate test show whether the rate was short, right or high.' },
@@ -2390,7 +2390,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Stand on the line between two zones',
-              see: 'The accuracy circle, 5 m across its radius, covers both zones. A point here cannot be said to belong to either.',
+              see: 'The accuracy circle, 5 m in radius, covers both zones. A point here cannot be said to belong to either.',
             },
             {
               do: 'Walk 15 m into the low zone',
@@ -2713,7 +2713,7 @@ export const LESSONS = [
         },
       },
       { say: 'Who does this work? Precision ag specialists at dealers and co-ops, agronomists, drone operators, GIS analysts and farm data managers.' },
-      { say: 'What next? Learn QGIS, free mapping software. Study for the Part 107 drone test. Agronomists can aim for the CCA. In this hall: AGEN 302.' },
+      { say: 'What next? Learn QGIS, free mapping software. Study for the Part 107 drone test. Agronomists can aim for the CCA. Next in this hall: AGEN 302.' },
       { say: 'Keep a folder: plan sheet, images, field notes, the agreement table and the report. That folder is a portfolio piece an employer can open.' },
       {
         check: {

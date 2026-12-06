@@ -1049,7 +1049,7 @@ export const LESSONS = [
           lines: [
             'Find them with a curved Nabers probe',
             'Lower molars: openings on the cheek and tongue sides',
-            'Upper molars: cheek side, and mesial and distal from the palate',
+            'Upper molars: cheek side, mesial (from the palate), distal',
             'Many openings are narrower than a curette blade',
             'Slim ultrasonic tips and mini curettes reach in',
           ],
@@ -1374,7 +1374,7 @@ export const LESSONS = [
       },
       { say: "Probing and scaling count, because they disturb the gums. The usual adult dose is amoxicillin 2 grams by mouth 30 to 60 minutes before." },
       { say: "The dentist or the patient's doctor prescribes it. Your job is to spot who needs it and to check that it was taken before you begin." },
-      { say: "Diabetes is the other daily flag. Ask if he ate and took his medicine. An A1c of 7 percent or above usually means poorer control and more gum disease." },
+      { say: "Diabetes is the other daily flag. Ask if he ate and took his medicine. An A1c of 7 percent or more is above the usual target, with more gum disease." },
       {
         check: {
           ask: "Which patient should be flagged for antibiotics before probing, under the current guidance?",
@@ -2158,7 +2158,7 @@ export const LESSONS = [
       { say: "Marcus plays Ruth Bennett, 64. Type 2 diabetes, last A1c 9.1 percent. A heart stent eight months ago. She takes aspirin, clopidogrel and metformin." },
       { say: "Her pressure today is 152 over 94, and again 150 over 92 after five minutes. She has not seen her own doctor in a year." },
       {
-        say: "Know the categories. These are the American Heart Association's adult numbers from 2017.",
+        say: "Know the categories. These are the AHA and ACC adult numbers, set in 2017 and kept in the 2025 update.",
         board: {
           title: 'Adult blood pressure (AHA)',
           lines: [
@@ -2269,7 +2269,7 @@ export const LESSONS = [
     ],
     recap: [
       'AHA adult blood pressure: normal under 120/80; stage 1 from 130 or 80; stage 2 from 140 or 90; crisis over 180 and/or over 120.',
-      'An A1c of 7 or above means poorer control. Book morning visits, check food and medicine, and keep fast sugar near.',
+      'An A1c at or over 7 is above the usual target. Book morning visits, check food and medicine, and keep fast sugar near.',
       'Ask the physician a specific question, never "is she cleared". The letter is short, has numbers, and says how to reply.',
       'Care is safe in pregnancy. Late on, tilt her to the left with a pillow under her right hip.',
     ],

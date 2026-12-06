@@ -938,7 +938,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Record one sentence at 5, 10 and 20 cm and log the peak levels',
-      how: 'In Audacity, set your input gain once and leave it. Read the same sentence at the same loudness from 5 cm, 10 cm and 20 cm from your mic, measured with a ruler. Note each take’s peak from the meter or Analyze > Find Clipping and the waveform. Write the three numbers and check that each doubling loses about 6 dB. Note any pops at 5 cm.',
+      how: 'In Audacity, set your input gain once and leave it. Read the same sentence at the same loudness from 5 cm, 10 cm and 20 cm from your mic, measured with a ruler. Read each take’s peak: select the take, open Effect > Amplify, and the peak is minus the amplification it offers (it offers +9 dB, so the peak is −9 dBFS). Write the three numbers and check that each doubling loses about 6 dB. Note any pops at 5 cm.',
       link: 'https://www.audacityteam.org/',
     },
   },
@@ -1084,7 +1084,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find your audio settings and measure your own latency',
-      how: 'Open the audio settings of Audacity (or your recording program) and write down the sample rate, bit depth and buffer or latency settings. Compute the latency of the buffer in ms. Then record a sharp clap through the mic while a metronome click plays from your speaker, and look at how far apart the click and the clap sit on the timeline. Write both numbers.',
+      how: 'Open the audio settings of Audacity (or your recording program) and write down the sample rate, bit depth and buffer or latency settings. Compute the latency of the buffer in ms. Then make a click track (Generate > Rhythm Track), play it out of your speakers while you record it through your mic on a new track, and zoom in to see how far the recorded clicks sit behind the generated ones. That gap is your round-trip latency. Write both numbers.',
       link: 'https://www.audacityteam.org/',
     },
   },
@@ -1694,7 +1694,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now bringing a file to target. Measure its integrated loudness with a meter such as Youlean or Audacity’s loudness tool. Then add the difference.',
+        say: 'Now bringing a file to target. Measure its integrated loudness with a meter such as the free Youlean Loudness Meter. Then add the difference.',
         board: {
           title: 'Bringing a file to target',
           lines: [
@@ -2005,7 +2005,7 @@ export const LESSONS = [
               see: 'The response line is smooth above 300 Hz. Below it, the line swings wildly: a deep dip at 35 Hz and a tall peak near 70 Hz.',
             },
             {
-              do: 'Match the peak to the room',
+              do: 'Match the dip to the room',
               ask: 'The chamber is 4.9 m long and the mic is at its middle. What causes the dip at 35 Hz?',
               replies: ['The first axial mode along the length', 'The tweeter', 'A cable fault'],
               right: 0,
@@ -2016,7 +2016,7 @@ export const LESSONS = [
               see: 'The dip at 35 Hz fills in by 9 dB and the 70 Hz peak shrinks. Mid-room is the null of the first length mode and the peak of the second.',
             },
             {
-              do: 'Try a deep EQ boost at 70 Hz instead',
+              do: 'Go back to mid-room and try an EQ boost instead',
               ask: 'Teo boosts 35 Hz by 9 dB at the old spot. What happens?',
               replies: ['The dip barely fills and the amplifier strains', 'The dip fills perfectly', 'The 70 Hz peak vanishes'],
               right: 0,
@@ -2139,7 +2139,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Anyone else in it must agree to be recorded and to have it shared. Ask first, in writing, even if it is a friend. That is the law in many states too.' },
+      { say: 'Anyone in it must agree, in writing, to be recorded and shared, even a friend. In some U.S. states, recording without everyone’s consent is illegal.' },
       {
         say: 'Next, write the brief. Pros start every job from one: who it is for, what it should do, and how long it is. Then the technical spec, as in unit 3.',
         board: {
@@ -2293,7 +2293,7 @@ export const LESSONS = [
           lines: [
             'One mic and one track each, if you can',
             'Same distance for both: 10 to 20 cm',
-            'Mics apart, pointed away from each other (3:1)',
+            '3:1 rule: mics three times as far apart as mouth to mic',
             'Watch both meters, and keep the talk going',
           ],
         },
@@ -2459,7 +2459,7 @@ export const LESSONS = [
         },
       },
       { say: 'Mix at a steady, moderate level, and turn it down from time to time. A balance that holds at low volume is a good balance.' },
-      { say: 'Now measure against your spec. A free meter, such as Youlean Loudness Meter or Audacity’s own loudness tools, gives integrated loudness and true peak.' },
+      { say: 'Now measure against your spec. A free meter, such as Youlean Loudness Meter, gives integrated loudness and true peak for the whole file.' },
       {
         solve: {
           title: 'Bringing your mix to −16 LUFS',
@@ -2824,28 +2824,28 @@ export const EXAM = [
     why: 'Loud masters are turned down to the target: −8 to −14 is 6 dB lower. Heavy limiting to be louder only costs dynamics, since the service lowers the level anyway.',
   },
   {
-    ask: 'A dynamic microphone gives 2 mV on a singer. About how much preamp gain brings it to line level, +4 dBu (1.228 V)?',
-    replies: ['About 56 dB', 'About 28 dB', 'About 614 dB', 'About 6 dB'],
+    ask: 'A microphone gives 5 mV on a guitar amp. About how much preamp gain brings it to line level, +4 dBu (1.228 V)?',
+    replies: ['About 48 dB', 'About 24 dB', 'About 246 dB', 'About 6 dB'],
     right: 0,
-    why: 'Gain = 20 log10(1.228 / 0.002) = 20 log10(614) = 55.8 dB. A voltage ratio uses 20 log10, not the ratio itself.',
+    why: 'Gain = 20 log10(1.228 / 0.005) = 20 log10(245.6) = 47.8 dB. A voltage ratio uses 20 log10, not the ratio itself.',
   },
   {
-    ask: 'Your interface runs at 48 kHz with a 512-sample buffer. About how much latency does one buffer add?',
-    replies: ['0.5 ms', '10.7 ms', '93.75 ms', '512 ms'],
+    ask: 'Your interface runs at 44.1 kHz with a 256-sample buffer. About how much latency does one buffer add?',
+    replies: ['0.17 ms', '5.8 ms', '58 ms', '256 ms'],
     right: 1,
-    why: 'Latency = buffer / sample rate = 512 / 48,000 = 0.0107 s, about 10.7 ms. The round trip is at least twice that, so record with a smaller buffer.',
+    why: 'Latency = buffer / sample rate = 256 / 44,100 = 0.0058 s, about 5.8 ms. The round trip is at least twice that.',
   },
   {
-    ask: 'A bell EQ is centered at 2 kHz with Q = 4. About how wide a band does it affect?',
-    replies: ['8 kHz', '4 Hz', '500 Hz', '2 kHz'],
+    ask: 'A bell EQ is centered at 3 kHz with Q = 6. About how wide a band does it affect?',
+    replies: ['18 kHz', '6 Hz', '500 Hz', '3 kHz'],
     right: 2,
-    why: 'Bandwidth = f0 / Q = 2,000 / 4 = 500 Hz. A higher Q makes the band narrower.',
+    why: 'Bandwidth = f0 / Q = 3,000 / 6 = 500 Hz. A higher Q makes the band narrower.',
   },
   {
-    ask: 'A compressor has threshold −18 dBFS and ratio 3:1. A peak arrives at −6 dBFS. How much gain reduction does its meter show?',
-    replies: ['4 dB', '12 dB', '3 dB', '8 dB'],
+    ask: 'A compressor has threshold −30 dBFS and ratio 5:1. A peak arrives at −10 dBFS. How much gain reduction does its meter show?',
+    replies: ['4 dB', '20 dB', '5 dB', '16 dB'],
     right: 3,
-    why: 'The peak is 12 dB over. At 3:1, 4 dB survive, so the output is −14 dBFS. Gain reduction = −6 − (−14) = 8 dB.',
+    why: 'The peak is 20 dB over. At 5:1, 4 dB survive, so the output is −26 dBFS. Gain reduction = −10 − (−26) = 16 dB.',
   },
   {
     ask: 'By the NIOSH guideline (85 dBA for 8 hours, a 3 dB exchange rate), about how long can a listener safely spend at 91 dBA?',
@@ -2871,15 +2871,15 @@ export const EXAM = [
     why: 'The first axial mode along the length has its pressure null at mid-room. Moving the seat off center fills the dip; an EQ boost cannot.',
   },
   {
-    ask: 'An ACX audiobook chapter measures RMS −20 dB, peaks −2 dB and noise floor −62 dB. What must change before it passes?',
+    ask: 'An ACX audiobook chapter measures RMS −25 dB, peaks −8 dB and noise floor −68 dB. What must change before it passes?',
     replies: [
-      'The RMS must be raised to −16 dB',
-      'The noise floor must drop to −70 dB',
+      'The peaks must come down to −9 dB',
+      'The noise floor must drop to −75 dB',
       'Nothing: it passes',
-      'The peaks must come down to −3 dB or lower',
+      'The RMS must rise into −23 to −18 dB',
     ],
     right: 3,
-    why: 'ACX wants RMS −23 to −18 dB, peaks ≤ −3 dB and noise ≤ −60 dB RMS. Only the −2 dB peaks fail; a limiter at −3.5 dB fixes them.',
+    why: 'ACX wants RMS −23 to −18 dB, peaks ≤ −3 dB and noise ≤ −60 dB. Only the RMS fails. About 3 dB of gain fixes it: peaks −5, noise −65.',
   },
   {
     ask: 'Why should a gap cut from spoken audio be filled with room tone rather than digital silence?',

@@ -1270,7 +1270,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Cost-rank the problems in one of your own routines',
-      how: '1. Pick a routine you repeat, such as getting ready for school, cooking dinner, or a shift at work. 2. For a week, log every hitch: a lost item, a missed bus, a forgotten ingredient. 3. For each kind, write the count and the minutes or dollars it cost. 4. Rank them by count and by cost in a spreadsheet. 5. Choose one fix and estimate its payback. Save the log.',
+      how: '1. Pick a routine you repeat, such as getting ready for school, cooking dinner, or a shift at work. 2. For a week, take two minutes a day to log every hitch: a lost item, a missed bus, a forgotten ingredient. 3. For each kind, write the count and the minutes or dollars it cost. 4. Rank them by count and by cost in a spreadsheet. 5. Choose one fix and estimate its payback. Save the log.',
     },
   },
 
@@ -1440,7 +1440,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You know RFM. Lapsed customers are the low-recency, decent-frequency group. You pull them with a query from the customer database, or an export.' },
+      { say: 'You know RFM. Lapsed customers have a poor recency score but a decent frequency. You pull them with a query from the customer database, or an export.' },
       {
         say: 'Before the coupons go out, write the plan down so nobody can move the goalposts later.',
         board: {
@@ -1471,7 +1471,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'The manager wants the holdout to be the customers with no email address. Why is that a bad holdout?',
-          replies: ['It is too small', 'They differ from the others, so the comparison is unfair', 'Email is illegal', 'It is a fine holdout'],
+          replies: ['It is too small', 'They differ from the others, so the comparison is unfair', 'A holdout must be half the list', 'It is a fine holdout'],
           right: 1,
           why: 'Customers without email may shop differently in every way. A holdout must be chosen at random from the same list, or the gap measures the difference in people, not the coupon.',
         },
@@ -1687,7 +1687,7 @@ export const LESSONS = [
       },
       { say: 'Now the rules. Pricing has hard legal limits, and an analyst who builds the model should know them.' },
       {
-        say: 'Four you must never cross, in the U.S. Other countries have similar rules.',
+        say: 'Five lines you must never cross, in the U.S. Other countries have similar rules.',
         board: {
           title: 'Pricing: the hard lines',
           lines: [
@@ -2060,7 +2060,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You know the five capstone steps from lesson four: decision, data, analysis, test, write-up. Now you carry them through on something real.' },
+      { say: 'You know the five capstone steps from lesson four, from the decision to the one-page recommendation. Now you carry them through on something real.' },
       {
         say: 'Pick one of three tracks, matching this class’s three parts. Choose the one with a decision you genuinely face.',
         board: {
@@ -2089,7 +2089,7 @@ export const LESSONS = [
         },
       },
       { say: 'Notice the metric is chosen first. If Maya picked it after seeing the data, she could always find a number that agreed with her.' },
-      { say: 'Maya also writes who decides: she does. For Bao’s shop, it would be his mother. An analysis with no decider has no ending.' },
+      { say: 'Maya also writes who decides: she does. For a family shop, it would be the owner. An analysis with no decider has no ending.' },
       { say: 'Her baseline: 12 of 20 inquiries booked, 60%. Each booked hour earns $25 minus $5 travel, or $20. So each inquiry is worth 0.6 × $20 = $12.' },
       {
         solve: {
@@ -2253,7 +2253,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now analyze, with the tool that fits your track. Customers: an RFM score or a cohort table. Pricing: profit per inquiry. Operations: a costed Pareto.' },
-      { say: 'Most of this is a pivot table: rows for the group, values for the count and the sum. You learned the pivot in the earlier classes. Use it here.' },
+      { say: 'Most of this is a pivot table: rows for the group, values for the count and the sum. You have built pivots before. Use one here.' },
       {
         say: 'Maya’s result, worked through.',
         board: {

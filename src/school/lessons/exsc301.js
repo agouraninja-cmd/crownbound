@@ -967,13 +967,13 @@ export const LESSONS = [
         solve: {
           title: 'Your turn: BMI in U.S. units',
           prompt: 'A client is 5 ft 6 in and weighs 180 lb. Using `BMI = 703 × lb ÷ in²`, what is the BMI, to one decimal place?',
-          answer: 29.1,
+          answer: 29.0,
           tolerance: 0.1,
           hints: [
             '5 ft 6 in = 66 inches. 66² = 4,356.',
             '703 × 180 = 126,540. Divide by 4,356.',
           ],
-          solution: '66 in squared is 4,356. 703 × 180 = 126,540. 126,540 ÷ 4,356 = 29.05, about 29.1, in the overweight band. Waist size will tell us more.',
+          solution: '66 in squared is 4,356. 703 × 180 = 126,540. 126,540 ÷ 4,356 = 29.05 (29.0496…), so 29.0 to one decimal, in the overweight band. Waist size will tell us more.',
           after: 'The common slip is forgetting to square the height. A BMI over 100 tells you that happened.',
         },
       },
@@ -1463,11 +1463,11 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. Maria’s forms are here. Dev will answer for her. Read them as you would on the job.',
           steps: [
-            { do: 'Read her PAR-Q+', see: 'One "yes": her doctor has said she has high blood pressure. She takes a daily pill for it. Everything else is "no".' },
+            { do: 'Read her PAR-Q+', see: 'Two "yes" answers: her doctor has said she has high blood pressure, and she takes a daily prescribed pill for it. Everything else is "no".' },
             {
               do: 'Decide the next step',
-              ask: 'What do you do with that single "yes"?',
-              replies: ['Have her complete the PAR-Q+ follow-up pages for it', 'Ignore it, since it is controlled', 'Refuse her a place in the program'],
+              ask: 'What do you do with those two "yes" answers?',
+              replies: ['Have her complete the PAR-Q+ follow-up pages for them', 'Ignore them, since her pressure is controlled', 'Refuse her a place in the program'],
               right: 0,
               why: 'The follow-up pages ask about her blood pressure and medicine and say whether she can start or should see her doctor first. You follow the tool, not a guess.',
             },
@@ -1664,7 +1664,7 @@ export const LESSONS = [
             '85 ÷ 28 ≈ 3.04 servings. Multiply by 150.',
           ],
           solution: '85 ÷ 28 = 3.04 servings. 3.04 × 150 ≈ 455 kcal, about 300 more than he logged. A kitchen scale for two weeks teaches the eye what a serving looks like.',
-          after: 'That one bowl is a third of a day’s deficit. Weigh for a fortnight, then estimate.',
+          after: 'That one bowl eats more than half of a 500 kcal daily deficit. Weigh portions for two weeks, then estimate.',
         },
       },
       {
@@ -1946,7 +1946,7 @@ export const LESSONS = [
             'Health claims must be truthful and backed by evidence',
             'Testimonials must reflect results people generally get',
             '"Results not typical" no longer excuses an outlier',
-            'Before-and-after photos: written consent, real, unedited',
+            'Before-and-after photos: real, unedited, typical',
           ],
         },
       },

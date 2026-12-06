@@ -1591,7 +1591,7 @@ export const LESSONS = [
           why: 'You owe the client your honest advice and the evidence. It is their money and their choice, so present the data, recommend, and respect the decision.',
         },
       },
-      { say: 'The tools are common ones. Surveys run on Google Forms, SurveyMonkey or Qualtrics. Reviews come from Google and Yelp. Sales come from the till.' },
+      { say: 'The tools are common ones. Surveys run on Google Forms, SurveyMonkey or Qualtrics. Reviews come from Google and Yelp. Sales come from the register.' },
       { say: 'Survey ethics matter. Tell people what the survey is for, keep answers anonymous where you promised, and never pay only for positive answers.' },
       {
         say: 'Then you write it up. A findings memo leads with the answer. A busy owner reads the first lines and maybe nothing else.',
@@ -2324,7 +2324,7 @@ export const LESSONS = [
           title: 'The one-page project plan',
           lines: [
             'Offer, owner and permission',
-            'Goal: e.g. 5 of 5 testers repeat the promise',
+            'Goal: e.g. 4 of 5 testers repeat the promise',
             'Deliverables and their dates',
             'Who you will test with, and how many',
           ],
@@ -2752,8 +2752,8 @@ export const LESSONS = [
       { term: 'iteration', means: 'one round of test, change and test again' },
     ],
     homework: {
-      deed: 'Test your asset on five people, hold two calls, log one change',
-      how: '1. Run a five-second test of your asset with five people like your customers. Write what each remembers.\n2. Hold two short discovery conversations with possible customers, honestly and with consent for notes.\n3. Log every test and talk in one sheet: date, who, what they said.\n4. Change the one weakest thing, then test it with a new group of five.\n5. Write the change log entry with numbers before and after, and send a short summary to the owner.',
+      deed: 'Test your asset on five people, hold a sales talk, log one change',
+      how: '1. Run a five-second test of your asset with five people like your customers. Write what each remembers.\n2. Hold one or two short discovery conversations with possible customers, honestly and with consent for notes.\n3. Log every test and talk in one sheet: date, who, what they said.\n4. Change the one weakest thing, then test it with a new group of five.\n5. Write the change log entry with numbers before and after, and send a short summary to the owner.',
     },
   },
 

@@ -868,7 +868,7 @@ export const LESSONS = [
       { say: 'Today’s advice is to keep feeding a scouring calf her milk and give the electrolytes as extra feedings in between. Starving her of milk slows healing.' },
       {
         solve: {
-          title: 'The same calf, in pounds',
+          title: 'A heavier calf, in pounds',
           prompt: 'A Holstein calf weighs 90 lb and is 8% dehydrated. A gallon of water weighs about 8.3 lb. About how many gallons of fluid has she lost? (Round to one decimal place.)',
           answer: 0.9,
           tolerance: 0.05,
@@ -969,8 +969,8 @@ export const LESSONS = [
         board: {
           title: 'Sheep body condition (1 to 5)',
           lines: [
-            '1: spine sharp; fingers pass under the side bones',
-            '2: spine sharp but smooth; a little cover',
+            '1: spine sharp; fingers pass easily under the side bones',
+            '2: spine smooth but prominent; fingers pass with pressure',
             '3: spine smooth and rounded; firm pressure to feel it',
             '4 and 5: spine hard to feel; fat over the loin',
             'Most ewes: aim for about 3 at breeding and lambing',
@@ -985,14 +985,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Feel the first ewe’s loin',
-              see: 'Her wool is thick, so she looks round. Under your fingers the spine is sharp and you can slip your fingers under the side bones with little pressure.',
+              see: 'Her wool is thick, so she looks round. Under your fingers the spine stands up, smooth but easy to feel, and with some pressure your fingers slip under the side bones.',
             },
             {
               do: 'Score the first ewe',
-              ask: 'Sharp spine, fingers pass under the side bones easily. What is her score?',
+              ask: 'A prominent but smooth spine, and fingers pass under the side bones with some pressure. What is her score?',
               replies: ['About 2', 'About 3', 'About 4'],
               right: 0,
-              why: 'Sharp but with a little cover fits 2. She looked a 3 by eye, which is why the hands score and the eyes do not.',
+              why: 'Prominent but smooth, with a little cover, fits 2. A 1 is sharp, with fingers passing under easily. She looked a 3 by eye, which is why the hands score.',
             },
             {
               do: 'Score the second ewe',
@@ -1242,7 +1242,7 @@ export const LESSONS = [
             'April has 30 days. April 10 plus 20 days is April 30.',
             'One more day takes you into May.',
           ],
-          solution: 'April 10 + 21 days: 20 days take you to April 30, and the 21st day is May 1. He may go for slaughter on May 1 or later.',
+          solution: 'April 10 + 21 days: 20 days take you to April 30, and the 21st day is May 1. The withdrawal ends on May 1, at the hour of the shot. Many farms simply wait until May 2.',
           after: 'When in doubt, hold an extra day. A residue is never worth the risk.',
         },
       },
@@ -1551,14 +1551,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'How many milkings are discarded?',
-          prompt: 'A cow is milked twice a day, 12 hours apart. Her last dose is given right after a milking, and the milk withholding time is 96 hours. How many milkings must be kept out of the tank?',
+          prompt: 'A cow is milked at 5 AM and 5 PM. Her last dose is given at 7 AM, right after the morning milking, and the milk withholding time is 96 hours. How many milkings must be kept out of the tank?',
           answer: 8,
           unit: 'milkings',
           hints: [
-            'One milking every 12 hours.',
-            '96 hours ÷ 12 hours = ?',
+            '96 hours after 7 AM on day 0 is 7 AM on day 4. List the milkings before then.',
+            'The first is 5 PM on day 0, the last is 5 AM on day 4: two a day for four days.',
           ],
-          solution: '96 ÷ 12 = 8 milkings. Her ninth milking after the last dose, at 96 hours or later, may go to the tank if the label and the vet allow.',
+          solution: 'Withholding ends at 7 AM on day 4. Milkings before then: 5 PM day 0, then 5 AM and 5 PM on days 1 to 3, then 5 AM day 4. That is 8. The 5 PM milking on day 4 may go to the tank.',
           after: 'Write the exact date and time milk may go back on the board, not just “4 days.”',
         },
       },
@@ -1746,7 +1746,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'A quick pulse',
-          prompt: 'You count 14 beats in 10 seconds at the down cow’s tail. What is her pulse per minute, and remember adult cattle run about 40 to 80?',
+          prompt: 'You count 14 beats in 10 seconds at the down cow’s tail. What is her pulse per minute? (Adult cattle run about 40 to 80.)',
           answer: 84,
           unit: 'beats a minute',
           hints: [
@@ -1886,7 +1886,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Draw the line of separation',
-              see: 'You run a string around the barns and pens, with one gap by the changing room. Dessa marks it “danger zone in, clean boots only.”',
+              see: 'You run a string around the barns and pens, with one gap by the changing room. Dessa marks it “animal area: clean boots and clothes only.”',
             },
             {
               do: 'Route the milk truck',
@@ -2566,7 +2566,7 @@ export const LESSONS = [
         board: {
           title: 'The plan checklist (10 items)',
           lines: [
-            'Daily check, baseline, normal range · who checks on weekends',
+            'Daily check · baseline and normal range · weekend cover',
             'Vet questions: vaccines, parasites · feet, teeth or beak',
             'New animals apart 30 days · visitors and hand washing',
             'Two welfare measures and how often',
@@ -2703,19 +2703,19 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'How much of the daily check did you actually do? Be honest about it. A record kept 26 days of 28 is good work, and saying so builds trust.' },
+      { say: 'How much of the daily check did you actually do? Be honest about it. A record kept 13 days of 14 is good work, and saying so builds trust.' },
       {
         solve: {
           title: 'How complete was your log?',
-          prompt: 'Over 14 days you planned 2 checks a day and did 26. What percent of the planned checks did you complete? (One decimal place.)',
+          prompt: 'You planned one daily check for 14 days and did 13 of them. What percent of the planned checks did you complete? (One decimal place.)',
           answer: 92.9,
           tolerance: 0.1,
           unit: '%',
           hints: [
-            'Planned checks: 14 × 2 = 28.',
-            '26 ÷ 28 = 0.9286. Turn it into a percent.',
+            'Done ÷ planned: 13 ÷ 14.',
+            '13 ÷ 14 = 0.9286. Turn it into a percent.',
           ],
-          solution: '14 × 2 = 28 planned. 26 ÷ 28 = 0.929, or 92.9%. Put that number in your summary; it shows the plan is based on real, steady work.',
+          solution: '13 ÷ 14 = 0.929, or 92.9%. Put that number in your summary; it shows the plan is based on real, steady work.',
         },
       },
       { say: 'Hand the plan to the owner in person if you can. Walk through the daily check together once, and show where the emergency card lives.' },
@@ -2726,7 +2726,7 @@ export const LESSONS = [
           title: 'On a résumé',
           lines: [
             'Wrote a health and welfare plan for a flock of six hens',
-            'Logged 26 of 28 daily checks to set a baseline',
+            'Logged 13 of 14 daily checks to set a baseline',
             'Revised it from owner feedback; plan now in daily use',
             'Verbs first: wrote, logged, measured, revised',
           ],
@@ -2739,7 +2739,7 @@ export const LESSONS = [
           replies: [
             'Interested in animals and their health',
             'Responsible and hard-working',
-            'Wrote a daily health check for 6 hens; logged 26 of 28 checks; adopted by the owner',
+            'Wrote a daily health check for 6 hens; logged 13 of 14 checks; adopted by the owner',
             'Took ANSC 301',
           ],
           right: 2,
@@ -2780,7 +2780,7 @@ export const LESSONS = [
             'Résumé line first: a verb, what you made, a number, and the result.',
             'Then the story: “My aunt keeps six hens (situation). I wanted a daily health plan she could use (task). I logged … (action). Now she … (result).”',
           ],
-          solution: 'Wrote and tested a health and welfare plan for 6 backyard hens, logging 26 of 28 daily checks to set a baseline. In an interview I would say this. My aunt keeps six hens and had no routine for spotting illness early. My task was to build a plan she could use every day. I watched the flock twice a day for two weeks, set a baseline, wrote vet questions and biosecurity rules, and revised the plan after her review. As a result she now uses the daily sheet each morning.',
+          solution: 'Wrote and tested a health and welfare plan for 6 backyard hens, logging 13 of 14 daily checks to set a baseline. In an interview I would say this. My aunt keeps six hens and had no routine for spotting illness early. My task was to build a plan she could use every day. I watched the flock every day for two weeks, set a baseline, wrote vet questions and biosecurity rules, and revised the plan after her review. As a result she now uses the daily sheet each morning.',
           review: 'Look for an action verb, a number, a clear result, and the STAR order in the story.',
           after: 'That is a real story with real numbers. Practice saying it aloud until it takes under a minute.',
         },
@@ -2955,10 +2955,10 @@ export const EXAM = [
     why: 'Untreated animals keep worms that are still easy to kill. They breed with the resistant survivors and slow the spread of resistance.',
   },
   {
-    ask: 'A cow’s milk withholding time is 72 hours and she is milked every 12 hours. How many milkings after her last dose must be kept out of the tank?',
+    ask: 'A cow gets her last dose at 7 AM, after the morning milking. She is milked at 5 AM and 5 PM, and the milk withholding is 72 hours. How many milkings must be kept out of the tank?',
     replies: ['3', '12', '72', '6'],
     right: 3,
-    why: '72 ÷ 12 = 6 milkings. Mark her, milk her last into a separate bucket, and write the date and time her milk is OK on the board.',
+    why: 'Withholding ends at 7 AM three days later. Before that: 5 PM, two full days of 5 AM and 5 PM, then 5 AM, which is 6 milkings. Write the time her milk is OK on the board.',
   },
   {
     ask: 'In the U.S., a farm wants to give an antibiotic at a higher dose than the label says. What is required?',

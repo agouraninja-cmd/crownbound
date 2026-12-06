@@ -1085,7 +1085,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So when a story blames farmers for a dearer loaf, check the share. The wheat in a loaf is a small part of its price; wages and fuel are bigger.' },
+      { say: 'So when a story blames farmers for a pricier loaf, check the share. The wheat in a loaf is a small part of its price; wages and fuel are bigger.' },
       {
         solve: {
           title: 'On your own: a falling share',
@@ -1108,7 +1108,7 @@ export const LESSONS = [
           ask: 'The dollar strengthens a lot against the currencies of grain buyers. What usually happens to U.S. grain exports?',
           replies: ['They tend to rise', 'They tend to fall', 'Nothing; prices are set in dollars'],
           right: 1,
-          why: 'Buyers need more of their own money to buy each dollar of grain, so U.S. grain looks dearer next to other sellers’ and sales tend to fall.',
+          why: 'Buyers need more of their own money to buy each dollar of grain, so U.S. grain costs more next to other sellers’ and sales tend to fall.',
         },
       },
       { say: 'Checking your own reading: name the unit, the years, and whether it is real or nominal. Find the source and its date. Then say it in one line.' },
@@ -1135,7 +1135,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Put one food price into real dollars and write what it shows',
-      how: 'Find the price of a staple (a dozen eggs, a pound of flour) for a past year and today, from a receipt, the BLS average price data or a news story. Find the CPI for both years at bls.gov. Convert, and write three lines on whether it really got dearer.',
+      how: 'Find the price of a staple (a dozen eggs, a pound of flour) for a past year and today, from a receipt, the BLS average price data or a news story. Find the CPI for both years at bls.gov. Convert, and write three lines on whether it really got more expensive.',
       link: 'https://www.bls.gov/cpi/',
     },
   },
@@ -1171,7 +1171,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the first pin',
-              ask: 'A rancher’s pasture dried up in a drought the government declared, and he had to buy hay. Which FSA program fits?',
+              ask: 'A rancher’s pasture dried up in a severe drought on the U.S. Drought Monitor, and he had to buy hay. Which FSA program fits?',
               replies: ['LFP, the Livestock Forage Disaster Program', 'CRP', 'PLC'],
               right: 0,
               why: 'LFP pays livestock producers for grazing losses in a county with a qualifying drought. FSA runs it; he applies at the county office.',
@@ -1431,7 +1431,7 @@ export const LESSONS = [
             'Open with thanks for coming in and the one thing she must do next.',
             'List what to bring (deed, lease), what to sign (AD-1026), and the date (July 15 for the acreage report). End with how to reach you.',
           ],
-          solution: 'Hi Maria, thank you for coming in this morning. To finish setting up your farm records, please bring a copy of your deed and your lease with your uncle. We will also need you to sign the AD-1026, which keeps you eligible for most USDA programs. Your acreage report for this year’s spring crops is due by July 15, so bring your field maps when you plant. Please use the same maps with your crop insurance agent. Call me at the office if anything is unclear.',
+          solution: 'Hi Maria, thank you for coming in this morning. To finish setting up your farm records, please bring a copy of your deed and your lease with your uncle. We will also need you to sign the AD-1026, which keeps you eligible for most USDA programs. Your acreage report for this year’s spring crops is due by July 15, so mark your fields on the maps as you plant. Please use the same maps with your crop insurance agent. Call me at the office if anything is unclear.',
           review: 'Clear next steps, the real form name, the deadline and a way to reach the office. Friendly and short; no jargon left unexplained.',
           after: 'That email saves her a second trip and saves you a phone call. Good offices live on notes like that.',
         },
@@ -1719,7 +1719,7 @@ export const LESSONS = [
           title: 'EQIP, how it works',
           lines: [
             'Apply any time; ranking happens by set dates',
-            'Ranked by the resource concern fixed for the cost',
+            'Ranked by how much the plan fixes for its cost',
             'Contract signed; the practice is installed to standard',
             'Payment after it is certified (some can get it in advance)',
           ],
@@ -1727,7 +1727,7 @@ export const LESSONS = [
       },
       { say: 'Payment rates are set per practice in each state’s schedule. Beginning farmers and some others may get higher rates. Check your state.' },
       { say: 'Ethics again. Never promise funding before the ranking. And what you learn on a farm stays with the farm: plans and records are confidential.' },
-      { say: 'Leilani’s rule is the planner’s real test. If a practice doesn’t pay or fit the family’s life, it won’t last, however good it looks.' },
+      { say: 'Leilani puts the real test simply. If a practice doesn’t pay or fit the family’s life, it won’t last, however good it looks.' },
       {
         check: {
           ask: 'The Okafors ask if their fence is “approved.” What is the honest answer before ranking?',
@@ -2603,15 +2603,15 @@ export const EXAM = [
     why: 'CRP pays yearly rent, under 10–15 year contracts, to keep fragile land in cover.',
   },
   {
-    ask: 'Under revenue protection, the harvest price is higher than the projected price. Which price sets the dollar guarantee?',
+    ask: 'RP with the harvest price exclusion (RP-HPE): APH 100 bu, 80% coverage, projected price $4.00, harvest price $5.00, actual yield 60 bu. The payment an acre is…',
     replies: [
-      'The projected price',
-      'The harvest price, the higher of the two',
-      'The average of the two',
-      'Whichever the agent chooses',
+      '$100',
+      '$20',
+      '$80',
+      '$0',
     ],
     right: 1,
-    why: 'Revenue protection uses the higher of projected and harvest price for the guarantee. With the harvest price exclusion it would stay at the projected price.',
+    why: 'Guarantee stays at the projected price: 80 × $4.00 = $320. Revenue to count: 60 × $5.00 = $300. Payment: $20. Plain RP would use $5.00 and pay $100.',
   },
   {
     ask: 'Practice rules: ARC-CO benchmark revenue $500, guarantee 86%, cap 10%. Actual county revenue is $400 an acre. What is the payment rate per acre, before the 85% factor?',

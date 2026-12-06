@@ -803,7 +803,7 @@ export const LESSONS = [
             },
             {
               do: 'Read Field C’s 2023 line',
-              see: 'It says 1,870. Every other year is near 190. Ruth laughs: “That’s a slip of the pen. It was 187.” You fix it and note who confirmed it.',
+              see: 'It says 1,870. Every other normal year is near 190. Ruth laughs: “That’s a slip of the pen. It was 187.” You fix it and note who confirmed it.',
             },
             {
               do: 'Read the 2022 line',
@@ -825,16 +825,17 @@ export const LESSONS = [
       {
         say: 'Now the freak year. One tool is the Olympic average: drop the highest and the lowest years, then average the rest. USDA uses it in farm programs.',
         board: {
-          title: 'Olympic average (Field A corn)',
+          title: 'Olympic average (Field C corn)',
           lines: [
-            'Five years: 182, 196, 120, 205, 190',
+            'Five years: 187, 196, 120, 205, 185',
             'Drop the high (205) and the low (120)',
-            'Average the middle three: 182, 196, 190',
+            'Average the middle three: 187, 196, 185',
             '568 ÷ 3 = 189.3 bu/acre',
             'Plain mean, with the drought: 178.6',
           ],
         },
       },
+      { say: 'So Field C’s normal year is about 189, close to the 190 the family quoted in unit 1. The drought hides in the plain mean.' },
       { say: 'The Olympic average is a fair “normal year” to plan with. The drought still matters: we’ll use it later, as the bad case in a risk test.' },
       {
         check: {
@@ -942,8 +943,8 @@ export const LESSONS = [
           title: 'Field A corn (practice numbers)',
           lines: [
             'Guide rate, corn after soybeans: 150 lb N/acre',
-            'Manure test: 10 lb available N per ton, first year',
-            'Spread 6 tons/acre: 6 × 10 = 60 lb N credit',
+            'Manure test: 4 lb available N per ton, first year',
+            'Spread 15 tons/acre: 15 × 4 = 60 lb N credit',
             'Fertilizer N needed: 150 − 60 = 90 lb/acre',
           ],
         },
@@ -1260,7 +1261,7 @@ export const LESSONS = [
           lines: [
             'Breakeven yield = cost per acre ÷ price',
             'Corn: $780 an acre ÷ $4.40 = 177.3 bu',
-            'Normal year (Olympic average) ≈ 189 bu',
+            'Normal year (Field C, Olympic average) ≈ 189 bu',
             'Cushion: about 12 bu, only about 6%',
           ],
         },
@@ -1622,7 +1623,7 @@ export const LESSONS = [
         lab: {
           title: 'The right practice in the right place',
           at: 2,
-          intro: 'Come to the watershed model. Leilani set out five little signs with practice codes. Place each where it belongs on Bell Creek’s tray.',
+          intro: 'Come to the watershed model. Leilani set out little signs with practice codes. Place each where it belongs on Bell Creek’s tray.',
           steps: [
             {
               do: 'Place 329 and 340',
@@ -1647,7 +1648,7 @@ export const LESSONS = [
               see: 'Field B sheds far less muddy water than in lesson 2, and the buffer catches most of what leaves. The cup at the outlet is nearly clear.',
             },
           ],
-          record: 'Write the five codes you placed and one sentence on what each does.',
+          record: 'Write the codes you placed and one sentence on what each does.',
           after: 'In the field, at its edge, and on paper. A good conservation plan uses all three.',
         },
       },
@@ -1771,7 +1772,7 @@ export const LESSONS = [
             'Current liabilities: operating loan, bills due: $120,000',
             'Working capital = $180,000 − $120,000 = $60,000',
             'Current ratio = current assets ÷ current liabilities',
-            'A common benchmark: 1.5 or more is strong',
+            'A common benchmark: 2.0+ strong, under 1.3 weak',
           ],
         },
       },
@@ -1786,7 +1787,7 @@ export const LESSONS = [
             '180,000 ÷ 120,000.',
             'It is between 1 and 2.',
           ],
-          solution: '180,000 ÷ 120,000 = 1.5. The farm has $1.50 of current assets for every dollar due this year: about the line many lenders call strong.',
+          solution: '180,000 ÷ 120,000 = 1.5. The farm has $1.50 of current assets for every dollar due this year: in the middle band: workable, but not strong.',
         },
       },
       { say: 'Now the drill. Paying $60,000 cash would cut working capital to zero. That’s one reason a family borrows, or looks at hiring the work.' },
@@ -1854,7 +1855,7 @@ export const LESSONS = [
     ],
     recap: [
       'Lenders read the balance sheet, the income statement and a monthly cash flow plan, plus tax returns and the loan’s purpose.',
-      'Working capital = current assets − current liabilities; current ratio = current assets ÷ current liabilities (1.5+ is commonly strong).',
+      'Working capital = current assets − current liabilities; current ratio = current assets ÷ current liabilities (2.0+ is commonly strong).',
       'Own or hire: breakeven acres = fixed costs ÷ (hire rate − running cost); then weigh timeliness. The family and lender decide; you explain.',
     ],
     words: [
@@ -2135,17 +2136,17 @@ export const LESSONS = [
       {
         solve: {
           title: 'Hours for the project',
-          prompt: 'Your plan: a site visit (90 min), the soil survey online (30 min), the owner interview (30 min), the numbers (120 min), writing the plan (90 min) and the talk (30 min). How many hours in all?',
-          answer: 6.5,
+          prompt: 'Your plan: a site visit (40 min), the soil survey online (10 min), the owner interview (15 min), the numbers (30 min), writing the plan (25 min) and the talk (15 min). How many hours in all?',
+          answer: 2.25,
           tolerance: 0.01,
           unit: 'hours',
           hints: [
             'Add the minutes first.',
-            '90 + 30 + 30 + 120 + 90 + 30.',
-            '390 minutes ÷ 60.',
+            '40 + 10 + 15 + 30 + 25 + 15.',
+            '135 minutes ÷ 60.',
           ],
-          solution: '90 + 30 + 30 + 120 + 90 + 30 = 390 minutes. 390 ÷ 60 = 6.5 hours, spread over the next three lessons’ homework.',
-          after: 'Six and a half hours over three weeks. Doable, if it is on your calendar.',
+          solution: '40 + 10 + 15 + 30 + 25 + 15 = 135 minutes. 135 ÷ 60 = 2.25 hours: about 45 minutes for each of the next three lessons’ homework.',
+          after: 'Two and a quarter hours over three weeks. Doable, if it is on your calendar.',
         },
       },
       {
@@ -2355,7 +2356,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Visit your project site, measure it and build the snapshot',
-      how: '1. Run the Web Soil Survey for the place and save the soil report. 2. Visit with the owner’s okay: walk it all, sketch a map with a north arrow, pace or tape the areas, and take captioned photos. 3. Interview the owner on goals, limits, time and budget. 4. Fill in a one-page snapshot. 5. Run your one tool from the class and save the working. Stay off ladders and machines.',
+      how: 'About 45 minutes. 1. Run the Web Soil Survey for the place and save the soil report (10 min). 2. Visit with the owner’s okay: walk it all, sketch a map with a north arrow, pace the areas and take captioned photos. 3. Ask the owner your interview questions while you are there: goals, limits, time and budget. 4. That evening, fill in the one-page snapshot from your notes. Stay off ladders and machines.',
       link: 'https://websoilsurvey.nrcs.usda.gov/',
     },
   },
@@ -2513,7 +2514,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Test your plan, get a review and log the changes',
-      how: '1. Check each number with the three habits and note its source. 2. Run your partial budget (or tool) again with one number 15% worse. 3. Show the draft to the owner and, if you can, ask your county extension office or a Master Gardener help line one question about it. 4. Write a change log and revise the plan.',
+      how: 'About 45 minutes. 1. Run your one tool from the class on your snapshot’s numbers. 2. Check each number with the three habits and note its source. 3. Run it again with one number 15% worse. 4. Show the draft to the owner (a call or a photo of the page is fine) and, if you like, send your county extension office one question about it. 5. Write a change log and revise the plan.',
       link: 'https://www.nifa.usda.gov/about-nifa/how-we-work/extension/cooperative-extension-system',
     },
   },
@@ -2665,7 +2666,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your one-page plan and present it to the owner',
-      how: '1. Write the one-page plan in the order from the lesson. 2. Practice a five-minute talk aloud twice with a timer. 3. Present it to the owner and write down their questions and what they plan to do. 4. Write your three-line résumé entry and save the plan, map and photos in your portfolio folder (private details removed). 5. Set a reminder to check back in a month.',
+      how: 'About 45 minutes. 1. Finish the one-page plan in the order from the lesson. 2. Practice the five-minute talk aloud once with a timer. 3. Present it to the owner and write down their questions and what they plan to do. 4. Write your three-line résumé entry and save the plan, map and photos in your portfolio folder (private details removed). 5. Set a reminder to check back in a month.',
       link: 'https://www.certifiedcropadviser.org/',
     },
   },

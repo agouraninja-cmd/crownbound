@@ -1345,7 +1345,7 @@ export const LESSONS = [
       },
       { say: "Commonest slips: a in millimeters inside √(πa), the peak stress used where the range belongs, and an interval with no scatter factor." },
       { say: "Catch them the same way as before: write units beside every number, and ask whether the life you got sounds like years of flying." },
-      { say: "A short-haul jet may fly six or more flights a day. Twenty thousand cycles is then about ten years. Weeks would mean a slip." },
+      { say: "A short-haul jet may fly six or more flights a day. Twenty thousand cycles is then about nine years. Weeks would mean a slip." },
       {
         note: {
           prompt: "Write the four steps from a stress range to an inspection interval, with the formula for each.",
@@ -1518,7 +1518,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: "A layup has six +45° plies and only two −45° plies. Which rule does it break?",
+          ask: "Besides its 0° and 90° plies, a layup has six +45° plies but only two −45° plies. Which rule does it break?",
           replies: ["Balance", "The 10% rule for 0° plies", "Bearing", "The Goodman line"],
           right: 0,
           why: "A balanced laminate has as many +45° as −45° plies. Unbalanced, it twists when you pull it, which a wing cover must not do by accident.",
@@ -2044,8 +2044,8 @@ export const LESSONS = [
           example: "SRM: is this dent allowable, and what is the standard repair? Eddy current: cracks at holes…",
         },
       },
-      { say: "Repairs are not small things. In 1985 a tail-strike repair to the rear pressure bulkhead on Japan Airlines Flight 123 used the wrong splice." },
-      { say: "Its rivets carried the load through one row where two were planned. Fatigue cracks grew for seven years, and the bulkhead failed. 520 people died." },
+      { say: "Repairs are not small things. In 1978 a tail-strike repair to a 747's rear pressure bulkhead used the wrong splice." },
+      { say: "One row of rivets carried the load where two were planned. Cracks grew for seven years. In 1985, flying as Japan Airlines 123, it failed: 520 died." },
       {
         check: {
           ask: "What is the lesson of the Japan Airlines 123 repair for an engineer signing off a repair today?",
@@ -2188,7 +2188,7 @@ export const LESSONS = [
       { say: "Good companies want to hear it early. Most have an internal safety reporting channel, and many accept anonymous reports." },
       { say: "In the U.S. the FAA also runs a hotline for safety concerns. Use the company's channel first, but know the others exist." },
       { say: "Loads assumptions matter too. In 2001, American Airlines 587's composite tail came off after large, rapid rudder reversals by the pilot." },
-      { say: "The fin broke above its ultimate load: it met its certification. The NTSB found the rudder inputs and the pedal design behind them." },
+      { say: "The fin broke above its ultimate load: it met its certification. The NTSB blamed the rudder inputs, with the rudder design and training behind them." },
       {
         check: {
           ask: "What is the structures lesson of American 587, where the tail failed above its certified ultimate load?",

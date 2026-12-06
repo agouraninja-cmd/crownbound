@@ -1340,7 +1340,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Start your experience log now: one line for the last shift or activity you did, in the format on the board.',
-          example: 'Oct 12 · Hope Hospice · volunteer · 3 h · read to Mr. B.; learned to sit in silence · supervisor: J. Ortiz, jortiz@hope.org',
+          example: 'Oct 12 · Hope Hospice · volunteer · 3 h · read to Mr. B.; learned to sit in silence · supervisor: J. Ortiz, jortiz@example.org',
         },
       },
       { pause: PAUSE },
@@ -1677,7 +1677,7 @@ export const LESSONS = [
             'Name one concern plainly and fairly, in one sentence.',
             'End with "I recommend that we…"',
           ],
-          solution: 'The applicant has strong clinical exposure: 900 hours as a medical assistant over 18 months, and two physicians shadowed. Her grades rose every year while she worked 20 hours a week, which shows reliability. Her letters confirm it. One concern is her limited view of research, though our school does not require it. I recommend that we invite her to interview.',
+          solution: 'The applicant has strong clinical exposure: 900 hours as a medical assistant over 18 months, and two physicians shadowed. Her grades rose every year while she worked 20 hours a week, which shows reliability. Her letters confirm it. One concern is that she has no research experience, though our school does not require it. I recommend that we invite her to interview.',
           review: 'Does each strength cite evidence from the file? Is the concern fair and specific? Is the recommendation clear? Is it short?',
           after: 'Clear, fair and short. A committee can act on that in a minute.',
         },
@@ -1772,7 +1772,7 @@ export const LESSONS = [
           why: 'Advice is outside a scribe’s scope, and chest pain needs a clinician quickly. Your job is to get the right person to her, at once.',
         },
       },
-      { say: 'Now privacy. HIPAA is the U.S. law that protects health information. Its rules bind everyone who works in a clinic, and every pre-med who shadows.' },
+      { say: 'Now privacy. HIPAA is the U.S. law that protects health information. Clinics hold their staff, and every pre-med who shadows there, to its rules.' },
       {
         say: 'Privacy is kept by small habits, every shift. Most breaches are not hackers. They are a chat in a hallway or a glance at the wrong chart.',
         board: {
@@ -2005,7 +2005,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'The result in numbers',
-          prompt: 'In the reminder group, 21 of 24 patients kept their visit. In the group with no reminder, 15 of 24 did. How many percentage points higher is the reminder group?',
+          prompt: 'With the two gaps filled from the clinic record: in the reminder group, 21 of 24 patients kept their visit. In the group with no reminder, 15 of 24 did. How many percentage points higher is the reminder group?',
           answer: 25,
           unit: 'percentage points',
           hints: [
@@ -2220,7 +2220,7 @@ export const LESSONS = [
             'Ignore their emails',
           ],
           right: 1,
-          why: 'Each seat you hold is one a waitlisted student cannot have. Withdrawing promptly is required by the protocols and is simply fair.',
+          why: 'Each seat you hold is one a waitlisted student cannot have. Withdrawing promptly is what the AAMC protocols ask, and it is simply fair.',
         },
       },
       {
@@ -2880,7 +2880,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Open with the goal',
-              see: 'You say: "I am a sophomore aiming to start medical school a year after I graduate, with a gap year of clinical work." One clear sentence.',
+              see: 'Priya changed her plan since lesson 13. You say: "I am a sophomore aiming to start medical school after a gap year of clinical work." One clear sentence.',
             },
             {
               do: 'Give where you stand',

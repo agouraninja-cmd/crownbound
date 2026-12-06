@@ -854,7 +854,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The -oA flag writes all three output formats at once. -iL reads targets from a file. Saving every scan is not tidiness. It is your evidence.' },
+      { say: 'The -oA flag writes all three output formats at once. Copy the live addresses into live.txt; -iL reads targets from a file like that.' },
+      { say: 'Saving every scan is not tidiness. It is your evidence.' },
       { say: 'A host that ignores pings is not always down. Firewalls often drop them.' },
       { say: 'If a host in scope should exist, scan it anyway with -Pn, which skips the ping and checks its ports directly.' },
       {
@@ -1792,8 +1793,8 @@ export const LESSONS = [
               why: 'The version is confirmed and the flaw is being used in the wild. Proving it further adds risk; telling the client tonight lets them patch.',
             },
             {
-              do: 'Look at the website’s folders',
-              see: 'A file named cmd.aspx sits in the uploads folder, dated three weeks ago. Priya says no one at Northgate made it.',
+              do: 'Browse the website’s uploads folder',
+              see: 'Directory listing is on. A file named cmd.aspx sits there, dated three weeks ago. Priya says no one at Northgate made it.',
             },
             {
               do: 'Choose your next step',
@@ -2069,7 +2070,7 @@ export const LESSONS = [
         },
       },
       { say: 'Use business words. Not “CVE with CVSS 9.8 on the edge device”, but “criminals are using this flaw right now; patch it this week.”' },
-      { say: 'Say what went well too. “Your staff reported our test phishing email in four minutes” tells them what to keep doing.' },
+      { say: 'Say what went well too. “Priya answered our 11 p.m. call in two minutes and patched by Monday” tells them what to keep doing.' },
       {
         check: {
           ask: 'The CEO asks, “So are we secure now?” What is the honest answer?',
@@ -2230,7 +2231,7 @@ export const LESSONS = [
         },
       },
       { say: 'You need a target that is yours and built to be attacked. The best start is OWASP Juice Shop: a deliberately insecure web shop, free and open source.' },
-      { say: 'It runs on your own computer, with Docker or with Node. It is full of this class’s flaws: injection, broken access control, weak passwords.' },
+      { say: 'It runs on your own computer in Docker, free for personal use. It is full of this class’s flaws: injection, broken access control, weak passwords.' },
       { say: 'Other good targets exist, such as DVWA or PortSwigger’s labs. Juice Shop is best here because it is modern, free and runs in one command.' },
       {
         say: 'The first rule of a home lab: it must touch no one else. Set it up so it is reachable only from your own machine.',
@@ -2283,7 +2284,7 @@ export const LESSONS = [
           title: 'Four sittings',
           lines: [
             'This lesson: build the lab, write the plan',
-            'Next: two testing sittings of about 45 minutes',
+            'Next: two testing sittings of about 20 minutes',
             'Then: one sitting to check and improve',
             'Last: one sitting to finish and show',
           ],
@@ -2337,9 +2338,9 @@ export const LESSONS = [
           ],
           hints: [
             'Start with scope and rules: localhost:3000 only, bound to 127.0.0.1, nothing else touched.',
-            'Then the four WSTG areas, your tools (Burp Suite or ZAP, nmap, a notes file), two 45-minute testing sittings, and “done”: a report of at least three verified findings.',
+            'Then the four WSTG areas, your tools (Burp Suite or ZAP, nmap, a notes file), two 20-minute testing sittings, and “done”: a report of at least three verified findings.',
           ],
-          solution: 'Project plan: a penetration test of OWASP Juice Shop in my own lab.\n\nScope: http://localhost:3000 only, run in Docker and bound to 127.0.0.1. Nothing else is in scope: no other devices, no other sites, and the lab is never exposed to the internet.\n\nMethod: four areas of the OWASP WSTG: information gathering, authentication, authorization and input handling. Tools: my browser, Burp Suite Community, nmap against my own machine, and a timed notes file.\n\nTimebox: two testing sittings of 45 minutes this week, one sitting to check findings and one to finish. Done means a report with an executive summary and at least three verified findings, each with evidence, a CVSS score and a fix.',
+          solution: 'Project plan: a penetration test of OWASP Juice Shop in my own lab.\n\nScope: http://localhost:3000 only, run in Docker and bound to 127.0.0.1. Nothing else is in scope: no other devices, no other sites, and the lab is never exposed to the internet.\n\nMethod: four areas of the OWASP WSTG: information gathering, authentication, authorization and input handling. Tools: my browser, Burp Suite Community, nmap against my own machine, and a timed notes file.\n\nTimebox: two testing sittings of 20 minutes this week, one sitting to check findings and one to finish. Done means a report with an executive summary and at least three verified findings, each with evidence, a CVSS score and a fix.',
           review: 'Looks for: a local-only scope and rules; named test areas; tools; a timebox; a checkable definition of done.',
           after: 'That plan would not look out of place in a real engagement folder.',
         },
@@ -2369,7 +2370,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build your Juice Shop lab bound to 127.0.0.1 and write your test plan',
-      how: 'Install Docker Desktop (or Node) and start OWASP Juice Shop with the command on its page, mapping the port to 127.0.0.1 only. Open localhost:3000 and check it does NOT load from your phone on the same Wi-Fi. Then write your one-page plan from today: scope, rules, four WSTG areas, tools, timebox, done. Save both a screenshot and the plan.',
+      how: 'Install Docker Desktop and start OWASP Juice Shop with the command on its page, mapping the port to 127.0.0.1 only. Open localhost:3000 and check it does NOT load from your phone on the same Wi-Fi. Then write your one-page plan from today: scope, rules, four WSTG areas, tools, timebox, done. Save both a screenshot and the plan.',
       link: 'https://owasp.org/www-project-juice-shop/',
     },
   },
@@ -2424,7 +2425,7 @@ export const LESSONS = [
         },
       },
       { say: 'Stay with your plan. Juice Shop has over a hundred challenges. A professional finishes the planned areas before chasing the fun ones.' },
-      { say: 'If you are stuck on one area for twenty minutes, note what you tried and move on. Coming back later often cracks it.' },
+      { say: 'If you are stuck on one area for ten minutes, note what you tried and move on. Coming back later often cracks it.' },
       {
         check: {
           ask: 'Halfway through sitting 1, you find a fun challenge outside your four planned areas. What should you do?',
@@ -2452,7 +2453,7 @@ export const LESSONS = [
         lab: {
           title: 'One sitting, logged',
           at: 0,
-          intro: 'At the demonstration table, Juice Shop is open with the proxy. Run the first fifteen minutes of a sitting the way you will at home.',
+          intro: 'At the demonstration table, Juice Shop is open with the proxy. Run the first ten minutes of a sitting the way you will at home.',
           steps: [
             {
               do: 'Browse as a customer',
@@ -2475,7 +2476,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: write the log line for the first thing you find at home, in the same shape.',
-          after: 'Fifteen minutes, one lead, one finding, one clean log line. That is the rhythm.',
+          after: 'Ten minutes, one lead, one finding, one clean log line. That is the rhythm.',
         },
       },
       { say: 'At the end of each sitting, look at coverage: which planned areas have log entries, and which have none yet?' },
@@ -2532,7 +2533,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run two timed testing sittings on your Juice Shop lab and keep the log',
-      how: 'Two sittings of about 45 minutes on your own local Juice Shop, following your plan’s four areas. Keep a timed log in the shape from class, save requests and screenshots in a folder, and note your coverage at the end of each sitting. Aim for at least three findings. Only localhost:3000; shut the lab down afterwards.',
+      how: 'Two sittings of about 20 minutes, with a short break between, on your own local Juice Shop, following your plan’s four areas. Keep a timed log in the shape from class, save requests and screenshots in a folder, and note your coverage at the end of each sitting. Aim for at least three findings. Only localhost:3000; shut the lab down afterwards.',
       link: 'https://pwning.owasp-juice.shop/',
     },
   },
@@ -2875,7 +2876,7 @@ export const LESSONS = [
     words: [
       { term: 'portfolio', means: 'a collection of your work that an employer can see, such as a GitHub page' },
       { term: 'STAR', means: 'situation, task, action, result: a way to tell a work story in an interview' },
-      { term: 'CompTIA PenTest+', means: 'an entry-level penetration testing certificate' },
+      { term: 'CompTIA PenTest+', means: 'a vendor-neutral, intermediate penetration testing certificate' },
       { term: 'OSCP', means: 'OffSec Certified Professional: a respected hands-on penetration testing certificate' },
       { term: 'write-up', means: 'a published account of how a practice challenge or lab was tested' },
     ],
@@ -2979,10 +2980,10 @@ export const EXAM = [
     why: 'AV is the attack vector: N network, A adjacent, L local, P physical. UI:N is the part that says no user action is needed.',
   },
   {
-    ask: 'A dental clinic’s office manager asks for a test, but two dentists own the practice. Who should sign the authorization?',
-    replies: ['The office manager, since she asked', 'The tester', 'The practice software vendor', 'An owner, or someone the owners have given that authority in writing'],
+    ask: 'On an external test, a firewall appliance lacks an update for a flaw in CISA’s Known Exploited Vulnerabilities catalog. You have confirmed the version. How do you rank it?',
+    replies: ['Below every finding with a higher base score', 'Leave it out: scanners are often wrong', 'Medium, as it is only a missing update', 'Near the top, and phone it in if the rules say so: attackers use it now'],
     right: 3,
-    why: 'Authorization must come from someone with the power to give it. If a manager signs, get written proof the owners delegated that power.',
+    why: 'A confirmed flaw that criminals are exploiting in the wild is urgent whatever its base score. Many rules of engagement ask you to call it in at once.',
   },
   {
     ask: 'During an external test you find a file on the client’s web server that no one there made, and it looks like an attacker’s tool. What do you do?',

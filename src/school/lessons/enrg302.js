@@ -849,7 +849,7 @@ export const LESSONS = [
           after: 'Right. Sealing leaks would lower U × A and push the balance point down, so the heater runs fewer hours.',
         },
       },
-      { say: 'Check yourself: 155.5 W/K is about 26 W per m² if the house has 180 m² of floor at design. Plausible. Always end with a check like that.' },
+      { say: 'Check yourself: 4,665 W over 180 m² of floor is about 26 W per m² at design. Plausible. Always end with a check like that.' },
       {
         explain: {
           ask: 'In your own words: what is the balance-point temperature, and why does sealing air leaks lower it?',
@@ -1014,14 +1014,14 @@ export const LESSONS = [
         solve: {
           title: 'The same winter with a gas furnace',
           prompt: 'The same 12,000 kWh of heat comes from a 95% AFUE gas furnace, with gas at $1.50 a therm (1 therm = 29.3 kWh). What is the winter’s heating cost in dollars?',
-          answer: 646.5,
+          answer: 646.7,
           tolerance: 3,
           unit: 'dollars',
           hints: [
             'Fuel needed = 12,000 ÷ 0.95 = 12,632 kWh. Turn it into therms.',
             '12,632 ÷ 29.3 = 431 therms. Multiply by $1.50.',
           ],
-          solution: 'Fuel = 12,000 ÷ 0.95 = 12,631.6 kWh = 12,631.6 ÷ 29.3 = 431.1 therms. Cost = 431.1 × $1.50 = $646.6.',
+          solution: 'Fuel = 12,000 ÷ 0.95 = 12,631.6 kWh = 12,631.6 ÷ 29.3 = 431.1 therms. Cost = 431.1 × $1.50 = $646.7.',
           after: 'Here gas is cheaper, by about $80. With dearer gas, cheaper power or a better COP the answer flips. The prices decide.',
         },
       },
@@ -1591,7 +1591,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is the exhaust worth more as heat than the coolant, even if they carry similar power?',
-          after: 'That is combined heat and power. A plant that needs both power and steady heat can use nearly three times as much of its fuel.',
+          after: 'That is combined heat and power. A plant that needs both power and steady heat can use about two and a half times as much of its fuel.',
         },
       },
       { say: 'A recovery only pays if someone needs the heat at the same time, at a usable temperature. Always ask what the heat would be used for.' },
@@ -1744,7 +1744,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most smart meters record every 15 minutes. That interval data is the auditor’s X-ray. Ask the utility or the owner for a year of it.' },
+      { say: 'Commercial meters often record every 15 minutes or hour. That interval data is the auditor’s X-ray. Ask the utility or the owner for a year of it.' },
       { say: 'Look at nights and weekends first. An office should drop to a low baseload when it is empty. If it barely drops, something runs that should not.' },
       { say: 'Usual culprits: air handlers left on all night, lights on schedules that were never reset, heating and cooling fighting each other in the same zone.' },
       { say: 'You are reading someone else’s building data, so treat it as private. Share the owner’s bills and interval data only with the people she has approved.' },
@@ -2012,7 +2012,7 @@ export const LESSONS = [
             'No opening electrical panels, outlets or fixtures',
             'No adjusting gas appliances or venting',
             'No roofs; attics only if floored, safe and allowed',
-            'Open flames near curtains: no. Use a tissue strip',
+            'No candles or incense: use a tissue strip',
             'Anything doubtful: note it for a licensed pro',
           ],
         },
@@ -2159,8 +2159,8 @@ export const LESSONS = [
         board: {
           title: 'Finding air leaks safely',
           lines: [
-            'A tissue strip or a stick of incense, held still',
-            'Where it flutters or the smoke bends: a leak',
+            'A tissue strip or a light ribbon, held still',
+            'Where it flutters or bends: a leak',
             'Check frames, door sweeps, outlets, pipe holes',
             'Mark each on a floor sketch',
             'Fixes: weatherstripping, caulk, foam gaskets',
@@ -2554,7 +2554,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Finish your audit report, hand it over and do one fix',
-      how: 'Write the two-page report (summary, baseline, ranked fixes, assumptions, next steps) with one chart of the year’s energy. Read the summary to whoever pays the bills and agree one cheap, safe fix, such as LEDs or weatherstripping, and do it together. Add your résumé line to your résumé. Note the date to compare the next three bills.',
+      how: 'Write the two-page report (summary, baseline, ranked fixes, assumptions, next steps) with one chart of the year’s energy. Read the summary to whoever pays the bills and agree one cheap, safe fix, such as a power strip switched off at night, LEDs or weatherstripping, and do it together. Add your résumé line to your résumé. Note the date to compare the next three bills.',
       link: 'https://www.bpi.org/',
     },
   },

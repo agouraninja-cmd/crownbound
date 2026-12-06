@@ -1146,7 +1146,7 @@ export const LESSONS = [
         board: {
           title: 'Liquidated damages',
           lines: [
-            'A fixed $ per calendar day past completion',
+            'A fixed $ per day late: calendar or working, read it',
             'Must be a fair guess of real loss, not a penalty',
             'Excused days are subtracted first',
             'Often the owner’s only remedy for delay',
@@ -1251,10 +1251,10 @@ export const LESSONS = [
             },
             {
               do: 'Sort the days',
-              ask: 'Assume normal rain is excusable but not compensable. How many days are owner-caused?',
+              ask: 'The rain was far heavier than normal for the season, so it is excusable but not compensable. How many days are owner-caused?',
               replies: ['2', '4', '6'],
               right: 1,
-              why: `The 4 days waiting on owner details are compensable. The 2 rain days earn time only.`,
+              why: `The 4 days waiting on owner details are compensable. Abnormal rain earns time only. Ordinary rain for the season is usually the contractor’s risk.`,
             },
             {
               do: 'Count the time extension',
@@ -1532,11 +1532,11 @@ export const LESSONS = [
         },
       },
       { say: `Scope comes first: it is certain money. Then payment and indemnity. Notice days are easy to fix, and GCs often agree.` },
-      { say: `Retainage is worth asking about too. Many GCs will release a sub’s retainage once its own work is done and accepted, if asked.` },
+      { say: `Retainage is worth asking about too. Many GCs will cut it partway through, or release it once your own work is accepted, if you ask.` },
       {
         solve: {
-          title: 'What early retainage release is worth',
-          prompt: 'Your $480,000 subcontract holds 10% retainage until the whole school is finished. You ask that it drop to 5% once your work is half done. What is the most retainage held at the end under your version, in dollars, if the half done is billed at 10% and the second half at 5%?',
+          title: 'What a retainage cut is worth',
+          prompt: 'Your $480,000 subcontract holds 10% of every payment until the whole school is finished. You ask for 10% on the first half of your work and only 5% on the second half. Under your version, how many dollars are held once all your work is billed?',
           answer: 36000,
           unit: 'dollars',
           accept: ['$36,000'],
@@ -1544,7 +1544,7 @@ export const LESSONS = [
             'First half: $240,000 at 10%. Second half: $240,000 at 5%.',
             '24,000 + 12,000.',
           ],
-          solution: 'First half: 10% × $240,000 = $24,000. Second half: 5% × $240,000 = $12,000. Total held = $36,000, against $48,000 at a flat 10%. The ask frees $12,000 of your cash.',
+          solution: 'First half: 10% × $240,000 = $24,000. Second half: 5% × $240,000 = $12,000. Total held = $36,000, against $48,000 at a flat 10%. Your version keeps $12,000 more of your own cash moving.',
           after: 'Thirty-six thousand, not forty-eight. Twelve thousand dollars back in your pocket months sooner.',
         },
       },
@@ -1678,12 +1678,12 @@ export const LESSONS = [
             },
             {
               do: 'Find the cause',
-              see: 'The window schedule on the drawings lists a 3-0 by 5-0 unit. The floor plan dimension shows 4 feet tall. The drawings disagree with each other.',
+              see: 'The window schedule on the drawings lists a 3-0 by 5-0 unit. The exterior elevation shows it 4 feet tall. The drawings disagree with each other.',
             },
             {
               do: 'Choose the RFI question',
               ask: 'Which RFI is clearest?',
-              replies: ['Window wrong. Fix it.', 'Schedule says 3-0 x 5-0; plan says 4 ft tall. Which governs? We suggest the schedule.', 'Please advise on windows.'],
+              replies: ['Window wrong. Fix it.', 'Schedule says 3-0 x 5-0; elevation says 4 ft tall. Which governs? We suggest the schedule.', 'Please advise on windows.'],
               right: 1,
               why: `It names the conflict, where it is, and a suggested answer. The architect can answer in one line.`,
             },
@@ -2292,7 +2292,7 @@ export const LESSONS = [
           after: 'That page will save more arguments than any clause in the contract.',
         },
       },
-      { say: `Notice the utility locate. In the U.S., calling 811 before digging is free, and in most states it is the law for whoever digs.` },
+      { say: `Notice the utility locate. In the U.S., calling 811 before digging is free, and state law requires it of whoever digs.` },
       { say: `Read your scope aloud to yourself. Every “etc.” or “as needed” is a hole. Replace it with the actual items, or move it to excluded.` },
       { say: `Now the bids. Get two or three, all priced from your scope. Then level them: put each on the same footing before you compare prices.` },
       {

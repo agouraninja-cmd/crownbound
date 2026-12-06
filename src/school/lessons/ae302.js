@@ -1049,7 +1049,7 @@ export const LESSONS = [
       },
       { say: 'Last, the energy code. It caps the lighting power a space may use, in watts per square foot. That number is the lighting power density, or LPD.' },
       {
-        say: 'For the classroom: sixteen fixtures at 36 watts. Recent U.S. energy codes allow about 0.64 watts per square foot for a whole office building.',
+        say: 'For the classroom: sixteen fixtures at 36 watts. Recent U.S. energy codes allow about 0.72 watts per square foot for a whole school building.',
         board: {
           title: 'Lighting power density (LPD)',
           lines: [
@@ -1660,7 +1660,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a site observation report on your home’s electrical safety',
-      how: 'Walk your home looking only; touch nothing electrical. 1. Is the space in front of the panel clear, about 3 ft deep and 30 in wide? 2. Do the outlets near sinks, in the garage and outdoors have GFCI buttons? Press TEST, then RESET. 3. Note any cord run under a rug, a warm outlet or a cracked cover plate. Write each item as a report line: where, what, a photo, what should happen. Anything that needs fixing goes to a licensed electrician.',
+      how: 'Walk your home looking; the only electrical things you touch are the GFCI buttons. 1. Is the space in front of the panel clear, about 3 ft deep and 30 in wide? 2. Do the outlets near sinks, in the garage and outdoors have GFCI buttons? Press TEST, then RESET. 3. Note any cord run under a rug, a warm outlet or a cracked cover plate. Write each item as a report line: where, what, a photo, what should happen. Anything that needs fixing goes to a licensed electrician.',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 11
@@ -1868,21 +1868,22 @@ export const LESSONS = [
         },
       },
       { say: 'Their email: “Can the electrician just put in the 48 amp charger?” Your job is to find out, and to give them choices, not a sales pitch.' },
-      { say: 'Start where unit two left off: a load calculation of the house as it is. Theirs comes to 18,000 VA, with a gas furnace and a gas range.' },
+      { say: 'Start where unit two left off: a load calculation of the house as it is. Theirs comes to 16,800 VA, with a gas furnace and a gas range.' },
       {
         say: 'Now compare it with what the service can carry.',
         board: {
           title: 'Does the 48 A charger fit?',
           lines: [
             'Service: 100 A × 240 V = 24,000 VA',
-            'House now: 18,000 VA → spare 6,000 VA',
-            'Spare current: 6,000 ÷ 240 = 25 A',
+            'House now: 16,800 VA → spare 7,200 VA',
+            'Spare current: 7,200 ÷ 240 = 30 A',
             '48 A charger: 48 × 240 = 11,520 VA → too much',
-            'Largest that fits: 25 ÷ 1.25 = 20 A charging',
+            'Largest that fits: 30 ÷ 1.25 = 24 A charging',
           ],
         },
       },
-      { say: 'The 1.25 is the continuous-load rule again. Twenty amps of charging uses twenty-five amps of the service’s room.' },
+      { say: 'The 1.25 is the continuous-load rule again. Twenty-four amps of charging uses thirty amps of the service’s room.' },
+      { say: 'One more code check: the NEC counts any charger in a load calculation at its nameplate or 7,200 VA, whichever is larger. 7,200 VA just fits.' },
       {
         solve: {
           title: 'Another house’s spare current',
@@ -1913,19 +1914,19 @@ export const LESSONS = [
       { say: 'Now the real question: how much charging do they need? U.S. drivers average about 37 miles a day, and an electric car goes about 3 to 4 miles per kWh.' },
       {
         check: {
-          ask: 'Priya drives about 37 miles a day, and the car goes 3.5 miles per kWh. About how long must a 4.8 kW charger run each night?',
+          ask: 'Priya drives about 37 miles a day, and the car goes 3.5 miles per kWh. About how long must a 5.8 kW charger run each night?',
           replies: ['About 20 minutes', 'About 8 hours', 'About 2 hours', 'About 11 hours'],
           right: 2,
-          why: '37 ÷ 3.5 = about 10.6 kWh. 10.6 ÷ 4.8 kW = about 2.2 hours. A 20 A charger refills a normal day’s driving in a couple of hours.',
+          why: '37 ÷ 3.5 = about 10.6 kWh. 24 A × 240 V = 5.8 kW, and 10.6 ÷ 5.8 = about 1.8 hours. A 24 A charger refills a normal day’s driving in about two hours.',
         },
       },
-      { say: 'A plain 120 V outlet, called Level 1, adds only about 4 or 5 miles an hour. A 20 amp Level 2 charger adds roughly 15 to 20.' },
+      { say: 'A plain 120 V outlet, called Level 1, adds only about 4 or 5 miles an hour. A 24 amp Level 2 charger adds about 20.' },
       {
         say: 'So there are three honest options. Each is right for some family.',
         board: {
           title: 'Three options',
           lines: [
-            '1. Charger set to 20 A: fits today, lowest cost',
+            '1. Charger set to 24 A: fits today, lowest cost',
             '2. Load-managed charger: slows when the house',
             '   is busy; the code lets it be sized that way',
             '3. Service upgrade to 200 A: utility, permit,',
@@ -1942,7 +1943,7 @@ export const LESSONS = [
         },
       },
       { say: 'The rules: a charger circuit needs a permit and a licensed electrician; a service upgrade also needs the utility. You do not quote their prices.' },
-      { say: 'And the ethics: give the options straight. The costliest is not the best by default. Many families never notice a 20 amp charger’s limit.' },
+      { say: 'And the ethics: give the options straight. The costliest is not the best by default. Many families never notice a 24 amp charger’s limit.' },
       {
         say: 'Now the email. Clients read the first two lines and decide. Put the answer there, then the options, then the next step.',
         board: {
@@ -1959,12 +1960,12 @@ export const LESSONS = [
         code: {
           title: 'Three options for Jamal and Priya',
           kind: 'write',
-          prompt: 'Write Jamal and Priya an email of 80 to 170 words. Say the 48 A charger will not fit their 100 A service, give the three options (a charger set to 20 A, a load-managed charger, a 200 A service upgrade), and say the work needs a permit and a licensed electrician.',
+          prompt: 'Write Jamal and Priya an email of 80 to 170 words. Say the 48 A charger will not fit their 100 A service, give the three options (a charger set to 24 A, a load-managed charger, a 200 A service upgrade), and say the work needs a permit and a licensed electrician.',
           starter: 'Sorry, you cannot have that charger!',
           tests: [
             { name: '80 to 170 words', words: [80, 170] },
             { name: 'Says the 100 A service', uses: '100 ?A|100-amp|100 amps', flags: 'i' },
-            { name: 'Offers a 20 A charger', uses: '20 ?A\\b|20-amp|20 amps', flags: 'i' },
+            { name: 'Offers a 24 A charger', uses: '24 ?A\\b|24-amp|24 amps', flags: 'i' },
             { name: 'Offers load management', uses: 'load.?manag|energy management', flags: 'i' },
             { name: 'Offers a 200 A upgrade', uses: '200 ?A|200-amp|200 amps', flags: 'i' },
             { name: 'Mentions a permit', uses: 'permit', flags: 'i' },
@@ -1976,24 +1977,24 @@ export const LESSONS = [
             'Then list the three options, one line each, with what each costs them in time or money.',
             'End with the permit and the licensed electrician, and offer a next step.',
           ],
-          solution: 'Hi Jamal and Priya,\n\nThe short answer: a 48 A charger will not fit your 100 A service. With your house using about 18,000 VA at its busiest, there is room for about 25 A more.\n\nYou have three options:\n1. A Level 2 charger set to 20 A. It fits today, costs least, and refills a normal day’s driving in about two hours.\n2. A load-managed charger that slows down when the house is busy, so it can charge faster at night.\n3. A 200 A service upgrade, with the utility. It gives the most room, but often costs thousands.\n\nFor your driving I would start with option 1 or 2. Any of these needs a permit and a licensed electrician. Shall I send you the numbers to share with one?\n\nBest,\nSam',
+          solution: 'Hi Jamal and Priya,\n\nThe short answer: a 48 A charger will not fit your 100 A service. With your house using about 16,800 VA at its busiest, there is room for about 30 A more.\n\nYou have three options:\n1. A Level 2 charger set to 24 A. It fits today, costs least, and refills a normal day’s driving in about two hours.\n2. A load-managed charger that slows down when the house is busy, so it can charge faster at night.\n3. A 200 A service upgrade, with the utility. It gives the most room, but often costs thousands.\n\nFor your driving I would start with option 1 or 2. Any of these needs a permit and a licensed electrician. Shall I send you the numbers to share with one?\n\nBest,\nSam',
           review: 'The professor looks for the answer first, the reason with one number, three clear options, the permit and the electrician, and a calm, helpful tone.',
           after: 'Answer, reason, options, next step. They can decide tonight.',
         },
       },
       {
         explain: {
-          ask: 'In your own words: why is a 20 A charger often enough, even though the car could take more?',
+          ask: 'In your own words: why is a 24 A charger often enough, even though the car could take more?',
           look: ['miles', 'kWh', 'hours', 'overnight', 'day'],
-          model: 'Most people drive under 40 miles a day, which is about 10 to 12 kWh. A 20 A charger gives about 4.8 kW, so it refills that in two or three hours, and the car is parked all night. The bigger charger only matters for long days.',
+          model: 'Most people drive under 40 miles a day, which is about 10 to 12 kWh. A 24 A charger gives about 5.8 kW, so it refills that in about two hours, and the car is parked all night. The bigger charger only matters for long days.',
         },
       },
       { pause: PAUSE },
       { say: 'That ends on the job. Next unit is yours: one real project, from your own home, carried through four lessons to something you can show.' },
     ],
     recap: [
-      'Spare capacity = service amps × 240 − the calculated load, ÷ 240. A charger then gets that ÷ 1.25.',
-      'Most drivers need about 10–12 kWh a day: a 20 A Level 2 charger refills that in a few hours.',
+      'Spare amps = (service amps × 240 − calculated VA) ÷ 240. A charger gets that ÷ 1.25, and counts as at least 7,200 VA.',
+      'Most drivers need about 10–12 kWh a day: a 24 A Level 2 charger refills that in about two hours.',
       'The honest options: a charger set lower, a load-managed charger, or a service upgrade with the utility.',
       'The charger needs a permit and a licensed electrician. Put the answer first in the email.',
     ],
@@ -2728,10 +2729,10 @@ export const EXAM = [
     why: '40 × 50 = 2,000 W = 2 kW. 2 kW × 4,000 h = 8,000 kWh a year. Multiply by the rate from the bill for the dollars.',
   },
   {
-    ask: 'A house has a 100 A, 240 V service and a calculated load of 19,200 VA. What is the largest continuous charging current a charger could be set to?',
-    replies: ['20 A', '25 A', '16 A', '48 A'],
+    ask: 'A house has a 100 A, 240 V service and a calculated load of 16,800 VA. What is the largest continuous charging current a charger could be set to?',
+    replies: ['30 A', '48 A', '24 A', '20 A'],
     right: 2,
-    why: 'Capacity 24,000 − 19,200 = 4,800 VA spare, or 20 A. A charger is continuous, so its current × 1.25 must fit: 20 ÷ 1.25 = 16 A.',
+    why: 'Capacity 24,000 − 16,800 = 7,200 VA spare, or 30 A. A charger is continuous, so its current × 1.25 must fit: 30 ÷ 1.25 = 24 A.',
   },
   {
     ask: 'A retrofit takes out a hundred old fluorescent tubes. What should be done with them in the U.S.?',

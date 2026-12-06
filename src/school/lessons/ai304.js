@@ -1118,7 +1118,7 @@ export const LESSONS = [
             {
               do: 'Find the line',
               ask: 'Reviewers can handle 300 tickets a day. Which setting should Tavita choose?',
-              replies: ['0.5, to empty the queue', 'The highest threshold whose queue stays under 300', '0.99, to stop every error'],
+              replies: ['0.5, to empty the queue', 'The highest threshold whose queue stays at or under 300', '0.99, to stop every error'],
               right: 1,
               why: 'Take the safest line the team can actually staff. A queue nobody can clear means slow answers and tired reviewers who start rubber-stamping.',
             },
@@ -1610,7 +1610,7 @@ export const LESSONS = [
             '70,000 × $0.003 = ?',
           ],
           solution: '$0.008 − $0.005 = $0.003 a draft. 70,000 × $0.003 = $210 a month. A good saving, but small beside 27 agent hours a week: quality comes first.',
-          after: 'Put money beside time. Here a 1% rise in edits would cost more than the saving.',
+          after: 'Put money beside time. If 1% more drafts needed a few minutes of editing, that would cost more than the saving.',
         },
       },
       { say: 'Speed counts as well: p95 fell from 3.1 to 1.9 seconds. Faster drafts mean agents wait less, and that shows up in handle time.' },
@@ -1711,7 +1711,7 @@ export const LESSONS = [
         },
       },
       { say: 'A launch review is a meeting with a checklist and an owner for each line. Legal, security, support and you. Nothing ships with a line unanswered.' },
-      { say: 'This is the practice behind the rules you met in AI 303. Frameworks like the NIST AI Risk Management Framework ask these same questions.' },
+      { say: 'This is AI safety in practice, the subject of AI 303. Frameworks like the NIST AI Risk Management Framework ask these same questions.' },
       {
         say: 'Data first. Read the provider’s business terms. Then send the least you can.',
         board: {
@@ -1787,7 +1787,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And never let it claim to be a person. Give a plain way to reach a human, and say what the bot cannot do. Write the greeting customers see first.' },
+      { say: 'Put all of that where customers look first: the greeting. Say what the bot is, what it cannot do, and how to reach a human.' },
       {
         code: {
           title: 'The chat greeting',
@@ -1934,7 +1934,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Add “days since the help-center copy was refreshed”',
-              see: 'A new gauge appears. Replayed on last month’s data, it reads 0 most days, then climbs to 14 by the end of week 3. Tavita sets an alert at 2 days.',
+              see: 'A new gauge appears. Replayed on this month’s data, it climbs a day at a time from the 1st and reads 15 by the 16th. Tavita sets an alert at 2 days.',
             },
             {
               do: 'Add a thumbs-down alert by topic',
@@ -2202,9 +2202,9 @@ export const LESSONS = [
       },
       { say: 'Use what AI 302 taught you about prompting. Your brief and rubric already hold most of the words.' },
       {
-        say: 'Version 1 has four parts. Keep it plain and specific.',
+        say: 'Version 1 has four parts, plus one example. Keep it plain and specific.',
         board: {
-          title: 'Prompt v1, in four parts',
+          title: 'Prompt v1: four parts and an example',
           lines: [
             'The task and who it is for',
             'The rules: your rubric lines, as instructions',
@@ -2440,7 +2440,7 @@ export const LESSONS = [
         },
       },
       { say: 'And read every case that broke. A fix for one kind often nudges another: a stricter rule on dates can make it drop tasks that have none.' },
-      { say: 'Stop after three versions, or when the last change helped little. Polishing on 15 cases for ever only fits your prompt to those 15.' },
+      { say: 'Stop after three versions, or when the last change helped little. Polishing on 15 cases forever only fits your prompt to those 15.' },
       { say: 'Now, once, open the sealed tab. Run the 5 sealed cases with your final version, grade them, and write the score down, whatever it is.' },
       {
         say: 'Then read the two scores side by side, honestly.',
@@ -2597,7 +2597,7 @@ export const LESSONS = [
             'Start each bullet with a verb: Designed, Built, Measured, Raised.',
             'Put the numbers in: “20-case eval”, “from 73% to 87%”, “about 35 minutes a week”.',
           ],
-          solution: '- Designed an AI workflow that turns meeting notes into action items, with a 20-case eval and a yes-or-no rubric.\n- Raised its pass rate from 73% to 87% in two prompt versions, saving about 35 minutes a week with every output checked.',
+          solution: '- Designed an AI workflow that turns meeting notes into action items, with a 20-case eval and a yes-or-no rubric.\n- Raised its pass rate from 73% to 87% in two prompt versions (3 of 5 on held-out cases), saving about 35 minutes a week with every output checked.',
           review: 'Look for strong verbs, measured numbers, and nothing claimed that the log does not show.',
           after: 'Two lines, every word defensible. That is what an interviewer can dig into.',
         },

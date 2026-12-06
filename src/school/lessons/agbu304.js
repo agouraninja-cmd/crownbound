@@ -786,7 +786,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the description',
-              see: '“The SW¼ of Section 30, Township 84 North, Range 25 West, EXCEPT a tract of 2.5 acres in the NW corner thereof.” The plat shows a farmhouse in that corner.',
+              see: '“The SW¼ of Section 22, Township 84 North, Range 25 West, EXCEPT a tract of 2.5 acres in the NW corner thereof.” The plat shows a farmhouse in that corner.',
             },
             {
               do: 'Work out the acres',
@@ -1066,7 +1066,7 @@ export const LESSONS = [
       { say: 'Kai brings strangers onto the land, so liability insurance matters most.' },
       { say: 'Many states also have agritourism laws that limit a farm’s liability to visitors when the required warning signs are posted.' },
       {
-        say: 'Now the trap I saw most as a lender.',
+        say: 'Now the trap lenders see most often.',
         board: {
           title: 'The personal guarantee trap',
           lines: [
@@ -1316,7 +1316,7 @@ export const LESSONS = [
       },
       { say: 'The market check starts with USDA’s National Agricultural Statistics Service. NASS publishes average cash rents by state, and by county.' },
       { say: 'Many land-grant universities publish rent surveys too, often split into high, average and low quality land. Your state extension service has them.' },
-      { say: 'The value check: rent is often a few percent of land value. In recent years Corn Belt rents have run roughly 2.5 to 3.5 percent. Check your area.' },
+      { say: 'The value check: rent is often a few percent of land value. In recent years Corn Belt rents have often run about 2 to 3 percent. Check your area.' },
       {
         solve: {
           title: 'Rent from land value',
@@ -1570,7 +1570,7 @@ export const LESSONS = [
         },
       },
       { say: 'Wind leases share most of these clauses, plus turbine setbacks, access roads and payments per turbine or per megawatt.' },
-      { say: 'Many state extension services and attorneys general publish landowner guides to energy leases. The National Agricultural Law Center gathers many.' },
+      { say: 'Many state extension services publish free landowner guides to energy leases. The National Agricultural Law Center gathers many.' },
       { say: 'Tell the result in writing: a short memo to Ray with the offer’s terms, your questions, and the clauses to ask for. He takes it to his attorney.' },
       {
         explain: {
@@ -1753,7 +1753,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a land purchase due diligence checklist you could hand a buyer',
-      how: '1. On one page, list each item from today’s checklist. 2. For each, write where it comes from (county, FSA, surveyor, title company) and who usually orders it. 3. Add a column for “done / open / owner / date”. 4. Keep it; you will use it in your project.',
+      how: '1. On one page, list each item from today’s checklist. 2. For each, write where it comes from (county, FSA, surveyor, title company) and who usually orders it. 3. Add a column for “done / open / owner / date”. 4. Below it, write a five-line handoff email to an imaginary closing attorney: two open items, who owns each, and by what date. Keep both; you will use them in your project.',
     },
   },
 
@@ -1786,7 +1786,7 @@ export const LESSONS = [
         board: {
           title: 'Pesticides on the job',
           lines: [
-            'Restricted-use products need a certified applicator',
+            'Restricted-use products: certified applicators, or under one',
             'EPA’s Worker Protection Standard covers farm workers',
             'Pesticide safety training for workers every year',
             'Restricted-entry interval (REI): stay out after spraying',
@@ -1897,7 +1897,7 @@ export const LESSONS = [
     words: [
       { term: 'restricted-entry interval', means: 'the time after spraying when workers must stay out of a field' },
       { term: 'Worker Protection Standard', means: 'EPA’s rules protecting farm workers from pesticide exposure' },
-      { term: 'restricted-use pesticide', means: 'a product only a certified applicator may buy or apply' },
+      { term: 'restricted-use pesticide', means: 'a product only a certified applicator, or someone under one’s supervision, may apply' },
       { term: 'CAFO', means: 'a concentrated animal feeding operation, a large confined livestock farm' },
       { term: 'nutrient management plan', means: 'a plan for how much manure or fertilizer goes where, and when' },
       { term: 'compliance calendar', means: 'a schedule of legal deadlines and recurring duties' },

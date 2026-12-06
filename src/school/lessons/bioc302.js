@@ -1019,7 +1019,7 @@ export const LESSONS = [
             'Use fraction = [L] ÷ ([L] + Kd).',
             '12 ÷ (12 + 4) = 12 ÷ 16.',
           ],
-          solution: '12 ÷ (12 + 4) = 12 ÷ 16 = 0.75, so 75% of the receptors are filled. Tripling the concentration above Kd took it from 50% to 75%, not to 150%.',
+          solution: '12 ÷ (12 + 4) = 12 ÷ 16 = 0.75, so 75% of the receptors are filled. Three times the Kd fills 75%, not three times the 50% you get at the Kd.',
           after: 'Right. Occupancy rises fast at first, then flattens near full.',
         },
       },
@@ -1671,7 +1671,7 @@ export const LESSONS = [
           lines: [
             'The case: a breast biopsy before tumor board',
             'Biopsy → slides → stains → the pathologist’s report',
-            'Markers from lesson 3: HER2 and Ki-67',
+            'Markers: HER2 (lesson 3) and Ki-67',
             'The result: a one-paragraph summary for the team',
           ],
         },
@@ -2006,7 +2006,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a 96-well plate map and work out viability from sample data',
-      how: 'In a spreadsheet, draw a 96-well plate (rows A–H, columns 1–12). Fill the outer wells with medium only. Lay out a blank, a vehicle, a positive control and six doses of a drug in triplicate. Then enter these readings: blank 0.06, vehicle 1.06, and doses giving 0.96, 0.81, 0.56, 0.31, 0.16, 0.08. Calculate % viability for each and estimate the IC50 dose position.',
+      how: 'In a spreadsheet, draw a 96-well plate (rows A–H, columns 1–12). Fill the outer wells with medium only. Lay out a blank, a vehicle, a positive control and six doses of a drug in triplicate. Then enter these averaged readings: blank 0.06, vehicle 1.06, and doses of 0.01, 0.03, 0.1, 0.3, 1 and 3 µM giving 0.96, 0.81, 0.56, 0.31, 0.16 and 0.08. Calculate % viability for each, plot it against log dose, and read off the IC50 (it should come out near 0.1 µM).',
     },
   },
 
@@ -2268,7 +2268,7 @@ export const LESSONS = [
         board: {
           title: 'Kit and safety',
           lines: [
-            'A kitchen scale that reads to 0.1 g; a ruler',
+            'A scale that reads to 0.1 g (a cheap pocket scale); a ruler',
             'A knife on a cutting board, cutting away from you',
             'Table salt and water only',
             'Throw the potatoes away afterward; eat nothing',
@@ -2587,7 +2587,7 @@ export const LESSONS = [
           why: 'Cups packed close to the answer narrow it down. A different potato in each cup adds variation; fewer pieces makes the spread harder to see.',
         },
       },
-      { say: 'Compare with others too. Plant cells have a wall, so they do not burst like the red cells of lesson one; they firm up instead.' },
+      { say: 'Compare with animal cells too. Plant cells have a wall, so they do not burst like the red cells of lesson one; they firm up instead.' },
       { say: 'Pick one improvement and run it if you can: closer cups near the crossing, five pieces a cup, or a longer soak in the fridge.' },
       {
         note: {
@@ -2976,7 +2976,7 @@ export const EXAM = [
       '0.5% salt',
       '0.75% salt',
       '1.0% salt',
-      'About 0.83% salt',
+      '0.83% salt',
     ],
     right: 3,
     why: 'Zero lies 4 ÷ (4 + 2) = 2/3 of the way from 0.5% to 1.0%: 0.5 + 0.5 × 2/3 ≈ 0.83% salt.',

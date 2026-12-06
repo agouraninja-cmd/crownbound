@@ -1305,7 +1305,7 @@ export const LESSONS = [
               ask: 'The spot is growing. What is the best first step?',
               replies: ['Run the fan and unload the center from the bottom', 'Wait a month and print again', 'Climb in and dig it out now'],
               right: 0,
-              why: 'Move air through it and draw the bad grain out from below by unloading, with lockout and an entry plan in place. Never go in to dig at it; that is how people are buried.',
+              why: 'Move air through it and draw the bad grain out from below by unloading the center, with everyone out of the bin. Never go in to dig at it; that is how people are buried.',
             },
           ],
           record: 'In your own words: why do you read a sensor’s trend, not just one reading?',
@@ -2367,7 +2367,7 @@ export const LESSONS = [
           title: 'Safety limits for this project',
           lines: [
             'Look and measure only; never open a panel or fixture',
-            'No ladders above shoulder height, no roof work',
+            'No ladders, no roof work, no crawl spaces',
             'Plug-in meters only on ordinary 120 V outlets',
             'Hazards go to the owner; fixes to an electrician',
           ],
@@ -2389,7 +2389,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the compressor’s nameplate',
-              see: 'It reads 120 V, 15 A, 2 hp. Ruth says it cycles about an hour a day when the shop is busy.',
+              see: 'It reads 120 V, 15 A, 1.5 hp. Ruth says it cycles about an hour a day when the shop is busy.',
             },
             {
               do: 'Find its watts',
@@ -2700,7 +2700,7 @@ export const LESSONS = [
         board: {
           title: 'Adjusting for weather',
           lines: [
-            'HDD for a day = 65°F minus its mean temperature',
+            'HDD for a day = 65°F minus its mean (0 if warmer)',
             'Add the days: the month’s heating degree days',
             'kWh per HDD = kWh ÷ HDD',
             'Compare before and after per HDD',
@@ -2751,7 +2751,7 @@ export const LESSONS = [
               ask: 'Each is on 5 hours a day all year. About how many kWh a year does the LED save?',
               replies: ['About 91 kWh', 'About 50 kWh', 'About 9 kWh'],
               right: 0,
-              why: '59 − 9 = 50 W saved. 0.05 kW × 5 h × 365 = 91 kWh a year. Leaving out the days gives far too little.',
+              why: '59 − 9 = 50 W saved. 0.05 kW × 5 h × 365 = 91 kWh a year. 50 is the watts saved, not kWh, and 9 is only the LED’s own draw.',
             },
             {
               do: 'Read the LED’s box',
@@ -2808,7 +2808,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make one safe change, measure it again, and adjust for the weather',
-      how: '1) Choose one change you can make safely and without wiring (bulbs, a timer, a thermostat plug, a smart strip, a setting). 2) Make it and note the date. 3) Measure the same way as before for the same length of time. 4) Look up heating or cooling degree days for both periods, and work out kWh per degree day before and after. 5) Write the percent change and the dollars a year. Keep the page.',
+      how: '1) Choose one change you can make safely and without wiring (bulbs, a timer, a thermostat plug, a smart strip, a setting). 2) Make it and note the date. 3) Measure the same way as before for the same length of time. 4) If the load depends on the weather (heating, cooling, a tank heater), look up degree days for both periods and work out kWh per degree day before and after; if not (lights, standby), compare kWh per day. 5) Write the percent change and the dollars a year. Keep the page.',
       link: 'https://www.degreedays.net/',
     },
   },
@@ -2915,7 +2915,7 @@ export const LESSONS = [
       },
       { say: 'Credentials to look up: AEE’s Certified Energy Manager, NABCEP’s PV Associate, BPI’s home energy certifications and an OSHA 10-hour card.' },
       { say: 'A Professional Engineer needs an accredited degree, exams and years of experience. Most states license electricians after an apprenticeship.' },
-      { say: 'Next in this hall: AGEN 301, precision technology and farm data. Your load and energy skills sit under all of it.' },
+      { say: 'Also in this hall: AGEN 301, precision agriculture technology and farm data. Your load and energy skills sit under all of it.' },
       {
         check: {
           ask: 'An interviewer asks how you know your change worked. What is the best answer?',

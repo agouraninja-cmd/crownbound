@@ -931,7 +931,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: `Build a phase-by-phase billing sheet in a spreadsheet`,
-      how: `Open a free spreadsheet (Google Sheets or Excel). Make columns: phase, share of fee (%), fee for the phase, percent complete, earned to date. Use a made-up $150,000 fee and the split from class. Add rows for three months, a "billed before" cell and an "this invoice" cell with formulas. Add one line for an additional service. Save the file and check it with the four checks on the board.`,
+      how: `Open a free spreadsheet (Google Sheets or Excel). Make columns: phase, share of fee (%), fee for the phase, percent complete, earned to date. Use a made-up $150,000 fee and the split from class. Add rows for three months, a "billed before" cell and a "this invoice" cell with formulas. Add one line for an additional service. Save the file and check it with the four checks on the board.`,
     },
   },
 
@@ -1008,8 +1008,8 @@ export const LESSONS = [
         },
       },
       { say: `Now compare. The same clinic, a $900,000 construction budget, at a typical 7% for this kind of work, is $63,000. The hours said $58,800.` },
-      { say: `Percentages for a building type come from experience and from published fee surveys. They are a check, not a law.` },
       { say: `Close enough to trust. When the two methods disagree by a lot, one of them is wrong. Find out which before you send the proposal.` },
+      { say: `Percentages for a building type come from experience and from published fee surveys. They are a check, not a law.` },
       {
         solve: {
           title: `Your own staffing plan`,
@@ -1052,7 +1052,7 @@ export const LESSONS = [
               ask: `Is 20 hours enough for 14 months of construction?`,
               replies: [`Yes, CA is light work`, `No: site visits, RFIs and submittals alone run far past that`, `CA is never priced`],
               right: 1,
-              why: `Even a visit and a few RFIs a month add up to hundreds of hours over 14 months. CA underpriced is the most common fee mistake.`,
+              why: `Even a visit and a few RFIs a month add up to well over a hundred hours in 14 months. CA underpriced is the most common fee mistake.`,
             },
             {
               do: `Look at her rates`,
@@ -1832,7 +1832,7 @@ Dana Reyes`,
         board: {
           title: `The papers of change (AIA names)`,
           lines: [
-            `RFI: a question; the answer adds no cost or time`,
+            `RFI: a question; its answer alone changes no price`,
             `ASI: architect's instruction for a minor change, no cost`,
             `Change order: agreed change to price or time, all sign`,
             `Construction change directive: go ahead, price later`,
@@ -2295,7 +2295,7 @@ Dana Reyes`,
           ask: `Your client says "I want it to feel bigger." How do you write that in the program?`,
           replies: [`Leave it out: it's not measurable`, `As a goal, with what it might mean: light, fewer things, a clear path`, `Make the room larger`],
           right: 1,
-          why: `Feelings are real needs. Write them as goals, and note what might produce them. Never knock down walls in a program.`,
+          why: `Feelings are real needs. Write them as goals, and note what might produce them. Solutions, like moving a wall, come later.`,
         },
       },
       { say: `Programs often add a share for circulation and walls, called a grossing factor. It turns the space people use into the space you need.` },
@@ -2466,7 +2466,7 @@ Dana Reyes`,
         },
       },
       { say: `Count the exits from the room and look at the path out of the building: is it clear, lit and free of steps?` },
-      { say: `Check the door's clear width with a tape: from the face of the open door to the stop on the other side. 32 inches is the target.` },
+      { say: `Measure the door's clear width with it open 90 degrees, from the face of the door to the stop on the other side. 32 inches is the target.` },
       { say: `If the room is a home, the ADA may not apply, but its numbers are still a good guide for anyone who uses a wheelchair or a walker.` },
       {
         check: {
@@ -2683,7 +2683,7 @@ My aunt wanted to turn a spare room into an office for two. I interviewed her, m
             `70 + 150 = ?`,
           ],
           solution: `Practice Management: 160 − 90 = 70. Construction & Evaluation: 360 − 210 = 150. Together: 220 hours. Ask your supervisor for site visits and office tasks to fill them.`,
-          after: `Those two areas are the ones students most often fall short in. Ask for that work early.`,
+          after: `Office and site work rarely come to a junior by chance. Ask your supervisor for it early.`,
         },
       },
       {
@@ -2788,10 +2788,10 @@ export const EXAM = [
     why: `Education, experience (AXP) and examination (the ARE). Your state board then issues the license.`,
   },
   {
-    ask: `A $200,000 fee: SD (15%) is finished and DD (20%) is 25% done. $30,000 was billed before. What is this month's invoice?`,
-    replies: [`$40,000`, `$30,000`, `$20,000`, `$10,000`],
-    right: 3,
-    why: `Earned to date: $30,000 for SD + 25% of $40,000 for DD = $40,000. Less the $30,000 already billed leaves $10,000.`,
+    ask: `A $240,000 fee: SD (15%) is finished and DD (20%) is 50% done. $45,000 was billed before. What is this month's invoice?`,
+    replies: [`$60,000`, `$24,000`, `$15,000`, `$39,000`],
+    right: 2,
+    why: `Earned to date: $36,000 for SD + 50% of $48,000 for DD = $60,000. Less the $45,000 already billed leaves $15,000.`,
   },
   {
     ask: `A firm's overhead is 1.5 times its direct project pay. What multiplier just breaks even?`,
@@ -2800,10 +2800,10 @@ export const EXAM = [
     why: `Break-even multiplier = 1 + overhead rate = 1 + 1.5 = 2.5. Anything above it is profit.`,
   },
   {
-    ask: `A meeting room seats people in chairs only, at 7 net square feet a person. It is 1,400 net square feet. What is its occupant load?`,
-    replies: [`200 people`, `93 people`, `20 people`, `1,400 people`],
+    ask: `A meeting room seats people in chairs only, at 7 net square feet a person. It is 1,050 net square feet. What is its occupant load?`,
+    replies: [`150 people`, `70 people`, `105 people`, `1,050 people`],
     right: 0,
-    why: `1,400 ÷ 7 = 200. With 50 or more occupants it needs at least two exits.`,
+    why: `1,050 ÷ 7 = 150. With more than 49 occupants it needs at least two exits.`,
   },
   {
     ask: `Under the 2010 ADA Standards, how many accessible spaces does a parking lot of 60 spaces need?`,
@@ -2824,10 +2824,10 @@ export const EXAM = [
     why: `Every comment gets an answer. If no change is needed, explain with the numbers and the code section. Reviewers usually accept a clear answer.`,
   },
   {
-    ask: `Work completed and stored is $260,000, retainage is 10%, and previous certificates total $150,000. What payment is due?`,
-    replies: [`$110,000`, `$260,000`, `$84,000`, `$26,000`],
-    right: 2,
-    why: `$260,000 − $26,000 retainage = $234,000. Less $150,000 already certified = $84,000.`,
+    ask: `Work completed and stored is $320,000, retainage is 5%, and previous certificates total $200,000. What payment is due?`,
+    replies: [`$120,000`, `$104,000`, `$304,000`, `$16,000`],
+    right: 1,
+    why: `$320,000 − $16,000 retainage = $304,000. Less $200,000 already certified = $104,000.`,
   },
   {
     ask: `Which paper changes a construction contract's price or time, signed by the owner and contractor?`,
@@ -2836,10 +2836,10 @@ export const EXAM = [
     why: `A change order changes the price or time. An RFI answer or an ASI makes no change in cost or time.`,
   },
   {
-    ask: `A flashing left off the drawings would have cost $6,000 in the bid. Added later it costs $9,500. Under betterment, what is the extra cost of the omission?`,
-    replies: [`$9,500`, `$6,000`, `$15,500`, `$3,500`],
+    ask: `A railing left off the drawings would have cost $4,000 in the bid. Added later it costs $7,200. Under betterment, what is the extra cost of the omission?`,
+    replies: [`$7,200`, `$4,000`, `$11,200`, `$3,200`],
     right: 3,
-    why: `The owner would have paid $6,000 anyway. The extra from adding it late is $9,500 − $6,000 = $3,500, plus any damage it caused.`,
+    why: `The owner would have paid $4,000 anyway. The extra from adding it late is $7,200 − $4,000 = $3,200, plus any damage it caused.`,
   },
   {
     ask: `A student has done a careful pre-design study but has no license. How should the packet name its author?`,

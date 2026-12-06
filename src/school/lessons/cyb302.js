@@ -1099,7 +1099,7 @@ console.log(timeline(logs));
     ],
     homework: {
       deed: 'List the running processes and connections on your own computer',
-      how: 'On your own computer only. Windows: open Task Manager, then Details; in PowerShell run netstat -ano. Mac: open Activity Monitor; in Terminal run lsof -i. 1. Note the time. 2. Write down ten processes and what each one is (look up any you do not know). 3. Save the netstat or lsof output to a file. 4. Hash that file and write the hash beside it.',
+      how: 'On your own computer only. Windows: open Task Manager, then Details; in PowerShell run netstat -ano. Mac: open Activity Monitor; in Terminal run lsof -i. 1. Note the time. 2. Write down ten processes and what each one is (look up any you do not know). 3. Save the netstat or lsof output to a file. 4. Hash that file (Windows: Get-FileHash; Mac: shasum -a 256) and write the hash beside it.',
     },
   },
 
@@ -1679,7 +1679,7 @@ console.log(pivot(records, '203.0.113.7'));
     ],
     steps: [
       {
-        say: 'A new client. A 30-person builder’s clerk paid a supplier’s invoice, $48,000, to a new bank account. The real supplier never got it.',
+        say: 'A new client. A clerk at a 30-person builder paid a supplier’s $48,000 invoice to a new bank account. The real supplier never got it.',
         board: {
           title: 'CYB 302 · Lesson 10: Email compromise',
           lines: [
@@ -1729,7 +1729,7 @@ console.log(pivot(records, '203.0.113.7'));
       {
         check: {
           ask: 'You changed the clerk’s password and signed her out everywhere. The attacker still sees her new mail. Why?',
-          replies: ['A forwarding rule still sends copies to an outside address', 'Passwords take a day to change', 'The bank is reading it', 'Her monitor is too large'],
+          replies: ['A forwarding rule still sends copies to an outside address', 'Passwords take a day to change', 'The bank is reading it', 'Her phone was not signed out'],
           right: 0,
           why: 'A rule runs on the server whatever the password is. Remove rules and forwarding, and check app consents, which can also keep access without a password.',
         },
@@ -2031,7 +2031,7 @@ console.log(suspicious(rules, 'hartwell.example'));
           lines: [
             'U.S.: every state has a breach law; rules vary',
             'HIPAA: without unreasonable delay, ≤ 60 days',
-            'SEC: public companies, 4 business days after material',
+            'SEC 8-K: 4 business days after it is found material',
             'GDPR (EU data): the regulator within 72 hours',
             'Check your state’s law, with a lawyer',
           ],
@@ -2883,13 +2883,13 @@ export const EXAM = [
   },
   {
     ask: "A clerk wired $48,000 yesterday to a fraudster's account after an invoice email from a hacked mailbox. What should happen first?",
-    replies: ["Examine the mailbox fully, then decide", "Call the bank's fraud line to try to recall the wire, and report at ic3.gov", "Email the supplier to ask what happened", "Change the clerk's job"],
+    replies: ["Examine the mailbox fully, then decide", "Call the bank's fraud line to try to recall the wire, and report at ic3.gov", "Email the supplier to ask what happened", "Wait a week to see if the money arrives"],
     right: 1,
     why: "Recovering money depends on speed. The bank and the FBI's IC3 can sometimes freeze a wire if told within hours or days. The mailbox can be examined after.",
   },
   {
     ask: "After a mailbox takeover, the password was reset and all sessions signed out, yet the attacker still sees new mail. What is the most likely cause?",
-    replies: ["The new password was too short", "The mail server is slow", "An inbox rule still forwards mail to an outside address", "The clerk's monitor is shared"],
+    replies: ["The new password was too short", "The mail server is slow", "An inbox rule still forwards mail to an outside address", "Password changes take a day to apply"],
     right: 2,
     why: "Inbox rules and forwarding run on the server whatever the password is. Remove them, and review third-party app consents, which can also keep access.",
   },
