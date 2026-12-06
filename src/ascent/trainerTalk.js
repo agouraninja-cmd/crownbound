@@ -152,7 +152,8 @@ export async function visit(t, w) {
   const P = PATHS[w.path];
   const V = virtueOf(w.path);
   let next = nextLesson(w.path, w.level, w.learned);
-  let first = next ? `You have grown. ${V} ${w.level}. I have something new for you.` : greeting(w);
+  // (w.opening: his first words when the talk has already begun — a crown put off for another day)
+  let first = w.opening ?? (next ? `You have grown. ${V} ${w.level}. I have something new for you.` : greeting(w));
   for (;;) {
     next = nextLesson(w.path, w.level, w.learned);
     const menu = [];

@@ -61,6 +61,7 @@ export async function holdCeremony({ game, trainer, fx, sound }) {
     const body = buildFoe('militia', { seed: 60 + i, look: i });
     body.group.position.set(x, terrainHeight(x, z), z);
     body.group.rotation.y = Math.atan2(-across[0] * row, -across[1] * row);
+    body.group.name = 'coronation-guard';
     scene.add(body.group);
     guard.push(body);
   }

@@ -6,6 +6,7 @@ import {
   getPath,
   pathId,
   pathLevel,
+  pathPower,
   armorShare,
   canChoosePath,
   choosePath,
@@ -13,6 +14,13 @@ import {
   focusInHand,
   setFocus,
   taskState,
+  takeTask,
+  finishTask,
+  militiaRaised,
+  canRaiseMilitia,
+  raiseMilitia,
+  militiaStrength,
+  knownFolk,
   coronationOwed,
   isCrowned,
   hasMet,
@@ -20,7 +28,7 @@ import {
   heroName,
   STAT_NAMES,
 } from '../state/state.js';
-import { PATHS, FOCUS_ORDER, artById, nextLesson, armorTier, rankStep } from '../state/paths.js';
+import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, artStatus, nextLesson, armorTier, rankStep } from '../state/paths.js';
 import { regionAt, ROAD } from '../scene/realm.js';
 import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
@@ -31,7 +39,7 @@ import { createArc } from './arc.js';
 import { holdCeremony, ceremonyAsk } from './coronation.js';
 import { initArtBar, setPathLine, drawArtBar, nudgeArt } from './hudArts.js';
 import * as warin from './trainerTalk.js';
-import { setCharacterView } from '../ui/character.js';
+import { setCharacterView, characterStage } from '../ui/character.js';
 
 // The Ascension Arc, wired into the game (v5). main.js gives this one handle
 // (`game`: the scene, the player, the world, its own staging and toasts) and
@@ -338,7 +346,11 @@ export function initAscent(game) {
           const w = words();
           const first = !w.met;
           if (first) meet('warin'); // (a talk left part-way is still an introduction made)
-          if (coronationOwed() && (await ceremonyAsk(t, w, first))) return 'crown';
+          let opening = null;
+          if (coronationOwed()) {
+            if (await ceremonyAsk(t, w, first)) return 'crown';
+            opening = 'Was there something else?'; // (the crown put off: he is still the man's teacher)
+          }
           if (!w.path) {
             if (!canChoosePath()) return warin.peasant(t, w);
             const id = await warin.choosing(t, w);
@@ -347,7 +359,7 @@ export function initAscent(game) {
             if (art) await warin.lesson(t, words(), art);
             return null;
           }
-          return warin.visit(t, { ...w, met: true });
+          return warin.visit(t, { ...w, met: true, opening });
         },
         {
           onVoice: (who, on) => trainer.speaking(on && who === warin.WHO),
@@ -467,6 +479,9 @@ export function initAscent(game) {
     crown: () => talkTo(trainer.npc, () => holdCeremony({ game, trainer, fx, sound })),
     state: () => ({ path: pathId(), level: pathLevel(), building, toShow, armor: player.armor, hand: armor.hand?.() ?? null, seenWarin, arts: arts.state(), arc: arc.state() }),
     setBuilding: (id) => (building = id),
+    figure: characterStage, // the Character tab's figure, while it is open
+    // the paths' own tables and the save's own rules, for the smoke suite to read and to try
+    rules: { PATHS, PATH_ORDER, ARTS, FOCI, artById, artsOf, artStatus, nextLesson, armorTier, canChoosePath, choosePath, learnArt, pathPower, armorShare, taskState, takeTask, finishTask, militiaRaised, canRaiseMilitia, raiseMilitia, militiaStrength, knownFolk, coronationOwed, isCrowned },
     // where the Proving Ground's `tp` may set him down
     places() {
       const f = trainer.yard.post.facing;

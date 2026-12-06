@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
+import { ASCENT_SCENARIOS, runAscent } from './smoke-ascent.mjs';
 
 const BROWSERS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -8747,6 +8748,10 @@ try {
     const home = await g(() => ({ z: window.__game.player.pos.z, where: window.__game.school.whereAmI() }));
     want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
   }
+
+  // The Four Paths, the Character tab, Sir Warin's work and the Coronation (v5):
+  // `paths`, `character`, `ascension`, `coronation` — scripts/smoke-ascent.mjs
+  if (ASCENT_SCENARIOS.includes(scenario)) await runAscent(scenario, { page, errors, PORT, DAY, WAIT, promptOffered });
 
   await new Promise((r) => setTimeout(r, 1500));
 

@@ -897,6 +897,7 @@ export function buildArmor(rig) {
 
   // path: one of OUTFITS, or null — nothing worn, the plain peasant as he was built.
   // tier: 0 Squire, 1 Knight, 2 Lord. crowned: the crown on his bare head.
+  let worn = { path: null, tier: 0, crowned: false, pieces: 0 };
   function set({ path = null, tier = 0, crowned = false } = {}) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
@@ -908,6 +909,7 @@ export function buildArmor(rig) {
       for (const m of meshes) m.visible = !covered.has(joint);
     }
     crownOn.visible = !!crowned;
+    worn = { path, tier: rank, crowned: !!crowned, pieces: pieces.filter((p) => p.g.visible).length };
   }
 
   // ----- in his hands -----
@@ -976,5 +978,6 @@ export function buildArmor(rig) {
     return out.copy(made[shown].tip).applyMatrix4(item.matrixWorld);
   }
 
-  return { set, setHand, hand: () => shown, tip, items };
+  // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of it are shown }
+  return { set, setHand, hand: () => shown, tip, items, worn: () => worn };
 }

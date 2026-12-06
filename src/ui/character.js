@@ -110,6 +110,9 @@ function frame() {
   stage.raf = requestAnimationFrame(frame);
 }
 
+// what is drawn of him just now, for the smoke suite: null while the tab is shut
+export const characterStage = () => (stage ? { triangles: stage.renderer.info.render.triangles, worn: stage.armor.worn(), hand: stage.armor.hand(), weapon: stage.rig.slot.visible } : null);
+
 export function disposeCharacter() {
   if (!stage) return;
   cancelAnimationFrame(stage.raf);
