@@ -53,7 +53,7 @@ src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay whi
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
-src/state/paths.js    the Four Paths (v5; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6, 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of its virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page and Sir Warin's lesson — artById / artsOf / artOn / artStatus ('learned' | 'ready' | 'locked') / nextLesson / nextLocked, rankStep, armorTier
+src/state/paths.js    the Four Paths (v5; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6, 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of its virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and Sir Warin's lesson — artById / artsOf / artOn / artStatus ('learned' | 'ready' | 'locked') / nextLesson / nextLocked, rankStep, armorTier
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
@@ -89,18 +89,18 @@ src/scene/trainingYard.js  Sir Warin's training yard, built (buildTrainingYard: 
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig; since v5 an art's pose layer too (artPoses.js: the cast in hand, blended in and out)
-src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend; since v5 mode 'art' (startArt / carry / launch / teleport / faceYaw — driven by combat/arts.js), `armor` and `guard` (the shares of a blow his outfit and a ward turn aside), `ghost`, `implement` (a wand, staff, book or crossbow in hand: the weapon rides on his back), `onAttack` (F offered to his path first)
+src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend; since v5 mode 'art' (startArt / carry / launch / teleport / faceYaw — driven by combat/arts.js; and EVERY move of his walked in hops no longer than his own girth, each pushed out of what is solid before the next, so that a wall stops him however fast an art carries him — a hop that would leave him jammed between two solid things is not taken, and the carry ends there), `armor` and `guard` (the shares of a blow his outfit and a ward turn aside), `ghost`, `implement` (a wand, staff, book or crossbow in hand: the weapon rides on his back), `onAttack` (F offered to his path first)
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/player/armor.js   what he wears once he has a path (v5; buildArmor(rig)): the four paths' outfits at Squire, Knight and Lord, the crown, and the things held (wand, staff, spell book, crossbow) — every piece ONE baked Group on a joint of his own rig, built once and hidden; set({ path, tier, crowned }) only shows and hides (and hides the body's own mesh where an outfit stands in for it), setHand(item), tip(out) (the end of what is held: where a spell leaves it), worn()
 src/player/artPoses.js  how his body does each art (v5): ART_POSES, a track of keyed poses for every `anim` an art names (thrust, spin, rise, fall, wave, flash, flurry, flick, cast, palm, shove, fan, roar, raise, aim, scatter, lob, set — and craft, kneel), in the animator's own channels
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn; strike() (a blow with an art's knock, stun, root or fear) and `targets` — each rat as a thing an art can strike
-src/combat/arts.js    the arts of the Four Paths carried out (v5; createArts): use(slot) for the number keys, attack() for F (a wizard's Spark, a swordsman's Falling Cut in the air), swing() — the plain swing landing on every target in its arc —, the aim (where the camera looks, bent onto a foe near that line), an art's refusals (peace, cooling, unlearned, focus, great, unarmed, stamina), its cost and cooldown through a wizard's spellcaster, and the pieces of a cast at their moments: strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge. A TARGET is { x, z, r, top, alive, hostile, hit(damage, fromX, fromZ, fx) }
-src/combat/artFx.js   what the arts look like (v5; createArtFx): two puff pools (one that glows, one that veils), pooled glow billboards, unlit rings and blades of light, lightning lines, and the things an artificer leaves on the ground (caltrops, a snare, a fire, a springald) — no lights, no post-processing
-src/combat/foes.js    the foes of the Ascension, and the militia (v5; createFoes): one machine for all — at ease about their ground → someone noticed → the chase → a WARNING held → the blow → a breath; the boar's straight charge; sides 'foe' and 'ally'; knock, stun, slow, burn, fear, root as each kind takes them (WEIGHT); spawn / remove / hit / clear / truce / send / flee / showBars; their HP bars (#foe-bars), placed each frame; each foe a target for the arts
-src/combat/foeMesh.js buildFoe(kind, { seed, look }) (v5): the wolf, the pack's leader ('alpha'), the great boar, a bandit, their chief, a militiaman — jointed low-poly bodies with their own gaits, each { group, radius, height, update(dt, { speed, alert, windup, … }) }; FOE_KINDS
-src/combat/bump.js    solidAt / pushOut / angleBetween (v5): the world's colliders (circles, upright rects, turned rects) asked by things that are not the player — a foe's body, a bolt in flight, a spot to stand a militiaman
+src/combat/arts.js    the arts of the Four Paths carried out (v5; createArts): use(slot) for the number keys, attack() for F (a wizard's Spark, a swordsman's Falling Cut in the air), swing() — the plain swing landing on every target in its arc —, the aim (where the camera looks, bent onto a foe near that line), an art's refusals (peace, cooling, unlearned, focus, great, unarmed, stamina), its cost and cooldown through a wizard's spellcaster, and the pieces of a cast at their moments: strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge. A bolt stops at a wall's face, however thin the wall and however near (bump.js rectOnLine, asked for the whole of every step and for the reach from the man to his own hand) — so a springald is stood on his own side of any wall nearer than its long pace; a blink is felt for in short steps, the last cut to end at the row's whole reach. A TARGET is { x, z, r, top, alive, hostile, hit(damage, fromX, fromZ, fx) }
+src/combat/artFx.js   what the arts look like (v5; createArtFx): two puff pools (one that glows, one that veils), pooled glow billboards, unlit rings, a blade of light or a lightning line made and freed a stroke, and the LIT baked things an artificer shoots and leaves on the ground (quarrels, a fire pot, caltrops, a snare, a springald: each baked once and handed out as copies that share its geometry — `copyOf` —, a scatter of caltrops giving its own back when cleared) — no lights, no post-processing
+src/combat/foes.js    the foes of the Ascension, and the militia (v5; createFoes): one machine for all — at ease about their ground → someone noticed → the chase → a WARNING held → the blow → a breath; the boar's straight charge; sides 'foe' and 'ally'; knock, stun, slow, burn, fear, root as each kind takes them (WEIGHT); a blow of his remembered a few seconds by the foe and its band (`roused`, CONFIG.arc.grudge: not lost for distance, not turned home at the leash, until it fades or they are frightened; a militiaman's blow is the militiaman's — `fx.by`); a rider let be, and a man who mounts amid a fight left (they go home and are whole); an ally, and a foe drawn out past its leash, held out of EVERY collider in the world; spawn / remove / hit / clear / truce / truced / send / flee / showBars; ready / forget / waiting (bodies made ahead of a muster, one a step); their HP bars (#foe-bars), placed each frame; each foe a target for the arts
+src/combat/foeMesh.js buildFoe(kind, { seed, look }) (v5): the wolf, the pack's leader ('alpha'), the great boar, a bandit, their chief, a militiaman — jointed low-poly bodies with their own gaits, each { group, radius, height, update(dt, { speed, alert, windup, … }) }; disposeFoe(body) (a body removed gives back its merged skin and its skeleton); FOE_KINDS
+src/combat/bump.js    solidAt / pushOut / angleBetween / rectOnLine (v5): the world's colliders (circles, upright rects, turned rects) asked by things that are not the player — a foe's body, a bolt in flight (rectOnLine: a line against the rects, worked out and not sampled — how far along it the first wall stands), a spot to stand a militiaman
 src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js)
 src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
 src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth — her hours (flaxwifeOut) and createFlaxwife, housewife.js told who she is
@@ -155,8 +155,8 @@ src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVEL
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
-src/ascent/           the Ascension Arc (v5), everything of it that is not a rule, a body or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit, what he is told as he rises, the talk with Sir Warin staged, an artificer's workbench, the waymark, a fall, a journey; its handle is `window.__game.ascent` under ?smoke=), trainer.js (createTrainer — the yard stood in the world and its colliders, Sir Warin at his post at every hour: watching, turning to the man he talks with; the pells and the butt as targets), trainerTalk.js (his words: peasant / choosing — the four paths told, the WARNING, the yes asked twice — / lesson / visit, and the narrator's lines), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and toll post; their bands mustered and dismissed by how near he is; the wise ways; the militia; the parley; work(), what Sir Warin says of it), coronation.js (ceremonyAsk — "Are you ready?" — and holdCeremony: the guard drawn up, the knee bent, the crown), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his path under his rank, #hud-path), ascent.css
-src/ui/character.js   the Character page (v5; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his path and rank; his name, rank and path, health, stamina and the weapon in hand, the four virtues, the Four Paths (before he has chosen) or what his outfit and arts are worth, every art and how it stands, and the Ascension's work. Read-only. setCharacterView (main's live HP), characterStage (the suite's window on the figure)
+src/ascent/           the Ascension Arc (v5), everything of it that is not a rule, a body or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit, what he is told as he rises (and the one word at a load, kept until he is home), the talk with Sir Warin staged, an artificer's workbench, the waymark, a fall, a journey; a clock of its own, the WORLD's — later / pause / each, answered from update(dt), never a timeout —; busy() (a scene of its own is being played: no deed's lock over it); its handle is `window.__game.ascent` under ?smoke=), trainer.js (createTrainer — the yard stood in the world and its colliders, Sir Warin at his post at every hour: watching, turning to the man he talks with; the pells and the butt as targets), trainerTalk.js (his words: peasant / choosing — the four paths told, the WARNING, the yes asked twice — / lesson / visit, and the narrator's lines), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and, short of it on the village side, their toll post; who stands in each band (BODIES), their bodies made ahead one a step as he comes (AHEAD), mustered and dismissed by how near he is; the wise ways, each finished only by a man alive and still at the spot; the militia; the parley, its truce and its kept truce; the chief's rout; work(), what Sir Warin says of it), coronation.js (ceremonyAsk — "Are you ready?" — and holdCeremony: the guard drawn up, the knee bent, the crown), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his path under his rank, #hud-path — it only draws: the word under a tile is the glue's to say, `tileNote`), ascent.css
+src/ui/character.js   the Character page (v5; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his path and rank; his name, rank and path, health, stamina and the weapon in hand, the four virtues, the Four Paths (before he has chosen) or what his outfit turns aside and what he strikes for (a swordsman's "Your blow", the others' "Arts strike": every part of the sum, read where arts.js reads it), every art and how it stands, and the Ascension's work in its order. Read-only. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
 src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
 scripts/smoke-ascent.mjs  the smoke suite's four v5 scenarios — paths, character, ascension, coronation — kept in a file of their own (smoke.mjs calls runAscent): every save is SEEDED before the game's own code runs, and the arts and the fights are stepped by hand, sixty steps a second, inside the page (see Session notes)
@@ -167,7 +167,7 @@ scripts/lessons-sync.mjs  writes src/school/lessons/manifest.js from the lesson 
 scripts/fixtures/lessons/  a fixture class in format v2 (sample101…) that lessons-check's `--fixtures` and the classroom benches prove themselves on
 scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls
-scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (the training yard from nine views, its colliders marked), and in plain node ascent.node.mjs (the whole world built: every art cast at a pell, the three pieces of work ended by wits) and warin.node.mjs (every line Sir Warin can say, within the speech box) over ascent-dom.mjs, their DOM stand-in — `npm run ascent-check`
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (the training yard from nine views, its colliders marked), and in plain node, over ascent-dom.mjs (their DOM stand-in), the five of `npm run ascent-check`: warin.node.mjs (every line Sir Warin can say, at every rank, within the speech box), ascent.node.mjs (the whole world built: every art cast at a pell, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), glue.node.mjs (initAscent itself booted and stepped: the ceremony on the world's clock, the bench, E mid-art, the talk staged, a load's word), saves.node.mjs (42 saves this build did not write, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts and the Character tab have come and gone)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -331,7 +331,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
          militia?: { raised }, crowned? },              //   the day the militia was raised; the day the Coronation was HELD
                                                         //   (coronationAt is still the day it was earned). NOT saved: a
                                                         //   watch fire lit, the pit covered, any foe, any cooldown — all
-                                                        //   are the sitting's
+                                                        //   are the sitting's. v5's fields are VETTED at load (migrate():
+                                                        //   a path that is none of the four is no path; `learned` always
+                                                        //   a table; a spellcaster a wizard's and one of the three; a
+                                                        //   device waiting one of his own path's; arc, its three tasks,
+                                                        //   its militia and met tables or nothing) — see saves.node.mjs
 }
 ```
 
@@ -481,7 +485,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   passed"). It PAYS NOTHING AND TAKES NOTHING — no XP, coin, streak or stamina — and writes nothing
   into the history. See "The Vow" under Noted decisions.
 - The Four Paths (v5): at the rank of Squire he chooses ONE path from **Sir Warin**, the knight who keeps
-  the training yard east of the green — once, and for good, after being told how a path grows. Each
+  the training yard north-west of the green — once, and for good, after being told how a path grows. Each
   grows out of one virtue: the **Swordsman** (Athleticism), the **Wizard** (Wisdom), the **Artificer**
   (Intelligence), the **Sorcerer** (Influence). A path changes how he fights and what he wears, NEVER
   which deeds count. Its six arts (keys 1–6) are taught by Sir Warin as the path's virtue reaches
@@ -502,11 +506,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Ascension (v5): Sir Warin has work for those who rise, met out along the east road and given one
   at a time, in this order — the wolves in the Brackenwood (work for a Squire, 60 coins), the great
   boar in the open country (a Knight's, 120), the bandits' camp short of Hollin Cross (a Lord's, 250)
-  (`CONFIG.arc`). Each is ended BY ARMS (every one of them killed) or, with Wisdom enough (4 / 8 / 12),
+  (`CONFIG.arc`). Each is ended BY ARMS (every one of them killed — at the camp their chief is enough: the
+  rest lose heart and run) or, with Wisdom enough (4 / 8 / 12),
   BY WITS: three old watch fires lit, an old wolf pit covered for the boar to charge into, a parley at
   the bandits' toll post. The bounty is the same either way, and it is COINS and a line in the history
   (type "chapter") — never XP, streak or stamina. A fall wakes him on his cot with nothing lost, and a
-  band walked away from is whole again when he comes back. From Knight, once 8 neighbours know him by
+  band walked away from is whole again when he comes back. NOTHING IS KILLED FROM WHERE IT CANNOT ANSWER: a
+  blow of his is remembered `CONFIG.arc.grudge` (8) seconds by the foe and its band — struck from beyond
+  their sight they come for him, and no leash turns them home while his blows keep landing —, a wall stops
+  a bolt and a man alike, and in the saddle no foe troubles him and nothing of his fights on.
+  From Knight, once 8 neighbours know him by
   name, Sir Warin will raise the village militia: floor(known / 3) of them — at least 2, at most 6 —
   fall in behind him at the bandits' camp. The Coronation is still EARNED in `addXp()` the moment he
   reaches King; since v5 the ceremony is HELD — in the yard, when he tells Sir Warin he is ready
@@ -3442,18 +3451,33 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   real-life game changed — deeds, XP, the streak, the stamina pool and the sacred rule are as they were
   — and `path`, `arc` and `met.warin` are new optional save fields (no saveVersion bump). What a future
   session must know:
-  - **THIS BRANCH HAS NO V4.** The screenshot showed a session called "Finish V4" on the owner's own
-    machine, on `main`, with about 15,000 lines changed and never pushed; this cloud session could not
-    reach that machine. So v5 was built on `main` as GitHub had it (9b1ba9a, 2026-12-03: everything up
-    to The East Road), on the branch `claude/wizardly-johnson-gz4czd`, with nearly all of it in NEW
-    files and only small hooks in the shared ones, so that the two can be merged when v4 is pushed.
-    Until then nothing here knows of courtship, marriage or family, and nothing of v4's may be assumed.
-    For the merge, the shared files v5 touched are: main.js (the hooks listed below), state.js (one new
-    section at its end, before the Proving Ground's), config.js (`paths`, `arc`, `foes`, `knight`),
-    player.js and playerAnim.js (mode 'art'), rats.js (`strike`, `targets`), layout.js / terrain.js /
-    flora.js (the yard's ground), settings.js (the tabs), rules.js, map.js, damage.js, audio.js,
-    commands.js, smoke.mjs, build-guide.py and guide-config.mjs. Not merged, not pushed to `main`, not
-    deployed: the owner's to say.
+  - **THIS BRANCH HAS NO V4 — and, since the merge, all of `main`.** The screenshot showed a session
+    called "Finish V4" on the owner's own machine, on `main`, with about 15,000 lines changed and never
+    pushed; this cloud session could not reach that machine, and no branch on GitHub holds that work. So
+    v5 was built on `main` as GitHub had it (9b1ba9a, 2026-12-03: everything up to The East Road), on
+    the branch `claude/wizardly-johnson-gz4czd`, with nearly all of it in NEW files and only small hooks
+    in the shared ones, so that the two can be merged when v4 is pushed. Until then nothing here knows
+    of courtship, marriage or family, and nothing of v4's may be assumed. `main` itself moved 67 commits
+    while v5 was built (The Ten Peaks and The Four Units: e2523dd) and was merged INTO this branch on
+    2026-12-06 (b9cc62b). Ten files conflicted, and both sides stand in each: main.js (the waymark asks
+    a lab's station first, then the game's own, then the Ascension's); rules.js and guide-config.mjs
+    (the catalogue's `PATHS` — roads to a licensed profession — keep their name there, and v5's four are
+    imported as `FOUR_PATHS`); commands.js, audio.js, smoke.mjs and .gitignore (both sides' additions);
+    build-guide.py (the Four Paths and the Ascension after the East Road, then the university; the guide
+    rebuilt); and this file. One thing the merge changed in v5 itself: at Highstrand a class is now a
+    talk he walks about under, its menus answered with the digits — so the keys 1–6 and X are the
+    VILLAGE world's, and do nothing and say nothing on a peak or under any talk (4c61bd2). For the merge
+    with v4, the shared files v5 touched are: main.js (the hooks listed below), state.js (one new
+    section at its end, before the Proving Ground's; a block in `migrate()`), config.js (`paths`, `arc`,
+    `foes`, `knight`), player.js and playerAnim.js (mode 'art'; every move walked in hops), rats.js
+    (`strike`, `targets`), layout.js / terrain.js / flora.js (the yard's ground), settings.js (the
+    tabs), panels.js (the crown's line on the Board and in the Tome), rules.js, map.js, damage.js,
+    audio.js, commands.js, smoke.mjs, build-guide.py and guide-config.mjs, package.json
+    (`ascent-check`), .gitignore and IDEAS.md. A save keeps the fields this build does not know (a load
+    keeps the save's own object and mends it in place: tried in node, with a later `saveVersion` too),
+    so what v4 writes should outlive a sitting in this build — untested, v4 never having been seen; v5's
+    own fields are vetted. NOT merged into `main`, not deployed, no pull request: the owner's to say
+    (this session was held to its own branch, and his unpushed v4 will want merging with it).
   - **Who owns what.** src/state/paths.js says WHAT a path and an art are (pure data: the game, the
     guide and the node checks all read it). state.js's section "the Four Paths, and the Ascension" is
     the save's rules: canChoosePath / choosePath, learnArt, pathLevel / pathPower / armorShare,
@@ -3465,16 +3489,25 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     trainerTalk.js his words. ascent/ascent.js is the glue, and the ONLY file main.js speaks to.
   - **main.js's hooks**, all of them: `initAscent({ scene, camera, player, world, rats, dummy, orbitCam,
     terrainHeight, toast, caption, callOut, sfx, showDamage, runTalk, talkTo, focusOn, isPanelOpen,
-    place, hour, introductions })`; `ascent.update(dt)` in the village's step (so it waits under a panel
-    and under a deed's lock; a talk is no panel, and the world runs on behind it);
-    `ascent.frame(camera)` after the camera has settled (the foes' bars); `ascent.swing()` where the
-    plain swing lands (`player.onAttackSwing` — it used to strike the rats and the dummy by hand; now
-    every target is struck one way, in arts.js); `ascent.fell()` and `ascent.deathLine()` in
-    `player.onDeath`; `ascent.waymark()` behind the opening's own waymarks; `ascent.owns(a)` /
-    `ascent.interact(a)` in the E handler; `ascent.onPlace(id)` in `enterPlace`; the handle given to the
-    test world's console; `window.__game.ascent`. ascent.js itself sets `player.onAttack` (F offered to
-    his path before the swing is thrown) and listens for 1–6 and X — not under a panel, not in a text
-    box, not on a held key.
+    place, onTheRoad, hour, introductions })`; `ascent.update(dt)` in the village's step, beside the
+    rats' — so it waits under a panel and under a deed's lock (a talk is no panel, and the world runs on
+    behind it), and NEITHER is stepped while a journey is under way (`if (!travelling)`: before the
+    review he could be killed behind the journey's card); `ascent.frame(camera)` after the camera has
+    settled (the foes' bars); `ascent.swing()` where the plain swing lands (`player.onAttackSwing` — it
+    used to strike the rats and the dummy by hand; now every target is struck one way, in arts.js);
+    `ascent.fell()` and `ascent.deathLine()` in `player.onDeath`; `ascent.waymark()` behind a lab's
+    station and the opening's own waymarks; `ascent.owns(a)` / `ascent.interact(a)` in the E handler;
+    `ascent.onPlace(id)` in `enterPlace`; `ascent.busy()` in `lockExempt` (no deed's lock comes down
+    over the Coronation: it comes down when the crown is on); the handle given to the test world's
+    console; `window.__game.ascent`. `travelTo` takes no road with a man felled that moment (the cot is
+    a second away). ascent.js itself sets `player.onAttack` (F offered to his path before the swing is
+    thrown) and listens for 1–6 and X — not under a panel, not in a text box, not on a held key, and not
+    outside the village or under a talk: at Highstrand the digits answer a class's menus while he walks
+    its room, so there the keys of his path do nothing and SAY nothing. (F and a click at Highstrand get
+    the place's own "No fighting at Highstrand" from player.js before the glue is asked. The art's own
+    refusal 'peace', and its line "No arts at Highstrand. It is a place of peace.", still stand in
+    arts.js and ascent.js as a second guard — only a call made past the keys, the test world's or a
+    check's, can reach them.)
   - **A path is chosen once.** `canChoosePath()`: no path yet, and the rank of `CONFIG.paths.minRank`
     (Squire) or above — so an older save already a Knight or a King may still choose. `choosePath(id)`
     writes `path` and a history deed (type 'path'); a new wizard is handed the wand. There is no way to
@@ -3492,20 +3525,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     with "Let me think again" beside the yes. Nothing is kept until that yes. On every later visit "How
     does my path grow?" says it again.
   - **The arts** (the whole table is `ARTS`; the numbers below are its, not a second copy to keep):
-    Swordsman — Lunge 1 (a thrust that carries him three paces), Whirlwind 3 (a full turn, two cuts all
-    round), Rising Cut 5 (an upward cut that takes him off the ground; F in the air is then the Falling
-    Cut, a plunge that bursts where he lands), Wind's Edge 8 (a blade of wind thrown fifteen paces
-    through all it meets — the long-range attack, and it may be begun in the air), Flash Step 12 (six
-    and a half paces in a blink, untouchable on the way), Storm of Blades 18 (six cuts and a last thrown
-    one). Wizard — Spark (F, with a spellcaster in hand), Firebolt 1, Frost Shard 3 (slows), Ward 5
-    (turns aside 60% of every blow while it stands), Fireball 8 (bursts), Chain Lightning 12 (leaps to
+    Swordsman — Lunge 1 (a thrust that carries him three and a half paces), Whirlwind 3 (a full turn,
+    two cuts all round), Rising Cut 5 (an upward cut that takes him off the ground; F in the air is then
+    the Falling Cut, a plunge that bursts where he lands), Wind's Edge 8 (a blade of wind thrown fifteen
+    paces through all it meets — the long-range attack, and it may be begun in the air), Flash Step 12
+    (six and a half paces in a blink, untouchable on the way), Storm of Blades 18 (six cuts and a last
+    thrown one). Wizard — Spark (F, with a spellcaster in hand), Firebolt 1, Frost Shard 3 (slows), Ward
+    5 (turns aside 60% of every blow while it stands), Fireball 8 (bursts), Chain Lightning 12 (leaps to
     four more), Starfall 18 (stars rained on a ring of ground) — the last three are the "more powerful
     spells" that always want the spellcaster (`cast.hands` absent). Artificer — Crossbow 1, Caltrops 3
     (ground that hurts and slows what walks on it), Fire Pot 5 (a thrown pot, burning ground), Snare 8
-    (holds what steps in it), Springald 12 (a bolt-thrower that shoots by itself for a while), Great
-    Arbalest 18. Sorcerer — Wild Bolt 1, Force Push 3, Burning Hands 5 (a fan of flame he may turn while
-    it burns), Commanding Shout 8 (it deals no damage: a pack about him is frightened off for a few
-    breaths), Storm Step 12 (a burst, a blink, a burst), Tempest 18.
+    (holds what steps in it), Springald 12 (a bolt-thrower that shoots by itself for a while: set down a
+    long pace ahead of him, or on his own side of any wall nearer than that — one laid in a wall, or
+    beyond it, would never land a quarrel now that walls stop them), Great Arbalest 18. Sorcerer — Wild
+    Bolt 1, Force Push 3, Burning Hands 5 (a fan of flame he may turn while it burns), Commanding Shout
+    8 (it deals no damage: a pack about him is frightened off for a few breaths), Storm Step 12 (a
+    burst, a blink of seven and a half paces, a burst — he stands as far on as he is told: the way is
+    felt for in short steps and the last is cut to end at the row's whole reach), Tempest 18.
   - **The damage rule** is one line (arts.js `damageOf`): a piece's `dmg` × (for a `weapon: true` piece
     the weapon in his hand + `edge` by rank; for every other piece `rankPower` by rank) × power, where
     power is `pathPower()` (1 + 5% a level of the path's virtue past the first) × the spellcaster's
@@ -3514,28 +3550,40 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     1.1, staff 1.2). The plain swing is 1 × the weapon (+ edge and pathPower for a swordsman only) — so
     a peasant's stick is still 1, and the cudgel 2, as before. It is AIMED where the camera looks, and
     bent onto the nearest foe within `aimCone` (0.45 rad) of that line and `aimRange` (24): what fights
-    back before what does not. Refused, with a line said at most once in 3.5 s: at Highstrand ('peace'),
-    still cooling (no line: the tile shows it), not yet taught ('unlearned': told whether Sir Warin can
-    teach it now or what level it wants), a wizard with no spellcaster below Knight ('focus') or casting
-    a great spell bare-handed ('great'), a swordsman with empty hands ('unarmed'), too little stamina.
-    Never on horseback, wheeling the plough, sat by the fire, or mid-anything.
+    back before what does not. Refused, with a line said at most once in 3.5 s: still cooling (no line:
+    the tile shows it), not yet taught ('unlearned': told whether Sir Warin can teach it now, that it
+    waits to be built at the bench, or what level it wants), a wizard with no spellcaster below Knight
+    ('focus') or casting a great spell bare-handed ('great'), a swordsman with empty hands ('unarmed'),
+    too little stamina. Never on horseback, wheeling the plough, sat by the fire, or mid-anything — and
+    never at Highstrand, where the keys are not his path's at all (main.js's hooks, above). The
+    Character page gives this same sum part by part (below).
   - **Adding or re-tuning an art** is a row in `ARTS`: its slot, level, cost, cooldown, `cast` (anim,
     time, air / hands / show / turn) and `does` — pieces of the kinds arts.js knows (strike, dash, bolt,
     burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge), each at its moment `t`. A new
-    `anim` wants a track in ART_POSES; a new look, a row in artFx.js `LOOKS`. Sir Warin teaches whatever
-    the table holds, at its level, with its `lesson` lines (each within the box); the Character page,
-    How to Play, the art bar and the guide all read the table. A seventh numbered art would want a
+    `anim` wants a track in ART_POSES; a new look, a row in artFx.js `LOOKS`. Its `tell` — what the
+    Character page and Sir Warin say of it — names no number outright: each is a hole ({dash.dist},
+    {bolt.range}, {#strike} for how many strike pieces, {trap.root} …) filled from the row as the table
+    is read, in words to the nearest half (`inWords`), so a reach, a count or a time re-tuned cannot
+    leave the words behind; a hole that names nothing in its row throws at load. Sir Warin teaches
+    whatever the table holds, at its level, with its `lesson` lines (each within the box); the Character
+    page, How to Play, the art bar and the guide all read the table. A seventh numbered art would want a
     seventh key and tile. `npm run ascent-check` after any of it.
   - **His body in an art.** player.js mode 'art': `startArt({ anim, time, turn })` holds him at it for
     the cast's time (his keys steer nothing unless `turn`), `carry(vx, vz, seconds)` moves him (a lunge,
-    a flash step — still stopped by walls), `launch(vy)` throws him up (the Rising Cut; in the air an
-    art in hand falls at `CONFIG.paths.hang` of his weight), `teleport`, `faceYaw`. `takeDamage`
-    multiplies a blow by (1 − `armor`) × (1 − `guard`) and refuses it while `ghost` (`armor`: his
-    outfit's share, set by ascent.js `dress()`; `guard`: a ward's; both 0 for a man with no path, so a
-    peasant is hurt exactly as before). `implement` (a wand, staff, book or crossbow in hand) sends his
-    weapon to his back, as at Highstrand. A death, the cot and `respawn` end any art. playerAnim.js lays
-    the art's track over the body as it does a swing; nothing else of the animator changed, and the
-    three plain swings are as they were.
+    a flash step) — and a wall stops him however fast: EVERY move of his is walked in hops no longer
+    than his own girth, each pushed out of what is solid before the next (a walk or a run is one hop a
+    step, as ever; a Flash Step is a pace a frame at sixty frames a second and three at twenty, and
+    taken in one hop it landed beyond a thin wall and was pushed out of its FAR side — through the
+    hovel's walls, its shut door, fences and Sir Warin's own rail), and an art's rush is spent against
+    what it cannot pass: a hop that would leave him jammed between two solid things is not taken, and
+    the carry ends where he stands; `launch(vy)` throws him up (the Rising Cut; in the air an art in
+    hand falls at `CONFIG.paths.hang` of his weight), `teleport`, `faceYaw`. `takeDamage` multiplies a
+    blow by (1 − `armor`) × (1 − `guard`) and refuses it while `ghost` (`armor`: his outfit's share, set
+    by ascent.js `dress()`; `guard`: a ward's; both 0 for a man with no path, so a peasant is hurt
+    exactly as before). `implement` (a wand, staff, book or crossbow in hand) sends his weapon to his
+    back, as at Highstrand. A death, the cot and `respawn` end any art. playerAnim.js lays the art's
+    track over the body as it does a swing; nothing else of the animator changed, and the three plain
+    swings are as they were.
   - **His outfit** (player/armor.js) is hung on the joints of his own rig, one baked Group a joint,
     built once for all four paths and three tiers and only shown and hidden — so the animator never
     hears of it. Where a piece stands in for the body (the trunk, a thigh under a robe) the body's own
@@ -3547,118 +3595,194 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     purple). The crown (once the Coronation is held) puts any headgear off. A figure in an outfit is
     20–23 meshes and 1,400–2,300 triangles against the peasant's 16 and 1,150. `buildArmor(rig)` shares
     nothing between rigs: the Character page dresses a second figure of its own.
-  - **Sir Warin and his yard.** `LAYOUT.drill` (28, −5), 9.6 by 16, in the meadow east of the green
-    between the reeve's fold and the hill houses, open along its west side: three pells, a straw butt at
-    the north end, a rack, the workbench by the south rail, his striped pavilion and its cresset. About
-    7,500 triangles in 6 meshes and 110 colliders (the rails are strings of circles, as round the
-    field). Its trampled earth is painted by `drillGap` (terrain.js) and the meadow is weeded from it
-    AFTER the draw (flora.js `built`) — never keepClear() or dirtAmount, the field's rule. Its colliders
-    join the world's AFTER world.js takes `statics`, so no villager plans a way round it (none comes
-    near). He is `CONFIG.knight.name` (Warin: Claude's choice), a man of the village's rig in mail, one
-    skinned mesh, and he stands at his post at EVERY hour — he has no day by the clock, because most
-    sittings are evening ones and a man who comes to learn should find his teacher. He watches whoever
-    comes within `watch` (9), turns to the man he talks with, and his head works while his lines are
-    said. E within `reach` (2.7): a peasant is told what a path is and how many levels he is short
-    ("talk with the knight" until met — `met.warin`, set as the talk begins); a Squire or more with no
-    path is taken through the choosing and straight into his first lesson; after that a visit — "Teach
-    me …" when an art is ready, "What comes next?" (the next art and the level it wants), "Is there work
-    for me?" (the Ascension), "How does my path grow?", "Goodbye". An art taught is his as the lesson
-    ends (a history deed, type 'lesson') — except an artificer's, which he must BUILD at the workbench
-    (E there: "build the Crossbow", a few seconds' work) before it is learned; a device taught and not
-    yet built is kept in the save (`path.building`, state.js artToBuild / setArtToBuild), so a lesson
-    heard is not lost with the tab: the next load says it is his to build, and the bench still offers
-    it. The art just taught, tried within 7 paces of him, gets a nod and a word. The pells and the butt
-    take every blow and show its weight; they never fall.
+  - **Sir Warin and his yard.** `LAYOUT.drill` (28, −5), 9.6 by 16, in the meadow NORTH-WEST of the
+    green by the Map's compass (layout.js `NORTH`: the compass the Map is drawn by and the player is
+    told everything by), between the reeve's fold and the hill houses, open along the side that looks
+    back toward the green: three pells, a straw butt at its west end, a rack, the workbench by its east
+    rail, his striped pavilion and its cresset. (trainingYard.js's own comments keep their builder's
+    compass, −z north, and say so. v5 as first built TOLD the player by that one — "east of the green",
+    "the south rail" — which no one could follow on the Map; every line, toast, page and the guide now
+    follow the Map.) About 7,500 triangles and 110 colliders (the rails are strings of circles, as round
+    the field), in 6 meshes by day — after dark the cresset's three small unlit flame meshes and one
+    halo sprite besides. Its trampled earth is painted by `drillGap` (terrain.js) and the meadow is
+    weeded from it AFTER the draw (flora.js `built`) — never keepClear() or dirtAmount, the field's
+    rule. Its colliders join the world's AFTER world.js takes `statics`, so no villager plans a way
+    round it (none comes near). He is `CONFIG.knight.name` (Warin: Claude's choice), a man of the
+    village's rig in mail, one skinned mesh, and he stands at his post at EVERY hour — he has no day by
+    the clock, because most sittings are evening ones and a man who comes to learn should find his
+    teacher. He watches whoever comes within `watch` (9), turns to the man he talks with, and his head
+    works while his lines are said. E within `reach` (2.7): a peasant is told what a path is and how
+    many levels he is short ("talk with the knight" until met — `met.warin`, set as the talk begins); a
+    Squire or more with no path is taken through the choosing and straight into his first lesson; after
+    that a visit — "Teach me …" when an art is ready, "What comes next?" (the next art and the level it
+    wants), "Is there work for me?" (the Ascension), "How does my path grow?", "Goodbye". An art taught
+    is his as the lesson ends (a history deed, type 'lesson') — except an artificer's, which he must
+    BUILD at the workbench (E there: "build the Crossbow", a few seconds' work) before it is learned; a
+    device taught and not yet built is kept in the save (`path.building`, state.js artToBuild /
+    setArtToBuild), so a lesson heard is not lost with the tab: the next load says it is his to build,
+    and the bench still offers it. It is set to wait at the bench BEFORE Sir Warin's last line is said,
+    as a swordsman's art is his before "Now show me" — a man who walks off under that line (Esc) has
+    lost nothing; and one who goes back to Sir Warin before building is told to build ("The Crossbow is
+    not built yet. The bench is by the east rail."), not taught the same device twice. Its tile reads
+    "build at bench" meanwhile. He greets a man by the rank he holds (a save already a Knight, a Lord or
+    a King when the paths came is not "A Squire. Good.") and introduces himself once. E at him, at the
+    bench or at a site waits while the player's body is still an art's. The art just taught, tried
+    within 7 paces of the yard, gets a nod and a word. The pells and the butt take every blow and show
+    its weight; they never fall.
   - **What he is told as he rises** (ascent.js; all silent under `?intro=0`): at Squire "You are a
-    Squire. Sir Warin is waiting for you in the training yard, east of the green." (gold); at Knight and
-    Lord a line of what the rank brings; at King, after the bells, that a crown waits to be set on his
-    head; whenever his path's virtue reaches an art's level, "Sir Warin has a new art for you: …"; and
-    at each load whichever of those is still owed. The waymark (hud.js, the opening's own) leads to him
-    while a choosing or a coronation is owed and he has not been there this sitting; to the workbench
-    while a device waits to be built; and to the work in hand once he is out on the road (from the yard
-    on, in the sitting it was taken).
+    Squire. Sir Warin is waiting for you in the training yard, north-west of the green." (gold); at
+    Knight and Lord a line of what the rank brings; at King, after the bells, that a crown waits to be
+    set on his head; whenever his path's virtue reaches an art's level, "Sir Warin has a new art for
+    you: …" (never over the choosing, for the very art he is that moment being taught); and at each load
+    ONE word of whatever waits in the yard — a crown, a path to choose, a device to build, a new art —
+    kept until he is in the village with no journey under way (a save left at Highstrand begins him on
+    its peak, behind the load's fade) and said once (`wordOwed`). The waymark (hud.js, the opening's
+    own) leads to him while a choosing or a coronation is owed and he has not been there this sitting;
+    to the workbench while a device waits to be built; and to the work in hand once he is out on the
+    road — from the yard on, in a sitting in which it was taken OR asked after again: Sir Warin's
+    "Follow the mark" is said only to a man who has one.
   - **The foes** (combat/foes.js, CONFIG.foes): one machine for all. At ease about their own ground →
     one notices him (and so does its whole band) → the chase → a WARNING held (`windup` seconds: the
     wolf sat back, the man's weapon drawn back) → the blow → a breath → again. The warning is the point:
     every blow can be seen coming and stepped out of. The boar does not chase: it paws the ground and
-    charges in a straight line, and whatever it meets at the end of it — a tree, a rock — stuns it.
-    Beyond `leash` (34) from home a foe gives up and goes back. Each kind takes an art's knock, stun and
-    fear by its own `WEIGHT`; the three great ones (the pack's leader, the boar, the chief) have a wider
-    bar and do not flinch at a plain blow. The militia are the same machine on side 'ally'. Numbers as
-    tuned: wolf 8 HP / 1.5 a bite, leader 22 / 3, boar 95 / 5, bandit 80 / 4, chief 260 / 6.5,
-    militiaman 40 / 5 — he has 20 HP, so they are for stepping out of, not trading blows with. Every
-    body is one skinned mesh of 700–1,900 triangles.
+    charges in a straight line, and whatever it meets at the end of it — a tree, a rock — stuns it (a
+    snare in its path ends the charge where it takes it, one sprung under a boar still pawing the ground
+    ends the rush it was pawing for, and the boar breaks out in half the time: the Snare says so). A foe
+    loses a man who is well out of its sight (1.7 × `notice`), and beyond `leash` (34) from home it
+    gives up, goes all the way back and is whole again there — BUT NOT WHILE A BLOW OF HIS IS FRESH: a
+    blow of the player's that draws blood is remembered `CONFIG.arc.grudge` (8 s) by the foe and its
+    whole band (`roused`); while it lasts they do not lose him for distance and no leash turns them
+    home, so they come for him from however far off. (Before this the great boar could be shot dead from
+    twenty-six paces, by the Great Arbalest or a springald left near it, without ever coming for the
+    man; and a band stopped at its leash could be shot from the far side of it.) Left alone past the
+    leash they go home and are whole; a man who strikes no blow and runs is given up at the leash as
+    ever; fright clears the grudge (a pack scattered by the Commanding Shout that runs far enough has
+    lost him, as it always had); a militiaman's blow is laid to the militiaman (`fx.by`), not the
+    player. A RIDER is let be, as by the rats — and a foe whose mark takes to the saddle goes home and
+    is whole again, so the saddle is a way out of a fight and not a rest in it; what he had set down (a
+    springald, a snare, burning ground) and whatever is in the air is put away as he mounts, with a word
+    saying so: nothing of his fights on while he rides. Each kind takes an art's knock, stun and fear by
+    its own `WEIGHT`; the three great ones (the pack's leader, the boar, the chief) have a wider bar and
+    do not flinch at a plain blow. The militia are the same machine on side 'ally'; an ally, and a foe
+    drawn out past its leash, is held out of every collider in the world (a foe at home asks only those
+    about its own ground, `near`). Numbers as tuned: wolf 8 HP / 1.5 a bite, leader 22 / 3, boar 95 / 5,
+    bandit 80 / 4, chief 260 / 6.5, militiaman 40 / 5 — he has 20 HP, so they are for stepping out of,
+    not trading blows with. Every body is one skinned mesh of 700–1,900 triangles; one removed gives
+    back its skin and skeleton (foeMesh.js `disposeFoe`).
   - **The work** (ascent/arc.js, CONFIG.arc). Each site lies `at` paces along the east road (realm.js
     `ROAD`) and `side` off it: the wolves' clearing in the Brackenwood (111), the boar's ground in the
-    open country (202), the bandits' camp short of Hollin Cross (234), its toll post by the road. The
-    scenery of each stands always (drawn within 170); its band — four wolves and their leader, the boar,
-    five bandits and Fulk their chief — is there only while that work is TAKEN and he is within `muster`
-    (62), and is gone, to be whole again, beyond `dismiss` (92), on a death, on a journey or a reload.
-    Sir Warin gives the first of the three not yet done, if his rank is enough ("That is work for a
-    Knight." otherwise), with one piece of counsel: the wise way, if his Wisdom is enough to hear it,
-    else how to fight it and that a wiser man would know another way. BY ARMS: the last of the band
-    killed. BY WITS (`wits`: Wisdom 4 / 8 / 12; a spot's E only says what it is and "(Wisdom N)" to a
-    man without it): the wolves — three unlit watch fires round the clearing, each lit with E; with the
-    third the pack breaks and runs. The boar — the old wolf pit, covered with brush by E; it is then for
-    him to stand so that the pit lies between them, and when the boar charges across it, it goes in. The
-    bandits — E at the toll post calls a parley: a truce, Fulk comes out, and a talk in the speech box;
-    a wise man's first reply ("Let me tell you how this ends.") and his word at the end send them
-    packing, "Leave this road, or I will make you." or a broken word is a fight, "Not today." walks
-    away. Steel drawn under the truce ends it. Either way `finishTask` pays the bounty once and writes
-    the deed ("Killed the wolves in the Brackenwood" / "Drove the wolves out of the Brackenwood with
-    watch fires", and so on; "…, with the militia" when they stood with him) — coin and a line, never
-    XP. A fire lit or a pit covered is that sitting's. Whatever happens "a moment later" there is
-    counted by the world's own clock (`later()`), never a timeout: a panel holds it and a test that
-    steps the world by hand sees it.
-  - **The militia** (`CONFIG.arc.militia`): from Knight, once `friends` (8) of the folk and the
-    householders know him (`knownFolk()` — every `folk.<id>.met`), "Raise the militia" is among Sir
-    Warin's replies; it is raised once (a 'chapter' deed). They are `militiaStrength()` strong —
-    floor(known / 3), at least 2, at most `max` (6) — and fall in behind him when he comes within 50 of
-    the bandits' camp with that work taken; they fight the bandits as allies, and go home a few breaths
-    after it is over. They come to no other fight (the wolves and the boar are a man's own).
+    open country (202), the bandits' camp short of Hollin Cross (234) — and their toll post 21 paces
+    SHORT of the camp on the village side, by the road: a man walking the road out to the mark comes to
+    the post before any of them has seen him (as first built it stood 21 paces PAST the camp, he was
+    seen 33 paces short of it, and the parley Sir Warin had promised was never offered). The scenery of
+    each stands always (drawn within 170); its band — four wolves and their leader, the boar, five
+    bandits and Fulk their chief: `BODIES`, read by all — is there only while that work is TAKEN and he
+    is within `muster` (62), and is gone, to be whole again, beyond `dismiss` (92), on a death, on a
+    journey or a reload. From `AHEAD` (14) paces short of that line their bodies are made one a step and
+    kept waiting (`foes.ready`), so the muster finds them made — five or six made in the one step he
+    crossed the line was a frame or two lost just there. Sir Warin gives the first of the three not yet
+    done, if his rank is enough ("That is work for a Knight." otherwise), with one piece of counsel: the
+    wise way, if his Wisdom is enough to hear it, else how to fight it and that a wiser man would know
+    another way. BY ARMS: the last of the band killed — or, at the camp, Fulk: "Break the chief and the
+    rest will lose heart" is Sir Warin's counsel and it is kept (the bandits still standing run and are
+    gone a few seconds on, and the work is finished by arms with a line of its own). BY WITS (`wits`:
+    Wisdom 4 / 8 / 12; a spot's E only says what it is and "(Wisdom N)" to a man without it): the wolves
+    — three unlit watch fires round the clearing, each lit with E; with the third the pack breaks and
+    runs. The boar — the old wolf pit, covered with brush by E; it is then for him to stand so that the
+    pit lies between them, and when the boar charges across it, it goes in. A fire is lit, and the pit
+    covered, a moment after E — and only by a man still at it: alive, and standing at the spot
+    (`stillAt`; the third fire used to light itself, and pay the bounty, for a man who had fallen in
+    that moment). The bandits — E at the toll post calls a parley: a truce (nobody prowls or seeks a
+    fight under it), Fulk comes out and stands by him for as long as the talk lasts, and a talk in the
+    speech box. A wise man's first reply ("Let me tell you how this ends.") and his word at the end send
+    them packing; "Leave this road, or I will make you." or a broken word is a fight; "Not today." (or
+    the talk left with nothing settled) lets him go — Fulk walks back to his fire and THE TRUCE HOLDS
+    WHILE HE WALKS ON (`walkingOn`: until he is clear of them, `WALK_ON` = 12 seconds at most among
+    them; outstaying it is "You were told to walk on. 'Take him!'"). His answer stands from the moment
+    it is given (`settled`) — the chief's last line need not be heard out, as an art is his before "Now
+    show me". A blow under the truce (steel drawn, or a device set down before the parley that shoots
+    during it) ends the truce and the talk, and the word of a broken parley wins nothing; no parley with
+    a man fallen or being carried home spent; no bounty by wits to a man who has fallen. Either way
+    `finishTask` pays the bounty once and writes the deed ("Killed the wolves in the Brackenwood" /
+    "Drove the wolves out of the Brackenwood with watch fires", and so on; "…, with the militia" when
+    they stood with him) — coin and a line, never XP. A fire lit or a pit covered is that sitting's.
+    Whatever happens "a moment later" there is counted by the world's own clock (`later()`), never a
+    timeout: a panel holds it and a test that steps the world by hand sees it.
+  - **The militia** (`CONFIG.arc.militia`): from Knight, once `friends` (8) of the VILLAGE know him
+    (`knownFolk()` — every `folk.<id>.met` but those met along the road: Hugh, the horse dealer at
+    Hollin Cross, is no neighbor of Brackenley), "Raise the militia" is among Sir Warin's replies; it is
+    raised once (a 'chapter' deed). They are `militiaStrength()` strong — floor(known / 3), at least 2,
+    at most `max` (6) — and fall in behind him when he comes within 50 of the bandits' camp with that
+    work taken; they fight the bandits as allies — held out of every collider in the world, wherever he
+    leads them (they used to keep only the colliders about the spot where they fell in, and walked
+    through the camp's shelters) —, and go home a few breaths after it is over. They fight on while he
+    is mounted (it is HIS devices that are put away). They come to no other fight (the wolves and the
+    boar are a man's own).
   - **A fall** costs nothing, as with the rats: `player.onDeath` asks `ascent.deathLine()` (felled
     within 8 seconds of a wolf's, the boar's or a bandit's blow: "You wake up on your straw cot, aching.
     The wolves are still in the wood.") and `ascent.fell()` puts every band and every art in the air
     away. The work is still taken.
-  - **The Coronation** (ascent/coronation.js). `coronationOwed()` = `coronationAt` set and `arc.crowned`
-    not — so a save already King before v5 is owed it, and is told so at each load. In that case Sir
-    Warin's talk opens with the asking: "There is a crown waiting for you. Are you ready?" "Not yet"
-    keeps it for another day (and the talk goes on as a visit: "Was there something else?"). "I am
-    ready" holds it once the box has closed, the keys still withheld (about 25 seconds, not to be
-    skipped): a fade; he is stood before the knight; up to eight men of the village drawn up in two
-    lines down the yard (militia figures, each named 'coronation-guard', gone again after); the bells;
-    "Kneel." and he kneels (the `kneel` track); Sir Warin's words over him; at "— rise, King <name> of
-    Aldermere" `holdCoronation()` sets `arc.crowned`, the crown is on his head, the fanfare, gold
-    sparks, the guard's salute, "Long live the King!"; a fade back, and one gold toast. It pays nothing.
-    The eye's four moves keep to the north side of the two of them and within 8 of them: the pavilion
-    stands to the south and the reeve's barn to the west, and the eye would pass through either. From
-    then on he wears the crown, the Character page reads "King, crowned", and Sir Warin is a teacher to
-    visit as before.
+  - **The Coronation** (ascent/coronation.js). `coronationOwed()` = the rank is King, `coronationAt` set
+    and `arc.crowned` not — so a save already King before v5 is owed it, and is told so at a load (and a
+    save the old v11 migration left a Lord again with `coronationAt` still set is owed nothing until he
+    truly stands at King). In that case Sir Warin's talk opens with the asking: "There is a crown
+    waiting for you. Are you ready?" "Not yet" keeps it for another day (and the talk goes on as a
+    visit: "Was there something else?"). "I am ready" holds it once the box has closed, the keys still
+    withheld (about 25 seconds, not to be skipped, and counted by the WORLD's clock — the glue's `pause`
+    and `each`, stepped from update: a panel or a hidden tab holds it where it stands, so he cannot be
+    crowned unseen; while it runs `ascent.busy()` keeps a deed's lock off it; cut short — a fall, the
+    world left under it — it crowns no one, clears the yard, and is still owed): a fade; he is stood
+    before the knight; up to eight men of the village drawn up in two lines down the yard (militia
+    figures, each named 'coronation-guard', gone again after); the bells; "Kneel." and he kneels (the
+    `kneel` track); Sir Warin's words over him; at "— rise, King <name> of Aldermere" `holdCoronation()`
+    sets `arc.crowned`, the crown is on his head, the fanfare, gold sparks, the guard's salute, "Long
+    live the King!"; a fade back, and one gold toast. It pays nothing. The eye's four moves keep to the
+    north side of the two of them and within 8 of them: the pavilion stands to the south and the reeve's
+    barn to the west, and the eye would pass through either. From then on he wears the crown, the
+    Character page reads "King, crowned", and Sir Warin is a teacher to visit as before. The Quest Board
+    and the Tome (panels.js `crownText`): between the crown earned and the crown set on his head, "The
+    crown is earned. Sir Warin waits in the training yard to set it on your head."; after the ceremony
+    the day it was HELD (`arc.crowned`), not the day it was earned.
   - **The Character page** (ui/character.js; the owner's "separate tab from Settings"). The Esc panel
     has two tabs, Settings and Character; it always OPENS on Settings (Esc must stay the way to the
     settings), and Esc shuts it from either. The page: his figure — the player's own rig built a second
     time, in the outfit of his path and rank with what is in his hand, turning slowly or dragged round,
     in a small scene and WebGL renderer of its own that exist only while the tab is open (freed on
-    leaving it) — and beside it his name, rank and path; health, stamina today and the weapon in hand;
-    the four virtues with their XP bars (his path's marked); before a path is chosen the Four Paths and
-    what each grows from, after it what his outfit turns aside and how hard his arts strike; every art
-    with its key, what it does and how it stands (learned · Sir Warin can teach it now · the level it
-    waits for); and, from Squire, the Ascension — each piece of work (closed, open, taken, done and
-    how), the militia ("3 of 8 neighbors know you by name"), the crown. READ-ONLY: nothing is bought,
-    set or changed there. It reads the save, the paths' table and config live, as How to Play does.
+    leaving it; the stage wears COPIES of the game's shared materials and disposes them with itself —
+    three hangs a listener on every material a renderer draws, and on the shared ones each opening of
+    the tab left its dead renderer held for good) — and beside it his name, rank and path; health,
+    stamina today and the weapon in hand; the four virtues with their XP bars (his path's marked);
+    before a path is chosen the Four Paths and what each grows from, after it what his outfit turns
+    aside and how hard he truly strikes — a swordsman's "Your blow: 6.2 — the weapon’s 1 + 3 for a
+    Lord’s training, ×1.55 for Athleticism 12", the others' "Arts strike: ×3.33 — Wisdom 13 ×1.60, a
+    Knight ×1.6, the staff ×1.3" (a wizard's bare hands ×0.7 in the staff's place), every figure read
+    where arts.js reads it ("Arts strike ×1.60" used to give the virtue's share alone); every art with
+    its key, what it does and how it stands (learned · Sir Warin can teach it now · the level it waits
+    for); and, from Squire, the Ascension — each piece of work in its order (closed, open — "Sir Warin
+    has it to give" of the FIRST not yet done only, "After the wolves" / "After the boar" of those
+    behind it —, taken, done and how), the militia ("3 of 8 neighbors know you by name"), the crown.
+    READ-ONLY: nothing is bought, set or changed there. It reads the save, the paths' table and config
+    live, as How to Play does.
   - **The HUD.** With a path: his path's name under his rank (`#hud-path`) and six tiles along the foot
     of the screen (`#hud-arts`): the key, the art's name, and its state — ready (gold), waiting (a veil
-    that drains with the cooldown), not yet taught, locked, or (a wizard) wanting his spellcaster. The
-    keys do the work; nothing there is clicked. The row gives way to the speech box (it is hidden while
-    a talk or a call stands), and the toasts are raised clear of it. The foes' bars are DOM in
-    `#foe-bars`, placed each frame like the prompt tag. Damage numbers now show fractions to a tenth (a
-    swordsman's 17.2), whole numbers as before.
+    that drains with the cooldown), not yet taught ("ask Sir Warin" — or, of a device taught and
+    waiting, "build at bench"), locked (the level it wants), or (a wizard) wanting his spellcaster. The
+    word under a tile is the glue's (`tileNote`); hudArts.js only draws. The keys do the work; nothing
+    there is clicked. The row gives way to the speech box (it is hidden while a talk or a call stands),
+    and the toasts are raised clear of it. The foes' bars are DOM in `#foe-bars`, placed each frame like
+    the prompt tag. Damage numbers now show fractions to a tenth (a swordsman's 17.2), whole numbers as
+    before.
   - **The dummy and the rats** are targets like any other: an art's every blow on the dummy is one hit
     of its own diminishing curve (the day's cap holds — a seven-cut art only reaches it sooner), and a
     rat killed by an art pays the miller's bounty as a rat killed by the stick does.
-  - **The cost.** Nothing was added that makes light (the perf rule holds): the arts are two puff pools,
-    pooled glow billboards and unlit meshes. The yard is 6 meshes; a band at most 6 skinned meshes,
-    there only while fought; the art bar and the bars over the foes are DOM. Not measured on a real GPU.
+  - **The cost.** Nothing was added that makes light (the perf rule holds: the lights are as many as
+    before). The arts are two puff pools, pooled glows and rings, one mesh or line made and freed per
+    blade of wind or lightning stroke, and LIT baked meshes for an artificer's bolts and devices — each
+    baked once and handed out as copies sharing that geometry, and freed when they end. The yard is 6
+    meshes by day, 9 and a sprite by night; a band at most 6 skinned meshes, there only while fought,
+    its bodies made one a step as he comes and given back when it is sent home; the art bar and the bars
+    over the foes are DOM. scripts/bench/held.node.mjs counts what three's own renderer still holds
+    after bands, arts and the Character tab have come and gone (nothing). Not measured on a real GPU.
   - Told in the game by How to Play (rules.js `pathsSection`, every number from config and the paths'
     table), the keys' fold (1 to 6, X, F), the Map (the yard, with its note) and CROWNBOUND-Guide.docx
     (rebuilt: two new sections, the tour's rows, the keys, the test commands).
@@ -3667,14 +3791,66 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     `task [wolves | boar | bandits take | reset]`, `militia raise | reset | here`, `foes <kind> [n] |
     clear` (foes set down before him; the militia come as allies), `crown | crown reset`, `warin
     forget`, and `tp yard | warin | bench | wolves | boar | bandits`. `rank squire` and `level wis 12`
-    are the old commands that go with them.
-  - The checks are in Session notes: four smoke scenarios (`paths`, `character`, `ascension`,
-    `coronation` — scripts/smoke-ascent.mjs), two node checks (`npm run ascent-check`) and four benches
-    (arts, armor, foes, yard).
+    are the old commands that go with them. `tp bandits` sets him down by the toll post. Mended after
+    the review: `hp 0` fells a man in an outfit again (his armor used to turn the blow); levels set
+    below King take back the crown HELD (`arc.crowned`) with the crown earned; `reset miller` forgets
+    only the miller.
+  - The checks are in Session notes ("The Four Paths' own checks"): four smoke scenarios (`paths`,
+    `character`, `ascension`, `coronation` — scripts/smoke-ascent.mjs — and `crown` reads the Board's
+    new line), five node benches (`npm run ascent-check`: warin, ascent, glue, saves, held) and four
+    benches of pictures (arts, armor, foes, yard).
+  - **The review (2026-12-06), and what it changed.** Once v5 was merged with `main`, nine independent
+    reviewers read and ran it in plain node, each by one lens — the seams with main, input, lifecycle,
+    exploits, text, the save, performance, the owner's brief, Highstrand — and nine skeptics then tried
+    to refute each finding: 65 findings, all 65 confirmed, and 4 more from the skeptics. All were mended
+    but those listed under "Known and left" below. What they were, so that no later change brings one
+    back: he could be killed behind a journey's card; the Coronation ran on wall-clock timers (crowned
+    unseen under a hidden tab or a deed's lock); "Not today." at the parley was an instant fight, and
+    Fulk walked off in the middle of his own talk; the toll post stood past the camp; a parley's word
+    was honoured after the truce was broken; the third watch fire lit itself for a fallen man; the
+    saddle was a safe house in a fight, with his devices fighting on below; Flash Step and Lunge went
+    through walls and bolts through thin ones; a foe struck from afar forgot him in a step (the boar
+    shot dead from 26 paces); an artificer's lesson was lost under its last line, and taught twice; a
+    `path` this build did not write stopped the game at boot; the militia counted the horse dealer and
+    walked through the camp; the crown was owed to a Lord, and the Board said "crowned" the day King was
+    reached; the yard was "east of the green"; a Knight was greeted as a Squire; the Character page's
+    "Arts strike" was only the virtue's share; numbers were told as fixed prose beside the table that
+    held them; bands, an artificer's devices, the ceremony's guard and the Character tab's renderer were
+    never given back; a band was built whole inside one step; the test world's `hp 0`, crown and `reset
+    miller`. A SECOND review then went over the mending itself — the fixes had been read by no one but
+    their author: reviewers by area of the diff, hunting for what a fix broke, and reviewers by the
+    first review's lenses, re-trying every finding against the mended tree by another door, with a
+    skeptic behind each. Its first reviewer (the arts) found three more things, mended in 04bcc4f with a
+    check each: a boar snared while it was still pawing the ground made its whole rush "held", through
+    him; a Springald could be set down in a wall, or beyond it, where — since walls began to stop
+    quarrels — it never landed one; and Storm Step, told as seven and a half paces, stepped 7.2. THE
+    REST OF THAT REVIEW WAS STILL RUNNING WHEN THIS WAS WRITTEN: what it finds is to be added here.
   - Known and left: the guard's salute is their spear-levelled pose, not a salute of its own; one
     guardsman can stand close to the eye in the kneeling shot; the yard's ground falls about a pace
     across its length (everything in it is built down to the ground it stands on); outfits were not
-    looked at swimming, riding, seated at a desk or asleep.
+    looked at swimming, riding, seated at a desk or asleep. From the review: bursts, cones, chains,
+    falling stars and burning or snaring ground are not walled (only a bolt and a carried man are), a
+    pot is thrown over a wall, and a post or a trunk stops a bolt only once it has flown a little (his
+    hand may be against one); the foes notice only the player and the militia — the peddler's cart and
+    mule pass within a dozen paces of all three sites each morning and are let be; a device set down
+    before a parley still shoots under the truce (the truce then breaks, the talk is left, and the
+    caption says why); a man who keeps striking as he backs away can draw a band as far as `dismiss` (92
+    paces from its ground — for the wolves, the village's east edge), where it is gone: any hard second
+    leash would be a line to shoot it from, which is what the grudge mended; the militia fight on while
+    he sits mounted; the history's own line for the crown ("The Coronation — crowned sovereign of the
+    realm", written by `addXp()` the day King is reached) still stands on that day, before the ceremony
+    is held; in the test world a journey begun by `go` within a second of a fall is not refused (real
+    play cannot reach it: `travelTo` refuses a man who is down). And ONE BUG OF `main`'s OWN, found by
+    the lifecycle reviewer and NOT mended on this branch (it is not v5's, and wants its own scenario):
+    spent and walking home as midnight turns — `turnTheDay()` refills the pool, but main.js's `onChange`
+    handlers for 'day' and 'quests' act only on a man already `resting`, so one who is `homeward` (or
+    `spentPending`) is still tucked in (`tuckIn` / `hurryHome` → `goToRest()`, which never asks
+    `staminaSpent()` again): abed under the rest card with a full pool until a deed is logged or the
+    page reloaded. A window of under a minute once a night; v5 only adds one more way to be spent out on
+    the road. The mend is small — in the 'day' handler, when the pool is back, `wakeFromRest()` a man
+    `resting` and `rouse()` one on his way (the keys handed back unless withheld), and let `goToRest()`
+    bail out when `!staminaSpent()` — with the `spent` and `rollover` scenarios extended to try it. Told
+    to the owner in the session's closing report, and left for him as a suggested task of its own.
   - Claude's choices (the owner may revisit any): ONE knight who teaches all four paths (IDEAS.md had a
     teacher a path) and his name; the yard and where it stands; that he is there at every hour; the six
     arts of each path, their names, levels (1, 3, 5, 8, 12, 18), costs and cooldowns; 5% a level; the
@@ -3684,7 +3860,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     wise ways (Wisdom 4 / 8 / 12); that all of it pays coins and never XP; that the militia wants 8
     neighbours who know him and comes only to the bandits' camp; that the Coronation is held in the yard
     by Sir Warin, when the player says so, and is owed to a save already King; that a fall costs
-    nothing; every number in `CONFIG.paths`, `CONFIG.arc` and `CONFIG.foes`.
+    nothing; every number in `CONFIG.paths`, `CONFIG.arc` and `CONFIG.foes`. From the review's mending:
+    that a blow is remembered 8 seconds and by the whole band, and that fright clears it; that the
+    chief's fall routs the camp (Sir Warin had said so); that the toll post stands short of the camp;
+    that "Not today." is honoured with twelve seconds' truce; that a rider is simply left (the band goes
+    home whole) and his devices are put away; that an answer at the parley counts from the moment it is
+    given.
   - Not done (ask first): v4, and v5's merge with it; changing a path; a second teacher, or the paths'
     own teachers and kingdoms (IDEAS.md, The Four Paths / The Four Crowns); armour or arts for sale (the
     sacred rule says no); more enemies or a second round of work once the three are done; foes anywhere
@@ -3711,8 +3892,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Knight / Lord chapters, real enemies (wolves, boar, bandits), Wisdom-based alternate solutions,
   militia, the Coronation ceremony — and, at the owner's word, the Four Paths chosen at Squire, their
   outfits, Sir Warin who teaches them, and the Character page. See "The Four Paths and the Ascension"
-  under Noted decisions. (Built on a `main` WITHOUT v4: the owner's v4 was in a local checkout that
-  had not been pushed. The two are still to be merged — that entry says what to look for.)
+  under Noted decisions. Merged with `main` as of 2026-12-06 (The Ten Peaks, The Four Units), reviewed and
+  mended — on the branch `claude/wizardly-johnson-gz4czd`: NOT yet merged into `main`, not deployed. (Built on
+  a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two are still to be
+  merged — that entry says what to look for.)
 
 Ideas not yet on this roadmap live in `IDEAS.md`, each under its own name (The Finer Virtues —
 substats; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns).
@@ -4951,6 +5134,48 @@ headlessly; everything else covered by the regression suite below.
   and the critics checked each file holds only its own class); commit every class the moment it passes `--full`,
   so a usage limit loses nothing.
 
+- [x] **v5** — "The Four Paths and the Ascension" (2026-12-06), the owner, over a screenshot of a local session that
+  had not finished it: "Finish working on this." — "Finish V5 Make it so when you turn to a squire you get to choose
+  what you want to specilize in…". At the rank of Squire, Sir Warin — a knight who keeps a training yard north-west of
+  the green — has him choose one of four paths, once and for good, after warning him how a path grows: the Swordsman
+  (Athleticism), the Wizard (Wisdom), the Artificer (Intelligence), the Sorcerer (Influence). Each has six arts on the
+  keys 1 to 6, taught by Sir Warin as the path's virtue rises and struck harder with every level of it: a swordsman's
+  lunge, a whirl, a cut that carries him into the air and a plunge out of it, a blade of wind thrown fifteen paces, a
+  flash step, a storm of blades; a wizard's spells through a wand, a spell book or a staff (X changes which) — from
+  Knight with a bare hand too, the greater spells still wanting the spellcaster; an artificer's crossbow, caltrops,
+  fire pot, snare, springald and great arbalest, each built at the yard's workbench; a sorcerer's bolts, shoves,
+  flames and shouts, thrown from his hands from the first day. Each path has an outfit for Squire, Knight and Lord
+  that turns aside a share of every blow — the swordsman's the best. Esc has a second tab, Character: his figure
+  turning in what he wears, his virtues, what he strikes for, his arts and how each stands, the work. Sir Warin also
+  has work, out along the east road: wolves in the Brackenwood (a Squire's), a great boar (a Knight's), a bandits'
+  camp (a Lord's) — each ended by arms or, with Wisdom enough, by wits (watch fires, a covered pit, a parley), for the
+  same coin and never XP; a Knight whom eight neighbors know may raise the village militia to stand with him at the
+  camp. And the Coronation, earned at King as ever, is now held: he kneels in the yard with the village drawn up, and
+  wears the crown after. No rule of the real-life game changed; `path`, `arc` and `met.warin` are new optional save
+  fields (no saveVersion bump). New: src/state/paths.js, src/combat/ arts.js, artFx.js, foes.js, foeMesh.js and
+  bump.js, src/player/ armor.js and artPoses.js, src/scene/trainingYard.js, src/ascent/, src/ui/character.js,
+  src/proving/ascentCommands.js, `CONFIG.paths` / `arc` / `foes` / `knight`, player mode 'art', four benches of
+  pictures and five node benches. How to Play, the Map, CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground tell of
+  it. BUILT WITHOUT v4 (the owner's v4 was local and unpushed), on the branch `claude/wizardly-johnson-gz4czd`; then
+  MERGED WITH `main` (The Ten Peaks and The Four Units, 67 commits: b9cc62b), REVIEWED by nine independent reviewers
+  and nine skeptics (65 findings, all confirmed, and 4 more) and MENDED. A second review, of the fixes themselves,
+  found three more things in the arts (mended: 04bcc4f); the rest of it was still running when this was written. Not
+  merged into `main`, not deployed: the owner's to say. Verified (cloud container, headless Chromium in software,
+  `SMOKE_WAIT=load`, one scenario at a time): on the merge, the build, `npm run ascent-check`, main's own node checks
+  (catalogue, lessons-sync, lessons-check, counselor, classroom, theater, libui, ai-check, peaks-node, campus-node,
+  enghall-node) and the whole smoke suite — 48 of 49, the one failure `ascension`: not the merge but the scenario's
+  own dice (the Squire killed the pack before any wolf had bitten him, where it wanted a bite to read; about one fight
+  in five — the fight now takes its first bite on purpose). On the fixes (6ab7085) the whole suite was run again: 49
+  of 49. The four commits after that build touch only foes.js, arts.js, arc.js, config.js and the ascent bench; on the
+  last of them (04bcc4f) `npm run ascent-check` was run, and the scenarios `ascension`, `paths`, `character`,
+  `coronation`, `crown`, `combat`, `proving`, `render` and `settings` again in the browser: all nine passed. The game
+  was also played through in a real page with the introductions on (a blank save to Squire, the gold toast and the
+  waymark to Sir Warin, the choosing, a lesson, the workbench, work taken and its mark out on the road, a reload).
+  Each mended fault that a check can catch has one, and each of those checks was seen to FAIL on the old code (the old
+  line put back, the bench run, the line restored). NOT verified: anything on a real GPU (the frame rate is
+  unmeasured; seen only in the software renderer's stills); any sound by ear; how the arts FEEL at the keys; night in
+  the yard and at the sites; v4. Details: "The Four Paths and the Ascension" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -5226,7 +5451,81 @@ headlessly; everything else covered by the regression suite below.
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
   `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
   `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
+  `paths` the Four Paths (every save seeded; every art stepped by hand, sixty steps a second, in the page): the tables (four paths and their virtues, six arts a path on the keys 1–6 taught in turn at rising levels, every lesson line within 118 letters, the outfits' shares rising by rank and the swordsman's the best, his long-range art and his air art, a wizard's lesser and great spells, every sorcerer's art a bare hand's); a peasant ("talk with the knight", the number keys doing nothing, his talk, `met.warin`, a stick's swing at a pell 1 for 5 stamina); a Squire's choosing of the Wizard (how a path grows heard first, "Let me think again" keeping nothing, the warning's lines said before the yes, then the path, the wand in hand, Firebolt learned, the two history deeds, the outfit worn, his path under his rank and the art bar, nothing paid, no second choosing), key 2 answered "Sir Warin can teach you Frost Shard now", a visit (what comes next, how the path grows, the wolves offered and left, Frost Shard taught), Firebolt through wand, book and staff with each one's own damage and stamina, a Spark on F, an art still cooling refused, a Squire's bare hand refused, the plain swing, X's toasts, a locked art's line; a Knight wizard (a bare-handed Firebolt at 70%, Fireball refused to bare hands, the Ward turning aside 60% of a blow of 10, Fireball through the wand bursting); a Lord swordsman with the arming sword (the swing 17.15, Lunge 27.44 and carried 2.65, Whirlwind's four blows on two pells, Rising Cut and then F in the air — the Falling Cut, 36.015 —, Wind's Edge from ten paces and begun in the air, Flash Step's 6.5 paces untouchable, Storm of Blades' seven blows, the outfit's 60%, each art's stamina); an artificer (the lesson, the Crossbow's tile reading "build at bench", Sir Warin visited again before it is built — "The Crossbow is not built yet. The bench is by the east rail.", and no second lesson —, the bench's "build the Crossbow", built, a shot of 6.875 with the crossbow shown and put away); a sorcerer (Wild Bolt, Force Push and Burning Hands from a Squire's bare hands, the plain swing); and Highstrand, a place of peace — set down on a real peak, the keys of his path cast nothing, spend nothing and SAY nothing, the art bar is put away, his outfit kept, F is turned away by the game's own "No fighting at Highstrand", and home again the Wild Bolt strikes (screenshots → scripts/smoke-paths-chosen.png, -wizard.png, -sword.png) ·
+  `character` the Character page: Esc opens the panel on Settings with its two tabs; a peasant's page (its title, "No name yet", health, stamina and the stick in hand, the four virtues, the Four Paths told, no Ascension, the figure drawn — triangles on its own canvas, nothing worn); Esc shuts it and frees the figure, and it opens on Settings again; a wounded Knight wizard (his vitals, with "Arts strike" and every part of its sum — Wisdom's, a Knight's, the staff's —, his own virtue marked, each art's state, the Ascension's rows — the wolves done, the boar taken, the bandits closed —, the militia's "3 of 8 neighbors know you by name", the crown's row, "never XP", the figure in a wizard's second outfit with the staff in hand, nothing on the page to press, the Settings tab back, "Return to the game"); a Lord swordsman who has done none of the work ("Your blow" with the weapon's, a Lord's training and Athleticism's share; the wolves "Sir Warin has it to give", the boar "After the wolves", the camp "After the boar") (screenshot → scripts/smoke-character.png) ·
+  `ascension` the Ascension's work (saves seeded; the fights stepped by hand): a peasant's gates; a Squire swordsman takes the wolves from Sir Warin in talk — the mark, the pack of five whole, a watch fire refused to a man of little Wisdom, the pack fought and killed after its first bite is taken on purpose (each bite its damage less his outfit's 30%), +60 coins and no XP, the 'chapter' deed, the caption and the bounty's toast, quiet afterwards, and "That is work for a Knight."; a Squire wizard felled by them (the line of the wolves, awake and whole at home, the foes gone, the work kept, nothing paid), the pack whole again, the three fires lit with real presses of E (by wits, +60, its deed); the road — with the pack on him he takes the Map's road to Highstrand, is not touched behind the journey's card, arrives whole with no foe abroad and the work still his; a Knight wizard: Sir Warin raises the militia and gives the boar, the pit covered, the boar seen to wind up and charge and taken in the pit with him unhurt (by wits, +120); a Knight swordsman kills it by arms (its blows 5 less 45%); a Lord wizard: the camp of six, three of the militia fallen in, the toll post's "call for a parley", Fulk talked off the road (by wits, +250, "without a blow"); a Lord swordsman of little Wisdom: "Not today." in the speech box — Fulk beside him seven seconds into his own talk, "Then walk on.", the truce holding while he stands, no one marking him, no "Take him" —, then a second parley that offers no wise word and names the Wisdom it wants, the threat answered, and the camp broken by arms with the militia ("…, with the militia") (screenshots → scripts/smoke-ascension-wolves.png, -fires.png, -pit.png, -parley.png, -camp.png) ·
+  `coronation` a King not yet crowned (seeded): owed, and not crowned; the Quest Board's "The crown is earned. Sir Warin waits in the training yard to set it on your head."; "Not yet" holds nothing and the talk goes on as a visit; "I am ready" → the village come to the yard, the keys withheld, a deed's lock told to wait (`ascent.busy()`), he kneels, the guard drawn up (six or more, gone afterwards), `arc.crowned`, the crown worn, "Long live the King", the gold toast, the keys back, the lock no longer held off, nothing paid; the Board then giving the day the crown was SET (today), not the day it was earned; a visit after is only a visit; a reload keeps the crown; the Character page reads "King, crowned" (screenshots → scripts/smoke-coronation-kneel.png, -crowned.png, -page.png) ·
   `aerial`/`front` screenshots.
+- The Four Paths' own checks (2026-12-06), besides its four scenarios. `npm run ascent-check` runs FIVE benches in
+  plain node, a few seconds each, over scripts/bench/ascent-dom.mjs (a DOM stand-in, imported first) — and each says
+  in its head what to run it after: `warin.node.mjs` walks every script of Sir Warin's talk — a peasant, the choosing
+  at every rank, each lesson, a visit at every state of every path, the Coronation's asking — some 24,000 ways with a
+  twenty-letter name, and fails a line over 118 letters, a reply over 60 or a hole. `ascent.node.mjs` builds the whole
+  world and steps it by hand: every art cast at a pell (the caltrops and the snare against a wolf: a post never walks
+  into them); the Character page's "Your blow" weighed against forty real blows; a snare in the boar's charge, and
+  under a boar still pawing; Flash Step and Lunge at the hovel's walls, its shut door and the yard's rails at 144, 60,
+  30 and 20 frames a second; volleys of bolts at a mark beyond a thin wall; a Springald set down hard against a wall;
+  Storm Step's reach; the saddle taken amid the pack; the grudge (one bolt from beyond their sight, blows from past
+  the leash, a man who only runs, a pack frightened; the boar shot from 26 paces with the real Great Arbalest); the
+  three fires, and the third lit by a fallen man or from thirty paces off; the pit; the toll post walked to along the
+  road unseen; the parley's truce four ways, and the talk left under the chief's last line three ways; the chief
+  broken first; the REAL words of Sir Warin's work over 840 states of the save; coin paid and no XP. `glue.node.mjs`
+  boots src/ascent/ascent.js itself (initAscent, with main.js's handle stood in): the Coronation crowned on the beat
+  by the world's clock with no time passed on the wall, and cut short; the bench's minute, and a fall undoing it; E
+  refused mid-art; the saddle putting his devices away; the talk staged through the real glue (one introduction, a
+  King greeted as one, no toast over his own lesson, a mark to follow, a lesson kept under its last words); the word
+  at a load, in the village and for a load that begins on a peak. `saves.node.mjs` stores 42 saves this build did not
+  write (a path whose id is 'swordsman' or 'constructor', no table of what is learned, a swordsman holding a wand or
+  with a Crossbow waiting at the bench, work and a militia that are not tables …), loads each through loadState(),
+  boots the real glue on it, steps it and draws the Character page; also the militia's count and the crown owed.
+  `held.node.mjs` runs three's own WebGLRenderer over scripts/bench/gl-book.mjs — a WebGL2 stand-in that draws nothing
+  and only keeps books — and counts what the renderer still holds (geometries, GL buffers, vertex arrays, programs,
+  listeners on the shared materials) after bands are mustered and sent home, every art is cast, the Character tab
+  opened and shut, the militia led through the camp, and each site ridden in on. It is how a leak is proved without a
+  browser; the stand-in will serve any other "is it given back" question. The four benches of pictures are served like
+  the others, each on a port of its own, and none loads the game or a save: `node scripts/bench/arts.mjs [path]` (vite
+  on 5204: a sheet a path, each art's cast in six moments, what it struck and for how much), `armor.mjs` (5201: every
+  outfit × tier, the things held, the crown, each outfit's triangles and draw calls), `foes.mjs [kind]` (5202: its
+  gaits, its blow, how far its feet slide), `yard.mjs [view]` (5203: the yard from nine views; `marks=1` draws every
+  collider). In a cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
+- How scripts/smoke-ascent.mjs is written, for whoever adds to it. (1) Every save is SEEDED: `seed({ rank, levels,
+  path, arc, … })` makes a whole v14 save, `load()` leaves it in sessionStorage ('smoke-seed') and an
+  `evaluateOnNewDocument` hook writes it into localStorage before any of the game's code runs — so a scenario begins a
+  Lord swordsman or a King not yet crowned without playing there. (2) Arts and fights are STEPPED BY HAND inside one
+  `page.evaluate`: `window.__v5.run(seconds)` calls `player.update(DT, yaw, colliders)` and then `ascent.update(DT)`
+  sixty times a second, so a cast's 0.5 s is thirty steps however slow the frames are; a key is a real `KeyboardEvent`
+  on `window` (Digit1–6, KeyX, KeyF), a blow is counted by `ascent.trainer.onStruck`, and every expected number is
+  worked out from `window.__game.CONFIG` and `ascent.rules`, never typed in. (3) A talk is driven by `talk(pick)`,
+  which reads the speech box and presses the reply's own number key. (4) A fight is DICE: `V.fight(band, keys, {
+  takeFirst: true })` holds his hand until the first blow has landed on him when the scenario means to read a foe's
+  blow — set down among a pack already bunched, his first whirl kills all five before one bites about one time in five
+  (the merge's one failure).
+- What v5's checks taught (2026-12-06). A talk's picker in a test must ALWAYS be able to leave: `coronation` hung for
+  ten minutes because "Not yet" leads on into a visit, and a picker that fell back on reply 0 asked "What comes next?"
+  for ever — it now takes the last reply (Goodbye) when the one it wants is not offered. A real-time wait beside a foe
+  is a fight: `foes.truce(true)` for the wait, and off again. An element's `textContent` runs a row's label and its
+  value together ("Health20 of 20"): read the two spans apart. A WebGL canvas cannot be read back through a 2D canvas:
+  ask the thing that drew it (`ascent.figure()`). And three lessons of the review's mending: (1) CODE AFTER AN AWAITED
+  LINE OF A TALK DOES NOT RUN IF THE TALK IS LEFT THERE — Esc rejects the step in hand — so whatever a talk settles (a
+  lesson learned, a device set to wait, a parley's answer) must be settled BEFORE the line that tells of it is said;
+  the same fault was found twice (the artificer's lesson, the parley's answer). (2) "A moment later" in the world is
+  the world's clock (the glue's `later` / `pause`, arc.js's own `later`), never setTimeout: a hidden tab, a panel and
+  a deed's lock all stop the world and not the wall. (3) The new checks were MUTATION TESTED — the mended line put
+  back as it was, the bench seen to say NOT GOOD, the line restored — and a bench with dice in it (the foes') was run
+  a dozen times before it was trusted.
+- How v5 was reviewed (2026-12-06), for whoever does the like: a Workflow of nine reviewers, each given ONE lens, the
+  base and head commits and a scratch folder of its own, forbidden to edit the tree or start a browser (the suite was
+  running), and asked for a file, a line, a scenario and a node run for every finding; then a skeptic per lens told to
+  refute. Their harnesses were kept and re-run against each fix (and one was itself wrong: it teleported him every
+  four seconds). The fixes were made in a SECOND worktree while the suite served the first one's `dist/` — never touch
+  `scripts/` or `dist/` under a running suite: each scenario re-reads smoke.mjs. The slim-CLAUDE.md practice (The Ten
+  Peaks) was used again, with the review's own rules written into it. Then a SECOND review, of the mending itself —
+  the fixes had been read by no one but their author: reviewers by AREA of the diff hunting for what a fix broke,
+  reviewers by the first review's lenses re-trying every finding against the mended tree "by another door", and a
+  skeptic behind each. Two things learned there. An account's usage limit can cut every agent off at once, and a
+  report that exists only in an agent's last message is then lost (eleven were): have each agent keep its report ON
+  DISK from its first finding. And a pipeline's first stage is queued whole before its second, so twelve reviewers two
+  at a time is hours: several small Workflows side by side are not (when no suite is running).
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
   [views=…]` photographs one neighbour's house on its real plot (the browser is found as the
