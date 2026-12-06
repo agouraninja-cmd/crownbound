@@ -141,9 +141,42 @@ function vitals() {
   ];
   if (id) {
     rows.push(['Outfit', `the ${PATHS[id].name}’s, as a ${TIERS[armorTier(s.rank)]} wears it — turns aside ${pct(armorShare())} of every blow`]);
-    rows.push(['Arts strike', `×${pathPower().toFixed(2)} (${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()})`]);
+    rows.push(striking(id, s.rank, w, item));
   }
   return rows.map(([k, v]) => `<div class="ch-row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+}
+
+// How hard he strikes, every part of it shown — the rule itself is src/combat/arts.js (damageOf, cast,
+// swing), and each figure here is read from the same places it reads them:
+//   a swordsman's blow is the weapon's damage plus his rank's training, raised by his virtue (his
+//   plain swing is exactly that, and each sword art is a measure of it);
+//   a spell or a device is its own number raised by his virtue, by his rank and — a wizard's — by what
+//   he casts through.
+const trim = (n) => String(Number(n.toFixed(2)));
+function striking(id, rank, weapon, item) {
+  const virtue = `${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()}`;
+  const grown = pathPower();
+  if (id === 'sword') {
+    if (weaponHungUp()) return ['Your blow', 'None with empty hands: a sword art needs a weapon'];
+    const base = weapon.damage ?? CONFIG.player.attackDamage;
+    const edge = CONFIG.paths.edge[rank] ?? 0;
+    return ['Your blow', `${trim((base + edge) * grown)} — the weapon’s ${base}${edge ? ` + ${edge} for a ${rank}’s training` : ''}, ×${grown.toFixed(2)} for ${virtue}`];
+  }
+  const byRank = CONFIG.paths.rankPower[rank] ?? 1;
+  let through = 1;
+  let how = '';
+  if (id === 'wizard') {
+    if (item) {
+      through = FOCI[item].power;
+      how = `, the ${FOCI[item].name.toLowerCase()} ×${through}`;
+    } else if (rankStep(rank) >= rankStep(CONFIG.paths.handsFrom)) {
+      through = CONFIG.paths.handsPower;
+      how = `, bare hands ×${through}`;
+    } else {
+      return ['Arts strike', 'Not without a spellcaster in hand (X takes one up)'];
+    }
+  }
+  return ['Arts strike', `×${(grown * byRank * through).toFixed(2)} — ${virtue} ×${grown.toFixed(2)}, a ${rank} ×${byRank}${how}`];
 }
 
 function virtues() {
@@ -197,7 +230,7 @@ function arts() {
             : `From the rank of ${CONFIG.paths.handsFrom} the lesser spells can be cast bare-handed.`
         }</p>`
       : path.id === 'sword'
-        ? '<p class="muted">Your plain swing (F, or a click) is your path’s own blow and grows with it. In the air, once you know the Rising Cut, F is the Falling Cut.</p>'
+        ? '<p class="muted">Your plain swing (F, or a click) is your path’s own blow and grows with it; each art here is measured from that blow. In the air, once you know the Rising Cut, F is the Falling Cut.</p>'
         : path.id === 'artificer'
           ? `<p class="muted">Each device is taught by Sir ${CONFIG.knight.name} and then built at the workbench in his yard.</p>`
           : '<p class="muted">You cast with your off hand: your weapon stays in the other.</p>';

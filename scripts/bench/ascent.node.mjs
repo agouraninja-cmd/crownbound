@@ -227,6 +227,94 @@ put(pell.x - 1.2, pell.z, pell.x, pell.z);
 arts.swing();
 want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell struck ${JSON.stringify(struck)}`);
 
+// ---------- the Character page's figures are the blows themselves ----------
+// What the page says he strikes with (src/ui/character.js striking()) against what arts.js then
+// deals: a swordsman's plain swing IS "Your blow" and his Lunge its own measure of it; a spell or a
+// device lands its own number times "Arts strike" — at every rank, through every spellcaster.
+{
+  const { renderCharacter } = await import('../../src/ui/character.js');
+  const rows = () => {
+    let page = '';
+    renderCharacter({
+      set innerHTML(v) {
+        page = String(v);
+      },
+      querySelector: () => null,
+    });
+    return Object.fromEntries([...page.matchAll(/<div class="ch-row"><span>([^<]*)<\/span><b>([^<]*)<\/b><\/div>/g)].map((m) => [m[1], m[2]]));
+  };
+  const kept = { rank: st.rank, stats: structuredClone(st.stats), owned: [...st.shop.owned], chest: structuredClone(st.chest), damage: player.attackDamage };
+  const arm = (id) => {
+    if (id && !st.shop.owned.includes(id)) st.shop.owned.push(id);
+    st.chest.wielded = id ?? CONFIG.chest.stick.id;
+    delete st.chest.hungUp;
+    player.attackDamage = S.wieldedWeapon().damage ?? CONFIG.player.attackDamage; // (as main.js applyPurchases)
+  };
+  // one cast at the pell → the damage of its first blow
+  const blow = (how, from) => {
+    arts.reset();
+    arts.readyAll();
+    struck.length = 0;
+    refused.length = 0;
+    put(pell.x - from, pell.z, pell.x, pell.z);
+    step(0.3);
+    const cast = how();
+    step(3.2);
+    return { cast: !!cast, dealt: struck[0]?.[2] ?? null, why: refused.join('; ') };
+  };
+  const measure = (id) => P.artById(id).does.find((piece) => piece.dmg > 0).dmg;
+  const close = (a, b) => a !== null && Math.abs(a - b) < 0.006; // (the page writes two places)
+  let weighed = 0;
+  for (const rank of ['Squire', 'Knight', 'Lord', 'King']) {
+    st.rank = rank;
+    for (const weapon of [null, 'sword']) {
+      arm(weapon);
+      st.stats.ath = { level: 7, xp: 0 };
+      st.path = { id: 'sword', chosenAt: 'x', learned: { lunge: 'x' } };
+      const told = rows()['Your blow'] ?? '';
+      const n = Number.parseFloat(told);
+      const swing = blow(() => arts.swing(), 1.2);
+      const lunge = blow(() => arts.use(1), 4);
+      want(close(swing.dealt, n), `a ${rank} swordsman (${weapon ?? 'the stick'}): the page says “Your blow: ${told}”, his plain swing dealt ${swing.dealt}`);
+      want(lunge.cast && close(lunge.dealt / measure('lunge'), n), `a ${rank} swordsman (${weapon ?? 'the stick'}): “Your blow: ${told}”, a Lunge (${measure('lunge')} of it) dealt ${lunge.dealt} ${lunge.why}`);
+      weighed += 2;
+    }
+    // (empty hands: no blow is promised, and none is struck)
+    st.chest.hungUp = true;
+    want(/^None with empty hands/.test(rows()['Your blow'] ?? ''), `a swordsman with his weapon on the rack is told “${rows()['Your blow']}”`);
+    arm(null);
+    for (const focus of [...P.FOCUS_ORDER, null]) {
+      st.stats.wis = { level: 9, xp: 0 };
+      st.path = { id: 'wizard', chosenAt: 'x', learned: { firebolt: 'x' }, ...(focus ? { focus } : {}) };
+      const told = rows()['Arts strike'] ?? '';
+      const fire = blow(() => arts.use(1), 6);
+      const bare = !focus && P.rankStep(rank) < P.rankStep(CONFIG.paths.handsFrom);
+      if (bare) want(/^Not without a spellcaster/.test(told) && !fire.cast && fire.dealt === null, `a ${rank} wizard with empty hands: the page says “${told}”, a Firebolt: ${JSON.stringify(fire)}`);
+      else want(fire.cast && close(fire.dealt / measure('firebolt'), Number.parseFloat(told.slice(1))), `a ${rank} wizard (${focus ?? 'bare hands'}): the page says “Arts strike: ${told}”, a Firebolt (${measure('firebolt')}) dealt ${fire.dealt} ${fire.why}`);
+      weighed += 1;
+    }
+    for (const [id, virtue, art] of [
+      ['artificer', 'int', 'crossbow'],
+      ['sorcerer', 'inf', 'wild'],
+    ]) {
+      st.stats[virtue] = { level: 12, xp: 0 };
+      st.path = { id, chosenAt: 'x', learned: { [art]: 'x' } };
+      const told = rows()['Arts strike'] ?? '';
+      const shot = blow(() => arts.use(1), 6);
+      want(shot.cast && close(shot.dealt / measure(art), Number.parseFloat(told.slice(1))), `a ${rank} ${id}: the page says “Arts strike: ${told}”, the ${P.artById(art).name} (${measure(art)}) dealt ${shot.dealt} ${shot.why}`);
+      weighed += 1;
+    }
+  }
+  arts.reset();
+  delete st.path;
+  st.rank = kept.rank;
+  st.stats = kept.stats;
+  st.shop.owned = kept.owned;
+  st.chest = kept.chest;
+  player.attackDamage = kept.damage;
+  console.log(`the Character page: ${weighed} blows weighed against what it says of them, at every rank`);
+}
+
 // ---------- a foe gone from the world gives its buffers back ----------
 {
   let built = 0;

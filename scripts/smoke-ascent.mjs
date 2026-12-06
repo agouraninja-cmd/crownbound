@@ -880,10 +880,12 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     const k = await read();
     console.log('character (knight wizard):', JSON.stringify(k));
     const C = await g(() => JSON.parse(JSON.stringify(window.__game.CONFIG)));
+    const staff = await g(() => window.__game.ascent.rules.FOCI.staff.power);
+    const grown = 1 + 12 * C.paths.powerPerLevel; // (Wisdom 13)
     const hurt = 6 * (1 - C.paths.armor.wizard[1]);
     want(k.name === 'Wat' && k.rank === 'Knight · Wizard', `he reads “${k.name}”, “${k.rank}”`);
     want(
-      k.vitals === `Health: ${Math.ceil(20 - hurt)} of 20 · Stamina today: 480 of 480 · In hand: Staff · Outfit: the Wizard’s, as a Knight wears it — turns aside ${Math.round(C.paths.armor.wizard[1] * 100)}% of every blow · Arts strike: ×${(1 + 12 * C.paths.powerPerLevel).toFixed(2)} (Wisdom 13)`,
+      k.vitals === `Health: ${Math.ceil(20 - hurt)} of 20 · Stamina today: 480 of 480 · In hand: Staff · Outfit: the Wizard’s, as a Knight wears it — turns aside ${Math.round(C.paths.armor.wizard[1] * 100)}% of every blow · Arts strike: ×${(grown * C.paths.rankPower.Knight * staff).toFixed(2)} — Wisdom 13 ×${grown.toFixed(2)}, a Knight ×${C.paths.rankPower.Knight}, the staff ×${staff}`,
       `a wounded Knight wizard's vitals read “${k.vitals}”`
     );
     want(k.virtues.join() === 'ath:level 4,int:level 4,wis:level 13:mine,inf:level 4', `his virtues read ${k.virtues}`);
@@ -911,6 +913,12 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     const l = await read();
     console.log('character (lord, no work done):', JSON.stringify({ tasks: l.tasks, arc: l.arc }));
     want(l.tasks.join() === 'wolves:open,boar:open,bandits:open', `a Lord's work reads ${l.tasks}`);
+    // (and what his blow is worth, every part of it: the stick's 1, a Lord's training, Athleticism 12)
+    const lords = 1 + 11 * C.paths.powerPerLevel;
+    want(
+      l.vitals.endsWith(`Your blow: ${Number(((1 + C.paths.edge.Lord) * lords).toFixed(2))} — the weapon’s 1 + ${C.paths.edge.Lord} for a Lord’s training, ×${lords.toFixed(2)} for Athleticism 12`),
+      `a Lord swordsman's vitals read “${l.vitals}”`
+    );
     want(/The wolves in the Brackenwood: Sir Warin has it to give/.test(l.arc) && /The great boar by the east road: After the wolves/.test(l.arc) && /The bandits’ camp short of Hollin Cross: After the boar/.test(l.arc), `a Lord with no work done reads “${l.arc}”`);
     await page.keyboard.press('Escape');
     want(await until(() => window.__game.openPanelId() === null, null, 8000), 'Esc did not shut the Lord’s Character tab');
