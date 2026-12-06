@@ -532,14 +532,19 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       z: chief.z,
       turnTo: (x, z) => (chief.facing = Math.atan2(x - chief.x, z - chief.z)),
     };
-    const outcome = await hooks.talk(npc, (t) => parleyTalk(t));
+    // His answer stands from the moment he gives it (`settled`): the chief's last line need not be
+    // heard out for a word given, a threat made or a toll turned down to count — a talk left under
+    // that line (Esc) ends as it would have, as a lesson's art is his before "Now show me".
+    let settled = null;
+    const said = await hooks.talk(npc, (t) => parleyTalk(t, (how) => (settled = how)));
+    const outcome = said ?? settled;
     // The parley may have ended under the talk — steel drawn, a fall, the band dismissed. Its last word
     // is then worth nothing: no bounty by wits for a truce that was broken.
     if (!parleying || !foes.truced() || chief.hp <= 0) {
       if (parleying) endParley();
       return;
     }
-    if (outcome === 'go' && taskState('bandits') === 'taken') {
+    if (outcome === 'go' && taskState('bandits') === 'taken' && player.hp > 0) {
       for (const f of foes.alive('bandits')) {
         foes.flee(f, player.pos.x, player.pos.z, 6);
         fleeing.push({ f, left: 5 });
@@ -562,7 +567,8 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     hooks.caption(`${CHIEF} walks back to his fire. The truce holds while you go.`);
   }
 
-  async function parleyTalk(t) {
+  // → 'go' | 'fight' | 'leave'. settle(how) is called as his answer is given, BEFORE the chief's last line.
+  async function parleyTalk(t, settle = () => {}) {
     const smart = wise('bandits');
     const backed = mustered && foes.alive('militia', 'ally').length > 0;
     const first = await t.say(CHIEF, 'Far enough. This road is mine now. Every cart pays, and so does every man on foot.', {
@@ -571,10 +577,12 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     });
     const pick = smart ? first : first + 1;
     if (pick === 2) {
+      settle('leave');
       await t.say(CHIEF, 'Then walk on. And bring your purse the next time.');
       return 'leave';
     }
     if (pick === 1) {
+      settle('fight');
       await t.say(CHIEF, backed ? 'With farmers at your back? I have buried better.' : 'One man. I like your nerve. I will keep your boots.');
       return 'fight';
     }
@@ -586,9 +594,11 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     await t.say(CHIEF, 'And what does a wise man do, standing in my boots?', { replies: ['He is gone by morning. And no one follows.'] });
     const word = await t.say(CHIEF, 'No one follows. Your word on that?', { replies: ['My word.', 'No. You answer for it.'] });
     if (word === 1) {
+      settle('fight');
       await t.say(CHIEF, 'Then we have nothing to say to one another.');
       return 'fight';
     }
+    settle('go');
     await t.say(CHIEF, 'Then keep it. Up, you lot! We are leaving. This road has grown too clever for us.');
     return 'go';
   }

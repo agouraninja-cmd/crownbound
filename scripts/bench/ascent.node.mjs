@@ -18,6 +18,7 @@
 //   · the parley's truce: the chief stands where he came to for as long as the
 //     talk lasts; "Not today." lets him walk on unharmed (and outstaying it does
 //     not); a blow under the truce ends the talk, and its last word wins nothing;
+//     an answer given stands though the chief's last line is not heard out;
 //   · the bounties are paid in coin, and no virtue gains a point of XP anywhere.
 // Exits 1 on any fault. Seconds, where the smoke suite's `paths` and `ascension`
 // take minutes: run it after touching an art's row, arts.js, foes.js or arc.js.
@@ -69,6 +70,7 @@ let holding = false;
 let gate = null; // { resolve, reject } of the question being held
 let deaf = false; // the talk cannot be called off (to try what its last word is then worth)
 let leftTalks = 0;
+let leaveAt = null; // a line under which he leaves the talk (Esc), once: a regex
 let arc;
 const foes = createFoes({
   scene,
@@ -94,6 +96,10 @@ arc = createArc({
           say: async (who, text, o = {}) => {
             said.push(`${who}: ${text}${o.aside ? ` (${o.aside})` : ''}${o.replies ? ` [${o.replies.join(' | ')}]` : ''}`);
             want(text.length <= 118, `a line of ${text.length} letters at a parley: ${text}`);
+            if (leaveAt?.test(text)) {
+              leaveAt = null;
+              throw LEFT; // (as ui/talk.js leave() ends the step in hand)
+            }
             if (!o.replies) return undefined;
             for (const r of o.replies) want(r.length <= 60, `a reply of ${r.length} letters at a parley: ${r}`);
             if (holding) await new Promise((resolve, reject) => (gate = { resolve, reject }));
@@ -874,6 +880,56 @@ want(S.taskState('bandits') === 'done' && st.arc.bandits.how === 'wits', `the ba
 want(st.coins - coins === CONFIG.arc.bandits.pay, `the bandits paid ${st.coins - coins} (${CONFIG.arc.bandits.pay} wanted)`);
 want(foes.alive('bandits').length === 0 && !foes.truced(), 'bandits (or their truce) left on the road after the parley');
 console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
+
+// An answer given stands. The talk is left (Esc) under the chief's LAST line each way: a threat is
+// still a fight, a toll turned down still lets him go, and a word given still sends them off — paid
+// once. (The work is put back in hand on a copy of the save.)
+{
+  const kept = JSON.stringify(st);
+  const again = async (wis) => {
+    arc.reset();
+    await away();
+    st.arc = { ...st.arc, bandits: { taken: '2026-06-01' } };
+    st.stats.wis = { level: wis, xp: 0 };
+    S.commit('arc');
+    chief = back();
+    said.length = 0;
+    coins = st.coins;
+    return foes.alive('bandits').length;
+  };
+  const talkOut = async () => {
+    arc.act(post);
+    for (let i = 0; i < 700 && (arc.state().parleying || leaveAt); i++) {
+      step(1 / 30);
+      await settle();
+    }
+    await steps(0.5);
+  };
+  // the threat
+  let men = await again(3);
+  pick = (line, replies) => Math.max(0, replies.findIndex((r) => /make you/i.test(r)));
+  leaveAt = /keep your boots|buried better/;
+  await talkOut();
+  want(men === 6 && leaveAt === null && !foes.truced() && !arc.state().walkingOn && heard(/Take him/) && S.taskState('bandits') === 'taken', `a threat, the talk left under its answer: truce ${foes.truced()}, ${JSON.stringify(arc.state())}, said ${said.slice(-2).join(' / ')}`);
+  // the toll turned down
+  men = await again(3);
+  pick = (line, replies) => replies.indexOf('Not today.');
+  leaveAt = /Then walk on/;
+  await talkOut();
+  want(men === 6 && leaveAt === null && foes.truced() && arc.state().walkingOn && player.hp === player.maxHp && !heard(/Take him/), `“Not today.”, the talk left under its answer: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
+  // the word given
+  men = await again(CONFIG.arc.bandits.wits);
+  pick = () => 0;
+  leaveAt = /Then keep it/;
+  await talkOut();
+  await steps(7);
+  want(men === 6 && leaveAt === null && S.taskState('bandits') === 'done' && st.arc.bandits.how === 'wits' && st.coins - coins === CONFIG.arc.bandits.pay, `his word given, the talk left under the chief's answer: the work ${S.taskState('bandits')} ${JSON.stringify(st.arc.bandits)}, ${st.coins - coins} coins`);
+  want(foes.alive('bandits').length === 0 && !foes.truced() && player.hp === player.maxHp, `…and ${foes.alive('bandits').length} of them still on the road, truce ${foes.truced()}, health ${player.hp}`);
+  console.log('  …and an answer given stands, though the chief’s last line is not heard out (a threat, a toll turned down, his word)');
+  arc.reset();
+  for (const k of Object.keys(st)) delete st[k];
+  Object.assign(st, JSON.parse(kept));
+}
 
 // ---------- and what it all paid ----------
 // (virtue levels were SET above, for the gates; what is checked is that no rule of the game added a point)
