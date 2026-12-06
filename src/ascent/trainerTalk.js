@@ -18,7 +18,7 @@
 // }
 import { CONFIG } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, artsOf, artStatus, nextLesson, nextLocked } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, artsOf, artStatus, nextLesson, nextLocked, an } from '../state/paths.js';
 
 export const WHO = `Sir ${CONFIG.knight.name}`;
 const you = (w) => w.name || 'You';
@@ -81,7 +81,7 @@ export async function choosing(t, w) {
     if (sure !== 0) continue;
     if (!w.choose(id)) return null;
     w.bring(id);
-    await t.say(WHO, `Then it is done. You are a ${P.name} of ${CONFIG.realm.village}. Put this on — you should look the part.`, {
+    await t.say(WHO, `Then it is done. You are ${an(P.name)} of ${CONFIG.realm.village}. Put this on — you should look the part.`, {
       aside: `You have chosen the path of the ${P.name}.`,
     });
     if (id === 'wizard') {
@@ -92,7 +92,7 @@ export async function choosing(t, w) {
     if (id === 'artificer') await t.say(WHO, 'That bench by the south rail is yours now. What you learn from me, you will build there.');
     if (id === 'sword') {
       await t.say(WHO, 'That is the heaviest coat I have, and you will get heavier ones. You have no magic to hide behind.');
-      await t.say(WHO, 'Every art I teach you strikes with whatever is in your hand. A trained arm makes a stick dangerous. Good steel, more so.');
+      await t.say(WHO, 'Every art I teach strikes with what is in your hand. A trained arm makes a stick dangerous. Good steel, more so.');
     }
     await t.say(WHO, 'Now. Your first lesson.');
     return id;
@@ -144,7 +144,7 @@ const tryLine = (art) =>
     : art.path === 'wizard'
       ? 'Now show me. The straw butt at the north end. It has been set on fire before.'
       : art.path === 'sorcerer'
-        ? 'Now show me. A pell will do. Stand a little back from it than you think.'
+        ? 'Now show me. A pell will do. Stand a little further back than you think.'
         : 'Now show me it working.';
 
 // ---------- a squire's visit ----------
@@ -194,7 +194,7 @@ async function comesNext(t, w, P, V) {
     return;
   }
   if (!locked) {
-    await t.say(WHO, `You have every art I can teach a ${P.name}. From here it is only your ${V} — each level still makes them stronger.`);
+    await t.say(WHO, `You have every art I can teach you. From here it is only your ${V}: each level still makes them stronger.`);
     return;
   }
   const short = locked.level - w.level;

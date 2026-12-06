@@ -35,6 +35,7 @@ export function drawArtBar(bar, shown, levelWord) {
   if (!row) return;
   const on = shown && bar.length > 0;
   row.classList.toggle('hidden', !on);
+  document.body.classList.toggle('has-arts', on); // (the toasts stand clear of the row: ascent.css)
   if (!on) return;
   const key = bar.map((b) => b.art.id).join(',');
   if (key !== drawnFor) {

@@ -31,6 +31,7 @@ import { createArc } from './arc.js';
 import { holdCeremony, ceremonyAsk } from './coronation.js';
 import { initArtBar, setPathLine, drawArtBar, nudgeArt } from './hudArts.js';
 import * as warin from './trainerTalk.js';
+import { setCharacterView } from '../ui/character.js';
 
 // The Ascension Arc, wired into the game (v5). main.js gives this one handle
 // (`game`: the scene, the player, the world, its own staging and toasts) and
@@ -70,6 +71,7 @@ export function initAscent(game) {
   const inVillage = () => game.place() === 'village';
 
   initArtBar();
+  setCharacterView(() => ({ hp: player.hp, maxHp: player.maxHp })); // (the Character tab's Health row)
   const fx = createArtFx(scene);
   const armor = buildArmor(player.mesh);
 

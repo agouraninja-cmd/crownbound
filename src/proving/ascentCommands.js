@@ -10,7 +10,7 @@
 import { CONFIG } from '../state/config.js';
 import { todayStr } from '../state/dates.js';
 import { getState, commit, STAT_NAMES, choosePath, canChoosePath, pathId, pathLevel, pathPower, armorShare, setFocus, taskState, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, ARTS, artsOf, artById, artStatus } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, ARTS, artsOf, artById, artStatus, an } from '../state/paths.js';
 import { FOE_KINDS } from '../combat/foeMesh.js';
 
 const TASKS = ['wolves', 'boar', 'bandits'];
@@ -52,7 +52,7 @@ export function ascentCommands({ fail }) {
           s.path = { id, chosenAt: new Date().toISOString(), learned: {}, ...(id === 'wizard' ? { focus: 'wand' } : {}) };
           commit('path');
         }
-        return `He is a ${PATHS[id].name} (${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()}). “art all” teaches him everything; Sir Warin teaches what his level allows.`;
+        return `He is ${an(PATHS[id].name)} (${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()}). “art all” teaches him everything; Sir Warin teaches what his level allows.`;
       },
     },
     {

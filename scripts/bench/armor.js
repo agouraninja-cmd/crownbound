@@ -13,6 +13,7 @@
 //   &weapon=3                        the weapon's tier (0 stick … 3 sword · 4 mace) · &peace=1: slung on his back
 //   &views=bearing,elev,dist,lookY;… the views, side by side: degrees round from his front toward his left, degrees
 //                                    up, distance, and the look's height above his waist
+//   &ahead=0.4                       the look moved that far out before him (a thing held out at arm's length)
 // window.__bench is the report: the outfit's triangles and meshes, the body's meshes it hides, the net draw calls,
 // what is in the hand and its triangles, whether taking the outfit off restores the peasant exactly, whether a
 // second rig can be dressed without touching the first, and any NaN.
@@ -213,6 +214,7 @@ try {
   const focus = new THREE.Vector3();
   m.roller.getWorldPosition(focus);
   const VIEWS = (q.get('views') || '25,6,3.1,0.32;-70,6,3.1,0.32;180,14,3.1,0.32;115,6,3.1,0.32').split(';').map((s) => s.split(',').map(Number));
+  const ahead = parseFloat(q.get('ahead') ?? '0');
   const tile = W / VIEWS.length;
   const camera = new THREE.PerspectiveCamera(42, tile / H, 0.05, 1000);
   renderer.setScissorTest(true);
@@ -220,6 +222,8 @@ try {
     const a = p.facing + (bearing * Math.PI) / 180;
     const e = (elev * Math.PI) / 180;
     const look = focus.clone().setY(focus.y + lookY);
+    look.x += Math.sin(p.facing) * ahead;
+    look.z += Math.cos(p.facing) * ahead;
     camera.position.set(look.x + Math.sin(a) * Math.cos(e) * dist, look.y + Math.sin(e) * dist, look.z + Math.cos(a) * Math.cos(e) * dist);
     camera.lookAt(look);
     sky.update(0.016, focus, camera);

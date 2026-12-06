@@ -16,7 +16,7 @@ import { buildArmor } from '../player/armor.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (k) => `${Math.round(k * 100)}%`;
-const TIERS = ['a Squire’s', 'a Knight’s', 'a Lord’s'];
+const TIERS = ['Squire', 'Knight', 'Lord'];
 
 // what main.js knows that the save does not: his health now ({ hp, maxHp })
 let liveView = () => null;
@@ -137,7 +137,7 @@ function vitals() {
     ['In hand', hand],
   ];
   if (id) {
-    rows.push(['Outfit', `${TIERS[armorTier(s.rank)]} ${PATHS[id].name.toLowerCase()}’s — turns aside ${pct(armorShare())} of every blow`]);
+    rows.push(['Outfit', `the ${PATHS[id].name}’s, as a ${TIERS[armorTier(s.rank)]} wears it — turns aside ${pct(armorShare())} of every blow`]);
     rows.push(['Arts strike', `×${pathPower().toFixed(2)} (${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()})`]);
   }
   return rows.map(([k, v]) => `<div class="ch-row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');

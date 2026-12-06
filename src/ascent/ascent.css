@@ -97,6 +97,8 @@
   .art-note { display: none; }
 }
 body.opening #hud-arts { opacity: 0; }
+/* the toasts rise clear of the row (a talk moves them to the top of the screen itself: ui.css) */
+body.has-arts:not(.talking):not(.called) #toasts { bottom: 74px; }
 
 /* a foe's life, hung over it */
 .foe-bar {

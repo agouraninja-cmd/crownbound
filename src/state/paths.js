@@ -19,7 +19,7 @@ export const PATHS = {
     name: 'Swordsman',
     virtue: 'ath',
     line: 'Steel, sweat and footwork. No magic at all — and the best armor in the realm to make up for it.',
-    fights: 'You fight up close with the weapon in your hand, and learn cuts no peasant knows: a lunge, a whirl, a blade of wind thrown from a swing, and strikes made from the air.',
+    fights: 'You fight up close with the weapon in your hand, and learn cuts no peasant knows. A lunge, a whirl, a blade of wind thrown from a swing, and strikes made from the air.',
     grows: 'It grows with Athleticism: lifting, sport, hard labor.',
   },
   wizard: {
@@ -27,7 +27,7 @@ export const PATHS = {
     name: 'Wizard',
     virtue: 'wis',
     line: 'Spells learned from study, cast through a wand, a spell book or a staff.',
-    fights: 'You fight from a distance with spells you have learned by heart. You need your wand, book or staff in hand to cast — until you are a Knight, when the lesser spells will come from your bare hand.',
+    fights: 'You fight from a distance with spells you have learned by heart. You need your wand, book or staff in hand to cast. Once you are a Knight, the lesser spells will come from your bare hand.',
     grows: 'It grows with Wisdom: study, reading, coursework, coding.',
   },
   artificer: {
@@ -35,7 +35,7 @@ export const PATHS = {
     name: 'Artificer',
     virtue: 'int',
     line: 'A maker of weapons and machines: the crossbow, the snare, the fire pot, the bolt-thrower.',
-    fights: 'You fight with things you have built, and win before the fight starts: the ground made cruel, the trap already set, the engine that shoots while you step aside.',
+    fights: 'You fight with things you have built, and win before the fight starts. The ground made cruel, the trap already set, the engine that shoots while you step aside.',
     grows: 'It grows with Intelligence: planning, discipline, judgment, money.',
   },
   sorcerer: {
@@ -43,7 +43,7 @@ export const PATHS = {
     name: 'Sorcerer',
     virtue: 'inf',
     line: 'Power that answers to your will and your voice, thrown from your bare hands.',
-    fights: 'You need no wand and no book: the power is in you. You fight close and wild — a bolt from the palm, a shove of force, a fan of flame, a shout that breaks a pack.',
+    fights: 'You need no wand and no book: the power is in you. You fight close and wild. A bolt from the palm, a shove of force, a fan of flame, a shout that breaks a pack.',
     grows: 'It grows with Influence: business, leading, dealing with people.',
   },
 };
@@ -207,7 +207,7 @@ export const ARTS = [
     id: 'chain', path: W, slot: 5, name: 'Chain Lightning', level: 12, cost: 10, cooldown: 10,
     cast: { anim: 'cast', time: 0.6 },
     does: [{ t: 0.3, kind: 'chain', range: 13, jumps: 4, hop: 6.5, dmg: 6.5, stun: 0.7 }],
-    tell: 'Lightning that strikes the nearest foe and leaps on to four more, stunning each. Needs your spellcaster.',
+    tell: 'Lightning that strikes the nearest foe and leaps to four more, stunning each. Needs your spellcaster.',
     lesson: [
       'Lightning does not like to stop. Give it one enemy and it will go looking for his friends.',
       'So let them bunch up first. Patience is half of wizardry. The other half is also patience.',
@@ -364,6 +364,9 @@ export const ARTS = [
     ],
   },
 ];
+
+// "a Swordsman", "an Artificer": a path's name with its article, for a sentence
+export const an = (name) => `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;
 
 const BY_ID = Object.fromEntries(ARTS.map((a) => [a.id, a]));
 export const artById = (id) => BY_ID[id] ?? null;

@@ -4,8 +4,9 @@
 //   node scripts/bench/armor.mjs sword1 -- peace=1    extra query after `--` goes on every shot
 // The bench is served by the dev server on a port of its own:  npx vite --port 5201 --strictPort
 // The shots: every outfit × tier at rest (sword0 … sorcerer2); one mid-stride and one crouched for each path
-// (sword-stride, sword-crouch …); the crowned head (crown, crown-sword); each thing held, in the pose it is
-// used in (wand, staff, staff-cast, book, crossbow); `count`, which prints every outfit's numbers.
+// (sword-stride, sword-crouch …); the crowned head (crown, crown-sword); each thing held, as it is carried and
+// in the pose it is used in (wand, wand-cast, staff, staff-walk, staff-cast, book, book-read, crossbow,
+// crossbow-aim …); the weapon slung behind each outfit (slung…); `count`, which prints every outfit's numbers.
 // Prints each shot's report — the outfit's triangles and meshes, the body's meshes it hides, the net draw
 // calls, the thing in hand — and exits non-zero on a page error, a NaN, an outfit that does not come off
 // clean, or two rigs that share anything.
@@ -13,7 +14,8 @@ import puppeteer from 'puppeteer-core';
 
 const PATHS = ['sword', 'wizard', 'artificer', 'sorcerer'];
 const CLOSE = 'views=20,4,1.5,0.62;-90,4,1.5,0.62;180,20,1.5,0.62;90,4,1.5,0.62';
-const WIDE = 'views=-90,6,3.6,0.35;-35,10,3.6,0.35;150,14,3.6,0.35';
+const WIDE = 'ahead=0.4&views=-90,6,4.1,0.42;-35,10,4.1,0.42;150,14,4.1,0.42';
+const TALL = 'ahead=0.3&views=-90,4,4.8,0.62;-35,8,4.8,0.62;150,12,4.8,0.62';
 const ALL = [
   ['count', 'path=sword&tier=0&count=1'],
   ...PATHS.flatMap((p) => [0, 1, 2].map((t) => [`${p}${t}`, `path=${p}&tier=${t}`])),
@@ -30,12 +32,17 @@ const ALL = [
   ['crown-sword', 'path=sword&tier=2&crowned=1'],
   ['wand', `path=wizard&tier=0&hand=wand&${WIDE}`],
   ['wand-cast', `path=wizard&tier=0&hand=wand&pose=art&art=cast&at=0.6&${WIDE}`],
-  ['staff', `path=wizard&tier=1&hand=staff&${WIDE}`],
-  ['staff-cast', `path=wizard&tier=1&hand=staff&pose=art&art=cast&at=0.6&${WIDE}`],
-  ['staff-raise', `path=wizard&tier=2&hand=staff&pose=art&art=raise&at=0.6&${WIDE}`],
-  ['book', `path=sorcerer&tier=0&hand=book&pose=read&${WIDE}`],
+  ['staff', `path=wizard&tier=1&hand=staff&${TALL}`],
+  ['staff-walk', `path=wizard&tier=1&hand=staff&pose=stride&${TALL}`],
+  ['staff-sprint', `path=wizard&tier=0&hand=staff&pose=sprint&${TALL}`],
+  ['staff-crouch', `path=wizard&tier=2&hand=staff&pose=crouch&${TALL}`],
+  ['staff-cast', `path=wizard&tier=1&hand=staff&pose=art&art=cast&at=0.6&${TALL}`],
+  ['staff-raise', `path=wizard&tier=2&hand=staff&pose=art&art=raise&at=0.6&${TALL}`],
+  ['book', `path=wizard&tier=1&hand=book&${WIDE}`],
+  ['book-read', `path=sorcerer&tier=0&hand=book&pose=read&${WIDE}`],
   ['book-flick', `path=wizard&tier=0&hand=book&pose=art&art=flick&at=0.5&${WIDE}`],
-  ['crossbow', `path=artificer&tier=1&hand=crossbow&pose=aim&${WIDE}`],
+  ['crossbow', `path=artificer&tier=1&hand=crossbow&${WIDE}`],
+  ['crossbow-level', `path=artificer&tier=1&hand=crossbow&pose=aim&${WIDE}`],
   ['crossbow-aim', `path=artificer&tier=2&hand=crossbow&pose=art&art=aim&at=0.6&${WIDE}`],
   ['slung', 'path=sword&tier=2&peace=1&weapon=3'],
   ['slung-wizard', 'path=wizard&tier=2&hand=staff&weapon=2'],

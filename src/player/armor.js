@@ -20,6 +20,12 @@ import { RIG } from './playerMesh.js';
 // forearms are never hidden (the face and the hands are in them): what is worn
 // there is a shell over them.
 //
+// The things held hang from the weapon fist (rig.hold: the wand, the staff, the
+// crossbow) and from the off forearm (the book). The wand and the book are
+// fixed there. The staff and the crossbow keep a line of their own, worked out
+// from how the weapon arm stands each time they are drawn — nothing has to be
+// called every frame (see "things that keep a line of their own", below).
+//
 // Nothing here is shared between figures: buildArmor(rig) may be called for as
 // many rigs as there are (the game's own, a preview's).
 //
@@ -43,7 +49,7 @@ const MAIL_DARK = 0x747a81;
 const STEEL = 0xa9b0b8;
 const MADDER = 0xa63a2a; // Athleticism's red
 const GOLD = 0xd8ac3c;
-const GREYBLUE = 0x6d7d94; // a scholar's undyed blue
+const GREYBLUE = 0x808b99; // a scholar's plain grey-blue
 const BLUE = 0x34508c;
 const MIDNIGHT = 0x212b58;
 const YELLOW = 0xe3b93f; // Wisdom's yellow
@@ -204,11 +210,11 @@ function star(g, at, size = 0.034) {
   for (const rz of [0, Math.PI / 4]) g.add(mesh(box(size, size, 0.008), GOLD, { ...at, rz }));
 }
 // a collar standing round the back of his neck, open before his face
-function standingCollar(g, color, { y0 = 0.45, y1 = 0.63, r0 = 0.15, r1 = 0.2 } = {}) {
+function standingCollar(g, color, { y0 = 0.45, y1 = 0.59, r0 = 0.15, r1 = 0.195 } = {}) {
   const pts = [];
   for (const [y, r] of [[y0, r0], [y1, r1]]) {
     for (let i = 0; i <= 6; i++) {
-      const a = 1.05 + (i * (TAU - 2.1)) / 6; // from beside one cheek, round the back, to the other
+      const a = 1.3 + (i * (TAU - 2.6)) / 6; // from under one ear, round the back, to the other
       pts.push([Math.sin(a) * r, y, Math.cos(a) * r * 0.92]);
     }
   }
@@ -237,11 +243,15 @@ function pouch(g, i, color = HIDE) {
 }
 
 // ---------- the arms ----------
+// a ball at a joint: eight-sided like the limbs (kit's cyl), so the two meet in a clean ring
+function ball(g, r, color, at) {
+  return put(g, new THREE.SphereGeometry(r, 8, 4), color, at);
+}
 // a whole sleeve on the upper arm — shoulder, arm, elbow (the body's own is hidden under it)
-function sleeve(g, color, { top = 0.089, bottom = 0.081, ball = 0.097, elbow = 0.083 } = {}) {
-  put(g, new THREE.SphereGeometry(ball, 6, 4), color);
+function sleeve(g, color, { top = 0.089, bottom = 0.081, shoulder = top * 1.08 } = {}) {
+  ball(g, shoulder, color);
   put(g, cyl(top, bottom, RIG.upperArm, 8), color, { y: -RIG.upperArm / 2 });
-  put(g, new THREE.SphereGeometry(elbow, 6, 4), color, { y: -RIG.upperArm });
+  ball(g, bottom, color, { y: -RIG.upperArm });
 }
 // a shell over the forearm's own sleeve, from the elbow to the wrist (the hand is left out of it)
 function cuff(g, color, { top = 0.079, bottom = 0.076, y0 = 0, y1 = -0.215 } = {}) {
@@ -264,7 +274,7 @@ function kettleHat(g) {
 function helm(g, { rim = tone(STEEL, 0.72), nasal = STEEL, knob = null } = {}) {
   put(g, new THREE.SphereGeometry(0.222, 8, 4, 0, TAU, 0, Math.PI / 2), STEEL, { y: 0.262, z: 0.006, sy: 1.1 });
   put(g, cyl(0.229, 0.229, 0.042, 8), rim, { y: 0.262, z: 0.006 });
-  g.add(mesh(box(0.042, 0.15, 0.022), nasal, { y: 0.19, z: 0.226 }));
+  g.add(mesh(box(0.036, 0.15, 0.02), nasal, { y: 0.186, z: 0.217, rx: 0.17 }));
   if (knob != null) put(g, new THREE.SphereGeometry(0.028, 5, 3), knob, { y: 0.512, z: 0.006 });
 }
 // a soft pointed hat with a brim, its point fallen back; k makes it taller
@@ -298,14 +308,12 @@ function crown(g) {
     const a = (i * Math.PI) / 4;
     const at = (r, y) => ({ x: Math.sin(a) * r, y, z: Math.cos(a) * r, ry: a });
     if (i % 2 === 0) {
-      // a fleuron: a stem, a lozenge on it, a bud each side
-      g.add(mesh(box(0.026, 0.05, 0.014), GOLD, at(0.146, 0.385)));
-      g.add(mesh(box(0.042, 0.042, 0.014), GOLD, { ...at(0.145, 0.425), rz: Math.PI / 4 }));
-      g.add(mesh(box(0.07, 0.02, 0.013), GOLD, at(0.146, 0.396)));
-      g.add(mesh(box(0.024, 0.026, 0.012), i % 4 ? SAPPHIRE : RUBY, at(0.153, 0.336))); // a stone under it
+      // a fleuron: a stem and a lozenge on it, a stone under it
+      g.add(mesh(box(0.028, 0.052, 0.014), GOLD, at(0.146, 0.386)));
+      g.add(mesh(box(0.044, 0.044, 0.014), GOLD, { ...at(0.145, 0.426), rz: Math.PI / 4 }));
+      g.add(mesh(box(0.026, 0.028, 0.012), i % 4 ? SAPPHIRE : RUBY, at(0.153, 0.336)));
     } else {
-      g.add(mesh(box(0.022, 0.034, 0.012), GOLD, at(0.147, 0.378))); // a low point between
-      g.add(mesh(box(0.02, 0.02, 0.012), i % 4 === 1 ? SAPPHIRE : RUBY, at(0.153, 0.336)));
+      g.add(mesh(box(0.024, 0.036, 0.012), GOLD, at(0.147, 0.378))); // a low point between
     }
   }
 }
@@ -357,10 +365,12 @@ function dressSword(wear, rig) {
         plate(g, 0.034, 0.17, GOLD, 0.2, { k: 1.02 });
         plate(g, 0.12, 0.034, GOLD, 0.235, { k: 1.02 });
         const dark = tone(MADDER, 0.66);
-        cloakDown(g, [[0.47, 0.17, -0.08, -0.19], [0.32, 0.3, -0.1, -0.248], [-0.12, 0.315, -0.1, -0.25]], dark);
-        g.add(mesh(cloak([-0.12, 0.318, -0.1, -0.253], [-0.15, 0.32, -0.1, -0.255]), GOLD));
-        for (const s of SIDES) put(g, cyl(0.03, 0.03, 0.014, 6), GOLD, { x: s * 0.13, y: 0.43, z: 0.125, rx: Math.PI / 2 - 0.5 }); // its clasps
-        rod(g, [-0.13, 0.428, 0.13], [0.13, 0.428, 0.13], 0.012, GOLD);
+        cloakDown(g, [[0.47, 0.17, -0.08, -0.19], [0.32, 0.3, -0.1, -0.248], [-0.12, 0.275, -0.05, -0.25]], dark);
+        g.add(mesh(cloak([-0.12, 0.278, -0.05, -0.253], [-0.15, 0.28, -0.05, -0.255]), GOLD));
+        // its clasps on his breast, and the chain between them
+        const z = front(0.37, 1.02) + 0.005;
+        for (const s of SIDES) g.add(mesh(box(0.046, 0.046, 0.014), GOLD, { x: s * 0.085, y: 0.37, z, rx: TRUNK_LEAN, rz: Math.PI / 4 }));
+        rod(g, [-0.085, 0.37, z + 0.002], [0.085, 0.37, z + 0.002], 0.012, GOLD);
       }
     }, { hides: true });
     wear('sword', [t], hips, (g) => {
@@ -370,9 +380,9 @@ function dressSword(wear, rig) {
     arms.forEach((arm, i) => {
       const s = SIDES[i];
       wear('sword', [t], arm.upper, (g) => {
-        put(g, new THREE.SphereGeometry(0.097, 6, 4), MAIL);
+        ball(g, 0.096, MAIL);
         bands(g, 0.089, 0.081, 0, -RIG.upperArm, 3, [MAIL, MAIL_DARK]);
-        put(g, new THREE.SphereGeometry(lord ? 0.095 : 0.083, 6, 4), lord ? STEEL : MAIL_DARK, { y: -RIG.upperArm }); // the elbow (a Lord's has its cop)
+        ball(g, lord ? 0.093 : 0.081, lord ? STEEL : MAIL_DARK, { y: -RIG.upperArm }); // the elbow (a Lord's has its cop)
         // an ailette: a small square of his colour standing on the shoulder
         g.add(mesh(box(0.014, 0.105, 0.105), MADDER, { x: s * 0.1, y: 0.03 }));
         if (lord) g.add(mesh(box(0.016, 0.044, 0.044), GOLD, { x: s * 0.102, y: 0.03, rx: Math.PI / 4 }));
@@ -385,7 +395,7 @@ function dressSword(wear, rig) {
         g.add(mesh(halfSkirt(s, [-0.01, 0.258, 0.168], [hem, 0.292, 0.198]), MADDER));
         if (lord) {
           g.add(mesh(halfSkirt(s, [hem + 0.03, 0.2925, 0.1985], [hem - 0.004, 0.296, 0.202]), GOLD));
-          put(g, new THREE.SphereGeometry(0.106, 6, 4), STEEL, { y: -RIG.thigh - 0.012, z: 0.024 }); // a knee cop
+          ball(g, 0.106, STEEL, { y: -RIG.thigh - 0.012, z: 0.024 }); // a knee cop
         } else {
           g.add(mesh(halfSkirt(s, [-0.12, 0.268, 0.176], [-0.215, 0.283, 0.188]), MAIL)); // the hauberk's skirt under it
           g.add(mesh(halfSkirt(s, [-0.2, 0.2835, 0.1885], [-0.219, 0.285, 0.19]), MAIL_DARK));
@@ -431,8 +441,8 @@ function dressWizard(wear, rig) {
         star(g, onTrunk(0, 0.14, { u: 0.04, lift: 0.004 }), 0.028);
         star(g, onTrunk(1, 0.24, { lift: 0.004 }), 0.03);
         star(g, onTrunk(7, 0.08, { lift: 0.004 }), 0.026);
-        cloakDown(g, [[0.47, 0.18, -0.09, -0.2], [0.3, 0.33, -0.1, -0.248], [-0.07, 0.3, -0.11, -0.25], [-0.46, 0.37, -0.13, -0.35]], dark);
-        g.add(mesh(cloak([-0.43, 0.372, -0.13, -0.351], [-0.468, 0.378, -0.13, -0.357]), trim));
+        cloakDown(g, [[0.47, 0.18, -0.09, -0.2], [0.3, 0.33, -0.1, -0.248], [-0.07, 0.285, -0.05, -0.25], [-0.46, 0.36, -0.08, -0.35]], dark);
+        g.add(mesh(cloak([-0.43, 0.362, -0.08, -0.351], [-0.468, 0.368, -0.08, -0.357]), trim));
         standingCollar(g, dark);
       }
     }, { hides: true });
@@ -447,7 +457,7 @@ function dressWizard(wear, rig) {
     }, { hides: true });
     arms.forEach((arm, i) => {
       const s = SIDES[i];
-      wear('wizard', [t], arm.upper, (g) => sleeve(g, robe, { top: 0.09, bottom: 0.095, ball: 0.098, elbow: 0.093 }), { hides: true });
+      wear('wizard', [t], arm.upper, (g) => sleeve(g, robe, { top: 0.09, bottom: 0.095 }), { hides: true });
       wear('wizard', [t], arm.fore, (g) => {
         put(g, cyl(0.088, 0.113, 0.2, 8), robe, { y: -0.1 }); // the sleeve's bell
         if (trim != null) put(g, cyl(0.1125, 0.117, 0.032, 8), trim, { y: -0.186 });
@@ -484,7 +494,7 @@ function dressArtificer(wear, rig) {
     const at = onBelt(3, -0.12, 0.03);
     g.add(mesh(box(0.075, 0.2, 0.05), HIDE_DARK, { ...at, rz: 0.12 }));
     g.add(mesh(box(0.08, 0.03, 0.055), BRASS, { ...at, y: at.y + 0.085, x: at.x - 0.01, rz: 0.12 }));
-    for (const [u, lift] of [[-0.02, 0.05], [0.004, 0.065], [0.026, 0.045]]) {
+    for (const [u, lift] of [[-0.016, 0.05], [0.018, 0.066]]) {
       const x = at.x - 0.014 + u * Math.cos(at.ry);
       const z = at.z - u * Math.sin(at.ry);
       rod(g, [x, at.y + 0.09, z], [x - 0.008, at.y + 0.1 + lift, z], 0.011, WOOD_PALE);
@@ -543,7 +553,7 @@ function dressArtificer(wear, rig) {
         // the coat open down the front on a blue lining
         plate(g, 0.07, 0.36, tone(TUNIC, 0.9), 0.16, { k: 1.03, t: 0.012, lift: 0.002 });
         for (const s of SIDES) plate(g, 0.032, 0.36, WOAD, 0.16, { x: s * 0.05, k: 1.03, lift: 0.004 });
-        studs(g, [1, 7, 4], [0.06, 0.18], BRASS, 1.03);
+        studs(g, [1, 7], [0.06, 0.18], BRASS, 1.03);
         // the harness, and the folded bow-frame it carries behind his off shoulder
         rod(g, [-0.13, 0.4, 0.2], [0.17, 0.0, 0.2], 0.03, LEATHER, 0.012);
         rod(g, [-0.13, 0.42, -0.2], [0.17, 0.0, -0.205], 0.03, LEATHER, 0.012);
@@ -596,14 +606,14 @@ function dressArtificer(wear, rig) {
       });
       if (lord) {
         wear('artificer', [2], legs[i].foot, (g) => {
-          g.add(mesh(box(0.172, 0.1, 0.085), BRASS, { y: -0.006, z: 0.128 })); // a brass toe cap
+          g.add(mesh(box(0.149, 0.059, 0.089), tone(BRASS, 0.9), { y: 0.02, z: 0.15, rx: 0.3 })); // a brass toe cap, over the boot's own
         });
       }
     });
   }
   wear('artificer', [1, 2], head, (g) => {
     hood(g, HIDE);
-    put(g, cyl(0.208, 0.204, 0.055, 8), BRASS, { y: 0.27, z: 0.012 });
+    put(g, cyl(0.208, 0.204, 0.04, 8), tone(BRASS, 0.8), { y: 0.272, z: 0.012 });
   }, { headgear: true });
 }
 
@@ -635,13 +645,20 @@ function dressSorcerer(wear, rig) {
       if (t >= 1) {
         // a mantle clasped at the weapon shoulder, its collar raised (a Lord's falls fuller and longer)
         const rings = t === 1
-          ? [[0.47, 0.18, -0.09, -0.2], [0.3, 0.33, -0.1, -0.248], [-0.07, 0.3, -0.11, -0.25], [-0.3, 0.33, -0.12, -0.3]]
-          : [[0.47, 0.19, -0.08, -0.2], [0.3, 0.35, -0.08, -0.248], [-0.07, 0.33, -0.1, -0.25], [-0.5, 0.42, -0.12, -0.37]];
+          ? [[0.47, 0.18, -0.09, -0.2], [0.3, 0.33, -0.1, -0.248], [-0.07, 0.285, -0.05, -0.25], [-0.3, 0.31, -0.06, -0.3]]
+          : [[0.47, 0.19, -0.08, -0.2], [0.3, 0.35, -0.08, -0.248], [-0.07, 0.3, -0.04, -0.25], [-0.5, 0.4, -0.07, -0.37]];
         cloakDown(g, rings, mantle);
-        if (t === 2) g.add(mesh(cloak([-0.47, 0.422, -0.12, -0.371], [-0.508, 0.428, -0.12, -0.377]), GOLD));
+        if (t === 2) g.add(mesh(cloak([-0.47, 0.402, -0.07, -0.371], [-0.508, 0.408, -0.07, -0.377]), GOLD));
         standingCollar(g, mantle);
-        rod(g, [-0.27, 0.31, 0.13], [0.19, 0.445, 0.13], 0.1, mantle, 0.03); // drawn across his breast to the clasp
-        put(g, cyl(0.04, 0.04, 0.016, 6), GOLD, { x: 0.19, y: 0.44, z: 0.15, rx: Math.PI / 2 });
+        // it falls over the off shoulder...
+        g.add(mesh(hull([
+          [-0.09, 0.482, -0.09], [-0.09, 0.482, 0.07], [-0.35, 0.487, -0.1], [-0.35, 0.487, 0.09],
+          [-0.44, 0.4, -0.1], [-0.44, 0.4, 0.1], [-0.44, 0.24, -0.1], [-0.44, 0.24, 0.1],
+          [-0.16, 0.25, 0.176], [-0.16, 0.25, -0.1],
+        ]), mantle));
+        // ...and is clasped in gold at the weapon shoulder
+        rod(g, [0.17, 0.425, 0.132], [0.25, 0.478, -0.06], 0.07, mantle, 0.022);
+        put(g, cyl(0.04, 0.04, 0.016, 6), GOLD, { x: 0.165, y: 0.42, z: 0.142, rx: Math.PI / 2 - 0.42 });
       }
     }, { hides: true });
     wear('sorcerer', [t], hips, (g) => {
@@ -658,9 +675,9 @@ function dressSorcerer(wear, rig) {
       const s = SIDES[i];
       wear('sorcerer', [t], arm.upper, (g) => {
         // the arm bare from the shoulder
-        put(g, new THREE.SphereGeometry(0.086, 6, 4), SKIN);
-        put(g, cyl(0.075, 0.067, RIG.upperArm, 8), SKIN, { y: -RIG.upperArm / 2 });
-        put(g, new THREE.SphereGeometry(0.069, 6, 4), SKIN, { y: -RIG.upperArm });
+        ball(g, 0.084, SKIN);
+        put(g, cyl(0.076, 0.068, RIG.upperArm, 8), SKIN, { y: -RIG.upperArm / 2 });
+        ball(g, 0.068, SKIN, { y: -RIG.upperArm });
         if (t >= 1) put(g, cyl(0.079, 0.077, 0.036, 8), GOLD, { y: -0.09 });
       }, { hides: true });
       wear('sorcerer', [t], arm.fore, (g) => {
@@ -707,51 +724,60 @@ function buildWand() {
   return { group: bake(g), tip: new THREE.Vector3(0, -0.33, 0) };
 }
 
-// a staff: tall and gnarled, gripped below its middle, a knot of roots at its head holding a pale stone.
-// It is turned in the fist so that it stands upright while the arm hangs.
-const STAFF_STAND = 0.9;
+// a staff: tall and gnarled, gripped below its middle, a knot of roots at its
+// head holding a pale stone. +y is up the shaft; the fist is at its origin.
+// It is NOT carried rigid in the fist as the stick is — see staffLine().
+const STAFF = {
+  foot: 0.56, // the shaft below the fist: its foot swings a hand's breadth clear of the ground as he stands
+  head: 1.04, // the stone above the fist: a little over his own head
+  fwd: 0.08, // at his side it leans this far forward (rad)...
+  out: 0.05, // ...and this far out, clear of a hat's brim
+  lead: 1.0, // with the arm stretched right out, its head leads by this much more (rad)
+  slide: 0.5, // the most the fist will slide down the shaft to keep its foot out of the ground
+};
 function buildStaff() {
   const g = new THREE.Group();
-  g.rotation.x = STAFF_STAND;
   // the shaft, in crooked lengths from the foot to the head
-  const bends = [[0, -0.46, 0], [0.006, -0.1, -0.004], [-0.008, 0.3, 0.008], [0.012, 0.66, -0.006], [0, 0.96, 0.004]];
-  for (let i = 0; i + 1 < bends.length; i++) rod(g, bends[i], bends[i + 1], 0.042 - i * 0.003, i % 2 ? WOOD_DARK : tone(WOOD_DARK, 1.12));
-  put(g, cyl(0.027, 0.027, 0.11, 6), LEATHER, { y: 0 });
-  put(g, cyl(0.024, 0.02, 0.04, 6), BRASS, { y: -0.45 });
+  const bends = [[0, -STAFF.foot, 0], [0.006, -0.14, -0.004], [-0.008, 0.3, 0.008], [0.012, 0.66, -0.006], [0, 0.96, 0.004]];
+  for (let i = 0; i + 1 < bends.length; i++) rod(g, bends[i], bends[i + 1], 0.044 - i * 0.003, i % 2 ? WOOD_DARK : tone(WOOD_DARK, 1.12));
+  put(g, cyl(0.028, 0.028, 0.11, 6), LEATHER, { y: 0 });
+  put(g, cyl(0.025, 0.021, 0.04, 6), BRASS, { y: -STAFF.foot + 0.012 });
   // the head: roots curled up about the stone
-  const top = 1.04;
-  put(g, new THREE.IcosahedronGeometry(0.058, 0), STONE_PALE, { y: top });
+  const top = STAFF.head;
+  put(g, new THREE.IcosahedronGeometry(0.06, 0), STONE_PALE, { y: top });
   for (let i = 0; i < 4; i++) {
     const a = (i * TAU) / 4 + 0.4;
     const out = [Math.sin(a), Math.cos(a)];
-    rod(g, [out[0] * 0.012, 0.93, out[1] * 0.012], [out[0] * 0.075, top - 0.03, out[1] * 0.075], 0.026, WOOD_DARK);
-    rod(g, [out[0] * 0.075, top - 0.04, out[1] * 0.075], [out[0] * 0.05, top + 0.07, out[1] * 0.05], 0.02, tone(WOOD_DARK, 1.15));
+    rod(g, [out[0] * 0.012, 0.93, out[1] * 0.012], [out[0] * 0.078, top - 0.03, out[1] * 0.078], 0.027, WOOD_DARK);
+    rod(g, [out[0] * 0.078, top - 0.04, out[1] * 0.078], [out[0] * 0.052, top + 0.075, out[1] * 0.052], 0.021, tone(WOOD_DARK, 1.15));
   }
   return { group: bake(g), tip: new THREE.Vector3(0, top, 0) };
 }
 
-// a crossbow: it lies along the forearm (the hold's own turn undone), so with
-// the arm stretched out level before him it points ahead, its bow level.
-// In its frame −y is forward (down the bolt), +z is up, x is across.
+// a crossbow: in its frame −y is forward (down the bolt), +z is up, x is
+// across (the bow's span); the fist is at its origin, at the tiller's butt.
+// How it lies in the fist is crossbowLine()'s.
 function buildCrossbow() {
   const g = new THREE.Group();
-  g.rotation.x = RIG.hold;
   const dark = tone(WOOD, 0.8);
-  g.add(mesh(box(0.042, 0.47, 0.046), WOOD, { y: -0.185, z: 0.026 })); // the tiller: the fist at its butt
-  g.add(mesh(box(0.046, 0.07, 0.05), dark, { y: 0.03, z: 0.026 }));
-  // the bow, its limbs swept back, and the string drawn to the nut
-  g.add(mesh(box(0.15, 0.03, 0.026), WOOD_DARK, { y: -0.385, z: 0.03 }));
+  g.add(mesh(box(0.046, 0.62, 0.05), WOOD, { y: -0.25, z: 0.03 })); // the tiller, from behind the fist to the nose
+  g.add(mesh(box(0.052, 0.1, 0.058), dark, { y: 0.025, z: 0.03 })); // its butt
+  // the bow across the nose, its limbs swept back, and the string drawn to the nut
+  g.add(mesh(box(0.2, 0.038, 0.03), WOOD_DARK, { y: -0.5, z: 0.036 }));
   for (const s of SIDES) {
-    rod(g, [s * 0.07, -0.386, 0.03], [s * 0.225, -0.33, 0.03], 0.024, WOOD_DARK, 0.022);
-    rod(g, [s * 0.225, -0.33, 0.034], [0, -0.12, 0.054], 0.007, BONE);
+    rod(g, [s * 0.09, -0.5, 0.036], [s * 0.3, -0.425, 0.036], 0.03, WOOD_DARK, 0.024);
+    rod(g, [s * 0.3, -0.425, 0.04], [0, -0.16, 0.064], 0.008, BONE);
   }
-  g.add(mesh(box(0.05, 0.036, 0.05), tone(WOOD_DARK, 0.8), { y: -0.385, z: 0.03 })); // the binding at the nose
-  g.add(mesh(box(0.026, 0.03, 0.024), BRASS, { y: -0.12, z: 0.058 })); // the nut
-  rod(g, [0, -0.1, 0.0], [0, 0.02, -0.03], 0.012, STEEL); // the long trigger under it
-  rod(g, [0, -0.14, 0.057], [0, -0.4, 0.057], 0.012, WOOD_PALE); // a bolt in the groove
-  g.add(mesh(box(0.018, 0.04, 0.018), STEEL, { y: -0.415, z: 0.057 }));
-  g.add(mesh(box(0.004, 0.05, 0.03), WOAD, { y: -0.17, z: 0.066 })); // its fletching
-  return { group: bake(g), tip: new THREE.Vector3(0, -0.44, 0.057) };
+  g.add(mesh(box(0.058, 0.046, 0.06), tone(WOOD_DARK, 0.8), { y: -0.5, z: 0.034 })); // the binding at the nose
+  // the stirrup under the nose, for the foot that spans it
+  for (const s of SIDES) rod(g, [s * 0.032, -0.55, 0.03], [s * 0.032, -0.625, 0.03], 0.012, STEEL);
+  rod(g, [-0.038, -0.625, 0.03], [0.038, -0.625, 0.03], 0.012, STEEL);
+  g.add(mesh(box(0.03, 0.036, 0.03), BRASS, { y: -0.16, z: 0.066 })); // the nut
+  rod(g, [0, -0.13, 0.004], [0, 0.03, -0.036], 0.013, STEEL); // the long trigger under it
+  rod(g, [0, -0.18, 0.064], [0, -0.53, 0.064], 0.013, WOOD_PALE); // a bolt in the groove
+  g.add(mesh(box(0.02, 0.05, 0.02), STEEL, { y: -0.552, z: 0.064 }));
+  g.add(mesh(box(0.005, 0.06, 0.036), WOAD, { y: -0.215, z: 0.074 })); // its fletching
+  return { group: bake(g), tip: new THREE.Vector3(0, -0.58, 0.064) };
 }
 
 // a book, open on the off hand: it lies on the hand's fore side, so with that
@@ -772,16 +798,85 @@ function buildBook() {
   return { group: bake(g), tip: new THREE.Vector3(0, 0, 0.05) };
 }
 
+// ---------- things that keep a line of their own ----------
+// The stick is carried rigid in the fist: where the wrist turns, it points. A
+// staff taller than its bearer and a crossbow cannot be: the animator's wrist
+// knows nothing of them (it keeps a STICK's line), so a staff fixed in the fist
+// would swing through forty degrees with every stride and point its head at
+// his own face when the arm is thrust out to cast. So each is given its line
+// in the CHEST's frame from how the weapon arm stands — read off the joints'
+// own turns, no world matrices, so it is right the moment the animator has
+// posed him — and then turned back into the fist's frame, where it hangs.
+const ARM = RIG.upperArm + RIG.forearm;
+const smooth = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+const _q = new THREE.Quaternion();
+const _line = new THREE.Quaternion();
+const _v = new THREE.Vector3();
+
+// The weapon arm in the chest's frame. chain: the joints from the chest's own
+// child down to the fist (rig.hold). Fills
+//   reach  shoulder to wrist
+//   fore   the forearm's line, elbow to wrist (a unit)
+//   hold   the fist's frame
+function readArm(chain, upper, fore, arm) {
+  _q.identity();
+  for (const joint of chain) {
+    _q.multiply(joint.quaternion);
+    if (joint === upper) arm.reach.set(0, -RIG.upperArm, 0).applyQuaternion(_q);
+    if (joint === fore) {
+      arm.fore.set(0, -1, 0).applyQuaternion(_q);
+      arm.reach.addScaledVector(arm.fore, RIG.forearm);
+    }
+  }
+  arm.hold.copy(_q);
+}
+
+// The staff's line (its +y) in the chest's frame: upright at his side, a
+// little forward and out; the further the fist is reached out from the
+// shoulder, the further its head leads that way — so a hanging arm that only
+// swings barely rocks it, and an arm thrust out to cast levels it at the foe.
+// Straight up overhead it stands upright again.
+function staffLine(arm, out) {
+  const far = Math.hypot(arm.reach.x, arm.reach.z);
+  const lead = far > 1e-5 ? (STAFF.lead * Math.min(1, far / ARM) ** 3) / far : 0;
+  const x = STAFF.out + arm.reach.x * lead;
+  const z = STAFF.fwd + arm.reach.z * lead;
+  const lean = Math.hypot(x, z);
+  const k = lean > 1e-6 ? Math.sin(lean) / lean : 0;
+  _v.set(x * k, Math.cos(lean), z * k);
+  return out.setFromUnitVectors(UP, _v);
+}
+
+// The crossbow lies along the forearm (the hold's own turn undone) while that
+// arm is raised: stretched out level before him it points ahead, its bow level,
+// and the wrist still steers it. With the arm hanging it would point at the
+// ground and put its bow through his shins: there it is carried low and ready
+// instead — nose down ahead of him, the bow turned upright along his side.
+const CROSSBOW_RAISED = new THREE.Quaternion().setFromEuler(new THREE.Euler(RIG.hold, 0, 0));
+const CROSSBOW_LOW = (() => {
+  const back = new THREE.Vector3(-0.1, 0.62, -0.78).normalize(); // its +y: from the nose back to the butt
+  const top = new THREE.Vector3(1, 0.25, 0.15); // its +z, the bolt's side: outward
+  top.addScaledVector(back, -top.dot(back)).normalize();
+  const across = new THREE.Vector3().crossVectors(back, top);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, back, top));
+})();
+function crossbowLine(arm, out) {
+  const hangs = smooth((-arm.fore.y - 0.25) / 0.6); // 1 with the forearm down at his side, 0 from a little under level
+  out.copy(CROSSBOW_RAISED);
+  if (hangs > 0) out.slerp(_line.copy(arm.hold).invert().multiply(CROSSBOW_LOW), hangs);
+  return out;
+}
+
 // ---------- dressing a rig ----------
 // rig: what buildPlayerMesh() returns.
 export function buildArmor(rig) {
   const pieces = []; // { g, path, tiers, joint, hides, headgear }
-  const bodies = new Map(); // joint → the body's own meshes on it
+  const bodies = new Map(); // joint → the body's own meshes on it (those that were showing when it was dressed)
 
   // one piece of an outfit, on the joint it covers. hides: it stands in for the
   // body's own mesh there. headgear: put off while he is crowned.
   function wear(path, tiers, joint, build, { hides = false, headgear = false } = {}) {
-    if (!bodies.has(joint)) bodies.set(joint, joint.children.filter((c) => c.isMesh));
+    if (!bodies.has(joint)) bodies.set(joint, joint.children.filter((c) => c.isMesh && c.visible));
     const g = new THREE.Group();
     build(g);
     bake(g);
@@ -825,14 +920,60 @@ export function buildArmor(rig) {
   }
   let shown = null;
   function setHand(item) {
-    shown = item in made ? item : null;
+    shown = Object.hasOwn(made, item) ? item : null;
     for (const name in items) items[name].visible = name === shown;
   }
+
+  // ----- the staff and the crossbow keep their own line (staffLine, crossbowLine) -----
+  const chain = []; // the joints from the chest's child down to the fist
+  for (let joint = rig.hold; joint && joint !== rig.chest; joint = joint.parent) chain.unshift(joint);
+  const arm = { reach: new THREE.Vector3(), fore: new THREE.Vector3(), hold: new THREE.Quaternion() };
+  const settle = {
+    // (the world matrices above it must be fresh: they are inside a render, and tip() sees to it)
+    staff() {
+      const staff = items.staff;
+      readArm(chain, rig.arms[1].upper, rig.arms[1].fore, arm);
+      staffLine(arm, _line);
+      staff.quaternion.copy(arm.hold).invert().multiply(_line);
+      // where its foot would go into the ground under him, the fist slides down the shaft instead
+      const chest = rig.chest.matrixWorld;
+      const scale = _v.setFromMatrixColumn(chest, 0).length() || 1;
+      const up = _v.set(0, 1, 0).applyQuaternion(_line).transformDirection(chest).y; // how upright it stands, in the world
+      const foot = rig.hold.matrixWorld.elements[13] - STAFF.foot * scale * up;
+      const ground = rig.group.matrixWorld.elements[13] + 0.012 * scale;
+      const slide = up > 0.35 ? Math.min(STAFF.slide, Math.max(0, (ground - foot) / (up * scale))) : 0;
+      staff.position.set(0, slide, 0).applyQuaternion(staff.quaternion);
+      staff.updateMatrixWorld(true);
+    },
+    crossbow() {
+      readArm(chain, rig.arms[1].upper, rig.arms[1].fore, arm);
+      crossbowLine(arm, items.crossbow.quaternion);
+      items.crossbow.updateMatrixWorld(true);
+    },
+  };
+  // Settled as each is drawn, so nothing has to be called every frame: a mesh's
+  // onBeforeRender / onBeforeShadow run before its matrices are read. (Culling
+  // has already been done by then, on last frame's place: it is switched off.)
+  for (const name in settle) {
+    items[name].traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false;
+      o.onBeforeRender = settle[name];
+      o.onBeforeShadow = (renderer, object, camera, shadowCamera) => {
+        settle[name]();
+        object.modelViewMatrix.multiplyMatrices(shadowCamera.matrixWorldInverse, object.matrixWorld); // worked out before the call: again
+      };
+    });
+  }
+
   // the world position of the shown thing's business end, into `out`; null with empty hands
   function tip(out) {
     if (!shown) return null;
-    items[shown].updateWorldMatrix(true, false);
-    return out.copy(made[shown].tip).applyMatrix4(items[shown].matrixWorld);
+    const item = items[shown];
+    item.parent.updateWorldMatrix(true, false);
+    if (settle[shown]) settle[shown]();
+    item.updateWorldMatrix(false, false);
+    return out.copy(made[shown].tip).applyMatrix4(item.matrixWorld);
   }
 
   return { set, setHand, hand: () => shown, tip, items };
