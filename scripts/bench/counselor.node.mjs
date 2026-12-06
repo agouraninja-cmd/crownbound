@@ -32,6 +32,7 @@ globalThis.addEventListener = () => {};
 const T = await import(`${W}/school/counselorTalk.js`);
 const C = await import(`${W}/school/catalogue.js`);
 const S = await import(`${W}/state/state.js`);
+const { CONFIG } = await import(`${W}/state/config.js`);
 const { finishedClass } = await import(`${W}/school/progress.js`);
 
 const MAX = 118;
@@ -322,13 +323,19 @@ for (const campus of C.RING) {
   }
 }
 
-// ---- the board full ----
+// ---- the board full: the tenth deed is taken, the eleventh is not ----
 {
   fresh({ met: ['advisor:health'] });
+  const max = CONFIG.quests.dailyMax;
   const tomorrow = S.calendarDays()[1];
-  for (let i = 0; i < 5; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
+  ok('a day holds ten deeds', max === 10);
+  for (let i = 0; i < max - 1; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
+  ok('nine deeds sit on tomorrow before the last', S.deedsOn(tomorrow).length === max - 1);
+  const tenth = S.postDaily('The tenth', { date: tomorrow });
+  ok('the tenth deed is taken', !!tenth && S.deedsOn(tomorrow).length === max && S.deedsOn(tomorrow).at(-1)?.text === 'The tenth');
+  ok('an eleventh deed posted directly is refused', S.postDaily('The eleventh', { date: tomorrow }) === null && S.deedsOn(tomorrow).length === max);
   const r = await talk('health', [/^How do I become/, /^A doctor/, 'Stop here', 'Put the next step on my Quest Board'], 'full');
-  ok('the board full: nothing posted, and he is told so', S.deedsOn(tomorrow).length === 5 && has(r.said, /board is full/));
+  ok('the board full: the counselor posts nothing, and he is told so', S.deedsOn(tomorrow).length === max && S.deedsOn(tomorrow).at(-1)?.text === 'The tenth' && has(r.said, /board is full/));
 }
 
 // ---- older saves ----
