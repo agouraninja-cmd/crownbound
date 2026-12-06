@@ -1667,7 +1667,7 @@ export const LESSONS = [
         },
       },
       { say: 'Utilities first. The plan should show lines from the city’s records, and the contractor must call 811 before digging. Records are often wrong.' },
-      { say: 'The walking path matters for law and for people. U.S. Access Board guidelines call for a clear route of at least 4 feet, free of grates and trunks.' },
+      { say: 'The walking path matters for law and for people. U.S. Access Board rules call for a clear route at least 4 feet wide, free of trunks and poles.' },
       {
         say: 'Now soil. Many guides aim for about 1,000 cubic feet of good soil for a large tree. A small sidewalk pit holds a tiny part of that.',
         board: {

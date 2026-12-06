@@ -945,7 +945,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure the Q of a pendulum from its ring-down',
-      how: '1. Tie a few keys or washers to a string about 1 meter long and hang it from a door handle or a hook.\n2. Pull it about 20 degrees aside and let go. Film it on your phone next to a ruler or a mark on the wall.\n3. Count full swings until the swing is half as wide as at the start.\n4. Compute Q = π n½ / ln 2 and write it down with your count.\n5. Do it twice more and give the average. Keep the video and the numbers.',
+      how: '1. Tie a few keys or washers to a string about 60 cm long and hang it from a door handle or a hook, so it swings clear of the floor.\n2. Pull it about 20 degrees aside and let go. Film it on your phone next to a ruler or a mark on the wall.\n3. Count full swings until the swing is half as wide as at the start.\n4. Compute Q = π n½ / ln 2 and write it down with your count.\n5. Do it twice more and give the average. Keep the video and the numbers.',
       link: 'https://phet.colorado.edu/en/simulations/pendulum-lab',
     },
   },
@@ -1100,8 +1100,8 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Predict the ISS period and check it against a real tracker',
-      how: '1. Look up the current altitude of the ISS on NASA\'s Spot the Station site or any live tracker.\n2. Add 6,371 km and compute the circular speed and the period T = 2π√(r³/μ).\n3. Find the period the tracker lists, or time two passes on its map, and compare.\n4. Write the three numbers and the percent difference on one page, with your working.',
-      link: 'https://spotthestation.nasa.gov',
+      how: '1. Look up the current altitude of the ISS on Heavens-Above or any live tracker.\n2. Add 6,371 km and compute the circular speed and the period T = 2π√(r³/μ).\n3. Find the period the tracker lists, or time two passes on its map, and compare.\n4. Write the three numbers and the percent difference on one page, with your working.',
+      link: 'https://www.heavens-above.com',
     },
   },
 
@@ -1269,8 +1269,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Derive a pendulum-on-a-spring equation and check it three ways',
-      how: '1. On paper, take a mass on a spring that can also swing like a pendulum (a spring pendulum). Use the length r and the angle θ.\n2. Write T = ½m(ṙ² + r²θ̇²) and V = ½k(r − r₀)² − m g r cos θ, and derive both equations.\n3. Check: k → ∞ gives the plain pendulum; θ = 0 gives a mass bouncing on a spring.\n4. Watch the free spring-pendulum simulation on myPhysicsLab and note one thing that matches your equations.\n5. Photograph your page.',
-      link: 'https://www.myphysicslab.com',
+      how: '1. On paper, take a mass on a spring that can also swing like a pendulum (a spring pendulum). Use the length r and the angle θ.\n2. Write T = ½m(ṙ² + r²θ̇²) and V = ½k(r − r₀)² − m g r cos θ, and derive both equations.\n3. Check: k → ∞ gives the plain pendulum; θ = 0 gives a mass bouncing on a spring.\n4. Hang a few keys from a rubber band and set them swinging and bouncing at once. Note one thing you see that your equations predict, such as the swing and the bounce trading energy.\n5. Photograph your page.',
     },
   },
 
@@ -1563,7 +1562,7 @@ export const LESSONS = [
         },
       },
       { say: "Ethics matter even in a quick check. Write down every assumption. Never call a part safe when you only checked comfort." },
-      { say: "A standard called ISO 2631 rates how vibration feels to people. Comfort work quotes it, so learn its name." },
+      { say: "Safety is a separate job. In the U.S., cars must meet the Federal Motor Vehicle Safety Standards, FMVSS. A ride check like yours is not one of them." },
       { say: "Now tell your manager. Good engineering email puts the answer first, then the numbers, then the assumptions, then what you recommend." },
       {
         code: {
@@ -1709,7 +1708,7 @@ export const LESSONS = [
       { say: "That is still useful news. A partial raise buys months of extra mission time, and the team can plan around it." },
       {
         check: {
-          ask: 'Your result says the raise needs twice the fuel the team has. What should your note do?',
+          ask: 'Your result says the raise needs more than twice the fuel the team has. What should your note do?',
           replies: ['Round the numbers until it fits', 'Say no clearly, and give what IS possible', 'Leave the fuel out of the note', 'Ask them to fill the tank fuller'],
           right: 1,
           why: 'A mission analyst reports the truth, with the numbers. Then helps: with 0.5 kg the thruster gives about 26 m/s, enough for roughly a 45 km raise.',
@@ -1886,7 +1885,7 @@ export const LESSONS = [
           solution: 'τ_a = I α = 0.4167 × 5 = 2.08 N·m. Total = 9.8 + 2.08 = 11.88 N·m. Gravity dominates in this slow arm; in a fast arm it would be the other way round.',
         },
       },
-      { say: "Gravity is most of it here. A fast pick-and-place arm would flip that, which is why you always compute both parts." },
+      { say: "Check speed too. The gearbox divides the motor's speed, so the motor must still be fast enough to give the arm its top speed after the ratio." },
       {
         check: {
           ask: 'Which mistake would make you buy a motor that is too weak?',
@@ -2038,7 +2037,7 @@ export const LESSONS = [
           after: 'So stiff springs need small steps. That is why games run physics on its own fixed clock.',
         },
       },
-      { say: "Notice the rule: stiffer springs need smaller steps. Physics programmers check ω Δt for the stiffest spring in the scene first." },
+      { say: "Physics programmers check ω Δt for the stiffest spring in the scene first. That one spring sets the step for everything else." },
       { pause: 'Any questions so far? The difference between the two Euler methods is one line, so ask if it is not clear why it matters.' },
       {
         say: "Second cause, often found with the first: the physics step follows the frame rate. On a slow computer Δt gets big, and the bridge goes unstable.",
@@ -2138,7 +2137,7 @@ export const LESSONS = [
         },
       },
       { say: "Why a pendulum? It is cheap and safe, and it uses this whole class: the oscillator, damping, the physical pendulum and the Lagrangian." },
-      { say: "And it is a real measurement. Galileo, Huygens and geologists all measured gravity with pendulums. Yours can come within half a percent." },
+      { say: "It is a real measurement. Huygens, and later the surveyors who mapped Earth, measured gravity with pendulums. Yours can come within half a percent." },
       {
         say: "First, the kit. Everything here is in most homes, and nothing needs climbing or tools.",
         board: {
@@ -2152,7 +2151,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "For the pivot, a hook, a curtain rod or a broom handle across two chair backs works. Keep it within reach from the floor. No standing on chairs." },
+      { say: "For the pivot, use an over-the-door hook or a closet rod, about 1.8 m up and within reach from the floor. If yours is lower, shorten every length." },
       {
         say: "The design. Measure T at five lengths, fit a line, and get g from its slope. That beats a single length, because errors show up in the fit.",
         board: {
@@ -2274,7 +2273,7 @@ export const LESSONS = [
             'Begin with the aim: measure g and the Q of a pendulum.',
             'Then the five lengths, 20 swings three times each, a predicted period, about 1% uncertainty, and a floor-height pivot.',
           ],
-          solution: 'My aim is to measure g and the damping Q of a pendulum I build from fishing line and a padlock. I will use five lengths, 0.4, 0.7, 1.0, 1.3 and 1.6 m, measured to the center of the lock. At each length I will time 20 swings three times with my phone, keeping swings under 10 degrees. I predict 2.01 s at 1.0 m. I expect an uncertainty of about 1% in g. For safety, the pivot is a broom handle across two chairs, at floor height.',
+          solution: 'My aim is to measure g and the damping Q of a pendulum I build from fishing line and a padlock. I will use five lengths, 0.4, 0.7, 1.0, 1.3 and 1.6 m, measured to the center of the lock. At each length I will time 20 swings three times with my phone, keeping swings under 10 degrees. I predict 2.01 s at 1.0 m. I expect an uncertainty of about 1% in g. For safety, the pivot is an over-the-door hook I can reach from the floor.',
           review: 'The professor looks for a clear aim, real lengths, a timing method, at least one prediction, an expected uncertainty and a safe setup.',
           after: 'That is a plan a lab partner could follow without asking you anything.',
         },

@@ -1066,7 +1066,7 @@ export const LESSONS = [
             'Total clamp force = SF × F_cut ÷ (μ × faces)',
             'Faces: 2 when it can slip top and bottom',
             'Per clamp = total ÷ number of clamps',
-            'Steel on aluminum, dry: μ about 0.2',
+            'Design μ, steel on aluminum: about 0.2 (low, to be safe)',
             'Safety factor: 2 to 3 is common',
           ],
         },
@@ -1112,7 +1112,7 @@ export const LESSONS = [
             '12.03 − 11.98.',
           ],
           solution: 'Largest hole − smallest pin = 12.03 − 11.98 = 0.05 mm. The part can sit anywhere in that clearance, so the features cut from it can move by up to 0.05 mm.',
-          after: 'Up to 0.05 mm. If the feature you cut is toleranced ±0.03, that pin alone could scrap parts.',
+          after: 'Up to 0.05 mm. If the feature you cut has a band of only 0.06 mm (±0.03), that pin alone uses most of it.',
         },
       },
       { say: 'The mistakes here: clamps that push the part off its locators, chips left on the rest buttons, and pins so tight the operator forces the part.' },
@@ -1919,7 +1919,7 @@ export const LESSONS = [
           after: 'Facts, numbers and actions. Anyone can act on that without calling you.',
         },
       },
-      { say: 'Ethics again. Never sort bad parts in with good ones to make a shipment. If any escaped, tell the customer early. It is required, and it keeps trust.' },
+      { say: 'Ethics again. Never mix bad parts in with good ones to ship. If any escaped, tell the customer early: contracts usually require it.' },
       {
         explain: {
           ask: 'Explain in your own words why "operator error" is rarely a good root cause.',
@@ -2234,7 +2234,7 @@ export const LESSONS = [
     homework: {
       deed: 'Tear down your product, score it and draw your one part',
       how: '1. With batteries out and safety glasses on, take your product apart, photographing each step. 2. Write a bill of materials: item, name, quantity, material, how made. 3. Fill out a DFA worksheet and compute the efficiency. 4. Draw your one part on paper or in free CAD: views, datums, sizes, one or two frames, and a title block marked rev A. 5. Save the photos, sheet and drawing in your project folder.',
-      link: 'https://www.onshape.com/en/education/',
+      link: 'https://www.onshape.com/en/products/free',
     },
   },
 

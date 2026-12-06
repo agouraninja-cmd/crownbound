@@ -859,7 +859,7 @@ export const LESSONS = [
             },
             {
               do: 'Connect from an accounting machine',
-              see: 'FATAL: no pg_hba.conf entry for host "10.0.5.14", user "reporting", database "shop". The server hears you; the guest list says no. Progress.',
+              see: 'FATAL: pg_hba.conf rejects connection for host "10.0.5.14", user "reporting", database "shop". The server hears you; the guest list says no.',
             },
             {
               do: 'Add the hostssl line at the bottom, reload',
@@ -910,7 +910,7 @@ export const LESSONS = [
         board: {
           title: 'Memory, roughly',
           lines: [
-            'shared_buffers ≈ 25% of RAM, dedicated server',
+            'A hash step may use 2 × work_mem (since v15)',
             'work_mem: per sort or hash, per connection',
             '100 connections × 3 sorts × 64 MB ≈ 19 GB!',
             'Raise it for one report session, not for all',
@@ -959,7 +959,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Audit and tighten pg_hba.conf on your practice server',
-      how: 'On your own practice PostgreSQL: 1. In psql run SHOW hba_file; and copy that file somewhere safe before touching it. 2. Read it top to bottom. Make sure no line uses trust for network connections; use scram-sha-256 for 127.0.0.1/32 and ::1/128. 3. Reload with SELECT pg_reload_conf(); and check SELECT * FROM pg_hba_file_rules; shows no errors. 4. Test: psql -h 127.0.0.1 -U yourrole -d practice must ask for a password, and a wrong password must fail. Write down each line, in order, with a sentence on why it is there.',
+      how: 'On your own practice PostgreSQL: 1. In psql run SHOW hba_file; and copy that file somewhere safe before touching it. 2. Read it top to bottom. Make sure no line uses trust for network connections; use scram-sha-256 for 127.0.0.1/32 and ::1/128. Keep one local line you can still use (peer, or your password), so you cannot lock yourself out. 3. Reload with SELECT pg_reload_conf(); and check SELECT * FROM pg_hba_file_rules; shows no errors. 4. Test: psql -h 127.0.0.1 -U yourrole -d practice must ask for a password, and a wrong password must fail. Write down each line, in order, with a sentence on why it is there.',
       link: 'https://www.postgresql.org/docs/current/auth-pg-hba-conf.html',
     },
   },
@@ -1163,7 +1163,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the heart of a nightly backup script. You know Bash from IT 202. Read it line by line with me.',
+        say: 'Here is the heart of a nightly backup script, in Bash (IT 202 goes deeper). Read it line by line with me.',
         board: {
           title: 'backup.sh',
           code: "#!/bin/bash\nset -euo pipefail\nday=$(date +%F)\npg_dump -Fc -f /backup/shop-$day.dump shop\npg_dumpall --globals-only \\\n  > /backup/globals-$day.sql\nfind /backup -name 'shop-*' -mtime +14 -delete\nfind /backup -name 'glob*' -mtime +14 -delete",
@@ -1192,7 +1192,7 @@ export const LESSONS = [
             'crontab -e     (as the backup user)',
             '30 1 * * * /opt/db/backup.sh >> /var/log/dbbackup.log 2>&1',
             'Runs at 1:30 AM every night',
-            'Or a systemd timer, as in IT 202',
+            'Or a systemd timer (more in IT 202)',
             'Then copy the night’s files off this machine',
           ],
         },
@@ -1325,7 +1325,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Practise the rule from lesson 4 on a real pattern, a customer’s recent orders. Put the column you test with = first, then the range or the sort.',
+        say: 'Practice the rule from lesson 4 on a real pattern, a customer’s recent orders. Put the column you test with = first, then the range or the sort.',
         board: {
           title: 'One composite index, three queries',
           lines: [
@@ -1421,7 +1421,7 @@ export const LESSONS = [
             'Before: 1 + 11 × 0.4 ms. After: 1 + 8 × 0.4 ms.',
             'Before 5.4 ms, after 4.2 ms. The saving is 1.2 ms. What percent of 5.4 is that?',
           ],
-          solution: 'Before: 1 + 4.4 = 5.4 ms. After: 1 + 3.2 = 4.2 ms. Saved 1.2 ms. 1.2 ÷ 5.4 = 0.222, about 22.2% faster inserts.',
+          solution: 'Before: 1 + 4.4 = 5.4 ms. After: 1 + 3.2 = 4.2 ms. Saved 1.2 ms. 1.2 ÷ 5.4 = 0.222: the time for one insert falls by about 22.2%.',
           after: 'Simplified, but the shape is real: unused indexes tax every write and give nothing back.',
         },
       },
@@ -1610,7 +1610,7 @@ export const LESSONS = [
             { name: 'In 3 to 6 paragraphs', paragraphs: [3, 6] },
             { name: 'Says when it was fixed (a time like 9:14)', uses: '\\b\\d{1,2}:\\d{2}\\b' },
             { name: 'Says it works again', uses: 'working|works again|back', flags: 'i' },
-            { name: 'Says what will change', uses: 'prevent|again', flags: 'i' },
+            { name: 'Says what will change', uses: 'prevent|from now on|will now|stop it', flags: 'i' },
             { name: 'No jargon (pid, idle in transaction, ALTER TABLE, lock_timeout)', lacks: '\\bpid\\b|idle in transaction|ALTER TABLE|lock_timeout|terminat', flags: 'i' },
           ],
           hints: [
@@ -1712,7 +1712,7 @@ export const LESSONS = [
             'pg_upgrade --check   (a dry run, changes nothing)',
             'Stop apps and 14; pg_upgrade --link',
             'Start 18, run the next steps it prints, test',
-            'Ubuntu/Debian: pg_upgradecluster wraps it',
+            'Ubuntu/Debian: pg_upgradecluster -m upgrade wraps it',
           ],
         },
       },
@@ -1756,7 +1756,7 @@ export const LESSONS = [
             'What and why: 14 → 18; 14 is out of support',
             'When: Sunday 6–8 AM, the quietest hours',
             'Tested: rehearsed on a copy, the app’s tests pass',
-            'Back-out: restore Saturday night’s tested backup',
+            'Back-out: restore the full backup taken just before',
             'Who is told: the warehouse and the help desk',
           ],
         },
@@ -1879,7 +1879,7 @@ export const LESSONS = [
           code: "# after restoring the base backup\n# into this server's data directory:\nrestore_command =\n    'cp /wal_archive/%f %p'\nrecovery_target_time =\n    '2026-12-07 15:11:00-05'\nrecovery_target_action = 'pause'\n# then: touch recovery.signal, and start",
         },
       },
-      { say: 'Always give the time zone. 3:11 PM in Chicago is not 3:11 PM in UTC, and an hour off either way restores the wrong moment.' },
+      { say: 'Always give the time zone. 3:11 PM in New York (-05 in winter) is not 3:11 PM in UTC. Hours off, you restore the wrong moment.' },
       { say: 'Aim a little before the mistake. You may miss a donation logged in that last minute; ask the staff, and add it back by hand.' },
       {
         lab: {
@@ -2348,7 +2348,7 @@ export const LESSONS = [
           starter: 'Plan: make a database and back it up.',
           tests: [
             { name: 'Between 90 and 250 words', words: [90, 250] },
-            { name: 'Five paragraphs or more, one a heading', paragraphs: [5, 8] },
+            { name: 'Five to eight paragraphs, one per heading', paragraphs: [5, 8] },
             { name: 'Has a Data section', uses: 'Data:' },
             { name: 'Has a Tables section', uses: 'Tables:' },
             { name: 'Has a Roles section', uses: 'Roles:' },
@@ -2621,7 +2621,7 @@ export const LESSONS = [
               see: 'ERROR: permission denied for table reads. Good: write it in the log as a passing test.',
             },
             {
-              do: 'Connect over the network with a wrong password',
+              do: 'Connect over TCP with a wrong password',
               see: 'psql -h 127.0.0.1 -U me_app asks for a password, and the wrong one fails. Your pg_hba.conf from lesson 5 is doing its job.',
             },
             {

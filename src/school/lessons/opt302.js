@@ -1500,7 +1500,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Test Malus’s law on a screen with sunglasses and a phone light meter',
-      how: '1) Get polarized sunglasses and a free light-meter app for your phone. Set a laptop or phone screen to plain white.\n2) Hold one lens flat against the phone’s light sensor or camera and face it to the screen. Turn the glasses and find the brightest reading (I₀).\n3) Turn the glasses about 30°, 45°, 60° and 90° from there (estimate the angle against a protractor drawn on paper) and record each reading.\n4) Make a table of measured ÷ I₀ beside cos²θ, and write one line on how well they agree. Save it.',
+      how: '1) Get polarized sunglasses and a free light-meter app for your phone. Set a laptop or monitor screen (an LCD, not the phone you measure with) to plain white.\n2) Hold one lens flat against the phone’s light sensor or camera and face it to the screen. Turn the glasses and find the brightest reading (I₀).\n3) Turn the glasses about 30°, 45°, 60° and 90° from there (estimate the angle against a protractor drawn on paper) and record each reading.\n4) Make a table of measured ÷ I₀ beside cos²θ, and write one line on how well they agree. Save it.',
     },
   },
 
@@ -1612,7 +1612,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Dana wants her instrument rated Class 1 even with a 10 mW diode inside. How?',
-          replies: ['Enclose the beam fully, with an interlock on the cover', 'Use a weaker label', 'Paint the diode black', 'Run it only on weekdays'],
+          replies: ['Enclose the beam fully, with an interlock on the cover', 'Use a weaker label', 'Paint the diode black', 'Put a Class 1 sticker on the case'],
           right: 0,
           why: 'A product’s class depends on what can reach a person in use. A sealed beam path with an interlock that cuts the laser when opened can make the product Class 1.',
         },
@@ -1791,7 +1791,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The OTDR finds where a fault is. A sudden step 80 meters in, under a floor, tells the installer exactly where to dig, instead of replacing everything.' },
+      { say: 'The OTDR finds where a fault is. A sudden step 80 meters in, under a floor, shows the installer where to look, instead of replacing everything.' },
       {
         check: {
           ask: 'An OTDR trace shows a big step down halfway along a link, where no splice should be. What is most likely?',
@@ -1948,7 +1948,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the real factory. Sunlight and lamps add light too, far more than 5 μW. Two fixes: a dark filter that blocks visible light, and a pulsed LED.',
+        say: 'Now the real factory. Sunlight and lamps add far more than 5 μW. Two fixes: an infrared-pass filter that blocks visible light, and a pulsed LED.',
         board: {
           title: 'Beating the sunlight',
           lines: [
@@ -2399,7 +2399,7 @@ export const LESSONS = [
         },
       },
       { say: 'The slit goes at one end of the box: two edges of card or foil, parallel, about half a millimeter apart. Narrower is sharper, but dimmer.' },
-      { say: 'The DVD piece goes at the other end, shiny side in, tracks running parallel to the slit. Tape the phone so its lens looks through it at about 48°.' },
+      { say: 'The DVD piece goes at the other end, its tracks running parallel to the slit. Tape the phone so its lens looks through it at about 48°.' },
       {
         say: 'Peel the DVD-R’s two plastic layers apart first, at the edge. The clear layer, once the dye is wiped off, is your grating.',
         board: {
@@ -2472,7 +2472,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now the sources, without moving anything. Change only the exposure if you must, never the phone. Take three photos of each source.' },
-      { say: 'For the laser: shine a Class 2 pointer on white card near the slit, so scattered light enters. Never aim the beam into the box at your eye or lens.' },
+      { say: 'For the laser: shine a Class 2 or 3R pointer on a white card by the slit, so scattered light enters. Never aim the beam into the box or at an eye.' },
       {
         check: {
           ask: 'Why take three photos of each source instead of one?',
@@ -2526,7 +2526,7 @@ export const LESSONS = [
       'Fix the slit, grating and phone, then never move them. Lock exposure, focus and white balance.',
       'A clipped line hides its peak: lower the exposure until the brightest line is just under full scale.',
       'Two-line calibration: scale = Δλ ÷ Δpixel, then λ = λ₁ + scale × (pixel − pixel₁).',
-      'Take three photos of each source and keep a log. The laser: only a Class 2 pointer, shone on a card.',
+      'Take three photos of each source and keep a log. The laser: only a Class 2 or 3R pointer, shone on a card.',
     ],
     words: [
       { term: 'slit', means: 'a narrow opening that lets in a thin line of light, setting how sharp lines appear' },
@@ -2537,7 +2537,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build the spectrometer, calibrate it and photograph three light sources',
-      how: '1) Build the box as in the lesson: black inside, slit at one end, DVD piece at the other, phone taped at about 48°.\n2) Lock the camera’s exposure and focus. Photograph a fluorescent light, three times, with no line clipped.\n3) In ImageJ (free) or by zooming in and noting pixel positions, find the 436 and 546 nm peaks and work out your scale.\n4) Without moving the phone, photograph a white LED, a red LED and a Class 2 laser spot on white card, three times each. Keep a log with every file name and peak pixel.',
+      how: '1) Build the box as in the lesson: black inside, slit at one end, DVD piece at the other, phone taped at about 48°.\n2) Lock the camera’s exposure and focus. Photograph a fluorescent light, three times, with no line clipped.\n3) In ImageJ (free) or by zooming in and noting pixel positions, find the 436 and 546 nm peaks and work out your scale.\n4) Without moving the phone, photograph a white LED, a red LED and a Class 2 or 3R laser spot on white card, three times each. Keep a log with every file name and peak pixel.',
       link: 'https://imagej.net/ij/',
     },
   },

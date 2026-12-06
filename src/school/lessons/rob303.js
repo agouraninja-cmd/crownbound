@@ -1455,7 +1455,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page requirements sheet for a robot at a place you know',
-      how: 'Pick a real place you know: a grocery store, a library, a school kitchen. From a public spot, watch one moving job there for 15 minutes (carts, returns, trays) and count the trips. In a document, write the job, the rate per hour, the route length (estimated by paces), the hazards you saw, and three questions you would ask the manager. Do not photograph people.',
+      how: 'Pick a real place you know: a grocery store, a library, a coffee shop. From a public spot, watch one moving job there for 15 minutes (carts, returns, trays) and count the trips. In a document, write the job, the rate per hour, the route length (estimated by paces), the hazards you saw, and three questions you would ask the manager. Do not photograph people.',
     },
   },
 
@@ -1619,7 +1619,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Calibrate your phone camera with a printed checkerboard',
-      how: 'Print a checkerboard (OpenCV’s pattern, or any board with 9 by 6 inner corners) and measure a square with a ruler. Tape it flat to a stiff board. Take 15 to 20 photos of it with your phone from different angles and distances. Run OpenCV’s free Python calibration example on the photos and note the focal length and the reprojection error. Write a calibration record: date, phone, square size, number of photos, error.',
+      how: 'Print a checkerboard (OpenCV’s pattern, or any board with 9 by 6 inner corners) and measure a square with a ruler. Tape it flat to a stiff board. Take 15 to 20 photos of it with your phone from different angles and distances. Run OpenCV’s free Python calibration example on the photos and note the focal length and the reprojection error. Write a calibration record: date, phone, square size, number of photos, error. If Python is new to you, install OpenCV with `pip install opencv-python` first; the example then runs in a few minutes.',
       link: 'https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html',
     },
   },
@@ -1654,7 +1654,7 @@ export const LESSONS = [
       {
         say: 'Build the timeline. Line up what the robot saw, believed, planned and did, second by second, from the bag file and the mission log.',
         board: {
-          title: 'The timeline (from the bag file)',
+          title: 'The timeline (bag file and mission log)',
           lines: [
             '02:14:07  cart parked across the aisle by staff',
             '02:31:40  robot plans its route down that aisle',

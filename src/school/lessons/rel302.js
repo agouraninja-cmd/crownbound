@@ -1283,7 +1283,7 @@ export const LESSONS = [
       { term: 'Holika Dahan', means: 'the bonfire lit the night before Holi, recalling Holika and Prahlad' },
       { term: 'Four Sights', means: 'old age, sickness, death and a holy man, seen by Siddhartha before he left home' },
       { term: 'dukkha', means: 'the Buddhist term for suffering or unsatisfactoriness' },
-      { term: 'Vesak', means: 'a festival marking the Buddha’s birth, awakening and death' },
+      { term: 'Vesak', means: 'a festival that, for many Buddhists, marks the Buddha’s birth, awakening and death' },
       { term: 'sacred time', means: 'Eliade’s term for the time of beginnings that ritual lets people re-enter' },
     ],
     homework: {
@@ -1463,7 +1463,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Code an interview transcript and write one finding with a quote and a limit',
-      how: '1) Take your interview notes from lesson 3, or a free oral history transcript online. 2) Code each passage in the margin. 3) Group the codes into two themes. 4) Find one negative case. 5) Write a four- or five-sentence finding with a quote and a limit. Save it. About thirty-five minutes.',
+      how: '1) Take your interview notes from lesson 3, or a free oral history interview online (StoryCorps has many; code ten minutes of it). 2) Code each passage in the margin. 3) Group the codes into two themes. 4) Find one negative case. 5) Write a four- or five-sentence finding with a quote and a limit. Save it. About thirty-five minutes.',
       link: 'https://storycorps.org',
     },
   },
@@ -1796,7 +1796,7 @@ export const LESSONS = [
     recap: [
       'A label has a tombstone line of checked facts and a short text, often about 50 to 75 words.',
       'Use present tense and “many” for living traditions; avoid loaded words and guesses printed as facts.',
-      'Consult the community on drafts; under NAGPRA, museums must consult tribes and get consent before showing Native sacred items.',
+      'Consult the community on drafts; under NAGPRA, federally funded museums must consult tribes and get consent before showing Native sacred items.',
       'Report to the curator what you checked, what you could not confirm, and who helped.',
     ],
     words: [
@@ -1863,7 +1863,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Then the ethics. If it is federally funded university research, an IRB reviews it under the Common Rule. Either way, the same duties apply.',
+        say: 'Then the ethics. At a university an IRB reviews such a study; federally funded work falls under the Common Rule. Either way, the same duties apply.',
         board: {
           title: 'Professional ethics, in short',
           lines: [
@@ -1972,7 +1972,7 @@ export const LESSONS = [
     recap: [
       'Turn a client’s request into an answerable research question with clear limits of place and time.',
       'Choose a purposeful sample across groups, not only the people a leader picks.',
-      'Consent forms give purpose, tasks, time, risks, privacy and contact, and say taking part is voluntary.',
+      'A consent form has six parts: purpose, tasks and time, risks, privacy, contact, and that taking part is voluntary.',
       'A one-page brief says what the study will and will not show, and what you need from the client.',
     ],
     words: [
@@ -2502,7 +2502,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do your field visit, take two-column notes, and write them up that day',
-      how: '1) Visit your site as planned, or watch the public livestream, and observe for about 30 minutes, taking two-column notes where allowed. 2) If someone agrees, hold a short consented interview, then or at another time. 3) The same day, write up your notes in full sentences and fill in your fieldwork log. Keep the raw notes. Go only to public, welcoming places, and tell someone where you are.',
+      how: '1) Visit your site as planned, or watch the public livestream, and observe for about 30 minutes, taking two-column notes where allowed. 2) If someone agrees, hold a short consented interview, then or at another time. 3) The same day, write up your notes in full sentences and fill in your fieldwork log. Keep the raw notes. Go only to public, welcoming places, and tell someone where you are. About forty-five minutes, not counting travel.',
     },
   },
 
@@ -2575,7 +2575,7 @@ export const LESSONS = [
               ask: 'What should replace “Hindus all come every week”?',
               replies: ['Most Hindus come every week', 'A greeter told me many families come on weekends', 'Hindus rarely come'],
               right: 1,
-              why: 'One visit cannot speak for about a billion Hindus. Attribute what you heard to the person who said it.',
+              why: 'One visit cannot speak for more than a billion Hindus. Attribute what you heard to the person who said it.',
             },
             {
               do: 'Fix the overclaim',

@@ -837,7 +837,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Let us work one together. Mrs. Reyes, day shift, 0700 to 1500. Coffee 240 mL, juice 120 mL, and an IV running at 50 mL an hour.' },
+      { say: 'Let’s work one together. Mrs. Reyes, day shift, 0700 to 1500. Coffee 240 mL, juice 120 mL, and an IV running at 50 mL an hour.' },
       { say: 'Eight hours of IV at 50 mL is 400 mL. Add 240 and 120: intake is 760 mL. Her urine was 1,200 mL. She is 440 mL negative. The diuretic is working.' },
       {
         solve: {
@@ -1243,7 +1243,7 @@ export const LESSONS = [
         board: {
           title: 'The diabetic patient who is NPO',
           lines: [
-            'Check glucose often, often every 4–6 hours while NPO',
+            'Check glucose often, usually every 4–6 hours while NPO',
             'Basal insulin usually continues, often at a lower dose',
             'No meal doses while he is not eating',
             'Some diabetes pills are held before surgery, as ordered',
@@ -1743,7 +1743,7 @@ export const LESSONS = [
         lab: {
           title: 'Teach-back before discharge',
           at: 1,
-          intro: 'Come to the patient bed. Mr. Alder is dressed and ready. Before he goes, let us check what he will really do at home.',
+          intro: 'Come to the patient bed. Mr. Alder is dressed and ready. Before he goes, let’s check what he will really do at home.',
           steps: [
             { do: 'Ask him to name his medicines', see: 'He names his daily inhaler and the prednisone, but calls albuterol “the one I take every morning, no matter what.”' },
             {
@@ -2053,7 +2053,7 @@ export const LESSONS = [
       },
       { say: 'Recheck pumps on your hourly rounds. A pump can run exactly as programmed and still be programmed wrong.' },
       { say: 'At 0930 you delegate to Rosa, the aide. Clear words make delegation safe: what, for whom, by when, and what to report back.' },
-      { say: 'For example: “Rosa, please take vitals in rooms 2 and 4 by 1000. Tell me right away if a pulse is over 110, BP under 100, or SpO₂ under 92.”' },
+      { say: 'For example: “Rosa, please take vitals in rooms 2 and 4 by 1000. Tell me right away if a pulse is over 110, systolic BP under 100, or SpO₂ under 92.”' },
       {
         say: 'At 1030 Mrs. Reyes looks different: confused and gray. Hospitals have rapid response teams for this. The criteria differ by hospital.',
         board: {

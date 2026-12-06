@@ -916,12 +916,12 @@ export const LESSONS = [
               do: 'Check the result against the codes',
               ask: 'A chip marked 2 floated in the 0.93 mix. What is the most likely explanation?',
               replies: [
-                'An air bubble or a light filler changed its density',
+                'Trapped air, a foamed part or a mislabeled chip',
                 'Code 2 is really PET',
                 'Density tests never work on HDPE',
               ],
               right: 0,
-              why: 'HDPE is above 0.94, so it should sink. Trapped air or an additive is the usual cause. Retest a clean, bubble-free chip before you trust the first result.',
+              why: 'HDPE is above 0.94, so it should sink. Trapped air, a foamed part or a wrong label is the usual cause. Retest a clean, bubble-free chip before you trust the first result.',
             },
           ],
           record: 'In your own words: how would you tell a PP chip from an HDPE chip with only liquids?',
@@ -1751,7 +1751,7 @@ export const LESSONS = [
         },
       },
       { say: 'The report is short. What happened, what you tested, the root cause, the cost, the fix, and how you will stop it next time. One page.' },
-      { say: 'The "next time" part matters most: for example, run a melt flow check on every new lot before it goes into the dryer.' },
+      { say: 'The "next time" part matters most: for example, run a melt flow check on every new lot before it goes into the hopper.' },
       {
         check: {
           ask: 'Which step best prevents this problem from coming back?',
@@ -1909,7 +1909,7 @@ export const LESSONS = [
                 'The shelf was overloaded with heavy goods',
               ],
               right: 0,
-              why: 'Tiny nickel sulfide stones in tempered glass can swell slowly over months, crack the tensioned core and break the pane with no load. An impact would start at the surface.',
+              why: 'Tiny nickel sulfide stones in tempered glass can swell slowly over months or years, crack the tensioned core and break the pane with no load. An impact would start at the surface.',
             },
             {
               do: 'Measure and photograph',
@@ -2155,7 +2155,7 @@ export const LESSONS = [
       { say: 'This is the kind of study a junior engineer does in the first month on a job: one part, a few options, real numbers, a clear answer.' },
       { say: 'Good choices are simple and in reach. You must be able to measure it and test a sample safely. Skip anything with a battery or a motor.' },
       {
-        say: 'Then frame it the way you learned in lesson 4. Four lines, written before you look up a single number.',
+        say: 'Then frame it the way you learned in lesson 4, now with the free variable too. Write it before you look up a single number.',
         board: {
           title: 'Framing the choice',
           lines: [
@@ -2639,7 +2639,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 60 and 140 words', words: [60, 140] },
             { name: '4 to 6 sentences', sentences: [4, 6] },
-            { name: 'Gives at least two numbers', count: '\\d', min: 4 },
+            { name: 'Gives at least two numbers', count: '\\d+(?:\\.\\d+)?', min: 2 },
             { name: 'Names the index or score', uses: 'index|score', flags: 'i' },
             { name: 'Mentions your test', uses: 'test|measur', flags: 'i' },
             { name: 'States a limit', uses: 'limit|only|assum', flags: 'i' },
@@ -2911,9 +2911,9 @@ export const EXAM = [
     why: 'A dull sound can mean a hidden delamination, which cuts compressive strength. Keep it out of service until a proper inspection or the maker clears it.',
   },
   {
-    ask: 'In a weighted decision table with weights 0.5, 0.3 and 0.2, a material scores 8, 6 and 9. What is its total?',
-    replies: ['7.6', '7.7', '23', '6.8'],
+    ask: 'In a weighted decision table with weights 0.5, 0.3 and 0.2, a material scores 6, 9 and 7. What is its total?',
+    replies: ['7.1', '7.3', '22', '6.5'],
     right: 0,
-    why: '0.5 × 8 + 0.3 × 6 + 0.2 × 9 = 4.0 + 1.8 + 1.8 = 7.6 out of 10.',
+    why: '0.5 × 6 + 0.3 × 9 + 0.2 × 7 = 3.0 + 2.7 + 1.4 = 7.1 out of 10. Multiply each score by its weight, then add.',
   },
 ];

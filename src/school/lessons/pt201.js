@@ -834,7 +834,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The commonest error is a cheat the patient does not know they are doing. We call it substitution: the body borrows motion from somewhere else.' },
+      { say: 'The most common error is a cheat the patient does not know they are doing. We call it substitution: the body borrows motion from somewhere else.' },
       {
         say: 'Learn the usual ones, and watch the whole body, not just the limb you are measuring.',
         board: {
@@ -890,7 +890,7 @@ export const LESSONS = [
         lab: {
           title: 'Measuring Dana’s shoulder',
           at: 2,
-          intro: 'Come to the treatment table. Dana, 52, has a stiff right shoulder. She lies on her back. Let us measure flexion and catch any cheating.',
+          intro: 'Come to the treatment table. Dana, 52, has a stiff right shoulder. She lies on her back. Let’s measure flexion and catch any cheating.',
           steps: [
             {
               do: 'Set her up',
@@ -1256,7 +1256,7 @@ export const LESSONS = [
         lab: {
           title: 'Testing and stretching Leo’s hamstrings',
           at: 2,
-          intro: 'Come to the treatment table. Leo, 34, is a runner who says his hamstrings are always tight. Let us test before we stretch.',
+          intro: 'Come to the treatment table. Leo, 34, is a runner who says his hamstrings are always tight. Let’s test before we stretch.',
           steps: [
             {
               do: 'Test both knees',
@@ -1605,7 +1605,7 @@ export const LESSONS = [
           why: 'It has a task, a number, a time and a reason tied to her life. The others give no way to tell whether the goal was met.',
         },
       },
-      { say: 'Short-term goals are steps toward the long-term one. Knee to 100 degrees in three weeks. Stairs with a rail in six.' },
+      { say: 'Short-term goals are steps toward the long-term one. Knee bending to 105 degrees in four weeks. Stairs with a rail in six.' },
       { say: 'Insurers pay for skilled care that is needed and is making progress. Measured goals are how you show both, visit after visit.' },
       { say: 'Use her own words too. "To sleep in my own bed upstairs" tells everyone why the goal matters, and it keeps her coming back.' },
       {
@@ -1765,7 +1765,7 @@ export const LESSONS = [
           why: 'Those signs can mean cauda equina syndrome, pressure on the nerves at the base of the spine. It needs emergency care within hours.',
         },
       },
-      { say: 'Jordan has none of these. Good. So what helps? U.S. guidelines, such as the American College of Physicians’ 2017 guideline, put exercise first.' },
+      { say: 'Jordan has none. So what helps? The American College of Physicians’ 2017 guideline favors non-drug care first, and exercise as pain lingers.' },
       {
         say: 'Here is what the evidence supports, in plain words.',
         board: {
@@ -2012,7 +2012,7 @@ export const LESSONS = [
             '90 minutes of home exercise plus 2 × 30 minutes of walking.',
           ],
           solution: '3 × 30 = 90 minutes of home exercise. 2 × 30 = 60 minutes of walking. 90 + 60 = 150 minutes a week.',
-          after: 'That is 150 minutes, the weekly amount U.S. guidelines suggest for adults. Ruth will build up to it, not start there.',
+          after: 'U.S. guidelines ask adults for 150 minutes of moderate aerobic activity a week. Her walks count toward that; build them slowly.',
         },
       },
       {
@@ -2216,12 +2216,12 @@ export const LESSONS = [
         check: {
           ask: 'Why must the exercise minutes in the note match the units billed?',
           replies: [
-            'Billing for time not given is fraud, and the note is a legal record',
+            'Billing for time not given can be fraud, and the note is a legal record',
             'It makes the note longer',
             'Insurers never read notes',
           ],
           right: 0,
-          why: 'The note is the proof of the service. Billing for time or care not given is fraud under U.S. law, even if it happens by carelessness.',
+          why: 'The note is the proof of the service. Knowingly billing for care not given is fraud under U.S. law, and careless errors must be paid back.',
         },
       },
       { say: 'A word on scope. In the U.S., PT aides help but cannot evaluate or write plans. Rules for aides and assistants differ: check your state.' },
@@ -2261,7 +2261,7 @@ export const LESSONS = [
       { say: 'Next unit is yours: one real project, your own exercise program, carried from plan to finish.' },
     ],
     recap: [
-      'Do not start exercise with a resting BP over about 200/110, or follow your clinic’s own limits.',
+      'Do not start exercise with a resting BP over about 200/110, and follow your clinic’s own written limits.',
       'Stop for chest pain, unusual breathlessness, dizziness or confusion, and follow the emergency plan.',
       'With beta-blockers, use RPE and the talk test instead of heart rate.',
       'U.S. billing: 97110 in 15-minute units; under Medicare’s 8-minute rule, notes must match the units.',
@@ -2533,7 +2533,7 @@ export const LESSONS = [
         lab: {
           title: 'Reviewing a form video',
           at: 0,
-          intro: 'Come to the demonstration table. Here is a video of Sam’s first session: split squats. Let us review it like a therapist.',
+          intro: 'Come to the demonstration table. Here is a video of Sam’s first session: split squats. Let’s review it like a therapist.',
           steps: [
             {
               do: 'Play it at normal speed',
@@ -2762,7 +2762,7 @@ export const LESSONS = [
             'One line per measure: the number now, the baseline, and the goal.',
             'Then what you changed and why, and when you will retest.',
           ],
-          solution: 'Two-week recheck. Chair stand: 16 in 30 seconds, up from a baseline of 14; goal 18 by week 4. Right one-leg stand: average 15 seconds, up from 8; goal 20. She missed three Friday sessions, so Friday moves to Saturday. Split squats progress from 2 sets of 10 to 2 sets of 12 with a 10 lb weight. Balance adds head turns at the counter. Retest the same way in two weeks.',
+          solution: 'Two-week recheck. Chair stand: 16 in 30 seconds, up from a baseline of 14; goal 18 by week 4. Right one-leg stand: average 15 seconds, up from 8; goal 20. She missed both Friday sessions, so Friday moves to Saturday. Split squats progress from 2 sets of 10 to 2 sets of 12 with a 10 lb weight. Balance adds head turns at the counter. Retest the same way in two weeks.',
           review: 'Look for numbers against baseline and goal, each change with its reason, and a retest date. Facts, not cheerleading.',
           after: 'Facts, changes and a date. Any reader can see where she is and where she is going.',
         },
@@ -2842,7 +2842,7 @@ export const LESSONS = [
             'The gain is 19 − 14. Divide it by the baseline.',
             '5 ÷ 14 = 0.357. Turn it into a percent and round.',
           ],
-          solution: '19 − 14 = 5 stands. 5 ÷ 14 = 0.357, about 36%. She passed her goal of 18 and is now well above average for her age.',
+          solution: '19 − 14 = 5 stands. 5 ÷ 14 = 0.357, about 36%. She passed her goal of 18, and the gain is far bigger than test noise.',
           after: 'A number like that is what makes a summary worth reading.',
         },
       },

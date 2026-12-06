@@ -1474,7 +1474,7 @@ export const LESSONS = [
         },
       },
       { say: 'Write the expected size next to every answer before you trust it. It takes a second and catches most slips.' },
-      { say: 'So check the size. Implanted layers run from a few to a few thousand ohms per square. A result near a million, or below one, means a unit went wrong.' },
+      { say: 'Here is the size to expect. Implanted layers run from a few to a few thousand ohms per square. Near a million, or below one, a unit went wrong.' },
       {
         solve: {
           title: 'A shallow layer',
@@ -1873,7 +1873,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a control chart from 20 of your own measurements',
-      how: 'Pick something safe and repeatable you can time or measure: how long your microwave takes to bring the same cup of water to steaming, or your walk to the same corner. Record 20 values over several days. In a spreadsheet, compute the mean (AVERAGE) and standard deviation (STDEV.S), and add columns for the center line and mean ± 3σ. Plot all four as a line chart. Mark any point outside the limits, any run of 8 on one side and any trend of 6. Write two sentences on what you see. Save the file.',
+      how: 'Pick something safe and repeatable you can time or measure: how long your phone takes to restart, or your walk to the same corner. Record 20 values over several days. In a spreadsheet, compute the mean (AVERAGE) and standard deviation (STDEV.S), and add columns for the center line and mean ± 3σ. Plot all four as a line chart. Mark any point outside the limits, any run of 8 on one side and any trend of 6. Write two sentences on what you see. Save the file.',
       link: 'https://www.itl.nist.gov/div898/handbook/',
     },
   },
@@ -1926,7 +1926,7 @@ export const LESSONS = [
       },
       { say: 'Labels use the same pictograms. Corrosive shows liquid eating a hand and a metal bar. A skull and crossbones means acutely toxic. HF carries both.' },
       {
-        say: 'HF is not like other acids. It passes through skin and pulls calcium from tissue and blood. A dilute splash may not hurt for hours, as damage goes on.',
+        say: 'HF is not like other acids. It passes through skin and pulls calcium from tissue and blood. A dilute splash may not hurt for hours, yet it harms.',
         board: {
           title: 'Hydrofluoric acid',
           lines: [
@@ -2848,7 +2848,7 @@ export const LESSONS = [
         explain: {
           ask: 'Give your one-minute interview answer about the project, typed or out loud.',
           look: ['question', 'exposure', 'measured', 'error', 'improved'],
-          model: 'I wanted to know the smallest line I could print with sun-print paper. I made a test mask and ran a five-time exposure matrix, then measured the lines from photos. The 1 mm lines came out 18 % narrow. I traced it to a gap under the mask, pressed it flat, and cut the bias to 6 %. I resolved 0.5 mm lines.',
+          model: 'I wanted to know the smallest line I could print with sun-print paper. I made a test mask and ran a five-step exposure matrix, then measured the lines from photos. The 1 mm lines came out 18 % narrow. I traced it to a gap under the mask, pressed it flat, and cut the bias to 6 %. I resolved 0.5 mm lines.',
         },
       },
       { pause: PAUSE },
