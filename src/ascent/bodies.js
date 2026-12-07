@@ -71,22 +71,22 @@ export const STATIONS = {
     eyes: { ahead: 0.44, up: 0.9, aside: -0.02 }, // where her eyes rest while she reads (the book)
   },
   gervase: {
-    // his idle (`hammer`): at his trestle table, his left hand on it steadying the work, the mallet coming down on the
-    // work (a small engine) beside it
+    // his idle (`peg`): at his trestle table, his gloved left hand on it beside the work (a small engine), steadying it;
+    // the mallet's head coming down on the work once a round (the village's `hammer` would swing it past his face)
     table: {
       near: 0.26, // the table's near edge, ahead of his feet (his knees and the over-cote clear it)
-      up: 0.74, // its top: his left hand rests on it 0.40 ahead, 0.08 to 0.18 to his LEFT — keep that free
+      up: 0.7, // its top: his left hand rests on it 0.48 to 0.61 ahead, 0.14 to 0.25 to his LEFT — keep that free
       depth: 0.7, // near edge to far
       width: 1.6, // side to side (a trestle's length), centred on him
-      // the work on it, where the mallet lands: its top `up` over the table, its middle `ahead` and `aside` to his
-      // right; it must keep to his right of `leftEdge` (his left hand is beyond it)
-      work: { up: 0.17, ahead: 0.41, aside: 0.13, leftEdge: 0.03 },
+      // the work on it: its top `up` over the table, within `ahead` and `aside` (to his right). The mallet's head comes
+      // down on it at `at` (to 0.835, the tap sounding a frame before); nothing of the mallet or his fist goes into it
+      work: { up: 0.13, ahead: [0.55, 0.77], aside: [-0.12, 0.14], at: { ahead: 0.66, aside: 0.02 } },
     },
     // the knock (the chore `knock`, held one round): stand him `ahead` out from the face, square to it — his right fist
     // lands `up` above his feet, `aside` to his right of his middle (the player's own knock: 0.40 out, 1.16–1.21 up,
     // 0.47 to his right). One E's knock is one round of three raps.
     knock: { ahead: 0.42, up: 1.16, aside: 0.105 },
-    eyes: { ahead: 0.41, up: 0.88, aside: 0.08 }, // the work under his mallet
+    eyes: { ahead: 0.66, up: 0.83, aside: 0.02 }, // the work under his mallet
   },
   basilia: {
     // her idle (`tend`): her hands held out over the coals of a great brazier on a stone stand
@@ -327,7 +327,7 @@ function buildGervase(seed) {
   const chores = createChores(rig, MAN_D);
   const { anim, height } = finish(rig, { size: SIZE.gervase, woman: false, chores, seed, stoop: STOOP });
   const mallet = chores.toolOf('mallet').group;
-  return { rig, anim, height, idle: { chore: 'hammer' }, talk: {}, extras: { mallet } };
+  return { rig, anim, height, idle: { chore: 'peg' }, talk: {}, extras: { mallet } };
 }
 
 // ===================== Lady Basilia, the sorcerer =====================

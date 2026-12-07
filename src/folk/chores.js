@@ -572,6 +572,18 @@ const CHORES = {
       { t: 0.5, R: [-0.24, 0.785, 0.17], lean: 0.07, twist: -0.06 },
     ],
   },
+  // A peg tapped home in the work on his table (a small engine) with a mallet: one blow, then a look at the work, his
+  // left hand on the table beside it, steadying it. The village's `hammer` swings its mallet up past the face of a man
+  // as stooped as Master Gervase; this keeps it low and before him, and brings the head down on the work, not the fist.
+  peg: {
+    period: 1.5, tool: 'mallet', quick: true, hit: { t: 0.2, sound: 'tap' },
+    keys: [
+      { t: 0, R: [-0.2, 0.9, 0.44], L: [0.18, 0.7, 0.5], lean: 0.34, e: 'in' },
+      { t: 0.2, R: [-0.1, 0.76, 0.42], L: [0.18, 0.7, 0.5], lean: 0.4 },
+      { t: 0.32, R: [-0.11, 0.8, 0.4], L: [0.18, 0.7, 0.5], lean: 0.38 },
+      { t: 0.7, R: [-0.11, 0.8, 0.4], L: [0.18, 0.7, 0.5], lean: 0.36 },
+    ],
+  },
   // Three raps of the right fist on a face before him — a door, a stone — as the player's own knock: 0.2 s apart, with
   // its ONE hit at the first, whose sound is the game's knock (sfx.knock: three raps 0.2 s apart). So one round is the
   // whole knock; hold it a round (choreIs('knock').period) and let it go. The fist is raised and held a breath — long
