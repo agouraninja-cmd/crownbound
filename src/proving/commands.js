@@ -55,6 +55,24 @@ export function fail(line) {
   throw new Refusal(line);
 }
 
+// Commands that come from a part of the game that is not in the first load (Martia's districts: each exports
+// a COMMANDS table, and Martia's glue hands them in here once the city's own chunk is in — this file imports
+// nothing of it). Each row is a command as above, but its run is run(args, game, { fail }). A row whose word
+// is already taken is left out and said so. → how many were added.
+export function addCommands(rows) {
+  let added = 0;
+  for (const row of rows ?? []) {
+    const words = [row?.name, ...(row?.also ?? [])];
+    if (typeof row?.name !== 'string' || typeof row.run !== 'function' || COMMANDS.some((c) => words.includes(c.name) || c.also?.some((w) => words.includes(w)))) {
+      console.error(`The test world's command “${row?.name}” could not be added (no name, no run, or the word is taken).`);
+      continue;
+    }
+    COMMANDS.push({ ...row, run: (args, game) => row.run(args, game, { fail }) });
+    added++;
+  }
+  return added;
+}
+
 // ---------- reading what was typed ----------
 
 // "wis", "wisdom", "Wisd" → 'wis'

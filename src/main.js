@@ -19,7 +19,7 @@ import { RAIL } from './scene/martiaLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
-import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
+import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen, hostPanel } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
@@ -48,14 +48,17 @@ import { createDummy } from './combat/dummy.js';
 import { createRats } from './combat/rats.js';
 import { CONFIG, rankProgress } from './state/config.js';
 import { initConsole } from './proving/console.js';
+import { addCommands } from './proving/commands.js';
 import { initAscent } from './ascent/ascent.js';
+import { martiaDoor } from './martia/door.js';
+import { handDamage } from './state/gear.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
 import * as CATALOGUE from './school/catalogue.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
+import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay, commitMartia } from './state/state.js';
 import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakName, peakPlain } from './ui/peaksmap.js';
 
 const { messages: bootMessages } = loadState();
@@ -127,7 +130,7 @@ player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himsel
 // the chapwoman, applied on load, on purchase, and when a weapon is taken up
 function applyPurchases() {
   const w = wieldedWeapon(); // the stick carries no damage/reach/tier of its own
-  player.attackDamage = w.damage ?? CONFIG.player.attackDamage;
+  player.attackDamage = handDamage(getState(), w); // (the weapon's own, as the smith's work on it may have left it: src/state/gear.js)
   player.attackReach = CONFIG.player.attackRange + (w.reach ?? 0);
   player.setWeaponTier(w.tier ?? 0);
   // the rack by the door holds every weapon not in hand (all of them, hands empty)
@@ -194,6 +197,7 @@ const fadeEl = document.getElementById('fade');
 player.onDeath = () => {
   player.setEnabled(false);
   leaveTalk(); // (a talk in hand — the parley, its truce just broken: he is past talking)
+  martia.abortAll('fell'); // (a bout, a race, a meal in Martia: cut short, no result)
   fadeEl.classList.add('show');
   setTimeout(() => {
     const line = ascent.deathLine(); // (felled by a wolf, a boar, a bandit: said of them, not of the rats)
@@ -257,12 +261,13 @@ const abed = () => resting || homeward || spentPending;
 // or the class has them (a test, or his hands on a note, the question box, the slate: classHoldsKeys — in class
 // otherwise he is free to stand, walk the room and look about while the lesson goes on)
 let deedLock = null; // a deed's time in force — the game covered (see "a deed's time", below)
-const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock;
+const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock || martia.holdsKeys(); // (…or Martia has them: held at a race's line)
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
 function beginHomeward() {
   leaveTalk(); // (should a talk be in hand: he is past talking)
+  martia.abortAll('spent');
   spentPending = false;
   homeward = true;
   player.dropHaul(); // the plough stays where it stands
@@ -738,6 +743,8 @@ function haulAction() {
 // the door and the panel-interactables all share the E key; nearest wins
 const getDown = { id: 'dismount', x: 0, z: 0, y: 0, raise: 1.9 };
 function nearestAction() {
+  const inMartia = martia.nearest(); // (asked first; null anywhere but at a spot of the city's)
+  if (inMartia) return inMartia;
   if (player.riding) {
     // in the saddle E does one thing: gets him down
     if (player.gettingDown()) return null;
@@ -779,7 +786,8 @@ function folkPrompt(a) {
 
 function promptText(a) {
   const label =
-    a.id === 'door' ? (world.door.isOpen ? 'close the door' : 'open the door')
+    a.martia ? a.label // (a spot of Martia's: its words are its own, whatever its id)
+    : a.id === 'door' ? (world.door.isOpen ? 'close the door' : 'open the door')
     : a.id === 'horse' ? `ride ${horseName() ? escHtml(horseName()) : 'your horse'}`
     : a.id === 'dismount' ? 'get down'
     : neighbour(a.id) ? folkPrompt(a)
@@ -930,6 +938,43 @@ const ascent = initAscent({
   covered: () => !!deedLock || (lockMode !== 'off' && !!lockingDeed()),
   hour: () => skyClock().getHours(),
   introductions,
+});
+
+// ---------- Martia ----------
+// What happens in the city — the smith, the restaurants, the knights' club, the Artificers' Square, the
+// racecourse, the Strip — lives in src/martia/, in the city's own lazy chunk (martia.js is its glue). This is
+// its door (src/martia/door.js), given this handle; main.js calls it from the loop, E, the keys' rule, a deed's
+// sheet, a death and a journey. Every one of those calls does nothing until the city stands
+// (world.martia.handle) and the glue is alive.
+const martia = martiaDoor({
+  scene,
+  world,
+  player,
+  camera,
+  orbitCam,
+  toast,
+  caption,
+  runTalk,
+  talkTo,
+  talking,
+  sfx,
+  foes: ascent.foes,
+  arts: ascent.arts,
+  ascent,
+  hour: () => clockHour(skyClock()), // 0..24, as the sky shows it
+  clock: cartClock, // (the cart's: it runs on under ?hour=)
+  // the householders' reading of his real day (folk/householdTalk.js), for whoever in the city asks after it
+  facts() {
+    const sky = skyAt(skyClock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset);
+    return householdFacts({ id: 'martia' }, { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open() });
+  },
+  openPanel(id) {
+    orbitCam.unlock();
+    openPanel(id);
+  },
+  hostPanel, // (the smith's panel: its parchment is in index.html, what fills it comes with the city)
+  addCommands, // (each district's rows for the test world's command line)
+  state: { spendCoins, addCoins, commit: commitMartia, hasMet, meet, getState },
 });
 
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
@@ -2011,6 +2056,7 @@ async function travelTo(to, how = 'walk') {
   }
   if (how === 'ride' && !ownsHorse()) how = 'walk';
   travelling = true;
+  martia.abortAll('travel');
   if (isPanelOpen()) closePanel();
   leaveTalk();
   hush();
@@ -2122,6 +2168,7 @@ async function goAtOnce(to, arrival = null) {
   if (travelling) return;
   if (toPeak ? place === 'campus' && (peak ?? 'commons') === toPeak && !arrival : to === regionHere()) return;
   travelling = true;
+  martia.abortAll('travel');
   player.setEnabled(false);
   player.leaveDesk?.();
   fadeEl.classList.add('show');
@@ -3022,6 +3069,7 @@ window.addEventListener('keydown', (e) => {
   // (his body still an art's — a cut in the air, a dash: E waits until he is on his feet, as at Sir Warin's,
   // so that nothing of the art fires on under a talk, a knock or a journey's beginning)
   if (player.mode === 'art' || player.airborne) return;
+  if (a.martia) return martia.interact(a); // (a spot of Martia's: its district answers)
   if (a.id === 'door') {
     world.door.toggle();
     sfx.creak();
@@ -3128,6 +3176,7 @@ if (PROVING) {
       horseChangedHere();
     },
     ascent, // the Four Paths and the Ascension (src/proving/ascentCommands.js)
+    martia, // Martia's door (the districts' own commands reach them through it: game.martia.districts)
   });
 }
 
@@ -3139,6 +3188,7 @@ if (new URLSearchParams(location.search).has('smoke')) {
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
   window.__game.ascent = ascent;
+  window.__game.martia = martia; // Martia's door — and, once the city stands, the glue itself puts itself here (src/martia/martia.js)
   window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, FOREGATE: world.foregate.marks, dealer: world.foregate.dealer, foregate: world.foregate }; // FOREGATE: the Foregate's MARKS (spawn, northRoad, stable…), not realm.js's MARTIA
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = {
@@ -3190,6 +3240,7 @@ function step(dt) {
     if (!travelling) {
       rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
       ascent.update(dt); // the arts in the air, Sir Warin's yard, the foes and their work
+      martia.update(dt); // what happens in the city (nothing, until it stands)
     }
     dummy.update(dt);
     aimFieldSpot();
@@ -3251,7 +3302,7 @@ function stepCandle(dt) {
 // The test world's `lock` command sets it for a sitting.
 const lockWord = new URLSearchParams(location.search).get('lock');
 let lockMode = lockWord === '0' || (new URLSearchParams(location.search).has('smoke') && lockWord !== '1') ? 'off' : 'auto';
-const lockExempt = () => place === 'campus' || introPlaying() || travelling || ascent.busy(); // (nor over the Coronation: it comes down when the crown is on)
+const lockExempt = () => place === 'campus' || introPlaying() || travelling || ascent.busy() || martia.busy(); // (nor over the Coronation: it comes down when the crown is on)
 const clipDeed = (t) => (t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t);
 
 // the line written for a deed: kept on it once the AI has written it
@@ -3292,6 +3343,7 @@ function engageLock(due) {
     if (isPanelOpen()) closePanel();
     if (talking()) leaveTalk();
     hush();
+    martia.abortAll('lock');
     player.setEnabled(false);
     orbitCam.unlock(); // the mouse is wanted for the sheet's buttons
   }
@@ -3407,6 +3459,7 @@ function tick() {
   if (mark) placeWaymark(mark.pos, mark.edge);
   updateDamage(Math.min(frameDt, MAX_CATCHUP), camera);
   if (!away) ascent.frame(camera); // the bars over the foes
+  if (!away) martia.frame(camera); // Martia's tags over heads
 
   renderer.render(away ? away.scene : scene, camera);
   requestAnimationFrame(tick);

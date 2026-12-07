@@ -7,7 +7,9 @@ import { walkGap, roadGap } from './realm.js';
 // Woodland and stone: pines, oaks and birches ringing the clearing, boulders,
 // roadside pebbles, and the forest that climbs the hills beyond the walkable
 // world. Two merged meshes — the near one casts shadows and sways, the far
-// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks }.
+// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks, forest }
+// (forest: every tree of the wood beyond the clearing as it was planted, { x, z, s, far } — a record for the
+// baseline dump, scripts/bench/martia-baseline.mjs; nothing in the game reads it).
 
 const col = (hex) => new THREE.Color(hex);
 const BARK = [col(0x7a5d42), col(0x86674a), col(0x6e553d)];
@@ -313,6 +315,7 @@ export function buildScatter() {
   // Thick at its edge, thinning as it climbs into the haze; the road keeps a
   // corridor through it. Simpler trees the farther they stand.
   const woodRng = makeRng(31337);
+  const forest = [];
   const plant = (count, rMin, rMax, batch, opts) => {
     let n = 0;
     let tries = 0;
@@ -329,6 +332,7 @@ export function buildScatter() {
       const y = surfaceHeight(x, z) - 0.1;
       if (woodRng() < opts.oaks) addOak(batch, woodRng, t, y, opts.oak);
       else addPine(batch, woodRng, t, y, opts.pine);
+      forest.push({ x, z, s: t.s, far: batch === far });
       n++;
     }
   };
@@ -341,5 +345,5 @@ export function buildScatter() {
   const farMesh = far.build(material, { cast: false, receive: false });
   farMesh.name = 'forest';
 
-  return { meshes: [nearMesh, farMesh], colliders, trees, rocks };
+  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, forest };
 }

@@ -9,6 +9,9 @@ export const CONFIG = {
     city: 'Martia', // the city at the east road's end (it was the market town of Hollin Cross until 2026-12-07): every word the player reads of it is read from here
     lake: 'Lake Laney', // the great lake at the kingdom's heart
   },
+  // Martia's games share ONE purse: the coins of net winnings the city pays one man in a day (src/state/martiaState.js
+  // purseWin). Past it a win pays a ribbon and a line, never coins. Every other number of the city is in src/martia/data/.
+  martia: { purse: 30 },
   saveVersion: 14, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day
 
   xpPerLevel: 100, // next level costs 100 × current level

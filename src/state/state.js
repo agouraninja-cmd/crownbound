@@ -10,6 +10,8 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { armorShareWith } from './gear.js';
+import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -256,6 +258,7 @@ function migrate(s) {
       if (h && (h.type === 'purchase' || h.type === 'meeting') && typeof h.questText === 'string') h.questText = h.questText.replace(/ at Hollin Cross$/, ` at ${CONFIG.realm.city}`);
     }
   }
+  vetMartia(s); // Martia's part of the save (state.martia), if there is one: its shape made sound (src/state/martiaState.js)
   return s;
 }
 
@@ -2441,7 +2444,7 @@ export function pathPower() {
 // the share of a blow his outfit turns aside (0 with no path)
 export function armorShare() {
   const table = CONFIG.paths.armor[pathId()];
-  return table ? table[armorTier(state.rank)] : 0;
+  return armorShareWith(state, table ? table[armorTier(state.rank)] : 0); // (what he wears of the smith's may add to it: src/state/gear.js)
 }
 
 export function artLearned(id) {
@@ -2511,8 +2514,9 @@ export function getArc() {
 // how many of the VILLAGE know him by name: the three elders and the householders alike — but not
 // those he has met along the road (Hugh, the horse dealer at Martia, is no neighbor of Brackenley)
 const MET_ELSEWHERE = ['dealer'];
+const metElsewhere = (id) => MET_ELSEWHERE.includes(id) || id.startsWith('martia:'); // (everyone of the city: ids `martia:<who>`)
 export function knownFolk() {
-  return Object.entries(state.folk ?? {}).filter(([id, f]) => f?.met && !MET_ELSEWHERE.includes(id)).length;
+  return Object.entries(state.folk ?? {}).filter(([id, f]) => f?.met && !metElsewhere(id)).length;
 }
 
 // 'closed' (his rank is not yet enough) · 'open' (Sir Warin has it to give) · 'taken' · 'done'
@@ -2594,6 +2598,14 @@ export function commit(...reasons) {
   if (!PROVING) return;
   save();
   for (const reason of reasons) emit(reason);
+}
+
+// Martia's own commit — the save stored and the listeners told — in the true world as in the test world: a
+// district changes its section of state.martia (src/state/martiaState.js martiaSave) and calls this, as
+// ctx.state.commit. It is no hand-edit of the save: only Martia's glue is handed it (src/martia/martia.js).
+export function commitMartia(reason = 'martia') {
+  save();
+  emit(reason);
 }
 
 // the test world begun again: its save is thrown away (the caller reloads)

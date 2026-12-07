@@ -42,7 +42,11 @@ import { makeRng } from '../meshUtils.js';
 //           a doorway he may walk through, `widthAlong` wide in a wall that runs square to `facingMap` (the
 //           way one faces going out by it): the gap is left to the builder (it writes its wall up to the two
 //           jambs returned) and the LINTEL is written — a collider over the gap from y0 to y1, which a man on
-//           foot passes under and a rider does not. → { x, z, facing, width, lintel, jambsMap: [{ mx, mz } × 2] }
+//           foot passes under (floors.js reaches). It is set to stop a rider (a body of 2.6) — but only once the
+//           horse's probes carry a height, which is CORE's to write (the master design §4): today they carry
+//           none and pass every collider that has heights. And what asks combat/bump.js solidAt (arts, foes)
+//           finds a lintel solid from the ground up: solidAt reads no heights.
+//           → { site, x, z, facing, width, lintel, jambsMap: [{ mx, mz } × 2] }
 //       kit.siteId, kit.root, kit.live, kit.group, kit.store (what makeHandle reads)
 //
 //   makeHandle({ root, live, plan, kits, sites, setNight?, step?, stats? }) → THE HANDLE (see its comment below)
@@ -393,7 +397,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       if (s.dead) continue;
       const d = away(s, mx, mz);
       if (!s.furnished && d < FURNISH_WITHIN) furnish(s);
-      if (d < UPDATE_WITHIN && s.built.update) {
+      if (!s.dead && d < UPDATE_WITHIN && s.built.update) {
         try {
           s.built.update(dt, p);
         } catch (e) {

@@ -37,6 +37,8 @@ import { skinFigure } from '../folk/skin.js';
 //     sight      (x, y, z, dx, dy, dz, length) → how much of that line runs clear of the buildings (the camera's guard)
 //     marks      named places in the world ({ x, z, facing }) — for a bench, a cut-scene, a waymark
 //     setSold    (on) the bay mare in the end stall sold to him: she is gone from her stall (his horse is main.js's)
+//     trees      every tree planted here, in order, on the MAP: { x, z, s, of: 'yard' | 'ring' | 'far', solid } — a
+//                record for the baseline dump (scripts/bench/martia-baseline.mjs); nothing in the game reads it
 //     update     (dt, playerPos): horses, dealer, the hearths' smoke, the windows after dark
 //   }
 // The ground is the world's (terrain.js draws it, from martiaLand.js about the
@@ -881,6 +883,7 @@ export function buildForegate({ scene }) {
   const near = makeBatch({ sway: true });
   const far = makeBatch({ sway: true });
   const trng = makeRng(2024);
+  const trees = [];
   holly(near, trng, { x: HOLLY.x, z: HOLLY.z, s: 1.0, ry: 0.4 }, ground(HOLLY.x, HOLLY.z) - 0.05);
   mapCircle(HOLLY.x, HOLLY.z, 0.55);
   keepClear.push({ x: HOLLY.x, z: HOLLY.z, r: 1.4 });
@@ -899,6 +902,7 @@ export function buildForegate({ scene }) {
     else birch(near, trng, tt, y);
     mapCircle(t.x, t.z, 0.45 * t.s);
     keepClear.push({ x: t.x, z: t.z, r: 0.6 * t.s });
+    trees.push({ x: t.x, z: t.z, s: t.s, of: 'yard', solid: true });
   }
   // a ring of wood beyond the bound, and the far forest up the hills — none in the town, none on the road
   const clearOfTown = (x, z) => !(z > 16 && Math.abs(x) < 26 && z < 60);
@@ -917,6 +921,7 @@ export function buildForegate({ scene }) {
     else if (k < 0.85) pine(near, trng, t, y, { boughs: 4, spokes: 6 });
     else birch(near, trng, t, y, { detail: 0 });
     if (walkGapMap(x, z) < 1) mapCircle(x, z, 0.45 * t.s); // within his reach now: solid, as every tree he can walk to is
+    trees.push({ x, z, s: t.s, of: 'ring', solid: walkGapMap(x, z) < 1 });
     planted++;
   }
   planted = 0;
@@ -932,6 +937,7 @@ export function buildForegate({ scene }) {
     const y = surface(x, z) - 0.3;
     if (trng() < 0.35) oak(far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
     else pine(far, trng, t, y, { boughs: 3, spokes: 5, seg: 4 });
+    trees.push({ x, z, s: t.s, of: 'far', solid: false });
     planted++;
   }
   const leafMat = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.08);
@@ -1189,5 +1195,5 @@ export function buildForegate({ scene }) {
   }
 
   root.updateMatrixWorld(true);
-  return { root, spawn, colliders, spots, dealer, horses, sight, marks, setSold, update };
+  return { root, spawn, colliders, spots, dealer, horses, sight, marks, setSold, update, trees };
 }

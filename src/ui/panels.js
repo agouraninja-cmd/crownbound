@@ -60,6 +60,8 @@ import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
 let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
+let smithPanel, smithBody; // the smith's panel (Martia): the parchment is here, what fills it is not (hostPanel, below)
+let smithView = null; // { open(), close() } — whoever draws it, once Martia's own chunk is in (src/ui/smith.js)
 let open = null;
 let onOpenChange = () => {};
 // main.js's hooks: the shop's and the map's, and the settings' — whether Esc
@@ -1614,6 +1616,7 @@ function renderChest() {
 
 function close() {
   if (!open) return;
+  const was = open;
   open = null;
   pickFor = null;
   picked = [];
@@ -1640,6 +1643,8 @@ function close() {
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
   vowPanel.classList.add('hidden');
+  smithPanel.classList.add('hidden');
+  if (was === 'smith') smithView?.close();
   onOpenChange(false);
 }
 
@@ -1671,6 +1676,7 @@ export function openPanel(id) {
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
   vowPanel.classList.toggle('hidden', id !== 'vow');
+  smithPanel.classList.toggle('hidden', id !== 'smith');
   if (id === 'board') renderBoard();
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
@@ -1683,8 +1689,19 @@ export function openPanel(id) {
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
   else if (id === 'vow') renderVow(vowBody);
+  else if (id === 'smith') smithView?.open(); // (empty until Martia's chunk has handed in who draws it)
   else renderTome();
   onOpenChange(true);
+}
+
+// A panel whose parchment is in the first load (index.html) but whose content is drawn by a file that is
+// not — the smith's, id 'smith', drawn by src/ui/smith.js in Martia's lazy chunk. Whoever draws it hands in
+// view = { open(), close() } (called as the panel is opened and shut) and is given the body to draw into.
+// → the panel's body element, or null for an id that is not hosted.
+export function hostPanel(id, view) {
+  if (id !== 'smith') return null;
+  smithView = view;
+  return smithBody;
 }
 
 export function isPanelOpen() {
@@ -1705,6 +1722,8 @@ export function initPanels(openChangeCallback, shopHooks) {
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
   vowPanel = document.getElementById('vow-panel');
+  smithPanel = document.getElementById('smith-panel');
+  smithBody = document.getElementById('smith-body');
   boardBody = document.getElementById('quest-body');
   tomeBody = document.getElementById('tome-body');
   ledgerBody = document.getElementById('ledger-body');

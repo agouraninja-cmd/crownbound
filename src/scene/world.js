@@ -24,8 +24,32 @@ import { turnedRect } from './cottage.js';
 import { buildForegate } from './foregate.js';
 import { buildRoadside } from './roadside.js';
 import { MARTIA } from './realm.js';
+import { buildGate } from './martia/gate.js';
 
 export { terrainHeight };
+
+// One thing of HOME for `world.home` — the list the city's hide rule hides while Martia holds him (the glue's
+// hideRule, src/martia/martia.js; nothing calls show() yet). show(false) takes the object and all under it
+// out of the picture and out of the shadow pass WITHOUT touching anyone's `visible` flag (the villagers set
+// their own as they go in and out of doors) and without taking a light out of the count (lights are passed
+// over: a changed count would recompile every lit material): it moves them to a layer no camera looks at.
+// What it hides is stepped exactly as before. Something added under `object` while it is hidden is not hidden
+// until show(false) is said again.
+const UNSEEN_LAYER = 31;
+export function homeHandle(id, object) {
+  let on = true;
+  return {
+    id,
+    object,
+    shown: () => on,
+    show(want) {
+      on = !!want;
+      object.traverse((o) => {
+        if (!o.isLight) o.layers.set(on ? 0 : UNSEEN_LAYER);
+      });
+    },
+  };
+}
 
 // the hovel's window from outside: a hint of firelight by day, a lit pane after dark
 const WINDOW_BY_DAY = new THREE.Color(0x4a2c16);
@@ -87,9 +111,9 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     }
   }
 
-  placeAt(buildQuestBoard(), LAYOUT.questBoard, 0.8);
-  placeAt(buildTome(), LAYOUT.tome, 0.55);
-  placeAt(buildGranary(), LAYOUT.granary, 2.5);
+  const questBoard = placeAt(buildQuestBoard(), LAYOUT.questBoard, 0.8);
+  const tome = placeAt(buildTome(), LAYOUT.tome, 0.55);
+  const granary = placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
   const dummy = buildDummy();
   placeAt(dummy.group, LAYOUT.dummy, 0.5);
@@ -404,6 +428,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   colliders.push(...foregate.colliders);
   interactables.push(...foregate.spots);
 
+  // Martia itself, beyond the Foregate: only its static front is here (src/scene/martia/gate.js). The city is
+  // one lazy chunk, built by martia.load() — and its colliders join this same list then, after the Foregate's.
+  // Until gate.js's CITY_BUILT is turned on, this adds nothing: no collider, no mesh, no load.
+  const martia = buildGate({ scene, colliders });
+
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
     smokeAt: { x: hx + H.smoke.x, y: terrainHeight(hx, hz) + H.smoke.y, z: hz + H.smoke.z },
@@ -411,6 +440,35 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     flowerSpots: flora.userData.patches,
   });
   scene.add(ambient.group);
+
+  // HOME: all that is hidden while the city holds him (the land, the backdrop forest, the roadside and the
+  // Foregate stay; everything here is stepped as ever). Published as world.home; not applied by anything yet.
+  // (Not within reach from here, for whoever writes the hide rule to add with homeHandle: the two housewives'
+  // lamps and wall flames, the rats, his horse, Sir Warin's yard, the foes.)
+  const home = [
+    homeHandle('village', village.group),
+    homeHandle('village-live', village.live),
+    homeHandle('flora', flora),
+    homeHandle('scatter-near', scatter.meshes[0]),
+    homeHandle('hovel', hovel.group),
+    homeHandle('quest-board', questBoard),
+    homeHandle('tome', tome),
+    homeHandle('granary', granary),
+    homeHandle('dummy', dummy.group),
+    homeHandle('campfire', campfire.group),
+    homeHandle('exchequer', exch.group),
+    homeHandle('clerk', exch.clerk.group),
+    homeHandle('miller', mill.group),
+    homeHandle('miller-props', mill.props),
+    homeHandle('miller-shed', shed.group),
+    homeHandle('field', field.group),
+    ...(cart ? [homeHandle('cart', cart.group)] : []),
+    homeHandle('ambient', ambient.group),
+    homeHandle('flaxwife', flaxwife.rig.group),
+    homeHandle('clerkwife', clerkwife.rig.group),
+    homeHandle('thatcher', thatcher.rig.group),
+    ...householders.map((h) => homeHandle(h.spec.id, h.rig.group)),
+  ];
 
   // Scenery that keeps moving whether or not a panel is open (main.js calls
   // this every slice of the loop): the hearth, the wind, and the sky — its
@@ -463,10 +521,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     const toForegate = Math.hypot(playerPos.x - MARTIA.x, playerPos.z - MARTIA.z);
     foregate.root.visible = toForegate < 260;
     foregate.update(dt, playerPos);
+    martia.update(dt, playerPos, camera); // (nothing, until there is a city: gate.js)
   }
 
   // the village plan on the map draws the real trees and boulders
-  const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
+  const mapMarks = { trees: scatter.trees, rocks: scatter.rocks, forest: scatter.forest }; // (forest: the wood beyond, for the baseline dump alone)
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, foregate, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, foregate, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update, martia, home };
 }
