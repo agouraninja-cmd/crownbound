@@ -2,9 +2,17 @@
 //   node scripts/bench/glue.node.mjs              every check
 //   node scripts/bench/glue.node.mjs --mutants    each guard taken out in turn (in a child of its own):
 //                                                 every one must be caught by a check, or this fails
+//                                                 (GLUE_MUTANTS=a,b: only those)
 // src/ascent/ascent.js — initAscent, as main.js calls it — built on the real world with main.js's handle
-// stood in, the four masters at their places (phase 1: the stand-ins, src/scene/masters/index.js), every
-// talk run through a speech box that answers as it is told, and the world stepped by hand. It proves:
+// stood in, the four masters at their places (src/scene/masters/index.js: Sir Warin's yard and Lady
+// Basilia's hall and court as built — yard.js, hall.js — and stand-ins for Dame Idonea's house and Master
+// Gervase's workshop until they come), every talk run through a speech box that answers as it is told,
+// and the world stepped by hand. It proves:
+//   · the real places wired: nothing builds v5's old yard; the hall's gate and door open and shut on E,
+//     creaking as the game's doors do, refused in their own words on a man in their way, barred to a
+//     rider; Lady Basilia at her brazier, tending it; the targets' kinds, floors and pivots (a blow tips
+//     one away from the striker, in the world), each struck by a swing with its number over it; the
+//     yard's cresset burning; an art just taught praised within 7 of the rails (within with its y);
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -35,6 +43,7 @@ import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { posix } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const MUTANT = process.env.GLUE_MUTANT ? JSON.parse(process.env.GLUE_MUTANT) : null;
@@ -71,11 +80,25 @@ const MUTANTS = [
   ['crown-late', 'src/ascent/coronation.js', [['    holdCoronation(); // (the outfit follows the save: the crown is on his head from here)\n    crowned = true;\n', ''], ['    await beat(3.4);\n', '    await beat(3.4);\n    holdCoronation();\n    crowned = true;\n']], null, 'crown', '(crowned wanted)'],
   ['guard-in-posts', 'src/ascent/coronation.js', '      if (solidAt(world.colliders, x, z, 0.45, floor)) continue;\n', '', 'crown', 'a post in the line'],
   ['guard-any-storey', 'src/ascent/coronation.js', 'solidAt(world.colliders, x, z, 0.45, floor)', 'solidAt(world.colliders, x, z, 0.45)', 'crown', 'a beam a storey up'],
+  // run 2a: the real yard and hall
+  ['hinges-as-arts', 'src/ascent/ascent.js', "'knock', 'grind', 'tap', 'creak', 'shut']);", "'knock', 'grind', 'tap']);", 'places', 'creaking'],
+  ['refusal-silent', 'src/ascent/ascent.js', "if (a.act(player) === 'in-the-way') say(`refused:${a.id}`, a.refused ?? 'Step clear of it first.');", 'a.act(player);', 'places', 'in its way'],
+  ['act-unasked', 'src/ascent/ascent.js', "else if (typeof a.act === 'function') {", "else if (typeof a.act === 'function' && false) {", 'places', 'E at the gate'],
+  ['places-unstepped', 'src/ascent/mentors.js', '    for (const id of MASTER_ORDER) places[id].update(dt, player);\n', '', 'places', 'E at the gate'],
+  ['places-told-where', 'src/ascent/mentors.js', 'for (const id of MASTER_ORDER) places[id].update(dt, player);', 'for (const id of MASTER_ORDER) places[id].update(dt, player.pos);', 'places', 'a rider'],
+  ['fx-withheld', 'src/ascent/mentors.js', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound });', 'places', 'cresset'],
+  ['bench-roomless', 'src/ascent/mentors.js', ", off: true, ...(benchRoom ? { room: benchRoom } : {}) };", ', off: true };', 'places', "the hall's bench"],
+  ['tip-aside', 'src/ascent/mentors.js', [['            s.velX += (dz / d) * k;\n', '            s.velX += (dx / d) * k;\n'], ['            s.velZ += -(dx / d) * k;\n', '            s.velZ += (dz / d) * k;\n']], null, 'places', 'tips'],
+  ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking ? body.talk : body.idle),', '...(attending || speaking ? body.talk : {}),', 'places', 'tending'],
+  ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
+  ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { createTrainer } from './trainer.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  createTrainer({ scene, colliders: world.colliders, groundAt, sound, fx });\n']], null, 'places', "v5's old yard"],
 ].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
 
 if (process.argv.includes('--mutants')) {
   let missed = 0;
-  for (const m of MUTANTS) {
+  const only = process.env.GLUE_MUTANTS?.split(','); // (some of them, by name)
+  const chosen = only ? MUTANTS.filter((m) => only.includes(m.name)) : MUTANTS;
+  for (const m of chosen) {
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, GLUE_MUTANT: JSON.stringify(m), GLUE_ONLY: m.only }, encoding: 'utf8', timeout: 900000, maxBuffer: 64 << 20 });
     const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
     // caught: the child failed, and on a fault of the kind this guard keeps (not merely any fault)
@@ -85,7 +108,7 @@ if (process.argv.includes('--mutants')) {
     if (!ok) missed += 1;
     console.log(`${ok ? 'caught' : 'MISSED'}  ${m.name.padEnd(18)} ${ok ? line.trim().slice(0, 150) : `(exit ${r.status}) ${out.split('\n').filter((l) => /^ {2}|Error/.test(l)).slice(0, 3).join(' / ').slice(0, 300)}`}`);
   }
-  console.log(missed ? `${missed} of ${MUTANTS.length} guards taken out went uncaught` : `all ${MUTANTS.length} guards, each taken out in turn, caught by a check`);
+  console.log(missed ? `${missed} of ${chosen.length} guards taken out went uncaught` : `all ${chosen.length} guards, each taken out in turn, caught by a check`);
   process.exit(missed ? 1 : 0);
 }
 
@@ -133,6 +156,42 @@ const { createRats } = await import('../../src/combat/rats.js');
 const { createDummy } = await import('../../src/combat/dummy.js');
 const { initAscent } = await import('../../src/ascent/ascent.js');
 const { COMMANDS, Refusal } = await import('../../src/proving/commands.js');
+const { STATIONS } = await import('../../src/ascent/bodies.js');
+
+// a file of the game's, as text — as a mutant has it, when it is that file a mutant changes (its lines
+// changed where they are read: the import graph and main.js are read here as text)
+function source(file) {
+  let src = readFileSync(`${ROOT}${file}`, 'utf8');
+  if (MUTANT?.file === file) {
+    for (const [from, to] of MUTANT.edits) {
+      if (!src.includes(from)) throw new Error(`mutant ${MUTANT.name}: its line is not in ${file}`);
+      src = src.replace(from, to);
+    }
+  }
+  return src;
+}
+// every module of the game reached from `entry` by its imports (static and import('…') with a plain path)
+function importsFrom(entry) {
+  const seen = new Set();
+  const todo = [entry];
+  while (todo.length) {
+    const file = todo.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    let src;
+    try {
+      src = source(file);
+    } catch (e) {
+      if (e?.code === 'ENOENT') continue;
+      throw e;
+    }
+    for (const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"?]+)['"?]/g)) {
+      const path = posix.normalize(posix.join(posix.dirname(file), m[1]));
+      if (/\.m?js$/.test(path)) todo.push(path);
+    }
+  }
+  return seen;
+}
 
 const faults = [];
 const want = (ok, what) => {
@@ -163,6 +222,7 @@ const heard = []; // the speech box: { who, text, replies, aside }
 const toasts = [];
 const calls = []; // call-outs: { who, text }
 const sounds = []; // [name, ...its words]
+const numbers = []; // a blow's number, where it was shown: { x, y, z, damage }
 const cam = []; // the eye's moves: [what, ...its words]
 let answer = () => -1; // (line, replies) → which reply (-1: the last, the way out)
 let leaveAt = null; // a line he walks off under (Esc as it is being said)
@@ -171,8 +231,11 @@ let talks = 0;
 let visiting = false;
 const LEFT = Symbol('the talk was left');
 
-function makeGlue({ introductions = true } = {}) {
-  const insides = createInsides(terrainHeight); // (each glue its own: the stand-in workshop adds its room)
+// (`own`: a glue of a sitting of its own — the waymark's — builds its places into a scene and lists of its own,
+// so that its yard and hall, gate and door, stand in nobody else's way: one game boots one glue)
+function makeGlue({ introductions = true, own = false } = {}) {
+  const insides = createInsides(terrainHeight); // (each glue its own: the places add their floors and rooms to it)
+  const where = own ? { scene: new THREE.Scene(), world: { ...world, colliders: [...world.colliders], interactables: [...world.interactables] } } : { scene, world };
   const made = [];
   const keys = [];
   const { createElement } = document;
@@ -186,10 +249,10 @@ function makeGlue({ introductions = true } = {}) {
   let glue;
   try {
     glue = initAscent({
-      scene,
+      scene: where.scene,
       camera: null,
       player,
-      world,
+      world: where.world,
       rats,
       dummy,
       orbitCam: {
@@ -206,7 +269,7 @@ function makeGlue({ introductions = true } = {}) {
       caption() {},
       callOut: (who, text) => calls.push({ who, text }),
       sfx: new Proxy({}, { get: (t, name) => (...a) => sounds.push([name, ...a]) }),
-      showDamage() {},
+      showDamage: (x, y, z, damage) => numbers.push({ x, y, z, damage }),
       // (as ui/talk.js runs one: a talk LEFT stops its script at the line it was waiting on)
       runTalk: async (script, { onVoice } = {}) => {
         let lines = 0;
@@ -424,6 +487,240 @@ section('world', async () => {
   await step(4);
   want(rocked > 0.01 && Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z) < 0.01 && sounds.some((s) => s[0] === 'art' && s[1] === 'thud'), `a post struck: rocked ${r2(rocked)}, then ${r2(Math.abs(pivot.rotation.x))}`);
   console.log(`the four masters at their places${characterStood ? ' (src/ui/character.js stood in: the one in this tree does not link yet)' : ''}: their spots, benches, marks and posts`);
+});
+
+// ---------- the real places (run 2a): Sir Warin's yard, Lady Basilia's hall and court ----------
+section('places', async () => {
+  const yard = G.masters.warin.place;
+  const hall = G.masters.basilia.place;
+  want(yard.id === 'yard' && !yard.standIn && hall.id === 'hall' && !hall.standIn, `the yard and the hall are not built for real: ${MASTER_ORDER.map((id) => `${id} ${G.masters[id].place.id}${G.masters[id].place.standIn ? ' (stand-in)' : ''}`).join(', ')}`);
+
+  // nothing builds v5's old yard: no module of the game's (followed from main.js) reaches trainer.js, and the one
+  // training yard in the world is Sir Warin's, turned in its glade
+  const reached = importsFrom('src/main.js');
+  want(reached.has('src/scene/masters/yard.js') && reached.has('src/scene/masters/hall.js') && !reached.has('src/ascent/trainer.js'), `the game's modules (${reached.size}, from main.js): yard.js ${reached.has('src/scene/masters/yard.js')}, hall.js ${reached.has('src/scene/masters/hall.js')}, v5's old yard (trainer.js) ${reached.has('src/ascent/trainer.js')}`);
+  const yards = [];
+  scene.traverse((o) => o.name === 'training-yard' && yards.push(o));
+  const inYard = (o) => {
+    for (let p = o.parent; p; p = p.parent) if (p === yard.group) return true;
+    return false;
+  };
+  want(yards.length === 1 && inYard(yards[0]), `v5's old yard is built: ${yards.length} training yards in the world, ${yards.filter(inYard).length} of them Sir Warin's in his glade`);
+
+  // the places' own E spots: among the world's, the glue's, each with its act and its refusal, and none of them
+  // one of main.js's own (it answers those before it asks the glue)
+  const mainIds = new Set([...source('src/main.js').matchAll(/\ba\.id === '([\w-]+)'/g)].map((m) => m[1]));
+  for (const sp of [...yard.spots, ...hall.spots]) {
+    want(world.interactables.includes(sp) && G.owns(sp) && typeof sp.act === 'function' && typeof sp.refused === 'string' && !mainIds.has(sp.id), `${sp.id}: among the world's ${world.interactables.includes(sp)}, the glue's ${G.owns(sp)}, an act ${typeof sp.act}, a refusal ${typeof sp.refused}, one of main.js's own ids ${mainIds.has(sp.id)}`);
+  }
+  const gateSpot = hall.spots.find((sp) => sp.id === 'hall-gate');
+  const doorSpot = hall.spots.find((sp) => sp.id === 'hall-door');
+  want(!!gateSpot && !!doorSpot && yard.spots.length === 0, `the places' spots: ${[...yard.spots, ...hall.spots].map((sp) => sp.id).join(', ')}`);
+
+  // ---- the gate: shut, it stops him; E opens it, creaking (the game's own sound, as loud as it is near) ----
+  fresh({ rank: 'Squire' });
+  const C = hall.court;
+  const GX = (C.gate.x0 + C.gate.x1) / 2;
+  const before = { x: GX, z: C.maxZ + C.wall + 1.6 }; // on the path, before the gate
+  const inCourt = { x: GX, z: C.maxZ - 2.5 };
+  const inGateway = { x: GX, z: C.maxZ + C.wall / 2 };
+  const walk = async (to, seconds) => {
+    player.walkRoute([to], () => {});
+    await step(seconds);
+    player.route = null;
+  };
+  put(before);
+  await step(0.2);
+  await walk(inCourt, 3);
+  want(hall.gate.state === 'shut' && player.pos.z > C.maxZ, `the shut gate: ${hall.gate.state}, he walked to z ${r2(player.pos.z)} (its face ${C.maxZ + C.wall})`);
+  put(before);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(gateSpot);
+  await step(2.2);
+  const creak = sounds.find((x) => x[0] === 'creak');
+  want(hall.gate.state === 'open' && !!creak && creak[1] > 0.5 && creak[1] <= 1 && !sounds.some((x) => x[0] === 'art'), `E at the gate: it is ${hall.gate.state}, creaking ${JSON.stringify(sounds)}`);
+  await walk(inCourt, 4);
+  want(dist(player.pos, inCourt) < 0.5, `through the open gate he did not reach the court (he stands at ${r2(player.pos.x)}, ${r2(player.pos.z)})`);
+  // a rider is barred from it (the place is told of the man, not only where he stands)
+  player.riding = { rider: player };
+  await step(0.1);
+  const barred = hall.gate.barred();
+  player.riding = null;
+  await step(0.1);
+  want(barred && !hall.gate.barred(), `a rider at the open gate: barred ${barred}; on foot again ${hall.gate.barred()}`);
+  // shut on a man in its way: refused, in the gate's own words — and it stands open
+  put(inGateway);
+  await step(0.2);
+  toasts.length = 0;
+  G.interact(gateSpot);
+  await step(0.3);
+  want(said(gateSpot.refused) && hall.gate.state === 'open', `E at the gate with him in its way: said ${JSON.stringify(toasts)}, the gate ${hall.gate.state}`);
+  put(inCourt);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(gateSpot);
+  await step(2.2);
+  want(hall.gate.state === 'shut' && sounds.some((x) => x[0] === 'shut'), `E at the open gate, clear of it: ${hall.gate.state}, ${JSON.stringify(sounds)}`);
+
+  // ---- the hall's door: E, in, the room; refused in its way; shut from within ----
+  const D = hall.hall.door;
+  const HX = (D.x0 + D.x1) / 2;
+  const onSteps = { x: HX, z: D.z1 + 1.2 };
+  const inHall = { x: HX, z: D.z0 - 2.4 };
+  put(onSteps);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(doorSpot);
+  await step(2);
+  want(hall.door.state === 'open' && sounds.some((x) => x[0] === 'creak'), `E at the hall's door: ${hall.door.state}, ${JSON.stringify(sounds)}`);
+  await walk(inHall, 4);
+  const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+  want(dist(player.pos, inHall) < 0.5 && room === 'hall-hall' && Math.abs(player.pos.y - hall.floor) < 0.05, `through the hall's door: at ${r2(player.pos.x)}, ${r2(player.pos.y)}, ${r2(player.pos.z)} in ${room}`);
+  put({ x: HX, z: (D.z0 + D.z1) / 2 });
+  await step(0.2);
+  toasts.length = 0;
+  G.interact(doorSpot);
+  await step(0.3);
+  want(said(doorSpot.refused) && hall.door.state === 'open', `E at the door with him in its way: said ${JSON.stringify(toasts)}, the door ${hall.door.state}`);
+  put(inHall);
+  await step(0.2);
+  G.interact(doorSpot);
+  await step(2);
+  want(hall.door.state === 'shut', `E at the open door from within: ${hall.door.state}`);
+  // her bench is in the hall: offered only in its room; she stands out in her court, in no room
+  const bench = G.masters.basilia.bench;
+  want(bench.room === 'hall-hall' && MAIN.insides.roomAt(bench.x, bench.y + 0.5, bench.z)?.id === 'hall-hall' && G.masters.basilia.spot.room === undefined, `the hall's bench: room ${bench.room}; Lady Basilia's own spot: room ${G.masters.basilia.spot.room}`);
+
+  // ---- Lady Basilia at her brazier, tending it ----
+  const b = G.masters.basilia;
+  const post = hall.post;
+  const coals = { x: post.x + Math.sin(post.facing) * STATIONS.basilia.brazier.ahead, z: post.z + Math.cos(post.facing) * STATIONS.basilia.brazier.ahead };
+  const intents = [];
+  const animate = b.body.anim.update;
+  b.body.anim.update = (dt, intent) => {
+    intents.push(intent);
+    return animate.call(b.body.anim, dt, intent);
+  };
+  try {
+    put({ x: post.x + 3, z: post.z + 2 }); // (within her watch)
+    await step(0.5);
+    const g = b.body.group;
+    const i = intents.at(-1);
+    want(dist(g.position, post) < 0.01 && Math.abs(g.position.y - post.y) < 0.01 && Math.abs(angle(g.rotation.y - post.facing)) < 0.01 && dist(coals, hall.brazier) < 0.01, `Lady Basilia is not at her brazier: at ${r2(g.position.x)}, ${r2(g.position.y)}, ${r2(g.position.z)} facing ${r2(g.rotation.y)}; her coals wanted at ${r2(coals.x)}, ${r2(coals.z)}, the brazier at ${r2(hall.brazier.x)}, ${r2(hall.brazier.z)}`);
+    want(i?.chore === 'tend' && !!i.gaze && !i.speak, `Lady Basilia at her post, nobody talking with her, is not tending her brazier: ${JSON.stringify(i)}`);
+    await talk('basilia', pick('Not today', 'Goodbye'));
+    await step(2.5);
+    want(intents.at(-1)?.chore === 'tend' && Math.abs(angle(g.rotation.y - post.facing)) < 0.01, `after a talk Lady Basilia is not back tending her brazier: ${JSON.stringify(intents.at(-1))}, facing ${r2(g.rotation.y)}`);
+  } finally {
+    b.body.anim.update = animate;
+  }
+
+  // ---- the targets: their kinds, their floors, their pivots; a swing at each lands, its number over it ----
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3();
+  const tilt = (pivot) => {
+    pivot.updateWorldMatrix(true, false);
+    pivot.getWorldQuaternion(q);
+    return up.set(0, 1, 0).applyQuaternion(q);
+  };
+  const Y = LAYOUT.masters.warin.yard;
+  fresh({ rank: 'Squire', mentor: 'warin', levels: lvFor('sword', 8) });
+  for (const [id, kinds] of [
+    ['warin', 'pell pell pell butt'],
+    ['basilia', 'straw straw straw'],
+  ]) {
+    const m = G.masters[id];
+    want(m.targets.map((t) => t.kind).join(' ') === kinds, `${id}'s targets: ${m.targets.map((t) => t.kind).join(' ')} (${kinds} wanted)`);
+    for (let i = 0; i < m.targets.length; i++) {
+      const t = m.targets[i];
+      const pivot = m.place.targets[i].pivot;
+      const what = `${id}'s ${t.kind} ${i + 1}`;
+      const floor = MAIN.insides.groundAt(t.x, t.z, t.y + 0.5);
+      const at = new THREE.Vector3();
+      pivot.getWorldPosition(at);
+      pivot.parent.getWorldQuaternion(q);
+      const parentTurn = q.angleTo(new THREE.Quaternion());
+      want(Math.abs(t.y - floor) < 0.02 && dist(at, t) < 0.01 && Math.abs(at.y - t.y) < 0.01 && parentTurn < 1e-6 && tilt(pivot).y > 0.99999, `${what}: on ${r2(t.y)} (the floor there ${r2(floor)}), its pivot at ${r2(at.x)}, ${r2(at.y)}, ${r2(at.z)}, turned ${r2(parentTurn)} in the world`);
+      // struck from two sides in turn, it tips away from each blow — in the world, not about the place's own axes
+      for (const [ax, az] of [
+        [1, 0],
+        [0.6, -0.8],
+      ]) {
+        t.hit(4, t.x - ax, t.z - az);
+        await step(0.1);
+        const top = tilt(pivot);
+        const along = top.x * ax + top.z * az;
+        const aside = Math.abs(top.x * az - top.z * ax);
+        want(along > 0.02 && aside < along * 0.2, `${what}, struck going (${ax}, ${az}): it tips ${r2(along)} away from the blow and ${r2(aside)} aside`);
+        await step(4);
+      }
+      // a swing of his weapon from a pace before it (a straw man from the side it faces, the yard's from its middle)
+      const way = id === 'basilia' ? { x: 1, z: 0 } : { x: Y.x - t.x, z: Y.z - t.z };
+      const n = Math.hypot(way.x, way.z);
+      const from = { x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y };
+      put(from);
+      await step(0.2);
+      player.faceYaw(Math.atan2(t.x - player.pos.x, t.z - player.pos.z));
+      let struck = 0;
+      const hit = t.hit;
+      t.hit = (...a) => ((struck += 1), hit.apply(t, a));
+      numbers.length = 0;
+      try {
+        G.swing();
+      } finally {
+        t.hit = hit;
+      }
+      const shown = numbers.find((x) => x.x === t.x && x.z === t.z);
+      want(struck === 1 && !!shown && Math.abs(shown.y - (t.y + t.top + 0.4)) < 1e-6, `${what}: a swing from ${r2(dist(player.pos, t))} before it struck it ${struck} times, its number at ${r2(shown?.y)} (${r2(t.y + t.top + 0.4)} wanted)`);
+      await step(4);
+    }
+  }
+
+  // ---- the yard's cresset burns for a man near it (the place is handed the glue's fx) ----
+  {
+    const fire = yard.yard.brazier;
+    const flame = G.fx.flame;
+    let puffs = 0;
+    G.fx.flame = (...a) => ((puffs += 1), flame.apply(G.fx, a));
+    try {
+      put(G.places()['warin-bench']);
+      await step(1);
+      const near = puffs;
+      puffs = 0;
+      put(LAYOUT.playerSpawn);
+      await step(1);
+      want(near >= 8 && puffs === 0, `the yard's cresset: ${near} puffs of flame in a second ${r2(dist(G.places()['warin-bench'], fire))} from it, ${puffs} from the hovel`);
+    } finally {
+      G.fx.flame = flame;
+    }
+  }
+
+  // ---- an art just taught, tried within 7 of his mentor's place (out past the yard's rails): praised ----
+  {
+    fresh({ rank: 'Squire', mentor: 'warin', levels: lvFor('sword', 8) });
+    put(G.places().warin);
+    await step(0.3);
+    let stage = 0;
+    await talk('warin', (text, replies) => {
+      if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
+      const i = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
+      if (i >= 0) stage = 2;
+      return i;
+    });
+    const lx = -(Y.halfX + 1.5 + 2.5); // (4 past the rails' own pad, out of the open side)
+    const out = { x: Y.x + lx * Math.cos(Y.turn), z: Y.z - lx * Math.sin(Y.turn) };
+    const ground = terrainHeight(out.x, out.z);
+    want(!yard.within(out.x, out.z, ground) && yard.within(out.x, out.z, ground, 7), `the spot out past the yard's open side: within the yard ${yard.within(out.x, out.z, ground)}, within 7 of it ${yard.within(out.x, out.z, ground, 7)}`);
+    put(out);
+    await step(0.3);
+    calls.length = 0;
+    G.arts.readyAll();
+    want(G.arts.use(S.keysOf().indexOf(sword1.id) + 1), `the ${sword1.name}, just taught, was not cast out past the yard's rails`);
+    await step(1.2);
+    want(calls.some((c) => c.who === masterWho('warin') && T.VOICES.warin.praise(sword1).includes(c.text)), `an art just taught, tried 4 past the yard's rails (within 7 of them): Sir Warin says nothing (${JSON.stringify(calls)})`);
+  }
+  console.log("the real places: no old yard; the hall's gate and door on E, creaking, refused in their own words, barred to a rider; Lady Basilia tending her brazier; pells, butt and straw men on their floors, tipped away from each blow, struck with their numbers over them; the cresset; praise within 7 of the rails");
 });
 
 // ---------- which script each master runs ----------
@@ -890,13 +1187,7 @@ section('home', async () => {
     want(G.inside(p.x, p.z, y) === inside, `${where} (${r2(p.x)}, ${r2(y)}, ${r2(p.z)}): within a master's walls ${G.inside(p.x, p.z, y)}, ${inside} wanted${where.includes('over the workshop') ? ' — a man on the ground over the workshop is not in it' : ''}`);
   }
   // main.js asks it: a spent man within those walls is hurried home in a fade
-  let src = readFileSync(`${ROOT}src/main.js`, 'utf8');
-  if (MUTANT?.file === 'src/main.js') {
-    for (const [from, to] of MUTANT.edits) {
-      if (!src.includes(from)) throw new Error(`mutant ${MUTANT.name}: its line is not in src/main.js`);
-      src = src.replace(from, to);
-    }
-  }
+  const src = source('src/main.js');
   const body = /function beginHomeward\(\) \{([^]*?)\n\}/.exec(src)?.[1] ?? '';
   const hurried = /\n {2}if \(([^\n]*)\) \{\n {4}\/\/ far from home/.exec(body)?.[1] ?? '';
   want(hurried.includes('ascent.inside(player.pos.x, player.pos.z, player.pos.y)'), `main.js beginHomeward: a spent man within a master's walls is not hurried home (its test: ${hurried || 'not found'})`);
@@ -979,12 +1270,16 @@ section('crown', async () => {
     const floor = MAIN.insides.groundAt(mark.x, mark.z);
     const kneel = { x: mark.x + Math.sin(f) * 1.75, z: mark.z + Math.cos(f) * 1.75 };
     const words = T.ceremonyWords(id, S.heroName());
+    // (the mark as the place gives it: its own y, the ground there — out of doors, nothing built over it)
+    want(Number.isFinite(mark.y) && Math.abs(mark.y - floor) < 0.02, `${id}: the mark's own floor ${r2(mark.y)}, the ground there ${r2(floor)}`);
     want(r.done && r.answered === true && r.crowned && !r.owed, `${id}: the Coronation did not crown him (over ${r.done}, answered ${r.answered})`);
     // (each beat ends on the first step at or past it: a step late at most, a beat)
     want(r.crownedAt !== null && r.crownedAt > CROWNED_AT - 1e-6 && r.crownedAt < CROWNED_AT + 6 / 50 + 1e-6, `${id}: crowned at ${r2(r.crownedAt)} s of the world (${r2(CROWNED_AT)} wanted)`);
     want(!!r.placed && dist(r.placed, mark) < 0.01 && Math.abs(angle(r.placed.facing - f)) < 0.01, `${id}: the master is not stood on his mark (${JSON.stringify(r.placed)})`);
     want(!!r.man && dist(r.man, kneel) < 0.3 && Math.abs(r.man.y - floor) < 0.3, `${id}: the man is not where he kneels, on the mark's floor (${JSON.stringify(r.man)}, wanted ${r2(kneel.x)}, ${r2(floor)}, ${r2(kneel.z)})`);
-    want(r.kneeling && r.guard >= 6 && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard, a deed's lock held off ${r.busy}`);
+    // (a real place keeps its mark's aisle clear for all eight: its own check stood them)
+    const men = G.masters[id].place.standIn ? 6 : 8;
+    want(r.kneeling && r.guard >= men && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard (${men} wanted), a deed's lock held off ${r.busy}`);
     want(r.home && r.guardAfter === 0 && !r.busyAfter && r.mode === 'normal', `${id}: after it the master is not put back (home ${r.home}), ${r.guardAfter} of the guard left, busy ${r.busyAfter}, mode ${r.mode}`);
     want(r.calls.includes(`${masterWho(id)}: ${words.kneel}`) && r.calls.includes(`${masterWho(id)}: ${words.rise}`), `${id}: his words over him: ${r.calls.join(' / ')}`);
     // the eye: on the mark's side (−1, his right: v5's moves), every zoom carried on its glide
@@ -1118,7 +1413,7 @@ section('v5', async () => {
 
 // ---------- the waymark (a sitting of its own: what he has seen this sitting is the waymark's) ----------
 section('waymark', async () => {
-  const W = makeGlue({ introductions: true });
+  const W = makeGlue({ introductions: true, own: true });
   const kept = G;
   G = W.glue;
   const labels = [];
@@ -1210,7 +1505,7 @@ section('waymark', async () => {
     G = kept;
   }
   // a quiet sitting (?intro=0): no mark at all
-  const Q = makeGlue({ introductions: false });
+  const Q = makeGlue({ introductions: false, own: true });
   fresh({ rank: 'Squire' });
   put(sp);
   want(Q.glue.waymark() === null, 'a quiet sitting shows a mark');
