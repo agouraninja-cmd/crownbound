@@ -441,18 +441,20 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     const solid = colliders();
     let x = px();
     let z = pz();
+    let y = feet(); // (the floor carried along its steps, as his feet would go: up a stair, tread by tread)
     // (felt for in short steps, the last of them cut to end at his whole reach: he is told that number)
     const steps = Math.ceil(piece.dist / 0.4 - 1e-6);
     for (let i = 1; i <= steps; i++) {
       const d = Math.min(piece.dist, i * 0.4);
       const nx = px() + sx * d;
       const nz = pz() + sz * d;
-      if (solidAt(solid, nx, nz, 0.42, feet())) break;
+      if (solidAt(solid, nx, nz, 0.42, y)) break;
       x = nx;
       z = nz;
+      y = groundAt(nx, nz, y);
     }
     fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
-    player.teleport(x, z);
+    player.teleport(x, z, y); // (set down on the floor it came to — not the one under a stair's treads)
     fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
   }
 

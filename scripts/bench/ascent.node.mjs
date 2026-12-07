@@ -55,6 +55,7 @@ const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { terrainHeight, landHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
 const { createInsides } = await import('../../src/scene/insides.js');
+const { BODY_HEIGHT } = await import('../../src/scene/floors.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
 const { REALM_BOUND, ROAD } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
@@ -1270,6 +1271,92 @@ delete st.training;
   }
   console.log(`Storm Step: told "${P.inWords(told)} paces on" — it set him down ${[...new Set(gone.map((d) => d.toFixed(2)))].join(', ')} paces on, at 144, 60, 30 and 20 frames a second`);
   arts.reset();
+  delete st.training;
+}
+
+// ---------- up a stair or a flight of steps, however fast his art carries him ----------
+// The ground is asked from his feet, and found no more than a step above them. A Flash Step or a Lunge is walked in
+// hops and a Storm Step is felt for in steps, so each must rise with the treads as it goes: a rush that left them out
+// of that reach would set him down on the floor under them — inside the stone of Dame Idonea's stair, or under the
+// flags of Lady Basilia's hall at its sill. Every stair and flight of steps the masters' places built (the floors'
+// ramps, found from what the places give) is run up from a few paces short of it, from its foot and from along it,
+// every door and gate of the places open, at 144, 60, 30 and 20 frames a second. Wherever he ends, his feet must be on
+// the floor there: under no stair (it is solid to the floor below), and under no floor lower than the top of his head
+// (it would cut through him; a floor higher than that is a storey over him). (The places' targets are stood aside:
+// the aim would turn him to one — Dame Idonea's pillar stands by the foot of her stair.)
+{
+  const buried = (p) => {
+    let deep = 0;
+    let under = null;
+    for (const s of insides.surfaces) {
+      if (!(p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ)) continue;
+      const over = s.at(p.x, p.z) - p.y;
+      if ((s.kind === 'ramp' || over < BODY_HEIGHT) && over > deep) [deep, under] = [over, s.kind === 'ramp' ? "a stair's treads" : 'a floor'];
+    }
+    return { deep, under };
+  };
+  const doorsOf = (m) => masters[m].place.spots.filter((sp) => typeof sp.act === 'function' && /\b(door|gate)\b/.test(String(sp.label)));
+  // each of the places' doors and gates, asked by its own E (the spot's act) to open, or to shut — he stands far off
+  const swingAll = (to) => {
+    put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+    for (const m of MASTER_ORDER) {
+      for (const sp of doorsOf(m)) if (String(sp.label).startsWith(to === 'open' ? 'open' : 'shut')) want(sp.act(player) === true, `${masterWho(m)}'s ${sp.id} would not ${to}`);
+    }
+    step(3);
+    for (const m of MASTER_ORDER) for (const sp of doorsOf(m)) want(String(sp.label).startsWith(to === 'open' ? 'shut' : 'open'), `${masterWho(m)}'s ${sp.id} is not ${to} (its E: ${String(sp.label)})`);
+  };
+  st.rank = 'Lord';
+  train(['flash', 'lunge', 'stormstep']);
+  const aside = fixed.splice(0);
+  swingAll('open');
+  const runs = [];
+  for (const s of insides.surfaces.filter((f) => f.kind === 'ramp')) {
+    const alongZ = s.axis === 'z';
+    const lo = alongZ ? s.minZ : s.minX;
+    const len = (alongZ ? s.maxZ : s.maxX) - lo;
+    const upward = s.y1 > s.y0 ? 1 : -1; // (y0 at its low end of the axis, y1 at its high)
+    const foot = upward > 0 ? lo : lo + len; // where it starts up
+    const across = alongZ ? (s.minX + s.maxX) / 2 : (s.minZ + s.maxZ) / 2; // its middle, across it
+    const at = (k) => (alongZ ? { x: across, z: foot + upward * k } : { x: foot + upward * k, z: across });
+    const [ux, uz] = alongZ ? [0, upward] : [upward, 0];
+    const bottom = Math.min(s.y0, s.y1);
+    const m = MASTER_ORDER.find((id) => masters[id].place.within(at(len / 2).x, at(len / 2).z, bottom, 4));
+    const what = `${m ? `${masterWho(m)}'s` : 'a'} ${len < 3 ? 'steps' : 'stair'} (up from ${bottom.toFixed(2)} to ${Math.max(s.y0, s.y1).toFixed(2)})`;
+    for (const k of [-5, -4, -0.4, 1, 2, 3].filter((d) => d < len - 0.5)) {
+      const p = at(k);
+      // short of it: on the floor it starts from, with nothing solid between him and its foot; on it: on its treads
+      const y = k < 0 ? groundAt(p.x, p.z, bottom + 0.5) : s.at(p.x, p.z);
+      const list = collidersNear(p.x, p.z, 8);
+      if (k < 0 && (Math.abs(y - bottom) > 0.3 || !walkable(p.x, p.z) || solidAt(list, p.x, p.z, 0.45, y) || !clearLine(list, p.x, p.z, at(0).x, at(0).z, y))) continue;
+      runs.push({ ...p, y, ux, uz, k, what, ramp: s });
+    }
+    want(runs.some((r) => r.ramp === s), `${what}: nowhere to run up it from`);
+  }
+  let cast = 0;
+  let fine = 0;
+  for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+    for (const r of runs) {
+      for (const id of ['flash', 'lunge', 'stormstep']) {
+        arts.reset();
+        arts.readyAll();
+        refused.length = 0;
+        put(r.x, r.z, r.x + r.ux, r.z + r.uz, r.y + 0.3);
+        step(0.25, dt);
+        const where = `${P.artById(id).name} at ${Math.round(1 / dt)} frames a second up ${r.what}, from ${r.k < 0 ? `${-r.k} short of its foot` : `${r.k} along it`}`;
+        if (!want(Math.hypot(player.pos.x - r.x, player.pos.z - r.z) < 0.3 && Math.abs(player.pos.y - r.y) < 0.3, `${where}: he could not be stood where it begins (set down at ${r.x.toFixed(2)}, ${r.y.toFixed(2)}, ${r.z.toFixed(2)}, he stood at ${player.pos.x.toFixed(2)}, ${player.pos.y.toFixed(2)}, ${player.pos.z.toFixed(2)})`)) continue;
+        const ok = useArt(id);
+        if (!want(ok, `${where} was not cast (${refused.join('; ') || 'no reason given'})`)) continue;
+        cast++;
+        step(1.6, dt);
+        const { deep, under } = buried(player.pos);
+        if (want(deep <= 0.05 && player.mode === 'normal', `${where} left his feet ${deep.toFixed(2)} under ${under ?? 'nothing'} at (${player.pos.x.toFixed(2)}, ${player.pos.y.toFixed(2)}, ${player.pos.z.toFixed(2)}), in mode ${player.mode}`)) fine++;
+      }
+    }
+  }
+  console.log(`stairs: ${fine} of ${cast} Flash Steps, Lunges and Storm Steps up the places' ${insides.surfaces.filter((f) => f.kind === 'ramp').length} stairs and flights of steps (from ${runs.length} spots short of them and along them, their doors open) left his feet on the floor — under no stair and no floor — at 144, 60, 30 and 20 frames a second`);
+  arts.reset();
+  swingAll('shut');
+  fixed.push(...aside);
   delete st.training;
 }
 
