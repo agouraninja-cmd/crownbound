@@ -47,7 +47,7 @@ export const VOICE = {
   othersEnd: () => 'Meet them all before you choose. It costs only a walk.',
 
   // ---------- the offer: a Squire with no master ----------
-  rankGreet: (f) => (f.squire ? 'A Squire now. Good. And no master yet, I think.' : `A ${f.rank}, and no master yet. Late, but not too late.`),
+  rankGreet: (f) => (f.squire ? 'A Squire. Good. And no master yet, I think.' : `A ${f.rank}, and no master yet. Late, but not too late.`),
   offerPlace: () => 'My squires learn in the hall below my books. Every kind of art, not only spells.',
   crownFirst: () => 'There is a crown waiting for you. A master must set it on your head, so choose one first.',
   offerAsk: () => 'Ask what you came to ask.',
@@ -66,11 +66,11 @@ export const VOICE = {
     one: 'One master, for good. Choose the one you want beside you.',
   }),
   sure: () => 'Take a breath. Are you sure?',
-  thinkAgain: () => 'Good. Thinking is never wasted. I will be here.',
+  thinkAgain: () => 'Good. Thinking is never wasted.',
   notToday: () => 'Go and see the others. I will still be here.',
   chosen: (f) => ({
     done: `Then it is done. You are my squire, ${f.friend}. I do not say that lightly.`,
-    outfit: `Your strongest virtue is ${f.V}, so you wear ${f.anTitle}’s colors. Here.${f.finer ? ' You will have finer as you rise.' : ''}`,
+    outfit: `${f.tie.length ? `You wear ${f.anTitle}’s colors, as I said.` : `Your strongest virtue is ${f.V}, so you wear ${f.anTitle}’s colors.`} Here.${f.finer ? ' You will have finer as you rise.' : ''}`,
     crown: 'And your crown. Come back when you are ready for it, and I will set it on your head.',
   }),
   firstLesson: () => 'Now. Your first lesson.',
@@ -122,8 +122,8 @@ export const VOICE = {
     'I teach an art when its virtue reaches the art’s level. Each level after that makes those arts strike harder.',
     'Nothing raises a virtue but real deeds of that kind. Done out there, and logged at the Quest Board.',
     f.title
-      ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. If another passes it, so do the colors.`
-      : 'You wear the colors of your strongest virtue. If another passes it, so do the colors.',
+      ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. If another passes it, the colors change.`
+      : 'You wear the colors of your strongest virtue. If another passes it, the colors change.',
   ],
   nextReady: (names) => `You are ready for ${names} now. Ask.`,
   waitingFirst: (art) => `First, build the ${art.name} at my work table.`,

@@ -76,7 +76,7 @@ export const VOICE = {
   notToday: () => 'Go on, then. I’ll be here, building.',
   chosen: (f) => ({
     done: `Ha! Done, then. You’re my squire, ${f.friend}. Don’t make me regret it.`,
-    outfit: `Your strongest virtue is ${f.V}, so you get ${f.anTitle}’s colors. Here, put it on.${f.finer ? ' Better ones come later.' : ''}`,
+    outfit: `${f.tie.length ? `You get ${f.anTitle}’s colors, like I said.` : `Your strongest virtue is ${f.V}, so you get ${f.anTitle}’s colors.`} Here, put it on.${f.finer ? ' Better ones come later.' : ''}`,
     crown: 'And that crown of yours. Come back when you’re ready for it, and I’ll put it on you.',
   }),
   firstLesson: () => 'Right. Your first lesson.',

@@ -321,6 +321,9 @@ for (const master of MASTER_ORDER)
           if (!outfit.includes(P.an(P.PATHS[r.out ?? title].name))) fault(`${master}: the outfit line names another title than ${r.out}: ${outfit}`);
           const finer = P.armorTier(rank) < P.armorTier('King');
           if (/Finer|finer|Better ones/.test(outfit) !== finer) fault(`${master} promises a ${rank} ${finer ? 'nothing finer, though he has finer to come' : 'finer coats, though he wears the finest there is'}: ${outfit}`);
+          // …and over a tie it calls no one of the level virtues his strongest (the warning has just named the title)
+          const tied = lv.filter((x) => x === lvTop).length > 1;
+          if (tied === /strongest virtue/.test(outfit)) fault(`${master}: the outfit line ${tied ? 'calls one of the virtues that stand level his strongest' : 'does not say which virtue is his strongest'} (${lv}): ${outfit}`);
           if (rank === 'King' && !all.slice(sure).some((x) => /crown/i.test(x))) fault(`${master}: a King owed a crown is not told, once chosen, that his mentor will crown him`);
           // the first lesson: his title's kind if he is ready for it, else the first he is ready for
           const ready = P.teachable(P.levelsOf(w.stats), {}, null);

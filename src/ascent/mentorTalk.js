@@ -73,7 +73,8 @@
 // him), f.Name, f.rank, f.squire, f.anRank, f.lv (the levels line), f.late, f.wounded, f.handsFrom,
 // f.anHandsFrom, f.handsNow, f.finer (finer outfits still to come at his rank), f.kingAt, f.village,
 // f.kingdom, f.shown, the title's f.title / f.Title / f.anTitle / f.V / f.level / f.tie / f.tieWords
-// (and, in the warning, f.tieMine: the tie is decided by this master's own kind of fighting),
+// (f.tie, the virtues level with the title's, is filled only in the warning and in the outfit after
+// the yes; and, in the warning, f.tieMine: the tie is decided by this master's own kind of fighting),
 // and f.m — the man's mentor as another master speaks of him: { id, who, he, He, him, his, home }.
 import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
@@ -145,7 +146,8 @@ function mem(w) {
 const knows = (w, id) => !!w.learned?.[id] || mem(w).taught.has(id);
 
 // a title, as the words say it: the path, its name, its virtue and that virtue's level — and the
-// virtues that stand level with it (said only in the offer, where the tie is what decides it)
+// virtues that stand level with it (said only in the offer, where the tie is what decides it: in the
+// warning, and in the outfit after the yes, which then names the title "as I said")
 function titleFacts(title, w, withTie = false) {
   if (!title) return { title: null, Title: '', anTitle: '', V: '', level: 0, tie: [], tieWords: '' };
   const levels = w.levels ?? levelsOf(w.stats);
@@ -274,7 +276,7 @@ export async function offer(t, w) {
     // his for good from here: a talk left under the next line keeps the choice
     const title = w.choose();
     if (!title) return null;
-    const C = v.chosen({ ...f, ...titleFacts(title, w) });
+    const C = v.chosen({ ...f, ...titleFacts(title, w, true) }); // (a tie: the outfit names the title the warning gave)
     await t.say(who, C.done, { aside: `${who} is your mentor.` });
     await t.say(who, C.outfit);
     if (w.coronation?.owed) await t.say(who, C.crown);
