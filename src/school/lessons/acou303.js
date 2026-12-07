@@ -2273,7 +2273,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today you record and edit your project for real. Everything from Practice comes together: gain, distance, buffer, and a quiet, dead space.',
+        say: 'Today you record and edit your project. Everything from Practice comes together: gain, distance, buffer, and a quiet, dead space.',
         board: {
           title: 'Record day',
           lines: [

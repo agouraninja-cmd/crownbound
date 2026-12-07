@@ -1986,7 +1986,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The project has four steps, one a lesson. Each lesson\'s homework is that step, done for real.',
+        say: 'The project has four steps, one a lesson. Each lesson\'s homework is that step, done in real life.',
         board: {
           title: 'The four steps',
           lines: [

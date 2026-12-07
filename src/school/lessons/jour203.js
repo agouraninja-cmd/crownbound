@@ -2425,7 +2425,7 @@ export const LESSONS = [
       { say: 'Ask the writer first. Say you are practicing, that you will send questions, that the facts stay theirs and that they may reject any change.' },
       { say: 'Then save the original and name it “original.” Never touch it again. You need it for the before-and-after, and it protects the writer.' },
       {
-        say: 'Here is the plan for the four sittings. Each lesson from here is one step, and each homework is that step, done for real.',
+        say: 'Here is the plan for the four sittings. Each lesson from here is one step, and each homework is that step, done in real life.',
         board: {
           title: 'The four sittings',
           lines: [

@@ -375,7 +375,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write three invitations and three kind refusals',
-      how: 'Imagine three invitations from a friend: a meal, a hike, a movie. Write each in Chinese with 吧. Then write a kind refusal for each using the four moves: thank, soften, a small reason, another time. Say them aloud. If you have a language partner, try one of them for real.',
+      how: 'Imagine three invitations from a friend: a meal, a hike, a movie. Write each in Chinese with 吧. Then write a kind refusal for each using the four moves: thank, soften, a small reason, another time. Say them aloud. If you have a language partner, try one of them in real life.',
     },
   },
 
@@ -1806,7 +1806,7 @@ export const LESSONS = [
       { term: '报销 (bàoxiāo)', means: 'to claim back expenses', say: 'bow-shyow' },
     ],
     homework: {
-      deed: 'Write a Chinese invitation and thank-you pair, and send one for real',
+      deed: 'Write a Chinese invitation and thank-you pair, and send one in real life',
       how: '1) Pick a real person you would like to thank or meet: a friend, a tutor, a classmate. 2) Write an invitation in Chinese with the day, time, place and a way out. 3) Write the thank-you message you would send afterward. 4) Send the invitation to a Chinese-speaking friend or tutor if you can; otherwise read both aloud. Keep the messages.',
     },
   },
@@ -2167,12 +2167,12 @@ export const LESSONS = [
             'a one-page hosting kit in Chinese',
             'used in a real 20–30 minute talk',
             '13 plan · 14 build · 15 improve · 16 show',
-            'homework each time: that step, for real',
+            'homework each time: that step, in real life',
           ],
         },
       },
       { say: 'The idea is simple. You will host a tea for a Chinese speaker, in person or by video.' },
-      { say: 'You will use the manners from this class: prepare, try it for real, then learn from it.' },
+      { say: 'You will use the manners from this class: prepare, try it in real life, then learn from it.' },
       {
         say: 'Step one is choosing. Pick one situation and one person: a tutor, an exchange partner, or a Chinese-speaking classmate or neighbor.',
         board: {

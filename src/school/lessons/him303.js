@@ -2094,7 +2094,7 @@ export const LESSONS = [
       },
       { say: 'It needs only a computer and a spreadsheet. It shows an employer the real chain of informatics work: question, definition, audit, measure, report.' },
       {
-        say: 'Here are the four steps, one a lesson. Each homework is that step done for real.',
+        say: 'Here are the four steps, one a lesson. Each homework is that step done in real life.',
         board: {
           title: 'The project in four steps',
           lines: [

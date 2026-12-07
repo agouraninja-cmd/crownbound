@@ -2353,7 +2353,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step, done for real: build the lab and write the plan. Next lesson, the test itself.' },
+      { say: 'Your homework is this step, done in real life: build the lab and write the plan. Next lesson, the test itself.' },
     ],
     recap: [
       'The project: a full test of OWASP Juice Shop, a deliberately insecure app, running on your own computer.',
@@ -2517,7 +2517,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the two testing sittings, for real, with the log. Next lesson you check every finding as hard as a client would.' },
+      { say: 'Your homework is the two testing sittings, in real life, with the log. Next lesson you check every finding as hard as a client would.' },
     ],
     recap: [
       'Map the app first with the proxy running; every path with an ID is a lead.',

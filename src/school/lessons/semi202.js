@@ -2233,7 +2233,7 @@ export const LESSONS = [
             'The project: sun-print lithography',
             'Today: question, prediction, mask, matrix, safety',
             'Next: expose, then measure and improve, then show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

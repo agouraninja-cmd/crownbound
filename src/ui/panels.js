@@ -1,3 +1,4 @@
+import { looksHtml, bindLooks } from './looks.js';
 import {
   weaponHungUp,
   hangUpWeapon,
@@ -17,6 +18,8 @@ import {
   scheduleDeed,
   nameDeedVirtues,
   removeDeed,
+  moveDeedDay,
+  repeatDeed,
   whereChips,
   deedTime,
   deedXp,
@@ -210,8 +213,10 @@ const HOUR_PX = 56; // an hour's height on the calendar
 const QPX = HOUR_PX / (60 / QUARTER); // a quarter hour's (14)
 const DAY_MIN = 24 * 60;
 const DEFAULT_MINS = CONFIG.rewards.daily.minutes;
-const BLANK_DRAFT = (mins = DEFAULT_MINS) => ({ text: '', where: '', virtues: [], mins });
+const BLANK_DRAFT = (mins = DEFAULT_MINS) => ({ text: '', where: '', virtues: [], mins, also: [] });
 let calDay = null; // the day shown (null = today)
+let calView = 'day'; // 'day' (one day's hours) or 'week' (the seven days side by side)
+let calAlso = []; // the other days an open deed is to be copied onto (its editor's chips)
 let calAdd = null; // the minute (from midnight) a new deed's form is set at (on calDay), or null
 let calDraft = BLANK_DRAFT(); // that form's words so far, its length, and any virtue ticked
 let calOpen = null; // the deed whose editor is open (the deed itself)
@@ -243,6 +248,8 @@ function dayTitle(ymd) {
   const [y, m, d] = ymd.split('-').map(Number);
   return `${LONG_DAYS[new Date(y, m - 1, d).getDay()]}, ${d} ${LONG_MONTHS[m - 1]}`;
 }
+// a day of the calendar as a word: Today, Tomorrow, Wed 9
+const dayName = (ymd) => dayLabel(ymd, calendarDays().indexOf(ymd));
 // the moment a deed set at minute `min` of `ymd` begins (for Google Calendar)
 function minuteOn(ymd, min) {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -250,6 +257,30 @@ function minuteOn(ymd, min) {
 }
 // the start first offered: the next quarter hour today, else nine in the morning
 const firstStart = (ymd) => (ymd === todayStr() ? Math.min(DAY_MIN - QUARTER, Math.ceil((nowMinute() + 1) / QUARTER) * QUARTER) : 9 * 60);
+
+// The other days of the calendar as chips, to set a deed on each picked day too
+// (`attr` names the chip's data attribute; `on` the days picked).
+function alsoChips(date, on, attr) {
+  return calendarDays()
+    .map((d, i) => {
+      if (d === date) return '';
+      const chosen = on.includes(d);
+      return `<button class="plan-chip${chosen ? ' chosen' : ''}" aria-pressed="${chosen}" ${attr}="${d}">${dayLabel(d, i)}</button>`;
+    })
+    .join('');
+}
+const weekdayOf = (ymd) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+};
+// the calendar's other Monday-to-Friday days (the "Weekdays" chip)
+const otherWeekdays = (date) => calendarDays().filter((d) => d !== date && weekdayOf(d) % 6 !== 0);
+// the day select that moves an open deed (today and the days after it)
+function dayOptions(date) {
+  return calendarDays()
+    .map((d, i) => `<option value="${d}"${d === date ? ' selected' : ''}>${dayLabel(d, i)}</option>`)
+    .join('');
+}
 
 // The two selects every deed's time is set with: when it starts, and for how long
 // (each length with what it pays: CONFIG.rewards.daily.xpPer15 a quarter hour).
@@ -333,6 +364,7 @@ function deedDetail(q, i, date) {
       <div class="cal-detail-head"><span class="cal-detail-title">${esc(q.text)}</span>${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
       ${calNote ? `<p class="cal-note">${calNote}</p>` : ''}
       <div class="row cal-move">
+        <label class="cal-field">Day <select data-move-day aria-label="Which day">${dayOptions(date)}</select></label>
         <label class="cal-field">Starts <select data-move-start aria-label="When it starts">${startOptions(mv.at)}</select></label>
         <label class="cal-field">For <select data-move-len aria-label="How long it takes">${lengthOptions(mv.mins)}</select></label>
       </div>
@@ -341,6 +373,9 @@ function deedDetail(q, i, date) {
         <button data-move-save>${t ? 'Save' : 'Set the time'}</button>
       </div>
       <div class="cal-virtues"><span class="cal-label">Trains</span>${virtueToggles(keys, 'data-deed-virtue')}</div>
+      <div class="plan-chips cal-also" data-deed-also><span class="plan-chips-label">Also on</span>${alsoChips(date, calAlso, 'data-deed-also-day')}
+        <button class="tr-quiet tr-link" data-deed-also-week>Weekdays</button>
+        ${calAlso.length ? `<button data-deed-repeat>Set it on ${calAlso.length === 1 ? 'that day' : `those ${calAlso.length} days`} too</button>` : ''}</div>
       <p class="muted cal-share" data-pick-share>${
         calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys, q) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
       }</p>
@@ -376,11 +411,12 @@ function addForm(at) {
       </div>
       <input type="text" data-cal-where maxlength="${WHERE_MAX}" value="${esc(calDraft.where)}" placeholder="Where? (optional) — it is written under the deed" />
       <div class="plan-chips" data-cal-places><span class="plan-chips-label">Where</span>${places}</div>
+      <div class="plan-chips cal-also" data-cal-also><span class="plan-chips-label">Also on</span>${alsoChips(shownDay(), calDraft.also, 'data-cal-also-day')}<button class="tr-quiet tr-link" data-cal-also-week>Weekdays</button></div>
       <p class="muted cal-ask">${ask}</p>
       <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
       <div class="row right">
         <button class="tr-quiet" data-cal-cancel>Cancel</button>
-        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}</button>
+        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}${calDraft.also.length ? ` · ${calDraft.also.length + 1} days` : ''}</button>
       </div>
     </div>`;
 }
@@ -452,6 +488,35 @@ function remindLine() {
   return `<p class="muted cal-remind">A reminder comes ${CONFIG.lock.ahead} minutes before a deed and as it starts; while its time runs the game is locked until you mark it done — except at Highstrand University.${ask}</p>`;
 }
 
+// The week at a glance: the seven days side by side, each day's deeds in the
+// order of their hours, colored by virtue. A deed clicked opens on its own day;
+// "+ Add" opens that day to set one.
+function weekGrid() {
+  const today = todayStr();
+  const cols = calendarDays()
+    .map((d, i) => {
+      const list = deedsOn(d);
+      const items = list
+        .map((q, k) => ({ q, k, t: deedTime(q) }))
+        .sort((a, b) => (a.t ? a.t.at : -1) - (b.t ? b.t.at : -1))
+        .map(({ q, k, t }) => {
+          const keys = q.virtues ?? [];
+          const cls = ['cal-wk-deed', keys[0] ? `v-${keys[0]}` : 'v-none', keys[1] ? `v2-${keys[1]}` : '', q.completed ? 'done' : ''].filter(Boolean).join(' ');
+          return `<button class="${cls}" data-wk-day="${d}" data-wk-deed="${k}" title="${esc(q.text)}${q.where ? ` — ${esc(q.where)}` : ''}">
+              <span class="cal-wk-time">${t ? spanLabel(t.at, t.mins) : 'no time yet'}</span><span class="cal-wk-text">${esc(q.text)}</span></button>`;
+        })
+        .join('');
+      const full = list.length >= CONFIG.quests.dailyMax;
+      return `<div class="cal-wk-col${d === today ? ' today' : ''}" data-wk-col="${d}">
+          <div class="cal-wk-head">${dayLabel(d, i)}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
+          ${items || '<p class="muted cal-wk-none">Nothing set</p>'}
+          ${full ? '<p class="muted cal-wk-none">Full</p>' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`}
+        </div>`;
+    })
+    .join('');
+  return `<div class="cal-week" data-cal-week>${cols}</div>`;
+}
+
 // The Daily Quests block: a strip of days, the colors' key, the editor (a new
 // deed's form or an open deed), the deeds with no time yet, and the day's column.
 function calendarBlock(sub) {
@@ -472,6 +537,18 @@ function calendarBlock(sub) {
     })
     .join('');
   const legend = VIRTUE_ORDER.map((k) => `<span class="v-${k}">${STAT_NAMES[k]}</span>`).join('');
+  const views = `<span class="cal-views">${['day', 'week']
+    .map((v) => `<button class="cal-view${calView === v ? ' chosen' : ''}" data-cal-view="${v}" aria-pressed="${calView === v}">${v === 'day' ? 'Day' : 'Week'}</button>`)
+    .join('')}</span>`;
+  if (calView === 'week')
+    return `
+    <div class="quest-block cal-block" data-kind="daily" data-cal="${date}" data-cal-mode="week">
+      <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
+      <div class="cal-head">${views}<span class="cal-dayname">The week ahead</span><span class="cal-legend">${legend}</span></div>
+      <p class="muted">Plan the whole week: click a day’s “+ Add” to set a deed on it, or a deed to open it. A deed can be set on several days at once (“Also on”), and moved to another day from its box.</p>
+      ${weekGrid()}
+      ${remindLine()}
+    </div>`;
   const openIndex = calOpen ? list.indexOf(calOpen) : -1;
   const editor = calAdd !== null ? addForm(calAdd) : openIndex >= 0 ? deedDetail(calOpen, openIndex, date) : '';
   const loose = list.some((q) => !hasTime(q))
@@ -500,7 +577,7 @@ function calendarBlock(sub) {
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}">
       <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
       <div class="cal-days" data-cal-days>${strip}</div>
-      <div class="cal-head"><span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
+      <div class="cal-head">${views}<span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
       ${list.length ? '' : `<p class="muted">${isToday ? 'What real deeds will you do today? Click a time — or drag down over the hours it takes — and set one.' : 'Nothing set for this day yet. Click a time and set a deed.'}</p>`}
       ${editor}
       ${loose}
@@ -577,12 +654,20 @@ function bindCalendar() {
     renderBoard();
     boardBody.querySelector('[data-cal-text]')?.focus();
   };
-  for (const btn of block.querySelectorAll('[data-cal-day]')) {
+  const showDay = (d) => {
+    calView = 'day';
+    calDay = d;
+    calAdd = calOpen = calMove = null;
+    calAlso = [];
+    calNote = '';
+    calDraft = BLANK_DRAFT();
+  };
+  for (const btn of block.querySelectorAll('[data-cal-view]')) {
     btn.addEventListener('click', () => {
-      calDay = btn.dataset.calDay;
+      calView = btn.dataset.calView;
       calAdd = calOpen = calMove = null;
+      calAlso = [];
       calNote = '';
-      calDraft = BLANK_DRAFT();
       renderBoard();
     });
   }
@@ -591,6 +676,36 @@ function bindCalendar() {
     toast(got === 'granted' ? 'Reminders are on — this device will tell you when a deed’s time comes, while the game is open.' : 'No reminders on this device — the game will still remind you while it is open.', got === 'granted' ? 'gold' : '');
     if (open === 'board') renderBoard();
   });
+  // the week at a glance: a deed opens on its day, "+ Add" sets one there
+  if (block.dataset.calMode === 'week') {
+    for (const btn of block.querySelectorAll('[data-wk-deed]')) {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset.wkDay;
+        showDay(d);
+        calOpen = deedsOn(d)[Number(btn.dataset.wkDeed)] ?? null;
+        if (calOpen && hasTime(calOpen)) calFocus = deedTime(calOpen).at;
+        renderBoard();
+      });
+    }
+    for (const btn of block.querySelectorAll('[data-wk-add]')) {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset.wkAdd;
+        showDay(d);
+        openForm(firstStart(d));
+      });
+    }
+    return;
+  }
+  for (const btn of block.querySelectorAll('[data-cal-day]')) {
+    btn.addEventListener('click', () => {
+      calDay = btn.dataset.calDay;
+      calAlso = [];
+      calAdd = calOpen = calMove = null;
+      calNote = '';
+      calDraft = BLANK_DRAFT();
+      renderBoard();
+    });
+  }
 
   // the day's column: a quarter clicked sets a deed there (an hour long); one
   // dragged down over the time it takes sets it for that long
@@ -631,6 +746,7 @@ function bindCalendar() {
       if (calSwallow) return;
       calOpen = calOpen === q ? null : q;
       calMove = null;
+      calAlso = [];
       calNote = '';
       calAdd = null;
       if (calOpen && hasTime(q)) calFocus = deedTime(q).at;
@@ -708,7 +824,9 @@ function bindCalendar() {
         return;
       }
       sfx.page();
-      toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}.`, 'gold');
+      const also = calDraft.also.length ? repeatDeed(date, q, calDraft.also) : null;
+      toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}${also?.set.length ? ` — and on ${also.set.length} more day${also.set.length > 1 ? 's' : ''}` : ''}.`, 'gold');
+      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
       calFocus = q.at;
       calAdd = null;
       calDraft = BLANK_DRAFT();
@@ -731,6 +849,18 @@ function bindCalendar() {
         renderBoard();
       });
     }
+    for (const chip of block.querySelectorAll('[data-cal-also-day]')) {
+      chip.addEventListener('click', () => {
+        const d = chip.dataset.calAlsoDay;
+        calDraft.also = calDraft.also.includes(d) ? calDraft.also.filter((x) => x !== d) : [...calDraft.also, d];
+        renderBoard();
+      });
+    }
+    block.querySelector('[data-cal-also-week]')?.addEventListener('click', () => {
+      const wk = otherWeekdays(date);
+      calDraft.also = wk.every((d) => calDraft.also.includes(d)) ? calDraft.also.filter((d) => !wk.includes(d)) : [...new Set([...calDraft.also, ...wk])];
+      renderBoard();
+    });
     for (const btn of block.querySelectorAll('[data-cal-pick]')) {
       btn.addEventListener('click', () => {
         const k = btn.dataset.calPick;
@@ -765,6 +895,48 @@ function bindCalendar() {
   };
   typing(whereIn, move);
   detail.querySelector('[data-move-save]').addEventListener('click', move);
+  const daySel = detail.querySelector('[data-move-day]');
+  quiet(daySel);
+  daySel.addEventListener('change', () => {
+    const to = daySel.value;
+    if (to === date) return;
+    const moved = moveDeedDay(date, i, to);
+    if (!moved) {
+      toast(`${dayName(to)} is full — take a deed down there first.`, 'grim');
+      renderBoard();
+      return;
+    }
+    sfx.page();
+    toast(`Moved to ${dayName(to)}${hasTime(moved) ? `, ${spanLabel(deedTime(moved).at, deedTime(moved).mins)}` : ''}.`, 'gold');
+    calDay = to;
+    calOpen = moved;
+    calMove = null;
+    calAlso = [];
+    calNote = '';
+    renderBoard();
+  });
+  for (const chip of detail.querySelectorAll('[data-deed-also-day]')) {
+    chip.addEventListener('click', () => {
+      const d = chip.dataset.deedAlsoDay;
+      calAlso = calAlso.includes(d) ? calAlso.filter((x) => x !== d) : [...calAlso, d];
+      renderBoard();
+    });
+  }
+  detail.querySelector('[data-deed-also-week]').addEventListener('click', () => {
+    const wk = otherWeekdays(date);
+    calAlso = wk.every((d) => calAlso.includes(d)) ? calAlso.filter((d) => !wk.includes(d)) : [...new Set([...calAlso, ...wk])];
+    renderBoard();
+  });
+  detail.querySelector('[data-deed-repeat]')?.addEventListener('click', () => {
+    const res = repeatDeed(date, i, calAlso);
+    if (res.set.length) {
+      sfx.page();
+      toast(`Set on ${res.set.map(dayName).join(', ')} too.`, 'gold');
+    }
+    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+    calAlso = [];
+    renderBoard();
+  });
   detail.querySelector('[data-cal-close]').addEventListener('click', () => {
     calOpen = calMove = null;
     calNote = '';
@@ -1258,6 +1430,10 @@ function renderTome() {
       ${nameRow}
       <div class="rank-ladder">${ladder}</div>
     </div>
+    <div class="sheet-section" data-tome-looks>
+      <h2>Your Look <span class="sub">height and age</span></h2>
+      ${looksHtml()}
+    </div>
     <div class="sheet-section">
       <p class="countdown"><span class="big">${crownText()}</span></p>
     </div>
@@ -1298,6 +1474,7 @@ function renderTome() {
       <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
     </div>`;
 
+  bindLooks(tomeBody.querySelector('[data-tome-looks]'));
   tomeBody.querySelector('[data-name-edit]')?.addEventListener('click', () => {
     editingName = true;
     renderTome();

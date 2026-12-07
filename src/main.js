@@ -17,7 +17,7 @@ import { terrainHeight } from './scene/terrain.js';
 import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
 import { RAIL } from './scene/martiaLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
-import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen, hostPanel } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
@@ -430,6 +430,17 @@ function stepSpent(dt) {
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
 const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock);
+// His height and age, worn by the figure (playerMesh.js applyLooks) and
+// followed by the eye — at load, and whenever the creator or the Tome
+// changes them. Looks only.
+function wearLooks() {
+  const look = player.setLooks(heroLooks());
+  orbitCam.setBodyScale(look.scale);
+}
+wearLooks();
+onChange((reason) => {
+  if (reason === 'looks' || reason === 'load') wearLooks();
+});
 // In class the mouse is never locked to the scene: the speech box's replies want a pointer, and Esc must
 // leave the lesson (a lock would spend it). The eye is still his — hold the button and drag, or the arrows.
 {
@@ -670,6 +681,14 @@ initIntro({
     orbitCam.setView(doorwards() + Math.PI, BEHIND_HIM.pitch, BEHIND_HIM.dist);
     player.respawn(world.wakeSpot.x, world.wakeSpot.z);
     player.faceToward(world.door.x, world.door.z);
+  },
+  // who you are: the eye in front of him, to see him change as his height and age are set
+  faceMe() {
+    orbitCam.setGaze(null);
+    orbitCam.glideTo(doorwards(), 0.12, 1.2);
+  },
+  behindMe() {
+    orbitCam.glideTo(doorwards() + Math.PI, BEHIND_HIM.pitch, 1.0);
   },
   // the opening is over: the keys are his, and the way out is shown
   end() {

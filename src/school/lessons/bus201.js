@@ -2258,7 +2258,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each lesson’s homework is that step, done for real. At the end you will have a page you can show, and a skill you can name on a résumé.' },
+      { say: 'Each lesson’s homework is that step, done in real life. At the end you will have a page you can show, and a skill you can name on a résumé.' },
       { say: 'Maya is a student, and she follows the project through the unit. Her question: “Do I study longer on the days I exercise?”' },
       {
         say: 'A good project question has these features. Check yours against the list before you commit to it.',

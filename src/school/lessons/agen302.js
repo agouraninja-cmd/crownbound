@@ -2282,7 +2282,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Your project runs four lessons. You audit the energy and safety of one building you use, and improve one thing for real.',
+        say: 'Your project runs four lessons. You audit the energy and safety of one building you use, and improve one thing in real life.',
         board: {
           title: 'AGEN 302 · Lesson 13: Plan the audit',
           lines: [

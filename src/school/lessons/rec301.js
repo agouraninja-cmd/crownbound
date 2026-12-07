@@ -1970,7 +1970,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That ends unit three. You have done the job as staff do it. Next unit, you do it for real: one project of your own, from plan to finish.' },
+      { say: 'That ends unit three. You have done the job as staff do it. Next unit, you do it in real life: one project of your own, from plan to finish.' },
     ],
     recap: [
       'Report against the objectives you promised, with target, result and met or not.',
@@ -2131,7 +2131,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Plan it for real this week. A clear, small plan now makes the next three lessons simple.' },
+      { say: 'Plan it in real life this week. A clear, small plan now makes the next three lessons simple.' },
     ],
     recap: [
       'The project is one real 60 to 90 minute session for 6 to 15 people you know.',

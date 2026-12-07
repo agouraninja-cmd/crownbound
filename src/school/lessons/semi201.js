@@ -2398,7 +2398,7 @@ export const LESSONS = [
             'The project: the voltage–current curve of real diodes',
             'Today: question, prediction, circuit, table, safety',
             'Next: measure, then check, then finish and show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

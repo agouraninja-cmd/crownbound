@@ -2244,7 +2244,7 @@ export const LESSONS = [
             'One skill, one to three willing learners, 20 minutes',
             '13 plan it · 14 build and teach it',
             '15 check and improve it · 16 finish and show it',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },

@@ -2057,7 +2057,7 @@ export const LESSONS = [
             'The project: a traffic-light controller, as a chip block',
             'Today: the spec, the sizes and the test plan',
             'Next: build it, then check and improve it, then show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

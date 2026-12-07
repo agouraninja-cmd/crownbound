@@ -1267,7 +1267,7 @@ export const LESSONS = [
         pause: 'Perguntas? Ask me about plurals, prices or anything the counter might say. Hold V to talk, or type it.',
       },
       {
-        say: 'Good work. When you order for real this week, count the number, then pick the gender, then say the plural. In that order. It turns into a habit.',
+        say: 'Good work. When you order in real life this week, count the number, then pick the gender, then say the plural. In that order. It turns into a habit.',
       },
     ],
     recap: [

@@ -2116,7 +2116,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That ends Unit 3. Next is your own project, start to finish, done for real in your own neighborhood.' },
+      { say: 'That ends Unit 3. Next is your own project, start to finish, done in real life in your own neighborhood.' },
     ],
     recap: [
       'Bacteria are judged by a geometric mean; EPA’s 2012 E. coli benchmark is 126 per 100 mL, and your state’s standard applies.',
@@ -2159,7 +2159,7 @@ export const LESSONS = [
           lines: [
             'The project: a mapped storm drain survey',
             'Plan (today) · Do · Check and improve · Show',
-            'Every step done for real, and yours to keep',
+            'Every step done in real life, and yours to keep',
             'A map and one page anyone can read',
           ],
         },

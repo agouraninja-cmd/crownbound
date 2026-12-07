@@ -2148,7 +2148,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Four lessons, four sittings of homework. Each lesson teaches what that step needs, and your homework is that step, done for real.' },
+      { say: 'Four lessons, four sittings of homework. Each lesson teaches what that step needs, and your homework is that step, done in real life.' },
       { say: 'A brief is not an essay. It answers one question for one reader with little time: should the decision-maker do this, and why?' },
       {
         say: 'The choice of decision matters more than any other choice you make. A good one makes everything after it easier.',

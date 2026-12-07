@@ -2189,7 +2189,7 @@ export const LESSONS = [
           example: 'Lungs: dyspnea. Digestion: gastritis. Nerves: neuropathy.',
         },
       },
-      { say: 'Your homework is today’s sitting for real: the plan, and the template set up. Next time you fill in the entries.' },
+      { say: 'Your homework is today’s sitting in real life: the plan, and the template set up. Next time you fill in the entries.' },
     ],
     recap: [
       'The project is a forty-entry Medical Word Book: eight body systems, five terms each, in your own words.',

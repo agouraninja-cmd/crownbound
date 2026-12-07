@@ -355,7 +355,7 @@ console.log(storyProblems('As a user, I want a database and a login, so that it 
           after: 'Now your code catches the lazy who, the sneaky how and the two-in-one. Use the same eye on your own stories.',
         },
       },
-      { say: 'Now write some for real. A salon wants online booking. Your writing desk opens next.' },
+      { say: 'Now write some in real life. A salon wants online booking. Your writing desk opens next.' },
       {
         code: {
           title: 'Stories for a Booking Site',

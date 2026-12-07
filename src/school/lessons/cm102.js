@@ -2612,7 +2612,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: `Homework is to check and improve your drawing for real. Next time, we finish it and learn how to show it.` },
+      { say: `Homework is to check and improve your drawing in real life. Next time, we finish it and learn how to show it.` },
     ],
     recap: [
       `Close every string in inches. If one does not, re-measure and find the cause. Never stretch a piece quietly.`,

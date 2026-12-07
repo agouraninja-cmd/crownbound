@@ -2370,7 +2370,7 @@ void loop() {
         },
       },
       { say: 'The device reads a temperature sensor, logs a reading every few seconds, shows a status light, and sounds an alarm above a limit you set.' },
-      { say: 'You build it in Wokwi, which is free and simulates the Uno, LEDs, a button and a buzzer. If you own an Uno kit, build it for real on USB power.' },
+      { say: 'You build it in Wokwi, which is free and simulates the Uno, LEDs, a button and a buzzer. If you own an Uno kit, build it in real life on USB power.' },
       { say: 'Wokwi has no TMP36, so a knob on A0 stands in for it: turn it to set the voltage the sensor would give. On real hardware, use a real TMP36.' },
       { say: 'Safety, once: USB or battery power only, five volts and less. No mains, no heaters. To test the alarm, warm the sensor in your hand.' },
       { say: 'Why this project? It uses every part of the class: an analog input, a button, PWM, timing, a state machine and a serial log. And it is useful.' },
@@ -2494,7 +2494,7 @@ void loop() {
         },
       },
       { pause: PAUSE },
-      { say: 'Homework is your plan page, for real. Next lesson you build it, one piece at a time.' },
+      { say: 'Homework is your plan page, in real life. Next lesson you build it, one piece at a time.' },
     ],
     recap: [
       'Write requirements that can be tested: an event, a number and a time. Split them into must and nice.',
@@ -2833,7 +2833,7 @@ void loop() {
       },
       { pause: PAUSE },
       { say: 'An improvement only counts with two numbers: before and after, measured the same way. Without them it is a feeling.' },
-      { say: 'Homework: run your tests for real and improve one thing, with a number before and after. Next lesson, you finish it and show it.' },
+      { say: 'Homework: run your tests in real life and improve one thing, with a number before and after. Next lesson, you finish it and show it.' },
     ],
     recap: [
       'Run every test in the plan and write down what you measured: a failure found on your desk is the cheap kind.',

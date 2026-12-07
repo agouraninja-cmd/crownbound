@@ -2121,7 +2121,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why a fan? It uses every unit: a sensor you scale, a motor and its driver, timing without delay, and a control law. Computers and cars use one.' },
-      { say: 'Build it free in Tinkercad Circuits. Own a starter kit? Build it for real, low voltage only: a small 5 V fan on a AA battery pack.' },
+      { say: 'Build it free in Tinkercad Circuits. Own a starter kit? Build it in real life, low voltage only: a small 5 V fan on a AA battery pack.' },
       {
         say: 'Requirements first. Each one a number, each one testable. Here is my set. You may choose your own numbers.',
         board: {
@@ -2209,7 +2209,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step done for real. Choose your numbers; they need not match mine. Next time, you build it.' },
+      { say: 'Your homework is this step done in real life. Choose your numbers; they need not match mine. Next time, you build it.' },
     ],
     recap: [
       'The project: a TMP36, an Uno and a fan through a transistor, holding a temperature by proportional control.',
@@ -2341,7 +2341,7 @@ export const LESSONS = [
         lab: {
           title: 'The real fan on the bench',
           at: 0,
-          intro: 'Come to the demonstration table. Here it is built for real: an Uno, a TMP36 with a 100 kΩ pull-down on A0, a transistor, a diode, a 5 V fan.',
+          intro: 'Come to the demonstration table. Here it is built in hardware: an Uno, a TMP36 with a 100 kΩ pull-down on A0, a transistor, a diode, a 5 V fan.',
           steps: [
             {
               do: 'Power it up in a 22 °C room',
@@ -2375,7 +2375,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is to build it for real in Tinkercad. Next time, we test it against every requirement and make it better.' },
+      { say: 'Your homework is to build it in Tinkercad. Next time, we test it against every requirement and make it better.' },
     ],
     recap: [
       'Bring it up one block at a time: sensor, then motor at a fixed duty, then the control law.',
@@ -2540,7 +2540,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step done for real: run the table, find what fails, fix it and save revision B. Next time, you finish it and show it.' },
+      { say: 'Your homework is this step done in real life: run the table, find what fails, fix it and save revision B. Next time, you finish it and show it.' },
     ],
     recap: [
       'Test every requirement in a table: input, expected, measured, pass or fail. Test the edges and the faults.',

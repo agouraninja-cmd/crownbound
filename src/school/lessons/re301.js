@@ -2106,7 +2106,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the plan for the four sittings. Each lesson’s homework is that step done for real.',
+        say: 'Here is the plan for the four sittings. Each lesson’s homework is that step done in real life.',
         board: {
           title: 'The four sittings',
           lines: [
@@ -2555,7 +2555,7 @@ export const LESSONS = [
         },
       },
       { say: 'Analysts at investment firms, lenders, appraisers and asset managers all do what you did this term. You now have one finished example to show them.' },
-      { say: 'And if you ever buy for real, this same model is where you start, with a licensed agent, a lender, an inspector and a CPA beside you.' },
+      { say: 'And if you ever buy in real life, this same model is where you start, with a licensed agent, a lender, an inspector and a CPA beside you.' },
       {
         check: {
           ask: 'You want to be paid for helping other people buy rental properties. What do you need first in most U.S. states?',

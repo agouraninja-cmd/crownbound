@@ -2472,7 +2472,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the whole project in one picture. Copy it, because every homework in this unit is one box of it, done for real.',
+        say: 'Here is the whole project in one picture. Copy it, because every homework in this unit is one box of it, done in real life.',
         board: {
           title: 'The four steps of the project',
           lines: [
@@ -3136,7 +3136,7 @@ export const LESSONS = [
         lab: {
           title: 'Rehearsing the interview',
           at: 1,
-          intro: 'Come to the lectern. Odalys plays an interviewer at a polling firm. She will ask about your project. Answer as you would for real.',
+          intro: 'Come to the lectern. Odalys plays an interviewer at a polling firm. She will ask about your project. Answer as you would in real life.',
           steps: [
             {
               do: 'Hear the question',

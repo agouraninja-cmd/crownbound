@@ -2192,7 +2192,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: "Next time you check your plan like an inspector would, ask a real person to look at it, and try one small piece for real." },
+      { say: "Next time you check your plan like an inspector would, ask a real person to look at it, and try one small piece in real life." },
     ],
     recap: [
       'Draw what exists first, then the bed, path and focal point; keep a path 3 feet wide and draw plants at mature width.',
@@ -2222,7 +2222,7 @@ export const LESSONS = [
     goals: [
       'Check a plan against a design checklist and fix what fails',
       'Get feedback from a real person and use it',
-      'Try one small, safe piece of the plan for real',
+      'Try one small, safe piece of the plan in real life',
     ],
     steps: [
       {
@@ -2233,7 +2233,7 @@ export const LESSONS = [
             'Check the plan against a checklist',
             'Get one real person\'s feedback',
             'Estimate the mulch and the care time',
-            'Try one small piece for real',
+            'Try one small piece in real life',
           ],
         },
       },
@@ -2301,7 +2301,7 @@ export const LESSONS = [
           after: 'Bagged mulch is cheaper for small beds, and bulk is cheaper for big ones.',
         },
       },
-      { say: "Now try one small piece for real. Mulch a bed, edge a border, pot one container, or hand-weed and prune one shrub from the ground." },
+      { say: "Now try one small piece in real life. Mulch a bed, edge a border, pot one container, or hand-weed and prune one shrub from the ground." },
       { say: "Pick the piece that tests your plan. A container with your sun and water choices tests your plant list. Take a photo before and another after." },
       {
         check: {

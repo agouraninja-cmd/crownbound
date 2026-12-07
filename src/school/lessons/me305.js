@@ -2262,7 +2262,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this plan, done for real. Choose your own project. It does not have to be a stand, as long as it is small, useful and safe.' },
+      { say: 'Your homework is this plan, done in real life. Choose your own project. It does not have to be a stand, as long as it is small, useful and safe.' },
     ],
     recap: [
       'Pick one small, real, hand-built project, safe to make at home, and write its need with no solution in it.',
@@ -2438,7 +2438,7 @@ export const LESSONS = [
       },
       { pause: PAUSE },
       { say: 'Take photos at every stage: the sketch, the CAD, the flat pattern, the build. Later they become your portfolio page.' },
-      { say: 'Your homework is to model and build your Rev A, for real. Keep the log. It does not need to be pretty. It needs to be honest.' },
+      { say: 'Your homework is to model and build your Rev A, in real life. Keep the log. It does not need to be pretty. It needs to be honest.' },
     ],
     recap: [
       'Model in free CAD with the real material thickness; draw the flat pattern with cut lines, fold lines and flute direction.',

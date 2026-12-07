@@ -2465,7 +2465,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'Do the homework for real, because it is the first sitting of your project. Next time we build the middle of the file.' },
+      { say: 'Do the homework in real life, because it is the first sitting of your project. Next time we build the middle of the file.' },
     ],
     recap: [
       'The project is a case file with six pieces: docket index, chronology, pleadings summary, deadline log, exhibit and notebook lists, and a memo.',

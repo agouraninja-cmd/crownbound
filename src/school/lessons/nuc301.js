@@ -1370,7 +1370,7 @@ export const LESSONS = [
       {
         say: 'In lesson three you subtracted a background. Now we do what a working lab does: say how sure the answer is, and when to say nothing is there.',
         board: {
-          title: 'NUC 301 · Lesson 8: Counting for real',
+          title: 'NUC 301 · Lesson 8: Counting in real life',
           lines: [
             'Net rate = gross rate − background rate',
             'Uncertainty of net: √(N_gross + N_bkg) ÷ time',
@@ -2366,7 +2366,7 @@ export const LESSONS = [
       },
       { say: 'Keep it safe, legal and honest. Never open a smoke detector. Test radon only where you may. Your report is information, not a medical opinion.' },
       {
-        say: 'Four sittings, one product each. Today is the plan, then the data, the checking, and the finishing. Each is homework you do for real.',
+        say: 'Four sittings, one product each. Today is the plan, then the data, the checking, and the finishing. Each is homework you do in real life.',
         board: {
           title: 'The four sittings',
           lines: [

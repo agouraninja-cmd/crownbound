@@ -2399,7 +2399,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In lesson four you sketched the parts. Now you do them for real, one step a lesson, and each lesson’s homework is that step.' },
+      { say: 'In lesson four you sketched the parts. Now you do them in real life, one step a lesson, and each lesson’s homework is that step.' },
       {
         say: 'Choosing the problem is the most important decision. A good capstone problem passes five tests.',
         board: {

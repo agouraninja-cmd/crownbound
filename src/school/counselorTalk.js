@@ -755,11 +755,11 @@ async function postDeed(ctx, text, virtue) {
   const date = days[1] ?? days[0];
   const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red' }[virtue] ?? '';
   if (deedsOn(date).some((d) => d.text === text)) {
-    await say2(ctx, 'It’s on your board for tomorrow already. Do it for real, then mark it done.');
+    await say2(ctx, 'It’s on your board for tomorrow already. Do it in real life, then mark it done.');
     return false;
   }
   const q = postDaily(text, { date, virtues: [virtue] });
-  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it for real, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
+  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
   return !!q;
 }
 

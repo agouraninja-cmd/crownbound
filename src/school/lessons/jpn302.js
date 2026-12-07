@@ -2152,7 +2152,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'This is the last unit. Instead of new grammar, you will build one thing that is yours to keep: a conversation pack, made for real, in four sittings.',
+        say: 'This is the last unit. Instead of new grammar, you will build one thing that is yours to keep: a conversation pack, made in four sittings.',
         board: {
           title: 'JPN 302 · Your project',
           lines: [

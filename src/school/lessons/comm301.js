@@ -2771,7 +2771,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Now go and send it for real. Log each channel as you go, because in the next lesson you will test whether it worked.' },
+      { say: 'Now go and send it in real life. Log each channel as you go, because in the next lesson you will test whether it worked.' },
     ],
     recap: [
       'The announcement leads with the change and the full date, with the day of the week, then one reason, what stays, and who to ask.',

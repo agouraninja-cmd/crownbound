@@ -2592,7 +2592,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'Next lesson you send it for real, with proof and a log row. Get your plan ready.' },
+      { say: 'Next lesson you send it in real life, with proof and a log row. Get your plan ready.' },
       {
         say: 'If you have no provider at all, you can use a patient portal download or do the practice version in your homework with a made-up provider.',
       },

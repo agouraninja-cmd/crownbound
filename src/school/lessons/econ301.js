@@ -3074,7 +3074,7 @@ export const LESSONS = [
         "pause": "Any questions about LINEST, reading its output or writing the sentence?"
       },
       {
-        "say": "Your homework is to do it for real with your own data. Next lesson we try to break the result."
+        "say": "Your homework is to do it in real life with your own data. Next lesson we try to break the result."
       }
     ],
     "recap": [

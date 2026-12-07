@@ -2155,7 +2155,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to unit four. For four lessons you build one thing for real, in your own life, and keep it: a research packet on a rule that governs you.',
+        say: 'Welcome to unit four. For four lessons you build one thing in real life, in your own life, and keep it: a research packet on a rule that governs you.',
         board: {
           title: 'LAW 102 · Lesson 13: Plan Your Packet',
           lines: [

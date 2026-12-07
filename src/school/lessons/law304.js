@@ -2764,7 +2764,7 @@ export const LESSONS = [
       { term: 'plain-reader test', means: 'asking someone outside the field to read a document and explain it back' },
       { term: 'hole', means: 'a gap in a process that lets a mistake through' },
       { term: 'fix list', means: 'a short record of problems found and the changes made' },
-      { term: 'licensed review', means: 'a check by a practicing lawyer before a document is used for real' },
+      { term: 'licensed review', means: 'a check by a practicing lawyer before a document is used in real life' },
     ],
     homework: {
       deed: 'Test your kit: three scenarios, one plain reader, a fix list',

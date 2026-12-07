@@ -2204,7 +2204,7 @@ export const LESSONS = [
             '13 Plan it · 14 Build the numbers',
             '15 Stress-test it and get feedback',
             '16 Finish the memo and record the ask',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
@@ -2229,7 +2229,7 @@ export const LESSONS = [
           replies: [
             'A national airline',
             'A weekend bike-repair stand that needs tools and a trailer',
-            'Selling shares to classmates for real',
+            'Selling shares to classmates in real life',
             'A company you know nothing about',
           ],
           right: 1,
@@ -2466,7 +2466,7 @@ export const LESSONS = [
       { say: 'Then test it: change one price by $100 and watch the totals move. If a total does not move, it was typed, not calculated.' },
       { say: 'Keep the three checks from unit 2: totals match, runway uses net burn, and the ask equals the gap plus a cushion you can explain.' },
       { say: 'And save a dated copy. Next lesson you will try to break it, and you will want the before and after side by side.' },
-      { pause: 'Questions on the budget or the cost of the money? Ask now, then build it for real tonight.' },
+      { pause: 'Questions on the budget or the cost of the money? Ask now, then build it in real life tonight.' },
       {
         explain: {
           ask: 'Explain how your own venture would pay back the money you plan to raise, using your monthly budget.',
@@ -2792,7 +2792,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And if you ever raise for real, the next step is a lawyer for equity, a lender’s business banker for debt, and a free adviser for both.' },
+      { say: 'And if you ever raise in real life, the next step is a lawyer for equity, a lender’s business banker for debt, and a free adviser for both.' },
       { say: 'You leave this class able to price money, read a term sheet and build a plan someone can trust. That is rarer than you think. Well done.' },
       { pause: 'Any last questions on the memo, the recording or what comes next? This is the place to ask.' },
       {

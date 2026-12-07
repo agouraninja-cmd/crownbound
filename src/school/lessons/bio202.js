@@ -789,7 +789,7 @@ export const LESSONS = [
       {
         say: 'Welcome to Unit 2. In Unit 1 you learned what a plate count is. Now you do them until you are sure, the way a lab technician does.',
         board: {
-          title: 'BIO 202 · Lesson 5: Counting for real',
+          title: 'BIO 202 · Lesson 5: Counting in real life',
           lines: [
             'Choosing the right plate from a series',
             'The formula, with any volume plated',
@@ -2680,7 +2680,7 @@ export const LESSONS = [
       },
       { note: { prompt: 'Write the thirty-second interview answer about your project in your notebook, using the four beats, and say it aloud once.', example: 'I wanted to check my fridge, so I measured it for a week against 40 °F, found it warm in the morning, fixed the dial and cut the average 4 °F.' } },
       { pause: PAUSE },
-      { say: 'That is Microbiology. You can see microbes, count them, name them, work with them safely and use the knowledge for real. Well done.' },
+      { say: 'That is Microbiology. You can see microbes, count them, name them, work with them safely and use the knowledge in real life. Well done.' },
     ],
     recap: [
       'A one-page report has the question, the method, the results with numbers, the change made and the limits.',

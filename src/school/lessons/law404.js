@@ -2275,7 +2275,7 @@ export const LESSONS = [
           example: 'MPRE, August 12, the NCBE’s MPRE subject matter outline.',
         },
       },
-      { say: 'Homework is the first step of the project, done for real: find the outline, count back from the date and write the one-page plan.' },
+      { say: 'Homework is the first step of the project, done in real life: find the outline, count back from the date and write the one-page plan.' },
     ],
     recap: [
       'The project is a study system for one real exam: the exam, a backward plan, a practice source, a miss log and a weekly review.',
@@ -2433,7 +2433,7 @@ export const LESSONS = [
           model: 'The diagnostic shows where I stand and which parts are weakest, so my hours go where they pay most. A low score at the start is useful, and it gives me a number to measure my progress against.',
         },
       },
-      { say: 'Homework is this step, done for real: the diagnostic, the log and the first week, with its record kept honestly.' },
+      { say: 'Homework is this step, done in real life: the diagnostic, the log and the first week, with its record kept honestly.' },
     ],
     recap: [
       'Start with a timed diagnostic from an official source, taken like the real exam: no notes, no pausing, guesses marked.',

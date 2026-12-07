@@ -2234,7 +2234,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each lesson ends with the next project step as homework. Do it for real, and by lesson sixteen you will have something to show an employer.' },
+      { say: 'Each lesson ends with the next project step as homework. Do it in real life, and by lesson sixteen you will have something to show an employer.' },
       {
         say: 'Here is the whole path. Copy it, because the plan you write today has to fit inside it.',
         board: {

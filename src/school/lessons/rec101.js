@@ -2623,7 +2623,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That is the end of REC 101. You can judge leisure, match providers, audit access, work the desk, run a session and show it. Now go and do it for real.' },
+      { say: 'That is the end of REC 101. You can judge leisure, match providers, audit access, work the desk, run a session and show it. Now go and do it.' },
     ],
     recap: [
       'A one-page portfolio piece shows the goal, what you did, the results with numbers and what you learned.',

@@ -2119,7 +2119,7 @@ export const LESSONS = [
             'The project: fact-check one claim in a one-page brief',
             '13 plan it · 14 find the evidence',
             '15 check and improve it · 16 finish and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

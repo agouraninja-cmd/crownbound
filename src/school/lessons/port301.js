@@ -2362,7 +2362,7 @@ export const LESSONS = [
         },
       },
       { say: 'Say where the facts come from in the brief itself: segundo a prefeitura, de acordo com o jornal. A reader trusts a brief that names its source.' },
-      { say: 'Excelente. That is unit 3. Now you take it all and build one project of your own: a reading journal in Portuguese, for real.' },
+      { say: 'Excelente. That is unit 3. Now you take it all and build one project of your own: a reading journal in Portuguese, in real life.' },
     ],
     recap: [
       'A brief has four parts: Assunto, Resumo (what, who, when), Por que importa and Fonte. Keep the sentences short.',

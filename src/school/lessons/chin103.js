@@ -128,7 +128,7 @@ export const LESSONS = [
       { speak: { text: '请给我菜单。', say: 'Qǐng gěi wǒ càidān. · cheeng gay wuh tsigh-dahn', means: 'Please give me the menu.' } },
       { say: 'To catch a waiter’s eye, call 服务员, fúwùyuán, a little louder than you would at home. It is normal there, not rude. For the bill, say 买单.' },
       { phrase: { text: '服务员，买单。', say: 'Fúwùyuán, mǎidān. · foo-woo-ywen, my-dahn', means: 'Waiter, the check, please.' } },
-      { say: 'Time to try it for real. At the demonstration table I have laid out a little restaurant. You are the guest, and I am your very patient waiter.' },
+      { say: 'Time to try it hands-on. At the demonstration table I have laid out a little restaurant. You are the guest, and I am your very patient waiter.' },
       {
         lab: {
           title: 'Ordering at a restaurant table',
@@ -2579,7 +2579,7 @@ export const LESSONS = [
     title: 'Project: finish it, show it, and say it at work',
     minutes: 14,
     goals: [
-      'Use your card for real and finish the project',
+      'Use your card in real life and finish the project',
       'Describe the project honestly on a résumé or in an interview',
       'Choose what to learn next',
     ],
@@ -2666,7 +2666,7 @@ export const LESSONS = [
         lab: {
           title: 'The final run-through',
           at: 0,
-          intro: 'Come to the demonstration table. It is set as a small restaurant again. Run through the whole card, as you will use it for real.',
+          intro: 'Come to the demonstration table. It is set as a small restaurant again. Run through the whole card, as you will use it in real life.',
           steps: [
             { do: 'Introduce yourself to the server', see: 'You say 我在学中文，我想练习点菜. She smiles and answers slowly, which is the best gift to a learner.' },
             {
@@ -2686,7 +2686,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write one sentence about what went well and one thing you will fix next time.',
-          after: 'You have done it. A real card, used for real.',
+          after: 'You have done it. A real card, used in real life.',
         },
       },
       { say: 'Write your two lines now, in English: the résumé line and the interview answer. Make them true, specific and short, and mention one fix.' },
@@ -2704,7 +2704,7 @@ export const LESSONS = [
             { name: 'Does not claim fluency', lacks: '\\b(fluent|fluency|native|perfect|expert)\\b', flags: 'i' },
           ],
           hints: ['Start the résumé line with a verb, such as “Created” or “Built”.', 'In the interview answer, say what went wrong and how you fixed it.'],
-          solution: 'Created a bilingual Mandarin–English card for ordering food; beginner Mandarin. I wanted to order confidently at a Chinese restaurant, so I built a one-page card, checked it with a tutor, and tested it for real. My first draft used the wrong word for “two”, and I fixed it after my check.',
+          solution: 'Created a bilingual Mandarin–English card for ordering food; beginner Mandarin. I wanted to order confidently at a Chinese restaurant, so I built a one-page card, checked it with a tutor, and tested it in real life. My first draft used the wrong word for “two”, and I fixed it after my check.',
           review: 'The professor looks for honest, specific claims: what was made, a true level, and one real improvement.',
           after: 'Those lines are true and clear. An employer can believe them.',
         },
@@ -2716,7 +2716,7 @@ export const LESSONS = [
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
     ],
     recap: [
-      'Finish a clean card and your best recording, then use it for real at a quiet hour.',
+      'Finish a clean card and your best recording, then use it in real life at a quiet hour.',
       'Open with 我在学中文，我想练习点菜 and ask 您能帮我练习吗？',
       'On a résumé, say what you made and your true level. Never write “fluent” unless you are.',
       'Tell it in an interview as a short story: the goal, what you did, one mistake you fixed.',
@@ -2732,8 +2732,8 @@ export const LESSONS = [
       { term: '再见 (zàijiàn)', means: 'goodbye', say: 'dzigh-jyen' },
     ],
     homework: {
-      deed: 'Project step 4: use your card for real and write your two lines',
-      how: '1. Make a clean final copy of your card and save your best recording.\n2. Use the card for real: order from it at a restaurant at a quiet time, or role-play a full order with a friend, a tutor or a teacher.\n3. Afterward write one sentence on what went well and one on what to fix.\n4. Write your one-line résumé entry and a two-sentence interview answer. Name your true level and one mistake you fixed.\n5. Put the card, the recording and your two lines in one folder, your portfolio piece.',
+      deed: 'Project step 4: use your card in real life and write your two lines',
+      how: '1. Make a clean final copy of your card and save your best recording.\n2. Use the card in real life: order from it at a restaurant at a quiet time, or role-play a full order with a friend, a tutor or a teacher.\n3. Afterward write one sentence on what went well and one on what to fix.\n4. Write your one-line résumé entry and a two-sentence interview answer. Name your true level and one mistake you fixed.\n5. Put the card, the recording and your two lines in one folder, your portfolio piece.',
     },
   },
 ];

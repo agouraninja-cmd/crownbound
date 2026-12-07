@@ -618,7 +618,7 @@ export const LESSONS = [
       },
       { say: 'A model can hide a mistake a flat drawing cannot: two parts in the same place. We call that interference, and the computer can find it.' },
       { say: 'Assemblies use standard parts. A bolt comes from a library, like M8 × 1.25: 8 mm across, with a thread pitch of 1.25 mm.' },
-      { say: 'Now Jonah\'s favorite lesson: seeing it for real. The truss joints are an assembly. Come over and look at one.' },
+      { say: 'Now Jonah\'s favorite lesson: seeing it up close. The truss joints are an assembly. Come over and look at one.' },
       {
         lab: {
           title: 'One truss joint as an assembly',
@@ -2025,7 +2025,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A review is not a fight. The designer wants the same thing you do: a drawing that works. Let us check one for real.' },
+      { say: 'A review is not a fight. The designer wants the same thing you do: a drawing that works. Let us check one.' },
       {
         lab: {
           title: 'Check one truss joint’s drawing',
@@ -2243,7 +2243,7 @@ export const LESSONS = [
           after: 'That is a plan with an end. You will know when you have finished.',
         },
       },
-      { say: 'Next time you measure and model it for real. Bring your caliper, your scale and your sketch.' },
+      { say: 'Next time you measure and model it. Bring your caliper, your scale and your sketch.' },
     ],
     recap: [
       'Choose a small, rigid part with flat faces and a few holes or a step, and one that is yours to measure.',
@@ -2577,7 +2577,7 @@ export const LESSONS = [
           model: 'Changing the density would make the numbers match without making the model right. A missing hole or a wrong size would still be there. Finding the cause fixes the real error, and it teaches you which mistakes you tend to make.',
         },
       },
-      { say: 'Homework is the check itself, done for real on your own part. Next time you finish it and learn to show it.' },
+      { say: 'Homework is the check itself, done in real life on your own part. Next time you finish it and learn to show it.' },
     ],
     recap: [
       'Compare model mass with the weighed mass as a percent; within 5% is good, and a big gap needs a cause, not a tweak.',
@@ -2699,7 +2699,7 @@ export const LESSONS = [
             'GD&T: position, flatness, perpendicularity',
             'Statics (ENGR 201): the forces your part carries',
             'Mechanics of Materials (ENGR 204): will it break?',
-            'Make the part for real: 3D printing or sheet metal',
+            'Make the part in real life: 3D printing or sheet metal',
             'Optional: CAD user certifications vendors offer',
           ],
         },
@@ -2752,7 +2752,7 @@ export const LESSONS = [
       'Package a PDF drawing, a STEP file and a one-page summary with a photo and a render beside each other.',
       'A résumé line is an action, the thing, the tool and a result you measured; claim only what you did.',
       'Tell the project as situation, task, action and result, including a mistake you caught.',
-      'Next steps include GD&T, statics and mechanics of materials, and making the part for real.',
+      'Next steps include GD&T, statics and mechanics of materials, and making the part in real life.',
     ],
     words: [
       { term: 'portfolio', means: 'a small collection of your work you can show others' },

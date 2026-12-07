@@ -350,7 +350,7 @@ export const CS202 = [
         '3. List 5 to 8 columns. For each, write its type: INTEGER, TEXT, NUMERIC (money), DATE or BOOLEAN (yes/no).',
         '4. Mark which columns are required (NOT NULL), and make id the primary key.',
         '5. Fill in three example rows under it, like the board in class.',
-        '6. Finally, write it as SQL: CREATE TABLE deals ( … ); — copy the shape from your notes. You will run it for real at the end of this class.',
+        '6. Finally, write it as SQL: CREATE TABLE deals ( … ); — copy the shape from your notes. You will run it at the end of this class.',
       ),
     },
   },

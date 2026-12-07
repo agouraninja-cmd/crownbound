@@ -2174,7 +2174,7 @@ export const LESSONS = [
             "The project: a two-page reentry guide for your county",
             "Lesson 13 plan it · 14 build it · 15 check it",
             "Lesson 16 finish it and show it",
-            "Each lesson's homework is that step, done for real",
+            "Each lesson's homework is that step, done in real life",
           ],
         },
       },

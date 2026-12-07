@@ -2356,7 +2356,7 @@ export const LESSONS = [
       { say: 'Keep the originals. If a card is lost you can make another, but if a recording is lost you cannot. Back both up in a second place.' },
       { say: 'In three months record the same conversation again and compare. Progress is hard to feel from the inside. On two recordings you can hear it.' },
       { say: 'One last word. The manners are what a person remembers: the right “you”, a title, a gift at the door. Grammar matters, but it comes second.' },
-      { say: 'Over at the posters, Imran will hang your card. Let us put the project on show, one choice at a time, the way you will do it for real.' },
+      { say: 'Over at the posters, Imran will hang your card. Let us put the project on show, one choice at a time, the way you will do it in real life.' },
       {
         lab: {
           title: 'Putting the project on show',

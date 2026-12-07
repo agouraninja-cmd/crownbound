@@ -2424,7 +2424,7 @@ export const LESSONS = [
       },
       { say: 'Keep the plan small and honest. Three readings done carefully beat thirty done in a hurry.' },
       {
-        say: 'Four sittings is not much, so plan them. Each lesson from here is one sitting, and each homework is that step done for real.',
+        say: 'Four sittings is not much, so plan them. Each lesson from here is one sitting, and each homework is that step done in real life.',
         board: {
           title: 'Your four sittings',
           lines: [

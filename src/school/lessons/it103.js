@@ -2420,7 +2420,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: which step of this ticket would you most likely skip, and why should you not?',
-          after: 'Logged, asked, one change, tested and closed. That is the loop you will run for real.',
+          after: 'Logged, asked, one change, tested and closed. That is the loop you will run in real life.',
         },
       },
       {

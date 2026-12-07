@@ -465,6 +465,12 @@ export const CONFIG = {
   // and his to rewrite in the Tome.
   hero: {
     nameMax: 20, // letters a name may run to
+    // His height and age, set when the character is made (the opening's
+    // "Who are you?", or the Tome) and shown in how he looks (playerMesh.js
+    // lookFor). Looks only: no speed, reach or stamina changes with either.
+    height: { min: 24, max: 84, base: 67 }, // inches: 2 ft to 7 ft; `base` is the height the figure is built at (5 ft 7)
+    age: { min: 13, max: 99 }, // years
+    looks: { height: 67, age: 25 }, // a save that never set them looks as he always did
   },
 
   // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training

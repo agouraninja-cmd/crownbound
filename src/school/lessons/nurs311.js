@@ -2091,7 +2091,7 @@ export const LESSONS = [
             'The product: a one-page brief on one community',
             'Lesson 13: plan it. Lesson 14: gather it.',
             'Lesson 15: check and improve it. Lesson 16: show it.',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
