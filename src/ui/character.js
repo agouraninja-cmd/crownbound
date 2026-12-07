@@ -3,7 +3,7 @@ import './character.css';
 import { CONFIG, rankProgress, MASTER_ORDER, masterWho } from '../state/config.js';
 import { getState, onChange, heroName, totalLevels, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
 import { PATHS, PATH_ORDER, FOCI, ARTS, an, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
-import { homeOf, benchOf, voiceOf } from '../ascent/mentorTalk.js';
+import { homeOf, benchOf } from '../ascent/mentorTalk.js';
 import { buildPlayerMesh } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
 
@@ -554,14 +554,14 @@ export function renderCharacter(el) {
     el.addEventListener?.('click', onPageClick); // (the benches' stand-in elements listen to nothing)
   }
   try {
-    stage = buildStage(el.querySelector('[data-ch-canvas]'));
+    stage = buildStage(el.querySelector?.('[data-ch-canvas]'));
     dressStage();
     frame();
   } catch {
     // (no second drawing surface to be had on this device: the page is still his stats)
     stage = null;
     noFigure = true;
-    el.querySelector('.ch-figure')?.classList.add('none');
+    el.querySelector?.('.ch-figure')?.classList.add('none');
   }
 }
 
