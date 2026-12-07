@@ -122,7 +122,7 @@ function pathsSection() {
       ${art('falling')} (F in the air, once you know the ${art('rising')}).</p>
       <p class="muted">Cuts are the weapon in your hand plus your training (+${P.edge.Squire} as a Squire,
       +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so better steel always tells — and once you have a
-      mentor, your plain swing carries that training too. Spells and devices grow with your rank instead. Spells are
+      mentor, your plain swing carries that training too. Spells, devices and sorcery grow with your rank instead. Spells are
       cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): your mentor puts the
       ${foci[0]} in your hand with your first spell, and from then on X takes up your spellcaster. From the rank of
       ${P.handsFrom} the lesser spells come from your bare hands too, at ${Math.round(P.handsPower * 100)}% power, though

@@ -1187,6 +1187,35 @@ section('the test world’s commands');
   want(!r.ok && /not reached King/.test(r.said), `crown before King: ${r.said}`);
 }
 
+section('How to Play: every kind of art whose blows carry no weapon is told that it grows with his rank');
+{
+  // (arts.js damageOf: a piece marked `weapon` lands by the weapon in hand and his edge, every other piece by
+  // CONFIG.paths.rankPower of his rank — so a kind none of whose damaging pieces carries the weapon grows with
+  // his rank, and one whose every piece carries it grows with the weapon instead)
+  const { rulesHtml } = await import('../../src/ui/rules.js');
+  const text = rulesHtml().replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  const damaging = (o, out = []) => {
+    if (Array.isArray(o)) o.forEach((x) => damaging(x, out));
+    else if (o && typeof o === 'object') {
+      if (typeof o.dmg === 'number' && o.dmg > 0) out.push(o);
+      for (const v of Object.values(o)) if (v && typeof v === 'object') damaging(v, out);
+    }
+    return out;
+  };
+  // each kind's word, as the same page names the four: "the swordsman’s cuts, the wizard’s spells, …"
+  const kinds = /EVERY kind of art: ([^—]*)—/.exec(text)?.[1] ?? '';
+  const grows = text.match(/[^.]*grow with your rank[^.]*\./g) ?? [];
+  want(grows.length === 1, `How to Play tells ${grows.length} times what grows with his rank: ${JSON.stringify(grows)}`);
+  for (const id of PATH_ORDER) {
+    const kind = new RegExp(`the ${PATHS[id].name.toLowerCase()}’s (\\w+)`).exec(kinds)?.[1];
+    if (!want(kind, `How to Play does not name the ${PATHS[id].name}'s kind of art among the four (“${kinds}”)`)) continue;
+    const pieces = damaging(P.ARTS.filter((a) => a.path === id).map((a) => a.does ?? []));
+    const told = new RegExp(`\\b${kind}\\b`, 'i').test(grows[0] ?? '');
+    if (pieces.length && pieces.every((p) => !p.weapon)) want(told, `How to Play: the ${PATHS[id].name}'s arts (“${kind}”) carry no weapon (${pieces.length} damaging pieces) and grow with his rank, but are not told so — “${grows[0]?.trim()}”`);
+    if (pieces.length && pieces.every((p) => p.weapon)) want(!told, `How to Play: the ${PATHS[id].name}'s arts (“${kind}”) grow with the weapon, yet are told they grow with his rank — “${grows[0]?.trim()}”`);
+  }
+}
+
 // ---------- the end ----------
 if (faults.length) {
   console.log(`\nNOT GOOD — ${faults.length} fault${faults.length === 1 ? '' : 's'}:`);
