@@ -69,28 +69,24 @@ function heightAt(x, z, w) {
 // the room's floor (the stair's treads are a ramp laid over it: floors.js);
 // the DRAWN land stays whole over them — seen from below it is not drawn at
 // all, so the room's own ceiling is what a man sees there — but for the open
-// part of the stair, where it is let down along the treads (CUTS), so that a
-// man going down is not hidden under the glade's turf.
+// part of the stair, its MOUTH, where the land is not drawn at all (tileGrid,
+// addTile). It is left out rather than let down: over the covered part the
+// land must lie above the roof and over the open part under the treads, and
+// whatever facets joined the two would cross the passage at the portal — a
+// bank of turf from the treads to over a man's head, facing him as he went
+// down. Its edges are the walls' inner faces, the portal and the stone's back,
+// which close it.
 const W = LAYOUT.masters.gervase;
 const CARVES = [
   { minX: W.room.minX - W.room.wall, maxX: W.room.maxX + W.room.wall, minZ: W.room.minZ - W.room.wall, maxZ: W.room.maxZ + W.room.wall, y: W.room.y },
   { minX: W.stair.minX - W.stair.wall, maxX: W.stair.maxX + W.stair.wall, minZ: W.stair.minZ, maxZ: W.stair.maxZ, y: W.room.y },
 ];
-// the stair's open part, walls and all: the drawn land laid 0.05 under its treads
-const CUTS = [{ minX: W.stair.minX - W.stair.wall, maxX: W.stair.maxX + W.stair.wall, minZ: W.stair.cover, maxZ: W.stair.maxZ, stair: W.stair }];
+const MOUTH = { minX: W.stair.minX, maxX: W.stair.maxX, minZ: W.stair.cover, maxZ: W.stair.maxZ };
 const inRect = (r, x, z) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ;
 const CARVED = { minX: Math.min(...CARVES.map((c) => c.minX)), maxX: Math.max(...CARVES.map((c) => c.maxX)), minZ: Math.min(...CARVES.map((c) => c.minZ)), maxZ: Math.max(...CARVES.map((c) => c.maxZ)) };
 function carvedAt(x, z) {
   if (!inRect(CARVED, x, z)) return null;
   for (const c of CARVES) if (inRect(c, x, z)) return c.y;
-  return null;
-}
-function cutAt(x, z) {
-  for (const c of CUTS) {
-    if (!inRect(c, x, z)) continue;
-    const S = c.stair;
-    return S.y0 + ((z - S.minZ) / (S.maxZ - S.minZ)) * (S.y1 - S.y0) - 0.05;
-  }
   return null;
 }
 
@@ -143,9 +139,7 @@ function drawn(x, z, w) {
 
 export function landHeight(x, z) {
   if (x * x + z * z < 92 * 92) return villageHeight(x, z);
-  const h = drawn(x, z, where(x, z));
-  const cut = cutAt(x, z);
-  return cut === null ? h : Math.min(h, cut);
+  return drawn(x, z, where(x, z));
 }
 
 // ---------- ground colour ----------
@@ -361,6 +355,23 @@ const cellOf = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : tileCells()
 // which way a cell is cut in two — mixed, so no diagonal grain shows
 const cutFlipped = (x, z) => hash2(Math.round(x * 2) + 7001, Math.round(z * 2) - 3301) > 0.5;
 
+// By the workshop stair's MOUTH the vertices are not nudged, and the line of
+// them nearest each of its edges is laid ON that edge (the nearer whole line,
+// unless that is a tile's own edge, shared with the tile beyond: then the
+// other), so that the cells over the mouth are left out whole and the land
+// ends exactly at its walls, the portal and the stone, at its own height.
+function lineOn(e, o) {
+  const lo = Math.floor(e);
+  const hi = Math.ceil(e);
+  const near = e - lo <= hi - e ? lo : hi;
+  return (near - o) % TILE === 0 ? (near === lo ? hi : lo) : near;
+}
+const MOUTH_X = new Map([[lineOn(MOUTH.minX, X0), MOUTH.minX], [lineOn(MOUTH.maxX, X0), MOUTH.maxX]]);
+const MOUTH_Z = new Map([[lineOn(MOUTH.minZ, Z0), MOUTH.minZ], [lineOn(MOUTH.maxZ, Z0), MOUTH.maxZ]]);
+const byMouth = (x, z) => x >= Math.floor(MOUTH.minX) && x <= Math.ceil(MOUTH.maxX) && z >= Math.floor(MOUTH.minZ) && z <= Math.ceil(MOUTH.maxZ);
+// (a vertex is in it to a hair: the positions are kept in 32-bit floats)
+const inMouth = (x, z) => x > MOUTH.minX - 1e-3 && x < MOUTH.maxX + 1e-3 && z > MOUTH.minZ - 1e-3 && z < MOUTH.maxZ + 1e-3;
+
 // One tile's vertices: heights read off the land, the fine ones nudged
 // sideways for a hand-cut look (never on a tile's edge), and an edge that
 // meets a coarser tile laid along that tile's own edge.
@@ -405,7 +416,10 @@ function tileGrid(ti, tj) {
         const beyond = j === 0 ? south : north;
         y = beyond > c ? along(x, z, beyond, true) : H(x, z);
       } else {
-        if (c <= 2) {
+        if (c === 1 && byMouth(x, z)) {
+          x = MOUTH_X.get(x) ?? x;
+          z = MOUTH_Z.get(z) ?? z;
+        } else if (c <= 2) {
           const hx = Math.round(x);
           const hz = Math.round(z);
           x += (hash2(hx * 3 + 11, hz * 5 + 2) - 0.5) * 0.62 * c;
@@ -465,12 +479,15 @@ function addTile(t, out) {
       out.col.push(c.r * tone, c.g * tone, c.b * tone);
     }
   };
+  // does the workshop stair's mouth lie in this tile? (its corners are never moved)
+  const mouth = t.c === 1 && xs[0] < MOUTH.maxX && xs[n] > MOUTH.minX && zs[0] < MOUTH.maxZ && zs[n * (n + 1)] > MOUTH.minZ;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i;
       const b = a + 1;
       const cc = a + n + 1;
       const d = cc + 1;
+      if (mouth && [a, b, cc, d].every((k) => inMouth(xs[k], zs[k]))) continue; // left open
       const mx = (xs[a] + xs[d]) / 2;
       const mz = (zs[a] + zs[d]) / 2;
       if (cutFlipped(Math.floor(mx / t.c) * t.c + t.c / 2, Math.floor(mz / t.c) * t.c + t.c / 2)) {
