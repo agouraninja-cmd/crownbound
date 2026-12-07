@@ -890,30 +890,35 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
 st.rank = 'Lord';
 st.stats.ath = { level: 20, xp: 0 };
 train(allOf('sword'));
+// a spot a man may stand on: within the land he may walk (realm.js: the clearing, the road, the paths and the
+// masters' places — set down anywhere else, player.js puts him back on its edge, and a run from there is no run)
+const walkable = (x, z) => !REALM_BOUND.clamp({ x, z });
 // The walls and rails of a master's place, found from what the place gives (never a number of the bench's): from
-// spots on its floor about each of its targets, its master's post, his bench and its own doors and gate (at the
-// place, or just outside it), every way round, the first solid thing a few paces off. He is to run at it square — along its
-// face's own normal there (found from two more hits a stride to either side) — mid-way along it: it must stand as
-// near for 3.5 paces to either side of his way, so that a rush at it cannot slide along it and round its end (a
-// wall, a shut gate or door, a rail: not a post, a target, nor anything round he could step about). Each is handed
-// back as a spot `before` paces short of it on that floor, facing it, with the room it is in (if any) and the door
-// or gate it is (if it is one); its doors and gate first, then as many other ways as may be, `most` in all.
+// spots on its floor where a man may walk, about each of its targets, its master's post, his bench and its own doors
+// and gate (at the place, or just outside it), every way round, the first solid thing a few paces off. He is to run
+// at it square — along its face's own normal there (found from two more hits a stride to either side) — mid-way
+// along it: it must stand as near for 3.5 paces to either side of his way, so that a rush at it cannot slide along
+// it and round its end (a wall, a shut gate or door, a rail: not a post, a target, nor anything round he could step
+// about). Each is handed back as a spot `before` paces short of it on that floor (one he may stand on), facing it,
+// with the room it is in (if any) and the door or gate it is (if it is one); its doors and gate first, then as many
+// other ways as may be, `most` in all.
 function wallsOf(m, before, most) {
   const { place } = masters[m];
   const doors = place.spots.filter((sp) => typeof sp.act === 'function'); // (its doors and gate: shut, each a wall)
   const origins = [];
-  const about = (p, d) => {
+  const about = (p, d, step = 0.3) => {
     const floor = p.y ?? groundAt(p.x, p.z);
     const list = collidersNear(p.x, p.z, d + 1);
     for (let k = 0; k < 8; k++) {
       const x = p.x + Math.sin((k / 8) * Math.PI * 2) * d;
       const z = p.z + Math.cos((k / 8) * Math.PI * 2) * d;
       const y = groundAt(x, z, floor + 0.5);
-      if (Math.abs(y - floor) <= 0.3 && !solidAt(list, x, z, 0.5, y) && place.within(x, z, y, 4)) origins.push({ x, y, z });
+      if (Math.abs(y - floor) <= step && walkable(x, z) && !solidAt(list, x, z, 0.5, y) && place.within(x, z, y, 4)) origins.push({ x, y, z });
     }
   };
   for (const p of [...masters[m].targets, place.post, place.bench]) for (const d of [3, 6]) about(p, d);
-  for (const sp of doors) for (const d of [1.5, 3]) about(sp, d);
+  // (a door's sill may stand a step or two over the land before it, and its spot is in the doorway: from farther out)
+  for (const sp of doors) for (const d of [1.5, 3, 4.5]) about(sp, d, 0.6);
   const found = [];
   for (const o of origins) {
     const list = collidersNear(o.x, o.z, before + 10);
@@ -938,11 +943,16 @@ function wallsOf(m, before, most) {
       const x = hit.x - nx * before;
       const z = hit.z - nz * before;
       const y = groundAt(x, z, o.y + 0.5);
-      if (Math.abs(y - o.y) > 0.3 || solidAt(list, x, z, 0.45, y)) continue;
-      const whole = [-3.5, -2.5, -1.5, -0.75, 0, 0.75, 1.5, 2.5, 3.5].every((k) => Math.abs(firstSolid(list, x + tx * k, z + tz * k, nx, nz, y, before + 2) - before) < 0.7);
-      if (!whole) continue;
+      if (Math.abs(y - o.y) > 0.3 || !walkable(x, z) || solidAt(list, x, z, 0.45, y)) continue;
       // a door or gate of the place's, if he runs at it (the nearest to where he strikes it, of each, from each side)
       const sp = doors.find((d) => Math.hypot(d.x - hit.x, d.z - hit.z) < 1.6);
+      // (beside a door, a thing that stands before the wall — a bench, a cask, the steps — is as solid as the wall:
+      // only an opening, or the wall falling away, is a way round; elsewhere the face itself must run on)
+      const whole = [-3.5, -2.5, -1.5, -0.75, 0, 0.75, 1.5, 2.5, 3.5].every((k) => {
+        const off = firstSolid(list, x + tx * k, z + tz * k, nx, nz, y, before + 2) - before;
+        return sp ? off < 0.7 : Math.abs(off) < 0.7;
+      });
+      if (!whole) continue;
       const e = { x, y, z, dx: nx, dz: nz, room, door: sp?.id ?? null, off: sp ? Math.hypot(sp.x - hit.x, sp.z - hit.z) : 0, a: Math.atan2(nx, nz) };
       const twin = found.findIndex((f) => f.room === room && (e.door ? f.door === e.door : !f.door && f.dx * nx + f.dz * nz > Math.cos(Math.PI / 4) && Math.hypot(f.x - x, f.z - z) < 4));
       if (twin < 0) found.push(e);
@@ -993,7 +1003,10 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
       arts.readyAll();
       put(x, z, x + dx, z + dz, e ? e.y + 0.5 : Infinity);
       step(0.25, dt);
-      if (e) e.start = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      if (e) {
+        e.start = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+        want(Math.hypot(e.start.x - e.x, e.start.z - e.z) < 0.3, `${P.artById(id).name}'s run ${what}: he could not be stood where it begins (set down at ${e.x.toFixed(2)}, ${e.z.toFixed(2)}, he stood at ${e.start.x.toFixed(2)}, ${e.start.z.toFixed(2)})`);
+      }
       const was = within(player.pos);
       const cast = useArt(id);
       step(1.6, dt);
@@ -1061,7 +1074,10 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
         arts.readyAll();
         put(x, z, x + dx, z + dz, e ? e.y + 0.5 : Infinity);
         step(0.25, dt);
-        if (e) e.start = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+        if (e) {
+          e.start = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+          want(Math.hypot(e.start.x - e.x, e.start.z - e.z) < 0.3, `Storm Step's run ${what}: he could not be stood where it begins (set down at ${e.x.toFixed(2)}, ${e.z.toFixed(2)}, he stood at ${e.start.x.toFixed(2)}, ${e.start.z.toFixed(2)})`);
+        }
         const was = within(player.pos);
         const cast = useArt('stormstep');
         step(1.6, dt);
