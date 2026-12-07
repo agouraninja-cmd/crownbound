@@ -543,12 +543,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   through a wand (quick), a spell book (thrifty) or a staff (strongest) — X changes which is in his hand; the wand
   comes with his first spell — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
   the three greater spells always want the spellcaster. Sorcery is from the hand from the first day. A device, once
-  taught, is built at his MENTOR's workbench, one at a time. His title's outfit turns aside a share of every blow
-  (`CONFIG.paths.armor`: the swordsman's 30 / 45 / 60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40, the
-  sorcerer's 12 / 20 / 28, the wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT IS
-  FOR SALE and nothing of it pays XP: an art is bought with real deeds alone, and a master teaches, he neither sells
-  nor pays. No arts at Highstrand, on horseback, or upstairs among Dame Idonea's books. See "The Four Masters" (and,
-  for v5 as it was built, "The Four Paths and the Ascension") under Noted decisions.
+  taught, is built at his MENTOR's workbench, one at a time (one he cannot make yet — out of its path's order, or
+  under its virtue's level — is not begun there, and he is told why). His title's outfit turns aside a share of every
+  blow (`CONFIG.paths.armor`: the swordsman's 30 / 45 / 60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40,
+  the sorcerer's 12 / 20 / 28, the wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT
+  IS FOR SALE and nothing of it pays XP: an art is bought with real deeds alone, and a master teaches, he neither
+  sells nor pays. No arts at Highstrand, on horseback, or upstairs among Dame Idonea's books. See "The Four Masters"
+  (and, for v5 as it was built, "The Four Paths and the Ascension") under Noted decisions.
 - The Ascension (v5): his mentor has work for those who rise (whichever master it is: the same work in
   the same words), met out along the east road and given one at a time, in this order — the wolves in
   the Brackenwood (work for a Squire, 60 coins), the great boar in the open country (a Knight's, 120),
