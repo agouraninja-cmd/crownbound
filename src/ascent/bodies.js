@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
+import { mesh, bake, tone, hull, smoothstep } from '../scene/meshUtils.js';
 import { buildMan, createManAnimator, MAN } from '../folk/man.js';
 import { buildWoman, createWomanAnimator, FIGURE } from '../folk/figure.js';
 import { createChores } from '../folk/chores.js';
@@ -21,25 +21,24 @@ import { buildKnight } from '../scene/trainingYard.js';
 //   Lady Basilia     the sorcerer: a woman of figure.js; a murrey gown, a black mantle lined with vair, the white
 //                    barbette and fillet, her hair in a gold net, gilt at her girdle. Fire in her open palm.
 //
-// buildMasterBody(id, { seed }) → {
-//   id, group, rig, anim, height, idle, talk, extras, station
-// }
-//   group    stand it at the master's post: origin at his feet, rotation.y = a faces (sin a, cos a)
-//   anim     the rig's own animator — anim.update(dt, intent) each step, anim.nod(), anim.headAt(out) …; for the
-//            three new masters its update also keeps what is theirs alone (the lantern's and the palm flame's glow
-//            after dark, by daylight.night; the flame's flicker). NO LIGHT is added: a glow sprite, the village's way.
+// buildMasterBody(id, { seed }) → { id, group, rig, anim, height, idle, talk, extras, station, blow() }
+//   group    stand it at the master's post: origin at his feet, on the floor there; rotation.y = a faces (sin a, cos a)
+//   anim     the rig's own animator: anim.update(dt, intent) each step, anim.nod(), anim.headAt(out), anim.dim(k) …
+//            For the three new masters its update also keeps what is theirs alone: the lantern's and the palm flame's
+//            glow after dark (by daylight.night; NO light is added — a glow sprite, the village's way), the flame's
+//            flicker, and — given no gaze — his eyes on the work of his idle (the book, the engine, the coals).
 //   height   to the crown of the head, standing (an E spot's `raise` is height + 0.5)
-//   idle     the intent to pass while nobody talks with the master — copy it and add the owner's own:
-//            anim.update(dt, { ...body.idle, gaze, speak }) (idle and talk are frozen: they are the master's)
-//   talk     the intent while the master talks with someone (gaze and speak added the same way)
-//   extras   the things shown and hidden — each costs its draw calls only while shown:
-//            idonea  { lanternStaff, lantern, lanternHalo }   gervase { mallet }   basilia { flame, flameHalo }
-//   station  what the idle intent stands before, in the master's own frame (STATIONS below): the place builds it so
+//   idle     the intent to pass while nobody talks with the master; talk, the intent while he talks with someone.
+//            Both are the master's own (frozen): add the owner's to a copy — anim.update(dt, { ...body.idle, gaze, speak })
+//   extras   the things shown and hidden, each costing its draws only while shown (they hang on the rig's joints):
+//            idonea { lanternStaff, lantern, lanternHalo } · gervase { mallet } · basilia { flame, flameHalo } · warin {}
+//   station  what his intents want of the place, in his own frame (STATIONS below): the place builds it so
+//   blow()   the sound of a blow of his that landed since it was last asked — 'tap' (the mallet), 'knock' (his
+//            three raps: sfx.knock) — or null. Ask each step after anim.update and play it as householder.js plays
+//            a neighbour's work, as loud as it is near.
 //
 // Whoever owns a master (src/ascent/mentors.js) stands the group at his post, on the floor there; turns him to the
-// one he talks with (the head alone gives up past ~1.8 rad off his facing); passes gaze within his watch; and plays a
-// chore's blow if the layer reports one (body.rig.chores.hit: 'tap' a mallet, 'knock' a knock — read it, play
-// sfx[hit](vol), set it back to null), as householder.js does.
+// one he talks with (the head alone gives up past ~1.8 rad off his facing); and passes gaze within his watch.
 
 export const MASTER_BODIES = ['warin', 'idonea', 'gervase', 'basilia'];
 
@@ -48,42 +47,57 @@ export const MASTER_BODIES = ['warin', 'idonea', 'gervase', 'basilia'];
 const SIZE = { idonea: 1.1, gervase: 1.05, basilia: 1.1 };
 const STOOP = 0.1; // Master Gervase's back, bent over a bench all his life (radians)
 
-// What each master's idle stands before — where the place must put it, in the master's own frame: `ahead` is
-// metres before his feet along his facing, `up` metres above the floor his feet are on, `aside` metres to HIS RIGHT
-// (positive) or left (negative). scripts/bench/bodies.node.mjs puts the hands to these and fails if they miss.
+// What each master's intents want of the place, in his own frame — in metres, whatever his size: `ahead` before
+// his feet along his facing, `up` above the floor his feet are on, `aside` to HIS RIGHT (positive) or left (negative).
+// Measured on the bodies as built, every moment of their rounds; scripts/bench/bodies.node.mjs stands each piece of
+// furniture here as a solid and fails if a hand misses it, or anything of him goes into it.
 export const STATIONS = {
-  warin: {}, // (as v5: he stands before his pells; nothing before him)
+  warin: {}, // (as v5: he stands at his post; nothing before him)
   idonea: {
-    // her lectern: a desk sloped toward her, a book open on it. Her hands rest on its pages and turn them.
+    // her idle (`read`): a book open on a lectern before her, her palms on its two pages; every 7 s her right hand
+    // turns a page over to the left. A desk sloped up away from her, on a stand:
     lectern: {
-      near: 0.26, // the desk's near (low) edge, ahead of her feet
+      near: 0.26, // the desk's near (low) edge, ahead of her feet: nothing of the lectern nearer her than this
       far: 0.58, // …its far (high) edge
-      nearUp: 0.875, // the top of the book at the near edge (the desk's own top a book's thickness, ~0.03, lower)
-      slope: 0.3, // the desk rises away from her at this (radians): at `far` the book's top stands ~0.1 higher
-      width: 0.56, // the book open, side to side (her hands rest 0.11 either side of its middle)
-      clear: 0.24, // nothing of the stand nearer her feet than this at the floor (her hem reaches 0.23)
+      nearUp: 0.857, // the top of the open book at the near edge — her palms rest on it 0.35 ahead (the board below it)
+      slope: 0.3, // how steeply the desk rises away from her (rad): the book's top 0.1 higher at the far edge
+      width: 0.56, // side to side, the book open (her palms rest 0.13 to her right and 0.16 to her left of its middle)
+      clear: 0.31, // nothing of the stand nearer her feet than this within 0.15 of the floor (her toes reach 0.28)
     },
+    // her talk (`staffLean`): her lantern staff planted beside her right foot, the lantern hung at her head's height
+    // a long arm out to her right. Keep this clear of walls and shelves: the staff stands 0.23 to her right and 0.2
+    // ahead, the lantern 0.5 to her right; the whole of it within these (and up to `top`)
+    staff: { aside: [0.2, 0.6], ahead: [0.1, 0.25], top: 1.76 },
+    eyes: { ahead: 0.44, up: 0.9, aside: -0.02 }, // where her eyes rest while she reads (the book)
   },
   gervase: {
-    // his trestle table under the awning, a small engine on it: his left hand steadies the work, his mallet comes down
-    // on it
+    // his idle (`hammer`): at his trestle table, his left hand on it steadying the work, the mallet coming down on the
+    // work (a small engine) beside it
     table: {
       near: 0.26, // the table's near edge, ahead of his feet (his knees and the over-cote clear it)
-      up: 0.74, // its top
-      work: 0.08, // the thing worked on stands this high on it, where the mallet lands (~0.43 ahead)
-      width: 1.6, // as long as a trestle is (across him)
+      up: 0.74, // its top: his left hand rests on it 0.40 ahead, 0.08 to 0.18 to his LEFT — keep that free
+      depth: 0.7, // near edge to far
+      width: 1.6, // side to side (a trestle's length), centred on him
+      // the work on it, where the mallet lands: its top `up` over the table, its middle `ahead` and `aside` to his
+      // right; it must keep to his right of `leftEdge` (his left hand is beyond it)
+      work: { up: 0.17, ahead: 0.41, aside: 0.13, leftEdge: 0.03 },
     },
-    // the knock (the chore `knock`): stand him `ahead` out from the face, square to it — his right fist lands there
-    knock: { ahead: 0.42, up: 1.15, aside: 0.1 },
+    // the knock (the chore `knock`, held one round): stand him `ahead` out from the face, square to it — his right fist
+    // lands `up` above his feet, `aside` to his right of his middle (the player's own knock: 0.40 out, 1.16–1.21 up,
+    // 0.47 to his right). One E's knock is one round of three raps.
+    knock: { ahead: 0.42, up: 1.16, aside: 0.105 },
+    eyes: { ahead: 0.41, up: 0.88, aside: 0.08 }, // the work under his mallet
   },
   basilia: {
-    // a great brazier on a stone stand: her hands held over its coals
+    // her idle (`tend`): her hands held out over the coals of a great brazier on a stone stand
     brazier: {
-      ahead: 0.62, // the bowl's middle, ahead of her feet
-      rimUp: 0.68, // the bowl's rim
-      radius: 0.3, // the bowl's (its near rim then 0.32 ahead: clear of her hem, 0.23)
-      clear: 0.3, // nothing of the stand nearer her feet than this
+      ahead: 0.56, // the bowl's middle, ahead of her feet
+      rimUp: 0.68, // its rim, above her floor (her hands are held 0.13 to 0.21 over it: keep the flames lower than that)
+      radius: 0.36, // the bowl's (its near rim then 0.2 ahead of her feet, clear of her gown)
+      depth: 0.2, // the bowl, rim to foot
+      clear: 0.31, // nothing of the stand nearer her feet than this within 0.15 of the floor (her toes reach 0.28)
     },
+    eyes: { ahead: 0.56, up: 0.7, aside: 0 }, // the coals
   },
 };
 
@@ -94,10 +108,6 @@ const MAN_D = { H: MAN.hip - 0.025 + MAN.spine + MAN.shoulderY, upper: MAN.upper
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (rt, rb, h, seg = 8) => new THREE.CylinderGeometry(rt, rb, h, seg);
 const flat = (m, k) => ((m.scale.z = k), m); // a round piece pressed flat front-to-back, the way a body is
-const smooth = (x, a, b) => {
-  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
 
 // Pieces built in a joint's own frame, folded, and dressed in the figure's cloth (scholars.js's wear(), foeMesh.js's
 // kit()): so skinFigure folds them into the one skin with the rest of the body.
@@ -159,7 +169,7 @@ function finish(rig, { size, woman, chores, seed, stoop = 0 }) {
 }
 
 // after dark: how much a glow shows (as housewife.js lights her rushlight)
-const dark = () => smooth(daylight.night, 0.3, 0.75);
+const dark = () => smoothstep(daylight.night, 0.3, 0.75);
 
 // ===================== Dame Idonea, the wizard =====================
 const IDONEA_LOOK = {
@@ -219,7 +229,8 @@ function buildIdonea(seed) {
   const chores = createChores(rig, WOMAN_D);
   const { anim, height } = finish(rig, { size: SIZE.idonea, woman: true, chores, seed });
 
-  // her lantern staff, built now (hidden) so that its lantern can be given its glow
+  // her lantern staff, built now (hidden) so that its lantern can be given its glow: after dark, a halo about its
+  // panes that breathes a little, as a flame behind horn does (it hangs on the staff, so it shows only with it)
   const made = chores.toolOf('lanternStaff');
   const lanternStaff = made.group;
   const lantern = lanternStaff.getObjectByName('lantern-panes');
@@ -227,12 +238,12 @@ function buildIdonea(seed) {
   lanternHalo.position.set(made.lantern.x, made.lantern.y, made.lantern.z);
   lanternHalo.visible = false;
   lanternStaff.add(lanternHalo);
-  const step = anim.update;
-  anim.update = (dt, intent) => {
-    step(dt, intent);
+  let t = seed % 7;
+  const after = (dt) => {
+    t += dt;
     const k = dark();
     lanternHalo.visible = k > 0.05;
-    lanternHalo.material.opacity = 0.62 * k;
+    lanternHalo.material.opacity = 0.62 * k * (1 + Math.sin(t * 7.3) * 0.05 + Math.sin(t * 17.9) * 0.04);
   };
   return {
     rig,
@@ -241,6 +252,7 @@ function buildIdonea(seed) {
     idle: { chore: 'read' },
     talk: { chore: 'staffLean' },
     extras: { lanternStaff, lantern, lanternHalo },
+    after,
   };
 }
 
@@ -376,16 +388,14 @@ function buildBasilia(seed) {
   const { flame, halo: flameHalo } = rig;
   flameHalo.visible = false;
   let t = seed % 7;
-  const step = anim.update;
-  anim.update = (dt, intent) => {
-    step(dt, intent);
+  const after = (dt) => {
     t += dt;
     flame.scale.set(1 + Math.sin(t * 9.1) * 0.06, 1 + Math.sin(t * 13.7) * 0.12 + Math.sin(t * 5.3) * 0.06, 1 + Math.sin(t * 9.1) * 0.06);
     const k = dark();
     flameHalo.visible = k > 0.05;
     flameHalo.material.opacity = 0.6 * k;
   };
-  return { rig, anim, height, idle: { chore: 'tend' }, talk: { light: true }, extras: { flame, flameHalo } };
+  return { rig, anim, height, idle: { chore: 'tend' }, talk: { light: true }, extras: { flame, flameHalo }, after };
 }
 
 // ===================== Sir Warin, the swordsman =====================
@@ -397,10 +407,29 @@ function buildWarin(seed) {
 const BUILDERS = { warin: buildWarin, idonea: buildIdonea, gervase: buildGervase, basilia: buildBasilia };
 const SEEDS = { warin: 77, idonea: 11, gervase: 37, basilia: 23 }; // (Sir Warin's is trainer.js's own)
 
+// The animator stepped as before, then what is the master's own (`after`). And given no gaze, a master at the work of
+// his idle keeps his eyes on it (his station's `eyes`) — a reader on her page — till someone comes within his watch.
+function keepAt(made, eyes) {
+  const { rig, anim, idle, after } = made;
+  const step = anim.update;
+  const work = new THREE.Vector3();
+  anim.update = (dt, intent = {}) => {
+    if (eyes && !intent.gaze && idle.chore && intent.chore === idle.chore) {
+      const k = 1 / rig.group.scale.y; // (the station is in metres; his own frame is in his own lengths)
+      rig.group.updateWorldMatrix(true, false);
+      intent = { ...intent, gaze: rig.group.localToWorld(work.set(-eyes.aside * k, eyes.up * k, eyes.ahead * k)) };
+    }
+    step(dt, intent);
+    after?.(dt);
+  };
+}
+
 export function buildMasterBody(id, { seed = SEEDS[id] } = {}) {
   if (!Object.hasOwn(BUILDERS, id)) throw new Error(`no master's body for "${id}"`);
   const made = BUILDERS[id](seed);
   made.rig.group.name = `master:${id}`;
+  if (made.after || STATIONS[id].eyes) keepAt(made, STATIONS[id].eyes);
+  const layer = made.rig.chores ?? null; // (Sir Warin has none: buildKnight's)
   return {
     id,
     group: made.rig.group,
@@ -411,5 +440,10 @@ export function buildMasterBody(id, { seed = SEEDS[id] } = {}) {
     talk: Object.freeze(made.talk),
     extras: made.extras,
     station: STATIONS[id],
+    blow() {
+      const sound = layer?.hit ?? null;
+      if (layer) layer.hit = null;
+      return sound;
+    },
   };
 }

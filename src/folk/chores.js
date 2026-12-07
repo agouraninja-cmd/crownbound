@@ -133,14 +133,14 @@ const TOOLS = {
     const crook = [[0, 0, 1.99], [-0.06, -0.01, 2.07], [-0.15, -0.03, 2.1], [-0.23, -0.045, 2.065], [-0.26, -0.05, 2.0]];
     for (let i = 0; i + 1 < crook.length; i++) joint(crook[i], crook[i + 1], 0.016 - i * 0.001);
     // the lantern, hung by a ring from the hook (from the top down: ring, a pointed cap, the rim, four horn panes in an
-    // iron frame, its foot)
+    // iron frame, its foot). Every piece of wood and iron throws its shadow, so that bake() folds them all into ONE mesh.
     const [lx, ly] = [-0.26, -0.05];
     const LZ = 1.86; // the middle of its panes
-    g.add(mesh(new THREE.TorusGeometry(0.016, 0.004, 4, 8), IRON, { x: lx, y: ly, z: LZ + 0.125, rx: Math.PI / 2, shadow: false }));
+    g.add(mesh(new THREE.TorusGeometry(0.016, 0.004, 4, 8), IRON, { x: lx, y: ly, z: LZ + 0.125, rx: Math.PI / 2 }));
     g.add(mesh(new THREE.ConeGeometry(0.062, 0.055, 4), IRON, { x: lx, y: ly, z: LZ + 0.0825, rx: Math.PI / 2, ry: Math.PI / 4 }));
     g.add(mesh(box(0.09, 0.09, 0.01), IRON, { x: lx, y: ly, z: LZ + 0.05 })); // the rim under the cap
     g.add(mesh(box(0.09, 0.09, 0.014), IRON, { x: lx, y: ly, z: LZ - 0.052 })); // its foot
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.add(mesh(box(0.01, 0.01, 0.114), IRON, { x: lx + sx * 0.041, y: ly + sy * 0.041, z: LZ - 0.002, shadow: false }));
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.add(mesh(box(0.01, 0.01, 0.114), IRON, { x: lx + sx * 0.041, y: ly + sy * 0.041, z: LZ - 0.002 }));
     const panes = new THREE.Mesh(box(0.074, 0.074, 0.09), new THREE.MeshBasicMaterial({ color: 0xf0c470 }));
     panes.position.set(lx, ly, LZ);
     panes.name = 'lantern-panes';
@@ -574,19 +574,22 @@ const CHORES = {
   },
   // Three raps of the right fist on a face before him — a door, a stone — as the player's own knock: 0.2 s apart, with
   // its ONE hit at the first, whose sound is the game's knock (sfx.knock: three raps 0.2 s apart). So one round is the
-  // whole knock; hold it a round (choreIs('knock').period) and let it go. The fist is raised, raps, and comes down.
+  // whole knock; hold it a round (choreIs('knock').period) and let it go. The fist is raised and held a breath — long
+  // enough for a man who was standing at his ease to be wholly in the pose (the layer eases a chore in over ~0.8 s), so
+  // the first rap lands as hard as the last — then raps, and comes down.
   knock: {
-    period: 1.4, quick: true, hit: { t: 0.3, sound: 'knock' },
+    period: 1.6, quick: true, hit: { t: 0.44, sound: 'knock' },
     keys: [
       { t: 0, R: [-0.15, 0.72, 0.22], lean: 0.03 },
-      { t: 0.24, R: [-0.11, 1.05, 0.25], lean: 0.05, e: 'in' },
-      { t: 0.3, R: [-0.1, 1.05, 0.36], lean: 0.07 },
-      { t: 0.37, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
-      { t: 0.443, R: [-0.1, 1.05, 0.36], lean: 0.07 },
-      { t: 0.51, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
-      { t: 0.586, R: [-0.1, 1.05, 0.36], lean: 0.07 },
-      { t: 0.68, R: [-0.12, 1.0, 0.25], lean: 0.05 },
-      { t: 0.9, R: [-0.15, 0.72, 0.22], lean: 0.03 },
+      { t: 0.3, R: [-0.11, 1.05, 0.25], lean: 0.05 },
+      { t: 0.38, R: [-0.11, 1.05, 0.25], lean: 0.05, e: 'in' },
+      { t: 0.44, R: [-0.1, 1.05, 0.35], lean: 0.07 },
+      { t: 0.5, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
+      { t: 0.565, R: [-0.1, 1.05, 0.35], lean: 0.07 },
+      { t: 0.625, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
+      { t: 0.69, R: [-0.1, 1.05, 0.35], lean: 0.07 },
+      { t: 0.78, R: [-0.12, 1.0, 0.25], lean: 0.05 },
+      { t: 0.95, R: [-0.15, 0.72, 0.22], lean: 0.03 },
     ],
   },
   // ---------- things carried on the move ----------
