@@ -55,9 +55,11 @@
 //      `true` from the evaluate, never the promise's own value: that is the glue, t.g returns JSON only, and the
 //      browser spends a second and more finding out that the whole scene is none.
 //   2. Wherever a NUMBER is checked (a distance, a time, a count, a price after a wait), STEP BY HAND INSIDE ONE
-//      evaluate: set him down, then loop `G.player.update(1 / 60, 0, G.colliders)`, `G.martia.update(dt)`,
-//      `G.martia.<district>.step(dt)` as many times as the thing needs, and return what you read — all in the one
-//      t.g call. The headless browser here draws ~3 frames a second and a frame longer than 0.5 s loses time, so
+//      evaluate: set him down, then loop `G.player.update(1 / 60, 0, G.colliders)` and `G.martia.update(dt)` as
+//      many times as the thing needs, and return what you read — all in the one t.g call. `G.martia.update(dt)`
+//      steps the WHOLE city: the glue's timers (`ctx.later`, `ctx.fade` advance nowhere else) and every district's
+//      `update`, which calls its own `step`. So NEVER also call `G.martia.<district>.step(dt)` for the same tick
+//      (its clock would run twice); step a district alone only for clockwork of its own that waits on no timer. The headless browser here draws ~3 frames a second and a frame longer than 0.5 s loses time, so
 //      real seconds prove nothing; between two t.g calls the world runs on by itself.
 //   3. Pin the clock wherever the hour or the day matters: `window.__game.martia.setClock(new Date(2026, 5, 3, 21, 0))`
 //      inside the evaluate (ctx.clock() then stands still; `setClock(null)` lets it run). Never read the real hour.
