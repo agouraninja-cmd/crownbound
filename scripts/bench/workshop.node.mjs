@@ -9,7 +9,9 @@
 //   place     every field DESIGN §6 asks for: the post at his table (bodies.js STATIONS.gervase, to the centimetre,
 //             on the drawn table), the bench on the room's floor, the targets on it, the ceremony mark, the two
 //             spots, the stone's face and its knock (the fist on the drawn face), the four rooms with their light,
-//             no light added, the world's colliders untouched and the workshop's after them, walls last
+//             no light added, the world's colliders untouched and the workshop's after them, walls last; what is
+//             drawn, kept (within a hand of a collider, the rock of an eye's box); the stair's risers (never felt
+//             on the ramp; a carry up the stair stopped while the ramp is in reach)
 //   land      the shell on the BUILT meshes: the roofs 0.2 under the drawn land, the earth's guard boxes over it,
 //             the stair's mouth (left undrawn by LAND) closed — no ray from anywhere inside gets out but through
 //             the open doorway, and no ray from outside sees anything below but through it; the stone's foot in
@@ -34,13 +36,17 @@
 //             something drawn stands right behind him; in the room the orbit 3.0 under its ceiling (F9); a man
 //             with his back to the patch, the eye at its lowest and longest, never under the glade (F12); the
 //             showing's eye and Master Gervase's place beside the stone (the glue's) clear
-//   arts      every art of the four paths cast at the gallery's shields (landed, no bolt left hanging, he on his
-//             feet in the room); every bolt loosed at the walls stopped at them; the fast carries at the walls,
-//             the stone and the thicket at 144/60/30/20 frames a second; a Rising Cut under every ceiling; and
+//   arts      every art of the four paths cast at the gallery's shields (landed — a Starfall, whose stars fall
+//             where chance puts them, in four casts at most —, no bolt left hanging, he on his feet in the room);
+//             every bolt loosed at the walls (down lanes clear of the furniture) and up the stair stopped at them;
+//             the fast carries at the walls, the stone, up and down the stair and at the thicket at 144/60/30/20
+//             frames a second (never set under the treads); a Rising Cut under every ceiling; and
 //             a Storm Step from anywhere on the glade or its path never set down inside (the thicket's edge)
 //   ceremony  the Coronation's mark planned (figures.md §6): the master, the kneeling man and 8/8 of the guard on
 //             clear, level, walkable ground with nothing drawn standing there, and the eye's whole path through
-//             the ceremony's beats (the REAL camera, the zoom carried on each glide) clear of everything drawn
+//             the ceremony's beats (the REAL camera, the zoom carried on each glide) clear of everything drawn —
+//             cut in at the mark, and eased in from the talk that began it wherever about him he stood (a look
+//             while the fade is still nine tenths dark told, not counted)
 //   show      update(): what is drawn as he goes — nothing below while the stone is shut and he is out of doors,
 //             the glade's things within 45, the rock and the thicket within 170, the stone hidden once sunk
 //   budget    ≤ 25k triangles and ≤ 14 draw calls in view (the shadow pass counted in) wherever he is, day and
@@ -61,7 +67,9 @@ const MUTANTS = {
   edge: { fails: ['arts'], edits: [[FILE, "      things.push({ x, z, r: 0.5 });\n      const h = (Math.sin(x * 12.9898", "      const h = (Math.sin(x * 12.9898"]] },
   'stone-box': { fails: ['walk'], edits: [[FILE, 'const stoneBox = { minX: DOOR.minX, maxX: DOOR.maxX,', 'const stoneBox = { minX: DOOR.minX + 40, maxX: DOOR.maxX + 40,']] },
   lining: { fails: ['walk'], edits: [[FILE, '    block(inside, x0, x1, FLOOR - 0.3, CEIL + 0.01, z0, z1, DRESSED, { segs: 4, tint: coursed(DRESSED) });\n    rect(walls, x0, x1, z0, z1);', '    block(inside, x0, x1, FLOOR - 0.3, CEIL + 0.01, z0, z1, DRESSED, { segs: 4, tint: coursed(DRESSED) });']] },
-  'passage-walls': { fails: ['walk'], edits: [[FILE, '  rect(walls, WALL_X0, S.minX, S.minZ, S.maxZ);\n', '']] },
+  // (the passage's west side is held twice: by its own wall, and by the outcrop's rect, which stands to the
+  // passage's inner face too — both taken out)
+  'passage-walls': { fails: ['walk'], edits: [[FILE, '  rect(walls, WALL_X0, S.minX, S.minZ, S.maxZ);\n', ''], [FILE, '  rect(walls, FAR, WALL_X0 + S.wall, O.minZ, ST.z); // ...its wall with it\n', '']] },
   earth: { fails: ['eye'], edits: [[FILE, '  boxes.push(...earth);', '']] },
   room: { fails: ['eye', 'stone'], edits: [[FILE, "const workshopRoom = insides.addRoom({ id: 'workshop',", "const workshopRoom = ({ id: 'workshop',"]] },
   sweep: { fails: ['stone'], edits: [[FILE, '    sweep: rectSweep(DOOR),\n', '']] },
@@ -76,6 +84,13 @@ const MUTANTS = {
   cap: { fails: ['land'], edits: [[FILE, 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, z0, z1, 43 + k * 3);', 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, P === mid ? z0 : top.minZ, z1, 43 + k * 3);']] },
   'show-below': { fails: ['show', 'budget'], edits: [[FILE, '    insideGroup.visible = below || doorway ||', '    insideGroup.visible = true ||']] },
   'stone-down': { fails: ['land'], edits: [[FILE, 'const SINK = ST.height + 0.2;', 'const SINK = ST.height - 0.2;']] },
+  risers: { fails: ['place', 'arts'], edits: [[FILE, '  for (const c of risers) colliders.push(c);\n', '']] },
+  'riser-gap': { fails: ['place'], edits: [[FILE, 'const RISER_EVERY = 0.3;', 'const RISER_EVERY = 0.9;']] },
+  targets: { fails: ['arts'], edits: [[FILE, '    circle(x - 0.22, z + 0.1, 0.2);\n    circle(x, z + 0.12, 0.22);\n    circle(x + 0.22, z + 0.1, 0.2);', '    rect(things, x - 0.4, x + 0.4, z - 0.3, z + 0.34);']] },
+  'rock-tops': { fails: ['place'], edits: [[FILE, 'if (top > minY) guard(minX, maxX, minY, top + 0.05, minZ, maxZ);', 'if (top > minY) guard(minX, maxX, minY, Math.min(top + 0.05, SILL + 2.4), minZ, maxZ);']] },
+  lintel: { fails: ['place'], edits: [[FILE, '    rockGuard(DOOR.minX - 0.71, DOOR.maxX + 0.71, LINTEL - 0.05, DOOR.minZ - 0.11, ST.z + 0.18); // the lintel, from its foot\n', '']] },
+  ropes: { fails: ['place'], edits: [[FILE, '        for (const f of [0.35, 0.55, 0.75, 0.93]) circle(px + (gx - px) * f, pz + (gz - pz) * f, 0.1);\n', '']] },
+  hood: { fails: ['eye'], edits: [[FILE, '    guard(fx0, fx0 + 1.45, hearth + 0.58, hearth + 1.72, 19.32, 21.48); // the hood', '    // the hood']] },
 };
 
 // ---------- the parent: each mutant in a node of its own ----------
@@ -156,6 +171,7 @@ const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
 const { solidAt } = await import('../../src/combat/bump.js');
+const { reaches } = await import('../../src/scene/floors.js');
 const { SAVE_KEY } = await import('../../src/proving/proving.js');
 const { STATIONS } = await import('../../src/ascent/bodies.js');
 const { buildWorkshop, jerky } = await import('../../src/scene/masters/workshop.js');
@@ -485,9 +501,11 @@ const gapTo = (c, x, z) => {
   if (dx > 0 || dz > 0) return Math.hypot(dx, dz);
   return -Math.min(x - c.minX, c.maxX - x, z - c.minZ, c.maxZ - z);
 };
-const clearance = (x, z) => {
+// (feet: his feet's height — a collider that does not reach his body there is not near him: floors.js reaches,
+// as player.js asks; the stair's risers are felt only under the treads)
+const clearance = (x, z, feet) => {
   let least = Infinity;
-  for (const c of near) least = Math.min(least, gapTo(c, x, z) - RADIUS);
+  for (const c of near) if (feet === undefined || reaches(c, feet)) least = Math.min(least, gapTo(c, x, z) - RADIUS);
   return Math.min(least, gapTo(master, x, z) - RADIUS);
 };
 const where = () => `(${f2(player.pos.x)}, ${f2(player.pos.y)}, ${f2(player.pos.z)})`;
@@ -659,7 +677,7 @@ if (wanted('place')) {
       `his table as drawn: its board ${board.map(f3).join(' ')} over his feet (STATIONS: ${T.up}); off its edges ${off.map(f2).join(' ')}; the work under the mallet ${f3(work)}, nothing of it over ${f3(workTop)} (${T.up + W2.up}); his left hand's place the bare board (${f3(hand)} off it)`);
   }
   const B = place.bench;
-  check(sec, B.y === K.FLOOR && Math.abs(insides.groundAt(B.x, B.z, B.y + 0.5) - B.y) < 1e-9 && inRect(R, B.x, B.z) && B.radius > 1 && Number.isFinite(B.facing) && clearance(B.x, B.z) > 0, `the bench spot (${f2(B.x)}, ${f2(B.y)}, ${f2(B.z)}) facing ${B.facing}, radius ${B.radius}: on the room's floor, clear (${f2(clearance(B.x, B.z))})`);
+  check(sec, B.y === K.FLOOR && Math.abs(insides.groundAt(B.x, B.z, B.y + 0.5) - B.y) < 1e-9 && inRect(R, B.x, B.z) && B.radius > 1 && Number.isFinite(B.facing) && clearance(B.x, B.z, B.y) > 0, `the bench spot (${f2(B.x)}, ${f2(B.y)}, ${f2(B.z)}) facing ${B.facing}, radius ${B.radius}: on the room's floor, clear (${f2(clearance(B.x, B.z, B.y))})`);
   // the great bench drawn before him at it
   {
     // (a line from his chest down to the floor 2 ahead of him: the bench's near edge meets it)
@@ -748,7 +766,7 @@ if (wanted('place')) {
     });
     const toBox = (p, b) => Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY), Math.max(b.minZ - p.z, 0, p.z - b.maxZ));
     const at = (list) => [...new Set(list.map((p) => `${p.name.replace('workshop-', '')} (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`))].slice(0, 8).join(' ');
-    const cols = nearCols();
+    const cols = nearCols().filter((c) => !K.risers.includes(c)); // (a riser keeps nothing: a man on the stair never feels one)
     const drawnLand = drawnShut.land;
     let body = 0;
     let rocks = 0;
@@ -789,12 +807,47 @@ if (wanted('place')) {
   // no light of its own; the world's colliders as they were, the workshop's after them, its walls last
   {
     const same = worldColliders.every((c, i) => JSON.stringify(c) === JSON.stringify(world.colliders[i]));
-    const order = [...K.things, swing.shutBox, ...K.walls];
+    const order = [...K.things, ...K.risers, swing.shutBox, ...K.walls];
     const inOrder = own.length === order.length && order.every((c, i) => own[i] === c);
     check(sec, countLights() === lightsBefore, `no light added (${countLights() - lightsBefore})`);
-    check(sec, same && inOrder && K.walls.every((c) => c.r === undefined && c.y0 === undefined) && own.every((c) => c.y0 === undefined),
-      `the world's ${had.colliders} colliders untouched; the workshop's ${own.length} after them (${K.things.length} things, the stone's box, ${K.walls.length} walls last), every one plain (one level)`);
+    const plain = own.filter((c) => !K.risers.includes(c));
+    check(sec, same && inOrder && K.walls.every((c) => c.r === undefined && c.y0 === undefined) && plain.every((c) => c.y0 === undefined),
+      `the world's ${had.colliders} colliders untouched; the workshop's ${own.length} after them (${K.things.length} things, ${K.risers.length} risers, the stone's box, ${K.walls.length} walls last), every one but the risers plain (one level)`);
     check(sec, insides.surfaces.length - had.surfaces === 1 && insides.boxes.length - had.boxes === K.boxes.length + 1, `insides: 1 ramp, ${K.boxes.length} guard boxes and the shut stone's`);
+  }
+  // THE RISERS: a man on the ramp never feels one; and a man carried up the stair faster than a step a frame
+  // (his feet held where the frame began, as player.js holds them while it hops him on) is stopped by one while
+  // the ramp is still in his reach (else he would be set on the walked land under the stair: the room's floor).
+  // Asked every 2 cm along the stair, in three lanes, as player.js asks (floors.js reaches, his girth).
+  {
+    const felt = (x, z, feet) => K.risers.some((c) => reaches(c, feet) && x > c.minX - RADIUS && x < c.maxX + RADIUS && z > c.minZ - RADIUS && z < c.maxZ + RADIUS);
+    const ground = (z) => (z < SR.minZ ? K.FLOOR : rampAt(z));
+    const end = SR.maxZ - RADIUS; // (the shut stone's back: no rush goes further)
+    let onIt = 0;
+    let runs = 0;
+    let caught = 0;
+    let first = Infinity;
+    const missed = [];
+    const across = K.risers.every((c) => c.minX === SR.minX && c.maxX === SR.maxX && c.maxZ - c.minZ >= 0.1 - 1e-9);
+    for (let z = SR.minZ - 0.5; z <= end; z += 0.02) {
+      for (const x of [SR.minX + RADIUS, (SR.minX + SR.maxX) / 2, SR.maxX - RADIUS]) {
+        const feet = ground(z);
+        if (felt(x, z, feet)) onIt++;
+        let stop = end;
+        for (let zz = z; zz <= end; zz += 0.01) {
+          if (felt(x, zz, feet)) {
+            stop = zz - 0.01;
+            break;
+          }
+        }
+        runs++;
+        if (ground(stop) <= feet + insides.STEP + 1e-9) caught++;
+        else if (missed.length < 4) missed.push(`from z ${f2(z)} (feet ${f2(feet)}) on to ${f2(stop)}, the ramp there ${f2(ground(stop))}`);
+        if (stop < end) first = Math.min(first, stop - z);
+      }
+    }
+    check(sec, K.risers.length >= 20 && across && onIt === 0 && caught === runs,
+      `the stair's ${K.risers.length} risers, each across the passage: a man standing on the ramp felt one ${onIt} times of ${runs}; carried up from there in one frame, he was stopped with the ramp still in his reach ${caught} of ${runs} times (by a riser no nearer than ${f2(first)} ahead)${missed.length ? `: ${missed.join('; ')}` : ''}`);
   }
 }
 
@@ -1015,7 +1068,7 @@ if (wanted('floors')) {
     let n = 0;
     for (let x = R.minX + 0.3; x < R.maxX; x += 0.5)
       for (let z = R.minZ + 0.3; z < R.maxZ; z += 0.5) {
-        if (clearance(x, z) < 0.3) continue;
+        if (clearance(x, z, K.FLOOR) < 0.3) continue;
         const h = drawnShut.hit({ x, y: K.FLOOR + 0.5, z }, { x, y: K.FLOOR - 0.5, z });
         if (!h) {
           worst = Infinity;
@@ -1066,7 +1119,7 @@ function walk(points, seconds, what, { eyeBehind = true, onFrame = null } = {}) 
     way.frames++;
     const x = player.pos.x;
     const z = player.pos.z;
-    const c = clearance(x, z);
+    const c = clearance(x, z, player.pos.y);
     if (c < way.tight) {
       way.tight = c;
       way.tightAt = where();
@@ -1213,8 +1266,10 @@ if (wanted('walk')) {
     const e = walkInto(from, to, 6);
     holds(`at the room's ${what} wall`, ok(e) && inRect(R, e.x, e.z) && Math.abs(e.y - K.FLOOR) < 1e-6, e);
   }
-  // in the passage, at its walls (each length), and at the shut stone from within
-  for (const z of [25.8, 27.6, 30.2]) {
+  // in the passage, at its walls (each length — and at 25.4, under the earth short of the outcrop, where its
+  // own walls are all that hold him: further up the outcrop's rects stand at their faces too), and at the shut
+  // stone from within
+  for (const z of [25.4, 25.8, 27.6, 30.2]) {
     for (const s of [-1, 1]) {
       const e = walkInto({ x: mid, z, y: rampAt(z) + 0.1 }, { x: mid + s * 4, z }, 3);
       holds(`at the passage's ${s < 0 ? 'west' : 'east'} wall at z ${z}`, e.x > SR.minX + RADIUS - 0.03 && e.x < SR.maxX - RADIUS + 0.03 && Math.abs(e.y - insides.groundAt(e.x, e.z, e.y + 0.5)) < 1e-6, e);
@@ -1736,30 +1791,71 @@ const clean = () => {
 if (wanted('arts')) {
   const sec = 'arts';
   settle();
+  chance = 31337; // (the arts' own chance, the same whichever sections ran before: a Starfall's stars, a spread)
   const inRoom = (p, pad = 0) => p.x > R.minX + pad && p.x < R.maxX - pad && p.z > R.minZ + pad && p.z < R.maxZ - pad;
+  // a lane to each of the room's walls, clear of everything but the wall by a man's girth and a hand — the one
+  // clear furthest out from the wall (up to 2.6), the nearest the wall's middle of those (the north wall's away
+  // from the stair's mouth): what is shot or carried at the wall meets the wall, not the furniture before it
+  const lanes = (() => {
+    const cols = solids.filter((c) => !K.walls.includes(c));
+    const free = (x, z) => !solidAt(cols, x, z, RADIUS + 0.15, K.FLOOR);
+    const OUT = 2.6;
+    const pick = (lo, hi, at, skip = () => false) => {
+      const mid = (lo + hi) / 2;
+      let best = { a: NaN, out: 0 };
+      for (let a = lo + 1; a <= hi - 1 + 1e-9; a += 0.1) {
+        if (skip(a)) continue;
+        let out = RADIUS;
+        while (out + 0.05 <= OUT + 1e-9 && free(...at(a, out + 0.05))) out += 0.05;
+        if (!free(...at(a, RADIUS))) out = 0;
+        if (out > best.out + 1e-9 || (Math.abs(out - best.out) < 1e-9 && Math.abs(a - mid) < Math.abs(best.a - mid))) best = { a, out };
+      }
+      return best;
+    };
+    const mouth = (x) => x > SR.minX - RADIUS - 0.5 && x < SR.maxX + RADIUS + 0.5;
+    return {
+      west: pick(R.minZ, R.maxZ, (a, d) => [R.minX + d, a]),
+      east: pick(R.minZ, R.maxZ, (a, d) => [R.maxX - d, a]),
+      south: pick(R.minX, R.maxX, (a, d) => [a, R.minZ + d]),
+      north: pick(R.minX, R.maxX, (a, d) => [a, R.maxZ - d], mouth),
+    };
+  })();
+  const shotOut = (l) => Math.min(2.5, l.out - 0.05); // (where a bolt is loosed from: as far out as the lane is clear)
+  check(sec, Object.values(lanes).every((l) => Number.isFinite(l.a) && l.out >= 1.5), `the lanes to the walls, clear of all else by his girth and a hand: ${Object.entries(lanes).map(([k, l]) => `the ${k} wall's at ${k === 'west' || k === 'east' ? 'z' : 'x'} ${f2(l.a)}, clear ${f2(l.out)} out`).join('; ')}`);
   {
     const NONE = new Set(['ward', 'caltrops', 'snare']);
     const NEARBY = new Set(['whirl', 'rising', 'storm', 'push', 'flames', 'stormstep', 'tempest', 'shout']);
+    // (stars come down where chance puts them, over a ground 9 across: one cast in eight or so has none fall
+    // near the mark. Such an art is cast up to four times; it is a fault only if none of them lands)
+    const CHANCY = new Set(ALL.filter((id) => P.artById(id)?.does?.some((d) => d.kind === 'rain')));
     const tried = [];
     const faults = [];
+    const tries = [];
     for (const target of [live[1], live[0]]) {
       for (const id of ALL) {
         trained([id]);
-        clean();
-        const d = id === 'lunge' || id === 'flash' ? 4 : NEARBY.has(id) ? 1.6 : 5.6;
-        alone = target;
-        put(target.x, target.z + d, target.x, target.z, K.FLOOR + 0.1);
-        stepArts(0.25);
-        const cast = arts.use(1);
-        let t = 0;
-        while (t < 6 && !struck.some((s) => s.t === target)) {
-          stepArts(DT);
-          t += DT;
+        let cast = false;
+        let landed = false;
+        let n = 0;
+        while (n < (CHANCY.has(id) ? 4 : 1) && !landed) {
+          n++;
+          clean();
+          const d = id === 'lunge' || id === 'flash' ? 4 : NEARBY.has(id) ? 1.6 : 5.6;
+          alone = target;
+          put(target.x, target.z + d, target.x, target.z, K.FLOOR + 0.1);
+          stepArts(0.25);
+          cast = arts.use(1);
+          let t = 0;
+          while (t < 6 && !struck.some((s) => s.t === target)) {
+            stepArts(DT);
+            t += DT;
+          }
+          landed = struck.some((s) => s.t === target);
+          stepArts(3.5);
         }
-        const landed = struck.some((s) => s.t === target);
-        stepArts(3.5);
+        if (CHANCY.has(id)) tries.push(`${id} at ${target.x}: ${landed ? `landed on cast ${n}` : `none of ${n} landed`}`);
         const s = arts.state();
-        const standing = player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05) && inRoom(player.pos, RADIUS - 0.03);
+        const standing = player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05, player.pos.y) && inRoom(player.pos, RADIUS - 0.03);
         const onFloor = Math.abs(player.pos.y - K.FLOOR) < 1e-6;
         if (!cast) faults.push(`${id} at target ${target.x}: not cast (${blocked.map((b) => b.why).join()})`);
         if (landed !== !NONE.has(id)) faults.push(`${id} at target ${target.x}: landed ${landed}`);
@@ -1769,17 +1865,19 @@ if (wanted('arts')) {
       }
     }
     alone = null;
-    check(sec, faults.length === 0, `${tried.length} casts at the gallery's shields (· = landed nothing, as it should: ward, caltrops, snare)${faults.length ? `: ${faults.slice(0, 5).join('; ')}` : ': every one cast and landed, every bolt ended, he on his feet in the room'}`);
+    check(sec, faults.length === 0, `${tried.length} arts cast at the gallery's shields (· = landed nothing, as it should: ward, caltrops, snare)${faults.length ? `: ${faults.slice(0, 5).join('; ')}` : ': every one cast and landed, every bolt ended, he on his feet in the room'} (${tries.join('; ')})`);
   }
   // bolts loosed at the walls: every one stopped at the wall's face (a pot is thrown high, and stars fall from the
   // sky: arts.js lets them over a wall — told, not this place's)
   {
     const shots = [
-      ['the west wall', { x: R.minX + 2.5, z: 16 }, { x: R.minX - 5, z: 16 }, (p) => p[0] > R.minX - 0.05],
-      ['the east wall', { x: R.maxX - 2.5, z: 18 }, { x: R.maxX + 5, z: 18 }, (p) => p[0] < R.maxX + 0.05],
-      ['the south wall', { x: -106, z: R.minZ + 2.5 }, { x: -106, z: R.minZ - 5 }, (p) => p[2] > R.minZ - 0.05],
-      ['the north wall', { x: -107, z: R.maxZ - 2.5 }, { x: -107, z: R.maxZ + 5 }, (p) => p[2] < R.maxZ + 0.05],
+      ['the west wall', { x: R.minX + shotOut(lanes.west), z: lanes.west.a }, { x: R.minX - 5, z: lanes.west.a }, (p) => p[0] > R.minX - 0.05],
+      ['the east wall', { x: R.maxX - shotOut(lanes.east), z: lanes.east.a }, { x: R.maxX + 5, z: lanes.east.a }, (p) => p[0] < R.maxX + 0.05],
+      ['the south wall', { x: lanes.south.a, z: R.minZ + shotOut(lanes.south) }, { x: lanes.south.a, z: R.minZ - 5 }, (p) => p[2] > R.minZ - 0.05],
+      ['the north wall', { x: lanes.north.a, z: R.maxZ - shotOut(lanes.north) }, { x: lanes.north.a, z: R.maxZ + 5 }, (p) => p[2] < R.maxZ + 0.05],
       ['the shut stone, up the stair', { x: (SR.minX + SR.maxX) / 2, z: 29.6, y: rampAt(29.6) + 0.1 }, { x: ST.x, z: ST.z + 6 }, (p) => p[2] < K.DOOR.minZ + 0.05],
+      // (from the stair's foot: a bolt loosed up it ends in the treads — the risers — never under them)
+      ['the stair, from its foot', { x: (SR.minX + SR.maxX) / 2, z: R.maxZ - 0.6 }, { x: (SR.minX + SR.maxX) / 2, z: ST.z + 6 }, (p) => p[2] < K.DOOR.minZ + 0.05 && (p[2] < SR.minZ || p[1] > rampAt(p[2]) - 0.05)],
     ];
     const told = new Set();
     const faults = [];
@@ -1812,13 +1910,18 @@ if (wanted('arts')) {
     trained(['flash', 'lunge', 'stormstep']);
     const glade = (p) => !below(p.x, p.y, p.z) && underGap(p.x, p.z) > 0 && !REALM_BOUND.clamp({ x: p.x, z: p.z });
     const mid = (SR.minX + SR.maxX) / 2;
+    const onIt = (p) => Math.abs(p.y - (p.z < SR.minZ ? K.FLOOR : rampAt(p.z))) < 1e-6; // (on the floor or the ramp there, not under it)
     const sides = [
-      ['the room\'s west wall', { x: R.minX + 1.2, z: 13 }, { x: R.minX - 9, z: 13 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
-      ['the room\'s east wall', { x: R.maxX - 1.2, z: 11 }, { x: R.maxX + 9, z: 11 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
-      ['the room\'s south wall', { x: -107, z: R.minZ + 1.2 }, { x: -107, z: R.minZ - 9 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
-      ['the room\'s north wall', { x: -106, z: R.maxZ - 1.2 }, { x: -106, z: R.maxZ + 9 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
-      ['the passage\'s wall', { x: mid, z: 27.6, y: rampAt(27.6) + 0.1 }, { x: mid + 9, z: 27.6 }, (p) => p.x < SR.maxX - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z)],
-      ['the shut stone from within', { x: mid, z: 29.8, y: rampAt(29.8) + 0.1 }, { x: mid, z: 40 }, (p) => p.z < K.DOOR.minZ - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z)],
+      ['the room\'s west wall', { x: R.minX + 1.2, z: lanes.west.a }, { x: R.minX - 9, z: lanes.west.a }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
+      ['the room\'s east wall', { x: R.maxX - 1.2, z: lanes.east.a }, { x: R.maxX + 9, z: lanes.east.a }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
+      ['the room\'s south wall', { x: lanes.south.a, z: R.minZ + 1.2 }, { x: lanes.south.a, z: R.minZ - 9 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
+      ['the room\'s north wall', { x: lanes.north.a, z: R.maxZ - 1.2 }, { x: lanes.north.a, z: R.maxZ + 9 }, (p) => inRoom(p, RADIUS - 0.03) && Math.abs(p.y - K.FLOOR) < 1e-6],
+      ['the passage\'s wall', { x: mid, z: 27.6, y: rampAt(27.6) + 0.1 }, { x: mid + 9, z: 27.6 }, (p) => p.x < SR.maxX - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z) && onIt(p)],
+      ['the shut stone from within', { x: mid, z: 29.8, y: rampAt(29.8) + 0.1 }, { x: mid, z: 40 }, (p) => p.z < K.DOOR.minZ - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z) && onIt(p)],
+      // up the stair and down it (the risers: never set under the treads, whatever the frames)
+      ['the stair, up from the room', { x: mid, z: R.maxZ - 1.0 }, { x: mid, z: 40 }, (p) => p.z < K.DOOR.minZ - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z) && onIt(p) && p.z > R.maxZ - 0.6],
+      ['the stair, up from its middle', { x: mid, z: 27.6, y: rampAt(27.6) + 0.1 }, { x: mid, z: 40 }, (p) => p.z < K.DOOR.minZ - RADIUS + 0.03 && below(p.x, p.y + 0.1, p.z) && onIt(p) && p.z > 27.9],
+      ['the stair, down from its head', { x: mid, z: 31.3, y: rampAt(31.3) + 0.1 }, { x: mid, z: 10 }, (p) => below(p.x, p.y + 0.1, p.z) && onIt(p) && p.z < 30.5],
       ['the shut stone from the glade', { x: ST.x, z: ST.z + 1.3 }, { x: ST.x, z: 20 }, (p) => p.z > K.DOOR.maxZ + RADIUS - 0.03 && glade(p)],
       ['the thicket east of the outcrop', { x: -106, z: W.glade.z - W.glade.hz + 0.6 }, { x: -106, z: 10 }, glade],
       ['the thicket west of the outcrop', { x: -116.8, z: W.glade.z - W.glade.hz + 0.6 }, { x: -116.8, z: 10 }, glade],
@@ -1837,14 +1940,14 @@ if (wanted('arts')) {
           const cast = arts.use(key);
           stepArts(1.6, dt);
           const p = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
-          const good = cast && ok(p) && player.mode === 'normal' && !solidAt(solids, p.x, p.z, RADIUS - 0.05);
+          const good = cast && ok(p) && player.mode === 'normal' && !solidAt(solids, p.x, p.z, RADIUS - 0.05, p.y);
           if (good) held++;
-          else faults.push(`${id} at ${Math.round(1 / dt)} fps at ${what}: cast ${cast}, ended ${where()} mode ${player.mode}`);
+          else faults.push(`${id} at ${Math.round(1 / dt)} fps at ${what}: cast ${cast}, ended ${where()} mode ${player.mode}${process.env.WS_DEBUG ? ` ok ${ok(p)} solid ${solidAt(solids, p.x, p.z, RADIUS - 0.05, p.y)} ${solids.filter((c) => solidAt([c], p.x, p.z, RADIUS - 0.05, p.y)).map((c) => JSON.stringify(c)).join(' ')}` : ''}`);
           runs++;
         }
       }
     }
-    check(sec, held === runs, `${held} of ${runs} Flash Steps, Lunges and Storm Steps at the walls, the stone and the thicket held${faults.length ? `: ${faults.slice(0, 4).join('; ')}` : ''}`);
+    check(sec, held === runs, `${held} of ${runs} Flash Steps, Lunges and Storm Steps at the walls, the stone and the thicket held${faults.length ? `: ${faults.slice(0, process.env.WS_DEBUG ? 99 : 4).join('; ')}` : ''}`);
   }
   // a Rising Cut under every ceiling, in the doorway and before the stone: up, and down on the floor he left
   {
@@ -1873,7 +1976,7 @@ if (wanted('arts')) {
       }
       const room = insides.roomAt(p.x, floor, p.z);
       heads.push(`${what} ${f2(top - floor)} up${room ? ` (his crown ${f2(top + 1.53 - (room.ceilY + 0.25))} from the ceiling)` : ''}`);
-      if (!cast || Math.abs(player.pos.y - insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) > 1e-6 || Math.abs(player.pos.y - floor) > 0.3 || player.mode !== 'normal' || solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05)) faults.push(`${what}: cast ${cast}, ended ${where()} mode ${player.mode}`);
+      if (!cast || Math.abs(player.pos.y - insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) > 1e-6 || Math.abs(player.pos.y - floor) > 0.3 || player.mode !== 'normal' || solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05, player.pos.y)) faults.push(`${what}: cast ${cast}, ended ${where()} mode ${player.mode}`);
     }
     check(sec, faults.length === 0, `a Rising Cut in the room, on the stair and before the stone came down on the floor it left${faults.length ? `: ${faults.join('; ')}` : ''}`);
     note(sec, `how high: ${heads.join('; ')} (a crown past the ceiling is his head in the beams for a moment: the eye stays under it)`);
@@ -1968,9 +2071,25 @@ if (wanted('ceremony')) {
   const END = 22.8;
   const focus = { x: C.x + ah.x, y: 0, z: C.z + ah.z };
   focus.y = insides.groundAt(focus.x, focus.z, focus.y + 1e6);
+  // the fade over it all, t seconds after coronation.js lifts it as the first beat is set (ui.css #fade:
+  // its opacity over 0.7 s, 'ease' — cubic-bezier(0.25, 0.1, 0.25, 1)): a look while it is still nine
+  // tenths dark is told, not counted (the eye's pivot is still easing over from where he stood)
+  const fadeLeft = (t) => {
+    const x = Math.min(1, t / 0.7);
+    const bx = (u) => 3 * (1 - u) ** 2 * u * 0.25 + 3 * (1 - u) * u * u * 0.25 + u ** 3;
+    const by = (u) => 3 * (1 - u) ** 2 * u * 0.1 + 3 * (1 - u) * u * u + u ** 3;
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 40; k++) {
+      const m = (lo + hi) / 2;
+      if (bx(m) < x) lo = m;
+      else hi = m;
+    }
+    return 1 - by((lo + hi) / 2);
+  };
   function replay(side, from) {
     const S2 = side === -1 ? 1 : -1; // (the offsets as coronation.js writes them are the side -1 eye's)
-    const out = { blocked: 0, by: new Map(), low: Infinity, samples: 0, came: Math.hypot(from.x - focus.x, from.z - focus.z) };
+    const out = { blocked: 0, dark: 0, by: new Map(), low: Infinity, samples: 0, came: Math.hypot(from.x - focus.x, from.z - focus.z) };
     const pivot = new THREE.Vector3(from.x, from.y, from.z);
     orbit.update(DT, from);
     let ev = 0;
@@ -1986,25 +2105,47 @@ if (wanted('ceremony')) {
       if (i % 3) continue;
       const E = cam.position;
       const h = d.hit({ x: pivot.x, y: pivot.y + 1.4, z: pivot.z }, E);
-      if (h) {
+      if (h && fadeLeft(t) >= 0.9) out.dark++;
+      else if (h) {
         out.blocked++;
         out.by.set(h.name, (out.by.get(h.name) ?? 0) + 1);
+        if (process.env.WS_DEBUG) console.log(`  blocked at t ${t.toFixed(2)}: pivot (${f2(pivot.x)}, ${f2(pivot.y)}, ${f2(pivot.z)}) eye (${f2(E.x)}, ${f2(E.y)}, ${f2(E.z)}) by ${h.name} at (${f2(pivot.x + (E.x - pivot.x) * h.t)}, ${f2(pivot.y + 1.4 + (E.y - pivot.y - 1.4) * h.t)}, ${f2(pivot.z + (E.z - pivot.z) * h.t)}) ${h.back ? "from behind" : ""}`);
       }
       out.low = Math.min(out.low, E.y - d.land(E.x, E.z), E.y - surfaceHeight(E.x, E.z));
       out.samples++;
     }
     return out;
   }
-  const tell = (r) => `${r.blocked} of ${r.samples} looks blocked${r.by.size ? ` (${[...r.by].map(([n, k]) => `${n} ×${k}`).join('; ')})` : ''}, the eye ${f2(r.low)} over the land at the least`;
+  const tell = (r) => `${r.blocked} of ${r.samples} looks blocked${r.by.size ? ` (${[...r.by].map(([n, k]) => `${n} ×${k}`).join('; ')})` : ''}${r.dark ? ` (and ${r.dark} under the fade, nine tenths dark)` : ''}, the eye ${f2(r.low)} over the land at the least`;
   orbit.snap();
   const mine = replay(C.side, focus);
-  const talk = { x: place.post.x - 1.15, z: place.post.z + 0.3 };
-  orbit.snap();
-  const eased = replay(C.side, { x: talk.x, y: terrainHeight(talk.x, talk.z), z: talk.z });
+  // eased in from the talk that began it: he stood about the master at his post, wherever he came up to him
+  // (eight ways round, 1.6 and 2.4 off, where a man can stand there; and beside the table's end, at his
+  // right hand), the eye's pivot between the two (main.js: 0.55 of the way from the master to him)
+  const eased = [];
+  const WAYS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  const about = [{ x: place.post.x - 1.15, z: place.post.z + 0.3, k: 'beside the table, at his right hand' }];
+  for (const d of [1.6, 2.4]) for (let k = 0; k < 8; k++) about.push({ x: place.post.x + Math.sin((k / 8) * Math.PI * 2) * d, z: place.post.z + Math.cos((k / 8) * Math.PI * 2) * d, k: `${d} to the ${WAYS[k]}` });
+  for (const man of about) {
+    const k = man.k;
+    const gy = terrainHeight(man.x, man.z);
+    if (solidAt(solids, man.x, man.z, RADIUS, gy) || REALM_BOUND.clamp({ x: man.x, z: man.z })) {
+      if (process.env.WS_DEBUG) console.log(`  (no man stands ${k}: ${solidAt(solids, man.x, man.z, RADIUS, gy) ? 'solid' : 'off the land'})`);
+      continue;
+    }
+    const pv = { x: place.post.x + (man.x - place.post.x) * 0.55, z: place.post.z + (man.z - place.post.z) * 0.55 };
+    orbit.setView(Math.atan2(pv.x - man.x, pv.z - man.z) + Math.PI, 0.3, 5); // (the talk's eye, behind him)
+    orbit.snap();
+    const talkAt = new THREE.Vector3(pv.x, terrainHeight(pv.x, pv.z), pv.z);
+    for (let i = 0; i < 120; i++) orbit.update(DT, talkAt);
+    eased.push({ k, ...replay(C.side, talkAt) });
+  }
   orbit.snap();
   const other = replay(-C.side, focus);
   check(sec, mine.blocked === 0 && mine.low > 0.1, `the eye on its own side (${C.side}), cut in: ${tell(mine)}`);
-  check(sec, eased.blocked === 0 && eased.low > 0.1, `the eye eased in ${f2(eased.came)} from beside Master Gervase: ${tell(eased)}`);
+  const worst = eased.reduce((w, r) => (r.blocked > w.blocked || (r.blocked === w.blocked && r.dark > w.dark) ? r : w), eased[0]);
+  check(sec, eased.length >= 8 && eased.every((r) => r.blocked === 0 && r.low > 0.1),
+    `the eye eased in from the talk, from ${eased.length} spots round Master Gervase where a man can stand (${f2(Math.min(...eased.map((r) => r.came)))}…${f2(Math.max(...eased.map((r) => r.came)))} off): ${eased.reduce((n, r) => n + r.blocked, 0)} of ${eased.reduce((n, r) => n + r.samples, 0)} looks blocked${eased.some((r) => r.dark) ? `, ${eased.reduce((n, r) => n + r.dark, 0)} under the fade` : ''}; the worst, from ${worst.k}: ${tell(worst)}`);
   note(sec, `(the other side, ${-C.side}, for the record: ${tell(other)})`);
   // nothing of the workshop's in the ceremony's free ground (the site plan's `free`)
   {

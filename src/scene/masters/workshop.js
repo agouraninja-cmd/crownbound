@@ -13,8 +13,9 @@
 // §8.3 are the recipes; DESIGN §6 is the contract.
 //
 //   buildWorkshop({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx, seed })
-//     → the PLACE: { id: 'workshop', group, post, bench, targets, ceremony, spots, within, inside, update,
-//                    stone: { spot, face, knockAt, master, state(), open(), close(man?), shownOnly } }
+//     → the PLACE: { id: 'workshop', group, post, bench, targets, ceremony, spots, rooms, within, inside,
+//                    update, stone: { spot, face, knockAt, master, state(), open(), close(man?), shownOnly },
+//                    parts (what it is made of, for the benches) }
 //   sound  the game's sfx (grind, art('thud')); fx the arts' effects (dust). Either may be left out.
 //
 // How it is made, and why:
@@ -33,7 +34,9 @@
 // - Everything seen from within (the passage, the room and all in it) is drawn in the cave material, a
 //   dim fill that is the same at noon and midnight; the light is the ONE shared room light, which each
 //   room here places (`light`), and the forge and the lamps glow (unlit, with halos).
-// - One level everywhere (no man ever stands over another), so every collider is plain.
+// - One level everywhere (no man ever stands over another), so every collider is plain — but the stair's
+//   RISERS, felt only by feet more than a step under the treads (a rush up the stair would otherwise leave
+//   the ramp out of his reach and set him on the room's floor under it: see where they are made).
 // - What is seen only from close by is hidden from afar: the glade's things beyond ~45, the rock, the
 //   stone and the thicket beyond ~170, and everything below unless he is below, or the stone stands open
 //   within ~30 of him (with the stone shut nothing below can be seen from anywhere, so it is not drawn).
@@ -913,7 +916,12 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     pivot.add(m);
     group.add(pivot);
     targetGroups.push(pivot);
-    rect(things, x - 0.4, x + 0.4, z - 0.3, z + 0.34); // (the shield, its foot and the quarrels in it)
+    // the shield, its foot and the quarrels in it: ROUND colliders, not a rect — a rect is a wall to a bolt
+    // (arts.js stops a bolt at one, and lets no bolt reach a target through one), so a rect here would keep
+    // every art off the very shield it stands for
+    circle(x - 0.22, z + 0.1, 0.2);
+    circle(x, z + 0.12, 0.22);
+    circle(x + 0.22, z + 0.1, 0.2);
     targets.push({ x, y: FLOOR, z, r: 0.22, top: 1.52, kind: 'shield', pivot });
   });
 
@@ -1118,13 +1126,30 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   boxes.push(...earth);
 
   // ==================== into the world: floors, rooms, the eye's boxes, colliders ====================
+  const STEP = insides.STEP ?? 0.45;
   insides.ramp({ minX: S.minX, maxX: S.maxX, minZ: S.minZ, maxZ: S.maxZ, axis: 'z', y0: S.y0, y1: S.y1 });
+  // THE RISERS: the treads are solid from under them. The ramp is found from a man's feet, within a step
+  // (floors.js), and the ground a man walks on under the stair is the room's floor, 4 m down (terrain.js
+  // carves it so). A rush or a blink that takes him up the stair by more than a step in one go (a Flash Step
+  // at 60 frames a second rises 0.58 a frame here; a Storm Step, all of it at once) leaves the ramp out of
+  // his reach and sets him on that floor: in the rock under the treads. So across the passage every 0.3 there
+  // is a riser, felt only by feet more than a step under the ramp there (floors.js reaches: a collider's y1
+  // stands 0.3 over the highest feet it stops). A man ON the stair never feels one: within his girth of it his
+  // feet are no more than 0.24 under the ramp there. A rush up the stair is spent against the first one it
+  // meets, the ramp still in reach before it, and goes on the next frame; a Storm Step up it stops short of
+  // the first; a bolt loosed up the stair ends in the treads. Down the stair nothing is felt.
+  const RISER_EVERY = 0.3; // (no more than 0.4: the ramp before a riser must be in reach of feet it stops)
+  const risers = [];
+  for (let z = S.minZ + RISER_EVERY; z < S.maxZ - 0.1; z += RISER_EVERY) {
+    risers.push({ minX: S.minX, maxX: S.maxX, minZ: z - 0.05, maxZ: z + 0.05, y0: FLOOR - 1, y1: rampAt(z) - STEP + 0.3 });
+  }
   const roomLight = { x: ROOM_LAMP.x, y: ROOM_LAMP.y, z: ROOM_LAMP.z, intensity: 13, color: 0xffcf9a, distance: 22 };
   const stairLight = { x: STAIR_LAMP.x - 0.35, y: STAIR_LAMP.y + 0.1, z: STAIR_LAMP.z, intensity: 6, color: 0xffc890, distance: 9 };
   const workshopRoom = insides.addRoom({ id: 'workshop', minX: R.minX, maxX: R.maxX, minZ: R.minZ, maxZ: R.maxZ, ceilY: CEIL - 0.25, dist: 3.0, light: roomLight });
   const stairRooms = PASSAGE.map((P) => insides.addRoom({ id: P.id, minX: S.minX, maxX: S.maxX, minZ: P.minZ, maxZ: P.maxZ, ceilY: P.ceil - 0.25, dist: 2.6, light: stairLight }));
   insides.addBoxes(boxes);
   for (const c of things) colliders.push(c);
+  for (const c of risers) colliders.push(c);
   const swing = createSwing({
     part: stoneGroup,
     move: moveStone,
@@ -1148,7 +1173,6 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   // It shuts again by itself: 2 s after a man who came in from outside has gone down past the threshold (his
   // feet a step under the sill), or once it has stood open 25 s with him more than 6 off; never on a man in its
   // way (it tries again a second later). The lever opens it from within; nothing shuts it but those rules.
-  const STEP = insides.STEP ?? 0.45;
   let man = null; // the last player update() saw
   let cameFrom = null; // 'outside' | 'inside': where he was when it began to open
   let downFor = 0;
@@ -1343,6 +1367,7 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       boxes,
       earth,
       things,
+      risers,
       walls,
       meshes: { glade: gladeMesh, outcrop: outcropMesh, stone: stoneGroup, inside: insideMesh, glow: glowMesh, halos: haloPoints, thicket: thicketMesh, lever: leverPivot, targets: targetGroups },
       lights: { room: roomLight, stair: stairLight },
