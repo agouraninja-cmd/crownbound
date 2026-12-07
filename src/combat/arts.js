@@ -107,7 +107,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
 
   // ---------- how hard it lands ----------
   // a piece's damage: its own number × the weapon in hand (a blow of steel) or his
-  // rank (spells and devices) × the power of the cast. A trained man's arm adds to
+  // rank (spells, devices and sorcery) × the power of the cast. A trained man's arm adds to
   // whatever weapon he holds (CONFIG.paths.edge): his steel matters, and so does he.
   // (Every weapon piece is a sword art's, or the plain swing's — and edge comes with a mentor.)
   const edge = () => (mentorId() ? CONFIG.paths.edge[rank()] ?? 0 : 0);
