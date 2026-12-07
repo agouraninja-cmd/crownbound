@@ -430,8 +430,10 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   // Martia itself, beyond the Foregate: only its static front is here (src/scene/martia/gate.js). The city is
   // one lazy chunk, built by martia.load() — and its colliders join this same list then, after the Foregate's.
-  // Until gate.js's CITY_BUILT is turned on, this adds nothing: no collider, no mesh, no load.
-  const martia = buildGate({ scene, colliders });
+  // With gate.js's CITY_BUILT on, this adds the wall's ring of colliders and the gates' two bars, draws the shut
+  // leaves and the signpost beyond the North Gate, and pushes the one 'north-road' spot into `interactables`
+  // (RULINGS R6, after the Foregate's spots); the sky's clock goes on to the city, for its crowd's hour (R8).
+  const martia = buildGate({ scene, colliders, interactables, clock: skyClock });
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
@@ -441,10 +443,13 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   });
   scene.add(ambient.group);
 
-  // HOME: all that is hidden while the city holds him (the land, the backdrop forest, the roadside and the
-  // Foregate stay; everything here is stepped as ever). Published as world.home; not applied by anything yet.
-  // (Not within reach from here, for whoever writes the hide rule to add with homeHandle: the two housewives'
-  // lamps and wall flames, the rats, his horse, Sir Warin's yard, the foes.)
+  // HOME: all that is hidden while the city holds him (master design §4 "Hide": the village's groups, flora,
+  // scatter's near mesh, the structures, the field, the cart, the campfire, ambient, every villager; the land, the
+  // backdrop forest, the roadside and the Foregate stay; everything here is stepped as ever). Published as
+  // world.home; the hide rule that applies it is CORE's (main.js). Checked against §4 by CITY-assemble
+  // (2026-12-07): every group of that list that world.js holds is here. (Not within reach from here, for whoever
+  // writes the hide rule to add with homeHandle: the two housewives' lamps and wall flames, the rats, his horse,
+  // Sir Warin's yard, the foes.)
   const home = [
     homeHandle('village', village.group),
     homeHandle('village-live', village.live),
