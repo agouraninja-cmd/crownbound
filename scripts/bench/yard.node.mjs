@@ -896,7 +896,7 @@ section('the Coronation: its mark, its people, and the eye through every beat (f
   // the land (main.js focusOn); every 0.05 s the line from the pivot's head to the eye is asked of everything
   // drawn, and the eye of the land as drawn.
   const BEATS = [
-    { at: 0, set: [0.2, 0.2, 8], glide: [-0.12, 0.17, 7] },
+    { at: 0, set: [0.2, 0.2, 8], glide: [-0.12, 0.17, 7, 8] }, // (8 carried as GLUE's coronation.js carries it: setView has just set it)
     { at: 3.6, glide: [-1.15, 0.12, 2.8, 4.4] },
     { at: 14.8, glide: [-1.35, 0.08, 2.4, 3.3] },
     { at: 18.2, glide: [-0.08, 0.24, 3.6, 8] },
