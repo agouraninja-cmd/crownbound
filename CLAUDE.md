@@ -3402,6 +3402,27 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     when; the words; the creator after the waking (he is seen standing) rather than before the dream; no build, hair
     colour or face choices (not asked).
 
+- The Week Ahead (2026-12-07), the owner: "make it so you can schedule your tasks in advance for the week."
+  The calendar already held today and six days ahead, one day at a time; this makes the week plannable as a
+  week. No rule, reward or save shape changed (copies and moves live in `quests.ahead` as any deed set ahead).
+  What a future session must know:
+  - **Day / Week** (panels.js `calView`, `weekGrid`): Week draws the seven days side by side (two columns on a
+    narrow screen), each day's deeds in hour order, colored by virtue, done ones struck through. A deed clicked
+    opens on its own day in the Day view; "+ Add" opens that day's form. Hooks `[data-cal-view]`,
+    `[data-cal-mode="week"]`, `[data-wk-col]`, `[data-wk-deed]` + `[data-wk-day]`, `[data-wk-add]`.
+  - **Also on** (state.js `repeatDeed(date, which, days)`): the new deed's form and an open deed's editor offer
+    the calendar's other days as chips, and a "Weekdays" chip (Mon–Fri). Each picked day gets a deed of its own
+    (same words, time, length, place and virtues; paid on its own day). A full day, or one already holding the
+    same words at the same time, is passed over and told. Hooks `[data-cal-also-day]`, `[data-cal-also-week]`,
+    `[data-deed-also-day]`, `[data-deed-also-week]`, `[data-deed-repeat]`.
+  - **Day** (state.js `moveDeedDay(from, which, to)`): an open undone deed's editor has a Day select; changing it
+    moves the deed at once (its time, place and virtues kept, `reminded` and `missed` dropped) and the board
+    follows it there. Refused for a full day. ("Moving a deed to another day", under The Calendar's "Not done",
+    is done now.)
+  - Still a rolling seven days from today (`CONFIG.quests.calendarDays`), not a Monday-to-Sunday week.
+  - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
+    the Week view, more than seven days ahead.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4678,6 +4699,12 @@ headlessly; everything else covered by the regression suite below.
   brow, lines on the brow and a bent back. Looks only. `looks` in the save (no saveVersion bump), `CONFIG.hero.height` /
   `.age`, src/ui/looks.js, the test world's `height` and `age`. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so.
   Details: "His Height and Age" under Noted decisions.
+
+- [x] Post-v2 — "The Week Ahead" (2026-12-07), the owner: "make it so you can schedule your tasks in advance for
+  the week." The Quest Board's calendar gains a Week view (all seven days side by side), "Also on" days to set a deed
+  on several days at once (or every weekday), and a Day select to move a deed to another day. No save change. How to
+  Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
+  "The Week Ahead" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
