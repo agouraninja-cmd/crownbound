@@ -956,6 +956,45 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     else if (k < 0.86) bramble(x + dx, z + dz, 0.85 + k * 0.3);
     else boulder(x + dx, z + dz, 0.6 + k * 0.25);
   });
+  // THE THICKET'S EDGE: a second line of plain colliders (r 0.5, every 0.8) along the glade's side of the thicket,
+  // 0.8 outside the glade, either side of the outcrop and down the thicket's sides to the ring's corners, so that
+  // the thicket between it and the ring is shut in. Why: the realm's bound puts a man found outside every piece
+  // on the NEAREST piece's edge — the room's and the stair's too (they are pieces, under the ground) — and a Storm
+  // Step's blink sets him down 7.5 on, wherever nothing solid stood in its way. Blinked from the glade's edge into
+  // the thicket short of the ring, he was nearer the room's piece (or the stair's) than the glade's, and the bound
+  // put him down INSIDE the workshop, through its ceiling or the outcrop's rock: a sweep of blinks from the glade
+  // found ten thousand such. Behind this line no blink from the glade or its path ends nearer anything under the
+  // ground than the glade (scripts/bench/workshop.node.mjs sweeps them all).
+  const edgeZ = W.glade.z - W.glade.hz - 0.8;
+  const top = R.maxZ + R.wall + 0.8; // the ring's line beyond the room's far wall, and its two ends (layout.js)
+  const ringW = R.minX - R.wall - 0.8;
+  const ringE = R.maxX + R.wall + 0.8;
+  const edges = [
+    [[ringW, top], [W.thicket.minX + 0.5, top], [W.thicket.minX + 0.5, edgeZ], [O.minX - 0.3, edgeZ]], // west of the outcrop
+    [[O.maxX + 0.3, edgeZ], [W.thicket.maxX - 0.5, edgeZ], [W.thicket.maxX - 0.5, top], [ringE, top]], // east of it
+  ];
+  const onRing = (x, z) => ring.some(([rx, rz]) => Math.hypot(rx - x, rz - z) < 1e-6);
+  for (const line of edges) {
+    const pts = [];
+    for (let i = 0; i < line.length - 1; i++) {
+      const [ax, az] = line[i];
+      const [bx, bz] = line[i + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.8 - 1e-9));
+      for (let k = 0; k < n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+    }
+    pts.push(line[line.length - 1]);
+    for (const [x, z] of pts) {
+      if (onRing(x, z)) continue; // (the ring's own corner: a collider already)
+      things.push({ x, z, r: 0.5 });
+      const h = (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+      const k = h < 0 ? h + 1 : h;
+      const dx = (rng() - 0.5) * 0.5;
+      const dz = (rng() - 0.5) * 0.5;
+      if (k < 0.45) holly(x + dx, z + dz, 0.9 + k * 0.5);
+      else if (k < 0.88) bramble(x + dx, z + dz, 0.85 + k * 0.3);
+      else boulder(x + dx, z + dz, 0.6 + k * 0.25);
+    }
+  }
   // ...the thicket within it, over the room and the covered passage: a floor of bramble mounds with bushes among
   // them, on a jittered grid (none in a row)
   for (let gx = R.minX - 0.6; gx < R.maxX + 0.6; gx += 1.5) {
