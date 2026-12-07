@@ -99,12 +99,20 @@ async function moduleBefore(rel) {
 // statement — the line itself, or, where the line opens a block, through the lone `}` / `};` that
 // closes it. lifted() runs it in a scope of our own (what it reads of main.js's) → `name` after.
 function piece(text, from) {
-  const at = text.indexOf(from);
-  if (at < 0) throw new Error(`main.js has no line beginning "${from}" — this bench must be taught its new shape`);
-  const eol = text.indexOf('\n', at);
+  const found = text.indexOf(from);
+  if (found < 0) throw new Error(`main.js has no line beginning "${from}" — this bench must be taught its new shape`);
+  const at = text.lastIndexOf('\n', found) + 1; // (the whole line: whatever else it holds is lifted with it)
+  const eol = text.indexOf('\n', found);
   if (!/\{\s*$/.test(text.slice(at, eol))) return text.slice(at, eol);
   const close = /\n\};?\n/.exec(text.slice(eol));
   return text.slice(at, eol + close.index + close[0].length);
+}
+// the whole lines from the one holding `first` through the one holding `last`, both found after `anchor`
+function lines(text, anchor, first, last) {
+  const from = text.indexOf(first, text.indexOf(anchor));
+  const to = text.indexOf(last, from);
+  if (text.indexOf(anchor) < 0 || from < 0 || to < 0) throw new Error(`main.js has no "${first}" … "${last}" after "${anchor}" — this bench must be taught its new shape`);
+  return text.slice(text.lastIndexOf('\n', from) + 1, text.indexOf('\n', to));
 }
 // a method of one of main.js's object literals: from its head to the `}` that closes it at its own indent
 function method(text, head) {
@@ -150,6 +158,9 @@ player.setEnabled(true);
 lifted(piece(MAIN, 'player.groundAt = (x, z, fromY) =>'), { player, insides, field }); // the village ground, with insides
 const villageRooms = lifted(piece(MAIN, 'const villageRooms = (x, y, z) => {'), { world, insides }, 'villageRooms');
 const homeSight = lifted(piece(MAIN, 'const homeSight = (x, y, z, dx, dy, dz, length) =>'), { world, insides }, 'homeSight');
+// the eye's wiring at load (main.js's own lines): its ground, its rooms, its guard
+const wireNow = (orbitCam) =>
+  lifted(`${piece(MAIN, 'orbitCam.setGround(insides.groundAt);')}\n${piece(MAIN, 'orbitCam.setInterior(villageRooms);')}\n${piece(MAIN, 'orbitCam.setGuard(homeSight);')}`, { orbitCam, insides, villageRooms, homeSight });
 const chooser = (w, p) => lifted(`${piece(MAIN, 'function insideHovel() {')}\n${piece(MAIN, 'function nearestInteractable() {')}`, { world: w, player: p, insides }, 'nearestInteractable');
 
 // ---------- a site: clear ground inside the clearing, well away from the hovel ----------
@@ -616,9 +627,7 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
 {
   const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
   const orbit = createOrbitCamera(cam, canvas, () => false);
-  orbit.setGround(insides.groundAt);
-  orbit.setInterior(villageRooms);
-  orbit.setGuard(homeSight);
+  wireNow(orbit); // (main.js's lines)
   const settle = (target, yaw, pitch, dist, seconds = 2) => {
     orbit.setView(yaw, pitch, dist);
     orbit.snap();
@@ -1051,15 +1060,11 @@ else {
     wire(orbit);
     return { cam, orbit };
   };
-  const A = make(cameraThen.createOrbitCamera, (o) => {
-    o.setInterior(world.hovelInterior);
-    o.setGuard(homeSightThen);
-  });
-  const B = make(createOrbitCamera, (o) => {
-    o.setGround(insides.groundAt);
-    o.setInterior(villageRooms);
-    o.setGuard(homeSight);
-  });
+  // (each wired by its own main.js's lines)
+  const A = make(cameraThen.createOrbitCamera, (orbitCam) =>
+    lifted(`${piece(MAIN_BEFORE, 'orbitCam.setInterior(world.hovelInterior);')}\n${piece(MAIN_BEFORE, 'orbitCam.setGuard(homeSight);')}`, { orbitCam, world, homeSight: homeSightThen }),
+  );
+  const B = make(createOrbitCamera, wireNow);
   let frames = 0;
   let apart = 0;
   let lit = 0;
@@ -1086,6 +1091,34 @@ else {
   say(`the eye before and now: the same at every one of ${frames} frames (${inHovel} of them in the hovel; three glides and two zooms); the room light never lit`);
   world.door.toggle();
   for (let i = 0; i < 60; i++) world.door.update(DT);
+
+  // home from a journey (enterPlace's village branch, its own lines): the eye given back the village's ground,
+  // rooms and guard, and the room light put out at once (lit in a room when he set off)
+  const homeAgain = lines(MAIN, 'function enterPlace(', 'orbitCam.setGround(insides.groundAt);', 'roomLight.reset();');
+  const away = make(createOrbitCamera, (o) => {
+    o.setGround(() => -50); // (as a journey leaves it: another place's ground, no rooms, no guard)
+    o.setInterior(null);
+    o.setGuard(null);
+  });
+  player.respawn(H.X + 1, H.Z + 2, H.floor1 + 0.05);
+  for (let i = 0; i < 120; i++) {
+    lightMan.pos = player.pos;
+    stepLight(DT);
+  }
+  const litBefore = roomLight.light.intensity;
+  lifted(homeAgain, { orbitCam: away.orbit, insides, villageRooms, homeSight, roomLight });
+  const outAtOnce = roomLight.light.intensity === 0 && roomLight.room() === null;
+  away.orbit.setView(0.4, 0.1, 6);
+  away.orbit.snap();
+  let lowest = Infinity;
+  let indoorsAll = true;
+  for (let i = 0; i < 120; i++) {
+    away.orbit.update(DT, player.pos);
+    lowest = Math.min(lowest, away.cam.position.y);
+    if (i > 60 && !away.orbit.indoors()) indoorsAll = false;
+  }
+  want(litBefore > 11 && outAtOnce && indoorsAll && lowest > H.floor1, `home from a journey: the light put out at once (${f3(litBefore)} → 0: ${outAtOnce}); the eye kept to his room upstairs (indoors ${indoorsAll}, lowest ${f3(lowest)} over the floor ${f3(H.floor1)})`);
+  player.respawn(H.X, H.Z + HZ + 4);
 }
 
 // ==================== 12. THE SOUNDS: audio.js's knock and grind ====================
