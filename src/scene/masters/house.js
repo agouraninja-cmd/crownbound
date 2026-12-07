@@ -5,7 +5,8 @@
 //
 //   buildHouse({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx, seed })
 //     → the PLACE (DESIGN §6): { id: 'house', group, post, bench, targets, ceremony, spots, within, update,
-//        and for whoever wants them: rooms { hall, study }, swing (the door), floors, glow }
+//        and for whoever wants them: rooms { hall, study }, swing (the door), floors, door, stair,
+//        colliders (its own, part by part, as the check reads them), glow }
 //
 // Square to the map (floors.js, the camera's rooms and its guard are all square), its door in the +z face
 // toward the path. Within:
