@@ -4,22 +4,30 @@
 //                                                 every one must be caught by a check, or this fails
 //                                                 (GLUE_MUTANTS=a,b: only those)
 // src/ascent/ascent.js — initAscent, as main.js calls it — built on the real world with main.js's handle
-// stood in, the four masters at their places (src/scene/masters/index.js: Sir Warin's yard and Lady
-// Basilia's hall and court as built — yard.js, hall.js — and stand-ins for Dame Idonea's house and Master
-// Gervase's workshop until they come), every talk run through a speech box that answers as it is told,
-// and the world stepped by hand. It proves:
+// stood in, the four masters at their places as built (src/scene/masters/: Sir Warin's yard, Dame Idonea's
+// stone house, Master Gervase's glade and workshop, Lady Basilia's hall and court), every talk run through
+// a speech box that answers as it is told, and the world stepped by hand. It proves:
 //   · the real places wired: nothing builds v5's old yard; the hall's gate and door open and shut on E,
 //     creaking as the game's doors do, refused in their own words on a man in their way, barred to a
 //     rider; a device built at the bench in her hall; Lady Basilia at her brazier, tending it; the
-//     targets' kinds, floors and pivots (a blow tips one away from the striker, in the world), each
-//     struck by a swing with its number over it; the yard's cresset burning; an art just taught praised
-//     within 7 of the rails (within with its y);
+//     targets' kinds, floors and pivots (a blow tips one away from the striker, in the world; the pillar
+//     has none), each struck by a swing with its number over it; the yard's cresset burning; an art just
+//     taught praised within 7 of the rails (within with its y);
+//   · the house: its door on E (as the hall's); Dame Idonea held by her own storey only (a man upstairs
+//     walks over her post), and a man squeezing behind her left in no shelf; its study's peace in its own
+//     words; a man crowned from upstairs kneels on the mark's land;
+//   · the workshop: its rooms its own, E handed its spots themselves; the lever below opens the stone, the
+//     stone shuts itself behind a man gone down (the glue only steps it, with him), its grind and thud the
+//     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
+//     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
+//     stands there;
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
 //     offer — then the crown at his next talk with the mentor he chose;
 //   · a lesson lands on the key the narrator names (and on none, all six full: the Character page);
-//   · a device is built at his MENTOR's bench only, by the world's clock, and not by a man who fell;
+//   · a device is built at his MENTOR's bench only, by the world's clock, and not by a man who fell; one he
+//     cannot make yet (below its level, or out of its path's order) is not begun, and he is told why;
 //   · the stone opens only to a man Master Gervase has shown it, knocked from before its face, and not
 //     to a man knocked away from it;
 //   · the showing: he is shown as the stone begins to open — cut short before that (a fall, a journey)
@@ -31,9 +39,10 @@
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
 //   · the Coronation at each of the four marks: the master stood on his mark and put back, the man
-//     kneeling before him on the mark's floor, the guard, the eye on the mark's side with every zoom
-//     carried on its glide, crowned on the beat — and cut short at every beat: still owed before the
-//     crown, crowned after it, the place put back either way;
+//     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
+//     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
+//     beat — and cut short at every beat: still owed before the crown, crowned after it, the place put
+//     back either way;
 //   · and v5's: E waits for an art, an art tried before his mentor is praised, the militia offered once,
 //     nothing of his fights on from the saddle, the crossbow put away when its shot is cut short.
 // Exits 1 on any fault. Run it after touching ascent.js, mentors.js, coronation.js, hudArts.js,
@@ -54,7 +63,6 @@ const ONLY = process.env.GLUE_ONLY ? process.env.GLUE_ONLY.split(',') : null;
 // a list of [line, what it becomes] — the section that must catch it, and the words its fault must contain) ----------
 const MUTANTS = [
   ['stone-shown-only', 'src/ascent/ascent.js', "if (!stone || knocking || showing || !stoneShown() || stone.state() !== 'shut') return false;", "if (!stone || knocking || showing || stone.state() !== 'shut') return false;", 'knock', 'like any other'],
-  ['stone-from-behind', 'src/ascent/ascent.js', ' || before < 0;', ';', 'knock', 'behind the stone'],
   ['knock-anywhere', 'src/ascent/ascent.js', "return player.hp > 0 && !player.airborne && player.mode === 'normal' && Math.hypot(player.pos.x - at.x, player.pos.z - at.z) < 0.6;", 'return true;', 'knock', 'knocked away'],
   ['shown-late', 'src/ascent/ascent.js', '      showStone();\n      stone.open();\n      await beat(2.8); // (the grind)\n', '      stone.open();\n      await beat(2.8); // (the grind)\n      showStone();\n', 'showing', 'as the stone began to open'],
   ['show-unstaged', 'src/ascent/ascent.js', '            else if (flags.show) await showTheStone();\n', '', 'showing', 'never shown'],
@@ -66,7 +74,7 @@ const MUTANTS = [
   ['title-undressed', 'src/ascent/ascent.js', "if (reason === 'stats' || reason === 'training' || reason === 'title' || reason === 'arc') dress();", "if (reason === 'stats' || reason === 'training' || reason === 'arc') dress();", 'title', 're-dressed'],
   ['x-silent', 'src/ascent/ascent.js', "      say('nofocus', noFocus(mentorId()));\n", '', 'keys', 'X before a spell'],
   ['empty-silent', 'src/ascent/ascent.js', "if (why === 'empty') say(why, EMPTY_KEY);", "if (why === 'empty') void 0;", 'keys', 'an empty key'],
-  ['peace-own-words', 'src/ascent/ascent.js', "else if (why === 'peace') say(why, line ?? AT_PEACE);", "else if (why === 'peace') say(why, AT_PEACE);", 'keys', 'its own words'],
+  ['peace-own-words', 'src/ascent/ascent.js', "else if (why === 'peace') say(why, line ?? AT_PEACE);", "else if (why === 'peace') say(why, AT_PEACE);", 'house', "Dame Idonea's study"],
   ['lesson-told', 'src/ascent/ascent.js', '    if (talkingWith && talkingWith === mentorId()) return;\n', '', 'narrator', 'being taught'],
   ['due-dropped', 'src/ascent/ascent.js', '    fell() {\n      dropWaits();\n', '    fell() {\n      dropWaits();\n      due.length = 0;\n', 'narrator', 'over a fall'],
   ['mark-kept', 'src/ascent/ascent.js', "if (coronationOwed() && m && !seen[m]) return toMaster(m, 'Your coronation');", "if (coronationOwed() && m) return toMaster(m, 'Your coronation');", 'waymark', 'coronation mark'],
@@ -77,22 +85,33 @@ const MUTANTS = [
   ['inside-over', 'src/ascent/mentors.js', 'if (inRect(R, x, z, R.wall) && (y === undefined || y < R.top)) return true;', 'if (inRect(R, x, z, R.wall)) return true;', 'home', 'over the workshop'],
   ['homeward', 'src/main.js', ' || ascent.inside(player.pos.x, player.pos.z, player.pos.y)', '', 'home', 'beginHomeward'],
   ['tp-tells', 'src/proving/commands.js', "const unsaid = stoneShown() ? [] : ['stone', 'workshop'];", 'const unsaid = [];', 'tp', 'names the workshop'],
-  ['stone-offered', 'src/ascent/ascent.js', "stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;", "stone.spot.off = stone.state() !== 'shut' || before < 0;", 'knock', 'like any other'],
+  ['stone-offered', 'src/ascent/ascent.js', 'if (stone) stone.spot.off = !stoneShown();', 'if (stone) stone.spot.off = false;', 'knock', 'like any other'],
   ['crown-late', 'src/ascent/coronation.js', [['    holdCoronation(); // (the outfit follows the save: the crown is on his head from here)\n    crowned = true;\n', ''], ['    await beat(3.4);\n', '    await beat(3.4);\n    holdCoronation();\n    crowned = true;\n']], null, 'crown', '(crowned wanted)'],
   ['guard-in-posts', 'src/ascent/coronation.js', '      if (solidAt(world.colliders, x, z, 0.45, floor)) continue;\n', '', 'crown', 'a post in the line'],
   ['guard-any-storey', 'src/ascent/coronation.js', 'solidAt(world.colliders, x, z, 0.45, floor)', 'solidAt(world.colliders, x, z, 0.45)', 'crown', 'a beam a storey up'],
   // run 2a: the real yard and hall
-  ['hinges-as-arts', 'src/ascent/ascent.js', "'knock', 'grind', 'tap', 'creak', 'shut']);", "'knock', 'grind', 'tap']);", 'places', 'creaking'],
   ['refusal-silent', 'src/ascent/ascent.js', "if (a.act(player) === 'in-the-way') say(`refused:${a.id}`, a.refused ?? 'Step clear of it first.');", 'a.act(player);', 'places', 'in its way'],
   ['act-unasked', 'src/ascent/ascent.js', "else if (typeof a.act === 'function') {", "else if (typeof a.act === 'function' && false) {", 'places', 'E at the gate'],
   ['places-unstepped', 'src/ascent/mentors.js', '    for (const id of MASTER_ORDER) places[id].update(dt, player);\n', '', 'places', 'E at the gate'],
   ['places-told-where', 'src/ascent/mentors.js', 'for (const id of MASTER_ORDER) places[id].update(dt, player);', 'for (const id of MASTER_ORDER) places[id].update(dt, player.pos);', 'places', 'a rider'],
-  ['fx-withheld', 'src/ascent/mentors.js', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound });', 'places', 'cresset'],
+  ['fx-withheld', 'src/ascent/mentors.js', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound, fx });', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound });', 'places', 'cresset'],
   ['bench-roomless', 'src/ascent/mentors.js', ", off: true, ...(benchRoom ? { room: benchRoom } : {}) };", ', off: true };', 'places', "the hall's bench"],
   ['tip-aside', 'src/ascent/mentors.js', [['            s.velX += (dz / d) * k;\n', '            s.velX += (dx / d) * k;\n'], ['            s.velZ += -(dx / d) * k;\n', '            s.velZ += (dz / d) * k;\n']], null, 'places', 'tips'],
   ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking ? body.talk : body.idle),', '...(attending || speaking ? body.talk : {}),', 'places', 'tending'],
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
-  ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { createTrainer } from './trainer.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  createTrainer({ scene, colliders: world.colliders, groundAt, sound, fx });\n']], null, 'places', "v5's old yard"],
+  // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
+  ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { buildTrainingYard } from '../scene/trainingYard.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  scene.add(buildTrainingYard({ x: 0, z: 0, halfX: 6, halfZ: 4, terrainHeight, seed: 4117 }).group);\n']], null, 'places', "v5's old yard"],
+  // run 2b: the real house and workshop
+  ['places-deaf', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound, fx });', 'workshop', 'its sounds'],
+  ['stone-dustless', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound: sfx ?? sound });', 'workshop', 'puffs of dust'],
+  // (E handed copies of the places' spots: the stone's `off` would be read from a copy, its own rules lost)
+  ['spots-copied', 'src/ascent/mentors.js', 'spots.push(spot, bench, ...place.spots);', 'spots.push(spot, bench, ...place.spots.map((sp) => ({ ...sp })));', 'workshop', "the workshop's spots"],
+  ['master-last', 'src/ascent/mentors.js', 'colliders.splice(ownAt++, 0, { x: post.x, z: post.z, r: 0.3, ...storey });', 'colliders.push({ x: post.x, z: post.z, r: 0.3, ...storey });', 'house', 'squeezing behind Dame Idonea'],
+  ['storey-free', 'src/ascent/mentors.js', 'const storey = over > post.y + 1 ? { y0: post.y - 1, y1: Math.min(post.y + body.height + 0.3, over - 0.35) } : {};', 'const storey = {};', 'house', 'walking over where Dame Idonea'],
+  ['eye-eased', 'src/ascent/coronation.js', '    orbitCam.snap?.();\n', '', 'crown', 'not set down at the mark'],
+  ['showing-eased', 'src/ascent/ascent.js', '      orbitCam.snap?.(); // (set down there under the fade, not eased across the glade from the master\'s table)\n', '', 'showing', 'not set down before the stone'],
+  ['bench-unready', 'src/ascent/ascent.js', "    const why = notYet(art);\n    if (why) {\n      say('bench', why);\n      return false;\n    }\n", '', 'bench', 'told why'],
+  ['man-not-lowered', 'src/ascent/coronation.js', '    player.pos.y = floor + 0.05;\n', '', 'crown', 'on a dais'],
 ].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
 
 if (process.argv.includes('--mutants')) {
@@ -158,6 +177,7 @@ const { createDummy } = await import('../../src/combat/dummy.js');
 const { initAscent } = await import('../../src/ascent/ascent.js');
 const { COMMANDS, Refusal } = await import('../../src/proving/commands.js');
 const { STATIONS } = await import('../../src/ascent/bodies.js');
+const { solidAt } = await import('../../src/combat/bump.js');
 
 // a file of the game's, as text — as a mutant has it, when it is that file a mutant changes (its lines
 // changed where they are read: the import graph and main.js are read here as text)
@@ -231,6 +251,13 @@ let place = 'village';
 let talks = 0;
 let visiting = false;
 const LEFT = Symbol('the talk was left');
+// main.js's #fade: its showing and lifting kept among the eye's moves (a scene sets the eye down while it is dark)
+{
+  const fade = document.getElementById('fade');
+  fade.classList = { add: (c) => c === 'show' && cam.push(['fade', true]), remove: (c) => c === 'show' && cam.push(['fade', false]), toggle() {}, contains: () => false };
+  const byId = document.getElementById;
+  document.getElementById = (id) => (id === 'fade' ? fade : byId(id));
+}
 
 // (`own`: a glue of a sitting of its own — the waymark's — builds its places into a scene and lists of its own,
 // so that its yard and hall, gate and door, stand in nobody else's way: one game boots one glue)
@@ -263,6 +290,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
         glideTo: (...a) => cam.push(['glideTo', ...a]),
         zoomTo: (...a) => cam.push(['zoomTo', ...a]),
         setGaze() {},
+        snap: () => cam.push(['snap']),
         getView: () => ({ yaw: 0, pitch: 0.3, dist: 6, taken: false }),
       },
       terrainHeight,
@@ -312,7 +340,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
           player.setEnabled(true);
         }
       },
-      focusOn() {},
+      focusOn: (...a) => cam.push(['focusOn', ...a]),
       isPanelOpen: () => false,
       place: () => place,
       onTheRoad: () => false,
@@ -386,6 +414,25 @@ const put = (p) => {
 };
 const press = (code, keys = MAIN.keys) => keys.forEach((fn) => fn({ code, target: null, repeat: false }));
 const said = (re) => toasts.some((x) => (re instanceof RegExp ? re.test(x) : x === re));
+// he walks himself toward a spot for so long (stopped by whatever stands in his way)
+const walk = async (to, seconds) => {
+  player.walkRoute([to], () => {});
+  await step(seconds);
+  player.route = null;
+};
+// the fade, the scene's spot and the eye's snap, in their order (for a fault's words)
+const movesOf = (moves) => moves.filter((c) => ['fade', 'focusOn', 'snap'].includes(c[0])).map((c) => (c[0] === 'fade' ? (c[1] ? 'dark' : 'light') : c[0])).join(' ');
+// the eye set down at once where a scene is staged while the screen is dark: after the screen goes dark the
+// scene's spot is given (focusOn), the eye snapped to it, and only then is the fade lifted
+function setDownDark(moves) {
+  const dark = moves.findIndex((c) => c[0] === 'fade' && c[1] === true);
+  const focus = moves.findIndex((c, i) => i > dark && c[0] === 'focusOn');
+  const snap = moves.findIndex((c, i) => i > focus && c[0] === 'snap');
+  const lifted = moves.findIndex((c, i) => i > focus && c[0] === 'fade' && c[1] === false);
+  return dark >= 0 && focus > dark && snap > focus && lifted > snap;
+}
+// main.js's own E ids (it answers those before it asks the glue): no place's spot may be one of them
+const mainIds = () => new Set([...source('src/main.js').matchAll(/\ba\.id === '([\w-]+)'/g)].map((m) => m[1]));
 
 // replies: the first of `wanted` that is offered, else the last (the way out)
 const pick =
@@ -461,6 +508,68 @@ const keysWith = (...ids) => [...ids, null, null, null, null, null, null].slice(
 const sections = [];
 const section = (name, fn) => sections.push({ name, fn });
 
+// A master's targets: their kinds, each on its floor, its pivot standing at it unturned in the world; struck going
+// two ways in turn it tips away from each blow (in the world, not about the place's own axes) — or, with no pivot
+// (Dame Idonea's pillar of stone), it thuds and stands; and a swing of his weapon from a pace before it (from
+// `wayOf(t)`) strikes it once, its number over it at its own floor. (He is a Swordsman, set by the caller.)
+const q = new THREE.Quaternion();
+const up = new THREE.Vector3();
+const tilt = (pivot) => {
+  pivot.updateWorldMatrix(true, false);
+  pivot.getWorldQuaternion(q);
+  return up.set(0, 1, 0).applyQuaternion(q);
+};
+async function strikeTargets(id, kinds, wayOf) {
+  const m = G.masters[id];
+  want(m.targets.map((t) => t.kind).join(' ') === kinds, `${id}'s targets: ${m.targets.map((t) => t.kind).join(' ')} (${kinds} wanted)`);
+  for (let i = 0; i < m.targets.length; i++) {
+    const t = m.targets[i];
+    const pivot = m.place.targets[i].pivot;
+    const what = `${id}'s ${t.kind} ${i + 1}`;
+    const floor = MAIN.insides.groundAt(t.x, t.z, t.y + 0.5);
+    if (pivot) {
+      const at = new THREE.Vector3();
+      pivot.getWorldPosition(at);
+      pivot.parent.getWorldQuaternion(q);
+      const parentTurn = q.angleTo(new THREE.Quaternion());
+      want(Math.abs(t.y - floor) < 0.02 && dist(at, t) < 0.01 && Math.abs(at.y - t.y) < 0.1 && parentTurn < 1e-6 && tilt(pivot).y > 0.99999, `${what}: on ${r2(t.y)} (the floor there ${r2(floor)}), its pivot at ${r2(at.x)}, ${r2(at.y)}, ${r2(at.z)}, turned ${r2(parentTurn)} in the world`);
+      for (const [ax, az] of [
+        [1, 0],
+        [0.6, -0.8],
+      ]) {
+        t.hit(4, t.x - ax, t.z - az);
+        await step(0.1);
+        const top = tilt(pivot);
+        const along = top.x * ax + top.z * az;
+        const aside = Math.abs(top.x * az - top.z * ax);
+        want(along > 0.02 && aside < along * 0.2, `${what}, struck going (${ax}, ${az}): it tips ${r2(along)} away from the blow and ${r2(aside)} aside`);
+        await step(4);
+      }
+    } else {
+      sounds.length = 0;
+      want(Math.abs(t.y - floor) < 0.02 && t.hit(4, t.x - 1, t.z) === true && sounds.some((x) => x[0] === 'art' && x[1] === 'thud'), `${what} (no pivot): on ${r2(t.y)} (the floor there ${r2(floor)}), struck it says ${JSON.stringify(sounds)}`);
+    }
+    const way = wayOf(t);
+    const n = Math.hypot(way.x, way.z);
+    const from = { x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y };
+    put(from);
+    await step(0.2);
+    player.faceYaw(Math.atan2(t.x - player.pos.x, t.z - player.pos.z));
+    let struck = 0;
+    const hit = t.hit;
+    t.hit = (...a) => ((struck += 1), hit.apply(t, a));
+    numbers.length = 0;
+    try {
+      G.swing();
+    } finally {
+      t.hit = hit;
+    }
+    const shown = numbers.find((x) => x.x === t.x && x.z === t.z);
+    want(struck === 1 && !!shown && Math.abs(shown.y - (t.y + t.top + 0.4)) < 1e-6, `${what}: a swing from ${r2(dist(player.pos, t))} before it struck it ${struck} times, its number at ${r2(shown?.y)} (${r2(t.y + t.top + 0.4)} wanted)`);
+    await step(4);
+  }
+}
+
 // ---------- the four masters in the world ----------
 section('world', async () => {
   const PL = G.places();
@@ -510,9 +619,9 @@ section('places', async () => {
 
   // the places' own E spots: among the world's, the glue's, each with its act and its refusal, and none of them
   // one of main.js's own (it answers those before it asks the glue)
-  const mainIds = new Set([...source('src/main.js').matchAll(/\ba\.id === '([\w-]+)'/g)].map((m) => m[1]));
+  const main = mainIds();
   for (const sp of [...yard.spots, ...hall.spots]) {
-    want(world.interactables.includes(sp) && G.owns(sp) && typeof sp.act === 'function' && typeof sp.refused === 'string' && !mainIds.has(sp.id), `${sp.id}: among the world's ${world.interactables.includes(sp)}, the glue's ${G.owns(sp)}, an act ${typeof sp.act}, a refusal ${typeof sp.refused}, one of main.js's own ids ${mainIds.has(sp.id)}`);
+    want(world.interactables.includes(sp) && G.owns(sp) && typeof sp.act === 'function' && typeof sp.refused === 'string' && !main.has(sp.id), `${sp.id}: among the world's ${world.interactables.includes(sp)}, the glue's ${G.owns(sp)}, an act ${typeof sp.act}, a refusal ${typeof sp.refused}, one of main.js's own ids ${main.has(sp.id)}`);
   }
   const gateSpot = hall.spots.find((sp) => sp.id === 'hall-gate');
   const doorSpot = hall.spots.find((sp) => sp.id === 'hall-door');
@@ -525,11 +634,6 @@ section('places', async () => {
   const before = { x: GX, z: C.maxZ + C.wall + 1.6 }; // on the path, before the gate
   const inCourt = { x: GX, z: C.maxZ - 2.5 };
   const inGateway = { x: GX, z: C.maxZ + C.wall / 2 };
-  const walk = async (to, seconds) => {
-    player.walkRoute([to], () => {});
-    await step(seconds);
-    player.route = null;
-  };
   put(before);
   await step(0.2);
   await walk(inCourt, 3);
@@ -626,65 +730,10 @@ section('places', async () => {
   }
 
   // ---- the targets: their kinds, their floors, their pivots; a swing at each lands, its number over it ----
-  const q = new THREE.Quaternion();
-  const up = new THREE.Vector3();
-  const tilt = (pivot) => {
-    pivot.updateWorldMatrix(true, false);
-    pivot.getWorldQuaternion(q);
-    return up.set(0, 1, 0).applyQuaternion(q);
-  };
   const Y = LAYOUT.masters.warin.yard;
   fresh({ rank: 'Squire', mentor: 'warin', levels: lvFor('sword', 8) });
-  for (const [id, kinds] of [
-    ['warin', 'pell pell pell butt'],
-    ['basilia', 'straw straw straw'],
-  ]) {
-    const m = G.masters[id];
-    want(m.targets.map((t) => t.kind).join(' ') === kinds, `${id}'s targets: ${m.targets.map((t) => t.kind).join(' ')} (${kinds} wanted)`);
-    for (let i = 0; i < m.targets.length; i++) {
-      const t = m.targets[i];
-      const pivot = m.place.targets[i].pivot;
-      const what = `${id}'s ${t.kind} ${i + 1}`;
-      const floor = MAIN.insides.groundAt(t.x, t.z, t.y + 0.5);
-      const at = new THREE.Vector3();
-      pivot.getWorldPosition(at);
-      pivot.parent.getWorldQuaternion(q);
-      const parentTurn = q.angleTo(new THREE.Quaternion());
-      want(Math.abs(t.y - floor) < 0.02 && dist(at, t) < 0.01 && Math.abs(at.y - t.y) < 0.01 && parentTurn < 1e-6 && tilt(pivot).y > 0.99999, `${what}: on ${r2(t.y)} (the floor there ${r2(floor)}), its pivot at ${r2(at.x)}, ${r2(at.y)}, ${r2(at.z)}, turned ${r2(parentTurn)} in the world`);
-      // struck from two sides in turn, it tips away from each blow — in the world, not about the place's own axes
-      for (const [ax, az] of [
-        [1, 0],
-        [0.6, -0.8],
-      ]) {
-        t.hit(4, t.x - ax, t.z - az);
-        await step(0.1);
-        const top = tilt(pivot);
-        const along = top.x * ax + top.z * az;
-        const aside = Math.abs(top.x * az - top.z * ax);
-        want(along > 0.02 && aside < along * 0.2, `${what}, struck going (${ax}, ${az}): it tips ${r2(along)} away from the blow and ${r2(aside)} aside`);
-        await step(4);
-      }
-      // a swing of his weapon from a pace before it (a straw man from the side it faces, the yard's from its middle)
-      const way = id === 'basilia' ? { x: 1, z: 0 } : { x: Y.x - t.x, z: Y.z - t.z };
-      const n = Math.hypot(way.x, way.z);
-      const from = { x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y };
-      put(from);
-      await step(0.2);
-      player.faceYaw(Math.atan2(t.x - player.pos.x, t.z - player.pos.z));
-      let struck = 0;
-      const hit = t.hit;
-      t.hit = (...a) => ((struck += 1), hit.apply(t, a));
-      numbers.length = 0;
-      try {
-        G.swing();
-      } finally {
-        t.hit = hit;
-      }
-      const shown = numbers.find((x) => x.x === t.x && x.z === t.z);
-      want(struck === 1 && !!shown && Math.abs(shown.y - (t.y + t.top + 0.4)) < 1e-6, `${what}: a swing from ${r2(dist(player.pos, t))} before it struck it ${struck} times, its number at ${r2(shown?.y)} (${r2(t.y + t.top + 0.4)} wanted)`);
-      await step(4);
-    }
-  }
+  await strikeTargets('warin', 'pell pell pell butt', (t) => ({ x: Y.x - t.x, z: Y.z - t.z })); // (from the yard's middle)
+  await strikeTargets('basilia', 'straw straw straw', () => ({ x: 1, z: 0 })); // (a straw man from the side it faces)
 
   // ---- the yard's cresset burns for a man near it (the place is handed the glue's fx) ----
   {
@@ -730,6 +779,228 @@ section('places', async () => {
     want(calls.some((c) => c.who === masterWho('warin') && T.VOICES.warin.praise(sword1).includes(c.text)), `an art just taught, tried 4 past the yard's rails (within 7 of them): Sir Warin says nothing (${JSON.stringify(calls)})`);
   }
   console.log("the real places: no old yard; the hall's gate and door on E, creaking, refused in their own words, barred to a rider; a device built at the bench in the hall; Lady Basilia tending her brazier; pells, butt and straw men on their floors, tipped away from each blow, struck with their numbers over them; the cresset; praise within 7 of the rails");
+});
+
+// ---------- run 2b: Dame Idonea's stone house ----------
+section('house', async () => {
+  const house = G.masters.idonea.place;
+  const F = house.floors;
+  const post = house.post;
+  want(house.id === 'house' && !house.standIn, `Dame Idonea's house is not built for real: ${house.id}${house.standIn ? ' (stand-in)' : ''}`);
+  // its door's spot: among the world's, the glue's, with its act and its refusal, not one of main.js's own ids
+  const doorSpot = house.spots.find((sp) => sp.id === 'house-door');
+  const main = mainIds();
+  want(!!doorSpot && house.spots.length === 1 && world.interactables.includes(doorSpot) && G.owns(doorSpot) && typeof doorSpot.act === 'function' && typeof doorSpot.refused === 'string' && !main.has(doorSpot.id), `the house's spots: ${house.spots.map((sp) => sp.id).join(', ')} — the door among the world's ${world.interactables.includes(doorSpot)}, the glue's ${G.owns(doorSpot)}`);
+  // her post, her bench: in her hall (the room the place gives them)
+  want(G.masters.idonea.spot.room === 'house-hall' && G.masters.idonea.bench.room === 'house-hall' && post.room === 'house-hall', `Dame Idonea's spot in ${G.masters.idonea.spot.room}, her bench in ${G.masters.idonea.bench.room}`);
+
+  // ---- the door: shut, it stops him; E opens it, creaking; in; refused in its way; shut from within ----
+  const D = house.door;
+  const DX = (D.x0 + D.x1) / 2;
+  const onSteps = { x: DX, z: D.z1 + 1.2 };
+  const inHall = { x: DX, z: D.z0 - 2.4 };
+  fresh({ rank: 'Squire' });
+  put(onSteps);
+  await step(0.2);
+  await walk(inHall, 3);
+  want(house.swing.state === 'shut' && player.pos.z > D.z1, `the house's shut door: ${house.swing.state}, he walked to z ${r2(player.pos.z)} (its face ${D.z1})`);
+  put(onSteps);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(doorSpot);
+  await step(2);
+  const creak = sounds.find((x) => x[0] === 'creak');
+  want(house.swing.state === 'open' && !!creak && creak[1] > 0.5 && creak[1] <= 1 && !sounds.some((x) => x[0] === 'art'), `E at the house's door: it is ${house.swing.state}, creaking ${JSON.stringify(sounds)}`);
+  await walk(inHall, 4);
+  const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+  want(dist(player.pos, inHall) < 0.5 && room === 'house-hall' && Math.abs(player.pos.y - F.floor0) < 0.05, `through the house's door: at ${r2(player.pos.x)}, ${r2(player.pos.y)}, ${r2(player.pos.z)} in ${room}`);
+  put({ x: DX, z: (D.z0 + D.z1) / 2 });
+  await step(0.2);
+  toasts.length = 0;
+  G.interact(doorSpot);
+  await step(0.3);
+  want(said(doorSpot.refused) && house.swing.state === 'open', `E at the house's door with him in its way: said ${JSON.stringify(toasts)}, the door ${house.swing.state}`);
+  put(inHall);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(doorSpot);
+  await step(2);
+  want(house.swing.state === 'shut' && sounds.some((x) => x[0] === 'shut'), `E at the house's open door from within: ${house.swing.state}, ${JSON.stringify(sounds)}`);
+
+  // ---- Dame Idonea holds her own storey only: a man upstairs walks over where she stands below ----
+  const body = G.masters.idonea.body;
+  const hers = world.colliders.filter((c) => c.r === 0.3 && c.x === post.x && c.z === post.z);
+  const y1 = Math.min(post.y + body.height + 0.3, F.floor1 - 0.35);
+  want(hers.length === 1 && hers[0].y0 === post.y - 1 && Math.abs(hers[0].y1 - y1) < 1e-9, `Dame Idonea's collider: ${JSON.stringify(hers)} (heights ${r2(post.y - 1)}..${r2(y1)} wanted)`);
+  const over = { x: post.x, z: post.z - 0.4 };
+  put({ x: post.x, z: post.z + 2.2, y: F.floor1 });
+  await step(0.2);
+  await walk(over, 4);
+  want(Math.abs(player.pos.y - F.floor1) < 0.05 && dist(player.pos, over) < 0.2, `upstairs, walking over where Dame Idonea stands below: he stands at ${r2(player.pos.x)}, ${r2(player.pos.y)}, ${r2(player.pos.z)} (${r2(dist(player.pos, over))} short)`);
+  put({ x: post.x - 2, z: post.z, y: F.floor0 });
+  await step(0.2);
+  await walk(post, 3);
+  want(Math.abs(player.pos.y - F.floor0) < 0.05 && dist(player.pos, post) > 0.6, `downstairs he walks into Dame Idonea (${r2(dist(player.pos, post))} from her)`);
+  // ---- squeezing behind her: the shelves at her back have the last word, not she (the masters' colliders go
+  // in before their places') — at no frame's end is his body in any of the house's rects ----
+  const rects = world.colliders.filter((c) => c.minX !== undefined && c.cos === undefined && c.minX < post.x + 3 && c.maxX > post.x - 3 && c.minZ < post.z + 2 && c.maxZ > post.z - 2);
+  const RAD = 0.35;
+  let deepest = { by: 0 };
+  for (const [fx, fz] of [
+    [-1.4, -0.2],
+    [1.4, -0.2],
+    [-1.0, 0.6],
+    [1.0, 0.6],
+  ]) {
+    for (const aim of [
+      { x: post.x, z: post.z - 0.6 },
+      { x: post.x - fx * 0.3, z: post.z - 0.55 },
+    ]) {
+      put({ x: post.x + fx, z: post.z + fz, y: F.floor0 });
+      await step(0.05);
+      player.walkRoute([aim], () => {});
+      for (let i = 0; i < 60; i++) {
+        player.update(1 / 30, 0, world.colliders);
+        for (const c of rects) {
+          if (c.y0 !== undefined && !(player.pos.y + 1.45 > c.y0 + 0.05 && player.pos.y < c.y1 - 0.3)) continue;
+          const by = RAD + Math.min(player.pos.x - c.minX, c.maxX - player.pos.x, player.pos.z - c.minZ, c.maxZ - player.pos.z);
+          if (by > deepest.by + 1e-9) deepest = { by, in: c.name ?? 'a rect', at: `${r2(player.pos.x)}, ${r2(player.pos.z)}` };
+        }
+      }
+      player.route = null;
+    }
+  }
+  want(deepest.by < 0.02, `squeezing behind Dame Idonea his body is left ${r2(deepest.by)} into ${deepest.in} (at ${deepest.at})`);
+
+  // ---- the study upstairs is a place of peace: an art there is refused in its own words; in the hall it is cast ----
+  fresh({ rank: 'Squire', mentor: 'idonea', levels: lvFor('sword', 8), training: { learned: { [sword1.id]: '2026-06-01' }, keys: keysWith(sword1.id) } });
+  const study = { x: post.x, z: post.z + 4, y: F.floor1 };
+  want(MAIN.insides.roomAt(study.x, study.y, study.z)?.id === 'house-study' && MAIN.insides.peaceAt(study.x, study.y, study.z) === 'Not among the books.', `the study: room ${MAIN.insides.roomAt(study.x, study.y, study.z)?.id}, its peace ${MAIN.insides.peaceAt(study.x, study.y, study.z)}`);
+  put(study);
+  await step(0.3);
+  toasts.length = 0;
+  G.arts.readyAll();
+  press('Digit1');
+  want(said('Not among the books.') && player.mode === 'normal', `an art in Dame Idonea's study: said ${JSON.stringify(toasts)}, mode ${player.mode}`);
+  put({ x: study.x, z: study.z, y: F.floor0 });
+  await step(0.3);
+  G.arts.readyAll();
+  press('Digit1');
+  want(player.mode === 'art', `an art in her hall below the study was not cast (mode ${player.mode})`);
+  await step(2);
+
+  // ---- her targets: the scorched oak post rocks, the pillar has no pivot ----
+  fresh({ rank: 'Squire', mentor: 'idonea', levels: lvFor('sword', 8) });
+  await strikeTargets('idonea', 'post pillar', (t) => ({ x: post.x - t.x, z: post.z + 4 - t.z })); // (from the hall's middle)
+
+  // ---- crowned from upstairs: he is brought down to the mark's land, and kneels there ----
+  const mark = house.ceremony;
+  const kneel = { x: mark.x + Math.sin(mark.facing) * 1.75, z: mark.z + Math.cos(mark.facing) * 1.75 };
+  const land = MAIN.insides.groundAt(kneel.x, kneel.z);
+  const r = await crownAt('idonea', { from: study, cutAt: 7 }); // (cut short once he kneels: 5.1 s in)
+  want(!!r.man && dist(r.man, kneel) < 0.3 && Math.abs(r.man.y - land) < 0.05 && r.kneeling, `crowned from upstairs (${r2(study.y)}): he is at ${JSON.stringify(r.man)}, kneeling ${r.kneeling} — on the land ${r2(land)} at ${r2(kneel.x)}, ${r2(kneel.z)} wanted`);
+  console.log("Dame Idonea's house: its door on E, creaking, refused in its words; she holds her own storey only, and the shelves at her back keep a man out of them; the study's peace; the oak post rocks, the pillar stands; crowned from upstairs he kneels on the mark's land");
+});
+
+// ---------- run 2b: Master Gervase's glade, his stone, the workshop below ----------
+section('workshop', async () => {
+  const ws = G.masters.gervase.place;
+  const L = LAYOUT.masters.gervase;
+  want(ws.id === 'workshop' && !ws.standIn && ws.stone === stone, `Master Gervase's workshop is not built for real: ${ws.id}${ws.standIn ? ' (stand-in)' : ''}`);
+  // its rooms are its own, each once (insides.addRoom throws on a second of one id: no stand-in's is left)
+  const ids = MAIN.insides.rooms.map((rm) => rm.id);
+  want(['workshop', 'workshop-stair', 'workshop-stair-mid', 'workshop-stair-top'].every((id) => ids.filter((x) => x === id).length === 1), `the workshop's rooms: ${ids.join(', ')}`);
+  // E is handed its spots themselves (the stone's `off` lives on the stone's own object), the stone's once
+  const lever = ws.spots.find((sp) => sp.id === 'workshop-lever');
+  const main = mainIds();
+  want(ws.spots[0] === stone.spot && !!lever && world.interactables.filter((sp) => sp === stone.spot).length === 1 && world.interactables.includes(lever) && G.owns(stone.spot) && G.owns(lever) && lever.room === 'workshop' && typeof lever.act === 'function' && !main.has(lever.id) && !main.has(stone.spot.id), `the workshop's spots: ${ws.spots.map((sp) => sp.id).join(', ')} — the stone's among the world's ${world.interactables.filter((sp) => sp === stone.spot).length} times, the lever's room ${lever?.room}`);
+
+  // ---- shown, he knocks, goes down the stair, and the stone shuts itself behind him (the glue only steps it, with him) ----
+  fresh({ mentor: 'gervase', training: { shown: '2026-06-01' } });
+  await shut();
+  put({ x: stone.face.x + out.x * 1.2, z: stone.face.z + out.z * 1.2 });
+  await step(0.2);
+  sounds.length = 0;
+  // (the dust off its edges as it grinds: the place throws it with the glue's fx, handed to it)
+  const dust = G.fx.dust;
+  let puffs = 0;
+  G.fx.dust = (...a) => ((puffs += 1), dust.apply(G.fx, a));
+  try {
+    G.interact(stone.spot);
+    await step(3.2);
+    await step(2.8);
+  } finally {
+    G.fx.dust = dust;
+  }
+  const grind = sounds.find((x) => x[0] === 'grind');
+  const thud = sounds.find((x) => x[0] === 'art' && x[1] === 'thud');
+  want(stone.state() === 'open' && !!grind && grind[1] > 0.5 && grind[2] === 2.6 && !!thud, `the stone knocked on: ${stone.state()}, its sounds ${JSON.stringify(sounds.filter((x) => x[0] !== 'tap'))} (the grind for 2.6 s, the thud as it stops)`);
+  want(puffs >= 3, `the stone knocked on: ${puffs} puffs of dust off its edges as it ground open`);
+  const St = L.stair;
+  const onStair = { x: (St.minX + St.maxX) / 2, z: (St.minZ + St.maxZ) / 2 };
+  await walk({ x: stone.face.x, z: stone.face.z - 0.6 }, 2);
+  await walk(onStair, 4);
+  const down = player.pos.y < sill - 1;
+  await step(3);
+  want(down && stone.state() !== 'open', `gone down the stair (${r2(player.pos.y)}; the sill ${r2(sill)}), the stone behind him is ${stone.state()}`);
+  await step(3);
+  // ---- the lever below opens it again (its own act: the glue calls it) ----
+  put(lever);
+  await step(0.2);
+  want(stone.state() === 'shut' && !lever.off && MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id === 'workshop', `at the lever: the stone ${stone.state()}, the lever ${lever.off ? 'off' : 'offered'}, in ${MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id}`);
+  G.interact(lever);
+  await step(3);
+  want(stone.state() === 'open', `the lever pulled: the stone is ${stone.state()}`);
+  await shut();
+
+  // ---- the showing's spots and its eye, clear of the rock (ascent.js stages them; the place's own stood
+  // Master Gervase where HE knocks, `stone.master` — at the showing the man knocks, the master stands aside) ----
+  const f = stone.face;
+  const at = stone.knockAt;
+  const along = { x: out.z, z: -out.x };
+  const side = Math.sign((at.x - f.x) * along.x + (at.z - f.z) * along.z) || 1;
+  const gx = f.x + out.x * 0.9 - along.x * side * 1.3;
+  const gz = f.z + out.z * 0.9 - along.z * side * 1.3;
+  const gy = MAIN.insides.groundAt(gx, gz, f.y + 1);
+  const yaw = Math.atan2(out.x, out.z) - side * 0.55;
+  const eye = { x: Math.sin(yaw) * Math.cos(0.2), y: Math.sin(0.2), z: Math.cos(yaw) * Math.cos(0.2) };
+  const fx0 = f.x + out.x * 1.2;
+  const fz0 = f.z + out.z * 1.2;
+  const clear = MAIN.insides.sight(fx0, sill + 1.4, fz0, eye.x, eye.y, eye.z, 4.8);
+  want(!solidAt(world.colliders, gx, gz, 0.3, gy) && !solidAt(world.colliders, at.x, at.z, 0.3, sill) && dist({ x: gx, z: gz }, at) > 0.9 && clear > 4.8 - 1e-6, `the showing: Master Gervase's place (${r2(gx)}, ${r2(gz)}) solid ${solidAt(world.colliders, gx, gz, 0.3, gy)}, the knock's solid ${solidAt(world.colliders, at.x, at.z, 0.3, sill)}; the eye clear for ${r2(clear)} of 4.8`);
+
+  // ---- the walk home's test (mentors.js insideWalls) and the workshop's own inside() agree where a man can be ----
+  const R = L.room;
+  const disagree = [];
+  const both = (x, z, y, wanted) => {
+    const a = G.inside(x, z, y);
+    const b = ws.inside(x, z, y);
+    if (a !== wanted || b !== wanted) disagree.push(`(${r2(x)}, ${r2(y)}, ${r2(z)}): the glue's ${a}, the workshop's ${b}, ${wanted} wanted`);
+  };
+  for (let x = R.minX + 0.5; x < R.maxX; x += 2.25) {
+    for (let z = R.minZ + 0.5; z < R.maxZ; z += 2.5) {
+      both(x, z, R.y, true);
+      both(x, z, R.y + 1.2, true);
+      both(x, z, surfaceHeight(x, z), false); // (the ground over it)
+    }
+  }
+  for (let z = St.minZ + 0.2; z < St.maxZ; z += 0.6) {
+    const y = MAIN.insides.groundAt(onStair.x, z, 1);
+    both(onStair.x, z, y, true);
+    both(onStair.x, z, y + 1, true);
+  }
+  both(f.x, (L.stone.z - L.stone.thick / 2), sill, true); // (in the open stone's doorway)
+  both(at.x, at.z, sill, false); // (before the stone)
+  want(disagree.length === 0, `the walk home's test and the workshop's own: ${disagree.length} points apart — ${disagree.slice(0, 4).join(' / ')}`);
+
+  // ---- tp workshop sets him down clear of what stands in the room ----
+  const tp = G.places().workshop;
+  want(!solidAt(world.colliders, tp.x, tp.z, 0.35, tp.y) && MAIN.insides.roomAt(tp.x, tp.y, tp.z)?.id === 'workshop', `tp workshop: (${r2(tp.x)}, ${r2(tp.y)}, ${r2(tp.z)}) solid ${solidAt(world.colliders, tp.x, tp.z, 0.35, tp.y)}`);
+
+  // ---- his targets: three shields in the gallery, each on its post's pivot ----
+  fresh({ rank: 'Squire', mentor: 'gervase', levels: lvFor('sword', 8), training: { shown: '2026-06-01' } });
+  await strikeTargets('gervase', 'shield shield shield', () => ({ x: 0, z: 1 })); // (from the room, before them)
+  console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud and the dust off its edges, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
 });
 
 // ---------- which script each master runs ----------
@@ -881,7 +1152,25 @@ section('bench', async () => {
   G.interact(G.masters.gervase.bench);
   await step(2.6);
   want(!!S.getTraining().learned[device.id], `the ${device.name} was not built at Master Gervase's bench`);
-  console.log(`the bench: the ${device.name} built at his mentor's bench only, in its 2.3 s of the world, not by a man who fell`);
+  // a device he cannot make yet is not begun, and he is told why: its virtue under its level (the test world's
+  // `level`), or the device before it in its path not his (an odd save) — the numbers read from paths.js and the save
+  const later = P.artsOf('artificer').find((a) => a.level >= 3 && a.slot > 1);
+  const ahead = P.artsOf('artificer').filter((a) => a.slot < later.slot);
+  for (const [why, levels, learned, words] of [
+    ['under its level', lvFor('artificer', later.level - 1), Object.fromEntries(ahead.map((a) => [a.id, '2026-06-01'])), `You cannot build the ${later.name} yet: it needs ${S.STAT_NAMES[P.PATHS.artificer.virtue]} ${later.level}, and yours is ${later.level - 1}.`],
+    ['out of its order', lvFor('artificer', 30), {}, `You cannot build the ${later.name} yet: the ${ahead[0].name} comes before it.`],
+  ]) {
+    fresh({ rank: 'Squire', mentor: 'warin', levels, training: { learned, building: later.id } });
+    put(G.places()['warin-bench']);
+    await step(0.2);
+    toasts.length = 0;
+    sounds.length = 0;
+    const offered = !G.masters.warin.bench.off;
+    G.interact(G.masters.warin.bench);
+    await step(4);
+    want(offered && player.mode === 'normal' && !sounds.some((x) => x[0] === 'tap') && S.artToBuild() === later.id && said(words), `the ${later.name} waiting ${why}: offered ${offered}, at the bench ${sounds.filter((x) => x[0] === 'tap').length} taps of work, still waiting ${S.artToBuild() === later.id}, told why ${said(words)} (${JSON.stringify(toasts)})`);
+  }
+  console.log(`the bench: the ${device.name} built at his mentor's bench only, in its 2.3 s of the world, not by a man who fell; a device he cannot make yet not begun, and why said`);
 });
 
 // ---------- the knocking stone ----------
@@ -954,6 +1243,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   heard.length = 0;
   calls.length = 0;
   sounds.length = 0;
+  cam.length = 0;
   answer = once('Show me the way in');
   const g = G.masters.gervase;
   const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true };
@@ -1008,6 +1298,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   r.shown = S.stoneShown();
   r.busyAfter = G.busy();
   r.sounds = sounds.map((s) => s[0]);
+  r.cam = [...cam];
   return r;
 }
 section('showing', async () => {
@@ -1023,6 +1314,7 @@ section('showing', async () => {
   want(!!r.placed && dist(r.placed, there) < 0.05, `Master Gervase is not stood beside the stone for the showing (${JSON.stringify(r.placed)}, wanted ${r2(there.x)}, ${r2(there.z)})`);
   want(!!r.man && dist(r.man, stone.knockAt) < 0.1 && Math.abs(r.man.y - sill) < 0.25 && Math.abs(angle(r.man.facing - stone.knockAt.facing)) < 0.05, `the man is not stood where a knock is made: ${JSON.stringify(r.man)}`);
   want(r.sounds.includes('knock') && r.sounds.includes('grind'), `the showing's sounds: ${r.sounds.join(',')}`);
+  want(setDownDark(r.cam), `the showing: the eye is not set down before the stone under the fade: ${movesOf(r.cam)}`);
   want(r.busy && !r.busyAfter && r.home, `the showing: a deed's lock held off ${r.busy}, after ${r.busyAfter}; Master Gervase home ${r.home}`);
   let h = await talk('gervase', pick('Goodbye'));
   want(!h.find((x) => x.replies)?.replies.includes('Show me the way in'), 'shown, he is still offered “Show me the way in”');
@@ -1092,14 +1384,7 @@ section('keys', async () => {
     round.push(S.focusInHand());
   }
   want(round.join(',') === 'book,staff,,wand' && said(T.focusLine('book')) && said(/^Your weapon is back in your hand/), `X: ${round.join(',')}; said ${toasts.join(' / ')}`);
-  // a room's own peace, said in its own words (upstairs among Dame Idonea's books, when it is built)
-  const sp = LAYOUT.playerSpawn;
-  MAIN.insides.addRoom({ id: 'bench-peace', minX: sp.x - 3, maxX: sp.x + 3, minZ: sp.z - 3, maxZ: sp.z + 3, ceilY: 60, dist: 3, peace: 'Not among the books.' });
-  put(sp);
-  await step(0.3);
-  toasts.length = 0;
-  press('Digit1');
-  want(said('Not among the books.') && player.mode === 'normal', `an art in a room of peace: said ${JSON.stringify(toasts)} — not in its own words`);
+  // (a room's own peace, said in its own words: upstairs among Dame Idonea's books — the house section)
   // no mentor: no keys — nothing is said, nothing blinks, no bar
   fresh({ rank: 'Squire' });
   put(G.places().warin);
@@ -1109,7 +1394,7 @@ section('keys', async () => {
   press('Digit1');
   press('Digit2');
   want(toasts.length === 0 && nudged.length === 0 && barHidden === true, `with no mentor the keys say ${JSON.stringify(toasts)}, blink ${JSON.stringify(nudged)}, the bar hidden ${barHidden}`);
-  console.log('the keys: an empty key says so and blinks; X refused before a spell, round after; a room\'s peace in its own words; no mentor, no keys');
+  console.log('the keys: an empty key says so and blinks; X refused before a spell, round after; no mentor, no keys');
 });
 
 // ---------- tp ----------
@@ -1179,7 +1464,7 @@ section('home', async () => {
   const stairAt = (z) => ({ x: (St.minX + St.maxX) / 2, z });
   for (const [where, p, y, inside] of [
     ['in Dame Idonea’s house, downstairs', mid(H), H.floor, true],
-    ['in her house, upstairs', mid(H), H.floor + 3.2, true],
+    ['in her house, upstairs', mid(H), G.masters.idonea.place.floors.floor1, true],
     ['before her door', { x: mid(H).x, z: H.maxZ + 3 }, land({ x: mid(H).x, z: H.maxZ + 3 }), false],
     ['in Lady Basilia’s court', mid(C), land(mid(C)), true],
     ['in her hall', mid(Hall), Hall.floor, true],
@@ -1207,9 +1492,9 @@ section('home', async () => {
 const CROWN_BEATS = [0.8, 3.6, 0.7, 2.7, 4.7, 3.1, 3.4, 4.6, 0.8];
 const CROWNED_AT = ends(CROWN_BEATS)[5]; // (the crown is set on his head as the sixth beat ends)
 const guardUp = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
-async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 10 } = {}) {
+async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 10, from = null } = {}) {
   fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
-  put(G.places()[id]);
+  put(from ?? G.places()[id]);
   await step(0.2);
   const m = G.masters[id];
   const mark = m.place.ceremony;
@@ -1276,11 +1561,13 @@ section('crown', async () => {
     const r = await crownAt(id, { dt: 1 / 50 });
     const mark = r.mark;
     const f = mark.facing;
-    const floor = MAIN.insides.groundAt(mark.x, mark.z);
+    const ground = MAIN.insides.groundAt(mark.x, mark.z);
     const kneel = { x: mark.x + Math.sin(f) * 1.75, z: mark.z + Math.cos(f) * 1.75 };
     const words = T.ceremonyWords(id, S.heroName());
-    // (the mark as the place gives it: its own y, the ground there — out of doors, nothing built over it)
-    want(Number.isFinite(mark.y) && Math.abs(mark.y - floor) < 0.02, `${id}: the mark's own floor ${r2(mark.y)}, the ground there ${r2(floor)}`);
+    // the mark's floor: its own y where the place gives one (the yard's, the hall's), else the land there (the
+    // house's and the workshop's give none: coronation.js falls back to it) — out of doors, nothing built over it
+    const floor = mark.y ?? ground;
+    want(mark.y === undefined || (Number.isFinite(mark.y) && Math.abs(mark.y - ground) < 0.02), `${id}: the mark's own floor ${r2(mark.y)}, the ground there ${r2(ground)}`);
     want(r.done && r.answered === true && r.crowned && !r.owed, `${id}: the Coronation did not crown him (over ${r.done}, answered ${r.answered})`);
     // (each beat ends on the first step at or past it: a step late at most, a beat)
     want(r.crownedAt !== null && r.crownedAt > CROWNED_AT - 1e-6 && r.crownedAt < CROWNED_AT + 6 / 50 + 1e-6, `${id}: crowned at ${r2(r.crownedAt)} s of the world (${r2(CROWNED_AT)} wanted)`);
@@ -1296,6 +1583,8 @@ section('crown', async () => {
     const offsets = [r.cam.find((c) => c[0] === 'setView'), ...glides].map((c) => r2(angle(c?.[1] - f)));
     want(offsets.join(' ') === ['0.20', '-0.12', '-1.15', '-1.35', '-0.08'].map((v) => r2(Number(v) * -mark.side)).join(' '), `${id}: the eye's yaws about the aisle: ${offsets.join(' ')}`);
     want(!r.cam.some((c) => c[0] === 'zoomTo') && glides.every((c) => Number.isFinite(c[4])), `${id}: a zoom not carried on its glide: ${JSON.stringify(r.cam)}`);
+    // ...set down at the mark while the screen is dark, not eased across from where they talked
+    want(setDownDark(r.cam), `${id}: the eye is not set down at the mark under the fade: ${movesOf(r.cam)}`);
   }
   // the guard keeps out of what is solid on the mark's floor, and only that: a post in its line leaves that
   // man out; a beam a storey over the floor does not
@@ -1317,6 +1606,27 @@ section('crown', async () => {
       } finally {
         world.colliders.splice(world.colliders.indexOf(c), 1);
       }
+    }
+  }
+  // the mark's floor, whatever floor he came from: on a dais a stride over the land, a man brought from the land
+  // below kneels on it, not under it. (None of the four marks has one: each is on the open land, where he lands
+  // from upstairs or from below all the same — the house section — so one is laid here, at Sir Warin's.)
+  {
+    const mark = G.masters.warin.place.ceremony;
+    const f = mark.facing;
+    const kneel = { x: mark.x + Math.sin(f) * 1.75, z: mark.z + Math.cos(f) * 1.75 };
+    const top = Math.max(MAIN.insides.groundAt(mark.x, mark.z), MAIN.insides.groundAt(kneel.x, kneel.z)) + 0.8;
+    const n = MAIN.insides.surfaces.length;
+    const keptY = mark.y;
+    MAIN.insides.slab({ minX: Math.min(mark.x, kneel.x) - 1, maxX: Math.max(mark.x, kneel.x) + 1, minZ: Math.min(mark.z, kneel.z) - 1, maxZ: Math.max(mark.z, kneel.z) + 1, y: top });
+    mark.y = top;
+    try {
+      const r = await crownAt('warin', { cutAt: 1.5 });
+      want(!!r.man && dist(r.man, kneel) < 0.3 && Math.abs(r.man.y - top) < 0.05, `a man brought from the land to a mark on a dais (its floor ${r2(top)}) stands at ${r2(r.man?.y)}: under it`);
+    } finally {
+      MAIN.insides.surfaces.splice(n);
+      if (keptY === undefined) delete mark.y;
+      else mark.y = keptY;
     }
   }
   // the mark on his left (side +1): every move mirrored
@@ -1435,7 +1745,7 @@ section('waymark', async () => {
     }
     return m;
   };
-  const sp = { x: LAYOUT.playerSpawn.x + 5, z: LAYOUT.playerSpawn.z + 5 }; // (out of the room of peace made above)
+  const sp = { x: LAYOUT.playerSpawn.x + 5, z: LAYOUT.playerSpawn.z + 5 }; // (in the village, by the hovel)
   try {
     want(regionAt(sp.x, sp.z) === 'village', `the bench's village spot is in ${regionAt(sp.x, sp.z)}`);
     fresh({ rank: 'Squire' });

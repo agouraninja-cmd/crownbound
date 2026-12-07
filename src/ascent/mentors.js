@@ -10,7 +10,7 @@ import { buildMasterBody } from './bodies.js';
 // turns to the one he talks with and back to his work after, and his head works while his lines are
 // said. What he SAYS is mentorTalk.js and his voice; when, and what follows, is ascent.js.
 //
-//   createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx }) →
+//   createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx, fx }) →
 //   { warin, idonea, gervase, basilia,     each master (below)
 //     places,                              the four PLACEs (DESIGN §6)
 //     spots,                               every E spot: the four masters, their benches, the places' own
@@ -20,6 +20,12 @@ import { buildMasterBody } from './bodies.js';
 //     update(dt, player) }                 the places and the masters, a step of the world
 //   a master: { id, place, body, spot, bench, npc, targets, speaking(on), nod(), within(x, z, y, pad),
 //     placeAt(x, z, facing, y?), home(), where() }
+//
+// Two ways to be heard: `sound(name, vol)` is the glue's (ascent.js: a name of the game's own, or an art's
+// sound) — the masters' blows of work and the targets' thuds go through it; `sfx` is the game's own sound
+// object (ui/audio.js), and it is what the PLACES are handed: each calls it by name as its builder wrote it —
+// the doors' sfx.creak and sfx.shut, the knocking stone's sfx.grind(vol, seconds) and sfx.art('thud', vol).
+// (Without `sfx` — a check's — the places are handed `sound`; the doors take either, the stone is then mute.)
 //
 // The targets are the places' own (the yard's pells and straw butt, Lady Basilia's straw men, a scorched
 // post, a pillar): they take every blow, rock on their pivots and never fall — as the yard's pells always
@@ -57,8 +63,13 @@ export function insideWalls(x, z, y) {
   return y === undefined || y < S.y0 + (S.y1 - S.y0) * Math.min(1, Math.max(0, k)) + 1.5;
 }
 
-export function createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx }) {
-  const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });
+export function createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx = null, fx }) {
+  // The masters' own colliders go into the list BEFORE their places' (spliced in where the places' begin): a
+  // man is pushed out of each collider in its turn, and each place puts its walls and furnishing after its
+  // floor's things, so that they have the last word. Dame Idonea stands half a pace before her back shelves:
+  // after hers, her collider would push a man squeezing behind her a fifth of a pace into them.
+  let ownAt = colliders.length;
+  const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound, fx });
   const spots = [];
   const targets = [];
   const springs = [];
@@ -77,7 +88,7 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     // own storey only (interiors.md Recipe 1: else he would stand in the way of a man on the floor above)
     const over = insides.groundAt(post.x, post.z); // (the topmost floor there)
     const storey = over > post.y + 1 ? { y0: post.y - 1, y1: Math.min(post.y + body.height + 0.3, over - 0.35) } : {};
-    colliders.push({ x: post.x, z: post.z, r: 0.3, ...storey });
+    colliders.splice(ownAt++, 0, { x: post.x, z: post.z, r: 0.3, ...storey });
 
     // E: him, and the bench where his squires build their devices (off unless one waits there: ascent.js) —
     // each offered only in the room it stands in, if it stands in one (the place says so, else insides does:

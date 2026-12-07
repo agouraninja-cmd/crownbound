@@ -36,6 +36,7 @@ import {
   hasMet,
   meet,
   heroName,
+  STAT_NAMES,
 } from '../state/state.js';
 import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, builtAtBench, levelsOf, nextOf, teachable, upcoming, titleOf } from '../state/paths.js';
 import { regionAt, ROAD } from '../scene/realm.js';
@@ -91,8 +92,9 @@ import { talking, leave as leaveTalk } from '../ui/talk.js';
 // with a wand, book or staff, a Spark; in the air with the Rising Cut learned, the Falling Cut · X a
 // spellcaster changed (wand → book → staff → weapon), once he knows a spell.
 
-// the sounds that are the game's own (ui/audio.js), not an art's: the foes', the masters' work, and the places'
-// doors and gate on their hinges ('creak' as one leaves its frame, 'shut' as it meets it)
+// the sounds that are the game's own (ui/audio.js), not an art's: the foes', the masters' work — and the doors',
+// the gate's and the stone's ('creak' as one leaves its frame, 'shut' as it meets it, the stone's 'grind'), for a
+// place handed sound() by name (a check's); the game hands the places sfx itself (mentors.js)
 const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare', 'knock', 'grind', 'tap', 'creak', 'shut']);
 const DEATH = {
   wolves: 'You wake up on your straw cot, aching. The wolves are still in the wood.',
@@ -182,7 +184,7 @@ export function initAscent(game) {
   const armor = buildArmor(player.mesh);
 
   // ---------- the four masters, at their places ----------
-  const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });
+  const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx, fx });
   world.interactables.push(...masters.spots);
   const stone = masters.gervase.place.stone ?? null; // (Master Gervase's knocking stone, over his workshop)
 
@@ -625,6 +627,7 @@ export function initAscent(game) {
       player.attend = { x: f.x, z: f.z };
       // the eye before the face, a little to the master's side (talkTo's own could put it into the rocks)
       game.focusOn(f.x + out.x * 1.2, f.z + out.z * 1.2, ground);
+      orbitCam.snap?.(); // (set down there under the fade, not eased across the glade from the master's table)
       orbitCam.glideTo(Math.atan2(out.x, out.z) - side * 0.55, 0.2, 1.2, 4.8);
       orbitCam.setGaze?.(1.0);
       fade?.classList.remove('show');
@@ -661,10 +664,24 @@ export function initAscent(game) {
 
   // ---------- the bench: a device built where his mentor teaches ----------
   // An artificer's device, taught and waiting, is made at his MENTOR's bench: a minute's work, and it is his.
-  // (Another master's bench is no use to him: its E is off, and asked past that, it does nothing.)
+  // (Another master's bench is no use to him: its E is off, and asked past that, it does nothing.) One he
+  // cannot make yet is not begun — he is told why: learnArt's own two refusals of a device that waits, its
+  // path's order and its virtue's level (an odd save's, or the test world's `level` set below it).
+  function notYet(art) {
+    const first = nextOf(art.path, getTraining()?.learned ?? {});
+    if (first && first !== art) return `You cannot build the ${art.name} yet: the ${first.name} comes before it.`;
+    const level = virtueLevelOf(art.path);
+    if (level < art.level) return `You cannot build the ${art.name} yet: it needs ${STAT_NAMES[PATHS[art.path].virtue]} ${art.level}, and yours is ${level}.`;
+    return null;
+  }
   function buildAtBench(id) {
     const art = artById(artToBuild());
     if (id !== mentorId() || !art || player.mode !== 'normal' || player.airborne) return false;
+    const why = notYet(art);
+    if (why) {
+      say('bench', why);
+      return false;
+    }
     player.faceYaw(masters[id].bench.facing);
     player.startArt({ anim: 'craft', time: 2.6, turn: false });
     for (const at of [0.45, 0.95, 1.45, 1.95]) later(at, () => sfx.tap(0.7));
@@ -705,12 +722,10 @@ export function initAscent(game) {
       it.bench.off = !art;
       it.bench.label = art ? `build the ${art.name}` : 'the workbench';
     }
-    // the stone: a knock offered only to a man shown it, from before its face, while it stands shut
-    if (stone) {
-      const f = stone.face;
-      const before = (player.pos.x - f.x) * Math.sin(f.facing) + (player.pos.z - f.z) * Math.cos(f.facing);
-      stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;
-    }
+    // the stone: a knock offered only to a man shown it. That is the glue's wish, set each frame; the stone
+    // keeps the rest itself (workshop.js: its spot's `off`, read back, also counts the stone not shut and the
+    // man behind its face — E is handed that spot itself, so its rules hold)
+    if (stone) stone.spot.off = !stoneShown();
     for (const s of arc.spots) s.label = arc.promptFor(s);
   }
 
