@@ -7,7 +7,7 @@ import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
-import { STAT_NAMES } from '../state/state.js';
+import { STAT_NAMES, keysOf } from '../state/state.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, artsOf, artById, allNumbered, an, inWords } from '../state/paths.js';
 import { homeOf } from '../ascent/mentorTalk.js';
@@ -116,7 +116,7 @@ function pathsSection() {
       ${outfitRows}
       <p class="muted" style="margin-top:8px">The three figures are a Squire’s outfit, a Knight’s and a Lord’s: it grows
       heavier with your rank, and the swordsman’s is always the heaviest — he has no magic to hide behind.</p>
-      <p class="muted">Keys 1 to 6 carry any ${inWords(six)} of the arts you have learned, from any kind. A new art goes on
+      <p class="muted">Keys 1 to 6 carry any ${inWords(keysOf().length)} of the arts you have learned, from any kind. A new art goes on
       the first empty key; on the Character page (Esc) you can put any art you know on any key, or clear one. Two arts
       need no key: the ${art('spark')} (F with a spellcaster in hand, once you know a spell) and the
       ${art('falling')} (F in the air, once you know the ${art('rising')}).</p>
@@ -151,7 +151,7 @@ export function keysHtml() {
     ['C (held)', 'crouch'],
     ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
     ['left click or F', `swing your weapon (${ST.attackCost} stamina) — with a spellcaster in hand, cast a ${artById('spark').name}; in the air, once you know the ${artById('rising').name}, the ${artById('falling').name}`],
-    ['1 to 6', `the ${inWords(artsOf(PATH_ORDER[0]).length)} arts you carry — any you have learned, set on the Character page (Esc); each costs stamina, then rests a while`],
+    ['1 to 6', `the ${inWords(keysOf().length)} arts you carry — any you have learned, set on the Character page (Esc); each costs stamina, then rests a while`],
     ['X', `once you know a spell, your spellcaster: ${FOCUS_ORDER.map((id) => FOCI[id].name.toLowerCase()).join(', ')}, then your weapon again`],
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],

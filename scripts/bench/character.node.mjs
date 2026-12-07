@@ -702,6 +702,8 @@ function checkRules(where) {
     ['a tie keeps the title you hold', 'a tie keeps the title'],
     ['and so does your outfit', 'the outfit by the title'],
     ['on the Character page (Esc) you can put any art you know on any key', 'the keys set on the Character page'],
+    // (the keys' own count — six, keysOf() — never the arts in a path, which may be more)
+    [`Keys 1 to 6 carry any ${P.inWords(S.keysOf().length)} of the arts you have learned`, 'the keys’ count, as the keys are'],
     ['X takes up your spellcaster', 'X once a spell is known'],
     ['built at your mentor’s bench', 'devices at the mentor’s bench'],
     ['Your mentor also has work', 'the work from the mentor'],
@@ -727,7 +729,7 @@ function checkRules(where) {
   const f = row('left click or F');
   want(f.includes(`cast a ${artById('spark').name}`) && f.includes(`the ${artById('falling').name}`) && f.includes(`once you know the ${artById('rising').name}`), `${where}: the F row (“${f}”)`);
   const n = row('1 to 6');
-  want(n.includes('Character page') && n.includes(`the ${P.inWords(6)} arts you carry`), `${where}: the 1 to 6 row (“${n}”)`);
+  want(n.includes('Character page') && n.includes(`the ${P.inWords(S.keysOf().length)} arts you carry`), `${where}: the 1 to 6 row (“${n}”)`);
   const x = row('X');
   want(x.startsWith('once you know a spell') && x.includes(FOCUS_ORDER.map((id) => FOCI[id].name.toLowerCase()).join(', ')), `${where}: the X row (“${x}”)`);
   plainSpeech([f, n, x], `${where} (keys)`);
@@ -773,6 +775,27 @@ section('again, with config.js’s and paths.js’s numbers re-tuned: every numb
   CONFIG.ranks.forEach((r, i) => (r.totalLevels = keptRanks[i]));
   ARTS.forEach((a, i) => (a.level = keptLevels[i]));
   FOCUS_ORDER.forEach((id, i) => (FOCI[id].power = keptFoci[i]));
+}
+
+// ---------- the keys are six, however many arts a path holds ----------
+// The number of arts the keys carry is the keys' own (state.js KEY_SLOTS: six, keysOf()), never the number
+// of arts in a path, though both are six as shipped. So a seventh art is put in every path (a copy of its
+// last, at a level of its own), How to Play is read again — "seven of each", the keys still six — and the
+// guide's sentence on the keys is read in build-guide.py: its count must not be made from a path's arts.
+section('again, with a seventh art in every path: How to Play and the guide still give the keys their own six');
+{
+  const added = PATH_ORDER.map((id) => {
+    const last = numbered(id).at(-1);
+    return { ...last, id: `seventh-${id}`, name: `Seventh ${PATHS[id].name} Art`, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] };
+  });
+  ARTS.push(...added);
+  want(PATH_ORDER.every((id) => P.artsOf(id).length === 7) && S.keysOf().length === 6, `the seventh arts did not take: ${PATH_ORDER.map((id) => P.artsOf(id).length)} a path, ${S.keysOf().length} keys`);
+  checkRules('How to Play (a seventh art in every path)');
+  ARTS.splice(ARTS.length - added.length, added.length);
+  const guide = readFileSync(new URL('../build-guide.py', import.meta.url), 'utf8');
+  const keys = /Keys \*\*1 to 6\*\* carry any \{(\w+)\} of the arts you have learned, from any kind, shown as \{(\w+)\} tiles/.exec(guide);
+  const made = keys ? new RegExp(`^${keys[1]} = ([^#\n]*)`, 'm').exec(guide)?.[1].trim() : null;
+  want(keys && keys[1] === keys[2] && made && !/arts/.test(made), `the guide's keys (build-guide.py) carry a count made from a path's arts: {${keys?.[1]}} = ${made}`);
 }
 
 // ---------- nothing reads what is gone ----------
