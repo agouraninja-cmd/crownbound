@@ -4238,9 +4238,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     mouths (Master Gervase's two oaks instead). 413 trees, 58,366 triangles in 8 meshes, 2 a place (+ the trees'
     shadow pass: 3 draw calls a place); 29 colliders (the trunks a man can reach, the three markers): the world's
     1,003. flora.js lost the old yard's weeding (`drillGap`) and exports `addFern` and `addBush` with a `y`. map.js:
-    The Bounds out to 150 (`VIEWS.bounds.r`, 100 before; its wood picture re-rolled: a picture only), the four places drawn with their ways and
-    a note each — ids 'yard', 'stone-house', 'hall' and 'glade' — and Master Gervase's only ever "A clearing in the
-    wood south-east of the village. A gruff old man works there." The Bounds opens wherever regionAt says 'wood'.
+    The Bounds out to 150 (`VIEWS.bounds.r`, 100 before; its wood picture re-rolled: a picture only), the four places
+    drawn with their ways and a note each — ids 'yard', 'stone-house', 'hall' and 'glade' — and Master Gervase's only
+    ever "A clearing in the wood south-east of the village. A gruff old man works there." The Bounds opens wherever
+    regionAt says 'wood'.
   - **The plumbing** (the PLUMBING builder's). src/scene/insides.js, `createInsides(land)`: ONE object, made once by
     main.js and handed to whoever builds a place — `slab` and `ramp` (floors.js), `groundAt(x, z, fromY)` (the highest
     floor no higher than his feet and a step; off every slab and ramp the land, bit for bit), `addRoom` / `roomAt(x,
@@ -4506,10 +4507,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   under Noted decisions. Merged with `main` as of 2026-12-06 (The Ten Peaks, The Four Units), reviewed and
   mended — on the branch `claude/wizardly-johnson-gz4czd`: NOT yet merged into `main`, not deployed. (Built on
   a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two are still to be
-  merged — that entry says what to look for.)
+  merged — that entry says what to look for.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
+  word: the styles combined, the title and outfit by the strongest virtue, and ONE mentor chosen at Squire for
+  good among four masters at four places in the Brackenwood, who teaches every kind of art, gives the work and
+  holds the Coronation. See "The Four Masters" under Noted decisions. Built on the integration branch
+  `mentors/int` from the session branch's b835971; REVIEW: (to be filled). The squire riding with his master to
+  war, and three more kingdoms, are the owner's for later (IDEAS.md, The Squire Rides Out).
 
 Ideas not yet on this roadmap live in `IDEAS.md`, each under its own name (The Finer Virtues —
-substats; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns).
+substats; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns; The Squire
+Rides Out — a squire at war beside his master, in kingdoms beyond this one).
 They are the owner's notes, not plans — never build from that file unasked, and add new loose
 ideas there, named, rather than here.
 
@@ -5803,6 +5810,28 @@ headlessly; everything else covered by the regression suite below.
   old code (the old line put back, the bench run, the line restored). NOT verified: anything on a real GPU (the frame
   rate is unmeasured; seen only in the software renderer's stills); any sound by ear; how the arts FEEL at the keys;
   night in the yard and at the sites; v4. Details: "The Four Paths and the Ascension" under Noted decisions.
+- [ ] **v5 reshaped — The Four Masters** (2026-12-07; "The Four Masters" under Noted decisions), the owner, the day
+  after v5 was built: "I changed my mind don't have to be constrained to one type of fighting style or group. …" —
+  "Sorry I meant you can combine fighting styles". A man now combines the four kinds of fighting. At Squire he chooses
+  ONE of four masters in the Brackenwood as his mentor, for the whole game: Sir Warin (the Swordsman's, his yard moved
+  to a glade in the wood south of the village), Dame Idonea (the Wizard's, in a dark stone house of two storeys to the
+  west), Master Gervase (the Artificer's, in a glade to the south-east — and a workshop under the ground, behind a
+  stone that opens to three knocks of a man he has shown it to) or Lady Basilia (the Sorcerer's, in her hall behind a
+  gated court to the south-west). His mentor teaches him the arts of all four kinds, each as ITS OWN virtue rises and
+  struck with that virtue's power; his title and his outfit follow his strongest virtue; he sets which six arts ride
+  on the keys 1 to 6 on the Character page; his mentor gives him the work along the east road, raises the militia and
+  crowns him, out of doors at his own place. No rule of the real-life game changed; `training` replaces v5's `path`
+  (migrate() makes every v5 save Sir Warin's squire, its arts on the keys they were on; no saveVersion bump). New:
+  src/ascent/ mentors.js, bodies.js, mentorTalk.js and voices/; src/scene/masters/ (index, yard, house, hall,
+  workshop), insides.js, swing.js, interior.js and masterwoods.js; `CONFIG.masters`, MASTER_ORDER and masterWho
+  (CONFIG.knight, trainer.js, trainerTalk.js and warin.node.mjs gone); the place bench, and nine new node benches
+  beside v5's five (warin.node.mjs remade as masters.node.mjs) — `npm run ascent-check` is fourteen. How to Play, the
+  Map, the Character page, CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground tell of it. Built from a design by
+  builders each in a worktree of their own, merged into `mentors/int` (Session notes: "How The Four Masters was
+  built"). Verified at 5860220 in plain node: all fourteen benches good, and every guard of every bench seen to fail
+  with it taken out (the tallies under the Noted decision). (to be filled: glue 2b) (to be filled: smoke)
+  REVIEW: (to be filled). NOT verified: anything on a real GPU; any sound by ear; how the places FEEL to walk and the
+  arts at the keys; v4. Not merged into `main`, not deployed: the owner's to say.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
