@@ -541,12 +541,14 @@ and no kingdom or crown by class: The Four Crowns and The Four Realms are still 
 constrained to one type of fighting style… whatever stat you are at the highest level, that is the
 fighting style you have… you have only have one mentor") — see "The Four Masters" in CLAUDE.md. The
 four teachers of these notes came back, though not in a Peasant chapter: four masters of the
-Brackenwood, one a path, each at their own place (Sir Warin's training yard, Dame Idonea's stone house,
-Master Gervase's glade, Lady Basilia's hall). At Squire he chooses one as his mentor, for good, who
-teaches him the arts of ALL four paths, each growing with its own virtue; his title and his outfit
-follow his strongest virtue (a tie keeps the title). Still no kingdom or crown by class — and all four
-masters live in Aldermere, "the map of the swordsmen". The war beyond the borders the owner spoke of
-then is The Squire Rides Out, below.*
+Brackenwood, one a path, each at their own place (Sir Warin's training yard, out of doors; Dame
+Idonea's dark stone house of two storeys; Master Gervase's glade, and the workshop hidden under it
+behind a stone that opens to three knocks of a man he has shown it to; Lady Basilia's hall behind a
+gated court). At Squire he chooses one as his mentor, for good, who teaches him the arts of ALL four
+paths, each growing with its own virtue; his title and his outfit follow his strongest virtue (a tie
+keeps the title). Still no kingdom or crown by class — and all four masters live in Aldermere, "the
+map of the swordsmen". The war beyond the borders the owner spoke of then is The Squire Rides Out,
+below.*
 
 - The owner, later the same day: **"Aldermere is going to be the map of the swordsmen."** — the
   kingdom the game is played in now is the swordsman's realm (The Four Realms). Nothing was built
@@ -623,14 +625,18 @@ The owner, choosing the Four Masters:
 > for the whole game. They just train you right now but eventually you will act as a squire in.
 > Battle in other kingdoms, right now the whole map is just one kindom, I plan to have 3 more."
 
-- **His mentor, for the whole game.** Today the mentor trains him, gives him the Ascension's work and
-  sets the crown on his head. One day the squire **rides with his master to war in other kingdoms**:
-  his master's squire in battle, not only at his master's place.
+- **His mentor, for the whole game.** Today the mentor trains him, gives him the Ascension's work
+  and sets the crown on his head. One day he **serves his master as a squire in battles in other
+  kingdoms** — rides with him to war, not only trains at his place.
 - **Three more kingdoms.** Aldermere is the whole map today; the owner plans three more. The Four
   Crowns and The Four Realms are two shapes they could take, and the owner has called Aldermere "the
   map of the swordsmen".
 - Every master already says it, as the last of the warning before a man chooses: "One day there may
-  be war beyond our borders, and a squire rides with his master." (src/ascent/mentorTalk.js `WAR`)
+  be war beyond our borders, and a squire rides with his master." (src/ascent/mentorTalk.js `WAR`).
+  The guide says it too: its road table ends on "After — Other Kingdoms" ("One day there may be war
+  beyond the borders, and a squire rides with his master: three more kingdoms beyond this one";
+  scripts/build-guide.py). CLAUDE.md puts both, the war and the three kingdoms, under "Not done (ask
+  first)" in "The Four Masters" and on the Roadmap beside v5.
 
 What The Four Masters left for later (a line each; none of it built):
 - The squire at war beside his master, in other kingdoms — the owner's "eventually".
