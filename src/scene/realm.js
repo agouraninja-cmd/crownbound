@@ -253,6 +253,13 @@ for (const m of Object.values(LAYOUT.masters)) {
   }
 }
 
+// every master's piece and path lies within this of the village's middle (the
+// land asks the gaps only inside it — and 40 more, the hollow's reach)
+export const MASTERS_REACH = Math.max(
+  ...PIECES.map((p) => Math.hypot(p.x, p.z) + Math.hypot(p.hx, p.hz)),
+  ...LANES.map((l) => Math.max(Math.hypot(l.ax, l.az), Math.hypot(l.ax + l.dx, l.az + l.dz)) + l.half)
+);
+
 // a rect's own frame (as layout.js worldToHouse): u along its x, v along its z
 function rectGap(p, x, z) {
   const dx = x - p.x;
