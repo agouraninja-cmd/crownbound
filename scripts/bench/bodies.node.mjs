@@ -200,7 +200,7 @@ function intoSolids(body, solids, names, tool, slack = 0.003) {
   const p = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     p.set(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]);
-    for (const k of names) if (shrink(p, k)) hits[k] ??= `his ${body.rig.skin.skeleton.bones.indexOf(bone(i))}th joint's skin at (${f3(p.x)}, ${f3(p.y)}, ${f3(p.z)})`;
+    for (const k of names) if (shrink(p, k)) hits[k] ??= `the skin of joint ${body.rig.skin.skeleton.bones.indexOf(bone(i))} at (${f3(p.x)}, ${f3(p.y)}, ${f3(p.z)})`;
   }
   if (tool) {
     pointsOf(tool, (q) => {
@@ -243,15 +243,16 @@ const numbers = [];
 for (const id of MASTER_BODIES) {
   const body = buildMasterBody(id);
   const fault = (s) => bad.push(`${id}: ${s}`);
+  const his = WOMEN.has(id) ? 'her' : 'his'; // (in what is said of each)
   const { rig, anim, group, extras } = body;
   const want = INTENTS[id];
 
   // ---------- what he is ----------
   for (const k of ['idle', 'talk']) {
-    if (JSON.stringify(body[k]) !== JSON.stringify(want[k])) fault(`his ${k} is ${JSON.stringify(body[k])}, not ${JSON.stringify(want[k])}`);
-    if (!Object.isFrozen(body[k])) fault(`his ${k} can be changed by whoever is handed it (not frozen)`);
+    if (JSON.stringify(body[k]) !== JSON.stringify(want[k])) fault(`${his} ${k} is ${JSON.stringify(body[k])}, not ${JSON.stringify(want[k])}`);
+    if (!Object.isFrozen(body[k])) fault(`${his} ${k} can be changed by whoever is handed it (not frozen)`);
   }
-  if (!(body.height > 1.45 && body.height < 1.65)) fault(`stands ${f3(body.height)} to his crown — not about level with the player (1.53)`);
+  if (!(body.height > 1.45 && body.height < 1.65)) fault(`stands ${f3(body.height)} to ${his} crown — not about level with the player (1.53)`);
   if (!rig.skin?.isSkinnedMesh) fault('is not one skin');
   let lights = 0;
   group.traverse((o) => o.isLight && lights++);
@@ -275,13 +276,13 @@ for (const id of MASTER_BODIES) {
       });
       for (const h of [extras.lanternHalo, extras.flameHalo]) if (h && !broken && !Number.isFinite(h.material.opacity)) broken = `a glow's opacity at ${t.toFixed(2)} s`;
     });
-    if (broken) fault(`a minute of his ${which}: NaN in ${broken}`);
+    if (broken) fault(`a minute of ${his} ${which}: NaN in ${broken}`);
     // the sounds of his idle, once a round each, and none while he talks
     const def = choreIs(body[which].chore ?? '');
     if (def?.hit) {
       const rounds = 60 / def.period;
-      if (!(sounds[def.hit.sound] >= Math.floor(rounds) - 1 && sounds[def.hit.sound] <= Math.ceil(rounds) + 1)) fault(`a minute of his ${which} (${body[which].chore}, a round of ${def.period} s) gave ${sounds[def.hit.sound] ?? 0} '${def.hit.sound}', not ~${rounds.toFixed(0)}`);
-    } else if (Object.keys(sounds).length) fault(`a minute of his ${which} gave sounds: ${JSON.stringify(sounds)}`);
+      if (!(sounds[def.hit.sound] >= Math.floor(rounds) - 1 && sounds[def.hit.sound] <= Math.ceil(rounds) + 1)) fault(`a minute of ${his} ${which} (${body[which].chore}, a round of ${def.period} s) gave ${sounds[def.hit.sound] ?? 0} '${def.hit.sound}', not ~${rounds.toFixed(0)}`);
+    } else if (Object.keys(sounds).length) fault(`a minute of ${his} ${which} gave sounds: ${JSON.stringify(sounds)}`);
   }
 
   // ---------- draw calls and triangles ----------
@@ -302,7 +303,7 @@ for (const id of MASTER_BODIES) {
   for (const [k, c] of Object.entries(counted)) {
     if (c.calls.join() !== CALLS[id][k].join()) fault(`${k}: drawn in ${c.calls[0]} call(s) (+${c.calls[1]} shadow), not ${CALLS[id][k][0]} (+${CALLS[id][k][1]})`);
   }
-  if (after.calls.join() !== '1,1') fault(`back at his ease after his talk, still drawn in ${after.calls[0]} (+${after.calls[1]}): something shown was not hidden`);
+  if (after.calls.join() !== '1,1') fault(`back at ${his} ease after ${his} talk, still drawn in ${after.calls[0]} (+${after.calls[1]}): something shown was not hidden`);
   if (counted.standing.tris > TRIS) fault(`${counted.standing.tris} triangles standing (no more than ${TRIS})`);
   if (id === 'idonea' && (() => {
     let meshes = 0;
@@ -322,7 +323,7 @@ for (const id of MASTER_BODIES) {
         group.updateMatrixWorld(true);
         const sphere = skin.boundingSphere.clone().applyMatrix4(skin.matrixWorld);
         const { out, n: count } = posed(body);
-        for (let i = 0; i < count && !outside; i++) if (!sphere.containsPoint(v.set(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]))) outside = `his skin at (${f3(v.x)}, ${f3(v.y)}, ${f3(v.z)})`;
+        for (let i = 0; i < count && !outside; i++) if (!sphere.containsPoint(v.set(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]))) outside = `${his} skin at (${f3(v.x)}, ${f3(v.y)}, ${f3(v.z)})`;
         for (const e of Object.values(extras)) {
           if (!e?.visible || outside) continue;
           const b = e.isSprite ? new THREE.Box3().setFromCenterAndSize(e.getWorldPosition(new THREE.Vector3()), new THREE.Vector3().setScalar(e.scale.x)) : boxOf(e);
@@ -410,7 +411,7 @@ for (const id of MASTER_BODIES) {
         }
       }
     }
-    for (const [k, where] of Object.entries(into)) fault(`at his idle (${intent.chore}), into the ${k}: ${where}`);
+    for (const [k, where] of Object.entries(into)) fault(`at ${his} idle (${intent.chore}), into the ${k}: ${where}`);
     if (S.lectern) {
       for (const side of ['R', 'L']) {
         const [lo, hi] = rest[side];
@@ -436,7 +437,7 @@ for (const id of MASTER_BODIES) {
       if (over.lowest < 0.1) fault(`tending, a hand comes down to ${f3(over.lowest)} over the brazier's rim (keep them 0.1 over the flames)`);
       if (over.outside) fault(`tending, a hand is not over the coals: ${over.outside}`);
     }
-    numbers.push(`${id} at his idle: ${S.lectern ? `palms ${f3(rest.R[0])}..${f3(rest.R[1])} (R) ${f3(rest.L[0])}..${f3(rest.L[1])} (L) over the book` : ''}${S.table ? `glove ${f3(rest.L[0])}..${f3(rest.L[1])} over the table, the mallet's head down to ${f3(lowest.y)} (the work's top ${f3(S.table.up + S.table.work.up)}; the taps at ${tapAt.map(f3).join(' ')}), never nearer his head than ${f3(nearFace)}` : ''}${S.brazier ? `hands ${f3(over.lowest)} over the rim at their lowest` : ''}`);
+    numbers.push(`${id} at ${his} idle: ${S.lectern ? `palms ${f3(rest.R[0])}..${f3(rest.R[1])} (R) ${f3(rest.L[0])}..${f3(rest.L[1])} (L) over the book` : ''}${S.table ? `glove ${f3(rest.L[0])}..${f3(rest.L[1])} over the table, the mallet's head down to ${f3(lowest.y)} (the work's top ${f3(S.table.up + S.table.work.up)}; the taps at ${tapAt.map(f3).join(' ')}), never nearer his head than ${f3(nearFace)}` : ''}${S.brazier ? `hands ${f3(over.lowest)} over the rim at their lowest` : ''}`);
   }
 
   // ---------- given no gaze, his eyes on his work ----------
@@ -453,8 +454,8 @@ for (const id of MASTER_BODIES) {
       const to = new THREE.Vector3(-S.eyes.aside, S.eyes.up, S.eyes.ahead).sub(at).normalize();
       worst = Math.max(worst, ahead.angleTo(to));
     }
-    if (worst > 0.35) fault(`at his idle with no one by, his face turns up to ${worst.toFixed(2)} rad off his work (its eyes: ${JSON.stringify(S.eyes)})`);
-    numbers.push(`${id}'s face, at his work: within ${worst.toFixed(2)} rad of it`);
+    if (worst > 0.35) fault(`at ${his} idle with no one by, ${his} face turns up to ${worst.toFixed(2)} rad off ${his} work (its eyes: ${JSON.stringify(S.eyes)})`);
+    numbers.push(`${id}'s face, at ${his} work: within ${worst.toFixed(2)} rad of it`);
   }
 
   // ---------- her talk: the lantern staff beside her ----------
@@ -602,7 +603,7 @@ for (const id of MASTER_BODIES) {
     if (id === 'gervase' && !heard) fault('ten seconds at his work and not a tap');
   }
 
-  numbers.push(`${id}: ${counted.standing.tris} triangles standing, ${f3(body.height)} to his crown; calls (+shadow) standing ${counted.standing.calls.join('+')}, idle ${counted.idle.calls.join('+')} (after dark ${counted.idleNight.calls.join('+')}), talking ${counted.talk.calls.join('+')} (after dark ${counted.talkNight.calls.join('+')}); with all he shows ${Math.max(counted.idle.tris, counted.talk.tris)} triangles`);
+  numbers.push(`${id}: ${counted.standing.tris} triangles standing, ${f3(body.height)} to ${his} crown; calls (+shadow) standing ${counted.standing.calls.join('+')}, idle ${counted.idle.calls.join('+')} (after dark ${counted.idleNight.calls.join('+')}), talking ${counted.talk.calls.join('+')} (after dark ${counted.talkNight.calls.join('+')}); with all ${his === 'her' ? 'she' : 'he'} shows ${Math.max(counted.idle.tris, counted.talk.tris)} triangles`);
 }
 
 for (const line of numbers) console.log(line);

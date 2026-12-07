@@ -197,7 +197,7 @@ const CORD = 0xbdb39a;
 function buildIdonea(seed) {
   const rig = buildWoman(IDONEA_LOOK);
   unburden(rig);
-  const { chest, body, head } = rig;
+  const { chest, body } = rig;
   const HOOD = IDONEA_LOOK.hood;
   // A mantle of the hood's green down her back from her shoulders to the backs of her knees: its upper length hangs on
   // her chest, its lower on her hips (so it falls plumb as she bows to her book, not out behind her like a board),
@@ -226,10 +226,6 @@ function buildIdonea(seed) {
     bar(g, [0.14, 0.09, 0.08], [0.16, -0.02, 0.1], 0.012, 0x4a3226);
     g.add(mesh(box(0.035, 0.12, 0.09), 0x5b2f2a, { x: 0.165, y: -0.08, z: 0.1, rz: -0.08 }));
     g.add(mesh(box(0.03, 0.11, 0.082), 0xe8dfc6, { x: 0.17, y: -0.08, z: 0.101, rz: -0.08, shadow: false }));
-  });
-  // the linen of a coif showing under the hood's edge, framing her face
-  wear(rig, head, (g) => {
-    g.add(mesh(new THREE.TorusGeometry(0.13, 0.016, 4, 12, Math.PI * 1.25), IDONEA_LOOK.linen, { y: 0.15, z: 0.095, rz: Math.PI * 1.375, shadow: false }));
   });
   const chores = createChores(rig, WOMAN_D);
   const { anim, height } = finish(rig, { size: SIZE.idonea, woman: true, chores, seed });
