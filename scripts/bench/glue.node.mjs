@@ -13,6 +13,10 @@
 //     targets' kinds, floors and pivots (a blow tips one away from the striker, in the world; the pillar
 //     has none), each struck by a swing with its number over it; the yard's cresset burning; an art just
 //     taught praised within 7 of the rails (within with its y);
+//   · Lady Basilia turned to a man on any side of her, and back to her coals: nothing of her into her brazier's
+//     iron (a man a pace off or more), her head on his eyes, and a man stood as near her as he may never stepped into;
+//   · Master Gervase drawn only while his glade's table is (within 45 of his post): not from the village beyond it,
+//     nor with a man in the workshop under the rock;
 //   · the house: its door on E (as the hall's); Dame Idonea held by her own storey only (a man upstairs
 //     walks over her post), and a man squeezing behind her left in no shelf; its study's peace in its own
 //     words; a man crowned from upstairs kneels on the mark's land;
@@ -21,6 +25,8 @@
 //     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
 //     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
 //     stands there;
+//   · the praise: an art just taught, tried at each target of the four places, praised by a master on its
+//     floor — never by Master Gervase from his glade over the gallery (it is praised when tried before him);
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -32,13 +38,15 @@
 //     to a man knocked away from it;
 //   · the showing: he is shown as the stone begins to open — cut short before that (a fall, a journey)
 //     the way in is still to be shown, after it it is his; the world held (Esc) at every beat holds it;
+//     Master Gervase beside the stone never at his work (its table is at his post), no tap of it heard;
 //   · his title re-dresses him on 'title' alone; X is refused before a spell and cycles after (a
 //     Swordsman who learned one); an empty key says so and blinks; a room's peace is said in its words;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
-//   · the Coronation at each of the four marks: the master stood on his mark and put back, the man
+//   · the Coronation at each of the four marks: the master stood on his mark (never at the work of his
+//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post) and put back, the man
 //     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
 //     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
 //     beat — and cut short at every beat: still owed before the crown, crowned after it, the place put
@@ -97,10 +105,18 @@ const MUTANTS = [
   ['fx-withheld', 'src/ascent/mentors.js', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound, fx });', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound });', 'places', 'cresset'],
   ['bench-roomless', 'src/ascent/mentors.js', ", off: true, ...(benchRoom ? { room: benchRoom } : {}) };", ', off: true };', 'places', "the hall's bench"],
   ['tip-aside', 'src/ascent/mentors.js', [['            s.velX += (dz / d) * k;\n', '            s.velX += (dx / d) * k;\n'], ['            s.velZ += -(dx / d) * k;\n', '            s.velZ += (dz / d) * k;\n']], null, 'places', 'tips'],
-  ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking ? body.talk : body.idle),', '...(attending || speaking ? body.talk : {}),', 'places', 'tending'],
+  ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking || away ? body.talk : body.idle),', '...(attending || speaking || away ? body.talk : {}),', 'places', 'tending'],
+  ['idle-off-post', 'src/ascent/mentors.js', '...(attending || speaking || away ? body.talk : body.idle),', '...(attending || speaking ? body.talk : body.idle),', 'crown', "idle's work off his post"],
+  ['brazier-unbacked', 'src/ascent/mentors.js', 'const back = away ? 0 : Math.min((BACK[id] ?? 0) * Math.min(1, turned / BACK_TURN), roomBehind(p));', 'const back = 0;', 'brazier', "into her brazier's iron"],
+  ['back-into-man', 'src/ascent/mentors.js', 'Math.min(1, turned / BACK_TURN), roomBehind(p));', 'Math.min(1, turned / BACK_TURN), Infinity);', 'brazier', 'steps back into him'],
+  ['gervase-at-nothing', 'src/ascent/mentors.js', 'const far = d > SEEN || table?.visible === false;', 'const far = d > SEEN;', 'glade', 'drawn true, his table drawn false'],
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
+  ['praise-any-storey', 'src/ascent/ascent.js', '        if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;\n', '', 'praise', 'from a storey away'],
   // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
   ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { buildTrainingYard } from '../scene/trainingYard.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  scene.add(buildTrainingYard({ x: 0, z: 0, halfX: 6, halfZ: 4, terrainHeight, seed: 4117 }).group);\n']], null, 'places', "v5's old yard"],
+  // (a page of the game's that cannot link — the Character page reading a name the save no longer has, as v5's
+  // did — fails the glue as it would fail the game: nothing stands in for it)
+  ['page-unlinked', 'src/ui/character.js', "} from '../state/state.js';", ", getPath } from '../state/state.js';", 'world', 'does not provide an export named'],
   // run 2b: the real house and workshop
   ['places-deaf', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound, fx });', 'workshop', 'its sounds'],
   ['stone-dustless', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound: sfx ?? sound });', 'workshop', 'puffs of dust'],
@@ -121,8 +137,9 @@ if (process.argv.includes('--mutants')) {
   for (const m of chosen) {
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, GLUE_MUTANT: JSON.stringify(m), GLUE_ONLY: m.only }, encoding: 'utf8', timeout: 900000, maxBuffer: 64 << 20 });
     const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
-    // caught: the child failed, and on a fault of the kind this guard keeps (not merely any fault)
-    const faulted = out.split(/\n\d+ faults?:\n/)[1]?.split('\n').filter((l) => l.startsWith('  ')) ?? [];
+    // caught: the child failed, and on a fault of the kind this guard keeps (not merely any fault) — or, where a
+    // module of the game's cannot link and nothing of the glue ran, on the link's own error
+    const faulted = out.split(/\n\d+ faults?:\n/)[1]?.split('\n').filter((l) => l.startsWith('  ')) ?? out.split('\n').filter((l) => l.startsWith('SyntaxError: '));
     const line = faulted.find((l) => l.includes(m.caught));
     const ok = r.status === 1 && !!line;
     if (!ok) missed += 1;
@@ -137,7 +154,7 @@ if (MUTANT && MUTANT.file !== 'src/main.js') {
   const hook = `const M = ${JSON.stringify(MUTANT)};
 export async function load(url, context, next) {
   const out = await next(url, context);
-  if (!url.endsWith('/' + M.file)) return out;
+  if (!url.split('?')[0].endsWith('/' + M.file)) return out; // (a module imported afresh, with a query, is the same file)
   const src = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
   let changed = src;
   for (const [from, to] of M.edits) {
@@ -149,17 +166,8 @@ export async function load(url, context, next) {
   register(`data:text/javascript,${encodeURIComponent(hook)}`);
 }
 
-// src/ui/character.js is the UI builder's: where the one in this tree cannot link yet (v5's, which reads
-// names the training no longer has), the glue is given a stand-in with the two names it calls.
-let characterStood = false;
-try {
-  await import('../../src/ui/character.js?link');
-} catch (e) {
-  if (!/does not provide an export named/.test(String(e?.message))) throw e;
-  characterStood = true;
-  const stub = 'export function setCharacterView() {} export function characterStage() { return null; } export function renderCharacter() {} export function disposeCharacter() {}';
-  register(`data:text/javascript,${encodeURIComponent(`export async function load(url, context, next) { return url.endsWith('/src/ui/character.js') ? { format: 'module', source: ${JSON.stringify(stub)}, shortCircuit: true } : next(url, context); }`)}`);
-}
+// (Nothing of the game is stood in here: a module that cannot link — src/ui/character.js reading a name the
+// save no longer has — cannot link in the game either, and the glue fails on it, loudly, as main.js would.)
 
 const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
@@ -596,7 +604,7 @@ section('world', async () => {
   const rocked = Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z);
   await step(4);
   want(rocked > 0.01 && Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z) < 0.01 && sounds.some((s) => s[0] === 'art' && s[1] === 'thud'), `a post struck: rocked ${r2(rocked)}, then ${r2(Math.abs(pivot.rotation.x))}`);
-  console.log(`the four masters at their places${characterStood ? ' (src/ui/character.js stood in: the one in this tree does not link yet)' : ''}: their spots, benches, marks and posts`);
+  console.log('the four masters at their places: their spots, benches, marks and posts');
 });
 
 // ---------- the real places (run 2a): Sir Warin's yard, Lady Basilia's hall and court ----------
@@ -779,6 +787,152 @@ section('places', async () => {
     want(calls.some((c) => c.who === masterWho('warin') && T.VOICES.warin.praise(sword1).includes(c.text)), `an art just taught, tried 4 past the yard's rails (within 7 of them): Sir Warin says nothing (${JSON.stringify(calls)})`);
   }
   console.log("the real places: no old yard; the hall's gate and door on E, creaking, refused in their own words, barred to a rider; a device built at the bench in the hall; Lady Basilia tending her brazier; pells, butt and straw men on their floors, tipped away from each blow, struck with their numbers over them; the cresset; praise within 7 of the rails");
+});
+
+// ---------- Lady Basilia turned from her brazier, to a man at her side or behind her ----------
+// E is offered by distance alone, so a man may talk with her from any side. Turned to him, and turned back to her
+// coals after, nothing of her (her mantle, wide at its hem; her arms; the flame on her palm) goes into the iron of
+// her brazier as hall.js builds it: a ten-sided bowl (its corners BRAZIER.radius − 0.12 out at its foot, − 0.02 at
+// the coals, 0.06 under the rim) and its rim, a round bar 0.025 thick, its outer edge on BRAZIER.radius — for a man a
+// pace off or more, as he stands when E is first offered. And turned to him her head is on his eyes (a turn held
+// short of him would keep her out of the bowl with her back to him); back at her coals she is on her post. A man
+// stood as near her as he may (her collider and his girth), behind her too, is never stepped into.
+section('brazier', async () => {
+  const b = G.masters.basilia;
+  const post = b.place.post;
+  const B = STATIONS.basilia.brazier;
+  const bz = b.place.brazier; // (the hall's own: its middle, its rim's height)
+  const foot = bz.rim - B.depth;
+  const coals = bz.rim - 0.06;
+  const SIDE = (Math.PI * 2) / 10; // (three's cylinder: its corners at 0°, 36°, … about its middle)
+  const NEAR = 0.3 + 0.35; // (her collider, and a man's girth: as near as he may stand to her)
+  // how far a point is inside the iron (≤ 0: outside it) — the least way out of the bowl, or of the rim's bar
+  const intoIron = (p) => {
+    const dx = p.x - bz.x;
+    const dz = p.z - bz.z;
+    const out = Math.hypot(dx, dz);
+    const rim = 0.025 - Math.hypot(out - (B.radius - 0.025), p.y - (bz.rim - 0.025));
+    if (p.y < foot || p.y > coals) return rim;
+    const phi = Math.atan2(dx, dz);
+    const face = (Math.floor(phi / SIDE) + 0.5) * SIDE;
+    const corner = B.radius - 0.12 + ((p.y - foot) / (coals - foot)) * 0.1;
+    return Math.max(rim, Math.min((corner * Math.cos(SIDE / 2)) / Math.cos(phi - face) - out, p.y - foot, coals - p.y));
+  };
+  const v = new THREE.Vector3();
+  const skin = b.body.rig.skin;
+  const flames = [];
+  b.body.extras.flame.traverse((o) => o.isMesh && flames.push(o));
+  // the deepest of her into the iron, now: her skin as it is posed, and her palm flame while it is shown
+  function deepest(worst, when) {
+    b.body.group.updateMatrixWorld(true);
+    const test = (p, what) => {
+      const d = intoIron(p);
+      if (d > worst.d) Object.assign(worst, { d, what, when, up: p.y - post.y });
+    };
+    for (let i = 0; i < skin.geometry.attributes.position.count; i++) test(skin.getVertexPosition(i, v).applyMatrix4(skin.matrixWorld), 'her body or mantle');
+    for (const o of flames) {
+      if (!b.body.extras.flame.visible || !o.visible) continue;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) test(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld), 'her palm flame');
+    }
+  }
+  const head = new THREE.Vector3();
+  const ahead = new THREE.Vector3();
+  const eyesOff = () => {
+    b.body.rig.head.getWorldPosition(head);
+    b.body.rig.head.getWorldDirection(ahead);
+    return Math.abs(angle(Math.atan2(player.pos.x - head.x, player.pos.z - head.z) - Math.atan2(ahead.x, ahead.z)));
+  };
+  // the nearest spot on this side of her a man can stand on (her floor, nothing solid within his girth), in E's
+  // reach and `from` or more off her post
+  const spotOn = (deg, from) => {
+    const t = post.facing + (deg * Math.PI) / 180;
+    for (let d = from; d < b.spot.radius - 0.05; d += 0.05) {
+      const x = post.x + Math.sin(t) * d;
+      const z = post.z + Math.cos(t) * d;
+      if (!solidAt(world.colliders, x, z, 0.35, post.y) && Math.abs(MAIN.insides.groundAt(x, z, post.y + 0.5) - post.y) < 0.5) return { x, z, d };
+    }
+    return null;
+  };
+  // a talk as main.js stages it, the man stood at `at`: she is turned to him and talks; after it she is turned back
+  // to her coals. What came of it: the deepest of her into the iron (if `iron`), the most her head was off his eyes
+  // once she had come round, the nearest her body came to him, and how far off her post she stands at the end
+  const dt = 1 / 30;
+  async function talkFrom(at, { iron = true } = {}) {
+    put({ x: at.x, z: at.z, y: post.y + 0.5 });
+    await step(0.3);
+    const g = b.body.group.position;
+    const r = { worst: { d: 0 }, eyes: 0, nearest: Infinity };
+    const toHim = Math.atan2(player.pos.x - post.x, player.pos.z - post.z);
+    b.npc.turnTo(player.pos.x, player.pos.z);
+    b.speaking(true);
+    for (let i = 0, still = 0; i < 75; i++) {
+      await stepOnce(dt);
+      const turning = Math.abs(angle(b.body.group.rotation.y - toHim)) > 0.02;
+      still = turning ? 0 : still + 1;
+      if (iron && (turning || i % 5 === 0)) deepest(r.worst, turning ? 'turning to him' : 'turned to him');
+      if (still > 24) r.eyes = Math.max(r.eyes, eyesOff()); // (her head has come round with her)
+      r.nearest = Math.min(r.nearest, dist(g, player.pos));
+    }
+    b.speaking(false);
+    b.npc.turnBack();
+    for (let i = 0; i < 60; i++) {
+      await stepOnce(dt);
+      const turning = Math.abs(angle(b.body.group.rotation.y - post.facing)) > 0.02;
+      if (iron && (turning || i % 5 === 0)) deepest(r.worst, 'turning back to her coals');
+      r.nearest = Math.min(r.nearest, dist(g, player.pos));
+    }
+    r.off = Math.hypot(dist(g, post), g.y - post.y);
+    return r;
+  }
+  fresh({ rank: 'Squire', mentor: 'basilia' });
+  let sides = 0;
+  for (let deg = -170; deg <= 180; deg += 10) {
+    const at = spotOn(deg, 0.85);
+    if (!at) continue;
+    sides += 1;
+    const r = await talkFrom(at);
+    const where = `a man ${deg}° round from her facing, ${r2(at.d)} from her post`;
+    want(r.worst.d <= 0.005, `Lady Basilia ${r.worst.when} (${where}): ${r.worst.what} ${(r.worst.d * 100).toFixed(1)} cm into her brazier's iron, ${r2(r.worst.up)} over her floor`);
+    want(r.eyes < (10 * Math.PI) / 180, `Lady Basilia turned to ${where}: her head ${((r.eyes * 180) / Math.PI).toFixed(0)}° off his eyes`);
+    want(r.off < 0.01, `Lady Basilia, turned back to her coals after a talk with ${where}, is not on her post: ${r2(r.off)} off it`);
+  }
+  want(sides >= 30, `Lady Basilia: a man can stand within her reach on only ${sides} sides of her`);
+  // a man stood as near her as he may, on every side: she does not step back into him
+  let close = 0;
+  for (let deg = -170; deg <= 180; deg += 10) {
+    const at = spotOn(deg, NEAR);
+    if (!at) continue;
+    close += 1;
+    const r = await talkFrom(at, { iron: false });
+    want(r.nearest > NEAR - 0.005, `Lady Basilia, talking with a man stood ${deg}° round from her facing, ${r2(at.d)} from her post: she steps back into him, ${r2(r.nearest)} from him`);
+  }
+  console.log(`Lady Basilia turned from her brazier: a man a pace off on each of ${sides} sides of her (every 10°), nothing of her into its iron turning to him, turned, or turning back; her head on his eyes; back on her post after; a man as near as he may stand, on ${close} sides, never stepped into`);
+});
+
+// ---------- Master Gervase drawn with his glade's table ----------
+// He works out in the open, at a table (its work and awning with it) his place draws only within 45 of his post: he
+// is drawn when it is, wherever the man stands — never seen from the village at work on nothing (from 45 out to
+// where the masters are drawn, 70), nor under the rock with a man in the workshop.
+section('glade', async () => {
+  const g = G.masters.gervase;
+  const post = g.place.post;
+  const table = g.place.group.getObjectByName('workshop-glade');
+  want(!!table, "Master Gervase's place has no 'workshop-glade': his table, its work and awning");
+  if (!table) return;
+  fresh({ rank: 'Squire' });
+  // toward the village, its clearing's west edge 45.3 off him (the eye's line to him clear there: the review's)
+  const way = { x: -63.35 - post.x, z: 15.85 - post.z };
+  const len = Math.hypot(way.x, way.z);
+  const spots = [['at the stone', G.places().stone, true], ['in the workshop, under the rock', G.places().workshop, false]];
+  for (const off of [44, 45.3, 50, 60, 69, 75]) spots.push([`${off} toward the village`, { x: post.x + (way.x / len) * off, z: post.z + (way.z / len) * off }, off < 45]);
+  for (const [where, at, shown] of spots) {
+    put(at);
+    await step(0.1);
+    const off = dist(player.pos, post);
+    want(g.body.group.visible === table.visible && table.visible === shown, `Master Gervase, a man ${where} (${r2(off)} off his post): drawn ${g.body.group.visible}, his table drawn ${table.visible}`);
+  }
+  console.log(`Master Gervase drawn with his glade's table: at the stone and 44 off, both; from 45.3 to 75 toward the village, and in the workshop under the rock, neither`);
 });
 
 // ---------- run 2b: Dame Idonea's stone house ----------
@@ -1001,6 +1155,61 @@ section('workshop', async () => {
   fresh({ rank: 'Squire', mentor: 'gervase', levels: lvFor('sword', 8), training: { shown: '2026-06-01' } });
   await strikeTargets('gervase', 'shield shield shield', () => ({ x: 0, z: 1 })); // (from the room, before them)
   console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud and the dust off its edges, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
+});
+
+// ---------- an art just taught, tried at each target of his mentor's place: praised by a master who saw it ----------
+// Each target a lesson of its own (the praise is the art's once). The yard's pells and butt, the house's post and
+// pillar, the court's and the hall's straw men are on their master's floor: praised. Master Gervase's shields are
+// in the gallery a storey and more under his glade, where he stands: not a word from him — and the art, tried after
+// before him in the glade, praised there.
+section('praise', async () => {
+  const Y = LAYOUT.masters.warin.yard;
+  const hp = G.masters.idonea.place.post;
+  // where a blow at each is struck from (strikeTargets' own ways): a pace before it, on its floor
+  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }) };
+  const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(sword1).includes(c.text));
+  let tried = 0;
+  for (const id of MASTER_ORDER) {
+    const m = G.masters[id];
+    for (let i = 0; i < m.targets.length; i++) {
+      const t = m.targets[i];
+      const what = `${id}'s ${t.kind} ${i + 1}`;
+      fresh({ rank: 'Squire', mentor: id, levels: lvFor('sword', 8), training: id === 'gervase' ? { shown: '2026-06-01' } : {} });
+      put(G.places()[id]);
+      await step(0.3);
+      let stage = 0;
+      await talk(id, (text, replies) => {
+        if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
+        const k = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
+        if (k >= 0) stage = 2;
+        return k;
+      });
+      const way = WAYS[id](t);
+      const n = Math.hypot(way.x, way.z);
+      put({ x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y });
+      await step(0.3);
+      player.faceYaw(Math.atan2(t.x - player.pos.x, t.z - player.pos.z));
+      const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+      const below = r2(m.where().y - player.pos.y);
+      calls.length = 0;
+      G.arts.readyAll();
+      const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+      await step(1.2);
+      tried += 1;
+      if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${sword1.name}, just taught, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
+      else want(cast && praised(id), `the ${sword1.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+    }
+    if (id !== 'gervase') continue;
+    // …and up in the glade, before him: the art the gallery saw is praised there
+    put(G.places().gervase);
+    await step(0.3);
+    calls.length = 0;
+    G.arts.readyAll();
+    const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+    await step(1.2);
+    want(cast && praised(id), `the ${sword1.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+  }
+  console.log(`the praise: an art just taught, tried at each of the ${tried} targets of the four places, praised by a master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
 });
 
 // ---------- which script each master runs ----------
@@ -1232,6 +1441,20 @@ section('knock', async () => {
   console.log('the stone: opened by a knock from a man shown it, before its face — to no one else, not from behind, not to a man knocked away');
 });
 
+// A master stood off his post by a scene (on his Coronation mark; beside the stone at the showing): what his idle
+// works at — her lectern, her brazier, his table — is not there, so he must not be at it, nor a blow of it heard.
+// Counted over the step just taken (`heard`: the sounds' length before it) into r.idleOff { at (s), taps, first }.
+function awayFromWork(m, r, heard, t, dt) {
+  if (dist(m.where(), m.place.post) < 0.01) return;
+  const layer = m.body.rig.chores; // (Sir Warin's body has none: he stands)
+  const atIt = !!layer && !!m.body.idle.chore && layer.name === m.body.idle.chore && layer.k > 0.5;
+  const taps = sounds.slice(heard).filter((s) => s[0] === 'tap').length;
+  if (atIt) r.idleOff.at += dt;
+  r.idleOff.taps += taps;
+  if ((atIt || taps) && r.idleOff.first === null) r.idleOff.first = t;
+}
+const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in`;
+
 // ---------- the showing ----------
 const SHOW_BEATS = [0.8, 0.9, 3.2, 0.8, 2.8, 3.2, 4.2, 0.8];
 const ends = (beats) => beats.reduce((a, b) => [...a, (a.at(-1) ?? 0) + b], []);
@@ -1246,7 +1469,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   cam.length = 0;
   answer = once('Show me the way in');
   const g = G.masters.gervase;
-  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true };
+  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null } };
   const p = G.talkWithMaster('gervase');
   let done = false;
   p.then(() => (done = true));
@@ -1279,8 +1502,10 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
       await wall(150);
       r.held &&= calls.length === c && stone.state() === s && S.stoneShown() === sh;
     }
+    const heard = sounds.length;
     await stepOnce(dt);
     t += dt;
+    awayFromWork(g, r, heard, t, dt);
     const sh = S.stoneShown();
     const s = stone.state();
     if (sh && r.shownAt === null) r.shownAt = t;
@@ -1316,6 +1541,7 @@ section('showing', async () => {
   want(r.sounds.includes('knock') && r.sounds.includes('grind'), `the showing's sounds: ${r.sounds.join(',')}`);
   want(setDownDark(r.cam), `the showing: the eye is not set down before the stone under the fade: ${movesOf(r.cam)}`);
   want(r.busy && !r.busyAfter && r.home, `the showing: a deed's lock held off ${r.busy}, after ${r.busyAfter}; Master Gervase home ${r.home}`);
+  want(r.idleOff.at === 0 && r.idleOff.taps === 0, `the showing: Master Gervase at his idle's work off his post, beside the stone: ${idleWords(G.masters.gervase, r)}`);
   let h = await talk('gervase', pick('Goodbye'));
   want(!h.find((x) => x.replies)?.replies.includes('Show me the way in'), 'shown, he is still offered “Show me the way in”');
   // cut short at every beat: before the stone begins to open, not shown (and offered again); after, his
@@ -1563,7 +1789,7 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
   cam.length = 0;
   calls.length = 0;
   toasts.length = 0;
-  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null };
+  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null } };
   const p = G.crown();
   let done = false;
   let answered = null;
@@ -1588,8 +1814,10 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
         await settle();
         continue;
       }
+      const heard = sounds.length;
       await stepOnce(dt);
       t += dt;
+      awayFromWork(m, r, heard, t, dt);
       if (!done) r.busy &&= G.busy();
       if (!r.placed && t >= 1) {
         r.placed = m.where();
@@ -1637,6 +1865,7 @@ section('crown', async () => {
     const men = G.masters[id].place.standIn ? 6 : 8;
     want(r.kneeling && r.guard >= men && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard (${men} wanted), a deed's lock held off ${r.busy}`);
     want(r.home && r.guardAfter === 0 && !r.busyAfter && r.mode === 'normal', `${id}: after it the master is not put back (home ${r.home}), ${r.guardAfter} of the guard left, busy ${r.busyAfter}, mode ${r.mode}`);
+    want(r.idleOff.at === 0 && r.idleOff.taps === 0, `${id}: at his idle's work off his post, on his mark: ${idleWords(G.masters[id], r)}`);
     want(r.calls.includes(`${masterWho(id)}: ${words.kneel}`) && r.calls.includes(`${masterWho(id)}: ${words.rise}`), `${id}: his words over him: ${r.calls.join(' / ')}`);
     // the eye: on the mark's side (−1, his right: v5's moves), every zoom carried on its glide
     const glides = r.cam.filter((c) => c[0] === 'glideTo');

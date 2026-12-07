@@ -154,13 +154,13 @@ function unburden(rig, { keepLight = false } = {}) {
 const THATCHERS = ['leggett', 'handful', 'rod', 'hook', 'shouldered'];
 
 // Bake what was added to the joints, put the whole figure in its one cloth, size it, give it its animator, skin it.
-function finish(rig, { size, woman, chores, seed, stoop = 0 }) {
+function finish(rig, { size, woman, chores, seed, stoop = 0, steady = false }) {
   bake(rig.group);
   rig.group.traverse((o) => {
     if (o.isMesh && o.material.vertexColors && o.material !== rig.cloth) o.material = rig.cloth;
   });
   rig.group.scale.setScalar(size);
-  const anim = woman ? createWomanAnimator(rig, { seed, chores, stoop }) : createManAnimator(rig, { seed, chores, stoop });
+  const anim = woman ? createWomanAnimator(rig, { seed, chores, stoop }) : createManAnimator(rig, { seed, chores, stoop, steady });
   rig.group.updateMatrixWorld(true);
   rig.skin = skinFigure(rig.group, rig.cloth);
   rig.chores = chores;
@@ -326,7 +326,8 @@ function buildGervase(seed) {
     g.add(mesh(cyl(0.052, 0.048, 0.07, 8), 0x6a4a30, { y: -MAN.forearm + 0.07 }));
   });
   const chores = createChores(rig, MAN_D);
-  const { anim, height } = finish(rig, { size: SIZE.gervase, woman: false, chores, seed, stoop: STOOP });
+  // (steady: watching a man come near, he turns his head alone — his glove kept on his table, his mallet on the work)
+  const { anim, height } = finish(rig, { size: SIZE.gervase, woman: false, chores, seed, stoop: STOOP, steady: true });
   const mallet = chores.toolOf('mallet').group;
   return { rig, anim, height, idle: { chore: 'peg' }, talk: {}, extras: { mallet } };
 }

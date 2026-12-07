@@ -42,6 +42,13 @@ const turnToward = (now, want, max) => {
 const SEEN = 70; // past this he is not drawn (nor stepped)
 const TURN = 2.6; // how fast he turns to the man he talks with, and back (rad a second)
 const EYES = 1.45; // his eyes on a man's face: this high over the man's feet
+// Turned from the work before her (to a man at her side or behind her), Lady Basilia stands back from her brazier, else
+// her mantle, wide at its hem, sweeps through its bowl: BACK back once she is turned BACK_TURN (rad) from it, less as
+// she is turned less — but never nearer a man than NEAR (his girth and her collider's: as near as he may stand to
+// her), so a man stood close behind her is not stepped into. Only her body steps back; her collider and E stay put.
+const BACK = { basilia: 0.2 };
+const BACK_TURN = 0.6;
+const NEAR = 0.65;
 
 // The rects of the site plan that have walls round them (LAYOUT.masters): the house, the court (its walls
 // stand outside its lines) and the hall, the workshop's room (with its walls) and its stair (with its walls,
@@ -139,13 +146,28 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     let facing = post.facing; // the way he stands when no one has his ear
     let speaking = false;
     let attending = null; // the man he is in talk with: { x, z }
+    let away = false; // stood off his post by a scene of the glue's (the Coronation's mark, beside the stone)
     const nod = () => body.anim.nod?.();
+    // Master Gervase works out in his glade, at a table his place draws only as a man comes near (within 45 of his
+    // post, its work and awning with it: workshop.js show()): he is drawn when it is, never at work on nothing
+    const table = id === 'gervase' ? place.group.getObjectByName('workshop-glade') : null;
     function placeAt(x, z, f, y = insides.groundAt(x, z)) {
       at = { x, y, z };
       facing = f;
       attending = null;
+      away = Math.hypot(x - post.x, z - post.z) > 0.01;
       body.group.position.set(x, y, z);
       body.group.rotation.y = f;
+    }
+    // how far he may step back (against his facing) before a man at p is nearer him than NEAR — only a man behind
+    // him, and less than NEAR to his side, gets nearer as he steps back
+    function roomBehind(p) {
+      const dx = p.x - at.x;
+      const dz = p.z - at.z;
+      const behind = -(dx * Math.sin(facing) + dz * Math.cos(facing));
+      const aside = Math.abs(dx * Math.cos(facing) - dz * Math.sin(facing));
+      if (behind <= 0 || aside >= NEAR) return Infinity;
+      return Math.max(0, behind - Math.sqrt(NEAR * NEAR - aside * aside));
     }
     return {
       id,
@@ -176,15 +198,21 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
       where: () => ({ ...at, facing }),
       step(dt, p) {
         const d = Math.hypot(p.x - at.x, p.z - at.z);
-        const far = d > SEEN;
+        const far = d > SEEN || table?.visible === false;
         body.group.visible = !far;
         if (far) return;
         // he turns to the man he is talking with; else he stands as he stood
         const want = attending ? Math.atan2(attending.x - at.x, attending.z - at.z) : facing;
         body.group.rotation.y = turnToward(body.group.rotation.y, want, TURN * dt);
+        // turned from his work, he stands back from it (BACK, above) — at his post only, where it stands
+        const r = body.group.rotation.y - facing;
+        const turned = Math.abs(Math.atan2(Math.sin(r), Math.cos(r)));
+        const back = away ? 0 : Math.min((BACK[id] ?? 0) * Math.min(1, turned / BACK_TURN), roomBehind(p));
+        body.group.position.set(at.x - Math.sin(facing) * back, at.y, at.z - Math.cos(facing) * back);
         const watching = d < CONFIG.masters[id].watch;
+        // at his work only at his post, where its lectern, brazier or table stands: away from it, as he talks
         body.anim.update(dt, {
-          ...(attending || speaking ? body.talk : body.idle),
+          ...(attending || speaking || away ? body.talk : body.idle),
           gaze: watching ? { x: p.x, y: p.y + EYES, z: p.z } : null,
           speak: speaking,
         });

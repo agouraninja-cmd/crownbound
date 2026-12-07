@@ -285,10 +285,14 @@ export function initAscent(game) {
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),
-      // an art just taught, tried at his mentor's place: a word from him, a moment after
+      // an art just taught, tried at his mentor's place: a word from him, a moment after — if it was tried where he
+      // saw it, on his floor or within a storey of it (2, as an art reaches a target: arts.js). Master Gervase's
+      // gallery lies a storey and more under his glade: what is tried there he praises when it is next tried
+      // before him.
       used(art) {
         const m = mentorId();
         if (art.id !== toShow || !m || !masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)) return;
+        if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;
         toShow = null;
         later(0.9, () => {
           masters[m].nod();
