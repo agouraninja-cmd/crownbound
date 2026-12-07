@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
-import { hMap, foregateColour, roadX } from './martiaLand.js';
-import { MARTIA, toMap, roadGap, VILLAGE_R, ROAD_HALF } from './realm.js';
+import { hMap, foregateColour, roadX, cityGapMap, GATES, NORTH_ROAD } from './martiaLand.js';
+import { MARTIA, toMap, roadGap, legacyRoadGap, northGap, VILLAGE_R, ROAD_HALF } from './realm.js';
 
 export { grassTint }; // (it lives in grass.js now; flora.js and others still ask for it here)
 
@@ -12,6 +12,16 @@ export { grassTint }; // (it lives in grass.js now; flora.js and others still as
 // exactly as it always was, the country along the east road, and the yard and
 // street of the Foregate on the city's own map (martiaLand.js) — blended where
 // one gives way to the next, so a man walks from one to the other on one ground.
+// And the city (2026-12-07, LAND's): FLAT, y exactly 0, inside its walls and on
+// an apron 6 wide outside every wall and gate (cityGapMap < 6), blended back to
+// the land as it lay over the next 24 (gap 6…30) — laid over everything else,
+// last, so whatever stands on the ground (the Foregate's yard by the South Gate
+// included) is stood on the flattened ground. Everywhere farther from the walls
+// the ground a man walks on is what it was before the city, to the last digit.
+// Drawn: the city's ground is light grey paving (its streets are the city's own
+// geometry, laid on it), in coarse cells (flat ground is exact at any size), and
+// the hills stand back from its walls as they do from the road, with a vale
+// left open north out of the North Gate for the road to Highstrand.
 
 // The village: analytic, so gameplay code can sample the ground anywhere without raycasts.
 function villageHeight(x, z) {
@@ -40,27 +50,43 @@ function countryHeight(x, z, gap) {
 
 const VILLAGE_BLEND = [92, 132]; // from the village's ground to the country's, out from its middle
 const FOREGATE_BLEND = [MARTIA.r + 2, MARTIA.r + 38]; // ...and from the country's to the Foregate's
+export const CITY_FLAT = 6; // within this of the CITY line (inside the walls, and an apron outside them) the ground is y 0 exactly
+export const CITY_BLEND = 30; // ...and from there out to this, blended back to the land as it lay
 
 // Where a spot is, as the land needs it: how far from the village's middle,
-// from the Foregate's (the city map's own), from the road, and from the walkable land.
+// from the Foregate's (the city map's own), from the road, from the walkable
+// land, and from the CITY line (signed: < 0 inside the walls); and the spot on the city's map.
 function where(x, z) {
   const dv = Math.hypot(x, z);
   const dm = Math.hypot(x - MARTIA.x, z - MARTIA.z);
   const road = roadGap(x, z);
-  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r);
-  return { dv, dm, road, walk };
+  const m = toMap(x, z);
+  const city = cityGapMap(m.x, m.z);
+  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r, city, northGap(x, z));
+  return { dv, dm, road, walk, city, m };
 }
 
-function heightAt(x, z, w) {
+// The land as it lay before the city: the village's, the country's, the Foregate's (hMap), blended. (The
+// country reads the OLD road's gap — the road's line through the country is what it always was, and the new
+// stretch to the gate lies wholly on the Foregate's own ground — so every height here is what it was.)
+function landAsItLay(x, z, w) {
   if (w.dv < VILLAGE_BLEND[0]) return villageHeight(x, z);
-  const m = toMap(x, z);
+  const m = w.m;
   if (w.dm < FOREGATE_BLEND[0]) return hMap(m.x, m.z);
-  let h = countryHeight(x, z, w.road);
+  let h = countryHeight(x, z, legacyRoadGap(x, z));
   const wF = 1 - smoothstep(w.dm, FOREGATE_BLEND[0], FOREGATE_BLEND[1]);
   if (wF > 0) h += (hMap(m.x, m.z) - h) * wF;
   const wV = 1 - smoothstep(w.dv, VILLAGE_BLEND[0], VILLAGE_BLEND[1]);
   if (wV > 0) h += (villageHeight(x, z) - h) * wV;
   return h;
+}
+
+// ...and the city laid over it, LAST: 0 within CITY_FLAT of the CITY line, the old land again by CITY_BLEND.
+function heightAt(x, z, w) {
+  const h = landAsItLay(x, z, w);
+  if (w.city >= CITY_BLEND) return h;
+  if (w.city < CITY_FLAT) return 0;
+  return h * smoothstep(w.city, CITY_FLAT, CITY_BLEND);
 }
 
 // The ground a man walks on, anywhere in the world (in the village, exactly
@@ -70,19 +96,30 @@ export function terrainHeight(x, z) {
   return heightAt(x, z, where(x, z));
 }
 
+// The ground as it lay before the city, anywhere (a bench's: scripts/bench/land.node.mjs holds the blend
+// to it — the city's flat ground meets it with no step steeper than it had of its own)
+export function heightAsItLay(x, z) {
+  if (x * x + z * z < VILLAGE_BLEND[0] * VILLAGE_BLEND[0]) return villageHeight(x, z);
+  return landAsItLay(x, z, where(x, z));
+}
+
 export function distToPath(x, z) {
   return Math.abs(x - pathX(z));
 }
 
-// How far the hills keep back: from the walkable land, and on north out of
-// the Foregate from the road to the fells, which keeps a vale of its own.
+// How far the hills keep back: from the walkable land (the city's walls
+// among it), and on north out of the city's North Gate along the road to the
+// fells, which keeps a vale of its own (until 2026-12-07 the vale ran north out
+// of the Foregate's yard, where the city now stands).
+const valeX = (n) => roadX(n) - roadX(0) + NORTH_ROAD.x * smoothstep(-n, 0, 4); // the road north's line, n along the map's z from the North Gate (< 0 north of it)
 function hillGap(x, z, w) {
   let g = w.walk;
-  if (w.dm < 260) {
-    const m = toMap(x, z);
+  const n = w.m.z - GATES.north.z;
+  const dn = Math.hypot(w.m.x - GATES.north.x, n);
+  if (dn < 260) {
     // (let in gently at both ends, so the land has no step where the vale begins or ends)
-    const off = (1 - smoothstep(-m.z, MARTIA.r - 6, MARTIA.r + 10)) * 300 + smoothstep(w.dm, 170, 260) * 300;
-    g = Math.min(g, Math.abs(m.x - roadX(m.z)) - 7 + off);
+    const off = (1 - smoothstep(-n, -6, 10)) * 300 + smoothstep(dn, 170, 260) * 300;
+    g = Math.min(g, Math.abs(w.m.x - valeX(n)) - 7 + off);
   }
   return g;
 }
@@ -113,6 +150,7 @@ const SNOW = new THREE.Color(0xe4e8ec); // their tops
 const DIRT = new THREE.Color(0x8c7253);
 const DIRT_DARK = new THREE.Color(0x6e5940);
 const DUST = new THREE.Color(0xa8916c); // the trodden middle of the road
+const PAVING = new THREE.Color(0xaeaba3); // the city's ground within its walls: pale grey stone (its streets are its own geometry, laid on it)
 
 // How bare the ground is here, 0 grass … 1 dirt: the path, and the worn
 // circles around the hearth, hovel, dummy, granary. Noise frays every edge.
@@ -171,6 +209,9 @@ function groundColor(x, y, z, out) {
     const dirt = roadDirt(x, z, w.road) * (1 - wF);
     if (dirt > 0) laneColour(dirt, x, z, w.road, out);
   }
+  // the city: paved wall to wall (a face astride the wall's middle line half and half — the wall stands on it)
+  const pave = 1 - smoothstep(w.city, -1.5, 1.5);
+  if (pave > 0) out.lerp(PAVING, pave);
   if (d > 74) return out;
 
   // the miller's strip: bare earth under the bed (field.js lays the ploughland
@@ -226,35 +267,48 @@ function groundColor(x, y, z, out) {
 const TILE = 32;
 const X0 = -576;
 const Z0 = -576;
-const NX = 40; // tiles across: x from -576 to 704
-const NZ = 46; // ...and down: z from -576 to 896 (Martia lies out along +z)
+const NX = 49; // tiles across: x from -576 to 992 (the city of Martia lies out to x 470; the drawn land 500 beyond)
+const NZ = 51; // ...and down: z from -576 to 1,056 (Martia lies out along +z, to z 553)
 const BLOCK = 4; // tiles a side in one near mesh
 
 let tiles = null; // per tile: the size of its cells
+let cityTiles = null; // per tile: 1 if it touches the city (astride its wall, or within it)
 function tileCells() {
   if (tiles) return tiles;
   tiles = new Uint8Array(NX * NZ);
+  cityTiles = new Uint8Array(NX * NZ);
   const half = TILE * Math.SQRT1_2;
   for (let j = 0; j < NZ; j++) {
     for (let i = 0; i < NX; i++) {
       const cx = X0 + (i + 0.5) * TILE;
       const cz = Z0 + (j + 0.5) * TILE;
       const w = where(cx, cz);
-      const gap = w.walk - half; // the nearest the tile comes to the walkable land, near enough
+      // the nearest the tile comes to the walkable land of old (the clearing, the road, the Foregate), near enough
+      const gap = Math.min(w.dv - VILLAGE_R, w.road - ROAD_HALF, w.dm - MARTIA.r) - half;
       const nearRoad = Math.min(w.road, w.dv - VILLAGE_R + 8, w.dm - MARTIA.r + 8) - half;
       let c;
-      if (nearRoad < 6 || gap < -6) c = 1;
-      else if (gap < 14) c = 2;
-      else if (gap < 44) c = 4;
-      else if (gap < 110) c = 8;
-      else if (gap < 230) c = 16;
-      else c = 32;
+      if (w.city < -half) c = 16; // wholly within the walls: flat paving, exact at any size
+      else if (w.city < half) c = nearRoad < 6 || gap < -6 ? 1 : 4; // astride the wall: its apron and the blend; fine where the road's dirt is painted (the South Gate's approach) and on the Foregate's ground
+      else {
+        if (nearRoad < 6 || gap < -6) c = 1;
+        else if (gap < 14) c = 2;
+        else if (gap < 44) c = 4;
+        else if (gap < 110) c = 8;
+        else if (gap < 230) c = 16;
+        else c = 32;
+        // the fields and the first hills about the walls
+        const g = w.city - half;
+        c = Math.min(c, g < 40 ? 8 : g < 140 ? 16 : 32);
+      }
       tiles[j * NX + i] = c;
+      if (w.city < half) cityTiles[j * NX + i] = 1;
     }
   }
   return tiles;
 }
 const cellOf = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : tileCells()[j * NX + i]);
+const touchesCity = (i, j) => (tileCells(), cityTiles[j * NX + i] === 1);
+export const tileCellsForBench = () => ({ NX, NZ, X0, Z0, TILE, cells: tileCells(), city: cityTiles }); // (the land bench's window on the grid)
 
 // which way a cell is cut in two — mixed, so no diagonal grain shows
 const cutFlipped = (x, z) => hash2(Math.round(x * 2) + 7001, Math.round(z * 2) - 3301) > 0.5;
@@ -407,7 +461,7 @@ export function buildTerrain() {
       for (let tj = bj; tj < Math.min(bj + BLOCK, NZ); tj++) {
         for (let ti = bi; ti < Math.min(bi + BLOCK, NX); ti++) {
           const c = cellOf(ti, tj);
-          addTile(tileGrid(ti, tj), c <= 2 ? near : far);
+          addTile(tileGrid(ti, tj), c <= 2 || touchesCity(ti, tj) ? near : far); // (never the city's tiles in the far mesh: it is never culled)
         }
       }
       if (near.pos.length) group.add(meshOf(near, `terrain-${bi / BLOCK}-${bj / BLOCK}`, true));

@@ -12,7 +12,9 @@ import { buildMan, MAN } from '../folk/man.js';
 //   buildFoe(kind, { seed, look }) → { kind, group, radius, height, reach, update(dt, s), flash() }
 //     seed     all its chance: its tones, the side it favours, when it flicks an ear or shifts its weight
 //     look     for the men, which of them (a bandit's weapon: 0 cudgel · 1 falchion · 2 wood-axe; a militiaman's
-//              hat and colours: 0 · 1 · 2); nothing to a beast
+//              hat and colours: 0 · 1 · 2); nothing to a beast. Or a STRING naming one of the Dented Helm's
+//              duelists ('duel-1' … 'duel-5': DUEL_LOOKS; any other string throws): a knight in mail and a
+//              surcoat, sword and shield, the CUT poses, reach 1.45 (Martia, CORE-fight's, 2026-12-07)
 //     group    origin on the ground between its feet; with rotation.y = a it faces (sin a, cos a)
 //     radius   its collision circle
 //     height   the top of it above the ground, standing alert (a health bar hangs just over this)
@@ -1321,8 +1323,9 @@ const HEEL = 0.055;
 function createFighter(kind, F, seed, lookAsked) {
   const dice = makeRng(seed * 613 + 17);
   const between = (a, b) => a + dice() * (b - a);
+  // a number: a row of the kind's own looks (taken round); a string: a row of the duelists' table (F is DUELIST)
   const looks = F.looks;
-  const L = looks[((Math.round(lookAsked) % looks.length) + looks.length) % looks.length];
+  const L = typeof lookAsked === 'string' ? DUELISTS[lookAsked] : looks[((Math.round(lookAsked) % looks.length) + looks.length) % looks.length];
   const rig = buildMan({ pads: false, palm: false, ...L.man });
   for (const k of ['leggett', 'handful', 'rod', 'hook', 'shouldered']) rig[k].removeFromParent(); // the thatcher's things
   F.dress(rig, L, dice);
@@ -1705,6 +1708,58 @@ const MILITIA = {
 };
 const FIGHTERS = { bandit: BANDIT, chief: CHIEF, militia: MILITIA };
 
+// ----- the duelists of the Dented Helm (Martia's club; CORE-fight's, 2026-12-07, RULINGS R18, R25) -----
+// A man's body asked for with a STRING look ('duel-1' … 'duel-5': DUEL_LOOKS) is one of these, whatever kind
+// he was asked as (the club asks for a 'militia', and foes.js gives him the militia's wits with other numbers).
+// Each is a knight in plain mail with a surcoat over it, a device on its breast — a chevron (two bands meeting at
+// the top) or two bars across, NEVER two bands crossed — an arming sword in his right hand, swung down from over
+// the shoulder (CUT, the bandits' and the chief's way), and the iron-bound round shield on his left arm. None
+// wears Sir Warin's own white with a red chevron. The village's militia (MILITIA.looks, numbers) is untouched.
+const MAIL = 0x7d8084;
+// a surcoat over his mail: a sleeveless coat of one colour on his chest and hips, its device on his breast
+function surcoat(rig, colour, device, charge) {
+  kit(rig, rig.chest, (g) => {
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.188, 0.17, 0.3, 10), colour, { y: 0.15 }), 0.76));
+    // (each band a thin slab sunk into the cloth, its face just proud of it)
+    if (device === 'chevron') {
+      // two bands from either flank, meeting at the top of his breast (an inverted V): a band `len` long, turned
+      // by `a`, has its upper end at (−sin a, cos a)·len/2 — moved so that end is the apex
+      const len = 0.12;
+      for (const s of [-1, 1]) {
+        const a = s * 0.8;
+        g.add(mesh(slab(0.034, len, 0.03, 0, 0, 0).rotateZ(a).translate((Math.sin(a) * len) / 2, 0.235 - (Math.cos(a) * len) / 2, 0.13), charge, { shadow: false }));
+      }
+    } else {
+      // two bars straight across his breast
+      for (const y of [0.2, 0.12]) g.add(mesh(slab(0.17, 0.032, 0.03, 0, y, 0.13), charge, { shadow: false }));
+    }
+  });
+  kit(rig, rig.body, (g) => {
+    g.add(pressed(mesh(new THREE.CylinderGeometry(0.178, 0.222, 0.2, 10), colour, { y: -0.035 }), 0.82));
+  });
+}
+const DUELIST = {
+  scale: 1,
+  radius: 0.3,
+  height: 1.56,
+  reach: 1.45,
+  lies: 0.16,
+  poses: CUT,
+  shield: true,
+  dress(rig, L) {
+    coat(rig, MAIL, { bands: 5, skirt: 0.24, sleeves: true }); // plain mail, to his elbows and his thighs
+    surcoat(rig, L.surcoat, L.device, L.charge);
+  },
+};
+const DUELISTS = {
+  'duel-1': { weapon: 'sword', surcoat: 0x3f5f8a, device: 'chevron', charge: 0xe8e2d0, man: { tunic: 0x4a4038, head: 'bare', cape: false, chin: 'none', hair: 0x3b2a1c, brow: 0x2e2115, hose: 0x3a3a3c, shoe: 0x2a211b, belt: 0x2b1d14 } },
+  'duel-2': { weapon: 'sword', surcoat: 0x2f6b4a, device: 'bars', charge: 0xc9a43a, man: { tunic: 0x4f4a3e, head: 'coif', coif: MAIL, cape: false, chin: 'short', beard: 0x6a4a2c, brow: 0x5a3e24, hose: 0x3d3a33, shoe: 0x2a211b, belt: 0x2b1d14 } },
+  'duel-3': { weapon: 'sword', surcoat: 0x7a2f2a, device: 'chevron', charge: 0xc9a43a, man: { tunic: 0x3e3a36, head: 'bare', cape: false, chin: 'short', hair: 0x1f1a16, beard: 0x1f1a16, brow: 0x1a1410, hose: 0x2f2c2a, shoe: 0x2a211b, belt: 0x2b1d14 } },
+  'duel-4': { weapon: 'sword', surcoat: 0x5a4a6e, device: 'bars', charge: 0xe8e2d0, man: { tunic: 0x45403a, head: 'coif', coif: MAIL, cape: false, chin: 'none', brow: 0x4a3828, hose: 0x37343a, shoe: 0x2a211b, belt: 0x2b1d14 } },
+  'duel-5': { weapon: 'sword', surcoat: 0x1f2a36, device: 'chevron', charge: 0xb8bcc0, height: 1.58, man: { tunic: 0x3a3836, head: 'bare', cape: false, chin: 'short', hair: 0x9a958c, beard: 0xa8a39a, brow: 0x8a857c, hose: 0x2c2c30, shoe: 0x2a211b, belt: 0x2b1d14 } },
+};
+export const DUEL_LOOKS = Object.keys(DUELISTS);
+
 // A body gone from the world for good gives its buffers back. (Each is built fresh — its one
 // merged skin and its skeleton are its own — and a band is built again every time he comes
 // near its ground: let go without this, a ride up and down the east road would leave a band's
@@ -1719,6 +1774,11 @@ export function disposeFoe(body) {
 
 export function buildFoe(kind, { seed = 1, look = 0 } = {}) {
   const F = FIGHTERS[kind];
+  if (F && typeof look === 'string') {
+    // one of the club's duelists (DUEL_LOOKS), in the duelists' own dress, weapon, poses and measure
+    if (!Object.hasOwn(DUELISTS, look)) throw new Error(`buildFoe: no such duelist as "${look}" (${DUEL_LOOKS.join(', ')})`);
+    return createFighter(kind, DUELIST, seed, look);
+  }
   if (F) return createFighter(kind, F, seed, Number.isFinite(look) ? look : 0);
   const B = BEASTS[kind];
   if (!B) throw new Error(`buildFoe: no such foe as "${kind}" (${FOE_KINDS.join(', ')})`);

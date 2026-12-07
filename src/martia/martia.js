@@ -1,6 +1,9 @@
+import * as THREE from 'three';
 import { rankStep } from '../state/paths.js';
 import { bindMartiaState } from '../state/martiaState.js';
 import { todayStr } from '../state/dates.js';
+import { homeHandle } from '../scene/world.js';
+import { showHail, placeHail } from '../ui/hud.js';
 import { initSmith } from '../ui/smith.js';
 import { createSmith, COMMANDS as SMITH_COMMANDS } from './smith.js';
 import { createDining, COMMANDS as DINING_COMMANDS } from './dining.js';
@@ -11,9 +14,12 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 
 // THE GLUE — what happens in Martia, and the only file of it main.js talks to (through the little static
 // front src/martia/door.js, which begins this once the city stands). LAZY: part of the one Martia chunk
-// (src/martia/entry.js). Owner: CORE. Laid by the wiring commit (2026-12-07): the frame is real — the ctx,
-// the districts' table, the one list of spots, E's dispatch, the timers, abortAll, the pinned clock — and
-// what needs the BODY's work is an honest no-op marked `// CORE:`.
+// (src/martia/entry.js). Owner: CORE (CORE-body). Laid by the wiring commit (2026-12-07): the frame — the ctx,
+// the districts' table, the one list of spots, E's dispatch, the timers, abortAll, the pinned clock; the BODY's
+// part written by CORE-body the same day: sitting (the university's seated pose on a 0.46 seat), moveTo, the
+// horse (placeAt, the city's trot), the screen's fade and the keys held through it, the hail's tag over a head,
+// and the three rules of the master design §4 — PEACE, PACE and HIDE — kept while the city holds him.
+// Proved in plain node by scripts/bench/martia-body.node.mjs (the body) and martia-contract.node.mjs (the frame).
 //
 //   initMartia(game, { table = DISTRICT_TABLE } = {}) → the glue = {
 //     id            'martia'
@@ -41,10 +47,30 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //
 //   `game` is what main.js hands the door: { scene, world, player, camera, orbitCam, toast, caption, runTalk,
 //   talkTo, talking, sfx, foes, arts, ascent, hour, clock, facts, openPanel, hostPanel, addCommands,
-//   state: { spendCoins, addCoins, commit, hasMet, meet, getState }, quiet? } — world.martia.handle must stand.
+//   state: { spendCoins, addCoins, commit, hasMet, meet, getState }, quiet?,
+//   — and, OPTIONAL (CORE-body; a game without them still runs: the benches' stood-in game has none) —
+//   release()      the keys handed back as main.js always does (`player.setEnabled(!isPanelOpen() && !keysWithheld())`)
+//                  once the glue lets go of them (a hold or a fade over)
+//   dim(on)        main.js's #fade: the screen darkened (true) or lifted (false)
+//   homeExtras()   → [{ id, object, keep?() }]: what of home world.js cannot reach (the rats' group, the two housewives'
+//                  lamps and wall flames, his horse — kept drawn while keep() says so: ridden, or near the walls) }
+//   — world.martia.handle must stand.
+//
+//   THE BODY'S RULES while the city holds him (with a margin: in at gap < 0, out only at gap > CITY_MARGIN, so the
+//   gate's line does not flicker them), each asked every update(dt):
+//     PEACE  player.peaceful on, but where city.roomAt(x, y, z).peace === false (the ring, the smith's yard);
+//            main.js says the city's line for a refused swing (its PEACE_LINE sites)
+//     PACE   player.paceCap = a district's own cap (ride.paceCap), else null on the course (ride.onCourse(true)),
+//            else CITY_TROT; the first spur of a visit draws ONE friendly word from the nearer gate's guard
+//     HIDE   every entry of world.home, game.homeExtras() and ascent.homeObjects() hidden (homeHandle.show(false),
+//            by layers; said again to one whose children were added to), all shown again as he leaves
+//   As he leaves (or travels from inside — abortAll('travel')) what was before is put back exactly.
 //
 //   ctx — EXACTLY these members (the master design §3; scripts/bench/martia-contract.node.mjs holds the list):
 //     scene, world, city, quiet, player, camera, orbitCam, toast, caption, runTalk, talkTo, sfx, foes, arts, ascent
+//                   (handed through as the game gave them — but runTalk, which hands each talk on to the game's
+//                   own (runTalk.through) with a priced reply he cannot pay for set `off`: price > getState().coins.
+//                   A reply is a string, or { text, price?, off? } — talk.js draws the price and greys what is off)
 //     hour()        → 0..24 as the sky shows it
 //     clock()       → a Date: the cart's clock (it runs on under &hour=), or the one setClock pinned
 //     hail(who, text, at) → was it let through. THE ONE limiter of every call-out: at most one in 6 s city-wide,
@@ -54,7 +80,11 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   martia.update(dt): they stand still under a panel and on a journey; abortAll() drops them.
 //     sitDown(seat) → bool, standUp(), seated() → seat | null   seat = a spot's own `seat`: WORLD { x, z, facing,
 //                   stand: { x, z } }. The glue owns who is seated (nearest() offers only that district's spots).
-//     moveTo(mark)  sets him at a WORLD mark { x, z, facing }
+//                   He sits in the university chairs' pose (player.sitAtDesk) with his hips SEAT_H above the
+//                   ground; a movement key stands him up at seat.stand and that district is told abort('stood').
+//                   False when he could not be sat (mounted, in the air, at work, already seated).
+//     moveTo(mark)  sets him at a WORLD mark { x, z, facing } — on foot, facing along it (the eye snapped after
+//                   him); mounted: as ride.placeAt. → whether he was set there. (Hold the keys with a fade over it.)
 //     ride          { mounted() → bool, placeAt(mark), hold(bool), paceCap(n | null), onCourse(bool) }
 //     openPanel(id) → opened. EXACTLY three ids go on to the game's own opener (the lead's ruling R1): 'smith'
 //                   (the smithy's own panel), 'board' (the Quest Board — the very panel the village's board
@@ -75,6 +105,11 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 // give back what a reload cut short (state.martia.<id>.open) — and its COMMANDS go to the test world.
 //
 // Nothing here may pay or sell XP, streak or stamina (the sacred rule).
+//
+// THE KEYS: while ride.hold(true) is in force, or a fade's dark is up (and a breath after it lifts, so what is
+// done in the dark is not seen), the glue has taken the keys (player.setEnabled(false)) and holdsKeys() says so
+// (main.js keysWithheld); when it lets go it asks game.release(). abortAll() lets go WITHOUT handing them back:
+// whoever cut it short (a death, a journey, a deed's sheet) has the keys and gives them back itself.
 
 export const DISTRICT_TABLE = [
   { id: 'smith', site: 'smithy', create: createSmith, commands: SMITH_COMMANDS },
@@ -87,6 +122,16 @@ export const DISTRICT_TABLE = [
 
 export const HAIL_EVERY = 6; // seconds between two call-outs, city-wide
 export const LEFT_MARGIN = 3; // how far past its site's ground he must be before a district is told he has left
+export const CITY_MARGIN = 3; // …and past the walls before the city lets him go (peace, pace, hide), against flicker
+export const CITY_TROT = 6; // the most pace a horse may have in the streets (CONFIG.travel.ride: canter 8.5, gallop 14)
+// EVERY seat in Martia is this high (a chair, a bench, a stool — RULINGS R26; a seat's data carries no height).
+// Its twins, which must say the same: SEAT_H in src/scene/martia/roomkit.js and in src/scene/martia/townfolk.js.
+export const SEAT_H = 0.46;
+export const HAIL_SHOWN = 3.5; // seconds a call-out's tag stands over the head
+const HAIL_RAISE = 2.3; // …this far above the ground where it was called
+const LIFT_AFTER = 0.3; // seconds the dark is held after the last fade is over (what was done in it is not seen)
+// the guard's friendly word at a spur (main.js says the city's line for a swing refused: door.js PEACE_WORDS)
+export const GUARD_WORDS = 'Easy in the streets, friend. A trot is as fast as she goes in here.';
 
 // what a district must be (optional: busy, dispose)
 const MUST = ['update', 'interact', 'step', 'state', 'abort', 'vet'];
@@ -135,9 +180,33 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     };
   }
   const fades = []; // { left, done }
+  let lifting = 0; // seconds left of the dark held after the last fade (LIFT_AFTER)
+  let dimmed = false; // the glue has darkened the screen (game.dim)
   function fade(seconds) {
-    // CORE: the screen itself goes dark and comes back here (main.js's #fade); today only the time is kept.
-    return new Promise((done) => fades.push({ left: Math.max(0, Number(seconds) || 0), done }));
+    // the screen goes dark (main.js's #fade: 0.7 s down) and the keys are held, until the time is out
+    const p = new Promise((done) => fades.push({ left: Math.max(0, Number(seconds) || 0), done }));
+    lifting = 0;
+    dim(true);
+    keysCheck();
+    return p;
+  }
+  function dim(on) {
+    if (dimmed === on) return;
+    dimmed = on;
+    game.dim?.(on);
+  }
+  // the keys: taken as a hold or a dark begins, handed back (game.release) as the last of them ends
+  let keysTaken = false;
+  const holding = () => held || fades.length > 0 || lifting > 0;
+  function keysCheck() {
+    const want = holding();
+    if (want && !keysTaken) {
+      keysTaken = true;
+      player.setEnabled?.(false);
+    } else if (!want && keysTaken) {
+      keysTaken = false;
+      game.release?.();
+    }
   }
   function stepTimers(dt) {
     for (let i = timers.length - 1; i >= 0; i--) {
@@ -150,38 +219,70 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
         console.error('Martia: something set for later failed.', e);
       }
     }
+    if (lifting > 0 && (lifting -= dt) <= 0) {
+      lifting = 0;
+      dim(false);
+      keysCheck();
+    }
+    let ended = false;
     for (let i = fades.length - 1; i >= 0; i--) {
       const f = fades[i];
       if ((f.left -= dt) > 0) continue;
       fades.splice(i, 1);
       f.done(true);
+      ended = true;
     }
+    if (ended && fades.length === 0) lifting = LIFT_AFTER; // (lifted a breath later: see LIFT_AFTER)
   }
   function dropTimers() {
     timers.length = 0;
     for (const f of fades.splice(0)) f.done(false);
+    lifting = 0;
+    dim(false);
   }
 
   // ----- the one limiter of every call-out -----
   let ran = 0; // seconds of update(dt) so far
   let hailedAt = -Infinity;
   let hails = 0;
+  let tag = null; // the call-out on show: { who, text, x, y, z, left } — its tag placed in frame(camera)
   function hail(who, text, at) {
     if (quiet || game.talking?.() || ran - hailedAt < HAIL_EVERY) return false;
     hailedAt = ran;
     hails++;
-    // CORE: a tag of 3.5 s over the head at `at` (WORLD { x, z }) saying `text` for `who`, placed in frame(camera).
+    if (text && at && Number.isFinite(at.x) && Number.isFinite(at.z)) {
+      const y = Number.isFinite(at.y) ? at.y : (player.groundAt?.(at.x, at.z) ?? 0);
+      tag = { who: String(who ?? ''), text: String(text), x: at.x, y: y + HAIL_RAISE, z: at.z, left: HAIL_SHOWN };
+    }
     return true;
   }
 
   // ----- who is seated -----
   let sat = null; // { seat, district }
-  // CORE: the body's part of sitting down — he is set on the seat, facing along it, the keys' walk withheld
-  // until a movement key stands him up (→ standUp(), and that district's abort('stood')). Until it is written
-  // nobody can be sat: this answers false, and so does ctx.sitDown.
-  const seatBody = (seat) => false;
-  // CORE: …and of standing up: he is set at seat.stand.
-  const unseatBody = (seat) => {};
+  const groundAt = (x, z) => player.groundAt?.(x, z) ?? 0;
+  // he is set on the seat, facing along it, in the university chairs' pose (player.sitAtDesk: he steps round to
+  // it and sits), his hips SEAT_H above the ground; a movement key gets him up (player.js), and update() sees it
+  const seatBody = (seat) => {
+    if (typeof player.sitAtDesk !== 'function' || player.riding) return false;
+    if (!Number.isFinite(seat.x) || !Number.isFinite(seat.z)) return false;
+    const facing = Number.isFinite(seat.facing) ? seat.facing : player.facing;
+    return player.sitAtDesk({ x: seat.x, z: seat.z, y: groundAt(seat.x, seat.z), facing, hips: SEAT_H }) === true;
+  };
+  // …and up: stood at seat.stand (or where the seat is, if it names none), on the ground
+  const unseatBody = (seat) => {
+    player.leaveDesk?.();
+    const at = seat.stand && Number.isFinite(seat.stand.x) && Number.isFinite(seat.stand.z) ? seat.stand : seat;
+    setAt(at.x, at.z);
+  };
+  function setAt(x, z) {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    player.pos.x = x;
+    player.pos.z = z;
+    player.pos.y = groundAt(x, z);
+    player.vel?.set?.(0, 0);
+    if ('vy' in player) player.vy = 0;
+    if ('airborne' in player) player.airborne = false;
+  }
   function sitDown(seat) {
     if (sat || !seat) return false;
     if (!seatBody(seat)) return false;
@@ -200,10 +301,16 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   let onCourse = false; // ctx.ride.onCourse(true): on the racecourse the city's trot does not bind her
   const ride = {
     mounted: () => !!player.riding,
-    // CORE: horse and rider stood at a WORLD mark, facing along it, speed 0.
-    placeAt(mark) {},
+    // horse and rider stood at a WORLD mark, facing along it, speed 0 (player.placeRide) → whether they were
+    placeAt(mark) {
+      if (!player.riding || typeof player.placeRide !== 'function') return false;
+      const ok = player.placeRide(mark) === true;
+      if (ok) game.orbitCam?.snap?.();
+      return ok;
+    },
     hold(on) {
       held = !!on;
+      keysCheck();
     },
     paceCap(n) {
       pace = Number.isFinite(n) ? n : null; // (read by paceRule, below)
@@ -213,18 +320,99 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     },
   };
 
-  // ----- the rules of §4, asked every step with whether the city holds him -----
-  // CORE: PEACE (§0.13). Inside the walls player.peaceful is on — "No fighting in Martia's streets. The Dented
-  // Helm keeps a ring for that." — except where city.roomAt(x, y, z)?.peace === false (the club's duelling
-  // floor, the smith's yard); a 3-unit margin at the wall against flicker; the first Shift of a visit draws
-  // one friendly word from a guard. Today: nothing.
-  function peaceRule(inside) {}
-  // CORE: PACE. Mounted inside the walls she goes no faster than a trot: player.paceCap = 6 wherever the city
-  // holds him, null while `onCourse`, a district's own `pace` over both. Today: nothing.
-  function paceRule(inside) {}
-  // CORE: HIDE. While the city holds him every entry of game.world.home is hidden (h.show(false)), and shown
-  // again as he leaves; the land, the backdrop forest, the roadside and the Foregate stay. Today: nothing.
-  function hideRule(inside) {}
+  // ----- the rules of §4, kept while the city holds him -----
+  // A VISIT: begun as he crosses into the walls (gap < 0), ended only once he is CITY_MARGIN beyond them. It keeps
+  // what was before it began, to put back exactly as he leaves.
+  let visit = null; // { peaceful, paceCap, spurred }
+  function beginVisit() {
+    visit = { peaceful: player.peaceful, paceCap: player.paceCap, spurred: false };
+  }
+  function endVisit() {
+    if (!visit) return;
+    player.peaceful = visit.peaceful;
+    player.paceCap = visit.paceCap;
+    visit = null;
+    hideRule(false);
+  }
+  // PEACE (§0.13): no swing in the streets — but where a room or zone of the city says peace === false (the
+  // club's duelling floor, the smith's yard)
+  function peaceRule(p) {
+    player.peaceful = city.roomAt(p.x, p.y ?? 0, p.z)?.peace !== false;
+  }
+  // PACE: a horse goes no faster than a trot in the streets; on the racecourse she is let go; a district's own
+  // cap over both. The first time in a visit he spurs her, the nearer gate's guard says a friendly word (a hail:
+  // the one limiter may make him wait for it — it is asked again while he spurs).
+  function paceRule(p) {
+    player.paceCap = pace !== null ? pace : onCourse ? null : CITY_TROT;
+    if (!visit.spurred && player.spurring && player.riding) {
+      const m = game.world.martia?.marks;
+      const gates = [m?.southGate, m?.northGate].filter(Boolean);
+      const at = gates.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0] ?? p;
+      if (hail('guard', GUARD_WORDS, at)) visit.spurred = true;
+    }
+  }
+  // HIDE: home is not drawn while he is in the city (its land, the backdrop forest, the roadside and the Foregate
+  // are — they are none of these). Everything is stepped as ever; only the draw is spared.
+  const extraHandles = new Map(); // object → { h, keep } for game.homeExtras() and ascent.homeObjects()
+  const hidden = new Map(); // handle → the count of its object's children when it was hidden
+  function homeList() {
+    const list = [];
+    for (const h of game.world.home ?? []) list.push({ h, keep: null });
+    let extras = [];
+    try {
+      extras = [...(game.homeExtras?.() ?? []), ...(game.ascent?.homeObjects?.() ?? [])];
+    } catch (e) {
+      console.error('Martia: what of home is to be hidden could not be read.', e);
+    }
+    const live = new Set();
+    for (const x of extras) {
+      if (!x?.object?.isObject3D) continue;
+      live.add(x.object);
+      let e = extraHandles.get(x.object);
+      if (!e) extraHandles.set(x.object, (e = { h: homeHandle(x.id, x.object), keep: null }));
+      e.keep = typeof x.keep === 'function' ? x.keep : null;
+      list.push(e);
+    }
+    // (one no longer listed — a horse sold, a group made anew — is given back as it was, and forgotten)
+    for (const [object, e] of extraHandles) {
+      if (live.has(object)) continue;
+      if (hidden.has(e.h)) e.h.show(true);
+      hidden.delete(e.h);
+      extraHandles.delete(object);
+    }
+    return list;
+  }
+  function hideRule(inside) {
+    if (!inside) {
+      if (!hidden.size) return;
+      for (const h of hidden.keys()) h.show(true);
+      hidden.clear();
+      return;
+    }
+    for (const { h, keep } of homeList()) {
+      let kept = false;
+      try {
+        kept = !!keep?.();
+      } catch {
+        kept = false;
+      }
+      if (kept) {
+        if (hidden.has(h)) {
+          h.show(true);
+          hidden.delete(h);
+        }
+        continue;
+      }
+      const n = h.object.children.length;
+      if (!hidden.has(h)) {
+        h.show(false);
+        hidden.set(h, n);
+      } else if (hidden.get(h) !== n) {
+        h.show(false); // (something was added under it while hidden: hidden too)
+        hidden.set(h, n);
+      }
+    }
+  }
 
   // ----- a district is told as he leaves its ground -----
   // (a turned rect of the world, grown by a margin: the same test as citykit.js rectHolds)
@@ -253,6 +441,20 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     }
   }
 
+  // ----- a talk: a priced reply he cannot pay for is put off before the box is handed on -----
+  // (talk.js draws { text, price?, off? }: the price after the words, an `off` one greyed and not to be picked;
+  // it reads no save — the purse is read here, as each line is said, so a reply bought earlier in the same talk
+  // counts.) Every district's talk takes this road, a talkTo's script too (it runs its talk through ctx.runTalk).
+  const coins = () => Number(game.state.getState?.()?.coins) || 0;
+  const markReply = (r) => (r && typeof r === 'object' && Number.isFinite(r.price) && r.price > coins() && !r.off ? { ...r, off: true } : r);
+  function runTalk(script, opts) {
+    return game.runTalk((t) => {
+      const box = { ...t, say: (who, text, o) => t.say(who, text, Array.isArray(o?.replies) ? { ...o, replies: o.replies.map(markReply) } : o) };
+      return script(box);
+    }, opts);
+  }
+  runTalk.through = game.runTalk; // (the game's own runTalk, which this hands every talk on to: the benches read it)
+
   // ----- the save -----
   const bound = bindMartiaState({ getState: game.state.getState, addCoins: game.state.addCoins, today: () => todayStr(clock()) });
 
@@ -266,7 +468,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     orbitCam: game.orbitCam,
     toast: game.toast,
     caption: game.caption,
-    runTalk: game.runTalk,
+    runTalk,
     talkTo: game.talkTo,
     sfx: game.sfx,
     foes: game.foes,
@@ -280,8 +482,17 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     sitDown,
     standUp,
     seated: () => sat?.seat ?? null,
-    // CORE: he is set at a WORLD mark { x, z, facing } (the club's stair door), the keys held through a fade.
-    moveTo(mark) {},
+    // he is set at a WORLD mark { x, z, facing } (the club's stair door): afoot, facing along it; mounted, horse
+    // and all (ride.placeAt). Hold the keys over it with a fade. → whether he was set there.
+    moveTo(mark) {
+      if (!mark || !Number.isFinite(mark.x) || !Number.isFinite(mark.z)) return false;
+      if (player.riding) return ride.placeAt(mark);
+      if (sat) standUp();
+      setAt(mark.x, mark.z);
+      if (Number.isFinite(mark.facing)) player.faceToward?.(mark.x + Math.sin(mark.facing), mark.z + Math.cos(mark.facing));
+      game.orbitCam?.snap?.();
+      return true;
+    },
     ride,
     // The panels a district may open: 'smith', 'board' and 'map', and no other (the lead's ruling R1). The
     // body's part — the pointer let go, the panel raised — is main.js's own opener, handed in; an id that is
@@ -370,11 +581,25 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   function update(dt) {
     ran += dt;
     const p = player.pos;
-    const inside = city.holds(p.x, p.z);
-    peaceRule(inside);
-    paceRule(inside);
-    hideRule(inside);
+    // the city holds him: in at the walls' line, out only CITY_MARGIN beyond it
+    const gap = city.gap(p.x, p.z);
+    if (!visit && gap < 0) beginVisit();
+    else if (visit && gap > CITY_MARGIN) endVisit();
+    if (visit) {
+      peaceRule(p);
+      paceRule(p);
+      hideRule(true);
+    }
+    // up off his seat by a movement key (player.js): stood at seat.stand, and the seat's district told
+    if (sat && player.mode !== undefined && player.mode !== 'desk') {
+      const was = sat;
+      sat = null;
+      unseatBody(was.seat);
+      const o = order.find((x) => x.id === was.district);
+      if (o) abortOne(o, 'stood');
+    }
     groundRule(p.x, p.z);
+    if (tag && (tag.left -= dt) <= 0) tag = null;
     stepTimers(dt);
     for (const o of order) {
       if (dead.has(o.id)) continue;
@@ -386,8 +611,24 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     }
   }
 
-  // CORE: the tags of hail() are placed here, after the camera has settled.
-  function frame(camera) {}
+  // the tag of a hail, placed after the camera has settled (as main.js places the E prompt)
+  const tagAt = new THREE.Vector3();
+  let tagShown = false;
+  function frame(camera) {
+    if (!tag || !camera) {
+      if (tagShown) showHail(null);
+      tagShown = false;
+      return;
+    }
+    if (!tagShown) showHail(tag.text);
+    tagShown = true;
+    camera.updateMatrixWorld?.();
+    tagAt.set(tag.x, tag.y, tag.z).project(camera);
+    const w = globalThis.innerWidth ?? 0;
+    const h = globalThis.innerHeight ?? 0;
+    if (tagAt.z > 1 || Math.abs(tagAt.x) > 1.1 || Math.abs(tagAt.y) > 1.1) placeHail(null);
+    else placeHail([(tagAt.x * 0.5 + 0.5) * w, (-tagAt.y * 0.5 + 0.5) * h]);
+  }
 
   function busy() {
     for (const o of order) {
@@ -404,8 +645,13 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   function abortAll(reason) {
     dropTimers();
     held = false;
+    keysTaken = false; // (let go, not handed back: whoever cut it short has the keys — see THE KEYS above)
+    pace = null;
+    onCourse = false;
+    tag = null;
     for (const o of order) abortOne(o, reason);
     standUp(); // (whoever sat him has let go by now)
+    if (reason === 'travel') endVisit(); // (he is going from here: what was before is put back now)
   }
 
   const api = {
@@ -419,7 +665,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     update,
     frame,
     busy,
-    holdsKeys: () => held,
+    holdsKeys: () => holding(),
     abortAll,
     setClock(date) {
       // a Date, or anything `new Date()` reads; nothing, or a date that reads as no time at all, lets the clock run
@@ -437,6 +683,11 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       pace,
       onCourse,
       pinned: pinned !== null,
+      // (CORE-body's readings)
+      inside: !!visit,
+      hidden: hidden.size,
+      hail: tag ? tag.text : null,
+      dark: dimmed,
     }),
   };
   api.ready = Promise.resolve(api);

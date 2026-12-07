@@ -2098,7 +2098,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
 // ---------- and what it all paid ----------
 // (virtue levels were SET above, for the gates; what is checked is that no rule of the game added a point)
 const deeds = st.history.filter((h) => h.type === 'chapter').map((h) => h.questText);
-want(deeds.length === 4, `${deeds.length} chapter deeds written (4 wanted: the militia and the three pieces of work)`);
+want(deeds.length === 6, `${deeds.length} chapter deeds written (6 wanted: the militia, the three pieces of work, and the boar's and the bandits' won pieces)`);
 want(st.history.every((h) => h.type !== 'chapter' || h.statTrained == null), 'a chapter deed names a virtue trained');
 for (const k of ['ath', 'int', 'inf']) want(st.stats[k].xp === JSON.parse(xp0)[k].xp, `${k} gained XP from the Ascension`);
 want(st.stats.wis.xp === 0, 'Wisdom gained XP from the Ascension');

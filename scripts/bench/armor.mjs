@@ -7,6 +7,12 @@
 // (sword-stride, sword-crouch …); the crowned head (crown, crown-sword); each thing held, as it is carried and
 // in the pose it is used in (wand, wand-cast, staff, staff-walk, staff-cast, book, book-read, crossbow,
 // crossbow-aim …); the weapon slung behind each outfit (slung…); `count`, which prints every outfit's numbers.
+// GEAR · LOOKS: `blades` (every material's sword and mace); the worn armor layer in bronze over the swordsman's,
+// the artificer's and the wizard's outfits and the plain tunic, at rest, mid-stride and crouched (layer-sword,
+// layer-sword-stride, layer-sword-crouch, … layer-plain-crouch), in mail (mail-…), over the sorcerer's
+// (layer-sorcerer: bracers), in other metals (layer-orichalcum, layer-star-iron), a tinted sword in hand
+// (steel-bronze); a mare in barding, standing and mid-gallop, in three metals (horse-bronze, horse-bronze-gallop,
+// horse-chain…, horse-orichalcum…), none (horse), at grass (horse-graze), and the barding alone (horse-form).
 // Prints each shot's report — the outfit's triangles and meshes, the body's meshes it hides, the net draw
 // calls, the thing in hand — and exits non-zero on a page error, a NaN, an outfit that does not come off
 // clean, or two rigs that share anything.
@@ -47,6 +53,27 @@ const ALL = [
   ['slung', 'path=sword&tier=2&peace=1&weapon=3'],
   ['slung-wizard', 'path=wizard&tier=2&hand=staff&weapon=2'],
   ['slung-artificer', 'path=artificer&tier=2&peace=1&weapon=4'],
+  // GEAR · LOOKS
+  ['blades', 'blades=1'],
+  ...[['sword', 'path=sword&tier=1'], ['artificer', 'path=artificer&tier=1'], ['wizard', 'path=wizard&tier=1'], ['plain', 'tier=0']].flatMap(([n, o]) => [
+    [`layer-${n}`, `${o}&armor=bronze`],
+    [`layer-${n}-stride`, `${o}&armor=bronze&pose=stride`],
+    [`layer-${n}-crouch`, `${o}&armor=bronze&pose=crouch`],
+    [`mail-${n}`, `${o}&armor=chain`],
+    [`mail-${n}-stride`, `${o}&armor=chain&pose=stride`],
+  ]),
+  ['layer-sorcerer', 'path=sorcerer&tier=1&armor=bronze'],
+  ['mail-sorcerer', 'path=sorcerer&tier=2&armor=chain&pose=stride'],
+  ['layer-lord', 'path=artificer&tier=2&armor=tempered-steel'],
+  ['layer-orichalcum', 'path=sword&tier=2&armor=orichalcum&pose=stride'],
+  ['layer-star-iron', 'path=wizard&tier=2&armor=star-iron'],
+  ['steel-bronze', `path=sword&tier=1&weapon=3&metal=bronze&armor=bronze&${CLOSE}`],
+  ['steel-mace', 'path=artificer&tier=2&weapon=4&metal=cobalt-steel&armor=cobalt-steel&pose=stride'],
+  ['horse', 'horse=1'],
+  ...['bronze', 'chain', 'orichalcum'].flatMap((m) => [[`horse-${m}`, `horse=1&barding=${m}`], [`horse-${m}-gallop`, `horse=1&barding=${m}&gait=gallop&at=0.1`]]),
+  ['horse-graze', 'horse=1&barding=star-iron&gait=graze'],
+  ['horse-trot', 'horse=1&barding=adamant&gait=trot&saddled=0'],
+  ['horse-form', 'horse=1&barding=bronze&model=1'],
 ];
 
 const argv = process.argv.slice(2);
@@ -77,7 +104,7 @@ try {
       const report = await page.evaluate(() => window.__bench);
       await page.screenshot({ path: out });
       const errors = [...pageErrors, ...report.errors];
-      if (errors.length || report.nan || report.restores === false || report.twoRigs === false) failed = true;
+      if (errors.length || report.nan || report.restores === false || report.twoRigs === false || report.layerAgain === true) failed = true;
       console.log(JSON.stringify({ shot: out, ...report, errors }));
     } catch (e) {
       failed = true;

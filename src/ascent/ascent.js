@@ -35,6 +35,7 @@ import { regionAt, ROAD } from '../scene/realm.js';
 import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
 import { createFoes } from '../combat/foes.js';
+import { blowLanded, blowTaken } from '../state/gear.js';
 import { buildArmor } from '../player/armor.js';
 import { createTrainer } from './trainer.js';
 import { createArc } from './arc.js';
@@ -57,6 +58,24 @@ import { talking, leave as leaveTalk } from '../ui/talk.js';
 // The keys: 1–6 the arts of his path · F (or a click) what is in his hand — for a
 // wizard with wand, book or staff, a Spark; for a swordsman in the air, the
 // Falling Cut · X a wizard's spellcaster changed (wand → book → staff → weapon).
+//
+// MARTIA (2026-12-07; CORE-fight's — RULINGS R5, R16, R17, R19, R24, R26, R28):
+//   game.wear      optional { blowLanded(target), blowTaken() }: handed to foes.js AND arts.js (one object); absent
+//                  (main.js passes none), gear.js's own two. blowTaken() is called here for a foe's blow that
+//                  player.takeDamage does not turn away (he is not invulnerable, a ghost, down or riding).
+//   cityGap        foes.js is handed world.martia.gap (no fight in the city's streets: CITY_LINE); none, no city.
+//   blocked words  'peace' names the place he stands in (Highstrand, or the city's streets); 'ring' says the
+//                  ring's own line (arts.ring(): CLUB's words, handed in by its spar foe).
+//   addTarget(target) → remove()   a target from outside (the smithy's test post): arts.js's own shape with
+//                  hostile false (a hostile one throws). It is struck by arts and the plain swing beside the
+//                  dummy and the pells, never wears the blade, and remove() takes it away again.
+//   homeObjects() → [{ id, object }]  what of the village's world the city hides while he is inside its walls:
+//                  'warin-yard' (the training yard), 'warin' (Sir Warin) and 'foes' (the foes' root: every foe's
+//                  body but the ring's duelist's). BODY wraps each with world.js homeHandle; nothing is hidden here.
+//   A spar foe's touches show no damage number.
+
+// gear.js's own two wear hooks (RULINGS R5, R24), called through its live bindings
+const GEAR_WEAR = { blowLanded: (target) => blowLanded(target), blowTaken: () => blowTaken() };
 
 const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare']);
 const DEATH = {
@@ -80,6 +99,7 @@ export function initAscent(game) {
   }
   const colliders = () => world.colliders;
   const inVillage = () => game.place() === 'village';
+  const wear = game.wear ?? GEAR_WEAR; // (one object for foes.js and arts.js: a bench hands in counters)
 
   // ---------- a moment later, by the WORLD's clock ----------
   // What the Ascension does "a moment after" is counted in update(dt), never by a timeout: a
@@ -132,10 +152,16 @@ export function initAscent(game) {
     player,
     colliders,
     groundAt: terrainHeight,
+    // no fight in Martia's streets: the gap to the city's walls (the static front answers before the city loads)
+    cityGap: world.martia?.gap ? (x, z) => world.martia.gap(x, z) : null,
+    wear,
     hooks: {
       hurt(amount, x, z, f) {
         lastHurt = { band: f?.band, at: clock };
+        // (a blow player.takeDamage turns away — he is past harm, a ghost, down or in the saddle — wears nothing)
+        const felt = !(player.invulnerable || player.ghost || player.hp <= 0 || player.riding);
         player.takeDamage(amount, x, z);
+        if (felt) wear.blowTaken();
       },
       sound,
       struck: (f, amount) => number(f.target, amount),
@@ -186,7 +212,18 @@ export function initAscent(game) {
     },
   };
   const fixed = [dummyTarget, ...trainer.targets];
-  const targets = () => (inVillage() ? [...rats.targets, ...fixed, ...foes.targets()] : []);
+  const extra = []; // targets from outside (addTarget: the smithy's test post)
+  const targets = () => (inVillage() ? [...rats.targets, ...fixed, ...extra, ...foes.targets()] : []);
+  // a target from outside, struck as the dummy is: → a function that takes it away again
+  function addTarget(target) {
+    if (!target || typeof target.hit !== 'function') throw new Error('addTarget: a target is { x, z, r, top, alive, hostile: false, hit() }');
+    if (target.hostile) throw new Error('addTarget: a target from outside is never hostile (it would wear the blade)');
+    extra.push(target);
+    return () => {
+      const i = extra.indexOf(target);
+      if (i >= 0) extra.splice(i, 1);
+    };
+  }
 
   // ---------- the arts ----------
   let shown = null; // a device in his hands for the length of a cast (the artificer's crossbow)
@@ -207,8 +244,11 @@ export function initAscent(game) {
     colliders,
     groundAt: terrainHeight,
     camYaw: () => orbitCam.getYaw(),
+    wear,
     hooks: {
-      struck: (target, damage) => number(target, damage),
+      struck: (target, damage) => {
+        if (!target.spar) number(target, damage); // (the ring scores touches: no number over the duelist)
+      },
       used(art) {
         if (art.id !== toShow || !trainer.within(player.pos.x, player.pos.z, 7)) return;
         toShow = null;
@@ -220,9 +260,13 @@ export function initAscent(game) {
       blocked(why, art) {
         nudgeArt(art.id);
         if (why === 'cooling') return;
-        // (the keys never ask for an art at Highstrand — see the key handler — so this is said only to
-        // a call made past them: the test world's, a check's)
-        if (why === 'peace') say(why, 'No arts at Highstrand. It is a place of peace.');
+        // (the keys never ask for an art at Highstrand — see the key handler — so the first is said only to a
+        // call made past them: the test world's, a check's; at home he is peaceful only where the city holds him)
+        if (why === 'peace') say(why, game.place() === 'campus' ? 'No arts at Highstrand. It is a place of peace.' : `No arts in ${CONFIG.realm.city}’s streets. The Dented Helm keeps a ring for that.`);
+        else if (why === 'ring') {
+          const line = arts.ring(); // (CLUB's own words, handed in by the ring's spar foe)
+          if (line) say(why, line);
+        }
         else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — the Quest Board is waiting.', 'grim');
         else if (why === 'unarmed') say(why, 'Your hands are empty. Take a weapon down from the rack by your door.');
         else if (why === 'great') say(why, `${art.name} is too great a spell for bare hands. Take up your wand, book or staff (X).`);
@@ -592,6 +636,13 @@ export function initAscent(game) {
     },
     dress,
     talkWithWarin,
+    addTarget,
+    // what the city hides of the village's world while he is inside its walls (BODY: world.js homeHandle)
+    homeObjects: () => [
+      { id: 'warin-yard', object: trainer.yard.group },
+      { id: 'warin', object: trainer.knight.group },
+      { id: 'foes', object: foes.root },
+    ],
     // for the Proving Ground and the smoke suite
     arts,
     foes,

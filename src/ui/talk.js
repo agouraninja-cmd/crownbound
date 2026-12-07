@@ -38,9 +38,30 @@
 // instead: say() then answers the reply's index, or else whatever `until`
 // resolved to. A narrator's line (`narrate: true`) has no name over it and is
 // set in italics: what he sees, not what anyone says.
+//
+// A reply may be a string (his line, as ever) or { text, price?, off? } (Martia's
+// stalls and taverns, CORE-body 2026-12-07): the text, then its price ("3 coins")
+// after it; `off` greys it out and it cannot be picked (by digit, arrow, Enter or
+// click). The box reads no save: whoever says the line decides what is off (the
+// city's glue sets `off` where the price is more than his purse). A talk whose
+// replies are all strings is drawn and answered byte for byte as before.
 import { sfx } from './audio.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// a reply's own words, and whether it may not be picked (a string: its words, never off)
+const replyText = (r) => (typeof r === 'string' ? r : String(r?.text ?? ''));
+const replyOff = (r) => typeof r === 'object' && r !== null && !!r.off;
+const replyPrice = (r) => (typeof r === 'object' && r !== null && Number.isFinite(r.price) ? `<em class="talk-price">${r.price === 1 ? '1 coin' : `${r.price} coins`}</em>` : '');
+// a reply of many, as a button: a string exactly as it always was; a priced or put-off one with its price and its grey
+function replyButton(r, i, on) {
+  if (typeof r === 'string') return `<button data-reply="${i}"${i === on ? ' class="on"' : ''}><kbd>${i + 1}</kbd><span>${esc(r)}</span></button>`;
+  const off = replyOff(r);
+  const cls = [i === on && !off ? 'on' : '', off ? 'off' : ''].filter(Boolean).join(' ');
+  return `<button data-reply="${i}"${cls ? ` class="${cls}"` : ''}${off ? ' aria-disabled="true"' : ''}><kbd>${i + 1}</kbd><span>${esc(replyText(r))}</span>${replyPrice(r)}</button>`;
+}
+
+// the first reply that may be picked — 0 for a talk of strings (as always); -1 if every one is off
+const firstPickable = (replies) => (replies?.some?.(replyOff) ? replies.findIndex((r) => !replyOff(r)) : 0);
 
 export const LEFT = Symbol('the talk was left');
 // the step in hand called off from outside (jump(): the test world's way to skip ahead in a lesson)
@@ -142,10 +163,14 @@ function ready() {
   live.onVoice?.(s.who, false);
   if (s.replies?.length === 1) {
     // one thing to say: his own line, under his own name
-    answerEl.innerHTML = `<button class="talk-mine on" data-reply="0"><i>${esc(live.you())}</i><span>${esc(s.replies[0])}</span></button>`;
+    const r = s.replies[0];
+    answerEl.innerHTML =
+      typeof r === 'string'
+        ? `<button class="talk-mine on" data-reply="0"><i>${esc(live.you())}</i><span>${esc(r)}</span></button>`
+        : `<button class="talk-mine${replyOff(r) ? ' off' : ' on'}" data-reply="0"${replyOff(r) ? ' aria-disabled="true"' : ''}><i>${esc(live.you())}</i><span>${esc(replyText(r))}</span>${replyPrice(r)}</button>`;
     hintEl.textContent = 'E / Enter — say it';
   } else if (s.replies) {
-    answerEl.innerHTML = s.replies.map((r, i) => `<button data-reply="${i}"${i === s.on ? ' class="on"' : ''}><kbd>${i + 1}</kbd><span>${esc(r)}</span></button>`).join('');
+    answerEl.innerHTML = s.replies.map((r, i) => replyButton(r, i, s.on)).join('');
     answerEl.classList.toggle('many', s.replies.length >= 6); // (six and more stand in two columns, so the box does not hide the one he talks with)
     hintEl.textContent = `1–${s.replies.length}, or ↑ ↓ and Enter`;
   } else if (s.ask) {
@@ -255,9 +280,14 @@ function answerAsk() {
   settle(said);
 }
 
-function highlight(i) {
+// (dir: the way to look on for one that may be picked, past any that is off)
+function highlight(i, dir = 1) {
   const s = live.step;
-  s.on = (i + s.replies.length) % s.replies.length;
+  const n = s.replies.length;
+  let k = (i + n) % n;
+  for (let tries = 0; tries < n && replyOff(s.replies[k]); tries++) k = (k + dir + n) % n;
+  if (replyOff(s.replies[k])) return; // (every one is off: nothing to light)
+  s.on = k;
   answerEl.querySelectorAll('[data-reply]').forEach((b, k) => {
     b.classList.toggle('on', k === s.on);
     if (k === s.on) b.scrollIntoView?.({ block: 'nearest' }); // (a long list scrolls within a small screen's box)
@@ -276,7 +306,7 @@ function press() {
   if (now - s.ready < SETTLE) return;
   if (s.replies) {
     // (a deliberate choice: none is taken till he has picked one — a press on its own only says so)
-    if (s.on < 0) hintEl.textContent = `Choose one: 1–${s.replies.length}, or ↑ ↓ then Enter`;
+    if (s.on < 0 || replyOff(s.replies[s.on])) hintEl.textContent = `Choose one: 1–${s.replies.length}, or ↑ ↓ then Enter`;
     else settle(s.on);
   } else if (s.ask) answerEl.querySelector('input').focus();
   else if (!s.until) settle();
@@ -309,12 +339,13 @@ function onKey(e) {
     press();
   } else if (s.replies && s.ready && performance.now() - s.ready >= SETTLE) {
     if (e.key >= '1' && e.key <= '9' && Number(e.key) <= s.replies.length) {
+      if (replyOff(s.replies[Number(e.key) - 1])) return; // (greyed: not his to pick)
       highlight(Number(e.key) - 1);
       settle(s.on);
     } else if (e.code === 'ArrowDown' || (e.code === 'KeyS' && !roaming)) {
       highlight(s.on + 1);
     } else if (e.code === 'ArrowUp' || (e.code === 'KeyW' && !roaming)) {
-      highlight(s.on < 0 ? s.replies.length - 1 : s.on - 1);
+      highlight(s.on < 0 ? s.replies.length - 1 : s.on - 1, -1);
     }
   }
 }
@@ -330,6 +361,7 @@ function onClick(e) {
   const reply = e.target.closest('[data-reply]');
   if (reply && s.replies) {
     if (performance.now() - s.ready < SETTLE) return;
+    if (replyOff(s.replies[Number(reply.dataset.reply)])) return; // (greyed: not his to pick)
     highlight(Number(reply.dataset.reply));
     settle(s.on);
   } else if (e.target.closest('[data-talk-say]')) {
@@ -367,7 +399,7 @@ const box = {
   // reply stands chosen till he picks one (a test's question — a press meant to
   // move the last line on must not answer it).
   say: (who, text, { aside = '', replies = null, ask = null, until = null, hint = null, narrate = false, deliberate = false } = {}) =>
-    step({ kind: 'say', who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: deliberate && replies?.length > 1 ? -1 : 0, ready: 0 }),
+    step({ kind: 'say', who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: deliberate && replies?.length > 1 ? -1 : firstPickable(replies), ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
   // they think before they speak: the box shows an ellipsis under `who` until

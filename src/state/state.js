@@ -10,7 +10,7 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
-import { armorShareWith } from './gear.js';
+import { armorShareWith, vetGear, bindGear, owedWon, grantWon, canBuy, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, sharpenPrice, mendPrice, formOf, SLOTS } from './gear.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -259,6 +259,7 @@ function migrate(s) {
     }
   }
   vetMartia(s); // Martia's part of the save (state.martia), if there is one: its shape made sound (src/state/martiaState.js)
+  vetGear(s); // the smith's work he owns and wears (state.gear), if any: a malformed piece dropped (src/state/gear.js)
   return s;
 }
 
@@ -420,6 +421,11 @@ export function loadState() {
       messages.push({ text: 'Your save could not be read, so a fresh one begins.', style: 'grim' });
     }
   }
+  // the two wear hooks (src/state/gear.js blowLanded / blowTaken) reach the live save through these
+  bindGear({ getState, save, emit });
+  // a piece won before it could be given — the boar's or the bandits' work finished in a save older than the
+  // smith's work, or the club's ladder beaten — is given now, once (grantWon gives one row however often asked)
+  for (const which of owedWon(state)) grantWon(state, which);
   state.lastPlayedAt = new Date().toISOString();
   save();
   return { messages };
@@ -1254,6 +1260,137 @@ export function eatLoaf() {
   save();
   emit('chest');
   return true;
+}
+
+// ---------- the smith's work (Martia's smithy): what his blade, armor and barding are made of ----------
+// The rules and every number are src/state/gear.js's (pure); these are the MUTATORS the smith's panel calls
+// (RULINGS R4: src/martia/smith.js and src/ui/smith.js import them; no other district does). Each answers
+// { ok: true, … } or { ok: false, why, … } — never a boolean — and, when it changed anything, ends
+// `save(); emit('gear')` (R3: main.js re-runs applyPurchases() and ascent.js dress() on that reason). Coins go
+// through spendCoins (→ { ok: false, why: 'coins', have } — the price is added to that answer). The refusals:
+//   canBuy's own, in its order — 'unknown' (no such slot, metal, row or piece) · 'grade' (above rare: never sold)
+//   · 'rank' (+ need) · 'horse' · 'coins' (+ have, price) — and these: 'none' (nothing worn there to work on) ·
+//   'won' (a won piece is never re-forged) · 'same' (re-forged into the metal it is) · 'keen' (the edge is whole,
+//   or its metal keeps no edge to lose) · 'whole' (the armor is in full repair; barding takes no wear).
+// History: a piece bought or re-forged writes one 'purchase' line, naming its grade and never its metal (the top
+// grades' metal names are placeholders: gear.js); honing and mending write none (as the blimp's fare writes none).
+
+const GEAR_NOUN = { sword: 'a sword', mace: 'a mace', armor: 'armor', barding: 'horse armor' };
+const boughtLine = (slot, mat) => {
+  const grade = materialById(mat).grade;
+  const what = slot === 'sword' || slot === 'mace' ? `${/^[aeiou]/.test(grade) ? 'an' : 'a'} ${grade} ${slot}` : `${grade} ${GEAR_NOUN[slot]}`;
+  return `Bought ${what} from the smith in ${CONFIG.realm.city}`;
+};
+const gearChanged = () => {
+  save();
+  emit('gear');
+};
+
+// a row of his by id — or a metal FORM he owns with no row worn in its slot (the peddler's: id = 'sword' / 'mace',
+// soft steel at sharp 0, gear.js gearRows' virtual row) as { virtual: true, slot, mat: 'soft-steel', sharp: 0 }
+function gearRowById(id) {
+  const row = Array.isArray(state.gear?.items) ? state.gear.items.find((r) => r?.id === id) : null;
+  if (row) return row;
+  if (formOf(id) && ownsItem(id) && !wornRow(state, id)) return { virtual: true, slot: id, mat: 'soft-steel', sharp: 0 };
+  return null;
+}
+// the virtual row made real (the first smith service writes it), worn, the form left where it is in the hand
+const realRow = (row) => (row.virtual ? Object.assign(addGearRow(state, row.slot, row.mat, { hand: false }), { sharp: row.sharp }) : row);
+
+// Buy a new piece at the smith's: `slot` 'sword' | 'mace' | 'armor' | 'barding', `mat` a material id. A sword or
+// mace follows §5 "Forms" to the letter: the rank gate kept, the form added to shop.owned if absent, the row worn
+// and put in his hand. → { ok: true, row, price } or a refusal (canBuy's).
+export function buyGear(slot, mat) {
+  const can = canBuy(state, slot, mat);
+  if (!can.ok) return can;
+  const paid = spendCoins(can.price);
+  if (!paid.ok) return { ...paid, price: can.price };
+  const row = addGearRow(state, slot, mat);
+  state.history.push({ date: todayStr(), questText: boughtLine(slot, mat), statTrained: null, type: 'purchase' });
+  gearChanged();
+  return { ok: true, row, price: can.price };
+}
+
+// Wear a piece he owns (by its row id) in its slot, in place of the one worn there. Which metal a form is made of
+// is changed here; what is in his hand is not (that is the chest's). Wearing a form's virtual row (id 'sword' /
+// 'mace') puts the worn row of that slot by. → { ok: true, row } or 'unknown'.
+export function wearGear(id) {
+  const row = gearRowById(id);
+  if (!row) return { ok: false, why: 'unknown' };
+  if (row.virtual) return { ok: true, row };
+  if (state.gear.worn[row.slot] === row.id) return { ok: true, row };
+  state.gear.worn[row.slot] = row.id;
+  gearChanged();
+  return { ok: true, row };
+}
+
+// Put by the piece worn in a slot (kept, not worn). A sword or mace put by leaves its form as the peddler's:
+// soft steel, dull — today's blade. → { ok: true, row } or 'unknown' / 'none'.
+export function putByGear(slot) {
+  if (!SLOTS.includes(slot)) return { ok: false, why: 'unknown' };
+  const row = wornRow(state, slot);
+  if (!row) return { ok: false, why: 'none' };
+  delete state.gear.worn[slot];
+  gearChanged();
+  return { ok: true, row };
+}
+
+// Re-forge a piece of his (a row id, or a form's virtual row) in another metal: max(new − old, 20% of new) coins
+// (gear.js reforgePrice). It comes back new: a blade sharp, armor sound. A won piece is never re-forged; nothing
+// above rare is ever forged. → { ok: true, row, price } or 'unknown' / 'won' / 'grade' / 'same' / 'horse' / 'coins'.
+export function reforge(id, mat) {
+  const row = gearRowById(id);
+  if (!row) return { ok: false, why: 'unknown' };
+  if (row.won) return { ok: false, why: 'won' };
+  if (!pieceExists(row.slot, mat)) return { ok: false, why: 'unknown' };
+  if (priceOf(row.slot, mat) == null) return { ok: false, why: 'grade', grade: materialById(mat).grade };
+  if (mat === row.mat) return { ok: false, why: 'same' };
+  if (row.slot === 'barding' && !state.horse) return { ok: false, why: 'horse' };
+  const price = reforgePrice(row.slot, row.mat, mat);
+  const paid = spendCoins(price);
+  if (!paid.ok) return { ...paid, price };
+  const made = realRow(row);
+  made.mat = mat;
+  if ('sharp' in made) made.sharp = 1;
+  if ('cond' in made) made.cond = 1;
+  state.history.push({ date: todayStr(), questText: `Had ${GEAR_NOUN[made.slot]} re-forged by the smith in ${CONFIG.realm.city}`, statTrained: null, type: 'purchase' });
+  gearChanged();
+  return { ok: true, row: made, price };
+}
+
+// Hone the blade worn in a slot ('sword' | 'mace') at the grindstone: 15 coins (gear.js sharpenPrice), sharp back
+// to 1. The peddler's form (no row) is honed too: its row is written here, soft steel. → { ok: true, row, price }
+// or 'unknown' / 'none' (no such blade) / 'keen' (sharp already, or a metal that keeps no edge to lose) / 'coins'.
+export function sharpen(slot) {
+  if (slot !== 'sword' && slot !== 'mace') return { ok: false, why: 'unknown' };
+  const row = wornRow(state, slot) ?? gearRowById(slot);
+  if (!row) return { ok: false, why: 'none' };
+  const m = materialById(row.mat);
+  const sharp = Number.isFinite(row.sharp) ? row.sharp : 1;
+  if (!m?.holds || sharp >= 1) return { ok: false, why: 'keen' };
+  const price = sharpenPrice();
+  const paid = spendCoins(price);
+  if (!paid.ok) return { ...paid, price };
+  const made = realRow(row);
+  made.sharp = 1;
+  gearChanged();
+  return { ok: true, row: made, price };
+}
+
+// Mend the armor worn ('armor'): 1 coin a 0.01 of its repair made good (gear.js mendPrice), a whole price; cond
+// back to 1. Barding takes no wear ('whole'). → { ok: true, row, price } or 'unknown' / 'none' / 'whole' / 'coins'.
+export function mend(slot) {
+  if (!SLOTS.includes(slot) || slot === 'sword' || slot === 'mace') return { ok: false, why: 'unknown' };
+  const row = wornRow(state, slot);
+  if (!row) return { ok: false, why: 'none' };
+  const cond = Number.isFinite(row.cond) ? row.cond : 1;
+  if (slot === 'barding' || cond >= 1) return { ok: false, why: 'whole' };
+  const price = mendPrice(cond);
+  const paid = spendCoins(price);
+  if (!paid.ok) return { ...paid, price };
+  row.cond = 1;
+  gearChanged();
+  return { ok: true, row, price };
 }
 
 // ---------- the farm (the miller's strip) ----------
@@ -2519,10 +2656,16 @@ export function pathPower() {
   return 1 + Math.max(0, pathLevel() - 1) * CONFIG.paths.powerPerLevel;
 }
 
-// the share of a blow his outfit turns aside (0 with no path)
-export function armorShare() {
+// the share of a blow his path's outfit turns aside by itself at his rank (0 with no path)
+export function outfitShare() {
   const table = CONFIG.paths.armor[pathId()];
-  return armorShareWith(state, table ? table[armorTier(state.rank)] : 0); // (what he wears of the smith's may add to it: src/state/gear.js)
+  return table ? table[armorTier(state.rank)] : 0;
+}
+
+// the share of a blow turned aside: his outfit's, and the smith's armor he wears joined to it (src/state/gear.js;
+// with none worn, the outfit's own number itself)
+export function armorShare() {
+  return armorShareWith(state, outfitShare());
 }
 
 export function artLearned(id) {
@@ -2621,9 +2764,13 @@ export function finishTask(id, how, told) {
   state.arc = { ...state.arc, [id]: { ...state.arc[id], done: todayStr(), how } };
   state.coins += pay;
   state.history.push({ date: todayStr(), questText: told, statTrained: null, type: 'chapter' });
+  // the boar's and the bandits' work each win a scarce piece (src/state/gear.js WON): given here, worn at once
+  // when its slot is empty or holds a lower grade (a won sword waits at the chest), and told with its own line
+  const won = id === 'boar' || id === 'bandits' ? grantWon(state, id) : null;
   save();
   emit('arc');
   emit('coins');
+  if (won) emit('gear');
   return { pay, how };
 }
 

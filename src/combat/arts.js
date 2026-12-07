@@ -4,6 +4,7 @@ import { getState, pathId, pathPower, pathLevel, getPath, focusInHand } from '..
 import { FOCI, artOn, artsOf, artStatus, rankStep } from '../state/paths.js';
 import { RIG } from '../player/playerMesh.js';
 import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
+import { blowLanded, blowTaken } from '../state/gear.js';
 
 // The arts of the Four Paths, carried out (v5). src/state/paths.js says what each
 // art is; this is what happens in the world when he does one: the blow struck,
@@ -18,12 +19,33 @@ import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 // Nothing here is paid for with coin and nothing here pays XP: an art costs
 // stamina, waits out its cooldown, and is only as strong as the real deeds
 // behind his path's virtue (pathPower).
+//
+// MARTIA (2026-12-07; CORE-fight's — the master design §3, §5; RULINGS R5, R16, R24):
+//   createArts({ …, wear? })  wear = { blowLanded(target), blowTaken() }, gear.js's own two when not given (a
+//                             bench hands in counters; ascent.js hands the one object to foes.js too).
+//   A BLOW TOKEN { art, focus, worn } is made for each cast (art: its row; focus: cast with a focus in hand) and for
+//   each plain swing (art null), and every piece of it carries it to target.hit(damage, fromX, fromZ, fx, blow):
+//   a spar foe (foes.js) hears of one token once, however many of its pieces land.
+//   Wear: a piece marked `weapon` (the plain swing, a swordsman's strikes, dashes, crescents, the Falling Cut's
+//   landing) that lands on a HOSTILE target calls wear.blowLanded({ kind: 'rat' | 'foe' | 'spar' }) ONCE a token,
+//   with the first such target — never for a focus cast, a turret's bolt, a trap, a zone, a burn, or a target
+//   with hostile false (the dummy, the pells, a post: ascent.addTarget).
+//   The ring (a target with `spar`, foes.js): turrets, traps and zones never touch it (a turret does not aim at
+//   it, its bolts pass it by). While one stands whose spar.refusal is a string, refusal(art) answers 'ring' for an
+//   ENGINE — an art one of whose pieces is a turret, a trap or a zone — before anything is spent or cooled;
+//   ring() → that string, or null.
 
 const P = CONFIG.player;
 const TAU = Math.PI * 2;
 const v3 = new THREE.Vector3();
+// the pieces that make an art an ENGINE (refused in the ring)
+const ENGINES = new Set(['turret', 'trap', 'zone']);
+// gear.js's own two wear hooks (RULINGS R5, R24), called through its live bindings
+const GEAR_WEAR = { blowLanded: (target) => blowLanded(target), blowTaken: () => blowTaken() };
+// one swing or cast: what every piece of it carries to the targets it lands on
+const blowOf = (art, focus = false) => ({ art, focus, worn: false });
 
-export function createArts({ player, fx, targets, colliders, groundAt, camYaw, hooks }) {
+export function createArts({ player, fx, targets, colliders, groundAt, camYaw, hooks, wear = GEAR_WEAR }) {
   // hooks: struck(target, damage, art) · used(art) · blocked(why, art) · sound(name, k)
   //        shake(k) · tip(out) → the shown implement's end, or null · show(item, seconds)
   let clock = 0;
@@ -38,7 +60,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   const rains = [];
   const stars = [];
   let wardLeft = 0;
-  let plunge = null; // a Falling Cut on its way down: { burst, power, art }
+  let plunge = null; // a Falling Cut on its way down: { burst, power, blow }
   let ghostLeft = 0;
 
   const rank = () => getState().rank;
@@ -78,13 +100,19 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   const damageOf = (piece, power) => (piece.dmg ?? 0) * (piece.weapon ? player.attackDamage + edge() : CONFIG.paths.rankPower[rank()] ?? 1) * power;
   const fxOf = (piece) => ({ knock: piece.knock, stun: piece.stun, slow: piece.slow, burn: piece.burn, fear: piece.fear, root: piece.root });
 
-  function land(target, damage, fromX, fromZ, effects, art) {
+  // (steel: the piece is marked `weapon` — the blade delivers it — so a hostile target struck wears it, once a blow)
+  function land(target, damage, fromX, fromZ, effects, blow, steel = false) {
     if (!target.alive) return false;
-    const dealt = target.hit(damage, fromX, fromZ, effects);
+    const dealt = target.hit(damage, fromX, fromZ, effects, blow);
     if (dealt === false) return false;
-    hooks.struck(target, damage, art);
+    hooks.struck(target, damage, blow.art);
+    if (steel && target.hostile && !blow.worn && !blow.focus) {
+      blow.worn = true;
+      wear.blowLanded({ kind: target.foe ? (target.spar ? 'spar' : 'foe') : 'rat' });
+    }
     return true;
   }
+  const steelOf = (piece) => piece.weapon === true;
 
   // ---------- where a bolt leaves from ----------
   function handAt(i, out) {
@@ -104,7 +132,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   // ---------- the pieces ----------
 
   // a blow struck about him: everything alive within its reach and arc
-  function strike(piece, power, art) {
+  function strike(piece, power, blow) {
     const reach = piece.range + (piece.weapon ? Math.max(0, player.attackReach - P.attackRange) : 0);
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     let hit = 0;
@@ -113,7 +141,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const dz = t.z - pz();
       if (Math.hypot(dx, dz) > reach + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
-      if (land(t, damageOf(piece, power), px(), pz(), fxOf(piece), art)) hit++;
+      if (land(t, damageOf(piece, power), px(), pz(), fxOf(piece), blow, steelOf(piece))) hit++;
     }
     if (piece.arc === 360) fx.ring(px(), player.pos.y + 0.5, pz(), 0.5, reach, 0.22, 0xf4f8ff, 0.45);
     if (piece.lift) player.launch(piece.lift);
@@ -121,19 +149,20 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // carried forward fast, cutting whatever he passes
-  function dash(piece, power, art) {
+  function dash(piece, power, blow) {
     const [sx, sz] = fwd();
     const speed = piece.dist / piece.dur;
     player.carry(sx * speed, sz * speed, piece.dur);
-    dashes.push({ piece, power, art, left: piece.dur + 0.04, hit: new Set() });
+    dashes.push({ piece, power, blow, left: piece.dur + 0.04, hit: new Set() });
     if (piece.ghost) {
       player.ghost = true;
       ghostLeft = piece.dur + 0.12;
     }
   }
 
-  // (ox, oz: where the one who looses it stands — him, or a springald)
-  function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z }) {
+  // (ox, oz: where the one who looses it stands — him, or a springald; engine: a springald's — it passes a spar
+  // foe by, and wears nothing)
+  function launchBolt(spec, power, blow, { x, y, z, yaw, target, from, ox = x, oz = z, engine = false }) {
     if (!spec.lob) {
       // loosed by a hand that reaches past a wall he is pressed against: it is born on his side of it
       const wall = rectOnLine(colliders(), ox, oz, x, z);
@@ -148,7 +177,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     let range = spec.range;
     const g = groundAt(x, z);
     const b = {
-      spec, power, art, x, y, z, dx: Math.sin(a), dz: Math.cos(a), left: range, gone: 0,
+      spec, power, blow, engine, x, y, z, dx: Math.sin(a), dz: Math.cos(a), left: range, gone: 0,
       h: y - g, // its height over the ground, kept as it flies (the land is not level)
       wantH: target ? Math.min(Math.max(target.top * 0.6, 0.3), 1.1) : Math.max(0.55, Math.min(y - g, 1.0)),
       hit: new Set(), pierce: spec.pierce ?? 0, from, trailT: 0,
@@ -175,12 +204,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     return b;
   }
 
-  function bolt(piece, power, art) {
+  function bolt(piece, power, blow) {
     const o = origin(piece.from, v3);
     const mark = aim(piece.range + 4);
     // from the hand, toward where he aims (not where the hand happens to point)
     const yaw = mark.target ? Math.atan2(mark.target.x - o.x, mark.target.z - o.z) : player.facing;
-    launchBolt(piece, power, art, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target, ox: px(), oz: pz() });
+    launchBolt(piece, power, blow, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target, ox: px(), oz: pz() });
     fx.flashAt(o.x, o.y, o.z, fx.lookOf(piece.look).core, piece.radius * 4 + 0.6, 0.16);
   }
 
@@ -188,7 +217,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     if (b.glow) fx.freeGlow(b.glow);
     if (b.mesh) fx.release(b.mesh);
     bolts.splice(i, 1);
-    if (burstHere && b.spec.burst) burst({ ...b.spec.burst, at: 'point' }, b.power, b.art, b.x, b.z);
+    if (burstHere && b.spec.burst) burst({ ...b.spec.burst, at: 'point' }, b.power, b.blow, b.x, b.z);
     else if (b.spec.look !== 'quarrel' && b.spec.look !== 'heavy' && b.spec.look !== 'crescent') fx.sparks(b.x, b.y, b.z, b.spec.look, 6, 2.2, 0.26, 0.35);
   }
 
@@ -220,10 +249,11 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
           b.y = g + b.h;
           for (const t of live()) {
             if (b.hit.has(t)) continue;
+            if (b.engine && t.spar) continue; // (a springald's quarrel passes the ring's duelist by)
             if (Math.hypot(t.x - b.x, t.z - b.z) > s.radius + t.r) continue;
             if (rectOnLine(solid, b.x, b.z, t.x, t.z) >= 0) continue; // (a wide one does not reach through a wall for what stands behind it)
             b.hit.add(t);
-            if (!land(t, damageOf(s, b.power), b.x - b.dx, b.z - b.dz, fxOf(s), b.art)) continue;
+            if (!land(t, damageOf(s, b.power), b.x - b.dx, b.z - b.dz, fxOf(s), b.blow, !b.engine && steelOf(s))) continue;
             fx.sparks(t.x, g + Math.min(t.top, 1) * 0.7, t.z, s.look, 7, 2.6, 0.3, 0.4);
             if (b.pierce-- <= 0) {
               endBolt(b, i, true);
@@ -258,7 +288,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // everything within a round (or a wedge of it) about a point is struck at once
-  function burst(piece, power, art, cx = px(), cz = pz()) {
+  function burst(piece, power, blow, cx = px(), cz = pz()) {
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     const g = groundAt(cx, cz);
     for (const t of live()) {
@@ -266,7 +296,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const dz = t.z - cz;
       if (Math.hypot(dx, dz) > piece.radius + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
-      land(t, damageOf(piece, power), cx, cz, fxOf(piece), art);
+      land(t, damageOf(piece, power), cx, cz, fxOf(piece), blow, steelOf(piece));
     }
     const look = piece.look ?? 'spark';
     const L = fx.lookOf(look);
@@ -319,24 +349,24 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       hooks.sound('thud', 1);
       hooks.shake(0.3);
     }
-    if (piece.zone) zone({ ...piece.zone, here: true }, power, art, cx, cz);
+    if (piece.zone) zone({ ...piece.zone, here: true }, power, blow, cx, cz);
   }
 
   // a fan of fire held before him: it burns whatever stands in it, beat after beat
-  function cone(piece, power, art) {
-    cones.push({ piece, power, art, left: piece.dur, tick: 0, puff: 0 });
+  function cone(piece, power, blow) {
+    cones.push({ piece, power, blow, left: piece.dur, tick: 0, puff: 0 });
     hooks.sound('flame', 1);
   }
 
   // ground that goes on hurting: caltrops, fire
-  function zone(piece, power, art, cx, cz) {
+  function zone(piece, power, blow, cx, cz) {
     if (!piece.here) {
       const [sx, sz] = fwd();
       cx = px() + sx * piece.dist;
       cz = pz() + sz * piece.dist;
     }
     const g = groundAt(cx, cz);
-    zones.push({ piece, power, art, x: cx, z: cz, y: g, left: piece.dur, tick: 0, puff: 0, laid: fx.laid(piece.look, cx, g, cz, piece.radius) });
+    zones.push({ piece, power, blow, x: cx, z: cz, y: g, left: piece.dur, tick: 0, puff: 0, laid: fx.laid(piece.look, cx, g, cz, piece.radius) });
     if (piece.look === 'caltrops') {
       fx.dust(cx, g, cz, 6, 1.4, 0.5);
       hooks.sound('clink', 1);
@@ -344,18 +374,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // a snare set at his feet (a pace ahead): the first foe to step in it is held
-  function trap(piece, power, art) {
+  function trap(piece, power, blow) {
     const [sx, sz] = fwd();
     const x = px() + sx * 0.9;
     const z = pz() + sz * 0.9;
     const g = groundAt(x, z);
     while (traps.length >= piece.max) traps.shift().laid.remove(); // the oldest is taken up
-    traps.push({ piece, power, art, x, z, y: g, left: piece.dur, laid: fx.laid('snare', x, g, z, piece.radius) });
+    traps.push({ piece, power, blow, x, z, y: g, left: piece.dur, laid: fx.laid('snare', x, g, z, piece.radius) });
     hooks.sound('clink', 0.8);
   }
 
   // a springald set down: it shoots the nearest foe by itself
-  function turret(piece, power, art) {
+  function turret(piece, power, blow) {
     const [sx, sz] = fwd();
     // a long pace ahead of him — or, with a wall nearer than that, on his own side of the wall: a quarrel
     // loosed from inside a wall, or from beyond it, would never reach a foe on his side. Hard up against
@@ -390,7 +420,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     while (turrets.length) turrets.shift().laid.remove(); // one at a time
     const laid = fx.laid('springald', x, g, z, 0.5);
     laid.group.rotation.y = player.facing;
-    turrets.push({ piece, power, art, x, z, y: g, left: piece.dur, cool: 0.5, laid, yaw: player.facing });
+    turrets.push({ piece, power, blow, x, z, y: g, left: piece.dur, cool: 0.5, laid, yaw: player.facing });
     fx.dust(x, g, z, 6, 1, 0.6);
     hooks.sound('set', 1);
   }
@@ -425,7 +455,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // lightning that will not stop at one: the nearest foe before him, then on to its fellows
-  function chain(piece, power, art) {
+  function chain(piece, power, blow) {
     const o = origin('tip', v3).clone();
     const done = new Set();
     let from = { x: o.x, y: o.y, z: o.z };
@@ -452,7 +482,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       done.add(best);
       const ty = groundAt(best.x, best.z) + Math.min(best.top, 1.2) * 0.6;
       fx.lightning(from.x, from.y, from.z, best.x, ty, best.z, 0.2);
-      land(best, damageOf(piece, power), centre.x, centre.z, fxOf(piece), art);
+      land(best, damageOf(piece, power), centre.x, centre.z, fxOf(piece), blow, steelOf(piece));
       from = { x: best.x, y: ty, z: best.z };
       centre = best;
       reach = piece.hop;
@@ -470,26 +500,34 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // stars pulled down, one after another, over a round of ground ahead
-  function rain(piece, power, art) {
+  function rain(piece, power, blow) {
     const mark = aim(piece.dist + piece.radius);
     const [sx, sz] = fwd();
     const cx = mark.target ? mark.target.x : px() + sx * piece.dist;
     const cz = mark.target ? mark.target.z : pz() + sz * piece.dist;
-    rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0 });
+    rains.push({ piece, power, blow, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0 });
     fx.ring(cx, groundAt(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
     hooks.sound('ward', 0.8);
   }
 
   // the Falling Cut: down, hard — the blow is struck when his feet meet the ground
-  function plungeDown(piece, power, art) {
+  function plungeDown(piece, power, blow) {
     player.vy = -piece.speed;
     player.dropping = true;
-    plunge = { burst: piece.burst, power, art };
+    plunge = { burst: piece.burst, power, blow };
   }
 
   const DO = { strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge: plungeDown };
 
   // ---------- the cast ----------
+
+  // an ENGINE: an art one of whose pieces is a turret, a trap or a zone (the fire pot is a bolt: not one)
+  const isEngine = (art) => art.does.some((p) => ENGINES.has(p.kind));
+  // the ring's line, while a spar foe stands that refuses engines; else null
+  function ring() {
+    for (const t of live()) if (typeof t.spar?.refusal === 'string') return t.spar.refusal;
+    return null;
+  }
 
   // may this art be begun now? '' if so, else why not
   function refusal(art) {
@@ -499,6 +537,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     if (player.mode !== 'normal') return 'busy';
     if (player.airborne && !art.cast.air) return 'air';
     if (!player.airborne && art.slot === 'air') return 'busy';
+    if (isEngine(art) && ring() !== null) return 'ring'; // (the ring's own rule: nothing spent, no cooldown)
     if ((cooling[art.id]?.left ?? 0) > 0) return 'cooling';
     if (art.path === 'sword' && player.unarmed) return 'unarmed';
     if (art.path === 'wizard' && !focusInHand()) {
@@ -528,7 +567,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     player.startArt({ anim: bare && art.cast.anim !== 'raise' ? 'palm' : art.cast.anim, time: art.cast.time, turn: !!art.cast.turn });
     const wait = art.cooldown * (focus?.cooldown ?? 1);
     if (wait > 0) cooling[art.id] = { left: wait, total: wait };
-    for (const piece of art.does) queue.push({ at: clock + (piece.t ?? 0), piece, power, art });
+    const blow = blowOf(art, !!focus);
+    for (const piece of art.does) queue.push({ at: clock + (piece.t ?? 0), piece, power, blow });
     if (art.cast.show) hooks.show(art.cast.show, art.cast.time + 0.25);
     hooks.used(art);
     hooks.sound(soundOf(art), 1);
@@ -574,7 +614,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   // (a swordsman's is his path's own blow, and grows with it)
   function swing() {
     const power = pathId() === 'sword' ? pathPower() : 1;
-    return strike({ range: P.attackRange, arc: P.attackArcDeg, dmg: 1, weapon: true }, power, null);
+    return strike({ range: P.attackRange, arc: P.attackArcDeg, dmg: 1, weapon: true }, power, blowOf(null));
   }
 
   // ---------- each step ----------
@@ -586,7 +626,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const q = queue[i];
       if (clock < q.at) continue;
       queue.splice(i--, 1);
-      if (player.hp > 0) DO[q.piece.kind](q.piece, q.power, q.art);
+      if (player.hp > 0) DO[q.piece.kind](q.piece, q.power, q.blow);
     }
 
     // a dash in hand: whatever he passes within its width is cut, once
@@ -595,7 +635,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       for (const t of live()) {
         if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r) continue;
         d.hit.add(t);
-        land(t, damageOf(d.piece, d.power), px(), pz(), fxOf(d.piece), d.art);
+        land(t, damageOf(d.piece, d.power), px(), pz(), fxOf(d.piece), d.blow, steelOf(d.piece));
       }
       fx.trail(px(), player.pos.y + 0.7, pz(), d.piece.ghost ? 'lightning' : 'crescent', 0.6);
       if ((d.left -= dt) <= 0) dashes.splice(i, 1);
@@ -622,7 +662,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
           const dx = t.x - px();
           const dz = t.z - pz();
           if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
-          land(t, damageOf(p, c.power), px(), pz(), { burn: p.burn, knock: 0 }, c.art);
+          land(t, damageOf(p, c.power), px(), pz(), { burn: p.burn, knock: 0 }, c.blow, steelOf(p));
         }
       }
       if ((c.left -= dt) <= 0 || player.mode !== 'art') cones.splice(i, 1);
@@ -644,8 +684,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       if (z.tick <= 0) {
         z.tick += p.tick;
         for (const t of live()) {
-          if (!t.hostile || Math.hypot(t.x - z.x, t.z - z.z) > p.radius + t.r) continue;
-          land(t, damageOf(p, z.power), z.x, z.z, { slow: p.slow, burn: p.burn, knock: 0 }, z.art);
+          if (!t.hostile || t.spar || Math.hypot(t.x - z.x, t.z - z.z) > p.radius + t.r) continue; // (the ring's duelist: never)
+          land(t, damageOf(p, z.power), z.x, z.z, { slow: p.slow, burn: p.burn, knock: 0 }, z.blow, false);
         }
       }
       if ((z.left -= dt) <= 0) {
@@ -656,9 +696,9 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
 
     for (let i = traps.length - 1; i >= 0; i--) {
       const t = traps[i];
-      const caught = live().find((q) => q.hostile && Math.hypot(q.x - t.x, q.z - t.z) < t.piece.radius + q.r);
+      const caught = live().find((q) => q.hostile && !q.spar && Math.hypot(q.x - t.x, q.z - t.z) < t.piece.radius + q.r); // (the ring's duelist steps over it)
       if (caught) {
-        land(caught, damageOf(t.piece, t.power), t.x, t.z, { root: t.piece.root, knock: 0 }, t.art);
+        land(caught, damageOf(t.piece, t.power), t.x, t.z, { root: t.piece.root, knock: 0 }, t.blow, false);
         fx.sparks(t.x, t.y + 0.2, t.z, 'snare', 8, 2.4, 0.22, 0.35);
         hooks.sound('snap', 1);
       }
@@ -674,6 +714,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       let mark = null;
       let near = Infinity;
       for (const q of live()) {
+        if (q.spar) continue; // (it does not aim at the ring's duelist)
         const d = Math.hypot(q.x - t.x, q.z - t.z) + (q.hostile ? 0 : 100);
         if (d - (q.hostile ? 0 : 100) > p.range || d >= near || d < 1) continue;
         if (rectOnLine(colliders(), t.x, t.z, q.x, q.z) >= 0) continue; // (not one behind a wall: its quarrel would end there)
@@ -693,7 +734,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         t.cool = p.every;
         const sx = Math.sin(t.yaw);
         const sz = Math.cos(t.yaw);
-        launchBolt(p.bolt, t.power, t.art, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark, ox: t.x, oz: t.z });
+        launchBolt(p.bolt, t.power, t.blow, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark, ox: t.x, oz: t.z, engine: true });
         hooks.sound('twang', 0.7);
       }
       if ((t.left -= dt) <= 0) {
@@ -713,7 +754,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         const d = Math.sqrt(Math.random()) * r.piece.radius;
         const x = r.cx + Math.cos(a) * d;
         const z = r.cz + Math.sin(a) * d;
-        stars.push({ x, z, y: groundAt(x, z), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
+        stars.push({ x, z, y: groundAt(x, z), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, blow: r.blow, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
       }
       if (r.n <= 0) rains.splice(i, 1);
     }
@@ -729,7 +770,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       if (k >= 1) {
         fx.freeGlow(s.glow);
         stars.splice(i, 1);
-        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z);
+        burst({ ...s.burst, at: 'point' }, s.power, s.blow, s.x, s.z);
       }
     }
 
@@ -743,7 +784,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const p = plunge;
       plunge = null;
       player.dropping = false;
-      burst({ ...p.burst, at: 'point' }, p.power, p.art, px(), pz());
+      burst({ ...p.burst, at: 'point' }, p.power, p.blow, px(), pz());
     }
 
     fx.update(dt, player);
@@ -791,6 +832,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     bar,
     aim,
     refusal,
+    ring, // the ring's line while a spar foe stands that refuses engines, else null (ascent.js says it)
     // for the Proving Ground and the smoke suite
     ready(id) {
       delete cooling[id];

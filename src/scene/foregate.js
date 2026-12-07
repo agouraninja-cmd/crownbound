@@ -31,11 +31,14 @@ import { skinFigure } from '../folk/skin.js';
 //     root       its group in the scene (the city's map, laid down and turned: realm.js MARTIA)
 //     spawn      { x, z, facing } in the world: on the street, facing north into the yard
 //     colliders  the player's collider shapes, in the world: circles { x, z, r } and turned rects (cottage.js turnedRect)
-//     spots      [{ id, label, x, z, radius }]: 'dealer' · 'north-road' (the signpost)
+//     spots      [{ id, label, x, z, radius }]: 'dealer' · 'north-road' (the signpost; only while the city is
+//                not built, martia/gate.js CITY_BUILT: once it is, the road north leaves by the North Gate)
 //     dealer     { group, head, x, z, facing, update(dt, playerPos), nod(), speaking(on), anim }
 //     horses     every horse here (horse.js): { group, update(dt), hold(pose), grazing, where }
 //     sight      (x, y, z, dx, dy, dz, length) → how much of that line runs clear of the buildings (the camera's guard)
-//     marks      named places in the world ({ x, z, facing }) — for a bench, a cut-scene, a waymark
+//     marks      named places in the world ({ x, z, facing }) — for a bench, a cut-scene, a waymark;
+//                marks.gateRoad (the road before the South Gate, facing in) is the SAME object as the old
+//                marks.northRoad, kept as an alias until every reader has moved (RULINGS R6)
 //     setSold    (on) the bay mare in the end stall sold to him: she is gone from her stall (his horse is main.js's)
 //     trees      every tree planted here, in order, on the MAP: { x, z, s, of: 'yard' | 'ring' | 'far', solid } — a
 //                record for the baseline dump (scripts/bench/martia-baseline.mjs); nothing in the game reads it
@@ -46,9 +49,20 @@ import { skinFigure } from '../folk/skin.js';
 //
 // The place is laid out on the city's own map (x east, z south, so north is
 // -z) and carried into the world by realm.js's toWorld / toMap.
+//
+// The city's walls (2026-12-07, LAND's): the Foregate's streams of chance draw
+// exactly what they drew before the city — their tree loops ask the land AS IT
+// LAY (realm.js legacyWalkGap / legacyRoadGap) — and what stands where the city
+// clears (realm.js cityClears: within 8 of the wall's line, or on the road's new
+// stretch to the gate) is left out after the draw: the two birches at the
+// yard's north end and the ring and far trees that stood where the walls and
+// the city now are, colliders and all, and the grass and flowers there. The
+// keepClear list is as it was (the grass's stream asks it).
+// Owner of this file in the Martia build: LAND.
 
 import { terrainHeight, surfaceHeight } from './terrain.js';
-import { MARTIA, toWorld, toMap, mapToWorldFacing as turnFacing, walkGap, roadGap } from './realm.js';
+import { MARTIA, toWorld, toMap, mapToWorldFacing as turnFacing, legacyWalkGap, legacyRoadGap, cityClears } from './realm.js';
+import { CITY_BUILT } from './martia/gate.js';
 import { roadX, STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, FOUNTAIN, HOLLY, SIGN, SPAWN, inPaddock, dirtAt } from './martiaLand.js';
 import { railFence, oak, pine, birch, holly, tuftGeometry, plantTufts, FLOWERS, flowerGeometry } from './greenery.js';
 
@@ -63,15 +77,25 @@ const surface = (x, z) => {
   const w = toWorld(x, z);
   return surfaceHeight(w.x, w.z);
 };
-// how far a spot of the map is outside the walkable land, and from the east road
+// how far a spot of the map was outside the walkable land, and from the east road, AS THEY LAY before the
+// city (realm.js's legacy sums over the old road): the tree loops below ask these between one draw of their
+// stream and the next, so they must answer as they always did, or every tree after the first changed answer
+// would be another tree (2026-12-07). What the city clears is taken out AFTER the draw (clearedForCity).
 const walkGapMap = (x, z) => {
   const w = toWorld(x, z);
-  return walkGap(w.x, w.z);
+  return legacyWalkGap(w.x, w.z);
 };
 const roadGapMap = (x, z) => {
   const w = toWorld(x, z);
-  return roadGap(w.x, w.z);
+  return legacyRoadGap(w.x, w.z);
 };
+// does the city clear this spot of the map (within 8 of its wall's line, or on the road's new stretch to the gate)?
+const clearedForCity = (x, z) => {
+  const w = toWorld(x, z);
+  return cityClears(w.x, w.z);
+};
+// where a tree the city cleared is drawn: into nothing (its stream draws it all the same, so the next is the same tree)
+const NOWHERE = { add() {} };
 
 // ---------- the stable ----------
 
@@ -898,10 +922,12 @@ export function buildForegate({ scene }) {
   for (const t of NEAR_TREES) {
     const y = ground(t.x, t.z) - 0.08;
     const tt = { ...t, ry: trng() * 6.28 };
-    if (t.kind === 'oak') oak(near, trng, tt, y);
-    else birch(near, trng, tt, y);
+    const gone = clearedForCity(t.x, t.z); // (the two birches at the yard's north end: the gate's apron now)
+    if (t.kind === 'oak') oak(gone ? NOWHERE : near, trng, tt, y);
+    else birch(gone ? NOWHERE : near, trng, tt, y);
+    keepClear.push({ x: t.x, z: t.z, r: 0.6 * t.s }); // (kept, gone or not: the grass's stream asks it)
+    if (gone) continue;
     mapCircle(t.x, t.z, 0.45 * t.s);
-    keepClear.push({ x: t.x, z: t.z, r: 0.6 * t.s });
     trees.push({ x: t.x, z: t.z, s: t.s, of: 'yard', solid: true });
   }
   // a ring of wood beyond the bound, and the far forest up the hills — none in the town, none on the road
@@ -917,12 +943,15 @@ export function buildForegate({ scene }) {
     const t = { x, z, s: 0.85 + trng() * 0.8, ry: trng() * 6.28 };
     const k = trng();
     const y = surface(x, z) - 0.15;
-    if (k < 0.45) oak(near, trng, t, y, { detail: 0, blobs: 3 });
-    else if (k < 0.85) pine(near, trng, t, y, { boughs: 4, spokes: 6 });
-    else birch(near, trng, t, y, { detail: 0 });
+    const gone = clearedForCity(x, z);
+    const into = gone ? NOWHERE : near;
+    if (k < 0.45) oak(into, trng, t, y, { detail: 0, blobs: 3 });
+    else if (k < 0.85) pine(into, trng, t, y, { boughs: 4, spokes: 6 });
+    else birch(into, trng, t, y, { detail: 0 });
+    planted++; // (counted, gone or not: the loop ends where it always did)
+    if (gone) continue;
     if (walkGapMap(x, z) < 1) mapCircle(x, z, 0.45 * t.s); // within his reach now: solid, as every tree he can walk to is
     trees.push({ x, z, s: t.s, of: 'ring', solid: walkGapMap(x, z) < 1 });
-    planted++;
   }
   planted = 0;
   for (let tries = 0; tries < 3000 && planted < 140; tries++) {
@@ -935,10 +964,11 @@ export function buildForegate({ scene }) {
     if (walkGapMap(x, z) < 3 || roadGapMap(x, z) < 9) continue; // (none where he walks: they have no trunks to stop him)
     const t = { x, z, s: 1.4 + trng() * 1.4, ry: trng() * 6.28 };
     const y = surface(x, z) - 0.3;
-    if (trng() < 0.35) oak(far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
-    else pine(far, trng, t, y, { boughs: 3, spokes: 5, seg: 4 });
-    trees.push({ x, z, s: t.s, of: 'far', solid: false });
+    const gone = clearedForCity(x, z);
+    if (trng() < 0.35) oak(gone ? NOWHERE : far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
+    else pine(gone ? NOWHERE : far, trng, t, y, { boughs: 3, spokes: 5, seg: 4 });
     planted++;
+    if (!gone) trees.push({ x, z, s: t.s, of: 'far', solid: false });
   }
   const leafMat = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.08);
   const nearTrees = near.build(leafMat);
@@ -979,7 +1009,8 @@ export function buildForegate({ scene }) {
     const grazed = inPaddock(x, z);
     tufts.push({ x, z, ry: grng() * 6.28, size: 0.8 + grng() * 0.6, tall: (grazed ? 0.55 : 0.8) + grng() * 0.5, dry: Math.min(1, dirt * 1.6) * 0.7, tone: 0.9 + grng() * 0.2 });
   }
-  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts, ground);
+  // (the tufts the city clears are drawn, and counted toward the 1450, and then left out: so the stream is as it was)
+  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts.filter((t) => !clearedForCity(t.x, t.z)), ground);
   grass.name = 'foregate-grass';
   const meadow = [];
   for (let tries = 0; tries < 20000 && meadow.length < 130; tries++) {
@@ -991,7 +1022,7 @@ export function buildForegate({ scene }) {
     if (grng() > smoothstep(fbm2(x * 0.08 + 100.5, z * 0.08 - 60.2, 2), 0.45, 0.7)) continue;
     meadow.push({ x, z, ry: grng() * 6.28, size: 0.85 + grng() * 0.5, tall: 0.8 + grng() * 0.5, dry: 0.25 + grng() * 0.3, tone: 0.95 + grng() * 0.15 });
   }
-  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow, ground);
+  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow.filter((t) => !clearedForCity(t.x, t.z)), ground);
   tall.name = 'foregate-meadow';
   const blooms = makeBatch({ sway: true });
   for (let n = 0; n < 22; n++) {
@@ -1009,7 +1040,7 @@ export function buildForegate({ scene }) {
       const geo = flowerGeometry(grng, FLOWERS[kind]);
       const s = 0.85 + grng() * 0.6;
       const ry = grng() * 6.28;
-      if (dirtAt(x, z) > 0.25 || cleared(x, z) || inPaddock(x, z, 0.3)) continue;
+      if (dirtAt(x, z) > 0.25 || cleared(x, z) || inPaddock(x, z, 0.3) || clearedForCity(x, z)) continue;
       blooms.add(geo, { x, y: ground(x, z), z, ry, s });
     }
   }
@@ -1089,11 +1120,18 @@ export function buildForegate({ scene }) {
   const sp = toWorld(SPAWN.x, SPAWN.z);
   const spawn = { x: sp.x, z: sp.z, facing: mapToWorldFacing(Math.PI) }; // facing north, up the street into the yard
   const north = toWorld(roadX(-21.2), -21.2);
+  // the 'north-road' spot is offered here only while the city is not built: once it is, the road north to
+  // Highstrand leaves by the city's North Gate (its own spot, beyond that gate, is the city's), and this
+  // place before the South Gate is the way IN (marks.gateRoad, the same place as marks.northRoad)
   const spots = [
     { id: 'dealer', label: 'talk with the horse dealer', x: dealer.x, z: dealer.z, radius: 2.2 },
-    { id: 'north-road', label: 'the road north to Highstrand', x: north.x, z: north.z, radius: 2.6 },
+    ...(CITY_BUILT ? [] : [{ id: 'north-road', label: 'the road north to Highstrand', x: north.x, z: north.z, radius: 2.6 }]),
   ];
   const mark = (x, z, face) => ({ ...toWorld(x, z), facing: mapToWorldFacing(face) });
+  // the road before the South Gate, facing in at it: where the east road meets the city. Until 2026-12-07 this was
+  // marks.northRoad, the road on north toward Highstrand; it is the same object under both names (R6), the
+  // old one kept for what reads it until each reader has moved to the name that says what the place is now
+  const gateRoad = { x: north.x, z: north.z, facing: mapToWorldFacing(Math.PI) };
   const marks = {
     spawn,
     yard: mark(-1.5, -4.5, Math.PI),
@@ -1106,7 +1144,8 @@ export function buildForegate({ scene }) {
     fountain: mark(FOUNTAIN.x, FOUNTAIN.z, 0),
     holly: mark(HOLLY.x, HOLLY.z, 0),
     signpost: mark(SIGN.x, SIGN.z, Math.PI),
-    northRoad: { x: north.x, z: north.z, facing: mapToWorldFacing(Math.PI) },
+    northRoad: gateRoad, // (the old name, kept: what reads it still finds the same place — see gateRoad)
+    gateRoad,
   };
 
   // ----- the camera's guard -----

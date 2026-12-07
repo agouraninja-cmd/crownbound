@@ -382,7 +382,7 @@ if (FIX) {
   }
   want(through, 'a man on foot (r 0.3) cannot walk through the doorway');
   const lintelAt = toWorld(D.mx, D.mz);
-  want(solidAt([dw.lintel], lintelAt.x, lintelAt.z) && !solidAt(feet([dw.lintel]), lintelAt.x, lintelAt.z), 'the lintel is not over the gap, or reaches a walker');
+  want(solidAt([dw.lintel], lintelAt.x, lintelAt.z, 0, dw.lintel.y0) && !solidAt(feet([dw.lintel]), lintelAt.x, lintelAt.z), 'the lintel is not over the gap, or reaches a walker');
   for (const k of [-1, 1]) {
     const p = toWorld(D.mx + along.x * k * (D.width / 2 + 0.3), D.mz + along.z * k * (D.width / 2 + 0.3));
     want(solidAt(feet(city.colliders), p.x, p.z), 'the wall beside the doorway is not solid');
@@ -560,7 +560,7 @@ const ctx = glue.ctx;
 want(sameKeys(ctx, CTX), `ctx’s members are not exactly the design’s: ${Object.keys(ctx).filter((k) => !CTX.includes(k))} too many, ${CTX.filter((k) => !(k in ctx))} missing`);
 want(sameKeys(ctx.ride, RIDE) && RIDE.every((k) => fn(ctx.ride[k])), `ctx.ride is ${Object.keys(ctx.ride)}`);
 want(sameKeys(ctx.state, STATE) && STATE.every((k) => fn(ctx.state[k])), `ctx.state is ${Object.keys(ctx.state)}`);
-want(ctx.scene === scene && ctx.world === world && ctx.city === city && ctx.player === player && ctx.camera === game.camera && ctx.toast === game.toast && ctx.runTalk === game.runTalk && ctx.talkTo === game.talkTo && ctx.ascent === game.ascent, 'ctx does not hand through what the game gave');
+want(ctx.scene === scene && ctx.world === world && ctx.city === city && ctx.player === player && ctx.camera === game.camera && ctx.toast === game.toast && (ctx.runTalk === game.runTalk || ctx.runTalk.through === game.runTalk) && ctx.talkTo === game.talkTo && ctx.ascent === game.ascent, 'ctx does not hand through what the game gave');
 want(typeof ctx.quiet === 'boolean' && ctx.quiet === false, 'ctx.quiet is not false in the test world (no ?smoke=)');
 for (const k of ['hour', 'clock', 'hail', 'later', 'fade', 'sitDown', 'standUp', 'seated', 'moveTo', 'openPanel', 'facts']) want(fn(ctx[k]), `ctx.${k} is no function`);
 want(ctx.hour() === 13 && ctx.clock().getTime() === now.getTime() && ctx.facts().hour === 13, 'ctx.hour / clock / facts do not read the game’s');

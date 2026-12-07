@@ -5,7 +5,7 @@ import { turnedRect } from './cottage.js';
 import { cone } from './toft.js';
 import { terrainHeight, surfaceHeight } from './terrain.js';
 import { withWind } from './wind.js';
-import { ROAD, roadGap, walkGap, MARTIA, VILLAGE_R, ROAD_HALF } from './realm.js';
+import { LEGACY_ROAD, legacyRoadGap, legacyWalkGap, cityClears, MARTIA, VILLAGE_R, ROAD_HALF, toWorld } from './realm.js';
 import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, railFence } from './greenery.js';
 
 // The east road between Brackenley and Martia (2026-12-03): what grows
@@ -16,17 +16,39 @@ import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, ra
 // until the Foregate's first houses. A signpost where it leaves the village, a
 // waystone on its steps half way. Grass, and flowers in drifts, on the verges.
 //
-//   buildRoadside({ scene }) → { colliders }   (circles and turned rects, in the world)
+//   buildRoadside({ scene }) → { group, colliders }   (colliders: circles and turned rects, in the world)
 //
 // Everything is drawn from streams of its own (makeRng), so the village's
 // woods and meadow are what they were; the village's own far forest keeps
 // out of the way (scatter.js asks walkGap).
+//
+// The city (2026-12-07; owner of this file in the Martia build: LAND). Since the road runs on across
+// the Foregate's yard to the South Gate's sill (realm.js ROAD), what stood along it before is FROZEN:
+// it is laid along the road AS IT LAY (realm.js LEGACY_ROAD, legacyRoadGap, legacyWalkGap), so its streams
+// draw what they always drew and its 111 colliders are the same, in the same order. Anything of it
+// standing where the city clears (realm.js cityClears) would be drawn and then left out (none does: it ends
+// short of the Foregate's round). The road's NEW stretch — the gate's approach: a few trees, a post-and-rail
+// along its west verge, a milestone — comes last, from streams of its own, its colliders after the old 111.
 
 const STEP = 2; // paces along the road between one look to either side and the next
 const WOOD_END = 150; // how far along the road the Brackenwood runs before the country opens out
 const WAYSTONE_AT = 161; // how far along the road the waystone stands: a fixed pace of the road, not worked out from where the road's own stretch ends (it was (A0 + A1) / 2 + 12 = 161 — and would have slid down the road, colliders and all, with any change to the city's round)
 
+// The new stretch's things, on the city's map (x east, z south: the gate's sill is (0, -24)). Each stands
+// short of the ground the city clears (8 from the wall's line: map z -16 and south of it) or is not a thing
+// that grows; clear of the Foregate's yard (its rick and hay at x -12…-16, the paddock's fence at x 5.2 …
+// 17.6) and of the road's middle, which he rides up to the gate.
+const APPROACH_TREES = [
+  [-8.6, -14.2, 0.95, 'birch'], // where the yard ends and the approach begins, west of the road
+  [-20.8, -15.4, 1.15, 'oak'], // beyond the rick
+  [22.4, -14.2, 1.2, 'oak'], // east, beyond the paddock
+];
+const APPROACH_RAIL = [[-4.4, -10.6], [-4.4, -15.8]]; // the west verge, as the paddock's fence lines the east
+const MILESTONE = { x: -3.6, z: -17.0 }; // where the lane opens onto the apron before the gate
+
 // the stretch of road that is the road's own: out of the village's clearing, short of the Foregate's round
+// (along the road as it lay: LEGACY_ROAD — the same numbers as ROAD this far along it, by construction)
+const ROAD = LEGACY_ROAD;
 function stretch() {
   let a0 = 0;
   while (a0 < ROAD.length && Math.hypot(ROAD.at(a0).x, ROAD.at(a0).z) < VILLAGE_R + 2) a0 += 1;
@@ -60,7 +82,7 @@ export function buildRoadside({ scene }) {
   const free = (x, z, gap) => {
     if (Math.hypot(x, z) < VILLAGE_R + 3) return false;
     if (Math.hypot(x - MARTIA.x, z - MARTIA.z) < MARTIA.r + 6) return false;
-    if (roadGap(x, z) < 5.5) return false;
+    if (legacyRoadGap(x, z) < 5.5) return false;
     for (const t of trees) if (Math.abs(t.x - x) < gap && Math.abs(t.z - z) < gap && Math.hypot(t.x - x, t.z - z) < gap) return false;
     return true;
   };
@@ -69,15 +91,17 @@ export function buildRoadside({ scene }) {
   const near = Array.from({ length: CHUNKS }, () => makeBatch({ sway: true }));
   const far = makeBatch({ sway: true });
   const chunkOf = (a) => Math.min(CHUNKS - 1, Math.floor(((a - A0) / (A1 - A0)) * CHUNKS));
+  const NOWHERE = { add() {} }; // where a tree the city clears is drawn (its stream draws it all the same)
   const plant = (a, x, z, s, kind, batch) => {
     const t = { x, z, s, ry: rng() * Math.PI * 2 };
-    const reach = walkGap(x, z) < 0.8; // he can walk up to it: it has a trunk to stop him
+    const reach = legacyWalkGap(x, z) < 0.8; // he can walk up to it: it has a trunk to stop him
     const y = (reach ? H(x, z) : surfaceHeight(x, z)) - 0.1;
-    if (kind === 'oak') oak(batch, rng, t, y, { detail: 0, blobs: 3 });
-    else if (kind === 'birch') birch(batch, rng, t, y, { detail: 0 });
-    else pine(batch, rng, t, y, { boughs: 4, spokes: 6 });
-    trees.push(t);
-    if (reach) colliders.push({ x, z, r: 0.45 * s });
+    const gone = cityClears(x, z);
+    if (kind === 'oak') oak(gone ? NOWHERE : batch, rng, t, y, { detail: 0, blobs: 3 });
+    else if (kind === 'birch') birch(gone ? NOWHERE : batch, rng, t, y, { detail: 0 });
+    else pine(gone ? NOWHERE : batch, rng, t, y, { boughs: 4, spokes: 6 });
+    trees.push(t); // (kept, gone or not: the next tree's spacing asks it)
+    if (reach && !gone) colliders.push({ x, z, r: 0.45 * s });
   };
   const kindIn = (woodK) => {
     const k = rng();
@@ -105,7 +129,7 @@ export function buildRoadside({ scene }) {
       if (rng() < 0.55 * wood + 0.08) {
         const off = side * (ROAD_HALF + 4 + rng() * 38);
         const p = beside(a + rng() * STEP, off);
-        if (walkGap(p.x, p.z) > 3 && free(p.x, p.z, 3.4)) plant(a, p.x, p.z, 1.2 + rng() * 1.2, kindIn(wood), far);
+        if (legacyWalkGap(p.x, p.z) > 3 && free(p.x, p.z, 3.4)) plant(a, p.x, p.z, 1.2 + rng() * 1.2, kindIn(wood), far);
       }
     }
   }
@@ -139,7 +163,7 @@ export function buildRoadside({ scene }) {
     };
     for (let a = WOOD_END + 10; a < A1 - 6; a += 4) {
       const p = beside(a, side * (ROAD_HALF + 0.35));
-      const ok = Math.abs(roadGap(p.x, p.z) - (ROAD_HALF + 0.35)) < 0.4 && Math.hypot(p.x - MARTIA.x, p.z - MARTIA.z) > MARTIA.r + 8;
+      const ok = Math.abs(legacyRoadGap(p.x, p.z) - (ROAD_HALF + 0.35)) < 0.4 && Math.hypot(p.x - MARTIA.x, p.z - MARTIA.z) > MARTIA.r + 8;
       // a gate's width left open now and then, as a field has its way in
       if (!ok || frng() < 0.04) flush();
       else run.push([p.x, p.z]);
@@ -203,6 +227,12 @@ export function buildRoadside({ scene }) {
       const p = beside(a, off);
       if (!free(p.x, p.z, 3)) continue;
       const s = 0.45 + brng() * 0.7;
+      if (cityClears(p.x, p.z)) {
+        brng(); // (its turn, drawn as it would have been: the next boulder is the same boulder)
+        trees.push({ x: p.x, z: p.z });
+        n++;
+        continue;
+      }
       const g = soup(new THREE.IcosahedronGeometry(s, 0));
       roughen(g, s * 0.22, n * 17 + 3);
       g.scale(1.25, 0.7, 1);
@@ -230,7 +260,7 @@ export function buildRoadside({ scene }) {
     const off = (grng() * 2 - 1) * (ROAD_HALF + 3);
     const p = beside(a, off);
     if (tooNear(p.x, p.z)) continue;
-    const gap = roadGap(p.x, p.z);
+    const gap = legacyRoadGap(p.x, p.z);
     if (gap < 2.6 + grng() * 1.2) continue; // the road's own dirt
     const thin = 0.55 + 0.45 * fbm2(p.x * 0.09 + 3.3, p.z * 0.09 - 8.1, 2); // in drifts, not evenly
     if (grng() > thin) continue;
@@ -240,12 +270,12 @@ export function buildRoadside({ scene }) {
   }
   for (let k = 0; k < CHUNKS; k++) {
     if (shortSpots[k].length) {
-      const m = plantTufts(tuft, bladeMat, shortSpots[k], H);
+      const m = plantTufts(tuft, bladeMat, shortSpots[k].filter((t) => !cityClears(t.x, t.z)), H);
       m.name = `roadside-grass-${k}`;
       group.add(m);
     }
     if (tallSpots[k].length) {
-      const m = plantTufts(tall, bladeMat, tallSpots[k], H);
+      const m = plantTufts(tall, bladeMat, tallSpots[k].filter((t) => !cityClears(t.x, t.z)), H);
       m.name = `roadside-meadow-${k}`;
       group.add(m);
     }
@@ -264,7 +294,7 @@ export function buildRoadside({ scene }) {
       const geo = flowerGeometry(grng, FLOWERS[kind]);
       const s = 0.85 + grng() * 0.6;
       const ry = grng() * 6.28;
-      if (tooNear(x, z) || roadGap(x, z) < 3.2) continue;
+      if (tooNear(x, z) || legacyRoadGap(x, z) < 3.2 || cityClears(x, z)) continue;
       blooms.add(geo, { x, y: H(x, z), z, ry, s });
     }
   }
@@ -272,6 +302,56 @@ export function buildRoadside({ scene }) {
     const flowers = blooms.build(bladeMat, { cast: false });
     flowers.name = 'roadside-flowers';
     group.add(flowers);
+  }
+
+  // ----- the road's new stretch (2026-12-07): across the Foregate's yard to the city's South Gate -----
+  // Last of all, and from streams of its own, so the old road's things and their 111 colliders are as they were.
+  {
+    const approach = new THREE.Group();
+    approach.name = 'roadside-approach';
+    group.add(approach);
+    // a few trees either side of the gate's approach, solid (he can walk to every one)
+    const arng = makeRng(1261);
+    const grove = makeBatch({ sway: true });
+    for (const [mx, mz, s, kind] of APPROACH_TREES) {
+      const p = toWorld(mx, mz);
+      const t = { x: p.x, z: p.z, s, ry: arng() * Math.PI * 2 };
+      const y = H(p.x, p.z) - 0.1;
+      if (kind === 'oak') oak(grove, arng, t, y, { detail: 0, blobs: 3 });
+      else birch(grove, arng, t, y, { detail: 0 });
+      colliders.push({ x: p.x, z: p.z, r: 0.45 * s });
+    }
+    const groveMesh = grove.build(leafMat);
+    groveMesh.name = 'roadside-approach-trees';
+    group.add(groveMesh);
+    // a post-and-rail along the approach's west verge
+    const rrng = makeRng(1262);
+    const run = APPROACH_RAIL.map(([mx, mz]) => {
+      const p = toWorld(mx, mz);
+      return [p.x, p.z];
+    });
+    for (const k of railFence(approach, H, run, { pace: 2.6 }, rrng)) colliders.push(turnedRect(k.x, k.z, k.half + 0.1, 0.13, -k.rotY));
+    // the milestone: a squared stone with a rounded head on a low step, its face to the road, an arrow cut in it
+    // on toward the gate (as the waystone's), and a single pace mark under it: the last stone before the city
+    {
+      const p = toWorld(MILESTONE.x, MILESTONE.z);
+      const e = toWorld(MILESTONE.x + 1, MILESTONE.z); // the road lies to the stone's east
+      const g = new THREE.Group();
+      g.position.set(p.x, H(p.x, p.z) - 0.04, p.z);
+      g.rotation.y = Math.atan2(e.x - p.x, e.z - p.z); // its face (+z) to the road; its own +x runs on toward the gate
+      const CUT = 0x4a4740;
+      g.add(mesh(box(0.9, 0.24, 0.7), tone(STONE, 0.95), { y: 0.08 }));
+      g.add(mesh(box(0.46, 0.8, 0.3), tone(STONE, 1.05), { y: 0.6 }));
+      g.add(mesh(cyl(0.23, 0.23, 0.3, 8), tone(STONE, 1.05), { y: 1.0, rx: Math.PI / 2 }));
+      g.add(mesh(box(0.32, 0.4, 0.02), tone(STONE, 0.86), { y: 0.78, z: 0.151, shadow: false }));
+      g.add(mesh(box(0.2, 0.034, 0.012), CUT, { y: 0.88, z: 0.166, shadow: false }));
+      for (const s of [-1, 1]) g.add(mesh(box(0.09, 0.034, 0.012), CUT, { x: 0.068, y: 0.88 + s * 0.026, z: 0.166, rz: -s * 0.62, shadow: false }));
+      g.add(mesh(box(0.018, 0.07, 0.012), CUT, { y: 0.7, z: 0.166, shadow: false }));
+      g.add(mesh(box(0.2, 0.22, 0.02), 0x9aa06a, { x: -0.06, y: 0.5, z: -0.16, shadow: false })); // lichen, away from the road
+      approach.add(g);
+      colliders.push({ x: p.x, z: p.z, r: 0.45 });
+    }
+    bakeDeep(approach, { smallBelow: 0.36 });
   }
 
   return { group, colliders };

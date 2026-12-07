@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mesh, bake, tone, hull, makeRng, smoothstep } from './meshUtils.js';
 import { skinFigure } from '../folk/skin.js';
+import { metalLook, metalColor } from '../player/playerMesh.js'; // a material's look (GEAR · LOOKS); nothing of the save
 
 // A riding horse: a palfrey, the ambling horse a traveller buys to ride the
 // long roads on. Built as the folk are (src/folk/man.js) — every joint a Group
@@ -18,8 +19,8 @@ import { skinFigure } from '../folk/skin.js';
 // from the rig, not the body, so the barrel can breathe and roll over planted
 // hooves without dragging them.
 //
-//   buildHorse({ coat, mane, saddled, halter, graze, dips, seed, onStep })
-//     → { group, update(dt, motion), hold(pose), grazing, saddle, stance, parts }
+//   buildHorse({ coat, mane, saddled, halter, graze, dips, seed, onStep, barding })
+//     → { group, update(dt, motion), hold(pose), grazing, saddle, stance, setBarding(mat), barding, parts }
 //     coat     the body's colour (0x7a4a2a a bay · 0x9a5428 chestnut · 0xb8b2a6 grey · 0x3a2a20 near black · 0xb08d5a dun)
 //     mane     mane and tail; when it is darker than the coat the legs darken toward it below the knee (a bay's points)
 //     saddled  saddle, blanket, girth, stirrups, breast strap and crupper; a bridle, reins over the neck
@@ -29,6 +30,11 @@ import { skinFigure } from '../folk/skin.js';
 //     seed     his own white socks and face marking, his own tempo: no two stand in step
 //     onStep   onStep(weight, fore): called once each time a hoof comes down while he goes — weight 0…1, rising
 //              with his speed; fore true for a forefoot — for the hoofbeats. None by default.
+//     barding  a material id (src/state/gear.js MATERIALS: 'bronze', 'chain', …) to dress him in armor — plate
+//              (peytral, crinet, crupper, chamfron, in the metal's color with his saddle cloth's color for a trim),
+//              or for 'chain' a mail trapper with a crinet and chamfron of mail. null (the default) or an unknown id:
+//              none, and he is built exactly as he always was. It draws nothing from his chance: it joins his one
+//              skin after his own vertices, which are left as they are (≤ 260 triangles more; see the barding below)
 //   update(dt, motion)
 //                motion left out, or { speed: 0 }: idle life — breathing, the head dipping and lifting (or
 //                grazing), an ear flicked or turned, a swish of the tail, now and then the weight shifted onto
@@ -43,6 +49,10 @@ import { skinFigure } from '../folk/skin.js';
 //                rest -1 rests his near (left, +x) hind hoof, 1 his off (right) one; look turns his head to his
 //                left (+) or right (−); hold(null) lets him go back to his own idling
 //   grazing      true while his head is down at the grass
+//   setBarding(mat)
+//                dress him again (a material id, or null to take it off): false at once, making and changing
+//                nothing, when it is the one he wears; another metal of the same form only paints the barding again
+//   barding      the material id he wears, or null
 //   saddle       where the saddle's seat (HORSE.seat, a rider's hips) is now, against where it is when he stands at
 //                rest — kept by every update, for a rider to be carried on: { lift, sway, surge, pitch, roll }.
 //                lift (up +), sway (to his left +) and surge (forward +) in the game's units; pitch and roll are
@@ -53,6 +63,12 @@ import { skinFigure } from '../folk/skin.js';
 //                in the rig's frame as he stands (a point the low joint carries)
 //
 // HORSE is his measure, for whoever stands a rider or a tether beside him.
+//
+//   bardingModel(mat, { cloth })   (GEAR · LOOKS)
+//                the barding ALONE as plain static geometry: a Group of one baked mesh (meshUtils' shared baked
+//                material), scaled and placed as a horse's group is — his hooves' ground at its origin, facing +z,
+//                as he stands drawn — for a horse-form at the smith's. cloth: the trim's color (default madder red).
+//                null for no material or an unknown one. A new Group (and geometry) each call: the caller keeps it.
 
 const WITHERS = 1.24; // the game's horse: a man (1.4 to the crown of his head) can just see over his back
 const S = WITHERS / 1.55; // he is drawn below at 1.55 to the withers, and scaled by this
@@ -229,9 +245,278 @@ function ringH(x, y, z, wx, wz, n = 6, turn = 0) {
 
 const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
+// ---------- barding (GEAR · LOOKS): the horse's armor, for show ----------
+// Drawn in the drawing's frame like the rest of her, from her own measure (TORSO, NECK, HEAD) and nothing else:
+// no draw of chance, and the same for every horse. Plate: a PEYTRAL round the breast, a CRINET of lames over the
+// crest of the neck, a CRUPPER over the croup, a CHAMFRON down the face, each in the metal's color, the peytral
+// and the crupper edged with a cloth trim (her saddle cloth's color). Chain mail: a mail TRAPPER — the breast,
+// the flanks below the saddle cloth and the quarters in rows of links, trimmed in cloth along its lower edge —
+// with a crinet and a chamfron of mail. Each piece rides ONE joint (body, neck, crest, head) and stops short of
+// where a joint bends, so it moves with her gaits; ≤ 260 triangles either way.
+
+// a point of a cross-section (section()'s shape) on her right (+x) side, `a` round from its top (0) to its bottom (π)
+function arcPt(T, B, halfW, top, bot, a, grow) {
+  const my = (T[0] + B[0]) / 2;
+  const mz = (T[1] + B[1]) / 2;
+  const k = (1 - Math.cos(a)) / 2;
+  const s = Math.max(0, Math.sin(a));
+  return [halfW * grow * Math.pow(s, a < Math.PI / 2 ? top : bot), my + (T[0] + (B[0] - T[0]) * k - my) * grow, mz + (T[1] + (B[1] - T[1]) * k - mz) * grow];
+}
+// a cross-section of the neck or the head at a fractional ring f, interpolated: { T, B, halfW, top, bot }
+function ringAt(rows, f, top, bot) {
+  const i = Math.min(rows.length - 2, Math.max(0, Math.floor(f)));
+  const u = f - i;
+  const [Ta, Ba, ha, ta = top, ba = bot] = rows[i];
+  const [Tb, Bb, hb, tb = top, bb = bot] = rows[i + 1];
+  const mix = (p, q) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
+  return { T: mix(Ta, Tb), B: mix(Ba, Bb), halfW: ha + (hb - ha) * u, top: ta + (tb - ta) * u, bot: ba + (bb - ba) * u };
+}
+const torsoSec = (z) => torsoAt(z);
+// The breast, as the peytral wraps it (wider than her torso: it takes in the points of her shoulders): z, the top
+// and the bottom of the band's section there, its half width, its fullness above and below
+const BREAST = [
+  [0.975, 1.17, 0.99, 0.13, 0.8, 1],
+  [0.86, 1.31, 0.95, 0.24, 0.8, 1],
+  [0.7, 1.45, 0.95, 0.268, 0.8, 1],
+];
+const breastSec = ([z, yT, yB, halfW, top, bot]) => ({ T: [yT, z], B: [yB, z], halfW, top, bot });
+
+// both sides of a section at the angles `as` (from its top): the points of a hull (a = 0 is one point, on the spine)
+function secPts(sec, as, grow) {
+  const pts = [];
+  for (const a of as) {
+    const [w, y, z] = arcPt(sec.T, sec.B, sec.halfW, sec.top, sec.bot, a, grow);
+    if (w < 1e-4) pts.push([0, y, z]);
+    else pts.push([w, y, z], [-w, y, z]);
+  }
+  return pts;
+}
+const span = (a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n);
+
+const BARD_LINKS = [1, 0.8]; // mail: alternate links a shade apart…
+const BARD_TWIST = 0.9; // …each link's halves a little apart again
+const BARD_TRIM = 0.92; // the cloth trim: her saddle cloth's color, a shade down
+
+// One piece: positions (the drawing's frame, whole triangles), and per vertex its shade (k), how it glints (g),
+// whether it is cloth (c). bone: the joint it rides.
+function hullPiece(bone, pts, { k = 1, g = 1, cloth = false } = {}) {
+  const pos = Array.from(hull(pts).attributes.position.array);
+  const n = pos.length / 3;
+  return { bone, pos, k: Array(n).fill(k), g: Array(n).fill(cloth ? 0 : g), c: Array(n).fill(cloth ? 1 : 0) };
+}
+// A sheet of mail through a grid of points (grid[row][col]), each face turned away from inside(centroid); its
+// faces shaded in a checker of links; a row `clothRow` (or later) is the cloth trim
+function sheetPiece(bone, grid, inside, { clothFrom = Infinity } = {}) {
+  const pos = [];
+  const k = [];
+  const g = [];
+  const c = [];
+  const tri = (a, b, d, kk, cloth) => {
+    const cx = (a[0] + b[0] + d[0]) / 3;
+    const cy = (a[1] + b[1] + d[1]) / 3;
+    const cz = (a[2] + b[2] + d[2]) / 3;
+    const [ix, iy, iz] = inside([cx, cy, cz]);
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (nx * (cx - ix) + ny * (cy - iy) + nz * (cz - iz) < 0) [b, d] = [d, b];
+    pos.push(...a, ...b, ...d);
+    for (let i = 0; i < 3; i++) {
+      k.push(kk);
+      g.push(cloth ? 0 : 0.4);
+      c.push(cloth ? 1 : 0);
+    }
+  };
+  for (let r = 0; r + 1 < grid.length; r++) {
+    for (let j = 0; j + 1 < grid[r].length; j++) {
+      const cloth = j >= clothFrom;
+      const kk = cloth ? BARD_TRIM : BARD_LINKS[(r + j) % 2];
+      tri(grid[r][j], grid[r][j + 1], grid[r + 1][j + 1], kk, cloth);
+      tri(grid[r][j], grid[r + 1][j + 1], grid[r + 1][j], cloth ? kk : kk * BARD_TWIST, cloth);
+    }
+  }
+  return { bone, pos, k, g, c };
+}
+
+const NECK_ROWS = NECK.map(([T, B, hw]) => [T, B, hw]);
+const HEAD_ROWS = HEAD.map(([F, U, hw, top, bot]) => [F, U, hw, top, bot]);
+
+// the pieces of a form ('plate' | 'mail'), in the drawing's frame
+function bardingPieces(form) {
+  const out = [];
+  const neckSec = (f) => ringAt(NECK_ROWS, f, 1.5, 1.2);
+  const headSec = (f) => ringAt(HEAD_ROWS, f);
+  // the chamfron: down the face from under the forelock to the nose, clear of the eyes
+  const chamfron = [[1.15, 0.55], [2.3, 0.85], [3.85, 1.05]].flatMap(([f, a1]) => secPts(headSec(f), [0, a1 / 2, a1], 1.13));
+  if (form === 'plate') {
+    // the peytral round the breast, its cloth trim along its lower edge
+    out.push(hullPiece('body', BREAST.flatMap((r) => secPts(breastSec(r), span(0.85, 2.42, 3), 1))));
+    out.push(hullPiece('body', BREAST.flatMap((r) => secPts(breastSec(r), [2.38, 2.62], 1.015)), { k: BARD_TRIM, cloth: true }));
+    // the crupper over the croup, and its trim
+    const croup = [-0.24, -0.55, -0.88];
+    out.push(hullPiece('body', croup.flatMap((z) => secPts(torsoSec(z), span(0, 1.72, 3), 1.1))));
+    out.push(hullPiece('body', croup.flatMap((z) => secPts(torsoSec(z), [1.68, 1.98], 1.105)), { k: BARD_TRIM, cloth: true }));
+    // the crinet: lames shingled down the crest of the neck, the upper two on the upper neck's own joint
+    const lames = [[0.25, 1.15, 'neck'], [1.1, 2.0, 'neck'], [1.95, 2.95, 'neck'], [2.75, 3.85, 'crest'], [3.8, 4.85, 'crest']];
+    lames.forEach(([f0, f1, bone], i) => {
+      out.push(hullPiece(bone, [f0, f1].flatMap((f) => secPts(neckSec(f), [0, 0.62, 1.25], 1.16)), { k: i % 2 ? 0.86 : 1 }));
+    });
+    out.push(hullPiece('head', chamfron));
+    return out;
+  }
+  // mail: the trapper, each side a sheet from the breast to the quarters — all round the breast, below the saddle
+  // cloth along the flanks, over the croup behind the cantle — its last column the cloth trim
+  const rows = [
+    [breastSec(BREAST[0]), 0.85, 2.62, 1],
+    [breastSec(BREAST[1]), 0.85, 2.62, 1],
+    [breastSec(BREAST[2]), 0.9, 2.62, 1],
+    [torsoSec(0.56), 1.92, 2.5, 1.06],
+    [torsoSec(0.2), 1.94, 2.5, 1.06],
+    [torsoSec(-0.17), 1.94, 2.45, 1.06],
+    [torsoSec(-0.3), 0, 2.35, 1.08],
+    [torsoSec(-0.6), 0, 2.25, 1.08],
+    [torsoSec(-0.88), 0, 2.1, 1.08],
+  ];
+  const COLS = 4;
+  for (const s of [1, -1]) {
+    const grid = rows.map(([sec, a0, a1, grow]) => {
+      const as = [...span(a0, a1 - 0.2, COLS), a1]; // the last 0.2 of the way round is the trim
+      return as.map((a) => {
+        const [w, y, z] = arcPt(sec.T, sec.B, sec.halfW, sec.top, sec.bot, a, grow);
+        return [s * w, y, z];
+      });
+    });
+    out.push(sheetPiece('body', grid, ([, y, z]) => [0, Math.min(1.25, y), z], { clothFrom: COLS }));
+  }
+  // the crinet of mail: a sheet over the crest of the neck, on the neck and on the upper neck
+  const across = [-1.25, -0.62, 0, 0.62, 1.25];
+  const neckGrid = (fs, grow) => fs.map((f) => {
+    const sec = neckSec(f);
+    return across.map((a) => {
+      const [w, y, z] = arcPt(sec.T, sec.B, sec.halfW, sec.top, sec.bot, Math.abs(a), grow);
+      return [Math.sign(a) * w, y, z];
+    });
+  });
+  const neckMid = (f) => {
+    const sec = neckSec(f);
+    return [0, (sec.T[0] + sec.B[0]) / 2, (sec.T[1] + sec.B[1]) / 2];
+  };
+  const toward = (fs) => ([, , z]) => {
+    // the neck's middle line nearest this face (by z along it)
+    let best = neckMid(fs[0]);
+    for (const f of fs) if (Math.abs(neckMid(f)[2] - z) < Math.abs(best[2] - z)) best = neckMid(f);
+    return best;
+  };
+  const lower = [0.25, 1.2, 2.1, 3.0];
+  const upper = [2.6, 3.7, 4.85];
+  out.push(sheetPiece('neck', neckGrid(lower, 1.13), toward(lower)));
+  out.push(sheetPiece('crest', neckGrid(upper, 1.15), toward(upper)));
+  // a chamfron of mail
+  const cham = hullPiece('head', chamfron);
+  cham.k = cham.k.map((_, i) => BARD_LINKS[Math.floor(i / 3) % 2]);
+  cham.g = cham.g.map(() => 0.4);
+  out.push(cham);
+  return out;
+}
+
+// A form's pieces placed as she is built (each point through PLACE; the neck's and the head's with its reach), with
+// their faces' normals: worked out once a form, shared by every horse.
+const BONE_REACH = { body: false, neck: true, crest: true, head: true };
+const bardings = new Map();
+function bardingDrawing(form) {
+  if (bardings.has(form)) return bardings.get(form);
+  const pieces = bardingPieces(form);
+  const pos = [];
+  const bone = [];
+  const k = [];
+  const g = [];
+  const c = [];
+  for (const p of pieces) {
+    for (let i = 0; i < p.pos.length; i += 3) {
+      pos.push(...PLACE(p.pos[i], p.pos[i + 1], p.pos[i + 2], BONE_REACH[p.bone]));
+      bone.push(p.bone);
+    }
+    k.push(...p.k);
+    g.push(...p.g);
+    c.push(...p.c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals(); // (whole triangles, unshared: each face's own normal)
+  const drawing = { geo, bone, k: Float32Array.from(k), g: Float32Array.from(g), c: Uint8Array.from(c) };
+  bardings.set(form, drawing);
+  return drawing;
+}
+
+// a barding's colors into `color` (a color attribute) from vertex `at` on: metal in the look, cloth in `cloth`
+const _bc = new THREE.Color();
+const _cloth = new THREE.Color();
+function paintBarding(color, at, drawing, look, cloth) {
+  _cloth.setHex(cloth);
+  const nrm = drawing.geo.attributes.normal;
+  for (let i = 0; i < drawing.k.length; i++) {
+    if (drawing.c[i]) _bc.copy(_cloth).multiplyScalar(drawing.k[i]);
+    else metalColor(look, drawing.k[i], drawing.g[i] * Math.max(0, 0.6 * nrm.getY(i) + 0.4 * Math.abs(nrm.getX(i))), _bc);
+    color.setXYZ(at + i, _bc.r, _bc.g, _bc.b);
+  }
+  color.needsUpdate = true;
+}
+
+// Her skin's geometry (bare) with a barding's drawing after it: her own vertices first and as they were, then the
+// barding's, each rigidly on its piece's joint (bones: the joints' indices in her skeleton). Colors left to paint.
+function dressSkin(bare, drawing, bones) {
+  const n0 = bare.attributes.position.count;
+  const n1 = drawing.k.length;
+  const geo = new THREE.BufferGeometry();
+  const join = (name, fill) => {
+    const a = bare.attributes[name];
+    const out = new a.array.constructor((n0 + n1) * a.itemSize);
+    out.set(a.array);
+    fill?.(out, n0 * a.itemSize, a.itemSize);
+    geo.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize, a.normalized));
+  };
+  join('position', (out, at) => out.set(drawing.geo.attributes.position.array, at));
+  join('normal', (out, at) => out.set(drawing.geo.attributes.normal.array, at));
+  join('color', (out, at, size) => {
+    if (size === 4) for (let i = 0; i < n1; i++) out[at + i * 4 + 3] = 1;
+  });
+  join('skinIndex', (out, at) => {
+    for (let i = 0; i < n1; i++) out[at + i * 4] = bones[drawing.bone[i]];
+  });
+  join('skinWeight', (out, at) => {
+    for (let i = 0; i < n1; i++) out[at + i * 4] = 1;
+  });
+  return geo;
+}
+
+// The barding ALONE, as plain static geometry in her standing pose (as she is drawn, scaled to the game's measure,
+// her hooves' ground at the origin, facing +z): a Group holding one baked mesh, wearing the material every baked
+// prop shares — for a horse-form at the smith's. mat: a material id (src/state/gear.js); cloth: the trim's color.
+// null for no material.
+let BAKED = null; // meshUtils' shared baked material, as bake() hands it out
+export function bardingModel(mat, { cloth = CLOTHS[0] } = {}) {
+  const look = metalLook(mat);
+  if (!look) return null;
+  const drawing = bardingDrawing(look.mail ? 'mail' : 'plate');
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', drawing.geo.attributes.position.clone());
+  geo.setAttribute('normal', drawing.geo.attributes.normal.clone());
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(drawing.k.length * 3), 3));
+  paintBarding(geo.attributes.color, 0, drawing, look, cloth);
+  BAKED ??= bake(new THREE.Group().add(mesh(new THREE.BoxGeometry(), 0xffffff))).children[0].material;
+  const group = new THREE.Group();
+  group.name = 'barding';
+  group.scale.setScalar(S);
+  const m = new THREE.Mesh(geo, BAKED);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  group.add(m);
+  return group;
+}
+
 // ---------- one horse ----------
 
-export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, graze = false, dips = true, seed = 1, onStep = null } = {}) {
+export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, graze = false, dips = true, seed = 1, onStep = null, barding = null } = {}) {
   const rng = makeRng(seed * 7919 + 101);
   const group = new THREE.Group();
   group.name = 'horse';
@@ -603,6 +888,37 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   const skin = skinFigure(rig, HIDE);
   skin.boundingSphere.set(new THREE.Vector3(0, 1.0, 0.1), 1.9);
   group.updateMatrixWorld(true);
+
+  // ----- barding: put on the skin after her own vertices, which are kept as they are -----
+  // Her own geometry (bare) is kept: no barding wears it again. A form (plate or mail) is one geometry of her own
+  // vertices then the barding's, each barding vertex riding the joint its piece rides; a change of metal within a
+  // form only paints those vertices again. The trim is her saddle cloth's color, drawn above with the rest.
+  const bare = skin.geometry;
+  const bardingBones = Object.fromEntries(Object.entries({ body, neck, crest, head }).map(([k, b]) => [k, skin.skeleton.bones.indexOf(b)]));
+  const dressed = { mat: null, form: null, geo: null };
+  function setBarding(mat = null) {
+    const look = metalLook(mat);
+    const id = look ? look.id : null;
+    if (id === dressed.mat) return false; // the same: nothing is made, nothing is changed
+    dressed.mat = id;
+    if (!look) {
+      dressed.geo?.dispose();
+      dressed.geo = dressed.form = null;
+      skin.geometry = bare;
+      return true;
+    }
+    const form = look.mail ? 'mail' : 'plate';
+    const drawing = bardingDrawing(form);
+    if (dressed.form !== form) {
+      dressed.geo?.dispose();
+      dressed.geo = dressSkin(bare, drawing, bardingBones);
+      dressed.form = form;
+      skin.geometry = dressed.geo;
+    }
+    paintBarding(dressed.geo.attributes.color, bare.attributes.position.count, drawing, look, cloth);
+    return true;
+  }
+  setBarding(barding);
 
   // ---------- idling ----------
   // Each horse keeps his own tempo and his own dice: the seed sets both.
@@ -1289,6 +1605,10 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     },
     get grazing() {
       return now.graze > 0.5;
+    },
+    setBarding,
+    get barding() {
+      return dressed.mat;
     },
     parts: { body, neck, crest, head, ears, dock, tail, tailEnd, legs, skin },
   };

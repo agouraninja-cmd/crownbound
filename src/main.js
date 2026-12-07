@@ -50,7 +50,8 @@ import { CONFIG, rankProgress } from './state/config.js';
 import { initConsole } from './proving/console.js';
 import { addCommands } from './proving/commands.js';
 import { initAscent } from './ascent/ascent.js';
-import { martiaDoor } from './martia/door.js';
+import { martiaDoor, PEACE_WORDS as MARTIA_PEACE_LINE } from './martia/door.js';
+import { CITY_BUILT, LOAD_WITHIN } from './scene/martia/gate.js';
 import { handDamage } from './state/gear.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
@@ -161,14 +162,22 @@ player.tire = (n) => {
 // Highstrand is a place of peace (the owner: "a no combat zone"): his stick
 // rides slung on his back there and a swing is refused (player.peaceful)
 const PEACE_LINE = 'No fighting at Highstrand — your stick stays on your back.';
+// …and so are Martia's streets (the city's glue keeps player.peaceful on while the city holds him, but on the
+// duelling floor and in the smith's yard — src/martia/martia.js): at home a refusal for peace is the city's
+const peaceLine = () => (place === 'campus' ? PEACE_LINE : MARTIA_PEACE_LINE);
 player.onUnarmed = (why) =>
-  toast(why === 'peace' ? PEACE_LINE : `Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, why === 'peace' ? '' : 'grim');
+  toast(why === 'peace' ? peaceLine() : `Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, why === 'peace' ? '' : 'grim');
 player.onActionBlocked = (why) =>
-  toast(why === 'peace' ? PEACE_LINE : 'Your arms are worn out. Earn your strength back — the Quest Board is waiting.', why === 'peace' ? '' : 'grim');
+  toast(why === 'peace' ? peaceLine() : 'Your arms are worn out. Earn your strength back — the Quest Board is waiting.', why === 'peace' ? '' : 'grim');
 
 initAudio();
 const dummy = createDummy(world.dummy);
-const rats = createRats(scene);
+// (the rats in a group of their own — they only add to and take from what they are handed — so that Martia's
+// glue can take them out of the draw while he is in the city, with the rest of home)
+const ratsGroup = new THREE.Group();
+ratsGroup.name = 'rats';
+scene.add(ratsGroup);
+const rats = createRats(ratsGroup);
 
 player.onAttackSwing = () => {
   sfx.swing();
@@ -453,9 +462,23 @@ onChange((reason) => {
   const ask = canvas.requestPointerLock.bind(canvas);
   canvas.requestPointerLock = (...a) => (inClass() ? Promise.resolve() : ask(...a));
 }
-orbitCam.setInterior(world.hovelInterior);
-// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of the Foregate's
-const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.foregate.sight(x, y, z, dx, dy, dz, length));
+// The room the eye is kept in at home: the hovel's (exactly as ever), else — once Martia stands — the city's
+// room he is in (citykit.js roomAt: a TURNED room, which camera.js boxes in its own frame). An open zone (the
+// smith's yard: no walls, ceilY Infinity, dist null) keeps no eye in. Until the city is built: the hovel alone.
+function homeRoom(x, y, z) {
+  const h = world.hovelInterior;
+  if (x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ) return h;
+  const r = world.martia.handle?.roomAt(x, y, z);
+  return r && Number.isFinite(r.ceilY) ? r : null;
+}
+orbitCam.setInterior(homeRoom);
+// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of the Foregate's, or of Martia's
+// once it stands
+const homeSight = (x, y, z, dx, dy, dz, length) => {
+  const d = Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.foregate.sight(x, y, z, dx, dy, dz, length));
+  const city = world.martia.handle;
+  return city ? Math.min(d, city.sight(x, y, z, dx, dy, dz, length)) : d;
+};
 orbitCam.setGuard(homeSight);
 // where pointer lock is refused, a plain click on the scene is the swing
 orbitCam.setOnTap(() => {
@@ -808,6 +831,10 @@ function folkPrompt(a) {
   return met ? (n.metLabel?.(name) ?? `talk with ${name}`) : n.stranger;
 }
 
+// the panels E may open at a thing of the world (panels.js openPanel's own ids — keep the two lists alike): the
+// E chain's last branch opens one of these and refuses any other id (Martia, 2026-12-07)
+const PANEL_IDS = ['board', 'tome', 'ledger', 'treasury', 'shop', 'settings', 'chest', 'rack', 'map', 'vow', 'smith'];
+
 function promptText(a) {
   const label =
     a.martia ? a.label // (a spot of Martia's: its words are its own, whatever its id)
@@ -988,17 +1015,35 @@ const martia = martiaDoor({
   hour: () => clockHour(skyClock()), // 0..24, as the sky shows it
   clock: cartClock, // (the cart's: it runs on under ?hour=)
   // the householders' reading of his real day (folk/householdTalk.js), for whoever in the city asks after it
+  // …and two of his own (RULINGS R24): his name ('' when he has none) and today's done deeds in his own words
   facts() {
     const sky = skyAt(skyClock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset);
-    return householdFacts({ id: 'martia' }, { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open() });
+    return {
+      ...householdFacts({ id: 'martia' }, { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open() }),
+      name: heroName(),
+      doneToday: dailyDeeds().filter((d) => d.completed).map((d) => d.text),
+    };
   },
+  // (refused under another panel, or under a deed's sheet: false, and nothing opens)
   openPanel(id) {
+    if (isPanelOpen() || deedLock) return false;
     orbitCam.unlock();
     openPanel(id);
+    return true;
   },
   hostPanel, // (the smith's panel: its parchment is in index.html, what fills it comes with the city)
   addCommands, // (each district's rows for the test world's command line)
   state: { spendCoins, addCoins, commit: commitMartia, hasMet, meet, getState },
+  // the keys handed back once the glue lets go of them (a hold at a race's line, a fade over) — as everywhere here
+  release() {
+    if (!isPanelOpen() && !keysWithheld()) player.setEnabled(true);
+  },
+  // the screen darkened for a fade of the city's (and lifted)
+  dim(on) {
+    fadeEl.classList.toggle('show', !!on);
+  },
+  // what of home world.js cannot reach, to be taken out of the draw while he is in the city
+  homeExtras,
 });
 
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
@@ -1762,6 +1807,29 @@ function stepSteed(dt) {
   s.group.visible = place === 'village';
 }
 const horseHere = () => !!steed;
+
+// What of home world.js's own list (world.home) cannot reach, for Martia's glue to take out of the draw while he
+// is in the city (src/martia/martia.js, HIDE): the rats, the two housewives' lamps and wall flames (housewife.js
+// adds them to the scene itself and keeps them on no handle: found here once, by what they are — a lamp itself
+// is a light, which a hide passes over, so no light is ever added or taken away), and his horse — kept drawn
+// while he rides her, or while she stands within LOAD_WITHIN of the walls (the Foregate, the city: where he may
+// see her).
+let houseLights = null;
+function homeExtras() {
+  if (!houseLights) {
+    houseLights = [];
+    for (const o of scene.children) {
+      const lamp = o.isPointLight && o.color.getHex() === 0xffb060 && o.distance === 4.6;
+      const cone = o.isGroup ? o.children[0]?.geometry : null;
+      const flame = cone?.type === 'ConeGeometry' && cone.parameters?.radius === 0.022;
+      if (lamp || flame) houseLights.push({ id: `${lamp ? 'house-lamp' : 'wall-flame'}-${houseLights.length}`, object: o });
+    }
+  }
+  const list = [{ id: 'rats', object: ratsGroup }, ...houseLights];
+  const s = steed;
+  if (s?.group) list.push({ id: 'horse', object: s.group, keep: () => player.riding === s || world.martia.gap(s.x, s.z) < LOAD_WITHIN });
+  return list;
+}
 // bought: the dealer's lad brings her out of her stall to the rail
 function bringHorseOut() {
   standSteed(tetherRail());
@@ -1999,7 +2067,7 @@ function enterPlace(id, p, from = null, setDown = null) {
     player.ledges = false;
     player.hearth = LAYOUT.campfire;
     orbitCam.setGround(null);
-    orbitCam.setInterior(world.hovelInterior);
+    orbitCam.setInterior(homeRoom);
     orbitCam.setGuard(homeSight);
     if (setDown) {
       player.respawn(setDown.x, setDown.z);
@@ -2099,7 +2167,7 @@ async function travelTo(to, how = 'walk') {
     await wait(750);
     const p = to === 'campus' ? await buildPeak('commons') : null;
     await journey(from, to, how);
-    enterPlace(p ? to : 'village', p, from, to === 'martia' ? world.foregate.marks.northRoad : p ? 'gate' : null);
+    enterPlace(p ? to : 'village', p, from, to === 'martia' ? northRoadMark() : p ? 'gate' : null);
     await wait(120);
   } catch (e) {
     console.error('[travel] the road failed:', e);
@@ -2164,10 +2232,27 @@ function edgeRoad() {
     return north > Math.cos(0.7) ? 'campus' : null;
   }
   if (at === 'martia') {
-    const n = world.foregate.marks.northRoad;
+    const n = northRoadMark();
     return Math.hypot(x - n.x, z - n.z) < 14 ? 'campus' : null;
   }
   return null;
+}
+// Where the road north to Highstrand is taken at Martia's end of the world, and where a journey down from it sets
+// him (RULINGS R6): beyond the city's North Gate once the city is built (world.martia.marks.northRoad, the only
+// northRoad there will be); until then the Foregate's yard (its old northRoad mark, now gateRoad)
+const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : (world.foregate.marks.gateRoad ?? world.foregate.marks.northRoad));
+// Martia's gates while the city is still being fetched and built (CITY_BUILT, no handle yet): a word as he comes
+// up to one, once each time he comes (the bars come away as the city stands — gate.js)
+const GATE_NEAR = 5;
+let gateTold = false;
+function stepGate() {
+  if (!CITY_BUILT || world.martia.handle) return;
+  const m = world.martia.marks;
+  const d = Math.min(...[m.southGate, m.northGate].map((g) => Math.hypot(player.pos.x - g.x, player.pos.z - g.z)));
+  if (d < GATE_NEAR && !gateTold) {
+    gateTold = true;
+    toast('The gate is opening…', '');
+  } else if (d > GATE_NEAR + 3) gateTold = false; // (away again: the next time he comes up, a word again)
 }
 // on a deck out over the drop — the sky dock, a bridge (a rect of the place's bound that holds the dock
 // or a sky gate): its end and the gangway's gap are a long drop, never the road down the mountain
@@ -2180,7 +2265,11 @@ function edgeWords() {
   if (place === 'campus') return `The edge of ${peakName(peak ?? 'commons')}: a long drop. ${peakRoadsWords(peak ?? 'commons')}`;
   const at = regionAt(player.pos.x, player.pos.z);
   if (at === 'village') return `Thick woods. The east road to ${CONFIG.realm.city} leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
-  if (at === 'martia') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
+  if (at === 'martia') {
+    return CITY_BUILT
+      ? 'Other men’s fields and closes. The road north to Highstrand leaves by the city’s North Gate; the road south goes home.'
+      : 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
+  }
   return `The wood is thick off the road. Keep to it — east to ${CONFIG.realm.city}, west home.`;
 }
 
@@ -3130,10 +3219,11 @@ window.addEventListener('keydown', (e) => {
     player.dismount();
   } else if (ascent.owns(a)) {
     ascent.interact(a); // Sir Warin, his workbench, a watch fire, the pit, the toll post
-  } else {
+  } else if (PANEL_IDS.includes(a.id)) {
     orbitCam.unlock();
     openPanel(a.id);
   }
+  // (anything else is no panel's: refused, rather than an empty parchment over the game)
 });
 
 // C lets go of the plough wherever he stands (at a ridge it stops the work
@@ -3257,6 +3347,7 @@ function step(dt) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), world.colliders);
     stepEdge(dt);
+    stepGate();
     stepRegion(dt);
     // On the road (the journey's card is over the world and the keys are withheld, but no panel is
     // open) nothing fights him: the rats and the Ascension's foes hold where they stand until he is

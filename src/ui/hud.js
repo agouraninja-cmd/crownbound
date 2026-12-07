@@ -143,3 +143,38 @@ export function placeWaymark(pos, edge) {
         : `translate(-100%, 0) translate(${window.innerWidth - 18}px, ${y}px)`;
   }
 }
+
+// ---------- the hail tag (Martia, CORE-body 2026-12-07) ----------
+// A word called out across the street by somebody of the city (martia.js ctx.hail: a guard, a stallholder):
+// a small tag over the speaker's head for 3.5 s, placed every frame as the prompt is. Not the speech box: the
+// keys stay his. The page carries no element for it; it is made the first time it is wanted, beside the prompt.
+// (Safe where there is no document: the node benches.)
+//   showHail(text)   the words (null: put away)        placeHail(pos)   [x, y] screen px, or null (out of view)
+let hailEl = null;
+let lastHail = null;
+const escHail = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export function showHail(text) {
+  if (typeof document === 'undefined') return;
+  const t = text || null;
+  if (t === lastHail && hailEl) return;
+  lastHail = t;
+  if (!hailEl) {
+    if (!t) return;
+    hailEl = document.createElement('div');
+    hailEl.id = 'hail-tag';
+    (prompt?.parentNode ?? document.getElementById('hud') ?? document.body).appendChild(hailEl);
+  }
+  if (t) {
+    hailEl.innerHTML = `<span>${escHail(t)}</span>`;
+    hailEl.classList.remove('hidden');
+  } else hailEl.classList.add('hidden');
+}
+export function placeHail(pos) {
+  if (!hailEl) return;
+  if (!pos) {
+    hailEl.style.visibility = 'hidden';
+    return;
+  }
+  hailEl.style.visibility = '';
+  hailEl.style.transform = `translate(-50%, -100%) translate(${Math.round(pos[0])}px, ${Math.round(pos[1])}px)`;
+}

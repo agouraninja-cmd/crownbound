@@ -61,10 +61,14 @@ export function createFloors(land) {
 // A collider is felt only by a man whose body reaches its height: from his
 // feet to the top of his head (about 1.45) against its y0..y1. One with no
 // height stands from the ground to the sky, as every collider did before.
+// `body` is how tall the thing asking is, from feetY up: a man (the default),
+// or a horse with her rider up (player.js's ride probes ask with 2.6, so a
+// lintel at 2.2 that a man walks under stops a mounted man). (CORE-body,
+// Martia, 2026-12-07: the third argument is new; asked with two it is as before.)
 export const BODY_HEIGHT = 1.45;
-export function reaches(c, feetY) {
+export function reaches(c, feetY, body = BODY_HEIGHT) {
   if (c.y0 === undefined) return true;
-  return feetY + BODY_HEIGHT > c.y0 + 0.05 && feetY < c.y1 - 0.3;
+  return feetY + body > c.y0 + 0.05 && feetY < c.y1 - 0.3;
 }
 
 // The camera's guard for boxes: (x, y, z) a point, (dx, dy, dz) a unit way,

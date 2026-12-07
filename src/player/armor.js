@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mesh, bake, hull, tone } from '../scene/meshUtils.js';
 import { box, cyl, LEATHER, WOOD, WOOD_DARK, WOOD_PALE, PAGE, INK, ROPE } from '../scene/kit.js';
-import { RIG } from './playerMesh.js';
+import { RIG, metalLook, metalColor } from './playerMesh.js';
 
 // What he wears once he has chosen a path: the outfits of the four paths at
 // Squire, Knight and Lord, the crown, and the things of a path that are held
@@ -28,6 +29,17 @@ import { RIG } from './playerMesh.js';
 //
 // Nothing here is shared between figures: buildArmor(rig) may be called for as
 // many rigs as there are (the game's own, a preview's).
+//
+// GEAR · LOOKS (Martia, 2026-12-07; owner GEAR): the SMITH'S ARMOR, a worn layer over whichever outfit he
+// has on (or the plain tunic) — `setMetal(mat)`, mat a material id of src/state/gear.js (null: none, and the
+// figure is exactly as before: nothing of the layer exists until armor is first worn). Plate is a breastplate,
+// pauldrons and greaves; chain mail is a mail mantle, sleeves and the hauberk's skirt in rows of small dull
+// links; over the wizard's and the sorcerer's robes, bracers alone (the rules protect all the same). NEVER a
+// helm: the head is left as it is. Built as the outfits are — ONE mesh a joint (≤ 220 triangles in all),
+// made the first time a fit is worn and kept; shown and hidden by set() / setMetal(); a change of metal
+// recolours its vertices in place (no geometry, no material made). Each layer mesh wears the material the
+// body's own pieces on its joint wear (so a preview's stage keeps its own copies: ui/character.js). The fit
+// follows the outfit (set()'s path): see LAYER_FITS. `layer()` reports what is shown, for the benches.
 //
 // Frames, for whoever adds a piece (the figure faces +z; side 0 is his off
 // hand at −x, side 1 his weapon hand at +x):
@@ -867,6 +879,261 @@ function crossbowLine(arm, out) {
   return out;
 }
 
+// ---------- the smith's armor: a worn layer (GEAR · LOOKS) ----------
+// Each fit is sized to clear what that path's outfits (every tier) wear on each joint, and no more: measured, not
+// guessed. Rings are [y, half-width (x), half-depth (z)] in the joint's frame; a drum's eight points stand at
+// 22.5° + k·45°, so its flats face front, back and sides. Plate: `cuirass` (chest), `pauldron` (each upper arm:
+// a dome of radius r, its middle `out` toward his outside and `lift` up, tipped `tilt` out over the shoulder),
+// `greave` (each shin: radius at the knee and at the ankle). Mail: `mantle` (chest), `sleeve` (each upper arm:
+// radius at the shoulder and the elbow), `skirt` (the hauberk's: a half on each thigh, as the outfits' skirts
+// are — or, over the plain tunic that hangs from the hips, one ring on the hips). Robes: `bracer` (each
+// forearm, plate or mail alike), and nothing else.
+const LAYER_FITS = {
+  plain: {
+    cuirass: [[-0.02, 0.29, 0.222], [0.17, 0.284, 0.226], [0.3, 0.265, 0.21], [0.4, 0.2, 0.16]],
+    pauldron: { r: 0.118, out: 0.012, lift: 0.01, tilt: 0.5 },
+    greave: [0.101, 0.096],
+    mantle: { y: [0.55, 0.465, 0.38], r: [0.172, 0.236, 0.296], sz: 0.92 },
+    sleeve: [0.092, 0.084],
+    skirt: { hips: true, y: [0.06, -0.04, -0.15], r: [0.292, 0.318, 0.33], sz: 0.8 },
+  },
+  sword: {
+    cuirass: [[-0.02, 0.283, 0.236], [0.17, 0.28, 0.246], [0.33, 0.266, 0.236], [0.44, 0.205, 0.19]],
+    pauldron: { r: 0.132, out: 0.014, lift: 0.012, tilt: 0.5 },
+    greave: [0.112, 0.1],
+    mantle: { y: [0.535, 0.465, 0.39], r: [0.146, 0.206, 0.266], sz: 0.92 },
+    sleeve: [0.112, 0.1],
+    skirt: { y: [-0.005, -0.08, -0.16, -0.235], top: [0.275, 0.222], bottom: [0.314, 0.228] },
+  },
+  artificer: {
+    cuirass: [[-0.02, 0.283, 0.242], [0.17, 0.28, 0.25], [0.33, 0.266, 0.24], [0.44, 0.205, 0.2]],
+    pauldron: { r: 0.136, out: 0.014, lift: 0.012, tilt: 0.5 },
+    greave: [0.106, 0.098],
+    mantle: { y: [0.54, 0.465, 0.39], r: [0.148, 0.208, 0.266], sz: 0.95 },
+    sleeve: [0.112, 0.1],
+    skirt: { y: [-0.005, -0.08, -0.16, -0.235], top: [0.277, 0.226], bottom: [0.314, 0.23] },
+  },
+  wizard: { bracer: [[-0.05, 0.107], [-0.11, 0.116], [-0.17, 0.124]] },
+  sorcerer: { bracer: [[-0.055, 0.088], [-0.12, 0.09], [-0.185, 0.091]] },
+};
+const fitOf = (path) => (LAYER_FITS[path] ? path : 'plain');
+const PLATE_RIM = 0.78; // the shade of a plate's rolled rim and its lames
+const LINKS = [1, 0.78]; // mail: a row of links, the next a shade darker…
+const LINK_TWIST = 0.9; // …and each link's two halves catch the light a little apart
+
+// a solid round some points, one shade, glinting by the light it faces (plate)
+function plateGeo(pts, k = 1, g = 1) {
+  const geo = hull(pts);
+  const n = geo.attributes.position.count;
+  return { geo, k: new Float32Array(n).fill(k), g: new Float32Array(n).fill(g) };
+}
+
+// eight points of a ring about the y axis (a drum's), its flats front, back and sides
+function ring8(y, rx, rz, cx = 0, cz = 0) {
+  const pts = [];
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) * TAU) / 8;
+    pts.push([cx + Math.sin(a) * rx, y, cz + Math.cos(a) * rz]);
+  }
+  return pts;
+}
+
+// A sheet lofted through rings of points (each ring the same count, `closed` round or an open arc), every face
+// turned away from the axis at (ax, az) — mail, made of rows: row r of the sheet shaded LINKS[r % 2], each
+// quad's two halves LINK_TWIST apart. One-sided: what it hangs over fills it.
+function mailGeo(rings, { closed = true, ax = 0, az = 0, g = 0.4 } = {}) {
+  const pos = [];
+  const ks = [];
+  const A = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const C = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  const tri = (a, b, c, k) => {
+    A.set(...a);
+    B.set(...b);
+    C.set(...c);
+    N.subVectors(B, A).cross(C.clone().sub(A));
+    const mx = (a[0] + b[0] + c[0]) / 3 - ax;
+    const mz = (a[2] + b[2] + c[2]) / 3 - az;
+    if (N.x * mx + N.z * mz < 0) [b, c] = [c, b]; // wound to face out
+    pos.push(...a, ...b, ...c);
+    ks.push(k, k, k);
+  };
+  for (let r = 0; r + 1 < rings.length; r++) {
+    const P = rings[r];
+    const Q = rings[r + 1];
+    const n = closed ? Q.length : Q.length - 1;
+    for (let j = 0; j < n; j++) {
+      const j1 = (j + 1) % Q.length;
+      const k = LINKS[r % 2];
+      if (P.length === 1) {
+        tri(P[0], Q[j], Q[j1], k * (j % 2 ? LINK_TWIST : 1)); // a cap: a fan from one point
+        continue;
+      }
+      tri(P[j], P[j1], Q[j1], k);
+      tri(P[j], Q[j1], Q[j], k * LINK_TWIST);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals(); // (unshared corners: each face's own)
+  return { geo, k: Float32Array.from(ks), g: new Float32Array(ks.length).fill(g) };
+}
+
+// a ring of n points, radius rx × rz about (0, y, 0), the first at angle a0 round from the front
+function ringN(y, rx, rz, n, a0 = 0) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i * TAU) / n;
+    pts.push([Math.sin(a) * rx, y, Math.cos(a) * rz]);
+  }
+  return pts;
+}
+
+// A pauldron's dome over side s's shoulder (the upper arm's frame): points of a sphere of radius r at three
+// polar angles, tipped out over the shoulder; `polars` past the dome's edge make the lame hung below it.
+function domePts(s, { r, out, lift, tilt }, polars, n = 6, grow = 1) {
+  const pts = [];
+  const c = Math.cos(-s * tilt);
+  const sn = Math.sin(-s * tilt);
+  for (const p of polars) {
+    const count = p === 0 ? 1 : n;
+    for (let i = 0; i < count; i++) {
+      const a = (i * TAU) / n + Math.PI / n;
+      const x = Math.sin(p) * Math.sin(a) * r * grow;
+      const y = Math.cos(p) * r * grow;
+      const z = Math.sin(p) * Math.cos(a) * r * grow;
+      pts.push([s * out + x * c - y * sn, lift + x * sn + y * c, z]); // turned about z: tipped out toward his outside
+    }
+  }
+  return pts;
+}
+
+// What a fit and a form ('plate' | 'mail') hang on the rig: [{ joint, geo, k, g }], each in its joint's frame.
+function layerPieces(rig, fitName, form) {
+  const F = LAYER_FITS[fitName];
+  const out = [];
+  const add = (joint, piece) => out.push({ joint, ...piece });
+  if (F.bracer) {
+    // over a robe's sleeve: a bracer on each forearm, plate or mail
+    rig.arms.forEach((arm) => {
+      const rings = F.bracer.map(([y, r]) => ring8(y, r, r));
+      if (form === 'mail') add(arm.fore, mailGeo(rings));
+      else {
+        add(arm.fore, plateGeo([...rings[0], ...rings[1], ...rings[2]]));
+      }
+    });
+    return out;
+  }
+  if (form === 'mail') {
+    // the mantle over his shoulders
+    const M = F.mantle;
+    add(rig.chest, mailGeo(M.y.map((y, i) => ringN(y, M.r[i], M.r[i] * M.sz, 8, Math.PI / 8))));
+    // the sleeves, from a cap over the shoulder to the elbow
+    rig.arms.forEach((arm) => {
+      const [r0, r1] = F.sleeve;
+      const ys = [0.035, -0.045, -0.125, -0.205];
+      const rings = ys.map((y, i) => ringN(y, r0 + ((r1 - r0) * i) / 3, r0 + ((r1 - r0) * i) / 3, 6));
+      add(arm.upper, mailGeo([[[0, r0 + 0.006, 0]], ...rings]));
+    });
+    // the hauberk's skirt
+    const K = F.skirt;
+    if (K.hips) {
+      add(rig.hips, mailGeo(K.y.map((y, i) => ringN(y, K.r[i], K.r[i] * K.sz, 8, Math.PI / 8))));
+    } else {
+      rig.legs.forEach((leg, i) => {
+        const s = SIDES[i];
+        const MIDX = RIG.hipX + 0.004;
+        // an arc round the thigh's outside, from behind to before him, its ends on his midline
+        const rings = K.y.map((y, r) => {
+          const t = r / (K.y.length - 1);
+          const w = K.top[0] + (K.bottom[0] - K.top[0]) * t;
+          const d = K.top[1] + (K.bottom[1] - K.top[1]) * t;
+          const pts = [];
+          for (let q = 0; q <= 4; q++) {
+            const a = -Math.PI / 2 + (q * Math.PI) / 4;
+            pts.push([s * (w * Math.cos(a) - MIDX), y, d * Math.sin(a)]);
+          }
+          return pts;
+        });
+        add(leg.thigh, mailGeo(rings, { closed: false, ax: -s * MIDX }));
+      });
+    }
+    return out;
+  }
+  // plate: the breastplate, a ridge down its front, closed at the back; a rim at its foot
+  const C = F.cuirass;
+  const pts = C.flatMap(([y, rx, rz]) => [...ring8(y, rx, rz), [0, y, rz * 0.985]]);
+  add(rig.chest, plateGeo(pts));
+  // the pauldrons, each a dome and a lame under it
+  rig.arms.forEach((arm, i) => {
+    const s = SIDES[i];
+    const P = F.pauldron;
+    const dome = plateGeo(domePts(s, P, [0, 0.8, 1.42]));
+    const lame = plateGeo(domePts(s, P, [1.38, 1.78], 6, 1.04), PLATE_RIM);
+    add(arm.upper, dome);
+    add(arm.upper, lame);
+  });
+  // the greaves, shin and calf, a knee plate standing up before the knee
+  rig.legs.forEach((leg) => {
+    const [r0, r1] = F.greave;
+    add(leg.shin, plateGeo([...ring8(0.02, r0, r0), ...ring8(-0.215, r1, r1), [0, 0.075, r0 * 0.78], [r0 * 0.5, 0.055, r0 * 0.82], [-r0 * 0.5, 0.055, r0 * 0.82]]));
+  });
+  return out;
+}
+
+// the pieces gathered into ONE mesh a joint, each carrying how its vertices are shaded (geometry.userData.layer)
+function layerMeshes(pieces, materialOf) {
+  const byJoint = new Map();
+  for (const p of pieces) {
+    if (!byJoint.has(p.joint)) byJoint.set(p.joint, []);
+    byJoint.get(p.joint).push(p);
+  }
+  const meshes = [];
+  for (const [joint, list] of byJoint) {
+    const geos = list.map((p) => {
+      const geo = p.geo.index ? p.geo.toNonIndexed() : p.geo;
+      for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name);
+      return geo;
+    });
+    const geo = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
+    const k = new Float32Array(list.reduce((n, p) => n + p.k.length, 0));
+    const g = new Float32Array(k.length);
+    let at = 0;
+    for (const p of list) {
+      k.set(p.k, at);
+      g.set(p.g, at);
+      at += p.k.length;
+    }
+    geo.userData.layer = { k, g };
+    const m = new THREE.Mesh(geo, materialOf(joint));
+    m.name = 'armor-layer';
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.visible = false;
+    joint.add(m);
+    meshes.push(m);
+  }
+  return meshes;
+}
+
+// a layer's vertices painted in a metal's look (in place: no geometry, no material made)
+const _lc = new THREE.Color();
+function paintLayer(meshes, look) {
+  for (const m of meshes) {
+    const { k, g } = m.geometry.userData.layer;
+    const col = m.geometry.attributes.color;
+    const nrm = m.geometry.attributes.normal;
+    for (let i = 0; i < k.length; i++) {
+      metalColor(look, k[i], g[i] * Math.max(0, nrm.getY(i) * 0.6 + 0.4 * Math.abs(nrm.getZ(i))), _lc);
+      col.setXYZ(i, _lc.r, _lc.g, _lc.b);
+    }
+    col.needsUpdate = true;
+  }
+}
+
 // ---------- dressing a rig ----------
 // rig: what buildPlayerMesh() returns.
 export function buildArmor(rig) {
@@ -897,7 +1164,7 @@ export function buildArmor(rig) {
 
   // path: one of OUTFITS, or null — nothing worn, the plain peasant as he was built.
   // tier: 0 Squire, 1 Knight, 2 Lord. crowned: the crown on his bare head.
-  let worn = { path: null, tier: 0, crowned: false, pieces: 0 };
+  let worn = { path: null, tier: 0, crowned: false, pieces: 0, metal: null };
   function set({ path = null, tier = 0, crowned = false } = {}) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
@@ -909,7 +1176,59 @@ export function buildArmor(rig) {
       for (const m of meshes) m.visible = !covered.has(joint);
     }
     crownOn.visible = !!crowned;
-    worn = { path, tier: rank, crowned: !!crowned, pieces: pieces.filter((p) => p.g.visible).length };
+    worn = { path, tier: rank, crowned: !!crowned, pieces: pieces.filter((p) => p.g.visible).length, metal: worn.metal };
+    fit = fitOf(path);
+    showLayer();
+  }
+
+  // ----- the smith's armor, worn over it (GEAR · LOOKS) -----
+  // The material the body's own pieces on a joint wear (the game's shared baked one, or a preview's copy of it);
+  // the chest's, as it was when he was dressed, for a joint whose own is not to be had (mid hit-flash).
+  const ownMaterial = (joint) => joint.children.find((c) => c.isMesh && c.material?.vertexColors)?.material;
+  const rigMaterial = ownMaterial(rig.chest);
+  const materialOf = (joint) => ownMaterial(joint) ?? rigMaterial;
+  let fit = 'plain'; // the fit of the outfit he has on (set())
+  let metal = null; // the look of the armor he wears (setMetal()), or null
+  const layers = new Map(); // `${fit}:${form}` → { meshes, drawn: the material id last painted on them }
+  let shownLayer = null;
+  function showLayer() {
+    const key = metal ? `${fit}:${metal.mail ? 'mail' : 'plate'}` : null;
+    let layer = key && layers.get(key);
+    if (key && !layer) {
+      layer = { meshes: layerMeshes(layerPieces(rig, fit, metal.mail ? 'mail' : 'plate'), materialOf), drawn: null };
+      layers.set(key, layer);
+    }
+    if (layer !== shownLayer) {
+      if (shownLayer) for (const m of shownLayer.meshes) m.visible = false;
+      if (layer) for (const m of layer.meshes) m.visible = true;
+      shownLayer = layer || null;
+    }
+    if (layer && layer.drawn !== metal.id) {
+      paintLayer(layer.meshes, metal);
+      layer.drawn = metal.id;
+    }
+  }
+  // mat: a material id (src/state/gear.js), or null / absent — no armor. Returns whether anything changed:
+  // false at once for the material it was handed last.
+  function setMetal(mat = null) {
+    const look = metalLook(mat);
+    if ((look?.id ?? null) === (metal?.id ?? null)) return false;
+    metal = look;
+    worn = { ...worn, metal: look ? look.id : null };
+    showLayer();
+    return true;
+  }
+  // what of the layer is shown: { fit, form, metal, meshes, triangles } (a bench's question)
+  function layer() {
+    const meshes = shownLayer ? shownLayer.meshes : [];
+    return {
+      fit,
+      form: metal ? (metal.mail ? 'mail' : 'plate') : null,
+      metal: metal ? metal.id : null,
+      meshes: meshes.length,
+      joints: new Set(meshes.map((m) => m.parent)).size,
+      triangles: meshes.reduce((n, m) => n + m.geometry.attributes.position.count / 3, 0),
+    };
   }
 
   // ----- in his hands -----
@@ -978,6 +1297,7 @@ export function buildArmor(rig) {
     return out.copy(made[shown].tip).applyMatrix4(item.matrixWorld);
   }
 
-  // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of it are shown }
-  return { set, setHand, hand: () => shown, tip, items, worn: () => worn };
+  // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of the outfit are shown, metal:
+  // the smith's armor's material id or null }
+  return { set, setMetal, layer, setHand, hand: () => shown, tip, items, worn: () => worn };
 }

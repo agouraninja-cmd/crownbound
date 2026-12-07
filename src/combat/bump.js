@@ -4,12 +4,23 @@
 // (player.js keeps its own copy of the first, which also takes away his speed.)
 // The three shapes: a circle { x, z, r }, an upright rect { minX, maxX, minZ, maxZ },
 // and a rect turned on the map { x, z, halfX, halfZ, cos, sin } (cottage.js turnedRect).
+//
+// HEIGHTS (Martia, 2026-12-07; CORE-fight's, RULINGS R10). Any of the three may carry a height of its own,
+// { …, y0, y1 } — a doorway's lintel is { y0: 2.2, y1: 6 }. Every asker here passes over a collider whose
+// heights do not reach a body standing on the ground: the rule is floors.js's own `reaches(c, y)`, asked with
+// `y` the ground under the asker — the one optional LAST argument of each function, 0 when it is not given
+// (the city's ground is 0). A collider with no heights reaches every body, from the ground to the sky, exactly
+// as every collider did before (none of the old world's 972 has any), so nothing outside the city changes.
+// (scripts/bench/spar.node.mjs proves both: a lintel is not solid to any of them; the baseline's colliders
+// answer each of them as at the base.) Owner: CORE-fight.
+import { reaches } from '../scene/floors.js';
 
 const FAR = 1e4; // a collider parked off the map (the cart away, the plough in hand)
 
-// is the point (x, z), grown by `pad`, inside anything solid?
-export function solidAt(colliders, x, z, pad = 0) {
+// is the point (x, z), grown by `pad`, inside anything solid? (y: the ground under it)
+export function solidAt(colliders, x, z, pad = 0, y = 0) {
   for (const c of colliders) {
+    if (!reaches(c, y)) continue; // (a lintel overhead: nothing at the ground)
     if (c.r !== undefined) {
       if (c.x > FAR) continue;
       const dx = x - c.x;
@@ -32,17 +43,18 @@ export function solidAt(colliders, x, z, pad = 0) {
 // Does the straight line from (ax, az) to (bx, bz) pass through a rect — a wall, a shut
 // door, a stall? (The round things are not asked: a post or a trunk is solidAt's.) → how far
 // along the line the first is met, 0…1, or -1 for none. It is worked out, not sampled, so a
-// wall is found however thin it is and however long the line.
-export function rectOnLine(colliders, ax, az, bx, bz) {
-  return firstRect(colliders, ax, az, bx, bz)?.at ?? -1;
+// wall is found however thin it is and however long the line. (y: the ground the line runs over)
+export function rectOnLine(colliders, ax, az, bx, bz, y = 0) {
+  return firstRect(colliders, ax, az, bx, bz, y)?.at ?? -1;
 }
 
 // The same, with the rect itself: → { c, at } for the first met, or null.
-export function firstRect(colliders, ax, az, bx, bz) {
+export function firstRect(colliders, ax, az, bx, bz, y = 0) {
   let first = -1;
   let met = null;
   for (const c of colliders) {
     if (c.r !== undefined) continue;
+    if (!reaches(c, y)) continue; // (a lintel: the way runs under it)
     // the line, seen in the rect's own frame (its middle at the origin, its sides square to the axes)
     let x0;
     let z0;
@@ -106,10 +118,11 @@ export function rectCorner(c, sx, sz, pad = 0) {
   return { x: sx > 0 ? c.maxX + pad : c.minX - pad, z: sz > 0 ? c.maxZ + pad : c.minZ - pad };
 }
 
-// put the circle (p.x, p.z, radius) out of every collider it stands in; true if it was moved
-export function pushOut(colliders, p, radius) {
+// put the circle (p.x, p.z, radius) out of every collider it stands in; true if it was moved (y: the ground under it)
+export function pushOut(colliders, p, radius, y = 0) {
   let moved = false;
   for (const c of colliders) {
+    if (!reaches(c, y)) continue; // (a lintel: it stands under it, not in it)
     if (c.r !== undefined) {
       if (c.x > FAR) continue;
       const dx = p.x - c.x;

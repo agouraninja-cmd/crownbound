@@ -1,6 +1,24 @@
 import * as THREE from 'three';
 import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
 import { CONFIG } from '../state/config.js';
+import { MATERIALS } from '../state/gear.js'; // (the one table's rows; pure — nothing of the save is read here)
+
+// The player's figure: a rig of jointed Groups (buildPlayerMesh), the weapon of each tier in his fist
+// (weaponModel), and his height and age put on it (applyLooks).
+//
+// GEAR · LOOKS (Martia, 2026-12-07; owner GEAR): what the smith's work is MADE OF, shown —
+//   metalLook(id)                     → null | { id, color, sheen, mail }: a material's look, by its id in
+//                                       src/state/gear.js MATERIALS (its row's `color` / `sheen` when it has them,
+//                                       else this file's own table). null / unknown → null: no gear, today's look.
+//   metalColor(look, k, glint, out)   → THREE.Color: the look's color × k, a shade brighter by its sheen × glint (0…1)
+//   weaponModel(tier, mat = null)     → a NEW weapon of that tier, its metal parts in that material (null: today's)
+//   setWeaponMetal(m, form, mat)      → the sword ('sword') or mace ('mace') already in the rig's fist
+//                                       (m = buildPlayerMesh()'s) recoloured IN PLACE: the blade and its fittings,
+//                                       the mace's head — never the grip, the wraps or the wood. The vertices are
+//                                       never touched; null puts back the very colors it was built with. It returns
+//                                       at once (false) when handed the material it drew last on that form.
+// The caller reads what is worn from the save (state.js / gear.js wornGear) and hands the MATERIAL ID in: this
+// file never reads the save.
 
 const TUNIC = 0x9a8164; // humble, patched wool
 const TUNIC_DARK = 0x7a6650;
@@ -38,11 +56,12 @@ const ball = (r) => new THREE.SphereGeometry(r, 6, 4);
 // there), `rest` how far its middle lies above the ground when laid down (and
 // stands off his back), `lie` how it is turned to lie flat and `sling` how it
 // is turned on his back (player.js stowWeapon).
-export function weaponModel(tier) {
+export function weaponModel(tier, mat = null) {
   const look = WEAPON_LOOKS[tier] ?? WEAPON_LOOKS[0];
   const group = new THREE.Group();
   if (look.build) {
     look.build(group);
+    if (mat != null) tintParts(group, tier, metalLook(mat));
     return { group, top: look.top, mid: look.mid, rest: look.rest, lie: look.lie ?? [Math.PI / 2, 0, 0], sling: look.sling ?? [0, 0, 0] };
   }
   // the stick and its two cousins: one shaft, scaled and recoloured, with a
@@ -61,8 +80,9 @@ export function weaponModel(tier) {
 // bound in leather, a straight cross, and a double-edged blade tapering to a
 // point with a fuller down its middle. The edges face the way the stick's
 // blows travel (±z), so the edge leads the chop.
+const STEEL = 0xa9b0b8; // the blade
+const FULLER = 0x7d848c; // the groove down it
 function buildSword(g) {
-  const STEEL = 0xa9b0b8;
   g.add(mesh(cyl(0.03, 0.03, 0.025, 8), IRON, { y: 0.11, rx: Math.PI / 2 })); // the wheel pommel
   g.add(mesh(cyl(0.017, 0.017, 0.03, 6), IRON, { y: 0.085 }));
   g.add(mesh(cyl(0.027, 0.03, 0.15), 0x3a2416, { y: 0.0 })); // the grip, leather over wood
@@ -74,7 +94,7 @@ function buildSword(g) {
     [0, -0.69, 0],
   ]);
   g.add(mesh(blade, STEEL, {}));
-  g.add(mesh(box(0.0175, 0.42, 0.012), 0x7d848c, { y: -0.33, shadow: false })); // the fuller, a dark groove down the middle
+  g.add(mesh(box(0.0175, 0.42, 0.012), FULLER, { y: -0.33, shadow: false })); // the fuller, a dark groove down the middle
 }
 
 // A flanged mace, a lord's weapon and the sign of his authority: an ash
@@ -92,6 +112,141 @@ function buildMace(g) {
     g.add(mesh(box(0.012, 0.13, 0.042), IRON, { x: Math.cos(a) * 0.05, y: -0.52, z: Math.sin(a) * 0.05, ry: -a }));
   }
   g.add(mesh(ball(0.03), IRON, { y: -0.61 })); // the crown
+}
+
+// ---------- the metals of the smith's work (GEAR · LOOKS) ----------
+// A material's own color, by its id, for where its row in gear.js MATERIALS carries no `color` (none does at the
+// base). Every one distinct; chain mail a dull grey, the coveted and legacy metals far from steel.
+const METAL_COLOR = {
+  aluminum: 0xc9d0d6,
+  copper: 0xb87333,
+  chain: 0x8d9399,
+  'soft-steel': 0x9aa3ad,
+  bronze: 0xb08d57,
+  'tempered-steel': 0x6f7f95,
+  titanium: 0x878c99,
+  'tungsten-steel': 0x4b5560,
+  'cobalt-steel': 0x3f5f9e,
+  'star-iron': 0x2b2f3a,
+  orichalcum: 0xd9a441,
+  adamant: 0xd8f0ee,
+};
+// how much it shines, by its grade (chain mail hardly at all), where its row carries no `sheen`
+const GRADE_SHEEN = { basic: 0.3, rare: 0.5, scarce: 0.7, coveted: 0.85, legacy: 1 };
+const MAIL_SHEEN = 0.1;
+const looks = new Map(); // id → its look, worked out once (the rows are constants)
+
+// A material's look: { id, color (hex), sheen (0…1), mail (true for chain mail: worked as links, not plates) },
+// or null for none — no gear, or an id no row knows (today's look, never an error).
+export function metalLook(id) {
+  if (id == null) return null;
+  if (looks.has(id)) return looks.get(id);
+  const row = MATERIALS.find((m) => m.id === id);
+  const color = row?.color ?? METAL_COLOR[id];
+  const look = color == null ? null : {
+    id,
+    color,
+    sheen: row?.sheen ?? (id === 'chain' ? MAIL_SHEEN : (GRADE_SHEEN[row?.grade] ?? GRADE_SHEEN.basic)),
+    mail: id === 'chain',
+  };
+  looks.set(id, look);
+  return look;
+}
+
+// The look's color on one face, into `out` (linear, as a baked vertex color is): × k (a part's shade: a fuller,
+// a rim, a dark link), and brighter by its sheen where the face catches the light (glint 0…1: an edge, a face
+// turned up). Never past white.
+const GLINT = 0.42;
+const _base = new THREE.Color();
+export function metalColor(look, k = 1, glint = 0, out = new THREE.Color()) {
+  _base.setHex(look.color);
+  const f = k * (1 + look.sheen * GLINT * glint);
+  return out.setRGB(Math.min(1, _base.r * f), Math.min(1, _base.g * f), Math.min(1, _base.b * f), THREE.LinearSRGBColorSpace);
+}
+
+// The metal parts of each worked weapon, by the color each was built in: the shade of the material it takes, and
+// where it glints (the blade's edges, which face ±z; a face turned up). The grip, its bindings, the mace's
+// leather, ash haft and brass are left as they are.
+const METAL_PARTS = {
+  3: [
+    { hex: STEEL, k: 1, glint: 'edge' },
+    { hex: FULLER, k: 0.72 },
+    { hex: IRON, k: 0.8, glint: 'up' }, // the pommel and the cross: the blade's own metal, a shade darker
+  ],
+  4: [{ hex: IRON, k: 1, glint: 'up' }], // the head: core, flanges and crown
+};
+const FORM_TIER = { sword: 3, mace: 4 };
+const _c = new THREE.Color();
+
+// Which vertices of a weapon's baked meshes are its metal, and the colors they were built with: worked out once
+// a model, the first time it is given a metal (a model never given one never has this made).
+function metalVerts(group, tier) {
+  const parts = METAL_PARTS[tier];
+  const want = parts.map((p) => {
+    const c = new THREE.Color(p.hex); // (as paint() wrote it: the same conversion, then a 32-bit float)
+    return [Math.fround(c.r), Math.fround(c.g), Math.fround(c.b)];
+  });
+  const meshes = [];
+  group.traverse((o) => {
+    const col = o.isMesh && o.geometry.attributes.color;
+    if (!col) return;
+    const idx = [];
+    const part = [];
+    for (let i = 0; i < col.count; i++) {
+      const j = want.findIndex(([r, g, b]) => col.getX(i) === r && col.getY(i) === g && col.getZ(i) === b);
+      if (j >= 0) {
+        idx.push(i);
+        part.push(j);
+      }
+    }
+    if (idx.length) meshes.push({ mesh: o, bare: col.array.slice(), idx, part });
+  });
+  return { drawn: null, meshes };
+}
+
+// a weapon's metal painted in a look (null: the colors it was built with, put back exactly)
+function paintWeapon(metal, tier, look) {
+  const parts = METAL_PARTS[tier];
+  for (const { mesh: o, bare, idx, part } of metal.meshes) {
+    const col = o.geometry.attributes.color;
+    col.array.set(bare);
+    if (look) {
+      const nrm = o.geometry.attributes.normal;
+      for (let n = 0; n < idx.length; n++) {
+        const i = idx[n];
+        const p = parts[part[n]];
+        const glint = p.glint === 'edge' ? Math.abs(nrm.getZ(i)) : p.glint === 'up' ? Math.max(0, nrm.getY(i)) : 0;
+        metalColor(look, p.k, glint, _c);
+        col.setXYZ(i, _c.r, _c.g, _c.b);
+      }
+    }
+    col.needsUpdate = true;
+  }
+  metal.drawn = look ? look.id : null;
+}
+
+// a weapon model just built (weaponModel): baked, then painted
+function tintParts(group, tier, look) {
+  if (!look || !METAL_PARTS[tier]) return;
+  bake(group);
+  const metal = (group.userData.metal = metalVerts(group, tier));
+  paintWeapon(metal, tier, look);
+}
+
+// The sword or the mace in the rig's fist, in a material: form 'sword' | 'mace', mat a material id (null / absent:
+// no gear — the very colors it was built with). m: what buildPlayerMesh() returned (the game's own figure, or a
+// preview's). Returns whether anything was painted: false at once for the material it drew last, and for no gear
+// on a weapon never given any (then nothing at all is made).
+export function setWeaponMetal(m, form, mat = null) {
+  const tier = FORM_TIER[form];
+  const w = tier == null ? null : m?.weaponTiers?.[tier];
+  if (!w) return false;
+  const look = metalLook(mat);
+  const id = look ? look.id : null;
+  if ((w.group.userData.metal?.drawn ?? null) === id) return false;
+  w.group.userData.metal ??= metalVerts(w.group, tier);
+  paintWeapon(w.group.userData.metal, tier, look);
+  return true;
 }
 
 // The skeleton's measurements, shared with playerAnim.js: it solves the knees

@@ -477,6 +477,8 @@ export function createPlayer(scene, spawn) {
   const DESK_DOWN = 0.55; // seconds onto the chair
   const DESK_UP = 0.35; // ...and up off it
   const DESK_HIPS = 0.26; // his hips above the floor, sat at a desk (playerAnim.js DESK), at the height the figure is built
+  // (`seat.hips`, optional — Martia's chairs and benches, 2026-12-07: his hips that high above seat.y, whatever his
+  // height, instead of the university chair's own rule below. The university never gives it.)
   player.sitAtDesk = function sitAtDesk(seat) {
     if (player.mode !== 'normal' || player.airborne || player.haul) return false;
     player.route = null;
@@ -504,7 +506,8 @@ export function createPlayer(scene, spawn) {
     player.pos.z += dz;
     // the chair's seat is a man's height: a small man is lifted onto it (his
     // feet hang), a tall one sits lower and his feet find the floor
-    player.pos.y = d.y + DESK_HIPS * (1 - player.bodyScale) * player.desk01;
+    if (d.hips === undefined) player.pos.y = d.y + DESK_HIPS * (1 - player.bodyScale) * player.desk01;
+    else player.pos.y = d.y + (d.hips - DESK_HIPS * player.bodyScale) * player.desk01;
     player.vy = 0;
     player.airborne = false;
     if (dt > 1e-4) player.vel.set(dx / dt, dz / dt).clampLength(0, 1.4); // the last steps shuffle
@@ -534,7 +537,7 @@ export function createPlayer(scene, spawn) {
   function jammed(colliders, p = player.pos) {
     const r = RADIUS - 0.05;
     for (const c of colliders) {
-      if (!reaches(c, p.y)) continue;
+      if (!reaches(c, p.y, p.h)) continue;
       if (c.r !== undefined) {
         if (Math.hypot(p.x - c.x, p.z - c.z) < c.r + r) return true;
       } else if (c.cos !== undefined) {
@@ -556,7 +559,9 @@ export function createPlayer(scene, spawn) {
   function resolveCollisions(colliders, p = player.pos, radius = RADIUS) {
     const v = player.vel; // Vector2: y holds z
     for (const c of colliders) {
-      if (!reaches(c, p.y)) continue; // a wall below his floor or above his head (floors.js)
+      // a wall below his floor or above his head (floors.js). p.h: how tall what is put out is, from p.y up —
+      // a man (none given: floors.js BODY_HEIGHT), or a horse with him up (the ride's probes: a lintel stops her)
+      if (!reaches(c, p.y, p.h)) continue;
       if (c.r !== undefined) {
         const dx = p.x - c.x;
         const dz = p.z - c.z;
@@ -663,10 +668,14 @@ export function createPlayer(scene, spawn) {
   // ahead of him, along his facing) is put out of whatever it has entered, and
   // he is moved by as much — so a fence stops the plough, and turning it into
   // a wall shoves him off instead.
-  const probe = { x: 0, z: 0 };
+  // (one probe, shared by the plough and the ride: each sets its y — the height it is felt at — and h, how tall
+  // it stands: the plough's is a man's, so floors.js's own; a horse's with him up is RIDE_BODY)
+  const probe = { x: 0, z: 0, y: 0, h: undefined };
   function resolveHaul(colliders) {
     const sin = Math.sin(player.facing);
     const cos = Math.cos(player.facing);
+    probe.y = player.pos.y;
+    probe.h = undefined;
     for (const { d, r } of player.haul.probes) {
       probe.x = player.pos.x + sin * d;
       probe.z = player.pos.z + cos * d;
@@ -1125,7 +1134,17 @@ export function createPlayer(scene, spawn) {
   const HIP_UP = RIG.waist + RIG.pelvis; // his hip joints above his soles, stood tall
   const MOUNT_TIME = 0.5; // seconds up into the saddle, or down out of it
   const RIDE_TOLL = CONFIG.stamina.walkDrain / P.walkSpeed; // stamina a pace, ridden or walked
+  // (Martia, CORE-body 2026-12-07) how tall a horse with him up stands, for floors.js `reaches`: a lintel a man
+  // walks under (y0 2.2) stops her. And no hop of hers is longer than HOP, so a gallop at a long frame cannot pass
+  // through a wall thinner than her (a room's 0.3): ceil(|speed|·dt / HOP) hops a step, each put out of what it met.
+  const RIDE_BODY = 2.6;
+  const HOP = 0.28;
+  const PACE_REIN = RD.brake * 4; // how fast she is reined in to a pace cap she is over (a gallop through a gate: ~0.2 s)
   player.riding = null; // the steed he sits, while he rides
+  // the most pace she may have (null: none) — Martia's streets hold her to a trot (the glue sets it while the city
+  // holds him, and lifts it on the racecourse). Read once a ride step.
+  player.paceCap = null;
+  player.spurring = false; // this step: he asked her for a gallop (Shift, a way given, in the saddle) — the city's guard hears it
   player.ride01 = 0; // 0 on his feet … 1 sat in the saddle (playerAnim.js)
   let mountFrom = null; // { x, y, z } where he stood as he went up (the climb is eased from it)
   let dismountTo = null; // { x, z } where he will stand once down, while he gets down
@@ -1187,6 +1206,32 @@ export function createPlayer(scene, spawn) {
     }
   };
   player.gettingDown = () => !!dismountTo;
+
+  // horse and rider stood at a WORLD mark { x, z, facing }, facing along it, at a stand (Martia: the racecourse's
+  // start — martia.js ctx.ride.placeAt). Only while he sits her: false when he does not (or is getting down).
+  player.placeRide = function placeRide(mark) {
+    const s = player.riding;
+    if (!s || dismountTo || !mark || !Number.isFinite(mark.x) || !Number.isFinite(mark.z)) return false;
+    s.x = mark.x;
+    s.z = mark.z;
+    if (Number.isFinite(mark.facing)) s.facing = mark.facing;
+    s.speed = 0;
+    s.turn = 0;
+    const sin = Math.sin(s.facing);
+    const cos = Math.cos(s.facing);
+    s.y = player.groundAt(s.x, s.z);
+    const fore = player.groundAt(s.x + sin * HORSE.hooves.front, s.z + cos * HORSE.hooves.front);
+    const hind = player.groundAt(s.x + sin * HORSE.hooves.hind, s.z + cos * HORSE.hooves.hind);
+    s.pitch = Math.atan2(hind - fore, HORSE.hooves.front - HORSE.hooves.hind);
+    if (rideClock < MOUNT_TIME) rideClock = MOUNT_TIME; // (sat, not still climbing up from where he stood)
+    mountFrom = null;
+    const seat = saddleAt(s);
+    player.pos.set(seat.x, seat.y, seat.z);
+    player.facing = s.facing;
+    player.ride01 = 1;
+    m.group.rotation.y = player.facing;
+    return true;
+  };
 
   // a spot beside the saddle where a man can stand: the near side (the horse's
   // left, its +x) unless something is in the way there
@@ -1250,6 +1295,7 @@ export function createPlayer(scene, spawn) {
     const len = Math.hypot(dirX, dirZ);
     let want = 0;
     let aim = null;
+    const cap = player.paceCap; // (read once a step)
     if (len > 0) {
       const heading = Math.atan2(dirX, dirZ);
       const off = turnBetween(s.facing, heading);
@@ -1257,10 +1303,13 @@ export function createPlayer(scene, spawn) {
         want = -RD.back; // asked to go well behind him: he reins back, straight
       } else {
         aim = heading;
-        const gait = keys.has('KeyC') ? RD.walk : keys.has('ShiftLeft') || keys.has('ShiftRight') ? RD.gallop : RD.canter;
+        const spur = keys.has('ShiftLeft') || keys.has('ShiftRight');
+        const gait = keys.has('KeyC') ? RD.walk : spur ? RD.gallop : RD.canter;
         want = gait * clamp(Math.cos(off) * 1.3, 0.25, 1); // he gathers pace only as he comes round to it
+        player.spurring = spur && !keys.has('KeyC');
       }
     }
+    if (cap != null) want = clamp(want, -cap, cap);
     // turning, no faster than he can at this pace
     const facingWas = s.facing;
     if (aim !== null) {
@@ -1271,26 +1320,33 @@ export function createPlayer(scene, spawn) {
     const gathering = Math.abs(want) > Math.abs(s.speed) && want * s.speed >= 0;
     const rate = (gathering ? RD.accel : RD.brake) * dt;
     s.speed += clamp(want - s.speed, -rate, rate);
+    // over the cap (a gallop carried in through a gate): reined in hard to it
+    if (cap != null && Math.abs(s.speed) > cap) s.speed = Math.sign(s.speed) * Math.max(cap, Math.abs(s.speed) - PACE_REIN * dt);
 
-    // on, and out of whatever he has run into (by the circles along him)
+    // on, and out of whatever he has run into (by the circles along him), a hop at a time
     const sin = Math.sin(s.facing);
     const cos = Math.cos(s.facing);
     const x0 = s.x;
     const z0 = s.z;
-    s.x += sin * s.speed * dt;
-    s.z += cos * s.speed * dt;
+    const hops = Math.max(1, Math.ceil((Math.abs(s.speed) * dt) / HOP));
     const B = player.bound;
-    for (const c of HORSE.collide) {
-      probe.x = s.x + sin * c.z;
-      probe.z = s.z + cos * c.z;
-      // the land's edge met by his leading end: as a man walking into it (main.js takes it from there)
-      const leading = s.speed > 0.3 ? c.z > 0 : s.speed < -0.3 ? c.z < 0 : false;
-      if (leading && (B.clamp ? B.clamp(probe) : Math.hypot(probe.x - B.x, probe.z - B.z) > B.r)) player.atEdge = true;
-      const px = probe.x;
-      const pz = probe.z;
-      resolveCollisions(colliders, probe, c.r);
-      s.x += probe.x - px;
-      s.z += probe.z - pz;
+    probe.y = s.y; // her hooves' height (the ground under her last step), and her height with him up
+    probe.h = RIDE_BODY;
+    for (let hop = 0; hop < hops; hop++) {
+      s.x += (sin * s.speed * dt) / hops;
+      s.z += (cos * s.speed * dt) / hops;
+      for (const c of HORSE.collide) {
+        probe.x = s.x + sin * c.z;
+        probe.z = s.z + cos * c.z;
+        // the land's edge met by his leading end: as a man walking into it (main.js takes it from there)
+        const leading = s.speed > 0.3 ? c.z > 0 : s.speed < -0.3 ? c.z < 0 : false;
+        if (leading && (B.clamp ? B.clamp(probe) : Math.hypot(probe.x - B.x, probe.z - B.z) > B.r)) player.atEdge = true;
+        const px = probe.x;
+        const pz = probe.z;
+        resolveCollisions(colliders, probe, c.r);
+        s.x += probe.x - px;
+        s.z += probe.z - pz;
+      }
     }
     // a wall takes the pace that ran into it
     const made = dt > 0 ? ((s.x - x0) * sin + (s.z - z0) * cos) / dt : 0;
@@ -1392,6 +1448,7 @@ export function createPlayer(scene, spawn) {
   player.update = function update(dt, camYaw, colliders) {
     player.lastColliders = colliders;
     player.atEdge = false;
+    player.spurring = false; // (updateRide says so again while he asks it)
     player.modeT += dt;
     player.time += dt;
     if (player.knocking >= 0 && (player.knocking += dt) > 0.8) player.knocking = -1;

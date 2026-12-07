@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
+import { makeRng } from '../scene/meshUtils.js';
+import { blowLanded, blowTaken } from '../state/gear.js';
 import { buildFoe, disposeFoe } from './foeMesh.js';
 import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 
@@ -22,7 +24,44 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 // side 'foe' fights the player and the militia; side 'ally' (the militia) fights
 // the foes, and keeps near the player when there is no one to fight.
 // Every foe is also a TARGET for the arts (src/combat/arts.js): hit(damage,
-// fromX, fromZ, fx) with fx = { knock, stun, slow: { k, t }, burn: { dps, t }, fear, root }.
+// fromX, fromZ, fx, blow) with fx = { knock, stun, slow: { k, t }, burn: { dps, t }, fear, root } and
+// blow the token of the swing or cast it came from (arts.js; one swing or cast, one token).
+//
+// MARTIA (2026-12-07; CORE-fight's — the master design §3 "The duel's hook", RULINGS R17, R18, R24, R25, R26, R28):
+//   createFoes({ scene, player, colliders, groundAt, hooks, cityGap?, wear? })
+//     cityGap(x, z)  the WORLD gap to the CITY rect (negative inside; ascent.js hands world.martia.gap). A HOSTILE
+//                    foe with no `spar` that comes within CITY_LINE (6) of the rect turns for home as at its
+//                    leash's end: no fight in Martia's streets. No hook (the old benches build no city): far away.
+//     wear           { blowLanded(target), blowTaken() } — gear.js's own two when not given (a bench hands in
+//                    counters). This file calls blowTaken() where a spar foe's blow lands, always.
+//   spawn(kind, x, z, { side, home, look, seed, band, name, stats, spar, chance })
+//     look    a number (a row of the kind's own looks, as ever) or a STRING naming a row of foeMesh.js's
+//             duelists' table ('duel-1' … 'duel-5': DUEL_LOOKS)
+//     seed    seeds the BODY only (foeMesh.js; the cache key kind:seed:look), as ever
+//     stats   overrides CONFIG.foes[kind]: { ...CONFIG.foes[kind], ...stats } (windup, cooldown, speed, open…)
+//     chance  a number: every draw of chance this foe makes (its first facing, its pauses, its cooldown's spread,
+//             a wander's spot, a snarl) comes from ONE makeRng(chance) of its own; none: Math.random, as ever
+//     spar    { onHit(info), onBlow(), refusal?: string } — a SPAR foe (the ring at the Dented Helm): it takes no
+//             damage and deals none. A blow or art of his that lands with damage calls
+//             onHit({ open, fromBehind, stunned, art }) — ONCE a swing or cast (its blow token), never for a burn:
+//               open        from the end of its windup until stats.open seconds after its blow, hit or miss
+//                           (no stats.open: 0 — open from the windup's end to the blow, no longer)
+//               fromBehind  struck from more than 100° off its facing
+//               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
+//                           make it flinch: a parried blow is no blow)
+//               art         the art's row, or null for the plain swing
+//             Its own blow that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him. Fear,
+//             root and burn do nothing to it; it is no one's but his (no ally seeks it, it seeks no ally); its
+//             HP bar is never drawn; its body stays in `scene`, out of the foes' root. arts.js leaves it to
+//             blows and spells alone (turrets, traps and zones do not touch it) and, while one stands whose
+//             `refusal` is a string, refuses an engine with 'ring' (ascent.js says the words).
+//   a foe's own ways (for the ring's rungs, any foe of the men):
+//     f.guard(seconds)  it steps back out of his reach to guard: untouchable (a blow on it does not land) and
+//                       not striking, for that long; a windup or blow in hand is broken off, its open window shut
+//     f.feint()         a windup in hand is broken off (→ true; false if it was not winding up)
+//   root               ONE Group holding every foe's body but a spar foe's (ascent.js homeObjects: the city hides it)
+//   frame(camera)      draws no bar over a foe whose body is not shown (its own object, or a parent up to the
+//                      scene, has visible false or shares no layer with the camera: world.js homeHandle)
 
 const TAU = Math.PI * 2;
 const v = new THREE.Vector3();
@@ -97,7 +136,14 @@ const GREAT = { alpha: true, boar: true, chief: true }; // a wider bar over thes
 const CRY = { wolf: 'yelp', alpha: 'yelp', boar: 'squeal', bandit: 'oof', chief: 'oof', militia: 'oof' };
 const SNARL = { wolf: 'growl', alpha: 'growl', boar: 'grunt', bandit: null, chief: null, militia: null };
 
-export function createFoes({ scene, player, colliders, groundAt, hooks }) {
+export const CITY_LINE = 6; // a hostile foe comes no nearer the CITY rect than this: there it turns for home (RULINGS R17)
+const BEHIND = (100 * Math.PI) / 180; // a spar foe struck from more than this off its facing is struck from behind
+const OPEN_EPS = 1e-6; // (what is left of an open window after its last step: not open)
+
+// gear.js's own two wear hooks (RULINGS R5, R24), called through its live bindings
+const GEAR_WEAR = { blowLanded: (target) => blowLanded(target), blowTaken: () => blowTaken() };
+
+export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap = null, wear = GEAR_WEAR }) {
   // hooks: hurt(amount, x, z, foe) the player struck · sound(name, vol) · struck(foe, amount) a number to show
   //        died(foe) · noticed(foe) the first of a band to see him · fx: the arts' effects kit (dust, sparks)
   const list = [];
@@ -105,8 +151,18 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
   const layer = document.createElement('div');
   layer.id = 'foe-bars';
   document.getElementById('hud')?.appendChild(layer);
+  // every body but a spar foe's stands in this one group (what the city hides while he is inside the walls)
+  const root = new THREE.Group();
+  root.name = 'foes';
+  scene.add(root);
 
   const playerFair = () => player.hp > 0 && !player.riding && player.mode !== 'sleep';
+  // a draw of chance for this foe: from its own stream when it was given `chance`, else Math.random as ever
+  const rand = (f) => (f.rng ? f.rng() : Math.random());
+  // is it within CITY_LINE of the city's walls? (no hook: far away)
+  const nearCity = (f) => (cityGap ? cityGap(f.x, f.z) < CITY_LINE : false);
+  // a spar foe is open from the end of its windup until stats.open seconds after its blow
+  const isOpen = (f) => f.opening || f.openLeft > OPEN_EPS;
 
   // Bodies made ahead of a muster (src/ascent/arc.js): one is a few milliseconds' work, and a whole
   // band made in the single step he crosses their line would be a frame or two lost just there.
@@ -121,17 +177,21 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     return true;
   }
 
-  function spawn(kind, x, z, { side = 'foe', home = null, look = 0, seed = 1, band = null, name = null } = {}) {
-    const C = CONFIG.foes[kind];
+  function spawn(kind, x, z, { side = 'foe', home = null, look = 0, seed = 1, band = null, name = null, stats = null, spar = null, chance = null } = {}) {
+    // (its numbers: the kind's own, or those over-written by `stats` — the very object when none are)
+    const C = stats ? { ...CONFIG.foes[kind], ...stats } : CONFIG.foes[kind];
     const key = bodyKey(kind, seed, look);
     const body = waiting.get(key) ?? buildFoe(kind, { seed, look });
     waiting.delete(key);
+    // its own stream of chance, if it was given one (the same bout on the same date plays the same)
+    const rng = Number.isFinite(chance) ? makeRng(chance) : null;
+    const draw = () => (rng ? rng() : Math.random());
     const f = {
       kind, side, band, name, body, C,
-      x, z, y: groundAt(x, z), facing: Math.random() * TAU,
+      x, z, y: groundAt(x, z), facing: draw() * TAU,
       hp: C.hp, max: C.hp,
       home: home ?? { x, z, r: 4 },
-      state: 'ease', t: 0, cool: 0.6 + Math.random(), wander: null, wait: Math.random() * 2,
+      state: 'ease', t: 0, cool: 0.6 + draw(), wander: null, wait: draw() * 2,
       mark: null, // who it is after: the player (the string 'player') or another of the list
       roused: 0, // seconds left of a blow's memory: it does not lose him, nor turn for home, till this runs out
       rally: 0, // seconds left of a fellow's call: it comes to the fight it was told of, though out of its own sight
@@ -141,10 +201,16 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       plan: 0, via: null, round: null, // the way round a wall or a house in its way (wayTo)
       stall: 0, turned: false, // seconds held against something solid and getting nowhere; tried the other way
       dodge: 0, // on its way home and stepping round him: the side it steps to (1 or -1), until it is past him
+      rng, // its own stream of chance, or null (Math.random)
+      spar: spar ?? null, // the ring's hook (above), or null
+      opening: false, // its blow wound up and not yet struck: open (a spar foe's onHit says so)
+      openLeft: 0, // seconds it stays open after its blow (C.open, counted down)
+      guardLeft: 0, // seconds left of stepping back to guard (f.guard): untouchable, not striking
+      sparred: spar ? new WeakSet() : null, // the blows (arts.js tokens) that have already called onHit
     };
     body.group.position.set(x, f.y, z);
     body.group.rotation.y = f.facing;
-    scene.add(body.group);
+    (spar ? scene : root).add(body.group); // (a spar foe stands in the city: it is not hidden with the rest)
     // the solid things about its ground, found once (a foe never goes far from home)
     f.near = colliders().filter((c) => {
       const cx = c.x ?? (c.minX + c.maxX) / 2;
@@ -166,14 +232,40 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       get alive() {
         return f.hp > 0;
       },
-      hit: (damage, fromX, fromZ, fx) => hit(f, damage, fromX, fromZ, fx),
+      hit: (damage, fromX, fromZ, fx, blow) => hit(f, damage, fromX, fromZ, fx, blow),
     };
+    if (spar) f.target.spar = spar; // (arts.js: turrets, traps and zones leave it be; its refusal is the ring's)
+    // the ring's two ways (any foe of the men may be asked them)
+    f.guard = (seconds) => guard(f, seconds);
+    f.feint = () => feint(f);
     list.push(f);
     return f;
   }
 
+  // ---------- the ring's ways ----------
+  // stepped back to guard: untouchable and not striking for `seconds` (a blow in hand is broken off)
+  function guard(f, seconds) {
+    if (f.hp <= 0) return;
+    f.guardLeft = Math.max(f.guardLeft, seconds);
+    f.windup = 0;
+    f.attack = -1;
+    f.charge = null;
+    f.opening = false;
+    f.openLeft = 0;
+    if (f.state === 'windup' || f.state === 'strike' || f.state === 'charge') f.state = 'chase';
+  }
+  // a windup broken off before its end: no blow comes of it, and it was never open
+  function feint(f) {
+    if (f.state !== 'windup' || f.charge || f.hp <= 0) return false;
+    f.state = 'chase';
+    f.windup = 0;
+    f.t = 0;
+    f.cool = Math.max(f.cool, 0.3); // (a breath, and it may wind up again)
+    return true;
+  }
+
   function remove(f) {
-    scene.remove(f.body.group);
+    f.body.group.removeFromParent();
     disposeFoe(f.body);
     f.bar?.remove();
     const i = list.indexOf(f);
@@ -181,8 +273,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
   }
 
   // ---------- a blow lands on one of them ----------
-  function hit(f, damage, fromX, fromZ, fx = {}) {
+  function hit(f, damage, fromX, fromZ, fx = {}, blow = null) {
     if (f.hp <= 0) return false;
+    if (f.spar) return sparHit(f, damage, fromX, fromZ, fx ?? {}, blow);
     if (peace && damage > 0) {
       // a blow struck under a truce ends it, for everyone
       peace = false;
@@ -246,6 +339,39 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     return true;
   }
 
+  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back, stunned and slowed as any
+  // militiaman, never feared, rooted or burned, never made to flinch (a parried blow is no blow), and no truce
+  // is broken. A blow that carries damage tells the ring — once a swing or cast (its token), never a burn's tick
+  // (burns never reach a spar foe). Stepped back to guard, it is untouchable: the blow does not land (→ false).
+  function sparHit(f, damage, fromX, fromZ, fx, blow) {
+    if (f.guardLeft > 0) return false;
+    // what the blow found, before it is applied (a stun this blow brings is not one it was struck in)
+    const info = {
+      open: isOpen(f),
+      fromBehind: facingOff(Math.atan2(fromX - f.x, fromZ - f.z), f.facing) > BEHIND,
+      stunned: f.stun > 0,
+      art: blow?.art ?? null,
+    };
+    const W = WEIGHT[f.kind];
+    const dx = f.x - fromX;
+    const dz = f.z - fromZ;
+    const d = Math.hypot(dx, dz) || 1;
+    const kb = (fx.knock ?? 3) * W.knock;
+    f.kbX += (dx / d) * kb;
+    f.kbZ += (dz / d) * kb;
+    if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
+    if (fx.slow) {
+      f.slowK = Math.min(f.slowK, fx.slow.k);
+      f.slowT = Math.max(f.slowT, fx.slow.t);
+    }
+    if (!f.mark && playerFair()) notice(f, 'player');
+    if (damage > 0 && !(blow && f.sparred.has(blow))) {
+      if (blow) f.sparred.add(blow);
+      f.spar.onHit(info);
+    }
+    return true;
+  }
+
   function die(f) {
     f.hp = 0;
     f.state = 'dead';
@@ -281,7 +407,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
 
   // who should this one be after? the nearest it can see of the other side
   function seek(f) {
-    if (peace) return null;
+    if (peace && !f.spar) return null; // (a truce on the road is no business of the ring's)
     let best = null;
     let near = f.C.notice;
     if (f.side === 'foe') {
@@ -293,6 +419,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         }
       }
       for (const g of list) {
+        if (f.spar) break; // (a spar foe is his alone: it seeks no ally)
         if (g.side !== 'ally' || g.hp <= 0) continue;
         const d = Math.hypot(g.x - f.x, g.z - f.z);
         if (d < near - 0.5) {
@@ -302,7 +429,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       }
     } else {
       for (const g of list) {
-        if (g.side !== 'foe' || g.hp <= 0) continue;
+        if (g.side !== 'foe' || g.hp <= 0 || g.spar) continue; // (no ally seeks a spar foe)
         const d = Math.hypot(g.x - f.x, g.z - f.z);
         if (d < near) {
           near = d;
@@ -322,7 +449,13 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     const d = Math.hypot(dx, dz);
     if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
     if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
-    if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z, f);
+    if (f.spar) {
+      // the ring: a touch on him, never a hurt (the ring hears of it first, then gear's wear)
+      if (m === 'player') {
+        f.spar.onBlow();
+        wear.blowTaken();
+      }
+    } else if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z, f);
     else hit(m, f.C.damage, f.x, f.z, { knock: 2.5, by: f });
     if (f.kind === 'bandit' || f.kind === 'chief' || f.kind === 'militia') hooks.sound('clash', 0.6);
   }
@@ -366,16 +499,33 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       f.cool = Math.max(0, f.cool - dt);
       f.roused = Math.max(0, f.roused - dt);
       f.rally = Math.max(0, f.rally - dt);
+      f.openLeft = Math.max(0, f.openLeft - dt);
+      f.guardLeft = Math.max(0, f.guardLeft - dt);
       f.t += dt;
 
       let dirX = 0;
       let dirZ = 0;
       let speed = 0;
       let face = null;
+      let backing = false; // stepping back to guard: it walks backward, facing him
       const homeD = Math.hypot(f.x - f.home.x, f.z - f.home.z);
       // What is solid to it: the things about its own ground, found once — or, for one drawn out
       // past its leash by a fresh blow (and for an ally, who goes where he leads), all the world's.
       const solids = f.side === 'ally' || homeD > CONFIG.arc.leash ? colliders() : f.near;
+
+      // No fight in Martia's streets (RULINGS R17): a hostile foe about its business (not at its ease, not
+      // going home) that comes within CITY_LINE of the city's walls gives him up and turns for home, as at its
+      // leash's end. The ring's spar foe is the one exception; the militia (allies) keep their own rules.
+      if (f.side === 'foe' && !f.spar && f.state !== 'home' && f.state !== 'ease' && nearCity(f)) {
+        f.state = 'home';
+        f.mark = null;
+        f.roused = 0;
+        f.rally = 0;
+        f.windup = 0;
+        f.attack = -1;
+        f.charge = null;
+        f.fear = 0;
+      }
 
       if (f.mark && !markAlive(f.mark)) {
         // A man who takes to the saddle in the middle of a fight has left it. They let a rider
@@ -389,7 +539,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         }
         f.mark = null;
       }
-      if (peace && f.mark) {
+      if (peace && f.mark && !f.spar) {
         // the truce: whatever it was about, it lets it be
         f.mark = null;
         f.windup = 0;
@@ -422,6 +572,23 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         dirX = dx / d;
         dirZ = dz / d;
         speed = C.speed * 0.9;
+      } else if (f.guardLeft > 0 && f.state !== 'home') {
+        // stepped back to guard (f.guard): it faces him and backs out of his reach, and strikes at nothing
+        if (f.state !== 'chase') f.state = 'chase';
+        const m = f.mark && markAlive(f.mark) ? f.mark : null;
+        if (m) {
+          const p = markPos(m);
+          const dx = p.x - f.x;
+          const dz = p.z - f.z;
+          const d = Math.hypot(dx, dz) || 1;
+          face = Math.atan2(dx, dz);
+          if (d < f.body.reach + markRadius(m) + 1.0) {
+            dirX = -dx / d;
+            dirZ = -dz / d;
+            speed = C.speed * 0.55;
+            backing = true;
+          }
+        }
       } else if (f.state === 'home') {
         // gone too far from its own ground: all the way back before it will look at him again
         const dx = f.home.x - f.x;
@@ -470,18 +637,21 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
             f.t = 0;
             f.attack = 0;
             f.struck = false;
+            f.opening = true; // (its windup is at an end: it is open until its blow, and C.open after)
           }
         }
       } else if (f.state === 'strike') {
         f.attack = Math.min(1, f.t / 0.36);
         if (!f.struck && f.attack >= 0.5) {
           f.struck = true;
+          f.opening = false;
+          f.openLeft = C.open ?? 0;
           strikeMark(f);
         }
         if (f.t >= 0.36) {
           f.attack = -1;
           f.state = 'chase';
-          f.cool = C.cooldown * (0.85 + Math.random() * 0.3);
+          f.cool = C.cooldown * (0.85 + rand(f) * 0.3);
         }
       } else if (f.state === 'charge') {
         // the boar's rush: a straight line, and it stops for nothing but what it cannot move
@@ -539,7 +709,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           f.state = 'windup';
           f.t = 0;
           f.charge = null;
-          if (SNARL[f.kind] && Math.random() < 0.5) hooks.sound(SNARL[f.kind], 0.5);
+          if (SNARL[f.kind] && rand(f) < 0.5) hooks.sound(SNARL[f.kind], 0.5);
         } else if (d > reach * 0.8) {
           [dirX, dirZ] = wayTo(f, p.x, p.z, solids, dt);
           // waiting on its next blow it does not stand in his face: it comes on slower
@@ -567,9 +737,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         f.wait -= dt;
         // (under a truce nobody sets off on a prowl: the chief, come out to talk, stands where he was sent)
         if (f.wait <= 0 && !f.sent && !peace) {
-          f.wait = 2.5 + Math.random() * 4;
-          const a = Math.random() * TAU;
-          const r = Math.sqrt(Math.random()) * f.home.r;
+          f.wait = 2.5 + rand(f) * 4;
+          const a = rand(f) * TAU;
+          const r = Math.sqrt(rand(f)) * f.home.r;
           f.wander = { x: f.home.x + Math.cos(a) * r, z: f.home.z + Math.sin(a) * r };
         }
         if (f.wander) {
@@ -593,6 +763,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
 
       if (f.root > 0 && f.state !== 'charge') speed = 0; // held fast in a snare
       speed *= f.slowK;
+      // (the open window shuts with the blow it opened for: one broken off — a stun, a guard — never opens)
+      if (f.opening && f.state !== 'strike') f.opening = false;
 
       // it goes where it is going, thrown by what has just struck it
       const x0 = f.x;
@@ -634,7 +806,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       // houses close together): first the other way round; and at the last a foe gives him up and
       // goes home, whole — it is not to be held there and struck from behind it — or, on its way
       // home and out of his sight, is home. (Each kind keeps on as it was while it gets anywhere.)
-      if (speed > 0.5 && (f.state === 'chase' || f.state === 'home' || f.side === 'ally')) {
+      if (speed > 0.5 && !backing && (f.state === 'chase' || f.state === 'home' || f.side === 'ally')) {
         const got = Math.hypot(f.x - x0, f.z - z0);
         if (pressed && got < speed * dt * 0.3) f.stall += dt;
         else if (got > speed * dt * 0.6 && (f.stall = Math.max(0, f.stall - dt)) === 0) f.turned = false;
@@ -668,7 +840,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         f.turned = false;
       }
 
-      if (speed > 0.05) face = Math.atan2(dirX, dirZ);
+      if (speed > 0.05 && !backing) face = Math.atan2(dirX, dirZ);
       if (face !== null) f.facing = turnTo(f.facing, face, (f.state === 'windup' ? 2.2 : f.state === 'charge' ? 0 : 9) * dt);
       f.pace += (speed - f.pace) * Math.min(1, dt * 10);
       f.body.group.position.set(f.x, f.y, f.z);
@@ -685,9 +857,19 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
   }
 
   // ---------- the bars over them: drawn each frame, after the camera has settled ----------
+  // Is this body shown to that camera? Not if it, or anything it stands in up to the scene, is set
+  // invisible or kept on no layer the camera sees (world.js homeHandle hides by LAYERS: RULINGS R28).
+  function shownTo(obj, camera) {
+    for (let o = obj; o; o = o.parent) {
+      if (!o.visible || !o.layers.test(camera.layers)) return false;
+    }
+    return true;
+  }
+
   function frame(camera) {
     for (const f of list) {
-      const show = f.hp > 0 && (f.hp < f.max || f.mark);
+      // (a spar foe's bar is never drawn: the ring scores touches, not blood)
+      const show = !f.spar && f.hp > 0 && (f.hp < f.max || f.mark) && shownTo(f.body.group, camera);
       if (!show) {
         if (f.bar) f.bar.style.display = 'none';
         continue;
@@ -711,6 +893,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
 
   return {
     list,
+    root, // the one Group every body but a spar foe's stands in (ascent.js homeObjects)
     spawn,
     remove,
     hit,

@@ -317,6 +317,46 @@ body.abed #vignette {
   transform: translateX(-50%) rotate(45deg);
 }
 
+/* ---------- Martia (CORE-body, 2026-12-07) ---------- */
+
+/* a word called out across the street (martia.js ctx.hail → hud.js showHail): a small tag over the speaker's
+   head for 3.5 s, placed every frame as the prompt is. Quieter than the prompt: no key to press, no box. */
+#hail-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-1000px, -1000px); /* parked off-screen until placed */
+  will-change: transform;
+  max-width: 320px;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(244, 228, 188, 0.92);
+  border: 1px solid var(--ink-faded);
+  border-radius: 10px;
+  padding: 3px 12px 4px;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  animation: hail-in 0.25s ease-out;
+}
+#hail-tag.hidden { display: none; }
+@keyframes hail-in {
+  from { opacity: 0; margin-top: 6px; }
+  to { opacity: 1; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hail-tag { animation: none; }
+}
+
+/* the smith's panel (src/ui/smith.js draws what is in it): the game's parchment, a little wider than a plain
+   panel for its rows of wares, its body scrolling under the title */
+#smith-panel { width: min(820px, 95vw); }
+#smith-body { max-height: 68vh; overflow-y: auto; }
+
+/* (ctx.fade(seconds) darkens the screen with the game's own #fade above: 0.7 s down, held, then up) */
+
 /* ---------- Toasts ---------- */
 
 #toasts {
@@ -1944,6 +1984,23 @@ body.opening #hud { opacity: 0; }
   background: linear-gradient(#f3e3b6, #e0ca8f);
   box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.5), 0 2px 0 rgba(43, 32, 20, 0.5);
 }
+
+/* a reply with a price (Martia's stalls and taverns: talk.js { text, price, off }): the price after the words;
+   one he cannot pay for greyed out, and no pick of his takes it */
+#talk [data-reply] .talk-price {
+  margin-left: auto;
+  padding-left: 10px;
+  font-size: 15px;
+  font-style: normal;
+  white-space: nowrap;
+  color: #7a5a12;
+}
+#talk [data-reply].off {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+#talk [data-reply].off .talk-price { color: var(--ink-faded); text-decoration: line-through; }
 
 #talk kbd {
   flex: none;

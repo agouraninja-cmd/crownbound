@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import './character.css';
 import { CONFIG, rankProgress } from '../state/config.js';
-import { getState, heroName, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getPath, pathId, pathLevel, pathPower, armorShare, focusInHand, artToBuild, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
+import { getState, heroName, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getPath, pathId, pathLevel, pathPower, armorShare, outfitShare, ownsHorse, horseName, focusInHand, artToBuild, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
+import { handDamage, hasGear, gearRows, materialById } from '../state/gear.js';
 import { PATHS, PATH_ORDER, FOCI, artById, artsOf, artStatus, armorTier, rankStep } from '../state/paths.js';
 import { buildPlayerMesh } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
@@ -13,9 +14,14 @@ import { buildArmor } from '../player/armor.js';
 // worth, each art and how it stands, and the Ascension's work.
 // Read-only: nothing here is bought, set or changed (the Tome renames him; Sir
 // Warin teaches him; the Quest Board is where a virtue grows).
+// The smith's work (src/state/gear.js; GEAR-rules wrote these parts): the hand's damage is the one the swing deals
+// (gear.js handDamage — with no gear the weapon's own number, so the page is as it was), and only a man who OWNS
+// some of the smith's work is shown rows of it: each piece worn, what it does, and what is put by.
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (k) => `${Math.round(k * 100)}%`;
+// a damage as it is shown: a whole number as it is, any other to one decimal (a weapon worked by the smith)
+const one = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1))));
 const TIERS = ['Squire', 'Knight', 'Lord'];
 
 // what main.js knows that the save does not: his health now ({ hp, maxHp })
@@ -144,16 +150,17 @@ function vitals() {
   const w = wieldedWeapon();
   const item = focusInHand();
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const hand = item ? FOCI[item].name : weaponHungUp() ? 'Nothing (your weapon is on the rack)' : `${cap(w.name ?? 'your stick')} — damage ${w.damage ?? CONFIG.player.attackDamage}`;
+  const hand = item ? FOCI[item].name : weaponHungUp() ? 'Nothing (your weapon is on the rack)' : `${cap(w.name ?? 'your stick')} — damage ${one(handDamage(s, w))}`;
   const rows = [
     ['Health', live.maxHp ? `${Math.ceil(live.hp)} of ${live.maxHp}` : '—'],
     ['Stamina today', `${Math.floor(s.stamina.current)} of ${staminaCap()}`],
     ['In hand', hand],
   ];
   if (id) {
-    rows.push(['Outfit', `the ${PATHS[id].name}’s, as a ${TIERS[armorTier(s.rank)]} wears it — turns aside ${pct(armorShare())} of every blow`]);
+    rows.push(['Outfit', `the ${PATHS[id].name}’s, as a ${TIERS[armorTier(s.rank)]} wears it — turns aside ${pct(outfitShare())} of every blow`]); // (the outfit's own: the smith's armor has its own row below)
     rows.push(striking(id, s.rank, w, item));
   }
+  rows.push(...gearLines(s));
   return rows.map(([k, v]) => `<div class="ch-row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
 }
 
@@ -169,9 +176,9 @@ function striking(id, rank, weapon, item) {
   const grown = pathPower();
   if (id === 'sword') {
     if (weaponHungUp()) return ['Your blow', 'None with empty hands: a sword art needs a weapon'];
-    const base = weapon.damage ?? CONFIG.player.attackDamage;
+    const base = handDamage(getState(), weapon); // (the weapon's own damage, as the smith's work on it leaves it)
     const edge = CONFIG.paths.edge[rank] ?? 0;
-    return ['Your blow', `${trim((base + edge) * grown)} — the weapon’s ${base}${edge ? ` + ${edge} for a ${rank}’s training` : ''}, ×${grown.toFixed(2)} for ${virtue}`];
+    return ['Your blow', `${trim((base + edge) * grown)} — the weapon’s ${one(base)}${edge ? ` + ${edge} for a ${rank}’s training` : ''}, ×${grown.toFixed(2)} for ${virtue}`];
   }
   const byRank = CONFIG.paths.rankPower[rank] ?? 1;
   let through = 1;
@@ -188,6 +195,37 @@ function striking(id, rank, weapon, item) {
     }
   }
   return ['Arts strike', `×${(grown * byRank * through).toFixed(2)} — ${virtue} ×${grown.toFixed(2)}, a ${rank} ×${byRank}${how}`];
+}
+
+// The smith's work, for a man who owns some (none: no rows at all, and the page is as it was). Each piece WORN:
+// a blade's metal, its edge and the damage it gives (beside a plain one's); armor's metal, its repair, and the
+// share of a blow turned with it and without it (the outfit's alone); barding, said plainly to be for show. Then
+// what is put by. Every number is gear.js's own (gearRows).
+const GEAR_LABEL = { sword: 'Your sword', mace: 'Your mace', armor: 'Your armor', barding: 'Your horse’s armor' };
+const GEAR_NOUN = { sword: 'sword', mace: 'mace', armor: 'armor', barding: 'horse armor' };
+function gearLines(s) {
+  if (!hasGear(s)) return [];
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const named = (r) => `${cap(r.name)} (${r.grade}${r.won ? ', won' : ''})`;
+  const rows = [];
+  const kept = [];
+  for (const r of gearRows(s)) {
+    if (r.virtual) continue; // (the peddler's form, unworked: the In hand row says it)
+    if (!r.worn) {
+      kept.push(`${r.name} ${GEAR_NOUN[r.slot]}`);
+      continue;
+    }
+    if (r.slot === 'sword' || r.slot === 'mace') {
+      const edge = materialById(r.mat).holds ? `${pct(r.sharp)} sharp` : 'it never dulls';
+      rows.push([GEAR_LABEL[r.slot], `${named(r)}, ${edge} — damage ${one(r.damage)} a blow (a plain ${r.slot}: ${one(r.plain)})`]);
+    } else if (r.slot === 'armor') {
+      rows.push([GEAR_LABEL.armor, `${named(r)}, ${pct(r.cond)} sound — with it you turn aside ${pct(armorShare())} of every blow; without it, ${pct(outfitShare())}`]);
+    } else {
+      rows.push([GEAR_LABEL.barding, ownsHorse() ? `${named(r)} on ${horseName() ?? 'your horse'} — for show today: nothing can hurt her yet` : `${named(r)} — for show, once you have a horse of your own`]);
+    }
+  }
+  if (kept.length) rows.push(['Put by', kept.join(', ')]);
+  return rows;
 }
 
 function virtues() {

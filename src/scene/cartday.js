@@ -12,7 +12,7 @@
 // place on the map.
 import { CONFIG } from '../state/config.js';
 import { LAYOUT, pathX } from './layout.js';
-import { ROAD, MARTIA, toMap } from './realm.js';
+import { LEGACY_ROAD, MARTIA, toMap } from './realm.js';
 
 // how long she takes, standing at the stall, to step from the mule's head to
 // her place beside the wares (and, at closing, back again)
@@ -27,9 +27,13 @@ const parkAt = (s) => [PARK.x + AHEAD.x * s, PARK.z + AHEAD.z * s]; // s along h
 // last houses stand (she keeps her cart there), down the east road (a
 // point of it every ten paces or so), on down the middle of the village path,
 // then a gentle pull to the right onto her pitch, square to it for the last steps.
+// (She walks the road AS IT LAY before the city, realm.js LEGACY_ROAD — the same points every five from its
+// old end: since 2026-12-07 the road runs on to the South Gate's sill, and counting from that new end would
+// pick other points. Her road in is pinned: the same length, 278.5, so she sets out at the same minute and
+// pitches in the same place.)
 const IN = [];
-for (let i = ROAD.points.length - 1; i >= 0; i -= 5) {
-  const [x, z] = ROAD.points[i];
+for (let i = LEGACY_ROAD.points.length - 1; i >= 0; i -= 5) {
+  const [x, z] = LEGACY_ROAD.points[i];
   if (toMap(x, z).z < 64 && Math.hypot(x - MARTIA.x, z - MARTIA.z) < 90) continue; // (still in the Foregate: the street is narrow, and she is not yet on her way)
   if (z <= 92) break; // (the village path's own points take over)
   IN.push([x, z]);

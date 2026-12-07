@@ -13,8 +13,14 @@
 //   does for the player. Like the Village Charter, every number in it is read
 //   from config.js when it is shown, so re-tuning can never leave it stale;
 //   only the prose is fixed.
+//   The peddler's sword and mace are soft steel, the smith's plainest metal (src/state/gear.js), and their
+//   read-mores say so. A weapon's damage is the one the swing deals (gear.js handDamage, as main.js
+//   applyPurchases sets it): the weapon's own number for any weapon the smith has not worked — every one at
+//   the cart — so these pages read as they did; in the chest, a blade worked by the smith shows what it deals.
 
 import { CONFIG } from '../state/config.js';
+import { getState } from '../state/state.js';
+import { handDamage } from '../state/gear.js';
 
 const INK = '#2b2014';
 const WOOD_DARK = '#4f3a25'; // kit.js WOOD_DARK
@@ -313,12 +319,14 @@ const COMFORT_ONLY =
   'Comfort, not virtue: like everything at the cart it earns no XP, no streak and no stamina. ' +
   'What it gives is a home that looks lived in, and the purchase is recorded among your deeds in the Tome.';
 
-// a weapon's numbers, as the swing actually uses them (main.js applyPurchases)
+// a weapon's numbers, as the swing actually uses them (main.js applyPurchases): the damage to one decimal when
+// the smith's work leaves it no whole number
 function weaponFacts(w) {
   const P = CONFIG.player;
-  const damage = w.damage ?? P.attackDamage;
+  const dealt = handDamage(getState(), w);
+  const damage = Number.isInteger(dealt) ? dealt : Number(dealt.toFixed(1));
   const reach = P.attackRange + (w.reach ?? 0);
-  const blows = Math.ceil(CONFIG.rats.hp / damage);
+  const blows = Math.ceil(CONFIG.rats.hp / dealt);
   return { damage, reach: Math.round(reach * 100) / 100, blows };
 }
 
@@ -396,7 +404,7 @@ const LORE = {
 
   sword: {
     about:
-      'A straight, double-edged blade with a plain guard and a wheel pommel: the sword a knight wears. A smith ' +
+      'A straight, double-edged blade of soft steel with a plain guard and a wheel pommel: the sword a knight wears. A smith ' +
       'in the city forged it, and the peddler carries it here wrapped in sacking.',
     use: (item, inChest) => gatedUse(item, inChest),
     boon: (item) => {
@@ -412,7 +420,7 @@ const LORE = {
 
   mace: {
     about:
-      'An iron head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
+      'A soft steel head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
       'of his authority as much as a weapon.',
     use: (item, inChest) => gatedUse(item, inChest),
     boon: (item) => {

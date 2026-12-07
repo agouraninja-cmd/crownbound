@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, hash2 } from './meshUtils.js';
 import { terrainHeight, distToPath, surfaceHeight } from './terrain.js';
 import { withWind } from './wind.js';
-import { walkGap, roadGap } from './realm.js';
+import { legacyWalkGap, legacyRoadGap, cityClears } from './realm.js';
 
 // Woodland and stone: pines, oaks and birches ringing the clearing, boulders,
 // roadside pebbles, and the forest that climbs the hills beyond the walkable
@@ -10,6 +10,10 @@ import { walkGap, roadGap } from './realm.js';
 // one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks, forest }
 // (forest: every tree of the wood beyond the clearing as it was planted, { x, z, s, far } — a record for the
 // baseline dump, scripts/bench/martia-baseline.mjs; nothing in the game reads it).
+// The city (2026-12-07, LAND's): the forest's stream asks the land AS IT LAY before the city (realm.js
+// legacyRoadGap / legacyWalkGap), so it plants the very trees it always did; a tree standing where the city
+// clears (realm.js cityClears) would be drawn and left out — none does today: the forest ends 255 from the
+// village's middle, and the city's wall is farther than that.
 
 const col = (hex) => new THREE.Color(hex);
 const BARK = [col(0x7a5d42), col(0x86674a), col(0x6e553d)];
@@ -316,6 +320,7 @@ export function buildScatter() {
   // corridor through it. Simpler trees the farther they stand.
   const woodRng = makeRng(31337);
   const forest = [];
+  const NOWHERE = { add() {} }; // where a tree the city clears is drawn
   const plant = (count, rMin, rMax, batch, opts) => {
     let n = 0;
     let tries = 0;
@@ -327,12 +332,13 @@ export function buildScatter() {
       const z = Math.sin(ang) * rad;
       // (out along the east road, which bends away from the village path's line, the road's own corridor —
       // and nothing in the walkable way to Martia: roadside.js plants that, with colliders)
-      if ((z > 0 ? roadGap(x, z) : distToPath(x, z)) < 7 || walkGap(x, z) < 2) continue;
+      if ((z > 0 ? legacyRoadGap(x, z) : distToPath(x, z)) < 7 || legacyWalkGap(x, z) < 2) continue;
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;
-      if (woodRng() < opts.oaks) addOak(batch, woodRng, t, y, opts.oak);
-      else addPine(batch, woodRng, t, y, opts.pine);
-      forest.push({ x, z, s: t.s, far: batch === far });
+      const gone = cityClears(x, z); // (drawn all the same, into nothing: the next tree is the same tree)
+      if (woodRng() < opts.oaks) addOak(gone ? NOWHERE : batch, woodRng, t, y, opts.oak);
+      else addPine(gone ? NOWHERE : batch, woodRng, t, y, opts.pine);
+      if (!gone) forest.push({ x, z, s: t.s, far: batch === far });
       n++;
     }
   };

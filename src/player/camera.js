@@ -68,7 +68,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   // one move the eye makes by itself (glideTo): round to a new yaw and pitch
   let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds }
 
-  let interior = null; // { minX, maxX, minZ, maxZ, ceilY } — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
+  let interior = null; // { minX, maxX, minZ, maxZ, ceilY } (or turned: { x, z, halfX, halfZ, cos, sin, ceilY }) — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
   let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
   let ground = terrainHeight; // (x, z, fromY) the floor the eye may not sink below (setGround)
   let water = null; // (x, z) → the water's surface there, or null: the eye is kept above it (setWater)
@@ -295,8 +295,23 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
       const capped = Math.min(desired.y, room.ceilY);
-      const cx = Math.min(Math.max(desired.x, room.minX + 0.25), room.maxX - 0.25);
-      const cz = Math.min(Math.max(desired.z, room.minZ + 0.25), room.maxZ - 0.25);
+      let cx;
+      let cz;
+      if (room.cos !== undefined) {
+        // a TURNED room { x, z, halfX, halfZ, cos, sin } (Martia's — citykit.js roomAt): clamped in its own frame
+        // (u = dx·cos − dz·sin, w = dx·sin + dz·cos), then set back into the world's
+        const dx = desired.x - room.x;
+        const dz = desired.z - room.z;
+        const hu = Math.max(0, room.halfX - 0.25);
+        const hw = Math.max(0, room.halfZ - 0.25);
+        const u = Math.min(Math.max(dx * room.cos - dz * room.sin, -hu), hu);
+        const w = Math.min(Math.max(dx * room.sin + dz * room.cos, -hw), hw);
+        cx = room.x + u * room.cos + w * room.sin;
+        cz = room.z - u * room.sin + w * room.cos;
+      } else {
+        cx = Math.min(Math.max(desired.x, room.minX + 0.25), room.maxX - 0.25);
+        cz = Math.min(Math.max(desired.z, room.minZ + 0.25), room.maxZ - 0.25);
+      }
       desired.y += (capped - desired.y) * indoor01;
       desired.x += (cx - desired.x) * indoor01;
       desired.z += (cz - desired.z) * indoor01;
@@ -326,8 +341,10 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // how far the eye is boxed into a room, 0..1 (a reading for the smoke tests)
     indoors: () => indoor01,
     // a room the eye pulls in close for and is boxed inside: { minX, maxX, minZ,
-    // maxZ, ceilY, dist? } — or a function (x, y, z) naming the room a point is
-    // in (a hall of many rooms on more than one floor), or null for none
+    // maxZ, ceilY, dist? } — or a TURNED one { x, z, halfX, halfZ, cos, sin, ceilY,
+    // dist? } (Martia's rooms), boxed in its own frame — or a function (x, y, z)
+    // naming the room a point is in (a hall of many rooms on more than one floor;
+    // the village, the hovel or a room of Martia's), or null for none
     setInterior(zone) {
       interior = zone;
       room = typeof zone === 'function' ? null : zone;
