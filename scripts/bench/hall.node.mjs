@@ -861,7 +861,8 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     place.update(0, beside);
     want(!sw.inTheWay(beside), `a man beside the ${name}'s sweep is in its way`);
     want(sw.inTheWay(tipAt(0.3)) && !sw.inTheWay(tipAt(0.6)), `a man 0.3 past the ${name}'s tip, half way round, is in its way; 0.6 past, not`);
-    // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts, its box home last
+    // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts — its box never back
+    // while the part still stands half open or more on its way home (a man might yet pass there), and home once shut
     const clear = man(mid.x, mid.z + 2.4);
     place.update(0, clear);
     want(spot.act(clear.pos) === true && sw.state === 'closing', `a close of the ${name} with a man clear of it (${sw.state})`);
@@ -874,10 +875,10 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     let early = 0;
     for (let i = 0; i < 150; i++) {
       place.update(DT, clear);
-      if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+      if (sw.state === 'closing' && sw.shutBox.minX < 1e5 && sw.at >= 0.5) early++;
     }
     const box = sw.shutBox;
-    want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && list.indexOf(box) === index, `shut, the ${name}'s box is home (placed early on ${early} frames), in its place in the list`);
+    want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && list.indexOf(box) === index, `shut, the ${name}'s box is home (back while the part still stood half open on ${early} frames), in its place in the list`);
     want(insides.boxes.filter((b) => b === sw.sightBox).length === 1, `shut, the ${name}'s eye's box is in the guard once`);
     // its sounds, at its frame: a creak as it leaves it, a thud as it meets it — once each a swing
     const told = heard.map(([n]) => n).join(' ');
