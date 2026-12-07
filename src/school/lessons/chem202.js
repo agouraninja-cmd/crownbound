@@ -2293,7 +2293,7 @@ export const LESSONS = [
             'Unit 4 · Your Project: the Spectra Casebook',
             '13 Plan it   14 Do it',
             '15 Check and improve it   16 Finish and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
@@ -2599,7 +2599,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Analysts do this for real. Labs run blind samples and known controls to prove that the method and the person doing it are reliable.' },
+      { say: 'Analysts do this every day. Labs run blind samples and known controls to prove that the method and the person doing it are reliable.' },
       { say: 'The problem is confirmation bias. Once you know it is ethyl benzoate, you see ethyl benzoate in every peak. Hiding the name removes that.' },
       {
         check: {

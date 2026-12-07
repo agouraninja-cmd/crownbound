@@ -2976,8 +2976,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
     goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 101 and 102; 301 CS 101 and 104; 302 CS 203
     and SE 201; 303 SE 202, 301 and 302 (302 needing 201). The professors' AI charge (teacher.js) names software
-    engineering among what a CS professor teaches; the classroom's homework line says "for real"
-    for an SE class (its homework is as often a person, a sketch or a team as a computer).
+    engineering among what a CS professor teaches; the classroom's homework line says "in real life"
+    (it said "for real" until 2026-12-07) for an SE class (its homework is as often a person, a sketch or a team as a computer).
   - The counselor offers Software Engineering (open) after Computer Science — ten majors now — and
     tells EVERY student of general education: an open major after its first class ("Every major also
     takes general education: ENG 101–104, downstairs in the Scriptorium."; to an English major,
@@ -3416,6 +3416,35 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   of the 589 classes by its code and walks the talk on every peak (its stub now types: a `{ typed }` in a script);
   the `university` scenario asks Maren for "eng 101" and checks the waymark goes to the Scriptorium. Claude's choices
   (the owner may revisit): typed rather than browsed peak → hall → class; the waymark to the hall's door, not the room.
+- No "For Real" (2026-12-07), the owner: "the teacher says for real a lot. Please remove that from their vocabulary
+  because it sounds like slang." Every "for real" meaning "actually" (about 450, nearly all in the lessons: "done for
+  real", "Do it for real", "Now it is for real") was reworded — "in real life" for homework and things done outside the
+  game, and for what is done in the room "properly", "hands-on", "yourself", "in practice", or nothing at all; the
+  counselor and the classroom's own lines too. The 139 left are adjectives ("for real estate", "for real users") and stay.
+  The professors' AI is told: no slang (never "for real", "super", "gonna", "awesome") — ai/teacher.js. THE RULE FOR NEW
+  LESSON TEXT: no "for real" in that sense. No rule or save change. lessons-check --full, catalogue-check, classroom.node,
+  libui.node and counselor.node all good.
+
+- The Week Ahead (2026-12-07), the owner: "make it so you can schedule your tasks in advance for the week."
+  The calendar already held today and six days ahead, one day at a time; this makes the week plannable as a
+  week. No rule, reward or save shape changed (copies and moves live in `quests.ahead` as any deed set ahead).
+  What a future session must know:
+  - **Day / Week** (panels.js `calView`, `weekGrid`): Week draws the seven days side by side (two columns on a
+    narrow screen), each day's deeds in hour order, colored by virtue, done ones struck through. A deed clicked
+    opens on its own day in the Day view; "+ Add" opens that day's form. Hooks `[data-cal-view]`,
+    `[data-cal-mode="week"]`, `[data-wk-col]`, `[data-wk-deed]` + `[data-wk-day]`, `[data-wk-add]`.
+  - **Also on** (state.js `repeatDeed(date, which, days)`): the new deed's form and an open deed's editor offer
+    the calendar's other days as chips, and a "Weekdays" chip (Mon–Fri). Each picked day gets a deed of its own
+    (same words, time, length, place and virtues; paid on its own day). A full day, or one already holding the
+    same words at the same time, is passed over and told. Hooks `[data-cal-also-day]`, `[data-cal-also-week]`,
+    `[data-deed-also-day]`, `[data-deed-also-week]`, `[data-deed-repeat]`.
+  - **Day** (state.js `moveDeedDay(from, which, to)`): an open undone deed's editor has a Day select; changing it
+    moves the deed at once (its time, place and virtues kept, `reminded` and `missed` dropped) and the board
+    follows it there. Refused for a full day. ("Moving a deed to another day", under The Calendar's "Not done",
+    is done now.)
+  - Still a rolling seven days from today (`CONFIG.quests.calendarDays`), not a Monday-to-Sunday week.
+  - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
+    the Week view, more than seven days ahead.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -4696,6 +4725,11 @@ headlessly; everything else covered by the regression suite below.
 
 - [x] Post-v2 — "Where a Class Meets" (2026-12-07): ask any counselor at Highstrand "Where do I find…?" → "A particular
   class", type its code or name, and she says where it meets and marks the way. Details under Noted decisions.
+- [x] Post-v2 — "The Week Ahead" (2026-12-07), the owner: "make it so you can schedule your tasks in advance for
+  the week." The Quest Board's calendar gains a Week view (all seven days side by side), "Also on" days to set a deed
+  on several days at once (or every weekday), and a Day select to move a deed to another day. No save change. How to
+  Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
+  "The Week Ahead" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's

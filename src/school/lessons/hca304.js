@@ -2223,7 +2223,7 @@ export const LESSONS = [
           model: 'It should happen often, be safe, be mine to control and be countable with one number. I should leave out medicines and treatment, other people’s private data, and anything too large for me to change.',
         },
       },
-      { say: 'Your homework is the plan itself, for real. Next time you start the baseline and run your first test.' },
+      { say: 'Your homework is the plan itself, in real life. Next time you start the baseline and run your first test.' },
     ],
     recap: [
       'Pick a process that is frequent, yours, countable with one number and safe. Never choose medicine, treatment or others’ private data.',

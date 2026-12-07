@@ -2722,7 +2722,7 @@ for (r = 0; r < N; r++)
         },
       },
       { pause: PAUSE },
-      { say: 'Homework is your plan page, for real. Next lesson you run the experiment, make it work, then make it right, then measure.' },
+      { say: 'Homework is your plan page, in real life. Next lesson you run the experiment, make it work, then make it right, then measure.' },
     ],
     recap: [
       'A testable question names what you measure and what would prove you wrong.',

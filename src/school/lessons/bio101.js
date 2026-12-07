@@ -1131,7 +1131,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today we practice two skills from unit one: counting cells in division, and reading the code. Both come up in real labs, so we do them for real.',
+        say: 'Today we practice two skills from unit one: counting cells in division, and reading the code. Both come up in real labs, so we do them in real life.',
         board: {
           title: 'BIO 101 · Lesson 7: Counts and codons',
           lines: [

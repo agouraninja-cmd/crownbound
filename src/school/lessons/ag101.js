@@ -582,7 +582,7 @@ export const LESSONS = [
         },
       },
       { say: 'Land-grant universities were created by Congress in 1862 to teach agriculture. Every state has at least one, and many have a research farm.' },
-      { say: 'FFA and 4-H are youth programs where students raise animals and grow crops for real. Judges, records and public speaking come with the ribbons.' },
+      { say: 'FFA and 4-H are youth programs where students raise animals and grow crops in real life. Judges, records and public speaking come with the ribbons.' },
       { say: 'Cooperative Extension is the land-grant schools\' outreach arm. A county extension agent answers questions and teaches classes, mostly free.' },
       {
         note: {

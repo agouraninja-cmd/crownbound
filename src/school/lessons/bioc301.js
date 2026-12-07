@@ -2425,7 +2425,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this lesson’s step, done for real: the plan on paper. Next lesson you write the draft.' },
+      { say: 'Your homework is this lesson’s step, done in real life: the plan on paper. Next lesson you write the draft.' },
     ],
     recap: [
       'The project is a one-page, plain-language guide to one lab test, written for one real adult reader.',
@@ -2779,7 +2779,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Facts, reading level, real readers, and a log of changes. Do it for real this week. Next lesson you finish the guide and learn to show it.' },
+      { say: 'Facts, reading level, real readers, and a log of changes. Do it in real life this week. Next lesson you finish the guide and learn to show it.' },
     ],
     recap: [
       'Fact-check line by line: each number, unit and claim matches its source, and no advice to change treatment remains.',

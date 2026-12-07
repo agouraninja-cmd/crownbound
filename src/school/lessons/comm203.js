@@ -2234,7 +2234,7 @@ export const LESSONS = [
             'The project: a one-page proposal and a 3-minute talk',
             'Lesson 13 plan it · 14 build it',
             'Lesson 15 test it · 16 deliver and show it',
-            'Every homework is that step, done for real',
+            'Every homework is that step, done in real life',
           ],
         },
       },
@@ -2715,7 +2715,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'This is the finish. Today you deliver the case for real, follow up, and turn the project into something that works for you for years.',
+        say: 'This is the finish. Today you deliver the case in real life, follow up, and turn the project into something that works for you for years.',
         board: {
           title: 'COMM 203 · Lesson 16: Deliver and show it',
           lines: [

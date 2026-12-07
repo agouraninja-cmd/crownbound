@@ -529,7 +529,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Train a model in your browser with Teachable Machine',
-      how: 'Open Google’s free Teachable Machine (an image project). Make two classes, such as a pen and a mug, with 20 webcam photos each. Train it, then test with objects at new angles and in new light. Write down when it was wrong and one reason why. You are doing a train and test cycle for real.',
+      how: 'Open Google’s free Teachable Machine (an image project). Make two classes, such as a pen and a mug, with 20 webcam photos each. Train it, then test with objects at new angles and in new light. Write down when it was wrong and one reason why. You are doing a train and test cycle.',
       link: 'https://teachablemachine.withgoogle.com',
     },
   },

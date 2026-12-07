@@ -2381,7 +2381,7 @@ export const LESSONS = [
           why: 'A goal with a number and a measure tells you, at the end, whether you hit it. "Really good" and "viral" cannot be checked or planned for.',
         },
       },
-      { say: 'Today’s homework is the plan, for real: the brief, the calendar and the permission request, in writing. Next lesson you make it.' },
+      { say: 'Today’s homework is the plan, in real life: the brief, the calendar and the permission request, in writing. Next lesson you make it.' },
       {
         code: {
           title: 'Write your project brief',
@@ -2968,7 +2968,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'Finish for real: everything posted, the log complete, permissions filed and thank-yous sent.',
+      'Finish properly: everything posted, the log complete, permissions filed and thank-yous sent.',
       'A one-page case study shows the goal, the work, the real results and the lesson, with links.',
       'A résumé line is verb, what and result. An interview story is situation, task, action and result, in about a minute.',
       'Keep making: pick a path, take a first step this month, and build a portfolio of finished projects.',

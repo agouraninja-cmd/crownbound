@@ -2408,7 +2408,7 @@ export const LESSONS = [
           example: 'Theory: Quickfix took $400 and never fixed the laptop. Theme: paid for a fix, got a bill.',
         },
       },
-      { say: 'Homework is the plan itself, done for real. Next time we build: the opening, the direct, the cross.' },
+      { say: 'Homework is the plan itself, done in real life. Next time we build: the opening, the direct, the cross.' },
     ],
     recap: [
       'The project is a ten-minute mock trial of a case you are free to use: a free case packet or one you invent. Never a real person’s dispute.',
@@ -2770,7 +2770,7 @@ export const LESSONS = [
           example: 'Run 1: 3 leading, 1 why, 11:40. Run 2: 0 leading, 0 why, 9:50.',
         },
       },
-      { say: 'Homework is the test and the fixes, done for real. Next time, the closing, the finished recording, and how to show it.' },
+      { say: 'Homework is the test and the fixes, done in real life. Next time, the closing, the finished recording, and how to show it.' },
     ],
     recap: [
       'Record one full run without stopping, then watch it twice: once as a juror for the story, once as a judge with the self-check list.',

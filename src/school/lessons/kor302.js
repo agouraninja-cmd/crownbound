@@ -2182,7 +2182,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Four sittings: plan it today, write and record it next, check and improve it third, and finish and show it last. Each homework is that step, for real.' },
+      { say: 'Four sittings: plan it today, write and record it next, check and improve it third, and finish and show it last. Each homework is that step, done.' },
       {
         say: 'Pick a scene you may really face. Real beats clever: you will use it, and you will remember it far better.',
         board: {

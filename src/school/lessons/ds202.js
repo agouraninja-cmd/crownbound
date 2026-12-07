@@ -2510,7 +2510,7 @@ console.log(contrast('#000000', '#ffffff'));
           ],
         },
       },
-      { say: "Each lesson's homework is that step, done for real. By lesson 16 you will have a one-page report, a portfolio entry and a story for an interview." },
+      { say: "Each lesson's homework is that step, done in real life. By lesson 16 you will have a one-page report, a portfolio entry and a story for an interview." },
       {
         say: "Start with the question. A good project question is specific, has a comparison in it, and can be answered by data that already exists.",
         board: {

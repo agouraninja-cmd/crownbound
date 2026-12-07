@@ -2425,7 +2425,7 @@ export const LESSONS = [
         },
       },
       { pause: "Any questions so far? Ask me anything — hold V to talk, or type it." },
-      { say: "Do the plan for real this week. A plan on paper is worth ten ideas in your head." },
+      { say: "Do the plan in real life this week. A plan on paper is worth ten ideas in your head." },
     ],
     recap: [
       "Pick a topic that fits on one page and a real learner you can ask about what they know.",

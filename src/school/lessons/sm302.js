@@ -2488,7 +2488,7 @@ export const LESSONS = [
           after: 'Two drills, two gaps found, ten minutes. You would not have found them by reading.',
         },
       },
-      { say: 'Do not drill with people hurt for real. A drill is talk and walking. Nobody pretends to be injured, and no one practices medical care on anyone.' },
+      { say: 'Do not drill with people hurt in real life. A drill is talk and walking. Nobody pretends to be injured, and no one practices medical care on anyone.' },
       { say: 'Do two drills of your own: an injury, and weather or a fire alarm. Read the plan aloud step by step, and note every place you hesitate.' },
       {
         solve: {

@@ -2056,7 +2056,7 @@ export const LESSONS = [
             'One real decision, start to finish',
             '13 Plan   14 Do',
             '15 Check and improve   16 Finish and show',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },
@@ -2510,7 +2510,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You wrote a one-page recommendation in lesson four. Now you write it for real, about your own decision, with the checks behind it.' },
+      { say: 'You wrote a one-page recommendation in lesson four. Now you write it in real life, about your own decision, with the checks behind it.' },
       {
         say: 'The page, from top to bottom.',
         board: {

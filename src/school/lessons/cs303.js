@@ -70,7 +70,7 @@ export const CS303 = [
           lines: [
             'Minimum: the fewest features possible',
             'Viable: it really solves the problem, a little',
-            'Not a demo: someone can use it for real',
+            'Not a demo: someone can use it in real life',
             'Everything else goes on the “later” list',
           ],
         },
@@ -1728,7 +1728,7 @@ console.log(loadSave('{"version":1,"name":"Ana","goal":5}'));
     ],
     homework: {
       deed: "Add a versioned, crash-proof loader to my capstone's saved data",
-      how: "1. Find where your capstone saves data (localStorage, a file or a database).\n2. Write down its current shape. That is version 1.\n3. Add `version: 1` to every save from now on.\n4. Write a loader like today's: missing or broken data falls back to defaults, and a version check is ready for future migrations.\n5. Test it for real: in your browser's DevTools, open Application → Local Storage, change the saved text to nonsense, and reload. The app must still open.\n6. Add an Export button that downloads the data as a .json file, and commit.",
+      how: "1. Find where your capstone saves data (localStorage, a file or a database).\n2. Write down its current shape. That is version 1.\n3. Add `version: 1` to every save from now on.\n4. Write a loader like today's: missing or broken data falls back to defaults, and a version check is ready for future migrations.\n5. Test it: in your browser's DevTools, open Application → Local Storage, change the saved text to nonsense, and reload. The app must still open.\n6. Add an Export button that downloads the data as a .json file, and commit.",
       link: "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
     },
   },

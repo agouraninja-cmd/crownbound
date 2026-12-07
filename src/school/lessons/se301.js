@@ -795,7 +795,7 @@ console.log(results, board);
         },
       },
       { say: 'Every slice should still be something a user could use. “Build the database” isn’t a story. “See open units with their rent” is.' },
-      { say: 'A spike is for when nobody can estimate because nobody knows how. Two hours trying the map tool — then estimate for real.' },
+      { say: 'A spike is for when nobody can estimate because nobody knows how. Two hours trying the map tool — then estimate properly.' },
       {
         check: {
           ask: 'A story is sized at 21 points. The team finishes about 20 a sprint. Best move?',
@@ -1732,7 +1732,7 @@ function missingParts(body) {
 
 console.log(missingParts('Checkout is broken. Fix it!'));
 `,
-          after: 'GitHub issue templates and forms do this for real: the reporter fills in the boxes before the issue is even saved.',
+          after: 'GitHub issue templates and forms do this in practice: the reporter fills in the boxes before the issue is even saved.',
         },
       },
       {
@@ -2648,7 +2648,7 @@ Ask: can someone chase the vendor?`,
           ],
         },
       },
-      { say: 'Four lessons, four steps: plan it today, build it next, check and improve it, then finish and show it. Each homework is that step, for real.' },
+      { say: 'Four lessons, four steps: plan it today, build it next, check and improve it, then finish and show it. Each homework is that step, in real life.' },
       {
         say: 'First, pick the project. The right size matters more than the right idea.',
         board: {
@@ -3267,7 +3267,7 @@ git push origin v0.1.0
           lines: [
             'SE 302: architecture, deploying, watching it live',
             'SE 303: the capstone, a product built as a team',
-            'Open source: a good first issue, done for real',
+            'Open source: a good first issue, done in real life',
             'Run sprint two of your project, starting Monday',
           ],
         },

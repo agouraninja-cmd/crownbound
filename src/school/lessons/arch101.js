@@ -949,7 +949,7 @@ export const LESSONS = [
         },
       },
       { say: `Accessibility sets firmer numbers. In the U.S., a wheelchair needs a turning space about 60 inches across and a door clear opening of 32 inches.` },
-      { say: `Which rules apply to a house depends on your state and city. Public buildings follow the ADA. Check your local code before you draw for real.` },
+      { say: `Which rules apply to a house depends on your state and city. Public buildings follow the ADA. Check your local code before you draw in real life.` },
       {
         say: `Doors come in common widths, 2'-6" to 3'-0" for most rooms. A wider door costs more and swings farther, so it needs more floor.`,
         board: {

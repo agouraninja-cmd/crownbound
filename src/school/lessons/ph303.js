@@ -2148,7 +2148,7 @@ export const LESSONS = [
             'The project: a two-page brief on one real policy',
             'Today: choose it, ask one question, name a reader',
             'Next: gather evidence · check it · finish and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

@@ -2118,7 +2118,7 @@ export const LESSONS = [
             '13 Plan it     14 Do it',
             '15 Check and improve it',
             '16 Finish it and show it',
-            'Homework is each step, for real',
+            'Homework is each step, in real life',
           ],
         },
       },

@@ -2408,7 +2408,7 @@ export const LESSONS = [
             'The project: a self-experiment on how you learn',
             'The question: does self-testing beat rereading for me?',
             'The plan: material, method, measures, prediction',
-            'Homework: a one-page protocol, written for real',
+            'Homework: a one-page protocol, written in real life',
           ],
         },
       },

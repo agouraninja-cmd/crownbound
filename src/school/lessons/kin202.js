@@ -2123,7 +2123,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Plan, do, check, show. Each lesson is one step, and each homework is that step done for real, on your own phone and your own body.' },
+      { say: 'Plan, do, check, show. Each lesson is one step, and each homework is that step done in real life, on your own phone and your own body.' },
       {
         say: 'Here is where you will end up: a one-page report with a before number, an after number, a chart, and a plain sentence on whether the change was real.',
         board: {
@@ -2236,7 +2236,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'The project has four steps: plan, do, check, show. Each is a lesson, and each homework does that step for real.',
+      'The project has four steps: plan, do, check, show. Each is a lesson, and each homework does that step in real life.',
       'Ask a small question with one change and one measurement. Path A is a jump, Path B is an easy walk or jog.',
       'Stay in your fitness, warm up, stop at any pain, and see a clinician first if you have a condition. The PAR-Q+ can help you decide.',
       'Write a method card and a trial sheet now so the retest is a fair copy. Change only one thing.',

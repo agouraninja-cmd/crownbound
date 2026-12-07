@@ -788,7 +788,7 @@ export const LESSONS = [
       {
         say: "In unit 1 you went from a cell to a density. Today we run it backward too, the way a lab checks an unknown sample. More doing, less talk.",
         board: {
-          title: 'MSE 301 · Lesson 5: Cells and density, for real',
+          title: 'MSE 301 · Lesson 5: Cells and density, in real life',
           lines: [
             'Forward: cell → density',
             'Backward: density + edge → atoms per cell → BCC or FCC',

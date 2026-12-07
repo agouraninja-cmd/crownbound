@@ -2028,7 +2028,7 @@ export const LESSONS = [
             'One real role, from a job you know',
             'Five pieces, from job analysis to review',
             'Plan it, build it, test it, show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
@@ -2046,12 +2046,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Choose the role. Your own job, a past one, a role at a club or volunteer group, or a family business. Pick one you can study for real.' },
+      { say: 'Choose the role. Your own job, a past one, a role at a club or volunteer group, or a family business. Pick one you can study in real life.' },
       { say: 'If it is a real business, ask the owner first. Never put real employees’ names, pay or private details in it. A made-up business is fine too.' },
       {
         check: {
           ask: 'Which role is the best choice for your project?',
-          replies: ['A CEO job you have only read about', 'A role you can study for real, with someone who does it or from your own job', 'Every job at a large company', 'A job you invent with no one to ask'],
+          replies: ['A CEO job you have only read about', 'A role you can study in real life, with someone who does it or from your own job', 'Every job at a large company', 'A job you invent with no one to ask'],
           right: 1,
           why: 'The toolkit is only as good as the job analysis under it. A role you can watch or ask about gives you the real tasks, not guesses.',
         },

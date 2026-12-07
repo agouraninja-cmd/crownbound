@@ -1282,7 +1282,7 @@ export const LESSONS = [
         "pause": "Any questions so far? Ask me anything — hold V to talk, or type it."
       },
       {
-        "say": "You now have what you need to build an interfaith calendar for real. We will get there at the end of this unit. First, sources and stereotypes."
+        "say": "You now have what you need to build an interfaith calendar in real life. We will get there at the end of this unit. First, sources and stereotypes."
       }
     ],
     "recap": [

@@ -2264,7 +2264,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step, done for real: pick the mine, save the report, and set up the sheet.' },
+      { say: 'Your homework is this step, done in real life: pick the mine, save the report, and set up the sheet.' },
     ],
     recap: [
       'Pick a real mine with a recent public report that has reserves, a schedule and costs.',
@@ -2403,7 +2403,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step, for real: build the model from your report, with a page beside every input and a notes tab.' },
+      { say: 'Your homework is this step, in real life: build the model from your report, with a page beside every input and a notes tab.' },
     ],
     recap: [
       'Metal = ore tonnes × grade × recovery. Revenue = payable metal × price.',

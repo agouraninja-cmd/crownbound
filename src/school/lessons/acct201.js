@@ -2310,7 +2310,7 @@ export const LESSONS = [
           example: 'I will keep the books for my tutoring work for June. It has sales, one camera, a prepaid software plan and supplies, but no inventory or loans.',
         },
       },
-      { say: 'Your homework is this step of the project, done for real. Next lesson you turn the records into entries and a trial balance.' },
+      { say: 'Your homework is this step of the project, done in real life. Next lesson you turn the records into entries and a trial balance.' },
     ],
     recap: [
       'A scope note names the activity, the month, the records and which pieces apply.',

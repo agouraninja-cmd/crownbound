@@ -1969,7 +1969,7 @@ export const LESSONS = [
           model: "A dividend is read as a promise about future earnings, so a cut signals trouble and the price falls. Boards therefore raise dividends only for lasting cash, and return one-time cash by buybacks or special dividends.",
         },
       },
-      { say: "That is the job: capital requests, cash, funding and payout. Next unit, you do a piece of it for real, on a company of your choice." },
+      { say: "That is the job: capital requests, cash, funding and payout. Next unit, you do a piece of it in real life, on a company of your choice." },
     ],
     recap: [
       "Fund positive-NPV projects first; return only cash with no good use.",

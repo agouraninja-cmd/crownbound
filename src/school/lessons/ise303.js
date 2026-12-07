@@ -1638,7 +1638,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Balance a two-person kitchen job and find its bottleneck',
-      how: '1. Choose a job with four to six steps you can do with a partner or alone, like making sandwiches for six people. 2. Write each step, its time (measure it once), and which steps must come first. 3. Split the steps between two people so that neither takes much longer than the other, respecting the order. 4. Do it for real and time the whole run. 5. Write the slowest person and step, what you would change, and the efficiency: total work time ÷ (people × the time of the longer share).',
+      how: '1. Choose a job with four to six steps you can do with a partner or alone, like making sandwiches for six people. 2. Write each step, its time (measure it once), and which steps must come first. 3. Split the steps between two people so that neither takes much longer than the other, respecting the order. 4. Do it in real life and time the whole run. 5. Write the slowest person and step, what you would change, and the efficiency: total work time ÷ (people × the time of the longer share).',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 9
@@ -2524,11 +2524,11 @@ export const LESSONS = [
             'The project: a waiting-line study of a real place',
             '13 plan it · 14 collect data · 15 model and test',
             '16 report it and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
-      { say: 'You will use everything so far: utilization, Little’s law, the spreadsheet simulation, replications, and an honest report. Now it is for real.' },
+      { say: 'You will use everything so far: utilization, Little’s law, the spreadsheet simulation, replications, and an honest report. Now it is the real thing.' },
       {
         say: 'First, pick the line. It must be one you can watch from public view, at a busy time, again and again. A few servers at most.',
         board: {

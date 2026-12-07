@@ -2724,7 +2724,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any last questions? Ask me anything about strategy, or about where to take it next.' },
-      { say: 'Strategy is choosing what not to do, and saying why. You have done it for real now. Thank you for this class. It has been a pleasure.' },
+      { say: 'Strategy is choosing what not to do, and saying why. You have done it properly now. Thank you for this class. It has been a pleasure.' },
     ],
     recap: [
       'Finish with a final check: answer first, numbers match, trade-off and scorecard in place.',

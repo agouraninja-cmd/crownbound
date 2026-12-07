@@ -1802,7 +1802,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a one-page scope for a real question in a group you belong to',
-      how: '1) Pick a real group: a club, team, class or workplace. 2) Write the question and the decision it would inform. 3) Write five questions you would ask the person in charge, and ask two of them for real. 4) Choose a method, who you would ask and how many. 5) Add a line: what the study will not be able to say. Keep the page.',
+      how: '1) Pick a real group: a club, team, class or workplace. 2) Write the question and the decision it would inform. 3) Write five questions you would ask the person in charge, and ask two of them in real life. 4) Choose a method, who you would ask and how many. 5) Add a line: what the study will not be able to say. Keep the page.',
     },
   },
   {

@@ -2333,7 +2333,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Boa noite! Today is the day of the talk. This lesson is the plan for those ten minutes, and your homework is to hold them for real.',
+        say: 'Boa noite! Today is the day of the talk. This lesson is the plan for those ten minutes, and your homework is to hold them in real life.',
         board: {
           title: 'PORT 302 · Lesson 14: Hold the conversation',
           lines: [
@@ -2689,7 +2689,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A thought before the paperwork: you did something most learners never do. You spoke with a real person, for real, and then you studied what happened.' },
+      { say: 'A thought before the paperwork: you did something most learners never do. You spoke with a real person, and then you studied what happened.' },
       { say: 'Name your level honestly. The CEFR runs A1 to C2. A2 is simple exchanges on familiar topics; B1 is handling most everyday situations.' },
       {
         say: 'Say what you did, then how you rate it. Fluent or bilingual invites a test you may not want. A true, specific line beats a big one.',

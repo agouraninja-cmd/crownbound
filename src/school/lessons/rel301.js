@@ -1991,7 +1991,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Unit 4 is one project, carried through four lessons: a two-page profile of religion in your own town. You will do it for real, and you will keep it.',
+        say: 'Unit 4 is one project, carried through four lessons: a two-page profile of religion in your own town. You will do it yourself, and keep it.',
         board: {
           title: 'REL 301 · Lesson 13: Plan the project',
           lines: [

@@ -1636,7 +1636,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a one-page opening checklist for a room or locker area',
-      how: '1. Pick a place where you train: a gym, a locker room, a team bag or a first aid kit. 2. In a document or spreadsheet, list 8 to 10 things to check before use, such as supplies, exits, phone, AED light if there is one, and the weather. 3. Add a column for the date checked and your initials. 4. Use it once for real, in person, and mark it. 5. Save it. A clear checklist is a real work sample.',
+      how: '1. Pick a place where you train: a gym, a locker room, a team bag or a first aid kit. 2. In a document or spreadsheet, list 8 to 10 things to check before use, such as supplies, exits, phone, AED light if there is one, and the weather. 3. Add a column for the date checked and your initials. 4. Use it once in real life, in person, and mark it. 5. Save it. A clear checklist is a real work sample.',
       link: 'https://www.nata.org',
     },
   },

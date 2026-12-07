@@ -2402,7 +2402,7 @@ export const ENG102 = [
             'The project: an 800-word argument, sent to a real outlet',
             'Plan it → draft it → revise it → send it',
             'Today: question, audience, venue, sources, schedule',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
           ],
         },
       },

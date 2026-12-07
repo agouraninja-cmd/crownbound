@@ -2593,7 +2593,7 @@ export const LESSONS = [
             "The project: direct a ten-minute scene, show it live",
             "Small on purpose: two or three actors, one room",
             "Today: choose, analyze, plan, schedule",
-            "Homework each lesson is that step, done for real"
+            "Homework each lesson is that step, done in real life"
           ]
         }
       },

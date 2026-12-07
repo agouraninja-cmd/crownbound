@@ -2435,7 +2435,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the plan itself, plus a practice toss. Next time you film for real and read the table.' },
+      { say: 'Your homework is the plan itself, plus a practice toss. Next time you film and read the table.' },
     ],
     recap: [
       'A good project question can be answered by measuring and could come out wrong. Write your prediction as a number first.',

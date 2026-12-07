@@ -2244,7 +2244,7 @@ export const LESSONS = [
             '123 ÷ 120 = 1.025.',
           ],
           solution: '123.0 ÷ 120.0 = 1.025, so inflation is 2.5% over the year. This is the same method as for the CPI, now applied to the Fed’s measure.',
-          after: 'Two and a half percent. That is a number you will compute for real in the next lesson.',
+          after: 'Two and a half percent. That is a number you will compute in the next lesson.',
         },
       },
       {

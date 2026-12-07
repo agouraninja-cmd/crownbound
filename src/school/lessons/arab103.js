@@ -552,7 +552,7 @@ export const LESSONS = [
       { term: 'فَقَط (faqaṭ)', means: 'only', say: 'FA-qat' },
     ],
     homework: {
-      deed: 'Order something in Arabic and ask the price, for real',
+      deed: 'Order something in Arabic and ask the price, in real life',
       how: 'Go to an Arabic or Middle Eastern café, bakery or grocery and order with أُرِيد … مِنْ فَضْلِكَ and ask بِكَمْ هَذَا؟ If there is none near you, find an Arabic menu online and act out a whole meal aloud, writing each price in ٠–٩.',
     },
   },
@@ -2581,19 +2581,19 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'This is the last lesson of the project, and of ARAB 103. You will finish the card, try it for real, and learn how to say honestly what you did.',
+        say: 'This is the last lesson of the project, and of ARAB 103. You will finish the card, try it in real life, and learn how to say honestly what you did.',
         board: {
           title: 'ARAB 103 · Finish and show',
           lines: [
             '1  Finish the card and take three',
-            '2  Use it for real, once',
+            '2  Use it in real life, once',
             '3  Name it: résumé, portfolio, interview',
             '4  Choose what comes next',
           ],
         },
       },
       { say: 'Finish first. Read your finish line from lesson 13. One page, 24 phrases, a two-minute recording and a listener. Tick each one, or do what is missing.' },
-      { say: 'Then use it for real, once. Order at the café, ask a price at the shop, or talk to your exchange partner. Real use is the exam no test can give.' },
+      { say: 'Then use it in real life, once. Order at the café, ask a price at the shop, or talk to your exchange partner. Real use is the exam no test can give.' },
       { phrase: { text: 'السَّلَامُ عَلَيْكُم', say: 'as-salāmu ʿalaykum · as-sa-LAA-mu ʿa-LAY-kum', means: 'Peace be upon you (hello)' } },
       { phrase: { text: 'شُكْرًا، مَعَ السَّلَامَة', say: 'shukran, maʿa s-salāma · SHUK-ran MA-ʿa s-sa-LAA-ma', means: 'Thank you, goodbye' } },
       { speak: { text: 'أُرِيد قَهْوَة بِدُون سُكَّر، مِنْ فَضْلِكَ', say: 'urīd qahwa bidūn sukkar, min faḍlak · oo-REED QAH-wa bi-DOON SUK-kar min FAD-lak', means: 'I want coffee without sugar, please' } },
@@ -2719,7 +2719,7 @@ export const LESSONS = [
       { term: 'غَدًا (ghadan)', means: 'tomorrow', say: 'GHA-dan' },
     ],
     homework: {
-      deed: 'Finish the project, use it once for real and write your résumé line',
+      deed: 'Finish the project, use it once in real life and write your résumé line',
       how: '1. Tick your finish line from lesson 13 and finish what is missing. 2. Use the card once in a real or practice conversation, and log what you could not say. 3. Write one résumé line and a 30-second interview answer, honestly. 4. Save the card, take three, the log and the lines. Pick your next step, and set a ten-minute daily reminder.',
       link: 'https://www.coe.int/en/web/common-european-framework-reference-languages',
     },

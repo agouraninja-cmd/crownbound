@@ -2133,7 +2133,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why labels? Because you read the word every time you see the thing. A chair labeled いす teaches you far more than a page of flash cards.' },
-      { say: 'Each lesson’s homework is one step of the project, done for real. By the end of the unit, you will have something you can show to anyone.' },
+      { say: 'Each lesson’s homework is one step of the project, done in real life. By the end of the unit, you will have something you can show to anyone.' },
       {
         say: 'Step one is the plan. A good plan has three things: the words, the people, and the schedule. We start with the words.',
         board: {

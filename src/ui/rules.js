@@ -207,7 +207,9 @@ export function rulesHtml() {
       drag down over the time it takes), write the deed and where you will do it — the place is written
       under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
       minutes to ${CONFIG.quests.maxMinutes / 60} hours; drag a box to move it, or drag its bottom edge to
-      make it longer or shorter. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
+      make it longer or shorter. Plan the whole week: <i>Week</i> shows all seven days side by side, a deed&#8217;s
+      <i>Also on</i> days set it on several days at once (or every weekday), and its <i>Day</i> moves it to another
+      day. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
       set for. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The

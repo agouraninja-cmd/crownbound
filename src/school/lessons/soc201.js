@@ -2187,7 +2187,7 @@ export const LESSONS = [
       },
       { say: 'The project: a two-page fact sheet on housing costs in your own county, with data, a chart and one evidence-backed option, sent to a real person.' },
       {
-        say: 'Four sittings, one step each. Each lesson ends with homework that is that step, done for real.',
+        say: 'Four sittings, one step each. Each lesson ends with homework that is that step, done in real life.',
         board: {
           title: 'The four steps',
           lines: [

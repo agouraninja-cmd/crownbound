@@ -2637,7 +2637,7 @@ console.log(planSprint(backlog, 8));
           example: 'Goal: a renter on a phone can find a unit under their budget in under a minute. Capacity: 8 points. Stories: price filter (3), phone layout (2), bedroom filter (2), favorites (1).',
         },
       },
-      { say: 'Tonight, plan it for real. Next time, the sprint begins: one story, one branch, one pull request at a time.' },
+      { say: 'Tonight, plan it in real life. Next time, the sprint begins: one story, one branch, one pull request at a time.' },
     ],
     recap: [
       'A sprint goal is one sentence about an outcome for users, with something you can check.',

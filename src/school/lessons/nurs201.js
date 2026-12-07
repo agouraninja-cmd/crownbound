@@ -2442,7 +2442,7 @@ export const LESSONS = [
       { term: 'hazard', means: 'something in the environment that could cause an injury' },
     ],
     homework: {
-      deed: 'Take your readings for real and fill in the three pages',
+      deed: 'Take your readings in real life and fill in the three pages',
       how: '1. Follow your plan from last lesson and take at least five days of readings, with times and conditions. 2. Walk each room with the hazard list and fix at least two easy things. 3. Fill in the emergency sheet from real labels and cards, with permission. 4. Work out the average pulse. If a reading is worrying, share it with a clinician. Chest pain, trouble breathing or fainting means call 911.',
       link: 'https://www.cdc.gov/falls/',
     },

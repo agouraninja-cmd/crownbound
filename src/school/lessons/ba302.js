@@ -202,7 +202,7 @@ export const LESSONS = [
         },
       },
       { say: 'The statistician Edward Tufte called the ink that shows data the “data-ink.” Make as much of the ink as you can be data. That is a good habit.' },
-      { say: 'A quick test for clutter: imagine erasing one mark. If the chart reads the same without it, erase it for real.' },
+      { say: 'A quick test for clutter: imagine erasing one mark. If the chart reads the same without it, erase it for good.' },
       { say: 'Next, the title. “Sales by month” names the chart. “Sales fell 8% after the price rise” tells the reader what to see. Write the second kind.' },
       { say: 'And label directly. If readers must look at a legend, then back at the lines, then at the legend again, you have made them work for nothing.' },
       {
@@ -2051,7 +2051,7 @@ export const LESSONS = [
             'One question, one audience, one decision',
             '13 Plan   14 Build',
             '15 Check and improve   16 Show',
-            'Homework each time is that step, done for real',
+            'Homework each time is that step, done in real life',
           ],
         },
       },

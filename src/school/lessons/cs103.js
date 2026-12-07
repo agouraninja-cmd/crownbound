@@ -1381,7 +1381,7 @@ console.log(longestStreak([30, 40, 0, 25, 25, 25, 10]));
           ],
         },
       },
-      { say: 'That table is your first set of tests. In lesson 9 you will run tables like it for real.' },
+      { say: 'That table is your first set of tests. In lesson 9 you will run tables like it.' },
       {
         solve: {
           title: 'Trace the fixed plan',

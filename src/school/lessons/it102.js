@@ -2731,7 +2731,7 @@ function networkOf(ip, prefix) {
         lab: {
           title: 'Give your two-minute talk',
           at: 0,
-          intro: 'Come to the demonstration table. Anneke will play the interviewer, and we will tighten your story. Say it out loud, as you will say it for real.',
+          intro: 'Come to the demonstration table. Anneke will play the interviewer, and we will tighten your story. Say it out loud, as you will say it in real life.',
           steps: [
             {
               do: 'Open with the problem',

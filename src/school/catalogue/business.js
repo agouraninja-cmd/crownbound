@@ -483,7 +483,7 @@ export const CLASSES = [
   cls('ent304', 'Launching & Running a Small Company', 'zubiaurre', ['ent302'],
     'The practical class: pick a legal structure and register, get an EIN and a bank account, find the permits and sales tax rules, keep books, insure and win your first customers.',
     ['Choose an LLC or other structure and register it', 'Get an EIN, a bank account and the permits you need', 'Keep simple books and plan for quarterly taxes', 'Insure the business and win your first ten customers'],
-    'This is the checklist of a real launch. Finish it and you will have the paperwork, the habits and the first sales to start for real.',
+    'This is the checklist of a real launch. Finish it and you will have the paperwork, the habits and the first sales to start in real life.',
     ['Choosing a structure and registering the business', 'EIN, bank account, licenses and sales tax', 'Books, quarterly taxes, insurance and cash flow', 'Hiring, contracts and winning first customers']),
 
   // ── business analytics ───────────────────────────────────────────────────────
@@ -608,7 +608,7 @@ export const MAJORS = [
     minor: ['mgt201', 'scm301', 'scm302', 'scm303', 'scm304'],
     careers: ['Logistics analyst', 'Buyer or procurement specialist', 'Supply chain planner', 'Warehouse operations manager', 'Transportation manager'] },
   { id: 'entrepreneurship', name: 'Entrepreneurship', hallId: 'launchyard', open: true,
-    about: 'Start and run a business for real: find the idea, test it, fund it, register it and win your first customers.',
+    about: 'Start and run a business in real life: find the idea, test it, fund it, register it and win your first customers.',
     likes: ['create', 'lead', 'money'],
     degree: ['bus101', 'acct101', 'acct102', 'econ101', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'ent301', 'ent302', 'ent303', 'ent304'],
     minor: ['bus101', 'ent301', 'ent302', 'ent303', 'ent304'],

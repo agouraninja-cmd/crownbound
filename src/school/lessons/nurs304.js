@@ -2479,7 +2479,7 @@ export const LESSONS = [
       },
       { say: 'If your exam is far off, do it anyway. A baseline, a plan, a log and a report are how you will prepare for every certification after this one.' },
       {
-        say: 'Here is what the finished project holds. Each lesson builds one part, and each homework is that step, done for real.',
+        say: 'Here is what the finished project holds. Each lesson builds one part, and each homework is that step, done in real life.',
         board: {
           title: 'What the project holds',
           lines: [

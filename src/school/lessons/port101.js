@@ -2134,7 +2134,7 @@ export const LESSONS = [
       },
       { say: 'Why this project? It uses everything from PORT 101: the sounds, greetings, ser and numbers. It is small enough to finish and real enough to show.' },
       {
-        say: 'You work on it in four sittings. Each lesson has homework, and the homework is the project itself, done for real.',
+        say: 'You work on it in four sittings. Each lesson has homework, and the homework is the project itself, done in real life.',
         board: {
           title: 'The four sittings',
           lines: [

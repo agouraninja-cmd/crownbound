@@ -2929,7 +2929,7 @@ export const ENG201 = [
         '2. Write who will decide, and what they care about most.',
         '3. Draft one page: need, plan, evidence with a source, a budget that adds up (even if it is only time), the likely objection answered, and the ask with a date.',
         '4. Record yourself saying the pitch in thirty seconds. Cut it until it fits.',
-        '5. Make the ask for real, in person or by message, if it is appropriate. Send a follow-up.',
+        '5. Make the ask in real life, in person or by message, if it is appropriate. Send a follow-up.',
         '6. Save the page and the recording.',
       ),
     },

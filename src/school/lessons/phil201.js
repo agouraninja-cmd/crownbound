@@ -2061,7 +2061,7 @@ export const LESSONS = [
             'The project: one claim, checked properly',
             'Lesson 13: plan  ·  14: do  ·  15: check',
             'Lesson 16: finish and show it',
-            'Each lesson’s homework is that step, for real',
+            'Each lesson’s homework is that step, in real life',
           ],
         },
       },

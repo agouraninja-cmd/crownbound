@@ -3699,7 +3699,7 @@ export const LESSONS = [
         "pause": "Fragen? Any questions about your memory, the timeline or the verb table? Ask me. Hold V to talk, or type it."
       },
       {
-        "say": "For homework you do step one of your project for real: choose, order, and prepare the verbs. Keep the page. It is your plan."
+        "say": "For homework you do step one of your project in real life: choose, order, and prepare the verbs. Keep the page. It is your plan."
       }
     ],
     "recap": [
@@ -4360,7 +4360,7 @@ export const LESSONS = [
         "pause": "Fragen? Any questions about the three passes or the rewrite? Ask me. Hold V to talk, or type it."
       },
       {
-        "say": "For homework you do the three passes and the rewrite for real. The result is your best version yet."
+        "say": "For homework you do the three passes and the rewrite in real life. The result is your best version yet."
       }
     ],
     "recap": [
@@ -4683,7 +4683,7 @@ export const LESSONS = [
         "pause": "Fragen? Any questions about the portfolio, the résumé line or what to learn next? Ask me. Hold V to talk, or type it."
       },
       {
-        "say": "For homework you finish and show it, for real. A person other than you must see or hear it. That is the point of a project."
+        "say": "For homework you finish and show it, in real life. A person other than you must see or hear it. That is the point of a project."
       }
     ],
     "recap": [

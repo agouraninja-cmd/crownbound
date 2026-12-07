@@ -947,7 +947,7 @@ console.log(blocksNeeded(10000, 4096));`,
       {
         say: 'Unit 2 is practice. Lesson 1’s jobs all arrived at time 0. Real jobs do not, and that is where most scheduling mistakes come from.',
         board: {
-          title: 'CPE 303 · Lesson 5: Scheduling for real',
+          title: 'CPE 303 · Lesson 5: Scheduling in real life',
           lines: [
             'Jobs arrive at different times',
             'Preemption: the scheduler may stop a running job',
@@ -2633,7 +2633,7 @@ console.log(parseJobs(text).length);`,
         },
       },
       { pause: PAUSE },
-      { say: 'Homework is your plan page and your repository, for real. Next lesson you write the scheduler itself.' },
+      { say: 'Homework is your plan page and your repository, in real life. Next lesson you write the scheduler itself.' },
     ],
     recap: [
       'Scope small and finished: FCFS and SJF first; round robin and switch costs are stretch goals.',

@@ -2409,7 +2409,7 @@ export const LESSONS = [
       },
       { say: 'Why a guide? Remember the survey wall in lesson 4: many students did not know where help was. Not knowing is a gap a page can close.' },
       { say: 'It is also prevention you can do without a license. You are not treating anyone. You are making help easier to find.' },
-      { say: 'Each lesson’s homework is one step of it, done for real. At the end you will have a finished guide, a test report and a résumé line.' },
+      { say: 'Each lesson’s homework is one step of it, done in real life. At the end you will have a finished guide, a test report and a résumé line.' },
       {
         say: 'First, your group. Pick one you belong to and can reach, so the guide gets used.',
         board: {

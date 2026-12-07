@@ -2194,7 +2194,7 @@ export const LESSONS = [
       },
       { say: 'It is yours to keep, and it shows something real: you can read French that was not written for learners. You do the work at home, in four sittings.' },
       {
-        say: 'Here is the whole project in five lines. Each lesson from now on is one step of it, and each homework is that step, done for real.',
+        say: 'Here is the whole project in five lines. Each lesson from now on is one step of it, and each homework is that step, done in real life.',
         board: {
           title: 'The reading file',
           lines: [
@@ -2313,7 +2313,7 @@ export const LESSONS = [
       { translate: { ask: 'Write in French: I read one article a day.', accept: ['Je lis un article par jour.', 'Je lis un article chaque jour', 'Je lis un article tous les jours', 'Je lis un article par jour'], hint: 'Je lis …' } },
       { note: { prompt: 'In your own words: what is your topic, and which five kinds of text will you read?', example: 'Football: a match report, a news item, a message, a ticket page, a story.' } },
       { pause: 'Des questions ? Ask about your topic, a kind of text, or how to set up the file. Hold V to talk, or type it.' },
-      { say: 'For homework you set up the file for real: a topic, five sources and a page to keep them. Start small, and begin tonight.' },
+      { say: 'For homework you set up the file in real life: a topic, five sources and a page to keep them. Start small, and begin tonight.' },
     ],
     recap: [
       'The project is a reading file: five real French texts on one topic of your own, five different kinds, each with gist, facts and five words.',

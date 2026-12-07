@@ -2122,7 +2122,7 @@ export const LESSONS = [
         say: 'Добро пожаловать в проект. For four lessons you build one thing and keep it: a two-minute spoken scene, with a script and a one-page cheat card.',
         board: {
           title: 'RUSS 302 · Lesson 13: Plan it',
-          lines: ['13 Plan · 14 Do · 15 Improve · 16 Show', 'You keep: a script, a recording, a cheat card', 'Each lesson’s homework is that step, done for real'],
+          lines: ['13 Plan · 14 Do · 15 Improve · 16 Show', 'You keep: a script, a recording, a cheat card', 'Each lesson’s homework is that step, done in real life'],
         },
       },
       { say: 'The project: a scene in which you are a guest at a Russian-speaking friend’s table, or the host of a Russian-speaking visitor. You choose which.' },

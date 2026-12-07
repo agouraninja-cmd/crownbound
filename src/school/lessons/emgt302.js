@@ -156,7 +156,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a four-part delegation for a task you could hand to someone',
-      how: 'Pick a real task from a team, club, family or work: planning an event, a report, a chore. Write the outcome, the limits, what the person may decide alone, and the check-in. Then hand it off for real to one person, and note what they asked you.',
+      how: 'Pick a real task from a team, club, family or work: planning an event, a report, a chore. Write the outcome, the limits, what the person may decide alone, and the check-in. Then hand it off in real life to one person, and note what they asked you.',
     },
   },
 

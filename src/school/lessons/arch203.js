@@ -2019,7 +2019,7 @@ export const LESSONS = [
             'The project: a one-page load-path report',
             'Lesson 13: plan it. Lesson 14: measure it.',
             'Lesson 15: check and improve it. Lesson 16: show it.',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },
@@ -2276,7 +2276,7 @@ export const LESSONS = [
           model: 'I write measured numbers with the tape in the photo, and mark anything I could not see as assumed, dashed on the sketch. A reader must know which parts are facts before relying on them.',
         },
       },
-      { say: "Your homework is today's work for real: measure, read stamps, sketch, trace, and the first numbers. Next time we check them." },
+      { say: "Your homework is today's work in real life: measure, read stamps, sketch, trace, and the first numbers. Next time we check them." },
     ],
     recap: [
       'Measure the real size, spacing over several bays, and the clear span between support faces. Photograph with a tape in view.',
@@ -2402,7 +2402,7 @@ export const LESSONS = [
           example: 'I had measured the joist’s whole length, not its clear span. I re-measured face to face, and the span used fell from 90% to 84%.',
         },
       },
-      { say: "Your homework is to run the three checks for real and write your recommendations. Next time you finish the report and show it." },
+      { say: "Your homework is to run the three checks in real life and write your recommendations. Next time you finish the report and show it." },
     ],
     recap: [
       'Check the joist in a real span table and give the share of allowed span used. Test it against the rule of thumb; a big gap means a mistake.',

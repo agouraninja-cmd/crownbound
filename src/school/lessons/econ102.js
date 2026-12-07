@@ -220,7 +220,7 @@ export const LESSONS = [
       { term: 'discouraged worker', means: 'someone who wants work but has stopped looking' },
     ],
     homework: {
-      deed: 'Read the latest jobs report and GDP release for real',
+      deed: 'Read the latest jobs report and GDP release in real life',
       how: 'Open the Bureau of Labor Statistics’ Employment Situation summary and write down the unemployment rate, the participation rate and the number of jobs added. Then open the Bureau of Economic Analysis’s latest GDP release and write real GDP growth and which of C, I, G, NX moved most. Say in two sentences whether the economy looks strong.',
       link: 'https://www.bls.gov/news.release/empsit.nr0.htm',
     },
@@ -793,7 +793,7 @@ export const LESSONS = [
       { term: 'MPC', means: 'marginal propensity to consume: share of an extra dollar that is spent' },
     ],
     homework: {
-      deed: 'Look up the national debt and the latest deficit for real',
+      deed: 'Look up the national debt and the latest deficit in real life',
       how: 'Open the Treasury’s Debt to the Penny page and write down the total public debt outstanding. Then find the latest annual federal deficit and divide the debt by the latest GDP to estimate debt-to-GDP. Write two sentences: what the deficit adds each year, and why the ratio matters more than the raw number.',
       link: 'https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/',
     },

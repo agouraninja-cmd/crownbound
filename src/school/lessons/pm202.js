@@ -2248,7 +2248,7 @@ export const LESSONS = [
             'One real place, one binder, four sittings',
             'Plan it, do it, check it, finish it',
             'A binder a stranger could use at 2 AM',
-            'Done for real, and yours to keep',
+            'Done in real life, and yours to keep',
           ],
         },
       },

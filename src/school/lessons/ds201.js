@@ -2835,7 +2835,7 @@ export const LESSONS = [
           lines: [
             'One question, one public dataset, one page',
             'Plan it, build it, check it, finish it',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
             'You keep it: it goes in your portfolio',
           ],
         },

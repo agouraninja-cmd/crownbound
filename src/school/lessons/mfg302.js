@@ -912,7 +912,7 @@ export const LESSONS = [
       {
         say: 'In the U.S., most shops still work in inches. Today you run speeds and feeds in inch units, then meet a machine that cannot do what the chart says.',
         board: {
-          title: 'MFG 302 · Lesson 6: Speeds and feeds, for real',
+          title: 'MFG 302 · Lesson 6: Speeds and feeds, in real life',
           lines: [
             'The same ideas as lesson 2, in inches',
             'When the spindle is too slow',
@@ -2281,7 +2281,7 @@ export const LESSONS = [
         },
       },
       { say: 'Plan the four sittings: today you plan. Next you model and program. Then you check and improve. Last you finish and show it.' },
-      { say: 'Cutting it for real? Only on a machine you are trained on, at a school or makerspace, under its staff’s rules. Simulation is enough here.' },
+      { say: 'Cutting it in real life? Only on a machine you are trained on, at a school or makerspace, under its staff’s rules. Simulation is enough here.' },
       {
         note: {
           prompt: 'Write your part in four lines: what it is for, its size and material, its operations in order, and where work zero is.',
