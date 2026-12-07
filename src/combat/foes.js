@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { buildFoe, disposeFoe } from './foeMesh.js';
-import { pushOut, solidAt } from './bump.js';
+import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 
 // The foes of the Ascension (v5), and the militia who stand against them: their
 // wits. (Their bodies are src/combat/foeMesh.js; where they are met, and why, is
@@ -14,8 +14,10 @@ import { pushOut, solidAt } from './bump.js';
 // A foe loses him once he is well out of its sight, and gives up at CONFIG.arc.leash
 // from its own ground (it goes all the way home, and is whole again there) — but
 // NOT while a blow of his is fresh (CONFIG.arc.grudge): struck, it and its band
-// come for him from however far off. Nothing is shot dead from beyond its sight,
-// nor from the far side of its leash.
+// come for him from farther off — though never past CONFIG.arc.reach. Nothing is
+// shot dead from beyond its sight, nor from the far side of its leash, nor from
+// behind a house: a foe goes round a wall or a house that stands in its way, and
+// one held against the world, getting nowhere, gives him up (wayTo, `stall`).
 //
 // side 'foe' fights the player and the militia; side 'ally' (the militia) fights
 // the foes, and keeps near the player when there is no one to fight.
@@ -34,6 +36,53 @@ const facingOff = (a, b) => {
   let d = Math.abs(a - b) % TAU;
   return d > Math.PI ? TAU - d : d;
 };
+
+// The way to (gx, gz), as [x, z] of length 1: straight — unless a wall or a house stands between,
+// and then round it, by whichever of its two ends (as the foe sees it) makes the shorter way, and
+// on that side for as long as the same thing is in its way. (Looked at five times a second; between,
+// it keeps to the corner it was making for.) Round things — a trunk, a post — it slides off as ever.
+const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+function wayTo(f, gx, gz, solids, dt) {
+  if ((f.plan -= dt) <= 0) {
+    f.plan = 0.2;
+    f.via = null;
+    const hit = firstRect(solids, f.x, f.z, gx, gz);
+    if (!hit) f.round = null;
+    else {
+      // its two ends as the foe sees them: the corners farthest to either hand of the straight way
+      const ax = gx - f.x;
+      const az = gz - f.z;
+      let lo = null;
+      let hi = null;
+      for (const [sx, sz] of CORNERS) {
+        const k = rectCorner(hit.c, sx, sz);
+        const a = Math.atan2(ax * (k.z - f.z) - az * (k.x - f.x), ax * (k.x - f.x) + az * (k.z - f.z));
+        if (!lo || a < lo.a) lo = { a, sx, sz };
+        if (!hi || a > hi.a) hi = { a, sx, sz };
+      }
+      const pad = f.body.radius + 0.4; // (it makes for a spot clear of the corner)
+      const by = (e) => rectCorner(hit.c, e.sx, e.sz, pad);
+      let side = f.round?.c === hit.c ? f.round.side : 0;
+      if (!side) {
+        const length = (k) => Math.hypot(k.x - f.x, k.z - f.z) + Math.hypot(gx - k.x, gz - k.z);
+        side = length(by(hi)) <= length(by(lo)) ? 1 : -1;
+      }
+      f.round = { c: hit.c, side };
+      f.via = by(side > 0 ? hi : lo);
+    }
+  }
+  let tx = gx;
+  let tz = gz;
+  if (f.via) {
+    if (Math.hypot(f.via.x - f.x, f.via.z - f.z) < 0.35) f.plan = 0; // (at the corner: it looks again)
+    else {
+      tx = f.via.x;
+      tz = f.via.z;
+    }
+  }
+  const d = Math.hypot(tx - f.x, tz - f.z) || 1;
+  return [(tx - f.x) / d, (tz - f.z) / d];
+}
 
 // how each kind takes what an art does to it: knock (how far it is thrown), stun and fear (how long)
 const WEIGHT = {
@@ -89,6 +138,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       windup: 0, attack: -1, struck: false, hurt: 0, dead: 0, gone: 0,
       stun: 0, slowK: 1, slowT: 0, burnDps: 0, burnT: 0, burnTick: 0, fear: 0, fearFrom: null, root: 0,
       kbX: 0, kbZ: 0, pace: 0, charge: null, near: null, bar: null, seen: false, sent: null,
+      plan: 0, via: null, round: null, // the way round a wall or a house in its way (wayTo)
+      stall: 0, turned: false, // seconds held against something solid and getting nowhere; tried the other way
+      dodge: 0, // on its way home and stepping round him: the side it steps to (1 or -1), until it is past him
     };
     body.group.position.set(x, f.y, z);
     body.group.rotation.y = f.facing;
@@ -379,8 +431,23 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           f.hp = f.max; // ...and it has licked its wounds
           f.seen = false;
         } else {
-          dirX = dx / homeD;
-          dirZ = dz / homeD;
+          [dirX, dirZ] = wayTo(f, f.home.x, f.home.z, solids, dt);
+          // (he stands in its way: it steps round him, half aside, rather than press at his back for good —
+          // and once it has begun to, it keeps on until it is well clear of him: a step that took it only just
+          // clear, then turned it back at him, held it there for good, a wolf against a trunk at his side)
+          const ox = player.pos.x - f.x;
+          const oz = player.pos.z - f.z;
+          const ahead = ox * dirX + oz * dirZ;
+          const aside = ox * dirZ - oz * dirX;
+          if (ahead > 0 && ahead < (f.dodge ? 2.5 : 2) && Math.abs(aside) < f.body.radius + (f.dodge ? 1.2 : 0.6)) {
+            if (!f.dodge) f.dodge = (aside >= 0 ? -1 : 1) * (f.turned ? -1 : 1); // (the side he is not on — or, held there, the other)
+            const k = f.dodge;
+            const sx = dirX + k * dirZ;
+            const sz = dirZ - k * dirX;
+            const n = Math.hypot(sx, sz);
+            dirX = sx / n;
+            dirZ = sz / n;
+          } else f.dodge = 0;
           speed = C.speed * 0.8;
         }
       } else if (f.state === 'windup') {
@@ -451,7 +518,15 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         const d = Math.hypot(dx, dz) || 1;
         const reach = f.body.reach + markRadius(f.mark);
         face = Math.atan2(dx, dz);
-        if (homeD > CONFIG.arc.leash && f.side === 'foe' && f.roused === 0) {
+        if (homeD > CONFIG.arc.reach && f.side === 'foe') {
+          // as far as any grudge carries it: it gives him up and goes back, whole — it is not to be held
+          // at this line and struck from beyond it, nor led on in among Hollin Cross's houses
+          f.state = 'home';
+          f.mark = null;
+          f.roused = 0;
+          f.rally = 0;
+          f.hp = f.max;
+        } else if (homeD > CONFIG.arc.leash && f.side === 'foe' && f.roused === 0) {
           f.state = 'home';
           f.mark = null;
         } else if (f.kind === 'boar' && f.cool === 0 && d < 13 && d > 2.4 && f.root === 0) {
@@ -466,8 +541,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           f.charge = null;
           if (SNARL[f.kind] && Math.random() < 0.5) hooks.sound(SNARL[f.kind], 0.5);
         } else if (d > reach * 0.8) {
-          dirX = dx / d;
-          dirZ = dz / d;
+          [dirX, dirZ] = wayTo(f, p.x, p.z, solids, dt);
           // waiting on its next blow it does not stand in his face: it comes on slower
           speed = C.speed * (f.cool > 0 && d < reach * 2.2 ? 0.35 : 1);
         }
@@ -477,13 +551,16 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         const dz = player.pos.z - f.z;
         const d = Math.hypot(dx, dz) || 1;
         if (d > 4.2) {
-          dirX = dx / d;
-          dirZ = dz / d;
+          [dirX, dirZ] = wayTo(f, player.pos.x, player.pos.z, solids, dt);
           speed = d > 9 ? C.speed : C.prowl * 1.6;
         } else {
           face = Math.atan2(dx, dz) + Math.PI; // looking outward, the way he looks
         }
         f.state = 'ease';
+      } else if (homeD > CONFIG.arc.leash && !f.sent && !peace) {
+        // out past its leash with no one to fight — it lost him out there, or ran from a fright: it goes
+        // home as from a chase given up, and is whole there (it used to amble back as it was, hurt for good)
+        f.state = 'home';
       } else {
         // at ease about its own ground: a few paces, a stand, a few more
         f.state = 'ease';
@@ -518,6 +595,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       speed *= f.slowK;
 
       // it goes where it is going, thrown by what has just struck it
+      const x0 = f.x;
+      const z0 = f.z;
       f.x += (dirX * speed + f.kbX) * dt;
       f.z += (dirZ * speed + f.kbZ) * dt;
       f.kbX *= Math.max(0, 1 - dt * 7);
@@ -549,8 +628,45 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       }
       // (an ally is not kept to the ground it fell in on — it goes where he leads — so it is held
       // out of everything in the world, not only what stood about that spot: six men at most)
-      pushOut(solids, f, f.body.radius);
+      const pressed = pushOut(solids, f, f.body.radius);
       f.y = groundAt(f.x, f.z);
+      // Held against something solid and getting nowhere (a corner the way round does not find, two
+      // houses close together): first the other way round; and at the last a foe gives him up and
+      // goes home, whole — it is not to be held there and struck from behind it — or, on its way
+      // home and out of his sight, is home. (Each kind keeps on as it was while it gets anywhere.)
+      if (speed > 0.5 && (f.state === 'chase' || f.state === 'home' || f.side === 'ally')) {
+        const got = Math.hypot(f.x - x0, f.z - z0);
+        if (pressed && got < speed * dt * 0.3) f.stall += dt;
+        else if (got > speed * dt * 0.6 && (f.stall = Math.max(0, f.stall - dt)) === 0) f.turned = false;
+        if (f.stall >= 1.5 && !f.turned) {
+          f.dodge = -f.dodge; // (stepping round him, it steps round the other way)
+          f.turned = true;
+          if (f.round) f.round.side = -f.round.side;
+          f.plan = 0;
+        }
+        if (f.stall >= 4) {
+          f.stall = 0;
+          f.turned = false;
+          f.round = null;
+          if (f.side === 'foe' && f.state === 'chase') {
+            f.state = 'home';
+            f.mark = null;
+            f.roused = 0;
+            f.rally = 0;
+            f.hp = f.max;
+          } else if (f.side === 'foe' && Math.hypot(player.pos.x - f.x, player.pos.z - f.z) > C.notice * 1.7) {
+            f.x = f.home.x;
+            f.z = f.home.z;
+            f.y = groundAt(f.x, f.z);
+            f.state = 'ease';
+            f.hp = f.max;
+            f.seen = false;
+          }
+        }
+      } else {
+        f.stall = 0;
+        f.turned = false;
+      }
 
       if (speed > 0.05) face = Math.atan2(dirX, dirZ);
       if (face !== null) f.facing = turnTo(f.facing, face, (f.state === 'windup' ? 2.2 : f.state === 'charge' ? 0 : 9) * dt);

@@ -3,7 +3,7 @@ import { CONFIG } from '../state/config.js';
 import { getState, pathId, pathPower, pathLevel, getPath, focusInHand } from '../state/state.js';
 import { FOCI, artOn, artsOf, artStatus, rankStep } from '../state/paths.js';
 import { RIG } from '../player/playerMesh.js';
-import { solidAt, angleBetween, rectOnLine } from './bump.js';
+import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 
 // The arts of the Four Paths, carried out (v5). src/state/paths.js says what each
 // art is; this is what happens in the world when he does one: the blow struck,
@@ -358,13 +358,34 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   function turret(piece, power, art) {
     const [sx, sz] = fwd();
     // a long pace ahead of him — or, with a wall nearer than that, on his own side of the wall: a quarrel
-    // loosed from inside a wall, or from beyond it, would never reach a foe on his side
+    // loosed from inside a wall, or from beyond it, would never reach a foe on his side. Hard up against
+    // a wall it would stand in his own legs: then it goes behind him, if there is more room there.
     const reach = 1.2;
-    const room = 0.3;
-    const wall = rectOnLine(colliders(), px(), pz(), px() + sx * (reach + room), pz() + sz * (reach + room));
-    const out = wall < 0 ? reach : Math.max(0, wall * (reach + room) - room);
-    const x = px() + sx * out;
-    const z = pz() + sz * out;
+    const room = 0.65; // (its stock and arms reach 0.62 from its middle, however it turns: none of it in the wall)
+    const free = 1.0; // (his girth, and the half of it that reaches back to him: nearer than this, it stands in him)
+    const solid = colliders();
+    const along = (dx, dz) => {
+      const wall = rectOnLine(solid, px(), pz(), px() + dx * (reach + room), pz() + dz * (reach + room));
+      return wall < 0 ? reach : Math.max(0, wall * (reach + room) - room);
+    };
+    let out = along(sx, sz);
+    if (out < free) {
+      const back = along(-sx, -sz);
+      if (back > out) out = -back;
+    }
+    let x = px() + sx * out;
+    let z = pz() + sz * out;
+    // A wall beside it — he stands along one — is kept as far off: it is put out from the wall, so long
+    // as that leaves it on his side of every wall, in the open, and no nearer him than it was.
+    const walls = solid.filter((c) => c.r === undefined);
+    const spot = { x, z };
+    for (let k = 0; k < 3 && pushOut(walls, spot, room); k++);
+    const was = Math.min(Math.abs(out), free);
+    if (rectOnLine(solid, px(), pz(), spot.x, spot.z) < 0 && !solidAt(walls, spot.x, spot.z)
+      && Math.hypot(spot.x - px(), spot.z - pz()) > was - 0.01) {
+      x = spot.x;
+      z = spot.z;
+    }
     const g = groundAt(x, z);
     while (turrets.length) turrets.shift().laid.remove(); // one at a time
     const laid = fx.laid('springald', x, g, z, 0.5);
@@ -655,6 +676,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       for (const q of live()) {
         const d = Math.hypot(q.x - t.x, q.z - t.z) + (q.hostile ? 0 : 100);
         if (d - (q.hostile ? 0 : 100) > p.range || d >= near || d < 1) continue;
+        if (rectOnLine(colliders(), t.x, t.z, q.x, q.z) >= 0) continue; // (not one behind a wall: its quarrel would end there)
         near = d;
         mark = q;
       }

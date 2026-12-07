@@ -78,7 +78,7 @@ function pathsSection() {
   const work = [
     ['wolves', 'The wolves in the Brackenwood', 'three old watch fires, lit'],
     ['boar', 'The great boar by the east road', 'an old wolf pit, covered'],
-    ['bandits', 'The bandits’ camp short of Hollin Cross', 'a parley at their toll post'],
+    ['bandits', 'The bandits’ camp short of Hollin Cross', 'a parley at either of their toll posts'],
   ]
     .map(([id, name, wits]) => `<div class="kv"><span>${name}</span><span class="v">work for a ${A[id].rank} · ${A[id].pay} coins · the wise way (Wisdom ${A[id].wits}): ${wits}</span></div>`)
     .join('');

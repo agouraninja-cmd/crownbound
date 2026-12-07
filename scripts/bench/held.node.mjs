@@ -15,9 +15,11 @@
 //   · the militia, who go wherever he leads, never stand inside a solid thing of the
 //     bandits' camp (foes.js: an ally is held out of every collider in the world);
 //   · a band is not made all in the one step he crosses its line: its bodies are made
-//     one a step as he rides up (arc.js makeOneAhead), and the muster itself makes none.
-// Exits 1 on any fault. Run it after touching artFx.js, foeMesh.js, foes.js or
-// ui/character.js.
+//     one a step as he rides up (arc.js makeOneAhead), and the muster itself makes none;
+//   · the Coronation's guard, drawn up in the yard and seen, is given back when the
+//     ceremony is over, whether it is held to its end or cut short (coronation.js).
+// Exits 1 on any fault. Run it after touching artFx.js, foeMesh.js, foes.js,
+// coronation.js or ui/character.js.
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { bookGL } = await import('./gl-book.mjs');
@@ -323,6 +325,89 @@ for (const id of ['wolves', 'bandits']) {
   for (const b of left) want(b.buffers === 0 && b.vaos === 0 && b.programs === 0 && b.contextsLost === 1, `a Character tab shut left ${b.buffers} GL buffers, ${b.vaos} vertex arrays and ${b.programs} programs (context given up: ${b.contextsLost})`);
   console.log(`the Character tab: opened and shut ${opens} times — nothing left on the game's ${shared.size} shared materials, and every drawing surface given back empty`);
   delete st.path;
+}
+
+// ---------- the Coronation's guard, drawn up and dismissed ----------
+// The men of the village are built to stand in two lines down the yard for the ceremony (coronation.js),
+// and given back when it is over — held to its end, or cut short by the world being left under it. The
+// ceremony is counted by the world's clock as ascent.js keeps it (later, pause, each), and seen as it goes.
+{
+  const was = faults.length;
+  const { holdCeremony } = await import('../../src/ascent/coronation.js');
+  const waits = [];
+  const later = (seconds, fn, must = false) => waits.push({ left: seconds, fn, must });
+  const pause = (seconds) => new Promise((resolve) => later(seconds, resolve, true));
+  let playing = null;
+  const each = (fn) => {
+    playing = fn;
+    return () => {
+      if (playing === fn) playing = null;
+    };
+  };
+  const tick = (dt) => {
+    for (const w of [...waits]) {
+      if ((w.left -= dt) > 0) continue;
+      waits.splice(waits.indexOf(w), 1);
+      w.fn(true);
+    }
+    playing?.(dt);
+  };
+  const leave = () => {
+    for (const w of waits.splice(0)) if (w.must) w.fn(false); // (every pause answered: cut short)
+  };
+  const game = { scene, player, world, terrainHeight, orbitCam: { setView() {}, glideTo() {}, zoomTo() {} }, caption() {}, callOut() {}, toast() {}, sfx: { bells() {} }, focusOn() {} };
+  const post = trainer.yard.post;
+  const eye = { x: post.x + Math.sin(post.facing) * 12, z: post.z + Math.cos(post.facing) * 12 }; // down the aisle, looking up it
+  const standing = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
+  // a ceremony held, and cut short `cutAt` seconds in if that is given → { crowned, stood: the most of the guard in the yard }
+  const ceremony = async (cutAt = Infinity) => {
+    st.rank = 'King';
+    st.coronationAt = '2026-06-01T12:00:00.000Z';
+    st.arc = {};
+    let crowned = null;
+    const holding = holdCeremony({ game, trainer, fx, sound, pause, later, each }).then((out) => (crowned = out));
+    let stood = 0;
+    for (let k = 0; crowned === null && k < 40 * 30; k++) {
+      if (k >= cutAt * 30) leave();
+      else tick(1 / 30);
+      step(1 / 30);
+      look(eye, post, 4);
+      if (k % 3 === 0) draw();
+      stood = Math.max(stood, standing());
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    await holding;
+    return { crowned, stood };
+  };
+  const settle = () => {
+    step(1.5);
+    look(eye, post, 4);
+    draw();
+    return held();
+  };
+  await ceremony(); // (whatever a ceremony makes once and keeps is the renderer's from the first)
+  const before = settle();
+  // (a body's bone texture is never made over the books-only GL — it keeps no uniforms — so each
+  // skeleton given back is counted as it is disposed)
+  let skeletons = 0;
+  const { dispose } = THREE.Skeleton.prototype;
+  THREE.Skeleton.prototype.dispose = function () {
+    skeletons += 1;
+    return dispose.call(this);
+  };
+  let whole;
+  let cut;
+  try {
+    whole = await ceremony();
+    cut = await ceremony(6);
+  } finally {
+    THREE.Skeleton.prototype.dispose = dispose;
+  }
+  const after = settle();
+  want(whole.crowned === true && cut.crowned === false && whole.stood >= 6 && cut.stood >= 6, `the ceremony held whole (crowned ${whole.crowned}, ${whole.stood} of the guard stood) and cut short (crowned ${cut.crowned}, ${cut.stood} stood)`);
+  want(standing() === 0 && after === before && skeletons === whole.stood + cut.stood, `the Coronation's guard, drawn up and dismissed twice (once cut short): ${standing()} left in the yard, ${skeletons} skeletons of ${whole.stood + cut.stood} given back, and the renderer held ${before}, and now ${after}`);
+  if (faults.length === was) console.log(`the Coronation: its guard of ${whole.stood} drawn up and dismissed, held whole and cut short — every skeleton given back, and the renderer holds what it held (${after})`);
+  st.arc = {};
 }
 
 if (faults.length) {

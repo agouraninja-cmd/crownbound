@@ -1,5 +1,6 @@
 // The world's colliders, asked by things that are not the player: a foe put out
-// of a tree, a bolt stopped by a wall, a blink that must not end inside a house.
+// of a tree, a bolt stopped by a wall, a blink that must not end inside a house,
+// a foe's way round a house that stands between it and him.
 // (player.js keeps its own copy of the first, which also takes away his speed.)
 // The three shapes: a circle { x, z, r }, an upright rect { minX, maxX, minZ, maxZ },
 // and a rect turned on the map { x, z, halfX, halfZ, cos, sin } (cottage.js turnedRect).
@@ -33,7 +34,13 @@ export function solidAt(colliders, x, z, pad = 0) {
 // along the line the first is met, 0…1, or -1 for none. It is worked out, not sampled, so a
 // wall is found however thin it is and however long the line.
 export function rectOnLine(colliders, ax, az, bx, bz) {
+  return firstRect(colliders, ax, az, bx, bz)?.at ?? -1;
+}
+
+// The same, with the rect itself: → { c, at } for the first met, or null.
+export function firstRect(colliders, ax, az, bx, bz) {
   let first = -1;
+  let met = null;
   for (const c of colliders) {
     if (c.r !== undefined) continue;
     // the line, seen in the rect's own frame (its middle at the origin, its sides square to the axes)
@@ -81,9 +88,22 @@ export function rectOnLine(colliders, ax, az, bx, bz) {
       from = Math.max(from, Math.min(a, b));
       to = Math.min(to, Math.max(a, b));
     }
-    if (from < to && (first < 0 || from < first)) first = from;
+    if (from < to && (first < 0 || from < first)) {
+      first = from;
+      met = c;
+    }
   }
-  return first;
+  return met ? { c: met, at: first } : null;
+}
+
+// A corner of a rect (either kind), grown by `pad`: sx and sz, each 1 or -1, say which.
+export function rectCorner(c, sx, sz, pad = 0) {
+  if (c.cos !== undefined) {
+    const u = sx * (c.halfX + pad);
+    const w = sz * (c.halfZ + pad);
+    return { x: c.x + u * c.cos + w * c.sin, z: c.z - u * c.sin + w * c.cos };
+  }
+  return { x: sx > 0 ? c.maxX + pad : c.minX - pad, z: sz > 0 ? c.maxZ + pad : c.minZ - pad };
 }
 
 // put the circle (p.x, p.z, radius) out of every collider it stands in; true if it was moved

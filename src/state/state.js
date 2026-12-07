@@ -9,7 +9,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
-import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier } from './paths.js';
+import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -219,12 +219,16 @@ function migrate(s) {
     else {
       if (!plain(p.learned)) p.learned = {};
       if ('focus' in p && p.focus !== null && !(p.id === 'wizard' && typeof p.focus === 'string' && Object.hasOwn(FOCI, p.focus))) delete p.focus;
-      if ('building' in p && (typeof p.building !== 'string' || artById(p.building)?.path !== p.id)) delete p.building;
+      if ('building' in p && !(p.id === 'artificer' && typeof p.building === 'string' && builtAtBench(artById(p.building)))) delete p.building;
     }
   }
   if ('arc' in s) {
     if (!plain(s.arc)) delete s.arc;
-    else for (const id of [...TASKS, 'militia']) if (id in s.arc && !plain(s.arc[id])) delete s.arc[id];
+    else {
+      for (const id of [...TASKS, 'militia']) if (id in s.arc && !plain(s.arc[id])) delete s.arc[id];
+      // the crown is the day it was set on his head (holdCoronation), or `true` from a save that kept no day
+      if ('crowned' in s.arc && !(s.arc.crowned === true || (typeof s.arc.crowned === 'string' && s.arc.crowned))) delete s.arc.crowned;
+    }
   }
   if ('met' in s && !plain(s.met)) delete s.met;
   // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
@@ -2451,9 +2455,10 @@ export function learnArt(id) {
 // yard's workbench (state.path.building: its id), or null. Kept in the save, so
 // a lesson heard is not lost with the tab; learnArt clears it.
 export function artToBuild() {
-  const id = state.path?.building;
+  const p = state.path;
+  const id = p?.building;
   const art = id ? artById(id) : null;
-  return art && art.path === state.path.id && !state.path.learned[id] ? id : null;
+  return p?.id === 'artificer' && builtAtBench(art) && !p.learned[id] ? id : null;
 }
 export function setArtToBuild(id) {
   if (!state.path) return false;
@@ -2475,7 +2480,7 @@ export function focusInHand() {
 }
 export function setFocus(focus) {
   if (state.path?.id !== 'wizard') return false;
-  if (focus !== null && !FOCI[focus]) return false;
+  if (focus !== null && !Object.hasOwn(FOCI, focus)) return false; // (one of the three's own names: not a word every object has)
   state.path.focus = focus;
   save();
   emit('path');
@@ -2557,7 +2562,7 @@ export function coronationOwed() {
   return state.rank === 'King' && !!state.coronationAt && !state.arc?.crowned;
 }
 export function isCrowned() {
-  return !!state.arc?.crowned;
+  return state.rank === 'King' && !!state.arc?.crowned; // (a King's: as the crown is owed, above)
 }
 export function holdCoronation() {
   if (!coronationOwed()) return false;

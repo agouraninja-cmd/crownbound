@@ -6,22 +6,36 @@
 //   · every art of every path is cast at a pell in the yard: it must be cast, do
 //     what its row says (a blow where it deals one), and leave him on his feet;
 //   · the plain swing strikes;
-//   · a snare ends the boar's rush — one under way, and one it is still pawing the ground for;
-//   · no art carries him through a wall, a shut door or a rail, at any frame rate; no bolt passes a
-//     thin wall; a Springald set down hard against a wall stands on his side of it and shoots;
+//   · a snare ends the boar's rush — one under way, and one it is still pawing the ground for — and
+//     lets its pawing pose go; a gore it is winding up at a man in its reach still lands;
+//   · no art carries him through a wall, a shut door or a rail, at any frame rate, nor wedges him into
+//     a crack; no bolt passes a thin wall, and one a wall stops ends there; a Springald set down hard
+//     against a wall, or beside one, stands clear of it and of him, and shoots only what it can see;
 //   · Storm Step sets him down as far on as he is told;
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
 //   · a man who mounts in the middle of a fight has left it: the pack goes home and is whole again;
+//     a foe turned for home steps round him where he stands in its way (in the open and between two
+//     trunks), and one that lost him out past its leash goes home and is whole there too;
+//   · a foe goes round a house that stands between it and him, or its ground — and one held fast
+//     against what it cannot get round does not stay there to be struck: it gives him up;
 //   · a blow is not forgotten in a breath: struck from beyond their sight the pack comes for him, and
 //     no leash turns it home while his blows keep landing (the boar, shot from afar, charges him) —
-//     while a man who only runs is given up at the leash, as ever;
-//   · the bandits' toll post is come to along the road before any of them sees him;
-//   · the parley's truce: the chief stands where he came to for as long as the
-//     talk lasts; "Not today." lets him walk on unharmed (and outstaying it does
-//     not); a blow under the truce ends the talk, and its last word wins nothing;
-//     an answer given stands though the chief's last line is not heard out;
+//     while a man who only runs is given up at the leash, as ever; yet no grudge carries the boar or
+//     the bandits past CONFIG.arc.reach: there they give him up, whole. A blow rouses the struck foe's
+//     own band and no other, and a militiaman's blow is his own; a foe far out is held out of every
+//     collider in the world, not only those about its ground;
+//   · a man who has fallen finishes nothing — the last wolf burned, the chief burned (no rout), the
+//     boar over the covered pit: nothing paid, and all whole when he wakes; and the pit is covered
+//     only for a man still at it;
+//   · the bandits' toll posts are come to along the road, from either side, before any of them
+//     sees him;
+//   · the parley's truce: the chief comes to him wherever he waits, and stands there for as long as
+//     the talk lasts; "Not today." lets him go back unharmed (and outstaying it does not); a man
+//     who goes off is given up without a fight; no one comes out while the chief is from his fire;
+//     a blow under the truce ends the talk, and its last word wins nothing; an answer given stands
+//     though the chief's last line is not heard out;
 //   · the bounties are paid in coin, and no virtue gains a point of XP anywhere.
 // Exits 1 on any fault. Seconds, where the smoke suite's `paths` and `ascension`
 // take minutes: run it after touching an art's row, arts.js, foes.js or arc.js.
@@ -36,7 +50,7 @@ const { CONFIG } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createRats } = await import('../../src/combat/rats.js');
-const { rectOnLine } = await import('../../src/combat/bump.js');
+const { rectOnLine, solidAt, rectCorner } = await import('../../src/combat/bump.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
 const { createFoes } = await import('../../src/combat/foes.js');
@@ -328,6 +342,90 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
   console.log(`the Character page: ${weighed} blows weighed against what it says of them, at every rank`);
 }
 
+// ---------- a house in its way: a foe goes round it ----------
+// (Bandits drawn to the edge of Hollin Cross pressed for good at the side of the house he stood behind:
+// they never reached him and never went home, and he could strike them from there with what no wall stops.)
+{
+  arts.reset();
+  player.hp = player.maxHp;
+  const ways = [];
+  for (const turn of [0, 0.5]) {
+    // a house of the bench's own, 7 paces by 4.8, off the road in open country: square to the map, then turned on it
+    const H = { x: open.x + open.dz * 12, z: open.z - open.dx * 12 };
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const house = turn ? { x: H.x, z: H.z, halfX: 3.5, halfZ: 2.4, cos, sin } : { minX: H.x - 3.5, maxX: H.x + 3.5, minZ: H.z - 2.4, maxZ: H.z + 2.4 };
+    const at = (u, w) => ({ x: H.x + u * cos + w * sin, z: H.z - u * sin + w * cos }); // (a spot, in the house's own frame)
+    const what = turn ? 'a house turned on the map' : 'a house';
+    // (the corners it is led round lie on the house's own sides, grown by its girth: not off a house turned the other way)
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const k = rectCorner(house, sx, sz, 0.85);
+      want(!solidAt([house], k.x, k.z, 0.84) && solidAt([house], k.x, k.z, 0.86), `${what}: the corner (${sx}, ${sz}) it would be led round is not on its sides`);
+    }
+    world.colliders.push(house);
+    // he stands still behind it, and a bandit's ground is before it: the house square between them
+    const me = at(0, 4.9);
+    const its = at(0, -4.9);
+    put(me.x, me.z, its.x, its.z);
+    step(0.2);
+    const hp0 = player.hp;
+    const f = foes.spawn('bandit', its.x, its.z, { band: 'bench', home: { x: its.x, z: its.z, r: 3 } });
+    f.target.hit(1, me.x, me.z, {}); // (struck from behind the house)
+    let t = 0;
+    for (; t < 15 && player.hp === hp0; t += 1 / 30) step(1 / 30);
+    const reached = player.hp < hp0;
+    want(reached, `${what} between them: struck from behind it, a bandit never reached him in 15 s (${Math.hypot(f.x - me.x, f.z - me.z).toFixed(1)} off him, ${f.state})`);
+    foes.clear();
+    // …and one sent home from his side of it goes round it: home, and whole
+    const far = at(0, 40);
+    put(far.x, far.z, H.x, H.z);
+    step(0.2);
+    const g = foes.spawn('bandit', me.x, me.z, { band: 'bench', home: { x: its.x, z: its.z, r: 3 } });
+    g.state = 'home';
+    g.hp = g.max - 10;
+    let u = 0;
+    let leap = 0; // (the longest step it took: it walks round, and is not set down at home as one held fast is)
+    for (; u < 15 && g.state === 'home'; u += 1 / 30) {
+      const [x0, z0] = [g.x, g.z];
+      step(1 / 30);
+      leap = Math.max(leap, Math.hypot(g.x - x0, g.z - z0));
+    }
+    const home = g.state !== 'home' && Math.hypot(g.x - its.x, g.z - its.z) < 2 && g.hp === g.max && leap < 1;
+    want(home, `${what} between it and its ground: sent home from beyond it, a bandit is ${Math.hypot(g.x - its.x, g.z - its.z).toFixed(1)} from home after ${u.toFixed(1)} s (${g.state}, hp ${g.hp} of ${g.max}, its longest step ${leap.toFixed(2)})`);
+    foes.clear();
+    world.colliders.splice(world.colliders.indexOf(house), 1);
+    player.hp = player.maxHp;
+    if (reached && home) ways.push(`${what}: round it to him in ${t.toFixed(1)} s, and home round it in ${u.toFixed(1)} s`);
+  }
+  // One held fast against what it cannot get round — a broad round post square between them, which puts it
+  // straight back each step — does not stay there to be struck from behind it: within seconds it has reached
+  // him, or given him up and gone home whole.
+  {
+    const H = { x: open.x + open.dz * 12, z: open.z - open.dx * 12 };
+    const post = { x: H.x, z: H.z, r: 1.2 };
+    world.colliders.push(post);
+    const me = { x: H.x + open.dx * 2.2, z: H.z + open.dz * 2.2 };
+    const its = { x: H.x - open.dx * 6, z: H.z - open.dz * 6 };
+    put(me.x, me.z, its.x, its.z);
+    step(0.2);
+    const hp0 = player.hp;
+    const f = foes.spawn('bandit', its.x, its.z, { band: 'bench', home: { x: its.x, z: its.z, r: 3 } });
+    f.target.hit(1, me.x, me.z, {});
+    let t = 0;
+    let gaveUp = false;
+    for (; t < 10 && player.hp === hp0 && !gaveUp; t += 1 / 30) {
+      step(1 / 30);
+      gaveUp = f.state === 'home' && f.hp === f.max && f.roused === 0 && !f.mark;
+    }
+    want(player.hp < hp0 || gaveUp, `a bandit held fast against a post between them is still there after 10 s (${Math.hypot(f.x - me.x, f.z - me.z).toFixed(1)} off him, ${f.state}, hp ${f.hp} of ${f.max})`);
+    foes.clear();
+    world.colliders.splice(world.colliders.indexOf(post), 1);
+    player.hp = player.maxHp;
+    if (player.hp < hp0 || gaveUp) ways.push(`held fast at a post, ${gaveUp ? 'given up' : 'round it to him'} in ${t.toFixed(1)} s`);
+  }
+  if (ways.length === 3) console.log(`a house in its way: ${ways.join('; ')}`);
+}
+
 // ---------- a foe gone from the world gives its buffers back ----------
 {
   let built = 0;
@@ -373,11 +471,13 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
   }
   const moved = caught ? Math.hypot(boar.x - caught.x, boar.z - caught.z) : -1;
   const root = P.artById('snare').does[0].root;
-  want(
-    caught?.was === 'charge' && moved < 0.5 && player.hp === caught.hp && Math.abs(held - root / 2) < 0.3,
-    `a boar charging into a Snare: it was in '${caught?.was}', then moved ${moved.toFixed(1)} paces while held ${held.toFixed(1)} s (half of ${root} wanted), his HP ${caught?.hp} → ${player.hp}`
-  );
-  console.log(`the snare: the boar's charge ended in it — held ${held.toFixed(1)} s where it was caught, and he was not touched`);
+  if (
+    want(
+      caught?.was === 'charge' && moved < 0.5 && player.hp === caught.hp && Math.abs(held - root / 2) < 0.3,
+      `a boar charging into a Snare: it was in '${caught?.was}', then moved ${moved.toFixed(1)} paces while held ${held.toFixed(1)} s (half of ${root} wanted), his HP ${caught?.hp} → ${player.hp}`
+    )
+  )
+    console.log(`the snare: the boar's charge ended in it — held ${held.toFixed(1)} s where it was caught, and he was not touched`);
   foes.clear();
 
   // …and so does a rush it was only pawing the ground for. It begins to paw with him close before it
@@ -396,6 +496,7 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
   let caughtIn = null; // how it stood the step before the snare took it
   let ran = 0;
   let rushed = false;
+  let posed = 0; // the most of its pawing pose (foe.windup, 0…1) it kept while held: the snare lets it go
   for (let t = 0; t < 6 && (!caughtIn || pawing.root > 0); t += 1 / 30) {
     const stood = pawing.state;
     const [x0, z0] = [pawing.x, pawing.z];
@@ -404,13 +505,51 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
     if (!caughtIn) continue;
     ran += Math.hypot(pawing.x - x0, pawing.z - z0);
     if (pawing.state === 'charge') rushed = true;
+    if (pawing.root > 0) posed = Math.max(posed, pawing.windup);
   }
-  want(
+  const still = want(
     caughtIn === 'windup' && !rushed && ran < 0.5 && player.hp === hp,
     `a boar snared while it pawed: it was in '${caughtIn}', then ${rushed ? 'made its rush' : 'made no rush'} and ran ${ran.toFixed(1)} paces while held, his HP ${hp} → ${player.hp}`
   );
-  console.log(`the snare: a boar caught still pawing the ground made no rush — it ran ${ran.toFixed(1)} paces while held, and he was not touched`);
+  const letGo = want(posed === 0, `a boar snared while it pawed kept ${posed.toFixed(2)} of its pawing pose while held (it is let go as the snare takes it)`);
+  if (still && letGo) console.log(`the snare: a boar caught still pawing the ground made no rush — it ran ${ran.toFixed(1)} paces while held, let its pawing go, and he was not touched`);
   foes.clear();
+
+  // …but a gore it is winding up at a man in its reach still lands: the snare holds its feet, not its tusks.
+  // He stands close before it as its blow comes round; it winds the gore up, and the snare closes on it first.
+  arts.reset();
+  arts.readyAll();
+  player.hp = player.maxHp;
+  put(open.x, open.z, bx, bz);
+  step(0.2);
+  const goring = foes.spawn('boar', bx, bz, { band: 'bench', home: { x: bx, z: bz, r: 5 } });
+  goring.cool = 0.3;
+  goring.facing = Math.atan2(-open.dx, -open.dz);
+  put(goring.x - open.dx * 1.3, goring.z - open.dz * 1.3, goring.x, goring.z);
+  for (let t = 0; t < 3 && goring.state !== 'windup'; t += 1 / 30) step(1 / 30);
+  const wound = goring.state === 'windup' ? (goring.charge ? 'a rush' : 'a gore') : `nothing (it is in '${goring.state}')`;
+  const whole = player.hp;
+  want(arts.use(P.artById('snare').slot), `the Snare was not set before a boar winding up a gore (${refused.join('; ')})`);
+  struck.length = 0;
+  let tookIn = null; // how it stood the step before the snare took it
+  let after = 0; // seconds since the snare took it
+  // (looked for as long as the blow in hand can take to land — the rest of its windup, and the stroke: a fresh
+  //  one would only be wound up once its cooldown is out)
+  for (let t = 0; t < 3 && after < CONFIG.foes.boar.windup + 0.36 && player.hp === whole; t += 1 / 30) {
+    const stood = goring.state;
+    step(1 / 30);
+    if (!tookIn && struck.some((s) => s[0] === 'snare')) tookIn = stood;
+    else if (tookIn) after += 1 / 30;
+  }
+  if (
+    want(
+      wound === 'a gore' && tookIn === 'windup' && player.hp < whole,
+      `a boar winding up ${wound} at him from 1.3 paces was snared in '${tookIn}': his HP ${whole} → ${player.hp} in the ${after.toFixed(2)} s after (the gore it was winding up should still land)`
+    )
+  )
+    console.log(`the snare: a gore it was winding up at him still landed, ${after.toFixed(2)} s after it took the boar (his HP ${whole} → ${player.hp})`);
+  foes.clear();
+  player.hp = player.maxHp;
   arts.reset();
   delete st.path;
 }
@@ -455,10 +594,75 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
   }
   console.log(`walls: ${held} of ${runs.length * 4} fast carries stopped by a wall, a shut door or a rail (at 144, 60, 30 and 20 frames a second)`);
 
+  // …and a rush is spent short of a crack too narrow for him: a hop that would leave him jammed between two
+  // solid things is not taken (else he is wedged where no walk leads out). From the reeve's toft a Flash Step
+  // north runs into the gap between his house and his barn; from beside the ovenwife's oven, one runs into
+  // the gap between the oven and her house. (Spots the exploits review's sweep found: were the houses
+  // changed, the rush would run its whole way, and the check says it has lost its crack.)
+  {
+    const reeve = LAYOUT.houses.find((h) => h.id === 'reeve');
+    const oven = LAYOUT.houses.find((h) => h.id === 'ovenwife');
+    const cracks = [
+      [reeve.x + 2.79, reeve.z - 2.02, 0, 'between the reeve’s house and his barn'],
+      [oven.x - 3.8, oven.z + 1.91, (3 * Math.PI) / 4, 'between the ovenwife’s oven and her house'],
+    ];
+    const reach = P.artById('flash').does[0].dist;
+    let clear = 0;
+    for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+      for (const [x, z, yaw, what] of cracks) {
+        arts.reset();
+        arts.readyAll();
+        put(x, z, x + Math.sin(yaw), z + Math.cos(yaw));
+        step(0.25, dt);
+        const [x0, z0] = [player.pos.x, player.pos.z];
+        const cast = arts.use(slotOf('flash'));
+        step(1.6, dt);
+        const moved = Math.hypot(player.pos.x - x0, player.pos.z - z0);
+        const wedged = solidAt(world.colliders, player.pos.x, player.pos.z, 0.3); // (his girth, less a hair: the jam's own measure)
+        const ok = cast && !wedged && player.mode === 'normal';
+        want(ok, `Flash Step at ${Math.round(1 / dt)} frames a second into the crack ${what}: cast ${cast}, ended at ${player.pos.x.toFixed(2)}, ${player.pos.z.toFixed(2)}${wedged ? ', wedged inside something solid' : ''}, in mode ${player.mode}`);
+        want(!cast || moved < reach - 1, `Flash Step toward the crack ${what} ran ${moved.toFixed(1)} of its ${reach} paces: nothing stands in its way there now, and this checks no crack`);
+        if (ok) clear++;
+      }
+    }
+    if (clear === cracks.length * 4) console.log(`walls: ${clear} of ${cracks.length * 4} Flash Steps into a crack too narrow for him were spent short of it, his girth clear`);
+  }
+
+  // …and Storm Step, which sets him down with no carry at all: it is felt for along his way and stops short of
+  // the first thing solid. (From outside the hovel, he stands far enough off that the whole step would end within.)
+  {
+    st.stats.inf = { level: 20, xp: 0 };
+    st.path = { id: 'sorcerer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sorcerer').map((a) => [a.id, 'x'])) };
+    const steps = [
+      [H.x - 0.3, H.z - 0.55, 1, 0, inHovel, 'out of the hovel through its shut door'],
+      [H.x - 0.3, H.z - 0.55, -1, 0, inHovel, 'out of the hovel through its back wall'],
+      [H.x + 7.4, H.z - 0.52, -1, 0, inHovel, 'into the hovel through its shut door'],
+      [D.x + D.halfX - 3.0, D.z + 1.2, 1, 0, inYard, 'out of the yard through its east rail'],
+    ];
+    let stayed = 0;
+    for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+      for (const [x, z, dx, dz, within, what] of steps) {
+        arts.reset();
+        arts.readyAll();
+        put(x, z, x + dx, z + dz);
+        step(0.25, dt);
+        const was = within(player.pos);
+        const cast = arts.use(P.artById('stormstep').slot);
+        step(1.6, dt);
+        const ok = cast && within(player.pos) === was && player.mode === 'normal';
+        want(ok, `Storm Step at ${Math.round(1 / dt)} frames a second set him down ${what} (cast ${cast}, now at ${player.pos.x.toFixed(2)}, ${player.pos.z.toFixed(2)})`);
+        if (ok) stayed++;
+      }
+    }
+    if (stayed === steps.length * 4) console.log(`walls: ${stayed} of ${steps.length * 4} Storm Steps stopped short of a wall, a shut door or a rail (at 144, 60, 30 and 20 frames a second)`);
+  }
+
   // …and a bolt, however thin the wall and however near his hand is to it. A mark stands beyond
   // one of the hovel's walls (they are 0.12 thick) or its shut door; he looses at it from a pace
-  // off, and from hard against the wall, where his hand reaches past it.
+  // off, and from hard against the wall, where his hand reaches past it. A bolt the wall stops is
+  // ended there: none is left hanging at the wall's face.
   let hits = 0;
+  let hanging = 0; // bolts still in the air 2.2 s after they were loosed, over every volley
   const mark = { x: 0, z: 0, r: 0.4, top: 1.6, alive: true, hostile: true, name: 'mark', hit: () => ((hits += 1), true) };
   extra.push(mark);
   const loose = (pathId, artId, from, to, n = 24) => {
@@ -467,6 +671,7 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
     hits = 0;
     let cast = 0;
     let strayed = 0;
+    let hung = 0;
     for (let i = 0; i < n; i++) {
       const x = from[0] + (i % 6) * 0.07 - 0.17;
       const z = from[1] + Math.floor(i / 6) * 0.07 - 0.1;
@@ -478,8 +683,11 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
       if (inHovel(player.pos) !== inHovel({ x: from[0], z: from[1] })) strayed++; // (set down in something solid and put out the wrong side: the check's own fault)
       if (arts.use(P.artById(artId).slot)) cast++;
       step(2.2, 1 / 60);
+      hung += arts.state().bolts; // (long since at the wall, at the mark or at the end of its reach)
     }
     want(strayed === 0, `${P.artById(artId).name}: ${strayed} of ${n} shots were not loosed from where the check meant`);
+    want(hung === 0, `${P.artById(artId).name}: ${hung} of ${cast} bolts were still in the air 2.2 s after they were loosed (one a wall stops must end there)`);
+    hanging += hung;
     return { cast, hits };
   };
   // (the spots are on the hovel's one stretch of bare floor, by the door: clear of the cot and the
@@ -499,32 +707,108 @@ st.path = { id: 'sword', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('sw
   // (and the same marks are struck with no wall between: the check is not blind)
   const inRoom = loose('wizard', 'firebolt', [H.x - 0.9, H.z], [H.x + 0.9, H.z]);
   want(inRoom.hits >= 20, `Firebolt across the hovel's own room struck its mark ${inRoom.hits} times of ${inRoom.cast}`);
-  console.log(`walls: bolts loosed at a mark beyond a thin wall or the shut door — ${stopped} of ${shots.length} volleys of 24 stopped whole (and ${inRoom.hits} of ${inRoom.cast} strike with no wall between)`);
+  console.log(`walls: bolts loosed at a mark beyond a thin wall or the shut door — ${stopped} of ${shots.length} volleys of 24 stopped whole, ${hanging} left hanging at a wall (and ${inRoom.hits} of ${inRoom.cast} strike with no wall between)`);
 
-  // A wall stops a quarrel — so a Springald is never set down IN one, or beyond it. He stands outside
-  // the hovel, turned to its shut door from hard against it and from a pace off, and sets the thing
-  // down; the mark stands in the open five paces behind him. It turns and shoots the mark.
+  // A wall stops a quarrel — so a Springald is never set down IN one, or beyond it; nor, hard up against
+  // a wall, in his own legs: then it goes behind him. He stands outside the hovel, turned to its shut door
+  // from hard against it out to nearly two paces off, and sets the thing down; the mark stands in the open
+  // five paces behind him. It must stand on his side of the door, its middle farther from anything solid
+  // than its stock reaches ahead of it (it is set down facing the way he faces), and farther from his
+  // middle than his girth and the sweep of its arms as its head turns — and it turns and shoots the mark.
   st.stats.int = { level: 20, xp: 0 };
   st.path = { id: 'artificer', chosenAt: 'x', learned: Object.fromEntries(P.artsOf('artificer').map((a) => [a.id, 'x'])) };
   const outside = { x: H.x + 4, z: H.z - 0.52 };
   const face = outside.x - 3 * rectOnLine(world.colliders, outside.x, outside.z, outside.x - 3, outside.z); // the door's outer face
   want(face > H.x && face < outside.x - 1.5, `the hovel's door was not found from outside it (its face at ${face.toFixed(2)})`);
-  const gaps = [0.45, 0.7, 0.95, 1.1];
+  // the thing as it is set down, and how far it reaches from its middle over the ground: ahead (its stock,
+  // pointing the way he faces) and all round (the tips of its arms, as its head turns) — read off its model
+  let device = null;
+  const lay = fx.laid;
+  fx.laid = (kind, ...rest) => {
+    const laid = lay(kind, ...rest);
+    if (kind !== 'springald') return laid;
+    laid.group.updateWorldMatrix(true, true); // (not yet turned: its own frame is the world's, moved to its middle)
+    let ahead = 0;
+    let round = 0;
+    const v = new THREE.Vector3();
+    laid.group.traverse((o) => {
+      const at = o.isMesh ? o.geometry.getAttribute('position') : null;
+      for (let i = 0; at && i < at.count; i++) {
+        v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).sub(laid.group.position);
+        ahead = Math.max(ahead, v.z);
+        round = Math.max(round, Math.hypot(v.x, v.z));
+      }
+    });
+    device = { laid, ahead, round };
+    return laid;
+  };
+  const GIRTH = 0.35; // his own (player.js RADIUS)
+  const gaps = [0.35, 0.45, 0.7, 0.95, 1.1, 1.4, 1.7];
   const quarrels = [];
+  const stood = []; // how far ahead of him its middle stood (behind him: less than nothing)
+  let clean = 0;
   for (const gap of gaps) {
     arts.reset();
     arts.readyAll();
     hits = 0;
+    device = null;
     [mark.x, mark.z] = [face + gap + 5, outside.z];
     put(face + gap, outside.z, face, outside.z);
     step(0.2);
+    const [hx, hz] = [player.pos.x, player.pos.z];
     want(arts.use(P.artById('springald').slot), `the Springald was not set ${gap} from a wall (${refused.join('; ')})`);
     step(8); // (it is set in 0.7 s, looses 0.5 s later and then every 1.5 s: five quarrels in this time)
     quarrels.push(hits);
-    want(hits >= 4, `a Springald set down ${gap} of a pace from the hovel's door struck the mark behind him ${hits} times of 5: it was laid in the wall, or beyond it`);
+    let ok = want(hits >= 4, `a Springald set down ${gap} of a pace from the hovel's door struck the mark behind him ${hits} times of 5: it was laid in the wall, or beyond it`);
+    if (!want(device, `no Springald was laid ${gap} of a pace from the hovel's door`)) continue;
+    const { x, z } = device.laid.group.position;
+    const off = Math.hypot(x - hx, z - hz);
+    stood.push(hx - x); // (he faces the door, toward lesser x)
+    ok = want(rectOnLine(world.colliders, hx, hz, x, z) < 0, `a Springald set down ${gap} of a pace from the hovel's door stood beyond it, its middle ${(hx - x).toFixed(2)} ahead of him`) && ok;
+    ok = want(!solidAt(world.colliders, x, z, device.ahead), `a Springald set down ${gap} of a pace from the hovel's door stood in the wall: its middle ${(x - face).toFixed(2)} off the door's face, nearer something solid than its stock reaches (${device.ahead.toFixed(2)})`) && ok;
+    ok = want(off >= GIRTH + device.round, `a Springald set down ${gap} of a pace from the hovel's door stood in him: its middle ${off.toFixed(2)} from his, within his girth (${GIRTH}) and the sweep of its arms (${device.round.toFixed(2)})`) && ok;
+    if (ok) clean++;
   }
+  const behind = gaps.filter((gap, i) => stood[i] < 0);
+  const ahead = gaps.filter((gap, i) => stood[i] >= 0);
+  if (clean === gaps.length) console.log(`walls: a Springald set down facing a wall stood behind him from ${behind.join(', ')} of a pace off, short of the wall from ${ahead.join(', ')}: clear of the wall and of him — ${quarrels.join(', ')} of 5 quarrels struck the mark behind him`);
+
+  // …and set down beside a wall — he hard against the hovel's east wall, facing along it — it stands off the
+  // wall by the sweep of its arms, not where he would have stood (its head swung a quarter of a pace into the
+  // wall, and through it as it turned); and it turns only to a mark it can shoot: with one just within the wall
+  // nearer to it than one in the open on his side, it looses nothing at the wall and strikes the one in the open.
+  {
+    let loosed = 0;
+    const quarrel = fx.quarrel;
+    fx.quarrel = (...a) => {
+      loosed += 1;
+      return quarrel(...a);
+    };
+    let inside = 0;
+    const within = { ...mark, name: 'a mark within the wall', hit: () => ((inside += 1), true) };
+    extra.push(within);
+    arts.reset();
+    arts.readyAll();
+    hits = 0;
+    device = null;
+    const by = { x: face + 0.36, z: outside.z - 1.2 }; // (hard against the wall, facing along it: the thing goes down by the door)
+    [within.x, within.z] = [by.x - 1.2, outside.z]; // on the hovel's bare floor, by the door
+    [mark.x, mark.z] = [by.x + 2.4, outside.z]; // in the open on his side, farther off than that
+    put(by.x, by.z, by.x, by.z + 1);
+    step(0.2);
+    want(arts.use(P.artById('springald').slot), `the Springald was not set beside the hovel's wall (${refused.join('; ')})`);
+    step(6); // (four quarrels in this time)
+    extra.splice(extra.indexOf(within), 1);
+    fx.quarrel = quarrel;
+    if (want(device, `no Springald was laid beside the hovel's wall`)) {
+      const off = device.laid.group.position.x - face;
+      let ok = want(off >= device.round, `a Springald set down beside the hovel's wall stood ${off.toFixed(2)} off it, within the sweep of its arms (${device.round.toFixed(2)})`);
+      ok = want(inside === 0 && hits >= 3, `a Springald beside the hovel's wall, a mark just within the wall and one farther off in the open: ${loosed} quarrels loosed, ${inside} struck the one within, ${hits} the one in the open`) && ok;
+      if (ok) console.log(`walls: a Springald set down beside a wall stood ${off.toFixed(2)} off it, clear of its arms' sweep, and shot only the mark in the open (${hits} of ${loosed} struck), none at the one within the wall nearer to it`);
+    }
+  }
+  fx.laid = lay;
   extra.length = 0;
-  console.log(`walls: a Springald set down facing a wall from ${gaps.join(', ')} of a pace off — ${quarrels.join(', ')} of 5 quarrels struck the mark behind him`);
 }
 arts.reset();
 delete st.path;
@@ -701,35 +985,45 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
   }
   console.log(`the pack's call: a wolf out of its own sight of him comes when the rest see him (${CONFIG.arc.rally} s), and forgets it in a fright`);
 
-  // Fought all the way, the pack follows him past the dismiss line (CONFIG.arc.dismiss) and is not taken
-  // from under his eyes there; let alone, it turns for home and is gone once the last of it is
-  // CONFIG.arc.clear paces from him. (He backs off down the road at a walk, a blow every two seconds.)
+  // Fought all the way down the road, the pack follows him no farther than CONFIG.arc.reach from its
+  // ground, however fresh his blows: there it gives him up and goes home, whole — it is not to be held at
+  // that line and struck from beyond it (nothing of what he deals there sticks), nor led on in among
+  // Hollin Cross's houses. Past the dismiss line it is gone, from well out of his fight. (He backs off down
+  // the road at a walk, a blow every two seconds, and on to the dismiss line and past it.)
   {
     const road = before('wolves', 100);
     const length = Math.hypot(road.x - site.x, road.z - site.z);
     const toward = (d) => ({ x: site.x + ((road.x - site.x) / length) * d, z: site.z + ((road.z - site.z) / length) * d });
     const beyond = CONFIG.arc.dismiss + 8;
+    const REACH = CONFIG.arc.reach;
     whole(20);
     let shots = 0;
-    live((beyond - 20) / 4.2, (t) => {
-      if (t >= shots * 2 && pack().length) bolt(shots++);
+    let farthest = 0;
+    let gaveUp = 0; // the most of them at once going home whole while his blows still fell
+    let dealt = 0;
+    let killed = 0;
+    let nearest = Infinity; // the nearest of them, at the last look before the band was gone
+    let gone = false;
+    live((beyond - 20) / 4.2 + 10, (t) => {
+      if (t >= shots * 2 && pack().length) {
+        dealt += 1;
+        bolt(shots++);
+      }
       const p = toward(Math.min(beyond, 20 + t * 4.2));
       player.pos.x = p.x;
       player.pos.z = p.z;
-    });
-    const led = Math.hypot(player.pos.x - site.x, player.pos.z - site.z);
-    const there = arc.state().spawned.wolves ? pack().length : 0;
-    const onHim = after();
-    let nearest = 0;
-    let t = 0;
-    for (; t < 60 && arc.state().spawned.wolves; t += 1 / 30) {
+      if (!arc.state().spawned.wolves) {
+        gone = true;
+        return;
+      }
+      killed = Math.max(killed, 5 - pack().length);
+      farthest = Math.max(farthest, ...pack().map(fromHome));
       nearest = Math.min(...pack().map(fromHim));
-      step(1 / 30);
-      player.hp = player.maxHp;
-    }
-    want(led > CONFIG.arc.dismiss && there === 5 && onHim >= 3, `led ${led.toFixed(0)} paces from their ground, fighting (the dismiss line is ${CONFIG.arc.dismiss}): ${there} of the pack still there, ${onHim} after him`);
-    want(!arc.state().spawned.wolves && nearest > CONFIG.arc.clear - 0.5, `let alone out there, the pack ${arc.state().spawned.wolves ? 'was never gone' : `was gone ${t.toFixed(0)} s later`}, the nearest of it ${nearest.toFixed(1)} paces from him (${CONFIG.arc.clear} wanted)`);
-    console.log(`the dismiss line: led ${led.toFixed(0)} paces out, fighting, the pack was still on him; let alone, it was gone once ${nearest.toFixed(1)} paces off`);
+      gaveUp = Math.max(gaveUp, pack().filter((f) => f.state === 'home' && f.hp === f.max && fromHome(f) > REACH - 1).length);
+    });
+    want(farthest > LEASH + 5 && farthest < REACH + 1.5 && gaveUp >= 3 && killed === 0, `led down the road, fighting: they came ${farthest.toFixed(1)} from their ground (leash ${LEASH}, reach ${REACH}); ${gaveUp} at once gave him up there whole; ${killed} killed by ${dealt} blows`);
+    want(gone && nearest > CONFIG.arc.dismiss - REACH - 2, `past the dismiss line the pack ${gone ? 'was gone' : 'was never gone'}, the nearest of it ${nearest.toFixed(1)} paces from him`);
+    console.log(`the reach: led out fighting, the pack came ${farthest.toFixed(1)} from its ground (no farther than ${REACH}) and gave him up there whole; past the dismiss line it was gone, ${nearest.toFixed(1)} paces off`);
   }
 
   // A man who has fallen finishes nothing: the last of the pack, burning, dies in the breath before he
@@ -750,6 +1044,204 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
     whole(sight + 8);
     want(down && S.taskState('wolves') === 'taken' && !st.arc.wolves.how && st.coins === coins && pack().length === 5, `the last wolf burned to death while he lay fallen (${down}): the work ${S.taskState('wolves')} ${JSON.stringify(st.arc.wolves)}, ${st.coins - coins} coins; on his waking the pack is ${pack().length}`);
     console.log('a fallen man: the last of the pack dying of his burn as he lay there finished nothing; he woke to the pack whole');
+
+    // ...nor the bandits' chief, burning to death as he lay there: no rout and nothing paid, and the camp is
+    // whole when he wakes. Nor the boar, its rush carrying it on over the covered pit after it gored him:
+    // it goes in, but not for him, and nothing is paid. (Each piece of work put in hand on a copy of the save.)
+    {
+      const kept = JSON.stringify(st);
+      const purse = st.coins;
+      st.stats.wis = { level: Math.max(CONFIG.arc.boar.wits, CONFIG.arc.bandits.wits), xp: 0 };
+      // the chief, at his fire with his men about him
+      st.arc = { ...JSON.parse(kept).arc, bandits: { taken: 'x' } };
+      arc.reset();
+      player.hp = player.maxHp;
+      const camp = arc.sites.bandits;
+      put(camp.x - 9, camp.z, camp.x, camp.z);
+      step(0.2);
+      const band = () => foes.alive('bandits');
+      const chief = band().find((f) => f.kind === 'chief');
+      said.length = 0;
+      chief?.target.hit(0, player.pos.x, player.pos.z, { burn: { dps: 2 * chief.hp + 10, t: 1 } }); // (a burn that kills at its first touch)
+      player.takeDamage(1e6, camp.x, camp.z);
+      step(1.1);
+      const burned = !!chief && player.hp <= 0 && chief.hp <= 0 && band().length === CONFIG.arc.bandits.band;
+      const routed = heard(/heart goes out of the rest/) || band().some((f) => f.fear > 0);
+      const held = S.taskState('bandits');
+      arc.reset();
+      player.hp = player.maxHp;
+      put(camp.x - 9, camp.z, camp.x, camp.z);
+      step(0.5);
+      const camped = band().length;
+      const ok = [
+        want(burned && !routed && held === 'taken' && st.coins === purse && camped === CONFIG.arc.bandits.band + 1 && band().every((f) => f.hp === f.max), `their chief burned to death while he lay fallen (${burned}): the rest ${routed ? 'routed' : 'stood'}, the work ${held}, ${st.coins - purse} coins; on his waking the camp is ${camped} men`),
+      ];
+      // the boar: the pit covered while it is held fast (as by a snare: it is not to come over the brush while
+      // he stands there), then it gores him and runs on over the brush
+      st.arc = { ...JSON.parse(kept).arc, boar: { taken: 'x' } };
+      arc.reset();
+      player.hp = player.maxHp;
+      const pit = arc.pit;
+      put(pit.x + 1.5, pit.z, pit.x, pit.z);
+      step(0.2);
+      const boar = foes.alive('boar')[0];
+      if (boar) boar.root = 3;
+      arc.act(pit);
+      step(1.2);
+      const covered = pit.armed;
+      said.length = 0;
+      if (boar) {
+        boar.root = 0;
+        player.takeDamage(1e6, boar.x, boar.z);
+        boar.x = pit.x + 0.8; // (its rush, on over the brush)
+        boar.z = pit.z;
+      }
+      step(0.5);
+      const fell = !!boar && covered && player.hp <= 0 && boar.hp <= 0 && !pit.armed;
+      const won = heard(/brush gives way/);
+      const taken = S.taskState('boar');
+      arc.reset();
+      player.hp = player.maxHp;
+      put(pit.x + 1.5, pit.z, pit.x, pit.z);
+      step(0.5);
+      const again = foes.alive('boar');
+      ok.push(want(fell && !won && taken === 'taken' && st.coins === purse && again.length === 1 && again[0].hp === again[0].max, `the boar went over the covered pit while he lay fallen (${fell}): ${won ? 'it was his win' : 'no win'}, the work ${taken}, ${st.coins - purse} coins; on his waking ${again.length} boar${again.length ? ` (${again[0].hp}/${again[0].max})` : ''}`));
+      arc.reset();
+      for (const k of Object.keys(st)) delete st[k];
+      Object.assign(st, JSON.parse(kept));
+      if (ok.every(Boolean)) console.log('  …nor their chief burning to death, nor the boar going over the covered pit, as he lay there: no rout, no win, nothing paid; he woke to the camp and the boar whole');
+    }
+  }
+
+  // Turned for home with him standing square in its way, a wolf steps round him, half aside, and goes on:
+  // it does not press at his back for as long as he stands there. (Open ground: he stands still 22 paces out
+  // from their ground, and a hurt wolf is turned for home 8 paces beyond him, on the very line through him.)
+  {
+    const way = (d) => site.at(d, -d / 3); // (a line out from their ground with nothing on it)
+    arc.reset();
+    player.hp = player.maxHp;
+    put(way(22).x, way(22).z, site.x, site.z);
+    step(0.5);
+    const wolf = pack().find((f) => f.kind === 'wolf');
+    let nearest = Infinity;
+    let past = null;
+    let back = null;
+    const touch = (wolf?.body.radius ?? 0) + 0.3; // (as near as a foe is let come to him)
+    if (wolf) {
+      Object.assign(wolf, { x: way(30).x, z: way(30).z, state: 'home', mark: null, roused: 0, rally: 0, hp: 3 });
+      const mine = Math.hypot(player.pos.x - wolf.home.x, player.pos.z - wolf.home.z);
+      for (let t = 0; t < 12 && back === null; t += 1 / 30) {
+        step(1 / 30);
+        nearest = Math.min(nearest, fromHim(wolf));
+        if (past === null && fromHome(wolf) < mine - 1) past = t;
+        if (wolf.state === 'ease' && wolf.hp === wolf.max && fromHome(wolf) < wolf.home.r + 1.5) back = t;
+      }
+    }
+    const what = wolf ? `a wolf turned for home with him standing in its way: past him ${past === null ? 'never' : `after ${past.toFixed(1)} s`} (3.5 at most), as near as ${nearest.toFixed(2)} (${touch.toFixed(2)} is pressing at him), home and whole ${back === null ? 'never' : `after ${back.toFixed(1)} s`}` : 'no wolf of the pack to turn for home';
+    if (want(!!wolf && past !== null && past < 3.5 && nearest > touch + 0.15 && back !== null && back < 10, what)) {
+      console.log(`in its way home: a wolf turned for home stepped round him in ${past.toFixed(1)} s (never nearer than ${nearest.toFixed(2)}) and was home and whole in ${back.toFixed(1)} s`);
+    }
+  }
+
+  // …and between two trunks, where a step aside took it only just clear of him and then turned it back
+  // at him — against a trunk, for good (the "left alone" check above failed about one run in thirty on it).
+  // He stands where a fight there left him, and a wolf is turned for home where it was left, at his back.
+  {
+    const spots = [
+      { me: [4.99, 112.79], wolf: [4.96, 112.07] }, // (it at his back, a trunk at its shoulder)
+      { me: [4.06, 114.31], wolf: [3.9, 113.5] },
+      { me: [4.09, 113.37], wolf: [3.0, 112.99] }, // (it beside him, only just in his way: a step aside would take it only just clear)
+    ];
+    const homes = [];
+    for (const { me, wolf: at } of spots) {
+      arc.reset();
+      player.hp = player.maxHp;
+      put(me[0], me[1], site.x, site.z);
+      step(0.5);
+      const trunks = world.colliders.filter((c) => c.r !== undefined && Math.hypot(c.x - me[0], c.z - me[1]) < 3).length;
+      const wolf = pack().find((f) => f.kind === 'wolf');
+      if (!want(trunks >= 2 && !!wolf, `between two trunks: ${trunks} trunks by him at (${me}), and ${wolf ? 'a' : 'no'} wolf: the check's own footing is gone`)) continue;
+      Object.assign(wolf, { x: at[0], z: at[1], state: 'home', mark: null, roused: 0, rally: 0, hp: 3 });
+      let back = null;
+      for (let t = 0; t < 20 && back === null; t += 1 / 30) {
+        step(1 / 30);
+        if (wolf.state === 'ease' && wolf.hp === wolf.max && fromHome(wolf) < wolf.home.r + 1.5) back = t;
+      }
+      if (want(back !== null, `between two trunks: a wolf turned for home in his way (he at ${me}) is ${fromHome(wolf).toFixed(1)} from home after 20 s (${wolf.state} ${wolf.hp}/${wolf.max}, at ${wolf.x.toFixed(2)}, ${wolf.z.toFixed(2)})`)) homes.push(back.toFixed(1));
+    }
+    if (homes.length === spots.length) console.log(`  …and between two trunks, a wolf at his back or his side got past him and home, whole, in ${homes.join(', ')} s`);
+  }
+
+  // Lost out past its leash — his blow forgotten, he out of its sight — a foe goes home as from a chase given
+  // up, and is whole there. (It used to amble back as it was, and stay hurt for good.)
+  {
+    const way = (d) => site.at(d, -d / 3);
+    arc.reset();
+    player.hp = player.maxHp;
+    put(way(22).x, way(22).z, site.x, site.z);
+    step(0.5);
+    const wolf = pack().find((f) => f.kind === 'wolf');
+    let back = null;
+    if (wolf) {
+      Object.assign(wolf, { x: way(LEASH + 6).x, z: way(LEASH + 6).z, state: 'chase', mark: 'player', roused: 0, rally: 0, hp: 3 });
+      const away = site.at(-22, 0); // (far off, out of its sight and off its way home)
+      put(away.x, away.z, site.x, site.z);
+      for (let t = 0; t < 20 && back === null; t += 1 / 30) {
+        step(1 / 30);
+        if (wolf.state === 'ease' && wolf.hp === wolf.max && fromHome(wolf) < wolf.home.r + 1.5) back = t;
+      }
+    }
+    if (want(back !== null, `a wolf that lost him ${LEASH + 6} paces out is not home and whole after 20 s (${wolf ? `${wolf.state} ${wolf.hp}/${wolf.max}, ${fromHome(wolf).toFixed(1)} from home` : 'no wolf'})`)) {
+      console.log(`lost out past its leash: a wolf that lost him ${LEASH + 6} paces out went home, whole, in ${back.toFixed(1)} s`);
+    }
+  }
+
+  // A blow is remembered by the one struck and by its own band, not by every foe about: two wolves of
+  // another band at the pack's ground, out of his sight, are not set on him by it.
+  {
+    whole(sight + 8);
+    const strays = [0, 1].map((i) => foes.spawn('wolf', site.x + 1.5 - 3 * i, site.z, { band: 'strays', seed: 90 + i, home: { x: site.x, z: site.z, r: 3 } }));
+    live(0.5);
+    if (pack().length) bolt(0);
+    live(0.2);
+    const roused = pack().filter((f) => f.roused > 0).length;
+    const set = strays.filter((f) => f.roused > 0 || f.mark).length;
+    for (const f of strays) foes.remove(f);
+    if (want(roused === 5 && set === 0, `one of the pack struck: ${roused} of 5 of it roused, and ${set} of 2 wolves of another band set on him by it`)) {
+      console.log('a blow remembered by its own band: all 5 of the pack roused, and neither of 2 wolves of another band');
+    }
+  }
+
+  // One turned for home from far out, beyond the ground whose solid things it keeps by it (CONFIG.arc.leash
+  // + 22 paces about its home: run there in a fright, or carried by a rush; no grudge leads one past the
+  // reach now), is held out of every solid thing in the world on its way, not walked through it: here a post
+  // stood up 62 paces out, on the line he stands off along, square in its way.
+  {
+    arc.reset();
+    player.hp = player.maxHp;
+    const by = site.at(22, -22 / 3); // (he stands off its way, where none of them sees him)
+    put(by.x, by.z, site.x, site.z);
+    step(0.5);
+    const post = { x: at(62).x, z: at(62).z, r: 0.8 };
+    world.colliders.push(post);
+    const wolf = pack().find((f) => f.kind === 'wolf');
+    const [ux, uz] = [(out.x - site.x) / span, (out.z - site.z) / span];
+    if (wolf) Object.assign(wolf, { x: at(65.5).x - uz * 0.3, z: at(65.5).z + ux * 0.3, state: 'home', mark: null, roused: 0, rally: 0, hp: 3 }); // (a little off the post's middle)
+    const beyond = Math.hypot(post.x - site.x, post.z - site.z) > CONFIG.arc.leash + 22; // (were it a tree, it would not be among them)
+    let deepest = 0; // how far its body went into the post
+    let past = null;
+    let back = null;
+    for (let t = 0; wolf && t < 25 && back === null; t += 1 / 30) {
+      step(1 / 30);
+      deepest = Math.max(deepest, post.r + wolf.body.radius - Math.hypot(wolf.x - post.x, wolf.z - post.z));
+      if (past === null && fromHome(wolf) < 62 - post.r - 1) past = t;
+      if (wolf.state === 'ease' && wolf.hp === wolf.max && fromHome(wolf) < wolf.home.r + 1.5) back = t;
+    }
+    world.colliders.splice(world.colliders.indexOf(post), 1);
+    const what = wolf ? `a wolf turned for home from 65 paces out (it keeps by it what stands within ${CONFIG.arc.leash + 22} of its home: the post ${beyond ? 'beyond that' : 'within it'}): it went ${deepest.toFixed(2)} into the post in its way, was past it ${past === null ? 'never' : `after ${past.toFixed(1)} s`}, home and whole ${back === null ? 'never' : `after ${back.toFixed(1)} s`}` : 'no wolf of the pack to turn for home';
+    if (want(!!wolf && beyond && deepest < 0.05 && past !== null && back !== null, what)) {
+      console.log(`far out: a wolf turned for home from 65 paces went round a post in its way, not through it (past it in ${past.toFixed(1)} s, home and whole in ${back.toFixed(1)} s)`);
+    }
   }
 
   arc.reset();
@@ -836,6 +1328,53 @@ step(0.5);
   put(a.x, a.z, a.x + a.dx, a.z + a.dz);
   step(0.5);
 }
+// Led off its ground and fought all the way, the boar comes no farther than CONFIG.arc.reach from it (save
+// where a rush begun inside that line carries it), gives him up there and goes home, whole: what he deals
+// out there does not stick. (He backs off at a walk on a line clear of everything, a blow every two seconds.)
+{
+  const site = arc.sites.boar;
+  const REACH = CONFIG.arc.reach;
+  const line = (d) => site.at(d, -d / 4); // (on east toward Hollin Cross, off the road: open ground to 77 paces out)
+  const fromHome = (f) => Math.hypot(f.x - f.home.x, f.z - f.home.z);
+  arc.reset();
+  player.hp = player.maxHp;
+  put(line(12).x, line(12).z, site.x, site.z);
+  step(0.5);
+  const b = foes.alive('boar')[0];
+  let shots = 0;
+  let farthest = 0;
+  let gaveUp = false; // it gave him up out there, whole, while his blows still fell
+  let late = 0; // steps it spent winding up or striking past the reach
+  for (let t = 0; b && t < (75 - 12) / 4.2 + 4; t += 1 / 30) {
+    if (t >= shots * 2 && b.hp > 0) {
+      shots += 1;
+      b.target.hit(1, player.pos.x, player.pos.z, {});
+    }
+    const p = line(Math.min(75, 12 + t * 4.2));
+    player.pos.x = p.x;
+    player.pos.z = p.z;
+    step(1 / 30);
+    player.hp = player.maxHp;
+    farthest = Math.max(farthest, fromHome(b));
+    if ((b.state === 'windup' || b.state === 'strike') && fromHome(b) > REACH + 1.5) late += 1;
+    gaveUp ||= b.state === 'home' && b.hp === b.max && fromHome(b) > REACH - 1;
+  }
+  let back = null;
+  for (let t = 0; b && t < 25 && back === null; t += 1 / 30) {
+    step(1 / 30);
+    player.hp = player.maxHp;
+    if (b.state === 'ease' && !b.mark && b.hp === b.max && fromHome(b) < b.home.r + 1.5) back = t;
+  }
+  const ok = [
+    want(!!b && farthest > CONFIG.arc.leash + 5 && farthest < REACH + CONFIG.foes.boar.run + 1.5 && late === 0 && gaveUp, `led off its ground, fighting: the boar came ${farthest.toFixed(1)} from it (leash ${CONFIG.arc.leash}, reach ${REACH}, a rush ${CONFIG.foes.boar.run}), wound up or struck ${late} steps past the reach, ${gaveUp ? 'gave him up there whole' : 'never gave him up whole'} (${shots} blows)`),
+    want(back !== null, `…and left alone, the boar was not home and whole within 25 s (${b?.state} ${b?.hp}/${b?.max} at ${b ? fromHome(b).toFixed(1) : '-'})`),
+  ];
+  if (ok.every(Boolean)) console.log(`the reach: the boar, led off fighting, came ${farthest.toFixed(1)} from its ground and gave him up there whole; home in ${back.toFixed(1)} s`);
+  arc.reset();
+  player.hp = player.maxHp;
+  put(a.x, a.z, a.x + a.dx, a.z + a.dz);
+  step(0.5);
+}
 const boar = foes.alive('boar')[0];
 if (want(!!boar, 'no boar as he comes near')) {
   player.hp = player.maxHp;
@@ -858,6 +1397,30 @@ if (want(!!boar, 'no boar as he comes near')) {
   step(1.2);
   want(!arc.pit.armed && heard(/Wisdom/), 'the pit was not refused to a man of little Wisdom');
   st.stats.wis = { level: CONFIG.arc.boar.wits, xp: 0 };
+  // The pit is covered only by a man still at it: not for one who falls as he stoops to it (he wakes to it
+  // open), nor for one who walks thirty paces off before the brush is down.
+  {
+    said.length = 0;
+    arc.act(arc.pit);
+    step(0.3);
+    player.takeDamage(1e6, arc.pit.x, arc.pit.z);
+    step(1.0);
+    arc.reset(); // (as his waking at home does)
+    player.hp = player.maxHp;
+    const fell = !arc.pit.armed && !heard(/pit is covered/);
+    put(arc.pit.x + 1.5, arc.pit.z, arc.pit.x, arc.pit.z);
+    step(0.3);
+    arc.act(arc.pit);
+    step(0.2);
+    put(arc.pit.x + 30, arc.pit.z, arc.pit.x, arc.pit.z);
+    step(1.0);
+    const left = !arc.pit.armed && !heard(/pit is covered/);
+    if (want(fell && left, `the pit was covered for a man who was not at it: ${fell ? '' : 'for one who fell as he stooped to it; '}${left ? '' : 'for one thirty paces off'}`)) {
+      console.log('the pit: not covered for a man who fell as he stooped to it, nor for one who walked thirty paces off');
+    }
+    put(arc.pit.x + 1.5, arc.pit.z, arc.pit.x, arc.pit.z);
+    step(0.3);
+  }
   player.hp = player.maxHp;
   coins = st.coins;
   said.length = 0;
@@ -879,6 +1442,65 @@ if (want(!!boar, 'no boar as he comes near')) {
   want(S.taskState('boar') === 'done' && st.arc.boar.how === 'wits', `the boar after the pit: ${S.taskState('boar')} ${JSON.stringify(st.arc.boar)}`);
   want(st.coins - coins === CONFIG.arc.boar.pay, `the boar paid ${st.coins - coins} (${CONFIG.arc.boar.pay} wanted)`);
   console.log(`the boar: charged (${[...seen].join(' → ')}), taken in the pit, +${st.coins - coins} coins`);
+}
+
+// ---------- the bandits, led toward Hollin Cross: they give him up at the reach ----------
+// Fought all the way, the band comes no farther than CONFIG.arc.reach from its fire however fresh his blows,
+// gives him up there and goes home, whole (what he deals out there does not stick), and the toll post is his
+// to call at again. They are not led on in among Hollin Cross's houses. (The work put in hand on a copy of
+// the save, before the militia is raised; he backs off at a walk on a line clear of everything, a blow every
+// two seconds to each of them in turn.)
+{
+  const kept = JSON.stringify(st);
+  st.arc = { ...st.arc, bandits: { taken: 'x' } };
+  const camp = arc.sites.bandits;
+  const band = () => foes.alive('bandits');
+  const fromHome = (f) => Math.hypot(f.x - f.home.x, f.z - f.home.z);
+  const line = (d) => camp.at(d, d / 4); // (on toward Hollin Cross, off the road: open ground to 77 paces out)
+  const REACH = CONFIG.arc.reach;
+  arc.reset();
+  player.hp = player.maxHp;
+  put(line(10).x, line(10).z, camp.x, camp.z);
+  step(0.5);
+  const men = band().length;
+  let shots = 0;
+  let farthest = 0;
+  const gave = new Set(); // those that gave him up out there and went home whole, while his blows still fell
+  let late = 0; // steps any of them spent winding up or striking past the reach
+  let killed = 0;
+  for (let t = 0; t < (75 - 10) / 4.2 + 4; t += 1 / 30) {
+    if (t >= shots * 2 && band().length) band()[shots++ % band().length].target.hit(2, player.pos.x, player.pos.z, {});
+    const p = line(Math.min(75, 10 + t * 4.2));
+    player.pos.x = p.x;
+    player.pos.z = p.z;
+    step(1 / 30);
+    player.hp = player.maxHp;
+    killed = Math.max(killed, men - band().length);
+    farthest = Math.max(farthest, ...band().map(fromHome));
+    late += band().filter((f) => (f.state === 'windup' || f.state === 'strike') && fromHome(f) > REACH + 1.5).length;
+    for (const f of band()) if (f.state === 'home' && f.hp === f.max && fromHome(f) > REACH - 1) gave.add(f);
+  }
+  let back = null;
+  for (let t = 0; t < 25 && back === null; t += 1 / 30) {
+    step(1 / 30);
+    player.hp = player.maxHp;
+    if (band().length === men && band().every((f) => f.state === 'ease' && !f.mark && f.hp === f.max && fromHome(f) < f.home.r + 1.5)) back = t;
+  }
+  // (he comes to the toll post, as the walk out along the road below does)
+  const toll = arc.post;
+  const off = Math.hypot(toll.x - camp.x, toll.z - camp.z);
+  put(toll.x + ((toll.x - camp.x) / off) * 1.2, toll.z + ((toll.z - camp.z) / off) * 1.2, camp.x, camp.z);
+  step(1.0);
+  const chief = band().find((f) => f.kind === 'chief');
+  const fire = chief ? Math.hypot(chief.x - camp.x, chief.z - camp.z) : Infinity;
+  const ok = [
+    want(men === CONFIG.arc.bandits.band + 1 && farthest > CONFIG.arc.leash + 5 && farthest < REACH + 1.5 && late === 0 && gave.size >= 4 && killed === 0, `led toward Hollin Cross, fighting: the bandits (${men}) came ${farthest.toFixed(1)} from their fire (leash ${CONFIG.arc.leash}, reach ${REACH}), wound up or struck ${late} steps past the reach, ${gave.size} gave him up there whole (4 at least), ${killed} killed by ${shots} blows`),
+    want(back !== null && !toll.off && band().every((f) => !f.mark) && fire < 6, `…and left alone: home and whole ${back === null ? 'never' : `after ${back.toFixed(1)} s`}; at the toll post the parley ${toll.off ? 'was not' : 'was'} his to call, ${band().filter((f) => f.mark).length} of them after him, their chief ${fire.toFixed(1)} from his fire`),
+  ];
+  if (ok.every(Boolean)) console.log(`the reach: the bandits, led toward Hollin Cross fighting, came ${farthest.toFixed(1)} from their fire and ${gave.size} of ${men} gave him up there whole; home in ${back.toFixed(1)} s, and the parley his to call again`);
+  arc.reset();
+  for (const k of Object.keys(st)) delete st[k];
+  Object.assign(st, JSON.parse(kept));
 }
 
 // ---------- the bandits: the militia, and the parley ----------
@@ -924,6 +1546,37 @@ atPost();
 step(1.0);
 want(foes.alive('bandits').length === 6, `the camp is ${foes.alive('bandits').length} men (6 wanted)`);
 want(foes.alive('militia', 'ally').length === S.militiaStrength(), `${foes.alive('militia', 'ally').length} of the militia fell in (${S.militiaStrength()} wanted)`);
+// A militiaman's blow is his own, not the man he came with: the bandit he strikes turns on HIM, and the band
+// is not roused against the man at the post (out of their sight there: only a blow of his own does that) —
+// nor by any of the blows the militia land as the two sides fight it out.
+{
+  const band = () => foes.alive('bandits');
+  const m = foes.alive('militia', 'ally')[0];
+  const man = band().find((f) => f.kind === 'bandit');
+  const unseen = band().every((f) => !f.mark);
+  if (m && man) foes.hit(man, m.C.damage, m.x, m.z, { knock: 2.5, by: m }); // (his blow, as it lands: foes.js strikeMark)
+  const turned = man?.mark === 'player' ? 'him' : man?.mark === m ? 'the militiaman' : (man?.mark?.kind ?? 'no one');
+  let roused = band().filter((f) => f.roused > 0).length;
+  let blows = 0;
+  const hp = new Map(band().map((f) => [f, f.hp]));
+  for (let t = 0; t < 6; t += 1 / 30) {
+    step(1 / 30);
+    player.hp = player.maxHp;
+    for (const f of band()) {
+      if (f.hp < hp.get(f)) blows += 1;
+      hp.set(f, f.hp);
+    }
+    roused = Math.max(roused, band().filter((f) => f.roused > 0).length);
+  }
+  const ok = [want(!!m && unseen && turned === 'the militiaman' && roused === 0, `a militiaman's blow on a bandit, him at the post unseen (${unseen}): it turned on ${turned}, and ${roused} of the band were roused against him (${blows} more blows of the militia landed)`)];
+  // (the camp whole again, and the militia at his back, for what follows)
+  arc.reset();
+  player.hp = player.maxHp;
+  atPost();
+  step(1.0);
+  ok.push(want(band().length === 6 && band().every((f) => !f.mark && f.hp === f.max) && foes.alive('militia', 'ally').length === S.militiaStrength(), `after the militia's fight the camp is ${band().length} men (${band().filter((f) => f.mark).length} after someone), ${foes.alive('militia', 'ally').length} of the militia at his back`));
+  if (ok.every(Boolean)) console.log(`the militia's blows are their own: the bandit struck turned on the militiaman, none of the band was roused against him (${blows} more blows landed)`);
+}
 // a man of little Wisdom has no words that will move them
 st.stats.wis = { level: 3, xp: 0 };
 said.length = 0;
@@ -977,13 +1630,13 @@ holding = false;
 gate.resolve();
 gate = null;
 await steps(1);
-want(heard(/Then walk on/) && foes.truced() && arc.state().walkingOn && !arc.state().parleying, `“Not today.”: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
-await steps(25); // he does not even walk on: he stands at the post
-want(player.hp === player.maxHp, `told to walk on, he was struck where he stood (health ${player.hp} of ${player.maxHp})`);
+want(heard(/Then go back the way you came/) && foes.truced() && arc.state().walkingOn && !arc.state().parleying, `“Not today.”: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
+await steps(25); // he does not even go back: he stands at the post
+want(player.hp === player.maxHp, `told to go back, he was struck where he stood (health ${player.hp} of ${player.maxHp})`);
 want(!foes.truced() && !arc.state().walkingOn, 'the truce never ended after he was let go');
 want(!heard(/Take him/) && foes.alive('bandits').every((f) => !f.mark), 'let go, he was set upon all the same');
 want(Math.hypot(chief.x - camp.x, chief.z - camp.z) < 6, `the chief did not go back to his fire (${Math.hypot(chief.x - camp.x, chief.z - camp.z).toFixed(1)} from it)`);
-console.log('the parley: the chief held for the talk, “Not today.” lets him walk on unharmed');
+console.log('the parley: the chief held for the talk, “Not today.” lets him go back unharmed');
 
 // ...and he does as he is told and walks back the way he came, the militia at his back: the truce holds
 // till none of them is in sight of the band — nobody falls on the chief as he goes back to his fire, and
@@ -1019,7 +1672,7 @@ await steps(20, () => arc.state().walkingOn);
 want(arc.state().walkingOn, 'the second parley was not turned down');
 put(camp.x + 5, camp.z, camp.x, camp.z);
 await steps(14, () => !foes.truced());
-want(heard(/You were told to walk on/) && !foes.truced(), 'a man who stayed among them under a truce was never set upon');
+want(heard(/You were told to go back/) && !foes.truced(), 'a man who stayed among them under a truce was never set upon');
 console.log('  …and outstaying it ends it');
 
 // A blow under the truce (a snare laid before, a springald still loosing) ends the talk at once —
@@ -1107,7 +1760,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
   // the toll turned down
   men = await again(3);
   pick = (line, replies) => replies.indexOf('Not today.');
-  leaveAt = /Then walk on/;
+  leaveAt = /Then go back the way you came/;
   await talkOut();
   want(men === 6 && leaveAt === null && foes.truced() && arc.state().walkingOn && player.hp === player.maxHp && !heard(/Take him/), `“Not today.”, the talk left under its answer: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
   // the word given
@@ -1120,6 +1773,324 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
   want(foes.alive('bandits').length === 0 && !foes.truced() && player.hp === player.maxHp, `…and ${foes.alive('bandits').length} of them still on the road, truce ${foes.truced()}, health ${player.hp}`);
   console.log('  …and an answer given stands, though the chief’s last line is not heard out (a threat, a toll turned down, his word)');
   arc.reset();
+  for (const k of Object.keys(st)) delete st[k];
+  Object.assign(st, JSON.parse(kept));
+}
+
+// ---------- the parley's other doors ----------
+// Each tried afresh on a copy of the save: the work put back in hand without the militia (the parley alone),
+// and the band whole again as he walks away and comes back. "The last word" is the last caption he is left
+// reading: the caption box shows one line, and a new one puts out the old.
+{
+  const kept = JSON.stringify(st);
+  const spoken = (line) => /^Fulk: /.test(line); // (a line of the talk, as the talk hook above writes it)
+  const lastWord = () => said.filter((line) => !spoken(line)).at(-1) ?? '';
+  const fromFire = (p) => Math.hypot(p.x - camp.x, p.z - camp.z);
+  const hunting = () => foes.alive('bandits').filter((f) => f.mark).length; // (how many of them are after someone)
+  let least = 0; // his health at its lowest since the try began: below the whole of it, a blow has landed
+  let most = 0; // the most of them after someone at once since the try began: a fight begun
+  // for steps(): his health and the band looked at each step, and then whether it is done
+  const watching = (done) => () => {
+    least = Math.min(least, player.hp);
+    most = Math.max(most, hunting());
+    return done();
+  };
+  const afresh = async (wis = CONFIG.arc.bandits.wits) => {
+    arc.reset();
+    holding = false;
+    gate = null;
+    leaveAt = null;
+    await away();
+    st.arc = { ...st.arc, bandits: { taken: '2026-06-01' } };
+    delete st.arc.militia;
+    st.stats.wis = { level: wis, xp: 0 };
+    S.commit('arc');
+    chief = back();
+    said.length = 0;
+    coins = st.coins;
+    least = player.hp;
+    most = 0;
+  };
+  // the talk held at its question goes on, answered as pick() answers
+  const goOn = () => {
+    holding = false;
+    gate?.resolve();
+    gate = null;
+  };
+  const notToday = (line, replies) => replies.indexOf('Not today.');
+  const outward = Math.hypot(post.x - camp.x, post.z - camp.z);
+  const ux = (post.x - camp.x) / outward; // (from their fire out through the post: "back", for a man at the post)
+  const uz = (post.z - camp.z) / outward;
+
+  // A man may step back as an armed man comes at him. Called, and then 4 paces back (or 5.5 aside) while
+  // the chief walks out: the chief comes on to where he waits and they talk under the truce, not a truce
+  // dropped with no word and a fight. (c-input-1, c-brief-2, r3-lifecycle-1)
+  {
+    const n = faults.length;
+    const met = [];
+    for (const [how, backward, aside] of [
+      ['4 paces back', 4, 0],
+      ['5.5 paces aside', 0, 5.5],
+    ]) {
+      await afresh();
+      pick = notToday;
+      holding = true;
+      arc.act(post);
+      player.walkRoute([{ x: player.pos.x + ux * backward - uz * aside, z: player.pos.z + uz * backward + ux * aside }], () => {});
+      await steps(15, watching(() => !!gate || !arc.state().parleying));
+      const talking = !!gate;
+      const truce = foes.truced();
+      const at = off(chief);
+      met.push(`${how}, met ${at.toFixed(1)} off`);
+      goOn();
+      await steps(10, watching(() => false)); // ("Not today.", and he stands where he is)
+      player.route = null;
+      want(talking && truce && at < 6, `the parley called, then ${how} as the chief came out: ${talking ? 'a talk' : 'no talk'}, the chief ${at.toFixed(1)} from him, truce ${truce}; said ${said.join(' / ')}`);
+      want(least === player.maxHp && most === 0 && !heard(/Take him/), `…${how}: his health came down to ${least.toFixed(1)} of ${player.maxHp}, ${most} of them were after someone at once, the last word “${lastWord()}”`);
+    }
+    if (faults.length === n) console.log(`  …and a man who steps back as the chief comes out is come to, and they talk (${met.join('; ')}): no blow`);
+  }
+
+  // ...and one who walks right off, 30 paces back the way he came, is given up: "Fulk finds no one waiting
+  // for him". The truce is KEPT while they are in sight of each other (it ends quietly once they are apart):
+  // no blow, nobody after him, the chief back at his fire, and that is the last word he reads.
+  {
+    const n = faults.length;
+    await afresh();
+    pick = notToday;
+    arc.act(post);
+    player.walkRoute([{ x: player.pos.x + ux * 30, z: player.pos.z + uz * 30 }], () => {});
+    await steps(15, watching(() => heard(/finds no one waiting/)));
+    const held = foes.truced() && arc.state().walkingOn && !arc.state().parleying;
+    const gap = off(chief);
+    const then = `truce ${foes.truced()}, walk-on ${arc.state().walkingOn}, the chief ${gap.toFixed(1)} from him`;
+    await steps(15, watching(() => false));
+    player.route = null;
+    want(heard(/^Fulk finds no one waiting for him, and walks back to his fire\.$/) && held && !said.some(spoken), `the parley called, and he walked 30 paces off: ${then}; said ${said.join(' / ')}`);
+    want(least === player.maxHp && most === 0 && !heard(/Take him/), `…walked off: his health came down to ${least.toFixed(1)} of ${player.maxHp}, ${most} of them were after someone at once`);
+    want(fromFire(chief) < 6 && !foes.truced() && !arc.state().walkingOn && /finds no one waiting/.test(lastWord()), `…and 15 s on: the chief ${fromFire(chief).toFixed(1)} from his fire, truce ${foes.truced()}, walk-on ${arc.state().walkingOn}, the last word “${lastWord()}”`);
+    if (faults.length === n) console.log(`  …and one who walks 30 paces off is given up, the truce kept (the chief ${gap.toFixed(1)} from him then): no blow, and the chief back at his fire`);
+  }
+
+  // "Not today." twice: a second parley called while the chief is still on his way home (the post is offered
+  // again at once). After the second "Not today." he is sent all the way home, not back to where that call
+  // found him, and a man who stands where he was told he may stand is not set upon. (c-input-4, c-brief-5)
+  {
+    const n = faults.length;
+    await afresh(3);
+    pick = notToday;
+    arc.act(post);
+    await steps(20, watching(() => arc.state().walkingOn));
+    await steps(1.5, watching(() => false));
+    const offered = !post.off;
+    const midway = fromFire(chief);
+    if (offered) arc.act(post);
+    await steps(20, watching(() => !arc.state().parleying));
+    const turned = said.filter((line) => /Then go back the way you came/.test(line)).length;
+    await steps(18, watching(() => false)); // (he stands at the post)
+    want(offered && turned === 2, `a second parley 1.5 s after the first “Not today.” (offered ${offered}, the chief ${midway.toFixed(1)} from his fire): the toll turned down ${turned} times`);
+    want(least === player.maxHp && most === 0 && !heard(/Take him/), `…standing at the post after the second “Not today.”: his health came down to ${least.toFixed(1)} of ${player.maxHp}, ${most} of them were after someone at once, the last word “${lastWord()}”`);
+    want(fromFire(chief) < 6 && !foes.truced() && !arc.state().walkingOn, `…18 s on, the chief is ${fromFire(chief).toFixed(1)} from his fire (${midway.toFixed(1)} at the second call), truce ${foes.truced()}`);
+    if (faults.length === n) console.log(`  …and “Not today.” twice, the second called with the chief ${midway.toFixed(1)} from his fire: he goes all the way home, and the man at the post is let be`);
+  }
+
+  // From Hollin Cross: he follows the mark from the town's north road (where the Map's road from Highstrand
+  // sets him down). It leads to the toll post on Hollin Cross's side of the camp, which he comes to before any
+  // of them sees him; the parley is his to call there, and the chief comes out to it. (r-text-1, c-brief-1, c-brief-4)
+  {
+    const n = faults.length;
+    await afresh();
+    const far = arc.posts?.find((it) => it !== post);
+    const north = world.hollin.marks.northRoad;
+    put(north.x, north.z, camp.x, camp.z);
+    step(0.5);
+    const mark = arc.waymark();
+    const span = Math.hypot(mark.x - camp.x, mark.z - camp.z);
+    // (straight at the mark, to stand a pace beyond it on his own side, away from their fire)
+    const stand = { x: mark.x + ((mark.x - camp.x) / span) * 1.2, z: mark.z + ((mark.z - camp.z) / span) * 1.2 };
+    let there = false;
+    let seen = null;
+    let nearest = Infinity;
+    player.walkRoute([stand], () => (there = true));
+    for (let t = 0; t < 45 && !there; t += 1 / 30) {
+      step(1 / 30);
+      nearest = Math.min(nearest, fromFire(player.pos));
+      seen ??= hunting() ? fromFire(player.pos) : null;
+    }
+    player.route = null;
+    step(1.0);
+    chief = foes.alive('bandits').find((f) => f.kind === 'chief');
+    const atFar = !!far && Math.hypot(mark.x - far.x, mark.z - far.z) < 0.01;
+    want(there && atFar, `from Hollin Cross's north road the mark ${atFar ? 'led to the toll post on that side' : `stood ${span.toFixed(1)} from their fire, at no toll post on that side`}, and he ${there ? 'came to it' : 'never came to it'}`);
+    want(seen === null && hunting() === 0 && nearest > CONFIG.foes.bandit.notice + 4, `walking from Hollin Cross to the mark he was seen ${seen?.toFixed(1)} paces from their fire (the nearest he came: ${nearest.toFixed(1)}; they see ${CONFIG.foes.bandit.notice})`);
+    want(!!far && !far.off, 'he walked from Hollin Cross to the toll post on that side, and no parley was his to call there');
+    holding = true;
+    pick = notToday;
+    if (far) arc.act(far);
+    await steps(20, () => !!gate || !arc.state().parleying);
+    const at = chief ? off(chief) : Infinity;
+    want(!!gate && foes.truced() && at < 6, `a parley called at the toll post on Hollin Cross's side: ${gate ? 'a talk' : 'no talk'}, the chief ${at.toFixed(1)} from him, truce ${foes.truced()}; said ${said.join(' / ')}`);
+    goOn();
+    await steps(1);
+    if (faults.length === n) console.log(`  …and from Hollin Cross the mark leads to the toll post on that side: walked to unseen (never nearer their fire than ${nearest.toFixed(1)} paces), and the parley called there is met`);
+  }
+
+  // Each ending is the last word he reads: "Toll, friend!" (the band's greeting to a man it has just seen)
+  // does not put it out, he having called them out to talk. He outstays the kept truce among them; a blow
+  // is struck in the middle of the talk; he threatens; and a blow is struck as he goes under the kept
+  // truce, which breaks it at once and says so (r-checks-8). (c-text-verify's missed item)
+  {
+    const n = faults.length;
+    const ends = [];
+    const ended = (what, word) => {
+      ends.push(what);
+      want(lastWord() === word, `${what}: the last word he reads is “${lastWord()}”, not “${word}”`);
+    };
+    const bandit = () => foes.alive('bandits').find((f) => f.kind === 'bandit');
+    // he outstays it among them
+    await afresh(3);
+    pick = notToday;
+    arc.act(post);
+    await steps(20, () => arc.state().walkingOn);
+    put(camp.x + 5, camp.z, camp.x, camp.z);
+    await steps(14, () => !foes.truced());
+    await steps(1);
+    ended('he outstayed the kept truce', 'You were told to go back. “Take him!”');
+    // a blow in the middle of the talk
+    await afresh();
+    holding = true;
+    arc.act(post);
+    await steps(20, () => gate);
+    foes.hit(bandit(), 1, player.pos.x, player.pos.z);
+    await steps(1);
+    holding = false;
+    ended('a blow under the truce, mid-talk', 'Steel is drawn under a truce. The talking is over.');
+    // the threat
+    await afresh(3);
+    pick = (line, replies) => Math.max(0, replies.findIndex((r) => /make you/i.test(r)));
+    arc.act(post);
+    await steps(20, () => !arc.state().parleying);
+    await steps(1);
+    ended('the threat', 'Fulk laughs, and steps back. “Take him.”');
+    // a blow as he goes, under the kept truce
+    await afresh();
+    pick = notToday;
+    arc.act(post);
+    await steps(20, () => arc.state().walkingOn);
+    const going = arc.state().walkingOn && foes.truced();
+    foes.hit(bandit(), 1, player.pos.x, player.pos.z);
+    want(going && !arc.state().walkingOn && !foes.truced(), `a blow struck as he went under the kept truce (walking on ${going}): at once, walk-on ${arc.state().walkingOn}, truce ${foes.truced()}`);
+    await steps(1);
+    ended('a blow as he went under the kept truce', 'Steel is drawn under a truce. The talking is over.');
+    if (faults.length === n) console.log(`  …and each ending is the last word he reads, not “Toll, friend!” (${ends.join('; ')}); a blow as he goes breaks the kept truce at once`);
+  }
+
+  // Their chief at the far rim of his own ground, on the side away from the post, and E pressed at the edge
+  // of the post's reach (2.15 beyond it): more than 26 paces lie between them, and still he comes out, and
+  // they talk. (c-brief-verify's missed item)
+  {
+    const n = faults.length;
+    await afresh();
+    put(post.x + ux * 2.15, post.z + uz * 2.15, camp.x, camp.z);
+    chief.x = chief.home.x - ux * chief.home.r;
+    chief.z = chief.home.z - uz * chief.home.r;
+    chief.wander = null;
+    chief.wait = 99; // (he stands there)
+    step(1 / 30);
+    const was = off(chief);
+    const offered = !post.off && Math.hypot(player.pos.x - post.x, player.pos.z - post.z) < post.radius;
+    holding = true;
+    pick = notToday;
+    arc.act(post);
+    await steps(15, () => !!gate || !arc.state().parleying);
+    want(offered && !!gate && foes.truced(), `E at the edge of the post's reach (offered ${offered}), the chief at the far rim of his ground ${was.toFixed(2)} off: ${gate ? 'a talk' : 'no talk'}; said ${said.join(' / ')}`);
+    goOn();
+    await steps(1);
+    if (faults.length === n) console.log(`  …and called from the edge of the post's reach, the chief at the far rim of his ground ${was.toFixed(1)} off, he comes out to talk`);
+  }
+
+  // A parley called while their chief is out on the road (given up somewhere, and still on his way home) is
+  // refused at once, and nothing is begun: no truce, no walk-out. Called again once he is back at his fire,
+  // he comes out to it.
+  {
+    const n = faults.length;
+    await afresh();
+    const road = ROAD.at(CONFIG.arc.bandits.at + 24); // (on Hollin Cross's side of the camp)
+    chief.x = road.x;
+    chief.z = road.z;
+    chief.state = 'home'; // (walking back)
+    step(1 / 30);
+    const was = off(chief);
+    const offered = !post.off;
+    pick = notToday;
+    arc.act(post);
+    await steps(0.5);
+    want(offered && heard(/^No one comes out to you: Fulk is not at his fire\.$/) && !heard(/You call for a parley/) && !foes.truced() && !arc.state().parleying && !arc.state().walkingOn, `a parley called with the chief out on the road ${was.toFixed(1)} off (offered ${offered}): truce ${foes.truced()}, talking ${arc.state().parleying}, walk-on ${arc.state().walkingOn}; said ${said.join(' / ')}`);
+    await steps(15, () => fromFire(chief) < 2.5);
+    said.length = 0;
+    const again = !post.off;
+    holding = true;
+    arc.act(post);
+    await steps(15, () => !!gate || !arc.state().parleying);
+    want(again && !!gate && foes.truced(), `…and called again with him back at his fire (${fromFire(chief).toFixed(1)} from it, offered ${again}): ${gate ? 'a talk' : 'no talk'}; said ${said.join(' / ')}`);
+    goOn();
+    await steps(1);
+    if (faults.length === n) console.log(`  …and called with the chief out on the road ${was.toFixed(1)} off, the parley is refused at once and nothing begun; called again with him home, he comes out`);
+  }
+
+  // His word refused at the end of the long talk ("No. You answer for it."), and the talk left under the
+  // chief's last line (Esc): a fight, as his answer was. The truce is gone, and nothing is paid. (r-checks-4)
+  {
+    const n = faults.length;
+    await afresh();
+    pick = (line, replies) => Math.max(0, replies.indexOf('No. You answer for it.'));
+    leaveAt = /nothing to say to one another/;
+    arc.act(post);
+    await steps(25, () => !arc.state().parleying && !leaveAt);
+    await steps(0.5);
+    want(leaveAt === null && !foes.truced() && !arc.state().walkingOn && heard(/Take him/) && S.taskState('bandits') === 'taken' && st.coins === coins, `his word refused, the talk left under the chief's last line: truce ${foes.truced()}, walk-on ${arc.state().walkingOn}, the work ${S.taskState('bandits')}, ${st.coins - coins} coins; said ${said.slice(-2).join(' / ')}`);
+    // No talk is begun with a man who falls, or is carried home spent, while the chief walks out to him: the
+    // parley ends there. (r-checks-5)
+    const spent = () => {
+      player.setEnabled(false); // (as main.js's beginHomeward has it: the keys are not his, and nothing harms him)
+      player.invulnerable = true;
+    };
+    const fallen = () => (player.hp = 0);
+    for (const [how, down] of [
+      ['carried home spent', spent],
+      ['fallen', fallen],
+    ]) {
+      await afresh();
+      pick = notToday;
+      arc.act(post);
+      await steps(1);
+      down();
+      await steps(12, () => !arc.state().parleying);
+      want(!said.some(spoken) && !arc.state().parleying && !foes.truced(), `a man ${how} as the chief came out: ${said.filter(spoken).length} lines of talk, talking ${arc.state().parleying}, truce ${foes.truced()}`);
+      player.setEnabled(true);
+      player.invulnerable = false;
+      player.hp = player.maxHp;
+    }
+    // His word given by a man who falls as he gives it: no bounty by wits for a man who has fallen. (r-checks-6)
+    await afresh();
+    pick = (line) => {
+      if (/Your word on that/.test(line)) player.hp = 0; // (he falls as he answers)
+      return 0;
+    };
+    arc.act(post);
+    await steps(20, () => !arc.state().parleying);
+    await steps(3);
+    const running = foes.alive('bandits').filter((f) => f.fear > 0).length;
+    want(S.taskState('bandits') === 'taken' && st.coins === coins && running === 0, `his word given by a man who fell as he gave it: the work ${S.taskState('bandits')}, ${st.coins - coins} coins, ${running} of them running`);
+    player.hp = player.maxHp;
+    if (faults.length === n) console.log('  …and his word refused is a fight; no talk is begun with a man fallen or carried home spent; a man who fell as he gave his word is paid nothing');
+  }
+
+  arc.reset();
+  holding = false;
+  gate = null;
+  leaveAt = null;
+  player.hp = player.maxHp;
   for (const k of Object.keys(st)) delete st[k];
   Object.assign(st, JSON.parse(kept));
 }

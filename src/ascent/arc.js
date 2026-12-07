@@ -27,8 +27,7 @@ import { solidAt } from '../combat/bump.js';
 
 const TASKS = ['wolves', 'boar', 'bandits'];
 const MUSTER = CONFIG.arc.muster; // they are there once he is this near their ground…
-const DISMISS = CONFIG.arc.dismiss; // …and gone again (whole, next time) when he is this far off,
-const CLEAR = CONFIG.arc.clear; // …and the last of them this far from him
+const DISMISS = CONFIG.arc.dismiss; // …and gone again (whole, next time) when he is this far off
 const SHOWN = 170; // a site's scenery is not drawn beyond this
 const CHIEF = 'Fulk';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -188,8 +187,11 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     }
   }
 
-  // -- the bandits' camp: two shelters of poles and hides, a fire, what they have taken; and the toll post by the road --
-  const post = { id: 'parley', x: 0, z: 0, y: 0, radius: 2.2, raise: 2.5, off: true };
+  // -- the bandits' camp: two shelters of poles and hides, a fire, what they have taken; and a toll post by the road
+  // either side of it --
+  const post = { id: 'parley', x: 0, z: 0, y: 0, radius: 2.2, raise: 2.5, off: true }; // (the village's side)
+  const farPost = { ...post }; // (Hollin Cross's side)
+  const posts = [post, farPost];
   {
     const S = sites.bandits;
     const camp = new THREE.Group();
@@ -246,20 +248,22 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     solid(lootAt.x, lootAt.z, 0.75);
     S.group.add(camp);
 
-    // The toll post: a peeled pole by the road, a pale rag tied to it — on the VILLAGE
-    // side of the camp, 22 paces short of their fire. (A man walking the road out comes
-    // to it before any of them can see him: they see 14 paces, from within 6 of the fire.
-    // Past the camp, he would be seen from the road before he ever reached it.)
-    const p = freeSpot(S.at(-21, -6), 0.6);
-    Object.assign(post, { x: p.x, z: p.z, y: groundAt(p.x, p.z) });
-    const pole = new THREE.Group();
-    pole.add(mesh(cyl(0.04, 0.055, 2.3, 6), WOOD_PALE, { y: 1.15 }));
-    pole.add(mesh(box(0.5, 0.3, 0.02), 0xe2dccb, { x: 0.27, y: 2.05, rz: -0.08, shadow: false }));
-    pole.add(mesh(box(0.3, 0.2, 0.02), 0xd6cfbd, { x: 0.5, y: 1.9, rz: -0.3, shadow: false }));
-    pole.add(mesh(cyl(0.05, 0.05, 0.05, 6), ROPE, { y: 2.12 }));
-    pole.add(mesh(box(0.2, 0.16, 0.2), LEATHER, { x: 0.0, y: 0.08, z: 0.2 })); // the toll bowl's bag
-    place(bake(pole), S.group, p, S.yaw);
-    solid(p.x, p.z, 0.16);
+    // The toll posts: a peeled pole by the road, a pale rag tied to it — one on each side
+    // of the camp, 22 paces from their fire. (A man walking the road comes to one before any
+    // of them can see him, from the village or from Hollin Cross: they see 14 paces, from
+    // within 6 of the fire. Past the camp, he would be seen from the road before he reached it.)
+    for (const [it, along] of [[post, -21], [farPost, 21]]) {
+      const p = freeSpot(S.at(along, -6), 0.6);
+      Object.assign(it, { x: p.x, z: p.z, y: groundAt(p.x, p.z) });
+      const pole = new THREE.Group();
+      pole.add(mesh(cyl(0.04, 0.055, 2.3, 6), WOOD_PALE, { y: 1.15 }));
+      pole.add(mesh(box(0.5, 0.3, 0.02), 0xe2dccb, { x: 0.27, y: 2.05, rz: -0.08, shadow: false }));
+      pole.add(mesh(box(0.3, 0.2, 0.02), 0xd6cfbd, { x: 0.5, y: 1.9, rz: -0.3, shadow: false }));
+      pole.add(mesh(cyl(0.05, 0.05, 0.05, 6), ROPE, { y: 2.12 }));
+      pole.add(mesh(box(0.2, 0.16, 0.2), LEATHER, { x: 0.0, y: 0.08, z: 0.2 })); // the toll bowl's bag
+      place(bake(pole), S.group, p, S.yaw);
+      solid(p.x, p.z, 0.16);
+    }
   }
 
   // ---------- the bands ----------
@@ -276,8 +280,9 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   // One body is a few milliseconds' work, and a band of six made in the single step he crosses their
   // line would be a frame or two lost just there. So from AHEAD paces short of that line a band's
   // bodies are made one a step and kept waiting (foes.ready); spawnBand and muster, which stand them
-  // up, then find them made. (Come upon all at once — the test world's `go` — they are made on the
-  // spot, as they always were.)
+  // up, then find them made. (Come upon all at once — the test world's `go`, or a load at Hollin Cross
+  // with the camp's work in hand — they are made on the spot, as they always were: at a load, before
+  // the sitting's first frame is drawn.)
   const AHEAD = 14;
   const makeOneAhead = (id) => BODIES[id]().some((body) => foes.ready(body.kind, body));
 
@@ -496,11 +501,13 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
 
   // the bandits: a parley at the toll post
   let parleying = false; // called, and not yet ended: the chief on his way out, or the two of them talking
-  let coming = null; // their chief on his way out to him: { chief, t, resolve }
-  // Told to walk on (or the talk left): the truce is KEPT while he goes — it ends, quietly, once he is
-  // clear of every one of them, and with a shout if he is still among them when this runs out.
+  let coming = null; // their chief on his way out to him: { chief, t, resolve, from }
+  // Told to go back the way he came (or the talk left, or never begun): the truce is KEPT while he goes —
+  // it ends, quietly, once he is clear of every one of them, and with a shout if he is still among them
+  // when this runs out.
   let walkingOn = 0;
   const WALK_ON = 12; // seconds he is given: their chief is back at his fire in eight
+  const CALL = 30; // the farthest their chief comes out to a parley: from his fire to the far side of either post, and more
   function endParley() {
     parleying = false;
     walkingOn = 0;
@@ -515,21 +522,28 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     const band = foes.alive('bandits');
     const chief = band.find((f) => f.kind === 'chief') ?? band[0];
     if (!chief) return;
+    // (out on the road, given up somewhere and still on his way home: he is not there to be called)
+    if (dist(chief, player.pos) > CALL) {
+      hooks.caption(`No one comes out to you: ${CHIEF} is not at his fire.`);
+      return;
+    }
     parleying = true;
+    sites.bandits.told = true; // (he has called them out to talk: "Toll, friend!" is no news now, and each ending keeps its own caption)
     walkingOn = 0;
     foes.truce(true);
     hooks.sound('horn', 0.5);
     hooks.caption('You call for a parley. Their chief is coming out to you.');
-    // he comes out to a few paces off, on the camp's side of the post
-    const d = dist(chief, player.pos) || 1;
-    const meet = { x: player.pos.x + ((chief.x - player.pos.x) / d) * 2.7, z: player.pos.z + ((chief.z - player.pos.z) / d) * 2.7 };
-    const stood = { x: chief.x, z: chief.z }; // (where he was, by his fire: he goes back there if nothing comes of it)
-    foes.send(chief, meet.x, meet.z, 3.4);
-    const came = await new Promise((resolve) => (coming = { chief, t: 0, resolve }));
+    // he comes out to a few paces off, on the camp's side of where he waits (update, below)
+    const came = await new Promise((resolve) => (coming = { chief, t: 0, resolve, from: null }));
     coming = null;
     // (no talk with a man who has fallen meanwhile, or is being carried home spent)
-    if (!came || !parleying || chief.hp <= 0 || !(hooks.free?.() ?? true)) {
+    if (!parleying || chief.hp <= 0 || !(hooks.free?.() ?? true)) {
       endParley();
+      return;
+    }
+    // he did not wait for the chief (he went off, or kept out of his way): no talk, and no fight for it
+    if (!came) {
+      letGo(chief, `${CHIEF} finds no one waiting for him, and walks back to his fire.`);
       return;
     }
     const npc = {
@@ -564,12 +578,15 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       hooks.caption(`${CHIEF} laughs, and steps back. “Take him.”`);
       return;
     }
-    // "Not today.", or the talk left with nothing settled: he may go. The chief walks back to his
-    // fire, and the truce holds while he walks on (update, below).
+    // "Not today.", or the talk left with nothing settled: he may go — back the way he came. The chief
+    // walks back to his fire, and the truce holds while he goes (update, below).
+    letGo(chief, `${CHIEF} walks back to his fire. The truce holds while you go back the way you came.`);
+  }
+  function letGo(chief, caption) {
     parleying = false;
     walkingOn = WALK_ON;
-    foes.send(chief, stood.x, stood.z, 2.4);
-    hooks.caption(`${CHIEF} walks back to his fire. The truce holds while you go.`);
+    foes.send(chief, chief.home.x, chief.home.z, 2.4); // (home, from wherever the call found him)
+    hooks.caption(caption);
   }
 
   // → 'go' | 'fight' | 'leave'. settle(how) is called as his answer is given, BEFORE the chief's last line.
@@ -583,7 +600,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     const pick = smart ? first : first + 1;
     if (pick === 2) {
       settle('leave');
-      await t.say(CHIEF, 'Then walk on. And bring your purse the next time.');
+      await t.say(CHIEF, 'Then go back the way you came. And bring your purse the next time.');
       return 'leave';
     }
     if (pick === 1) {
@@ -608,11 +625,6 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     return 'go';
   }
 
-  // A band still about him is not spirited away under his eyes at the dismiss line (his blows keep it on him
-  // past its leash, and so past that line): it is gone once the last of it is CLEAR paces off — turned
-  // for home, or outrun. Fought all the way, it follows him as far as he leads it.
-  const about = (id) => foes.alive(id).some((f) => dist(f, player.pos) < CLEAR);
-
   // ---------- each step ----------
   function update(dt) {
     stepWaits(dt);
@@ -624,7 +636,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       const taken = taskState(id) === 'taken';
       if (taken && !S.spawned && d < MUSTER) spawnBand(id);
       else if (taken && !S.spawned && d < MUSTER + AHEAD) makeOneAhead(id); // (one body a step, ahead of their line)
-      else if (S.spawned && (!taken || (d > DISMISS && !about(id)))) dismiss(id);
+      else if (S.spawned && (!taken || d > DISMISS)) dismiss(id);
     }
 
     // the watch fires: offered while the wolves' work is in hand; burning once lit
@@ -643,9 +655,9 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     // the pit: offered while the boar's work is in hand and it lies open
     pit.off = taskState('boar') !== 'taken' || pit.armed;
     stepPit(dt);
-    // the toll post: a parley may be called while they are whole and have not seen him
+    // the toll posts: a parley may be called while they are whole and have not seen him
     const band = sites.bandits.spawned ? foes.alive('bandits') : [];
-    post.off = taskState('bandits') !== 'taken' || parleying || !band.length || band.some((f) => f.mark);
+    for (const it of posts) it.off = taskState('bandits') !== 'taken' || parleying || !band.length || band.some((f) => f.mark);
 
     // the camp's own fire, while anyone is at home
     const camp = sites.bandits;
@@ -657,7 +669,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       }
     }
 
-    // told to walk on: the truce holds until no one of either side is in sight of the other — him, and the
+    // told to go back: the truce holds until no one of either side is in sight of the other — him, and the
     // militia at his back, who would otherwise fall on the chief as he walks home — or he has outstayed it
     if (walkingOn > 0) {
       const left = foes.alive('bandits');
@@ -670,16 +682,23 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       } else if ((walkingOn -= dt) <= 0) {
         walkingOn = 0;
         foes.truce(false);
-        if (!apart(0)) hooks.caption('You were told to walk on. “Take him!”'); // (and they do: he is in their sight)
+        if (!apart(0)) hooks.caption('You were told to go back. “Take him!”'); // (and they do: he is in their sight)
       }
     }
 
-    // their chief, coming out to talk
+    // their chief, coming out to talk: to a few paces off, on the camp's side of wherever he waits — a man
+    // may step back as an armed man comes at him (he is given up if he goes off, or will not be come to)
     if (coming) {
       coming.t += dt;
       const c = coming.chief;
-      if (c.hp <= 0 || !foes.truced() || dist(c, p) > 26) coming.resolve(false);
-      else if (foes.arrived(c) || dist(c, p) < 3.1 || coming.t > 12) coming.resolve(dist(c, p) < 6);
+      const d = dist(c, p);
+      if (c.hp <= 0 || !foes.truced() || d > CALL) coming.resolve(false);
+      else if (d < 3.1 || (foes.arrived(c) && d < 6)) coming.resolve(true);
+      else if (coming.t > 12) coming.resolve(false);
+      else if (!coming.from || foes.arrived(c) || dist(coming.from, p) > 0.75) {
+        coming.from = { x: p.x, z: p.z };
+        foes.send(c, p.x + ((c.x - p.x) / d) * 2.7, p.z + ((c.z - p.z) / d) * 2.7, 3.4);
+      }
     }
 
     // the militia: they fall in as he nears the camp, and go home when it is over
@@ -811,7 +830,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   }
 
   // ---------- for the glue ----------
-  const spots = [...fires, pit, post];
+  const spots = [...fires, pit, ...posts];
   function act(spot) {
     if (spot.id === 'watchfire') lightFire(spot);
     else if (spot.id === 'wolfpit') coverPit();
@@ -819,12 +838,13 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   }
   const promptFor = (spot) => (spot.id === 'watchfire' ? 'light the watch fire' : spot.id === 'wolfpit' ? 'cover the pit with brush' : 'call for a parley');
 
-  // where the work in hand lies: the mark that leads him to it
+  // where the work in hand lies: the mark that leads him to it (for the bandits, the nearer toll post)
   function waymark() {
     const id = TASKS.find((q) => taskState(q) === 'taken');
     if (!id) return null;
-    const S = sites[id];
-    return { id: `site-${id}`, label: NAME[id], x: id === 'bandits' ? post.x : S.x, z: id === 'bandits' ? post.z : S.z, raise: 2.6 };
+    const p = player.pos;
+    const at = id === 'bandits' ? (dist(farPost, p) < dist(post, p) ? farPost : post) : sites[id];
+    return { id: `site-${id}`, label: NAME[id], x: at.x, z: at.z, raise: 2.6 };
   }
 
   return {
@@ -833,6 +853,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     fires,
     pit,
     post,
+    posts,
     update,
     reset,
     work,

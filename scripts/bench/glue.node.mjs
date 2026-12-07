@@ -10,8 +10,12 @@
 //     world left under it) crowns no one, leaves the crown owed and the yard clear;
 //   · an artificer's minute at the bench is the world's too, and a fall undoes it;
 //   · E waits while his body is still an art's;
-//   · what he had set down is put away as he mounts (nothing of his fights from the saddle).
-// Exits 1 on any fault. Run it after touching ascent.js or coronation.js.
+//   · what he had set down is put away as he mounts (nothing of his fights from the saddle);
+//   · an artificer's device waiting at the bench: Sir Warin is told of it and does not teach it twice,
+//     the arts behind it say it comes first (tile, key, Character page), and the mark leads to the bench
+//     in the village and to the work out on the road, or once he has been sent to it;
+//   · a wizard is told his bare hands can cast at the rank of CONFIG.paths.handsFrom, wherever it is set.
+// Exits 1 on any fault. Run it after touching ascent.js, coronation.js, trainerTalk.js or ui/character.js.
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
@@ -25,6 +29,7 @@ const { createPlayer } = await import('../../src/player/player.js');
 const { createRats } = await import('../../src/combat/rats.js');
 const { createDummy } = await import('../../src/combat/dummy.js');
 const { initAscent } = await import('../../src/ascent/ascent.js');
+const { renderCharacter } = await import('../../src/ui/character.js');
 
 const faults = [];
 const want = (ok, what) => {
@@ -356,12 +361,12 @@ console.log('the saddle: what he had set down is put away as he mounts');
     await wall(2100);
     const choose = P.PATHS[path].name;
     answer = reply(new RegExp(`^The ${choose}`), new RegExp(`^I choose the ${choose}`), /^I understand\. I choose/);
-    leaveAt = path === 'artificer' ? /^Go to the bench and build it\./ : /^Now show me\./;
+    leaveAt = path === 'artificer' ? /^To the bench, then/ : /^Now show me\./;
     await speaking.talkWithWarin();
     leaveAt = null;
     const said = heard[heard.length - 1];
     if (path === 'artificer') {
-      want(/^Go to the bench/.test(said) && S.artToBuild() === art.id, `he left under “${said}”: the ${art.name} waits at the bench? ${JSON.stringify(S.getPath())}`);
+      want(/^To the bench, then/.test(said) && S.artToBuild() === art.id, `he left under “${said}”: the ${art.name} waits at the bench? ${JSON.stringify(S.getPath())}`);
     } else {
       want(/^Now show me/.test(said) && !!S.getPath()?.learned?.[art.id], `he left under “${said}”: the ${art.name} is his? ${JSON.stringify(S.getPath())}`);
     }
@@ -369,10 +374,228 @@ console.log('the saddle: what he had set down is put away as he mounts');
   console.log('Sir Warin, spoken with: one introduction, a King greeted as one, no word over his own lesson, a mark to follow, and a lesson kept by a man who walks off under its last words');
 }
 
+// ---------- a sitting of its own: an artificer with a device waiting, and a wizard rising ----------
+// One more speaking glue — a sitting in which he has yet to be sent to any work — with what the DOM
+// stand-in would let fall kept where the bench can read it: its keydown listener, and the words under
+// its art bar's tiles (hudArts.js).
+{
+  const knight = `Sir ${CONFIG.knight.name}`;
+  const heard = [];
+  const offered = [];
+  const toasts = [];
+  let answer = () => 0; // (replies) → which reply
+  const made = [];
+  const keys = [];
+  const { createElement } = document;
+  const listen = globalThis.addEventListener;
+  document.createElement = (tag) => {
+    const e = createElement(tag);
+    made.push(e);
+    return e;
+  };
+  globalThis.addEventListener = (type, fn) => type === 'keydown' && keys.push(fn);
+  let glue;
+  try {
+    glue = initAscent({
+      scene,
+      camera: null,
+      player,
+      world,
+      rats: createRats(scene),
+      dummy: createDummy(world.dummy),
+      orbitCam: { getYaw: () => 0, shake() {}, setView() {}, glideTo() {}, zoomTo() {} },
+      terrainHeight,
+      toast: (text) => toasts.push(text),
+      caption() {},
+      callOut() {},
+      sfx: new Proxy({}, { get: () => () => {} }),
+      showDamage() {},
+      runTalk: async (script) => {
+        await script({
+          say: async (who, text, o = {}) => {
+            heard.push(text);
+            if (!o.replies) return undefined;
+            offered.push(...o.replies);
+            return answer(o.replies);
+          },
+          pause: async () => {},
+        });
+        return true;
+      },
+      talkTo: async (npc, script) => script(),
+      focusOn() {},
+      isPanelOpen: () => false,
+      place: () => 'village',
+      hour: () => 13,
+      introductions: true,
+    });
+  } finally {
+    document.createElement = createElement;
+    globalThis.addEventListener = listen;
+  }
+  // the row its art bar is drawn in (initArtBar's), its tiles made to keep what is written in them
+  // (the stand-in's would make a new element at each look)
+  const bar = made.find((e) => e.id === 'hud-arts');
+  const fill = Object.getOwnPropertyDescriptor(bar, 'innerHTML').set;
+  Object.defineProperty(bar, 'innerHTML', {
+    set(markup) {
+      fill.call(bar, markup);
+      const ids = [...markup.matchAll(/data-art="([^"]+)"/g)].map((m) => m[1]);
+      bar.children.forEach((tile, i) => {
+        const parts = {};
+        tile.querySelector = (selector) => (parts[selector] ??= createElement('span'));
+        tile.dataset.art = ids[i];
+      });
+    },
+  });
+  const tile = (art) => bar.children.find((t) => t.dataset.art === art.id)?.querySelector('.art-note').textContent ?? null;
+  const press = (art) => keys.forEach((fn) => fn({ code: `Digit${art.slot}`, target: null }));
+  // what the Character page says of an art
+  const page = (art) => {
+    let markup = '';
+    renderCharacter({
+      set innerHTML(v) {
+        markup = v;
+      },
+      querySelector: () => null,
+    });
+    return new RegExp(`data-art="${art.id}"[^]*?<span class="ch-art-state">([^<]*)</span>`).exec(markup)?.[1] ?? null;
+  };
+  // a talk with Sir Warin in which he asks for one thing, and then says goodbye
+  const ask = async (label) => {
+    heard.length = 0;
+    offered.length = 0;
+    let asked = false;
+    answer = (replies) => {
+      const i = asked ? -1 : replies.indexOf(label);
+      asked ||= i >= 0;
+      return i >= 0 ? i : replies.length - 1;
+    };
+    await glue.talkWithWarin();
+  };
+  // the world stepped with this glue in it
+  const stepHere = async (seconds, dt = 1 / 30) => {
+    for (let t = 0; t < seconds - 1e-9; t += dt) {
+      player.update(dt, 0, world.colliders);
+      glue.update(dt);
+      await settle();
+    }
+  };
+  const lv = (level) => ({ level, xp: 0 });
+
+  // ----- an artificer with a device waiting at the bench -----
+  // He is taught the Caltrops and has not built them yet; the Fire Pot is within his Intelligence behind
+  // them, and the wolves were taken on another day.
+  //   · Sir Warin is told what waits at the bench (words(): `building`): he does not offer to teach it
+  //     again, and speaks of it in words a name of more than one can stand in ("You have not built the
+  //     Caltrops yet", not "The Caltrops is not built yet");
+  //   · an art ready behind it is not his for the asking: its tile says 'bench first', and its key and
+  //     the Character page that the device comes first — until it is built;
+  //   · the mark leads to the bench in the village, and to the work out on the road — and in the village
+  //     too, once Sir Warin has sent him to it ("Follow the mark").
+  {
+    const was = faults.length;
+    const [first, device, behind] = P.artsOf('artificer');
+    for (const k of ['path', 'arc', 'met', 'folk']) delete st[k];
+    st.rank = 'Squire';
+    st.stats = { ath: lv(3), int: lv(behind.level), wis: lv(3), inf: lv(1) };
+    st.coronationAt = null;
+    st.met = { warin: true };
+    // (his bar is drawn anew only when the arts on it change: a wizard's first, then his own)
+    st.path = { id: 'wizard', chosenAt: 'x', learned: {} };
+    S.commit('path', 'arc', 'stats');
+    const yard = glue.places().warin;
+    put(yard.x, yard.z);
+    await stepHere(0.2);
+    st.path = { id: 'artificer', chosenAt: 'x', learned: { [first.id]: 'x' } };
+    st.arc = { wolves: { taken: '2026-06-01' } };
+    S.commit('path', 'arc');
+    await stepHere(0.2);
+
+    // he is taught the Caltrops…
+    await ask(`Teach me ${device.name}`);
+    const sentOff = heard[heard.length - 1];
+    want(sentOff === `To the bench, then, and build the ${device.name}. Come back and show me what you have made.` && S.artToBuild() === device.id, `taught the ${device.name}, he is sent off with “${sentOff}”, and the bench waits for ${S.artToBuild()}`);
+    // …and goes back to Sir Warin before he has built them
+    await ask('What comes next?');
+    want(heard[0] === `You have not built the ${device.name} yet. The bench is by the east rail. What is it?` && !offered.some((r) => r.startsWith('Teach me')), `the ${device.name} waiting at the bench, Sir Warin opens “${heard[0]}” and offers [${[...new Set(offered)].join(' | ')}]`);
+    want(heard[1] === `The ${device.name} first: the bench is by the east rail. Then we will see.`, `the ${device.name} waiting, “What comes next?” is answered “${heard[1]}”`);
+
+    // the art behind it: its tile, its key, the Character page
+    await stepHere(0.3);
+    want(tile(device) === 'build at bench' && tile(behind) === 'bench first', `the ${device.name} waiting: its tile says “${tile(device)}”, the ${behind.name}'s “${tile(behind)}”`);
+    toasts.length = 0;
+    press(behind);
+    await stepHere(3.6); // (a refusal is not said again within 3.5 seconds of the world)
+    press(device);
+    want(
+      toasts.includes(`First build the ${device.name} at the workbench. Then ${knight} will teach you ${behind.name}.`) && toasts.includes(`Yours to build: the ${device.name}, at the workbench in the training yard by the east rail.`),
+      `the keys of the ${behind.name} and the ${device.name}, the ${device.name} waiting, say: ${toasts.join(' / ')}`
+    );
+    want(page(device) === 'Taught — to be built at the workbench in the training yard' && page(behind) === `First build the ${device.name}; then ${knight} can teach you this`, `the Character page, the ${device.name} waiting: “${page(device)}” / “${page(behind)}”`);
+
+    // the mark: the bench in the village of this sitting, the work out on the road…
+    const mark = () => glue.waymark()?.id ?? null;
+    const inVillage = mark();
+    const road = glue.places().wolves; // (on the road, short of their clearing)
+    put(road.x, road.z);
+    const onRoad = mark();
+    want(inVillage === 'bench' && onRoad === 'site-wolves', `the ${device.name} waiting and the wolves taken on another day: the mark in the village is ${inVillage}, on the road ${onRoad}`);
+    // …and the work in the village too, once Sir Warin has sent him to it
+    put(yard.x, yard.z);
+    await stepHere(0.2);
+    await ask('Is there work for me?');
+    const sent = heard.find((line) => /Follow the mark\./.test(line)) ?? null;
+    want(!!sent && mark() === 'site-wolves', `sent to the wolves (“${sent}”), the ${device.name} still waiting: the mark in the village is ${mark()}`);
+
+    // once the Caltrops are built, the Fire Pot is Sir Warin's to teach
+    const bench = glue.places().bench;
+    put(bench.x, bench.z);
+    await stepHere(0.3);
+    glue.interact(glue.trainer.bench);
+    await stepHere(3.6); // (the work is 2.3 seconds of the world)
+    toasts.length = 0;
+    press(behind);
+    want(
+      !!S.getPath().learned[device.id] && tile(behind) === `ask ${knight}` && toasts.includes(`${knight} can teach you ${behind.name} now. Find him in the training yard, north-west of the green.`) && page(behind) === `${knight} can teach you this now`,
+      `the ${device.name} built (${S.getPath().learned[device.id]}): the ${behind.name}'s tile says “${tile(behind)}”, its key “${toasts.join(' / ')}”, the Character page “${page(behind)}”`
+    );
+    if (faults.length === was) console.log(`an artificer with the ${device.name} waiting at the bench: not taught them twice, the ${behind.name} behind them “bench first”, the mark to the bench in the village and to the work on the road or once he is sent to it`);
+  }
+
+  // ----- a wizard rising: his bare hands are told of at the rank they come with -----
+  // (CONFIG.paths.handsFrom, read as the word is said: tried at each of the two ranks a rise is told at)
+  {
+    const was = faults.length;
+    const shipped = CONFIG.paths.handsFrom;
+    const wall = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    for (const handsFrom of ['Knight', 'Lord']) {
+      CONFIG.paths.handsFrom = handsFrom;
+      try {
+        st.rank = 'Squire';
+        st.path = { id: 'wizard', chosenAt: 'x', learned: {} };
+        S.commit('path', 'stats');
+        for (const rank of ['Knight', 'Lord']) {
+          toasts.length = 0;
+          st.rank = rank;
+          S.commit('stats');
+          await wall(1500); // (the word of a new rank waits 1.4 s on the wall)
+          const said = toasts.find((line) => line.startsWith(`You are a ${rank}.`)) ?? null;
+          want(said?.includes(', and your bare hands can cast') === (rank === handsFrom), `bare hands from the rank of ${handsFrom}: a wizard made a ${rank} is told “${said}”`);
+        }
+      } finally {
+        CONFIG.paths.handsFrom = shipped;
+      }
+    }
+    if (faults.length === was) console.log('a wizard rising: told his bare hands can cast at the rank of CONFIG.paths.handsFrom and only there (set to Knight, then to Lord)');
+  }
+}
+
 // ---------- the word at a load of what waits in the yard: said once, and in the village ----------
 // Two more glues made as a load makes one, on a save with a path to be chosen: one that begins in the
 // village, and one that begins on a peak at Highstrand — still on the road there, behind the load's
-// fade, when the word falls due — and comes home later in the sitting.
+// fade, when the word falls due — and comes home later in the sitting, in a deed's hour; and one that
+// begins under a deed's sheet. (main.js's game.covered: the sheet down, or due at the lock's next look.)
 {
   for (const k of ['path', 'arc', 'met', 'folk']) delete st[k];
   st.rank = 'Squire';
@@ -381,7 +604,7 @@ console.log('the saddle: what he had set down is put away as he mounts');
   S.commit('path', 'arc', 'stats');
   const load = (where) => {
     const said = [];
-    const at = { place: where, road: where !== 'village' };
+    const at = { place: where, road: where !== 'village', covered: false };
     const glue = initAscent({
       scene,
       camera: null,
@@ -402,6 +625,7 @@ console.log('the saddle: what he had set down is put away as he mounts');
       isPanelOpen: () => false,
       place: () => (at.road ? 'village' : at.place), // (main.js: the place is the village's until he is set down)
       onTheRoad: () => at.road,
+      covered: () => at.covered,
       hour: () => 13,
       introductions: true,
     });
@@ -410,29 +634,39 @@ console.log('the saddle: what he had set down is put away as he mounts');
   const wall = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const home = load('village');
   const away = load('campus');
+  const sheet = load('village');
+  sheet.at.covered = true;
   await wall(5600);
   want(home.owed() === 1, `a load in the village: the word of what waits was said ${home.owed()} times (${home.said.join(' / ')})`);
   want(away.owed() === 0, `a load still on its way to a peak: the word was said behind the fade (${away.said.join(' / ')})`);
+  want(sheet.owed() === 0, `a load under a deed's sheet: the word was said under it (${sheet.said.join(' / ')})`);
+  sheet.at.covered = false; // (the sheet lifts: done, or its time over)
+  await wall(2200);
+  want(sheet.owed() === 1, `the sheet lifted: the word kept under it was said ${sheet.owed()} times (${sheet.said.join(' / ')})`);
   // he is set down on the peak…
   away.at.road = false;
   away.glue.onPlace('campus');
   await wall(2200);
   want(away.owed() === 0, `on the peak the word of the yard was said (${away.said.join(' / ')})`);
-  // …and comes home
+  // …and comes home, in one of his deeds' hours: the sheet is due, and comes down at the lock's next look
   away.at.place = 'village';
+  away.at.covered = true;
   away.glue.onPlace('village');
   await wall(2200);
-  want(away.owed() === 1, `home from the peak he began on: the word was said ${away.owed()} times (${away.said.join(' / ')})`);
+  want(away.owed() === 0, `home from the peak in a deed's hour: the word was said as the sheet came down (${away.said.join(' / ')})`);
+  away.at.covered = false;
+  await wall(2200);
+  want(away.owed() === 1, `home from the peak he began on, the sheet lifted: the word was said ${away.owed()} times (${away.said.join(' / ')})`);
   // (and once is once: away again and home again, nothing more)
-  for (const g of [home, away]) {
+  for (const g of [home, away, sheet]) {
     g.at.place = 'campus';
     g.glue.onPlace('campus');
     g.at.place = 'village';
     g.glue.onPlace('village');
   }
   await wall(2200);
-  want(home.owed() === 1 && away.owed() === 1, `the word of what waits, after another journey: ${home.owed()} and ${away.owed()} times`);
-  console.log('the word at a load: said once in the village — and kept, for a load that begins on a peak, until he is home');
+  want(home.owed() === 1 && away.owed() === 1 && sheet.owed() === 1, `the word of what waits, after another journey: ${home.owed()}, ${away.owed()} and ${sheet.owed()} times`);
+  console.log('the word at a load: said once in the village — kept, for a load that begins on a peak, until he is home, and under a deed’s sheet until it lifts');
 }
 
 if (faults.length) {

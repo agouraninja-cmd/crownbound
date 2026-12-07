@@ -409,11 +409,11 @@ export const CONFIG = {
     militia: { rank: 'Knight', friends: 8, max: 6 }, // villagers who must know him before they will muster; how many come
     bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11, band: 5 }, // band: the men about their chief
     leash: 34, // foes forget him this far from their own ground, and go back
-    grudge: 8, // …but not while a blow of his is this fresh (s): it comes for him then from however far off
+    grudge: 8, // …but not while a blow of his is this fresh (s): it comes for him then from farther off…
+    reach: 48, // …but never past this: here it gives him up, whole again (Hollin Cross's first houses stand 27–45 from the camp: a foe goes round them)
     rally: 5, // one of a band set upon brings the rest: they come this long (s), though the fight is out of their own sight
     muster: 62, // a band whose work is taken is there once he comes this near its ground…
-    dismiss: 92, // …and gone — whole again, the next time — once he is this far off
-    clear: 40, // …and the last of it this far from him (a band led out, fighting, is not taken from under his eyes)
+    dismiss: 92, // …and gone — whole again, the next time — once he is this far off (44 past the reach: never from under his eyes)
   },
   // The foes of the Ascension (their bodies: src/combat/foeMesh.js; their wits: src/combat/foes.js).
   //   hp · speed (running) · prowl (at ease) · damage a blow · windup (the warning before it, s) ·

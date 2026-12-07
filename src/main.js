@@ -920,6 +920,8 @@ const ascent = initAscent({
   isPanelOpen,
   place: () => place,
   onTheRoad: () => travelling, // (a journey, or a load that is still on its way to the peak he left off on)
+  // (a deed's time: the game under the sheet, or about to be at the lock's next look)
+  covered: () => !!deedLock || (lockMode !== 'off' && !!lockingDeed()),
   hour: () => skyClock().getHours(),
   introductions,
 });
@@ -3009,6 +3011,9 @@ window.addEventListener('keydown', (e) => {
   }
   const a = nearestAction();
   if (!a) return;
+  // (his body still an art's — a cut in the air, a dash: E waits until he is on his feet, as at Sir Warin's,
+  // so that nothing of the art fires on under a talk, a knock or a journey's beginning)
+  if (player.mode === 'art' || player.airborne) return;
   if (a.id === 'door') {
     world.door.toggle();
     sfx.creak();

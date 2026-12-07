@@ -11,6 +11,8 @@
 // The arts' effects are carried out by src/combat/arts.js; the numbers that
 // belong to no one art (power a level, armor, the foci) are CONFIG.paths.
 
+import { CONFIG } from './config.js';
+
 export const PATH_ORDER = ['sword', 'wizard', 'artificer', 'sorcerer'];
 
 export const PATHS = {
@@ -27,7 +29,7 @@ export const PATHS = {
     name: 'Wizard',
     virtue: 'wis',
     line: 'Spells learned from study, cast through a wand, a spell book or a staff.',
-    fights: 'You fight from a distance with spells you have learned by heart. You need your wand, book or staff in hand to cast. Once you are a Knight, the lesser spells will come from your bare hand.',
+    fights: `You fight from a distance with spells you have learned by heart. You need your wand, book or staff in hand to cast. Once you are a ${CONFIG.paths.handsFrom}, the lesser spells will come from your bare hand.`,
     grows: 'It grows with Wisdom: study, reading, coursework, coding.',
   },
   artificer: {
@@ -270,7 +272,7 @@ export const ARTS = [
     tell: 'A sprung trap at your feet. The first foe into it is held {trap.root} seconds; a great boar breaks out sooner.',
     lesson: [
       'A trap is a blow you strike an hour before the fight. It never tires and it never misses.',
-      'Set it where they will run, not where they stand. You may have two set at a time.',
+      'Set it where they will run, not where they stand. You may have {trap.max} set at a time.',
     ],
   },
   {
@@ -360,7 +362,7 @@ export const ARTS = [
     tell: '{^#burst} rings of storm roll out from you, each wider than the last, throwing down all they reach.',
     lesson: [
       'There is weather in you. I have felt the air change when you are angry. Today, on purpose.',
-      'Let it out in three breaths. And warn me first — I am an old man and I startle.',
+      'Let it out in {#burst} breaths. And warn me first — I am an old man and I startle.',
     ],
   },
 ];
@@ -376,22 +378,28 @@ export function inWords(n) {
   return halves % 2 ? `${words} and a half` : words;
 }
 
-// The numbers an art's `tell` gives are READ OUT OF ITS OWN ROW, so re-tuning a row cannot
-// leave its words lying. A hole in the line names a piece of `does` by its kind and then the
-// number wanted — `{bolt.range}`, `{bolt.burst.radius}` — or counts the pieces of a kind,
+// The numbers an art's `tell` (and its lesson) gives are READ OUT OF ITS OWN ROW, so re-tuning a
+// row cannot leave its words lying. A hole in the line names a piece of `does` by its kind and then
+// the number wanted — `{bolt.range}`, `{bolt.burst.radius}` — or counts the pieces of a kind,
 // `{#strike}`; a `^` first gives it a capital, to begin a sentence. (The first piece of that
 // kind is the one read.)
-function told(art) {
-  return art.tell.replace(/\{(\^?)(#?)([\w.]+)\}/g, (hole, capital, count, what) => {
+function told(art, line) {
+  return line.replace(/\{(\^?)(#?)([\w.]+)\}/g, (hole, capital, count, what) => {
     const [kind, ...keys] = what.split('.');
     const pieces = art.does.filter((piece) => piece.kind === kind);
     const value = count ? pieces.length : keys.reduce((at, key) => at?.[key], pieces[0]);
-    if (typeof value !== 'number' || (count && !value)) throw new Error(`paths.js: ${art.id}'s tell asks for ${hole}, and its row has no such number`);
+    if (typeof value !== 'number' || (count && !value)) throw new Error(`paths.js: a line of ${art.id}'s asks for ${hole}, and its row has no such number`);
     const words = inWords(value);
     return capital ? words[0].toUpperCase() + words.slice(1) : words;
   });
 }
-for (const art of ARTS) art.tell = told(art);
+for (const art of ARTS) {
+  art.tell = told(art, art.tell);
+  if (art.lesson) art.lesson = art.lesson.map((line) => told(art, line));
+}
+
+// an artificer's device: taught by Sir Warin, and his only once it is built at the workbench
+export const builtAtBench = (art) => !!art && art.path === 'artificer' && typeof art.slot === 'number';
 
 // "a Swordsman", "an Artificer": a path's name with its article, for a sentence
 export const an = (name) => `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;

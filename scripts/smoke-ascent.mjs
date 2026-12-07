@@ -662,7 +662,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await free(), 'the keys never came back after the artificer’s lesson');
       withinBox(said, 'the artificer’s lesson');
       want(heard(said, /Teach me Crossbow/) || said[0]?.replies?.[0] === 'Teach me Crossbow', 'the Crossbow is not offered');
-      want(heard(said, /Go to the bench and build it/) && heard(said, /Build the Crossbow at the workbench/), 'he is not sent to the bench');
+      want(heard(said, /To the bench, then, and build the Crossbow\./) && heard(said, /Build the Crossbow at the workbench/), 'he is not sent to the bench');
       const a = await g(() => ({ learned: Object.keys(window.__game.getState().path.learned), building: window.__game.ascent.state().building }));
       want(a.learned.length === 0 && a.building === 'crossbow', `before the bench: ${JSON.stringify(a)}`);
       // a lesson heard is not lost with the tab: after a reload the device still waits at the bench
@@ -676,7 +676,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await toWarin(Y);
       const again = await talk((shown) => shown.replies.length - 1);
       want(await free(), 'the keys never came back after the visit before the bench');
-      want(/The Crossbow is not built yet\. The bench is by the east rail\./.test(again[0]?.text ?? '') && !again[0]?.replies?.some((x) => x.startsWith('Teach me')), `with the Crossbow waiting at the bench, Sir Warin opens “${again[0]?.text}” [${again[0]?.replies}]`);
+      want(/You have not built the Crossbow yet\. The bench is by the east rail\./.test(again[0]?.text ?? '') && !again[0]?.replies?.some((x) => x.startsWith('Teach me')), `with the Crossbow waiting at the bench, Sir Warin opens “${again[0]?.text}” [${again[0]?.replies}]`);
       await put(Y.bench.x, Y.bench.z, Y.bench.x + Math.sin(Y.bench.facing), Y.bench.z + Math.cos(Y.bench.facing));
       const offer = await promptOffered();
       want(/build the Crossbow/.test(offer), `the bench offers “${offer}”`);
@@ -1355,7 +1355,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await put(camp.post.x + ((camp.post.x - camp.x) / out) * 1.2, camp.post.z + ((camp.post.z - camp.z) / out) * 1.2, camp.post.x, camp.post.z);
       want(/call for a parley/.test(await promptOffered()), 'the toll post offers no parley (by arms)');
       // first he only turns the toll down — “Not today.” — and is let go: their chief stood by him for
-      // the whole of the talk, the truce holds while he walks on, and standing where he is he is not set upon
+      // the whole of the talk, the truce holds while he goes back, and standing where he is he is not set upon
       await page.keyboard.press('KeyE');
       want(await until(() => window.__game.folk.talking(), null, 40000), 'their chief never came out to talk (the toll turned down)');
       const hp0 = await g(() => window.__game.player.hp);
@@ -1364,7 +1364,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(stood > 0 && stood < 4.5, `seven seconds into his own parley their chief is ${stood.toFixed(1)} paces off`);
       const no = await talk((shown) => shown.replies.indexOf('Not today.'));
       want(await free(), 'the keys never came back after the toll was turned down');
-      want(heard(no, /Then walk on\. And bring your purse the next time\./), `“Not today.” was not answered (${no.map((l) => l.text).join(' / ')})`);
+      want(heard(no, /Then go back the way you came\. And bring your purse the next time\./), `“Not today.” was not answered (${no.map((l) => l.text).join(' / ')})`);
       const let_ = await g(() => ({ truce: window.__game.ascent.foes.truced(), arc: window.__game.ascent.arc.state(), said: (window.__seen?.captions ?? []).join(' | ') }));
       // (how long the truce then lasts is the world's business — the chief is back at his fire in a few seconds — so it is not asked here whether it still holds)
       want(!let_.arc.parleying && /The truce holds while you go/.test(let_.said), `let go: ${JSON.stringify(let_)}`);
@@ -1375,7 +1375,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         return { t, hp: G.player.hp, marked: G.ascent.foes.alive('bandits').filter((f) => f.mark === 'player').length, walkingOn: G.ascent.arc.state().walkingOn, said: (window.__seen?.captions ?? []).join(' | ') };
       });
       console.log('“Not today.”:', JSON.stringify({ ...waited, said: undefined }));
-      want(waited.t > 0 && waited.hp === hp0 && waited.marked === 0 && !waited.walkingOn && !/Take him/.test(waited.said), `told to walk on, he was set upon where he stood: ${JSON.stringify({ ...waited, said: undefined })}`);
+      want(waited.t > 0 && waited.hp === hp0 && waited.marked === 0 && !waited.walkingOn && !/Take him/.test(waited.said), `told to go back, he was set upon where he stood: ${JSON.stringify({ ...waited, said: undefined })}`);
       // and now the threat
       want(/call for a parley/.test(await promptOffered()), 'the toll post offers no second parley');
       await page.keyboard.press('KeyE');

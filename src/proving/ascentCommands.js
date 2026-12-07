@@ -97,7 +97,7 @@ export function ascentCommands({ fail }) {
       run([word]) {
         if (pathId() !== 'wizard') fail('Only a wizard carries a spellcaster. “path wizard” first.');
         const w = (word ?? '').toLowerCase();
-        if (w !== 'none' && !FOCI[w]) fail(`Which? ${Object.keys(FOCI).join(', ')} — or none.`);
+        if (w !== 'none' && !Object.hasOwn(FOCI, w)) fail(`Which? ${Object.keys(FOCI).join(', ')} — or none.`);
         setFocus(w === 'none' ? null : w);
         return w === 'none' ? 'His weapon is in his hand.' : `${FOCI[w].name} in hand.`;
       },

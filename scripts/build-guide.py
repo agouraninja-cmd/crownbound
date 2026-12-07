@@ -300,7 +300,7 @@ b = a1
 for line in [
     f"**The wolves in the Brackenwood** — work for a {ARC['wolves']['rank']}, **{ARC['wolves']['pay']} coins**. A whole pack, and the big gray one that leads it. The wise way (Wisdom {ARC['wolves']['wits']}): light the three old watch fires round their clearing, and no wolf will stay.",
     f"**The great boar** in the open country — work for a {ARC['boar']['rank']}, **{ARC['boar']['pay']} coins**. It paws the ground and charges in a straight line: step out of the line. The wise way (Wisdom {ARC['boar']['wits']}): cover the old wolf pit with brush, stand so the pit is between you and the boar, and let it come.",
-    f"**The bandits’ camp** short of Hollin Cross — work for a {ARC['bandits']['rank']}, **{ARC['bandits']['pay']} coins**. A band of armed men and their chief. The wise way (Wisdom {ARC['bandits']['wits']}): call for a parley at their toll post and talk them off the road.",
+    f"**The bandits’ camp** short of Hollin Cross — work for a {ARC['bandits']['rank']}, **{ARC['bandits']['pay']} coins**. A band of armed men and their chief. The wise way (Wisdom {ARC['bandits']['wits']}): call for a parley at either of their toll posts (one by the road on each side of the camp) and talk them off the road.",
     f"**The {C['realm']['village']} militia.** From the rank of {ARC['militia']['rank']}, once **{ARC['militia']['friends']} of your neighbors know you by name**, {SIR} raises the village’s men. Up to {ARC['militia']['max']} of them stand with you at the bandits’ camp — the more of the village you know, the more come.",
 ]:
     b = para_after(b, BULLET, line)

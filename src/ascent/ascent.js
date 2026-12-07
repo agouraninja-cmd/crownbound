@@ -30,7 +30,7 @@ import {
   heroName,
   STAT_NAMES,
 } from '../state/state.js';
-import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, artStatus, nextLesson, armorTier, rankStep } from '../state/paths.js';
+import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, artStatus, nextLesson, armorTier, rankStep, builtAtBench } from '../state/paths.js';
 import { regionAt, ROAD } from '../scene/realm.js';
 import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
@@ -230,6 +230,8 @@ export function initAscent(game) {
         else if (why === 'unlearned') {
           const level = pathLevel();
           if (building === art.id) say(why, warin.toBuild(art)); // (taught, and not yet made at the bench)
+          // (a device waiting at the bench is built before anything more is taught)
+          else if (level >= art.level && building) say(why, `First build the ${artById(building).name} at the workbench. Then ${warin.WHO} will teach you ${art.name}.`);
           else if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in ${warin.YARD}.`);
           else say(why, `${art.name} is taught at ${virtueName(art.path)} level ${art.level}. Yours is ${level}.`);
         }
@@ -331,16 +333,23 @@ export function initAscent(game) {
   const risen = (r) => {
     const id = pathId();
     if (!id) return `You are a ${r}. ${warin.WHO} has work for a ${r} — and you have still not chosen a path.`;
+    const hands = id === 'wizard' && r === CONFIG.paths.handsFrom ? ', and your bare hands can cast' : ''; // (a wizard's, from that rank on)
     return r === 'Knight'
-      ? `You are a Knight. Your ${PATHS[id].name.toLowerCase()}’s outfit is the heavier for it${id === 'wizard' ? ', and your bare hands can cast' : ''} — and ${warin.WHO} has harder work.`
-      : `You are a Lord. Your ${PATHS[id].name.toLowerCase()}’s outfit is the finest there is — and ${warin.WHO} has work only a Lord can do.`;
+      ? `You are a Knight. Your ${PATHS[id].name.toLowerCase()}’s outfit is the heavier for it${hands} — and ${warin.WHO} has harder work.`
+      : `You are a Lord. Your ${PATHS[id].name.toLowerCase()}’s outfit is the finest there is${hands} — and ${warin.WHO} has work only a Lord can do.`;
   };
   // A word at each load of what waits in the yard — said once, in the village. A load may begin him
   // on a peak at Highstrand (he is where he left off), and for its first moments such a load is still
-  // on its way there behind the fade: the word keeps until he is home (onPlace, below).
+  // on its way there behind the fade: the word keeps until he is home (onPlace, below). Nor is it said
+  // under a deed's lock, or with one about to come down (game.covered): it is looked at again until the
+  // sheet has lifted.
   let wordOwed = !quiet;
   function sayWhatWaits() {
     if (!wordOwed || !inVillage() || game.onTheRoad?.()) return;
+    if (game.covered?.()) {
+      setTimeout(sayWhatWaits, 1800);
+      return;
+    }
     wordOwed = false;
     if (coronationOwed()) toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold');
     else if (canChoosePath()) toast(warin.owes(), 'gold');
@@ -374,7 +383,7 @@ export function initAscent(game) {
         sfx.learned();
         return true;
       },
-      atBench: (art) => art.path === 'artificer',
+      atBench: (art) => builtAtBench(art),
       build(art) {
         building = art.id;
         setArtToBuild(art.id);
@@ -485,7 +494,7 @@ export function initAscent(game) {
   function labels() {
     trainer.spot.label = hasMet('warin') ? `talk with ${warin.WHO}` : 'talk with the knight';
     const art = artById(building);
-    trainer.bench.off = !art || getPath()?.learned?.[building] !== undefined;
+    trainer.bench.off = !art || !!getPath()?.learned?.[building]; // (read by truth, as artToBuild() reads it)
     trainer.bench.label = art ? `build the ${art.name}` : 'the workbench';
     for (const s of arc.spots) s.label = arc.promptFor(s);
   }
@@ -500,10 +509,11 @@ export function initAscent(game) {
       if (coronationOwed()) return toWarin('Your coronation');
       if (canChoosePath()) return toWarin(warin.WHO);
     }
-    if (building && !trainer.bench.off) return { id: 'bench', label: 'The workbench', at: () => trainer.bench, raise: 2.2, where: 'village' };
+    // The work in hand leads once he has been sent to it this sitting ("Follow the mark"), and always out on
+    // the road; else, in the village, a device waiting at the bench.
     const site = arc.waymark();
-    // the work in hand: shown from the yard on in the sitting it was taken, and always once he is out on the road
     if (site && (here !== 'village' || takenNow)) return { id: site.id, label: site.label, at: () => site, raise: site.raise, where: 'village' };
+    if (building && !trainer.bench.off) return { id: 'bench', label: 'The workbench', at: () => trainer.bench, raise: 2.2, where: 'village' };
     return null;
   }
 
@@ -515,7 +525,9 @@ export function initAscent(game) {
       : b.state === 'unlearned'
         ? b.art.id === building
           ? 'build at bench'
-          : `ask ${warin.WHO}`
+          : building
+            ? 'bench first' // (the device waiting there is built before anything more is taught)
+            : `ask ${warin.WHO}`
         : b.state === 'nofocus'
           ? 'X: spellcaster'
           : '';

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './character.css';
 import { CONFIG, rankProgress } from '../state/config.js';
 import { getState, heroName, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getPath, pathId, pathLevel, pathPower, armorShare, focusInHand, artToBuild, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, artsOf, artStatus, armorTier, rankStep } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, artById, artsOf, artStatus, armorTier, rankStep } from '../state/paths.js';
 import { buildPlayerMesh } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
 
@@ -222,8 +222,10 @@ function arts() {
           ? 'Learned'
           : st === 'ready'
             ? artToBuild() === a.id
-              ? 'Taught — build it at the workbench in the training yard'
-              : `Sir ${CONFIG.knight.name} can teach you this now`
+              ? 'Taught — to be built at the workbench in the training yard'
+              : artToBuild()
+                ? `First build the ${artById(artToBuild()).name}; then Sir ${CONFIG.knight.name} can teach you this`
+                : `Sir ${CONFIG.knight.name} can teach you this now`
             : `Taught at ${V} level ${a.level}`;
       return `<div class="ch-art" data-art="${a.id}" data-state="${st}">
           <span class="ch-key">${a.slot}</span>

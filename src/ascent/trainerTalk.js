@@ -18,7 +18,7 @@
 // }
 import { CONFIG } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, artsOf, artStatus, nextLesson, nextLocked, an } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, artsOf, artStatus, nextLesson, nextLocked, an, armorTier } from '../state/paths.js';
 
 export const WHO = `Sir ${CONFIG.knight.name}`;
 const you = (w) => w.name || 'You';
@@ -94,7 +94,8 @@ export async function choosing(t, w) {
     if (id === 'sorcerer') await t.say(WHO, 'You need nothing in your hand. Keep your weapon in one, and cast with the other.');
     if (id === 'artificer') await t.say(WHO, 'That bench by the east rail is yours now. What you learn from me, you will build there.');
     if (id === 'sword') {
-      await t.say(WHO, 'That is the heaviest coat I have, and you will get heavier ones. You have no magic to hide behind.');
+      // (a Lord or a King who comes to the paths late already wears the finest there is)
+      await t.say(WHO, `That is the heaviest coat I have${armorTier(w.rank) < armorTier('King') ? ', and you will get heavier ones' : ''}. You have no magic to hide behind.`);
       await t.say(WHO, 'Every art I teach strikes with what is in your hand. A trained arm makes a stick dangerous. Good steel, more so.');
     }
     await t.say(WHO, 'Now. Your first lesson.');
@@ -132,7 +133,7 @@ export async function lesson(t, w, art) {
   if (w.atBench(art)) {
     // an artificer builds what he is taught: the art is his once it is made, at the bench
     w.build(art);
-    await t.say(WHO, `Go to the bench and build it. Then come and show me the ${art.name} working.`, {
+    await t.say(WHO, `To the bench, then, and build the ${art.name}. Come back and show me what you have made.`, {
       aside: `Build the ${art.name} at the workbench by the east rail.`,
     });
     return art;
@@ -193,7 +194,7 @@ export async function visit(t, w) {
   }
 }
 
-const unbuilt = (art) => `The ${art.name} is not built yet. The bench is by the east rail. What is it?`;
+const unbuilt = (art) => `You have not built the ${art.name} yet. The bench is by the east rail. What is it?`;
 const greeting = (w) =>
   w.hour >= 20 || w.hour < 5 ? `Late for drill, ${neighbor(w)}. But I am awake. What is it?` : `Back again, ${neighbor(w)}. Good. What is it?`;
 const parting = (w) => (w.wounded ? 'You are bleeding. Bread, and your bed. Then come back.' : 'Go on, then. Do the work. It is the only thing that has ever worked.');
@@ -203,7 +204,7 @@ async function comesNext(t, w, P, V) {
   const ready = arts.filter((a) => artStatus(a, w.level, w.learned) === 'ready');
   const locked = nextLocked(w.path, w.level, w.learned);
   if (ready.length) {
-    if (ready[0].id === w.building) await t.say(WHO, `The ${ready[0].name} first. Build it at the bench by the east rail. Then we will see.`);
+    if (ready[0].id === w.building) await t.say(WHO, `The ${ready[0].name} first: the bench is by the east rail. Then we will see.`);
     else await t.say(WHO, `${ready[0].name} — and you are ready for it now. Ask me to teach you.`);
     return;
   }
@@ -255,7 +256,7 @@ export const YARD = 'the training yard, north-west of the green';
 export const became = () => `You are a ${CONFIG.paths.minRank}. ${WHO} is waiting for you in ${YARD}.`;
 export const owes = () => `${WHO} is waiting in ${YARD}: it is time you chose your path.`;
 export const hasLesson = (art) => `${WHO} has a new art for you: ${art.name}.`;
-export const toBuild = (art) => `The ${art.name} is yours to build: the workbench in the training yard, by the east rail.`;
+export const toBuild = (art) => `Yours to build: the ${art.name}, at the workbench in the training yard by the east rail.`;
 export const praise = (art) =>
   [`That is it. ${art.name}. Again, until you can do it tired.`, 'Good. Now do it a hundred times more.', `There. You will not forget ${art.name} now.`, 'Hm. Not bad at all. Again.'][
     Math.floor(Math.random() * 4)
