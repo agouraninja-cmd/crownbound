@@ -55,20 +55,22 @@ export const STATIONS = {
   warin: {}, // (as v5: he stands at his post; nothing before him)
   idonea: {
     // her idle (`read`): a book open on a lectern before her, her palms on its two pages; every 7 s her right hand
-    // turns a page over to the left. A desk sloped up away from her, on a stand:
+    // turns a page over to the left. A desk sloped up away from her, on a stand. Her forearms come down to the book
+    // from above and before it (a reader's arms slope down to her elbows as the desk slopes up away from her): so the
+    // desk begins just short of her palms, and nothing of the lectern stands nearer her than `near` above its foot.
     lectern: {
-      near: 0.26, // the desk's near (low) edge, ahead of her feet: nothing of the lectern nearer her than this
-      far: 0.58, // …its far (high) edge
-      nearUp: 0.857, // the top of the open book at the near edge — her palms rest on it 0.35 ahead (the board below it)
-      slope: 0.3, // how steeply the desk rises away from her (rad): the book's top 0.1 higher at the far edge
-      width: 0.56, // side to side, the book open (her palms rest 0.13 to her right and 0.16 to her left of its middle)
+      near: 0.4, // the desk's near (low) edge, ahead of her feet
+      far: 0.66, // …its far (high) edge
+      nearUp: 0.913, // the top of the open book at the near edge — her palms rest on it 0.43 ahead (the board below it)
+      slope: 0.3, // how steeply the desk rises away from her (rad): the book's top 0.08 higher at the far edge
+      width: 0.56, // side to side, the book open (her palms rest either side of its middle, 0.2 apart)
       clear: 0.31, // nothing of the stand nearer her feet than this within 0.15 of the floor (her toes reach 0.28)
     },
     // her talk (`staffLean`): her lantern staff planted beside her right foot, the lantern hung at her head's height
     // a long arm out to her right. Keep this clear of walls and shelves: the staff stands 0.23 to her right and 0.2
     // ahead, the lantern 0.5 to her right; the whole of it within these (and up to `top`)
     staff: { aside: [0.2, 0.6], ahead: [0.1, 0.25], top: 1.76 },
-    eyes: { ahead: 0.44, up: 0.9, aside: -0.02 }, // where her eyes rest while she reads (the book)
+    eyes: { ahead: 0.5, up: 0.94, aside: -0.02 }, // where her eyes rest while she reads (the book)
   },
   gervase: {
     // his idle (`peg`): at his trestle table, his gloved left hand on it beside the work (a small engine), steadying it;
