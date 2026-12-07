@@ -479,7 +479,7 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     for (const [k, P, z0, z1, capTop] of [[0, mid, mid.minZ - 0.3 - T, top.minZ, midTop], [1, top, top.minZ - 0.3 - T, head, topTop]]) {
       skin(WALL_X0 - T, WALL_X0, landUnder(WALL_X0 - T, WALL_X0, z0, z1), capTop + T, z0, z1, 41 + k * 3);
       skin(WALL_X1, WALL_X1 + T, landUnder(WALL_X1, WALL_X1 + T, z0, z1), capTop + T, z0, z1, 42 + k * 3);
-      skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, P === mid ? z0 : top.minZ, z1, 43 + k * 3); // its cap
+      skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, z0, z1, 43 + k * 3); // its cap, over the skin of the face before it
     }
     // ...and the face where the roof steps up from the middle length to the upper, over the middle's cap
     skin(WALL_X0 - T, WALL_X1 + T, midTop, topTop + T, top.minZ - 0.3 - T, top.minZ - 0.3, 47);
