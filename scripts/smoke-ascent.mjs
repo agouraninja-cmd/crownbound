@@ -1115,7 +1115,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           hooks: ['data-outfit', 'data-blow', 'data-strike'].filter((h) => !!q(`[${h}]`)),
           strikes: all('[data-strike]').map((r) => r.dataset.strike).join(),
           virtues: all('[data-virtue]').map((v) => `${v.dataset.virtue}:${v.querySelector('.ch-v-level').textContent}${v.classList.contains('mine') ? ':mine' : ''}`),
-          masters: all('[data-ch-masters] [data-master]').map((m) => `${m.dataset.master}: ${m.textContent.replace(/\s+/g, ' ').trim()}`),
+          // (a master's row is his name, his kind and his place, each in its own box: read with a space between)
+          masters: all('[data-ch-masters] [data-master]').map((m) => `${m.dataset.master}: ${[...m.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' ')}`),
           mastersHead: text('[data-ch-masters] h2'),
           mastersWords: text('[data-ch-masters]'),
           keys: q('[data-ch-keys]') ? all('[data-ch-keys] [data-key-slot]').map((b) => `${b.dataset.keySlot}:${b.dataset.art}${b.querySelector('[data-clear]')?.disabled ? ':shut' : ''}`).join(' ') : null,
@@ -1272,7 +1273,9 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     want(l.path === 'Artificer' && l.keys === '1::shut 2::shut 3::shut 4::shut 5::shut 6::shut' && l.puts.length === 0, `a Lord with no art yet: “${l.path}”, keys ${l.keys}, ${l.puts}`);
     want(l.vitals.endsWith(`Your blow: ${trim((1 + C.paths.edge.Lord) * lords)} — the weapon’s 1 + ${C.paths.edge.Lord} for a Lord’s training, ×${lords.toFixed(2)} for Athleticism 12`) && !l.hooks.includes('data-strike'), `a Lord artificer's vitals read “${l.vitals}”`);
     want(l.arts.includes('artificer/:crossbow:build') && l.artWords.crossbow.startsWith(`Taught — build it at ${GERVASE.bench(false)}`), `the Crossbow, taught and not built, reads “${l.artWords.crossbow}”`);
-    want(l.arts.includes('artificer/:caltrops:held') && l.artWords.caltrops === 'First build the Crossbow; then Master Gervase can teach you this', `the Caltrops read “${l.artWords.caltrops}”`);
+    // (the Caltrops come after the Crossbow in their path's order, and the Crossbow is not his until it is built;
+    // ui.md: "First build …" is for a device behind ANOTHER waiting, which only a hand-made save can have)
+    want(l.arts.includes('artificer/:caltrops:after') && l.artWords.caltrops === 'After Crossbow', `the Caltrops, behind a Crossbow not yet built, read “${l.artWords.caltrops}”`);
     want(!/workshop|underground|beneath|knock/i.test(l.page), 'the page of a man not shown the stone gives the workshop away');
     want(l.tasks.join() === 'wolves:open,boar:open,bandits:open' && /The wolves in the Brackenwood: Master Gervase has it to give/.test(l.arc) && /The great boar by the east road: After the wolves/.test(l.arc) && /The bandits’ camp short of Hollin Cross: After the boar/.test(l.arc), `a Lord with no work done reads ${l.tasks} “${l.arc}”`);
     await g(() => window.__game.ascent.rules.showStone());
@@ -1975,6 +1978,9 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     // art at a target in each place (and a bolt stopped by a wall). The world is the game's own here: he
     // walks the game's own walkRoute in the page's own time, and is read about three times a second.
     const PLACE = { warin: 'yard', idonea: 'house', gervase: 'workshop', basilia: 'hall' };
+    // the E prompt's own words, without its "Press E — "
+    const offered = async () => (await promptOffered()).replace(/^Press E — /, '');
+    const shownNow = async () => (await promptNow()).replace(/^Press E — /, '');
 
     // He walks there himself (player.walkRoute, followed frame by frame): → what was read on the way —
     // where he is, the waymark, the room he stands in and the room light's, the stone — and whether he got there
@@ -1995,7 +2001,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
             x: p.x,
             y: p.y,
             z: p.z,
-            mark: mark.classList.contains('hidden') ? null : mark.textContent,
+            mark: mark.classList.contains('hidden') ? null : mark.querySelector('span').textContent, // (its words, without the arrows at the screen's edge)
             theirs: G.intro.waymark(), // (the game's own waymark — the hovel's door, the Board — none here)
             room: G.insides.roomAt(p.x, p.y, p.z)?.id ?? null,
             lit: lit?.id ?? null,
@@ -2028,7 +2034,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     };
     // E pressed (the prompt read first): → the prompt it was pressed under
     const pressE = async () => {
-      const offer = await promptOffered();
+      const offer = await offered();
       await page.keyboard.press('KeyE');
       return offer;
     };
@@ -2104,7 +2110,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       if (id === 'idonea') {
         const door = SPOT['house-door'];
         await walk([[door.x, door.z + 1.3]]);
-        want((await promptOffered()) === 'open the door', `before Dame Idonea's door the prompt says “${await promptNow()}”`);
+        want((await offered()) === 'open the door', `before Dame Idonea's door the prompt says “${await shownNow()}”`);
         const opened = await swingTo('door', 'open');
         want(opened.at(-1) === 'open' && opened.includes('opening'), `her door, opened from without: ${opened.join(' → ')}`);
         await frames(3);
@@ -2113,7 +2119,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       if (id === 'basilia') {
         const gate = SPOT['hall-gate'];
         await walk([[gate.x, gate.z + 1.45]]);
-        want((await promptOffered()) === 'open the gate', `before Lady Basilia's gate the prompt says “${await promptNow()}”`);
+        want((await offered()) === 'open the gate', `before Lady Basilia's gate the prompt says “${await shownNow()}”`);
         const opened = await swingTo('gate', 'open');
         want(opened.at(-1) === 'open' && opened.includes('opening'), `her gate, opened from without: ${opened.join(' → ')}`);
         await frames(3);
@@ -2123,7 +2129,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(there.arrived, `he never came to ${who} (stopped at ${JSON.stringify(there.last)})`);
       await g(([x, z]) => window.__game.player.faceToward(x, z), [W[id].spot.x, W[id].spot.z]);
       // by his trade until they have met; by his name after
-      const before = await promptOffered();
+      const before = await offered();
       want(before === `talk with ${v.stranger}`, `a stranger's prompt by ${who} says “${before}”, not “talk with ${v.stranger}”`);
       if (id !== 'idonea' && id !== 'basilia') {
         await frames(3);
@@ -2137,7 +2143,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const after = await g((id) => ({ met: !!window.__game.getState().met?.[id], training: window.__game.getState().training ?? null }), id);
       want(after.met && after.training === null, `after “Not today” with ${who}: ${JSON.stringify(after)}`);
       await wait(400);
-      const named = await promptOffered();
+      const named = await offered();
       want(named === `talk with ${who}`, `once met, the prompt by ${who} says “${named}”`);
       // Master Gervase's stone is a stone like any other to a man he has not shown it
       if (id === 'gervase') {
@@ -2145,7 +2151,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         await put(K.x, K.z, L.gervase.stone.x, L.gervase.stone.z);
         await frames(4);
         const offered = await g(() => window.__game.places.nearest()?.id ?? null);
-        want(offered !== 'workshop-stone' && !/knock/.test(await promptNow()), `a man not shown the stone is offered “${await promptNow()}” at it`);
+        want(offered !== 'workshop-stone' && !/knock/.test(await shownNow()), `a man not shown the stone is offered “${await shownNow()}” at it`);
         await page.keyboard.press('KeyE');
         await wait(1500);
         want((await stateOf('stone')) === 'shut' && !(await g(() => window.__game.folk.talking())), 'E at the stone did something for a man not shown it');
@@ -2174,9 +2180,9 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const floor0 = FLOORS.house.floor0;
       const D = SPOT['house-door'];
       await put(D.x, D.z + 1.3, D.x, D.z);
-      want((await promptOffered()) === 'open the door', `before her door the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'open the door', `before her door the prompt says “${await shownNow()}”`);
       const opened = await swingTo('door', 'open');
-      want(await until(() => document.getElementById('interact-prompt').textContent === 'shut the door', null, 8000), `her door open, the prompt says “${await promptNow()}”`);
+      want(await until(() => document.getElementById('interact-prompt').textContent.endsWith('shut the door'), null, 8000), `her door open, the prompt says “${await shownNow()}”`);
       const shut = await swingTo('door', 'shut');
       const again = await swingTo('door', 'open');
       want(opened.at(-1) === 'open' && shut.join() === 'open,closing,shut' && again.at(-1) === 'open', `her door: opened ${opened.join('→')}, shut ${shut.join('→')}, opened ${again.join('→')}`);
@@ -2188,7 +2194,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await page.screenshot({ path: 'scripts/smoke-masters-house-inside.png' });
       // never shut on him: in the leaf's way, E is refused in the spot's own words
       await put(D.x - 0.2, D.z - 1.0, D.x, D.z, floor0);
-      want((await promptOffered()) === 'shut the door', `in the leaf's way the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'shut the door', `in the leaf's way the prompt says “${await shownNow()}”`);
       const n0 = await g(() => (window.__seen?.toasts ?? []).length);
       await page.keyboard.press('KeyE');
       want(await until((n) => (window.__seen?.toasts ?? []).slice(n).includes('Step clear of the door first.'), n0, 8000), 'the door was not refused in its own words with him in its way');
@@ -2222,7 +2228,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const s0 = (await vitals()).stamina;
       const n1 = await g(() => (window.__seen?.toasts ?? []).length);
       await page.keyboard.press('Digit2');
-      want(await until((n) => (window.__seen?.toasts ?? []).slice(n).includes(FLOORS.study.peace), n1, 8000), `an art in her study was not refused with “${FLOORS.study.peace}”`);
+      want(await until(([n, peace]) => (window.__seen?.toasts ?? []).slice(n).includes(peace), [n1, FLOORS.study.peace], 8000), `an art in her study was not refused with “${FLOORS.study.peace}”`);
       const calm = await g(() => ({ mode: window.__game.player.mode, bolts: window.__game.ascent.arts.state().bolts }));
       want(FLOORS.study.peace === 'Not among the books.' && calm.mode === 'normal' && calm.bolts === 0 && (await vitals()).stamina === s0, `an art was cast in her study: ${JSON.stringify(calm)}`);
       // and down again
@@ -2234,16 +2240,16 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     {
       const G8 = SPOT['hall-gate'];
       await put(G8.x, G8.z + 1.45, G8.x, G8.z);
-      want((await promptOffered()) === 'open the gate', `before her gate the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'open the gate', `before her gate the prompt says “${await shownNow()}”`);
       const opened = await swingTo('gate', 'open');
       want(opened.at(-1) === 'open', `her gate, from without: ${opened.join('→')}`);
       // (in, and turned back to it a pace and a half within: clear of where its leaves swing)
       const inCourt = await walk([[G8.x, G8.z - 1.65]]);
       want(inCourt.arrived, `he never came through her gate (${JSON.stringify(inCourt.last)})`);
       await g(([x, z]) => window.__game.player.faceToward(x, z), [G8.x, G8.z]);
-      want((await promptOffered()) === 'shut the gate', `inside her gate the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'shut the gate', `inside her gate the prompt says “${await shownNow()}”`);
       const shut = await swingTo('gate', 'shut');
-      want((await promptOffered()) === 'open the gate', `her gate shut, from within the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'open the gate', `her gate shut, from within the prompt says “${await shownNow()}”`);
       const again = await swingTo('gate', 'open');
       want(shut.at(-1) === 'shut' && again.at(-1) === 'open', `her gate from within: shut ${shut.join('→')}, opened ${again.join('→')}`);
       // a straw man in her court, from in front of it
@@ -2253,7 +2259,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       // her hall's door, and in: the eye in her hall, and a straw man there
       const HD = SPOT['hall-door'];
       await put(HD.x, HD.z + 1.3, HD.x, HD.z);
-      want((await promptOffered()) === 'open the door', `before her hall's door the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'open the door', `before her hall's door the prompt says “${await shownNow()}”`);
       const hallDoor = await swingTo('hallDoor', 'open');
       want(hallDoor.at(-1) === 'open', `her hall's door: ${hallDoor.join('→')}`);
       const inHall = await walk([[HD.x, HD.z - 2.9]]);
@@ -2279,7 +2285,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         G.player.faceToward(s.x, s.z);
       });
       await wait(400);
-      want(/ride Bess/.test(await promptOffered()), `beside her the prompt says “${await promptNow()}”`);
+      want(/ride Bess/.test(await offered()), `beside her the prompt says “${await shownNow()}”`);
       await page.keyboard.press('KeyE');
       want(await until(() => window.__game.player.mode === 'ride' && window.__game.player.ride01 > 0.99, null, 15000), 'E beside her did not put him in the saddle');
       want((await stateOf('gate')) === 'open', 'the gate is not open for the rider');
@@ -2315,7 +2321,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     {
       const K = W.places.stone;
       await put(K.x, K.z + 1.2, L.gervase.stone.x, L.gervase.stone.z);
-      want((await promptOffered()) === 'knock on the stone', `before his stone, shown it, the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'knock on the stone', `before his stone, shown it, the prompt says “${await shownNow()}”`);
       await frames(3);
       await page.screenshot({ path: 'scripts/smoke-masters-workshop-stone.png' });
       // the knock: his fist comes up and raps (playerAnim KNOCK_RAPS), read at every slice of the world's step
@@ -2361,7 +2367,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       // the lever by the stair's foot opens it from below
       const lever = SPOT['workshop-lever'];
       await put(lever.x, lever.z - 0.6, lever.x, lever.z + 1, lever.y);
-      want((await promptOffered()) === 'pull the lever', `by the lever the prompt says “${await promptNow()}”`);
+      want((await offered()) === 'pull the lever', `by the lever the prompt says “${await shownNow()}”`);
       const pulled = await swingTo('stone', 'open', 20000);
       want(pulled.join() === 'shut,opening,open', `the lever pulled: ${pulled.join(' → ')}`);
       // and up and out under the open stone, the room light going out behind him
