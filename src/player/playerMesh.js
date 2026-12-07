@@ -17,7 +17,7 @@ import { MATERIALS } from '../state/gear.js'; // (the one table's rows; pure —
 //                                       the mace's head — never the grip, the wraps or the wood. The vertices are
 //                                       never touched; null puts back the very colors it was built with. It returns
 //                                       at once (false) when handed the material it drew last on that form.
-// The caller reads what is worn from the save (state.js / gear.js wornGear) and hands the MATERIAL ID in: this
+// The caller reads what is worn from the save (the gear rules' reading of it) and hands the MATERIAL ID in: this
 // file never reads the save.
 
 const TUNIC = 0x9a8164; // humble, patched wool

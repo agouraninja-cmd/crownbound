@@ -12,11 +12,12 @@
 //                out to NORTH_ROAD; > 0 a pace outside the wall wherever the Foregate's round, the road's band and
 //                the north corridor do not reach; REALM_BOUND holds the city; regionAt as it was, and 'martia'
 //                in the city
-//   the way in   a walk (a circle r 0.35 on a 0.35 grid over world.colliders) from the Foregate's spawn reaches
+//   the way in   a walk (a circle r 0.35 on a 0.35 grid over world.colliders, the shut gates' bars aside: the
+//                wall itself counted once the city is switched on) from the Foregate's spawn reaches
 //                the sill; a rider (three circles r 0.31 in line, body 2.6) passes up the new stretch's middle
 //                clear of every collider; the Foregate's signpost is where it was
 //   triangles    the land's meshes ≤ 165k triangles in all, no tile of the city in terrain-far, the village's
-//                blocks as they were
+//                blocks as they were (their triangles, every vertex and its color)
 //   the cart     the chapwoman's two roads the same lengths as before and clear of every collider by > 0.3 (but
 //                at her own pitch, where she always stood in her own cart's colliders)
 // "As before" numbers are PINNED below, each taken from a bare copy of the BASE commit cf152f3 (the tree before
@@ -59,6 +60,7 @@ const H_VILLAGE = '8bbcd7d76530d59b'; // terrainHeight on the integer grid x, z 
 const H_ROADBAND = '902824679b760985'; // terrainHeight along the old road (d = 0, 1, …), offsets -24…24 step 2, where cityGap ≥ 30 (7,375)
 const H_ROUND = '880f4a68ea8c9396'; // terrainHeight on the Foregate's round, map step 0.5, r ≤ 32, where cityGap ≥ 30 (4,965)
 const H_REGION = '05ab883ed3609286'; // regionAt on x, z ∈ [-100, 100] step 4, then along the old road (d step 1, offsets -30…30 step 3) where cityGap ≥ 30 (8,796)
+const H_VILLAGE_BLOCKS = '4a2fdd0c3fabbf96'; // those nine blocks' position and color arrays, byte for byte: sha1 of each (12 hex) in the order of VILLAGE_BLOCKS, sha1 of those
 const VILLAGE_BLOCKS = { 'terrain-3-3': 512, 'terrain-4-3': 9216, 'terrain-5-3': 512, 'terrain-3-4': 9216, 'terrain-4-4': 32768, 'terrain-5-4': 9216, 'terrain-3-5': 512, 'terrain-4-5': 23552, 'terrain-5-5': 512 }; // the nine blocks about the clearing, triangles each, at BASE
 const CART_IN = 278.50263086987997; // ROAD_IN.length at BASE
 const CART_OUT = 99.9630719331181; // ROAD_OUT.length at BASE
@@ -278,7 +280,17 @@ S.loadState();
 const now = new Date();
 const scene = new THREE.Scene();
 const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
-const colliders = world.colliders;
+// Every collider of the world but the shut gates' bars. Once the city is switched on (martia/gate.js CITY_BUILT)
+// the wall's ring stands here and is counted; but until the city has loaded, each gate's opening is barred by one
+// rect laid across it (the gate's width × the wall's thickness, centred on the gate), which load() takes away.
+// The way to the sill is proved as it will be once the gate opens: through the wall's real opening.
+// (The independent check, 2026-12-07: with CITY_BUILT true this bench failed on the bar alone.)
+const barred = (c) => c.cos !== undefined && [GATES.south, GATES.north].some((g) => {
+  const w = toWorld(g.x, g.z);
+  return Math.hypot(c.x - w.x, c.z - w.z) < 1e-6 && Math.abs(c.halfX - g.width / 2) < 1e-9;
+});
+const colliders = world.colliders.filter((c) => !barred(c));
+const wallsUp = world.colliders.length - colliders.length;
 // does a circle (x, z, r) overlap a collider? (the player's own test: player.js jammed / blockedAt)
 function hits(c, x, z, r) {
   if (c.r !== undefined) return Math.hypot(x - c.x, z - c.z) < c.r + r;
@@ -333,7 +345,7 @@ const near = (x, z, pad) => colliders.filter((c) => {
     }
   }
   const [gi, gj] = cell(GATES.south.x, GATES.south.z);
-  check("a walk from the Foregate's spawn reaches the South Gate's sill (r 0.35, 0.35 grid, every collider)", open[sj * nx + si] === 1 && seen[gj * nx + gi] === 1, `spawn open ${open[sj * nx + si] === 1}, ${seen.reduce((a, b) => a + b, 0)} spots reached`);
+  check("a walk from the Foregate's spawn reaches the South Gate's sill (r 0.35, 0.35 grid, every collider)", open[sj * nx + si] === 1 && seen[gj * nx + gi] === 1, `spawn open ${open[sj * nx + si] === 1}, ${seen.reduce((a, b) => a + b, 0)} spots reached${wallsUp ? ` (the city on: ${wallsUp} shut gates' bars set aside, the wall counted)` : ''}`);
 
   // the rider: three circles r 0.31 along a body 2.6 long, up the new stretch's middle
   let blocked = null;
@@ -376,7 +388,16 @@ const near = (x, z, pad) => colliders.filter((c) => {
   const total = Object.values(tris).reduce((a, b) => a + b, 0);
   check(`the land: ${total} triangles in ${Object.keys(tris).length} meshes (≤ ${TRIANGLES_MAX})`, total <= TRIANGLES_MAX, Object.entries(tris).map(([k, v]) => `${k.replace('terrain-', '')} ${v}`).join(' · '));
   const moved = Object.entries(VILLAGE_BLOCKS).filter(([k, v]) => tris[k] !== v).map(([k]) => k);
-  check("the village's nine blocks: the triangles they had", moved.length === 0, moved.join(', '));
+  const bytes = {};
+  scene.traverse((o) => {
+    if (!o.isMesh || !(o.name in VILLAGE_BLOCKS)) return;
+    const k = createHash('sha1');
+    for (const a of ['position', 'color']) k.update(Buffer.from(o.geometry.attributes[a].array.buffer));
+    bytes[o.name] = k.digest('hex').slice(0, 12);
+  });
+  const all = createHash('sha1');
+  for (const name of Object.keys(VILLAGE_BLOCKS)) all.update(bytes[name] ?? '');
+  check("the village's nine blocks: the triangles they had, every vertex and its color", moved.length === 0 && all.digest('hex').slice(0, 16) === H_VILLAGE_BLOCKS, moved.join(', '));
   const grid = tileCellsForBench();
   let far = null;
   scene.traverse((o) => {

@@ -10,7 +10,7 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
-import { armorShareWith, vetGear, bindGear, owedWon, grantWon, canBuy, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, sharpenPrice, mendPrice, formOf, SLOTS } from './gear.js';
+import { armorShareWith, vetGear, bindGear, owedWon, grantWon, canBuy, canSharpen, canMend, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -1312,8 +1312,9 @@ export function buyGear(slot, mat) {
 }
 
 // Wear a piece he owns (by its row id) in its slot, in place of the one worn there. Which metal a form is made of
-// is changed here; what is in his hand is not (that is the chest's). Wearing a form's virtual row (id 'sword' /
-// 'mace') puts the worn row of that slot by. → { ok: true, row } or 'unknown'.
+// is changed here; what is in his hand is not (that is the chest's). A form's virtual row (id 'sword' / 'mace')
+// is there only while no row of its slot is worn, so wearing it changes nothing (to go back to the peddler's
+// blade, putByGear(slot)). → { ok: true, row } or 'unknown'.
 export function wearGear(id) {
   const row = gearRowById(id);
   if (!row) return { ok: false, why: 'unknown' };
@@ -1362,35 +1363,27 @@ export function reforge(id, mat) {
 // to 1. The peddler's form (no row) is honed too: its row is written here, soft steel. → { ok: true, row, price }
 // or 'unknown' / 'none' (no such blade) / 'keen' (sharp already, or a metal that keeps no edge to lose) / 'coins'.
 export function sharpen(slot) {
-  if (slot !== 'sword' && slot !== 'mace') return { ok: false, why: 'unknown' };
-  const row = wornRow(state, slot) ?? gearRowById(slot);
-  if (!row) return { ok: false, why: 'none' };
-  const m = materialById(row.mat);
-  const sharp = Number.isFinite(row.sharp) ? row.sharp : 1;
-  if (!m?.holds || sharp >= 1) return { ok: false, why: 'keen' };
-  const price = sharpenPrice();
-  const paid = spendCoins(price);
-  if (!paid.ok) return { ...paid, price };
-  const made = realRow(row);
+  const can = canSharpen(state, slot); // (the very rule the smith's panel asks before the grindstone: gear.js)
+  if (!can.ok) return can;
+  const paid = spendCoins(can.price);
+  if (!paid.ok) return { ...paid, price: can.price };
+  const made = realRow(wornRow(state, slot) ?? gearRowById(slot));
   made.sharp = 1;
   gearChanged();
-  return { ok: true, row: made, price };
+  return { ok: true, row: made, price: can.price };
 }
 
 // Mend the armor worn ('armor'): 1 coin a 0.01 of its repair made good (gear.js mendPrice), a whole price; cond
 // back to 1. Barding takes no wear ('whole'). → { ok: true, row, price } or 'unknown' / 'none' / 'whole' / 'coins'.
 export function mend(slot) {
-  if (!SLOTS.includes(slot) || slot === 'sword' || slot === 'mace') return { ok: false, why: 'unknown' };
+  const can = canMend(state, slot); // (the very rule the smith's panel asks: gear.js)
+  if (!can.ok) return can;
+  const paid = spendCoins(can.price);
+  if (!paid.ok) return { ...paid, price: can.price };
   const row = wornRow(state, slot);
-  if (!row) return { ok: false, why: 'none' };
-  const cond = Number.isFinite(row.cond) ? row.cond : 1;
-  if (slot === 'barding' || cond >= 1) return { ok: false, why: 'whole' };
-  const price = mendPrice(cond);
-  const paid = spendCoins(price);
-  if (!paid.ok) return { ...paid, price };
   row.cond = 1;
   gearChanged();
-  return { ok: true, row, price };
+  return { ok: true, row, price: can.price };
 }
 
 // ---------- the farm (the miller's strip) ----------

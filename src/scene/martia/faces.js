@@ -5,7 +5,7 @@ import { CITY } from '../martiaLand.js';
 // THE FACES OF MARTIA — what the city looks like: the geometry writers of the light grey stone city.
 // Owner: CITY · FACES (2026-12-07). LAZY: part of the one Martia chunk (citykit.js / city.js call it; nothing
 // in the first load may import it). PURE of the scene: it makes no Mesh, no material, no collider and reads no
-// plan — it writes triangles into SOUPS (plain arrays) in MAP coordinates (x east, z south, north = −z; y up
+// plan — it writes triangles into SOUPS (growable arrays) in MAP coordinates (x east, z south, north = −z; y up
 // from the ground at 0), and the assembly (city.js) turns soups into meshes. It loads in plain node.
 //
 // THE STYLE. Low-poly, flat-shaded, vertex-coloured, as the village and the campus are drawn — but FACES, not
@@ -20,7 +20,8 @@ import { CITY } from '../martiaLand.js';
 // THE CONTRACT (S/briefs/city-shapes.md; the frame and the shapes of plan.js are its, not this file's):
 //   createSoup() → soup { tri(a, b, c, hex, k = 1), triC(a, b, c, ha, hb, hc, k = 1), quad(a, b, c, d, hex, k = 1),
 //                         quadC(a, b, c, d, ha, hb, hc, hd, k = 1), poly(points, hex, k = 1), count() (triangles),
-//                         vertexCount(), positions, colors (the plain arrays), toGeometry({ ox, oy, oz }) }
+//                         vertexCount(), positions, colors (views of what is written: x, y, z / r, g, b a vertex),
+//                         toGeometry({ ox, oy, oz }) }
 //       a point is [x, y, z]; a face is wound counter-clockwise as seen from the side it shows (front faces);
 //       hex is an sRGB color, k a shade factor applied in linear light. toGeometry → a BufferGeometry with
 //       `position`, `normal` (flat: one a triangle — the sun's shadow bias reads it) and `color` (linear),
@@ -35,16 +36,20 @@ import { CITY } from '../martiaLand.js';
 //       `base` (its glass by day) — what the night repaints (paintPanes). furniture: the vertex ranges
 //       ('head' or 'tail', [from, to)) of what stands out over the street (a stall board, an awning, a hanging
 //       board: ≤ 1.2 out) — for benches. eave: the lot's eave height; top: the highest y written; roof: the roof's kind.
-//   writeTerraceEnds(out, terrace, lots)                 closes a terrace end whose end lot is not flagged bare
-//   writeYardWall(out, rect, { height = 2.4, seed = 0 })  a coped garden wall along a thin rect (a yard's gap)
-//   writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0 } = {})   the Strip's covered walks
-//       → { windows }  (its lanterns' glass, lit)
-//   writeWallRun(out, run, WALL)  writeTower(out, tower, WALL)  writeGate(out, gate, WALL)
+//   writeTerraceEnds(out, terrace, lots) → walls written   closes a terrace end whose end lot is not flagged bare
+//       (none, for a plan that flags both ends bare, as city-shapes.md has it)
+//   writeYardWall(out, rect, { height = 2.4, seed = 0 })  a coped garden wall along a thin RECT (a gap into a yard;
+//       city-shapes.md wrote it `(out, terrace, …)`: it takes the gap's rect, whoever finds the gap)
+//   writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0 } = {})   the Strip's covered walk over the
+//       rect, its arched front on the `face` side → { windows } (its lanterns' glass, lit 1)
+//   writeWallRun(out, run, WALL)  writeTower(out, tower, WALL) → { flag }  writeGate(out, gate, WALL)
 //   writePaving(soup, rect, kind, seed)                  kind: 'street' | 'square' | 'strip' | 'walk' | 'yard'
 //   writeLamp(out, mx, mz) → { windows }
-//   writeSignBoard(out, mx, mz, face, pictogram?) → { board: { mx, my, mz, w, h, facingMap } }
-//   writeBanner(out, { mx, mz, y, face, w, h, device, field, charge, both, seed })   (extra: for ASSEMBLE)
-//   paneColour(rec, night, into) / paintPanes(colorArray, windows, night)   the night's repaint
+//   writeSignBoard(out, mx, mz, face, pictogram?) → { board: { mx, my, mz, w, h, facingMap } } (where the words go)
+//   writeBanner(out, { mx, mz, y, face, w, h, device, field, charge, both, seed }) → { device }   (for the knights'
+//       quarter: a chevron, bars or a beast; never a cross or a saltire)
+//   paneColour(rec, night, into) / paintPanes(colorArray, windows, night, offset = 0)   the night's repaint
+//   PICTOGRAMS  the pictograms a lot's `sign` may name (loaf tankard boot anvil cog needle fish pot key book)
 // What goes where: HEAD = the big faces seen from afar (walls, roof slopes, gable ends, cornices, chimneys,
 // dormers, awnings, arcade fronts, the wall's and the gates' stone); TAIL = the detail (plinth, bands, quoins,
 // sills, lintels, shutters, doors, shop boards, signs, pipes, merlons' small sides…); PANES = every window,
@@ -69,15 +74,35 @@ function lin(hex) {
 
 // ---------------------------------------------------------------------------------------------- the soup
 export function createSoup() {
-  const positions = [];
-  const colors = [];
+  // growable buffers (doubled as they fill): positions in doubles — map coordinates kept exact, so a bench can hold
+  // a vertex to its lot's line — colors in floats; `positions` / `colors` are views of the part written
+  let pos = new Float64Array(3 * 256);
+  let col = new Float32Array(3 * 256);
+  let n = 0;
   const vert = (p, r, g, b) => {
-    positions.push(p[0], p[1], p[2]);
-    colors.push(r, g, b);
+    if (n + 3 > pos.length) {
+      const p2 = new Float64Array(pos.length * 2);
+      p2.set(pos);
+      pos = p2;
+      const c2 = new Float32Array(col.length * 2);
+      c2.set(col);
+      col = c2;
+    }
+    pos[n] = p[0];
+    pos[n + 1] = p[1];
+    pos[n + 2] = p[2];
+    col[n] = r;
+    col[n + 1] = g;
+    col[n + 2] = b;
+    n += 3;
   };
   const soup = {
-    positions,
-    colors,
+    get positions() {
+      return pos.subarray(0, n);
+    },
+    get colors() {
+      return col.subarray(0, n);
+    },
     tri(a, b, c, hex, k = 1) {
       const [r, g, bl] = lin(hex);
       const R = r * k;
@@ -106,8 +131,8 @@ export function createSoup() {
     poly(points, hex, k = 1) {
       for (let i = 1; i + 1 < points.length; i++) soup.tri(points[0], points[i], points[i + 1], hex, k);
     },
-    count: () => positions.length / 9,
-    vertexCount: () => positions.length / 3,
+    count: () => n / 9,
+    vertexCount: () => n / 3,
     toGeometry(origin = {}) {
       return joinSoups([soup], origin);
     },
@@ -174,16 +199,19 @@ export function joinSoups(soups, { ox = 0, oy = 0, oz = 0 } = {}) {
 // PAVING is `paving` (flags; `pavingDark` the setts), the TIMBER is `timber` (`timberDark` the darker).
 export const PALETTE = {
   // the houses' stone
-  wall: 0xcfcec8,
-  walls: [0xcfcec8, 0xc6c7c3, 0xd7d5ce, 0xbfc1bf],
-  wallsWarm: [0xd3ccbf, 0xcbc2b3],
-  wallLight: 0xe2e0d9,
-  wallDark: 0xa9a9a4,
-  trim: 0xe5e2da,
-  band: 0xb3aa9b,
-  quoin: 0xaea594,
-  quoins: [0xaea594, 0xa39b8c, 0xb8af9f],
-  plinth: 0x96979a,
+  wall: 0xc9ccce,
+  walls: [0xc9ccce, 0xc0c4c6, 0xd3d5d4, 0xb9bdc0],
+  wallsWarm: [0xd2cfc8, 0xc8c4bb],
+  wallLight: 0xdcdedd,
+  wallDark: 0xa3a7aa,
+  trim: 0xe2e3e0,
+  band: 0xaeaaa2,
+  quoin: 0xaaa497,
+  quoins: [0xaaa497, 0xa09b90, 0xb4aea3],
+  plinth: 0x8f9396,
+  soffit: 0xa3b9ee, // every underside (cornices, a jetty, the arcade's ceiling and arches): the day's fill light
+  // paints a face that looks down with the GROUND's warm tan (sky.js hemiGround 0xa98c60), so a pale blue-grey here
+  // reads as pale grey stone there
   // roofs
   roof: 0x58657a,
   roofs: [0x58657a, 0x646c76, 0x515a67, 0x6e757d, 0x5d6772],
@@ -211,22 +239,22 @@ export const PALETTE = {
   brass: 0xc9a14a,
   steel: 0xb5bac0,
   // glass: by day (the night repaints it toward `glow` by each pane's lit)
-  glass: 0x323e4a,
+  glass: 0x2b3540,
   glassShop: 0x3c4954,
   glassLamp: 0x6f6a5a,
   glow: 0xffb45e,
   // the city wall, its towers and gates
-  rampart: 0xbcbcb6,
-  ramparts: [0xbcbcb6, 0xb4b5b0, 0xc3c2bb],
-  rampartDark: 0x9d9e99,
-  rampartTrim: 0xcdcbc3,
+  rampart: 0xb7bbbd,
+  ramparts: [0xb7bbbd, 0xafb3b5, 0xbfc2c2],
+  rampartDark: 0x989c9f,
+  rampartTrim: 0xcbcdcc,
   // paving
-  paving: 0xbdbcb6,
-  pavings: [0xbdbcb6, 0xb5b5b0, 0xc4c3bc, 0xadaeaa],
+  paving: 0xb9bbbb,
+  pavings: [0xb9bbbb, 0xb1b3b4, 0xc1c2c0, 0xa9acae],
   pavingDark: 0x8f9194,
   setts: [0x8f9194, 0x86888c, 0x989a9b, 0x7f8286],
-  square: [0xc8c6bf, 0xb2b1ab, 0xbebdb6],
-  border: 0x9a9b98,
+  square: [0xc3c5c4, 0xadb0b0, 0xb9bbba],
+  border: 0x95999b,
   curb: 0xa7a6a0,
   yard: [0xa59d90, 0x9c968b, 0xada69a],
   // heraldry: banners with chevrons, bars and beasts — never a cross or a saltire
@@ -404,7 +432,7 @@ function lookOf(lot, kind, arcade, W) {
   const L = {};
   const warm = rng() < 0.2;
   L.wall = warm ? pick(rng, PALETTE.wallsWarm) : pick(rng, PALETTE.walls);
-  L.wallK = 0.97 + rng() * 0.06;
+  L.wallK = 0.94 + rng() * 0.12;
   L.quoin = pick(rng, PALETTE.quoins);
   const r = rng();
   const ends = lot.bareLeft && lot.bareRight;
@@ -502,7 +530,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
   if (J > 0) {
     fw(H, P, 0, W, 0, GROUND, 0, stone, K);
     fw(H, P, 0, W, GROUND, E, J, stone, K);
-    hy(H, P, 0, W, 0, J, GROUND, false, stone, 0.72); // the jetty's underside
+    hy(H, P, 0, W, 0, J, GROUND, false, PALETTE.soffit, 0.85); // the jetty's underside
     su(H, P, 0, 0, J, GROUND, E, -1, stone, 0.9); // its two cheeks: they show wherever a neighbor stands flush
     su(H, P, W, 0, J, GROUND, E, 1, stone, 0.9);
   } else {
@@ -537,7 +565,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     T.quad(P(0, E, J + 0.04), P(cop, E, J + 0.04), P(m, R - cop * dy, J + 0.04), P(m, R, J + 0.04), PALETTE.trim, 0.95);
     T.quad(P(W - cop, E, J + 0.04), P(W, E, J + 0.04), P(m, R, J + 0.04), P(m, R - cop * dy, J + 0.04), PALETTE.trim, 0.95);
     // the eave's string course
-    band(T, P, 0, W, E - 0.24, E, J, 0.08, PALETTE.band, true, false, endsOf(0, W));
+    band(T, P, 0, W, E - 0.24, E, J, 0.08, PALETTE.band, true, true, endsOf(0, W));
   } else {
     const ul = kindRoof === 'hip' ? hr : 0;
     const ur = kindRoof === 'hip' ? W - hr : W;
@@ -563,7 +591,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     }
     // the cornice that closes the front eave: its face (HEAD), its underside and its two ends (TAIL)
     fw(H, P, 0, W, E - 0.3, E, wf, PALETTE.trim, 0.97);
-    hy(T, P, 0, W, J, wf, E - 0.3, false, PALETTE.trim, 0.7);
+    hy(T, P, 0, W, J, wf, E - 0.3, false, PALETTE.soffit, 0.92);
     su(T, P, 0, J, wf, E - 0.3, E, -1, PALETTE.trim, 0.85);
     su(T, P, W, J, wf, E - 0.3, E, 1, PALETTE.trim, 0.85);
   }
@@ -829,7 +857,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     if (free1 - free0 > 1.7) window1((free0 + free1) / 2, 1.0, 1.5, 0, 0.45, false, 0);
     for (let i = 0; i < L.pipes; i++) {
       const pu = i === 0 ? (L.doorLeft ? W - 0.32 : 0.32) : clampU(L.doorLeft ? du + 1.62 : du - 1.62);
-      pipe(pu, i ? E - 1.1 : E - 0.55);
+      pipe(pu, arcade ? 3.5 - i * 0.4 : i ? E - 1.1 : E - 0.55);
     }
     if (arcade) {
       band(T, P, du - 0.5, du + 0.5, 3.2, 3.8, 0, 0.06, L.board, false);
@@ -1024,15 +1052,15 @@ function archWall(s, Q, { a0, a1, o0, o1, ys, h, top, backTop = top, thick, k, h
     const [la, ly] = arch[j + 1];
     if (backTop - Math.max(ry, ly) > -1e-6) s.quad(Q(ra, ry, tb), Q(la, ly, tb), Q(la, backTop, tb), Q(ra, backTop, tb), hex, kBack);
   }
-  // the soffit (facing into the opening) and the jambs
-  const sh = soffit ?? hex;
+  // the soffit (facing into the opening: the `soffit` color where a segment looks mostly down) and the jambs
   for (let j = 0; j < k; j++) {
     const [ra, ry] = arch[j];
     const [la, ly] = arch[j + 1];
-    s.quad(Q(ra, ry, 0), Q(la, ly, 0), Q(la, ly, tb), Q(ra, ry, tb), sh, 0.82);
+    const down = Math.abs(la - ra) / Math.hypot(la - ra, ly - ry);
+    s.quad(Q(ra, ry, 0), Q(la, ly, 0), Q(la, ly, tb), Q(ra, ry, tb), soffit && down > 0.75 ? soffit : hex, 0.86);
   }
-  s.quad(Q(o1, 0, tb), Q(o1, 0, 0), Q(o1, ys, 0), Q(o1, ys, tb), sh, 0.88);
-  s.quad(Q(o0, 0, 0), Q(o0, 0, tb), Q(o0, ys, tb), Q(o0, ys, 0), sh, 0.88);
+  s.quad(Q(o1, 0, tb), Q(o1, 0, 0), Q(o1, ys, 0), Q(o1, ys, tb), hex, 0.88);
+  s.quad(Q(o0, 0, 0), Q(o0, 0, tb), Q(o0, ys, tb), Q(o0, ys, 0), hex, 0.88);
   return arch;
 }
 
@@ -1063,9 +1091,9 @@ export function writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed
     const half = (o1 - o0) / 2;
     const ys = Math.max(2.3, Math.min(2.5, yc - 0.15 - half));
     const h = Math.min(half, yc - 0.15 - ys);
-    archWall(H, (a, y, t) => P(a, y, t), { a0, a1, o0, o1, ys, h, top: yt0, backTop: yc, thick: T, k: 4, hex: stone, kFront: 1 + (i % 2) * 0.015 });
+    archWall(H, (a, y, t) => P(a, y, t), { a0, a1, o0, o1, ys, h, top: yt0, backTop: yc, thick: T, k: 4, hex: stone, kFront: 1 + (i % 2) * 0.015, soffit: PALETTE.soffit });
     // the ceiling and the roof, a bay at a time (the roof's slates vary)
-    hy(H, P, a0, a1, -Dr, -T, yc, false, PALETTE.trim, 0.78);
+    hy(H, P, a0, a1, -Dr, -T, yc, false, PALETTE.soffit, 1.25);
     H.quad(P(a0, 4.2, 0.12), P(a1, 4.2, 0.12), P(a1, 4.45, -Dr), P(a0, 4.45, -Dr), pick(rng, [PALETTE.lead, PALETTE.roofs[1], PALETTE.roofs[3]]), 1);
     // a lantern under every other pier, hung from the ceiling
     if (i % 2 === 1) {
@@ -1077,11 +1105,11 @@ export function writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed
   }
   // the cornice along the whole front: its face and underside
   fw(H, P, 0, Lr, yt0, 4.2, 0.12, PALETTE.trim, 0.97);
-  hy(H, P, 0, Lr, 0, 0.12, yt0, false, PALETTE.trim, 0.72);
-  // the roof's two end profiles, over the ceiling
+  hy(H, P, 0, Lr, 0, 0.12, yt0, false, PALETTE.soffit, 0.92);
+  // the two ends of the front (its end piers' faces) and the roof's end profiles over the ceiling and cornice
   for (const [u, dir] of [[0, -1], [Lr, 1]]) {
-    const pts = [P(u, yc, -Dr), P(u, yt0, 0), P(u, yt0, 0.12), P(u, 4.2, 0.12), P(u, 4.45, -Dr)];
-    facing(H, pts, stone, 0.9, axisOf(P, dir));
+    su(H, P, u, -T, 0, 0, yc, dir, stone, 0.92);
+    facing(H, [P(u, yc, -Dr), P(u, yc, 0.12), P(u, 4.2, 0.12), P(u, 4.45, -Dr)], stone, 0.9, axisOf(P, dir));
   }
   // the ends: an arched wall across the walk at each end
   if (ends) {
@@ -1116,6 +1144,7 @@ function lantern(out, windows, P, u, w, y, r) {
   const T = out.tail;
   const c = r + 0.05;
   hy(T, P, u - c, u + c, w - c, w + c, y0, false, PALETTE.iron, 1);
+  hy(T, P, u - c, u + c, w - c, w + c, y0, true, PALETTE.iron, 1.1);
   const apex = P(u, y1 + r * 1.2, w);
   T.tri(P(u - c, y1, w + c), P(u + c, y1, w + c), apex, PALETTE.iron, 1);
   T.tri(P(u + c, y1, w + c), P(u + c, y1, w - c), apex, PALETTE.iron, 0.9);
@@ -1144,7 +1173,7 @@ const wallHeights = (WALL) => ({ walk: WALL.height - 1.45, crenel: WALL.height -
 // writeWallRun(out, run, WALL): one straight run of the wall (a rect from plan.js's WALL.runs; its long side its
 // length; `run.out` may name the outside — else the side away from the city's middle). The outer face to the
 // crenel line with a batter at its foot and a course under the walk, the inner face to the walk, the walk, the
-// parapet's inner face and top, merlons every 2.8 on the outer edge, and the run's two end sections. In
+// parapet's inner face and top, merlons every 3.0 on the outer edge, and the run's two end sections. In
 // stretches of about 10 that differ a shade in tone.
 export function writeWallRun(out, run, WALL) {
   const { P, L, T: thick } = runFrame(run);
@@ -1168,15 +1197,15 @@ export function writeWallRun(out, run, WALL) {
     // the batter at the outer foot
     H.quad(P(u0, 0, t + 0.28), P(u1, 0, t + 0.28), P(u1, 1.1, t), P(u0, 1.1, t), PALETTE.rampartDark, 0.95);
     // a course under the walk, outside
-    band(TL, P, u0, u1, walk - 0.25, walk - 0.05, t, 0.1, PALETTE.rampartTrim, true);
+    band(TL, P, u0, u1, walk - 0.25, walk - 0.05, t, 0.1, PALETTE.rampartTrim, true, false);
   }
   // merlons along the outer edge: front (flush with the outer face), back, two sides, top
-  const step = 2.8;
+  const step = 3.0;
   const m = Math.max(1, Math.floor((L - 0.6) / step));
   const pad = (L - m * step) / 2;
   for (let i = 0; i < m; i++) {
-    const a = pad + i * step + 0.75;
-    const b2 = a + 1.3;
+    const a = pad + i * step + 0.8;
+    const b2 = a + 1.4;
     merlonBox(H, P, a, b2, t - pt, t, crenel, merlon, PALETTE.ramparts[i % 3]);
   }
   // the two ends: the section of the wall (walk and parapet)
@@ -1251,7 +1280,8 @@ export function writeTower(out, tower, WALL) {
     facing(TL, [pt(-0.09, 4.2), pt(0.09, 4.2), pt(0.09, 5.5), pt(-0.09, 5.5)], 0x26282c, 1, [Math.cos(a), 0, Math.sin(a)]);
   }
   // a flag on a pole over about one tower in three
-  if (rng() < 0.36) {
+  const flies = rng() < 0.36;
+  if (flies) {
     const ph = 3.2;
     const pr = 0.06;
     const ns = [[pr, 0], [0, pr], [-pr, 0], [0, -pr]];
@@ -1264,6 +1294,7 @@ export function writeTower(out, tower, WALL) {
     const device = rng() < 0.5 ? 'bars' : 'chevron';
     flag(out, [mx, ym + ph - 0.05, mz], a, 2.2, 1.3, device, pick(rng, PALETTE.fields), pick(rng, PALETTE.charges));
   }
+  return { flag: flies };
 }
 // a flag flying from a pole top: a cloth (both faces) with its device (both faces); dir = the way it flies
 function flag(out, [x, y, z], dir, len, h, device, field, charge) {
@@ -1345,7 +1376,7 @@ export function writeGate(out, gate, WALL) {
   const gz = gate.mz ?? gate.z;
   const P = frame(face, gx, gz); // u along the wall, w out of the city, (0, 0) the gate's middle
   const half = gate.width / 2;
-  const A = Math.min(half + 3.0, half + 4); // the gatehouse's half-length along the wall
+  const A = half + 3.0; // the gatehouse's half-length along the wall (the limit is half + 4)
   const ft = WALL.thick / 2 + 0.18; // its faces, across the line
   const lim = WALL.thick / 2 + 0.3;
   const H = out.head;
@@ -1357,7 +1388,7 @@ export function writeGate(out, gate, WALL) {
   const stone = pick(rng, PALETTE.ramparts);
   const thick = ft * 2;
   // the arched block: front = outside (w = +ft), back = inside (w = −ft)
-  const arch = archWall(H, (a, y, t) => P(a, y, ft + t), { a0: -A, a1: A, o0: -half, o1: half, ys, h: half, top, thick, k: 10, hex: stone, kBack: 0.95, soffit: PALETTE.rampartDark });
+  const arch = archWall(H, (a, y, t) => P(a, y, ft + t), { a0: -A, a1: A, o0: -half, o1: half, ys, h: half, top, thick, k: 10, hex: stone, kBack: 0.95, soffit: PALETTE.soffit });
   // its two ends and its top
   su(H, P, -A, -ft, ft, 0, top, -1, stone, 0.9);
   su(H, P, A, -ft, ft, 0, top, 1, stone, 0.9);
@@ -1498,23 +1529,23 @@ export function writePaving(soup, rect, kind, seed = 0) {
   if (kind === 'strip') {
     const walk = width >= 16 ? 5 : Math.max(1.6, (width - 6) / 2);
     const cw = width - walk * 2;
-    lay(0, walk - 0.125, 2.2, 1.7, PALETTE.pavings, true);
-    lay(walk + 0.125, walk + cw / 2 - 0.3, 1.6, 1.4, PALETTE.setts, true, 0.06);
-    lay(walk + cw / 2 - 0.3, walk + cw / 2 + 0.3, 2.4, 0.6, [PALETTE.pavingDark], false, 0.04);
-    lay(walk + cw / 2 + 0.3, walk + cw - 0.125, 1.6, 1.4, PALETTE.setts, true, 0.06);
-    lay(walk + cw + 0.125, width, 2.2, 1.7, PALETTE.pavings, true);
+    lay(0, walk - 0.125, 3.0, 2.5, PALETTE.pavings, true);
+    lay(walk + 0.125, walk + cw / 2 - 0.3, 3.0, 3.0, PALETTE.setts, true, 0.06);
+    lay(walk + cw / 2 - 0.3, walk + cw / 2 + 0.3, 3.0, 0.6, [PALETTE.pavingDark], false, 0.04);
+    lay(walk + cw / 2 + 0.3, walk + cw - 0.125, 3.0, 3.0, PALETTE.setts, true, 0.06);
+    lay(walk + cw + 0.125, width, 3.0, 2.5, PALETTE.pavings, true);
     curb(walk);
     curb(walk + cw);
   } else if (kind === 'street') {
     if (width >= 10) {
       const walk = 1.6;
-      lay(0, walk - 0.125, 2.2, 1.6, PALETTE.pavings, true);
-      lay(walk + 0.125, width - walk - 0.125, 2.4, 2.0, PALETTE.setts, true, 0.06);
-      lay(width - walk + 0.125, width, 2.2, 1.6, PALETTE.pavings, true);
+      lay(0, walk - 0.125, 3.0, 1.6, PALETTE.pavings, true);
+      lay(walk + 0.125, width - walk - 0.125, 3.0, 3.0, PALETTE.setts, true, 0.06);
+      lay(width - walk + 0.125, width, 3.0, 1.6, PALETTE.pavings, true);
       curb(walk);
       curb(width - walk);
     } else {
-      lay(0, width, 2.6, 2.0, PALETTE.setts, true, 0.06);
+      lay(0, width, 3.0, 3.0, PALETTE.setts, true, 0.06);
     }
   } else if (kind === 'square') {
     // a border of darker stone, and a checker inside it
@@ -1536,9 +1567,9 @@ export function writePaving(soup, rect, kind, seed = 0) {
       }
     }
   } else if (kind === 'walk') {
-    lay(0, width, 2.0, 1.6, PALETTE.pavings, true);
+    lay(0, width, 3.0, 2.5, PALETTE.pavings, true);
   } else if (kind === 'yard') {
-    lay(0, width, 3.0, 2.6, PALETTE.yard, true, 0.07);
+    lay(0, width, 3.0, 3.0, PALETTE.yard, true, 0.07);
   } else {
     throw new Error(`faces: unknown paving '${kind}' (street, square, strip, walk, yard)`);
   }
@@ -1600,9 +1631,7 @@ export function writeSignBoard(out, mx, mz, face, pictogram) {
     drawPicto(T, pictogram, (px, ppy, lift) => P(-px, py + ppy, -0.035 - lift), 0.46);
     prism(T, P, -0.03, 0.03, -0.03, 0.03, ry - 0.05, py - 0.28, PALETTE.iron, false);
   }
-  return { board: { mx, my: (y0 + y1) / 2, mz, w, h, facingMap: FACING[face], frontAt: bt / 2 + 0.015, ...pointOf(P, 0, (y0 + y1) / 2, bt / 2) } };
-}
-function pointOf(P, u, y, w) {
-  const p = P(u, y, w);
-  return { mx: p[0], my: p[1], mz: p[2] };
+  // the board's face between the frame's two strips, for the words
+  const [fx, fy, fz] = P(0, (y0 + y1) / 2, bt / 2);
+  return { board: { mx: fx, my: fy, mz: fz, w, h: h - 0.12, facingMap: FACING[face] } };
 }

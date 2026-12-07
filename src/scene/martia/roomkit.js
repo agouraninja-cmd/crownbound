@@ -54,7 +54,8 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //                  live: true adds the prop to furn as it is (a draw call of its own) instead of folding it
 //     table({ mx, mz, seats = 4, facingMap = 0, round, benches, cloth, things = true })
 //                  → { seats: [{ mx, mz, facingMap, stand: { mx, mz } }], collider, top: TABLE_H }
-//                  up to 4 a square table (or round), more a long one (chairs, or benches: true)
+//                  up to 4 a square table (or round), more a long one (chairs, or benches: true — a long
+//                  table and its two benches, one collider over all three)
 //     bench({ mx, mz, len = 1.6, facingMap = 0, back = false }) → { seats: [...same shape], collider }
 //     stool({ mx, mz, facingMap = 0 }) → { seats: [one] }                        (no collider)
 //     counter({ mx, mz, len = 3, facingMap = 0, depth = 0.62 } | { side, at, … })
@@ -80,16 +81,29 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //                  finish() and kept after
 //     audit() → [fault strings]   stands clear of every solid by ≥ 0.4 and inside, seats inside, ≤ 40 colliders,
 //                  shell ≤ 1,200 triangles, furn ≤ 4,000 (once finished)
-//     stats() → { shellTris, furnTris, colliders, halos, furnObjects, finished }
+//     stats() → { shellTris, furnTris, colliders, halos, furnObjects, finished, seats }
+//     material     the room's one Lambert material (furn wears it); height, ceilY, vault, open, doorways
 //   }
+// Exports beside raiseRoom: SEAT_H, TABLE_H, COUNTER_H, WALL_T, DOOR_H, STOREY, NEAR, GLOW, VAULT_GLOW, BUDGET,
+// ROOM_STONE, ROOM_STYLES, PICTOGRAMS. Bad input throws (an unknown side, an opening that does not fit or meets
+// another, a vault with windows or an open side, a stair with no room for its door).
 //
 // SEATS: every seat's top is SEAT_H above the floor (R26) — chair, bench, stool — and its data carries no height.
 // A table's top is TABLE_H: forearm height for the seated pose the university's desks use (seat 0.29 behind the
 // edge, the top 0.30 over the seat). The site registers each seat itself: kit.spot AT the stand point, with
-// seat: { mx, mz, facingMap } (R24).
+// seat: { mx, mz, facingMap } (R24). A stand point is chosen when its table or bench is set down, clear by
+// ≥ 0.45 of every solid the room has THEN (walls and what was set down before): so set the solid things —
+// counter, hearth, casks, racks, stair, put({ solid }) — down BEFORE the tables, and ask room.audit() (the
+// rooms bench does) — it names any stand a later solid came too near.
+// THE MAN: a table is one circle (square r 0.6, round r + 0.05) or, long, one turned rect (benches inside it);
+// chairs and stools have none. He walks in at y 0: nothing here is a step or a floor he stands on.
 // LOOKS: no light is ever added; a flame is a bright face and a halo (a point of one additive Points cloud). The
-// floor he sees is 0.05 above y 0 (polygonOffset −2, −2); floorY and every collider stay at 0.
+// floor he sees is 0.05 above y 0 (polygonOffset −2, −2); floorY and every collider stay at 0. The inside faces
+// stand LINING (0.02) in from the stone's, and against() measures from them. The glow (setGlow) is the room
+// material's emissive, as the brief has it; its shader (tintGlow) wears it in the color of the surface it falls
+// on, a little brighter on what looks up, so a lamp-lit room keeps its shapes.
 // CHANCE: every piece draws its own stream, kit.rng(hash of the room's id, the piece and its place).
+// NO WORDS: nothing here is read by the player (a sign's picture is drawn; there is no lettering).
 
 export const SEAT_H = 0.46; // R26: the top of every seat; folk's and the player's seated poses use the same number
 export const TABLE_H = 0.76; // SEAT_H + 0.30, the university desk's top over its chair
@@ -126,15 +140,15 @@ export const ROOM_STONE = {
 // The inside: warm tavern and workshop colors. A spec's style may be one of these names, or an object laid
 // over one.
 const BASE_STYLE = {
-  floor: 'planks', floorA: 0x8a6440, floorB: 0x76553a, plaster: 0xe4d6ba, wainscot: 0x6e4a2e, ceiling: 0xd6c6a4,
+  floor: 'planks', floorA: 0x8a6440, floorB: 0x76553a, plaster: 0xe4d6ba, wainscot: 0x6e4a2e, ceiling: 0xcfc7b8,
   beam: 0x5a3c26, wood: 0x8a5e3a, woodDark: 0x5e3e26, woodLight: 0xb08458, cloth: 0x9c3a30, metal: 0x55575c,
   brass: 0xb8913a, stone: 0x9a948a, soot: 0x2a2420, board: 0x5e3e26, ink: 0xead9b0, accent: 0xc9a24a,
   flame: 0xffb04a, ember: 0xff6a2a, pewter: 0x9a9c9e, crock: 0xc9b89a,
 };
 export const ROOM_STYLES = {
   tavern: { ...BASE_STYLE },
-  dining: { ...BASE_STYLE, floor: 'flags', floorA: 0xb89a78, floorB: 0xa3876a, plaster: 0xeee2c8, wainscot: 0x7a5236, ceiling: 0xe2d4b4, cloth: 0xe8e0d0 },
-  workshop: { ...BASE_STYLE, floor: 'flags', floorA: 0x7c766c, floorB: 0x6a645b, plaster: 0xcfc2a8, wainscot: 0x5a4a3a, ceiling: 0x8a7c68, beam: 0x4a3626 },
+  dining: { ...BASE_STYLE, floor: 'flags', floorA: 0xb89a78, floorB: 0xa3876a, plaster: 0xeee2c8, wainscot: 0x7a5236, ceiling: 0xdcd6ca, cloth: 0xe8e0d0 },
+  workshop: { ...BASE_STYLE, floor: 'flags', floorA: 0x7c766c, floorB: 0x6a645b, plaster: 0xcfc2a8, wainscot: 0x5a4a3a, ceiling: 0x9a9286, beam: 0x4a3626 },
   cellar: { ...BASE_STYLE, floor: 'flags', floorA: 0x7a7266, floorB: 0x686156, plaster: 0xb0a698, wainscot: 0x8e8478, ceiling: 0xa49a8c, beam: 0x857b6e },
 };
 export const PICTOGRAMS = ['none', 'anvil', 'mug', 'plate', 'helm', 'horseshoe', 'gear', 'goose', 'pie', 'bowl', 'ladle', 'sword'];
@@ -149,6 +163,7 @@ const SIDES = {
 const SILL_Y = 0.95;
 const HEAD_Y = 2.15;
 const FLOOR_Y = 0.05;
+const LINING = 0.02; // the inside faces (furn) stand this far in from the stone's
 const FLAME_BOOST = 1.7;
 
 // one material for every shell (it never glows); both its sides cast, so a facade throws its whole shadow
@@ -174,6 +189,26 @@ void main() {
   float a = texture2D(map, gl_PointCoord).a;
   gl_FragColor = vec4(vTint * a * uDim, 1.0);
 }`;
+
+// The room's glow wears the color of what it falls on: the emissive (the knob setGlow turns, as the brief has
+// it) is multiplied in the shader by the surface's own vertex color and a little more on faces that look up, so
+// a lamp-lit room keeps its colors and its shapes instead of one flat wash. Still a MeshLambertMaterial; one
+// program for every room.
+const GLOW_GAIN = 2.6;
+function tintGlow(mat) {
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      {
+        vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+        float up = dot(normal, upV);
+        totalEmissiveRadiance *= vColor.rgb * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
+      }`
+    );
+  };
+  mat.customProgramCacheKey = () => 'roomkit-glow';
+}
 
 // ----- small sure things -----
 const fail = (msg) => {
@@ -526,6 +561,7 @@ export function raiseRoom(kit, spec = {}) {
   })();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   mat.name = `room-${id}`;
+  tintGlow(mat);
   let glowK = 0;
   let haloMat = null;
   const applyGlow = () => {
@@ -543,6 +579,7 @@ export function raiseRoom(kit, spec = {}) {
   shell.castShadow = true;
   shell.receiveShadow = true;
   shell.userData.room = id;
+  shell.matrixAutoUpdate = false; // (it stands where the site's group puts it: the map's own numbers)
   let shellTris = 0;
 
   // the roof's frame: a along the ridge, h across it from the middle
@@ -611,11 +648,11 @@ export function raiseRoom(kit, spec = {}) {
           strip(side, o.u0 - 0.1, o.u1 + 0.1, o.y0 - 0.1, o.y0, -0.1, 0, stone.sill);
           s.quad(P(side, o.u0 - w / 2 - 0.05, o.y0, -0.03), P(side, o.u0 - 0.05, o.y0, -0.03), P(side, o.u0 - 0.05, o.y1, -0.03), P(side, o.u0 - w / 2 - 0.05, o.y1, -0.03), out, stone.shutter);
           s.quad(P(side, o.u1 + 0.05, o.y0, -0.03), P(side, o.u1 + w / 2 + 0.05, o.y0, -0.03), P(side, o.u1 + w / 2 + 0.05, o.y1, -0.03), P(side, o.u1 + 0.05, o.y1, -0.03), out, stone.shutter);
-          const um = (o.u0 + o.u1) / 2;
-          const yt = o.y1 - 0.38;
+          // the glazing bars: two upright and one across at the middle — six lights
+          const yt = (o.y0 + o.y1) / 2;
           for (const [d0, n] of [[T * 0.4, neg(out)], [T * 0.6, out]]) {
-            s.quad(P(side, um - 0.035, o.y0, d0), P(side, um + 0.035, o.y0, d0), P(side, um + 0.035, o.y1, d0), P(side, um - 0.035, o.y1, d0), n, stone.timber);
-            s.quad(P(side, o.u0, yt - 0.035, d0), P(side, o.u1, yt - 0.035, d0), P(side, o.u1, yt + 0.035, d0), P(side, o.u0, yt + 0.035, d0), n, stone.timber);
+            for (const um of [o.u0 + w / 3, o.u0 + (2 * w) / 3]) s.quad(P(side, um - 0.03, o.y0, d0), P(side, um + 0.03, o.y0, d0), P(side, um + 0.03, o.y1, d0), P(side, um - 0.03, o.y1, d0), n, stone.timber);
+            s.quad(P(side, o.u0, yt - 0.03, d0), P(side, o.u1, yt - 0.03, d0), P(side, o.u1, yt + 0.03, d0), P(side, o.u0, yt + 0.03, d0), n, stone.timber);
           }
         }
       }
@@ -804,7 +841,7 @@ export function raiseRoom(kit, spec = {}) {
   };
   function against(side, at, depth = 0) {
     sideOf(side);
-    const [x, , z] = P(side, need(at, 'at'), 0, T + depth);
+    const [x, , z] = P(side, need(at, 'at'), 0, T + LINING + depth);
     return { mx: x, mz: z, facingMap: intoF(side) };
   }
   const local = (F, lx, lz) => {
@@ -901,7 +938,7 @@ export function raiseRoom(kit, spec = {}) {
       const out = [];
       let draw;
       const clothHex = cloth === true ? style.cloth : isNum(cloth) ? cloth : null;
-      if (n > 4 && !isRound) {
+      if ((n > 4 || benches) && !isRound) {
         // a long table: seats down both sides, chairs or two benches
         const per = Math.ceil(n / 2);
         const L = Math.max(1.4, per * 0.72 + 0.3);
@@ -1279,7 +1316,9 @@ export function raiseRoom(kit, spec = {}) {
         for (let i = steps; i >= 1; i--) {
           const z0s = i === steps ? 0 : landing + (steps - 1 - i) * run;
           const z1s = i === steps ? landing : z0s + run;
-          box(s, F, 0, (i * rise) / 2, (z0s + z1s) / 2, width, i * rise, z1s - z0s, i % 2 ? style.stone : shade(style.stone, 0.93));
+          box(s, F, 0, (i * rise) / 2, (z0s + z1s) / 2, width, i * rise, z1s - z0s, shade(style.stone, i % 2 ? 0.74 : 0.68));
+          // its nosing: a darker edge on each tread, so the steps read from across the room
+          box(s, F, 0, i * rise - 0.015, z1s - 0.03, width + 0.01, 0.03, 0.06, shade(style.stone, 0.5), '-y-z');
         }
         // a rail along its open side, the door shut at its head
         box(s, F, width / 2 + 0.03, topY / 2 + 0.5, L / 2, 0.05, 0.05, L, style.woodDark);
@@ -1480,7 +1519,7 @@ export function raiseRoom(kit, spec = {}) {
     const lid = vault ? spring : H - 0.02;
     for (const side of ['n', 's', 'e', 'w']) {
       const n = neg(SIDES[side].out);
-      const d = T + 0.02;
+      const d = T + LINING;
       const endWall = vault && (longX ? side === 'e' || side === 'w' : side === 'n' || side === 's');
       for (const [u0, u1, y0, y1] of cut(innerSpan(side), [0, vault ? spring : lid], openings[side])) {
         if (y0 < 1.05) s.quad(P(side, u0, y0, d), P(side, u1, y0, d), P(side, u1, Math.min(1.05, y1), d), P(side, u0, Math.min(1.05, y1), d), n, style.wainscot);
@@ -1530,7 +1569,7 @@ export function raiseRoom(kit, spec = {}) {
       const n = Math.max(1, Math.round((ab - aa) / 2.2));
       for (let i = 1; i < n; i++) {
         const a = aa + ((ab - aa) * i) / n;
-        const F = longX ? frame(a, (iz0 + iz1) / 2, PI / 2) : frame((ix0 + ix1) / 2, a, 0);
+        const F = longX ? frame(a, (iz0 + iz1) / 2, 0) : frame((ix0 + ix1) / 2, a, PI / 2); // (its length along local z: across the short span)
         const span = longX ? iz1 - iz0 : ix1 - ix0;
         box(s, F, 0, cy - 0.13, 0, 0.2, 0.26, span, style.beam, '+y+z-z');
       }

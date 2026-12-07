@@ -21,8 +21,10 @@
 //     table whole (grades, edges, keens, holds, shares, prices; mace = sword + 2,500); colors (twelve, all
 //     different) and sheens; materialById; nothing above rare has a price or passes canBuy; canBuy's codes in
 //     their order, the rank gates, barding and the horse; re-forging's price; wornGear's shape; giveGear and
-//     setWear; the wear of a blade and of armor, written and told at most once a second; the ring's counters
-//     over every metal and sharpness; won pieces given once, worn by grade, never re-forged, never sold;
+//     setWear; the wear of a blade and of armor, written and told at most once a second (a timer the host runs
+//     late included); the ring's counters over every metal and sharpness; won pieces given once, worn by grade,
+//     never re-forged, never sold; canSharpen / canMend (what the smith's panel asks before the act) answer
+//     exactly what sharpen / mend then do, and change nothing;
 //   · src/state/state.js's part — a fresh save has no `martia` and no `gear`; the six mutators the smith's panel
 //     calls (coins through spendCoins, refusals that change nothing, `save(); emit('gear')`); finishTask and the
 //     load give the won pieces; a malformed `gear` is vetted; a save with no gear loads, steps and writes as before;
@@ -422,6 +424,48 @@ const M = (id) => GEAR.materialById(id);
   want(!Object.keys(S).some((k) => /sell/i.test(k)) && !Object.keys(GEAR).some((k) => /sell/i.test(k)), 'something exported sells gear');
 }
 
+// ===== canSharpen / canMend: what the smith's panel asks before the act is what sharpen / mend answer =====
+// (the independent check, 2026-12-07: the panel must refuse at E with the reason before the grindstone's 3 seconds,
+// and may write no rule of its own; these two are the mutators' own rule, asked without changing anything)
+{
+  const cases = [];
+  for (const owned of [[], ['sword'], ['sword', 'mace']]) {
+    for (const mat of [null, 'soft-steel', 'copper', 'adamant']) {
+      for (const sharp of [0, 0.5, 1]) {
+        for (const coins of [0, 14, 15, 60]) {
+          for (const cond of [null, 0.5, 0.995, 1]) cases.push({ owned, mat, sharp, coins, cond });
+        }
+      }
+    }
+  }
+  let asked = 0;
+  for (const c of cases) {
+    for (const slot of ['sword', 'mace', 'armor', 'barding', 'helm']) {
+      const st = load('Lord', { coins: c.coins, horse: { bought: 'x' }, shop: { owned: [...c.owned] }, chest: { wielded: c.owned[0] ?? 'stick', loaves: 0 } });
+      if (c.mat && c.owned.includes('sword')) {
+        GEAR.giveGear(st, 'sword', c.mat);
+        GEAR.setWear(st, 'sword', { sharp: c.sharp });
+      }
+      if (c.cond != null) {
+        GEAR.giveGear(st, 'armor', 'bronze');
+        GEAR.giveGear(st, 'barding', 'bronze');
+        GEAR.setWear(st, 'armor', { cond: c.cond });
+      }
+      st.coins = c.coins;
+      for (const [can, act] of [[GEAR.canSharpen, S.sharpen], [GEAR.canMend, S.mend]]) {
+        const before = JSON.stringify(st);
+        const asks = can(st, slot);
+        const same = JSON.stringify(st) === before;
+        const did = act(slot);
+        const agree = asks.ok === did.ok && asks.why === did.why && asks.price === did.price && asks.have === did.have;
+        want(same && agree, `${can.name}(${slot}) over ${JSON.stringify(c)}: asked ${JSON.stringify(asks)}, done ${JSON.stringify({ ...did, row: undefined })}${same ? '' : ' — and asking changed the save'}`);
+        asked++;
+      }
+    }
+  }
+  want(asked === cases.length * 10, `canSharpen / canMend asked ${asked} times`);
+}
+
 // ===== wornGear, giveGear, setWear =====
 {
   const st = load('Peasant');
@@ -534,6 +578,24 @@ const M = (id) => GEAR.materialById(id);
     want(at.length >= 5 && at.length <= 7 && gaps.every((g) => g >= 1000) && writes - keep === at.length, `steady wear wrote ${writes - keep} times, told at ${at.map((x) => x - at[0]).join(', ')}`);
     void tick;
     void count;
+    // a timer the host runs LATE (a busy frame): a write made at once meanwhile is not followed by another within
+    // its second, and the last wear is still written (the independent check, 2026-12-07)
+    GEAR.setWear(st, 'armor', { cond: 1 });
+    advance(5000);
+    const stamps = [];
+    S.onChange((r) => r === 'gear' && stamps.push(clockMs));
+    GEAR.blowTaken(); // written at once
+    clockMs += 500;
+    GEAR.blowTaken(); // waits: its timer is due 500 ms on
+    clockMs += 600; // …and the host has not run it yet
+    GEAR.blowTaken(); // a second since the write: written at once
+    clockMs += 100;
+    GEAR.blowTaken(); // waits
+    timers.sort((x, y) => x.at - y.at);
+    timers.shift().f(); // the late timer runs now, 0.1 s after a write
+    advance(3000);
+    const lateGaps = stamps.slice(1).map((x, i) => x - stamps[i]);
+    want(stamps.length === 3 && lateGaps.every((g) => g >= 1000) && JSON.parse(stored()).gear.items.find((r) => r.id === armor.id).cond === armor.cond, `a late timer: 'gear' told at ${stamps.map((x) => x - stamps[0]).join(', ')} ms`);
   }
 }
 
@@ -673,7 +735,7 @@ const M = (id) => GEAR.materialById(id);
     ['no items', { worn: { sword: 'g1' } }, null],
     ['items that are no list', { items: { g1: {} }, worn: {} }, null],
     ['only junk rows', { items: [null, 3, { id: 'g1', slot: 'sword', mat: 'chain' }, { id: 'g2', slot: 'helm', mat: 'bronze' }, { slot: 'armor', mat: 'bronze' }, { id: 'g3', slot: 'armor', mat: 'gold' }, { id: 'g4', slot: 'armor', mat: 'bronze', won: 'wolves' }], worn: { armor: 'g4' } }, null],
-    ['one sound row among junk', { items: [{ id: 'g1', slot: 'armor', mat: 'bronze', cond: 0.1 }, { id: 'g1', slot: 'sword', mat: 'bronze' }, { id: 'g2', slot: 'sword', mat: 'bronze', sharp: 'x', won: 'ladder' }, { id: 'g3', slot: 'sword', mat: 'copper', won: 'ladder' }], worn: { armor: 'g1', sword: 'g9', barding: 'g1', helm: 'g1' } }, '{"items":[{"id":"g1","slot":"armor","mat":"bronze","cond":0.5},{"id":"g2","slot":"sword","mat":"bronze","won":"ladder"}],"worn":{"armor":"g1"}}'],
+    ['sound rows among junk', { items: [{ id: 'g1', slot: 'armor', mat: 'bronze', cond: 0.1 }, { id: 'g1', slot: 'sword', mat: 'bronze' }, { id: 'g2', slot: 'sword', mat: 'tungsten-steel', sharp: 'x', won: 'bandits' }, { id: 'g3', slot: 'sword', mat: 'tungsten-steel', won: 'bandits' }, { id: 'g4', slot: 'armor', mat: 'bronze', won: 'ladder' }, { id: 'g5', slot: 'barding', mat: 'copper', won: 'boar' }], worn: { armor: 'g1', sword: 'g9', barding: 'g1', helm: 'g1' } }, '{"items":[{"id":"g1","slot":"armor","mat":"bronze","cond":0.5},{"id":"g2","slot":"sword","mat":"tungsten-steel","won":"bandits"}],"worn":{"armor":"g1"}}'],
   ]) {
     let st = null;
     try {
@@ -779,6 +841,12 @@ const M = (id) => GEAR.materialById(id);
     want(/soft steel/.test(about) && checkLine(about, { max: 400 }).length === 0, `the peddler's ${id} read-more: “${about}” ${checkLine(about, { max: 400 })}`);
     want(text.includes(`${CONFIG.shop.items.find((i) => i.id === id).damage} damage a blow`), `the peddler's ${id} read-more does not give its own damage`);
   }
+  // a blade the smith worked: the chest's read-more gives what it deals, the cart's still the cart's soft steel
+  const worked = load('Lord', { shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
+  GEAR.giveGear(worked, 'sword', 'bronze');
+  const sword = CONFIG.shop.items.find((i) => i.id === 'sword');
+  const dealt = Number(GEAR.handDamage(worked, sword).toFixed(1));
+  want(dealt === 4.8 && wareLore(sword, true).includes(`>${dealt} damage a blow`) && wareLore(sword, false).includes(`>${sword.damage} damage a blow`), `a bronze sword's read-more: in the chest ${/>([\d.]+) damage a blow/.exec(wareLore(sword, true))?.[1]}, at the cart ${/>([\d.]+) damage a blow/.exec(wareLore(sword, false))?.[1]}`);
 }
 
 // ===== the sacred rule: nothing of GEAR's grants XP, a streak or stamina =====

@@ -23,64 +23,83 @@ import { buildHorse, HORSE } from '../horse.js';
 //             stallholder, diner, rider (the jockey on foot)
 //   SEAT_H    0.46 — the top of EVERY seat in Martia above its floor (RULINGS R26; its twins: SEAT_H in
 //             src/scene/martia/roomkit.js and the player's seat in CORE-body's file). A seat's data carries no height.
-//   CHORES    the chores the brief names (loops): hammer, bellows, wipe, stir, carry, write, tinker, guard, flag,
-//             spar — and any other name chores.js knows (tally, oversee, knead, pour, sweep…), and fold (arms crossed)
-//   GESTURES  nod, wave, point, bow, clap, drink, eat, cheer (once each, then back to the chore)
+//   CHORES    the chores (loops) the brief names, and one more: hammer (the smith's, at the anvil: an iron hammer
+//             and the hot iron in his tongs), bellows, wipe, stir, carry, write (standing on a board; seated, at the
+//             bench before him), tinker (at a stall's bench, about 0.85 high), guard, flag, spar, fold (arms crossed).
+//             Any other name of src/folk/chores.js works too (knead, pour, sweep, tally, oversee…), and
+//             'tinker-low' is chores.js's own tinker, crouched over work on the ground.
+//   GESTURES  nod, wave, point, bow, clap, drink, eat, cheer: each plays once (2–3 s), standing or seated, and the
+//             chore comes back after it.
 //
 //   person(kind, { parent, at, look?, seat?, chore?, phase?, seed? }) → p
 //     parent   an Object3D in WORLD coordinates (a district hands ctx.city.live: RULINGS R14, R21); the figure's
 //              group is added to it. None: the caller adds p.group itself.
 //     at       WORLD { x, z, facing } where the feet stand
-//     look     overrides of the drawn look: { woman: bool, ...colors of man.js MAN_LOOK / figure.js WOMAN_LOOK }
+//     look     overrides of the drawn look: { woman: bool (not for smith, doorman, guard, knight, rider: men), ...colors
+//              of man.js MAN_LOOK / figure.js WOMAN_LOOK } (headdress 'kerchief' | 'hood': a 'veil' asked for is a
+//              kerchief — a wimple reads as a nun's, and Martia has no religion)
 //              and a kind's own keys (knight: field, tincture, device 'chevron'|'bars'|'beast'; artificer: brass
-//              'arm'|'leg'|null; guard: arm 'halberd'|'spear'; steward: flag [c1, c2]; rider: silk, sash, cap)
+//              'arm'|'leg'|null; guard: arm 'halberd'|'spear' (what his chore 'guard' stands); steward: flag
+//              [c1, c2]; rider: silk, sash, cap)
 //     seat     a WORLD { x, z, facing } seat to begin on (its middle; it carries no height: SEAT_H)
 //     chore    a chore to begin at (a name of CHORES, or of chores.js); phase: where in its round to begin (0…1)
 //     seed     the figure's own stream of chance: two seeds, two looks; one seed, the same figure. Default: from
 //              the kind and the place.
-//   p = { group, kind, woman, size, at, x, z, seated, shown, hit,
+//   p = { group, kind, woman, size, seed, at, x, z, seated, shown, hit, working,
 //         place(at), face(x, z), turnTo(x, z), turnBack(), show(bool), update(dt, him), say(on),
-//         sit(seat), stand(), chore(name | null, { phase }) → bool, carry(thing | null, { high }) → bool,
-//         nod(), wave(), point(), bow(), clap(), drink(), eat(), cheer() → bool, headAt(out), dispose() }
+//         sit(seat) → bool, stand() → bool, chore(name | null, { phase }) → bool, carry(thing | null, { high }),
+//         nod(), wave(), point(), bow(), clap(), drink(), eat(), cheer(), gesture(name) → bool, headAt(out),
+//         dispose(), rig }
 //     x, z       where the figure stands NOW (live getters: true after place(), and all along a walker's way)
 //     at         where it was last SET: { x, z, facing } (place, a seat's stand-before point, a walk's end)
-//     turnTo     turns it (eased) to face a point and takes its hands off the work; seated, it only looks.
-//     turnBack   back to the way it was set, and to the work. With nod(), x and z these are all main.js's
-//                talkTo(npc, script) reads: a district calls ctx.talkTo(p, script) with the person itself.
-//     face(x, z) sets the way it stands for good (eased); ignored seated.
-//     update(dt, him)  him = the player's WORLD { x, z } (y optional) or null. Joints are turned every call within
-//                22 of him, one call in four out to 60, not at all beyond. Hidden (show(false)): nothing at all.
-//     say(on)    a line of theirs is being said: the mouth and a hand keep time (a talk's onVoice)
-//     sit(seat)  set before the seat at once and let down onto it (~1 s): the hips come to rest SEAT_H high.
-//                stand() brings it up again over the same feet.
-//     chore(name, { phase }) → false for a name nobody knows (a warning, once). null: hands free. The chore is
-//                left off while somebody talks to it (turnTo) and taken up again after (turnBack).
+//     turnTo     turns it (at 2.2 rad/s) to face a point and takes its hands off the work; seated, it only looks;
+//                a walker stops where it is. turnBack: back to the way it was set, to the work, to its way. With
+//                nod(), x and z these are all main.js's talkTo(npc, script) reads: a district calls
+//                ctx.talkTo(p, script) with the person itself.
+//     face(x, z) sets the way it stands for good (turned to at the same pace); ignored seated (→ false).
+//     update(dt, him)  him = the player's WORLD { x, z } (y optional) or null (= near). Joints are turned every call
+//                within 22 of him, one call in four out to 60, not at all beyond. Hidden (show(false)): nothing.
+//                A dt that is not a finite number ≥ 0 is ignored (the same for a walker's and a rider's update).
+//     say(on)    a line of theirs is being said: the mouth keeps time, the head and a hand with it (a talk's onVoice)
+//     sit(seat)  set before the seat at once and let down onto it (~1 s): the hips come to rest SEAT_H high, the
+//                feet on the floor. stand() brings it up again over the same feet (the seat's stand-before point:
+//                about 0.27 before the seat's middle, along its facing).
+//     chore(name, { phase }) → false (and a warning, once) for a name nobody knows, a gesture's (they play once:
+//                call the gesture) or carry()'s own rows: never silently ignored.
+//                null: hands free. Left off while somebody talks to it (turnTo), taken up again after (turnBack).
 //     carry(thing, { high })  'tray' | 'dish' | 'cup' | 'jug' | a THREE.Object3D of the caller's (its origin is
-//                set on the hands; carry(null) takes it out of the hands and hands it back, unparented, for the
-//                caller to put down) | null. high: a tray borne up on the right palm (the lively waiter's).
-//     a gesture  plays once (2–3 s) and the chore comes back; refused (false) while carrying.
-//     hit        the sound of a blow landed this update ('tap' at the anvil, 'clash' at spar), or null
+//                set between the hands; carry(null) takes it out of them and hands it back, unparented, for the
+//                caller to put down; a later carry() of anything lets go of it the same way — the figure's
+//                dispose() never frees the caller's own) | null. high: a tray borne up on the right palm (the
+//                brisk waiter's flourish). While carrying, the hands keep the load: no gesture (→ false), no
+//                chore (it waits).
+//     working    0…1, how far its hands are in its chore (0 while it is talked to)
+//     hit        what landed this update — 'clang' (the smith's blow), 'clash' (a sparring blow), 'tick' (the
+//                artificer's tap), or a chores.js row's own ('tap'…) — or null: the district's to sound, or not
 //     headAt(out) the top of the head in the world (for a tag over it)
 //   walker(kind, { parent, at, pace = 1.3, look?, seed? }) → w: everything a person has, and
-//     goTo({ x, z } | [{ x, z }…], { pace, then })   walks straight to the point (or along the points in turn) at
-//                `pace` units a second, the feet in step with the ground covered; no path-finding (the district
-//                gives the points). then() is called once, on arrival. A seated walker stands first. A hidden
-//                walker still goes on along its way (its place only: no joint is turned).
-//     arrived    true while it has nowhere left to go
-//     stop()     stands where it is, its way dropped
+//     goTo({ x, z } | [{ x, z }…], { pace, then }) → bool   walks straight to the point (or along the points in
+//                turn) at `pace` units a second (1.5 a quick waiter, 1.3 brisk, 1.1 a stroll), the feet in step with
+//                the ground covered; no path-finding (the district gives the points). then() is called once, on
+//                arrival (where it may sit(), or goTo() on). A seated walker stands first, and only then goes.
+//                A hidden walker still goes on along its way (its place only: no joint is turned; one that was
+//                seated is up at once, as nobody sees it rise).
+//     arrived    true while it has nowhere left to go;  speed  its speed now;  stop()  stands where it is
+//     place(at)  as a person's, and its way and its then() are dropped
 //   rider(look, { parent, at, seed }) → r — a jockey astride a saddled horse, for the racecourse's field:
 //     look       { silk, sash, cap, coat, mane } — a jockey's colors and the horse's (all optional, the rest drawn)
-//     r = { group, horse, x, z, speed, place({ x, z, facing }), setPace(unitsPerSecond), update(dt), show(bool),
-//           shown, dispose() }
-//     update(dt) only ANIMATES (the horse's gait by setPace, horse.js GAITS; the jockey seated over it, crouched
-//     forward as the pace rises): the district moves her with place() each step and setPace() as her speed
-//     changes. Two draw calls (the horse's skin and the jockey's).
-//   bout(a, b)   two standing knights set to spar each other: each faces the other, one a half round behind, so
-//                one cuts as the other parries (stand them about 1.8 apart). The club's show bout (RULINGS R18).
+//     r = { group, horse, kind, seed, look, x, z, speed, shown, place({ x, z, facing }), setPace(unitsPerSecond),
+//           update(dt), show(bool), dispose(), rig }
+//     update(dt) only ANIMATES (the horse's gait by setPace, horse.js GAITS; the jockey in the saddle, his feet in
+//     the irons, his hands on the reins, down over the withers as the pace rises): the district moves the pair
+//     with place() each step and setPace() as its speed changes. Two draw calls (the horse's skin and the jockey's).
+//   bout(a, b) → bool   two standing knights set to spar each other: each faces the other, one a half round
+//                behind, so one cuts as the other parries (stand them about 1.8 apart). The club's show bout (R18).
+//                false (nothing set) if either is seated.
 //
 // HOW (for whoever changes it): a person is a raw figure (as theater.js performer() builds one) whose chore layer
-// is this file's own: chores.js's rows are worked by chores.js's own layer (createChores, untouched), and the rows
-// chores.js does not have (bellows, carry, write, guard, flag, spar, fold, and every gesture) by a copy of its
+// is this file's own: chores.js's rows are worked by chores.js's own layer (createChores, untouched), and this
+// file's rows (hammer, bellows, carry, write, tinker, guard, flag, spar, fold, and every gesture) by a copy of its
 // engine here (TOWN_ROWS, TOWN_TOOLS) — so the figure's animator stays the only thing that turns a joint. Seated,
 // the woman's figure is lifted onto the seat and her gown let down to the floor (her own seats are lower than
 // 0.46); the man's legs are laid to the floor before the seat when his own reach does not get there.
@@ -128,7 +147,7 @@ const LEATHER = [0x6a4428, 0x5a3a24, 0x7a5434, 0x4a3020];
 const HOODS = [0x8a4f32, 0x5a6a3a, 0x4a5560, 0x9a7a3a, 0x6a3a3a, 0x3f5a5a];
 const HOSE = [0x5b4b3a, 0x4a4a52, 0x3e3a34, 0x6a5a48];
 const GUARD_GREY = [0x8a8f94, 0x7f858c, 0x939a9f];
-const FIELDS = [0xe6dfcd, 0x2f4a7a, 0x7a2a2a, 0x2f5a3a, 0xc9a24a, 0x3a3a44, 0x5a3a6a];
+const FIELDS = [0xe6dfcd, 0x2f5a9a, 0x9a2f2f, 0x2f6a3a, 0xc9a24a, 0x4a4a58, 0x6a3a7a];
 const TINCTURES = [0xa63a2c, 0xd9b23a, 0xf0e8d8, 0x1f2a46, 0x2f5a3a];
 const COATS = [[0x7a4a2a, 0x2a1a10], [0x9a5428, 0x6a3a1a], [0xb8b2a6, 0x5a5650], [0x3a2a20, 0x1a120c], [0xb08d5a, 0x3a2a1a]]; // horse.js's own: bay, chestnut, grey, near black, dun
 const BRASS = 0xb8913c; // the artificers' (src/player/armor.js)
@@ -166,7 +185,11 @@ const breastZ = (x, y) => 0.76 * (0.16 + (0.019 * (y + 0.003)) / 0.33) - 0.2466 
 // a flat shape laid ON the breast: points [x, y] of a convex outline, raised a hair off the cloth
 function onBreast(chest, outline, color) {
   const pts = [];
-  for (const [x, y] of outline) pts.push([x, y, breastZ(x, y) + 0.002], [x, y, breastZ(x, y) + 0.011]);
+  const lay = (x, y) => pts.push([x, y, breastZ(x, y) + 0.002], [x, y, breastZ(x, y) + 0.011]);
+  for (const [x, y] of outline) lay(x, y);
+  // a shape across the middle rides over the breast's ridge (the cloth stands furthest out at x = 0)
+  const xs = outline.map(([x]) => x);
+  if (Math.min(...xs) < 0 && Math.max(...xs) > 0) for (const [, y] of outline) lay(0, y);
   chest.add(mesh(hull(pts), color, { shadow: false }));
 }
 // a knight's device on his breast: a chevron, two bars, or a beast passant (never a cross)
@@ -248,7 +271,8 @@ function goggles(rig, woman) {
     rig.head.add(mesh(cyl(0.036, 0.036, 0.045, 8), BRASS, { x: s * 0.056, y, z, rx: Math.PI / 2 - 0.45 }));
     rig.head.add(mesh(cyl(0.028, 0.028, 0.012, 8), 0x2a3a3a, { x: s * 0.056, y: y + 0.008, z: z + 0.018, rx: Math.PI / 2 - 0.45, shadow: false }));
   }
-  rig.head.add(mesh(new THREE.TorusGeometry(0.162, 0.012, 3, 12), 0x3a2a1c, { y: y - 0.01, rx: Math.PI / 2 + 0.25, shadow: false }));
+  // the strap round the head, up at the goggles in front and down at the nape
+  rig.head.add(mesh(new THREE.TorusGeometry(0.156, 0.011, 3, 12), 0x3a2a1c, { y: y - 0.04, z: -0.005, rx: Math.PI / 2 - 0.26, shadow: false }));
 }
 // a tool belt: wide leather, pouches, a wrench hung at the hip
 function toolBelt(rig, woman) {
@@ -332,7 +356,7 @@ const SALT = { smith: 0x51, apprentice: 0x52, waiter: 0x53, cook: 0x54, barkeep:
 
 const DRESS = {
   smith({ rng }) {
-    return { look: { tunic: pick(rng, [0x4a4440, 0x5a4a3a, 0x3e3a36, 0x6a5040]), sleeves: 'rolled', apron: pick(rng, [0x4a3020, 0x5a3a24]), head: rng() < 0.5 ? 'bare' : 'cap', hood: 0x3a2a1e, cape: false, hose: pick(rng, HOSE) }, size: 1.05 };
+    return { look: { tunic: pick(rng, [0x8a8274, 0x7a6e5c, 0x8f7f66, 0x6f7478]), sleeves: 'rolled', apron: pick(rng, [0x4a3020, 0x5a3a24, 0x3e2a1c]), head: rng() < 0.5 ? 'bare' : 'cap', hood: 0x3a2a1e, cape: false, hose: pick(rng, HOSE) }, size: 1.05 };
   },
   apprentice({ woman, rng }) {
     if (woman) return { look: { gown: pick(rng, MUTED), linen: pick(rng, LINEN), apron: true, sleeves: 'rolled', headdress: 'kerchief' } };
@@ -354,12 +378,13 @@ const DRESS = {
     return { look: { tunic: pick(rng, LINEN), sleeves: 'rolled', apron: null, head: 'bare', cape: false, hose: pick(rng, HOSE), chin: rng() < 0.7 ? 'short' : 'none' }, wear: (rig) => (vest(rig, false, coat, 0xe6dcc4), waistApron(rig, pick(rng, LEATHER), 0.3), shoulderRag(rig)) };
   },
   doorman({ rng }) {
-    const coat = pick(rng, [0x3a3a44, 0x2f3a2f, 0x4a3a2a, 0x3a2a2a]);
-    return { look: { tunic: tone(coat, 1.15), sleeves: 'long', apron: null, head: 'bare', cape: false, hose: pick(rng, HOSE), chin: 'short' }, wear: (rig) => (broaden(rig, 1.14), surcoat(rig, coat, { long: 0.36 })), size: 1.1 };
+    const coat = pick(rng, [0x4a4a5c, 0x3f5a42, 0x6a4a2c, 0x5c2f30, 0x2f4a5c]);
+    return { look: { tunic: tone(coat, 1.2), sleeves: 'long', apron: null, head: 'bare', cape: false, hose: pick(rng, HOSE), chin: 'short' }, wear: (rig) => (broaden(rig, 1.14), surcoat(rig, coat, { long: 0.36 })), size: 1.1 };
   },
-  guard({ rng }) {
+  guard({ rng, over }) {
     const grey = pick(rng, GUARD_GREY);
-    return { look: { tunic: tone(grey, 0.82), hose: tone(grey, 0.7), sleeves: 'long', apron: null, head: 'bare', cape: false, shoe: 0x2a2622 }, wear: (rig) => (surcoat(rig, grey, { long: 0.38 }), badge(rig.chest), kettleHat(rig)), arm: rng() < 0.5 ? 'halberd' : 'spear', size: 1.02 };
+    const roll = rng();
+    return { look: { tunic: tone(grey, 0.82), hose: tone(grey, 0.7), sleeves: 'long', apron: null, head: 'bare', cape: false, shoe: 0x2a2622 }, wear: (rig) => (surcoat(rig, grey, { long: 0.38 }), badge(rig.chest), kettleHat(rig)), arm: over.arm ?? (roll < 0.5 ? 'halberd' : 'spear'), size: 1.02 };
   },
   knight({ rng, over }) {
     const field = over.field ?? pick(rng, FIELDS);
@@ -373,7 +398,7 @@ const DRESS = {
     };
   },
   artificer({ woman, rng, over }) {
-    const cloth = pick(rng, [0x2f4a6a, 0x3a5a7a, 0x6a4a2a, 0x2f5a5a, 0x7a5a2a, 0x4a3a5a]); // blue, leather, teal: the artificers'
+    const cloth = pick(rng, [0x2f4a6a, 0x3a5a7a, 0x2f6a6a, 0x2f5a5a, 0x7a5a2a, 0x4a3a5a]); // blue, teal, a russet: the artificers'
     const roll = rng();
     const brass = over.brass !== undefined ? over.brass : roll < 0.3 ? 'arm' : roll < 0.5 && !woman ? 'leg' : null;
     const wear = (rig) => {
@@ -394,7 +419,7 @@ const DRESS = {
   judge({ woman, rng }) {
     const coat = pick(rng, [0x1f2a46, 0x3a1f2a, 0x24303a, 0x2a2a30, 0x3a2a1a]);
     const band = pick(rng, [0xb23a3a, 0xd9b23a, 0x2f6fb0, 0x3a8a5a]);
-    if (woman) return { look: { gown: coat, smock: 0xf2ece0, linen: 0xf2ece0, apron: false, sleeves: 'long', headdress: rng() < 0.5 ? 'veil' : 'kerchief', purse: false }, wear: (rig) => sash(rig, true, band) };
+    if (woman) return { look: { gown: coat, smock: 0xf2ece0, linen: 0xf2ece0, apron: false, sleeves: 'long', headdress: rng() < 0.5 ? 'hood' : 'kerchief', hood: tone(coat, 1.25), purse: false }, wear: (rig) => sash(rig, true, band) };
     return { look: { tunic: coat, sleeves: 'long', apron: null, head: rng() < 0.5 ? 'cap' : 'bare', hood: tone(coat, 0.8), cape: false, hose: 0x2a2622 }, wear: (rig) => (surcoat(rig, coat, { long: 0.46 }), sash(rig, false, band)) };
   },
   steward({ woman, rng, over }) {
@@ -404,13 +429,13 @@ const DRESS = {
   },
   stallholder({ woman, rng }) {
     const cloth = rng() < 0.6 ? pick(rng, BRIGHT) : pick(rng, MUTED);
-    if (woman) return { look: { gown: cloth, linen: pick(rng, LINEN), apron: rng() < 0.7, sleeves: rng() < 0.5 ? 'rolled' : 'long', headdress: pick(rng, ['kerchief', 'kerchief', 'hood', 'veil']), hood: pick(rng, HOODS) } };
+    if (woman) return { look: { gown: cloth, linen: pick(rng, LINEN), apron: rng() < 0.7, sleeves: rng() < 0.5 ? 'rolled' : 'long', headdress: pick(rng, ['kerchief', 'kerchief', 'hood', 'kerchief']), hood: pick(rng, HOODS) } };
     const head = pick(rng, ['hat', 'cap', 'hood', 'bare', 'coif']);
     return { look: { tunic: cloth, sleeves: rng() < 0.5 ? 'rolled' : 'long', apron: rng() < 0.5 ? pick(rng, [...LEATHER, LINEN[0]]) : null, head, hood: pick(rng, HOODS), cape: head === 'hood' || rng() < 0.3, hose: pick(rng, HOSE) } };
   },
   diner({ woman, rng }) {
     const cloth = rng() < 0.5 ? pick(rng, BRIGHT) : pick(rng, MUTED);
-    if (woman) return { look: { gown: cloth, linen: pick(rng, LINEN), apron: false, sleeves: 'long', headdress: pick(rng, ['kerchief', 'veil', 'hood']), hood: pick(rng, HOODS), purse: rng() < 0.6 } };
+    if (woman) return { look: { gown: cloth, linen: pick(rng, LINEN), apron: false, sleeves: 'long', headdress: pick(rng, ['kerchief', 'kerchief', 'hood']), hood: pick(rng, HOODS), purse: rng() < 0.6 } };
     const head = pick(rng, ['bare', 'bare', 'cap', 'hood', 'hat']);
     return { look: { tunic: cloth, sleeves: 'long', apron: null, head, hood: pick(rng, HOODS), cape: head === 'hood' || rng() < 0.5, hose: pick(rng, HOSE) } };
   },
@@ -427,7 +452,7 @@ function dressFor(kind, seed, over = {}) {
   const id = `townfolk:${kind}:${seed}`;
   const rng = makeRng(personSeed(id) ^ (SALT[kind] * 0x01000193));
   const share = WOMAN_SHARE[kind] ?? 0;
-  const woman = over.woman ?? (share > 0 && rng() < share);
+  const woman = share > 0 && (over.woman ?? rng() < share); // (the smith, doorman, guard, knight and jockey are men: their dress is cut for him)
   const who = lookFor(id, { woman, role: AGE_ROLE[kind] ?? 'worker' });
   const made = DRESS[kind]({ woman, rng, look: who.look, over });
   // the body's draws (skin, hair, beard, brow, lips, plait) laid under the kind's dress, the caller's look over all
@@ -435,6 +460,8 @@ function dressFor(kind, seed, over = {}) {
   for (const k of ['skin', 'hair', 'beard', 'brow', 'lips', 'chin', 'plait']) if (who.look[k] !== undefined) body[k] = who.look[k];
   const look = { ...body, ...(woman ? {} : { pads: false, palm: false }), ...made.look };
   for (const [k, v] of Object.entries(over)) if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') if (k in look || /^(tunic|gown|hood|hose|shoe|belt|skin|hair|apron|linen|smock|headdress|head|chin|sleeves|cape)$/.test(k)) look[k] = v;
+  // no veil and wimple in Martia, even asked for (figure.js's 'veil' reads as a nun's: the no-religion rule)
+  if (look.headdress === 'veil') look.headdress = 'kerchief';
   const size = Math.round(who.size * (made.size ?? 1) * 1000) / 1000;
   const stoop = UPRIGHT.has(kind) ? 0 : who.stoop;
   return { id, woman, look, wear: made.wear ?? null, size, stoop, age: who.age, made };
@@ -509,6 +536,25 @@ const BOW = { period: 2.4, once: true, keys: [
 ] };
 
 const TOWN_ROWS = {
+  // at the anvil: an iron hammer in his right hand brought down on the hot iron he holds there in his tongs; one
+  // ringing blow a round (the hammer's face lands about 0.57 above his feet and 0.6 ahead of them: the anvil's face)
+  hammer: { stand: { period: 1.25, tools: ['smithHammer', 'tongs'], quick: true, hit: { t: 0.32, sound: 'clang' }, keys: [
+    { t: 0, R: [-0.2, 1.12, 0.2], L: [0.07, 0.62, 0.38], lean: 0.2, twist: 0.08, e: 'in' },
+    { t: 0.3, R: [-0.06, 0.64, 0.44], L: [0.07, 0.62, 0.38], lean: 0.38, crouch: 0.14 },
+    { t: 0.42, R: [-0.09, 0.76, 0.42], L: [0.07, 0.62, 0.38], lean: 0.34, crouch: 0.1 },
+    { t: 0.62, R: [-0.12, 0.88, 0.36], L: [0.08, 0.64, 0.38], lean: 0.28 },
+  ] } },
+  // at a stall's bench (about 0.85 high): a small hammer tapping at a brass contrivance held in the other hand, then
+  // held up to the eye. (chores.js's own tinker, crouched over work on the ground, is 'tinker-low'.)
+  tinker: { stand: { period: 2.8, tools: ['pein', 'gizmo'], quick: true, hit: { t: 0.15, sound: 'tick' }, keys: [
+    { t: 0, R: [-0.1, 0.94, 0.33], L: [0.06, 0.84, 0.34], lean: 0.24, e: 'in' },
+    { t: 0.15, R: [-0.04, 0.87, 0.37], L: [0.06, 0.84, 0.34], lean: 0.26 },
+    { t: 0.3, R: [-0.1, 0.94, 0.33], L: [0.06, 0.84, 0.34], lean: 0.24, e: 'in' },
+    { t: 0.45, R: [-0.04, 0.87, 0.37], L: [0.06, 0.84, 0.34], lean: 0.26 },
+    { t: 0.6, R: [-0.12, 0.86, 0.3], L: [0.08, 1.06, 0.26], lean: 0.06, twist: 0.1 },
+    { t: 0.82, R: [-0.12, 0.86, 0.3], L: [0.08, 1.06, 0.26], lean: 0.06, twist: 0.1 },
+    { t: 0.94, R: [-0.1, 0.92, 0.33], L: [0.06, 0.84, 0.34], lean: 0.22 },
+  ] } },
   // the forge's bellows worked by its lever: a bar in both hands, drawn down and let up
   bellows: { stand: { period: 1.6, tool: 'lever', rear: R, gap: 0.22, keys: [
     { t: 0, g: [-0.11, 1.02, 0.34], aim: [0, Math.PI / 2], lean: 0.06, e: 'in' },
@@ -517,7 +563,7 @@ const TOWN_ROWS = {
   ] } },
   // a tray carried before him in both hands, on the move or standing
   carry: { stand: { period: 1.2, tool: 'tray', walks: true, keep: true, keys: [{ t: 0, R: [-0.17, 0.84, 0.3], L: [0.17, 0.84, 0.3] }] } },
-  'carry-high': { stand: { period: 1.2, tool: 'trayHigh', walks: true, keep: true, keys: [{ t: 0, R: [-0.33, 1.1, 0.16], L: null }] } },
+  'carry-high': { stand: { period: 1.2, tool: 'trayHigh', walks: true, keep: true, keys: [{ t: 0, R: [-0.36, 1.16, 0.06], L: null }] } },
   'carry-dish': { stand: { period: 1.2, tool: 'dish', walks: true, keep: true, keys: [{ t: 0, R: [-0.14, 0.82, 0.3], L: [0.14, 0.82, 0.3] }] } },
   'carry-cup': { stand: { period: 1.2, tool: 'cup', walks: true, keep: true, keys: [{ t: 0, R: [-0.2, 0.8, 0.28] }] } },
   'carry-jug': { stand: { period: 1.2, tool: 'jug', walks: true, keep: true, keys: [{ t: 0, R: [-0.25, 0.62, 0.05] }] } },
@@ -589,7 +635,39 @@ const TOWN_ROWS = {
 
 // the tools of those rows, built (as chores.js builds its own) for a body whose shoulders stand 1 high
 const wood = (len, r = 0.016) => cyl(r, r * 1.15, len, 5);
+const HOT = 0xe0662a; // iron at a working heat (a colour: no light, no glow)
 const TOWN_TOOLS = {
+  // (hand tools are built from the fist: -y on along the forearm, +z ahead of the knuckles)
+  smithHammer: () => {
+    const g = new THREE.Group();
+    g.add(mesh(wood(0.3, 0.017), 0x5a4030, { y: -0.12, z: 0.01 }));
+    g.add(mesh(box(0.05, 0.05, 0.13), IRON, { y: -0.25, z: -0.005 }));
+    g.add(mesh(box(0.058, 0.058, 0.02), tone(IRON, 0.8), { y: -0.25, z: -0.075 }));
+    return { mode: 'hand', arm: R, group: g };
+  },
+  tongs: () => {
+    // held out to the anvil: tilted up off the forearm's line (which runs down to the work) by `up`
+    const g = new THREE.Group();
+    const up = 0.75;
+    const along = (d) => ({ y: -Math.cos(up) * d, z: Math.sin(up) * d, rx: -up });
+    for (const s of [-1, 1]) g.add(mesh(box(0.012, 0.34, 0.014), IRON, { x: s * 0.012, ...along(0.16) }));
+    g.add(mesh(box(0.16, 0.026, 0.026), HOT, { ...along(0.34) }));
+    return { mode: 'hand', arm: L, group: g };
+  },
+  pein: () => {
+    const g = new THREE.Group();
+    g.add(mesh(wood(0.17, 0.011), 0x6a5034, { y: -0.06, z: 0.01 }));
+    g.add(mesh(box(0.03, 0.03, 0.07), STEEL, { y: -0.14 }));
+    return { mode: 'hand', arm: R, group: g };
+  },
+  gizmo: () => {
+    const g = new THREE.Group();
+    g.add(mesh(box(0.1, 0.07, 0.07), BRASS, { y: -0.04, z: 0.04 }));
+    g.add(mesh(cyl(0.045, 0.045, 0.014, 8), tone(BRASS, 1.12), { x: -0.055, y: -0.04, z: 0.04, rz: Math.PI / 2 }));
+    g.add(mesh(cyl(0.008, 0.008, 0.12, 5), 0xa86a3a, { y: -0.04, z: 0.11, rx: Math.PI / 2 }));
+    g.add(mesh(cyl(0.02, 0.02, 0.03, 6), IRON, { x: 0.03, y: 0.0, z: 0.05 }));
+    return { mode: 'hand', arm: L, group: g };
+  },
   lever: () => {
     const g = new THREE.Group();
     g.add(mesh(wood(0.38, 0.018), 0x8a6f4c, { z: 0.12, rx: Math.PI / 2 }));
@@ -607,7 +685,7 @@ const TOWN_TOOLS = {
   trayHigh: () => {
     const g = new THREE.Group();
     const t = TOWN_TOOLS.tray().group;
-    t.position.set(0.05, 0.06, 0.02);
+    t.position.set(-0.07, 0.05, 0.02); // out over the palm, to his right
     g.add(t);
     return { mode: 'plumb', arm: R, group: g };
   },
@@ -685,8 +763,8 @@ const TOWN_TOOLS = {
     g.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), STEEL, { z: -0.05 }));
     g.add(mesh(cyl(0.017, 0.019, 0.2, 6), 0x4a3526, { z: 0.06, rx: Math.PI / 2 }));
     g.add(mesh(box(0.2, 0.025, 0.025), STEEL, { z: 0.17 }));
-    g.add(mesh(box(0.045, 0.014, 0.78), BLADE, { z: 0.57 }));
-    g.add(mesh(box(0.03, 0.014, 0.04), BLADE, { z: 0.975 }));
+    g.add(mesh(box(0.06, 0.02, 0.74), BLADE, { z: 0.55 }));
+    g.add(mesh(box(0.04, 0.02, 0.05), BLADE, { z: 0.94 }));
     return { mode: 'shaft', group: g };
   },
 };
@@ -893,6 +971,9 @@ function createTownChores(rig, D, fit) {
   return layer;
 }
 
+// names of chores.js's rows that a row here has taken over, by which they are still to be had
+const THEIRS = { 'tinker-low': 'tinker' };
+
 // The layer a figure's animator is handed: chores.js's own rows by chores.js's own layer, this file's rows by its
 // copy — one of the two at work at a time (the one easing out is let go before the other takes up).
 function createLayer(rig, D, fit) {
@@ -920,8 +1001,9 @@ function createLayer(rig, D, fit) {
     },
     step(dt, want, state) {
       const mine = isOwn(want);
-      const theirs = !mine && !!choreIs(want);
-      real.step(dt, theirs && own.k < 0.03 ? want : null, state);
+      const them = THEIRS[want] ?? want;
+      const theirs = !mine && !!choreIs(them);
+      real.step(dt, theirs && own.k < 0.03 ? them : null, state);
       own.step(dt, mine && real.k < 0.03 ? want : null, state, want === phase0.name ? phase0.at : 0);
       layer.hit = real.hit || own.hit || null;
       real.hit = own.hit = null;
@@ -934,13 +1016,17 @@ function createLayer(rig, D, fit) {
       own.place(hands);
     },
     reset(want) {
-      real.reset(!isOwn(want) && choreIs(want) ? want : null);
+      const them = THEIRS[want] ?? want;
+      real.reset(!isOwn(want) && choreIs(them) ? them : null);
       own.reset(isOwn(want) ? want : null, seatedHint, want === phase0.name ? phase0.at : 0);
     },
   };
   return layer;
 }
-const knownChore = (n) => !!(n && (TOWN_ROWS[n] || choreIs(n)));
+// a name chore() takes: a chore of this file or of chores.js — never a gesture (a gesture's row plays once and would
+// hold its last pose for good) nor carry()'s own rows ('carry-high', 'carry-dish'…: carry() sets those)
+const ONCE = new Set(GESTURES);
+const knownChore = (n) => typeof n === 'string' && !ONCE.has(n) && !n.startsWith('carry-') && !!(TOWN_ROWS[n] || THEIRS[n] || choreIs(n));
 
 // two-bone reach (man.js solve, copied): the middle joint bent toward `bend`; root and target in the parent's frame
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -974,7 +1060,7 @@ function defaultSeed(kind, at) {
   return personSeed(`${kind}@${Math.round((at?.x ?? 0) * 10)},${Math.round((at?.z ?? 0) * 10)}`) % 100000;
 }
 
-function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look = null, seat = null, chore = null, phase = 0, seed = null, walks = false } = {}) {
+function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look = null, seat = null, chore = null, phase = 0, seed = null } = {}) {
   if (!KINDS.includes(kind)) throw new Error(`townfolk: no kind "${kind}" (the kinds are ${KINDS.join(', ')})`);
   const s = seed ?? defaultSeed(kind, at);
   const d = dressFor(kind, s, look ?? {});
@@ -1021,7 +1107,6 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   let carrying = null; // what carry() put in the hands: a name, or the caller's Object3D
   let carryChore = null;
   let speak = false;
-  let seatNow = null; // the seat it is on, or going down onto
   let hit = null;
   const intent = { seat: 0, chore: baseChore, gaze: null, speak: false };
   const gazeAt = new THREE.Vector3();
@@ -1058,7 +1143,7 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
       leg.foot.updateMatrix();
       v1.set(0, 0, 0).applyMatrix4(leg.foot.matrix).applyMatrix4(leg.shin.matrix).applyMatrix4(leg.thigh.matrix); // body frame
       v2.copy(v1).applyMatrix4(rig.body.matrix); // group frame
-      const groundY = MAN.ankle - lift / size; // the floor, in the group's frame (the group is lifted)
+      const groundY = MAN.ankle - (lift * k) / size; // the floor, in the group's frame (the group is lifted by lift·k)
       if (v2.y <= groundY + 0.005) continue;
       const hip = v1.copy(hipAt[i]).applyMatrix4(rig.body.matrix); // the hip joint, group frame
       const dy = hip.y - groundY;
@@ -1087,9 +1172,9 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   }
   standAt(setAt);
   if (seat) {
-    seatNow = { x: seat.x, z: seat.z, facing: seat.facing ?? 0 };
+    const f = seat.facing ?? 0;
     const back = anim.seatBack * size;
-    setAt = { x: seat.x + Math.sin(seatNow.facing) * back, z: seat.z + Math.cos(seatNow.facing) * back, facing: seatNow.facing };
+    setAt = { x: seat.x + Math.sin(f) * back, z: seat.z + Math.cos(f) * back, facing: f };
     want = setAt.facing;
     standAt(setAt);
     intent.seat = 1;
@@ -1152,7 +1237,6 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
     place(to) {
       setAt = { x: to.x, z: to.z, facing: to.facing ?? setAt.facing };
       want = setAt.facing;
-      seatNow = null;
       intent.seat = 0;
       standAt(setAt);
       layer.setSeated(false);
@@ -1184,10 +1268,10 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
       return anim.headAt(out);
     },
     sit(st) {
-      if (!st) return false;
-      seatNow = { x: st.x, z: st.z, facing: st.facing ?? 0 };
+      if (!st || !Number.isFinite(st.x) || !Number.isFinite(st.z)) return false;
+      const f = st.facing ?? 0;
       const back = anim.seatBack * size;
-      setAt = { x: st.x + Math.sin(seatNow.facing) * back, z: st.z + Math.cos(seatNow.facing) * back, facing: seatNow.facing };
+      setAt = { x: st.x + Math.sin(f) * back, z: st.z + Math.cos(f) * back, facing: f };
       want = setAt.facing;
       standAt(setAt);
       intent.seat = 1;
@@ -1197,7 +1281,6 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
     stand() {
       if (!intent.seat) return false;
       intent.seat = 0;
-      seatNow = null;
       layer.setSeated(false);
       return true;
     },
@@ -1227,10 +1310,12 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
           warnOnce(`carry ${what}`);
           return false;
         }
+        // an Object3D of the caller's carried before is let go (unparented, never disposed with the figure)
+        if (carrying && typeof carrying === 'object') carrying.removeFromParent();
         carrying = what;
         carryChore = n;
       } else if (what?.isObject3D) {
-        layer.own.thing.clear();
+        layer.own.thing.clear(); // (lets go of one carried before)
         layer.own.thing.add(what);
         carrying = what;
         carryChore = 'carry-thing';
@@ -1312,6 +1397,8 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   return fig;
 }
 
+const okDt = (dt) => Number.isFinite(dt) && dt >= 0;
+
 // the person's face to the world: what a district holds
 function personOf(fig) {
   const p = {
@@ -1364,7 +1451,8 @@ function personOf(fig) {
     gesture: (n) => fig.gesture(n),
     headAt: (out) => fig.headAt(out),
     update(dt, him) {
-      if (!fig.shown) return;
+      // (a dt that is not a finite number ≥ 0 is ignored: one NaN in the animator would hold every joint at NaN for good)
+      if (!fig.shown || !okDt(dt)) return;
       fig.turnRaw(dt);
       fig.step(dt, him);
     },
@@ -1402,7 +1490,12 @@ export function walker(kind, { pace = 1.3, ...opts } = {}) {
       speed = 0;
       return false;
     }
-    if (fig.seated || fig.rig.group.position.y > 1e-4) return true; // getting up first
+    if (fig.seated) return true; // (sat down again on its way: it waits)
+    if (fig.anim.seat01 > 0.03) {
+      if (fig.shown) return true; // getting up first
+      // hidden, its joints are not stepped and nobody sees it rise: up at once, where it is, and away
+      fig.place({ x: g.position.x, z: g.position.z, facing: g.rotation.y });
+    }
     const to = way[0];
     let dx = to.x - g.position.x;
     let dz = to.z - g.position.z;
@@ -1467,11 +1560,12 @@ export function walker(kind, { pace = 1.3, ...opts } = {}) {
       fig.setAt({ x: g.position.x, z: g.position.z, facing: g.rotation.y });
       fig.setFacing(g.rotation.y);
     },
-    get arrived() {
-      return way.length === 0;
-    },
-    get speed() {
-      return speed;
+    // set standing at `to` at once: its way and its then() are dropped (as a person's place())
+    place(to) {
+      way = [];
+      then = null;
+      speed = 0;
+      fig.place(to);
     },
     turnTo(x, z) {
       held = true;
@@ -1482,11 +1576,17 @@ export function walker(kind, { pace = 1.3, ...opts } = {}) {
       fig.turnBack();
     },
     update(dt, him) {
+      if (!okDt(dt)) return;
       const going = walk(dt);
       if (!fig.shown) return; // hidden: it goes on along its way, and nothing more
       if (!going || held) fig.turnRaw(dt);
       fig.step(dt, him);
     },
+  });
+  // (live getters: Object.assign would copy their values once)
+  Object.defineProperties(p, {
+    arrived: { get: () => way.length === 0, enumerable: true },
+    speed: { get: () => speed, enumerable: true },
   });
   return p;
 }
@@ -1619,7 +1719,7 @@ export function rider(look = {}, { parent = null, at = { x: 0, z: 0, facing: 0 }
       speed = Number.isFinite(unitsPerSecond) ? unitsPerSecond : 0;
     },
     update(dt) {
-      if (!shown || !(dt > 0)) return;
+      if (!shown || !(dt > 0) || !Number.isFinite(dt)) return;
       const turn = wrap(G.rotation.y - lastFacing) / dt;
       lastFacing = G.rotation.y;
       horse.update(dt, { speed, turn: clamp(turn, -3, 3) });
@@ -1634,8 +1734,9 @@ export function rider(look = {}, { parent = null, at = { x: 0, z: 0, facing: 0 }
       G.removeFromParent();
       G.traverse((o) => {
         if (o.isMesh) o.geometry?.dispose();
+        if (o.isSkinnedMesh) o.skeleton?.dispose(); // the horse's and the jockey's bone textures
       });
-      rig.cloth.dispose();
+      rig.cloth.dispose(); // (the horse's hide is horse.js's one shared material: kept)
     },
     rig,
   };
@@ -1645,6 +1746,7 @@ export function rider(look = {}, { parent = null, at = { x: 0, z: 0, facing: 0 }
 // THE SHOW BOUT — two knights set to spar each other (RULINGS R18): each faces the other, one a half round behind
 // ---------------------------------------------------------------------------------------------------------------
 export function bout(a, b) {
+  if (a.seated || b.seated) return false; // the spar is stood (stand() them first)
   a.face(b.x, b.z);
   b.face(a.x, a.z);
   return a.chore('spar', { phase: 0 }) && b.chore('spar', { phase: 0.5 });

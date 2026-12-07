@@ -10,15 +10,19 @@
 //     man and woman, on a chair and on a bench
 //   · x and z true after place() and all along a walker's way; turnTo then turnBack gives back the set facing
 //   · a walker covers a 20-unit line at its pace within 2%, its feet planted as it goes (stride against distance)
-//   · a rider's update alone leaves her where place() put her; four riders at a gallop under 0.4 ms a frame
+//   · a rider's update alone leaves the pair where place() put it; four riders at a gallop under 0.4 ms a frame
 //   · show(false) stops the stepping's cost; dispose() frees the geometry and takes the group off its parent
+//   · (the independent check's edges, §10) the old world's figures, a horse and people.js's looks unchanged by
+//     Martia's; a bad dt ignored; no veil even asked for; chore() refuses a gesture; carry() lets go of the
+//     caller's own; a walker's place() drops its way; a hidden walker that sat still goes; a rider frees its skeletons
 import './ascent-dom.mjs';
 import * as THREE from 'three';
 import { KINDS, SEAT_H, CHORES, GESTURES, person, walker, rider, bout } from '../../src/scene/martia/townfolk.js';
 import { MAN, buildMan, createManAnimator } from '../../src/folk/man.js';
 import { FIGURE, buildWoman, createWomanAnimator } from '../../src/folk/figure.js';
 import { skinFigure } from '../../src/folk/skin.js';
-import { HORSE } from '../../src/scene/horse.js';
+import { HORSE, buildHorse } from '../../src/scene/horse.js';
+import { lookFor } from '../../src/scene/peaks/people.js';
 
 const DT = 1 / 60;
 const NEAR = { x: 2, z: 2 }; // the player, close by
@@ -83,6 +87,33 @@ function skinned(g) {
   return out;
 }
 
+// the old world's own: a village man and woman, a saddled horse and a look of people.js, as they are drawn BEFORE
+// any of Martia's folk is made (§10 draws them again after every figure below: they must not change)
+function geoHash(group) {
+  let h = 0;
+  let n = 0;
+  group.updateMatrixWorld(true);
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const name of ['position', 'color']) {
+      const a = o.geometry.attributes[name];
+      if (!a) continue;
+      for (let i = 0; i < a.array.length; i++) {
+        h = (h * 31 + Math.round(a.array[i] * 1e5)) | 0;
+        n++;
+      }
+    }
+  });
+  return `${h}:${n}`;
+}
+const oldWorld = () => ({
+  man: geoHash(buildMan({}).group),
+  woman: geoHash(buildWoman({}).group),
+  horse: geoHash(buildHorse({ saddled: true, seed: 5 }).group),
+  look: JSON.stringify(lookFor('brackenley:hugh', { role: 'worker' })),
+});
+const OLD_WORLD = oldWorld();
+
 // ---- 1. every kind builds ----
 {
   const parent = new THREE.Group();
@@ -119,7 +150,7 @@ function skinned(g) {
   check('triangles a figure under 2400', worstTris < 2400, `worst ${worstTris}`);
   let threw = false;
   try {
-    person('bishop', {});
+    person('juggler', {});
   } catch {
     threw = true;
   }
@@ -162,6 +193,29 @@ const WORKER = { hammer: 'smith', bellows: 'apprentice', wipe: 'barkeep', stir: 
   }
   console.log(`     standing chores (most a joint went apart, radians; +tool draw calls): ${results.join(' · ')}`);
   check('every chore steps 10 s without NaN and turns a joint', all);
+  // where the smith's blow lands (for the smithy's anvil): the lowest point of what is in his right hand at the blow
+  {
+    const smith = person('smith', { at: SPOT, seed: 7, chore: 'hammer' });
+    const box = new THREE.Box3();
+    let at = null;
+    let blows = 0;
+    for (let t = 0; t < 6; t += DT) {
+      smith.update(DT, NEAR);
+      if (smith.hit) {
+        blows++;
+        smith.group.updateMatrixWorld(true);
+        box.makeEmpty();
+        smith.rig.arms[0].fore.traverseVisible((o) => {
+          if (o.isMesh) box.expandByObject(o);
+        });
+        at = { y: box.min.y, z: (box.min.z + box.max.z) / 2, sound: smith.hit };
+      }
+    }
+    check("the smith's hammer rings on the anvil", blows >= 4 && at && at.sound === 'clang', at ? `${blows} blows in 6 s; at the blow the hammer's face is ${fmt(at.y, 2)} above his feet, ${fmt(at.z, 2)} ahead of them` : 'no blow');
+  }
+  // chores.js's own tinker (crouched at work on the ground), kept under the name tinker-low
+  const low = movesAgainstTwin(() => person('artificer', { at: SPOT, seed: 7 }), (p) => p.chore('tinker-low'));
+  check('tinker-low (chores.js\u2019s tinker, at the ground)', low.ok && low.said, fmt(low.most, 2));
   // a chore of chores.js's own, through the same door
   const knead = movesAgainstTwin(() => person('cook', { at: SPOT, seed: 7 }), (p) => p.chore('knead'));
   check('a chore of chores.js taken by name (knead)', knead.ok && knead.said, fmt(knead.most, 2));
@@ -197,7 +251,7 @@ const WORKER = { hammer: 'smith', bellows: 'apprentice', wipe: 'barkeep', stir: 
   for (const seated of [false, true]) {
     for (const g of GESTURES) {
       const make = () => (seated ? person('diner', { seat: SEAT, seed: 21 }) : person('diner', { at: SPOT, seed: 21 }));
-      const r = movesAgainstTwin(make, (p) => p[g](), 4);
+      const r = movesAgainstTwin(make, (p) => p[g](), 10);
       // nod turns only the head, and less: its own bar
       const ok = g === 'nod' ? !r.nan && r.most > 0.08 : r.ok;
       allG &&= ok && r.said !== false;
@@ -457,6 +511,54 @@ function walkLine(kind, pace, seed, woman) {
   w.dispose();
 }
 
+// ---- 6b. a walker's round: to a chair, sat, up again and away; talked to on the way ----
+{
+  const w = walker('waiter', { at: { x: 0, z: 0, facing: 0 }, seed: 12 });
+  const seat = { x: 2, z: 3, facing: Math.PI / 2 };
+  const before = { x: seat.x + Math.sin(seat.facing) * 0.3, z: seat.z + Math.cos(seat.facing) * 0.3 };
+  let sat = false;
+  w.goTo(before, { then: () => (sat = w.sit(seat)) });
+  let nan = false;
+  for (let t = 0; t < 8; t += DT) {
+    w.update(DT, NEAR);
+    if (!finite(w)) nan = true;
+  }
+  const seatedOk = sat && w.seated;
+  const at = { x: w.x, z: w.z };
+  w.goTo({ x: 6, z: 3 });
+  let movedWhileRising = 0;
+  let rising = true;
+  let liftWhenOff = null;
+  let risingFor = 0;
+  for (let t = 0; t < 10; t += DT) {
+    w.update(DT, NEAR);
+    if (!finite(w)) nan = true;
+    if (rising && w.speed > 0) {
+      rising = false;
+      liftWhenOff = w.rig.group.position.y; // (a woman is lifted onto a seat: down again before she goes)
+      risingFor = t;
+    }
+    if (rising) movedWhileRising = Math.max(movedWhileRising, Math.hypot(w.x - at.x, w.z - at.z));
+  }
+  check('a walker sits at a chair on arrival, then stands before it walks on', seatedOk && !w.seated && w.arrived && w.x === 6 && w.z === 3 && movedWhileRising < 1e-9 && liftWhenOff < 0.01 && risingFor > 0.5 && !nan, `${w.woman ? 'she' : 'he'} rose for ${fmt(risingFor, 2)} s, moved meanwhile ${fmt(movedWhileRising, 6)}, lifted ${fmt(liftWhenOff, 4)} as ${w.woman ? 'she' : 'he'} set off`);
+  // talked to on the way: it stops, turns to him, and goes on after
+  w.goTo({ x: 6, z: 12 });
+  for (let t = 0; t < 1.5; t += DT) w.update(DT, NEAR);
+  w.turnTo(10, 6);
+  const stopAt = { x: w.x, z: w.z };
+  for (let t = 0; t < 2; t += DT) w.update(DT, NEAR);
+  const held = Math.hypot(w.x - stopAt.x, w.z - stopAt.z);
+  w.say(true);
+  for (let t = 0; t < 1; t += DT) w.update(DT, NEAR);
+  w.say(false);
+  w.turnBack();
+  for (let t = 0; t < 12; t += DT) w.update(DT, NEAR);
+  check('a walker talked to stops where it is, and goes on after', held < 0.05 && w.arrived && w.z === 12, `drifted ${fmt(held, 3)} while held`);
+  const head = w.headAt(new THREE.Vector3());
+  check('headAt gives the top of the head', head.y > 1.2 && head.y < 1.8 && Math.hypot(head.x - w.x, head.z - w.z) < 0.3, `y ${fmt(head.y)}`);
+  w.dispose();
+}
+
 // ---- 7. riders ----
 {
   const parent = new THREE.Group();
@@ -487,8 +589,8 @@ function walkLine(kind, pace, seed, woman) {
       footOff = Math.max(footOff, foot.distanceTo(iron));
     }
   }
-  check("a rider's update alone leaves her where place() put her", r.x === 5 && r.z === 7 && r.group.rotation.y === 1 && r.group.position.y === 0 && !nan);
-  check('the jockey sits the saddle and her feet are in the irons', hipOff < 0.1 && footOff < 0.06, `hips off the seat ${fmt(hipOff)}, feet off the irons ${fmt(footOff)}${body ? '' : ' (irons from HORSE.stirrup)'}`);
+  check("a rider's update alone leaves the pair where place() put it", r.x === 5 && r.z === 7 && r.group.rotation.y === 1 && r.group.position.y === 0 && !nan);
+  check('the jockey sits the saddle and his feet are in the irons', hipOff < 0.1 && footOff < 0.06, `hips off the seat ${fmt(hipOff)}, feet off the irons ${fmt(footOff)}${body ? '' : ' (irons from HORSE.stirrup)'}`);
   check('a rider is two draw calls (the horse, the jockey)', drawCalls(r.group) <= 3, `${drawCalls(r.group)} draw calls, ${triangles(r.group)} triangles`);
   // four at a gallop: their updates and their matrices, a frame
   const four = [0, 1, 2, 3].map((i) => rider({ silk: [0xb23a48, 0x2f6fb0, 0xd08a2a, 0x3a8a5a][i] }, { parent, at: { x: i * 2, z: 0, facing: 0 }, seed: 100 + i }));
@@ -582,6 +684,98 @@ function walkLine(kind, pace, seed, woman) {
   const gap = hits.a.length && hits.b.length ? Math.min(...hits.b.map((t) => Math.min(...hits.a.map((s) => Math.abs(t - s))))) : 0;
   check('bout: two knights face each other and spar', set && !nan && off(a.group.rotation.y, faceA) < 0.01 && off(b.group.rotation.y, faceB) < 0.01 && hits.a.length >= 2 && hits.b.length >= 2, `blows ${hits.a.length} and ${hits.b.length}`);
   check('…one cutting while the other parries (a half round apart)', gap > 1.2, `nearest two blows ${fmt(gap, 2)} s apart`);
+}
+
+// ---- 10. the independent check's edges ----
+{
+  check("the old world's figures, a horse and people.js's looks unchanged by every figure above", JSON.stringify(oldWorld()) === JSON.stringify(OLD_WORLD));
+  // a dt that is not a finite number ≥ 0 is ignored (one NaN in an animator holds every joint at NaN for good)
+  const p = person('smith', { at: SPOT, seed: 1, chore: 'hammer' });
+  const s = person('diner', { seat: SEAT, seed: 2 });
+  const w = walker('waiter', { at: SPOT, seed: 1 });
+  const r = rider({}, { at: SPOT, seed: 1 });
+  r.setPace(14);
+  w.goTo({ x: 0, z: 5 });
+  let dtOk = true;
+  for (const dt of [0, -1, 5, NaN, undefined, Infinity]) {
+    for (const f of [p, s, w]) {
+      f.update(dt, NEAR);
+      f.update(DT, NEAR);
+      if (!finite(f)) dtOk = false;
+    }
+    r.update(dt);
+    r.update(DT);
+    const q = r.rig.chest.quaternion;
+    if (![q.x, q.y, q.z, q.w].every(Number.isFinite)) dtOk = false;
+  }
+  check('a bad dt (NaN, undefined, Infinity, below 0) is ignored: no joint goes NaN', dtOk);
+  // no veil and wimple in Martia, even asked for (it reads as a nun's)
+  const verts = (f) => skinOf(f.group).geometry.attributes.position.count;
+  const veil = person('diner', { seed: 1, look: { woman: true, headdress: 'veil' } });
+  const kerchief = person('diner', { seed: 1, look: { woman: true, headdress: 'kerchief' } });
+  check('no veil and wimple, even asked for: a kerchief instead', verts(veil) === verts(kerchief) && skinOf(veil.group).geometry.attributes.position.array.every((x, i) => x === skinOf(kerchief.group).geometry.attributes.position.array[i]));
+  // chore() takes chores only
+  console.warn = () => {};
+  const refused = p.chore('wave') === false && p.chore('carry-high') === false && p.chore(7) === false;
+  console.warn = quiet;
+  check("chore() refuses a gesture's name and carry()'s own rows", refused && p.chore('hammer') === true);
+  // carry(): a later carry lets go of the caller's own Object3D; the figure's dispose never frees it
+  const waiter = person('waiter', { at: SPOT, seed: 3 });
+  const mine = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshLambertMaterial());
+  let freedMine = false;
+  mine.geometry.addEventListener('dispose', () => (freedMine = true));
+  waiter.carry(mine);
+  for (let t = 0; t < 1; t += DT) waiter.update(DT, NEAR);
+  waiter.carry('dish');
+  for (let t = 0; t < 1; t += DT) waiter.update(DT, NEAR);
+  waiter.dispose();
+  check("carry(own) then carry('dish'): the caller's own is let go, and the figure's dispose does not free it", mine.parent === null && !freedMine);
+  // a walker's place() drops its way and its then()
+  const w2 = walker('waiter', { at: SPOT, seed: 3 });
+  let thens = 0;
+  w2.goTo({ x: 0, z: 4 }, { then: () => thens++ });
+  for (let t = 0; t < 0.5; t += DT) w2.update(DT, NEAR);
+  w2.place({ x: 2, z: 2, facing: 0 });
+  for (let t = 0; t < 6; t += DT) w2.update(DT, NEAR);
+  check("a walker's place() sets it there and drops its way and its then()", w2.x === 2 && w2.z === 2 && w2.arrived && thens === 0);
+  // a hidden walker that had sat goes on its way when sent (its place only), and is standing when shown again
+  const w3 = walker('waiter', { at: SPOT, seed: 12 });
+  const upright = walker('waiter', { at: { x: 0, z: 10, facing: 0 }, seed: 12 }); // its twin, standing where it goes
+  w3.sit({ x: 0, z: 1, facing: 0 });
+  for (let t = 0; t < 3; t += DT) w3.update(DT, NEAR);
+  w3.show(false);
+  w3.goTo({ x: 0, z: 10 });
+  for (let t = 0; t < 15; t += DT) w3.update(DT, NEAR);
+  const went = w3.arrived && Math.abs(w3.z - 10) < 1e-9;
+  w3.show(true);
+  for (let t = 0; t < 1; t += DT) {
+    w3.update(DT, NEAR);
+    upright.update(DT, NEAR);
+  }
+  const hip = new THREE.Vector3();
+  const hip2 = new THREE.Vector3();
+  w3.rig.body.getWorldPosition(hip);
+  upright.rig.body.getWorldPosition(hip2);
+  const asTwin = apart(snap(w3), snap(upright));
+  check('a hidden walker that had sat still goes when sent, and stands when shown', went && !w3.seated && Math.abs(hip.y - hip2.y) < 0.01 && asTwin < 0.05 && w3.group.position.y < 0.01, `z ${fmt(w3.z)}, hips ${fmt(hip.y)} (its standing twin's ${fmt(hip2.y)}), apart ${fmt(asTwin)}`);
+  upright.dispose();
+  // a rider frees both skeletons' bone textures (the horse's and the jockey's)
+  const r2 = rider({}, { at: SPOT, seed: 9 });
+  let texFreed = 0;
+  let skins = 0;
+  r2.group.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    skins++;
+    o.skeleton.computeBoneTexture();
+    o.skeleton.boneTexture.addEventListener('dispose', () => texFreed++);
+  });
+  r2.dispose();
+  check("a rider's dispose frees both skeletons' bone textures", skins === 2 && texFreed === 2, `${texFreed} of ${skins}`);
+  // the show bout is for two standing figures
+  const k1 = person('knight', { seat: SEAT, seed: 1 });
+  const k2 = person('knight', { at: { x: 1.8, z: 0, facing: 0 }, seed: 2 });
+  check('bout() refuses a seated knight', bout(k1, k2) === false);
+  for (const f of [p, s, w, r, veil, kerchief, w2, w3, k1, k2]) f.dispose();
 }
 
 console.log(failed ? `${failed} FAILED` : 'all good');

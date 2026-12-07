@@ -43,6 +43,8 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   when he falls ('fell'), is spent ('spent'), travels ('travel') or a deed's sheet comes down ('lock')
 //     setClock(date)     pins ctx.clock() at that Date (it stands still until it is set again); null lets it run
 //     state()       → a plain reading for the benches and the smoke suite
+//     words         the districts' own words of the test world, as their rows were handed on (door.js's
+//                   `martia list` names them) — CORE-body
 //   }
 //
 //   `game` is what main.js hands the door: { scene, world, player, camera, orbitCam, toast, caption, runTalk,
@@ -209,8 +211,13 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     }
   }
   function stepTimers(dt) {
-    for (let i = timers.length - 1; i >= 0; i--) {
-      const t = timers[i];
+    // (stepped over a copy of the list, latest first: a fn may cancel a timer set before it — a waiter's timeout
+    // put off as the dish comes — or set a new one, and an index walk over the live list would then read past its
+    // end and throw out of main.js's step, which stops the game's loop. Each timer is stepped once; one cancelled
+    // by a fn that ran before it this update is passed over; one set by a fn waits its own time from the next.)
+    for (const t of timers.slice().reverse()) {
+      const i = timers.indexOf(t);
+      if (i < 0) continue;
       if ((t.left -= dt) > 0) continue;
       timers.splice(i, 1);
       try {
@@ -520,6 +527,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
 
   // ----- the districts -----
   let mended = false;
+  const words = []; // the districts' own test-world words, as their rows were handed on
   for (const row of table) {
     try {
       const d = row.create(ctx);
@@ -533,7 +541,10 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       continue;
     }
     if (!bound.vetSection(row.id, (section) => districts[row.id].vet(section))) mended = true;
-    if (row.commands?.length) game.addCommands?.(row.commands);
+    if (row.commands?.length) {
+      game.addCommands?.(row.commands);
+      for (const c of row.commands) if (c?.name) words.push(String(c.name));
+    }
   }
   if (mended) game.state.commit('martia'); // (a section that failed its vet is {} from here on)
   // what a reload cut short is given back now (each district's own to do, from its section's `open`)
@@ -613,15 +624,16 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
 
   // the tag of a hail, placed after the camera has settled (as main.js places the E prompt)
   const tagAt = new THREE.Vector3();
-  let tagShown = false;
+  let tagShown = null; // the call-out whose words the tag holds (null: none) — a NEW one is written in, even when
+  // no frame saw the last one end (the eye away: main.js `if (!away) martia.frame(camera)`)
   function frame(camera) {
     if (!tag || !camera) {
       if (tagShown) showHail(null);
-      tagShown = false;
+      tagShown = null;
       return;
     }
-    if (!tagShown) showHail(tag.text);
-    tagShown = true;
+    if (tagShown !== tag) showHail(tag.text);
+    tagShown = tag;
     camera.updateMatrixWorld?.();
     tagAt.set(tag.x, tag.y, tag.z).project(camera);
     const w = globalThis.innerWidth ?? 0;
@@ -667,6 +679,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     busy,
     holdsKeys: () => holding(),
     abortAll,
+    words,
     setClock(date) {
       // a Date, or anything `new Date()` reads; nothing, or a date that reads as no time at all, lets the clock run
       const at = date ? new Date(date).getTime() : NaN;

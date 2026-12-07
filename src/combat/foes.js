@@ -31,7 +31,8 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //   createFoes({ scene, player, colliders, groundAt, hooks, cityGap?, wear? })
 //     cityGap(x, z)  the WORLD gap to the CITY rect (negative inside; ascent.js hands world.martia.gap). A HOSTILE
 //                    foe with no `spar` that comes within CITY_LINE (6) of the rect turns for home as at its
-//                    leash's end: no fight in Martia's streets. No hook (the old benches build no city): far away.
+//                    leash's end, and within it notices no one: no fight in Martia's streets. No hook (the old
+//                    benches build no city): far away.
 //     wear           { blowLanded(target), blowTaken() } — gear.js's own two when not given (a bench hands in
 //                    counters). This file calls blowTaken() where a spar foe's blow lands, always.
 //   spawn(kind, x, z, { side, home, look, seed, band, name, stats, spar, chance })
@@ -50,7 +51,7 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
 //                           make it flinch: a parried blow is no blow)
 //               art         the art's row, or null for the plain swing
-//             Its own blow that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him. Fear,
+//             Its own blow (or rush) that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him. Fear,
 //             root and burn do nothing to it; it is no one's but his (no ally seeks it, it seeks no ally); its
 //             HP bar is never drawn; its body stays in `scene`, out of the foes' root. arts.js leaves it to
 //             blows and spells alone (turrets, traps and zones do not touch it) and, while one stands whose
@@ -275,6 +276,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
   // ---------- a blow lands on one of them ----------
   function hit(f, damage, fromX, fromZ, fx = {}, blow = null) {
     if (f.hp <= 0) return false;
+    if (f.guardLeft > 0) return false; // (stepped back to guard, f.guard: the blow does not land — any foe so asked)
     if (f.spar) return sparHit(f, damage, fromX, fromZ, fx ?? {}, blow);
     if (peace && damage > 0) {
       // a blow struck under a truce ends it, for everyone
@@ -344,7 +346,6 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
   // is broken. A blow that carries damage tells the ring — once a swing or cast (its token), never a burn's tick
   // (burns never reach a spar foe). Stepped back to guard, it is untouchable: the blow does not land (→ false).
   function sparHit(f, damage, fromX, fromZ, fx, blow) {
-    if (f.guardLeft > 0) return false;
     // what the blow found, before it is applied (a stun this blow brings is not one it was struck in)
     const info = {
       open: isOpen(f),
@@ -408,6 +409,10 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
   // who should this one be after? the nearest it can see of the other side
   function seek(f) {
     if (peace && !f.spar) return null; // (a truce on the road is no business of the ring's)
+    // within the city's line a hostile foe notices no one (RULINGS R17): one whose own ground lies there (a test
+    // world's spawn by the gate) stands at its ease, rather than notice him, turn for home and notice him again
+    // every step, a snarl each time
+    if (f.side === 'foe' && !f.spar && nearCity(f)) return null;
     let best = null;
     let near = f.C.notice;
     if (f.side === 'foe') {
@@ -666,7 +671,13 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
           const p = markPos(m);
           if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
           ch.hit.add(m);
-          if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz, f);
+          if (f.spar) {
+            // (a spar foe deals no hurt, whatever its kind: its rush on him is a touch, as its blow is)
+            if (m === 'player') {
+              f.spar.onBlow();
+              wear.blowTaken();
+            }
+          } else if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz, f);
           else hit(m, C.damage, f.x, f.z, { knock: 6, by: f });
         }
         const ahead = solidAt(solids, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);

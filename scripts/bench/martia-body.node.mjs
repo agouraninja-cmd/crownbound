@@ -81,6 +81,7 @@ const want = (ok, what) => {
   return !!ok;
 };
 const said = []; // every line a player reads of this, for the words rule at the end
+const listed = []; // the test world's long answers (a list of places): the words rule, without the speech box's length
 const RD = CONFIG.travel.ride;
 
 // ---------- the world, as main.js builds it ----------
@@ -419,9 +420,11 @@ const spy = (id) => () => ({
   abort: (reason) => log.push(`${id}.abort:${reason}`),
   vet: () => true,
 });
-const table = ['stalls', 'dining', 'club', 'smith', 'race'].map((id) => ({ id, site: 'fixture', create: spy(id), commands: [] }));
+const benchRow = { name: 'bench-stalls', group: 'Martia', usage: 'bench-stalls', about: 'A word of the bench’s.', run: () => '' };
+const table = ['stalls', 'dining', 'club', 'smith', 'race'].map((id) => ({ id, site: 'fixture', create: spy(id), commands: id === 'stalls' ? [benchRow] : [] }));
 const glue = M.initMartia(game, { table });
 const ctx = glue.ctx;
+want(JSON.stringify(glue.words) === '["bench-stalls"]', `the glue does not keep the districts’ own words (${glue.words})`);
 want(!('step' in glue), 'the glue has a step of its own (its timers run in update(dt) alone)');
 const DT = 1 / 60;
 // one of main.js's steps: his body, then the glue (main.js step(): player.update … martia.update)
@@ -533,15 +536,25 @@ function standAt(mx, mz) {
       made.push(e);
       return e;
     };
+    const gate = world.martia.marks.southGate;
+    const from = W(0, -34);
     try {
-      eye.camera.position.set(s.x, 3, s.z + 6);
-      eye.camera.lookAt(W(0, -24).x, 1, W(0, -24).z);
+      // (the eye inside the walls, looking back at the South Gate, where the guard who spoke stands)
+      eye.camera.position.set(from.x, 3, from.z);
+      eye.camera.lookAt(gate.x, 2, gate.z);
+      eye.camera.updateMatrixWorld(true);
       glue.frame(eye.camera);
     } finally {
       document.createElement = was;
     }
     const tag = made.find((e) => e.id === 'hail-tag');
-    want(!!tag && /translate/.test(tag.style.transform ?? '') || tag?.style.visibility === 'hidden', 'the hail’s tag was not made and placed');
+    const px = /translate\(-50%, -100%\) translate\((-?\d+)px, (-?\d+)px\)/.exec(tag?.style.transform ?? '');
+    want(!!tag && tag.style.visibility === '' && px && Math.abs(Number(px[1]) - innerWidth / 2) < 30 && Number(px[2]) > 0 && Number(px[2]) < innerHeight / 2, `the hail’s tag was not stood over the South Gate’s guard (${tag?.style.transform})`);
+    // looking away, it is put out of sight
+    eye.camera.lookAt(2 * from.x - gate.x, 2, 2 * from.z - gate.z);
+    eye.camera.updateMatrixWorld(true);
+    glue.frame(eye.camera);
+    want(tag?.style.visibility === 'hidden', 'the hail’s tag stood on with the gate behind the eye');
   }
   P.hold();
   P.dismount({ atOnce: true });
@@ -664,6 +677,20 @@ function standAt(mx, mz) {
   want(P.isEnabled() === false && glue.holdsKeys() === true, 'ride.hold(true) did not take the keys');
   ctx.ride.hold(false);
   want(P.isEnabled() === true && seen.released === 2 && glue.holdsKeys() === false, 'ride.hold(false) did not hand them back');
+  // a fn that cancels a timer set BEFORE it (a waiter's timeout put off as the dish comes) — once read past the
+  // list's end and threw out of update(), which stops main.js's loop (the body's check, 2026-12-07)
+  {
+    const got = [];
+    const cancelTimeout = ctx.later(5, () => got.push('timeout'));
+    ctx.later(0.1, () => (got.push('dish'), cancelTimeout()));
+    let threw = null;
+    try {
+      for (let i = 0; i < 30; i++) glue.update(DT);
+    } catch (e) {
+      threw = e;
+    }
+    want(!threw && got.join() === 'dish', `a later() fn that cancels an earlier timer: ${threw?.message ?? got.join()}`);
+  }
   // the main.js step: the glue is stepped only under no panel and on no journey
   want(/if \(!isUiOpen\(\)\) \{[\s\S]{0,600}?if \(!travelling\) \{[\s\S]{0,300}?martia\.update\(dt\);/.test(mainSrc), 'main.js steps the glue under a panel or on a journey');
 }
@@ -923,7 +950,8 @@ let commandNote = '';
   const door = martiaDoor({ ...game, addCommands: (rows) => added.push(...rows) });
   const row = added.find((r) => r.name === 'martia');
   want(row && row.group === 'Martia' && row.usage && row.about && typeof row.run === 'function', 'the door did not hand the test world its `martia` row (with group, usage and about)');
-  await door.ready;
+  const settled = await Promise.race([door.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
+  want(settled, 'the door’s glue was not begun within 20 s of the city standing');
   class Refused extends Error {}
   const fail = (line) => {
     throw new Refused(line);
@@ -941,7 +969,9 @@ let commandNote = '';
     }
   };
   const list = run('list');
-  want(typeof list === 'string' && /gate/.test(list) && /north/.test(list) && /fixture/.test(list), `martia list: ${list}`);
+  said.pop();
+  listed.push(list);
+  want(typeof list === 'string' && /gate/.test(list) && /north/.test(list) && /fixture/.test(list) && /door/.test(list) && door.glue.words.every((w) => list.includes(w)), `martia list: ${list}`);
   run('go', 'gate');
   want(city.holds(P.pos.x, P.pos.z) && mapOf(P.pos.x, P.pos.z).z < FIXTURE.gate.mz - 3, `martia go gate did not set him inside the South Gate (${JSON.stringify(mapOf(P.pos.x, P.pos.z))})`);
   run('go', 'fixture');
@@ -984,12 +1014,34 @@ let commandNote = '';
   want((mainSrc.match(/northRoadMark\(\)/g) ?? []).length >= 2 && !/world\.foregate\.marks\.northRoad;/.test(mainSrc), 'the edge’s road and the journey’s arrival do not both read the R6 road');
   has('createRats(ratsGroup)', 'the rats are not in a group of their own');
   has("toast('The gate is opening…', '');", 'the gate’s word');
+  // …and said as R6's gate is shut: once as he comes up to a gate while the city is not yet up, again the next time
+  const gateSrc = grab(/const GATE_NEAR = 5;\nlet gateTold = false;\nfunction stepGate\(\) \{[\s\S]*?\n\}/, 'stepGate');
+  const told = [];
+  const atGate = (built, handle) => {
+    const body = { pos: { x: 0, y: 0, z: 0 } };
+    const shut = { martia: { handle, marks: world.martia.marks } };
+    return { body, step: new Function('world', 'CITY_BUILT', 'player', 'toast', `${gateSrc}; return stepGate;`)(shut, built, body, (t) => told.push(t)) };
+  };
+  const g = atGate(true, null);
+  const sg = world.martia.marks.southGate;
+  const ng = world.martia.marks.northGate;
+  for (const [x, z] of [[sg.x + 30, sg.z], [sg.x + 2, sg.z], [sg.x + 1, sg.z + 1], [sg.x + 9, sg.z], [sg.x + 6, sg.z], [sg.x + 3, sg.z], [ng.x + 40, ng.z], [ng.x - 2, ng.z]]) {
+    g.body.pos.x = x;
+    g.body.pos.z = z;
+    g.step();
+  }
+  const never = [atGate(false, null), atGate(true, city)];
+  for (const n of never) {
+    n.body.pos.x = sg.x;
+    n.body.pos.z = sg.z;
+    n.step();
+  }
+  want(told.join('|') === 'The gate is opening…|The gate is opening…|The gate is opening…', `the shut gate's word came ${told.length} times (three: up to the South Gate, again after going 8 off, at the North Gate)`);
   want((mainSrc.match(/peaceLine\(\)/g) ?? []).length >= 2 && mainSrc.includes("place === 'campus' ? PEACE_LINE : MARTIA_PEACE_LINE"), 'the refusals for peace do not say the city’s line at home');
   has('orbitCam.setInterior(homeRoom);', 'the eye at home is not given homeRoom');
   const edge = /'Other men’s fields and closes\. The road north to Highstrand leaves by the city’s North Gate; the road south goes home\.'/.exec(mainSrc);
   want(!!edge, 'edgeWords lacks the city’s North Gate line');
   said.push('The gate is opening…', 'Other men’s fields and closes. The road north to Highstrand leaves by the city’s North Gate; the road south goes home.');
-  want(GATE.CITY_BUILT === false || true, '');
 }
 
 // =====================================================================================================
@@ -998,6 +1050,7 @@ let commandNote = '';
 let words = 0;
 try {
   words = checkLines(said.filter((s) => typeof s === 'string'), { where: 'the body in Martia' });
+  words += checkLines(listed, { max: 4000, where: 'the test world’s lists' });
 } catch (e) {
   want(false, String(e.message ?? e));
 }

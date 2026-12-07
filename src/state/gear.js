@@ -28,8 +28,9 @@ import { todayStr } from './dates.js';
 //   lookup   materialById(id) → row | null · gradeIndex(grade) · pieceExists(slot, mat) · formOf(slot)
 //   prices   priceOf(slot, mat) → coins | null (null: never sold) · reforgePrice(slot, from, to) · sharpenPrice()
 //            · mendPrice(cond)
-//   rules    canBuy(state, slot, mat) · handDamage(state, form) · armorShareWith(state, outfit)
-//            · parryBreakEvery(state) · armorTurnEvery(state)
+//   rules    canBuy(state, slot, mat) · canSharpen(state, slot) · canMend(state, slot) (the smith asks before
+//            the act; state.js sharpen / mend ask the same) · handDamage(state, form) · armorShareWith(state,
+//            outfit) · parryBreakEvery(state) · armorTurnEvery(state)
 //   reading  wornRow(state, slot) · wornGear(state) → { sword?, mace?, armor?, barding? } of MATERIAL ids
 //            · gearRows(state) · hasGear(state) · heldSlot(state)
 //   writing  (pure: they change the state object handed in and never save — the caller saves and emits 'gear')
@@ -248,6 +249,38 @@ export function canBuy(state, slot, mat) {
   return { ok: true, price };
 }
 
+// May the blade of a form be honed now? The smith's panel asks it before the grindstone's 3 seconds begin (it
+// refuses at E, with the reason) and state.js sharpen() asks the very same, so the two cannot differ.
+// → { ok: true, price } or { ok: false, why, … }: 'unknown' (no blade slot) · 'none' (no row worn there and the
+// form not owned) · 'keen' (sharp already, or a metal that keeps no edge to lose) · 'coins' (+ have, price).
+// The peddler's form with no row worn is soft steel at sharp 0: it may be honed (its row is then written).
+export function canSharpen(state, slot) {
+  if (!BLADES.includes(slot)) return { ok: false, why: 'unknown' };
+  const row = wornRow(state, slot);
+  if (!row && !state?.shop?.owned?.includes(slot)) return { ok: false, why: 'none' };
+  const m = materialById(row ? row.mat : 'soft-steel');
+  if (!m?.holds || (row ? sharpOf(row) : 0) >= 1) return { ok: false, why: 'keen' };
+  const have = state?.coins ?? 0;
+  if (!(have >= SHARPEN_PRICE)) return { ok: false, why: 'coins', have, price: SHARPEN_PRICE };
+  return { ok: true, price: SHARPEN_PRICE };
+}
+
+// May the piece worn in a slot be mended now? Asked by the smith's panel and by state.js mend() alike.
+// → { ok: true, price } or { ok: false, why, … }: 'unknown' (a blade's slot, or none) · 'none' (nothing worn
+// there) · 'whole' (armor in full repair; barding takes no wear) · 'coins' (+ have, price). The price is
+// mendPrice(cond): 1 coin a 0.01, a whole price.
+export function canMend(state, slot) {
+  if (slot !== 'armor' && slot !== 'barding') return { ok: false, why: 'unknown' };
+  const row = wornRow(state, slot);
+  if (!row) return { ok: false, why: 'none' };
+  const cond = slot === 'armor' ? condOf(row) : 1;
+  if (cond >= 1) return { ok: false, why: 'whole' };
+  const price = mendPrice(cond);
+  const have = state?.coins ?? 0;
+  if (!(have >= price)) return { ok: false, why: 'coins', have, price };
+  return { ok: true, price };
+}
+
 // Every piece he has, for the Character page and the smith's panel — his real rows, then, for a metal form he owns
 // with no row worn in its slot, its VIRTUAL row (the peddler's: soft steel at sharp 0; id = the slot's name).
 // Each: { id, slot, mat, name, grade, worn, virtual, won (which | null), sharp (a blade's, else null), cond
@@ -381,7 +414,8 @@ export function setWear(state, slot, { sharp, cond } = {}) {
 // The save's `gear` made sound as it loads (state.js migrate). A save with no `gear` is left exactly as it is.
 // A `gear` that is no object, or whose `items` is no list, is dropped (no gear). A row that is not a sound piece
 // (no object; no id, or an id twice; a slot or metal unknown; no such piece; a `won` that is none of the three,
-// or a second row of one `won`) is dropped; a sharp or cond that is no number is taken away (absent = 1), one out
+// or not that piece — a won piece is never re-forged, so its slot and metal are WON's own — or a second row of
+// one `won`) is dropped; a sharp or cond that is no number is taken away (absent = 1), one out
 // of its range is held to it. `worn` keeps only slots that name a row of that slot. No rows left: no gear.
 export function vetGear(s) {
   if (!s || !('gear' in s)) return s;
@@ -394,7 +428,7 @@ export function vetGear(s) {
   const wonSeen = new Set();
   g.items = g.items.filter((r) => {
     if (!plain(r) || typeof r.id !== 'string' || !r.id || ids.has(r.id) || !pieceExists(r.slot, r.mat)) return false;
-    if ('won' in r && (!Object.hasOwn(WON, r.won) || wonSeen.has(r.won))) return false;
+    if ('won' in r && (!Object.hasOwn(WON, r.won) || wonSeen.has(r.won) || WON[r.won].slot !== r.slot || WON[r.won].mat !== r.mat)) return false;
     ids.add(r.id);
     if ('won' in r) wonSeen.add(r.won);
     for (const [key, lo] of [['sharp', 0], ['cond', WEAR.condFloor]]) {
@@ -454,13 +488,22 @@ function changed() {
   throttle.pending = true;
   const since = wear.now() - throttle.last;
   if (since >= WEAR.writeEvery) written();
-  else if (!throttle.waiting) {
-    throttle.waiting = true;
-    wear.later(() => {
-      throttle.waiting = false;
-      if (throttle.pending) written();
-    }, WEAR.writeEvery - since);
-  }
+  else waitFor(WEAR.writeEvery - since);
+}
+
+// one timer at a time for the waiting wear. When it runs, the second is asked again: a timer the host runs late
+// can find a write already made at once in the meantime, and then waits out that write's own second (the
+// independent check, 2026-12-07: a late timer let two writes fall 0.1 s apart).
+function waitFor(ms) {
+  if (throttle.waiting) return;
+  throttle.waiting = true;
+  wear.later(() => {
+    throttle.waiting = false;
+    if (!throttle.pending) return;
+    const since = wear.now() - throttle.last;
+    if (since >= WEAR.writeEvery) written();
+    else waitFor(WEAR.writeEvery - since);
+  }, ms);
 }
 
 export function blowLanded(target) {

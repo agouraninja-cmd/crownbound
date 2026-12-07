@@ -34,7 +34,14 @@ import { roadX, CITY, GATES, NORTH_ROAD, cityGapMap } from './martiaLand.js';
 //                       city: the old road alone, the clearing, the road's way and the Foregate's round). Every
 //                       loop that draws chance and throws tries back by these (roadside.js, scatter.js,
 //                       foregate.js's trees) reads them, so its stream draws what it always drew; what the city
-//                       covers is weeded AFTER the draw. Nothing else should read them.
+//                       covers is weeded AFTER the draw. Nothing else should read them but another stream of
+//                       chance that must keep its draws (cartday.js walks LEGACY_ROAD for the same reason).
+//   also: nearestOnRoad(x, z) → { d, x, z, along } · VILLAGE_R 78 · ROAD_HALF 20 · NORTH_WAY · WEED_CITY 8 ·
+//         CARRIAGEWAY 2.5 · extensionGap(x, z) (from the new stretch's middle alone) · mapToWorldFacing(f)
+// The city's rect is walkable land whether or not the city is built (martia/gate.js CITY_BUILT: this file
+// cannot ask it — gate.js reads this one): until it is, nothing stands on the paving; once it is, the wall's
+// ring of colliders is what holds a man to the gates.
+// Owner of this file in the Martia build: LAND.
 //
 // The world's axes are the village's (layout.js): x and z on the ground, north
 // lying NORTH radians round from +x toward +z, the east road leaving along +z.

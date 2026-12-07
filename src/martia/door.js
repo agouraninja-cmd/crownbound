@@ -27,7 +27,7 @@
 //                          bare <name> where only one site has it)
 //   martia hour <h | h:mm | off>   the city's clock pinned at that hour of today (the glue's setClock), or let run
 //   martia load [fixture]  the city fetched and built now (fixture: the bench's little FIXTURE instead)
-//   martia list            the places `go` knows
+//   martia list            the places `go` knows, and each district's own word (once the city stands)
 import { CONFIG } from '../state/config.js';
 
 // The line said when a swing is refused while the city holds him (main.js's PEACE_LINE sites: player.onUnarmed and
@@ -138,7 +138,10 @@ function martiaCommand(game, door) {
         world.martia.load({ fixture: rest[0] === 'fixture' });
         return rest[0] === 'fixture' ? 'Building the fixture…' : 'Building the city…';
       }
-      if (verb === 'list') return `Places to go: ${known()}.`;
+      if (verb === 'list') {
+        const own = door.glue?.words?.length ? ` Each district’s own word: ${door.glue.words.join(', ')}.` : world.martia.handle ? '' : ' Each district’s own word comes with the city.';
+        return `Places to go: ${known()}.${own}`;
+      }
       if (verb === 'hour') {
         if (!door.glue) return no('The city is not built yet. Type martia load first.');
         if (rest[0] === 'off') {
@@ -159,7 +162,7 @@ function martiaCommand(game, door) {
         if (!word) return no(`Go where? ${known()}.`);
         if (world.martia.handle && door.glue) {
           const at = placeIn(world.martia, word);
-          if (!at) return no(`Martia has no place called “${word}”. Places: ${known()}.`);
+          if (!at) return no(`${CONFIG.realm.city} has no place called “${word}”. Places: ${known()}.`);
           setDown(cg, at);
           return `You stand at ${word}.`;
         }
@@ -168,7 +171,7 @@ function martiaCommand(game, door) {
         door.ready.then(() => {
           const at = placeIn(world.martia, word);
           if (at) setDown(cg, at);
-          else game.toast?.(`Martia has no place called “${word}”.`);
+          else game.toast?.(`${CONFIG.realm.city} has no place called “${word}”.`);
         });
         return `Building the city. You will stand at ${word} once it is up.`;
       }

@@ -115,6 +115,42 @@ export async function crowdScene({ hand = false } = {}) {
   return { source: usePlan ? 'plan' : 'hand', lanesMap, lanes, strip, lineX, walk, stands, blocks, toWorld, mapToWorldFacing, turn: mapToWorldFacing(0) };
 }
 
+// his walk as a function of time: [{ t0, t1, from, to }] in WORLD numbers
+export function routeOf({ walk, stands, toWorld }, standEach) {
+  const legs = [];
+  let t = 0;
+  let at = toWorld(walk[0].mx, walk[0].mz);
+  for (const w of walk.slice(1)) {
+    if (w.wait) {
+      legs.push({ t0: t, t1: t + w.wait, from: at, to: at, speed: 0 });
+      t += w.wait;
+      continue;
+    }
+    const to = toWorld(w.mx, w.mz);
+    const d = Math.hypot(to.x - at.x, to.z - at.z);
+    const dur = d / w.speed;
+    legs.push({ t0: t, t1: t + dur, from: at, to, speed: w.speed });
+    t += dur;
+    at = to;
+  }
+  const walkEnd = t;
+  for (const s of stands) {
+    const to = toWorld(s.mx, s.mz);
+    const d = Math.hypot(to.x - at.x, to.z - at.z);
+    legs.push({ t0: t, t1: t + d / 4.2, from: at, to, speed: 4.2 });
+    t += d / 4.2;
+    at = to;
+    legs.push({ t0: t, t1: t + standEach, from: at, to: at, speed: 0, stand: s.label });
+    t += standEach;
+  }
+  return { legs, walkEnd, end: t };
+}
+export function himAt(legs, t) {
+  const leg = legs.find((l) => t < l.t1) ?? legs[legs.length - 1];
+  const k = leg.t1 > leg.t0 ? Math.min(1, Math.max(0, (t - leg.t0) / (leg.t1 - leg.t0))) : 1;
+  return { x: leg.from.x + (leg.to.x - leg.from.x) * k, z: leg.from.z + (leg.to.z - leg.from.z) * k, speed: leg.speed, stand: leg.stand ?? null };
+}
+
 // ---------- the proof ----------
 
 async function main() {
@@ -173,44 +209,8 @@ async function main() {
     return null;
   };
 
-  // his walk as a function of time: [{ t0, t1, from, to }] in WORLD numbers
-  function plan(walk, stands, standEach) {
-    const legs = [];
-    let t = 0;
-    let at = toWorld(walk[0].mx, walk[0].mz);
-    for (const w of walk.slice(1)) {
-      if (w.wait) {
-        legs.push({ t0: t, t1: t + w.wait, from: at, to: at, speed: 0 });
-        t += w.wait;
-        continue;
-      }
-      const to = toWorld(w.mx, w.mz);
-      const d = Math.hypot(to.x - at.x, to.z - at.z);
-      const dur = d / w.speed;
-      legs.push({ t0: t, t1: t + dur, from: at, to, speed: w.speed });
-      t += dur;
-      at = to;
-    }
-    const walkEnd = t;
-    for (const s of stands) {
-      const to = toWorld(s.mx, s.mz);
-      const d = Math.hypot(to.x - at.x, to.z - at.z);
-      legs.push({ t0: t, t1: t + d / 4.2, from: at, to, speed: 4.2 });
-      t += d / 4.2;
-      at = to;
-      legs.push({ t0: t, t1: t + standEach, from: at, to: at, speed: 0, stand: s.label });
-      t += standEach;
-    }
-    return { legs, walkEnd, end: t };
-  }
-  function himAt(legs, t) {
-    const leg = legs.find((l) => t < l.t1) ?? legs[legs.length - 1];
-    const k = leg.t1 > leg.t0 ? Math.min(1, Math.max(0, (t - leg.t0) / (leg.t1 - leg.t0))) : 1;
-    return { x: leg.from.x + (leg.to.x - leg.from.x) * k, z: leg.from.z + (leg.to.z - leg.from.z) * k, speed: leg.speed, stand: leg.stand ?? null };
-  }
-
   // the walk is cut to 300 s; then he stands on the Strip, two stands of 150 s: ten minutes in all
-  const route = plan(scene.walk, scene.stands, 150);
+  const route = routeOf(scene, 150);
   const walkSeconds = 300;
   const shift = route.walkEnd - walkSeconds; // the walk's own length beyond 300 is skipped by starting late
   const TOTAL = walkSeconds + (route.end - route.walkEnd);
@@ -296,7 +296,7 @@ async function main() {
                 const pk = Math.min(o.id, w.id) * 1000 + Math.max(o.id, w.id);
                 const v = (st.pile.get(pk) ?? 0) + DT;
                 st.pile.set(pk, v);
-                if (v > st.pileMax) st.pileMax = v;
+                if (v > st.pileMax) (st.pileMax = v), (st.pileWho = { a: o, b: w, t });
                 seen.add(`p${pk}`);
               }
             }
@@ -337,7 +337,8 @@ async function main() {
   want(A.farPosed <= CROWD.POSE_R, `no walker posed beyond ${CROWD.POSE_R} (farthest ${fmt(A.farPosed, 1)})`);
   want(sA.redealNearest >= CROWD.SIGHT_R, `no re-deal nearer him than ${CROWD.SIGHT_R} (nearest ${fmt(sA.redealNearest, 1)}, ${sA.redeals} re-deals)`);
   want(A.shown.every((n) => n === 150), `150 walkers shown at noon all the way (min ${Math.min(...A.shown)})`);
-  want(A.pileMax <= 2, `no two walkers within 0.4 of each other for more than 2 s (longest ${fmt(A.pileMax)} s)`);
+  const pw = A.pileWho;
+  want(A.pileMax <= 2, `no two walkers within 0.4 of each other for more than 2 s (longest ${fmt(A.pileMax)} s${pw ? ` — walkers ${pw.a.id} and ${pw.b.id} on ${pw.a.lane}/${pw.a.dir} and ${pw.b.lane}/${pw.b.dir}, to ${fmt(pw.t, 1)} s` : ''})`);
   const slideShare = A.slide / Math.max(1e-9, A.walked);
   want(slideShare < 0.02, `a foot bearing weight stays put: it slid ${fmt(A.slide, 1)} over ${fmt(A.walked, 0)} walked (${fmt(slideShare * 100, 2)}%)`);
   const shares = {};
@@ -389,18 +390,27 @@ async function main() {
   function clockWindow(h0, h1) {
     const c = createCrowd({ parent: new THREE.Group(), lanes, seed, max: 150 });
     const out = [];
+    let goneNearest = Infinity; // the nearest him any walker was as he went
+    let was = new Map(); // the walkers shown a step ago, by id
     for (let h = h0; h < h1; h += DT / 3600) {
       c.update(DT, { x: standW.x, z: standW.z, speed: 0 }, h, true);
-      out.push([h, c.stats().shown]);
+      const n = c.stats().shown;
+      const now = new Map();
+      for (const w of c.walkers()) if (w.shown) now.set(w.id, w);
+      for (const [id, w] of was) if (!now.has(id)) goneNearest = Math.min(goneNearest, Math.hypot(w.x - standW.x, w.z - standW.z));
+      was = now;
+      out.push([h, n]);
     }
-    return { out, c };
+    return { out, c, goneNearest };
   }
-  const eve = clockWindow(22 + 59 / 60, 23 + 6 / 60);
+  const eve = clockWindow(22 + 59 / 60, 23 + 8 / 60);
   const eveAt = (h0) => eve.out.find(([h]) => h >= h0)[1];
   const thinBy = eve.out.find(([h, n]) => h >= 23 && n === night);
   want(eve.out.every(([h, n]) => h >= 23 || n === 150), 'the evening: 150 until 23:00');
   want(eve.out.every(([h, n], i) => i === 0 || n <= eve.out[i - 1][1]) && eve.out.every(([, n]) => n >= night), `the evening: thinning, never under the night's ${night}`);
-  want(thinBy && (thinBy[0] - 23) * 60 <= 3 && eveAt(23 + 5 / 60) === night, `the evening: down to the night's ${night} within 3 minutes of 23:00 (${thinBy ? fmt((thinBy[0] - 23) * 60, 2) + ' min' : 'never'}), out of his sight`);
+  const thinMin = thinBy ? (thinBy[0] - 23) * 60 : Infinity;
+  want(thinMin <= 6 && eveAt(23 + 7 / 60) === night, `the evening: down to the night's ${night} within 6 minutes of 23:00 (${thinBy ? fmt(thinMin, 2) + ' min' : 'never'})`);
+  want(eve.goneNearest > CROWD.SIGHT_R, `the evening: none gone in his sight — each beyond ${CROWD.SIGHT_R} as he went (nearest ${fmt(eve.goneNearest, 1)})`);
   want(eve.c.stats().redealNearest >= CROWD.SIGHT_R, `the evening: none dealt nearer him than ${CROWD.SIGHT_R}`);
   const morn = clockWindow(6 + 58 / 60, 7 + 20 / 60);
   want(morn.out.every(([h, n], i) => i === 0 || n >= morn.out[i - 1][1]), 'the morning: never falling from 7');
@@ -451,7 +461,7 @@ async function main() {
   console.log(`  mesh: ${meshCount} skinned, ${builtTris} triangles (≤ ${CROWD.TRIS_PER_WALKER} a walker, most ${maxTris}), ${bones} bones (texture ${side}²); kinds ${JSON.stringify(kinds)}, ${women} women, ${carriers} carrying`);
   console.log(`  walk: outside a band ${A.outside}, at a joint only ${A.joint}; longest within 0.7 of him ${fmt(A.nearMax)} s; longest pile ${fmt(A.pileMax)} s; feet slid ${fmt(slideShare * 100, 2)}% of the ground walked`);
   console.log(`  deals ${sA.deals}, re-deals ${sA.redeals} (nearest ${fmt(sA.redealNearest, 1)}), farthest posed ${fmt(A.farPosed, 1)}; busy-4 share standing: ${Object.entries(shares).map(([k, l]) => `${k} ${fmt((l.reduce((a, b) => a + b, 0) / l.length) * 100, 1)}%`).join(', ')}`);
-  console.log(`  update: mean ${fmt(mean, 3)} ms, median ${fmt(median, 3)} ms a step (150 walkers); the night's count ${night}; fallback ${cs.shown}`);
+  console.log(`  update: mean ${fmt(mean, 3)} ms, median ${fmt(median, 3)} ms a step (150 walkers); the night's count ${night}, reached ${fmt(thinMin, 2)} min after 23:00 (the nearest one gone ${fmt(eve.goneNearest, 1)} off); fallback ${cs.shown}`);
   if (faults.length) {
     for (const f of faults) console.log(`FAULT: ${f}`);
     console.log(`${faults.length} fault(s) in ${checks} checks`);

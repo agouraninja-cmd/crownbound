@@ -31,7 +31,10 @@
 //   · wear (R5, R16): blowLanded({ kind }) once a swing or weapon art on a hostile target (rat, foe, spar), never
 //     for a focus, a turret, a trap, a zone, a burn or the dummy / a post; blowTaken() for a foe's bite that
 //     takeDamage feels, never for one it turns away, always for a spar foe's blow; and, in the three files'
-//     source, that with no `wear` given the two called are gear.js's own.
+//     source, that with no `wear` given the two called are gear.js's own;
+//   · (added by the independent check) f.guard makes any foe of the men untouchable, not a spar foe alone; a
+//     hostile foe whose own ground lies within the city's line stands at its ease there (it notices no one);
+//     a spar foe of a beast's kind rushes him for a touch, never a hurt.
 // The BASE comparisons read the BASE commit's foes.js, foeMesh.js and bump.js out of git (`git show`, read only)
 // from this checkout, or from the checkout named in SPAR_GIT (a private snapshot has no history of its own);
 // with neither they are skipped and the closing line says how many were.
@@ -803,7 +806,8 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   want(H[2].object === foes.root, 'the foes’ home object is not foes.root');
   put(O.x, O.z);
   const w = foes.spawn('wolf', O.x + 7, O.z, { home: { x: O.x + 7, z: O.z, r: 2 }, band: 'bars', seed: 3 });
-  const s = foes.spawn('militia', O.x - 7, O.z, { band: 'duel', spar: mkRing(), look: 'duel-1', chance: 1 });
+  const s = foes.spawn('militia', O.x + 7, O.z + 1.5, { band: 'duel', spar: mkRing(), look: 'duel-1', chance: 1 });
+  s.root = 1e9; // (held beside the wolf, in the camera's view)
   want(w.body.group.parent === foes.root && s.body.group.parent === scene, 'a foe spawned is not under the foes’ root, or the spar foe is');
   w.root = 1e9; // (held where it stands, for the camera)
   w.hp = w.max - 2;
@@ -828,6 +832,11 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   handle.show(true);
   want(shown(), 'the bar is not drawn again once homeHandle shows the root');
   want(!s.bar || s.bar.style.display === 'none', 'a spar foe’s bar is drawn');
+  {
+    // (the bench's own control: the spar foe stood in the camera's view, marked, as the wolf did)
+    const v = new THREE.Vector3(s.x, s.y + 1.8, s.z).project(camera);
+    want(s.mark && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1, 'the spar foe was not in view, or not marked, when its bar was looked for');
+  }
   foes.remove(w);
   foes.remove(s);
 }
@@ -941,7 +950,7 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   let bites = 0;
   let last = player.hp;
   const t0 = worn.taken;
-  step(5, 1 / 30, () => {
+  step(8, 1 / 30, () => {
     if (player.hp < last) bites += 1;
     last = player.hp;
     if (player.hp < 5) player.hp = last = player.maxHp; // (kept on his feet)
@@ -1011,13 +1020,15 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   put(O.x, O.z);
   player.invulnerable = true;
   const quiet = mkRing();
-  const f = duelist(quiet, 3);
+  const f = duelist(quiet, 6);
   want(arts.ring() === null, 'a spar foe with no refusal is refusing');
   let bolts = 0;
   let slowed = false;
-  for (const id of ['caltrops', 'snare', 'springald']) {
+  // the springald set down at his back (the duelist will never stand within a pace of it: in its sights), then
+  // the caltrops and the snare in the duelist's way
+  for (const [id, away] of [['springald', true], ['caltrops', false], ['snare', false]]) {
     settle();
-    look(f.x, f.z);
+    look(away ? 2 * player.pos.x - f.x : f.x, away ? 2 * player.pos.z - f.z : f.z);
     want(arts.cast(P.artById(id)), `${id} was refused with no refusal given`);
     step(0.1);
   }
@@ -1099,6 +1110,62 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   want(s.hp === s.max && s.state !== 'dead', 'a spar foe was felled');
   foes.remove(s);
   foes.clear('duel');
+}
+
+// --- the independent check's three (2026-12-07): guard on any foe; a foe whose ground lies within the line; a
+//     spar foe of a beast's kind ---
+{
+  // f.guard makes ANY foe of the men untouchable while it lasts (foes.js's head comment), not a spar foe alone
+  const H = harness({ at: { x: 0, z: 1.2 } });
+  const b = H.foes.spawn('bandit', 0, 0, { seed: 3 });
+  b.guard(0.5);
+  want(b.target.hit(5, 0, 1.2, {}, TOKEN()) === false && b.hp === b.max, 'a bandit stepped back to guard was struck all the same');
+  for (let k = 0; k < 0.6 / DT; k++) H.foes.update(DT);
+  want(b.guardLeft === 0 && b.target.hit(5, 0, 1.2, {}, TOKEN()) === true && b.hp < b.max, 'a bandit’s guard did not end when its time was up');
+}
+{
+  // a hostile foe whose own ground lies within the city's line (a test world's spawn by the gate) stands at its
+  // ease: it never notices him from there (before the check: notice → home → notice every step, a snarl each time)
+  const told = { sound: 0, noticed: 0, hurt: 0 };
+  const byGate = (homeZ, himZ) => {
+    const pl = { pos: new THREE.Vector3(0, 0, himZ), hp: 100, maxHp: 100, riding: null, mode: 'normal' };
+    const F = FOES.createFoes({
+      scene: new THREE.Scene(),
+      player: pl,
+      colliders: () => [],
+      groundAt: () => 0,
+      wear,
+      cityGap: (x, z) => z - 3, // (the "rect" begins at z 3)
+      hooks: { hurt: () => (told.hurt += 1), sound: () => (told.sound += 1), struck() {}, died() {}, noticed: () => (told.noticed += 1), truceBroken() {}, fx: null },
+    });
+    const w = F.spawn('wolf', 0, homeZ, { home: { x: 0, z: homeZ, r: 2 }, seed: 2, chance: 4 });
+    let changes = 0;
+    let last = w.state;
+    for (let k = 0; k < 600; k++) {
+      F.update(1 / 60);
+      if (w.state !== last) changes += 1;
+      last = w.state;
+    }
+    return { w, changes };
+  };
+  const inside = byGate(6, 8); // its ground 3 from the rect, him 5 from it
+  want(inside.changes === 0 && inside.w.state === 'ease' && told.sound === 0 && told.noticed === 0 && told.hurt === 0, `a wolf whose ground lies within the city's line did not stand at its ease (${inside.changes} changes of state, ${told.sound} sounds, ${told.noticed} noticed, ${told.hurt} hurts)`);
+  const n0 = told.noticed;
+  const beyond = byGate(14, 16); // its ground 11 from the rect, him 13: the line is no business of theirs
+  want(told.noticed - n0 === 1 && beyond.w.mark === 'player', 'a wolf well beyond the city’s line did not notice him');
+}
+{
+  // a spar foe of a beast's kind (not the club's use, but the hook holds for any): its rush on him is a touch
+  const H = harness({ at: { x: 0, z: 8 } });
+  const ring = mkRing();
+  const t0 = worn.taken;
+  const boar = H.foes.spawn('boar', 0, 0, { home: { x: 0, z: 0, r: 3 }, spar: ring, chance: 2 });
+  let charged = 0;
+  for (let k = 0; k < 20 * 60 && !(charged && ring.blows); k++) {
+    H.foes.update(1 / 60);
+    if (boar.state === 'charge') charged += 1;
+  }
+  want(charged > 0 && ring.blows > 0 && H.log.hurt === 0 && worn.taken - t0 === ring.blows, `a spar boar's rush hurt him or was no touch (charged ${charged}, onBlow ${ring.blows}, hurt ${H.log.hurt})`);
 }
 
 // ===== THE SOURCE: with no `wear` given, the two called are gear.js's own =====

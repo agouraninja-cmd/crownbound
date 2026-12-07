@@ -9,7 +9,8 @@
 // path till CONFIG.shop.closes; then packs up and leads the mule on down the
 // west road (the -z end), out of the village the other way. Her two roads are
 // curves through hand-set points, measured once so a distance along them is a
-// place on the map.
+// place on the map. (Owner in the Martia build: LAND, who pinned her road in
+// to the road as it lay before the city, 2026-12-07: see IN below.)
 import { CONFIG } from '../state/config.js';
 import { LAYOUT, pathX } from './layout.js';
 import { LEGACY_ROAD, MARTIA, toMap } from './realm.js';

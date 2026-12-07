@@ -15,8 +15,9 @@
 //   only the prose is fixed.
 //   The peddler's sword and mace are soft steel, the smith's plainest metal (src/state/gear.js), and their
 //   read-mores say so. A weapon's damage is the one the swing deals (gear.js handDamage, as main.js
-//   applyPurchases sets it): the weapon's own number for any weapon the smith has not worked — every one at
-//   the cart — so these pages read as they did; in the chest, a blade worked by the smith shows what it deals.
+//   applyPurchases sets it) in the CHEST's read-more (a blade worked by the smith shows what it deals there); the
+//   cart's read-more gives the cart's own numbers, soft steel. With no gear both are the weapon's own number, so
+//   these pages read as they did, byte for byte.
 
 import { CONFIG } from '../state/config.js';
 import { getState } from '../state/state.js';
@@ -319,11 +320,11 @@ const COMFORT_ONLY =
   'Comfort, not virtue: like everything at the cart it earns no XP, no streak and no stamina. ' +
   'What it gives is a home that looks lived in, and the purchase is recorded among your deeds in the Tome.';
 
-// a weapon's numbers, as the swing actually uses them (main.js applyPurchases): the damage to one decimal when
-// the smith's work leaves it no whole number
-function weaponFacts(w) {
+// a weapon's numbers, as the swing actually uses them (main.js applyPurchases): in the chest, his own (the smith's
+// work on it counted, the damage to one decimal when that leaves it no whole number); at the cart, the cart's
+function weaponFacts(w, inChest = false) {
   const P = CONFIG.player;
-  const dealt = handDamage(getState(), w);
+  const dealt = inChest ? handDamage(getState(), w) : (w.damage ?? P.attackDamage);
   const damage = Number.isInteger(dealt) ? dealt : Number(dealt.toFixed(1));
   const reach = P.attackRange + (w.reach ?? 0);
   const blows = Math.ceil(CONFIG.rats.hp / dealt);
@@ -407,8 +408,8 @@ const LORE = {
       'A straight, double-edged blade of soft steel with a plain guard and a wheel pommel: the sword a knight wears. A smith ' +
       'in the city forged it, and the peddler carries it here wrapped in sacking.',
     use: (item, inChest) => gatedUse(item, inChest),
-    boon: (item) => {
-      const f = weaponFacts(item);
+    boon: (item, inChest) => {
+      const f = weaponFacts(item, inChest);
       const stick = weaponFacts(CONFIG.chest.stick);
       return (
         `${f.damage} damage a blow and a long reach (${f.reach}, the stick's is ${stick.reach}). ` +
@@ -423,8 +424,8 @@ const LORE = {
       'A soft steel head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
       'of his authority as much as a weapon.',
     use: (item, inChest) => gatedUse(item, inChest),
-    boon: (item) => {
-      const f = weaponFacts(item);
+    boon: (item, inChest) => {
+      const f = weaponFacts(item, inChest);
       return (
         `${f.damage} damage a blow, the heaviest at the cart, at a reach of ${f.reach}. ${ratLine(f.blows)}. ` +
         `A swing still costs ${CONFIG.stamina.attackCost} stamina. Like every weapon, it adds nothing to a virtue.`
@@ -527,7 +528,7 @@ export function wareLore(item, inChest = false) {
         <h3>How to use it</h3>
         <p>${lore.use(item, inChest)}</p>
         <h3>What it does for you</h3>
-        <p>${lore.boon(item)}</p>
+        <p>${lore.boon(item, inChest)}</p>
       </div>
     </div>`;
 }

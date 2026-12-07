@@ -39,8 +39,17 @@ const sky = createSky(scene, () => {
   d.setHours(0, 0, hour * 3600, 0);
   return d;
 });
-const live = new THREE.Group(); // the city's live root, as a district is handed it
+// the city's live root, as a district is handed it — turned here (a bench's liberty) so that each subject's front
+// is lit: every figure and prop is laid out in its frame, and each camera turned with it
+const live = new THREE.Group();
 scene.add(live);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 1000);
+{
+  sky.update(0.016, new THREE.Vector3(), camera);
+  const key = scene.children.find((o) => o.isDirectionalLight);
+  if (key) live.rotation.y = Math.atan2(key.position.x - key.target.position.x, key.position.z - key.target.position.z) - 0.55;
+  live.updateMatrixWorld(true);
+}
 {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({ color: 0x8f8d84 }));
   ground.rotation.x = -Math.PI / 2;
@@ -53,7 +62,7 @@ function block(w, h, d, x, y, z, ry = 0, material = wood) {
   m.position.set(x, y, z);
   m.rotation.y = ry;
   m.castShadow = m.receiveShadow = true;
-  scene.add(m);
+  live.add(m);
   return m;
 }
 // a stool SEAT_H high, its top centred on the seat (as the room kit's are to be)
@@ -155,7 +164,7 @@ if (view === 'lineup' || view === 'lineup34') {
     }
   }
 } else if (view === 'riders') {
-  const field = (at) => [0, 1, 2, 3].map((i) => {
+  const field = (at, from = 0, to = 4) => [0, 1, 2, 3].slice(from, to).map((i) => {
     const r = rider({ silk: [0xb23a48, 0x2f6fb0, 0xd08a2a, 0x3a8a5a][i] }, { parent: live, at: { x: at.x + (i - 1.5) * 2.2, z: at.z, facing: 0 }, seed: 100 + i });
     r.setPace(14);
     r.update = ((u) => (dt) => {
@@ -165,8 +174,8 @@ if (view === 'lineup' || view === 'lineup34') {
     return r;
   });
   panel({ label: 'four at a gallop', bearing: 55, elev: 12, dist: 11, look: 1.0, t: 1.5, make: field, follow: 0, followX: (at) => at.x });
-  panel({ label: 'at a gallop, close', bearing: 90, elev: 4, dist: 4.2, look: 1.3, t: 1.62, make: (at) => field(at).slice(0, 1), follow: 0 });
-  panel({ label: 'from ahead', bearing: 20, elev: 6, dist: 5, look: 1.3, t: 1.7, make: (at) => field(at).slice(1, 2), follow: 0 });
+  panel({ label: 'at a gallop, close', bearing: 90, elev: 4, dist: 4.2, look: 1.3, t: 1.62, make: (at) => field(at, 0, 1), follow: 0 });
+  panel({ label: 'from ahead', bearing: 20, elev: 6, dist: 5, look: 1.3, t: 1.7, make: (at) => field(at, 1, 2), follow: 0 });
   panel({
     label: 'at a walk',
     bearing: 70,
@@ -217,9 +226,9 @@ if (view === 'lineup' || view === 'lineup34') {
       panel({
         label: `${woman ? 'woman' : 'man'} on a stool ${SEAT_H} high`,
         bearing,
-        elev: 3,
-        dist: 2.3,
-        look: 0.55,
+        elev: 4,
+        dist: 3.1,
+        look: 0.72,
         t: 2.0,
         make: (at) => {
           const seat = { x: at.x, z: at.z, facing: 0 };
@@ -254,7 +263,6 @@ const cols = Math.min(4, panels.length) || 1;
 const rowsN = Math.ceil(panels.length / cols);
 const vw = W / cols;
 const vh = H / rowsN;
-const camera = new THREE.PerspectiveCamera(45, vw / vh, 0.05, 1000);
 renderer.setScissorTest(true);
 let triangles = 0;
 const tags = document.getElementById('tags');
@@ -263,8 +271,8 @@ for (const [i, p] of panels.entries()) {
   const near = him(p.at);
   for (let t = 0; t < p.t; t += DT) for (const thing of things) thing.update(DT, near);
   const lead = p.follow !== undefined ? things[p.follow] : null;
-  const focus = new THREE.Vector3(p.followX ? p.followX(p.at) : lead ? lead.x : p.at.x, 0, lead ? lead.z : p.at.z);
-  const a = (p.bearing * Math.PI) / 180;
+  const focus = live.localToWorld(new THREE.Vector3(p.followX ? p.followX(p.at) : lead ? lead.x : p.at.x, 0, lead ? lead.z : p.at.z));
+  const a = (p.bearing * Math.PI) / 180 + live.rotation.y;
   const e = (p.elev * Math.PI) / 180;
   camera.position.set(focus.x + Math.sin(a) * Math.cos(e) * p.dist, p.look + Math.sin(e) * p.dist, focus.z + Math.cos(a) * Math.cos(e) * p.dist);
   camera.lookAt(focus.x, p.look, focus.z);

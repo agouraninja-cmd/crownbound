@@ -65,6 +65,12 @@ function where(x, z) {
   const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r, city, northGap(x, z));
   return { dv, dm, road, walk, city, m };
 }
+// ...and only what the ground's height reads (terrainHeight is asked it every step by everything that walks or
+// stands: no road's distance but the old one, which landAsItLay asks itself, and no walkable land)
+function whereGround(x, z) {
+  const m = toMap(x, z);
+  return { dv: Math.hypot(x, z), dm: Math.hypot(x - MARTIA.x, z - MARTIA.z), city: cityGapMap(m.x, m.z), m };
+}
 
 // The land as it lay before the city: the village's, the country's, the Foregate's (hMap), blended. (The
 // country reads the OLD road's gap — the road's line through the country is what it always was, and the new
@@ -82,10 +88,12 @@ function landAsItLay(x, z, w) {
 }
 
 // ...and the city laid over it, LAST: 0 within CITY_FLAT of the CITY line, the old land again by CITY_BLEND.
+// (w: where() or whereGround(): dv, dm, m and city are all it reads. The flat is asked first, so that within the
+// walls — where the city's people and horses ask the ground every step — nothing else is worked out.)
 function heightAt(x, z, w) {
+  if (w.city < CITY_FLAT) return 0;
   const h = landAsItLay(x, z, w);
   if (w.city >= CITY_BLEND) return h;
-  if (w.city < CITY_FLAT) return 0;
   return h * smoothstep(w.city, CITY_FLAT, CITY_BLEND);
 }
 
@@ -93,14 +101,14 @@ function heightAt(x, z, w) {
 // what it always was: everything there is stood on it).
 export function terrainHeight(x, z) {
   if (x * x + z * z < VILLAGE_BLEND[0] * VILLAGE_BLEND[0]) return villageHeight(x, z);
-  return heightAt(x, z, where(x, z));
+  return heightAt(x, z, whereGround(x, z));
 }
 
 // The ground as it lay before the city, anywhere (a bench's: scripts/bench/land.node.mjs holds the blend
 // to it — the city's flat ground meets it with no step steeper than it had of its own)
 export function heightAsItLay(x, z) {
   if (x * x + z * z < VILLAGE_BLEND[0] * VILLAGE_BLEND[0]) return villageHeight(x, z);
-  return landAsItLay(x, z, where(x, z));
+  return landAsItLay(x, z, whereGround(x, z));
 }
 
 export function distToPath(x, z) {

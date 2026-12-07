@@ -246,13 +246,13 @@ function ringH(x, y, z, wx, wz, n = 6, turn = 0) {
 const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 // ---------- barding (GEAR · LOOKS): the horse's armor, for show ----------
-// Drawn in the drawing's frame like the rest of her, from her own measure (TORSO, NECK, HEAD) and nothing else:
-// no draw of chance, and the same for every horse. Plate: a PEYTRAL round the breast, a CRINET of lames over the
-// crest of the neck, a CRUPPER over the croup, a CHAMFRON down the face, each in the metal's color, the peytral
-// and the crupper edged with a cloth trim (her saddle cloth's color). Chain mail: a mail TRAPPER — the breast,
-// the flanks below the saddle cloth and the quarters in rows of links, trimmed in cloth along its lower edge —
-// with a crinet and a chamfron of mail. Each piece rides ONE joint (body, neck, crest, head) and stops short of
-// where a joint bends, so it moves with her gaits; ≤ 260 triangles either way.
+// From her own measure and nothing else: no draw of chance, and the same for every horse. Plate: a PEYTRAL round
+// the breast, a CRINET of lames over the crest of the neck, a CRUPPER over the croup, a CHAMFRON down the face, each
+// in the metal's color, the peytral and the crupper edged with a cloth trim (her saddle cloth's color). Chain mail:
+// a mail TRAPPER — round the breast, a skirt down each side below the saddle, over the croup, in a checker of dull
+// links, its hem trimmed in cloth — with a crinet and a chamfron of mail. Each piece rides ONE joint (body, neck,
+// crest, head) and stops short of where a joint bends, so it moves with her gaits; ≤ 260 triangles either way.
+// The neck's and the head's pieces are drawn on NECK and HEAD; the body's are stations measured round her (below).
 
 // a point of a cross-section (section()'s shape) on her right (+x) side, `a` round from its top (0) to its bottom (π)
 function arcPt(T, B, halfW, top, bot, a, grow) {
@@ -271,15 +271,56 @@ function ringAt(rows, f, top, bot) {
   const mix = (p, q) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
   return { T: mix(Ta, Tb), B: mix(Ba, Bb), halfW: ha + (hb - ha) * u, top: ta + (tb - ta) * u, bot: ba + (bb - ba) * u };
 }
-const torsoSec = (z) => torsoAt(z);
-// The breast, as the peytral wraps it (wider than her torso: it takes in the points of her shoulders): z, the top
-// and the bottom of the band's section there, its half width, its fullness above and below
-const BREAST = [
-  [0.975, 1.17, 0.99, 0.13, 0.8, 1],
-  [0.86, 1.31, 0.95, 0.24, 0.8, 1],
-  [0.7, 1.45, 0.95, 0.268, 0.8, 1],
+// The pieces on her body are laid out in the rig's own frame (the drawing as it is placed: PLACE done), measured
+// round her as she is built — for her body and her neck meet there: the throat stands out before the breast. Each
+// is a list of stations round her right (+x) side, front to back, each a column of points from the top down (x, y,
+// z); a station on her midline (x 0) is shared by both sides. Clear of her by 0.02 to 0.04 everywhere, of her
+// fore legs as they lift (the front's lower edge high), and of her saddle (under it the trapper hangs from below
+// the flaps, outside the stirrup leathers and the irons).
+//   PEYTRAL  round the breast and the points of the shoulders, over the root of the neck: top, widest, lower edge
+const PEYTRAL = [
+  [[0, 1.3, 1.08], [0, 1.14, 1.01], [0, 1.0, 0.875]],
+  [[0.14, 1.36, 1.0], [0.175, 1.14, 0.96], [0.155, 0.99, 0.84]],
+  [[0.215, 1.38, 0.86], [0.262, 1.14, 0.82], [0.245, 0.96, 0.77]],
+  [[0.225, 1.36, 0.6], [0.27, 1.14, 0.6], [0.25, 0.96, 0.58]],
 ];
-const breastSec = ([z, yT, yB, halfW, top, bot]) => ({ T: [yT, z], B: [yB, z], halfW, top, bot });
+//   CRUPPER  over the croup from behind the cantle to the root of the tail: spine, upper, side, lower edge
+const CRUPPER = [
+  [[0, 1.52, -0.2], [0.19, 1.46, -0.2], [0.27, 1.3, -0.2], [0.275, 1.1, -0.2]],
+  [[0, 1.57, -0.46], [0.2, 1.51, -0.46], [0.283, 1.34, -0.46], [0.28, 1.1, -0.46]],
+  [[0, 1.555, -0.66], [0.19, 1.49, -0.66], [0.28, 1.33, -0.66], [0.274, 1.1, -0.66]],
+  [[0, 1.52, -0.84], [0.13, 1.47, -0.86], [0.21, 1.33, -0.88], [0.215, 1.12, -0.88]],
+];
+//   TRAPPER  the mail: round the breast, down her sides below the saddle to the skirt's hem (outside her legs,
+//            which swing in their own planes inside it), over the croup; top, upper, middle, hem, the trim's edge
+const TRAPPER = [
+  [[0, 1.33, 1.1], [0, 1.23, 1.07], [0, 1.12, 1.03], [0, 1.02, 0.91], [0, 0.97, 0.9]],
+  [[0.14, 1.39, 1.02], [0.16, 1.28, 1.0], [0.18, 1.13, 0.97], [0.155, 1.0, 0.865], [0.155, 0.95, 0.855]],
+  [[0.205, 1.41, 0.87], [0.245, 1.28, 0.85], [0.268, 1.12, 0.83], [0.25, 0.94, 0.77], [0.25, 0.88, 0.765]],
+  [[0.21, 1.41, 0.6], [0.26, 1.28, 0.6], [0.275, 1.12, 0.6], [0.278, 0.86, 0.6], [0.278, 0.8, 0.6]],
+  [[0.284, 1.04, 0.42], [0.285, 0.95, 0.42], [0.284, 0.84, 0.42], [0.282, 0.7, 0.42], [0.282, 0.64, 0.42]],
+  [[0.284, 1.04, 0.12], [0.285, 0.95, 0.12], [0.284, 0.82, 0.12], [0.282, 0.66, 0.12], [0.282, 0.6, 0.12]],
+  [[0.284, 1.04, -0.16], [0.285, 0.95, -0.16], [0.284, 0.84, -0.16], [0.282, 0.68, -0.16], [0.282, 0.62, -0.16]],
+  [[0, 1.52, -0.24], [0.19, 1.46, -0.24], [0.28, 1.2, -0.24], [0.282, 0.76, -0.24], [0.282, 0.7, -0.24]],
+  [[0, 1.57, -0.48], [0.2, 1.51, -0.48], [0.286, 1.24, -0.48], [0.284, 0.92, -0.48], [0.284, 0.86, -0.48]],
+  [[0, 1.555, -0.68], [0.19, 1.49, -0.68], [0.282, 1.26, -0.68], [0.272, 1.04, -0.68], [0.272, 0.98, -0.68]],
+  [[0, 1.52, -0.85], [0.13, 1.47, -0.87], [0.21, 1.31, -0.89], [0.215, 1.14, -0.89], [0.215, 1.08, -0.89]],
+];
+const mirror = ([x, y, z]) => [-x, y, z];
+// the points of stations, both sides (a midline point once)
+const bothSides = (pts) => pts.flatMap((p) => (p[0] === 0 ? [p] : [p, mirror(p)]));
+// a band of cloth along a piece's lower edge (each station's last point): from `up` above it to `down` below,
+// stood `out` proud of it, away from `from` (a point on her midline)
+const trimBand = (stations, from, up, down, out = 0.012) =>
+  bothSides(stations.flatMap((st) => {
+    const [x, y, z] = st[st.length - 1];
+    const dx = x;
+    const dz = z - from;
+    const L = Math.hypot(dx, dz) || 1;
+    const ox = x + (dx / L) * out;
+    const oz = z + (dz / L) * out;
+    return [[ox, y + up, oz], [ox, y - down, oz]];
+  }));
 
 // both sides of a section at the angles `as` (from its top): the points of a hull (a = 0 is one point, on the spine)
 function secPts(sec, as, grow) {
@@ -291,22 +332,21 @@ function secPts(sec, as, grow) {
   }
   return pts;
 }
-const span = (a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => a0 + ((a1 - a0) * i) / n);
 
 const BARD_LINKS = [1, 0.8]; // mail: alternate links a shade apart…
 const BARD_TWIST = 0.9; // …each link's halves a little apart again
 const BARD_TRIM = 0.92; // the cloth trim: her saddle cloth's color, a shade down
 
-// One piece: positions (the drawing's frame, whole triangles), and per vertex its shade (k), how it glints (g),
-// whether it is cloth (c). bone: the joint it rides.
-function hullPiece(bone, pts, { k = 1, g = 1, cloth = false } = {}) {
+// One piece: positions (whole triangles: the drawing's frame, or with rig the rig's), and per vertex its shade (k),
+// how it glints (g), whether it is cloth (c). bone: the joint it rides.
+function hullPiece(bone, pts, { k = 1, g = 1, cloth = false, rig = false } = {}) {
   const pos = Array.from(hull(pts).attributes.position.array);
   const n = pos.length / 3;
-  return { bone, pos, k: Array(n).fill(k), g: Array(n).fill(cloth ? 0 : g), c: Array(n).fill(cloth ? 1 : 0) };
+  return { bone, rig, pos, k: Array(n).fill(k), g: Array(n).fill(cloth ? 0 : g), c: Array(n).fill(cloth ? 1 : 0) };
 }
 // A sheet of mail through a grid of points (grid[row][col]), each face turned away from inside(centroid); its
-// faces shaded in a checker of links; a row `clothRow` (or later) is the cloth trim
-function sheetPiece(bone, grid, inside, { clothFrom = Infinity } = {}) {
+// faces shaded in a checker of links; the columns from `clothFrom` on are the cloth trim
+function sheetPiece(bone, grid, inside, { clothFrom = Infinity, rig = false } = {}) {
   const pos = [];
   const k = [];
   const g = [];
@@ -335,13 +375,13 @@ function sheetPiece(bone, grid, inside, { clothFrom = Infinity } = {}) {
       tri(grid[r][j], grid[r + 1][j + 1], grid[r + 1][j], cloth ? kk : kk * BARD_TWIST, cloth);
     }
   }
-  return { bone, pos, k, g, c };
+  return { bone, rig, pos, k, g, c };
 }
 
 const NECK_ROWS = NECK.map(([T, B, hw]) => [T, B, hw]);
 const HEAD_ROWS = HEAD.map(([F, U, hw, top, bot]) => [F, U, hw, top, bot]);
 
-// the pieces of a form ('plate' | 'mail'), in the drawing's frame
+// the pieces of a form ('plate' | 'mail'): the body's in the rig's frame, the neck's and the head's in the drawing's
 function bardingPieces(form) {
   const out = [];
   const neckSec = (f) => ringAt(NECK_ROWS, f, 1.5, 1.2);
@@ -349,13 +389,12 @@ function bardingPieces(form) {
   // the chamfron: down the face from under the forelock to the nose, clear of the eyes
   const chamfron = [[1.15, 0.55], [2.3, 0.85], [3.85, 1.05]].flatMap(([f, a1]) => secPts(headSec(f), [0, a1 / 2, a1], 1.13));
   if (form === 'plate') {
-    // the peytral round the breast, its cloth trim along its lower edge
-    out.push(hullPiece('body', BREAST.flatMap((r) => secPts(breastSec(r), span(0.85, 2.42, 3), 1))));
-    out.push(hullPiece('body', BREAST.flatMap((r) => secPts(breastSec(r), [2.38, 2.62], 1.015)), { k: BARD_TRIM, cloth: true }));
+    // the peytral round the breast, its cloth trim along its lower edge (in the rig's frame)
+    out.push(hullPiece('body', bothSides(PEYTRAL.flat()), { rig: true }));
+    out.push(hullPiece('body', trimBand(PEYTRAL, 0.55, 0.03, 0.04), { k: BARD_TRIM, cloth: true, rig: true }));
     // the crupper over the croup, and its trim
-    const croup = [-0.24, -0.55, -0.88];
-    out.push(hullPiece('body', croup.flatMap((z) => secPts(torsoSec(z), span(0, 1.72, 3), 1.1))));
-    out.push(hullPiece('body', croup.flatMap((z) => secPts(torsoSec(z), [1.68, 1.98], 1.105)), { k: BARD_TRIM, cloth: true }));
+    out.push(hullPiece('body', bothSides(CRUPPER.flat()), { rig: true }));
+    out.push(hullPiece('body', trimBand(CRUPPER, -0.3, 0.03, 0.05), { k: BARD_TRIM, cloth: true, rig: true }));
     // the crinet: lames shingled down the crest of the neck, the upper two on the upper neck's own joint
     const lames = [[0.25, 1.15, 'neck'], [1.1, 2.0, 'neck'], [1.95, 2.95, 'neck'], [2.75, 3.85, 'crest'], [3.8, 4.85, 'crest']];
     lames.forEach(([f0, f1, bone], i) => {
@@ -364,30 +403,10 @@ function bardingPieces(form) {
     out.push(hullPiece('head', chamfron));
     return out;
   }
-  // mail: the trapper, each side a sheet from the breast to the quarters — all round the breast, below the saddle
-  // cloth along the flanks, over the croup behind the cantle — its last column the cloth trim
-  const rows = [
-    [breastSec(BREAST[0]), 0.85, 2.62, 1],
-    [breastSec(BREAST[1]), 0.85, 2.62, 1],
-    [breastSec(BREAST[2]), 0.9, 2.62, 1],
-    [torsoSec(0.56), 1.92, 2.5, 1.06],
-    [torsoSec(0.2), 1.94, 2.5, 1.06],
-    [torsoSec(-0.17), 1.94, 2.45, 1.06],
-    [torsoSec(-0.3), 0, 2.35, 1.08],
-    [torsoSec(-0.6), 0, 2.25, 1.08],
-    [torsoSec(-0.88), 0, 2.1, 1.08],
-  ];
-  const COLS = 4;
-  for (const s of [1, -1]) {
-    const grid = rows.map(([sec, a0, a1, grow]) => {
-      const as = [...span(a0, a1 - 0.2, COLS), a1]; // the last 0.2 of the way round is the trim
-      return as.map((a) => {
-        const [w, y, z] = arcPt(sec.T, sec.B, sec.halfW, sec.top, sec.bot, a, grow);
-        return [s * w, y, z];
-      });
-    });
-    out.push(sheetPiece('body', grid, ([, y, z]) => [0, Math.min(1.25, y), z], { clothFrom: COLS }));
-  }
+  // mail: the trapper, each side a sheet through its stations, its last column the cloth trim at the hem; each face
+  // turned away from a point within her (on her midline, at its height up to the barrel's, toward her middle)
+  const inside = ([, y, z]) => [0, Math.min(y, 1.15), Math.max(-0.45, Math.min(0.45, z))];
+  for (const s of [1, -1]) out.push(sheetPiece('body', TRAPPER.map((st) => st.map(([x, y, z]) => [s * x, y, z])), inside, { clothFrom: 3, rig: true }));
   // the crinet of mail: a sheet over the crest of the neck, on the neck and on the upper neck
   const across = [-1.25, -0.62, 0, 0.62, 1.25];
   const neckGrid = (fs, grow) => fs.map((f) => {
@@ -419,7 +438,8 @@ function bardingPieces(form) {
   return out;
 }
 
-// A form's pieces placed as she is built (each point through PLACE; the neck's and the head's with its reach), with
+// A form's pieces placed as she is built (a point of the drawing's through PLACE, the neck's and the head's with its
+// reach; a rig's point as it is), with
 // their faces' normals: worked out once a form, shared by every horse.
 const BONE_REACH = { body: false, neck: true, crest: true, head: true };
 const bardings = new Map();
@@ -433,7 +453,8 @@ function bardingDrawing(form) {
   const c = [];
   for (const p of pieces) {
     for (let i = 0; i < p.pos.length; i += 3) {
-      pos.push(...PLACE(p.pos[i], p.pos[i + 1], p.pos[i + 2], BONE_REACH[p.bone]));
+      if (p.rig) pos.push(p.pos[i], p.pos[i + 1], p.pos[i + 2]);
+      else pos.push(...PLACE(p.pos[i], p.pos[i + 1], p.pos[i + 2], BONE_REACH[p.bone]));
       bone.push(p.bone);
     }
     k.push(...p.k);

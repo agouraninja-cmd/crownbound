@@ -43,9 +43,12 @@ import { makeRng } from '../meshUtils.js';
 //     walker on a lane within DEAL_R (90) of him, weighted by lane.busy along the lane's length; a walker more
 //     than REDEAL_R (110) off is dealt again OUT OF HIS SIGHT — never nearer him than SIGHT_R (70), on a lane
 //     within 90 of him, walking toward him. ("Round a corner" would need the walls: the crowd reads none, so it
-//     takes only "beyond 70".) At a lane's end a walker takes one of its links, weighted by busy SQUARED (so the
-//     Strip keeps its walkers: a man on a street that meets the Strip mostly turns onto it), a little more for
-//     going straight on, never straight back unless the end is a dead end, where he turns round.
+//     takes only "beyond 70".) At a lane's end a walker takes one of its links (chosen as he comes onto the
+//     lane), weighted by busy SQUARED (so the Strip keeps its walkers: a man on a street that meets the Strip
+//     mostly turns onto it), a little more for going straight on, DRAW_IN times more for one leading toward
+//     him while the walker is farther than DRAW_R off (so the crowd comes in to where he can see it), never
+//     straight back unless the end is a dead end, where he turns round. He rounds the corner where his own line
+//     on the one lane meets his own line on the next, so walkers turning together come round in file.
 //   · THEY KEEP TO THEIR BANDS: each walks a line offset to his right of the lane's middle (so the two ways pass),
 //     follows a slower walker ahead rather than walking into him, keeps a clear SIDE_GAP from one abeam of him
 //     (and where there is no room beside, the one behind drops back), and steps
@@ -53,10 +56,11 @@ import { makeRng } from '../meshUtils.js';
 //     narrow to give him room); no walker is ever left within MIN_GAP (0.75) of him: one that would be is pushed
 //     along his own band out of the way, and turns to walk off if that pushes him backward.
 //   · DENSITY BY THE CLOCK (crowdCount, pure): all of them from 11 to 23, NIGHT_SHARE (never under 40) from 23 to
-//     7, rising evenly from 7 to 11. It is the mesh's draw range: the walkers shown are the first slots, kept in
-//     order of distance from him (a bounded sort a few times a second). When the clock wants fewer, the farthest
-//     are "on their way home": they take the turnings that lead away from him and are gone only once beyond 70
-//     (so the evening thins over a minute or two of the real clock, as the sky's hour runs); one who comes on is
+//     7, rising evenly from 7 to 11. It is the mesh's draw range: the walkers shown are the first slots (one who
+//     goes is swapped to the tail; one who comes is dealt into the slot after the last). When the clock wants
+//     fewer, the farthest from him are "on their way home": they take the turnings that lead away from him and
+//     are gone only once beyond 70, the farthest first — so the nearest stay, and none vanishes in his sight
+//     (the evening thins over a few minutes of the real clock, as the sky's hour runs); one who comes on is
 //     dealt beyond 70 (and his lane's half) first. Never a scale of 0.
 //   · Walkers beyond POSE_R (140) are not posed. They walk in step with the ground they cover: the stance foot
 //     stays put on the ground while the body passes over it (no sliding), the swing leg comes through, the
@@ -85,7 +89,8 @@ export const CROWD = Object.freeze({
   ASIDE_PER_SPEED: 0.5,
   MIN_GAP: 0.75, // no walker is left nearer him than this
   TELEPORT: 30, // he moved farther than this in one step: he was set down elsewhere — deal again
-  SORT_EVERY: 0.5, // seconds between passes of the slots' sort
+  DRAW_R: 30, // a walker farther off than this favours the turnings that lead toward him...
+  DRAW_IN: 5, // ...by this much
 });
 
 const T = CROWD.TRIS_PER_WALKER;
@@ -94,6 +99,9 @@ const B = CROWD.BONES;
 const [HIPS, CHEST, HEAD, LEG_L, LEG_R, ARM_L, ARM_R] = [0, 1, 2, 3, 4, 5, 6];
 const SIDE_GAP = 0.62; // two walkers abeam keep at least this between them, side to side
 const ABEAM = 0.6; // ...while one is within this of the other along the lane
+const LAT_EASY = 0.55; // a walker's fastest sidestep among the others (units a second)
+const LAT_URGENT = 1.4; // ...and out of HIS way
+const LAT_ACCEL = 2.5; // how quickly a sidestep starts and stops (units a second, a second)
 
 // How many walkers the clock wants (pure): `max` from 11 to 23; the night's count from 23 to 7; from 7 to 11
 // rising evenly from the night's count to `max` (so neither end jumps). The night's count is NIGHT_SHARE of
@@ -509,7 +517,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       lane: -1, s: 0, off: 0, dir: 1,
       offWant: 0, speed: 0, slow: 1, block: 0,
       x: 0, z: 0, yaw: 0, walked: 0, stride: 0, glance: 0,
-      dist: Infinity, posed: false, leave: false,
+      dist: Infinity, posed: false, leave: false, latV: 0, urgent: false, next: -1, nextDir: 1,
     });
   }
 
@@ -627,7 +635,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   let dealt = false;
   let wasOn = false;
   let himX = 0, himZ = 0, himVX = 0, himVZ = 0, himSpeed = 0, himKnown = false;
-  let sortClock = 0;
+  const distBuf = new Float64Array(built);
   let deals = 0, redeals = 0, redealNearest = Infinity, farthestPosed = 0, posedCount = 0;
 
   useMode(mode === 'cpu' ? 'cpu' : 'skin');
@@ -680,6 +688,9 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     w.dir = dir;
     w.offWant = keepSide(w, lane, dir);
     w.off = w.offWant;
+    w.latV = 0;
+    w.urgent = false;
+    chooseNext(w);
     w.speed = w.pace;
     w.slow = 1;
     w.block = 0;
@@ -798,7 +809,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
             if (rx * rx + rz * rz > 2.6) continue;
             const ahead = rx * tx + rz * tz;
             const lat = rx * lane.nx + rz * lane.nz;
-            if (Math.abs(lat) >= 0.6 && Math.abs(lat) >= SIDE_GAP) continue;
+            if (Math.abs(lat) >= 0.6 && Math.abs(lat) >= SIDE_GAP + 0.2) continue;
             const same = o.lane === w.lane ? o.dir === w.dir : L[o.lane].ux * o.dir * tx + L[o.lane].uz * o.dir * tz > 0.5;
             if (Math.abs(lat) < 0.6 && ahead > 0 && ahead < 1.2) {
               if (same) {
@@ -807,26 +818,25 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
                 if (o.speed < w.pace * 0.9) push += lat >= 0 ? -0.45 : 0.45;
               } else push += lat >= 0 ? -0.5 : 0.5; // one coming the other way: both keep right
             }
-            if (Math.abs(ahead) < ABEAM && Math.abs(lat) < SIDE_GAP) {
-              // abeam of him and too near: he keeps a clear SIDE_GAP to his side of the other (a tie by slot)
+            // abeam of him: he keeps a clear SIDE_GAP to his side of the other (a tie by slot). The gap asked
+            // fades out over 0.3 beyond ABEAM, and the rule holds a little wider than the gap it keeps, so that
+            // what he is asked for never flickers from one step to the next (a flicker is a foot that slides)
+            const fade = Math.min(1, Math.max(0, (ABEAM + 0.3 - Math.abs(ahead)) / 0.3));
+            const gap = SIDE_GAP * fade;
+            if (fade > 0 && Math.abs(lat) < gap + 0.2) {
               const at = w.off + lat;
-              if (lat > 0 || (lat === 0 && j > k)) hi = Math.min(hi, at - SIDE_GAP);
-              else lo = Math.max(lo, at + SIDE_GAP);
-              if (same && (ahead > 0 || (ahead === 0 && j < k))) behindOne = true;
+              if (lat > 0 || (lat === 0 && j > k)) hi = Math.min(hi, at - gap);
+              else lo = Math.max(lo, at + gap);
+              if (same && Math.abs(lat) < gap && (ahead > 0 || (ahead === 0 && j < k))) behindOne = true;
             }
           }
         }
       }
       off += push;
-      if (lo <= hi) off = Math.max(lo, Math.min(hi, off));
-      else {
-        // no room beside: the middle of what there is, and the one behind drops back
-        off = (lo + hi) / 2;
-        if (behindOne) slow = Math.min(slow, 0.55);
-      }
       // HE is given room: aside, at 1.2 + 0.5 × his speed
       const hx = himX - w.x, hz = himZ - w.z;
       const hd = Math.hypot(hx, hz);
+      let urgent = false;
       if (hd < aside + 4) {
         // where he is, and where he will be in a moment
         for (let pass = 0; pass < 2; pass++) {
@@ -843,6 +853,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
             const onA = w.off >= hisOff;
             const goA = clearA > clearB + 0.3 ? true : clearB > clearA + 0.3 ? false : onA;
             off = goA ? sideA : sideB;
+            urgent = true;
             const clear = goA ? clearA : clearB;
             if (clear < aside && along > 0) {
               // not room to give him all he is owed: go slow past him, or wait where there is no room at all
@@ -852,13 +863,22 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
           }
         }
       }
+      // and whatever he wants, never into one abeam of him (two stepping aside from HIM step aside in file)
+      if (lo <= hi) off = Math.max(lo, Math.min(hi, off));
+      else {
+        // no room beside: the middle of what there is, and the one behind drops back
+        off = (lo + hi) / 2;
+        if (behindOne) slow = Math.min(slow, 0.55);
+      }
       w.offWant = Math.max(-lane.half, Math.min(lane.half, off));
+      w.urgent = urgent;
       w.slow = Math.max(0, Math.min(1, slow));
       w.block = w.slow < 0.08 ? w.block + dt : 0;
       if (w.block > 3) {
         // held up too long: turn and walk the other way
         w.dir = -w.dir;
         w.block = 0;
+        chooseNext(w);
       }
     }
     // 3. move
@@ -869,22 +889,31 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       w.speed += Math.max(-4 * dt, Math.min(1.5 * dt, wantSpeed - w.speed));
       if (w.speed < 0) w.speed = 0;
       let lane = L[w.lane];
+      let from = w.s; // where on this lane he was (or came onto it) this step
       w.s += w.dir * w.speed * dt;
-      let guard = 0;
-      while ((w.dir > 0 && w.s > lane.len) || (w.dir < 0 && w.s < 0)) {
-        if (++guard > 4) {
-          w.s = Math.max(0, Math.min(lane.len, w.s));
+      for (let guard = 0; ; guard++) {
+        // he leaves the lane where his own line meets his line on the next one (or at the end)
+        const at = turnAt(w, lane);
+        if ((w.s - at) * w.dir < 0) break;
+        if (guard > 4) {
+          w.s = at;
           break;
         }
-        const over = w.dir > 0 ? w.s - lane.len : -w.s;
-        w.s = w.dir > 0 ? lane.len : 0;
-        lane = takeTurning(w, lane, over);
+        const sTurn = (at - from) * w.dir < 0 ? from : at; // already past that place: he turns from here
+        const over = Math.max(0, (w.s - sTurn) * w.dir);
+        w.s = sTurn;
+        lane = turnOnto(w, lane, over);
+        from = w.s - w.dir * over;
       }
-      // drift to his line only within the lane's length (at a corner he is still on the last lane's ground)
+      // drift to his line only within the lane's length (at a corner he is still on the last lane's ground),
+      // easing into it and out of it: a sidestep that starts and stops at once is a foot that slides
       if (w.s >= 0 && w.s <= lane.len) {
-        const latV = 1.6 * dt;
-        w.off += Math.max(-latV, Math.min(latV, w.offWant - w.off));
-      }
+        const most = w.urgent ? LAT_URGENT : LAT_EASY;
+        const wantV = Math.max(-most, Math.min(most, (w.offWant - w.off) * 3));
+        const dv = LAT_ACCEL * dt;
+        w.latV += Math.max(-dv, Math.min(dv, wantV - w.latV));
+        w.off = Math.max(-lane.half, Math.min(lane.half, w.off + w.latV * dt));
+      } else w.latV = 0;
       place(w, lane);
       // never left within MIN_GAP of him: pushed along his own band out of the way
       const gx = w.x - himX, gz = w.z - himZ;
@@ -905,10 +934,11 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     }
   }
 
-  // At a lane's end: one of its links (by busy squared, so the busy ways keep their walkers; a little more for
-  // straight on; never straight back unless it is a dead end, where he turns round; one on his way home
-  // favours the ways leading away from him). Carries on along the new lane by what he overshot.
-  function takeTurning(w, lane, over) {
+  // On coming onto a lane (or turning about on it): which of the links at the end he walks toward he will take
+  // there — by busy SQUARED, so the busy ways keep their walkers; a little more for straight on; never straight
+  // back; one on his way home favours the ways leading away from him. -1: a dead end, where he turns round.
+  function chooseNext(w) {
+    const lane = L[w.lane];
     const links = w.dir > 0 ? lane.linkB : lane.linkA;
     const tx = lane.ux * w.dir, tz = lane.uz * w.dir;
     let total = 0;
@@ -919,33 +949,78 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       const dot = m.ux * d * tx + m.uz * d * tz;
       if (dot < -0.9) continue; // straight back
       let wgt = m.busy * m.busy * (dot > 0.9 ? 1.5 : 1);
-      if (w.leave) {
-        // on his way home: the turnings that lead away from HIM
+      if (w.leave || w.dist > CROWD.DRAW_R) {
+        // the turnings that lead away from HIM, for one on his way home; toward him for one still far off (so
+        // the crowd comes in to where he can see it, and the busy ways near him keep it)
         const fx = d > 0 ? m.bx : m.ax, fz = d > 0 ? m.bz : m.az;
         const nx = d > 0 ? m.ax : m.bx, nz = d > 0 ? m.az : m.bz;
-        wgt *= (fx - himX) ** 2 + (fz - himZ) ** 2 > (nx - himX) ** 2 + (nz - himZ) ** 2 ? 4 : 0.25;
+        const away = (fx - himX) ** 2 + (fz - himZ) ** 2 > (nx - himX) ** 2 + (nz - himZ) ** 2;
+        if (w.leave) wgt *= away ? 4 : 0.25;
+        else wgt *= away ? 1 : CROWD.DRAW_IN;
       }
       total += wgt;
       opts.push({ m, d, acc: total });
     }
     if (!opts.length) {
-      // a dead end: turn round, and walk back by what he overshot
-      w.dir = -w.dir;
-      w.s += w.dir * over;
-      w.s = Math.max(0, Math.min(lane.len, w.s));
-      return lane;
+      w.next = -1;
+      return;
     }
     const r = walkRng() * total;
     const pickd = opts.find((o) => o.acc >= r) ?? opts[opts.length - 1];
-    const m = pickd.m;
-    // where he stands now, in the new lane's frame: he goes on from exactly there
+    w.next = pickd.m.i;
+    w.nextDir = pickd.d;
+  }
+  // is (x, z) inside lane m's own band (its rectangle)?
+  function inBand(m, x, z) {
+    const px = x - m.ax, pz = z - m.az;
+    const s = px * m.ux + pz * m.uz, o = px * m.nx + pz * m.nz;
+    return s >= -1e-6 && s <= m.len + 1e-6 && Math.abs(o) <= m.half + 1e-6;
+  }
+  // Where along his lane he turns: where his own line on it meets his own line on the next lane — before the
+  // end for a turning to his right (he cuts the corner on his own side), beyond it for one to his left only
+  // where the way there lies inside the band of a lane met at that end (a crossing), else at the end itself;
+  // straight on, and at a dead end, at the end. So two who turn together come round in file, each on his line.
+  function turnAt(w, lane) {
+    const end = w.dir > 0 ? lane.len : 0;
+    if (w.next < 0) return end;
+    const m = L[w.next];
+    const un = lane.ux * m.nx + lane.uz * m.nz;
+    if (Math.abs(un) < 0.3) return end;
+    const oB = keepSide(w, m, w.nextDir);
+    const base = (lane.ax - m.ax) * m.nx + (lane.az - m.az) * m.nz;
+    const nn = lane.nx * m.nx + lane.nz * m.nz;
+    const s = (oB - base - w.off * nn) / un;
+    const beyond = (s - end) * w.dir; // > 0: beyond the end
+    if (beyond <= 0) return beyond < -3 ? end - 3 * w.dir : s;
+    if (beyond > 3) return end;
+    const links = w.dir > 0 ? lane.linkB : lane.linkA;
+    const ex = lane.ax + lane.ux * end + lane.nx * w.off, ez = lane.az + lane.uz * end + lane.nz * w.off;
+    const cx = lane.ax + lane.ux * s + lane.nx * w.off, cz = lane.az + lane.uz * s + lane.nz * w.off;
+    for (const link of links) {
+      const o = L[link.lane];
+      if (inBand(o, ex, ez) && inBand(o, cx, cz)) return s;
+    }
+    return end;
+  }
+  // He turns at w.s: onto the next lane (from exactly where he stands, going on by what he overshot), or round
+  // at a dead end. Then he chooses his next turning.
+  function turnOnto(w, lane, over) {
+    if (w.next < 0) {
+      w.dir = -w.dir;
+      w.s = Math.max(0, Math.min(lane.len, w.s + w.dir * over));
+      chooseNext(w);
+      return lane;
+    }
+    const m = L[w.next];
     const px = lane.ax + lane.ux * w.s + lane.nx * w.off;
     const pz = lane.az + lane.uz * w.s + lane.nz * w.off;
     w.lane = m.i;
-    w.dir = pickd.d;
+    w.dir = w.nextDir;
     w.s = (px - m.ax) * m.ux + (pz - m.az) * m.uz + w.dir * over;
     w.off = Math.max(-m.half, Math.min(m.half, (px - m.ax) * m.nx + (pz - m.az) * m.nz));
     w.offWant = keepSide(w, m, w.dir);
+    w.latV = 0;
+    chooseNext(w);
     return m;
   }
 
@@ -977,7 +1052,10 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     w.s = best.s;
     w.off = best.off;
     place(w, lane);
-    if (moved < -1e-4) w.dir = -w.dir; // pushed back toward where he came from: he turns and goes
+    if (moved < -1e-4) {
+      w.dir = -w.dir; // pushed back toward where he came from: he turns and goes
+      chooseNext(w);
+    }
   }
 
   // ---------- posing ----------
@@ -1115,14 +1193,27 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     wasOn = true;
     object.visible = true;
 
-    // the clock: more come on (each dealt out of his sight first), or the farthest go home: those beyond what the
-    // clock wants (the last slots, the farthest) take the turnings away from him, and once beyond SIGHT_R they
-    // are gone (the farthest of all first)
+    // the clock: more come on (each dealt out of his sight first), or the farthest go home: the (shown − want)
+    // farthest from him take the turnings away from him, and once beyond SIGHT_R they are gone (the farthest
+    // of all first). Who is shown is the draw range's first `shown` slots: one gone is swapped to the tail.
     for (let n = 0; shown < want && n < 12; n++) {
       if (!redeal(slots[shown], shown)) break;
       shown++;
     }
-    for (let k = 0; k < shown; k++) slots[k].leave = k >= want;
+    let cut = Infinity; // walkers at least this far off are the ones going home
+    if (shown > want) {
+      for (let k = 0; k < shown; k++) distBuf[k] = slots[k].dist;
+      cut = distBuf.subarray(0, shown).sort()[want];
+    }
+    for (let k = 0; k < shown; k++) {
+      const w = slots[k];
+      const leave = w.dist >= cut;
+      if (leave === w.leave) continue;
+      w.leave = leave;
+      // one just sent home thinks again about his next turning (while it is still a few steps off)
+      const lane = L[w.lane];
+      if (leave && w.lane >= 0 && w.s >= 0 && w.s <= lane.len && (w.dir > 0 ? lane.len - w.s : w.s) > 3.5) chooseNext(w);
+    }
     for (let n = 0; shown > want && n < 3; n++) {
       let far = -1;
       for (let k = 0; k < shown; k++) if (slots[k].dist > CROWD.SIGHT_R && (far < 0 || slots[k].dist > slots[far].dist)) far = k;
@@ -1137,18 +1228,6 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       if (w.dist > CROWD.REDEAL_R && !w.leave) redeal(w, shown);
     }
     if (step_ > 0) step(step_);
-    // keep the shown in order of distance (a bounded pass): the draw range's cut is then the farthest
-    sortClock += step_;
-    if (sortClock >= CROWD.SORT_EVERY) {
-      sortClock = 0;
-      let swaps = 0;
-      for (let k = 0; k + 1 < shown && swaps < 12; k++) {
-        if (slots[k].dist > slots[k + 1].dist + 4) {
-          swapSlots(k, k + 1);
-          swaps++;
-        }
-      }
-    }
     poseAll(step_);
     current.geometry.setDrawRange(0, shown * V);
     current.sphere.center.set(himX, 1, himZ);
