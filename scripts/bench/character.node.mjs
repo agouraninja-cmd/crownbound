@@ -40,15 +40,16 @@ const want = (ok, what) => {
 };
 const section = (name) => console.log(`· ${name}`);
 
-// Every read of CONFIG.knight (v5's one knight) is written down with the line that read it — watched
-// from before the pages' modules load, so that a read as they load is caught too.
+// Every read of CONFIG.knight (v5's one knight, gone from config.js: a read finds nothing) is written down
+// with the line that read it — watched from before the pages' modules load, so that a read as they load is
+// caught too.
 const MINE = /\/src\/ui\/(?:character|rules|panels)\.js:\d+/;
 const knightReads = [];
 {
   const knight = CONFIG.knight;
   Object.defineProperty(CONFIG, 'knight', {
     configurable: true,
-    enumerable: true,
+    enumerable: knight !== undefined, // (gone, it is not listed among CONFIG's keys for the watching)
     get() {
       knightReads.push(new Error().stack.split('\n')[2] ?? '');
       return knight;

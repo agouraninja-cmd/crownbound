@@ -465,17 +465,6 @@ export const CONFIG = {
     nameMax: 20, // letters a name may run to
   },
 
-  // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training
-  // yard north-west of the green. He takes a Squire through the choosing of his path and
-  // teaches every art of it. He is "Sir <name>" wherever he is named.
-  // (v5 as built. The Four Masters replace this with `masters`, below: until every reader has
-  // moved over, the two stand side by side.)
-  knight: {
-    name: 'Warin',
-    reach: 2.7, // E at him from this far off
-    watch: 9, // he turns his head to a man this near
-  },
-
   // The Four Masters (2026-12-07): four teachers in the Brackenwood, one for each kind of
   // fighting. A Squire chooses ONE of them as his mentor, for the whole game; his mentor
   // teaches him the arts of every path, gives him the Ascension's work and crowns him.

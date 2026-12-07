@@ -1,8 +1,11 @@
 // The arts bench (a dev tool, not part of the game): the player's real figure, body
-// and animator in his path's outfit, the arts engine (src/combat/arts.js) and its
+// and animator in his title's outfit, the arts engine (src/combat/arts.js) and its
 // effects, on a flat yard with posts to hit — each art cast and photographed at
 // several moments of its doing, a row to each art.
-//   arts.html?path=sword            sword · wizard · artificer · sorcerer: every art of the path
+//   arts.html?path=sword            sword · wizard · artificer · sorcerer: every art of the path, learned of its
+//                                   master (the one whose own path it is: CONFIG.masters) and put on keys 1–6
+//                                   in their order; he is titled, and dressed, by the path
+//   &mentor=basilia                 his mentor another of the four (each of them teaches every path)
 //   &arts=lunge,whirl               only these (ids from src/state/paths.js)
 //   &rank=Lord &level=20            his rank, and the level of the path's virtue
 //   &focus=staff                    a wizard's spellcaster: wand · book · staff · none (bare hands)
@@ -20,9 +23,11 @@ import { createArtFx } from '../../src/combat/artFx.js';
 import { createArts } from '../../src/combat/arts.js';
 import { loadState, getState, armorShare, focusInHand } from '../../src/state/state.js';
 import { PATHS, ARTS, artsOf, armorTier } from '../../src/state/paths.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../../src/state/config.js';
 
 const q = new URLSearchParams(location.search);
 const path = q.get('path') || 'sword';
+const mentor = MASTER_ORDER.includes(q.get('mentor')) ? q.get('mentor') : MASTER_ORDER.find((id) => CONFIG.masters[id].path === path);
 const rank = q.get('rank') || 'Lord';
 const level = parseInt(q.get('level') ?? '20', 10);
 const focus = q.get('focus') || 'staff';
@@ -33,7 +38,7 @@ const TH = parseInt(q.get('h') ?? '300', 10);
 const [BEAR, ELEV, DIST, LOOKY] = (q.get('view') ?? '55,12,5.4,0.95').split(',').map(Number);
 const DT = 1 / 60;
 
-const report = { path, rank, level, focus: path === 'wizard' ? focus : undefined, tier, arts: [], errors: [], nan: false };
+const report = { path, mentor, rank, level, focus: path === 'wizard' ? focus : undefined, tier, arts: [], errors: [], nan: false };
 const tag = (text) => (document.getElementById('tag').textContent = text);
 
 try {
@@ -67,12 +72,21 @@ try {
     }
   }
 
-  // ---------- his save, set by hand: a path, a rank, every art learned ----------
+  // ---------- his save, set by hand: a mentor, a rank, every art of the path learned and on its key ----------
   loadState();
   const st = getState();
   st.rank = rank;
   st.stats[PATHS[path].virtue] = { level, xp: 0 };
-  st.path = { id: path, chosenAt: 'bench', learned: Object.fromEntries(artsOf(path).map((a) => [a.id, 'bench'])), ...(path === 'wizard' && focus !== 'none' ? { focus } : {}) };
+  const six = artsOf(path).map((a) => a.id); // (in their order: key n is the art of slot n, as v5 had them)
+  const day = new Date().toISOString().slice(0, 10);
+  st.training = {
+    mentor,
+    since: new Date().toISOString(),
+    title: path, // (the outfit is his title's: here, the path's own)
+    learned: Object.fromEntries(six.map((id) => [id, day])),
+    keys: six,
+    ...(path === 'wizard' && focus !== 'none' ? { focus } : {}),
+  };
 
   // ---------- the man ----------
   const p = createPlayer(scene, { x: 0, z: 0 });
@@ -136,7 +150,7 @@ try {
     hooks: {
       struck: () => {},
       used: () => {},
-      blocked: (why, art) => blocked.push(`${art.id}: ${why}`),
+      blocked: (why, art, { key } = {}) => blocked.push(`${art?.id ?? `key ${key}`}: ${why}`), // (an empty key has no art)
       sound: () => {},
       shake: () => {},
       tip: (out) => armor?.tip?.(out) ?? null,
@@ -185,7 +199,7 @@ try {
       step(0.35);
       return arts.attack();
     }
-    return art.slot === 'basic' ? arts.attack() : arts.use(art.slot);
+    return art.slot === 'basic' ? arts.attack() : arts.use(st.training.keys.indexOf(art.id) + 1);
   }
   function shoot(ctx, col, row) {
     const b = (BEAR * Math.PI) / 180;
@@ -241,7 +255,7 @@ try {
     step(2.5);
     report.arts.push({ id: art.id, slot: art.slot, cast: ok, why, hits, damage: +total.toFixed(1), mode: p.mode, y: +p.pos.y.toFixed(2) });
   });
-  tag(`${path} · ${rank} · ${PATHS[path].virtue} ${level}${path === 'wizard' ? ' · ' + focus : ''} · weapon tier ${tier}${armor ? '' : ' · NO OUTFIT'}`);
+  tag(`${path} · squire of ${masterWho(mentor)} · ${rank} · ${PATHS[path].virtue} ${level}${path === 'wizard' ? ' · ' + focus : ''} · weapon tier ${tier}${armor ? '' : ' · NO OUTFIT'}`);
   report.size = { w: sheet.width, h: sheet.height };
 } catch (e) {
   report.errors.push(String(e.stack || e));
