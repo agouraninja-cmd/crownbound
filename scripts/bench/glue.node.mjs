@@ -101,6 +101,9 @@ const MUTANTS = [
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
   // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
   ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { buildTrainingYard } from '../scene/trainingYard.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  scene.add(buildTrainingYard({ x: 0, z: 0, halfX: 6, halfZ: 4, terrainHeight, seed: 4117 }).group);\n']], null, 'places', "v5's old yard"],
+  // (a page of the game's that cannot link — the Character page reading a name the save no longer has, as v5's
+  // did — fails the glue as it would fail the game: nothing stands in for it)
+  ['page-unlinked', 'src/ui/character.js', "} from '../state/state.js';", ", getPath } from '../state/state.js';", 'world', 'does not provide an export named'],
   // run 2b: the real house and workshop
   ['places-deaf', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound, fx });', 'workshop', 'its sounds'],
   ['stone-dustless', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound: sfx ?? sound });', 'workshop', 'puffs of dust'],
@@ -121,8 +124,9 @@ if (process.argv.includes('--mutants')) {
   for (const m of chosen) {
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, GLUE_MUTANT: JSON.stringify(m), GLUE_ONLY: m.only }, encoding: 'utf8', timeout: 900000, maxBuffer: 64 << 20 });
     const out = `${r.stdout ?? ''}${r.stderr ?? ''}`;
-    // caught: the child failed, and on a fault of the kind this guard keeps (not merely any fault)
-    const faulted = out.split(/\n\d+ faults?:\n/)[1]?.split('\n').filter((l) => l.startsWith('  ')) ?? [];
+    // caught: the child failed, and on a fault of the kind this guard keeps (not merely any fault) — or, where a
+    // module of the game's cannot link and nothing of the glue ran, on the link's own error
+    const faulted = out.split(/\n\d+ faults?:\n/)[1]?.split('\n').filter((l) => l.startsWith('  ')) ?? out.split('\n').filter((l) => l.startsWith('SyntaxError: '));
     const line = faulted.find((l) => l.includes(m.caught));
     const ok = r.status === 1 && !!line;
     if (!ok) missed += 1;
@@ -137,7 +141,7 @@ if (MUTANT && MUTANT.file !== 'src/main.js') {
   const hook = `const M = ${JSON.stringify(MUTANT)};
 export async function load(url, context, next) {
   const out = await next(url, context);
-  if (!url.endsWith('/' + M.file)) return out;
+  if (!url.split('?')[0].endsWith('/' + M.file)) return out; // (a module imported afresh, with a query, is the same file)
   const src = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
   let changed = src;
   for (const [from, to] of M.edits) {
@@ -149,17 +153,8 @@ export async function load(url, context, next) {
   register(`data:text/javascript,${encodeURIComponent(hook)}`);
 }
 
-// src/ui/character.js is the UI builder's: where the one in this tree cannot link yet (v5's, which reads
-// names the training no longer has), the glue is given a stand-in with the two names it calls.
-let characterStood = false;
-try {
-  await import('../../src/ui/character.js?link');
-} catch (e) {
-  if (!/does not provide an export named/.test(String(e?.message))) throw e;
-  characterStood = true;
-  const stub = 'export function setCharacterView() {} export function characterStage() { return null; } export function renderCharacter() {} export function disposeCharacter() {}';
-  register(`data:text/javascript,${encodeURIComponent(`export async function load(url, context, next) { return url.endsWith('/src/ui/character.js') ? { format: 'module', source: ${JSON.stringify(stub)}, shortCircuit: true } : next(url, context); }`)}`);
-}
+// (Nothing of the game is stood in here: a module that cannot link — src/ui/character.js reading a name the
+// save no longer has — cannot link in the game either, and the glue fails on it, loudly, as main.js would.)
 
 const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
@@ -596,7 +591,7 @@ section('world', async () => {
   const rocked = Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z);
   await step(4);
   want(rocked > 0.01 && Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z) < 0.01 && sounds.some((s) => s[0] === 'art' && s[1] === 'thud'), `a post struck: rocked ${r2(rocked)}, then ${r2(Math.abs(pivot.rotation.x))}`);
-  console.log(`the four masters at their places${characterStood ? ' (src/ui/character.js stood in: the one in this tree does not link yet)' : ''}: their spots, benches, marks and posts`);
+  console.log('the four masters at their places: their spots, benches, marks and posts');
 });
 
 // ---------- the real places (run 2a): Sir Warin's yard, Lady Basilia's hall and court ----------
