@@ -588,6 +588,16 @@ for (const master of MASTER_ORDER) {
   }
 }
 
+// ---------- the stone's first showing (Master Gervase's alone: the glue stages it, ascent.js showTheStone) ----------
+{
+  const lines = T.VOICES.gervase.showing ?? {};
+  for (const k of ['knock', 'opens', 'below']) weigh(lines[k], `gervase's showing (${k})`);
+  // (the brief's own words, as the stone begins to open)
+  if (lines.opens !== 'Three knocks. It knows a hand.') fault(`gervase's showing: the stone opens to “${lines.opens}”`);
+  for (const master of MASTER_ORDER) if (master !== 'gervase' && T.VOICES[master].showing) fault(`${master} has a showing: only Master Gervase has a stone to show`);
+  console.log(`the stone's showing: ${Object.keys(lines).length} lines of Master Gervase's, weighed`);
+}
+
 // ---------- the Ascension's work, as arc.js writes it, said by every master over every state of the save ----------
 {
   S.loadState();

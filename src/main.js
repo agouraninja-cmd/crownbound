@@ -284,8 +284,10 @@ function beginHomeward() {
   watch.t = 0;
   watch.x = player.pos.x;
   watch.z = player.pos.z;
-  if (place !== 'village' || player.riding || Math.hypot(player.pos.x, player.pos.z) > 72) {
-    // far from home (out along the road, at Hollin Cross, at the university): the long road back is told in a fade, and he wakes in his own bed
+  if (place !== 'village' || player.riding || Math.hypot(player.pos.x, player.pos.z) > 72 || ascent.inside(player.pos.x, player.pos.z, player.pos.y)) {
+    // far from home (out along the road, at Hollin Cross, at the university), or within a master's walls (no
+    // walk out of a shut door, down a stair or up from under the ground): the long road back is told in a
+    // fade, and he wakes in his own bed
     toast('You’re out of strength. You make the long way home to bed.', 'grim');
     hurryHome();
     return;
@@ -3095,7 +3097,7 @@ window.addEventListener('keydown', (e) => {
   } else if (a.id === 'dismount') {
     player.dismount();
   } else if (ascent.owns(a)) {
-    ascent.interact(a); // Sir Warin, his workbench, a watch fire, the pit, the toll post
+    ascent.interact(a); // a master, his workbench, the knocking stone, a place's own door or lever, a watch fire, the pit, the toll post
   } else {
     orbitCam.unlock();
     openPanel(a.id);

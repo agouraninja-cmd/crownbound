@@ -1,6 +1,6 @@
-/* ---------- the Four Paths on the HUD (v5) ---------- */
+/* ---------- the arts on the HUD (v5; The Four Masters) ---------- */
 
-/* his path, under his rank */
+/* his title, under his rank */
 #hud-path {
   margin-top: -6px;
   font-size: 15px;
@@ -74,13 +74,11 @@
 }
 .art-tile[data-state='ready'] { border-color: #a8841c; }
 .art-tile[data-state='wait'] .art-name { color: #b8a880; }
-.art-tile[data-state='locked'],
-.art-tile[data-state='unlearned'],
 .art-tile[data-state='nofocus'] { background: rgba(26, 18, 8, 0.5); border-style: dashed; }
-.art-tile[data-state='locked'] .art-name,
-.art-tile[data-state='unlearned'] .art-name,
 .art-tile[data-state='nofocus'] .art-name { color: #9d8f70; }
-.art-tile[data-state='unlearned'] { border-color: rgba(201, 162, 39, 0.6); }
+/* a key with nothing on it: its number, and an empty place */
+.art-tile[data-state='empty'] { background: rgba(26, 18, 8, 0.3); border-style: dashed; border-color: rgba(43, 32, 20, 0.7); box-shadow: none; }
+.art-tile[data-state='empty'] .art-key { color: #9d8f70; }
 .art-tile.nudge { animation: art-nudge 0.32s ease; }
 @keyframes art-nudge {
   0%, 100% { transform: translateX(0); }

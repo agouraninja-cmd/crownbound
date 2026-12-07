@@ -1,20 +1,28 @@
 import './ascent.css';
-import { CONFIG } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import {
   getState,
   onChange,
-  getPath,
-  pathId,
-  pathLevel,
+  getTraining,
+  mentorId,
+  titlePath,
+  canChooseMentor,
+  chooseMentor,
+  virtueLevelOf,
   pathPower,
   armorShare,
-  canChoosePath,
-  choosePath,
   learnArt,
   artToBuild,
   setArtToBuild,
+  artsKnown,
+  keysOf,
+  firstEmptyKey,
+  setKey,
+  knowsWizardArt,
   focusInHand,
   setFocus,
+  stoneShown,
+  showStone,
   taskState,
   takeTask,
   finishTask,
@@ -28,46 +36,78 @@ import {
   hasMet,
   meet,
   heroName,
-  STAT_NAMES,
 } from '../state/state.js';
-import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, artStatus, nextLesson, armorTier, rankStep, builtAtBench } from '../state/paths.js';
+import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, builtAtBench, levelsOf, nextOf, teachable, upcoming, titleOf } from '../state/paths.js';
 import { regionAt, ROAD } from '../scene/realm.js';
+import { landHeight, surfaceHeight } from '../scene/terrain.js';
+import { createInsides } from '../scene/insides.js';
+import { LAYOUT } from '../scene/layout.js';
 import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
 import { createFoes } from '../combat/foes.js';
 import { buildArmor } from '../player/armor.js';
-import { createTrainer } from './trainer.js';
+import { KNOCK_RAPS } from '../player/playerAnim.js';
+import { createMasters } from './mentors.js';
 import { createArc } from './arc.js';
-import { holdCeremony, ceremonyAsk } from './coronation.js';
-import { initArtBar, setPathLine, drawArtBar, nudgeArt } from './hudArts.js';
-import * as warin from './trainerTalk.js';
+import { holdCeremony } from './coronation.js';
+import { initArtBar, setTitleLine, drawArtBar, nudgeKey } from './hudArts.js';
+import {
+  VOICES,
+  contextWords,
+  promptOf,
+  afterCrown,
+  peasant,
+  offer,
+  visit,
+  pupilOf,
+  ceremonyAsk,
+  became,
+  owes,
+  hasLesson,
+  toBuild,
+  praise,
+  focusLine,
+  noFocus,
+  titleChanged,
+  risen,
+  crownWaits,
+  builtLine,
+} from './mentorTalk.js';
 import { setCharacterView, characterStage } from '../ui/character.js';
 import { talking, leave as leaveTalk } from '../ui/talk.js';
 
-// The Ascension Arc, wired into the game (v5). main.js gives this one handle
-// (`game`: the scene, the player, the world, its own staging and toasts) and
-// calls back at a few places — each step, each frame, a swing, E, a death, a
-// journey. Everything else of v5 is reached from here:
-//   the Four Paths       state/paths.js (what they are) · combat/arts.js (what an art does)
-//   his outfit           player/armor.js (dress())
-//   Sir Warin's yard     ascent/trainer.js (his body, the pells) · trainerTalk.js (his words)
-//   the Ascension's work ascent/arc.js (wolves, boar, bandits, militia) · combat/foes.js
-//   the Coronation       ascent/coronation.js
+// The Ascension, wired into the game (v5; The Four Masters). main.js gives this one handle (`game`: the
+// scene, the player, the world, its own staging and toasts, `insides`) and calls back at a few places —
+// each step, each frame, a swing, E, a death, a journey. Everything else is reached from here:
+//   the four masters      ascent/mentors.js (their bodies, stood at their places: src/scene/masters/) ·
+//                         mentorTalk.js and voices/ (their words) · state.js (the training: his mentor,
+//                         his title, the arts he has learned, his keys)
+//   the arts              state/paths.js (what they are) · combat/arts.js (what an art does)
+//   his outfit            player/armor.js (dress(): his TITLE's)
+//   the Ascension's work  ascent/arc.js (wolves, boar, bandits, militia) · combat/foes.js
+//   the Coronation        ascent/coronation.js, at his mentor's place
 //
-// The keys: 1–6 the arts of his path · F (or a click) what is in his hand — for a
-// wizard with wand, book or staff, a Spark; for a swordsman in the air, the
-// Falling Cut · X a wizard's spellcaster changed (wand → book → staff → weapon).
+// The keys: 1–6 the arts he has set on them (the Character page) · F (or a click) what is in his hand —
+// with a wand, book or staff, a Spark; in the air with the Rising Cut learned, the Falling Cut · X a
+// spellcaster changed (wand → book → staff → weapon), once he knows a spell.
 
-const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare']);
+const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare', 'knock', 'grind', 'tap']);
 const DEATH = {
   wolves: 'You wake up on your straw cot, aching. The wolves are still in the wood.',
   boar: 'You wake up on your straw cot, aching all over. The boar is still out there.',
   bandits: 'You wake up on your straw cot, aching. The bandits still hold the road.',
 };
+const CUT = Symbol('cut short'); // a scene of the glue's (the knock, the showing), its world left under it
+const EMPTY_KEY = 'Nothing on this key — set your keys on the Character page (Esc).';
+const AT_PEACE = 'No arts at Highstrand. It is a place of peace.';
 
 export function initAscent(game) {
   const { scene, player, world, rats, dummy, orbitCam, terrainHeight, toast, caption, callOut, sfx, showDamage, runTalk, talkTo } = game;
-  const sound = (name, k = 1) => (SFX_OWN.has(name) ? sfx[name](k) : sfx.art(name, k));
+  // the floors of the masters' places (main.js's; a handle without one — an old check's — has the bare land)
+  const insides = game.insides ?? createInsides(terrainHeight);
+  const groundAt = (x, z, fromY) => insides.groundAt(x, z, fromY);
+  // (a sound's own further words pass through: the stone's grind is told how long it lasts)
+  const sound = (name, k = 1, ...more) => (SFX_OWN.has(name) ? sfx[name](k, ...more) : sfx.art(name, k));
   // a talk staged where the two stand (main.js talkTo), its script run in the speech box: → what the script returned
   // (null if it was left part-way). `after`, if given, runs once the box has closed, the keys still withheld.
   async function staged(npc, script, { onVoice = null, after = null } = {}) {
@@ -85,12 +125,20 @@ export function initAscent(game) {
   // What the Ascension does "a moment after" is counted in update(dt), never by a timeout: a
   // panel, a deed's lock or a hidden tab holds it where it stands, a slow frame cannot skip it,
   // and a test that steps the world by hand sees it. `pause` is awaited by a scene being played
-  // out (the Coronation) and must ALWAYS come back — so when this world stops being stepped (a
-  // fall, a journey) dropWaits() answers every pause at once with false ("cut short") and
-  // forgets the rest.
+  // out (the Coronation, the knock, the stone's showing) and must ALWAYS come back — so when this
+  // world stops being stepped (a fall, a journey) dropWaits() answers every pause at once with
+  // false ("cut short") and forgets the rest.
   const waits = [];
   const later = (seconds, fn, must = false) => waits.push({ left: seconds, fn, must });
   const pause = (seconds) => new Promise((resolve) => later(seconds, resolve, true));
+  // a beat of a scene of the glue's own: cut short, the scene is over (CUT is thrown to its end)
+  const beat = async (seconds) => {
+    if (!(await pause(seconds))) throw CUT;
+  };
+  // beats until `cond` holds, `seconds` at most
+  const until = async (cond, seconds) => {
+    for (let t = 0; t < seconds && !cond(); t += 0.05) await beat(0.05);
+  };
   let playing = null; // a scene being played out, stepped with the world: (dt) => void
   const each = (fn) => {
     playing = fn;
@@ -110,28 +158,45 @@ export function initAscent(game) {
   function dropWaits() {
     for (const w of waits.splice(0)) if (w.must) w.fn(false);
   }
+  // What the narrator tells him a moment later (a rank, a title, a new art, the word at a load): by the
+  // same clock, so never under a panel or a deed's sheet, nor on the road — but KEPT over a fall or a
+  // journey (dropWaits leaves it alone): it is said once he is back in the village's world.
+  const due = [];
+  const soon = (seconds, fn) => due.push({ left: seconds, fn });
+  const tell = (seconds, text, style = '') => soon(seconds, () => toast(text, style));
+  function stepDue(dt) {
+    for (let i = 0; i < due.length; ) {
+      if ((due[i].left -= dt) > 0) {
+        i += 1;
+        continue;
+      }
+      due.splice(i, 1)[0].fn();
+    }
+  }
 
   initArtBar();
   setCharacterView(() => ({ hp: player.hp, maxHp: player.maxHp })); // (the Character tab's Health row)
   const fx = createArtFx(scene);
   const armor = buildArmor(player.mesh);
 
-  // ---------- Sir Warin and his yard ----------
-  const trainer = createTrainer({ scene, colliders: world.colliders, groundAt: terrainHeight, sound, fx });
-  world.interactables.push(trainer.spot, trainer.bench);
+  // ---------- the four masters, at their places ----------
+  const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });
+  world.interactables.push(...masters.spots);
+  const stone = masters.gervase.place.stone ?? null; // (Master Gervase's knocking stone, over his workshop)
 
   // ---------- the foes, and the work they are met in ----------
   let lastHurt = null; // which band last drew blood, and when (for the word said when he wakes at home)
   let clock = 0;
+  // a blow's number, over what it struck — on that thing's own floor (a target's `y`), else the ground there
   const number = (target, damage) => {
     if (damage < 0.05) return;
-    showDamage(target.x, terrainHeight(target.x, target.z) + (target.top ?? 1) + 0.4, target.z, damage);
+    showDamage(target.x, (target.y ?? groundAt(target.x, target.z)) + (target.top ?? 1) + 0.4, target.z, damage);
   };
   const foes = createFoes({
     scene,
     player,
     colliders,
-    groundAt: terrainHeight,
+    groundAt,
     hooks: {
       hurt(amount, x, z, f) {
         lastHurt = { band: f?.band, at: clock };
@@ -151,7 +216,7 @@ export function initAscent(game) {
     foes,
     fx,
     colliders,
-    groundAt: terrainHeight,
+    groundAt,
     hooks: {
       toast,
       caption,
@@ -168,11 +233,17 @@ export function initAscent(game) {
       // the talk in hand is over (steel drawn under the truce it was held under)
       leaveTalk,
     },
+    // the master who gave the work, by name (the bounty's word): his mentor (none, in a test world's save)
+    mentorWho: () => (mentorId() ? masterWho(mentorId()) : ''),
   });
   world.interactables.push(...arc.spots);
+  // the E spots that are the glue's to answer: the masters, their benches, their places' own, the work's
+  const own = new Set([...masters.spots, ...arc.spots]);
+  const ownIds = new Set([...own].map((s) => s.id));
 
   // ---------- what an art may strike ----------
-  // the rats, the straw dummy by the hovel, the yard's pells and butt, and whatever of the Ascension is abroad
+  // the rats, the straw dummy by the hovel, the posts at the four masters' places, and whatever of the
+  // Ascension is abroad
   const dummyTarget = {
     x: dummy.x,
     z: dummy.z,
@@ -185,56 +256,51 @@ export function initAscent(game) {
       return true;
     },
   };
-  const fixed = [dummyTarget, ...trainer.targets];
+  const fixed = [dummyTarget, ...masters.targets];
   const targets = () => (inVillage() ? [...rats.targets, ...fixed, ...foes.targets()] : []);
 
   // ---------- the arts ----------
-  let shown = null; // a device in his hands for the length of a cast (the artificer's crossbow)
+  let shown = null; // what he holds for the length of a cast: 'weapon' (borrowed for a cut) or a device (the crossbow)
   let shownLeft = 0;
-  let toShow = null; // the art just taught: Sir Warin wants to see it done
+  let toShow = null; // the art just taught (or built): his mentor wants to see it done
   const told = {}; // a refusal's line, not said over and over: reason → when
   const say = (key, text, style = '') => {
     if (clock - (told[key] ?? -99) < 3.5) return;
     told[key] = clock;
     toast(text, style);
   };
-  const virtueName = (id = pathId()) => STAT_NAMES[PATHS[id].virtue];
 
   const arts = createArts({
     player,
     fx,
     targets,
     colliders,
-    groundAt: terrainHeight,
+    groundAt,
+    peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule: upstairs among Dame Idonea's books)
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),
+      // an art just taught, tried at his mentor's place: a word from him, a moment after
       used(art) {
-        if (art.id !== toShow || !trainer.within(player.pos.x, player.pos.z, 7)) return;
+        const m = mentorId();
+        if (art.id !== toShow || !m || !masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)) return;
         toShow = null;
         later(0.9, () => {
-          trainer.nod();
-          callOut(warin.WHO, warin.praise(art), { seconds: 5 });
+          masters[m].nod();
+          callOut(masterWho(m), praise(art, m), { seconds: 5 });
         });
       },
-      blocked(why, art) {
-        nudgeArt(art.id);
+      blocked(why, art, { key = null, line } = {}) {
+        if (key) nudgeKey(key); // (a key pressed and refused: its tile blinks — F has none)
         if (why === 'cooling') return;
-        // (the keys never ask for an art at Highstrand — see the key handler — so this is said only to
-        // a call made past them: the test world's, a check's)
-        if (why === 'peace') say(why, 'No arts at Highstrand. It is a place of peace.');
+        if (why === 'empty') say(why, EMPTY_KEY);
+        // (the keys never ask for an art at Highstrand — see the key handler — so the refusal without a
+        // room's own line is said only to a call made past them: the test world's, a check's)
+        else if (why === 'peace') say(why, line ?? AT_PEACE);
         else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — the Quest Board is waiting.', 'grim');
         else if (why === 'unarmed') say(why, 'Your hands are empty. Take a weapon down from the rack by your door.');
         else if (why === 'great') say(why, `${art.name} is too great a spell for bare hands. Take up your wand, book or staff (X).`);
         else if (why === 'focus') say(why, `You need your wand, book or staff in hand to cast (X). Bare hands come with the rank of ${CONFIG.paths.handsFrom}.`);
-        else if (why === 'unlearned') {
-          const level = pathLevel();
-          if (building === art.id) say(why, warin.toBuild(art)); // (taught, and not yet made at the bench)
-          // (a device waiting at the bench is built before anything more is taught)
-          else if (level >= art.level && building) say(why, `First build the ${artById(building).name} at the workbench. Then ${warin.WHO} will teach you ${art.name}.`);
-          else if (level >= art.level) say(why, `${warin.WHO} can teach you ${art.name} now. Find him in ${warin.YARD}.`);
-          else say(why, `${art.name} is taught at ${virtueName(art.path)} level ${art.level}. Yours is ${level}.`);
-        }
       },
       sound,
       shake: (k) => orbitCam.shake(k),
@@ -250,37 +316,42 @@ export function initAscent(game) {
   player.onAttack = () => (inVillage() ? arts.attack() : false);
 
   // ---------- his outfit ----------
-  // a device shown for a cast, put away with the cast cut short (a fall; a journey, which is not stepped)
+  // what he held for a cast, put away with the cast cut short (a fall; a journey, which is not stepped)
   function putAway() {
     shown = null;
     shownLeft = 0;
     hand();
   }
-
-  // what is in his hand beside his weapon: a device shown for a cast, else a wizard's spellcaster
+  // What is in his hand: his weapon, borrowed for a cut cast with a spellcaster in hand ('weapon': no
+  // implement — the weapon itself is drawn); a device shown for a cast; else his spellcaster, if he holds one.
   function hand() {
-    const item = shown ?? focusInHand();
+    const item = shown === 'weapon' ? null : shown ?? focusInHand();
     armor.setHand(item);
     player.implement = item;
   }
+  // his outfit is his TITLE's (the path of his strongest virtue), its weight his rank's; his title under his rank
   function dress() {
-    const s = getState();
-    const id = pathId();
-    armor.set({ path: id, tier: armorTier(s.rank), crowned: isCrowned() });
+    const title = titlePath();
+    armor.set({ path: title, tier: armorTier(getState().rank), crowned: isCrowned() });
     player.armor = armorShare();
     hand();
-    setPathLine(id ? PATHS[id].name : null);
+    setTitleLine(title ? PATHS[title].name : null);
   }
   dress();
 
-  // X: a wizard's spellcaster changed — wand, book, staff, and back to his weapon
+  // X: a spellcaster changed — wand, book, staff, and back to his weapon. Before he knows a spell he has
+  // none, and is told so (not over and over).
   function cycleFocus() {
-    if (pathId() !== 'wizard' || player.mode !== 'normal') return;
+    if (player.mode !== 'normal') return;
+    if (!knowsWizardArt()) {
+      say('nofocus', noFocus(mentorId()));
+      return;
+    }
     const order = [...FOCUS_ORDER, null];
     const next = order[(order.indexOf(focusInHand()) + 1) % order.length];
     if (!setFocus(next)) return;
     sound('clink', 0.5);
-    toast(next ? warin.focusLine(next) : 'Your weapon is back in your hand. (X takes up the wand again.)', '');
+    toast(focusLine(next) ?? 'Your weapon is back in your hand. (X takes up the wand again.)', '');
   }
 
   window.addEventListener('keydown', (e) => {
@@ -294,7 +365,7 @@ export function initAscent(game) {
     if (!inVillage() || talking()) return;
     const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
     if (digit) {
-      if (getPath()) arts.use(Number(digit[1]));
+      arts.use(Number(digit[1])); // (with no mentor he has no keys: nothing happens, nothing is said)
     } else if (e.code === 'KeyX') {
       cycleFocus();
     }
@@ -303,234 +374,392 @@ export function initAscent(game) {
   // ---------- what he is told as he rises ----------
   const quiet = !game.introductions; // (?intro=0: the smoke suite's other scenarios stand on saves of every rank)
   let rank = getState().rank;
-  let lessonReady = nextLesson(pathId(), pathLevel(), getPath()?.learned ?? {})?.id ?? null;
-  let seenWarin = false; // he has been to Sir Warin this sitting: the mark that led him there is put away
-  let building = artToBuild(); // an artificer's art, taught and waiting to be made at the bench (kept in the save)
-  let takenNow = null; // work taken, or asked after, this sitting: its mark is shown from the yard on
-
+  let talkingWith = null; // the master he is in talk with
+  // What his mentor could teach him, as he was last told. An art is told once, as it comes within his reach —
+  // never in the middle of the talk in which his mentor is teaching: it is looked at again as that talk ends
+  // (an art taught there is his, not news; one that came within reach behind it is told).
+  const lessonIds = () => (mentorId() ? teachable(levelsOf(getState().stats), getTraining().learned, artToBuild()).map((a) => a.id) : []);
+  let known = new Set(lessonIds());
+  function lookForLessons() {
+    if (talkingWith && talkingWith === mentorId()) return;
+    const now = lessonIds();
+    const fresh = now.filter((id) => !known.has(id));
+    known = new Set(now);
+    if (fresh.length && !quiet) tell(1.8, hasLesson(fresh.map(artById), mentorId()), 'gold');
+  }
   onChange((reason) => {
-    if (reason === 'path' || reason === 'arc') dress();
-    if (reason === 'path') building = artToBuild(); // (learned, or the path itself changed in the test world)
-    if (reason !== 'stats' && reason !== 'path') return;
+    if (reason === 'stats' || reason === 'training' || reason === 'title' || reason === 'arc') dress();
+    if (reason === 'title' && !quiet && titlePath()) tell(1.4, titleChanged(titlePath()), 'gold');
+    if (reason !== 'stats' && reason !== 'training') return;
     const s = getState();
     if (s.rank !== rank) {
       const up = rankStep(s.rank) > rankStep(rank);
       rank = s.rank;
-      dress();
       if (up && !quiet) {
-        if (s.rank === CONFIG.paths.minRank && !getPath()) setTimeout(() => toast(warin.became(), 'gold'), 1400);
-        else if (s.rank === 'Knight' || s.rank === 'Lord') setTimeout(() => toast(risen(s.rank), 'gold'), 1400);
-        else if (s.rank === 'King') setTimeout(() => toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold'), 5200);
+        if (s.rank === CONFIG.paths.minRank && !mentorId()) tell(1.4, became(), 'gold');
+        else if (s.rank === 'Knight' || s.rank === 'Lord') tell(1.4, risen(s.rank, { mentor: mentorId(), title: titlePath(), knowsSpell: knowsWizardArt() }), 'gold');
+        else if (s.rank === 'King') soon(5.2, () => coronationOwed() && toast(crownWaits(mentorId()), 'gold'));
       }
     }
-    const next = nextLesson(pathId(), pathLevel(), getPath()?.learned ?? {})?.id ?? null;
-    // (not said of the first art of a path chosen in this very talk: Sir Warin is that moment teaching
-    // it — "Now. Your first lesson." An art that stands ready BEHIND one just learned is still told.)
-    const beingTaught = talkingWithHim && lessonReady === null;
-    if (next && next !== lessonReady && !quiet && !beingTaught) setTimeout(() => toast(warin.hasLesson(artById(next)), 'gold'), 1800);
-    lessonReady = next;
+    lookForLessons();
   });
-  const risen = (r) => {
-    const id = pathId();
-    if (!id) return `You are a ${r}. ${warin.WHO} has work for a ${r} — and you have still not chosen a path.`;
-    const hands = id === 'wizard' && r === CONFIG.paths.handsFrom ? ', and your bare hands can cast' : ''; // (a wizard's, from that rank on)
-    return r === 'Knight'
-      ? `You are a Knight. Your ${PATHS[id].name.toLowerCase()}’s outfit is the heavier for it${hands} — and ${warin.WHO} has harder work.`
-      : `You are a Lord. Your ${PATHS[id].name.toLowerCase()}’s outfit is the finest there is${hands} — and ${warin.WHO} has work only a Lord can do.`;
-  };
-  // A word at each load of what waits in the yard — said once, in the village. A load may begin him
-  // on a peak at Highstrand (he is where he left off), and for its first moments such a load is still
-  // on its way there behind the fade: the word keeps until he is home (onPlace, below). Nor is it said
-  // under a deed's lock, or with one about to come down (game.covered): it is looked at again until the
-  // sheet has lifted.
+  // A word at each load of what waits for him — said once, in the village. A load may begin him on a peak at
+  // Highstrand (he is where he left off): this world is not stepped there, and the word keeps until he is
+  // home. Nor is it said under a deed's sheet, or with one about to come down (game.covered): it is looked
+  // at again until the sheet has lifted.
   let wordOwed = !quiet;
   function sayWhatWaits() {
-    if (!wordOwed || !inVillage() || game.onTheRoad?.()) return;
-    if (game.covered?.()) {
-      setTimeout(sayWhatWaits, 1800);
+    if (!wordOwed) return;
+    if (!inVillage() || game.onTheRoad?.() || game.covered?.()) {
+      soon(1.8, sayWhatWaits);
       return;
     }
     wordOwed = false;
-    if (coronationOwed()) toast(`${warin.WHO} is waiting in the training yard. There is a crown to be set on your head.`, 'gold');
-    else if (canChoosePath()) toast(warin.owes(), 'gold');
-    else if (building) toast(warin.toBuild(artById(building)), '');
-    else if (lessonReady) toast(warin.hasLesson(artById(lessonReady)), '');
+    const m = mentorId();
+    const waiting = artById(artToBuild());
+    if (coronationOwed()) toast(crownWaits(m), 'gold');
+    else if (canChooseMentor()) toast(owes(), 'gold');
+    else if (waiting) toast(toBuild(waiting, m, stoneShown()), '');
+    else if (known.size) toast(hasLesson([...known].map(artById), m), '');
   }
-  if (wordOwed) setTimeout(sayWhatWaits, 5200);
+  if (wordOwed) soon(5.2, sayWhatWaits);
 
-  // ---------- Sir Warin, spoken with ----------
+  // ---------- a master, spoken with ----------
   const squireAt = CONFIG.ranks.find((r) => r.title === CONFIG.paths.minRank).totalLevels;
-  function words() {
+  const seen = {}; // the masters he has been to this sitting: the marks that led him there are put away
+  let takenNow = null; // work taken, or asked after, this sitting: its mark is shown from then on
+  const inHand = () => ['wolves', 'boar', 'bandits'].find((id) => taskState(id) === 'taken') ?? null;
+  // the work, as his mentor tells it (the militia is a reply of the visit's own: not offered twice)
+  function work() {
+    const job = arc.work({ militia: false });
+    // The work in hand is marked from then on once he has asked after it: taken in this talk (the mark is
+    // shown at once), or taken on another day and asked about again — "Follow the mark" is said to a man
+    // who has a mark to follow.
+    takenNow = inHand() ?? takenNow;
+    const replies = job.replies?.map((r) => ({
+      ...r,
+      run: () => {
+        const after = r.run?.();
+        takenNow = inHand() ?? takenNow;
+        return after;
+      },
+    }));
+    return { ...job, replies };
+  }
+  // What his words want of the world (mentorTalk.js `w`), as the talk begins. `flags` keeps what the talk
+  // asks of the glue for after it (the stone's showing).
+  function words(id, flags) {
     const s = getState();
-    const total = Object.values(s.stats).reduce((n, v) => n + v.level, 0);
+    const levels = levelsOf(s.stats);
+    const total = Object.values(levels).reduce((n, v) => n + v, 0);
+    const lessons = () => (mentorId() ? teachable(levelsOf(getState().stats), getTraining().learned, artToBuild()) : []);
     return {
+      ...contextWords(id, mentorId()),
+      met: hasMet(id),
       name: heroName(),
-      met: hasMet('warin'),
       rank: s.rank,
       stats: s.stats,
+      levels,
       levelsToSquire: Math.max(1, squireAt - total),
-      path: pathId(),
-      level: pathLevel(),
-      learned: getPath()?.learned ?? {},
-      building, // an artificer's device, taught and not yet made at the bench: not taught a second time
-      hour: game.hour(),
-      wounded: player.hp < player.maxHp * 0.6,
-      choose: (id) => choosePath(id),
-      bring: () => dress(),
+      title: titlePath(),
+      learned: { ...(getTraining()?.learned ?? {}) },
+      keys: keysOf(),
+      building: artToBuild(),
+      firstEmptyKey: firstEmptyKey(),
+      canChoose: canChooseMentor(),
+      // his for good, and dressed for it, as "I am sure" is answered: BEFORE the line that tells it
+      choose() {
+        if (!chooseMentor(id)) return null;
+        dress();
+        return titlePath();
+      },
+      teachable: lessons,
+      upcoming: () => (mentorId() ? upcoming(levelsOf(getState().stats), getTraining().learned) : []),
       teach(art) {
-        if (!learnArt(art.id)) return false;
+        const got = learnArt(art.id);
+        if (!got) return false;
         toShow = art.id;
         sfx.learned();
-        return true;
+        return got;
       },
       atBench: (art) => builtAtBench(art),
-      build(art) {
-        building = art.id;
-        setArtToBuild(art.id);
-      },
-      work() {
-        const job = arc.work();
-        // The work in hand is marked from the yard on once he has asked after it: taken in this talk
-        // (the mark is shown at once), or taken on another day and asked about again — "Follow the
-        // mark" is said to a man who has a mark to follow.
-        const inHand = () => ['wolves', 'boar', 'bandits'].find((id) => taskState(id) === 'taken') ?? null;
-        takenNow = inHand() ?? takenNow;
-        const replies = job.replies?.map((r) => ({
-          ...r,
-          run: () => {
-            const after = r.run?.();
-            takenNow = inHand() ?? takenNow;
-            return after;
-          },
-        }));
-        return { ...job, replies };
-      },
+      build: (art) => setArtToBuild(art.id),
+      work,
+      militia: canRaiseMilitia() ? { offered: true, raise: () => arc.raiseMilitiaTalk() } : null,
+      coronation: { owed: coronationOwed(), hold: () => crownHim() },
+      hour: game.hour(),
+      wounded: player.hp < player.maxHp * 0.6,
+      opening: null,
+      // Master Gervase shows his squire the way in: asked for BEFORE the line that promises it, and staged
+      // once the box has closed (a talk left under that line still has it)
+      show: () => (flags.show = true),
+      shown: stoneShown(),
     };
   }
 
-  // The Coronation, held. Its beats are counted by the world's clock (so nothing can crown him
-  // unseen), and while it runs main.js lets no deed's lock come down over it (`busy`).
+  async function talkWithMaster(id) {
+    const m = masters[id];
+    if (talkingWith || !m || !MASTER_ORDER.includes(id)) return;
+    talkingWith = id;
+    seen[id] = true;
+    const flags = { show: false };
+    try {
+      await staged(
+        m.npc,
+        async (t) => {
+          const w = words(id, flags);
+          const first = !w.met;
+          if (first) meet(id); // (a talk left part-way is still an introduction made)
+          const mentor = mentorId();
+          // a crown owed: his mentor asks it first — put off, the visit goes on
+          if (mentor === id && coronationOwed()) {
+            if (await ceremonyAsk(t, w, first)) return 'crown';
+            return visit(t, { ...w, met: true, opening: afterCrown(id) });
+          }
+          if (mentor === id) return visit(t, w);
+          if (mentor) return pupilOf(t, w); // (another master's squire: one master to a squire)
+          if (canChooseMentor()) return offer(t, w);
+          return peasant(t, w);
+        },
+        {
+          onVoice: (who, on) => m.speaking(on && who === masterWho(id)),
+          // once the box has closed, the keys still withheld: the crowning, or the way in shown
+          after: async (said) => {
+            m.speaking(false);
+            if (said === 'crown') await crownHim();
+            else if (flags.show) await showTheStone();
+          },
+        }
+      );
+    } finally {
+      talkingWith = null;
+      m.speaking(false);
+      lookForLessons();
+    }
+  }
+
+  // The Coronation, held at his mentor's place. Its beats are counted by the world's clock (so nothing
+  // can crown him unseen), and while it runs main.js lets no deed's lock come down over it (`busy`).
   let crowning = false;
   async function crownHim() {
-    if (crowning) return false;
+    const m = mentorId();
+    if (crowning || !m) return false;
     crowning = true;
     try {
-      return await holdCeremony({ game, trainer, fx, sound, pause, later, each });
+      return await holdCeremony({ game: { ...game, insides }, masters, id: m, place: masters[m].place, fx, sound, pause, later, each });
     } finally {
       crowning = false;
     }
   }
 
-  let talkingWithHim = false;
-  async function talkWithWarin() {
-    if (talkingWithHim) return;
-    talkingWithHim = true;
-    seenWarin = true;
-    try {
-      await staged(
-        trainer.npc,
-        async (t) => {
-          const w = words();
-          const first = !w.met;
-          if (first) meet('warin'); // (a talk left part-way is still an introduction made)
-          let opening = null;
-          if (coronationOwed()) {
-            if (await ceremonyAsk(t, w, first)) return 'crown';
-            opening = 'Was there something else?'; // (the crown put off: he is still the man's teacher)
-          }
-          if (!w.path) {
-            if (!canChoosePath()) return warin.peasant(t, w);
-            // (the crown's asking, put off, was his introduction: the choosing does not make it again)
-            const id = await warin.choosing(t, { ...w, met: w.met || !!opening });
-            if (!id) return null;
-            const art = nextLesson(id, pathLevel(), getPath().learned);
-            if (art) await warin.lesson(t, words(), art);
-            return null;
-          }
-          return warin.visit(t, { ...w, met: true, opening });
-        },
-        {
-          onVoice: (who, on) => trainer.speaking(on && who === warin.WHO),
-          // the crowning itself: once the box has closed, with the keys still withheld
-          after: async (said) => {
-            trainer.speaking(false);
-            if (said === 'crown') await crownHim();
-          },
-        }
-      );
-    } finally {
-      talkingWithHim = false;
-      trainer.speaking(false);
+  // ---------- the knocking stone ----------
+  // Only a man Master Gervase has shown it may knock (to anyone else it is a stone like any other). The
+  // knock is the game's own — three raps of the free fist — made where a man stands to knock (knockAt),
+  // turned square to the face; the stone opens if he is still there and on his feet.
+  async function knock() {
+    const at = stone.knockAt;
+    if (Math.hypot(player.pos.x - at.x, player.pos.z - at.z) > 0.12) {
+      player.walkRoute([{ x: at.x, z: at.z }], () => {}, { facing: at.facing });
+      const mine = player.route;
+      await until(() => player.route !== mine, 1.2);
+      if (player.route === mine) player.route = null;
+      await beat(0.25); // (square to it)
     }
+    player.knock();
+    later(KNOCK_RAPS[0], () => sfx.knock());
+    await beat(0.8);
+    return player.hp > 0 && !player.airborne && player.mode === 'normal' && Math.hypot(player.pos.x - at.x, player.pos.z - at.z) < 0.6;
+  }
+  let knocking = false;
+  async function knockOnStone() {
+    if (!stone || knocking || showing || !stoneShown() || stone.state() !== 'shut') return false;
+    knocking = true;
+    let opened = false;
+    try {
+      await talkTo({ x: stone.face.x, z: stone.face.z }, async () => {
+        try {
+          if ((await knock()) && stone.state() === 'shut') opened = stone.open() !== false;
+        } catch (e) {
+          if (e !== CUT) throw e;
+        }
+      });
+    } finally {
+      knocking = false;
+    }
+    return opened;
   }
 
-  // an artificer makes what he has been taught: a minute's work at the bench, and it is his
-  function buildAtBench() {
-    const art = artById(building);
-    if (!art || player.mode !== 'normal' || player.airborne) return;
-    player.faceYaw(trainer.bench.facing);
+  // The first showing (Master Gervase's squire, after the talk that asked for it): in a fade, the master
+  // stood a pace to the stone's side and the man where a knock is made; the eye before the face, on the
+  // master's side; "knock on it"; he knocks — and as the stone begins to open he HAS been shown it (the
+  // save says so before any later beat: a fall or a journey that cuts the rest short leaves it his); the
+  // grind; the master's last words; a fade, and the master back at his post. Cut short before the opening,
+  // it is not his yet, and the master offers it again at the next visit ("Show me the way in"). (Esc only
+  // opens a panel, which holds the world's clock: the showing waits under it, and goes on after.)
+  let showing = false;
+  async function showTheStone() {
+    if (!stone || showing || mentorId() !== 'gervase' || stoneShown() || player.hp <= 0) return false;
+    const g = masters.gervase;
+    const who = masterWho('gervase');
+    const lines = VOICES.gervase.showing;
+    const fade = document.getElementById('fade');
+    const f = stone.face;
+    const at = stone.knockAt;
+    const out = { x: Math.sin(f.facing), z: Math.cos(f.facing) }; // the way the face looks
+    const along = { x: out.z, z: -out.x }; // along the face
+    const side = Math.sign((at.x - f.x) * along.x + (at.z - f.z) * along.z) || 1; // (the man's side of it)
+    const ground = groundAt(at.x, at.z, f.y + 1);
+    showing = true;
+    try {
+      fade?.classList.add('show');
+      await beat(0.8);
+      // the master a pace to the other side of the face, turned to the man
+      const gx = f.x + out.x * 0.9 - along.x * side * 1.3;
+      const gz = f.z + out.z * 0.9 - along.z * side * 1.3;
+      g.placeAt(gx, gz, Math.atan2(at.x - gx, at.z - gz));
+      player.pos.y = ground + 0.05;
+      player.teleport(at.x, at.z);
+      player.faceYaw(at.facing);
+      player.attend = { x: f.x, z: f.z };
+      // the eye before the face, a little to the master's side (talkTo's own could put it into the rocks)
+      game.focusOn(f.x + out.x * 1.2, f.z + out.z * 1.2, ground);
+      orbitCam.glideTo(Math.atan2(out.x, out.z) - side * 0.55, 0.2, 1.2, 4.8);
+      orbitCam.setGaze?.(1.0);
+      fade?.classList.remove('show');
+      await beat(0.9);
+      g.speaking(true);
+      callOut(who, lines.knock, { seconds: 4 });
+      await beat(3.2);
+      g.speaking(false);
+      player.knock();
+      later(KNOCK_RAPS[0], () => sfx.knock());
+      await beat(0.8);
+      // the stone knows his hand: shown, as it begins to open — nothing after this can take it back
+      showStone();
+      stone.open();
+      await beat(2.8); // (the grind)
+      g.speaking(true);
+      callOut(who, lines.opens, { seconds: 3.4 });
+      await beat(3.2);
+      callOut(who, lines.below, { seconds: 4.4 });
+      await beat(4.2);
+      g.speaking(false);
+      fade?.classList.add('show');
+      await beat(0.8);
+    } catch (e) {
+      if (e !== CUT) throw e;
+    } finally {
+      g.home();
+      g.speaking(false);
+      fade?.classList.remove('show');
+      showing = false;
+    }
+    return stoneShown();
+  }
+
+  // ---------- the bench: a device built where his mentor teaches ----------
+  // An artificer's device, taught and waiting, is made at his MENTOR's bench: a minute's work, and it is his.
+  // (Another master's bench is no use to him: its E is off, and asked past that, it does nothing.)
+  function buildAtBench(id) {
+    const art = artById(artToBuild());
+    if (id !== mentorId() || !art || player.mode !== 'normal' || player.airborne) return false;
+    player.faceYaw(masters[id].bench.facing);
     player.startArt({ anim: 'craft', time: 2.6, turn: false });
     for (const at of [0.45, 0.95, 1.45, 1.95]) later(at, () => sfx.tap(0.7));
     later(2.3, () => {
-      if (building !== art.id || !learnArt(art.id)) return;
-      building = null;
+      if (artToBuild() !== art.id) return;
+      const got = learnArt(art.id);
+      if (!got) return;
       toShow = art.id;
       sfx.learned();
-      toast(`You have built the ${art.name}. Press ${art.slot} to use it.`, 'gold');
+      toast(builtLine(art, got.key), 'gold');
     });
+    return true;
   }
 
   // ---------- E ----------
-  const mine = new Set(['warin', 'bench', 'watchfire', 'wolfpit', 'parley']);
   function interact(a) {
     // (his body is still an art's — a cut not finished, a leap not landed: E waits for it, or a talk
     // would begin with him thrown into the air under the speech box)
     if (player.mode === 'art' || player.airborne) return;
-    if (a.id === 'warin') talkWithWarin();
-    else if (a.id === 'bench') buildAtBench();
+    const benchOf = /^(\w+)-bench$/.exec(a.id)?.[1];
+    if (MASTER_ORDER.includes(a.id)) talkWithMaster(a.id);
+    else if (benchOf && MASTER_ORDER.includes(benchOf)) buildAtBench(benchOf);
+    else if (a.id === 'workshop-stone') knockOnStone();
+    else if (typeof a.act === 'function') a.act(); // (a place's own: its doors, its gate and its lever see to themselves)
     else arc.act(a);
   }
-  // what the prompt says of each (main.js reads `label`)
+  // what the prompt says of each (main.js reads `label`), and what is not to be had just now (`off`)
   function labels() {
-    trainer.spot.label = hasMet('warin') ? `talk with ${warin.WHO}` : 'talk with the knight';
-    const art = artById(building);
-    trainer.bench.off = !art || !!getPath()?.learned?.[building]; // (read by truth, as artToBuild() reads it)
-    trainer.bench.label = art ? `build the ${art.name}` : 'the workbench';
+    const m = mentorId();
+    const waiting = artById(artToBuild());
+    for (const id of MASTER_ORDER) {
+      const it = masters[id];
+      it.spot.label = promptOf(id, hasMet(id)); // ("talk with the knight" until they have met)
+      const art = id === m ? waiting : null;
+      it.bench.off = !art;
+      it.bench.label = art ? `build the ${art.name}` : 'the workbench';
+    }
+    // the stone: a knock offered only to a man shown it, from before its face, while it stands shut
+    if (stone) {
+      const f = stone.face;
+      const before = (player.pos.x - f.x) * Math.sin(f.facing) + (player.pos.z - f.z) * Math.cos(f.facing);
+      stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;
+    }
     for (const s of arc.spots) s.label = arc.promptFor(s);
   }
 
   // ---------- the mark that shows him the way ----------
-  // (only what he has yet to find: put away once he has been there this sitting)
+  // In the village and out in the wood: the master he has to go to, then the work, then his mentor's bench.
+  // A master's mark is put away once he has been to him this sitting. No label names the workshop.
+  const nearest = (ids) => {
+    let best = null;
+    let bestD = Infinity;
+    for (const id of ids) {
+      const s = masters[id].spot;
+      const d = Math.hypot(s.x - player.pos.x, s.z - player.pos.z);
+      if (d < bestD) {
+        bestD = d;
+        best = id;
+      }
+    }
+    return best;
+  };
+  const sill = stone ? groundAt(stone.knockAt.x, stone.knockAt.z, stone.face.y + 1) : 0;
+  const below = () => !!stone && player.pos.y < sill - 1.5; // (down the stair, or in the workshop)
   function waymark() {
     if (quiet || !inVillage()) return null;
     const here = regionAt(player.pos.x, player.pos.z);
-    const toWarin = (label) => ({ id: 'warin', label, at: () => trainer.spot, raise: 2.8, where: 'village' });
-    if (here === 'village' && !seenWarin) {
-      if (coronationOwed()) return toWarin('Your coronation');
-      if (canChoosePath()) return toWarin(warin.WHO);
+    const m = mentorId();
+    const near = here === 'village' || here === 'wood';
+    const toMaster = (id, label) => ({ id, label, at: () => masters[id].spot, raise: 2.8, where: 'village' });
+    if (near) {
+      if (coronationOwed() && m && !seen[m]) return toMaster(m, 'Your coronation');
+      // a choosing owed (a crown owed with no mentor, too): the nearest master he has not been to
+      if (canChooseMentor()) {
+        const id = nearest(MASTER_ORDER.filter((q) => !seen[q]));
+        if (id) return toMaster(id, masterWho(id));
+      }
+      if (m && known.size && !seen[m]) return toMaster(m, masterWho(m)); // (a lesson his mentor has for him)
     }
-    // The work in hand leads once he has been sent to it this sitting ("Follow the mark"), and always out on
-    // the road; else, in the village, a device waiting at the bench.
+    // The work in hand leads out on the road, and anywhere once he has been sent to it this sitting ("Follow
+    // the mark"); else, near the masters, a device waiting at his mentor's bench.
     const site = arc.waymark();
-    if (site && (here !== 'village' || takenNow)) return { id: site.id, label: site.label, at: () => site, raise: site.raise, where: 'village' };
-    if (building && !trainer.bench.off) return { id: 'bench', label: 'The workbench', at: () => trainer.bench, raise: 2.2, where: 'village' };
-    return null;
+    if (site && (!near || takenNow)) return { id: site.id, label: site.label, at: () => ({ x: site.x, y: groundAt(site.x, site.z), z: site.z }), raise: site.raise, where: 'village' };
+    const waiting = artById(artToBuild());
+    if (!m || !waiting || !near) return null;
+    if (m === 'gervase' && stone && !below()) {
+      // (his bench is under the ground: the man not yet shown the way in is led to the master who will
+      // show him; the man shown it, to the stone)
+      if (!stoneShown()) return toMaster('gervase', masterWho('gervase'));
+      return { id: stone.spot.id, label: 'The stone', at: () => ({ x: stone.face.x, y: sill, z: stone.face.z }), raise: 2.4, where: 'village' };
+    }
+    const b = masters[m].bench;
+    return { id: b.id, label: 'The workbench', at: () => b, raise: 2.2, where: 'village' };
   }
 
-  // the small word under an art's tile: when it will be taught, who teaches it — or, for an artificer's
-  // device taught and not yet made, where it is built — and a wizard's empty hand
-  const tileNote = (b) =>
-    b.state === 'locked'
-      ? `${virtueName(b.art.path)} ${b.art.level}`
-      : b.state === 'unlearned'
-        ? b.art.id === building
-          ? 'build at bench'
-          : building
-            ? 'bench first' // (the device waiting there is built before anything more is taught)
-            : `ask ${warin.WHO}`
-        : b.state === 'nofocus'
-          ? 'X: spellcaster'
-          : '';
+  // the small word under a key's tile: a spell with no spellcaster in hand (a wait is drawn as its veil)
+  const tileNote = (b) => (b.state === 'nofocus' ? 'X: spellcaster' : '');
 
   // ---------- each step (the village's sim: paused under a panel) ----------
   let barIn = 0;
@@ -538,6 +767,7 @@ export function initAscent(game) {
   function update(dt) {
     clock += dt;
     stepWaits(dt);
+    stepDue(dt);
     // In the saddle no foe can reach him and he casts nothing — so nothing of his fights on for him
     // either: what he had set down, and whatever is in the air, is put away as he mounts.
     if (!!player.riding !== mounted) {
@@ -552,14 +782,14 @@ export function initAscent(game) {
       shown = null;
       hand();
     }
-    trainer.update(dt, player.pos);
+    masters.update(dt, player);
     foes.update(dt);
     arc.update(dt);
     arts.update(dt);
     labels();
     if ((barIn -= dt) <= 0) {
       barIn = 0.12;
-      drawArtBar(arts.bar(), !!getPath(), tileNote);
+      drawArtBar(arts.bar(), !!mentorId(), tileNote);
     }
   }
 
@@ -569,9 +799,11 @@ export function initAscent(game) {
     frame: (camera) => foes.frame(camera),
     // the plain swing of his weapon, landing (main.js player.onAttackSwing)
     swing: () => arts.swing(),
-    owns: (a) => mine.has(a.id),
+    owns: (a) => own.has(a) || ownIds.has(a.id),
     interact,
     waymark,
+    // is a point within a master's walls (main.js: a man spent there is hurried home in a fade)
+    inside: (x, z, y) => masters.inside(x, z, y),
     // he has fallen: everything in the air is taken down, and the bands will be whole again
     fell() {
       dropWaits();
@@ -586,46 +818,111 @@ export function initAscent(game) {
       arts.reset();
       arc.reset();
       putAway();
-      drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!getPath(), tileNote);
+      drawArtBar(id === 'village' ? arts.bar() : [], id === 'village' && !!mentorId(), tileNote);
       foes.showBars(id === 'village');
-      if (id === 'village' && wordOwed) setTimeout(sayWhatWaits, 1800); // (home, with the load's word still unsaid)
     },
     dress,
-    talkWithWarin,
+    talkWithMaster,
     // for the Proving Ground and the smoke suite
     arts,
     foes,
     arc,
-    trainer,
+    masters,
     armor,
     fx,
+    later, // (the Proving Ground's `crown` waits its moment by the world's clock)
     // the ceremony alone, staged as a talk is (the Proving Ground's `crown`)
-    crown: () => talkTo(trainer.npc, () => crownHim()),
-    // a scene of the Ascension's is being played out (the Coronation): no deed's lock comes down over it
-    busy: () => crowning,
-    state: () => ({ path: pathId(), level: pathLevel(), building, toShow, armor: player.armor, hand: armor.hand?.() ?? null, seenWarin, arts: arts.state(), arc: arc.state() }),
-    setBuilding(id) {
-      building = id;
-      setArtToBuild(id);
-    },
+    crown: () => (mentorId() ? talkTo(masters[mentorId()].npc, () => crownHim()) : Promise.resolve(false)),
+    // a scene of the Ascension's is being played out (the Coronation, the stone's showing): no deed's lock over it
+    busy: () => crowning || showing,
+    state: () => ({
+      mentor: mentorId(),
+      title: titlePath(),
+      keys: keysOf(),
+      building: artToBuild(),
+      toShow,
+      armor: player.armor,
+      hand: armor.hand?.() ?? null,
+      seen: { ...seen },
+      showing,
+      stone: stone?.state() ?? null,
+      arts: arts.state(),
+      arc: arc.state(),
+    }),
     figure: characterStage, // the Character tab's figure, while it is open
     // the paths' own tables and the save's own rules, for the smoke suite to read and to try
-    rules: { PATHS, PATH_ORDER, ARTS, FOCI, artById, artsOf, artStatus, nextLesson, armorTier, canChoosePath, choosePath, learnArt, pathPower, armorShare, taskState, takeTask, finishTask, militiaRaised, canRaiseMilitia, raiseMilitia, militiaStrength, knownFolk, coronationOwed, isCrowned },
-    // where the Proving Ground's `tp` may set him down
+    rules: {
+      PATHS,
+      PATH_ORDER,
+      ARTS,
+      FOCI,
+      artById,
+      artsOf,
+      allNumbered,
+      artStatus,
+      nextOf,
+      teachable,
+      upcoming,
+      titleOf,
+      levelsOf,
+      armorTier,
+      canChooseMentor,
+      chooseMentor,
+      mentorId,
+      titlePath,
+      learnArt,
+      artToBuild,
+      setArtToBuild,
+      artsKnown,
+      keysOf,
+      firstEmptyKey,
+      setKey,
+      knowsWizardArt,
+      focusInHand,
+      setFocus,
+      stoneShown,
+      showStone,
+      virtueLevelOf,
+      pathPower,
+      armorShare,
+      taskState,
+      takeTask,
+      finishTask,
+      militiaRaised,
+      canRaiseMilitia,
+      raiseMilitia,
+      militiaStrength,
+      knownFolk,
+      coronationOwed,
+      isCrowned,
+    },
+    // where the Proving Ground's `tp` may set him down: before each master (on his floor), at each bench,
+    // at the stone and in the workshop, and on the road by each piece of the work
     places() {
-      const f = trainer.yard.post.facing;
+      const out = {};
+      for (const id of MASTER_ORDER) {
+        const p = masters[id].place.post;
+        out[id] = { x: p.x + Math.sin(p.facing) * 2.1, z: p.z + Math.cos(p.facing) * 2.1, y: p.y };
+        const b = masters[id].bench;
+        out[`${id}-bench`] = { x: b.x, z: b.z, y: b.y };
+      }
+      const w = masters.warin.place.post;
+      out.yard = { x: w.x + Math.sin(w.facing) * 4.2, z: w.z + Math.cos(w.facing) * 4.2, y: w.y }; // (Sir Warin's yard, as v5 named it)
+      if (stone) {
+        out.stone = { x: stone.knockAt.x, z: stone.knockAt.z, y: sill };
+        const R = LAYOUT.masters.gervase.room;
+        const x = (R.minX + R.maxX) / 2;
+        const z = (R.minZ + R.maxZ) / 2;
+        out.workshop = { x, z, y: groundAt(x, z, R.y + 0.5) };
+      }
       const before = (d, side) => {
         const a = ROAD.at(d);
         return { x: a.x + a.dz * side, z: a.z - a.dx * side };
       };
-      return {
-        yard: { x: trainer.spot.x + Math.sin(f) * 4.2, z: trainer.spot.z + Math.cos(f) * 4.2 },
-        warin: { x: trainer.spot.x + Math.sin(f) * 2.1, z: trainer.spot.z + Math.cos(f) * 2.1 },
-        bench: { x: trainer.bench.x, z: trainer.bench.z },
-        wolves: before(CONFIG.arc.wolves.at - 26, 0), // on the road, short of their clearing
-        boar: before(CONFIG.arc.boar.at - 26, 0),
-        bandits: before(CONFIG.arc.bandits.at - 24, 2), // on the road by their toll post, short of the camp
-      };
+      out.wolves = before(CONFIG.arc.wolves.at - 26, 0); // on the road, short of their clearing
+      out.boar = before(CONFIG.arc.boar.at - 26, 0);
+      out.bandits = before(CONFIG.arc.bandits.at - 24, 2); // on the road by their toll post, short of the camp
+      return out;
     },
   };
 }
