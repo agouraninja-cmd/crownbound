@@ -850,8 +850,11 @@ section('the floors: every height held as a storey needs; the upper floor held; 
   // clear of every collider of that floor, nothing within (but the door's leaf) stands within his body
   const loose = [];
   const covered = [];
+  const laid = []; // on each floor, how many places show its face, a rug on it, a joint in it
   let looked = 0;
   for (const [floor, name] of [[floor0, 'the hall'], [floor1, 'the study']]) {
+    const seen = { name, face: 0, rug: 0, joint: 0 };
+    laid.push(seen);
     for (let x = inside.minX + RADIUS; x <= inside.maxX - RADIUS + 1e-9; x += 0.25) {
       for (let z = inside.minZ + RADIUS; z <= inside.maxZ - RADIUS + 1e-9; z += 0.25) {
         const g = insides.groundAt(x, z, floor + 0.5);
@@ -868,12 +871,19 @@ section('the floors: every height held as a storey needs; the upper floor held; 
         const under = drawn.hit({ x, y: g + 0.5, z }, { x, y: g - 0.3, z });
         const at = under ? g + 0.5 - 0.8 * under.t : null;
         if (!atTread && (!under || !/house-inside/.test(under.name) || at > g + 0.02 || at < g - 0.04) && covered.length < 6) covered.push(`${name} at (${f2(x)}, ${f2(z)}): ${under ? `${under.name} at ${f3(at)}` : 'nothing'}`);
+        // (the face is within a few millimetres of where he walks: the flags 4 mm under it, the boards 2; what
+        // they are laid on shows lower, 1 cm and more — in a joint, or everywhere if they were sunk under it)
+        if (!atTread && under && /house-inside/.test(under.name)) seen[at > g + 0.008 ? 'rug' : at < g - 0.008 ? 'joint' : 'face']++;
       }
     }
   }
   want(loose.length === 0, `something drawn stands where a man walks into it: ${loose.join('; ')}`);
   want(covered.length === 0, `the floor he stands on is not what is drawn under his feet: ${covered.join('; ')}`);
-  say(`the doorway, the stair's side, the well's foot and the nook right at all ${heights.length} heights from ${f2(heights[0])} to ${f2(heights.at(-1))}; ${plain.length} colliders with no heights each with something drawn on both floors; ${looked} places a man can stand, none of them in anything drawn, the floor as drawn under every one`);
+  // ...and it is the flags and the boards that are seen, not what they are laid on: joints are few (the places
+  // are a grid, the boards a little wider than its step: one column in six falls in a seam, so up to a third)
+  const laidSay = laid.map((l) => `${l.name} ${l.face} on its face, ${l.rug} on a rug, ${l.joint} in a joint`).join('; ');
+  want(laid.every((l) => l.joint <= (l.face + l.rug + l.joint) / 3), `the floor seen is what it is laid on, not its flags or boards (a third of it or more a joint): ${laidSay}`);
+  say(`the doorway, the stair's side, the well's foot and the nook right at all ${heights.length} heights from ${f2(heights[0])} to ${f2(heights.at(-1))}; ${plain.length} colliders with no heights each with something drawn on both floors; ${looked} places a man can stand, none of them in anything drawn, the floor as drawn under every one (${laidSay})`);
 
   // held upstairs: at the wall over the open door, at the well's rail, at the rail at its foot, at the walls
   sw.open();
