@@ -926,6 +926,36 @@ try {
     if (ahead.ahead?.length !== 1 || ahead.ahead[0].hour !== 6 || ahead.ahead[0].where !== 'the river path' || ahead.today !== 5 || ahead.count !== '1')
       errors.push(`calendar: tomorrow's deed ${JSON.stringify(ahead)}`);
     if (aheadOpen.complete || !aheadOpen.says.includes('Marked done on its day')) errors.push('calendar: tomorrow’s deed could be marked done today');
+
+    // the week ahead (2026-12-07): set the open deed on two more days, see the week, move one to another day
+    await page.click(`[data-deed-also-day="${dstr(2)}"]`);
+    await page.click(`[data-deed-also-day="${dstr(3)}"]`);
+    await page.click('[data-deed-repeat]');
+    const copied = await page.evaluate((a, b) => {
+      const ah = window.__game.getState().quests.ahead ?? {};
+      return { a: ah[a]?.map((q) => [q.text, q.at, q.mins, q.where, q.virtues?.join()]), b: ah[b]?.length };
+    }, dstr(2), dstr(3));
+    console.log('repeated:', JSON.stringify(copied));
+    if (JSON.stringify(copied.a) !== JSON.stringify([['Long run before class', 360, 60, 'the river path', 'ath']]) || copied.b !== 1)
+      errors.push(`week: a deed set on more days ${JSON.stringify(copied)}`);
+    await page.click('[data-cal-view="week"]');
+    const week = await page.evaluate(() => ({
+      cols: document.querySelectorAll('[data-wk-col]').length,
+      deeds: document.querySelectorAll('[data-wk-deed]').length,
+      red: document.querySelectorAll('[data-wk-deed].v-ath').length,
+    }));
+    console.log('week:', JSON.stringify(week));
+    if (week.cols !== 7 || week.deeds !== 8) errors.push(`week: the grid ${JSON.stringify(week)}`);
+    await page.screenshot({ path: 'scripts/smoke-week.png' });
+    await page.click(`[data-wk-day="${dstr(3)}"][data-wk-deed="0"]`);
+    await page.select('[data-move-day]', dstr(4));
+    await page.waitForFunction((d) => document.querySelector('[data-cal]')?.dataset.cal === d, { timeout: 15000 }, dstr(4)).catch(() => {});
+    const movedDay = await page.evaluate((a, b) => {
+      const ah = window.__game.getState().quests.ahead ?? {};
+      return { from: ah[a]?.length ?? 0, to: ah[b]?.[0]?.at, shown: document.querySelector('[data-cal]')?.dataset.cal, open: !!document.querySelector('[data-deed-detail]') };
+    }, dstr(3), dstr(4));
+    console.log("moved:", JSON.stringify(movedDay));
+    if (movedDay.from !== 0 || movedDay.to !== 360 || movedDay.shown !== dstr(4) || !movedDay.open) errors.push(`week: a deed moved to another day ${JSON.stringify(movedDay)}`);
     await page.click(`[data-cal-day="${dstr(0)}"]`);
 
     // tomorrow the list is bare again but for the deed set ahead, and yesterday's deed keeps the streak
