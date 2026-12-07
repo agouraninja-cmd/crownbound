@@ -42,8 +42,10 @@ import {
   folkMet,
   coronationOwed,
   isCrowned,
+  mentorId,
 } from '../state/state.js';
-import { CONFIG } from '../state/config.js';
+import { CONFIG, masterWho } from '../state/config.js';
+import { voiceOf } from '../ascent/mentorTalk.js';
 import { hourWords } from '../scene/cartday.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
@@ -103,12 +105,18 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The road to the crown: the Coronation is earned at King, not scheduled — and
-// since v5 it is HELD, in Sir Warin's yard, when he is ready (ascent/coronation.js).
-// Between the two the crown is earned and waiting; once it is on his head, the day
-// told is the day it was set there (arc.crowned).
-function crownText() {
+// since v5 it is HELD, by his mentor at the mentor's own place, when he is ready
+// (ascent/coronation.js). Between the two the crown is earned and waiting (a King
+// with no mentor chooses one first: his mentor sets it on his head); once it is on
+// his head, the day told is the day it was set there (arc.crowned).
+export function crownText() {
   const s = getState();
-  if (coronationOwed()) return `The crown is earned. Sir ${CONFIG.knight.name} waits in the training yard to set it on your head.`;
+  if (coronationOwed()) {
+    const m = mentorId();
+    return m
+      ? `The crown is earned. ${masterWho(m)} waits ${voiceOf(m).waitsAt} to set it on your head.`
+      : 'The crown is earned. Choose a mentor among the four masters of the Brackenwood: your mentor will set it on your head.';
+  }
   if (isCrowned()) {
     const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.arc.crowned);
     const d = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : new Date(s.coronationAt ?? NaN);
