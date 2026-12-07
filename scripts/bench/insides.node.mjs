@@ -54,7 +54,7 @@ const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createInsides } = await import('../../src/scene/insides.js');
 const { createSwing, leafSweep, rectSweep } = await import('../../src/scene/swing.js');
-const { insideMaterial, caveMaterial, dress, createRoomLight } = await import('../../src/scene/interior.js');
+const { insideMaterial, caveMaterial, dress, createRoomLight, CAVE_FILL } = await import('../../src/scene/interior.js');
 const { reaches } = await import('../../src/scene/floors.js');
 const { makeRng, mesh, bakeDeep } = await import('../../src/scene/meshUtils.js');
 const bump = await import('../../src/combat/bump.js');
@@ -158,9 +158,9 @@ player.setEnabled(true);
 lifted(piece(MAIN, 'player.groundAt = (x, z, fromY) =>'), { player, insides, field }); // the village ground, with insides
 const villageRooms = lifted(piece(MAIN, 'const villageRooms = (x, y, z) => {'), { world, insides }, 'villageRooms');
 const homeSight = lifted(piece(MAIN, 'const homeSight = (x, y, z, dx, dy, dz, length) =>'), { world, insides }, 'homeSight');
-// the eye's wiring at load (main.js's own lines): its ground, its rooms, its guard
-const wireNow = (orbitCam) =>
-  lifted(`${piece(MAIN, 'orbitCam.setGround(insides.groundAt);')}\n${piece(MAIN, 'orbitCam.setInterior(villageRooms);')}\n${piece(MAIN, 'orbitCam.setGuard(homeSight);')}`, { orbitCam, insides, villageRooms, homeSight });
+// the eye's wiring at load (main.js's own lines, homeSight with them): its ground, its rooms, its guard
+const wireNow = (orbitCam, ins = insides) =>
+  lifted(lines(MAIN, 'const villageRooms = (x, y, z) => {', 'orbitCam.setGround(', 'orbitCam.setGuard(homeSight);'), { orbitCam, insides: ins, villageRooms, world });
 const chooser = (w, p) => lifted(`${piece(MAIN, 'function insideHovel() {')}\n${piece(MAIN, 'function nearestInteractable() {')}`, { world: w, player: p, insides }, 'nearestInteractable');
 
 // ---------- a site: clear ground inside the clearing, well away from the hovel ----------
@@ -416,6 +416,27 @@ function walk(points, seconds = 20) {
   want(refused({ id: 'proto-ground', minX: 0, maxX: 1, minZ: 0, maxZ: 1, ceilY: 2 }), 'addRoom took a second room of the same id');
   want(refused({ id: 'flat', minX: 1, maxX: 1, minZ: 0, maxZ: 1, ceilY: 2 }), 'addRoom took a room with no inside');
   want(refused({ id: 'dark', minX: 0, maxX: 1, minZ: 0, maxZ: 1, ceilY: 2, light: { x: 0, y: 1, z: 0 } }), 'addRoom took a light with no intensity');
+  // (the rest on an insides of their own: one wrongly taken must not put a room into the village's)
+  const spare = createInsides(terrainHeight);
+  const refusedBy = (ins, fn) => {
+    try {
+      fn(ins);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  want(refusedBy(spare, (i) => i.addRoom({ id: 'roofless', minX: 0, maxX: 1, minZ: 0, maxZ: 1 })), 'addRoom took a room with no ceiling for the eye');
+  want(refusedBy(spare, (i) => i.addRoom({ id: 'far', minX: 0, maxX: 1, minZ: 0, maxZ: 1, ceilY: 2, dist: 'far' })), 'addRoom took a room whose dist is not a number');
+  want(refusedBy(spare, (i) => i.addRoom({ id: 'nan', minX: 0, maxX: 1, minZ: 0, maxZ: 1, ceilY: 2, minY: NaN })), 'addRoom took a room whose minY is NaN');
+  want(refusedBy(spare, (i) => i.addBoxes([{ minX: 0, maxX: 1, minY: 0, maxY: 'up', minZ: 0, maxZ: 1 }])) && spare.boxes.length === 0, 'addBoxes took a box with a hole in its numbers');
+  want(spare.rooms.length === 0, `(${spare.rooms.length} refused rooms were kept)`);
+  // the rooms of a storey each hold only their own feet's heights, whatever order they were added in
+  const two = createInsides(terrainHeight);
+  two.addRoom({ id: 'up', minX: 0, maxX: 4, minZ: 0, maxZ: 4, minY: 3, ceilY: 6 });
+  two.addRoom({ id: 'down', minX: 0, maxX: 4, minZ: 0, maxZ: 4, minY: 0, maxY: 3, ceilY: 2.8 });
+  const of = (y) => two.roomAt(2, y, 2)?.id ?? null;
+  want(of(1) === 'down' && of(4) === 'up' && of(-1) === null, `roomAt: a room holds only its own heights, whatever the order (feet at 1: ${of(1)}, at 4: ${of(4)}, below both: ${of(-1)})`);
   say('rooms: chosen by the height of his feet (each storey its own; the stair split where the eye is better kept); peace upstairs only');
 }
 
@@ -498,10 +519,17 @@ function walk(points, seconds = 20) {
   };
   standAt(H.X, mid, H.floor0 + 0.05);
   want(sw.close(player) === 'in-the-way' && sw.state === 'open', 'a close is refused while he stands in the doorway');
+  standAt(H.X, H.door.z1 - 0.05, H.floor0 + 0.05);
+  want(sw.close(player) === 'in-the-way', 'a close is refused while he stands at the doorway’s outer edge (where the leaf never reaches, but the box would come down on him)');
+  standAt(H.X, H.door.z1 + 0.3);
+  want(sw.close(player) === 'in-the-way', 'a close is refused while he stands just outside, his girth over the doorway');
   standAt(H.door.x0 + 0.5, H.door.z0 - 0.9, H.floor0 + 0.05);
   want(sw.close(player) === 'in-the-way', 'a close is refused while he stands inside where the leaf sweeps');
   standAt(H.door.x1 + 1.3, H.door.z0 - 0.6, H.floor0 + 0.05);
   want(sw.inTheWay(player) === false, 'beside the leaf’s sweep inside, he is not in its way');
+  // just past the leaf's tip as it turns (1.3 from the hinge): his girth over its path, in the way; a stride on, not
+  const tip = (out) => ({ pos: { x: H.door.x0 + Math.sin(2.4) * (1.3 + out), y: H.floor0, z: H.door.z0 + Math.cos(2.4) * (1.3 + out) } });
+  want(sw.inTheWay(tip(0.3)) === true && sw.inTheWay(tip(0.6)) === false, 'a man 0.3 past the leaf’s tip is in its way (his girth over its path); 0.6 past, not');
   standAt(H.X, mid, H.floor1 + 0.05); // (no floor here upstairs: it is the doorway's own x and z, a storey up)
   want(sw.inTheWay({ pos: { x: H.X, y: H.floor1, z: mid } }) === false, 'a man a storey above the doorway is not in its way');
   standAt(H.X, H.Z + HZ + 1.2);
@@ -516,7 +544,11 @@ function walk(points, seconds = 20) {
   stepWorld(1.5);
   standAt(H.X, H.Z + HZ + 1.2);
   want(sw.close(player) === true, 'asked again with him clear');
-  stepWorld(1.5);
+  let early = 0;
+  stepWorld(1.5, () => {
+    if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+  });
+  want(early === 0, `closing, the box stays parked on every frame until the leaf is home (placed early on ${early})`);
   const home = sw.shutBox;
   want(sw.state === 'shut' && home.minX === H.door.x0 && home.maxX === H.door.x1 && home.minZ === H.door.z0 && home.maxZ === H.door.z1 && home.y0 === H.floor0 - 1, 'shut, the box is back on its own place with its heights');
   want(insides.boxes.includes(sw.sightBox) && insides.boxes.filter((b) => b === sw.sightBox).length === 1, 'shut, the door’s box is in the eye’s guard (once)');
@@ -583,6 +615,21 @@ function walk(points, seconds = 20) {
     b.update(DT);
   }
   want(turned.x === 5 && turned.z === 5 && round.x === 9 && round.z === 9, 'shut, both are back');
+  // a box the builder put in the lists first is not put in twice — and goes and comes back once
+  const cols2 = [];
+  const box2 = { minX: 20, maxX: 21, minZ: 20, maxZ: 20.3 };
+  const sight2 = { minX: 20, maxX: 21, minY: 0, maxY: 2, minZ: 20, maxZ: 20.3 };
+  cols2.push(box2);
+  const guard2 = [sight2];
+  const c = createSwing({ move() {}, shutBox: box2, sightBox: sight2, colliders: cols2, boxes: guard2, seconds: 0.5 });
+  const count = (list, x) => list.filter((y) => y === x).length;
+  const atBuild = count(cols2, box2) === 1 && count(guard2, sight2) === 1;
+  c.open();
+  for (let i = 0; i < 40; i++) c.update(DT);
+  const whileOpen = count(guard2, sight2);
+  c.close();
+  for (let i = 0; i < 40; i++) c.update(DT);
+  want(atBuild && whileOpen === 0 && count(guard2, sight2) === 1 && count(cols2, box2) === 1, `boxes already in the lists: once at build (${atBuild}), out of the eye's guard while open (${whileOpen} left), once again shut`);
   const sweep = leafSweep({ doorway: { minX: -0.5, maxX: 0.5, minZ: 0, maxZ: 0.6 }, hinge: { x: -0.5, z: 0 }, width: 1.0, from: Math.PI / 2, to: Math.PI });
   want(sweep(0, 0.3, 0.35) && sweep(-0.2, -0.6, 0.35) && !sweep(0, 1.4, 0.35) && !sweep(1.6, -0.9, 0.35) && !sweep(-0.5, -1.9, 0.35), 'leafSweep: the doorway and the leaf’s quarter, and nothing beyond');
   const track = rectSweep({ minX: 0, maxX: 2, minZ: 0, maxZ: 0.5 });
@@ -599,7 +646,8 @@ function walk(points, seconds = 20) {
 // ==================== 6. E: main.js's own chooser ====================
 {
   const S0 = H.spots;
-  const w = { interactables: [S0.door, S0.table, S0.desk, S0.shelf, ...world.interactables], hovelInterior: world.hovelInterior };
+  const chest = { id: 'proto-chest', label: 'open the chest', x: H.X - 2.5, z: H.Z + 3, y: H.floor1, radius: 1.4 }; // (a floor of its own, no room)
+  const w = { interactables: [S0.door, S0.table, S0.desk, S0.shelf, chest, ...world.interactables], hovelInterior: world.hovelInterior };
   const man = { pos: { x: 0, y: 0, z: 0 } };
   const nearest = chooser(w, man);
   const at = (x, z, y) => {
@@ -616,6 +664,8 @@ function walk(points, seconds = 20) {
     ['outside the wall behind the shelf, within its reach', at(H.X - HX - 0.36, H.Z), null],
     ['before the door outside', at(H.X, H.Z + HZ + 0.9), 'proto-door'],
     ['before the door inside', at(H.X, H.inZ1 - 0.9, H.floor0), 'proto-door'],
+    ['under the chest upstairs (a spot with a floor and no room)', at(H.X - 2.5, H.Z + 3.6, H.floor0), null],
+    ['by the chest upstairs', at(H.X - 2.5, H.Z + 3.6, H.floor1), 'proto-chest'],
   ];
   for (const [what, got, expected] of cases) want(got === expected, `E ${what}: ${got}, not ${expected}`);
   const d = Math.hypot(H.X - HX - 0.36 - S0.shelf.x, 0);
@@ -657,6 +707,23 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
     }
   }
   say(`the eye indoors: the ground floor's at most ${f3(highest)} (its ceiling ${f3(H.ground.ceilY)}), upstairs at least ${f3(lowest)} (the floor ${f3(H.floor1)})`);
+  // the eye's ground (main.js hands it insides.groundAt): kept 0.35 over a floor it comes over, as over the land —
+  // a plinth's top beside him on the green, the eye low behind him over it (an insides of its own: off the house)
+  {
+    const yard = createInsides(terrainHeight);
+    const P = { x: 6, z: -3 };
+    const feet = terrainHeight(P.x, P.z);
+    yard.slab({ minX: P.x - 3, maxX: P.x + 3, minZ: P.z + 1.2, maxZ: P.z + 7, y: feet + 0.9 });
+    const cam2 = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+    const o2 = createOrbitCamera(cam2, canvas, () => false);
+    wireNow(o2, yard);
+    o2.setView(0, -0.08, 4);
+    o2.snap();
+    for (let i = 0; i < 120; i++) o2.update(DT, new THREE.Vector3(P.x, feet, P.z));
+    const e2 = cam2.position;
+    const overIt = e2.z > P.z + 1.2 && e2.z < P.z + 7;
+    want(overIt && e2.y >= feet + 0.9 + 0.35 - 1e-9, `the eye low over a plinth beside him keeps 0.35 over its top (at ${f3(e2.y - feet)} over his feet; the top ${f3(0.9)}; over it ${overIt})`);
+  }
   // outside, his back to the shut door, the eye asked to go behind him through it
   const out = T(H.X, H.Z + HZ + 0.55, player.groundAt(H.X, H.Z + HZ + 0.55, Infinity)); // (stood at it, as a man come out)
   let e = settle(out, Math.PI, 0.25, 6);
@@ -793,6 +860,35 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
     pieces.add(g);
   });
   scene.add(pieces);
+  // made once and shared: one material for each fill, one for each cave colour
+  want(insideMaterial(0.35) === insideMaterial(0.35) && insideMaterial() === insideMaterial(0.35) && insideMaterial(0.5) !== insideMaterial(0.35) && caveMaterial() === caveMaterial(CAVE_FILL) && caveMaterial(new THREE.Color(CAVE_FILL)) === caveMaterial(), 'one material for each fill and each cave colour, made once');
+  // what dress() leaves alone: only the baked meshes are put into the material
+  {
+    const solid = new THREE.Group();
+    solid.add(mesh(new THREE.BoxGeometry(1, 1, 1), 0x555555, { x: 0, y: 0, z: 0 }));
+    bakeDeep(solid);
+    const bakedOnes = [];
+    solid.traverse((o) => o.isMesh && bakedOnes.push(o));
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const lambert = (extra = {}) => Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), extra);
+    const ownShader = lambert();
+    ownShader.onBeforeCompile = () => {};
+    const others = [
+      ['a glow', new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffaa55 }))],
+      ['a see-through pane', new THREE.Mesh(geo, lambert({ transparent: true, opacity: 0.5 }))],
+      ['a skinned body', new THREE.SkinnedMesh(geo, lambert())],
+      ['an instanced crowd', new THREE.InstancedMesh(geo, bakedOnes[0].material, 2)],
+      ['a piece already inside', new THREE.Mesh(geo, insideMaterial(0.5))],
+      ['a shader of its own', new THREE.Mesh(geo, ownShader)],
+    ];
+    const mixed = new THREE.Group();
+    mixed.add(solid);
+    for (const [, o] of others) mixed.add(o);
+    const had = others.map(([, o]) => o.material);
+    const n = dress(mixed, insideMaterial(0.35));
+    const taken = others.filter(([, o], i) => o.material !== had[i]).map(([what]) => what);
+    want(bakedOnes.length > 0 && n === bakedOnes.length && bakedOnes.every((o) => o.material === insideMaterial(0.35)) && taken.length === 0, `dress(): the baked meshes only (${n} of ${bakedOnes.length}); also taken: ${taken.join(', ') || 'nothing'}`);
+  }
   const look = (x, y, z) => {
     camera.position.set(x, y, z);
     camera.lookAt(H.X, H.floor0 + 1.2, H.Z);
@@ -809,18 +905,30 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
   want(fills === 1 && caves === 1, `one program for both fills and one for the cave (${fills}, ${caves})`);
   // walked in and out: the light carried to his room and eased; three compiles nothing again
   const stages = [
-    ['outside', { x: H.X, z: H.Z + HZ + 4, y: Infinity }, null],
-    ['the ground floor', { x: H.X + 1, z: H.Z + 2, y: H.floor0 + 0.05 }, H.ground],
-    ['upstairs', { x: H.X + 1, z: H.Z + 2, y: H.floor1 + 0.05 }, H.upper],
-    ['the ground floor again', { x: H.X - 1, z: H.Z, y: H.floor0 + 0.05 }, H.ground],
-    ['outside again', { x: H.X, z: H.Z + HZ + 4, y: Infinity }, null],
+    ['outside', { x: H.X, z: H.Z + HZ + 4, y: Infinity }, null, null],
+    ['the ground floor', { x: H.X + 1, z: H.Z + 2, y: H.floor0 + 0.05 }, H.ground, 'at once'],
+    ['upstairs', { x: H.X + 1, z: H.Z + 2, y: H.floor1 + 0.05 }, H.upper, 'carried'],
+    ['the ground floor again', { x: H.X - 1, z: H.Z, y: H.floor0 + 0.05 }, H.ground, 'carried'],
+    ['outside again', { x: H.X, z: H.Z + HZ + 4, y: Infinity }, null, null],
   ];
+  const lamp = (room) => new THREE.Vector3(room.light.x, room.light.y, room.light.z);
   let added = 0;
-  for (const [what, at, room] of stages) {
+  let cameFrom = null;
+  for (const [what, at, room, how] of stages) {
     player.respawn(at.x, at.z, at.y);
     for (let i = 0; i < 150; i++) {
       lightMan.pos = player.pos;
       stepLight(DT); // (main.js's step())
+      if (i === 0 && how === 'at once') {
+        // out, it is stood at the new room's lamp before it comes up: it never swings across the room
+        want(roomLight.light.position.distanceTo(lamp(room)) === 0, `the room light, coming up in ${what}: at its lamp at once (${f3(roomLight.light.position.distanceTo(lamp(room)))} off)`);
+      }
+      if (i === 0 && how === 'carried') {
+        // lit, it is carried over to the next room's lamp (the stair), not jumped
+        const span = lamp(cameFrom).distanceTo(lamp(room));
+        const left = roomLight.light.position.distanceTo(lamp(room));
+        want(left > 0.05 * span && left < span - 1e-6, `the room light, lit, carried to ${what}'s lamp (${f3(left)} of ${f3(span)} still to go after a frame)`);
+      }
       if (i % 30 === 0) {
         world.update(DT, player.pos, camera);
         renderer.render(scene, camera);
@@ -831,6 +939,7 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
     const lit = room ? Math.abs(L.intensity - room.light.intensity) < 0.01 && L.position.distanceTo(new THREE.Vector3(room.light.x, room.light.y, room.light.z)) < 0.01 : L.intensity === 0;
     want(lit && roomLight.room() === room, `the room light ${what}: intensity ${f3(L.intensity)} at (${f3(L.position.x)}, ${f3(L.position.y)}, ${f3(L.position.z)})`);
     want(L.visible && !L.castShadow && countPointLights() === lightsBefore + 1, `the room light ${what}: still one light, shown, casting nothing`);
+    if (room) cameFrom = room;
   }
   want(added === 0, `three compiled ${added} program(s) again as the room light moved and eased`);
   say(`the room light: up to ${H.ground.light.intensity} below and ${H.upper.light.intensity} upstairs, out of doors 0 — no program compiled again (${first.size} in use)`);
@@ -906,13 +1015,27 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
   want(apart > 0.3, `(the check can fail: a zoomTo beside a glide runs ahead of the turn — by ${f3(apart)})`);
   say(`glideTo with a distance: zoom and turn together (apart at worst ${worst.toExponential(1)}); a zoomTo beside a glide runs ${f3(apart)} ahead`);
   // the wheel (or a zoomTo) during the glide takes the zoom back, eased as ever
+  let zoomedAt = 0;
   rows = run((o, list, go) => {
     o.glideTo(0.3 + 1.4, 0.2, 1.5, 4.8);
     go(0.4);
+    zoomedAt = list.length;
     o.zoomTo(7);
     go(2);
   });
-  want(Math.abs(rows[rows.length - 1].d - 7) < 0.01 && Math.abs(rows[rows.length - 1].yaw - 1.7) < 1e-9, `a zoomTo during the glide takes the zoom back (ended at ${f3(rows[rows.length - 1].d)}), the turn goes on`);
+  const under = Math.min(...rows.slice(zoomedAt).map((r) => r.d));
+  want(Math.abs(rows[rows.length - 1].d - 7) < 0.01 && under > 7 - 1e-6 && Math.abs(rows[rows.length - 1].yaw - 1.7) < 1e-9, `a zoomTo during the glide takes the zoom back at once (never nearer than ${f3(under)}; ended at ${f3(rows[rows.length - 1].d)}), the turn goes on`);
+  rows = run((o, list, go) => {
+    o.glideTo(1.0, 0.3, 1.0, 50);
+    go(1.5);
+  });
+  const farthest = rows[rows.length - 1].d;
+  rows = run((o, list, go) => {
+    o.glideTo(1.0, 0.3, 1.0, 0.5);
+    go(1.5);
+  });
+  const nearest = rows[rows.length - 1].d;
+  want(Math.abs(farthest - 10) < 1e-9 && Math.abs(nearest - 3) < 1e-9, `glideTo's distance is held to the wheel's own 3…10 (asked 50: ${f3(farthest)}; asked 0.5: ${f3(nearest)})`);
   // a glide begun while the wheel is still easing: from where the eye IS (not where the wheel was going), no jump
   let begun = 0;
   rows = run((o, list, go) => {
@@ -1039,7 +1162,6 @@ else {
 
   // the eye: camera.js before the masters, wired as main.js wired it, and now — over one walk, glides and zooms
   const cameraThen = await moduleBefore('src/player/camera.js');
-  const homeSightThen = lifted(piece(MAIN_BEFORE, 'const homeSight = (x, y, z, dx, dy, dz, length) =>'), { world }, 'homeSight');
   // the walk: from where he wakes, in at the hovel's door and out, round the green and back
   world.door.toggle();
   for (let i = 0; i < 60; i++) world.door.update(DT);
@@ -1062,7 +1184,7 @@ else {
   };
   // (each wired by its own main.js's lines)
   const A = make(cameraThen.createOrbitCamera, (orbitCam) =>
-    lifted(`${piece(MAIN_BEFORE, 'orbitCam.setInterior(world.hovelInterior);')}\n${piece(MAIN_BEFORE, 'orbitCam.setGuard(homeSight);')}`, { orbitCam, world, homeSight: homeSightThen }),
+    lifted(lines(MAIN_BEFORE, 'orbitCam.setInterior(world.hovelInterior);', 'orbitCam.setInterior(world.hovelInterior);', 'orbitCam.setGuard(homeSight);'), { orbitCam, world }),
   );
   const B = make(createOrbitCamera, wireNow);
   let frames = 0;
@@ -1094,7 +1216,7 @@ else {
 
   // home from a journey (enterPlace's village branch, its own lines): the eye given back the village's ground,
   // rooms and guard, and the room light put out at once (lit in a room when he set off)
-  const homeAgain = lines(MAIN, 'function enterPlace(', 'orbitCam.setGround(insides.groundAt);', 'roomLight.reset();');
+  const homeAgain = lines(MAIN, 'function enterPlace(', 'player.hearth = LAYOUT.campfire;', 'roomLight.reset();'); // (the village branch)
   const away = make(createOrbitCamera, (o) => {
     o.setGround(() => -50); // (as a journey leaves it: another place's ground, no rooms, no guard)
     o.setInterior(null);
@@ -1106,7 +1228,7 @@ else {
     stepLight(DT);
   }
   const litBefore = roomLight.light.intensity;
-  lifted(homeAgain, { orbitCam: away.orbit, insides, villageRooms, homeSight, roomLight });
+  lifted(homeAgain, { orbitCam: away.orbit, insides, villageRooms, homeSight, roomLight, player: {}, LAYOUT, world });
   const outAtOnce = roomLight.light.intensity === 0 && roomLight.room() === null;
   away.orbit.setView(0.4, 0.1, 6);
   away.orbit.snap();
