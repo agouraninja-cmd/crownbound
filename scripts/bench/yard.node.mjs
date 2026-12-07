@@ -54,6 +54,7 @@ const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
 const { solidAt } = await import('../../src/combat/bump.js');
 const { buildYard } = await import('../../src/scene/masters/yard.js');
+const { buildTrainingYard } = await import('../../src/scene/trainingYard.js');
 const { SAVE_KEY } = await import('../../src/proving/proving.js');
 const { CONFIG } = await import('../../src/state/config.js');
 
@@ -369,6 +370,35 @@ const yardTris = worldTriangles(place.group, { visibleOnly: false });
   }
   want(bare === 0, `${bare} of ${own.length} colliders stand on nothing drawn: ${bareAt.slice(0, 4).join(', ')}`);
 
+  // drawn as v5 drew it, turned: every point of every mesh of it, carried back through the turn into the yard's
+  // own frame, is a point of v5's yard built in that frame on the same ground (its own seed: post for post) —
+  // the pells and the butt too, each about its own pivot (a pivot out of the turned group with no turn inside it
+  // would stand its post, and the butt's face, square to the map)
+  {
+    const reference = buildTrainingYard({ x: 0, z: 0, halfX: Y.halfX, halfZ: Y.halfZ, terrainHeight: (lx, lz) => terrainHeight(toWorld(lx, lz).x, toWorld(lx, lz).z), seed: 4117 });
+    const points = (root, back) => {
+      root.updateMatrixWorld(true);
+      const out = [];
+      const v = new THREE.Vector3();
+      root.traverse((o) => {
+        if (!o.isMesh || o.isSprite) return;
+        const pos = o.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+          const l = back(v.x, v.z);
+          out.push(`${l.x.toFixed(3)} ${v.y.toFixed(3)} ${l.z.toFixed(3)}`);
+        }
+      });
+      return out.sort();
+    };
+    const ours = points(place.group, toLocal);
+    const v5 = points(reference.group, (x, z) => ({ x, z }));
+    let differ = ours.length === v5.length ? 0 : Infinity;
+    for (let i = 0; i < ours.length && differ < Infinity; i++) if (ours[i] !== v5[i]) differ++;
+    want(differ === 0, `the yard is not v5's yard turned: ${differ === Infinity ? `${ours.length} points against v5's ${v5.length}` : `${differ} of ${ours.length} points stand elsewhere`}`);
+    say(`every one of its ${ours.length} drawn points, carried back through the turn, is v5's own`);
+  }
+
   // the whole yard inside its glade: every collider, and every drawn point of it
   let worst = Infinity;
   for (const c of own) worst = Math.min(worst, inGlade(c.x, c.z) - c.r);
@@ -609,6 +639,25 @@ function walk(points, seconds, what) {
   want(off === 0, `on the walk he was ${off} frames off the walkable land`);
   say(`${legs.length} legs walked (${(frames * DT).toFixed(1)} s): every one arrived; never nearer anything solid than ${f2(worst)} beyond his girth; feet within ${f2(feet)} of the land as drawn`);
 
+  // the glade is open: nothing drawn stands on it but the yard — no trunk, bush or fern of the wood (tall grass
+  // grows at its margin, and the eye looks over that); every pace of it looked at, 2 in from its edge
+  let crowded = 0;
+  const where = new Set();
+  for (let u = -G.hx + 2; u <= G.hx - 2; u += 1)
+    for (let v = -G.hz + 2; v <= G.hz - 2; v += 1) {
+      const x = G.x + u * Math.cos(G.yaw) + v * Math.sin(G.yaw);
+      const z = G.z - u * Math.sin(G.yaw) + v * Math.cos(G.yaw);
+      const l = toLocal(x, z);
+      if (Math.abs(l.x) < Y.halfX + 0.5 && Math.abs(l.z) < Y.halfZ + 0.5) continue; // (the yard's own ground)
+      const g = terrainHeight(x, z);
+      const there = drawn.standing(x, z, 0.5, g + 0.3, g + 3).filter((n) => !/masters-yard|-grass/.test(n));
+      if (there.length) {
+        crowded++;
+        where.add(`(${f2(x)}, ${f2(z)}) ${there[0].split(' < ')[0]}`);
+      }
+    }
+  want(crowded === 0, `${crowded} spots of the glade have something of the wood standing on them: ${[...where].slice(0, 4).join('; ')}`);
+
   // the glade holds him: a walk out into the wood from its middle stops at its edge (or at a trunk before it)
   const gladeTo = (u, v) => ({ x: G.x + u * Math.cos(G.yaw) + v * Math.sin(G.yaw), z: G.z - u * Math.sin(G.yaw) + v * Math.cos(G.yaw) });
   const outs = [
@@ -635,7 +684,7 @@ function walk(points, seconds, what) {
     const l = toLocal(player.pos.x, player.pos.z);
     want(Math.abs(l.x) < Y.halfX && Math.abs(l.z) < Y.halfZ, `a walk ${what} went out of the yard, to (${f2(l.x)}, ${f2(l.z)}) in its frame`);
   }
-  say(`the glade's edge held him (${outs.length} walks out into the wood); the rails held him (${rails.length} walks at them)`);
+  say(`the glade open (nothing of the wood standing on it); its edge held him (${outs.length} walks out into the wood); the rails held him (${rails.length} walks at them)`);
 }
 
 // ==================== 4. THE EYE ====================
@@ -898,7 +947,7 @@ section('the Coronation: its mark, its people, and the eye through every beat (f
   const other = replay(-C.side, focus);
   want(mine.blocked === 0 && mine.low > 0.1, `the Coronation's eye on its own side (${C.side}): ${tell(mine)}`);
   want(eased.blocked === 0 && eased.low > 0.1, `the Coronation's eye eased in from before the knight: ${tell(eased)}`);
-  say(`the people: 8/8 of the guard, the master and the kneeling man on clear, level, walkable ground (the aisle falls ${f2(fall)} at the most)`);
+  say(`the people: ${stood}/8 of the guard, the master and the kneeling man on clear, level, walkable ground (the aisle falls ${f2(fall)} at the most)`);
   say(`the eye on its side (${C.side}), cut in: ${tell(mine)}`);
   say(`the eye on its side, its pivot eased in ${f2(eased.came)} from before the knight: ${tell(eased)}`);
   say(`(the other side, ${-C.side}, for the record: ${tell(other)})`);
@@ -917,7 +966,9 @@ section('update()');
   puffs = [];
   run(man(fire.x + 44, fire.z), 2);
   const nearPuffs = puffs.length;
-  const atFire = puffs.every(([x, y, z]) => Math.hypot(x - fire.x, z - fire.z) < 0.1 && Math.abs(y - fire.y) < 1e-9);
+  // ...puffed in the fire basket, as drawn (the glow stands in it: trainingYard.js, 0.02 under the fire's own height)
+  const basket = glow.getWorldPosition(new THREE.Vector3());
+  const atFire = puffs.every(([x, y, z]) => Math.hypot(x - basket.x, z - basket.z) < 0.1 && Math.abs(y - (basket.y + 0.02)) < 1e-6);
   puffs = [];
   run(man(fire.x + 46, fire.z), 2);
   want(nearPuffs >= 20 && atFire && puffs.length === 0, `the cresset's flame: ${nearPuffs} puffs in 2 s for a man 44 off (at the fire: ${atFire}), ${puffs.length} for one 46 off`);
