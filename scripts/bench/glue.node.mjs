@@ -67,7 +67,11 @@ const MUTANTS = [
   ['inside-over', 'src/ascent/mentors.js', 'if (inRect(R, x, z, R.wall) && (y === undefined || y < R.top)) return true;', 'if (inRect(R, x, z, R.wall)) return true;', 'home', 'over the workshop'],
   ['homeward', 'src/main.js', ' || ascent.inside(player.pos.x, player.pos.z, player.pos.y)', '', 'home', 'beginHomeward'],
   ['tp-tells', 'src/proving/commands.js', "const unsaid = stoneShown() ? [] : ['stone', 'workshop'];", 'const unsaid = [];', 'tp', 'names the workshop'],
-].map(([name, file, from, to, only, caught]) => ({ name, file, from, to, only, caught }));
+  ['stone-offered', 'src/ascent/ascent.js', "stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;", "stone.spot.off = stone.state() !== 'shut' || before < 0;", 'knock', 'like any other'],
+  ['crown-late', 'src/ascent/coronation.js', [['    holdCoronation(); // (the outfit follows the save: the crown is on his head from here)\n    crowned = true;\n', ''], ['    await beat(3.4);\n', '    await beat(3.4);\n    holdCoronation();\n    crowned = true;\n']], null, 'crown', '(crowned wanted)'],
+  ['guard-in-posts', 'src/ascent/coronation.js', '      if (solidAt(world.colliders, x, z, 0.45, floor)) continue;\n', '', 'crown', 'a post in the line'],
+  ['guard-any-storey', 'src/ascent/coronation.js', 'solidAt(world.colliders, x, z, 0.45, floor)', 'solidAt(world.colliders, x, z, 0.45)', 'crown', 'a beam a storey up'],
+].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
 
 if (process.argv.includes('--mutants')) {
   let missed = 0;
@@ -92,8 +96,12 @@ export async function load(url, context, next) {
   const out = await next(url, context);
   if (!url.endsWith('/' + M.file)) return out;
   const src = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
-  if (!src.includes(M.from)) throw new Error('mutant ' + M.name + ': its line is not in ' + M.file);
-  return { ...out, source: src.replace(M.from, M.to) };
+  let changed = src;
+  for (const [from, to] of M.edits) {
+    if (!changed.includes(from)) throw new Error('mutant ' + M.name + ': its line is not in ' + M.file);
+    changed = changed.replace(from, to);
+  }
+  return { ...out, source: changed };
 }`;
   register(`data:text/javascript,${encodeURIComponent(hook)}`);
 }
@@ -884,8 +892,10 @@ section('home', async () => {
   // main.js asks it: a spent man within those walls is hurried home in a fade
   let src = readFileSync(`${ROOT}src/main.js`, 'utf8');
   if (MUTANT?.file === 'src/main.js') {
-    if (!src.includes(MUTANT.from)) throw new Error(`mutant ${MUTANT.name}: its line is not in src/main.js`);
-    src = src.replace(MUTANT.from, MUTANT.to);
+    for (const [from, to] of MUTANT.edits) {
+      if (!src.includes(from)) throw new Error(`mutant ${MUTANT.name}: its line is not in src/main.js`);
+      src = src.replace(from, to);
+    }
   }
   const body = /function beginHomeward\(\) \{([^]*?)\n\}/.exec(src)?.[1] ?? '';
   const hurried = /\n {2}if \(([^\n]*)\) \{\n {4}\/\/ far from home/.exec(body)?.[1] ?? '';
@@ -982,6 +992,28 @@ section('crown', async () => {
     const offsets = [r.cam.find((c) => c[0] === 'setView'), ...glides].map((c) => r2(angle(c?.[1] - f)));
     want(offsets.join(' ') === ['0.20', '-0.12', '-1.15', '-1.35', '-0.08'].map((v) => r2(Number(v) * -mark.side)).join(' '), `${id}: the eye's yaws about the aisle: ${offsets.join(' ')}`);
     want(!r.cam.some((c) => c[0] === 'zoomTo') && glides.every((c) => Number.isFinite(c[4])), `${id}: a zoom not carried on its glide: ${JSON.stringify(r.cam)}`);
+  }
+  // the guard keeps out of what is solid on the mark's floor, and only that: a post in its line leaves that
+  // man out; a beam a storey over the floor does not
+  {
+    const mark = G.masters.warin.place.ceremony;
+    const f = mark.facing;
+    const floor = MAIN.insides.groundAt(mark.x, mark.z);
+    const first = { x: mark.x + Math.sin(f) * 2.9 - Math.cos(f) * 2.05, z: mark.z + Math.cos(f) * 2.9 + Math.sin(f) * 2.05 }; // (the first man's spot)
+    const all = (await crownAt('warin', { cutAt: 1.5 })).guard;
+    want(all === 8, `the guard at Sir Warin's mark, nothing in its way: ${all} men`);
+    for (const [what, c, men] of [
+      ['a post in the line', { x: first.x, z: first.z, r: 0.3 }, all - 1],
+      ['a beam a storey up', { x: first.x, z: first.z, r: 0.3, y0: floor + 3, y1: floor + 6 }, all],
+    ]) {
+      world.colliders.push(c);
+      try {
+        const r = await crownAt('warin', { cutAt: 1.5 });
+        want(r.guard === men, `the guard about ${what}: ${r.guard} men (${men} wanted)`);
+      } finally {
+        world.colliders.splice(world.colliders.indexOf(c), 1);
+      }
+    }
   }
   // the mark on his left (side +1): every move mirrored
   {
