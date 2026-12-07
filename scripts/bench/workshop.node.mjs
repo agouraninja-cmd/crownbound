@@ -1924,6 +1924,7 @@ const arts = createArts({
   targets: () => (alone ? [alone] : live),
   colliders: () => solids,
   groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
+  roomAt: (x, y, z) => insides.roomAt(x, y, z), // (as the game's: a pot thrown in a room comes down in it)
   camYaw: () => camYaw,
   hooks: {
     struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
@@ -2037,8 +2038,9 @@ if (wanted('arts')) {
     alone = null;
     check(sec, faults.length === 0, `${tried.length} arts cast at the gallery's shields (· = landed nothing, as it should: ward, caltrops, snare)${faults.length ? `: ${faults.slice(0, 5).join('; ')}` : ': every one cast and landed, every bolt ended, he on his feet in the room'} (${tries.join('; ')})`);
   }
-  // bolts loosed at the walls: every one stopped at the wall's face (a pot is thrown high, and stars fall from the
-  // sky: arts.js lets them over a wall — told, not this place's)
+  // bolts loosed at the walls: every one stopped at the wall's face — a pot too: thrown in the room, it comes down
+  // in it (arts.js asks it the room it was thrown in; until the review's combat-03 was mended it rose through the
+  // rock and burst on the turf over the workshop, and that was told here, not wanted)
   {
     const shots = [
       ['the west wall', { x: R.minX + shotOut(lanes.west), z: lanes.west.a }, { x: R.minX - 5, z: lanes.west.a }, (p) => p[0] > R.minX - 0.05],
@@ -2049,7 +2051,6 @@ if (wanted('arts')) {
       // (from the stair's foot: a bolt loosed up it ends in the treads — the risers — never under them)
       ['the stair, from its foot', { x: (SR.minX + SR.maxX) / 2, z: R.maxZ - 0.6 }, { x: (SR.minX + SR.maxX) / 2, z: ST.z + 6 }, (p) => p[2] < K.DOOR.minZ + 0.05 && (p[2] < SR.minZ || p[1] > rampAt(p[2]) - 0.05)],
     ];
-    const told = new Set();
     const faults = [];
     let loosed = 0;
     for (const [what, from, to, ok] of shots) {
@@ -2065,15 +2066,11 @@ if (wanted('arts')) {
         stepArts(5);
         loosed++;
         const past = track.filter((p) => !ok(p));
-        if (past.length) {
-          if (track.some((p) => p[3] === 'lob')) told.add(`${id} (thrown high) over ${what}`);
-          else faults.push(`${id} at ${what}: seen past it at (${past[0].slice(0, 3).map(f2).join(', ')})`);
-        }
+        if (past.length) faults.push(`${id} at ${what}: seen past it at (${past[0].slice(0, 3).map(f2).join(', ')})`);
         if (arts.state().bolts) faults.push(`${id} at ${what}: ${arts.state().bolts} bolt(s) still hanging 5 s after`);
       }
     }
     check(sec, faults.length === 0, `${loosed} bolts loosed at the room's four walls and up the stair at the shut stone: ${faults.length ? faults.slice(0, 4).join('; ') : 'every one stopped at its face, and ended'}`);
-    if (told.size) note(sec, `arts.js's: ${[...told].join('; ')} — a lob asks no wall (outdoors: over a fence); under a roof it bursts on the turf over the workshop. Told for CORE, not the place's.`);
   }
   // the fast carries: at the walls, the stone and the thicket, at 144, 60, 30 and 20 frames a second
   {

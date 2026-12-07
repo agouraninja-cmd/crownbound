@@ -1189,6 +1189,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     colliders: () => solids,
     groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
     peaceAt: insides.peaceAt,
+    roomAt: (x, y, z) => insides.roomAt(x, y, z), // (as the game's: a pot thrown in a room comes down in it)
     camYaw: () => camYaw,
     hooks: {
       struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
@@ -1341,7 +1342,6 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     ['a straw man of the court, from without its -x wall', { x: C.minX - T - 4.5, z: place.targets[1].z }, place.targets[1], (p) => p.x < C.minX - T + 0.01],
     ['the straw man of the hall, from the court before its front wall', { x: place.targets[2].x, z: H.maxZ + 2.5 }, place.targets[2], (p) => p.z > H.maxZ - 0.01],
   ];
-  const lobbed = [];
   const AREA = new Set(['fireball', 'firepot', 'starfall', 'shout', 'tempest', 'chain']);
   for (const [what, from, aim, ok] of blinds) {
     const target = live.find((t) => t.x === aim.x && t.z === aim.z);
@@ -1359,14 +1359,14 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       // fall of stars from the sky), and none of it hangs
       const over = id === 'firepot' || id === 'starfall';
       want((over || through.length === 0) && arts.state().bolts === 0, `${id} at ${what}: ${through.length} sightings beyond the wall; ${arts.state().bolts} hanging`);
-      // and nothing is struck through it — but by what arts.js strikes all round a point with no wall asked:
-      // a blast (a fireball's at the wall's face, a pot's thrown over it, a fall of stars), a shout, a tempest,
-      // a chain of lightning. Those are told, not faults of the place's.
-      if (AREA.has(id)) {
-        if (hit) lobbed.push(`${id} at ${what.split(',')[0]}`);
-        continue;
-      }
-      want(!hit, `${id} at ${what}: struck through the wall`);
+      // and nothing is struck through it: not a bolt, and not what strikes all round a point — a blast (a
+      // fireball's at the wall's face, a fall of stars), a shout, a tempest, a chain of lightning — for arts.js
+      // asks a wall of each of those too (the review's combat-02: until it was mended, these were told here). But a
+      // pot thrown over the court's wall from without: in the open a lob flies over a wall or a fence and comes down
+      // past it, as it was made to — on the straw man, if it is thrown at him. (At the hall, a room, a pot thrown
+      // out of doors never comes down: combat-03.)
+      if (id === 'firepot' && aim === place.targets[1]) continue;
+      want(!hit, `${id} at ${what}: struck through the wall${AREA.has(id) ? ' (all round a point)' : ''}`);
     }
   }
   only = null;
@@ -1401,7 +1401,6 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   say(`${casts} casts of every art at the three straw men: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on his feet where he stood`);
   say(`${alongArms} Sparks (F) and quarrels down the line of each straw man's arms (${ARM_STANDS} stands over ${ARM_SWEEP} a line, at 60 and 144 frames a second): every one landed`);
   say(`${ended} bolts at the walls ended at their faces; nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
-  if (lobbed.length) say(`(told, not a fault of the place's: struck through a wall by ${lobbed.join('; ')} — arts.js asks no wall of a blast, a shout, a tempest or a chain)`);
   localStorage.removeItem(SAVE_KEY);
   S.loadState();
 }

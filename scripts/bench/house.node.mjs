@@ -1454,6 +1454,7 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
     colliders: () => solids,
     groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
     peaceAt: insides.peaceAt,
+    roomAt: (x, y, z) => insides.roomAt(x, y, z), // (as the game's: a pot thrown in a room comes down in it)
     camYaw: () => camYaw,
     hooks: {
       struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
@@ -1557,7 +1558,6 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
   only = null;
   // nothing struck through a wall or the shut door: from without the east wall at the oak post, from the steps at
   // the pillar with the door shut — and through the door open, the pillar is struck
-  const lobbed = [];
   const AREA = new Set(['fireball', 'firepot', 'starfall', 'shout', 'tempest', 'chain']);
   // (the pillar is seen from here, in the forecourt, through the doorway's middle: a hand's bolt to either side of
   // the line still goes through)
@@ -1582,14 +1582,11 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
       // of stars from the sky), and none of it hangs
       const over = id === 'firepot' || id === 'starfall';
       want((over || through.length === 0) && arts.state().bolts === 0, `${id} at ${what}: ${through.length} sightings beyond the wall; ${arts.state().bolts} hanging`);
-      // and nothing is struck through it — but by what arts.js strikes all round a point with no wall asked: a
-      // blast (a fireball's at the wall's face, a pot's thrown over it, a fall of stars), a shout, a tempest, a
-      // chain of lightning. Those are told, not faults of the place's.
-      if (AREA.has(id)) {
-        if (hit) lobbed.push(`${id} at ${what.split(',')[0]}`);
-        continue;
-      }
-      want(!hit, `${id} at ${what}: struck through the wall`);
+      // and nothing is struck through it: not a bolt, and not what strikes all round a point — a blast (a
+      // fireball's at the wall's face, a pot's thrown at the house, a fall of stars), a shout, a tempest, a chain of
+      // lightning — for arts.js asks a wall of each of those too, and a pot thrown out of doors never comes down in
+      // a room (the review's combat-02 and combat-03: until they were mended, these were told here, not wanted)
+      want(!hit, `${id} at ${what}: struck through the wall${AREA.has(id) ? ' (all round a point)' : ''}`);
     }
   }
   sw.open();
@@ -1655,7 +1652,6 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
   only = null;
   say(`${casts} casts of every art at the oak post and the pillar: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on the hall's floor where he stood`);
   say(`${ended} bolts at the walls, the stair's side and the shut door ended at their faces; nothing else struck through the east wall or the shut door; ${inAtDoor} of ${BOLTS.length} bolts struck the pillar through the open door; ${refused} of 4 arts refused upstairs ("Not among the books."); ${held} of ${runs} carries at the walls held`);
-  if (lobbed.length) say(`(told, not a fault of the place's: struck through a wall by ${lobbed.join('; ')} — arts.js asks no wall of a blast, a shout, a tempest or a chain)`);
   localStorage.removeItem(SAVE_KEY);
   S.loadState();
 }
