@@ -22,7 +22,8 @@ import { makeRng } from '../meshUtils.js';
 //                     nothing to walk on (no lanes, or max 0) — the city then neither adds nor steps it
 //     update(dt, him, hour, on)
 //                     him = { x, z, speed } (WORLD); hour 0…24 as the sky shows it; on false hides the lot and
-//                     steps nothing (the city passes on = his gap to the CITY rect is under 40: RULINGS R29).
+//                     steps nothing (the city passes on = his gap to the CITY rect is under 40: RULINGS R29);
+//                     so does a him that is missing or not finite. dt is clamped to 0…0.25.
 //                     Everything moves by `dt` alone; chance comes only from the crowd's own seeded streams.
 //     stats()         → { mode, walkers, shown, want, posed, triangles (drawn now), trianglesBuilt, perWalker,
 //                         bones, boneSide, calls, deals, redeals, redealNearest, farthestPosed, lanes }
@@ -710,6 +711,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     w.off = w.offWant;
     w.latV = 0;
     w.urgent = false;
+    w.leave = false; // dealt again, he is no longer on his way home (the clock's loop says so again if he is)
     chooseNext(w);
     w.speed = w.pace;
     w.slow = 1;
@@ -796,6 +798,9 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   const HASH = 1024;
   const head = new Int32Array(HASH);
   const next = new Int32Array(built);
+  // Two of a walker's nine cells may share a bucket, so a neighbour is now and then counted twice in a step (a
+  // slightly stronger sidestep for that pair, that step). Known and kept: an exact count was tried by the check
+  // (S/reports/crowd.md, CHECK) and let a pair merging at a corner overlap 2.3 s on one seed, past the bench's 2.
   const cellOf = (x, z) => ((Math.floor(x / 2) * 92837111) ^ (Math.floor(z / 2) * 689287499)) & (HASH - 1);
 
   function step(dt) {
@@ -1191,13 +1196,15 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       wantCpu = false;
       useMode('cpu');
     }
-    if (!on || !him) {
+    // off, or no place for him (missing or not finite): hidden, nothing steps, the walkers keep where they were
+    // (a NaN read as 0 would deal the crowd at the world's origin and then all of it again round him on his return)
+    const hxNow = Number(him?.x), hzNow = Number(him?.z);
+    if (!on || !him || !Number.isFinite(hxNow) || !Number.isFinite(hzNow)) {
       object.visible = false;
       wasOn = false;
       return;
     }
     const step_ = Math.max(0, Math.min(Number(dt) || 0, 0.25));
-    const hxNow = Number(him.x) || 0, hzNow = Number(him.z) || 0;
     const jump = himKnown ? Math.hypot(hxNow - himX, hzNow - himZ) : Infinity;
     stepNo++;
     if (wasOn && step_ > 0 && jump < CROWD.TELEPORT) {

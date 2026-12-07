@@ -40,8 +40,9 @@ import { CITY } from '../martiaLand.js';
 //       (none, for a plan that flags both ends bare, as city-shapes.md has it)
 //   writeYardWall(out, rect, { height = 2.4, seed = 0 })  a coped garden wall along a thin RECT (a gap into a yard;
 //       city-shapes.md wrote it `(out, terrace, …)`: it takes the gap's rect, whoever finds the gap)
-//   writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0 } = {})   the Strip's covered walk over the
-//       rect, its arched front on the `face` side → { windows } (its lanterns' glass, lit 1)
+//   writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0, endAt = null } = {})   the Strip's covered
+//       walk over the rect, its arched front on the `face` side → { windows } (its lanterns' glass, lit 1). endAt
+//       (CITY-assemble's mend): the end openings' middle as w out of the front (negative), else the walk's middle
 //   writeWallRun(out, run, WALL)  writeTower(out, tower, WALL) → { flag }  writeGate(out, gate, WALL)
 //   writePaving(soup, rect, kind, seed)                  kind: 'street' | 'square' | 'strip' | 'walk' | 'yard'
 //   writeLamp(out, mx, mz) → { windows }
@@ -1071,7 +1072,7 @@ function archWall(s, Q, { a0, a1, o0, o1, ys, h, top, backTop = top, thick, k, h
 // ASSEMBLE writes), the front's soffits, a flat ceiling at 3.9, a lead roof rising to the houses at 4.45 (the
 // arcaded lots raise their first windows above it), a cornice; open ends with an arch each (ends: false leaves
 // them open), and a lantern under every other pier (PANES, lit). About 40 triangles a bay.
-export function writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0 } = {}) {
+export function writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0, endAt = null } = {}) {
   const { P, W: Lr, D: Dr } = rectFrame({ x0, x1, z0, z1 }, face);
   const H = out.head;
   const n = Math.max(1, Math.round(bays) || 1);
@@ -1116,8 +1117,11 @@ export function writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed
     const wa = -Dr;
     const wz = -T;
     const span = wz - wa;
-    const oh = Math.min(1.55, span / 2 - 0.4);
-    const mid = (wa + wz) / 2;
+    // (CITY-assemble's mend, 2026-12-07: `endAt` sets the openings' middle, as w out of the front — under the
+    // walk, negative — so that a crowd lane down the walk passes through them clear of both jambs; absent, the
+    // middle of the walk as before, and the opening is kept 0.4 off each side)
+    const mid = endAt === null ? (wa + wz) / 2 : Math.min(wz - 0.4 - 0.5, Math.max(wa + 0.4 + 0.5, endAt));
+    const oh = Math.min(1.55, Math.min(mid - wa, wz - mid) - 0.4);
     const ys = Math.max(2.3, yc - 0.15 - oh);
     const h = Math.min(oh, yc - 0.15 - ys);
     // the left end at u = 0, facing −u: (a, y, t) → P(−t, y, a), a over [wa, wz]

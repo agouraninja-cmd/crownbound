@@ -13,8 +13,9 @@
 //   · the same seed and inputs give the same positions to the bit (and another seed does not);
 //   · `update` under 0.6 ms a step for 150 on this machine (the mean of a second, unchecked run);
 //   · ONE mesh (skinned, frustumCulled false, castShadow false), ≤ 25,000 triangles, the bones within the
-//     texture's limit; the fallback ('cpu') as one plain mesh of at most 60; off hides and stills it; set down
-//     far away it deals again; no lanes → no object; the module draws no chance but its own and reads no clock.
+//     texture's limit; the fallback ('cpu') as one plain mesh of at most 60; off hides and stills it (and so does
+//     a him that is not finite); set down far away it deals again; no lanes → no object; the module draws no
+//     chance but its own and reads no clock.
 // Prints a short table and one `all good: …` line; exits 1 on any fault.
 // Also exports crowdScene() — the lanes, his walk and the street's blocks in WORLD numbers — for the browser
 // bench's driver (scripts/bench/crowd.mjs); importing this file runs nothing.
@@ -428,6 +429,12 @@ async function main() {
   const far = toWorld(scene.strip.x0 - 20, scene.strip.z0 - 60);
   crowd.update(DT, { x: far.x, z: far.z, speed: 0 }, 12, true);
   want(crowd.stats().deals === deals0 + 1 && crowd.walkers().filter((w) => w.shown).every((w) => Math.hypot(w.x - far.x, w.z - far.z) <= CROWD.DEAL_R + 2), 'set down far away: every walker dealt again within 90 of him');
+  // him not finite (a NaN place): hidden, nothing moves, and no deal — neither then nor as he is back where he was
+  const beforeNaN = crowd.walkers().map((w) => [w.x, w.z]);
+  crowd.update(DT, { x: NaN, z: far.z, speed: 0 }, 12, true);
+  const hiddenNaN = crowd.object.visible === false && crowd.walkers().every((w, i) => w.x === beforeNaN[i][0] && w.z === beforeNaN[i][1]);
+  crowd.update(DT, { x: far.x, z: far.z, speed: 0 }, 12, true);
+  want(hiddenNaN && crowd.object.visible === true && crowd.stats().deals === deals0 + 1, `him not finite: hidden and still, and no deal when he is back (deals ${crowd.stats().deals - deals0 - 1} more)`);
   want(createCrowd({ parent: new THREE.Group(), lanes: [], seed }).object === null, 'no lanes: no object (the city neither adds nor steps it)');
 
   // ---- the fallback ----

@@ -527,7 +527,11 @@ const CITY = await import('../../src/scene/martia/city.js');
   let h = null;
   const said = await hearing(async () => (h = await CITY.buildMartia({ scene: sc, plan: PLAN, table })));
   want(h && sameKeys(h.sites, ['good', 'also']), `with a site that throws the sites are ${h && Object.keys(h.sites)}`);
-  want(h && h.colliders.length === 1 && !h.colliders.includes(half) && h.spots.length === 0 && 'good.m' in h.marks, 'something half-written by the site that threw is in the handle');
+  // (the city's own colliders and spots — its terraces, towers, yard walls, dressing — stand whatever the table: they
+  // are counted on a build with no site at all. CITY-assemble's mend, 2026-12-07: this check was written against the
+  // wiring's empty city, whose own kit held nothing; it still proves that only the good site's one rect was added.)
+  const own = await CITY.buildMartia({ scene: new THREE.Scene(), plan: PLAN, table: [] });
+  want(h && h.colliders.length === own.colliders.length + 1 && !h.colliders.includes(half) && h.spots.length === own.spots.length && 'good.m' in h.marks, 'something half-written by the site that threw is in the handle');
   want(said.length === 1 && said[0].includes('bad'), `a site that throws is said ${said.length} times, not once`);
   want(!sc.getObjectByName('martia-bad') && !!sc.getObjectByName('martia-good'), 'the group of the site that threw is still in the scene');
   // …and one that throws later, in furnish or update, is told of once and the others go on
@@ -543,6 +547,30 @@ const CITY = await import('../../src/scene/martia/city.js');
     h2.update(0.05, { x: p.x, y: 0, z: p.z }, null);
   });
   want(ticks === 2 && said2.length === 1, `a site whose furnish throws: the other was stepped ${ticks} times (2), it was said ${said2.length} times (1)`);
+}
+// ===== RULINGS R20: the night reaches the sites (CITY-assemble's check, 2026-12-07) =====
+// the handle's setNight(k) also calls every sound site's built.setNight?.(k); a site furnished later is told the
+// night in force right after its furnish(); one that throws in setNight is told of once and left as it stands
+{
+  const told = { a: [], b: [], c: 0 };
+  let furnished = false;
+  const table3 = [
+    { id: 'night-a', ground: ['smithy'], build: () => ({ furnish() {}, setNight(k) { told.a.push(k); } }) },
+    { id: 'night-b', ground: ['bar'], build: () => ({ furnish() { furnished = true; }, setNight(k) { told.b.push([k, furnished]); } }) },
+    { id: 'night-c', ground: ['racecourse'], build: () => ({ setNight() { told.c++; throw new Error('a setNight that throws'); } }) },
+  ];
+  const h3 = await CITY.buildMartia({ scene: new THREE.Scene(), plan: PLAN, table: table3 });
+  const said3 = await hearing(async () => {
+    h3.setNight(0.7);
+    h3.setNight(0.8);
+  });
+  want(told.a.join() === '0.7,0.8', `a site's setNight was told ${told.a.join() || 'nothing'}, not the handle's 0.7 then 0.8`);
+  want(told.c === 1 && said3.length === 1 && said3[0].includes('night-c'), `a site whose setNight throws was called ${told.c} times and said ${said3.length} times (once each)`);
+  told.b.length = 0;
+  const bar = toWorld(52, -215); // on the bar's ground: it is furnished now, and told the night in force at once
+  h3.update(0.05, { x: bar.x, y: 0, z: bar.z }, null);
+  want(furnished && told.b.length === 1 && told.b[0][0] === 0.8 && told.b[0][1] === true, `a site furnished later was told ${JSON.stringify(told.b)}, not the night in force (0.8) right after its furnish()`);
+  want(h3.stats().night === 0.8, 'the handle does not keep the night it was told');
 }
 // the real table: six sites, each a builder
 want(CITY.SITE_TABLE.length === 6 && CITY.SITE_TABLE.every((r) => typeof r.id === 'string' && fn(r.build) && r.ground.every((k) => k in PLAN.SITES)), 'city.js SITE_TABLE is not six sites on the plan’s ground');

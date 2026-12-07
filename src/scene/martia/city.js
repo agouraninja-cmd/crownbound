@@ -1,4 +1,28 @@
+import * as THREE from 'three';
 import { makeRoots, createKit, makeHandle, CITY_KIT } from './citykit.js';
+import {
+  createSoup,
+  joinSoups,
+  writeLot,
+  writeTerraceEnds,
+  writeYardWall,
+  writeArcade,
+  writeWallRun,
+  writeTower,
+  writeGate,
+  writePaving,
+  writeLamp,
+  writeSignBoard,
+  paintPanes,
+} from './faces.js';
+import { createCrowd } from './crowd.js';
+import { bench, barrel, planter } from '../peaks/props.js';
+import { oak, birch } from '../greenery.js';
+import { withWind } from '../wind.js';
+import { makeBatch, bakeDeep } from '../meshUtils.js';
+import { clockHour } from '../daylight.js';
+import { MARTIA, toWorld } from '../realm.js';
+import { cityGapMap } from '../martiaLand.js';
 import { buildSmithy } from './sites/smithy.js';
 import { buildRestaurants } from './sites/restaurants.js';
 import { buildBar } from './sites/bar.js';
@@ -7,36 +31,701 @@ import { buildRacecourse } from './sites/racecourse.js';
 import { buildStrip } from './sites/strip.js';
 
 // THE CITY OF MARTIA, BUILT — LAZY: part of the one Martia chunk (src/martia/entry.js), never in the first load.
-// Owner: CITY. Laid by the wiring commit (2026-12-07) as an EMPTY city: the two roots, the city's own kit with
-// nothing written to it yet, and the six sites loaded from the table below (each a stub that builds nothing).
-// CITY fills it in: the streets' paving, the terraces (ONE turned-rect collider and one sight box each), the
-// wall's stone and its towers, the panes after dark, the crowd — and may build in slices (an async function:
-// gate.js awaits whatever this returns).
+// Owner: CITY (laid empty by the wiring commit; raised by CITY-assemble, 2026-12-07, from PLAN's plan.js and
+// FACES's faces.js).
 //
-//   buildMartia({ scene, plan, table = SITE_TABLE }) → THE HANDLE (citykit.js makeHandle), or a Promise of it
+//   buildMartia({ scene, plan, table = SITE_TABLE, clock }) → a Promise of THE HANDLE (citykit.js makeHandle)
 //       scene   the one world's scene: the city's two groups are added to it here (root 'martia-map', turned;
 //               live 'martia-live', unturned)
 //       plan    PLAN (plan.js)
-//       table   the sites to load (a bench hands its own, to prove that one which throws is left out)
+//       table   the sites to load (a bench hands its own, to prove that one which throws is left out). The city's
+//               own fabric is raised whatever the table.
+//       clock   OPTIONAL () => Date, the sky's (world.js → gate.js): the crowd's hour (RULINGS R8). Absent: noon.
+//   Built in SLICES: in a page (where there is requestAnimationFrame) the work yields to the frame after about
+//   SLICE_MS of it; in plain node it runs to the end at once. stats() tells the work's ms, the longest slice and
+//   the wall-clock ms.
+//
+// WHAT IS RAISED (all static geometry under the ONE root, in MAP numbers; the root turned by TURN at the anchor):
+//   · a FABRIC mesh a block: its lots' HEADS first, then their TAILS (faces.js writeLot; joinSoups), positioned at
+//     the block's middle with its geometry local to it; geometry.userData.head = the head's vertex count (the
+//     geometry is not indexed: a vertex count is what setDrawRange takes). Shadow-casting, shadowSide DoubleSide.
+//     A block's fabric also holds its terraces' arcades (the Strip's covered walks), the coped yard walls that
+//     close the gaps of its street sides, and — in the HEAD, always drawn — the pieces of the city wall, its
+//     towers and gates nearest it (the wall "joined to the edge districts") and the street lamps nearest it.
+//     The garden has a fabric of its own (its low wall).
+//   · a PAVING mesh a district (streets, squares, the gates' passages; the garden's grass and paths): always
+//     drawn while the root is, receive-only, polygonOffset(−1, −1).
+//   · a PANES mesh a district: every window, the arcades' lanterns and the lamps' glass, unlit; repainted by each
+//     pane's `lit` (faces.js paintPanes) when the night changes — only for the districts in view, at the next
+//     LOD tick (the sky's slow beat reaches it through setNight).
+//   · a DRESSING group a block (barrels, planters and benches from peaks/props.js by the house fronts, clear of
+//     every crowd lane's band, every keep, apron, stall, lamp and sign; the read sign boards with their WORDS on
+//     a canvas each), baked bakeDeep(…, { smallBelow: 0.3 }), drawn within DRESS_WITHIN.
+//   · THE GARDEN (SITES.garden): green ground and paths, a low coped wall with a gap at its door, a dozen trees
+//     (greenery.js oak / birch, from the city kit's own stream) and benches.
+//   ONE DEVIATION, said loudly: the brief puts the street lamps in the dressing (drawn within 90). Their glass is
+//   in the district's panes (the night's one repaint), which are drawn to 190, so a lamp's post is written into the
+//   HEAD of the nearest block instead (≈ 30 triangles a lamp): a lamp is never glass with no post, and the city
+//   still glitters from afar after dark.
+//
+// THE LOD RULE (CITY's step, every LOD_TICK seconds while the city is drawn): a block within FULL_IN draws its
+// whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; dressing within 90 (± 5); the root
+// (and with it the panes, the paving and the rest) and `live` are shown by makeHandle while his gap to the CITY rect
+// is under SHOW_WITHIN (190).
+//
+// COLLIDERS (the city kit's, appended to world.colliders by gate.js after the Foregate's): ONE turned rect a
+// terrace; a circle a tower; NONE for the wall's runs (gate.js's ring); a yard wall's rect; at each arcade a LINTEL
+// over the whole covered walk { y0: 2.2, y1: 6 } (a man walks under it, a rider does not: RULINGS R9d, R26), its
+// front's piers and its end walls' jambs; a trunk's circle, the garden's wall and benches; the dressing a man would
+// bump (barrels, benches, planters) and the sign boards. None for lamps. The gates are open.
+// SIGHT BOXES: one a terrace (top: terrace.top), one a wall run (top: WALL.height), one over each arcade's ceiling
+// and one over each gate's arch.
+//
+// THE CROWD (RULINGS R8, R29): crowd.js createCrowd({ parent: live, lanes, seed, max: 150 }) — never when quiet
+// (the glue's own rule, quietByAddress below), and dropped when it answers `object: null`; stepped every frame
+// the city is drawn with him = { x, z, speed }, the sky's hour and on = his gap to the CITY rect < CROWD_ON.
 //
 // The handle's colliders are NOT put into the world here: gate.js appends them to world.colliders, after the
 // Foregate's (so no villager plans a way round them). The wall's own ring of colliders is gate.js's too.
 
 // The six sites: the id a district reads it by (city.sites.<id>), the rects of the plan that are its ground
 // (plan.SITES keys — it is furnished within 40 of the nearest of them and stepped within 80), and its builder.
+// (RULINGS R24: the strip's ground runs on up North Avenue — STRIP stands the North Gate's guards there.)
 export const SITE_TABLE = [
   { id: 'smithy', ground: ['smithy'], build: buildSmithy },
   { id: 'restaurants', ground: ['r1', 'r2', 'r3', 'r4'], build: buildRestaurants },
   { id: 'bar', ground: ['bar'], build: buildBar },
   { id: 'square', ground: ['artificersSquare'], build: buildSquare },
   { id: 'racecourse', ground: ['racecourse'], build: buildRacecourse },
-  { id: 'strip', ground: ['gateSquare', 'strip', 'clockSquare'], build: buildStrip },
+  { id: 'strip', ground: ['gateSquare', 'strip', 'clockSquare', 'northAvenue'], build: buildStrip },
 ];
 
-export function buildMartia({ scene, plan, table = SITE_TABLE }) {
+// ------------------------------------------------------------------------------------------------- the numbers
+const SLICE_MS = 5; // a slice ends once this much work is done (each step after it is small: a slice stays ≤ 8 ms)
+const LOD_TICK = 0.25; // seconds between LOD passes
+const FULL_IN = 100; // a block's whole fabric is drawn once he is this near its rect…
+const FULL_OUT = 120; // …and kept until he is this far
+const DRESS_IN = 85; // dressing shown within this…
+const DRESS_OUT = 95; // …hidden beyond this (90 ± 5)
+const CROWD_ON = 40; // RULINGS R29: the crowd is on while his gap to the CITY rect is under this
+const CROWD_MAX = 150;
+// the city's own streams of chance (city kit rng seeds: never drawn from elsewhere)
+const SEED_DRESS = 0x64726573; // 'dres'
+const SEED_GARDEN = 0x67617264; // 'gard'
+const SEED_CROWD = 0x63726f77; // 'crow' — handed to the crowd as its own seed
+const SEED_YARD = 0x79617264; // 'yard'
+const ARCADE_BAY = 3.5; // an arcade bay's length, about
+const DRESS_OUT_FRONT = 0.7; // how far out from a house front a piece of dressing stands (its middle)
+
+const FABRIC = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, shadowSide: THREE.DoubleSide });
+const PAVING = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+
+// faces.js rectFrame's twin (u along a front from its left end, w out of it): a (u, w) of a rect's `face` → the map
+const AXES = { s: [1, 0, 0, 1], n: [-1, 0, 0, -1], e: [0, -1, 1, 0], w: [0, 1, -1, 0] }; // ux, uz, wx, wz
+const ORIGIN = { s: (r) => [r.x0, r.z1], n: (r) => [r.x1, r.z0], e: (r) => [r.x1, r.z1], w: (r) => [r.x0, r.z0] };
+const FACING = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }; // faces.js FACING: forward = (sin f, cos f)
+function frameOf(rect, face) {
+  const [ux, uz, wx, wz] = AXES[face];
+  const [ox, oz] = ORIGIN[face](rect);
+  return (u, w) => [ox + u * ux + w * wx, oz + u * uz + w * wz];
+}
+// a box (u0…u1 × w0…w1) of a frame as a map rect
+function boxOf(F, u0, u1, w0, w1) {
+  const [ax, az] = F(u0, w0);
+  const [bx, bz] = F(u1, w1);
+  return { x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz) };
+}
+const rectDist = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
+const inRect = (r, x, z, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
+const overlaps = (a, b, pad = 0) => a.x0 < b.x1 + pad && a.x1 > b.x0 - pad && a.z0 < b.z1 + pad && a.z1 > b.z0 - pad;
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+// RULINGS R8: the glue's own rule, written again here because city.js has no `quiet` handed to it — its twin is
+// src/martia/martia.js quietByAddress: the address has ?smoke= and martia is not 'live'; false with no location.
+function quietByAddress() {
+  try {
+    if (typeof location === 'undefined') return false;
+    const q = new URLSearchParams(location.search);
+    return q.has('smoke') && q.get('martia') !== 'live';
+  } catch {
+    return false;
+  }
+}
+
+// a lane's band as a map rect (lanes run square to the map: plan.js)
+const bandOf = (l, pad = 0) => ({ x0: Math.min(l.ax, l.bx) - l.half - pad, x1: Math.max(l.ax, l.bx) + l.half + pad, z0: Math.min(l.az, l.bz) - l.half - pad, z1: Math.max(l.az, l.bz) + l.half + pad });
+
+// THE WORDS of a read board (plan.SIGNS[i].text): drawn on a canvas, one small plane laid 0.012 out on the board's
+// face (campus signs.js's way, its own code: that file brings the university's catalogue). Lambert, so the words
+// darken with the board at dusk. Null where there is no document (plain node without a stand-in).
+function signWords(text, board) {
+  if (typeof document === 'undefined') return null;
+  const W = 512;
+  const H = Math.round((W * board.h) / board.w);
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return null;
+  // a sentence a line where there are two; else the words, wrapped to the board
+  const lines = text.includes('. ') ? text.split(/(?<=\.)\s+/) : [text];
+  const draw = () => {
+    ctx.fillStyle = '#e4dcc6';
+    ctx.fillRect(0, 0, W, H);
+    let size = lines.length > 1 ? 58 : 84;
+    const font = (px) => `${px}px 'IM Fell English', Georgia, serif`;
+    ctx.font = font(size);
+    const widest = () => Math.max(...lines.map((l) => ctx.measureText(l).width || 0));
+    while (size > 24 && widest() > W * 0.9) ctx.font = font((size -= 4));
+    ctx.fillStyle = '#2b2118';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const step = size * 1.15;
+    const top = H / 2 - ((lines.length - 1) * step) / 2;
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * step));
+  };
+  draw();
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  // the game's face may still be on its way: written again once the page's fonts are in
+  document.fonts?.ready?.then?.(() => {
+    draw();
+    map.needsUpdate = true;
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 0.96, board.h * 0.92), new THREE.MeshLambertMaterial({ map }));
+  const f = board.facingMap;
+  m.position.set(board.mx + Math.sin(f) * 0.012, board.my, board.mz + Math.cos(f) * 0.012);
+  m.rotation.y = f;
+  m.receiveShadow = true;
+  m.name = 'martia-sign-words';
+  return m;
+}
+
+export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = null }) {
+  const begun = now();
+  const yields = typeof requestAnimationFrame === 'function';
+  let sliceAt = now();
+  let work = 0;
+  let longest = 0;
+  let stepAt = now();
+  const slowSteps = []; // every step over 6 ms (what to cut finer)
+  const longestStep = { ms: 0, what: '' }; // the longest single step between two pauses (what bounds a slice)
+  // end the slice once SLICE_MS of work is done (in a page): the frame is drawn, then the next slice begins
+  const pause = async (what = '') => {
+    const t = now();
+    if (t - stepAt > longestStep.ms) Object.assign(longestStep, { ms: Math.round((t - stepAt) * 10) / 10, what });
+    if (t - stepAt > 6) slowSteps.push(`${what} ${(t - stepAt).toFixed(1)}`);
+    stepAt = t;
+    const spent = t - sliceAt;
+    if (!yields || spent < SLICE_MS) return;
+    work += spent;
+    longest = Math.max(longest, spent);
+    await new Promise((r) => setTimeout(r, 0));
+    sliceAt = stepAt = now();
+  };
+
   const { root, live } = makeRoots(scene);
-  // the city's own kit: the terraces, the yards' walls, whatever belongs to no one site (CITY writes to it)
+  // the city's own kit: the terraces, the wall's towers, the yards' walls, the garden (CITY writes to it)
   const city = createKit({ root, live, siteId: CITY_KIT });
+  const { TERRACES, LOTS, BLOCKS, DISTRICTS, STREETS, SQUARES, WALL, GATES, LAMPS, SIGNS, STALLS, SITES, LANES } = plan;
+  const lotById = new Map(LOTS.map((l) => [l.id, l]));
+  const kinds = { terrace: 0, tower: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0 };
+  const meshes = []; // every static mesh raised here (for the counts)
+  const arcades = []; // the covered walks as written: { terrace, x0, x1, z0, z1 (the walk, its end walls beyond), bays, ends: [cut at the low end, at the high] }
+  const tris = { head: 0, tail: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
+
+  // ---------- what may not be stood on by the dressing ----------
+  const keeps = Object.values(SITES).flatMap((s) => s.keep ?? []);
+  const aprons = Object.values(SITES).filter((s) => s.apron).map((s) => s.apron);
+  const lotGrounds = Object.values(SITES).filter((s) => s.kind === 'lot');
+  const stallRects = STALLS.map((s) => {
+    const along = s.face === 'n' || s.face === 's';
+    return along ? { x0: s.mx - s.w / 2, x1: s.mx + s.w / 2, z0: s.mz - s.d / 2, z1: s.mz + s.d / 2 } : { x0: s.mx - s.d / 2, x1: s.mx + s.d / 2, z0: s.mz - s.w / 2, z1: s.mz + s.w / 2 };
+  });
+  const bands = LANES.map((l) => bandOf(l));
+  const gatesWay = [GATES.south, GATES.north].map((g) => ({ x0: g.x - 8, x1: g.x + 8, z0: g.z - 9, z1: g.z + 9 }));
+  const clearOfAll = (r) =>
+    !bands.some((b) => overlaps(r, b, 0.1)) &&
+    !keeps.some((k) => overlaps(r, k, 0.2)) &&
+    !aprons.some((a) => overlaps(r, a, 0.3)) &&
+    !lotGrounds.some((s) => overlaps(r, s, 0.1)) &&
+    !stallRects.some((s) => overlaps(r, s, 0.6)) &&
+    !gatesWay.some((g) => overlaps(r, g)) &&
+    !LAMPS.some((l) => inRect(r, l.mx, l.mz, 1.0)) &&
+    !SIGNS.some((s) => inRect(r, s.mx, s.mz, 1.6));
+
+  // ---------- the blocks: who holds what ----------
+  const houses = BLOCKS.filter((b) => b.kind === 'houses');
+  const nearestHouses = (x, z) => {
+    let best = null;
+    let bd = Infinity;
+    for (const b of houses) {
+      const d = rectDist(b, x, z);
+      if (d < bd) {
+        bd = d;
+        best = b;
+      }
+    }
+    return best;
+  };
+  const districtOf = new Map(DISTRICTS.map((d) => [d.id, d]));
+  const terracesOf = new Map();
+  for (const t of TERRACES) (terracesOf.get(t.block) ?? terracesOf.set(t.block, []).get(t.block)).push(t);
+  // per district: its paving soup, its panes soup and the windows that soup holds
+  const D = new Map(DISTRICTS.map((d) => [d.id, { d, paving: createSoup(), panes: createSoup(), windows: [], mesh: null, dirty: true, pavingMesh: null }]));
+  const dist = (id) => D.get(id) ?? D.get(DISTRICTS[0].id);
+  // per block (houses and the garden): its head and tail soups, what joins it from outside (wall pieces, lamps)
+  const B = new Map();
+  for (const b of BLOCKS) if (b.kind === 'houses' || b.kind === 'garden') B.set(b.id, { b, head: createSoup(), tail: createSoup(), wall: [], lamps: [], signs: [], mesh: null, headCount: 0, full: null, dressing: null, dressed: null });
+  for (const run of WALL.runs) B.get(nearestHouses((run.x0 + run.x1) / 2, (run.z0 + run.z1) / 2).id).wall.push(['run', run]);
+  for (const tower of WALL.towers) B.get(nearestHouses(tower.mx, tower.mz).id).wall.push(['tower', tower]);
+  for (const g of [GATES.south, GATES.north]) B.get(nearestHouses(g.mx ?? g.x, g.mz ?? g.z).id).wall.push(['gate', g]);
+  for (const l of LAMPS) B.get(nearestHouses(l.mx, l.mz).id).lamps.push(l);
+  for (const s of SIGNS) B.get(nearestHouses(s.mx, s.mz).id).signs.push(s);
+
+  // ---------- the colliders and sight boxes that do not wait on geometry ----------
+  for (const tower of WALL.towers) {
+    city.circle(tower.mx, tower.mz, tower.r);
+    kinds.tower++;
+  }
+  for (const run of WALL.runs) city.sightBox({ x0: run.x0, x1: run.x1, z0: run.z0, z1: run.z1, top: WALL.height });
+  for (const g of [GATES.south, GATES.north]) {
+    // over the arch (faces.js writeGate: the gatehouse ±(width / 2 + 3) along, ±(thick / 2 + 0.18) across, its top
+    // WALL.height + 3): the eye may pass under the arch's crown, not through the stone above it
+    const half = g.width / 2;
+    city.sightBox({ x0: g.x - half, x1: g.x + half, z0: g.z - WALL.thick / 2 - 0.18, z1: g.z + WALL.thick / 2 + 0.18, base: 4.8 + half * 0.85, top: WALL.height + 3 });
+  }
+  await pause('colliders');
+
+  // ---------- each block's fabric: terraces (lots, ends, arcades), yard walls, the wall's pieces, lamps ----------
+  let treeMesh = null; // the garden's trees (one batch)
+  const gardenProps = []; // the garden's benches and planters, dressed with the rest
+  for (const [id, blk] of B) {
+    const b = blk.b;
+    const out = { head: blk.head, tail: blk.tail, panes: null };
+    const own = dist(b.district);
+    out.panes = own.panes;
+    for (const t of terracesOf.get(id) ?? []) {
+      const lots = t.lots.map((lid) => lotById.get(lid));
+      const panesOf = dist(t.district ?? b.district);
+      const lotOut = { head: blk.head, tail: blk.tail, panes: panesOf.panes };
+      for (const lot of lots) {
+        const r = writeLot(lotOut, lot, { arcade: !!t.arcade });
+        panesOf.windows.push(...r.windows);
+      }
+      writeTerraceEnds(lotOut, t, lots);
+      // ONE collider and one sight box a terrace
+      city.rect((t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2, (t.x1 - t.x0) / 2, (t.z1 - t.z0) / 2);
+      kinds.terrace++;
+      city.sightBox({ x0: t.x0, x1: t.x1, z0: t.z0, z1: t.z1, top: t.top });
+      if (t.arcade) arcade(t, lotOut, panesOf);
+      await pause(`terrace ${t.id}`);
+    }
+    // the yard walls: every stretch of the block's sides that no terrace fronts (a gap into its yards)
+    if (b.kind === 'houses') yardWalls(b, terracesOf.get(id) ?? [], out);
+    for (const [what, piece] of blk.wall) {
+      const wallOut = { head: blk.head, tail: blk.tail, panes: own.panes };
+      if (what === 'run') writeWallRun(wallOut, piece, WALL);
+      else if (what === 'tower') writeTower(wallOut, piece, WALL);
+      else writeGate(wallOut, piece, WALL);
+      await pause(`wall ${id}`);
+    }
+    // the street lamps nearest this block: posts in the HEAD (always drawn), glass in the district's panes
+    for (const l of blk.lamps) {
+      const r = writeLamp({ head: blk.head, tail: blk.head, panes: own.panes }, l.mx, l.mz);
+      own.windows.push(...r.windows);
+    }
+    if (b.kind === 'garden') await garden(b, blk, own);
+    await pause(`block ${id}`);
+  }
+
+  // the Strip's covered walk before an arcaded terrace: writeArcade over the walk, its lintel, piers and jambs
+  function arcade(t, lotOut, panesOf) {
+    const walk = SITES.strip?.walk ?? 5;
+    const E = 0.45; // faces.js writeArcade's end walls stand this thick beyond the walk's two ends
+    const T = 0.55; // …its front this thick
+    const runsZ = t.face === 'e' || t.face === 'w';
+    // the walk before the terrace, each of its two ends drawn in by E at least, so that the end walls stand within
+    // the terrace's front (and out of the cross street's lanes) — and more, a quarter at a time, while a crowd lane
+    // crossing the walk would meet that end's wall or pier: the walk then stops short of the lane, which passes by
+    // in the open (c0 the end at the rect's low x / z, c1 at its high)
+    const rectFor = (c0, c1) => (t.face === 'e' ? { x0: t.x1, x1: t.x1 + walk, z0: t.z0 + c0, z1: t.z1 - c1 } : t.face === 'w' ? { x0: t.x0 - walk, x1: t.x0, z0: t.z0 + c0, z1: t.z1 - c1 } : t.face === 's' ? { x0: t.x0 + c0, x1: t.x1 - c1, z0: t.z1, z1: t.z1 + walk } : { x0: t.x0 + c0, x1: t.x1 - c1, z0: t.z0 - walk, z1: t.z0 });
+    // u along the front (faces.js's frame: from the front's left end as one in the street sees it) of a map point
+    const uOf = (r, x, z) => (t.face === 'e' ? r.z1 - z : t.face === 'w' ? z - r.z0 : t.face === 's' ? x - r.x0 : r.x1 - x);
+    // the crowd lanes that cross the walk (square to it), as spans [lo, hi] along the walk's run (z, or x), widened by 0.1
+    const crossing = LANES.filter((l) => (runsZ ? Math.abs(l.az - l.bz) < 1e-6 : Math.abs(l.ax - l.bx) < 1e-6) && overlaps(bandOf(l), rectFor(0, 0), 1)).map((l) => (runsZ ? [l.az - l.half - 0.1, l.az + l.half + 0.1] : [l.ax - l.half - 0.1, l.ax + l.half + 0.1]));
+    const hits = (lo, hi) => crossing.some(([a, c]) => lo < c && hi > a);
+    const lo0 = runsZ ? t.z0 : t.x0;
+    const hi0 = runsZ ? t.z1 : t.x1;
+    const pEnd = Math.min(0.7, ARCADE_BAY * 0.25); // an end pier, about
+    let c0 = E;
+    let c1 = E;
+    while (c0 < 6 && hits(lo0 + c0 - E, lo0 + c0 + pEnd)) c0 += 0.25;
+    while (c1 < 6 && hits(hi0 - c1 - pEnd, hi0 - c1 + E)) c1 += 0.25;
+    const r = rectFor(c0, c1);
+    const along = runsZ ? r.z1 - r.z0 : r.x1 - r.x0;
+    const spans = crossing.map(([a, c]) => {
+      const ua = runsZ ? uOf(r, 0, a) : uOf(r, a, 0);
+      const uc = runsZ ? uOf(r, 0, c) : uOf(r, c, 0);
+      return [Math.min(ua, uc), Math.max(ua, uc)];
+    });
+    const hitsU = (u0, u1) => spans.some(([a, c]) => u0 < c && u1 > a);
+    const pOf = (bay) => Math.min(0.7, bay * 0.25);
+    // the bays: as near ARCADE_BAY as may be with no pier in a crossing lane's band (the arches over the lanes)
+    const ideal = along / ARCADE_BAY;
+    let n = Math.max(1, Math.round(ideal));
+    for (const k of [...Array(9).keys()].map((i) => Math.round(ideal) + [0, 1, -1, 2, -2, 3, -3, 4, -4][i]).filter((k) => k >= 1)) {
+      const bay = along / k;
+      const p = pOf(bay);
+      let ok = true;
+      for (let i = 1; i < k && ok; i++) if (hitsU(i * bay - p / 2, i * bay + p / 2)) ok = false;
+      if (ok) {
+        n = k;
+        break;
+      }
+    }
+    // the walk's own crowd lane runs down its middle (plan.js: the Strip's lines at x ±8.5): the end walls' openings
+    // are centred on it, so that its band passes clear of both jambs (faces.js writeArcade's `endAt`, the mend)
+    const laneW = -walk / 2;
+    const got = writeArcade(lotOut, r.x0, r.x1, r.z0, r.z1, t.face, n, { ends: true, seed: lotById.get(t.lots[0]).seed ^ 0xa4c, endAt: laneW });
+    panesOf.windows.push(...got.windows);
+    // its numbers, as faces.js writeArcade has them: a pier p, the end walls' openings of half-width oh about laneW
+    const b = along / n;
+    const p = pOf(b);
+    const wa = -walk;
+    const wz = -T;
+    const oh = Math.min(1.55, Math.min(laneW - wa, wz - laneW) - 0.4);
+    const F = frameOf(r, t.face);
+    const solid = (u0, u1, w0, w1, h) => {
+      const q = boxOf(F, u0, u1, w0, w1);
+      return city.rect((q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2, (q.x1 - q.x0) / 2, (q.z1 - q.z0) / 2, 0, h);
+    };
+    // the LINTEL over the whole covered walk, from end wall to end wall (RULINGS R9d, R26)
+    solid(-E, along + E, -walk, 0, { y0: 2.2, y1: 6 });
+    kinds.arcadeLintel++;
+    // the front's piers between the bays, and at each end the end pier with the end wall's front jamb; the end
+    // wall's jamb against the houses
+    for (let i = 1; i < n; i++) solid(i * b - p / 2, i * b + p / 2, -T, 0);
+    solid(-E, p, laneW + oh, 0);
+    solid(along - p, along + E, laneW + oh, 0);
+    solid(-E, 0, wa, laneW - oh);
+    solid(along, along + E, wa, laneW - oh);
+    kinds.arcadePier += n + 3;
+    // the eye may not rise through its ceiling and roof
+    const q = boxOf(F, -E, along + E, -walk, 0.12);
+    city.sightBox({ ...q, base: 3.85, top: 4.5 });
+    arcades.push({ terrace: t.id, ...r, bays: n, ends: [c0, c1] });
+  }
+
+  // close the stretches of a housing block's street sides that no terrace fronts, with a coped wall of 2.4 (each
+  // with its collider: it is a wall, not a filling of the yard behind it)
+  function yardWalls(b, ts, out) {
+    const t = 0.5;
+    const rng = city.rng(SEED_YARD ^ (b.seed >>> 0));
+    const sides = [
+      ['n', b.x0, b.x1, (a0, a1) => ({ x0: a0, x1: a1, z0: b.z0, z1: b.z0 + t })],
+      ['s', b.x0, b.x1, (a0, a1) => ({ x0: a0, x1: a1, z0: b.z1 - t, z1: b.z1 })],
+      ['w', b.z0, b.z1, (a0, a1) => ({ x0: b.x0, x1: b.x0 + t, z0: a0, z1: a1 })],
+      ['e', b.z0, b.z1, (a0, a1) => ({ x0: b.x1 - t, x1: b.x1, z0: a0, z1: a1 })],
+    ];
+    for (const [f, a0, a1, rectOf] of sides) {
+      const key = { n: 'z0', s: 'z1', w: 'x0', e: 'x1' }[f];
+      const segs = ts
+        .filter((x) => Math.abs(x[key] - b[key]) < 1e-6)
+        .map((x) => (f === 'n' || f === 's' ? [x.x0, x.x1] : [x.z0, x.z1]))
+        .sort((p, q) => p[0] - q[0]);
+      let at = a0;
+      const gaps = [];
+      for (const [s0, s1] of segs) {
+        if (s0 > at + 0.05) gaps.push([at, s0]);
+        at = Math.max(at, s1);
+      }
+      if (a1 > at + 0.05) gaps.push([at, a1]);
+      for (const [g0, g1] of gaps) {
+        const r = rectOf(g0, g1);
+        writeYardWall(out, r, { height: 2.4, seed: Math.floor(rng() * 0xffffffff) });
+        city.rect((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2);
+        kinds.yardWall++;
+      }
+    }
+  }
+
+  // ---------- the garden: green ground and paths, a low wall with a gap at its door, trees and benches ----------
+  async function garden(b, blk, own) {
+    const g = SITES.garden ?? b;
+    const rng = city.rng(SEED_GARDEN);
+    const door = g.door ?? { mx: (g.x0 + g.x1) / 2, mz: g.z1 };
+    const cx = door.mx;
+    const cz = (g.z0 + g.z1) / 2;
+    const pw = 1.5; // half a path's width
+    const plaza = { x0: cx - 5, x1: cx + 5, z0: cz - 5, z1: cz + 5 };
+    const paths = [
+      { x0: cx - pw, x1: cx + pw, z0: plaza.z1, z1: g.z1 }, // from the door to the middle
+      { x0: cx - pw, x1: cx + pw, z0: g.z0 + 3, z1: plaza.z0 }, // on to the north wall's walk
+      { x0: g.x0 + 3, x1: plaza.x0, z0: cz - pw, z1: cz + pw },
+      { x0: plaza.x1, x1: g.x1 - 3, z0: cz - pw, z1: cz + pw },
+      plaza,
+    ];
+    for (const [i, p] of paths.entries()) writePaving(own.paving, p, i === 4 ? 'square' : 'walk', b.seed + i);
+    // the grass: cells of about 4, each a shade of its own, a little under the paths
+    const greens = [0x5f8f3e, 0x689a44, 0x587f3a, 0x6f9c4a];
+    const nx = Math.max(1, Math.round((g.x1 - g.x0) / 4));
+    const nz = Math.max(1, Math.round((g.z1 - g.z0) / 4));
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < nz; j++) {
+        const x0 = g.x0 + ((g.x1 - g.x0) * i) / nx;
+        const x1 = g.x0 + ((g.x1 - g.x0) * (i + 1)) / nx;
+        const z0 = g.z0 + ((g.z1 - g.z0) * j) / nz;
+        const z1 = g.z0 + ((g.z1 - g.z0) * (j + 1)) / nz;
+        const y = 0.02;
+        own.paving.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], greens[Math.floor(rng() * greens.length)], 0.95 + rng() * 0.1);
+      }
+    }
+    // the low wall round it, a gap of 4 at the door (on its south side)
+    const t = 0.5;
+    const h = 1.1;
+    const gap = 2;
+    const walls = [
+      { x0: g.x0, x1: g.x1, z0: g.z0, z1: g.z0 + t },
+      { x0: g.x0, x1: g.x0 + t, z0: g.z0 + t, z1: g.z1 - t },
+      { x0: g.x1 - t, x1: g.x1, z0: g.z0 + t, z1: g.z1 - t },
+      { x0: g.x0, x1: door.mx - gap, z0: g.z1 - t, z1: g.z1 },
+      { x0: door.mx + gap, x1: g.x1, z0: g.z1 - t, z1: g.z1 },
+    ];
+    for (const [i, w] of walls.entries()) {
+      writeYardWall({ head: blk.head, tail: blk.tail }, w, { height: h, seed: b.seed + 17 * i });
+      city.rect((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, (w.x1 - w.x0) / 2, (w.z1 - w.z0) / 2);
+      kinds.gardenWall++;
+    }
+    await pause('garden ground');
+    // a dozen trees, clear of the paths, the wall and one another; each trunk a circle
+    const batch = makeBatch({ sway: true });
+    const placed = [];
+    for (let tries = 0; placed.length < 12 && tries < 400; tries++) {
+      const x = g.x0 + 3 + rng() * (g.x1 - g.x0 - 6);
+      const z = g.z0 + 3 + rng() * (g.z1 - g.z0 - 6);
+      if (paths.some((p) => inRect(p, x, z, 2.2))) continue;
+      if (placed.some((q) => Math.hypot(q.x - x, q.z - z) < 5.2)) continue;
+      placed.push({ x, z });
+    }
+    for (const [i, p] of placed.entries()) {
+      const s = 0.95 + rng() * 0.3;
+      const tr = { x: p.x, z: p.z, ry: rng() * Math.PI * 2, s };
+      if (i % 5 === 2 || i % 5 === 4) birch(batch, rng, tr, 0);
+      else oak(batch, rng, tr, 0);
+      city.circle(p.x, p.z, 0.3 * s);
+      kinds.trunk++;
+      await pause('garden tree');
+    }
+    if (batch.count) {
+      treeMesh = batch.build(withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.08));
+      treeMesh.name = 'martia-garden-trees';
+      city.add(treeMesh);
+      meshes.push(treeMesh);
+      tris.trees += treeMesh.geometry.attributes.position.count / 3;
+    }
+    // four benches about the middle, facing it (north of it facing south, f 0; south of it facing north, f π),
+    // and two planters inside the gap
+    for (const [bz, f] of [[plaza.z0 - 0.45, 0], [plaza.z1 + 0.45, Math.PI]]) {
+      for (const side of [-1, 1]) gardenProps.push({ kind: 'bench', mx: cx + side * 3.2, mz: bz, f, seed: Math.floor(rng() * 1e9) });
+    }
+    for (const side of [-1, 1]) gardenProps.push({ kind: 'planter', mx: door.mx + side * (gap + 0.9), mz: g.z1 - t - 0.5, f: 0, seed: Math.floor(rng() * 1e9) });
+  }
+
+  // ---------- join each block's fabric: head first, then tail, positioned at the block's middle ----------
+  for (const [, blk] of B) {
+    const b = blk.b;
+    if (!blk.head.count() && !blk.tail.count()) continue;
+    const ox = (b.x0 + b.x1) / 2;
+    const oz = (b.z0 + b.z1) / 2;
+    const geo = joinSoups([blk.head, blk.tail], { ox, oy: 0, oz });
+    const m = new THREE.Mesh(geo, FABRIC);
+    m.name = `martia-fabric-${b.id}`;
+    m.position.set(ox, 0, oz);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    blk.headCount = geo.userData.head;
+    blk.mesh = m;
+    blk.full = false;
+    geo.setDrawRange(0, blk.headCount); // far until the first LOD pass says otherwise
+    city.add(m);
+    meshes.push(m);
+    tris.head += blk.head.count();
+    tris.tail += blk.tail.count();
+    await pause('join');
+  }
+
+  // ---------- each district's paving and panes ----------
+  const paveKind = (s) => (s.kind === 'strip' ? 'strip' : s.kind === 'lane' ? 'walk' : 'street');
+  for (const s of STREETS) writePaving(dist(s.district).paving, s, paveKind(s), (s.x0 * 31 + s.z0 * 17) | 0);
+  for (const q of SQUARES) writePaving(dist(q.district).paving, q, 'square', (q.x0 * 31 + q.z0 * 17) | 0);
+  for (const key of ['southGate', 'northGate']) {
+    const g = SITES[key];
+    if (g) writePaving(dist(g.district).paving, g, 'walk', (g.x0 * 31 + g.z0 * 17) | 0);
+  }
+  await pause('paving-write');
+  for (const [, dd] of D) {
+    const d = dd.d;
+    const ox = (d.x0 + d.x1) / 2;
+    const oz = (d.z0 + d.z1) / 2;
+    if (dd.paving.count()) {
+      const m = new THREE.Mesh(joinSoups([dd.paving], { ox, oy: 0, oz }), PAVING);
+      m.name = `martia-paving-${d.id}`;
+      m.position.set(ox, 0, oz);
+      m.receiveShadow = true;
+      city.add(m);
+      meshes.push(m);
+      dd.pavingMesh = m;
+      tris.paving += dd.paving.count();
+    }
+    if (dd.panes.count()) {
+      const m = new THREE.Mesh(joinSoups([dd.panes], { ox, oy: 0, oz }), PANES);
+      m.name = `martia-panes-${d.id}`;
+      m.position.set(ox, 0, oz);
+      city.add(m);
+      meshes.push(m);
+      dd.mesh = m;
+      tris.panes += dd.panes.count();
+    }
+    await pause('district');
+  }
+
+  // ---------- the dressing: by the house fronts, a block's own group; the read boards; the garden's ----------
+  const dressRng = city.rng(SEED_DRESS);
+  const dressItems = []; // { block, kind, mx, mz, f, rect } — for the benches' checks (handle.stats().dressing)
+  for (const t of TERRACES) {
+    if (t.arcade || t.lots.length < 2) continue;
+    const blk = B.get(t.block);
+    if (!blk) continue;
+    const lots = t.lots.map((lid) => lotById.get(lid));
+    const F = frameOf(t, t.face);
+    const along = t.face === 'n' || t.face === 's' ? t.x1 - t.x0 : t.z1 - t.z0;
+    // the party lines along the front, as u from the terrace's left end (faces.js's frame)
+    const lines = [];
+    for (const lot of lots) {
+      const c = t.face === 'n' || t.face === 's' ? [lot.x0, lot.x1] : [lot.z0, lot.z1];
+      for (const v of c) {
+        const u = t.face === 's' ? v - t.x0 : t.face === 'n' ? t.x1 - v : t.face === 'e' ? t.z1 - v : v - t.z0;
+        if (u > 0.5 && u < along - 0.5 && !lines.some((x) => Math.abs(x - u) < 0.01)) lines.push(u);
+      }
+    }
+    for (const u of lines) {
+      // both neighbors houses (a shop's boards and awnings stand out over its front)
+      const [px, pz] = F(u, -0.5);
+      const pair = lots.filter((l) => inRect(l, px, pz, 0.6));
+      if (pair.length !== 2 || pair.some((l) => l.kind !== 'house')) continue;
+      const roll = dressRng();
+      if (roll > 0.42) continue;
+      const kind = roll < 0.16 ? 'planter' : roll < 0.3 ? 'barrel' : 'bench';
+      const half = kind === 'bench' ? [0.75, 0.3] : kind === 'planter' ? [0.5, 0.3] : [0.34, 0.34];
+      const [mx, mz] = F(u, DRESS_OUT_FRONT);
+      const rect = boxOf(F, u - half[0], u + half[0], DRESS_OUT_FRONT - half[1], DRESS_OUT_FRONT + half[1]);
+      if (!clearOfAll(rect)) continue;
+      dressItems.push({ block: t.block, kind, mx, mz, f: FACING[t.face], rect, seed: Math.floor(dressRng() * 1e9) });
+    }
+  }
+  const gardenBlock = BLOCKS.find((b) => b.kind === 'garden');
+  for (const p of gardenProps) {
+    const half = p.kind === 'bench' ? [0.75, 0.3] : [0.5, 0.3];
+    const cos = Math.abs(Math.cos(p.f));
+    const hx = cos > 0.5 ? half[0] : half[1];
+    const hz = cos > 0.5 ? half[1] : half[0];
+    dressItems.push({ block: gardenBlock.id, kind: p.kind, mx: p.mx, mz: p.mz, f: p.f, rect: { x0: p.mx - hx, x1: p.mx + hx, z0: p.mz - hz, z1: p.mz + hz }, seed: p.seed, garden: true });
+  }
+  for (const [i, it] of dressItems.entries()) {
+    if (i % 4 === 3) await pause('dressing-place');
+    const blk = B.get(it.block);
+    if (!blk.dressing) {
+      blk.dressing = new THREE.Group();
+      blk.dressing.name = `martia-dressing-${it.block}`;
+    }
+    const o =
+      it.kind === 'bench'
+        ? bench({ len: 1.4, back: true, seed: it.seed })
+        : it.kind === 'barrel'
+          ? barrel({ r: 0.3, h: 0.82, seed: it.seed })
+          : planter({ w: 0.9, d: 0.5, h: 0.45, plant: 'flowers', bloom: [0xc8364a, 0xe27a9a, 0xe8c040][it.seed % 3], color: 0xb9b3a6, seed: it.seed });
+    o.position.set(it.mx, 0, it.mz);
+    o.rotation.y = it.f;
+    blk.dressing.add(o);
+    // what a man would bump: a barrel's round, a bench's or planter's rect
+    if (it.kind === 'barrel') city.circle(it.mx, it.mz, 0.32);
+    else city.rect((it.rect.x0 + it.rect.x1) / 2, (it.rect.z0 + it.rect.z1) / 2, (it.rect.x1 - it.rect.x0) / 2 - 0.05, (it.rect.z1 - it.rect.z0) / 2 - 0.05);
+    kinds.dressing++;
+  }
+  await pause('dressing-place');
+  // the read boards: FACES's board and pictogram (one soup mesh), my words on it; a collider where it is clear of
+  // every lane's band
+  const boards = [];
+  for (const [id, blk] of B) {
+    if (!blk.signs.length) continue;
+    const head = createSoup();
+    const tail = createSoup();
+    if (!blk.dressing) {
+      blk.dressing = new THREE.Group();
+      blk.dressing.name = `martia-dressing-${id}`;
+    }
+    const words = [];
+    for (const s of blk.signs) {
+      const r = writeSignBoard({ head, tail, panes: null }, s.mx, s.mz, s.face, s.pictogram);
+      boards.push({ id: s.id, mx: s.mx, mz: s.mz, face: s.face, text: s.text, board: r.board, block: id });
+      const w = signWords(s.text, r.board);
+      if (w) words.push(w);
+      const across = s.face === 'n' || s.face === 's';
+      const rect = across ? { x0: s.mx - 1.0, x1: s.mx + 1.0, z0: s.mz - 0.12, z1: s.mz + 0.12 } : { x0: s.mx - 0.12, x1: s.mx + 0.12, z0: s.mz - 1.0, z1: s.mz + 1.0 };
+      if (!bands.some((b) => overlaps(rect, b, 0.05))) {
+        city.rect(s.mx, s.mz, (rect.x1 - rect.x0) / 2, (rect.z1 - rect.z0) / 2);
+        kinds.sign++;
+      }
+    }
+    const geo = joinSoups([head, tail]);
+    const m = new THREE.Mesh(geo, FABRIC);
+    m.name = `martia-boards-${id}`;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    blk.dressing.add(m);
+    blk.boardsTris = geo.attributes.position.count / 3;
+    for (const w of words) blk.dressing.add(w);
+    tris.words += words.length * 2;
+  }
+  for (const [, blk] of B) {
+    if (!blk.dressing) continue;
+    // fold the props (their shared materials) into a mesh or two; the boards and words are left as they are
+    bakeDeep(blk.dressing, { smallBelow: 0.3 });
+    blk.dressing.visible = false;
+    blk.dressed = false;
+    city.add(blk.dressing);
+    blk.dressing.traverse((o) => {
+      if (o.isMesh) {
+        meshes.push(o);
+        if (o.name !== 'martia-sign-words' && !o.name.startsWith('martia-boards-')) tris.dressing += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      }
+    });
+    tris.dressing += blk.boardsTris ?? 0;
+    await pause('dressing-bake');
+  }
+
+  // ---------- the crowd (RULINGS R8, R29): under `live`, on the plan's lanes turned to the WORLD ----------
+  let crowd = null;
+  if (!quietByAddress()) {
+    const lanes = LANES.map((l) => {
+      const a = toWorld(l.ax, l.az);
+      const b = toWorld(l.bx, l.bz);
+      return { id: l.id, ax: a.x, az: a.z, bx: b.x, bz: b.z, half: l.half, busy: l.busy, links: l.links };
+    });
+    try {
+      crowd = createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX });
+      if (!crowd || crowd.object === null) crowd = null;
+    } catch (e) {
+      console.error('Martia: the crowd could not be made; the city stands without it.', e);
+      crowd = null;
+    }
+  }
+  await pause('crowd');
+
+  // ---------- the six sites: each inside try/catch; every write of a site's is made inside its builder ----------
   const kits = [city];
   const sites = [];
   for (const row of table) {
@@ -50,6 +739,122 @@ export function buildMartia({ scene, plan, table = SITE_TABLE }) {
       kit.group.removeFromParent();
       console.error(`Martia: the site '${row.id}' could not be built and is left out.`, e);
     }
+    await pause('site');
   }
-  return makeHandle({ root, live, plan, kits, sites });
+
+  // ---------- CITY's step: the LOD pass, the panes' repaint, the crowd ----------
+  const COS = Math.cos(MARTIA.turn);
+  const SIN = Math.sin(MARTIA.turn);
+  const toMapXZ = (x, z) => {
+    const dx = x - MARTIA.x;
+    const dz = z - MARTIA.z;
+    return [dx * COS - dz * SIN, dx * SIN + dz * COS];
+  };
+  const frustum = new THREE.Frustum();
+  const m4 = new THREE.Matrix4();
+  let lastCamera = null;
+  let night = 0;
+  let tick = LOD_TICK; // the first step makes a pass at once
+  let last = null; // his last place and the speed worked out from it
+  let speed = 0;
+  const blocks = [...B.values()].filter((b) => b.mesh || b.dressing);
+  const repaint = (dd) => {
+    if (!dd.mesh) return;
+    const col = dd.mesh.geometry.attributes.color;
+    paintPanes(col.array, dd.windows, night, 0);
+    col.needsUpdate = true;
+    dd.dirty = false;
+  };
+  function setNightCity(k) {
+    night = k;
+    for (const [, dd] of D) dd.dirty = true;
+    if (!lastCamera) for (const [, dd] of D) repaint(dd); // (no eye yet — a bench: every district at once)
+  }
+  function lod(mx, mz) {
+    for (const blk of blocks) {
+      const d = rectDist(blk.b, mx, mz);
+      if (blk.mesh) {
+        const full = blk.full ? d < FULL_OUT : d < FULL_IN;
+        if (full !== blk.full) {
+          blk.full = full;
+          blk.mesh.geometry.setDrawRange(0, full ? Infinity : blk.headCount);
+        }
+      }
+      if (blk.dressing) {
+        const on = blk.dressed ? d < DRESS_OUT : d < DRESS_IN;
+        if (on !== blk.dressed) blk.dressed = blk.dressing.visible = on;
+      }
+    }
+    if (lastCamera) {
+      lastCamera.updateMatrixWorld?.();
+      frustum.setFromProjectionMatrix(m4.multiplyMatrices(lastCamera.projectionMatrix, lastCamera.matrixWorldInverse));
+      for (const [, dd] of D) if (dd.dirty && dd.mesh && frustum.intersectsObject(dd.mesh)) repaint(dd);
+    }
+  }
+  function step(dt, p, camera) {
+    if (camera) lastCamera = camera;
+    const [mx, mz] = toMapXZ(p.x, p.z);
+    if (last && dt > 0) speed = speed * 0.8 + 0.2 * (Math.hypot(p.x - last.x, p.z - last.z) / dt);
+    last = { x: p.x, z: p.z };
+    if (crowd) {
+      try {
+        crowd.update(dt, { x: p.x, z: p.z, speed }, clock ? clockHour(clock()) : 12, cityGapMap(mx, mz) < CROWD_ON);
+      } catch (e) {
+        console.error('Martia: the crowd failed and is let go; the city stands without it.', e);
+        crowd.dispose?.();
+        crowd = null;
+      }
+    }
+    tick += dt;
+    if (tick < LOD_TICK) return;
+    tick = 0;
+    lod(mx, mz);
+  }
+
+  work += now() - sliceAt;
+  longest = Math.max(longest, now() - sliceAt);
+  const built = {
+    buildMs: Math.round(work),
+    buildWallMs: Math.round(now() - begun),
+    longestSliceMs: Math.round(longest * 10) / 10,
+    sliced: yields,
+    longestStep: { ...longestStep },
+    slowSteps,
+  };
+  const drawnMeshes = () => {
+    if (!root.visible) return 0;
+    let n = 0;
+    for (const m of meshes) {
+      let shown = true;
+      for (let o = m; o && o !== root; o = o.parent) if (!o.visible) shown = false;
+      if (shown && (!m.geometry.drawRange || m.geometry.drawRange.count !== 0)) n++;
+    }
+    return n;
+  };
+  const colliderCount = () => Object.values(kinds).reduce((a, b) => a + b, 0);
+  const handle = makeHandle({
+    root,
+    live,
+    plan,
+    kits,
+    sites,
+    setNight: setNightCity,
+    step,
+    stats: () => ({
+      ...built,
+      houses: LOTS.length,
+      terraces: TERRACES.length,
+      cityColliders: colliderCount(),
+      collidersByKind: { ...kinds },
+      triangles: { ...tris, fabric: tris.head + tris.tail, total: tris.head + tris.tail + tris.panes + tris.paving + tris.dressing + tris.trees + tris.words },
+      meshes: meshes.length,
+      calls: drawnMeshes(), // the city's meshes drawn as the LOD stands (before the frustum; the shadow pass aside)
+      blocks: { fabric: blocks.filter((b) => b.mesh).length, full: blocks.filter((b) => b.full).length, dressed: blocks.filter((b) => b.dressed).length },
+      dressing: dressItems.map(({ block, kind, mx, mz, rect, garden: g }) => ({ block, kind, mx, mz, rect, garden: !!g })),
+      arcades,
+      boards: boards.map(({ id, mx, mz, face, text, board, block }) => ({ id, mx, mz, face, text, board, block })),
+      crowd: crowd ? (crowd.stats?.() ?? {}) : null,
+    }),
+  });
+  return handle;
 }
