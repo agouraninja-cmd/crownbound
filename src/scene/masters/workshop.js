@@ -21,10 +21,12 @@
 // - The WALKED land is carved out under the room and the stair (terrain.js CARVES), so the room's floor is
 //   the land there; the stair is a ramp in `insides` from the room's floor up to the land at the stone's
 //   back, with sixteen steps DRAWN over it (each tread's top is the ramp's height at its upper edge — the
-//   campus's way — so every tread stands over the drawn land, which is laid 0.05 under the ramp there).
+//   campus's way — so his feet go into a tread by at most one rise, and never through one).
 // - The DRAWN land stays whole over the room: seen from below it is not drawn at all, so the room has a
 //   ceiling of its own, and its ceiling and walls CAST (the drawn land casts nothing): the sun never
-//   reaches the room's floor through the turf.
+//   reaches the room's floor through the turf. Over the stair's open part, between its walls (terrain.js
+//   MOUTH, from `cover` to the stone's back), the land is not drawn at all: the passage's walls, the face
+//   where its roof steps up at `cover`, and its roof close that hole, from under the treads to over the turf.
 // - The stair is a passage, roofed all the way: through the outcrop's rock to `cover`, and on under the
 //   land to the room. From the glade, the outcrop is a rock with a stone in its face and nothing more,
 //   from wherever the eye stands.
@@ -51,8 +53,8 @@ const TAU = Math.PI * 2;
 
 // ---------- the numbers everything below is built from ----------
 const FLOOR = R.y; // the room's floor: the carved land
-const ROOF = R.top - 0.05; // the top of the room's ceiling slab (layout: no higher than R.top)
-const CEIL = ROOF - 0.3; // the ceiling under it: the room is CEIL - FLOOR high (3.2)
+const ROOF = R.top; // the top of the room's ceiling slab: the layout's own limit, 0.2 under the lowest drawn land over it
+const CEIL = ROOF - 0.3; // the ceiling under it: the room is CEIL - FLOOR high (3.24)
 const SILL = ST.sill;
 const DOOR = { minX: ST.x - ST.width / 2, maxX: ST.x + ST.width / 2, minZ: ST.z - ST.thick, maxZ: ST.z }; // the stone's footprint: the doorway
 const STEPS = 16;
@@ -127,11 +129,12 @@ function piece(batch, geo, color, at = {}) {
   else paint(g, color);
   batch.add(g, at);
 }
-// a stick from one point to another (a leg, a pole, a rope, a quarrel), `w` thick, square
-function stick(batch, a, b, w, color, sides = 4) {
+// a stick from one point to another (a leg, a pole, a rope, a quarrel), `w` thick, square; `open` leaves its
+// ends off (a cane too thin for anyone to see into: two triangles a side and none for the ends)
+function stick(batch, a, b, w, color, sides = 4, open = false) {
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const len = d.length();
-  const geo = soup(new THREE.CylinderGeometry(w / 2, w / 2, len, sides, 1));
+  const geo = soup(new THREE.CylinderGeometry(w / 2, w / 2, len, sides, 1, open));
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
   geo.applyQuaternion(q);
   paint(geo, color);
@@ -793,7 +796,8 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     }, { y: 1.12, z: 0.06 });
     piece(b, new THREE.SphereGeometry(0.07, 6, 4), IRON_LIGHT, { y: 1.12, z: 0.1 }); // its boss
     for (let k = 0; k < 3; k++) stick(b, [(k - 1) * 0.15, 1.0 + k * 0.08, 0.08], [(k - 1) * 0.12, 1.02 + k * 0.08, 0.32], 0.016, TIMBER_PALE, 3); // quarrels stuck in it
-    const m = b.build(caveMaterial());
+    const m = b.build(caveMaterial(), { cast: false }); // (under the ground: the sun casts nothing here)
+    m.name = `workshop-target-${i}-mesh`;
     pivot.add(m);
     group.add(pivot);
     targetGroups.push(pivot);
@@ -813,7 +817,9 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     block(b, -0.03, 0.03, 0, 0.62, -0.03, 0.03, IRON); // the arm, up from its pivot
     block(b, -0.05, 0.05, 0.6, 0.78, -0.05, 0.05, TIMBER_DARK); // its grip
     piece(b, new THREE.CylinderGeometry(0.05, 0.05, 0.1, 6), IRON_LIGHT, { rx: Math.PI / 2 });
-    leverPivot.add(b.build(caveMaterial()));
+    const m = b.build(caveMaterial(), { cast: false });
+    m.name = 'workshop-lever-mesh';
+    leverPivot.add(m);
   }
   const LEVER_UP = 0.08; // at rest: upright against the wall; pulled, it comes down toward him (-z)
   const LEVER_DOWN = -1.1;
@@ -842,16 +848,17 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       const geo = new THREE.IcosahedronGeometry(r, 0);
       piece(thicket, geo, (px, py, pz, ny, c) => c.setHex(ny > 0.3 ? HOLLY_LIGHT : HOLLY).multiplyScalar(0.85 + rng() * 0.2), { x: x + (rng() - 0.5) * 0.2, y: y + r * 0.7 + k * s * 0.5, z: z + (rng() - 0.5) * 0.2, ry: rng() * TAU, sy: 1.15 });
     }
-    for (let k = 0; k < 4; k++) piece(thicket, new THREE.BoxGeometry(0.06, 0.06, 0.06), BERRY, { x: x + (rng() - 0.5) * s, y: y + s * (0.5 + rng() * 0.8), z: z + (rng() - 0.5) * s });
+    // (berries are little tetrahedra: four faces each, where a box is twelve, and there are hundreds of them)
+    for (let k = 0; k < 4; k++) piece(thicket, new THREE.TetrahedronGeometry(0.045), BERRY, { x: x + (rng() - 0.5) * s, y: y + s * (0.5 + rng() * 0.8), z: z + (rng() - 0.5) * s });
   };
   const bramble = (x, z, s) => {
     const y = onLand(x, z) - 0.1;
     piece(thicket, new THREE.IcosahedronGeometry(s, 0), (px, py, pz, ny, c) => c.setHex(ny > 0.2 ? BRAMBLE : 0x324a2b).multiplyScalar(0.85 + rng() * 0.2), { x, y: y + s * 0.3, z, ry: rng() * TAU, s: 1, sy: 0.55 });
     for (let k = 0; k < 4; k++) {
       const a = rng() * TAU;
-      stick(thicket, [x, y + s * 0.4, z], [x + Math.cos(a) * s * 1.1, y + s * (0.6 + rng() * 0.4), z + Math.sin(a) * s * 1.1], 0.03, CANE, 3);
+      stick(thicket, [x, y + s * 0.4, z], [x + Math.cos(a) * s * 1.1, y + s * (0.6 + rng() * 0.4), z + Math.sin(a) * s * 1.1], 0.03, CANE, 3, true);
     }
-    for (let k = 0; k < 3; k++) piece(thicket, new THREE.BoxGeometry(0.07, 0.07, 0.07), BLACKBERRY, { x: x + (rng() - 0.5) * s, y: y + s * 0.55, z: z + (rng() - 0.5) * s });
+    for (let k = 0; k < 3; k++) piece(thicket, new THREE.TetrahedronGeometry(0.05), BLACKBERRY, { x: x + (rng() - 0.5) * s, y: y + s * 0.55, z: z + (rng() - 0.5) * s });
   };
   const boulder = (x, z, s) => rock(thicket, rng, x, onLand(x, z) + s * 0.25, z, s * 1.1, s * 0.7, s * 0.95, { moss: 0.4 });
   // the fallen trunk: along the ring's south side, over its circles there
@@ -1026,18 +1033,31 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   const within = (x, z, y, pad = 0) => inGlade(x, z, pad) || inRect(O, x, z, pad) || UNDER.some((u) => inRect(u, x, z, pad) && (y === undefined || y < u.top + 0.5));
 
   // ---- what is drawn, as he goes ----
-  const parts = { glade: gladeMesh, rock: [outcropMesh, stoneGroup], thicket: thicketMesh, below: [insideGroup, leverPivot, ...targetGroups] };
+  // By where he is (the eye is held with him: in the room, in the passage, or out of doors), so that no more
+  // than the budget's draw calls are ever in view (DESIGN §6: 14, the shadow pass counted in):
+  //   out of doors  the glade within 45 of his post; the rock and the thicket within 170; the stone, but not
+  //                 once it is down (it is under the turf then); and what is below as far as it is seen
+  //                 through the open stone, within 30 of it
+  //   below         all that is below, with the lever and the targets (seen only from within: never through
+  //                 the stone); the rock (the doorway's jambs are seen from within) and the stone; the glade
+  //                 only from the passage while the stone is open (out of the doorway); never the thicket
+  //                 (it is over his head)
+  const PASSAGE_UNDER = UNDER.slice(1, 1 + PASSAGE.length);
   function show(p) {
     if (!p) return;
-    const under = p.y !== undefined && insideWalls(p.x, p.z, p.y);
-    const deep = under && p.y < FLOOR + 2.5 && inRect(R, p.x, p.z, 0.5);
-    const nearStone = Math.hypot(p.x - ST.x, p.z - ST.z) < 30;
-    const belowShown = under || (swing.state !== 'shut' && nearStone);
-    for (const o of parts.below) o.visible = belowShown;
-    gladeMesh.visible = !under && Math.hypot(p.x - POST.x, p.z - POST.z) < 45;
+    const shut = swing.state === 'shut';
+    const room = p.y !== undefined && p.y < CEIL && inRect(R, p.x, p.z, 0.5);
+    const passage = p.y !== undefined && PASSAGE_UNDER.some((u) => inRect(u, p.x, p.z) && p.y < u.top);
+    const below = room || passage;
+    const doorway = !below && inRect(DOOR, p.x, p.z) && p.y !== undefined && p.y < LINTEL;
     const far = Math.hypot(p.x - W.glade.x, p.z - W.glade.z) > 170;
-    for (const o of parts.rock) o.visible = !far;
-    thicketMesh.visible = !far && !deep;
+    insideGroup.visible = below || doorway || (!shut && Math.hypot(p.x - ST.x, p.z - ST.z) < 30);
+    leverPivot.visible = below;
+    for (const t of targetGroups) t.visible = below;
+    gladeMesh.visible = Math.hypot(p.x - POST.x, p.z - POST.z) < 45 && !room && !(passage && shut);
+    outcropMesh.visible = !far;
+    stoneGroup.visible = !far && swing.state !== 'open';
+    thicketMesh.visible = !far && !below;
   }
 
   let flicker = 0;
