@@ -197,11 +197,13 @@ export const LAYOUT = {
     // thick outside it; its roof's top no higher than `top`, which is 0.2
     // under the lowest drawn land over it and 1.7 round it). The walked land
     // is carved out under the room and the stair with their walls (terrain.js
-    // CARVES), the drawn land is let down only over the stair's open part
-    // (CUTS); `ring` is the line of the plain colliders (r 0.5, every 0.8,
-    // 0.8 outside the walls) that keep a man off the ground over them, open
-    // only at the stone. `outcrop` and `thicket` are the workshop's own
-    // dressing: nothing else is planted there.
+    // CARVES); the drawn land is whole over them but for the stair's open part
+    // between its walls, from `cover` to the stone's back, where it is not
+    // drawn at all (terrain.js MOUTH: its edges are the walls' inner faces,
+    // the portal and the stone, which must close it). `ring` is the line of
+    // the plain colliders (r 0.5, every 0.8, 0.8 outside the walls) that keep
+    // a man off the ground over them, open only at the stone. `outcrop` and
+    // `thicket` are the workshop's own dressing: nothing else is planted there.
     gervase: {
       place: 'workshop',
       x: -109.8,
@@ -215,7 +217,7 @@ export const LAYOUT = {
       outcrop: { minX: -115.6, maxX: -110, minZ: 25.7, maxZ: 32.4 },
       stone: { x: -112.8, z: 32.4, facing: 0, sill: -0.588, width: 1.2, height: 1.7, thick: 0.45, knockAt: { x: -113.27, z: 32.8, facing: 3.142 } },
       stair: { minX: -113.6, maxX: -112, minZ: 25.05, maxZ: 31.95, axis: 'z', y0: -4.7, y1: -0.608, cover: 26.7, wall: 0.3 },
-      room: { minX: -116.8, maxX: -102.8, minZ: 6.65, maxZ: 24.65, y: -4.7, top: -1.15, wall: 0.4 },
+      room: { minX: -116.8, maxX: -102.8, minZ: 6.65, maxZ: 24.65, y: -4.7, top: -1.16, wall: 0.4 },
       thicket: { minX: -119.5, maxX: -100.1, minZ: 3.95, maxZ: 32.4 },
       ring: null, // worked out below from the room and the stair
       path: [[-71.3, 29.1], [-101.8, 40.4]],
