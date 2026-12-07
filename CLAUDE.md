@@ -331,7 +331,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   with reminders 10 minutes before and as it starts — see "A Deed's Time".
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
-- Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
+- Weekly bounty: +200 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
   Epic: manual progress %, logged to history.
 - Streak: daily completion counts the day. Missing a full day resets to 0 → "The fire died in the night."
 - Campfire tiers by streak: 0 embers / 1–6 small flame / 7–29 healthy fire / 30+ roaring blaze.

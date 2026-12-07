@@ -725,7 +725,8 @@ try {
     if (struck.coins !== 10) errors.push(`weekly take-down: coins ${struck.coins} != 10`);
     if (!struck.box) errors.push('weekly take-down: no box to post another');
 
-    // weekly bounty: post, complete, train Wisdom (+100 XP -> level 2 with 0 spare)
+    // weekly bounty: post, complete, train Wisdom (+200 XP -> level 2 with 100 spare;
+    // level 1 costs 100, so 100 remains toward level 3)
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'Ship the Felmark proposal');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');
     await page.click('.quest-block[data-kind="weekly"] [data-complete]');
@@ -743,8 +744,8 @@ try {
     });
     console.log('weekly state:', JSON.stringify(w));
     if (w.coins !== 60) errors.push(`weekly: coins ${w.coins} != 60`);
-    if (w.wis.level !== 2 || w.wis.xp !== 0)
-      errors.push(`weekly: wis L${w.wis.level}/${w.wis.xp} != L2/0`);
+    if (w.wis.level !== 2 || w.wis.xp !== 100)
+      errors.push(`weekly: wis L${w.wis.level}/${w.wis.xp} != L2/100`);
     if (!w.done) errors.push('weekly: not completed');
     if (w.history !== 2) errors.push(`weekly: history ${w.history} != 2`);
 
@@ -880,6 +881,7 @@ try {
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
     // three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence).
+    // Wisdom already holds 100 spare from the weekly bounty, so it stands at 107.
     // The day then fills to its cap: the tenth deed is taken, the eleventh is refused,
     // and the five extras are taken down so the rest of the scenario still has these five.
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
@@ -904,7 +906,7 @@ try {
     await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
-    if (d.wis !== 7 || d.inf !== 21 || d.coins !== 230) errors.push(`deeds: three virtues did not share 7 + 7 + 6 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    if (d.wis !== 107 || d.inf !== 21 || d.coins !== 230) errors.push(`deeds: three virtues did not share 7 + 7 + 6 (wis ${d.wis} != 107, inf ${d.inf}, coins ${d.coins})`);
     await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-line="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
