@@ -285,10 +285,10 @@ function standBefore(t, toward, d) {
   return null;
 }
 const stands = new Map();
-// …from the side of the place its master stands on (toward his post), found once
-function spotFor(t, d) {
+// …from the side of the place its master `m` stands on (toward his post), found once
+function spotFor(t, d, m) {
   const key = `${fixed.indexOf(t)}@${d}`;
-  if (!stands.has(key)) stands.set(key, standBefore(t, masters[t.master].place.post, d));
+  if (!stands.has(key)) stands.set(key, standBefore(t, masters[m].place.post, d));
   return stands.get(key);
 }
 
@@ -343,11 +343,13 @@ for (const m of MASTER_ORDER) {
     // it stands on its floor: its `y` is the floor there (an art strikes it only from that storey: arts.js)
     const under = groundAt(t.x, t.z, t.y + 0.5);
     want(Number.isFinite(t.y) && Math.abs(under - t.y) < 0.05, `${who}'s place: its ${name} stands at y ${t.y}, the floor there is at ${under.toFixed(2)}`);
+    // …and it is his: a blow on it is a blow at his place (every blow below is weighed by it)
+    want(t.master === m, `${who}'s place: its ${name} is not marked his own (its master: ${t.master})`);
     for (const id of P.PATH_ORDER) {
       train(ALL, { mentor: m, keys: allOf(id), focus: 'staff' });
       for (const art of P.ARTS.filter((a) => a.path === id && !laid.has(a.id))) {
         const d = art.id === 'lunge' || art.id === 'flash' ? 4 : atArmsLength.has(art.id) ? 1.7 : 6;
-        const at = spotFor(t, d);
+        const at = spotFor(t, d, m);
         if (!want(at, `${who}'s place: nowhere on the floor of its ${name} to stand ${d} paces from it`)) continue;
         const where = `at ${who}'s ${name}`;
         let r;
@@ -443,12 +445,14 @@ arts.reset();
 delete st.training;
 const mark = masters.warin.targets[0]; // (the blows are weighed on the first target of Sir Warin's place)
 {
-  const at = spotFor(mark, 1.2);
-  struck.length = 0;
-  put(at.x, at.z, mark.x, mark.z, at.y + 0.5);
-  arts.swing();
-  want(struck.length === 1 && struck[0][0] === 'swing' && struck[0][3] === mark, `a plain swing at ${masterWho('warin')}'s ${mark.kind} struck ${JSON.stringify(struck.map((s) => s.slice(0, 3)))}`);
-  want(struck[0]?.[2] === player.attackDamage, `a man with no mentor: his plain swing dealt ${struck[0]?.[2]}, his weapon's damage is ${player.attackDamage}`);
+  const at = spotFor(mark, 1.2, 'warin');
+  if (want(at, `nowhere on the floor of ${masterWho('warin')}'s ${mark.kind} to stand for a plain swing at it`)) {
+    struck.length = 0;
+    put(at.x, at.z, mark.x, mark.z, at.y + 0.5);
+    arts.swing();
+    want(struck.length === 1 && struck[0][0] === 'swing' && struck[0][3] === mark, `a plain swing at ${masterWho('warin')}'s ${mark.kind} struck ${JSON.stringify(struck.map((s) => s.slice(0, 3)))}`);
+    want(struck[0]?.[2] === player.attackDamage, `a man with no mentor: his plain swing dealt ${struck[0]?.[2]}, his weapon's damage is ${player.attackDamage}`);
+  }
 }
 
 // ---------- the blows: the Character page's figures, each art by its own virtue, the borrowed weapon, bare hands ----------
@@ -481,7 +485,8 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     struck.length = 0;
     refused.length = 0;
     shown.length = 0;
-    const at = spotFor(mark, from);
+    const at = spotFor(mark, from, 'warin');
+    if (!at) return { cast: false, dealt: null, why: `nowhere on the floor of the mark to stand ${from} paces from it` };
     put(at.x, at.z, mark.x, mark.z, at.y + 0.5);
     step(0.3);
     const cast = how();
@@ -620,7 +625,7 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     want(spell.cast && spell.dealt > 0, `a Firebolt through his staff with his weapon on the rack: ${JSON.stringify(spell)}`);
     player.setUnarmed(false);
     delete st.chest.hungUp;
-    console.log(`the borrowed weapon: a Lunge with his staff in hand dealt ${borrowed.dealt.toFixed(2)}, as with his weapon alone (shown: ${borrowed.cast ? 'weapon' : '—'}); none with empty hands`);
+    console.log(`the borrowed weapon: a Lunge with his staff in hand dealt ${borrowed.dealt?.toFixed(2)}, as with his weapon alone (shown: ${borrowed.cast ? 'weapon' : '—'}); none with empty hands`);
   }
 
   // From Knight, the lesser spells with bare hands (DESIGN §1 rule 9): no spellcaster in hand, below Knight no
@@ -2038,7 +2043,7 @@ const cameTo = off(chief);
 await steps(25); // a slow reader: the world runs on behind the speech box
 want(off(chief) < cameTo + 0.6, `the chief wandered ${off(chief).toFixed(1)} paces off in the middle of his own parley (he came to ${cameTo.toFixed(1)})`);
 holding = false;
-gate.resolve();
+gate?.resolve(); // (if no talk came, a check says so: the bench goes on)
 gate = null;
 await steps(1);
 want(heard(/Then go back the way you came/) && foes.truced() && arc.state().walkingOn && !arc.state().parleying, `“Not today.”: truce ${foes.truced()}, ${JSON.stringify(arc.state())}`);
@@ -2109,7 +2114,7 @@ arc.act(post);
 await steps(20, () => gate);
 foes.hit(foes.alive('bandits').find((f) => f.kind === 'bandit'), 1, player.pos.x, player.pos.z);
 holding = false;
-gate.resolve();
+gate?.resolve(); // (if no talk came, a check says so: the bench goes on)
 gate = null;
 await steps(1);
 deaf = false;
