@@ -82,6 +82,8 @@ const MUTANTS = {
   'lever-room': { fails: ['stone'], edits: [[FILE, "    room: 'workshop',\n", '']] },
   ramp: { fails: ['floors', 'walk'], edits: [[FILE, "  insides.ramp({ minX: S.minX, maxX: S.maxX, minZ: S.minZ, maxZ: S.maxZ, axis: 'z', y0: S.y0, y1: S.y1 });", '']] },
   'stone-sight': { fails: ['eye'], edits: [[FILE, '    sightBox: stoneSight,\n', '']] },
+  // (camera.js's ease from room to room, on the stair: taken out, the box is changed at once)
+  'room-ease': { fails: ['eye'], edits: [['src/player/camera.js', 'here !== room && indoor01 > 0.001 && pivotSnapped) {', 'here !== room && indoor01 > 0.001 && pivotSnapped && false) {']] },
   'passage-roof': { fails: ['land'], edits: [[FILE, '    block(inside, WALL_X0, WALL_X1, P.ceil, P.ceil + SLAB, P.minZ, P.maxZ, P.ceil === CEIL ? TIMBER_DARK : ROCK_DARK, {', '    if (P.ceil !== CEIL) block(inside, WALL_X0, WALL_X1, P.ceil, P.ceil + SLAB, P.minZ, P.maxZ, P.ceil === CEIL ? TIMBER_DARK : ROCK_DARK, {']] },
   skins: { fails: ['land'], edits: [[FILE, '      skin(WALL_X1, WALL_X1 + T, landUnder(WALL_X1, WALL_X1 + T, z0, z1), capTop + T, z0, z1, 42 + k * 3);', '']] },
   cap: { fails: ['land'], edits: [[FILE, 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, z0, z1, 43 + k * 3);', 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, P === mid ? z0 : top.minZ, z1, 43 + k * 3);']] },
@@ -1750,6 +1752,76 @@ if (wanted('eye')) {
       stairs.push(`z ${z}: ${ds.map(f2).join(' / ')}`);
     }
     note(sec, `on the stair the orbit (up it / side-on / down it): ${stairs.join('; ')}`);
+  }
+  // From one of the eye's rooms straight into the next, on the stair (the room, the stair, its middle and its head:
+  // four rooms, each with a ceiling of its own): camera.js eases the eye from the box of the room his feet left to
+  // the box of the one they are in, never jumps. A man walked and run (config.js's paces) down from the doorway into
+  // the room and back up, his feet on the floors, the eye behind him at the usual view (6 off, pitch 0.38) and
+  // swung 0.3 and 0.6 to either side: the most it moves in a frame at each change of room and in the ease after
+  // it. (A box changed at once moved it as much as 3.8 in the one frame.)
+  {
+    const EASE = 0.35; // (camera.js's ease from room to room, in seconds)
+    const routes = [
+      ['down', { x: mid, z: SR.maxZ + 0.15 }, { x: mid, z: 21.5 }, 0],
+      ['up', { x: mid, z: 21.5 }, { x: mid, z: SR.maxZ - 0.05 }, Math.PI],
+    ];
+    let worst = 0;
+    let worstAt = '';
+    let elsewhere = 0;
+    let elsewhereAt = '';
+    let changes = 0;
+    const told = [];
+    for (const [way, from, to, behind] of routes) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        let most = 0;
+        for (const turn of [0, 0.3, -0.3, 0.6, -0.6]) {
+          settle();
+          stone.open(way === 'down' ? { pos: { x: at.x, y: terrainHeight(at.x, at.z), z: at.z } } : { pos: { x: from.x, y: K.FLOOR, z: from.z } });
+          const p = { x: from.x, y: insides.groundAt(from.x, from.z, way === 'down' ? K.SILL + 0.5 : K.FLOOR + 0.5), z: from.z };
+          for (let i = 0; i < 200; i++) place.update(DT, { pos: p }); // (open)
+          orbit.setView(behind + turn, 0.38, 6);
+          orbit.snap();
+          for (let i = 0; i < 90; i++) orbit.update(DT, p); // (settled behind him, standing)
+          const prev = cam.position.clone();
+          let roomWas = insides.roomAt(p.x, p.y, p.z);
+          let since = Infinity; // seconds since his room last changed
+          let change = '';
+          const len = Math.hypot(to.x - from.x, to.z - from.z);
+          for (let f = 1; f * DT * pace < len + pace * 0.5; f++) {
+            const k = Math.min(1, (f * DT * pace) / len);
+            p.x = from.x + (to.x - from.x) * k;
+            p.z = from.z + (to.z - from.z) * k;
+            p.y = insides.groundAt(p.x, p.z, p.y + 0.5);
+            place.update(DT, { pos: p });
+            orbit.update(DT, p);
+            const moved = cam.position.distanceTo(prev);
+            prev.copy(cam.position);
+            const room = insides.roomAt(p.x, p.y, p.z);
+            since += DT;
+            if (room && roomWas && room !== roomWas) {
+              since = 0;
+              changes++;
+              change = `${roomWas.id} into ${room.id}`;
+            }
+            if (since <= EASE + 1e-9) {
+              most = Math.max(most, moved);
+              if (moved > worst) {
+                worst = moved;
+                worstAt = `${way} ${gait}, swung ${turn}: ${change}, ${f2(since)} s after`;
+              }
+            } else if (moved > elsewhere) {
+              elsewhere = moved;
+              elsewhereAt = `${way} ${gait}, swung ${turn}, his feet at z ${f2(p.z)} in ${room?.id ?? 'no room'}`;
+            }
+            if (room) roomWas = room;
+          }
+        }
+        told.push(`${way}, ${gait} ${f2(most)}`);
+      }
+    }
+    settle();
+    check(sec, changes >= 60 && worst <= 0.7, `on the stair, from room to room: the eye moved at most ${told.join('; ')} in a frame at a change of room or in the ${EASE} s after (${changes} changes; ≤ 0.7; the most ${worstAt})`);
+    note(sec, `(elsewhere on those ways the eye moved at most ${f2(elsewhere)} in a frame: ${elsewhereAt})`);
   }
   // F12: a man with his back to the patch, the eye at its lowest and longest over it: never under the glade
   {

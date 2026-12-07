@@ -58,6 +58,7 @@ const { createRoomLight, insideMaterial } = await import('../../src/scene/interi
 const { daylight } = await import('../../src/scene/daylight.js');
 const S = await import('../../src/state/state.js');
 const P = await import('../../src/state/paths.js');
+const { CONFIG } = await import('../../src/state/config.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
@@ -655,10 +656,17 @@ function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false
   } else eye.run = 0;
   const room = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
   if (room && orbit.indoors() > 0.99) {
-    const floor = room === STUDY ? floor1 : floor0;
-    if (!(e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ && e.y <= room.ceilY + 1e-9 && e.y > floor)) {
+    // in its room: within the room's box, under its ceiling, over its floor — or, for the third of a second after
+    // he has gone from one room into the other (camera.js eases the eye from the box of the room he left into this
+    // one's), anywhere within the box about the two
+    const floor = (r) => (r === STUDY ? floor1 : floor0);
+    const was = feetRoom.since <= ROOM_EASE + 1e-9 ? feetRoom.was : null;
+    const box = was
+      ? { minX: Math.min(room.minX, was.minX), maxX: Math.max(room.maxX, was.maxX), minZ: Math.min(room.minZ, was.minZ), maxZ: Math.max(room.maxZ, was.maxZ), ceilY: Math.max(room.ceilY, was.ceilY), floor: Math.min(floor(room), floor(was)) }
+      : { ...room, floor: floor(room) };
+    if (!(e.x >= box.minX && e.x <= box.maxX && e.z >= box.minZ && e.z <= box.maxZ && e.y <= box.ceilY + 1e-9 && e.y > box.floor)) {
       eye.roomOut++;
-      eye.roomOutAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in ${room.id}`;
+      eye.roomOutAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in ${room.id}${was ? ` (${f2(feetRoom.since)} s in from ${was.id})` : ''}`;
     }
   } else if (!inRect(H, e.x, e.z)) {
     const over = Math.min(e.y - terrainHeight(e.x, e.z), e.y - surfaceHeight(e.x, e.z), drawn ? e.y - drawn.land(e.x, e.z) : Infinity);
@@ -677,11 +685,21 @@ function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false
     }
   }
 }
-// the world stepped: him, the eye on him, the place (its door, its flames)
+// the world stepped: him, the eye on him, the place (its door, its flames); and the room his feet are in, with the
+// one they were in before it and how long ago they left it (camera.js eases the eye from room to room)
+const ROOM_EASE = 0.35; // (camera.js's ease, in seconds)
+const feetRoom = { now: null, was: null, since: Infinity };
 function stepWorld() {
   player.update(DT, orbit.getYaw(), solids);
   orbit.update(DT, player.pos);
   place.update(DT, player);
+  const r = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
+  feetRoom.since += DT;
+  if (r && feetRoom.now && r !== feetRoom.now) {
+    feetRoom.was = feetRoom.now;
+    feetRoom.since = 0;
+  }
+  if (r) feetRoom.now = r;
 }
 // how deep he stands in anything solid on his own floor: the most a girth less than his own still finds something
 const sunk = () => {
@@ -1228,6 +1246,64 @@ section('the eye: in the hall, in the study, on the stair, about the house, at t
     }
   }
   say(`the eye on the stair: never in a wall (${stairLooks} turns); behind him climbing and coming down never crowded; turned into the west wall (the stair is 1.4 wide) drawn in to his head ${stairCrowded} times — camera.js's way at any wall`);
+  // From the hall straight into the study, at the stair's middle (the room is his feet's: a storey each): camera.js
+  // eases the eye from the box of the room he left to the box of the one he is in, never jumps. A man walked and
+  // run (config.js's paces) up the stair and down it, his feet on the floors, the eye behind him at the usual view
+  // (6 off, pitch 0.38) and swung 0.3 and 0.6 to either side: the most it moves in a frame at the change of room
+  // and in the ease after it. (The box changed at once moved it as much as 1.5 in the one frame.)
+  {
+    const routes = [
+      ['up', { x: SX, z: ST.foot + 1.0, y: floor0 }, { x: SX, z: ST.head + 0.4 }, 0],
+      ['down', { x: SX, z: ST.head + 0.2, y: floor1 }, { x: SX, z: ST.foot + 0.8 }, Math.PI],
+    ];
+    let worst = 0;
+    let worstAt = '';
+    let changes = 0;
+    const told = [];
+    for (const [way, from, to, behind] of routes) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        let most = 0;
+        for (const turn of [0, 0.3, -0.3, 0.6, -0.6]) {
+          const p = { x: from.x, y: player.groundAt(from.x, from.z, from.y + 0.5), z: from.z };
+          orbit.setView(behind + turn, 0.38, 6);
+          orbit.snap();
+          for (let i = 0; i < 90; i++) orbit.update(DT, p); // (settled behind him, standing)
+          const prev = cam.position.clone();
+          let roomWas = insides.roomAt(p.x, p.y, p.z);
+          let since = Infinity; // seconds since his room last changed
+          let change = '';
+          const len = Math.hypot(to.x - from.x, to.z - from.z);
+          for (let f = 1; f * DT * pace < len + pace * 0.5; f++) {
+            const k = Math.min(1, (f * DT * pace) / len);
+            p.x = from.x + (to.x - from.x) * k;
+            p.z = from.z + (to.z - from.z) * k;
+            p.y = player.groundAt(p.x, p.z, p.y + 0.5);
+            orbit.update(DT, p);
+            const moved = cam.position.distanceTo(prev);
+            prev.copy(cam.position);
+            const room = insides.roomAt(p.x, p.y, p.z);
+            since += DT;
+            if (room && roomWas && room !== roomWas) {
+              since = 0;
+              changes++;
+              change = `${roomWas.id} into ${room.id}`;
+            }
+            if (since <= ROOM_EASE + 1e-9) {
+              most = Math.max(most, moved);
+              if (moved > worst) {
+                worst = moved;
+                worstAt = `${way} ${gait}, swung ${turn}: ${change}, ${f2(since)} s after`;
+              }
+            }
+            if (room) roomWas = room;
+          }
+        }
+        told.push(`${way}, ${gait} ${f2(most)}`);
+      }
+    }
+    if (want(changes === 20 && worst <= 0.7, `on the stair, from the hall into the study and back: the eye moved at most ${told.join('; ')} in a frame at the change of room or in the ${ROOM_EASE} s after (${changes} changes; ≤ 0.7; the most ${worstAt})`))
+      say(`on the stair, from the hall into the study and back (${changes} changes of room), the eye eased, never more than ${f2(worst)} in a frame: ${told.join('; ')}`);
+  }
   // in the hall beside the stair's side, the eye swung over the stair: drawn in before the side (crowded at worst,
   // camera.js's way at any wall), never let past it, where the side would stand between it and him
   let beside = 0;
