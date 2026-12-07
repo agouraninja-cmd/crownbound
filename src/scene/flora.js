@@ -197,9 +197,9 @@ const BUSH = [
 ];
 const FERN = [col(0x3d6b33), col(0x7fa648)];
 
-function addBush(batch, rng, x, z, size) {
+// (exported for the masters' woods, masterwoods.js, which stands them on the drawn land: `y`)
+export function addBush(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const [shade, light] = BUSH[Math.floor(rng() * BUSH.length)];
-  const y = terrainHeight(x, z);
   const n = 2 + Math.floor(rng() * 2);
   for (let k = 0; k < n; k++) {
     const r = size * (0.55 + rng() * 0.45);
@@ -218,7 +218,7 @@ function addBush(batch, rng, x, z, size) {
   }
 }
 
-function addFern(batch, rng, x, z, size) {
+export function addFern(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const g = raggedCone(size, size * 0.42, 7, rng, 0.22);
   g.rotateX(Math.PI); // fronds arch up and out from the heart
   g.translate(0, size * 0.42, 0);
@@ -227,7 +227,7 @@ function addFern(batch, rng, x, z, size) {
     out.copy(FERN[0]).lerp(FERN[1], smoothstep(Math.hypot(vx, vz) / size, 0.2, 1)).multiplyScalar(tone);
   });
   setSway(g, (vx, vy, vz) => (Math.hypot(vx, vz) / size) * 0.45);
-  batch.add(g, { x, y: terrainHeight(x, z) - 0.02, z, ry: rng() * Math.PI * 2 });
+  batch.add(g, { x, y: y - 0.02, z, ry: rng() * Math.PI * 2 });
 }
 
 // ---------- the whole flora ----------
