@@ -10,9 +10,10 @@
 // and the world stepped by hand. It proves:
 //   · the real places wired: nothing builds v5's old yard; the hall's gate and door open and shut on E,
 //     creaking as the game's doors do, refused in their own words on a man in their way, barred to a
-//     rider; Lady Basilia at her brazier, tending it; the targets' kinds, floors and pivots (a blow tips
-//     one away from the striker, in the world), each struck by a swing with its number over it; the
-//     yard's cresset burning; an art just taught praised within 7 of the rails (within with its y);
+//     rider; a device built at the bench in her hall; Lady Basilia at her brazier, tending it; the
+//     targets' kinds, floors and pivots (a blow tips one away from the striker, in the world), each
+//     struck by a swing with its number over it; the yard's cresset burning; an art just taught praised
+//     within 7 of the rails (within with its y);
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -591,6 +592,14 @@ section('places', async () => {
   // her bench is in the hall: offered only in its room; she stands out in her court, in no room
   const bench = G.masters.basilia.bench;
   want(bench.room === 'hall-hall' && MAIN.insides.roomAt(bench.x, bench.y + 0.5, bench.z)?.id === 'hall-hall' && G.masters.basilia.spot.room === undefined, `the hall's bench: room ${bench.room}; Lady Basilia's own spot: room ${G.masters.basilia.spot.room}`);
+  // ...where her squire builds his device, on the hall's floor
+  fresh({ rank: 'Squire', mentor: 'basilia', levels: lvFor('artificer', Math.max(device.level, 3)), training: { learned: beforeDevice, building: device.id } });
+  put(G.places()['basilia-bench']);
+  await step(0.2);
+  const offered = !bench.off && bench.label === `build the ${device.name}` && Math.abs(player.pos.y - hall.floor) < 0.05;
+  G.interact(bench);
+  await step(2.6);
+  want(offered && !!S.getTraining().learned[device.id], `Lady Basilia's squire at her bench in the hall: offered ${offered} (“${bench.label}”, he stands at ${r2(player.pos.y)}), the ${device.name} built ${!!S.getTraining().learned[device.id]}`);
 
   // ---- Lady Basilia at her brazier, tending it ----
   const b = G.masters.basilia;
@@ -720,7 +729,7 @@ section('places', async () => {
     await step(1.2);
     want(calls.some((c) => c.who === masterWho('warin') && T.VOICES.warin.praise(sword1).includes(c.text)), `an art just taught, tried 4 past the yard's rails (within 7 of them): Sir Warin says nothing (${JSON.stringify(calls)})`);
   }
-  console.log("the real places: no old yard; the hall's gate and door on E, creaking, refused in their own words, barred to a rider; Lady Basilia tending her brazier; pells, butt and straw men on their floors, tipped away from each blow, struck with their numbers over them; the cresset; praise within 7 of the rails");
+  console.log("the real places: no old yard; the hall's gate and door on E, creaking, refused in their own words, barred to a rider; a device built at the bench in the hall; Lady Basilia tending her brazier; pells, butt and straw men on their floors, tipped away from each blow, struck with their numbers over them; the cresset; praise within 7 of the rails");
 });
 
 // ---------- which script each master runs ----------
