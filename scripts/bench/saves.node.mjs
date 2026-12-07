@@ -14,10 +14,12 @@
 //     artificer's, and one of the six the bench makes;
 //   · `arc` and `met` are tables or nothing;
 //   · a good save comes through untouched;
-//   · the militia counts the village only (not the horse dealer at Hollin Cross);
+//   · the militia counts the village only (not the horse dealer at Martia);
 //   · the crown is owed to a King, and worn by a King, and by no one else;
 //   · the Character page gives the work in its order (a later piece waits on the one before);
-//   · the test world's commands that touch these fields (rank, level, reset miller, hp 0).
+//   · the test world's commands that touch these fields (rank, level, reset miller, hp 0);
+//   · a save left at the town under its old id ('hollin') begins him in Martia, and the two history lines the
+//     game itself wrote there (the horse bought, the dealer met) say the city's name — his own words untouched.
 // Exits 1 on any fault. Run it after touching state.js's migrate() or the save's v5 fields.
 import './ascent-dom.mjs';
 const THREE = await import('three');
@@ -233,7 +235,7 @@ for (const met of ['warin', ['warin'], 1]) {
   if (out) want(JSON.stringify(out.st.path) === JSON.stringify(building) && S.artToBuild() === null === (S.pathLevel() < P.artById('caltrops').level), `an artificer's bench: ${JSON.stringify(out.st.path)} / to build ${S.artToBuild()}`);
 }
 
-// ---------- the militia musters for the village: the horse dealer at Hollin Cross is not of it ----------
+// ---------- the militia musters for the village: the horse dealer at Martia is not of it ----------
 {
   const need = CONFIG.arc.militia.friends;
   const village = (k) => Object.fromEntries(Array.from({ length: k }, (_, i) => [`householder${i}`, { met: '2026-11-01' }]));
@@ -324,6 +326,47 @@ for (const met of ['warin', ['warin'], 1]) {
     said = run('hp 0');
     want(said === 'He falls.' && player.hp === 0 && player.armor === 0.5 && player.guard === 0.6, `“hp 0” in an outfit and behind a ward: “${said}”, hp ${player.hp}, armor ${player.armor}, ward ${player.guard}`);
   }
+}
+
+// ---------- Hollin Cross became the city of Martia: an older save's place, and what the game wrote of it ----------
+// (state.js migrate(): travel.at 'hollin' → 'martia'; the two machine-written history lines that ended
+// " at Hollin Cross" renamed; nothing he typed himself is ever rewritten.)
+{
+  const city = CONFIG.realm.city;
+  const typed = { date: '2026-12-01', questText: 'Rode out to look at Hollin Cross', statTrained: 'ath', type: 'daily' };
+  const bought = { date: '2026-12-03', questText: 'Bought a horse at Hollin Cross', statTrained: null, type: 'purchase' };
+  const history = [
+    typed,
+    { date: '2026-12-03', questText: 'Met Hugh, the horse dealer at Hollin Cross', statTrained: null, type: 'meeting' },
+    { date: '2026-12-03', questText: 'Bought a horse, Bess, at Hollin Cross', statTrained: null, type: 'purchase' },
+    bought,
+  ];
+  let out = load('a save left at the town under its old id', 'Squire', { travel: { at: 'hollin' }, horse: { bought: '2026-12-03', name: 'Bess' }, history });
+  n += 1;
+  if (out) {
+    const said = out.st.history.map((h) => h.questText);
+    want(out.st.travel?.at === 'martia' && S.whereAmI() === 'martia', `a save left at 'hollin' begins him at ${JSON.stringify(out.st.travel)} (whereAmI: ${S.whereAmI()}), not in Martia`);
+    want(said.includes(`Met Hugh, the horse dealer at ${city}`) && said.includes(`Bought a horse, Bess, at ${city}`) && said.includes(`Bought a horse at ${city}`), `the game's own lines still name the old town: ${JSON.stringify(said)}`);
+    want(said.includes(typed.questText), `a deed he typed himself was rewritten: ${JSON.stringify(said)}`);
+    want(!said.some((t) => t !== typed.questText && /hollin/i.test(t)) && said.length === history.length, `the history is not what it was but for the name: ${JSON.stringify(said)}`);
+    want(out.st.horse?.name === 'Bess' && out.st.saveVersion === blank.saveVersion, `the horse or the save's version did not come through (${JSON.stringify(out.st.horse)}, v${out.st.saveVersion})`);
+    // loaded a second time (the renamed save, as it was stored), nothing moves again
+    localStorage.setItem(SAVE_KEY, JSON.stringify(out.st));
+    S.loadState();
+    const again = S.getState();
+    want(again.travel?.at === 'martia' && again.history.map((h) => h.questText).join('|') === said.join('|'), `a second load of the renamed save changed it: ${JSON.stringify(again.travel)}`);
+  }
+  // the places that were never the town's are left as they were
+  out = load('a save left at the university', 'Squire', { travel: { at: 'campus', peak: 'tech' } });
+  n += 1;
+  if (out) want(out.st.travel?.at === 'campus' && out.st.travel.peak === 'tech', `a save left at the university reads ${JSON.stringify(out.st.travel)}`);
+  out = load('a save left at home', 'Squire', {});
+  n += 1;
+  if (out) want(!('travel' in out.st) && S.whereAmI() === 'village', `a save left at home reads ${JSON.stringify(out.st.travel)}`);
+  // a travel that is no table, and a history with a hole in it, bring nothing down
+  out = load('a save whose travel is a word and whose history has a hole', 'Squire', { travel: 'hollin', history: [null, { type: 'purchase' }, bought] });
+  n += 1;
+  if (out) want(out.st.history.some((h) => h?.questText === `Bought a horse at ${city}`), `a damaged history's good line was not renamed: ${JSON.stringify(out.st.history)}`);
 }
 
 if (faults.length) {

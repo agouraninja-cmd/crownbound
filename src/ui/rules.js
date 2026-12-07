@@ -78,7 +78,7 @@ function pathsSection() {
   const work = [
     ['wolves', 'The wolves in the Brackenwood', 'three old watch fires, lit'],
     ['boar', 'The great boar by the east road', 'an old wolf pit, covered'],
-    ['bandits', 'The bandits’ camp short of Hollin Cross', 'a parley at either of their toll posts'],
+    ['bandits', `The bandits’ camp short of ${CONFIG.realm.city}`, 'a parley at either of their toll posts'],
   ]
     .map(([id, name, wits]) => `<div class="kv"><span>${name}</span><span class="v">work for a ${A[id].rank} · ${A[id].pay} coins · the wise way (Wisdom ${A[id].wits}): ${wits}</span></div>`)
     .join('');
@@ -386,15 +386,15 @@ export function rulesHtml() {
     <div class="sheet-section">
       <h2>The Roads &amp; Highstrand University</h2>
       <p class="muted">The east road leaves ${CONFIG.realm.village} past the peddler's pitch and runs through the
-      Brackenwood and over open country to Hollin Cross, the market town — walk it, or ride it, the whole way. At
-      Hollin Cross, Hugh the horse dealer sells a horse for ${CONFIG.travel.horse.price} coins: she is led out to the
+      Brackenwood and over open country to the city of ${CONFIG.realm.city} — walk it, or ride it, the whole way. Outside
+      ${CONFIG.realm.city}'s south gate, Hugh the horse dealer sells a horse for ${CONFIG.travel.horse.price} coins: she is led out to the
       rail, saddled, and stands by your hovel after that. Press E beside her to ride. W A S D send her where you
       look — a canter, a gallop with Shift (about ${Math.round(CONFIG.travel.ride.gallop / CONFIG.player.walkSpeed)} times a man's walk), a walk with C held —
       and E gets you down. She buys time, never strength: every pace ridden costs the same stamina as a pace
       walked. Coins buy the horse; they never buy virtue.</p>
       <p class="muted">Highstrand University is further: up the west shore of ${CONFIG.realm.lake} into the
-      Grimfells. Take the road north at the signpost past Hollin Cross's yard, walk off the north edge of
-      ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
+      Grimfells. Take the road north at the signpost past the horse dealer's yard, walk off the north edge of
+      ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-martia'].walk + CONFIG.travel.seconds['martia-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
       <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
       The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long

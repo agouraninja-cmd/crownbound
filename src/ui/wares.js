@@ -396,8 +396,8 @@ const LORE = {
 
   sword: {
     about:
-      'A straight, double-edged blade with a cross and a wheel pommel: the sword a knight wears. The smith ' +
-      'in town forged it, and the peddler carries it here wrapped in sacking.',
+      'A straight, double-edged blade with a plain guard and a wheel pommel: the sword a knight wears. A smith ' +
+      'in the city forged it, and the peddler carries it here wrapped in sacking.',
     use: (item, inChest) => gatedUse(item, inChest),
     boon: (item) => {
       const f = weaponFacts(item);
@@ -463,7 +463,7 @@ const LORE = {
 
   window: {
     about:
-      'A real pane of glass in an oak frame, split into four by a wooden cross, carried from the city without a crack. ' +
+      'A real pane of glass in an oak frame, split into four by wooden bars, carried from the city without a crack. ' +
       'Glass is a luxury few peasants ever own.',
     use: () => 'As soon as you buy it, it is fitted into the little window beside your hovel&#8217;s door.',
     boon: () => COMFORT_ONLY,

@@ -306,7 +306,7 @@ function raise(dir, minDeg, out) {
 // turn: radians about the up axis by which this place's compass differs from
 // Brackenley's (daylight.js `compass`, layout.js NORTH). A place laid out with
 // north along −z (Highstrand: the crag and its falls to the north, facing the
-// southern sun) passes NORTH + π/2. Brackenley and Hollin Cross pass none.
+// southern sun) passes NORTH + π/2. Brackenley and Martia pass none.
 export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
   const turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
   const group = new THREE.Group(); // rides with the camera

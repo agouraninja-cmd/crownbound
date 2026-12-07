@@ -361,9 +361,9 @@ function dressSword(wear, rig) {
       put(g, tube(0.125, 0.245, 0.105), MAIL, { y: 0.455, sz: 0.8 }); // the coif's mantle on his shoulders
       put(g, tube(0.106, 0.128, 0.07), MAIL_DARK, { y: 0.522, sz: 0.9 });
       if (lord) {
-        // a gold cross on his breast, and a short cloak down his back
-        plate(g, 0.034, 0.17, GOLD, 0.2, { k: 1.02 });
-        plate(g, 0.12, 0.034, GOLD, 0.235, { k: 1.02 });
+        // two gold bars across his breast, and a short cloak down his back
+        plate(g, 0.13, 0.03, GOLD, 0.245, { k: 1.02 });
+        plate(g, 0.13, 0.03, GOLD, 0.195, { k: 1.02 });
         const dark = tone(MADDER, 0.66);
         cloakDown(g, [[0.47, 0.17, -0.08, -0.19], [0.32, 0.3, -0.1, -0.248], [-0.12, 0.275, -0.05, -0.25]], dark);
         g.add(mesh(cloak([-0.12, 0.278, -0.05, -0.253], [-0.15, 0.28, -0.05, -0.255]), GOLD));

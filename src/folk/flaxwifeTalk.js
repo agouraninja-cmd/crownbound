@@ -87,11 +87,11 @@ const HER_WORK = [
 // life. (The owner, 2026-11-30: "make Mabel a widow who tells her story".)
 // Told whole, each time she is asked, as her work is.
 const HER_STORY = [
-  'This house was my husband’s, and his father’s before him. His name was Hugh. He’s been in the churchyard four winters.',
+  'This house was my husband’s, and his father’s before him. His name was Hugh. He’s been gone four winters.',
   'A fever took him in the lean weeks before harvest. Three days, and gone. None of our children lived past the cradle.',
   'The lord took our cow for the heriot — when a tenant dies, his best animal goes to the lord. That was a hard morning.',
   'But by the custom of the manor a widow keeps her husband’s land while she lives. Free bench, they call it.',
-  'So it’s all mine for life — as long as I pay rent each fall, at Michaelmas, and work the lord’s harvest.',
+  'So it’s all mine for life — as long as I pay rent each fall and work the lord’s harvest.',
   'Hugh grew barley here. I planted it all with flax. Spinning and sewing pay the rent better than barley ever did.',
   'Men have come asking — the reeve’s brother, twice. A man with land wants a wife; a widow with land is better still.',
   'But if I marry, the land goes with me to him. As I am, it’s mine, and so is every penny my thread brings in.',

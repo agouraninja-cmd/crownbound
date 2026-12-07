@@ -245,6 +245,17 @@ function migrate(s) {
       if (v.candle && !Number.isFinite(Date.parse(v.candle.lit))) delete v.candle;
     }
   }
+  // Hollin Cross became the city of Martia (2026-12-07; no version bump): the place's id went from 'hollin' to
+  // 'martia' everywhere at once, so a save that left him there says the new id and begins him there (main.js
+  // sends a place it does not know home to the hovel)…
+  if (plain(s.travel) && s.travel.at === 'hollin') s.travel.at = 'martia';
+  // …and the two lines the GAME wrote into his history with the old name (the horse bought, the dealer met) say
+  // the new one. Only those: anything he typed himself — a deed, a note, a talk — is left as he wrote it.
+  if (Array.isArray(s.history)) {
+    for (const h of s.history) {
+      if (h && (h.type === 'purchase' || h.type === 'meeting') && typeof h.questText === 'string') h.questText = h.questText.replace(/ at Hollin Cross$/, ` at ${CONFIG.realm.city}`);
+    }
+  }
   return s;
 }
 
@@ -1907,10 +1918,11 @@ export function recordRatKill() {
 // ---------- the roads, and Highstrand University ----------
 //
 // All of it optional (absent = none — no saveVersion bump), as the folk's are:
-//   travel   { at: 'hollin' | 'campus', peak? } — where he was when the game was left;
+//   travel   { at: 'martia' | 'campus', peak? } — where he was when the game was left ('martia' was
+//            'hollin' until 2026-12-07: migrate() renames an older save's);
 //            absent: at home in Brackenley. A load begins him where he was.
 //            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
-//   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
+//   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought in Martia's Foregate
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
 //              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
@@ -1945,7 +1957,7 @@ export function horseName() {
   return typeof n === 'string' && n ? n.slice(0, 20) : null;
 }
 
-// Bought from the dealer at Hollin Cross: coins only, and once. Lands in the
+// Bought from the dealer in Martia's Foregate: coins only, and once. Lands in the
 // history as a purchase, as the chapwoman's wares do.
 export function buyHorse(name = '') {
   if (state.horse) return { ok: false, why: 'owned' };
@@ -1954,7 +1966,7 @@ export function buyHorse(name = '') {
   state.coins -= price;
   const n = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
   state.horse = { bought: todayStr(), ...(n ? { name: n } : {}) };
-  state.history.push({ date: todayStr(), questText: `Bought a horse${n ? `, ${n},` : ''} at Hollin Cross`, statTrained: null, type: 'purchase' });
+  state.history.push({ date: todayStr(), questText: `Bought a horse${n ? `, ${n},` : ''} at ${CONFIG.realm.city}`, statTrained: null, type: 'purchase' }); // (migrate() keeps an older save's line in step with these words)
   save();
   emit('coins');
   emit('shop');
@@ -2497,7 +2509,7 @@ export function getArc() {
 }
 
 // how many of the VILLAGE know him by name: the three elders and the householders alike — but not
-// those he has met along the road (Hugh, the horse dealer at Hollin Cross, is no neighbor of Brackenley)
+// those he has met along the road (Hugh, the horse dealer at Martia, is no neighbor of Brackenley)
 const MET_ELSEWHERE = ['dealer'];
 export function knownFolk() {
   return Object.entries(state.folk ?? {}).filter(([id, f]) => f?.met && !MET_ELSEWHERE.includes(id)).length;

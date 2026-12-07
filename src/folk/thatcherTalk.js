@@ -83,7 +83,7 @@ export function roofReport(laid = thatchLaid()) {
   if (laid >= R.courses) {
     return [
       'Done. Every course of it, eave to ridge. She’ll keep the rain off thirty years, and me under her.',
-      'Now I’m sharpening spars — thatching pegs — for the reeve’s barn. There’s always another roof: blessing and curse.',
+      'Now I’m sharpening spars — thatching pegs — for the reeve’s barn. There’s always another roof: good news and bad.',
     ];
   }
   const left = R.courses - laid;

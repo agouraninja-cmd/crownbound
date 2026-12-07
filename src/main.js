@@ -15,7 +15,7 @@ import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.j
 import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setName, setRank, setRankProgress, setStreak, setCandleLeft } from './ui/hud.js';
 import { terrainHeight } from './scene/terrain.js';
 import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
-import { RAIL } from './scene/hollinLand.js';
+import { RAIL } from './scene/martiaLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
@@ -120,7 +120,7 @@ const world = buildWorld(scene, market, skyClock, cartClock, {
   today: { thatcher: { laid: thatchLaid() } }, // his roof, as far as it has got today
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
-player.bound = REALM_BOUND; // the village's clearing, the east road and Hollin Cross: one walkable land (realm.js)
+player.bound = REALM_BOUND; // the village's clearing, the east road and Martia's Foregate: one walkable land (realm.js)
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
 
 // the weapon in hand (chosen at the chest) and the home comforts bought from
@@ -247,7 +247,7 @@ let bedtimeIso = null; // a bedtime marked from the rest card since he lay down
 let restTimer = null; // the last moments before the rest card: the tuck-in, or the hurry's fade
 let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
 let travelling = false; // on the road between places (see "beyond the village", below)
-let place = 'village'; // where he is: 'village' (Brackenley, the east road and Hollin Cross — one world since 2026-12-03) or 'campus' (Highstrand)
+let place = 'village'; // where he is: 'village' (Brackenley, the east road and Martia — one world since 2026-12-03) or 'campus' (Highstrand)
 let stageEl = null; // the strip that writes up what is said on the Great Theater's stage (stepStage), made when first needed
 let stageSaid = null; // …and what it last wrote
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
@@ -273,7 +273,7 @@ function beginHomeward() {
   watch.x = player.pos.x;
   watch.z = player.pos.z;
   if (place !== 'village' || player.riding || Math.hypot(player.pos.x, player.pos.z) > 72) {
-    // far from home (out along the road, at Hollin Cross, at the university): the long road back is told in a fade, and he wakes in his own bed
+    // far from home (out along the road, at Martia, at the university): the long road back is told in a fade, and he wakes in his own bed
     toast('You’re out of strength. You make the long way home to bed.', 'grim');
     hurryHome();
     return;
@@ -433,8 +433,8 @@ const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpe
   canvas.requestPointerLock = (...a) => (inClass() ? Promise.resolve() : ask(...a));
 }
 orbitCam.setInterior(world.hovelInterior);
-// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of Hollin Cross's
-const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.hollin.sight(x, y, z, dx, dy, dz, length));
+// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of the Foregate's
+const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.foregate.sight(x, y, z, dx, dy, dz, length));
 orbitCam.setGuard(homeSight);
 // where pointer lock is refused, a plain click on the scene is the swing
 orbitCam.setOnTap(() => {
@@ -1603,11 +1603,11 @@ function finishRidge(row, end) {
 }
 
 // ---------- his horse, in the world (2026-12-03) ----------
-// Bought from the dealer at Hollin Cross, she is no longer only a faster
+// Bought from the dealer in Martia's Foregate, she is no longer only a faster
 // journey on the Map: she stands in the world, and E beside her puts him up in
 // the saddle (player.js's ride mode — the keys steer her, Shift gallops, C walks
 // her, E gets him down). Where she stands is not saved: at a load she is tied by
-// the hovel (at Hollin Cross's rail if he left the game there); bought, she is
+// the hovel (at the Foregate's rail if he left the game there); bought, she is
 // led out to the rail; after a ride home from Highstrand she is beside him; and
 // should he be carried home spent, she finds her own way back to the hovel.
 // Standing, she is solid (three circles along her) and breathes, looks about and
@@ -1615,10 +1615,10 @@ function finishRidge(row, end) {
 // bumps her body through the world itself. She costs him what walking would:
 // the horse buys time, never stamina (CONFIG.travel.ride).
 const RIDING = CONFIG.travel.ride;
-const MARE = { coat: 0x7a4a2a, mane: 0x2a1a10, saddled: true, seed: 3 }; // the bay mare from the end stall (hollin.js inStalls[0])
+const MARE = { coat: 0x7a4a2a, mane: 0x2a1a10, saddled: true, seed: 3 }; // the bay mare from the end stall (foregate.js inStalls[0])
 const TETHER_HOME = { x: -9.5, z: 5.6, facing: Math.PI / 2 }; // along the hovel's south wall, her nose toward the path (clear of everything by 1.5)
 function tetherRail() {
-  // at Hollin Cross's tie rail, beside the dealer's own saddled horse, her head to the rail
+  // at the Foregate's tie rail, beside the dealer's own saddled horse, her head to the rail
   const w = toWorld(RAIL.x + 1.38, RAIL.z - 1.75);
   return { x: w.x, z: w.z, facing: mapToWorldFacing(-Math.PI / 2) };
 }
@@ -1696,7 +1696,7 @@ const horseHere = () => !!steed;
 // bought: the dealer's lad brings her out of her stall to the rail
 function bringHorseOut() {
   standSteed(tetherRail());
-  world.hollin.setSold(true);
+  world.foregate.setSold(true);
   toast(`The dealer’s lad leads ${horseName() ?? 'your mare'} out of her stall to the rail, saddled. Press E beside her to ride.`, 'gold');
 }
 // up into the saddle: round to her near side first if he stands elsewhere
@@ -1747,17 +1747,18 @@ function horseAfterJourney(from) {
 }
 
 // ---------- beyond the village: the roads and Highstrand ----------
-// Brackenley, the east road and Hollin Cross (the horse dealer's yard at the
-// north edge of the market town) are one world, walked or ridden (since
-// 2026-12-03 — until then Hollin Cross was a scene of its own, reached by a
-// journey on the Map). Highstrand University, on the summit of the Grimfells,
+// Brackenley, the east road and Martia (the city at the road's end; the horse
+// dealer's yard is in its Foregate, outside the south gate) are one world,
+// walked or ridden (since 2026-12-03 — until then the town at the road's end,
+// Hollin Cross as it was called till 2026-12-07, was a scene of its own, reached
+// by a journey on the Map). Highstrand University, on the summit of the Grimfells,
 // is still a place of its own, a scene with its own sky: he goes there by the
-// Map's roads (M), from the signpost on the road north out of Hollin Cross,
+// Map's roads (M), from the signpost on the road north out of the Foregate,
 // or by walking off the village's north edge — on foot or on his horse, the
 // road told on the map itself (ui/journey.js). It is built the first time he
 // goes. While he is there the village's own life is not stepped (the folk keep
 // their days by the clock, and are where the clock says when he comes home).
-// The save keeps where he was — at Hollin Cross or the university — and a
+// The save keeps where he was — at Martia or the university — and a
 // load begins him there (state.travel).
 const villageGround = player.groundAt; // the land, with the miller's ridges stood up on it
 const noWater = player.waterAt; // Brackenley has no water to swim in (player.js's own default, kept so the village skips the water checks)
@@ -1867,9 +1868,9 @@ function letGoOfPeaks() {
 const peakWords = (id) => `${peakName(id)} — ${peakPlain(id)}`;
 
 // Set him down in a place: its scene, its ground, its walls, its camera's rooms.
-// from: where he has come from (the village takes him in on the east road, as from Hollin Cross)
-// setDown: in the village, { x, z, facing } — where in its world to set him down instead (Hollin
-// Cross's north road); at a peak, the ARRIVAL: 'gate' (the road up from the village: the Commons),
+// from: where he has come from (the village takes him in on the east road, as from Martia)
+// setDown: in the village, { x, z, facing } — where in its world to set him down instead (the
+// Foregate's north road); at a peak, the ARRIVAL: 'gate' (the road up from the village: the Commons),
 // 'dock' (off the blimp), 'bridge:<the peak he came from>' — p.arrivals[key], else p.spawn
 function enterPlace(id, p, from = null, setDown = null) {
   const hp = player.hp;
@@ -1952,12 +1953,13 @@ function enterPlace(id, p, from = null, setDown = null) {
 }
 
 // which part of the world he stands in, as the save and the Map's roads say it:
-// 'campus', or in the one world 'hollin' (in the town and the yard) or 'village' (anywhere else)
+// 'campus', or in the one world 'martia' (at the city: today its Foregate, the yard and the street) or
+// 'village' (anywhere else). The id was 'hollin' until 2026-12-07: state.js's migrate() renames a save's.
 function regionHere() {
   if (place === 'campus') return 'campus';
-  return regionAt(player.pos.x, player.pos.z) === 'hollin' ? 'hollin' : 'village';
+  return regionAt(player.pos.x, player.pos.z) === 'martia' ? 'martia' : 'village';
 }
-// kept up as he walks, so that a load begins him at Hollin Cross if he left the game there
+// kept up as he walks, so that a load begins him at Martia if he left the game there
 let regionClock = 0;
 function stepRegion(dt) {
   if ((regionClock += dt) < 1) return;
@@ -1966,15 +1968,15 @@ function stepRegion(dt) {
   if (at !== whereAmI() && !travelling) setWhereAmI(at);
 }
 
-// Where he may go from here, for the map's roads row: from home or Hollin Cross
+// Where he may go from here, for the map's roads row: from home or Martia
 // only Highstrand (the east road between them is walked); from the Commons, home or
-// Hollin Cross — the road down the mountain leaves from the Commons alone; from any
+// Martia — the road down the mountain leaves from the Commons alone; from any
 // other peak no road (a word of the bridges and the blimp instead)
 function roadsFromHere() {
-  const NAMES = { village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' };
+  const NAMES = { village: CONFIG.realm.village, martia: CONFIG.realm.city, campus: 'Highstrand University' };
   const here = regionHere();
   const onPeak = place === 'campus' ? peak ?? 'commons' : null;
-  const list = !onPeak ? ['campus'] : onPeak === 'commons' ? ['village', 'hollin'] : [];
+  const list = !onPeak ? ['campus'] : onPeak === 'commons' ? ['village', 'martia'] : [];
   return {
     at: here,
     peak: onPeak,
@@ -1997,7 +1999,7 @@ function peakRoadsWords(id) {
 // The road: the screen fades, the place ahead is built behind it, the journey is
 // told on the map, and he is set down there.
 // to: 'campus' (the Commons, at its gate), or from the Commons 'village' (set down on the
-// east road) or 'hollin' (at its north road) — between home and Hollin Cross there is no
+// east road) or 'martia' (at the Foregate's north road) — between home and Martia there is no
 // journey: the road is walked. The road down leaves from the Commons only.
 async function travelTo(to, how = 'walk') {
   if (travelling || abed() || sleeping || introPlaying()) return;
@@ -2027,7 +2029,7 @@ async function travelTo(to, how = 'walk') {
     await wait(750);
     const p = to === 'campus' ? await buildPeak('commons') : null;
     await journey(from, to, how);
-    enterPlace(p ? to : 'village', p, from, to === 'hollin' ? world.hollin.marks.northRoad : p ? 'gate' : null);
+    enterPlace(p ? to : 'village', p, from, to === 'martia' ? world.foregate.marks.northRoad : p ? 'gate' : null);
     await wait(120);
   } catch (e) {
     console.error('[travel] the road failed:', e);
@@ -2038,7 +2040,7 @@ async function travelTo(to, how = 'walk') {
     player.setEnabled(!isPanelOpen() && !keysWithheld());
   }
   if (place === 'campus' && from !== 'campus') arriveAtPeak();
-  else if (from === 'campus' && to === 'hollin') toast(`Hollin Cross. ${CONFIG.realm.village} is west down the east road; the horse dealer’s yard is just south of here.`, '');
+  else if (from === 'campus' && to === 'martia') toast(`${CONFIG.realm.city}. The horse dealer’s yard is outside the south gate; ${CONFIG.realm.village} is west down the east road.`, '');
   else if (from === 'campus') toast(`Home to ${CONFIG.realm.village}.`, '');
 }
 
@@ -2046,11 +2048,11 @@ async function travelTo(to, how = 'walk') {
 // edges are roads: pressed into for EDGE_PUSH seconds they set him on the road
 // to Highstrand, as the Map's roads row would (walking, or riding if he owns a
 // horse) — the village's north edge (the Grimfells lie north) and the road north
-// out of Hollin Cross, past its signpost. From the Commons, any edge is the road
+// out of Martia's Foregate, past its signpost. From the Commons, any edge is the road
 // home; from the other peaks no edge is (the way down is from the Commons). Every
 // other edge of the one world — the village's woods, the verges of the east road,
-// the fields about Hollin Cross — is the thick of the woods and the fields of other
-// men, and says so: the road to Hollin Cross is walked.
+// the fields about the Foregate — is the thick of the woods and the fields of other
+// men, and says so: the road to Martia is walked.
 const EDGE_PUSH = 0.6;
 let edgeTime = 0;
 let edgeWarned = false;
@@ -2091,8 +2093,8 @@ function edgeRoad() {
     const north = (x * Math.cos(NORTH) + z * Math.sin(NORTH)) / r; // 1 straight north, -1 straight south
     return north > Math.cos(0.7) ? 'campus' : null;
   }
-  if (at === 'hollin') {
-    const n = world.hollin.marks.northRoad;
+  if (at === 'martia') {
+    const n = world.foregate.marks.northRoad;
     return Math.hypot(x - n.x, z - n.z) < 14 ? 'campus' : null;
   }
   return null;
@@ -2107,13 +2109,13 @@ function onDeck(x, z) {
 function edgeWords() {
   if (place === 'campus') return `The edge of ${peakName(peak ?? 'commons')}: a long drop. ${peakRoadsWords(peak ?? 'commons')}`;
   const at = regionAt(player.pos.x, player.pos.z);
-  if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
-  if (at === 'hollin') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
-  return 'The wood is thick off the road. Keep to it — east to Hollin Cross, west home.';
+  if (at === 'village') return `Thick woods. The east road to ${CONFIG.realm.city} leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
+  if (at === 'martia') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
+  return `The wood is thick off the road. Keep to it — east to ${CONFIG.realm.city}, west home.`;
 }
 
 // the test world's "go": the same as the road, but with no journey told on the map
-// ('hollin' sets him down in its yard, in the one world). to: 'village' | 'hollin' |
+// ('martia' sets him down on the Foregate's street, in the one world). to: 'village' | 'martia' |
 // 'campus' (the Commons) | a peak's id — set down at its gate (the Commons) or its dock
 async function goAtOnce(to, arrival = null) {
   const toPeak = to === 'campus' ? 'commons' : CATALOGUE.CAMPUSES?.[to] ? to : null;
@@ -2130,7 +2132,7 @@ async function goAtOnce(to, arrival = null) {
       const p = await buildPeak(toPeak);
       enterPlace('campus', p, from, arrival ?? (toPeak === 'commons' ? 'gate' : 'dock'));
     } else {
-      enterPlace('village', null, from, to === 'hollin' ? world.hollin.marks.spawn : to === 'village' && place !== 'campus' ? { x: LAYOUT.playerSpawn.x, z: LAYOUT.playerSpawn.z, facing: 0 } : null);
+      enterPlace('village', null, from, to === 'martia' ? world.foregate.marks.spawn : to === 'village' && place !== 'campus' ? { x: LAYOUT.playerSpawn.x, z: LAYOUT.playerSpawn.z, facing: 0 } : null);
     }
   } catch (e) {
     failed = e;
@@ -2895,10 +2897,10 @@ function logLessonDeed(text) {
 async function chooseRoad(where) {
   const horse = ownsHorse();
   const here = regionHere();
-  const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(here, to, how))}s`;
+  const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, martia: CONFIG.realm.city, campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(here, to, how))}s`;
   const options = [];
   // (at home's end of the world only the signpost asks: the road north; on the mountain the road down leaves from the Commons only)
-  const dests = place === 'campus' ? ((peak ?? 'commons') === 'commons' ? ['village', 'hollin'] : []) : ['campus'];
+  const dests = place === 'campus' ? ((peak ?? 'commons') === 'commons' ? ['village', 'martia'] : []) : ['campus'];
   if (!dests.length) {
     toast(peakRoadsWords(peak), '');
     return;
@@ -2909,7 +2911,7 @@ async function chooseRoad(where) {
   }
   const say = {
     'north-road': 'The road north: up the west shore of Lake Laney, and into the Grimfells to Highstrand’s gate.',
-    gate: 'The road down the mountain, past the lake to Hollin Cross — and home beyond it.',
+    gate: `The road down the mountain, past the lake to ${CONFIG.realm.city} — and home beyond it.`,
     horse: `${horseName() ?? 'Your horse'} lifts her head from the trough, ready for the road.`,
   }[where];
   let pick = -1;
@@ -2923,7 +2925,7 @@ async function chooseRoad(where) {
 }
 
 async function talkWithDealer() {
-  const d = world.hollin.dealer;
+  const d = world.foregate.dealer;
   await talkTo(d, () =>
     dealerTalk({
       onVoice: (who, on) => {
@@ -2937,11 +2939,11 @@ async function talkWithDealer() {
   if (ownsHorse() && !horseHere()) bringHorseOut(); // bought: the dealer's lad brings her out to the rail
 }
 
-// a load begins him where he was (not abed for the day, not in the opening): at Hollin Cross, in its yard; at the university
-if (whereAmI() === 'hollin') {
+// a load begins him where he was (not abed for the day, not in the opening): at Martia, on the Foregate's street; at the university
+if (whereAmI() === 'martia') {
   if (staminaSpent() || opening) setWhereAmI('village');
   else {
-    const s = world.hollin.marks.spawn;
+    const s = world.foregate.marks.spawn;
     player.respawn(s.x, s.z);
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     orbitCam.snap();
@@ -2976,14 +2978,14 @@ if (whereAmI() === 'hollin') {
   }
 }
 
-// his horse, if he has one: tied by the hovel — or at Hollin Cross's rail, if he begins there
+// his horse, if he has one: tied by the hovel — or at the Foregate's rail, if he begins there
 if (ownsHorse()) {
-  world.hollin.setSold(true);
-  standSteed(whereAmI() === 'hollin' ? tetherRail() : TETHER_HOME);
+  world.foregate.setSold(true);
+  standSteed(whereAmI() === 'martia' ? tetherRail() : TETHER_HOME);
 }
 // (the test world's `horse give | take`: she is brought to him, or taken away)
 function horseChangedHere() {
-  world.hollin.setSold(ownsHorse());
+  world.foregate.setSold(ownsHorse());
   if (ownsHorse()) {
     if (place !== 'village') return; // (she is at the university's rail there; at home she is set by him on the way back)
     const sin = Math.sin(player.facing);
@@ -3003,7 +3005,7 @@ function horseChangedHere() {
 try {
   if (!localStorage.getItem('crownbound_roads_told') && !opening) {
     localStorage.setItem('crownbound_roads_told', '1');
-    setTimeout(() => toast('New roads: the east road runs out of the village to Hollin Cross, and the Map (M) takes you on up to Highstrand University.', 'gold'), 2500);
+    setTimeout(() => toast(`New roads: the east road runs out of the village to ${CONFIG.realm.city}, and the Map (M) takes you on up to Highstrand University.`, 'gold'), 2500);
   }
 } catch {
   // the word is only lost
@@ -3111,7 +3113,7 @@ if (PROVING) {
       lab: () => (inClass() ? schoolUi?.jumpToLab?.() ?? null : null),
     },
     // the roads and Highstrand
-    place: () => regionHere(), // 'village' | 'hollin' (the same world, at its far end) | 'campus'
+    place: () => regionHere(), // 'village' | 'martia' (the same world, at its far end) | 'campus'
     steed: () => steed, // his horse in the world, if he has one (tp horse)
     places: () => away?.places ?? {}, // the place's named spots ({ x, y, z, facing }), for "at"
     face: (x, z) => player.faceToward(x, z),
@@ -3137,7 +3139,7 @@ if (new URLSearchParams(location.search).has('smoke')) {
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
   window.__game.ascent = ascent;
-  window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
+  window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, FOREGATE: world.foregate.marks, dealer: world.foregate.dealer, foregate: world.foregate }; // FOREGATE: the Foregate's MARKS (spawn, northRoad, stable…), not realm.js's MARTIA
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = {
     region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad,

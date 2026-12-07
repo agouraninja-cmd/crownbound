@@ -1207,13 +1207,13 @@ const WEAPONS = {
     g.add(mesh(hull([[0, 0.99, 0], [0.007, 1.035, 0], [-0.007, 1.035, 0], [0, 1.045, 0.034], [0, 1.045, -0.034], [0, 1.15, 0]]), STEEL));
   },
 };
-// a round shield of boards, iron-bound, its face toward +z
+// a round shield of boards, iron-bound, its face toward +z: two dull red bars painted across it, one above the boss
+// and one below (never two bands crossed: there is no cross on anything in this game — the owner, 2026-12-07)
 function shieldKit(g) {
   g.add(mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.03, 12).rotateX(Math.PI / 2), 0x8b6b43));
   g.add(mesh(new THREE.CylinderGeometry(0.302, 0.302, 0.018, 12).rotateX(Math.PI / 2).translate(0, 0, -0.008), IRON));
   g.add(mesh(new THREE.SphereGeometry(0.075, 6, 3, 0, TAU, 0, Math.PI / 2).rotateX(Math.PI / 2).translate(0, 0, 0.012), RUSTY));
-  g.add(mesh(slab(0.04, 0.56, 0.008, 0, 0, 0.017), 0x6e2f25, { shadow: false }));
-  g.add(mesh(slab(0.56, 0.04, 0.008, 0, 0, 0.017), 0x6e2f25, { shadow: false }));
+  for (const s of [-1, 1]) g.add(mesh(slab(0.44, 0.05, 0.008, 0, s * 0.135, 0.017), 0x6e2f25, { shadow: false })); // (0.44 across: inside the boards' edge at that height)
 }
 // a kettle hat: an iron crown and a broad brim sloping down all round
 function kettleHat(g, colour) {

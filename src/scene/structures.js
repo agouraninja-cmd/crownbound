@@ -961,11 +961,11 @@ export function buildDummy() {
     tuft.rotation.x = s * -Math.PI / 2; // splayed out past the end of the arm
     figure.add(tuft);
   }
-  // an old round shield strapped to one arm, its paint long faded
+  // an old round shield strapped to one arm, its paint long faded: two red bars across it, one above the boss
+  // and one below (two bands crossed, until 2026-12-07: there is no cross on anything in this game)
   add(cyl(0.26, 0.26, 0.04, 9), tone(WOOD, 1.05), { x: 0.07, y: 0.6, z: -0.5, rz: Math.PI / 2 });
   add(cyl(0.07, 0.07, 0.06, 7), IRON, { x: 0.09, y: 0.6, z: -0.5, rz: Math.PI / 2 });
-  add(box(0.012, 0.08, 0.46), 0x8a3a2a, { x: 0.092, y: 0.6, z: -0.5, shadow: false });
-  add(box(0.012, 0.46, 0.08), 0x8a3a2a, { x: 0.092, y: 0.6, z: -0.5, shadow: false });
+  for (const s of [-1, 1]) add(box(0.012, 0.07, 0.36), 0x8a3a2a, { x: 0.092, y: 0.6 + s * 0.12, z: -0.5, shadow: false });
   g.add(pivot);
 
   bake(g);

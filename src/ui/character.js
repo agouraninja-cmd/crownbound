@@ -275,7 +275,7 @@ function noPath() {
 function ascension() {
   const s = getState();
   if (rankStep(s.rank) < 1 && !s.arc) return '';
-  const WORK = { wolves: 'The wolves in the Brackenwood', boar: 'The great boar by the east road', bandits: 'The bandits’ camp short of Hollin Cross' };
+  const WORK = { wolves: 'The wolves in the Brackenwood', boar: 'The great boar by the east road', bandits: `The bandits’ camp short of ${CONFIG.realm.city}` };
   const AFTER = { wolves: 'the wolves', boar: 'the boar', bandits: 'the bandits' };
   // (he gives the work one piece at a time, in this order: a later piece his rank already allows waits on the one before it)
   const ids = Object.keys(WORK);

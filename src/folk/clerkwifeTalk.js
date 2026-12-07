@@ -117,7 +117,7 @@ function greeting(hour, at, him, now) {
 const THE_TALLY = [
   'Every notch I cut goes into the day book at his counter: under Today, with the month added up below.',
   `When the month ends, ${F.husband} closes it himself — what came in, what went out, what was put aside — and seals it.`,
-  'If I cut a notch wrong, it can be struck out at his counter: there is a little cross beside each one.',
+  'If I cut a notch wrong, it can be struck out at his counter: there is a little × beside each one.',
   'It pays nothing and it costs nothing. Your purse is your own business — I only count it.',
 ];
 

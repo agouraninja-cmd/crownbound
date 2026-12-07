@@ -520,7 +520,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         face = Math.atan2(dx, dz);
         if (homeD > CONFIG.arc.reach && f.side === 'foe') {
           // as far as any grudge carries it: it gives him up and goes back, whole — it is not to be held
-          // at this line and struck from beyond it, nor led on in among Hollin Cross's houses
+          // at this line and struck from beyond it, nor led on in among the Foregate's houses
           f.state = 'home';
           f.mark = null;
           f.roused = 0;

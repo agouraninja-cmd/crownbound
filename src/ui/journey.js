@@ -2,7 +2,7 @@ import { CONFIG } from '../state/config.js';
 import { realmSvg, ROAD_EAST, ROAD_NORTH } from './map.js';
 import { sfx } from './audio.js';
 
-// A journey between the places he can be: Brackenley, Hollin Cross and
+// A journey between the places he can be: Brackenley, Martia and
 // Highstrand University (main.js moves him from one scene to the next). It is
 // told on the Map of the Kingdom itself — the sheet laid out over the screen,
 // a red mark travelling the road, the country named as it is passed — for as
@@ -13,19 +13,21 @@ import { sfx } from './audio.js';
 //   secondsFor(from, to, how)
 
 // each stage of the road: its line on the map, and what is passed on it
+// (the stages' keys are the places' ids, joined: 'martia' was 'hollin' until 2026-12-07 — CONFIG.travel.seconds has the same keys)
+const CITY = CONFIG.realm.city;
 const STAGES = {
-  'village-hollin': {
+  'village-martia': {
     line: ROAD_EAST,
     words: {
-      walk: ['You take the east road out of the clearing, under the oaks of the Brackenwood.', 'The trees thin. Fields, a mill, carts going the same way.', 'Hollin Cross: the old stone cross, the holly beside it, and the noise of the market.'],
-      ride: ['You ride out along the east road through the Brackenwood.', 'Fields and a mill go by at a canter.', 'Hollin Cross, and its market.'],
+      walk: ['You take the east road out of the clearing, under the oaks of the Brackenwood.', 'The trees thin. Fields, a mill, carts going the same way.', `${CITY}: gray stone walls, towers over the rooftops, and the noise of the Strip.`],
+      ride: ['You ride out along the east road through the Brackenwood.', 'Fields and a mill go by at a canter.', `${CITY}: its gray walls, and its crowded streets.`],
     },
   },
-  'hollin-campus': {
+  'martia-campus': {
     line: ROAD_NORTH,
     words: {
       walk: ['Out past the signpost, onto the road north.', 'Lake Laney opens up on your right, wide and blue. You keep to its west shore.', 'Fellgate’s smoke rises to the west; the miners nod as you pass.', 'The road climbs. Bare fells, wind, sheep, and the switchbacks.', 'Your legs burn on the last climb. Then: sandstone walls against the sky.', 'The gate of Highstrand University.'],
-      ride: ['North out of Hollin Cross, the horse eager on the open road.', 'Along the west shore of Lake Laney, the water flashing beside you.', 'Up into the Grimfells by the switchbacks.', 'Sandstone towers on the summit: Highstrand University.'],
+      ride: [`North out of ${CITY}, the horse eager on the open road.`, 'Along the west shore of Lake Laney, the water flashing beside you.', 'Up into the Grimfells by the switchbacks.', 'Sandstone towers on the summit: Highstrand University.'],
     },
   },
 };
@@ -38,11 +40,11 @@ function stage(a, b) {
   return { line: forward ? s.line : [...s.line].reverse(), words: s.words, id: forward ? key(a, b) : key(b, a), back: !forward };
 }
 
-// the roads join at Hollin Cross: home to the university passes through it
+// the roads join at Martia: home to the university passes through it
 export function routeFor(from, to) {
   if (from === to) return [];
   if (stage(from, to)) return [stage(from, to)];
-  return [stage(from, 'hollin'), stage('hollin', to)];
+  return [stage(from, 'martia'), stage('martia', to)];
 }
 
 export function secondsFor(from, to, how) {
@@ -61,7 +63,7 @@ export function journey(from, to, how) {
     <div class="jn-card">
       <div class="jn-map">${realmSvg()}</div>
       <p class="jn-words" aria-live="polite"></p>
-      <p class="jn-how">${how === 'ride' ? 'Riding' : 'On foot'} — ${routeFor(from, to).length > 1 ? 'by way of Hollin Cross' : 'the road'}</p>
+      <p class="jn-how">${how === 'ride' ? 'Riding' : 'On foot'} — ${routeFor(from, to).length > 1 ? `by way of ${CITY}` : 'the road'}</p>
     </div>`;
   const svg = root.querySelector('svg');
   const words = root.querySelector('.jn-words');
@@ -152,7 +154,7 @@ export function journey(from, to, how) {
 
 // going home the other way, the last line of a stage is where it ends
 function backWord(id, w) {
-  if (id === 'village-hollin') return 'Home again: the clearing, the green, the smoke of Brackenley’s hearths.';
-  if (id === 'hollin-campus') return 'Down out of the fells, and into Hollin Cross.';
+  if (id === 'village-martia') return 'Home again: the clearing, the green, the smoke of Brackenley’s hearths.';
+  if (id === 'martia-campus') return `Down out of the fells, and into ${CITY}.`;
   return w;
 }

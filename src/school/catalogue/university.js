@@ -29,7 +29,7 @@ export const LEVELS = [
 // specialty of the category that mountain is teaching"), in the order the
 // bridges join them: each is bridged to the one before it and the one after
 // it, and the last back to the first. The bridges are free; the blimp flies
-// between any two peaks for a fare. The road from the village and Hollin Cross
+// between any two peaks for a fare. The road from the village and Martia
 // still arrives at the Commons' gate.
 export const RING = ['commons', 'languages', 'law', 'business', 'construction', 'engineering', 'tech', 'health', 'sports', 'farming'];
 

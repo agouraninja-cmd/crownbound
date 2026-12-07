@@ -2,15 +2,19 @@ import * as THREE from 'three';
 import { smoothstep, fbm2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
 
-// Hollin Cross's own ground: where things stand in the horse dealer's yard
-// and the town's north end, the lie of the land there and its colour — all
-// on the place's own MAP (x east, z south, so north is -z), about its own
-// middle. realm.js says where that map lies in the world (HOLLIN) and turns
-// it; hollin.js builds the place on it; terrain.js draws its ground as part
+// Martia's land, on the city's own MAP (x east, z south, so north is -z),
+// about the map's own middle. Today that is the FOREGATE's ground — the horse
+// dealer's yard and the old houses before the city's south gate: where things
+// stand there, the lie of the land and its colour. (Until 2026-12-07 this
+// was hollinLand.js: the Foregate is what stood here as the market town of
+// Hollin Cross, kept where it was when the town became the city of Martia.)
+// realm.js says where the map lies in the world (MARTIA) and turns it;
+// foregate.js builds the Foregate on it; terrain.js draws its ground as part
 // of the one land that runs from Brackenley to here. (Pure — no scene, no
-// DOM — so the land can be asked about it before anything is built.)
+// DOM — so the land can be asked about it before anything is built, and so
+// realm.js, which the node benches load, can import it.)
 
-// The road: in from Brackenley at the south between the town's last houses,
+// The road: in from Brackenley at the south between the Foregate's last houses,
 // through the market place and the yard, and away north to wind up into the hills.
 export const roadX = (z) => 1.1 * Math.sin(z * 0.075 + 0.6) + 7 * smoothstep(-z, 14, 75) - 3 * smoothstep(-z, 70, 150);
 
@@ -21,12 +25,12 @@ export const DEALER = { x: 3.95, z: -5.55, face: -0.62 }; // by the paddock gate
 export const BOOTH = { x: 3.4, z: -1.3 };
 export const TROUGH = { x: -8.3, z: -1.7 };
 export const RAIL = { x: -6.7, z: 3.5 }; // the tie rail, with the mounting block at its south end
-export const CROSS = { x: -3.3, z: 10.6 };
+export const FOUNTAIN = { x: -3.3, z: 10.6 }; // the fountain in the market place (where the market cross stood until 2026-12-07)
 export const HOLLY = { x: -7.4, z: 12.7 };
 export const SIGN = { x: roadX(-20.5) + 2.0, z: -20.5 };
-export const SPAWN = { x: roadX(23.6), z: 23.6 }; // on the street at the town's north end, where the old road set him down
+export const SPAWN = { x: roadX(23.6), z: 23.6 }; // on the Foregate's street, south of the yard, where the old road set him down
 
-// The walkable ground: a gentle fall from the town north across the yard, and a long slow swell.
+// The walkable ground: a gentle fall from the houses north across the yard, and a long slow swell.
 export function hMap(x, z) {
   return z * 0.024 + (fbm2(x * 0.045 + 7.3, z * 0.045 - 2.1, 2) - 0.5) * 0.9 + Math.sin(x * 0.6) * Math.cos(z * 0.55) * 0.02;
 }
@@ -42,10 +46,10 @@ export function dirtAt(x, z) {
   // the yard, between the stable and the paddock
   const yard = Math.hypot((x + 2.8) / 8.8, (z + 4.4) / 8.2) + fray * 0.09;
   a = Math.max(a, 1 - smoothstep(yard, 0.8, 1.02));
-  // the market place about the cross
+  // the market place about the fountain
   const market = Math.hypot((x + 1.2) / 9.5, (z - 13.2) / 6.6) + fray * 0.09;
   a = Math.max(a, 1 - smoothstep(market, 0.78, 1.0));
-  // the street between the town's houses
+  // the street between the Foregate's houses
   if (z > 13) a = Math.max(a, (1 - smoothstep(off + fray, 2.8, 4.4)) * smoothstep(z, 13, 17) * (1 - smoothstep(z, 44, 62)));
   // worn before the paddock's gate, and round the hay rack within
   a = Math.max(a, 0.85 * (1 - smoothstep(Math.hypot(x - PADDOCK.x0, z - PADDOCK.gate) + fray * 0.6, 1.0, 2.6)));
@@ -60,9 +64,9 @@ const MUD = new THREE.Color(0x56452f);
 const GRAZED = new THREE.Color(0x6f9a42);
 const _dirt = new THREE.Color();
 
-// the ground's colour about the yard and the town (the forest floor and the
-// far hills round about are the land's, terrain.js)
-export function hollinColour(x, z, out) {
+// the ground's colour about the yard and the Foregate's street (the forest
+// floor and the far hills round about are the land's, terrain.js)
+export function foregateColour(x, z, out) {
   grassTint(x, z, out);
   if (inPaddock(x, z)) out.lerp(GRAZED, 0.4);
   const dirt = dirtAt(x, z);

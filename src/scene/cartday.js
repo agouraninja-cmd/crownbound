@@ -1,8 +1,8 @@
 // The chapwoman's day, worked out from the clock alone. Pure: no THREE, no
 // DOM, so the smoke suite can ask it about any hour.
 //
-// She comes up the east road from Hollin Cross — from the south end of the
-// town's street and along the road the whole way (the one
+// She comes up the east road from Martia — from the south end of the
+// Foregate's street and along the road the whole way (the one
 // world since 2026-12-03: until then she came over the world's edge at the
 // +z end of the village path) — with her mule, a little before
 // CONFIG.shop.opens, timed to be set up on the hour; keeps her stall by the
@@ -12,7 +12,7 @@
 // place on the map.
 import { CONFIG } from '../state/config.js';
 import { LAYOUT, pathX } from './layout.js';
-import { ROAD, HOLLIN, toMap } from './realm.js';
+import { ROAD, MARTIA, toMap } from './realm.js';
 
 // how long she takes, standing at the stall, to step from the mule's head to
 // her place beside the wares (and, at closing, back again)
@@ -23,14 +23,14 @@ const PARK = LAYOUT.cart;
 const AHEAD = { x: Math.cos(PARK.rotY), z: -Math.sin(PARK.rotY) };
 const parkAt = (s) => [PARK.x + AHEAD.x * s, PARK.z + AHEAD.z * s]; // s along her heading from the stall
 
-// The road in: from the south end of Hollin Cross's street, where the town's
-// last houses stand (she keeps her cart in the town), down the east road (a
+// The road in: from the south end of the Foregate's street, where its
+// last houses stand (she keeps her cart there), down the east road (a
 // point of it every ten paces or so), on down the middle of the village path,
 // then a gentle pull to the right onto her pitch, square to it for the last steps.
 const IN = [];
 for (let i = ROAD.points.length - 1; i >= 0; i -= 5) {
   const [x, z] = ROAD.points[i];
-  if (toMap(x, z).z < 64 && Math.hypot(x - HOLLIN.x, z - HOLLIN.z) < 90) continue; // (still in the town: the street is narrow, and she is not yet on her way)
+  if (toMap(x, z).z < 64 && Math.hypot(x - MARTIA.x, z - MARTIA.z) < 90) continue; // (still in the Foregate: the street is narrow, and she is not yet on her way)
   if (z <= 92) break; // (the village path's own points take over)
   IN.push([x, z]);
 }
@@ -106,7 +106,7 @@ export function timetable(shop = CONFIG.shop) {
   const comeIn = ROAD_IN.length / shop.pace;
   const goOut = ROAD_OUT.length / shop.pace;
   return {
-    sets: opens - SETTLE - comeIn, // she sets out from Hollin Cross, down the east road
+    sets: opens - SETTLE - comeIn, // she sets out from Martia's Foregate, down the east road
     pitched: opens - SETTLE, // the cart stands on its pitch; she steps to her place
     opens,
     closes, // she packs up and steps to the mule's head

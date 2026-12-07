@@ -42,7 +42,7 @@ export async function introduce(t) {
   const r = await t.say(WHO, `And where the grain goes, the rats follow. I pay ${R.ratCoins} coins a tail for every one you kill.`, {
     replies: ['Where do I find them?', `${cap(count(R.ratCoins))} coins a tail — I’ll take that.`],
   });
-  if (r === 0) await t.say(WHO, `All around the granary — ${count(rats)} of them, bold as bishops. They’re back every morning, so the offer never runs out.`);
+  if (r === 0) await t.say(WHO, `All around the granary — ${count(rats)} of them, bold as brass. They’re back every morning, so the offer never runs out.`);
   else await t.say(WHO, 'Good. Watch their teeth — they bite. And they’re back every morning, so the offer never runs out.');
 
   // the strip

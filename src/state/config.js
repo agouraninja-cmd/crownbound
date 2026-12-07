@@ -1,11 +1,12 @@
 export const CONFIG = {
   saveKey: 'crownbound_save',
 
-  // Names on the Map of the Kingdom (M). The village is the one place the
-  // player walks; the kingdom around it is drawn on the map only.
+  // Names on the Map of the Kingdom (M). He walks the village, the east road
+  // and the city at its end; the kingdom around them is drawn on the map only.
   realm: {
     kingdom: 'Aldermere',
     village: 'Brackenley', // the Chronicler is told to name it in every entry
+    city: 'Martia', // the city at the east road's end (it was the market town of Hollin Cross until 2026-12-07): every word the player reads of it is read from here
     lake: 'Lake Laney', // the great lake at the kingdom's heart
   },
   saveVersion: 14, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day
@@ -108,7 +109,7 @@ export const CONFIG = {
         price: 300, category: 'hand', once: true, damage: 2, tier: 1 },
       { id: 'quarterstaff', name: 'a quarterstaff', flavor: 'Six feet of persuasion, squire-trained.',
         price: 1000, category: 'hand', once: true, damage: 3, reach: 0.25, tier: 2, minRank: 'Squire' },
-      { id: 'sword', name: 'an arming sword', flavor: 'A knight’s blade, forged by the smith in town and carried here in sacking.',
+      { id: 'sword', name: 'an arming sword', flavor: 'A knight’s blade, forged by a smith in the city and carried here in sacking.',
         price: 2500, category: 'hand', once: true, damage: 4, reach: 0.3, tier: 3, minRank: 'Knight' },
       { id: 'mace', name: 'a flanged mace', flavor: 'Iron and brass. A lord carries it as a sign that his word holds.',
         price: 5000, category: 'hand', once: true, damage: 5, reach: 0.1, tier: 4, minRank: 'Lord' },
@@ -224,15 +225,15 @@ export const CONFIG = {
   },
 
   // The roads of the kingdom (src/ui/journey.js): the places he can go now —
-  // Brackenley, Hollin Cross (the market town to the east, where the horse
-  // dealer is) and Highstrand University on the summit of the Grimfells, by
-  // the road north from Hollin Cross along the west shore of the lake. A
-  // journey is a few seconds on the map, on foot or on horseback; a horse is
-  // the fastest way (the owner, 2026-12-02), bought from the dealer at Hollin
-  // Cross. Coins buy the horse — comfort, never virtue (the sacred rule).
+  // Brackenley, Martia (the city to the east: the horse dealer is in its
+  // Foregate, outside the south gate) and Highstrand University on the summit
+  // of the Grimfells, by the road north from Martia along the west shore of
+  // the lake. A journey is a few seconds on the map, on foot or on horseback;
+  // a horse is the fastest way (the owner, 2026-12-02), bought from the dealer
+  // in the Foregate. Coins buy the horse — comfort, never virtue (the sacred rule).
   travel: {
     horse: { price: 150 },
-    // On horseback in the one world, Brackenley to Hollin Cross (player.js's ride
+    // On horseback in the one world, Brackenley to Martia (player.js's ride
     // mode, 2026-12-03): his pace at each gait, in units a second (a man walks 4.2
     // and runs 6.9). The horse buys TIME, never stamina: every pace ridden costs
     // what a pace walked costs (stamina.walkDrain / player.walkSpeed), whatever the gait.
@@ -248,8 +249,8 @@ export const CONFIG = {
     },
     // seconds the journey takes, each way, on foot and riding
     seconds: {
-      'village-hollin': { walk: 8, ride: 3.5 },
-      'hollin-campus': { walk: 22, ride: 7 },
+      'village-martia': { walk: 8, ride: 3.5 },
+      'martia-campus': { walk: 22, ride: 7 },
     },
     // Between the ten peaks of Highstrand (the owner, 2026-12-03: "you will take a
     // blimp to get to each one of them … Kind of like a bus, you have to pay 10
@@ -410,7 +411,7 @@ export const CONFIG = {
     bandits: { rank: 'Lord', pay: 250, wits: 12, at: 234, side: 11, band: 5 }, // band: the men about their chief
     leash: 34, // foes forget him this far from their own ground, and go back
     grudge: 8, // …but not while a blow of his is this fresh (s): it comes for him then from farther off…
-    reach: 48, // …but never past this: here it gives him up, whole again (Hollin Cross's first houses stand 27–45 from the camp: a foe goes round them)
+    reach: 48, // …but never past this: here it gives him up, whole again (the Foregate's first houses stand 27–45 from the camp: a foe goes round them)
     rally: 5, // one of a band set upon brings the rest: they come this long (s), though the fight is out of their own sight
     muster: 62, // a band whose work is taken is there once he comes this near its ground…
     dismiss: 92, // …and gone — whole again, the next time — once he is this far off (44 past the reach: never from under his eyes)

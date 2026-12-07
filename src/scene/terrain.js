@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
-import { hMap, hollinColour, roadX } from './hollinLand.js';
-import { HOLLIN, toMap, roadGap, VILLAGE_R, ROAD_HALF } from './realm.js';
+import { hMap, foregateColour, roadX } from './martiaLand.js';
+import { MARTIA, toMap, roadGap, VILLAGE_R, ROAD_HALF } from './realm.js';
 
 export { grassTint }; // (it lives in grass.js now; flora.js and others still ask for it here)
 
 // ---------- the lie of the land ----------
-// One land from Brackenley to Hollin Cross (2026-12-03): the village's clearing
+// One land from Brackenley to Martia (2026-12-03): the village's clearing
 // exactly as it always was, the country along the east road, and the yard and
-// town at Hollin Cross on their own map (hollinLand.js) — blended where one
-// gives way to the next, so a man walks from one to the other on one ground.
+// street of the Foregate on the city's own map (martiaLand.js) — blended where
+// one gives way to the next, so a man walks from one to the other on one ground.
 
 // The village: analytic, so gameplay code can sample the ground anywhere without raycasts.
 function villageHeight(x, z) {
@@ -39,25 +39,25 @@ function countryHeight(x, z, gap) {
 }
 
 const VILLAGE_BLEND = [92, 132]; // from the village's ground to the country's, out from its middle
-const HOLLIN_BLEND = [HOLLIN.r + 2, HOLLIN.r + 38]; // ...and from the country's to Hollin Cross's
+const FOREGATE_BLEND = [MARTIA.r + 2, MARTIA.r + 38]; // ...and from the country's to the Foregate's
 
 // Where a spot is, as the land needs it: how far from the village's middle,
-// from Hollin Cross's, from the road, and from the walkable land.
+// from the Foregate's (the city map's own), from the road, and from the walkable land.
 function where(x, z) {
   const dv = Math.hypot(x, z);
-  const dh = Math.hypot(x - HOLLIN.x, z - HOLLIN.z);
+  const dm = Math.hypot(x - MARTIA.x, z - MARTIA.z);
   const road = roadGap(x, z);
-  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dh - HOLLIN.r);
-  return { dv, dh, road, walk };
+  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r);
+  return { dv, dm, road, walk };
 }
 
 function heightAt(x, z, w) {
   if (w.dv < VILLAGE_BLEND[0]) return villageHeight(x, z);
   const m = toMap(x, z);
-  if (w.dh < HOLLIN_BLEND[0]) return hMap(m.x, m.z);
+  if (w.dm < FOREGATE_BLEND[0]) return hMap(m.x, m.z);
   let h = countryHeight(x, z, w.road);
-  const wH = 1 - smoothstep(w.dh, HOLLIN_BLEND[0], HOLLIN_BLEND[1]);
-  if (wH > 0) h += (hMap(m.x, m.z) - h) * wH;
+  const wF = 1 - smoothstep(w.dm, FOREGATE_BLEND[0], FOREGATE_BLEND[1]);
+  if (wF > 0) h += (hMap(m.x, m.z) - h) * wF;
   const wV = 1 - smoothstep(w.dv, VILLAGE_BLEND[0], VILLAGE_BLEND[1]);
   if (wV > 0) h += (villageHeight(x, z) - h) * wV;
   return h;
@@ -75,13 +75,13 @@ export function distToPath(x, z) {
 }
 
 // How far the hills keep back: from the walkable land, and on north out of
-// Hollin Cross from the road to the fells, which keeps a vale of its own.
+// the Foregate from the road to the fells, which keeps a vale of its own.
 function hillGap(x, z, w) {
   let g = w.walk;
-  if (w.dh < 260) {
+  if (w.dm < 260) {
     const m = toMap(x, z);
     // (let in gently at both ends, so the land has no step where the vale begins or ends)
-    const off = (1 - smoothstep(-m.z, HOLLIN.r - 6, HOLLIN.r + 10)) * 300 + smoothstep(w.dh, 170, 260) * 300;
+    const off = (1 - smoothstep(-m.z, MARTIA.r - 6, MARTIA.r + 10)) * 300 + smoothstep(w.dm, 170, 260) * 300;
     g = Math.min(g, Math.abs(m.x - roadX(m.z)) - 7 + off);
   }
   return g;
@@ -136,7 +136,7 @@ function roadDirt(x, z, road) {
 }
 
 const _dirt = new THREE.Color();
-const _hollin = new THREE.Color();
+const _foregate = new THREE.Color();
 
 function laneColour(dirt, x, z, middle, out) {
   const grit = fbm2(x * 0.7, z * 0.7 + 50, 2);
@@ -150,11 +150,11 @@ function groundColor(x, y, z, out) {
   const w = where(x, z);
   const d = w.dv;
   grassTint(x, z, out);
-  // Hollin Cross's yard, market and street, as its own map has them
-  const wH = 1 - smoothstep(w.dh, HOLLIN_BLEND[0], HOLLIN_BLEND[1]);
-  if (wH > 0) {
+  // the Foregate's yard, market and street, as the city's own map has them
+  const wF = 1 - smoothstep(w.dm, FOREGATE_BLEND[0], FOREGATE_BLEND[1]);
+  if (wF > 0) {
     const m = toMap(x, z);
-    out.lerp(hollinColour(m.x, m.z, _hollin), wH);
+    out.lerp(foregateColour(m.x, m.z, _foregate), wF);
   }
   // under the trees beyond the walkable land, grass gives way to forest floor
   const g = hillGap(x, z, w);
@@ -163,12 +163,12 @@ function groundColor(x, y, z, out) {
   if (y > 110) out.lerp(SNOW, smoothstep(y, 118, 142));
 
   // the roads: the village path (the west road fading out as it winds off
-  // into the hills), and the east road all the way to Hollin Cross's street
+  // into the hills), and the east road all the way to the Foregate's street
   if (d < 92 || z < 0) {
     const dirt = dirtAmount(x, z) * (1 - smoothstep(d, 110, 160));
     if (dirt > 0) laneColour(dirt, x, z, distToPath(x, z), out);
   } else {
-    const dirt = roadDirt(x, z, w.road) * (1 - wH);
+    const dirt = roadDirt(x, z, w.road) * (1 - wF);
     if (dirt > 0) laneColour(dirt, x, z, w.road, out);
   }
   if (d > 74) return out;
@@ -227,7 +227,7 @@ const TILE = 32;
 const X0 = -576;
 const Z0 = -576;
 const NX = 40; // tiles across: x from -576 to 704
-const NZ = 46; // ...and down: z from -576 to 896 (Hollin Cross lies out along +z)
+const NZ = 46; // ...and down: z from -576 to 896 (Martia lies out along +z)
 const BLOCK = 4; // tiles a side in one near mesh
 
 let tiles = null; // per tile: the size of its cells
@@ -241,7 +241,7 @@ function tileCells() {
       const cz = Z0 + (j + 0.5) * TILE;
       const w = where(cx, cz);
       const gap = w.walk - half; // the nearest the tile comes to the walkable land, near enough
-      const nearRoad = Math.min(w.road, w.dv - VILLAGE_R + 8, w.dh - HOLLIN.r + 8) - half;
+      const nearRoad = Math.min(w.road, w.dv - VILLAGE_R + 8, w.dm - MARTIA.r + 8) - half;
       let c;
       if (nearRoad < 6 || gap < -6) c = 1;
       else if (gap < 14) c = 2;

@@ -1,7 +1,7 @@
-// Photograph Hollin Cross on its bench (scripts/bench/hollin.html), every view:
-//   node scripts/bench/hollin.mjs                       all the views, to scripts/bench/hollin-<view>.png
-//   node scripts/bench/hollin.mjs paddock dealer        just these
-//   node scripts/bench/hollin.mjs horse -- saddled=1     extra query after `--` goes on every view
+// Photograph Martia's Foregate on its bench (scripts/bench/martia.html), every view:
+//   node scripts/bench/martia.mjs                       all the views, to scripts/bench/martia-<view>.png
+//   node scripts/bench/martia.mjs paddock dealer        just these
+//   node scripts/bench/martia.mjs horse -- saddled=1     extra query after `--` goes on every view
 // The bench is served by the dev server on a port of its own:  npx vite --port 5182 --strictPort
 // Prints each view's report (draw calls, triangles, colliders, spots outside the bound) and
 // exits non-zero on any page error. A view of the place takes a few seconds under SwiftShader.
@@ -44,9 +44,9 @@ try {
     const pageErrors = [];
     page.on('console', (m) => m.type() === 'error' && pageErrors.push(m.text()));
     page.on('pageerror', (e) => pageErrors.push(String(e.stack || e.message)));
-    const out = `scripts/bench/hollin-${name}.png`;
+    const out = `scripts/bench/martia-${name}.png`;
     try {
-      await page.goto(`http://localhost:${port}/scripts/bench/hollin.html?${query}${extra}`, { waitUntil: 'load', timeout: 60000 });
+      await page.goto(`http://localhost:${port}/scripts/bench/martia.html?${query}${extra}`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => window.__bench, { timeout: 120000 });
       await new Promise((r) => setTimeout(r, 300));
       const report = await page.evaluate(() => window.__bench);

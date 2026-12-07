@@ -44,7 +44,7 @@ export const WORDS = {
     news: [
       'My brother has asked the widow at the flax garth to marry him — twice. I told him: a woman who says no twice means it.',
       'The hayward shut my own cow in the pinfold, the pen for strays. I paid the penny. A reeve can’t stand above the pen.',
-      'The lord’s steward comes each fall, at Michaelmas, for the accounts. I sleep badly until he’s gone.',
+      'The lord’s steward comes each fall, after the harvest, for the accounts. I sleep badly until he’s gone.',
     ],
     bye: 'Good day to you. Keep your fences.',
     abed: 'The reeve keeps no hours after dark. Come by day.',
@@ -89,7 +89,7 @@ export const WORDS = {
     news: [
       'The carter takes my pots to market packed in straw. He’s broken two in ten years, and talks of both.',
       'The alewife says my jugs sweat. Her ale would sweat through stone.',
-      'The clay here digs gray and fires red. At Hollin Cross they call it our ware. I call it Tuesday’s digging.',
+      `The clay here digs gray and fires red. In ${CONFIG.realm.city} they call it our ware. I call it Tuesday’s digging.`,
     ],
     bye: 'Watch the broken pots on your way out.',
     abed: 'I’m in bed. Unless the kiln has cracked, it can wait till morning.',
@@ -271,7 +271,7 @@ export const WORDS = {
     ease: 'Spinning a little. Up at first light with the cow — by evening my arms are butter themselves.',
     ask: 'Where do you get the strength for it?',
     news: [
-      'The reeve takes the lord’s cheeses at Lammas, in August. He picks the best, and thinks I’ve hidden none better.',
+      'The reeve takes the lord’s cheeses in August, at first harvest. He picks the best, and thinks I’ve hidden none better.',
       'The baker bakes and I churn. Her bread and my butter have been married longer than most folk here.',
       'The red cow is Rose. She kicked the hayward once. I gave her extra hay.',
     ],
@@ -297,7 +297,7 @@ export const WORDS = {
       'The widow at the flax garth buys my wool yarn, and pays on the day. There aren’t many who do.',
       'My walls are cob — mud and straw, trodden. Warm in winter, cool in summer, and gone if the thatch fails.',
     ],
-    bye: 'God bless you, neighbor.',
+    bye: 'Good luck to you, neighbor.',
     abed: 'We’re in bed. Come by in the daytime, and welcome.',
   },
 
@@ -317,7 +317,7 @@ export const WORDS = {
     news: [
       'When a keeper dies you must tell the bees, or they leave. I told mine about my wife. They stayed.',
       'My bees fly the orchard at blossom-time. The goodwife there thinks the apples are her doing.',
-      'The wax goes to Whitwold Abbey for candles. The honey goes to whoever’s coughing — the herb-wife sends them.',
+      'The wax goes to Whitwold Hall for candles. The honey goes to whoever’s coughing — the herb-wife sends them.',
     ],
     bye: 'Go gently.',
     abed: 'Softly. The bees are asleep. So was I.',
@@ -348,8 +348,8 @@ export const WORDS = {
 
   carter: {
     place: 'the carter, east of the green — where the cart stands tipped',
-    first: 'Now there’s a face I’ve not passed on any road. The hovel’s new man! I heard of you at Hollin Cross.',
-    reply: 'At Hollin Cross? Who’s been carrying tales?',
+    first: `Now there’s a face I’ve not passed on any road. The hovel’s new man! I heard of you in ${CONFIG.realm.city}.`,
+    reply: `In ${CONFIG.realm.city}? Who’s been carrying tales?`,
     self: ['Jordan. I’m the carter. What this village makes, I take out; what it lacks, I bring home.', 'Anything you want to know about the roads, {you}, ask. I’ve been down all of them twice.'],
     hello: ['{You}! You’re in the road — no, I’m joking. Nobody is in my road today.', 'Evening, {you}. Pony’s fed, cart’s greased. I’m free.'],
     work: [
@@ -361,7 +361,7 @@ export const WORDS = {
     ask: 'Where do the roads go?',
     news: [
       'I carry the potter’s pots, the dairy’s cheeses and the collier’s charcoal. None will ride beside the others.',
-      'Hollin Cross has a market cross as high as a house. I’ve passed it a hundred times and never read it.',
+      `${CONFIG.realm.city} has a clock tower as high as six houses. I’ve passed it a hundred times and never once been on time.`,
       'The west road is bad past the ford. Whoever keeps the Marches doesn’t keep the road.',
     ],
     bye: 'Good road to you!',
@@ -429,7 +429,7 @@ export const WORDS = {
     ask: 'Could you fight off a boar?',
     news: [
       'A young sow of mine is under the orchard trees again. The goodwife says she’s half hers now. The pig agrees.',
-      'At Martinmas, in November, we kill and salt. Till then I know every one by name — a mistake I make each year.',
+      'In November, at the first frost, we kill and salt. Till then I know every one by name — a mistake I make each year.',
       'One of my wall panels fell out in the spring. I look at it every day. That’s as far as I have got.',
     ],
     bye: 'Mind where you step.',
@@ -473,7 +473,7 @@ export const WORDS = {
     ease: 'Watching her smoke. Blue smoke is good. White smoke, and I’m up all night.',
     ask: 'How do you keep a fire in so long?',
     news: [
-      'My charcoal goes to the smith, away in the town. He says none burns hotter. He says it to keep my price down.',
+      `My charcoal goes to the smith, away in ${CONFIG.realm.city}. He says none burns hotter. He says it to keep my price down.`,
       'I sit by the clamp till midnight when she’s lit. The woodward thinks I’m half wild. He is half right.',
       'Folk say colliers are strange. Sit five nights alone with a fire, and see how you come out.',
     ],
@@ -594,7 +594,7 @@ export const ANSWERS = {
   goosewife: (f) =>
     f.rats > 0
       ? `Fewer than this morning — you’ve killed ${count(f.rats)}, the miller says. My geese thank you. They’ll still bite.`
-      : ['They’re after the eggs, the brutes. They breed in the granary and raid from there.', 'The miller pays for tails. Thin them out, and you’ll have my blessing on top of his coin.'],
+      : ['They’re after the eggs, the brutes. They breed in the granary and raid from there.', 'The miller pays for tails. Thin them out, and you’ll have my thanks on top of his coin.'],
   oxhouse: (f) => {
     if (f.job === 'till') return ['Fix your eye on a mark at the far end, and never look at your feet.', 'The miller’s strip wants tilling today, and his plough is by the gate. Use it. A hoe is for gardens.'];
     if (f.job) return ['Fix your eye on a mark at the far end, and never look at your feet.', `The miller’s strip wants ${JOB_DOING[f.job]} today. A day missed there costs only the day — but it does cost the day.`];
@@ -629,7 +629,7 @@ export const ANSWERS = {
     return `Fair till evening, by the wool on the hedge. The moon is ${turn}: each night a little ${f.waxing ? 'brighter' : 'darker'}.`;
   },
   carter: (f) => [
-    'East to Hollin Cross and on to Kingsholt; west to the Marches. Unroll a map sometime — it’s all there.',
+    `East to ${CONFIG.realm.city} and on to Kingsholt; west to the Marches. Unroll a map sometime — it’s all there.`,
     f.cart === 'open'
       ? 'The peddler came up the east road this morning. She’s at her stall by the path now, till late afternoon.'
       : f.cart === 'early'

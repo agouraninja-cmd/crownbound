@@ -7,7 +7,7 @@ import { base, FAR } from './terrain.js';
 // Grimfells; from its rim Lake Laney lies far below to the south-east, with
 // the walls of Kingsholt on its farther shore; the sea fills the east; the
 // road runs south down the fells and on along the lake's western shore toward
-// Hollin Cross; the stream that goes over the western edge comes down the
+// Martia; the stream that goes over the western edge comes down the
 // mountain as a river and winds across the plain into the lake; far to the
 // south-west the Brackenwood is a dark band on the edge of sight; and the
 // other fells stand round about to the north, east and west.
@@ -23,7 +23,7 @@ const LAKE = FAR.lake;
 const RIVER = FAR.river;
 const ROAD = FAR.road;
 const KINGSHOLT = FAR.kingsholt;
-const HOLLIN = FAR.hollin;
+const MARTIA = FAR.martia;
 const BRACKENWOOD = FAR.brackenwood;
 const SEA_X = FAR.seaX;
 
@@ -179,16 +179,34 @@ export function buildView() {
     for (let i = 0; i < 18; i++) stone(4 + rng() * 4, 4 + rng() * 4, 4 + rng() * 4, (rng() - 0.5) * 38, (rng() - 0.5) * 34, PLAIN, 0xc7a37a);
   }
 
-  // Hollin Cross: a market town at the road's end, far to the south
+  // Martia: the city at the road's end, far to the south — gray stone inside a gray wall, tall houses under
+  // slate roofs, and its clock tower standing over them all. (This is the last use of this view's stream of
+  // chance: what is drawn here re-rolls nothing else.)
   {
-    for (let i = 0; i < 14; i++) {
-      const geo = soup(new THREE.BoxGeometry(5 + rng() * 4, 4 + rng() * 3, 5 + rng() * 4));
-      tintFaces(geo, (cx, cy, cz, ny, c) => c.setHex(ny > 0.5 ? 0x9a7b55 : 0xcfbf9c));
-      batch.add(geo, { x: HOLLIN.x + (rng() - 0.5) * 40, y: PLAIN + 2.5, z: HOLLIN.z + (rng() - 0.5) * 30, ry: rng() * 3 });
+    const M = MARTIA;
+    const WALL = 0xb8b8b4;
+    const SLATE = 0x8a8c90;
+    const block = (w, h, d, x, z, ry = 0, wall = WALL, roof = SLATE) => {
+      const geo = soup(new THREE.BoxGeometry(w, h, d));
+      tintFaces(geo, (cx, cy, cz, ny, c) => c.setHex(ny > 0.5 ? roof : wall).multiplyScalar(0.88 + ny * 0.14));
+      batch.add(geo, { x: M.x + x, y: PLAIN + h / 2, z: M.z + z, ry });
+    };
+    // the wall, and a square tower at each corner
+    for (const [w, d, x, z] of [[58, 2.4, 0, -22], [58, 2.4, 0, 22], [2.4, 44, -29, 0], [2.4, 44, 29, 0]]) block(w, 6, d, x, z, 0, WALL, WALL);
+    for (const [x, z] of [[-29, -22], [29, -22], [-29, 22], [29, 22]]) block(4.4, 9, 4.4, x, z, 0, WALL, SLATE);
+    // the houses within: two and three floors, close together
+    for (let i = 0; i < 30; i++) block(5 + rng() * 4, 5 + rng() * 5, 5 + rng() * 4, (rng() - 0.5) * 48, (rng() - 0.5) * 34, rng() < 0.5 ? 0 : Math.PI / 2, rng() < 0.25 ? 0xc4c0b6 : WALL);
+    // the clock tower: square and flat-topped, its pale face turned to the mountain
+    block(4.6, 22, 4.6, 3, -1, 0, 0xc2c2be, 0x6f7378);
+    block(5.4, 1.2, 5.4, 3, -1, 0, 0x8f9094, 0x6f7378); // its footing course
+    {
+      const top = soup(new THREE.BoxGeometry(5.4, 1.4, 5.4)); // its parapet
+      tintFaces(top, (cx, cy, cz, ny, c) => c.setHex(0x8f9094).multiplyScalar(0.88 + ny * 0.14));
+      batch.add(top, { x: M.x + 3, y: PLAIN + 22.7, z: M.z - 1 });
+      const face = soup(new THREE.BoxGeometry(3.2, 3.2, 0.3));
+      tintFaces(face, (cx, cy, cz, ny, c) => c.setHex(0xefe9d8));
+      batch.add(face, { x: M.x + 3, y: PLAIN + 18.6, z: M.z - 1 - 2.36 });
     }
-    const spire = soup(new THREE.ConeGeometry(2.4, 16, 6));
-    tintFaces(spire, (cx, cy, cz, ny, c) => c.setHex(0x8c7f6c));
-    batch.add(spire, { x: HOLLIN.x + 4, y: PLAIN + 12, z: HOLLIN.z - 2 });
   }
 
   const mesh = batch.build(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { cast: false, receive: false });

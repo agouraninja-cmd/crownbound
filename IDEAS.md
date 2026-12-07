@@ -456,8 +456,8 @@ Open questions (guesses and cautions are Claude's, not the owner's):
   was made a plain family house that day (The Wayside House, in `CLAUDE.md`).
 
 Open questions:
-- Which town? The Map of the Kingdom already names some (Hollin Cross down the east road,
-  Kingsholt the royal seat, Saltmouth, Edricminster, Wendham…) — or a new one.
+- Which town? The Map of the Kingdom already names some (Martia down the east road,
+  Kingsholt the royal seat, Saltmouth, Edricsford, Wendham…) — or a new one.
 - Can the player go there? Today the walkable world is the village and nothing on the realm
   map can be visited, so a town to walk to is a large build of its own.
 - What does the smith do for him: sell weapons (the chapwoman sells the cudgel and the
@@ -559,8 +559,8 @@ sorcerer commands it. Real deeds of the class's virtue grow the class.
 How it could fit the campaign:
 1. **Everyone begins a peasant with a stick.** The Peasant chapter has no class.
 2. **Four teachers met in it, one a path**, each giving a taste: Sibyl the herb-wife for the
-   sorcerer, Adam the wright (or the smith in his town) for the artificer, a monk of Whitwold
-   Abbey (on the Map) for the wizard, a man-at-arms for the sword.
+   sorcerer, Adam the wright (or the smith in his town) for the artificer, a scribe of Whitwold
+   Hall (on the Map) for the wizard, a man-at-arms for the sword.
 3. **The class chosen at Squire**: apprenticed to that teacher; chapter 2 is the class's own.
 4. **The class's abilities unlock by its virtue's level** — the swordsman's moves by
    Athleticism, the wizard's spells by Wisdom, and so on.

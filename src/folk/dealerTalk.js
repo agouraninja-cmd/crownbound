@@ -2,8 +2,8 @@ import { runTalk } from '../ui/talk.js';
 import { CONFIG } from '../state/config.js';
 import { getState, ownsHorse, horseName, heroName, folkMet, meetFolk } from '../state/state.js';
 
-// Hugh, the horse dealer of Hollin Cross: his yard at the north edge of the
-// town, where the road leaves for the Grimfells. He sells the one thing the
+// Hugh, the horse dealer of Martia: his yard in the Foregate, outside the
+// city's south gate, where the road leaves for the Grimfells. He sells the one thing the
 // road north asks for — a horse, the fastest way up to Highstrand University
 // (the owner, 2026-12-02). Coins only, and once: the sacred rule holds — the
 // horse is comfort and speed, never virtue.
@@ -23,7 +23,7 @@ export function dealerTalk({ onVoice, buy }) {
         await say('A new face! Come for a horse, or come to look? Looking’s free — and so is the advice.');
         who = DEALER.name;
         await say('I’m Hugh. I’ve sold horses to half the county, and bought most of them back again. Honest beasts, honest prices.');
-        meetFolk('dealer', 'Met Hugh, the horse dealer at Hollin Cross');
+        meetFolk('dealer', `Met Hugh, the horse dealer at ${CONFIG.realm.city}`); // (state.js's migrate() keeps an older save's line in step with these words)
       }
       if (ownsHorse()) {
         const name = horseName();

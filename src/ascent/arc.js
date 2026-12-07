@@ -9,7 +9,7 @@ import { solidAt } from '../combat/bump.js';
 
 // The Ascension's work (v5): the three things Sir Warin has for a man who has
 // risen — the wolves in the Brackenwood (a Squire's), the great boar in the open
-// country (a Knight's), the bandits' camp short of Hollin Cross (a Lord's) — and
+// country (a Knight's), the bandits' camp short of Martia (a Lord's) — and
 // the village militia, who will muster for a Knight enough of them know.
 //
 // Each is met out along the east road, at a place of its own (CONFIG.arc), and
@@ -190,7 +190,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   // -- the bandits' camp: two shelters of poles and hides, a fire, what they have taken; and a toll post by the road
   // either side of it --
   const post = { id: 'parley', x: 0, z: 0, y: 0, radius: 2.2, raise: 2.5, off: true }; // (the village's side)
-  const farPost = { ...post }; // (Hollin Cross's side)
+  const farPost = { ...post }; // (Martia's side)
   const posts = [post, farPost];
   {
     const S = sites.bandits;
@@ -250,7 +250,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
 
     // The toll posts: a peeled pole by the road, a pale rag tied to it — one on each side
     // of the camp, 22 paces from their fire. (A man walking the road comes to one before any
-    // of them can see him, from the village or from Hollin Cross: they see 14 paces, from
+    // of them can see him, from the village or from Martia: they see 14 paces, from
     // within 6 of the fire. Past the camp, he would be seen from the road before he reached it.)
     for (const [it, along] of [[post, -21], [farPost, 21]]) {
       const p = freeSpot(S.at(along, -6), 0.6);
@@ -280,7 +280,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   // One body is a few milliseconds' work, and a band of six made in the single step he crosses their
   // line would be a frame or two lost just there. So from AHEAD paces short of that line a band's
   // bodies are made one a step and kept waiting (foes.ready); spawnBand and muster, which stand them
-  // up, then find them made. (Come upon all at once — the test world's `go`, or a load at Hollin Cross
+  // up, then find them made. (Come upon all at once — the test world's `go`, or a load at Martia
   // with the camp's work in hand — they are made on the spot, as they always were: at a load, before
   // the sitting's first frame is drawn.)
   const AHEAD = 14;
@@ -363,7 +363,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     boar: { arms: 'The great boar is dead. The open country is safe to cross.', wits: 'The brush gives way under it. The great boar is in the pit, and the road is safe.' },
     bandits: { arms: 'The camp is broken. The east road is free.', wits: 'They take up their packs and go. The east road is free — and no one was hurt.' },
   };
-  const PAYER = { wolves: 'The reeve pays the wolf bounty', boar: 'The village pays its thanks', bandits: 'The carters of Hollin Cross pay their thanks' };
+  const PAYER = { wolves: 'The reeve pays the wolf bounty', boar: 'The village pays its thanks', bandits: `The carters of ${CONFIG.realm.city} pay their thanks` };
 
   // (`said`: the caption, where the end came in a way of its own)
   function finish(id, how, said = WON[id][how]) {
@@ -609,7 +609,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
       return 'fight';
     }
     await t.say(CHIEF, 'Go on, then. I like a story.');
-    await t.say(CHIEF, 'Well?', { replies: ['Your toll is known in Hollin Cross. Men are coming.'] });
+    await t.say(CHIEF, 'Well?', { replies: [`Your toll is known in ${CONFIG.realm.city}. Men are coming.`] });
     await t.say(CHIEF, 'Men are always coming. They are slow.');
     await t.say(CHIEF, 'And?', { replies: ['Slow, and many. And you sleep in the same place every night.'] });
     await t.say(CHIEF, backed ? '…And you have brought the village with you, I see. Hm.' : '…Hm.');
@@ -805,21 +805,21 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     wolves: () => ['Wolves have come down into the Brackenwood. They took two of Hob’s ewes off the east road.', `${count(CONFIG.arc.wolves.pack)}, and a big gray one that leads them. They lie up in a clearing in the wood, off the road.`, `The reeve pays ${CONFIG.arc.wolves.pay} coins for the pack. Coins only — no one grows stronger killing wolves.`],
     boar: () => ['A boar. A great one. It has torn up the open country past the wood and put Jordan’s pony off the road.', 'It will not chase you. It charges, in a straight line, and it does not stop. Do not be on the line.', `The village will find ${CONFIG.arc.boar.pay} coins for whoever ends it.`],
     bandits: () => [
-      'Bandits. A camp of them off the east road, this side of Hollin Cross, taking a toll of every cart.',
+      `Bandits. A camp of them off the east road, this side of ${CONFIG.realm.city}, taking a toll of every cart.`,
       `${count(CONFIG.arc.bandits.band)}, and the man who leads them — ${CHIEF}, they call him. That is too many for one. Even you.`,
       militiaRaised() ? 'So take the militia. They will fall in behind you when you come near the camp.' : canRaiseMilitia() ? 'So raise the militia first. The village knows you now: they will come.' : `So raise the militia first. ${militiaShort()}`,
-      `The carters of Hollin Cross have put up ${CONFIG.arc.bandits.pay} coins.`,
+      `The carters of ${CONFIG.realm.city} have put up ${CONFIG.arc.bandits.pay} coins.`,
     ],
   };
   const GO = {
     wolves: 'Good. Take the east road into the wood. I have marked the place.',
     boar: 'Good. Past the wood, where the country opens out. I have marked the place.',
-    bandits: 'Good. Nearly at Hollin Cross: you will see their toll post by the road. I have marked it.',
+    bandits: `Good. Nearly at ${CONFIG.realm.city}: you will see their toll post by the road. I have marked it.`,
   };
   const REMIND = {
     wolves: () => ['The wolves are still in the Brackenwood. East road, in among the trees. Follow the mark.'],
     boar: () => ['The boar is still out there. Past the wood, in the open country. Follow the mark.'],
-    bandits: () => ['The camp is still there, short of Hollin Cross. Follow the mark.', ...(militiaRaised() ? ['The militia will fall in when you come near it.'] : canRaiseMilitia() ? ['And raise the militia before you go. You will want them.'] : [militiaShort()])],
+    bandits: () => [`The camp is still there, short of ${CONFIG.realm.city}. Follow the mark.`, ...(militiaRaised() ? ['The militia will fall in when you come near it.'] : canRaiseMilitia() ? ['And raise the militia before you go. You will want them.'] : [militiaShort()])],
   };
   // one piece of counsel: the wise way, if he is wise enough to hear it; else how to fight it — and that there is another way
   function hint(id) {

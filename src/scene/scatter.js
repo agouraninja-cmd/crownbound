@@ -323,7 +323,7 @@ export function buildScatter() {
       const x = Math.cos(ang) * rad;
       const z = Math.sin(ang) * rad;
       // (out along the east road, which bends away from the village path's line, the road's own corridor —
-      // and nothing in the walkable way to Hollin Cross: roadside.js plants that, with colliders)
+      // and nothing in the walkable way to Martia: roadside.js plants that, with colliders)
       if ((z > 0 ? roadGap(x, z) : distToPath(x, z)) < 7 || walkGap(x, z) < 2) continue;
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;

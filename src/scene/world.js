@@ -21,9 +21,9 @@ import { createHouseholder } from '../folk/householder.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { createMillerNight } from './millerday.js';
 import { turnedRect } from './cottage.js';
-import { buildHollin } from './hollin.js';
+import { buildForegate } from './foregate.js';
 import { buildRoadside } from './roadside.js';
-import { HOLLIN } from './realm.js';
+import { MARTIA } from './realm.js';
 
 export { terrainHeight };
 
@@ -391,17 +391,18 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
 
-  // The east road, walkable all the way to Hollin Cross (since 2026-12-03): the
-  // roadside (its woods, fences, a signpost and a wayside cross — roadside.js)
-  // and the horse dealer's yard and the town's north end (hollin.js), in this
-  // same scene and on the same land (terrain.js). Their colliders join the list
+  // The east road, walkable all the way to Martia (since 2026-12-03): the
+  // roadside (its woods, fences, a signpost and a waystone — roadside.js)
+  // and the Foregate — the horse dealer's yard and the old houses before the
+  // city's south gate (foregate.js) — in this same scene and on the same land
+  // (terrain.js). Their colliders join the list
   // only now, after `statics` was taken: they stand far from every yard and road
   // the villagers plan round, and the village's own walkers never go there.
   const roadside = buildRoadside({ scene });
   colliders.push(...roadside.colliders);
-  const hollin = buildHollin({ scene });
-  colliders.push(...hollin.colliders);
-  interactables.push(...hollin.spots);
+  const foregate = buildForegate({ scene });
+  colliders.push(...foregate.colliders);
+  interactables.push(...foregate.spots);
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
@@ -457,15 +458,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     sky.update(dt, playerPos, camera);
     ambient.update(dt, camera);
     field.update(dt); // what flies up from the work
-    // Hollin Cross: only drawn while it could be in sight (the land hides it
+    // the Foregate: only drawn while it could be in sight (the land hides it
     // past a bend or two of the road), and its horses only stirred near by
-    const toHollin = Math.hypot(playerPos.x - HOLLIN.x, playerPos.z - HOLLIN.z);
-    hollin.root.visible = toHollin < 260;
-    hollin.update(dt, playerPos);
+    const toForegate = Math.hypot(playerPos.x - MARTIA.x, playerPos.z - MARTIA.z);
+    foregate.root.visible = toForegate < 260;
+    foregate.update(dt, playerPos);
   }
 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, foregate, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

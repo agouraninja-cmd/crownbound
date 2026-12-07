@@ -614,7 +614,7 @@ export function createPlayer(scene, spawn) {
     }
     const B = player.bound;
     if (B.clamp) {
-      // a land of more than one round (the village, the road and Hollin Cross: realm.js): it says where its edge is
+      // a land of more than one round (the village, the road and Martia's Foregate: realm.js): it says where its edge is
       const e = B.clamp(p);
       if (e) {
         p.x = e.x;

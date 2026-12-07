@@ -2,19 +2,19 @@ import * as THREE from 'three';
 import { mesh, makeBatch, makeRng, smoothstep, fbm2, soup, roughen, tintFaces, hash2, bakeDeep, tone } from './meshUtils.js';
 import { box, cyl, STONE, WOOD_DARK, INK } from './kit.js';
 import { turnedRect } from './cottage.js';
-import { cone, lump } from './toft.js';
+import { cone } from './toft.js';
 import { terrainHeight, surfaceHeight } from './terrain.js';
 import { withWind } from './wind.js';
-import { ROAD, roadGap, walkGap, HOLLIN, VILLAGE_R, ROAD_HALF } from './realm.js';
-import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, railFence } from './hollin.js';
+import { ROAD, roadGap, walkGap, MARTIA, VILLAGE_R, ROAD_HALF } from './realm.js';
+import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, railFence } from './greenery.js';
 
-// The east road between Brackenley and Hollin Cross (2026-12-03): what grows
+// The east road between Brackenley and Martia (2026-12-03): what grows
 // and stands along it. Out of the clearing the road runs on through the
 // Brackenwood — trees close on both sides, solid, the wood's edge the edge of
 // where a man can go — and then out into open country, fields fenced off
 // either side of a broad grassy way, an oak standing alone here and there,
-// until the town's first houses. A signpost where it leaves the village, a
-// wayside cross on a step half way. Grass, and flowers in drifts, on the verges.
+// until the Foregate's first houses. A signpost where it leaves the village, a
+// waystone on its steps half way. Grass, and flowers in drifts, on the verges.
 //
 //   buildRoadside({ scene }) → { colliders }   (circles and turned rects, in the world)
 //
@@ -24,21 +24,22 @@ import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, ra
 
 const STEP = 2; // paces along the road between one look to either side and the next
 const WOOD_END = 150; // how far along the road the Brackenwood runs before the country opens out
+const WAYSTONE_AT = 161; // how far along the road the waystone stands: a fixed pace of the road, not worked out from where the road's own stretch ends (it was (A0 + A1) / 2 + 12 = 161 — and would have slid down the road, colliders and all, with any change to the city's round)
 
-// the stretch of road that is the road's own: out of the village's clearing, short of Hollin Cross's round
+// the stretch of road that is the road's own: out of the village's clearing, short of the Foregate's round
 function stretch() {
   let a0 = 0;
   while (a0 < ROAD.length && Math.hypot(ROAD.at(a0).x, ROAD.at(a0).z) < VILLAGE_R + 2) a0 += 1;
   let a1 = a0;
   while (a1 < ROAD.length) {
     const p = ROAD.at(a1);
-    if (Math.hypot(p.x - HOLLIN.x, p.z - HOLLIN.z) < HOLLIN.r + 10) break;
+    if (Math.hypot(p.x - MARTIA.x, p.z - MARTIA.z) < MARTIA.r + 10) break;
     a1 += 1;
   }
   return [a0, a1];
 }
 
-// a spot `off` to one side of the road at `a` along it (+ to the road's left as one walks out to Hollin Cross)
+// a spot `off` to one side of the road at `a` along it (+ to the road's left as one walks out to Martia)
 function beside(a, off) {
   const p = ROAD.at(a);
   return { x: p.x - p.dz * off, z: p.z + p.dx * off };
@@ -53,12 +54,12 @@ export function buildRoadside({ scene }) {
   const rng = makeRng(1251);
   const H = (x, z) => terrainHeight(x, z);
 
-  // Nothing grows where it would be in the village's clearing or Hollin Cross's
+  // Nothing grows where it would be in the village's clearing or the Foregate's
   // round (they have their own), on the road, or on another tree.
   const trees = [];
   const free = (x, z, gap) => {
     if (Math.hypot(x, z) < VILLAGE_R + 3) return false;
-    if (Math.hypot(x - HOLLIN.x, z - HOLLIN.z) < HOLLIN.r + 6) return false;
+    if (Math.hypot(x - MARTIA.x, z - MARTIA.z) < MARTIA.r + 6) return false;
     if (roadGap(x, z) < 5.5) return false;
     for (const t of trees) if (Math.abs(t.x - x) < gap && Math.abs(t.z - z) < gap && Math.hypot(t.x - x, t.z - z) < gap) return false;
     return true;
@@ -138,7 +139,7 @@ export function buildRoadside({ scene }) {
     };
     for (let a = WOOD_END + 10; a < A1 - 6; a += 4) {
       const p = beside(a, side * (ROAD_HALF + 0.35));
-      const ok = Math.abs(roadGap(p.x, p.z) - (ROAD_HALF + 0.35)) < 0.4 && Math.hypot(p.x - HOLLIN.x, p.z - HOLLIN.z) > HOLLIN.r + 8;
+      const ok = Math.abs(roadGap(p.x, p.z) - (ROAD_HALF + 0.35)) < 0.4 && Math.hypot(p.x - MARTIA.x, p.z - MARTIA.z) > MARTIA.r + 8;
       // a gate's width left open now and then, as a field has its way in
       if (!ok || frng() < 0.04) flush();
       else run.push([p.x, p.z]);
@@ -146,7 +147,7 @@ export function buildRoadside({ scene }) {
     flush();
   }
 
-  // ----- a signpost where the road leaves the village, and a wayside cross half way -----
+  // ----- a signpost where the road leaves the village, and a waystone half way -----
   {
     let a = A0;
     while (a < A1 && Math.hypot(ROAD.at(a).x, ROAD.at(a).z) < VILLAGE_R + 6) a += 0.5;
@@ -167,19 +168,27 @@ export function buildRoadside({ scene }) {
     built.add(g);
     colliders.push({ x: p.x, z: p.z, r: 0.3 });
   }
+  // The waystone: two worn steps and a squared stone on them with a rounded head, a panel cut in the face
+  // it turns to the road — an arrow on toward the city, and the paces to it tallied underneath. (A wayside
+  // cross stood on these steps until 2026-12-07; what stops a man is the same round, at the same spot.)
   {
-    const a = (A0 + A1) / 2 + 12;
+    const a = WAYSTONE_AT;
     const p = beside(a, -4.2);
+    const r = ROAD.at(a);
     const g = new THREE.Group();
     g.position.set(p.x, H(p.x, p.z) - 0.05, p.z);
-    g.rotation.y = 0.3;
+    g.rotation.y = Math.atan2(-r.dz, r.dx); // its face (+z) to the road; its own +x runs on along the road, toward the city
+    const CUT = 0x4a4740; // what is cut into the stone, dark with weather
     g.add(mesh(box(1.5, 0.4, 1.5), tone(STONE, 0.96), { y: 0.1 }));
     g.add(mesh(box(0.95, 0.3, 0.95), tone(STONE, 1.02), { y: 0.42 }));
-    g.add(mesh(box(0.2, 2.1, 0.18), tone(STONE, 1.06), { y: 1.6 }));
-    g.add(mesh(box(0.8, 0.18, 0.18), tone(STONE, 1.06), { y: 2.2 }));
-    g.add(mesh(box(0.22, 0.3, 0.02), 0x9aa06a, { y: 1.0, z: -0.1, shadow: false })); // lichen on its north face
-    g.add(mesh(cyl(0.05, 0.05, 0.16, 6), 0xb5372a, { x: 0.3, y: 0.65, z: 0.25, shadow: false })); // a few flowers left at its foot
-    g.add(mesh(lump(0.08), 0xd8c84a, { x: 0.3, y: 0.76, z: 0.25, shadow: false }));
+    g.add(mesh(box(0.42, 1.3, 0.3), tone(STONE, 1.06), { y: 1.22 }));
+    g.add(mesh(cyl(0.21, 0.21, 0.3, 8), tone(STONE, 1.06), { y: 1.87, rx: Math.PI / 2 })); // its head, rounded over
+    g.add(mesh(box(0.3, 0.62, 0.02), tone(STONE, 0.86), { y: 1.36, z: 0.151, shadow: false })); // the panel
+    g.add(mesh(box(0.2, 0.034, 0.012), CUT, { y: 1.53, z: 0.166, shadow: false })); // the arrow: its shaft…
+    for (const s of [-1, 1]) g.add(mesh(box(0.09, 0.034, 0.012), CUT, { x: 0.068, y: 1.53 + s * 0.026, z: 0.166, rz: -s * 0.62, shadow: false })); // …and its head
+    for (let k = 0; k < 5; k++) g.add(mesh(box(0.018, 0.07, 0.012), CUT, { x: -0.1 + k * 0.05, y: 1.33, z: 0.166, shadow: false })); // the paces, in fives
+    for (let k = 0; k < 4; k++) g.add(mesh(box(0.018, 0.07, 0.012), CUT, { x: -0.1 + k * 0.05, y: 1.21, z: 0.166, shadow: false }));
+    g.add(mesh(box(0.22, 0.3, 0.02), 0x9aa06a, { x: 0.05, y: 1.0, z: -0.16, shadow: false })); // lichen on the face away from the road
     built.add(g);
     colliders.push({ x: p.x, z: p.z, r: 0.95 });
   }
@@ -215,7 +224,7 @@ export function buildRoadside({ scene }) {
   const tall = tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 });
   const shortSpots = Array.from({ length: CHUNKS }, () => []);
   const tallSpots = Array.from({ length: CHUNKS }, () => []);
-  const tooNear = (x, z) => Math.hypot(x, z) < VILLAGE_R + 4 || Math.hypot(x - HOLLIN.x, z - HOLLIN.z) < HOLLIN.r + 12;
+  const tooNear = (x, z) => Math.hypot(x, z) < VILLAGE_R + 4 || Math.hypot(x - MARTIA.x, z - MARTIA.z) < MARTIA.r + 12;
   for (let i = 0; i < 9000; i++) {
     const a = A0 + grng() * (A1 - A0);
     const off = (grng() * 2 - 1) * (ROAD_HALF + 3);

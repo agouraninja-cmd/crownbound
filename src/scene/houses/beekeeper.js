@@ -145,7 +145,7 @@ function byTheDoor(c) {
 export default {
   id: 'beekeeper',
   name: 'The beekeeper’s house',
-  note: 'The beekeeper’s house — behind it, straw beehives (skeps) in a row under a little roof of their own: honey for the village, wax for the church.',
+  note: 'The beekeeper’s house — behind it, straw beehives (skeps) in a row under a little roof of their own: honey for the village, wax for candles.',
   build(c) {
     const { rng } = c;
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.ochre, frame: 'box', timber: TIMBER.grey, roof: 'halfhip', thatch: 'straw' });

@@ -892,7 +892,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     want(k.arts.join() === '1:firebolt:learned,2:frost:learned,3:ward:learned,4:fireball:learned,5:chain:ready,6:starfall:locked', `his arts read ${k.arts}`);
     want(/Sir Warin can teach you this now/.test(k.artWords) && /Taught at Wisdom level 18/.test(k.artWords) && /At your rank the lesser spells can also be cast bare-handed, at \d+% power\./.test(k.artWords), 'the arts do not say how each stands');
     want(k.tasks.join() === 'wolves:done,boar:taken,bandits:closed', `the Ascension's work reads ${k.tasks}`);
-    want(/The wolves in the Brackenwood: Done — by wits/.test(k.arc) && /The great boar by the east road: In hand: follow the mark/.test(k.arc) && /The bandits’ camp short of Hollin Cross: Work for a Lord/.test(k.arc), `the Ascension reads “${k.arc}”`);
+    want(/The wolves in the Brackenwood: Done — by wits/.test(k.arc) && /The great boar by the east road: In hand: follow the mark/.test(k.arc) && k.arc.includes(`The bandits’ camp short of ${C.realm.city}: Work for a Lord`), `the Ascension reads “${k.arc}”`);
     want(k.militia === `The Brackenley militia: 3 of ${C.arc.militia.friends} neighbors know you by name`, `the militia reads “${k.militia}”`);
     want(k.crown === 'The Coronation: At the rank of King (70 virtue levels)', `the Coronation reads “${k.crown}”`);
     want(/never XP/.test(k.arc), 'the page does not say the work pays no XP');
@@ -919,7 +919,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       l.vitals.endsWith(`Your blow: ${Number(((1 + C.paths.edge.Lord) * lords).toFixed(2))} — the weapon’s 1 + ${C.paths.edge.Lord} for a Lord’s training, ×${lords.toFixed(2)} for Athleticism 12`),
       `a Lord swordsman's vitals read “${l.vitals}”`
     );
-    want(/The wolves in the Brackenwood: Sir Warin has it to give/.test(l.arc) && /The great boar by the east road: After the wolves/.test(l.arc) && /The bandits’ camp short of Hollin Cross: After the boar/.test(l.arc), `a Lord with no work done reads “${l.arc}”`);
+    want(/The wolves in the Brackenwood: Sir Warin has it to give/.test(l.arc) && /The great boar by the east road: After the wolves/.test(l.arc) && l.arc.includes(`The bandits’ camp short of ${C.realm.city}: After the boar`), `a Lord with no work done reads “${l.arc}”`);
     await page.keyboard.press('Escape');
     want(await until(() => window.__game.openPanelId() === null, null, 8000), 'Esc did not shut the Lord’s Character tab');
     console.log('character check: two tabs on Esc, a peasant’s page, a Knight wizard’s, and a Lord’s work in its order');

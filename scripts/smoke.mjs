@@ -3767,7 +3767,7 @@ try {
     if (!(freed > held + 0.5)) errors.push(`cart: she did not walk on once he stepped aside (${held} → ${freed})`);
 
     // 7) on along the road to half a minute short of her pitch (her road from
-    //    Hollin Cross is four minutes' walk: quickened feet would run more than
+    //    Martia's Foregate is four minutes' walk: quickened feet would run more than
     //    the three minutes ahead of her clock she waits out), then quicker feet
     //    for the rest of the walk: onto her pitch, a few steps to her place, and
     //    the stall opens with a word of it
@@ -8165,8 +8165,8 @@ try {
 
   if (scenario === 'edge') {
     // The edges of the one world (2026-12-03): Brackenley, the east road and
-    // Hollin Cross are walked; two edges are roads to Highstrand (the village's
-    // north edge, and the road north out of Hollin Cross past its signpost);
+    // Martia are walked; two edges are roads to Highstrand (the village's
+    // north edge, and the road north out of Martia's Foregate past its signpost);
     // every other edge holds, with a word of where the roads are.
     const want = (ok, what) => {
       if (!ok) errors.push(`edge: ${what}`);
@@ -8182,8 +8182,8 @@ try {
     want((await roadAt(76 * Math.cos(N), 76 * Math.sin(N))) === 'campus', 'north out of the village is not the road to Highstrand');
     want((await roadAt(0, -76)) === null, 'the west edge of the village is a road (it is the wood)');
     want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === null, 'the south edge of the village is a road (it is the wood)');
-    const sign = await page.evaluate(() => window.__game.realm.HOLLIN.northRoad);
-    want((await roadAt(sign.x, sign.z)) === 'campus', 'the road north out of Hollin Cross is not the road to Highstrand');
+    const sign = await page.evaluate(() => window.__game.realm.FOREGATE.northRoad);
+    want((await roadAt(sign.x, sign.z)) === 'campus', 'the road north out of Martia’s Foregate is not the road to Highstrand');
     const verge = await page.evaluate(() => { const R = window.__game.realm; const p = R.ROAD.at(R.ROAD.length * 0.5); return { x: p.x - p.dz * 19.5, z: p.z + p.dx * 19.5 }; });
     want((await roadAt(verge.x, verge.z)) === null, 'the verge of the east road is a road');
     // the walkable land itself: the clearing, the whole of the road, the town — and not beyond them
@@ -8194,11 +8194,11 @@ try {
         const p = R.ROAD.at(d);
         if (R.walkGap(p.x, p.z) > -10) off++; // the road's middle is well inside the land, all the way
       }
-      return { off, beyond: R.walkGap(-60, 200), town: R.walkGap(R.HOLLIN.spawn.x, R.HOLLIN.spawn.z) };
+      return { off, beyond: R.walkGap(-60, 200), town: R.walkGap(R.FOREGATE.spawn.x, R.FOREGATE.spawn.z) };
     });
     want(land.off === 0, `${land.off} stretches of the east road are near or past the land's edge`);
     want(land.beyond > 30, `the wood off the road is walkable (gap ${land.beyond})`);
-    want(land.town < -5, `Hollin Cross's street is not walkable (gap ${land.town})`);
+    want(land.town < -5, `the Foregate's street is not walkable (gap ${land.town})`);
     // walked into the west edge: held there, a word said, no road taken
     await page.evaluate(() => {
       const g = window.__game;
@@ -8210,19 +8210,20 @@ try {
     await page.keyboard.down('KeyW');
     await new Promise((r) => setTimeout(r, 4000));
     await page.keyboard.up('KeyW');
-    const held = await page.evaluate(() => ({ r: Math.hypot(window.__game.player.pos.x, window.__game.player.pos.z), travelling: window.__game.places.travelling(), place: window.__game.places.place(), toasts: (window.__seen?.toasts ?? []).join(' | ') }));
+    const held = await page.evaluate(() => ({ r: Math.hypot(window.__game.player.pos.x, window.__game.player.pos.z), travelling: window.__game.places.travelling(), place: window.__game.places.place(), toasts: (window.__seen?.toasts ?? []).join(' | '), city: window.__game.CONFIG.realm.city }));
     want(held.r < 78.5 && held.r > 76, `the west edge did not hold him at the clearing's rim (r ${held.r.toFixed(2)})`);
     want(!held.travelling && held.place === 'village', 'walking into the west wood set him on a road');
-    want(/Thick woods\. The east road to Hollin Cross/.test(held.toasts), 'no word of where the roads are at the west edge');
-    console.log(`edge check: north → campus, west/south/verge → none, Hollin's north road → campus, held at r ${held.r.toFixed(2)}`);
+    // (the city's name as the game itself has it — CONFIG.realm.city — so that a change of the name there is one line)
+    want(held.toasts.includes(`Thick woods. The east road to ${held.city}`), 'no word of where the roads are at the west edge');
+    console.log(`edge check: north → campus, west/south/verge → none, the Foregate's north road → campus, held at r ${held.r.toFixed(2)}`);
   }
 
   if (scenario === 'ride') {
-    // His horse, and the road to Hollin Cross walked and ridden (2026-12-03):
+    // His horse, and the road to Martia walked and ridden (2026-12-03):
     // the horse given (as if bought), tied by the hovel; E at her mounts him;
-    // the east road galloped all the way to Hollin Cross; stamina paid as for
+    // the east road galloped all the way to Martia; stamina paid as for
     // walking; a wall takes her pace; E gets him down beside her, and she is
-    // solid again; the walk back to her and up again; the save says Hollin Cross.
+    // solid again; the walk back to her and up again; the save says Martia.
     const want = (ok, what) => {
       if (!ok) errors.push(`ride: ${what}`);
     };
@@ -8268,7 +8269,7 @@ try {
     await page.keyboard.press('KeyF');
     await wait(500);
     want((await g(() => window.__game.player.mode)) === 'ride' && (await g(() => window.__game.getState().stamina.current)) === st0, 'a swing was thrown from the saddle');
-    // on to the east road, and gallop it to Hollin Cross: the eye kept looking down the road ahead (W rides where he looks)
+    // on to the east road, and gallop it to Martia: the eye kept looking down the road ahead (W rides where he looks)
     await g(() => {
       const G = window.__game;
       const s = G.horse.steed();
@@ -8314,14 +8315,14 @@ try {
       }
       travelled += Math.hypot(now.x - last.x, now.z - last.z);
       last = now;
-      if (now.region === 'hollin') break;
+      if (now.region === 'martia') break;
       await wait(300);
     }
     await page.keyboard.up('ShiftLeft');
     await page.keyboard.up('KeyW');
     const there = await g(() => { const G = window.__game; return { region: G.places.region(), where: G.school.whereAmI(), st: G.getState().stamina.current, fat: G.player.fatigue, mode: G.player.mode }; });
     console.log(`ride: galloped ${travelled.toFixed(0)} paces in ${((Date.now() - t0) / 1000).toFixed(0)} s (top speed ${top.toFixed(1)}), stamina ${from.st} → ${there.st}`);
-    want(there.region === 'hollin', `the east road, galloped, never reached Hollin Cross (${JSON.stringify(last)})`);
+    want(there.region === 'martia', `the east road, galloped, never reached Martia (${JSON.stringify(last)})`);
     want(top > RC.gallop * 0.85, `she never reached a gallop (top ${top.toFixed(1)})`);
     // her gait: hooves down and up in turn, the saddle rising and falling under him
     const liftSpan = lifts.length ? Math.max(...lifts) - Math.min(...lifts) : 0;
@@ -8331,10 +8332,10 @@ try {
     const paid = from.st - there.st + (there.fat - from.fat);
     want(Math.abs(paid - toll) < 1.5 + toll * 0.08, `the ride cost ${paid.toFixed(1)} stamina, not a walker's toll of ${toll.toFixed(1)}`);
     await wait(1600);
-    want((await g(() => window.__game.school.whereAmI())) === 'hollin', 'the save does not say Hollin Cross');
+    want((await g(() => window.__game.school.whereAmI())) === 'martia', 'the save does not say Martia');
     await g(() => { const G = window.__game; G.orbitCam.setView(G.player.facing + 1.9, 0.2, 6); });
     await wait(900);
-    await page.screenshot({ path: 'scripts/smoke-ride-hollin.png' });
+    await page.screenshot({ path: 'scripts/smoke-ride-martia.png' });
     // reined in and down: E, beside her on the ground, she solid again, "ride Bess" offered
     await wait(2500); // (she comes to a stand)
     await page.keyboard.press('KeyE');
@@ -8349,7 +8350,7 @@ try {
     const wall = await g(() => {
       const G = window.__game;
       const s = G.horse.steed();
-      const w = G.realm.hollin.marks.stable; // its front, the stalls' open side
+      const w = G.realm.foregate.marks.stable; // its front, the stalls' open side
       // a few paces off its back wall, facing it
       const bx = w.x - Math.sin(w.facing) * 6.5;
       const bz = w.z - Math.cos(w.facing) * 6.5;
@@ -8366,12 +8367,12 @@ try {
     want(stopped.speed < 2 && Math.hypot(stopped.x - wall.x, stopped.z - wall.z) < 6.5, `the stable's wall did not stop her (${JSON.stringify(stopped)})`);
     await page.keyboard.press('KeyE');
     await until(() => window.__game.player.mode === 'normal', null, 15000);
-    console.log(`ride check: mounted at the hovel, galloped to Hollin Cross (top ${top.toFixed(1)}), toll ${paid.toFixed(1)} of ${toll.toFixed(1)}, down beside her, a wall stopped her`);
+    console.log(`ride check: mounted at the hovel, galloped to Martia (top ${top.toFixed(1)}), toll ${paid.toFixed(1)} of ${toll.toFixed(1)}, down beside her, a wall stopped her`);
   }
 
   if (scenario === 'university') {
     // Highstrand University and the roads to it (2026-12-02): the map's roads,
-    // a journey on foot to Hollin Cross, the dealer's horse, the ride north,
+    // a journey on foot to Martia, the dealer's horse, the ride north,
     // the counselor's three ways in, a whole lesson heard at a desk (the
     // board, a check answered, the slate opened, a question asked with the AI away,
     // the homework onto the board, the lesson logged as a deed of Wisdom), the
@@ -8451,7 +8452,7 @@ try {
     const boxedIn = await g(() => window.__game.orbitCam.indoors());
     want(boxedIn > 0.5, `the camera never went indoors in the hovel (${boxedIn.toFixed(2)}), so the road from inside was not tried`);
 
-    // the map's roads: one place to go from home (Highstrand: Hollin Cross is down the east road, walked), riding refused without a horse
+    // the map's roads: one place to go from home (Highstrand: Martia is down the east road, walked), riding refused without a horse
     await page.keyboard.press('KeyM');
     await wait(500);
     const roads = await g(() => ({
@@ -8462,26 +8463,26 @@ try {
     }));
     console.log('roads:', JSON.stringify(roads));
     want(roads.rows === 1, `the map offers ${roads.rows} roads from home, not 1`);
-    want(!(await g(() => !!document.querySelector('#map-body [data-go="hollin"]'))), 'the map still offers a journey to Hollin Cross (it is walked now)');
+    want(!(await g(() => !!document.querySelector('#map-body [data-go="martia"]'))), 'the map still offers a journey to Martia (it is walked now)');
     want(roads.ride, 'riding is offered without a horse');
     want(roads.uni, 'Highstrand is not on the map');
     want(roads.here === 'you are here', 'no "you are here" on the map');
     await page.keyboard.press('KeyM');
     await wait(300);
-    // Hollin Cross is out along the east road in the same world (the walk itself is the `ride` scenario's)
+    // Martia is out along the east road in the same world (the walk itself is the `ride` scenario's)
     await g(() => {
-      const s = window.__game.realm.HOLLIN.spawn;
+      const s = window.__game.realm.FOREGATE.spawn;
       window.__game.player.respawn(s.x, s.z);
     });
-    want(await until(() => window.__game.places.region() === 'hollin' && window.__game.school.whereAmI() === 'hollin', null, 15000), 'Hollin Cross is not known as such (region / the save)');
+    want(await until(() => window.__game.places.region() === 'martia' && window.__game.school.whereAmI() === 'martia', null, 15000), 'Martia is not known as such (region / the save)');
     // (the eye eases out of a room at 6 a second: give it the frames to, at ~3 a second in software)
     await until(() => window.__game.orbitCam.indoors() < 0.01, null, 5000);
-    const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
-    console.log('at Hollin Cross:', JSON.stringify(atHollin));
-    want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
-    want(atHollin.where === 'hollin', 'the save does not say Hollin Cross');
-    want(atHollin.indoors < 0.01, `the hovel's room followed him to Hollin Cross (camera indoors ${atHollin.indoors})`);
-    await page.screenshot({ path: 'scripts/smoke-hollin.png' });
+    const atMartia = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
+    console.log('at Martia:', JSON.stringify(atMartia));
+    want(atMartia.enabled, 'the keys were not handed back at Martia');
+    want(atMartia.where === 'martia', 'the save does not say Martia');
+    want(atMartia.indoors < 0.01, `the hovel's room followed him to Martia (camera indoors ${atMartia.indoors})`);
+    await page.screenshot({ path: 'scripts/smoke-martia.png' });
 
     // the dealer: met, the horse bought and named
     await g(() => {
@@ -9164,7 +9165,7 @@ try {
       return { built: P.builtPeaks(), onBridge, edge, gangway, roads: P.roads().destinations.map((d) => d.id) };
     });
     console.log('on the Commons:', JSON.stringify(onCommons));
-    want(onCommons.edge === 'village' && onCommons.roads.join() === 'village,hollin', `the road down does not leave from the Commons (${JSON.stringify(onCommons)})`);
+    want(onCommons.edge === 'village' && onCommons.roads.join() === 'village,martia', `the road down does not leave from the Commons (${JSON.stringify(onCommons)})`);
     want(onCommons.onBridge === null && onCommons.gangway === null, `the end of a deck over the drop is the road home (${JSON.stringify(onCommons)})`);
 
     // back to Coppercrown, a desk in the Lantern Room, and CS 101's final test begun seated

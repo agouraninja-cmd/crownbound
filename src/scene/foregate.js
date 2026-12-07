@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mesh, bakeDeep, tone, hull, makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, fbm2, hash2, paint } from './meshUtils.js';
+import { mesh, bakeDeep, tone, hull, makeRng, makeBatch, smoothstep, fbm2, hash2, paint } from './meshUtils.js';
 import { WOOD_DARK, WOOD, WOOD_PALE, STONE, STONE_DARK, STRAW, IRON, ROPE, LEATHER, INK, box, cyl, boards, footing } from './kit.js';
 import { raiseCottage, raiseHouse, houseColliders, turnedRect, WASH, TIMBER } from './cottage.js';
 import { span, cone, lump } from './toft.js';
 import { withWind } from './wind.js';
-import { grassTint } from './grass.js';
 import { daylight } from './daylight.js';
 import { openingColour } from './village.js';
 import { houseToWorld } from './layout.js';
@@ -14,18 +13,23 @@ import { buildHorse, HORSE } from './horse.js';
 import { buildMan, createManAnimator } from '../folk/man.js';
 import { skinFigure } from '../folk/skin.js';
 
-// Hollin Cross: the horse dealer's yard at the north edge of the market town,
-// out along the east road from Brackenley in the same world (since 2026-12-03:
-// until then it was a scene of its own, reached by a journey on the Map). The
-// road from the village comes up into the town from the south, between its
-// last houses and up the street, past the old market cross and the great holly
-// it is named for; before him the yard opens — the stable on the left, its
-// stalls open to the yard, the paddock on the right with horses at grass, the
-// dealer at its gate with his tally of prices on a board — and the road goes
-// on north out of the yard past a signpost, toward Lake Laney and the Grimfells.
+// The Foregate: the horse market outside the south gate of the city of Martia,
+// out along the east road from Brackenley in the same world. (Until 2026-12-07
+// this was the market town of Hollin Cross, and this file hollin.js; the owner
+// made the town a city — "Change the name of Hollen cross to Martia" — and
+// what stood here was kept where it stands, as the ground before the walls.
+// It has been in the village's own world since 2026-12-03: until then it was
+// a scene of its own, reached by a journey on the Map.) The road from the
+// village comes up from the south, between the last houses and up the street,
+// past the market place's fountain and the great holly; before him the yard opens —
+// the stable on the left, its stalls open to the yard, the paddock on the
+// right with horses at grass, the dealer at its gate with his tally of prices
+// on a board — and the road goes on north out of the yard past a signpost,
+// toward the city's gate, Lake Laney and the Grimfells.
 //
-//   buildHollin({ scene }) → {
-//     root       its group in the scene (Hollin Cross's map, laid down and turned: realm.js HOLLIN)
+//   buildForegate({ scene }) → {
+//     root       its group in the scene (the city's map, laid down and turned: realm.js MARTIA)
+//     spawn      { x, z, facing } in the world: on the street, facing north into the yard
 //     colliders  the player's collider shapes, in the world: circles { x, z, r } and turned rects (cottage.js turnedRect)
 //     spots      [{ id, label, x, z, radius }]: 'dealer' · 'north-road' (the signpost)
 //     dealer     { group, head, x, z, facing, update(dt, playerPos), nod(), speaking(on), anim }
@@ -35,19 +39,20 @@ import { skinFigure } from '../folk/skin.js';
 //     setSold    (on) the bay mare in the end stall sold to him: she is gone from her stall (his horse is main.js's)
 //     update     (dt, playerPos): horses, dealer, the hearths' smoke, the windows after dark
 //   }
-// The ground is the world's (terrain.js draws it, from hollinLand.js about the
+// The ground is the world's (terrain.js draws it, from martiaLand.js about the
 // yard); the sky, the wind and the light are the village's own.
 //
-// The place is laid out on its own map (x east, z south, so north is -z) and
-// carried into the world by realm.js's toWorld / toMap.
+// The place is laid out on the city's own map (x east, z south, so north is
+// -z) and carried into the world by realm.js's toWorld / toMap.
 
 import { terrainHeight, surfaceHeight } from './terrain.js';
-import { HOLLIN, toWorld, toMap, mapToWorldFacing as turnFacing, walkGap, roadGap } from './realm.js';
-import { roadX, STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN, inPaddock, dirtAt } from './hollinLand.js';
+import { MARTIA, toWorld, toMap, mapToWorldFacing as turnFacing, walkGap, roadGap } from './realm.js';
+import { roadX, STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, FOUNTAIN, HOLLY, SIGN, SPAWN, inPaddock, dirtAt } from './martiaLand.js';
+import { railFence, oak, pine, birch, holly, tuftGeometry, plantTufts, FLOWERS, flowerGeometry } from './greenery.js';
 
-const MAP_TURN = HOLLIN.turn;
+const MAP_TURN = MARTIA.turn;
 
-// the ground under a spot of the map: the world's own (hollinLand.js's hMap within the round)
+// the ground under a spot of the map: the world's own (martiaLand.js's hMap within the round)
 const ground = (x, z) => {
   const w = toWorld(x, z);
   return terrainHeight(w.x, w.z);
@@ -220,9 +225,9 @@ function buildStable(c) {
   return { postX, bayW };
 }
 
-// ---------- the town's houses (the cottage kit) ----------
+// ---------- the Foregate's houses (the cottage kit) ----------
 
-// tiles, oldest course to the ridge: the better town houses are tiled, not thatched
+// tiles, oldest course to the ridge: the better houses here are tiled, not thatched
 const TILE = [0x8a4a33, 0x9a5538, 0xa6613f];
 // lay courses of tile on a cottage's slopes: lines along them, and half-round ridge tiles
 function tileCourses(c, ridgeHalf) {
@@ -239,7 +244,7 @@ function tileCourses(c, ridgeHalf) {
 const HOUSES = [
   // the saddler's: a shop board let down for a counter under its window, his sign over the door
   {
-    id: 'hollin-saddler', x: -12.8, z: 16.9, rotY: Math.PI - 0.55, length: 6.0, width: 4.2,
+    id: 'foregate-saddler', x: -12.8, z: 16.9, rotY: Math.PI - 0.55, length: 6.0, width: 4.2,
     build(c) {
       c.shell({ eave: 1.95, pitch: 50, walls: 'daub', wash: WASH.lime, frame: 'box', timber: TIMBER.old, roof: 'gable', thatch: 'straw', barge: true, moss: 2 });
       c.door('front', -1.2, { open: 0.45 });
@@ -264,7 +269,7 @@ const HOUSES = [
   },
   // a tall house: two floors in a close-set frame, a tile roof
   {
-    id: 'hollin-tall', x: -5.4, z: 21.3, rotY: Math.PI - 0.1, length: 5.4, width: 4.0,
+    id: 'foregate-tall', x: -5.4, z: 21.3, rotY: Math.PI - 0.1, length: 5.4, width: 4.0,
     build(c) {
       c.shell({ eave: 2.85, pitch: 50, walls: 'daub', wash: WASH.ochre, frame: 'box', timber: TIMBER.dark, roof: 'gable', thatch: TILE, ridge: 'none', barge: true, thick: 0.1, bay: 1.35 });
       tileCourses(c, 2.7);
@@ -281,7 +286,7 @@ const HOUSES = [
   },
   // another, its upper floor jettied out a little over the street, reed-thatched and half-hipped
   {
-    id: 'hollin-reed', x: 6.5, z: 20.9, rotY: Math.PI + 0.12, length: 5.8, width: 4.2,
+    id: 'foregate-reed', x: 6.5, z: 20.9, rotY: Math.PI + 0.12, length: 5.8, width: 4.2,
     build(c) {
       c.shell({ eave: 2.7, pitch: 52, walls: 'daub', wash: WASH.limeOld, frame: 'box', timber: TIMBER.grey, roof: 'halfhip', thatch: 'reed', barge: false, bay: 1.45 });
       c.door('front', -1.4, { h: 1.6, open: 0.25 });
@@ -297,7 +302,7 @@ const HOUSES = [
   },
   // the alehouse: an ale-stake out over its door, the bush on its end that says the ale is new
   {
-    id: 'hollin-alehouse', x: 13.5, z: 15.6, rotY: Math.PI + 0.62, length: 6.4, width: 4.4,
+    id: 'foregate-alehouse', x: 13.5, z: 15.6, rotY: Math.PI + 0.62, length: 6.4, width: 4.4,
     build(c) {
       c.shell({ eave: 1.9, pitch: 48, walls: 'cob', wash: WASH.ochre, roof: 'hip', thatch: 'straw', moss: 3 });
       c.door('front', 0.6, { open: 0.7, lit: 1 });
@@ -318,7 +323,7 @@ const HOUSES = [
   },
   // the dealer's own house, across the road from his stable: low and old, its door to the yard
   {
-    id: 'hollin-dealers', x: 13.6, z: 2.6, rotY: -Math.PI / 2 + 0.08, length: 5.2, width: 3.8,
+    id: 'foregate-dealers', x: 13.6, z: 2.6, rotY: -Math.PI / 2 + 0.08, length: 5.2, width: 3.8,
     build(c) {
       c.shell({ eave: 1.75, pitch: 50, walls: 'daub', wash: WASH.limeOld, frame: 'post', timber: TIMBER.old, roof: 'halfhip', thatch: 'old', moss: 3 });
       c.door('front', 0.7, { open: 0.3 });
@@ -331,256 +336,15 @@ const HOUSES = [
   },
 ];
 
-// the town beyond, south past the bound: seen down the street and over the yard, never reached
+// the houses beyond, south past the bound: seen down the street and over the yard
 const BACKDROP = [
-  { id: 'hollin-b1', x: -7.6, z: 29.8, rotY: Math.PI + 0.05, length: 5.6, width: 4.0, eave: 2.4, thatch: 'straw', wash: WASH.limeOld },
-  { id: 'hollin-b2', x: 7.8, z: 29.2, rotY: Math.PI - 0.06, length: 6.0, width: 4.0, eave: 2.7, thatch: TILE, wash: WASH.daub },
-  { id: 'hollin-b4', x: 17.0, z: 24.0, rotY: Math.PI + 0.85, length: 5.6, width: 4.0, eave: 2.0, thatch: 'new', wash: WASH.lime },
-  { id: 'hollin-b5', x: 0.8, z: 38.5, rotY: Math.PI, length: 7.0, width: 4.4, eave: 2.6, thatch: 'reed', wash: WASH.ochre },
+  { id: 'foregate-b1', x: -7.6, z: 29.8, rotY: Math.PI + 0.05, length: 5.6, width: 4.0, eave: 2.4, thatch: 'straw', wash: WASH.limeOld },
+  { id: 'foregate-b2', x: 7.8, z: 29.2, rotY: Math.PI - 0.06, length: 6.0, width: 4.0, eave: 2.7, thatch: TILE, wash: WASH.daub },
+  { id: 'foregate-b4', x: 17.0, z: 24.0, rotY: Math.PI + 0.85, length: 5.6, width: 4.0, eave: 2.0, thatch: 'new', wash: WASH.lime },
+  { id: 'foregate-b5', x: 0.8, z: 38.5, rotY: Math.PI, length: 7.0, width: 4.4, eave: 2.6, thatch: 'reed', wash: WASH.ochre },
 ];
 
-// ---------- the yard's furniture ----------
-
-// a post-and-rail fence along a run of points, its posts every `pace`; returns the turned rects that stop a man
-export function railFence(g, ground, pts, { pace = 2.1, rails = [0.5, 0.98], post = 1.28 } = {}, rng) {
-  const solid = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, z0] = pts[i];
-    const [x1, z1] = pts[i + 1];
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    const n = Math.max(1, Math.round(len / pace));
-    for (let k = 0; k <= n; k++) {
-      if (k === n && i < pts.length - 2) continue;
-      const x = x0 + ((x1 - x0) * k) / n;
-      const z = z0 + ((z1 - z0) * k) / n;
-      g.add(mesh(box(0.13, post + 0.4, 0.13), tone(0x6e6150, 0.85 + rng() * 0.3), { x, y: ground(x, z) + post / 2 - 0.2, z, ry: rng() * 0.3, rz: (rng() - 0.5) * 0.05 }));
-      if (k < n) {
-        const xn = x0 + ((x1 - x0) * (k + 1)) / n;
-        const zn = z0 + ((z1 - z0) * (k + 1)) / n;
-        for (const y of rails) span(g, [x, ground(x, z) + y, z], [xn, ground(xn, zn) + y + (rng() - 0.5) * 0.04, zn], 0.09, 0.06, tone(0x8a7a62, 0.85 + rng() * 0.3));
-      }
-    }
-    solid.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, half: len / 2, rotY: Math.atan2(z1 - z0, x1 - x0) });
-  }
-  return solid;
-}
-
-// ---------- growing things ----------
-
-const col = (hex) => new THREE.Color(hex);
-const BARK = col(0x6e553d);
-const LEAF = [[col(0x3c6b33), col(0x7da446)], [col(0x487636), col(0x93b04f)], [col(0x55782f), col(0xa6b556)]];
-const PINE = [[col(0x29522f), col(0x4f7f3e)], [col(0x2f5c36), col(0x5d8c46)], [col(0x28503f), col(0x4a7d5c)]];
-const BIRCH_BARK = col(0xd8d0bd);
-const BIRCH_LEAF = [col(0x7a933f), col(0xc6c75c)];
-const HOLLY_LEAF = [col(0x1f3a24), col(0x3f6a3c)];
-const BERRY = col(0xb8241c);
-const swayBy = (height) => (x, y) => Math.pow(Math.max(0, y) / height, 1.7);
-
-function trunk(batch, place, height, top, base, bark, sway, seg = 6) {
-  // (a far tree's trunk, four-sided: one length, its ends never seen)
-  const t = soup(seg < 5 ? new THREE.CylinderGeometry(top, base, height, seg, 1, true) : new THREE.CylinderGeometry(top, base, height, seg, 2));
-  t.translate(0, height / 2, 0);
-  tintFaces(t, (x, y, z, ny, out) => out.copy(bark).multiplyScalar(0.86 + hash2(Math.round(x * 90 + y * 37), Math.round(z * 90)) * 0.28));
-  setSway(t, sway);
-  batch.add(t, place);
-}
-function blob(batch, place, { x, y, z, r, shade, light, sway, detail = 1, seed }) {
-  const g = soup(new THREE.IcosahedronGeometry(r, detail));
-  roughen(g, r * 0.14, seed);
-  g.scale(1, 0.84, 1);
-  g.translate(x, y, z);
-  tintFaces(g, (fx, fy, fz, ny, out) => {
-    const jit = hash2(Math.round(fx * 53 + seed), Math.round(fz * 53 + fy * 29)) * 0.22;
-    out.copy(shade).lerp(light, Math.min(1, smoothstep(ny, -0.35, 0.85) * 0.85 + jit));
-  });
-  setSway(g, sway);
-  batch.add(g, place);
-}
-export function oak(batch, rng, t, y, { detail = 1, blobs = 0, bole = true, seg = 6 } = {}) {
-  const [shade, light] = LEAF[Math.floor(rng() * LEAF.length)];
-  const stem = 1.9 + rng() * 0.6;
-  const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
-  const sway = swayBy(stem + 2.9);
-  if (bole) trunk(batch, place, stem + 0.9, 0.14, 0.28, BARK, sway, seg);
-  const n = blobs || 4 + Math.floor(rng() * 2);
-  const seed = Math.round(t.x * 7 + t.z * 13);
-  for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2 + rng() * 0.6;
-    const out = 0.75 + rng() * 0.45;
-    blob(batch, place, { x: Math.cos(a) * out, y: stem + 1.15 + rng() * 0.5, z: Math.sin(a) * out, r: 1.0 + rng() * 0.4, shade, light, sway, detail, seed: seed + k });
-  }
-  blob(batch, place, { x: 0, y: stem + 2.0, z: 0, r: 1.15 + rng() * 0.3, shade, light, sway, detail, seed: seed + 9 });
-}
-export function pine(batch, rng, t, y, { boughs = 5, spokes = 7, bole = true, seg = 5 } = {}) {
-  const [shade, light] = PINE[Math.floor(rng() * PINE.length)];
-  const height = 5.0 + rng() * 1.3;
-  const reach = 1.25 + rng() * 0.4;
-  const clear = 1.3 + rng() * 0.6;
-  const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
-  const sway = swayBy(height);
-  if (bole) trunk(batch, place, height * 0.7, 0.06, 0.2, BARK, sway, seg);
-  const boughH = ((height - clear) / boughs) * 1.8;
-  let at = clear;
-  for (let k = 0; k < boughs; k++) {
-    const f = k / (boughs - 1);
-    const r = reach * (1 - f * 0.8);
-    const h = boughH * (1 - f * 0.12);
-    const g = raggedCone(r, h, spokes, rng);
-    const tn = 0.92 + rng() * 0.16;
-    tintVerts(g, (x, vy, z, out) => out.copy(shade).multiplyScalar(0.8).lerp(light, smoothstep(Math.hypot(x, z) / r, 0.2, 1) * (0.55 + f * 0.35)).multiplyScalar(tn));
-    g.translate(0, at, 0);
-    setSway(g, sway);
-    batch.add(g, place);
-    at += h * 0.5;
-  }
-}
-export function birch(batch, rng, t, y, { detail = 1 } = {}) {
-  const stem = 3.0 + rng() * 0.8;
-  const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
-  const sway = swayBy(stem + 1.9);
-  const b = soup(new THREE.CylinderGeometry(0.06, 0.12, stem + 0.6, 6, 4));
-  b.translate(0, (stem + 0.6) / 2, 0);
-  tintFaces(b, (x, fy, z, ny, out) => {
-    const fleck = hash2(Math.round(x * 71 + fy * 43), Math.round(z * 71 + t.x * 3));
-    out.copy(fleck > 0.8 ? col(0x3d362e) : BIRCH_BARK).multiplyScalar(0.92 + fleck * 0.1);
-  });
-  setSway(b, sway);
-  batch.add(b, place);
-  const seed = Math.round(t.x * 11 + t.z * 5);
-  for (let k = 0; k < 4; k++) {
-    const a = rng() * Math.PI * 2;
-    const out = k === 3 ? 0 : 0.35 + rng() * 0.35;
-    blob(batch, place, { x: Math.cos(a) * out, y: stem + 0.2 + k * 0.5, z: Math.sin(a) * out, r: 0.62 + rng() * 0.28, shade: BIRCH_LEAF[0], light: BIRCH_LEAF[1], sway, seed: seed + k, detail });
-  }
-}
-// The holly the town is named for: old and broad, dark and glossy, berried red.
-function holly(batch, rng, t, y) {
-  const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
-  const sway = (x, yy) => Math.pow(Math.max(0, yy) / 6, 1.7) * 0.4;
-  trunk(batch, place, 2.2, 0.16, 0.32, col(0x7d7466), sway, 7);
-  const masses = [[0, 1.75, 0, 1.5], [0.95, 2.1, 0.3, 1.15], [-0.85, 2.2, -0.4, 1.2], [0.2, 2.3, -0.95, 1.1], [-0.3, 2.2, 0.95, 1.1], [0.1, 3.3, 0.1, 1.2], [-0.1, 4.3, 0.05, 0.9], [0.05, 5.1, 0.0, 0.55]];
-  masses.forEach(([x, yy, z, r], k) => blob(batch, place, { x, y: yy, z, r, shade: HOLLY_LEAF[0], light: HOLLY_LEAF[1], sway, seed: 77 + k }));
-  // the berries, in clusters over the crown's skin
-  for (let i = 0; i < 54; i++) {
-    const [x, yy, z, r] = masses[Math.floor(rng() * masses.length)];
-    const a = rng() * Math.PI * 2;
-    const up = (rng() * 1.4 - 0.5) * r * 0.8;
-    const out = Math.sqrt(Math.max(0.05, r * r - up * up)) * 0.98;
-    const g = soup(new THREE.TetrahedronGeometry(0.075, 0));
-    paint(g, BERRY.clone().multiplyScalar(0.85 + rng() * 0.3));
-    g.translate(x + Math.cos(a) * out, yy + up * 0.84, z + Math.sin(a) * out);
-    setSway(g, sway);
-    batch.add(g, place);
-  }
-}
-
-// grass: one tuft, a fan of single-triangle blades (dark at the root, light at the tip); bend gives tall seeded grass
-export function tuftGeometry(rng, { blades, height, width, splay, bend = 0 }) {
-  const p = [];
-  const c = [];
-  const sway = [];
-  const ROOT = [0.6, 0.64, 0.56];
-  const MID = [0.9, 0.95, 0.78];
-  const TIP = bend ? [1.32, 1.22, 0.82] : [1.2, 1.26, 0.92];
-  for (let b = 0; b < blades; b++) {
-    const a = (b / blades) * Math.PI * 2 + rng() * 0.9;
-    const h = height * (0.6 + rng() * 0.6);
-    const w = width * (0.8 + rng() * 0.5);
-    const dx = Math.cos(a);
-    const dz = Math.sin(a);
-    const px = -dz;
-    const pz = dx;
-    const root = 0.02 + rng() * 0.05;
-    const reach = root + h * splay * (0.5 + rng());
-    const free = h / height;
-    if (!bend) {
-      p.push(dx * root - px * w, -0.03, dz * root - pz * w, dx * root + px * w, -0.03, dz * root + pz * w, dx * reach, h, dz * reach);
-      c.push(...ROOT, ...ROOT, ...TIP);
-      sway.push(0, 0, free);
-    } else {
-      const kh = h * 0.55;
-      const kr = root + (reach - root) * 0.3;
-      const kw = w * 0.6;
-      const l0 = [dx * root - px * w, -0.03, dz * root - pz * w];
-      const r0 = [dx * root + px * w, -0.03, dz * root + pz * w];
-      const l1 = [dx * kr - px * kw, kh, dz * kr - pz * kw];
-      const r1 = [dx * kr + px * kw, kh, dz * kr + pz * kw];
-      const tip = [dx * reach * (1 + bend), h, dz * reach * (1 + bend)];
-      p.push(...l0, ...r0, ...r1, ...l0, ...r1, ...l1, ...l1, ...r1, ...tip);
-      c.push(...ROOT, ...ROOT, ...MID, ...ROOT, ...MID, ...MID, ...MID, ...MID, ...TIP);
-      sway.push(0, 0, free * 0.4, 0, free * 0.4, free * 0.4, free * 0.4, free * 0.4, free);
-    }
-  }
-  return { position: p, color: c, sway };
-}
-const STRAWY = col(0xb5a763);
-export function plantTufts(tuft, material, spots, ground) {
-  const n = tuft.sway.length;
-  const position = new Float32Array(spots.length * n * 3);
-  const color = new Float32Array(spots.length * n * 3);
-  const sway = new Float32Array(spots.length * n);
-  const c = new THREE.Color();
-  spots.forEach((s, i) => {
-    const cos = Math.cos(s.ry);
-    const sin = Math.sin(s.ry);
-    const y0 = ground(s.x, s.z);
-    grassTint(s.x, s.z, c).lerp(STRAWY, s.dry).multiplyScalar(s.tone);
-    for (let v = 0; v < n; v++) {
-      const bx = tuft.position[v * 3] * s.size;
-      const by = tuft.position[v * 3 + 1] * s.size * s.tall;
-      const bz = tuft.position[v * 3 + 2] * s.size;
-      const o = (i * n + v) * 3;
-      position[o] = s.x + bx * cos + bz * sin;
-      position[o + 1] = y0 + by;
-      position[o + 2] = s.z - bx * sin + bz * cos;
-      color[o] = tuft.color[v * 3] * c.r;
-      color[o + 1] = tuft.color[v * 3 + 1] * c.g;
-      color[o + 2] = tuft.color[v * 3 + 2] * c.b;
-      sway[i * n + v] = tuft.sway[v];
-    }
-  });
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
-  geo.setAttribute('sway', new THREE.BufferAttribute(sway, 1));
-  const m = new THREE.Mesh(geo, material);
-  m.receiveShadow = true;
-  return m;
-}
-export const FLOWERS = [
-  [col(0xf6f1e4), col(0xe9b93a)], // daisy
-  [col(0xf2cc3c), col(0xd28f24)], // buttercup
-  [col(0xcf4a32), col(0x3a241c)], // poppy
-  [col(0x7484d6), col(0x3f4c8e)], // cornflower
-  [col(0xdc8fab), col(0xf2d58a)], // campion
-];
-const STEM = col(0x5f8a3c);
-export function flowerGeometry(rng, [petal, heart]) {
-  const p = [];
-  const c = [];
-  const sway = [];
-  const h = 0.2 + rng() * 0.2;
-  const tx = (rng() - 0.5) * 0.12;
-  const tz = (rng() - 0.5) * 0.12;
-  p.push(-0.012, 0, 0, 0.012, 0, 0, tx, h, tz);
-  c.push(STEM.r * 0.7, STEM.g * 0.7, STEM.b * 0.7, STEM.r * 0.7, STEM.g * 0.7, STEM.b * 0.7, STEM.r, STEM.g, STEM.b);
-  sway.push(0, 0, 0.8);
-  const r = 0.05 + rng() * 0.035;
-  const turn = rng() * Math.PI * 2;
-  for (let k = 0; k < 5; k++) {
-    const a0 = turn + (k / 5) * Math.PI * 2;
-    const a1 = turn + ((k + 0.72) / 5) * Math.PI * 2;
-    p.push(tx, h + 0.012, tz, tx + Math.cos(a0) * r, h - 0.006, tz + Math.sin(a0) * r, tx + Math.cos(a1) * r, h - 0.006, tz + Math.sin(a1) * r);
-    c.push(heart.r, heart.g, heart.b, petal.r, petal.g, petal.b, petal.r, petal.g, petal.b);
-    sway.push(0.8, 0.8, 0.8);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-  geo.setAttribute('sway', new THREE.Float32BufferAttribute(sway, 1));
-  return geo;
-}
+// (the rail fence, the trees, the holly, the grass and the flowers are greenery.js's: the road plants with them too)
 
 // ---------- the dealer ----------
 
@@ -712,18 +476,18 @@ function buildDealer(world) {
 
 // ---------- the place ----------
 
-export function buildHollin({ scene }) {
+export function buildForegate({ scene }) {
   const rng = makeRng(1249);
 
   // the map, laid down out along the east road and turned into the world: everything still is built on it
   const root = new THREE.Group();
-  root.name = 'hollin-map';
-  root.position.set(HOLLIN.x, 0, HOLLIN.z);
+  root.name = 'foregate-map';
+  root.position.set(MARTIA.x, 0, MARTIA.z);
   root.rotation.y = MAP_TURN;
   scene.add(root);
 
   const built = new THREE.Group(); // everything that never moves again, baked to two meshes at the end
-  built.name = 'hollin-built';
+  built.name = 'foregate-built';
   root.add(built);
   root.updateMatrixWorld(true);
   const colliders = []; // in the world
@@ -746,7 +510,7 @@ export function buildHollin({ scene }) {
   let stalls = null;
   {
     const S = STABLE;
-    const plot = { id: 'hollin-stable', x: S.x, z: S.z, rotY: S.rotY, length: S.length, width: S.depth, seed: 31, door: ['front', 0] };
+    const plot = { id: 'foregate-stable', x: S.x, z: S.z, rotY: S.rotY, length: S.length, width: S.depth, seed: 31, door: ['front', 0] };
     const { c, floor } = raiseHouse(plot, { build: (c) => (stalls = buildStable(c)) }, ground);
     built.add(c.g);
     S.floor = floor;
@@ -758,7 +522,7 @@ export function buildHollin({ scene }) {
   // the stable's own frame → the map
   const stableAt = (u, v) => ({ x: STABLE.x + u * Math.cos(STABLE.rotY) + v * Math.sin(STABLE.rotY), z: STABLE.z - u * Math.sin(STABLE.rotY) + v * Math.cos(STABLE.rotY) });
 
-  // ----- the town's houses -----
+  // ----- the Foregate's houses -----
   const hearths = []; // world { x, y, z }: where a lit hearth's smoke leaves a roof
   const houseOf = (spec, build) => {
     const plot = { id: spec.id, x: spec.x, z: spec.z, rotY: spec.rotY, length: spec.length, width: spec.width, seed: Math.round(hash2(spec.x * 10, spec.z * 10) * 1e6), door: ['front', 0] };
@@ -809,63 +573,58 @@ export function buildHollin({ scene }) {
     const w = toWorld(b.x, b.z);
     blocks.push({ ...turnedRect(w.x, w.z, b.length / 2 + 0.3, b.width / 2 + 0.3, b.rotY + MAP_TURN), wallX: b.length / 2, wallZ: b.width / 2, eave: floor + c.eave + 0.5, top: floor + c.peak + 0.45 });
   }
-  // the church's tower, over the roofs to the south: the town has its parish
-  {
-    const g = new THREE.Group();
-    const x = -10;
-    const z = 47;
-    const y = ground(x, z) - 0.5;
-    g.position.set(x, y, z);
-    g.rotation.y = 0.15;
-    g.add(mesh(box(4.0, 12, 4.0), tone(STONE, 1.02), { y: 6 }));
-    g.add(mesh(box(4.2, 0.4, 4.2), tone(STONE_DARK, 1.0), { y: 12 }));
-    for (const [sx, sz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      g.add(mesh(box(sx ? 0.05 : 0.6, 1.2, sz ? 0.05 : 0.6), 0x2a241e, { x: sx * 2.02, y: 10.4, z: sz * 2.02, shadow: false }));
-      for (const k of [-1, 1]) g.add(mesh(box(0.3, 12.2, 0.3), STONE_DARK, { x: sx ? sx * 2.05 : k * 2.05, y: 6, z: sz ? sz * 2.05 : k * 2.05 }));
-    }
-    g.add(mesh(new THREE.ConeGeometry(3.1, 4.2, 4), 0x6a6a72, { y: 14.3, ry: Math.PI / 4 }));
-    g.add(mesh(box(7.5, 5.5, 6.5), tone(STONE, 0.98), { y: 2.5, z: -6.0 }));
-    g.add(mesh(hull([[-3.9, 5.2, -9.4], [3.9, 5.2, -9.4], [-3.9, 5.2, -2.6], [3.9, 5.2, -2.6], [0, 8.4, -9.4], [0, 8.4, -2.6]]), 0x7a6a5a));
-    built.add(g);
-    // the tower and the nave stop a man walking up from the road
-    const nave = { x: x - 6.0 * Math.sin(0.15), z: z - 6.0 * Math.cos(0.15) };
-    mapRect(x, z, 2.2, 2.2, 0.15);
-    mapRect(nave.x, nave.z, 3.85, 3.35, 0.15);
-    keepClear.push({ x, z, r: 3.4 }, { x: nave.x, z: nave.z, hx: 4.4, hz: 3.9, rotY: 0.15 });
-    for (const [cx, cz, hx, hz] of [[x, z, 2.1, 2.1], [nave.x, nave.z, 3.75, 3.25]]) {
-      const w = toWorld(cx, cz);
-      blocks.push({ ...turnedRect(w.x, w.z, hx + 0.2, hz + 0.2, 0.15 + MAP_TURN), wallX: hx, wallZ: hz, eave: y + (hx > 3 ? 5.2 : 12), top: y + (hx > 3 ? 8.4 : 16.4) });
-    }
-  }
+  // South past the last houses a stone tower and a hall beside it stood over the roofs until 2026-12-07
+  // (the owner: "there is going to be no religion in this game"): they are gone, with what stopped a man
+  // and the eye there. The ground they stood on is still kept bare of grass, by these two entries alone:
+  // the grass is ONE stream of chance, and a tuft let in here would move every tuft and flower drawn after it.
+  keepClear.push({ x: -10, z: 47, r: 3.4 }, { x: -10 - 6.0 * Math.sin(0.15), z: 47 - 6.0 * Math.cos(0.15), hx: 4.4, hz: 3.9, rotY: 0.15 });
 
-  // ----- the market cross on its steps, and the holly beside it -----
+  // ----- the fountain in the market place, and the holly beside it -----
+  // An eight-sided stone basin on a broad step, the water standing near its brim, and a short pillar in
+  // the middle with a stone ball on it and a lead spout out of either side of its foot: where the carters
+  // fill their pails. (The old market cross stood here until 2026-12-07; what stops a man is the same round.)
   {
     const g = new THREE.Group();
-    const y = ground(CROSS.x, CROSS.z);
-    g.position.set(CROSS.x, y, CROSS.z);
+    const y = ground(FOUNTAIN.x, FOUNTAIN.z);
+    g.position.set(FOUNTAIN.x, y, FOUNTAIN.z);
     g.rotation.y = 0.2;
-    const crng = makeRng(88);
-    [[2.9, 0], [2.2, 1], [1.5, 2]].forEach(([w, k]) => {
-      g.add(mesh(box(w, 0.5, w), tone(k % 2 ? STONE : 0x9a968c, 0.96 + crng() * 0.08), { y: -0.1 + k * 0.26 }));
-      // the steps' edges worn and their joints showing
-      for (const s of [-1, 1]) g.add(mesh(box(w + 0.02, 0.03, 0.04), tone(STONE_DARK, 0.85), { y: 0.15 + k * 0.26, z: s * (w / 2 - 0.4), shadow: false }));
-    });
-    g.add(mesh(box(0.66, 0.42, 0.66), tone(STONE_DARK, 1.05), { y: 0.95 }));
-    g.add(mesh(cyl(0.11, 0.15, 2.6, 8), tone(STONE, 1.05), { y: 2.45 }));
-    g.add(mesh(box(0.16, 0.5, 0.16), tone(STONE, 1.08), { y: 3.85 }));
-    g.add(mesh(box(0.5, 0.14, 0.14), tone(STONE, 1.08), { y: 3.9 }));
-    g.add(mesh(box(0.2, 0.08, 0.2), tone(STONE_DARK, 1.0), { y: 3.68 }));
-    // lichen on the north faces, and a market-day basket left on the steps
-    g.add(mesh(box(0.3, 0.2, 0.02), 0x9aa06a, { y: 0.9, z: -0.335, shadow: false }));
-    g.add(mesh(cyl(0.17, 0.13, 0.2, 8), 0xa98a55, { x: 0.8, y: 0.52, z: 0.75 }));
-    g.add(mesh(cyl(0.18, 0.18, 0.03, 8), 0xb5372a, { x: 0.8, y: 0.63, z: 0.75, shadow: false }));
+    const frng = makeRng(88); // its own stream of chance (the cross's, which nothing else ever drew from)
+    const SIDES = 8;
+    const WALL = 1.3; // out to the middle of the basin's wall (it is 0.26 thick)
+    const side = (k) => ((k + 0.5) / SIDES) * Math.PI * 2; // the way side k of the basin faces
+    const on = (k, out) => ({ x: Math.sin(side(k)) * out, z: Math.cos(side(k)) * out, ry: side(k) }); // a spot `out` from the middle, square to side k
+    // the step: one low eight-sided slab, set well into the ground (the market place is not quite level)
+    g.add(mesh(cyl(1.7, 1.74, 0.5, SIDES), tone(0x9a968c, 0.96 + frng() * 0.08), { y: -0.05 }));
+    // the basin: a wall of eight stones round the water, and a coping on it, a shade lighter and a little proud
+    const len = 2 * (WALL + 0.13) * Math.tan(Math.PI / SIDES); // a side, corner to corner at the wall's outer face
+    for (let k = 0; k < SIDES; k++) {
+      g.add(mesh(box(len, 0.62, 0.26), tone(k % 2 ? STONE : 0x9a968c, 0.95 + frng() * 0.1), { ...on(k, WALL), y: 0.5 }));
+      g.add(mesh(box(len + 0.08, 0.08, 0.34), tone(STONE, 1.08), { ...on(k, WALL), y: 0.85 }));
+    }
+    g.add(mesh(cyl(1.27, 1.27, 0.04, SIDES), 0x4d6f78, { y: 0.72, shadow: false })); // the water, to the wall's inner face
+    // the pillar in the middle: a square foot standing out of the water, a shaft, a cap and a stone ball
+    g.add(mesh(box(0.5, 0.9, 0.5), tone(STONE_DARK, 1.05), { y: 0.6 }));
+    g.add(mesh(cyl(0.15, 0.19, 0.95, 8), tone(STONE, 1.05), { y: 1.5 }));
+    g.add(mesh(box(0.46, 0.1, 0.46), tone(STONE_DARK, 1.0), { y: 2.02 }));
+    g.add(mesh(new THREE.IcosahedronGeometry(0.2, 1), tone(STONE, 1.1), { y: 2.26 }));
+    // a lead spout out of either side of the FOOT, low over the water, and the thread of water falling from each
+    // (out of the broad foot and never across the slim shaft above it: a bar across a standing shaft is a cross
+    // from the street, and there is no cross on anything in this game)
+    for (const s of [-1, 1]) {
+      g.add(mesh(box(0.3, 0.05, 0.05), 0x5c6066, { x: s * 0.39, y: 0.97 }));
+      g.add(mesh(box(0.025, 0.26, 0.025), 0xa9c4c8, { x: s * 0.52, y: 0.85, shadow: false }));
+    }
+    // lichen low on a north side, and a market-day basket left on the coping
+    g.add(mesh(box(0.3, 0.2, 0.02), 0x9aa06a, { ...on(3, WALL + 0.14), y: 0.42, shadow: false }));
+    g.add(mesh(cyl(0.17, 0.13, 0.2, 8), 0xa98a55, { ...on(0, WALL), y: 0.99 }));
+    g.add(mesh(cyl(0.18, 0.18, 0.03, 8), 0xb5372a, { ...on(0, WALL), y: 1.1, shadow: false }));
     built.add(g);
-    mapCircle(CROSS.x, CROSS.z, 1.75);
-    keepClear.push({ x: CROSS.x, z: CROSS.z, r: 2.0 });
+    mapCircle(FOUNTAIN.x, FOUNTAIN.z, 1.75);
+    keepClear.push({ x: FOUNTAIN.x, z: FOUNTAIN.z, r: 2.0 });
   }
 
   // ----- the yard's things -----
-  const yard = raiseCottage({ id: 'hollin-yard', length: 0, width: 0 }, { ground: ground, seed: 4711 });
+  const yard = raiseCottage({ id: 'foregate-yard', length: 0, width: 0 }, { ground: ground, seed: 4711 });
   built.add(yard.g);
   // the water trough before the stable: a long stone trough, a pail beside it
   {
@@ -1177,9 +936,9 @@ export function buildHollin({ scene }) {
   }
   const leafMat = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.08);
   const nearTrees = near.build(leafMat);
-  nearTrees.name = 'hollin-trees';
+  nearTrees.name = 'foregate-trees';
   const farTrees = far.build(leafMat, { cast: false, receive: false });
-  farTrees.name = 'hollin-forest';
+  farTrees.name = 'foregate-forest';
   root.add(nearTrees, farTrees);
 
   // ----- the grass and the flowers -----
@@ -1215,7 +974,7 @@ export function buildHollin({ scene }) {
     tufts.push({ x, z, ry: grng() * 6.28, size: 0.8 + grng() * 0.6, tall: (grazed ? 0.55 : 0.8) + grng() * 0.5, dry: Math.min(1, dirt * 1.6) * 0.7, tone: 0.9 + grng() * 0.2 });
   }
   const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts, ground);
-  grass.name = 'hollin-grass';
+  grass.name = 'foregate-grass';
   const meadow = [];
   for (let tries = 0; tries < 20000 && meadow.length < 130; tries++) {
     const a = grng() * Math.PI * 2;
@@ -1227,7 +986,7 @@ export function buildHollin({ scene }) {
     meadow.push({ x, z, ry: grng() * 6.28, size: 0.85 + grng() * 0.5, tall: 0.8 + grng() * 0.5, dry: 0.25 + grng() * 0.3, tone: 0.95 + grng() * 0.15 });
   }
   const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow, ground);
-  tall.name = 'hollin-meadow';
+  tall.name = 'foregate-meadow';
   const blooms = makeBatch({ sway: true });
   for (let n = 0; n < 22; n++) {
     const a = grng() * Math.PI * 2;
@@ -1249,7 +1008,7 @@ export function buildHollin({ scene }) {
     }
   }
   const flowers = blooms.build(bladeMat, { cast: false });
-  flowers.name = 'hollin-flowers';
+  flowers.name = 'foregate-flowers';
   root.add(grass, tall, flowers);
 
   // ----- bake what never moves -----
@@ -1261,7 +1020,7 @@ export function buildHollin({ scene }) {
     const merged = mergeGeometries(glass.map((w) => w.geo), false);
     merged.setAttribute('color', new THREE.BufferAttribute(new Float32Array(merged.attributes.position.count * 3), 3));
     glassMesh = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ vertexColors: true }));
-    glassMesh.name = 'hollin-windows';
+    glassMesh.name = 'foregate-windows';
     root.add(glassMesh);
   }
   const relight = () => {
@@ -1338,7 +1097,7 @@ export function buildHollin({ scene }) {
     booth: mark(BOOTH.x, BOOTH.z, -Math.PI / 2),
     trough: mark(TROUGH.x, TROUGH.z, 0),
     rail: mark(RAIL.x, RAIL.z, Math.PI / 2),
-    cross: mark(CROSS.x, CROSS.z, 0),
+    fountain: mark(FOUNTAIN.x, FOUNTAIN.z, 0),
     holly: mark(HOLLY.x, HOLLY.z, 0),
     signpost: mark(SIGN.x, SIGN.z, Math.PI),
     northRoad: { x: north.x, z: north.z, facing: mapToWorldFacing(Math.PI) },
@@ -1386,9 +1145,9 @@ export function buildHollin({ scene }) {
     return clear;
   }
 
-  // the town's hearths: a thin thread of smoke from each, leaning with the wind (one pool, one draw call)
+  // the Foregate's hearths: a thin thread of smoke from each, leaning with the wind (one pool, one draw call)
   const smoke = createPuffs({ max: 12 + hearths.length * 7 });
-  smoke.points.name = 'hollin-smoke';
+  smoke.points.name = 'foregate-smoke';
   scene.add(smoke.points);
   const SMOKE_NEW = new THREE.Color(0x6a635b);
   const SMOKE_OLD = new THREE.Color(0xb5afa6);
@@ -1419,7 +1178,7 @@ export function buildHollin({ scene }) {
   };
   function update(dt, playerPos) {
     hearthSmoke(dt);
-    const near = Math.hypot(playerPos.x - HOLLIN.x, playerPos.z - HOLLIN.z) < 180;
+    const near = Math.hypot(playerPos.x - MARTIA.x, playerPos.z - MARTIA.z) < 180;
     for (const h of horses) h.group.visible = near && !(sold && h === horses[0]);
     dealer.group.visible = near;
     if (near) {

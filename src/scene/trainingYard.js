@@ -598,10 +598,11 @@ export function buildTrainingYard({ x: yx, z: yz, halfX, halfZ, terrainHeight, s
     const g = stand(ax, az, DOOR + 0.25);
     g.add(mesh(cyl(0.028, 0.038, 1.6, 6), tone(WOOD, 0.9), { y: 0.5 }));
     g.add(mesh(box(0.64, 0.05, 0.05), tone(WOOD, 1.0), { y: 1.06 }));
-    // a flat-topped helm
+    // a flat-topped helm: a gilt band across the sights, and a gilt bar down from it over the breaths (the bar
+    // stops at the band — it ran on above it until 2026-12-07, and the two made a cross on the helm's face)
     g.add(mesh(cyl(0.1, 0.113, 0.25, 8), STEEL, { y: 1.44, ry: Math.PI / 8 }));
     g.add(mesh(cyl(0.086, 0.1, 0.025, 8), tone(STEEL, 1.08), { y: 1.577, ry: Math.PI / 8 }));
-    g.add(mesh(box(0.024, 0.22, 0.014), GILT, { y: 1.44, z: 0.102, shadow: false }));
+    g.add(mesh(box(0.024, 0.144, 0.014), GILT, { y: 1.402, z: 0.102, shadow: false }));
     g.add(mesh(box(0.19, 0.022, 0.014), GILT, { y: 1.485, z: 0.1, shadow: false }));
     for (const s of [-1, 1]) g.add(mesh(box(0.062, 0.012, 0.016), INK, { x: s * 0.05, y: 1.487, z: 0.101, shadow: false })); // the sights
     for (const s of [-1, 1]) for (const dy of [0, 0.03]) g.add(mesh(box(0.012, 0.012, 0.012), INK, { x: s * 0.04, y: 1.39 + dy, z: 0.105, shadow: false })); // the breaths

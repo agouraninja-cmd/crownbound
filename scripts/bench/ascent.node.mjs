@@ -343,7 +343,7 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
 }
 
 // ---------- a house in its way: a foe goes round it ----------
-// (Bandits drawn to the edge of Hollin Cross pressed for good at the side of the house he stood behind:
+// (Bandits drawn to the edge of Martia's Foregate pressed for good at the side of the house he stood behind:
 // they never reached him and never went home, and he could strike them from there with what no wall stops.)
 {
   arts.reset();
@@ -988,7 +988,7 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
   // Fought all the way down the road, the pack follows him no farther than CONFIG.arc.reach from its
   // ground, however fresh his blows: there it gives him up and goes home, whole — it is not to be held at
   // that line and struck from beyond it (nothing of what he deals there sticks), nor led on in among
-  // Hollin Cross's houses. Past the dismiss line it is gone, from well out of his fight. (He backs off down
+  // the Foregate's houses. Past the dismiss line it is gone, from well out of his fight. (He backs off down
   // the road at a walk, a blow every two seconds, and on to the dismiss line and past it.)
   {
     const road = before('wolves', 100);
@@ -1334,7 +1334,7 @@ step(0.5);
 {
   const site = arc.sites.boar;
   const REACH = CONFIG.arc.reach;
-  const line = (d) => site.at(d, -d / 4); // (on east toward Hollin Cross, off the road: open ground to 77 paces out)
+  const line = (d) => site.at(d, -d / 4); // (on east toward Martia, off the road: open ground to 77 paces out)
   const fromHome = (f) => Math.hypot(f.x - f.home.x, f.z - f.home.z);
   arc.reset();
   player.hp = player.maxHp;
@@ -1444,10 +1444,10 @@ if (want(!!boar, 'no boar as he comes near')) {
   console.log(`the boar: charged (${[...seen].join(' → ')}), taken in the pit, +${st.coins - coins} coins`);
 }
 
-// ---------- the bandits, led toward Hollin Cross: they give him up at the reach ----------
+// ---------- the bandits, led toward Martia: they give him up at the reach ----------
 // Fought all the way, the band comes no farther than CONFIG.arc.reach from its fire however fresh his blows,
 // gives him up there and goes home, whole (what he deals out there does not stick), and the toll post is his
-// to call at again. They are not led on in among Hollin Cross's houses. (The work put in hand on a copy of
+// to call at again. They are not led on in among the Foregate's houses. (The work put in hand on a copy of
 // the save, before the militia is raised; he backs off at a walk on a line clear of everything, a blow every
 // two seconds to each of them in turn.)
 {
@@ -1456,7 +1456,7 @@ if (want(!!boar, 'no boar as he comes near')) {
   const camp = arc.sites.bandits;
   const band = () => foes.alive('bandits');
   const fromHome = (f) => Math.hypot(f.x - f.home.x, f.z - f.home.z);
-  const line = (d) => camp.at(d, d / 4); // (on toward Hollin Cross, off the road: open ground to 77 paces out)
+  const line = (d) => camp.at(d, d / 4); // (on toward Martia, off the road: open ground to 77 paces out)
   const REACH = CONFIG.arc.reach;
   arc.reset();
   player.hp = player.maxHp;
@@ -1494,10 +1494,10 @@ if (want(!!boar, 'no boar as he comes near')) {
   const chief = band().find((f) => f.kind === 'chief');
   const fire = chief ? Math.hypot(chief.x - camp.x, chief.z - camp.z) : Infinity;
   const ok = [
-    want(men === CONFIG.arc.bandits.band + 1 && farthest > CONFIG.arc.leash + 5 && farthest < REACH + 1.5 && late === 0 && gave.size >= 4 && killed === 0, `led toward Hollin Cross, fighting: the bandits (${men}) came ${farthest.toFixed(1)} from their fire (leash ${CONFIG.arc.leash}, reach ${REACH}), wound up or struck ${late} steps past the reach, ${gave.size} gave him up there whole (4 at least), ${killed} killed by ${shots} blows`),
+    want(men === CONFIG.arc.bandits.band + 1 && farthest > CONFIG.arc.leash + 5 && farthest < REACH + 1.5 && late === 0 && gave.size >= 4 && killed === 0, `led toward Martia, fighting: the bandits (${men}) came ${farthest.toFixed(1)} from their fire (leash ${CONFIG.arc.leash}, reach ${REACH}), wound up or struck ${late} steps past the reach, ${gave.size} gave him up there whole (4 at least), ${killed} killed by ${shots} blows`),
     want(back !== null && !toll.off && band().every((f) => !f.mark) && fire < 6, `…and left alone: home and whole ${back === null ? 'never' : `after ${back.toFixed(1)} s`}; at the toll post the parley ${toll.off ? 'was not' : 'was'} his to call, ${band().filter((f) => f.mark).length} of them after him, their chief ${fire.toFixed(1)} from his fire`),
   ];
-  if (ok.every(Boolean)) console.log(`the reach: the bandits, led toward Hollin Cross fighting, came ${farthest.toFixed(1)} from their fire and ${gave.size} of ${men} gave him up there whole; home in ${back.toFixed(1)} s, and the parley his to call again`);
+  if (ok.every(Boolean)) console.log(`the reach: the bandits, led toward Martia fighting, came ${farthest.toFixed(1)} from their fire and ${gave.size} of ${men} gave him up there whole; home in ${back.toFixed(1)} s, and the parley his to call again`);
   arc.reset();
   for (const k of Object.keys(st)) delete st[k];
   Object.assign(st, JSON.parse(kept));
@@ -1894,14 +1894,14 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
     if (faults.length === n) console.log(`  …and “Not today.” twice, the second called with the chief ${midway.toFixed(1)} from his fire: he goes all the way home, and the man at the post is let be`);
   }
 
-  // From Hollin Cross: he follows the mark from the town's north road (where the Map's road from Highstrand
-  // sets him down). It leads to the toll post on Hollin Cross's side of the camp, which he comes to before any
+  // From Martia: he follows the mark from the Foregate's north road (where the Map's road from Highstrand
+  // sets him down). It leads to the toll post on Martia's side of the camp, which he comes to before any
   // of them sees him; the parley is his to call there, and the chief comes out to it. (r-text-1, c-brief-1, c-brief-4)
   {
     const n = faults.length;
     await afresh();
     const far = arc.posts?.find((it) => it !== post);
-    const north = world.hollin.marks.northRoad;
+    const north = world.foregate.marks.northRoad;
     put(north.x, north.z, camp.x, camp.z);
     step(0.5);
     const mark = arc.waymark();
@@ -1921,18 +1921,18 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
     step(1.0);
     chief = foes.alive('bandits').find((f) => f.kind === 'chief');
     const atFar = !!far && Math.hypot(mark.x - far.x, mark.z - far.z) < 0.01;
-    want(there && atFar, `from Hollin Cross's north road the mark ${atFar ? 'led to the toll post on that side' : `stood ${span.toFixed(1)} from their fire, at no toll post on that side`}, and he ${there ? 'came to it' : 'never came to it'}`);
-    want(seen === null && hunting() === 0 && nearest > CONFIG.foes.bandit.notice + 4, `walking from Hollin Cross to the mark he was seen ${seen?.toFixed(1)} paces from their fire (the nearest he came: ${nearest.toFixed(1)}; they see ${CONFIG.foes.bandit.notice})`);
-    want(!!far && !far.off, 'he walked from Hollin Cross to the toll post on that side, and no parley was his to call there');
+    want(there && atFar, `from the Foregate's north road the mark ${atFar ? 'led to the toll post on that side' : `stood ${span.toFixed(1)} from their fire, at no toll post on that side`}, and he ${there ? 'came to it' : 'never came to it'}`);
+    want(seen === null && hunting() === 0 && nearest > CONFIG.foes.bandit.notice + 4, `walking from Martia to the mark he was seen ${seen?.toFixed(1)} paces from their fire (the nearest he came: ${nearest.toFixed(1)}; they see ${CONFIG.foes.bandit.notice})`);
+    want(!!far && !far.off, 'he walked from Martia to the toll post on that side, and no parley was his to call there');
     holding = true;
     pick = notToday;
     if (far) arc.act(far);
     await steps(20, () => !!gate || !arc.state().parleying);
     const at = chief ? off(chief) : Infinity;
-    want(!!gate && foes.truced() && at < 6, `a parley called at the toll post on Hollin Cross's side: ${gate ? 'a talk' : 'no talk'}, the chief ${at.toFixed(1)} from him, truce ${foes.truced()}; said ${said.join(' / ')}`);
+    want(!!gate && foes.truced() && at < 6, `a parley called at the toll post on Martia's side: ${gate ? 'a talk' : 'no talk'}, the chief ${at.toFixed(1)} from him, truce ${foes.truced()}; said ${said.join(' / ')}`);
     goOn();
     await steps(1);
-    if (faults.length === n) console.log(`  …and from Hollin Cross the mark leads to the toll post on that side: walked to unseen (never nearer their fire than ${nearest.toFixed(1)} paces), and the parley called there is met`);
+    if (faults.length === n) console.log(`  …and from Martia the mark leads to the toll post on that side: walked to unseen (never nearer their fire than ${nearest.toFixed(1)} paces), and the parley called there is met`);
   }
 
   // Each ending is the last word he reads: "Toll, friend!" (the band's greeting to a man it has just seen)
@@ -2015,7 +2015,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
   {
     const n = faults.length;
     await afresh();
-    const road = ROAD.at(CONFIG.arc.bandits.at + 24); // (on Hollin Cross's side of the camp)
+    const road = ROAD.at(CONFIG.arc.bandits.at + 24); // (on Martia's side of the camp)
     chief.x = road.x;
     chief.z = road.z;
     chief.state = 'home'; // (walking back)

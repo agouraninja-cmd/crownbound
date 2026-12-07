@@ -1,8 +1,9 @@
-// The Hollin Cross bench (a dev tool, not part of the game): the horse dealer's
-// yard as it stands in the one world (the whole world built, the village's folk
+// The Martia bench (a dev tool, not part of the game; it was hollin.* until the town
+// became the city of Martia): the Foregate — the horse dealer's yard outside the city's
+// south gate — as it stands in the one world (the whole world built, the village's folk
 // kept in), the player's figure stood where he arrives for scale, and one view
 // of it rendered.
-//   hollin.html?view=overview   from over the market place, up the yard (also: spawn · stable · paddock ·
+//   martia.html?view=overview   from over the market place, up the yard (also: spawn · stable · paddock ·
 //                                dealer · signpost · town · top, the plan from straight above)
 //   &hour=21                     the hour the sky keeps (default 13)
 //   &t=4                         seconds of life run before the picture (horses, dealer, wind, smoke; default 3)
@@ -145,19 +146,19 @@ async function horseBench() {
 
 // ---------- the place ----------
 async function placeBench() {
-  // Hollin Cross is built into the one world since The East Road: the whole world is built (the village's folk
-  // kept indoors) and the town looked at where it lies, at the far end of the east road
-  const [{ buildWorld }, { terrainHeight }, { HOLLIN }] = await Promise.all(
+  // The Foregate is built into the one world since The East Road: the whole world is built (the village's folk
+  // kept indoors) and the place looked at where it lies, at the far end of the east road
+  const [{ buildWorld }, { terrainHeight }, { MARTIA }] = await Promise.all(
     ['../../src/scene/world.js', '../../src/scene/terrain.js', '../../src/scene/realm.js'].map((m) => import(/* @vite-ignore */ m)),
   );
   const scene = new THREE.Scene();
   const t0 = performance.now();
   const world = buildWorld(scene, 'clock', clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
   report.buildMs = Math.round(performance.now() - t0); // (the whole world's, not the town's alone)
-  const place = world.hollin;
+  const place = world.foregate;
   place.scene = place.root; // what is the town's own (its triangles, its parts)
   place.groundAt = (x, z) => terrainHeight(x, z);
-  place.bound = { x: HOLLIN.x, z: HOLLIN.z, r: HOLLIN.r };
+  place.bound = { x: MARTIA.x, z: MARTIA.z, r: MARTIA.r };
   const { spots, colliders, marks, bound } = place;
   const spawn = marks.spawn;
 
@@ -242,13 +243,13 @@ async function placeBench() {
   const off = (p, f, d, up) => ({ x: p.x + Math.sin(f) * d, z: p.z + Math.cos(f) * d, up }); // d along facing f
   const views = {
     // from over the market place, looking north up the yard
-    overview: () => [at(off(marks.cross, marks.spawn.facing + Math.PI, 8.5, 0), 8.5), at(marks.yard, 0)],
+    overview: () => [at(off(marks.fountain, marks.spawn.facing + Math.PI, 8.5, 0), 8.5), at(marks.yard, 0)],
     spawn: () => [at(off(marks.spawn, marks.spawn.facing + Math.PI, 2.6, 0), 1.9), at(off(marks.spawn, marks.spawn.facing, 12, 0), 1.2)],
     stable: () => [at(off(marks.stable, marks.stable.facing, 7.5, 0), 2.4), at(marks.stable, 1.0)],
     paddock: () => [at(off(marks.paddockGate, marks.paddockGate.facing - 0.75, 3.4, 0), 2.0), at(off(marks.paddock, marks.paddockGate.facing, 1.5, 0), 0.5)],
     dealer: () => [at(off(place.dealer, place.dealer.facing + 0.35, 3.4, 0), 1.45), at(place.dealer, 1.0)],
     signpost: () => [at(off(marks.signpost, marks.signpost.facing + Math.PI - 0.25, 6, 0), 1.9), at(off(marks.signpost, marks.signpost.facing, 14, 0), 1.6)],
-    town: () => [at(off(marks.yard, marks.spawn.facing, -2, 0), 3.2), at(marks.cross, 1.8)],
+    town: () => [at(off(marks.yard, marks.spawn.facing, -2, 0), 3.2), at(marks.fountain, 1.8)],
     top: () => [at(marks.yard, 62), at(marks.yard, 0)],
   };
   if (!views[view]) throw new Error(`no view "${view}" — try ${Object.keys(views).join(', ')}`);

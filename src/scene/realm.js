@@ -1,27 +1,30 @@
 import { pathX, NORTH } from './layout.js';
-import { roadX } from './hollinLand.js';
+import { roadX } from './martiaLand.js';
 
 // The land between (2026-12-03, the owner: "Expand the area you are able to
 // walk around and explore all the way to Hollin Cross so you don't teleport
-// there anymore and you can actually use your horse"). Brackenley and Hollin
-// Cross are one world now: the village's path goes on out of the clearing as
-// the east road, through the Brackenwood and out into open country, and comes
-// up into the market town from the south, along its street, to the horse
+// there anymore and you can actually use your horse"). The town he named is
+// the city of MARTIA since 2026-12-07 ("Change the name of Hollen cross to
+// Martia"), and what stood there — the horse dealer's yard and the old houses
+// along the street — is its Foregate, outside the south gate. Brackenley and
+// Martia are one world: the village's path goes on out of the clearing as the
+// east road, through the Brackenwood and out into open country, and comes up
+// through the Foregate from the south, along its street, to the horse
 // dealer's yard. This file says where things lie — pure, no THREE, no DOM:
 //
-//   HOLLIN              where Hollin Cross's own map (hollinLand.js) lies in the world, and how it is turned
-//   toWorld / toMap     between Hollin Cross's map and the world
+//   MARTIA              where the city's own map (martiaLand.js) lies in the world, and how it is turned
+//   toWorld / toMap     between the city's map and the world
 //   ROAD                the east road as one line: { points, length, at(d) → { x, z, dx, dz } }
 //   roadGap(x, z)       how far a spot is from the road's middle
 //   walkGap(x, z)       how far a spot is outside the walkable land (< 0 inside it)
 //   REALM_BOUND         the walkable land as player.js's `bound`: { clamp(p) } — the village's
-//                       clearing, a broad way along the road, and the yard and town at Hollin Cross
-//   regionAt(x, z)      'village' | 'road' | 'hollin': which part of the world a spot is in
+//                       clearing, a broad way along the road, and the Foregate's round
+//   regionAt(x, z)      'village' | 'road' | 'martia': which part of the world a spot is in
 //
 // The world's axes are the village's (layout.js): x and z on the ground, north
 // lying NORTH radians round from +x toward +z, the east road leaving along +z.
 
-// ---------- Hollin Cross in the world ----------
+// ---------- Martia in the world ----------
 
 // Its map is turned so that its north (-z) is the world's north, and laid down
 // out along the east road, ENE of the village, a little over three hundred
@@ -30,21 +33,21 @@ import { roadX } from './hollinLand.js';
 const TURN = Math.atan2(-Math.cos(NORTH), -Math.sin(NORTH));
 const MC = Math.cos(TURN);
 const MS = Math.sin(TURN);
-export const HOLLIN = { x: 134, z: 294, turn: TURN, r: 32 }; // r: the walkable round about its yard
-export const toWorld = (mx, mz) => ({ x: HOLLIN.x + mx * MC + mz * MS, z: HOLLIN.z - mx * MS + mz * MC });
+export const MARTIA = { x: 134, z: 294, turn: TURN, r: 32 }; // the map's own middle (the Foregate's yard); r: the walkable round about that yard
+export const toWorld = (mx, mz) => ({ x: MARTIA.x + mx * MC + mz * MS, z: MARTIA.z - mx * MS + mz * MC });
 export function toMap(x, z) {
-  const dx = x - HOLLIN.x;
-  const dz = z - HOLLIN.z;
+  const dx = x - MARTIA.x;
+  const dz = z - MARTIA.z;
   return { x: dx * MC - dz * MS, z: dx * MS + dz * MC };
 }
-// a facing on Hollin Cross's map (radians, its +z = 0) as a facing in the world
+// a facing on the city's map (radians, its +z = 0) as a facing in the world
 export const mapToWorldFacing = (f) => f + TURN;
 
 // ---------- the east road ----------
 
 // Down the middle of the village path and out of the clearing as it always
 // ran; through the wood, bending north a little at a time; then out of the
-// trees into open country, and north up the street of the market town to its
+// trees into open country, and north up the Foregate's street to its
 // market place. A curve through these points (Catmull-Rom), measured once.
 const CONTROL = [
   ...[50, 60, 70, 80, 90, 100, 110, 120].map((z) => [pathX(z), z]), // the village's own path, on out of the clearing
@@ -54,7 +57,7 @@ const CONTROL = [
   [36, 233],
   [51, 250],
   ...[72, 60, 50, 40, 30, 20, 14].map((mz) => {
-    const p = toWorld(roadX(mz), mz); // up Hollin Cross's street, as its own map draws it
+    const p = toWorld(roadX(mz), mz); // up the Foregate's street, as the city's own map draws it
     return [p.x, p.z];
   }),
 ];
@@ -224,29 +227,29 @@ export const VILLAGE_R = 78; // the village's clearing, as it always was (player
 export const ROAD_HALF = 20; // the way along the road: its verges, the fields and the wood's edge either side
 
 export function walkGap(x, z) {
-  return Math.min(Math.hypot(x, z) - VILLAGE_R, roadGap(x, z) - ROAD_HALF, Math.hypot(x - HOLLIN.x, z - HOLLIN.z) - HOLLIN.r);
+  return Math.min(Math.hypot(x, z) - VILLAGE_R, roadGap(x, z) - ROAD_HALF, Math.hypot(x - MARTIA.x, z - MARTIA.z) - MARTIA.r);
 }
 
 export function regionAt(x, z) {
-  if (Math.hypot(x - HOLLIN.x, z - HOLLIN.z) < HOLLIN.r + 14) return 'hollin';
+  if (Math.hypot(x - MARTIA.x, z - MARTIA.z) < MARTIA.r + 14) return 'martia';
   if (Math.hypot(x, z) < VILLAGE_R + 4) return 'village';
   return 'road';
 }
 
 // Put a man found outside the walkable land back on its edge: the nearest
-// point of the clearing's rim, the road's verge or the round at Hollin Cross.
+// point of the clearing's rim, the road's verge or the Foregate's round.
 // Returns null while he is inside, else where he goes and the way out
 // ({ x, z, nx, nz }), which player.js takes the speed out of.
 function clamp(p) {
   const x = p.x;
   const z = p.z;
   const dv = Math.hypot(x, z);
-  const dh = Math.hypot(x - HOLLIN.x, z - HOLLIN.z);
+  const dm = Math.hypot(x - MARTIA.x, z - MARTIA.z);
   const r = nearestOnRoad(x, z);
-  if (dv <= VILLAGE_R || dh <= HOLLIN.r || r.d <= ROAD_HALF) return null;
+  if (dv <= VILLAGE_R || dm <= MARTIA.r || r.d <= ROAD_HALF) return null;
   const options = [
     { gap: dv - VILLAGE_R, cx: 0, cz: 0, d: dv, R: VILLAGE_R },
-    { gap: dh - HOLLIN.r, cx: HOLLIN.x, cz: HOLLIN.z, d: dh, R: HOLLIN.r },
+    { gap: dm - MARTIA.r, cx: MARTIA.x, cz: MARTIA.z, d: dm, R: MARTIA.r },
     { gap: r.d - ROAD_HALF, cx: r.x, cz: r.z, d: r.d, R: ROAD_HALF },
   ];
   let o = options[0];

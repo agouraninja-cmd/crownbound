@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { smoothstep, fbm2 } from './meshUtils.js';
 
 // The colour of the grass at a spot, shared by every ground in the realm
-// (Brackenley's, the road's, Hollin Cross's) and by the flora that grows on
+// (Brackenley's, the road's, the Foregate's) and by the flora that grows on
 // them: meadow-scale patches of lush and sunny green, with finer clumps gone
-// dry or mossy. (It lived in terrain.js until the road to Hollin Cross was
+// dry or mossy. (It lived in terrain.js until the east road to the town was
 // made walkable, 2026-12-03; terrain.js still hands it on.)
 
 const LUSH = new THREE.Color(0x5b8c3e);
