@@ -1,31 +1,53 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
-import { getState, pathId, pathPower, pathLevel, getPath, focusInHand } from '../state/state.js';
-import { FOCI, artOn, artsOf, artStatus, rankStep } from '../state/paths.js';
+import { getState, getTraining, mentorId, pathPower, focusInHand, knowsWizardArt, keysOf } from '../state/state.js';
+import { ARTS, FOCI, artById, rankStep } from '../state/paths.js';
 import { RIG } from '../player/playerMesh.js';
 import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 
-// The arts of the Four Paths, carried out (v5). src/state/paths.js says what each
-// art is; this is what happens in the world when he does one: the blow struck,
-// the bolt flown, the fire left burning, the trap that waits.
+// The arts of the Four Paths, carried out (v5; The Four Masters). src/state/paths.js
+// says what each art is; this is what happens in the world when he does one: the
+// blow struck, the bolt flown, the fire left burning, the trap that waits.
 //
-// A TARGET is anything an art can strike — a rat, the dummy, a pell in the yard,
-// a wolf: { x, z, r, top, alive, hostile, hit(damage, fromX, fromZ, fx) }, where
-// fx carries what else the blow does: { knock, stun, slow: { k, t }, burn: { dps,
-// t }, fear, root }. `hostile` marks what fights back: an art turns itself on
-// those first, and only they spring a snare.
+// His mentor teaches him the arts of every path, and he carries any six he has
+// learned on the keys 1–6 (state.js keysOf, set on the Character page). Each art
+// strikes with ITS OWN path's virtue (pathPower(art.path)): a sword art grows with
+// Athleticism whoever casts it, a spell with Wisdom.
+//
+// A TARGET is anything an art can strike — a rat, the dummy, a pell in a master's
+// yard, a wolf: { x, z, r, top, alive, hostile, hit(damage, fromX, fromZ, fx), y? },
+// where fx carries what else the blow does: { knock, stun, slow: { k, t }, burn: {
+// dps, t }, fear, root }. `hostile` marks what fights back: an art turns itself on
+// those first, and only they spring a snare. `y`, if it has one, is the floor it
+// stands on: a target on another storey is not struck (two storeys: Dame Idonea's).
+//
+// The ground is asked from a height (groundAt(x, z, fromY) — the floor at or under
+// that height): what is laid near him from his own feet, a bolt from the floor it
+// was loosed on. The walls are asked on that floor too (bump.js, its last argument).
 //
 // Nothing here is paid for with coin and nothing here pays XP: an art costs
 // stamina, waits out its cooldown, and is only as strong as the real deeds
-// behind his path's virtue (pathPower).
+// behind its own virtue.
 
 const P = CONFIG.player;
 const TAU = Math.PI * 2;
 const v3 = new THREE.Vector3();
 
-export function createArts({ player, fx, targets, colliders, groundAt, camYaw, hooks }) {
-  // hooks: struck(target, damage, art) · used(art) · blocked(why, art) · sound(name, k)
-  //        shake(k) · tip(out) → the shown implement's end, or null · show(item, seconds)
+// a target is struck only from its own floor, or near it (a leap, a cut that lifts him)
+const STOREY = 2;
+// the Falling Cut (F in the air) and the Spark (F with a spellcaster): never on a key
+const FALLING = ARTS.find((a) => a.slot === 'air');
+const SPARK = ARTS.find((a) => a.slot === 'basic');
+
+export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, camYaw, hooks }) {
+  // hooks: struck(target, damage, art) · used(art) · sound(name, k) · shake(k)
+  //        blocked(why, art, { key, line }) — art null for an empty key ('empty'); line: a place's own
+  //          word for its peace ('peace' from peaceAt — none for Highstrand's, which is player.peaceful)
+  //        tip(out) → the shown implement's end, or null
+  //        show(item, seconds) — something must be in his hand for a cast: an implement drawn for it
+  //          ('crossbow'), or 'weapon' (a sword art cast with a spellcaster in hand borrows his weapon);
+  //          show(null, 0) when that is over. showing() says what it is, meanwhile.
+  // groundAt(x, z, fromY) — the floor at (x, z) at or under fromY · peaceAt(x, y, z) → a line, or null
   let clock = 0;
   const cooling = {}; // art id → { left, total }
   const queue = []; // pieces of the cast in hand, waiting for their moment
@@ -40,12 +62,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   let wardLeft = 0;
   let plunge = null; // a Falling Cut on its way down: { burst, power, art }
   let ghostLeft = 0;
+  let showItem = null; // what a cast wants in his hand while it lasts (see hooks.show), and for how long
+  let showLeft = 0;
+  let peaceLine = null; // the place's word, when its peace refused the last art
 
   const rank = () => getState().rank;
   const px = () => player.pos.x;
   const pz = () => player.pos.z;
+  const feet = () => player.pos.y;
+  const here = (x, z) => groundAt(x, z, feet() + 0.5); // the floor under what is laid near him
   const fwd = (yaw = player.facing) => [Math.sin(yaw), Math.cos(yaw)];
-  const live = () => targets().filter((t) => t.alive);
+  // what stands to be struck from a floor (his own, or a bolt's, a device's …): on it, or within a storey of it
+  const live = (floorY) => targets().filter((t) => t.alive && (t.y === undefined || Math.abs(t.y - floorY) <= STOREY));
 
   // ---------- where an art is aimed ----------
   // Where the camera looks — and, if a foe stands within a little of that line,
@@ -54,7 +82,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const base = camYaw() + Math.PI;
     let best = null;
     let score = Infinity;
-    for (const t of live()) {
+    for (const t of live(feet())) {
       const dx = t.x - px();
       const dz = t.z - pz();
       const d = Math.hypot(dx, dz);
@@ -72,9 +100,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
 
   // ---------- how hard it lands ----------
   // a piece's damage: its own number × the weapon in hand (a blow of steel) or his
-  // rank (spells and devices) × the power of the cast. A swordsman's training adds
-  // to whatever weapon he holds (CONFIG.paths.edge): his steel matters, and so does he.
-  const edge = () => (pathId() === 'sword' ? CONFIG.paths.edge[rank()] ?? 0 : 0);
+  // rank (spells and devices) × the power of the cast. A trained man's arm adds to
+  // whatever weapon he holds (CONFIG.paths.edge): his steel matters, and so does he.
+  // (Every weapon piece is a sword art's, or the plain swing's — and edge comes with a mentor.)
+  const edge = () => (mentorId() ? CONFIG.paths.edge[rank()] ?? 0 : 0);
   const damageOf = (piece, power) => (piece.dmg ?? 0) * (piece.weapon ? player.attackDamage + edge() : CONFIG.paths.rankPower[rank()] ?? 1) * power;
   const fxOf = (piece) => ({ knock: piece.knock, stun: piece.stun, slow: piece.slow, burn: piece.burn, fear: piece.fear, root: piece.root });
 
@@ -108,7 +137,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const reach = piece.range + (piece.weapon ? Math.max(0, player.attackReach - P.attackRange) : 0);
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     let hit = 0;
-    for (const t of live()) {
+    for (const t of live(feet())) {
       const dx = t.x - px();
       const dz = t.z - pz();
       if (Math.hypot(dx, dz) > reach + t.r) continue;
@@ -132,11 +161,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     }
   }
 
-  // (ox, oz: where the one who looses it stands — him, or a springald)
-  function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z }) {
+  // (ox, oz: where the one who looses it stands — him, or a springald; floor: the floor that one stands on,
+  //  which the bolt keeps as it flies: its ground and its walls are that floor's)
+  function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z, floor = feet() }) {
     if (!spec.lob) {
       // loosed by a hand that reaches past a wall he is pressed against: it is born on his side of it
-      const wall = rectOnLine(colliders(), ox, oz, x, z);
+      const wall = rectOnLine(colliders(), ox, oz, x, z, floor);
       if (wall >= 0) {
         const keep = Math.max(0, wall - 0.06);
         x = ox + (x - ox) * keep;
@@ -146,9 +176,9 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     let a = yaw;
     if (spec.spread) a += (Math.random() - 0.5) * 2 * spec.spread;
     let range = spec.range;
-    const g = groundAt(x, z);
+    const g = groundAt(x, z, floor + 0.5);
     const b = {
-      spec, power, art, x, y, z, dx: Math.sin(a), dz: Math.cos(a), left: range, gone: 0,
+      spec, power, art, x, y, z, dx: Math.sin(a), dz: Math.cos(a), left: range, gone: 0, floor,
       h: y - g, // its height over the ground, kept as it flies (the land is not level)
       wantH: target ? Math.min(Math.max(target.top * 0.6, 0.3), 1.1) : Math.max(0.55, Math.min(y - g, 1.0)),
       hit: new Set(), pierce: spec.pierce ?? 0, from, trailT: 0,
@@ -180,7 +210,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const mark = aim(piece.range + 4);
     // from the hand, toward where he aims (not where the hand happens to point)
     const yaw = mark.target ? Math.atan2(mark.target.x - o.x, mark.target.z - o.z) : player.facing;
-    launchBolt(piece, power, art, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target, ox: px(), oz: pz() });
+    launchBolt(piece, power, art, { x: o.x, y: o.y, z: o.z, yaw, target: mark.target, ox: px(), oz: pz(), floor: feet() });
     fx.flashAt(o.x, o.y, o.z, fx.lookOf(piece.look).core, piece.radius * 4 + 0.6, 0.16);
   }
 
@@ -188,7 +218,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     if (b.glow) fx.freeGlow(b.glow);
     if (b.mesh) fx.release(b.mesh);
     bolts.splice(i, 1);
-    if (burstHere && b.spec.burst) burst({ ...b.spec.burst, at: 'point' }, b.power, b.art, b.x, b.z);
+    if (burstHere && b.spec.burst) burst({ ...b.spec.burst, at: 'point' }, b.power, b.art, b.x, b.z, b.floor);
     else if (b.spec.look !== 'quarrel' && b.spec.look !== 'heavy' && b.spec.look !== 'crescent') fx.sparks(b.x, b.y, b.z, b.spec.look, 6, 2.2, 0.26, 0.35);
   }
 
@@ -205,23 +235,23 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         // A wall in this step's way? Then it flies only as far as the wall's face. (The step's
         // whole length is looked along, so a wall is never stepped over, however thin, nor missed
         // for being near his hand. A pot is thrown high: over it.)
-        const wall = s.lob ? -1 : rectOnLine(solid, b.x, b.z, b.x + b.dx * step, b.z + b.dz * step);
+        const wall = s.lob ? -1 : rectOnLine(solid, b.x, b.z, b.x + b.dx * step, b.z + b.dz * step, b.floor);
         const flown = wall < 0 ? step : Math.max(0, wall * step - 0.03);
         b.x += b.dx * flown;
         b.z += b.dz * flown;
         b.left -= flown;
         b.gone += flown;
-        const g = groundAt(b.x, b.z);
+        const g = groundAt(b.x, b.z, b.floor + 0.5);
         if (s.lob) {
           const k = 1 - b.left / b.total;
           b.y = g + b.h * (1 - k) + 4 * 1.7 * k * (1 - k);
         } else {
           b.h += (b.wantH - b.h) * Math.min(1, step * 0.35);
           b.y = g + b.h;
-          for (const t of live()) {
+          for (const t of live(b.floor)) {
             if (b.hit.has(t)) continue;
             if (Math.hypot(t.x - b.x, t.z - b.z) > s.radius + t.r) continue;
-            if (rectOnLine(solid, b.x, b.z, t.x, t.z) >= 0) continue; // (a wide one does not reach through a wall for what stands behind it)
+            if (rectOnLine(solid, b.x, b.z, t.x, t.z, b.floor) >= 0) continue; // (a wide one does not reach through a wall for what stands behind it)
             b.hit.add(t);
             if (!land(t, damageOf(s, b.power), b.x - b.dx, b.z - b.dz, fxOf(s), b.art)) continue;
             fx.sparks(t.x, g + Math.min(t.top, 1) * 0.7, t.z, s.look, 7, 2.6, 0.3, 0.4);
@@ -232,7 +262,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
             }
           }
           // (a post or a trunk stops it once it has flown a little: his own hand may be against one)
-          if (!done && (wall >= 0 || (b.gone > 0.6 && solidAt(solid, b.x, b.z, 0)))) {
+          if (!done && (wall >= 0 || (b.gone > 0.6 && solidAt(solid, b.x, b.z, 0, b.floor)))) {
             endBolt(b, i, true);
             done = true;
           }
@@ -258,10 +288,11 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   }
 
   // everything within a round (or a wedge of it) about a point is struck at once
-  function burst(piece, power, art, cx = px(), cz = pz()) {
+  // (floorY: the floor it bursts on — his own, or the floor a bolt was loosed on)
+  function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet()) {
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
-    const g = groundAt(cx, cz);
-    for (const t of live()) {
+    const g = groundAt(cx, cz, floorY + 0.5);
+    for (const t of live(floorY)) {
       const dx = t.x - cx;
       const dz = t.z - cz;
       if (Math.hypot(dx, dz) > piece.radius + t.r) continue;
@@ -301,7 +332,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         const r = piece.radius * (0.55 + Math.random() * 0.4);
         const x = cx + Math.cos(a) * r;
         const z = cz + Math.sin(a) * r;
-        fx.lightning(x + (Math.random() - 0.5) * 2, g + 9, z + (Math.random() - 0.5) * 2, x, groundAt(x, z) + 0.2, z, 0.2);
+        fx.lightning(x + (Math.random() - 0.5) * 2, g + 9, z + (Math.random() - 0.5) * 2, x, groundAt(x, z, floorY + 0.5) + 0.2, z, 0.2);
       }
       fx.dust(cx, g, cz, 10, piece.radius * 0.7, 0.9);
       hooks.sound('zap', 1);
@@ -319,7 +350,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       hooks.sound('thud', 1);
       hooks.shake(0.3);
     }
-    if (piece.zone) zone({ ...piece.zone, here: true }, power, art, cx, cz);
+    if (piece.zone) zone({ ...piece.zone, here: true }, power, art, cx, cz, floorY);
   }
 
   // a fan of fire held before him: it burns whatever stands in it, beat after beat
@@ -328,14 +359,14 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     hooks.sound('flame', 1);
   }
 
-  // ground that goes on hurting: caltrops, fire
-  function zone(piece, power, art, cx, cz) {
+  // ground that goes on hurting: caltrops, fire (laid on his floor, or where a pot came down)
+  function zone(piece, power, art, cx, cz, floorY = feet()) {
     if (!piece.here) {
       const [sx, sz] = fwd();
       cx = px() + sx * piece.dist;
       cz = pz() + sz * piece.dist;
     }
-    const g = groundAt(cx, cz);
+    const g = groundAt(cx, cz, floorY + 0.5);
     zones.push({ piece, power, art, x: cx, z: cz, y: g, left: piece.dur, tick: 0, puff: 0, laid: fx.laid(piece.look, cx, g, cz, piece.radius) });
     if (piece.look === 'caltrops') {
       fx.dust(cx, g, cz, 6, 1.4, 0.5);
@@ -348,7 +379,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const [sx, sz] = fwd();
     const x = px() + sx * 0.9;
     const z = pz() + sz * 0.9;
-    const g = groundAt(x, z);
+    const g = here(x, z);
     while (traps.length >= piece.max) traps.shift().laid.remove(); // the oldest is taken up
     traps.push({ piece, power, art, x, z, y: g, left: piece.dur, laid: fx.laid('snare', x, g, z, piece.radius) });
     hooks.sound('clink', 0.8);
@@ -364,8 +395,9 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const room = 0.65; // (its stock and arms reach 0.62 from its middle, however it turns: none of it in the wall)
     const free = 1.0; // (his girth, and the half of it that reaches back to him: nearer than this, it stands in him)
     const solid = colliders();
+    const floor = feet(); // (the walls of his own floor: it is set down on it)
     const along = (dx, dz) => {
-      const wall = rectOnLine(solid, px(), pz(), px() + dx * (reach + room), pz() + dz * (reach + room));
+      const wall = rectOnLine(solid, px(), pz(), px() + dx * (reach + room), pz() + dz * (reach + room), floor);
       return wall < 0 ? reach : Math.max(0, wall * (reach + room) - room);
     };
     let out = along(sx, sz);
@@ -378,15 +410,15 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     // A wall beside it — he stands along one — is kept as far off: it is put out from the wall, so long
     // as that leaves it on his side of every wall, in the open, and no nearer him than it was.
     const walls = solid.filter((c) => c.r === undefined);
-    const spot = { x, z };
+    const spot = { x, z, y: floor };
     for (let k = 0; k < 3 && pushOut(walls, spot, room); k++);
     const was = Math.min(Math.abs(out), free);
-    if (rectOnLine(solid, px(), pz(), spot.x, spot.z) < 0 && !solidAt(walls, spot.x, spot.z)
+    if (rectOnLine(solid, px(), pz(), spot.x, spot.z, floor) < 0 && !solidAt(walls, spot.x, spot.z, 0, floor)
       && Math.hypot(spot.x - px(), spot.z - pz()) > was - 0.01) {
       x = spot.x;
       z = spot.z;
     }
-    const g = groundAt(x, z);
+    const g = here(x, z);
     while (turrets.length) turrets.shift().laid.remove(); // one at a time
     const laid = fx.laid('springald', x, g, z, 0.5);
     laid.group.rotation.y = player.facing;
@@ -415,7 +447,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const d = Math.min(piece.dist, i * 0.4);
       const nx = px() + sx * d;
       const nz = pz() + sz * d;
-      if (solidAt(solid, nx, nz, 0.42)) break;
+      if (solidAt(solid, nx, nz, 0.42, feet())) break;
       x = nx;
       z = nz;
     }
@@ -435,7 +467,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     for (let n = 0; n <= piece.jumps; n++) {
       let best = null;
       let bestD = Infinity;
-      for (const t of live()) {
+      for (const t of live(feet())) {
         if (done.has(t)) continue;
         const dx = t.x - centre.x;
         const dz = t.z - centre.z;
@@ -450,7 +482,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       }
       if (!best) break;
       done.add(best);
-      const ty = groundAt(best.x, best.z) + Math.min(best.top, 1.2) * 0.6;
+      const ty = here(best.x, best.z) + Math.min(best.top, 1.2) * 0.6;
       fx.lightning(from.x, from.y, from.z, best.x, ty, best.z, 0.2);
       land(best, damageOf(piece, power), centre.x, centre.z, fxOf(piece), art);
       from = { x: best.x, y: ty, z: best.z };
@@ -463,7 +495,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const [sx, sz] = fwd();
       const x = px() + sx * 6;
       const z = pz() + sz * 6;
-      fx.lightning(o.x, o.y, o.z, x, groundAt(x, z) + 0.1, z, 0.2);
+      fx.lightning(o.x, o.y, o.z, x, here(x, z) + 0.1, z, 0.2);
     }
     hooks.sound('zap', 1);
     hooks.shake(0.2);
@@ -475,8 +507,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     const [sx, sz] = fwd();
     const cx = mark.target ? mark.target.x : px() + sx * piece.dist;
     const cz = mark.target ? mark.target.z : pz() + sz * piece.dist;
-    rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0 });
-    fx.ring(cx, groundAt(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
+    rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0, floor: feet() }); // (the stars come down on his floor)
+    fx.ring(cx, here(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
     hooks.sound('ward', 0.8);
   }
 
@@ -491,10 +523,17 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
 
   // ---------- the cast ----------
 
-  // may this art be begun now? '' if so, else why not
+  // may this art be begun now? '' if so, else why not. ('peace': Highstrand's — player.peaceful — or a
+  // place's own, which peaceAt words: upstairs among Dame Idonea's books. Its word is kept in peaceLine.)
   function refusal(art) {
+    peaceLine = null;
     if (!player.isEnabled() || player.hp <= 0) return 'busy';
     if (player.peaceful) return 'peace';
+    const line = peaceAt(player.pos.x, player.pos.y, player.pos.z);
+    if (line) {
+      peaceLine = line;
+      return 'peace';
+    }
     if (player.riding || player.haul || player.sit01 > 0) return 'busy';
     if (player.mode !== 'normal') return 'busy';
     if (player.airborne && !art.cast.air) return 'air';
@@ -509,30 +548,49 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     return '';
   }
 
-  function cast(art) {
+  // (key: the number key it was asked from, if any — for the HUD to nudge that tile)
+  function cast(art, key = null) {
     const why = refusal(art);
     if (why) {
-      if (why !== 'busy' && why !== 'air') hooks.blocked(why, art);
+      if (why !== 'busy' && why !== 'air') hooks.blocked(why, art, { key, line: why === 'peace' ? peaceLine ?? undefined : undefined });
       return false;
     }
+    // a spell goes through the spellcaster in his hand (or a Knight's bare hand); nothing else does
     const focus = art.path === 'wizard' ? FOCI[focusInHand()] ?? null : null;
     const bare = art.path === 'wizard' && !focus;
     const cost = Math.max(1, Math.round(art.cost * (focus?.cost ?? 1)));
     if (!player.trySpend(cost)) {
-      hooks.blocked('stamina', art);
+      hooks.blocked('stamina', art, { key });
       return false;
     }
-    const power = pathPower() * (focus ? focus.power : bare ? CONFIG.paths.handsPower : 1);
+    // each art strikes with its own virtue: a cut with Athleticism, a spell with Wisdom …
+    const power = pathPower(art.path) * (focus ? focus.power : bare ? CONFIG.paths.handsPower : 1);
     const mark = aim();
     player.faceYaw(mark.yaw);
     player.startArt({ anim: bare && art.cast.anim !== 'raise' ? 'palm' : art.cast.anim, time: art.cast.time, turn: !!art.cast.turn });
     const wait = art.cooldown * (focus?.cooldown ?? 1);
     if (wait > 0) cooling[art.id] = { left: wait, total: wait };
     for (const piece of art.does) queue.push({ at: clock + (piece.t ?? 0), piece, power, art });
-    if (art.cast.show) hooks.show(art.cast.show, art.cast.time + 0.25);
+    // A cut wants steel: with a spellcaster in hand, the cast borrows his weapon (the spellcaster back after).
+    // A device is drawn for its shot (the crossbow).
+    if (art.path === 'sword' && focusInHand()) showFor('weapon', art.cast.time + 0.25);
+    else if (art.cast.show) showFor(art.cast.show, art.cast.time + 0.25);
     hooks.used(art);
     hooks.sound(soundOf(art), 1);
     return true;
+  }
+
+  // something in his hand for a cast, for a while (hooks.show tells the glue: it dresses his hand)
+  function showFor(item, seconds) {
+    showItem = item;
+    showLeft = seconds;
+    hooks.show(item, seconds);
+  }
+  function showDone() {
+    if (!showItem) return;
+    showItem = null;
+    showLeft = 0;
+    hooks.show(null, 0);
   }
 
   function soundOf(art) {
@@ -542,38 +600,38 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     return 'cast';
   }
 
-  // the art on a number key (1–6), if he has learned it
-  function use(slot) {
-    const path = getPath();
-    if (!path) return false;
-    const art = artOn(path.id, slot);
-    if (!art) return false;
-    if (artStatus(art, pathLevel(), path.learned) !== 'learned') {
-      hooks.blocked('unlearned', art);
+  // the art on a number key (1–6): whichever he has put there (keysOf). An empty key — or one whose art
+  // he no longer knows (a stale save) — says so. A man with no mentor has no keys.
+  function onKey(k) {
+    const t = getTraining();
+    const id = t ? keysOf()[k - 1] : null;
+    return typeof id === 'string' && t.learned[id] ? artById(id) : null;
+  }
+  function use(k) {
+    if (!getTraining()) return false;
+    const art = onKey(k);
+    if (!art) {
+      hooks.blocked('empty', null, { key: k });
       return false;
     }
-    return cast(art);
+    return cast(art, k);
   }
 
   // F, before the plain swing is thrown: true if an art took the press
-  //   a swordsman in the air, the Rising Cut learned → the Falling Cut
-  //   a wizard with his wand, book or staff in hand → a Spark
+  //   in the air, the Rising Cut learned and a weapon to cut with → the Falling Cut
+  //   a spellcaster in hand (he knows a wizard's spell) → a Spark
   function attack() {
-    const path = getPath();
-    if (!path) return false;
-    if (path.id === 'sword' && player.airborne) {
-      const art = artOn('sword', 'air');
-      if (art && path.learned[art.with]) return cast(art) || true; // (in the air there is no plain swing to fall back on)
-      return false;
-    }
-    if (path.id === 'wizard' && focusInHand()) return cast(artOn('wizard', 'basic')) || true;
+    const t = getTraining();
+    if (!t) return false;
+    if (player.airborne && t.learned[FALLING.with] && !player.unarmed) return cast(FALLING) || true; // (in the air there is no plain swing to fall back on)
+    if (focusInHand() && knowsWizardArt()) return cast(SPARK) || true;
     return false;
   }
 
-  // the plain swing of the weapon in his hand, landing: every target in its arc
-  // (a swordsman's is his path's own blow, and grows with it)
+  // the plain swing of the weapon in his hand, landing: every target in its arc. A trained man's arm is
+  // in it (the edge, and Athleticism's power); a man with no mentor swings the weapon alone.
   function swing() {
-    const power = pathId() === 'sword' ? pathPower() : 1;
+    const power = mentorId() ? pathPower('sword') : 1;
     return strike({ range: P.attackRange, arc: P.attackArcDeg, dmg: 1, weapon: true }, power, null);
   }
 
@@ -581,6 +639,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
   function update(dt) {
     clock += dt;
     for (const id in cooling) if (cooling[id].left > 0) cooling[id].left = Math.max(0, cooling[id].left - dt);
+    if (showLeft > 0 && (showLeft -= dt) <= 0) showDone();
 
     for (let i = 0; i < queue.length; i++) {
       const q = queue[i];
@@ -592,7 +651,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     // a dash in hand: whatever he passes within its width is cut, once
     for (let i = dashes.length - 1; i >= 0; i--) {
       const d = dashes[i];
-      for (const t of live()) {
+      for (const t of live(feet())) {
         if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r) continue;
         d.hit.add(t);
         land(t, damageOf(d.piece, d.power), px(), pz(), fxOf(d.piece), d.art);
@@ -618,7 +677,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       if (c.tick <= 0) {
         c.tick += p.tick;
         const half = (p.arc * Math.PI) / 360;
-        for (const t of live()) {
+        for (const t of live(feet())) {
           const dx = t.x - px();
           const dz = t.z - pz();
           if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
@@ -643,7 +702,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick += p.tick;
-        for (const t of live()) {
+        for (const t of live(z.y)) {
           if (!t.hostile || Math.hypot(t.x - z.x, t.z - z.z) > p.radius + t.r) continue;
           land(t, damageOf(p, z.power), z.x, z.z, { slow: p.slow, burn: p.burn, knock: 0 }, z.art);
         }
@@ -656,7 +715,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
 
     for (let i = traps.length - 1; i >= 0; i--) {
       const t = traps[i];
-      const caught = live().find((q) => q.hostile && Math.hypot(q.x - t.x, q.z - t.z) < t.piece.radius + q.r);
+      const caught = live(t.y).find((q) => q.hostile && Math.hypot(q.x - t.x, q.z - t.z) < t.piece.radius + q.r);
       if (caught) {
         land(caught, damageOf(t.piece, t.power), t.x, t.z, { root: t.piece.root, knock: 0 }, t.art);
         fx.sparks(t.x, t.y + 0.2, t.z, 'snare', 8, 2.4, 0.22, 0.35);
@@ -673,10 +732,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       const p = t.piece;
       let mark = null;
       let near = Infinity;
-      for (const q of live()) {
+      for (const q of live(t.y)) {
         const d = Math.hypot(q.x - t.x, q.z - t.z) + (q.hostile ? 0 : 100);
         if (d - (q.hostile ? 0 : 100) > p.range || d >= near || d < 1) continue;
-        if (rectOnLine(colliders(), t.x, t.z, q.x, q.z) >= 0) continue; // (not one behind a wall: its quarrel would end there)
+        if (rectOnLine(colliders(), t.x, t.z, q.x, q.z, t.y) >= 0) continue; // (not one behind a wall: its quarrel would end there)
         near = d;
         mark = q;
       }
@@ -693,7 +752,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         t.cool = p.every;
         const sx = Math.sin(t.yaw);
         const sz = Math.cos(t.yaw);
-        launchBolt(p.bolt, t.power, t.art, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark, ox: t.x, oz: t.z });
+        launchBolt(p.bolt, t.power, t.art, { x: t.x + sx * 0.55, y: t.y + 0.72, z: t.z + sz * 0.55, yaw: t.yaw, target: mark, ox: t.x, oz: t.z, floor: t.y });
         hooks.sound('twang', 0.7);
       }
       if ((t.left -= dt) <= 0) {
@@ -713,7 +772,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
         const d = Math.sqrt(Math.random()) * r.piece.radius;
         const x = r.cx + Math.cos(a) * d;
         const z = r.cz + Math.sin(a) * d;
-        stars.push({ x, z, y: groundAt(x, z), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
+        stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
       }
       if (r.n <= 0) rains.splice(i, 1);
     }
@@ -729,7 +788,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
       if (k >= 1) {
         fx.freeGlow(s.glow);
         stars.splice(i, 1);
-        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z);
+        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z, s.y);
       }
     }
 
@@ -763,21 +822,21 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     player.ghost = false;
     player.dropping = false;
     fx.setDome(false);
+    showDone(); // (a device drawn for a cast, or his borrowed weapon, put back as the cast is cut short)
   }
 
-  // the six numbered arts as the HUD draws them: [{ slot, art, state, wait }]
-  //   state: 'ready' · 'wait' (wait = 0..1 of its cooldown left) · 'unlearned' · 'locked' · 'nofocus'
+  // the six keys as the HUD draws them: [{ slot: the key 1–6, art | null, state, wait }] (none with no mentor)
+  //   state: 'ready' · 'wait' (wait = 0..1 of its cooldown left) · 'nofocus' (a spell that wants the
+  //   spellcaster in his hand) · 'empty' (nothing on the key)
   function bar() {
-    const path = getPath();
-    if (!path) return [];
-    const level = pathLevel();
-    return artsOf(path.id).map((art) => {
-      const status = artStatus(art, level, path.learned);
-      if (status !== 'learned') return { slot: art.slot, art, state: status === 'ready' ? 'unlearned' : 'locked', wait: 0 };
+    if (!getTraining()) return [];
+    return [1, 2, 3, 4, 5, 6].map((k) => {
+      const art = onKey(k);
+      if (!art) return { slot: k, art: null, state: 'empty', wait: 0 };
       const c = cooling[art.id];
-      if (c && c.left > 0) return { slot: art.slot, art, state: 'wait', wait: c.left / c.total };
-      if (art.path === 'wizard' && !focusInHand() && (!art.cast.hands || rankStep(rank()) < rankStep(CONFIG.paths.handsFrom))) return { slot: art.slot, art, state: 'nofocus', wait: 0 };
-      return { slot: art.slot, art, state: 'ready', wait: 0 };
+      if (c && c.left > 0) return { slot: k, art, state: 'wait', wait: c.left / c.total };
+      if (art.path === 'wizard' && !focusInHand() && (!art.cast.hands || rankStep(rank()) < rankStep(CONFIG.paths.handsFrom))) return { slot: k, art, state: 'nofocus', wait: 0 };
+      return { slot: k, art, state: 'ready', wait: 0 };
     });
   }
 
@@ -791,6 +850,9 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     bar,
     aim,
     refusal,
+    // what a cast wants in his hand right now: 'weapon' (a cut borrowing it from a spellcaster), an implement
+    // drawn for it ('crossbow'), or null — then his own choice stands (the spellcaster in hand, or his weapon)
+    showing: () => (showLeft > 0 ? showItem : null),
     // for the Proving Ground and the smoke suite
     ready(id) {
       delete cooling[id];
@@ -798,6 +860,6 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
     readyAll() {
       for (const id in cooling) delete cooling[id];
     },
-    state: () => ({ bolts: bolts.length, zones: zones.length, traps: traps.length, turrets: turrets.length, ward: wardLeft > 0, queue: queue.length, stars: stars.length + rains.length, cooling: Object.fromEntries(Object.entries(cooling).filter(([, c]) => c.left > 0).map(([k, c]) => [k, +c.left.toFixed(2)])) }),
+    state: () => ({ bolts: bolts.length, zones: zones.length, traps: traps.length, turrets: turrets.length, ward: wardLeft > 0, queue: queue.length, stars: stars.length + rains.length, showing: showLeft > 0 ? showItem : null, cooling: Object.fromEntries(Object.entries(cooling).filter(([, c]) => c.left > 0).map(([k, c]) => [k, +c.left.toFixed(2)])) }),
   };
 }
