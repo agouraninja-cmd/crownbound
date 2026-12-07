@@ -74,12 +74,16 @@ const MUTANTS = {
   earth: { fails: ['eye'], edits: [[FILE, '  boxes.push(...earth);', '']] },
   room: { fails: ['eye', 'stone'], edits: [[FILE, "const workshopRoom = insides.addRoom({ id: 'workshop',", "const workshopRoom = ({ id: 'workshop',"]] },
   sweep: { fails: ['stone'], edits: [[FILE, '    sweep: rectSweep(DOOR),\n', '']] },
+  'rider-bar': { fails: ['stone'], edits: [[FILE, '    riderBar: true,\n', '']] },
   'down-for': { fails: ['stone'], edits: [[FILE, 'downFor >= 2 ||', 'downFor >= 200 ||']] },
+  'down-room': { fails: ['stone'], edits: [[FILE, '&& insideWalls(p.x, p.z, p.y);', '&& p.x > S.minX - 0.3 && p.x < S.maxX + 0.3 && p.z < S.maxZ && p.z > R.minZ - 0.5;']] },
   'away-for': { fails: ['stone'], edits: [[FILE, 'awayFor >= 25)', 'awayFor >= 250)']] },
   'stone-offered': { fails: ['stone'], edits: [[FILE, "return glueOff || swing.state !== 'shut' || (p !== null && !outsideFace(p));", 'return glueOff;']] },
   'lever-room': { fails: ['stone'], edits: [[FILE, "    room: 'workshop',\n", '']] },
   ramp: { fails: ['floors', 'walk'], edits: [[FILE, "  insides.ramp({ minX: S.minX, maxX: S.maxX, minZ: S.minZ, maxZ: S.maxZ, axis: 'z', y0: S.y0, y1: S.y1 });", '']] },
   'stone-sight': { fails: ['eye'], edits: [[FILE, '    sightBox: stoneSight,\n', '']] },
+  // (camera.js's ease from room to room, on the stair: taken out, the box is changed at once)
+  'room-ease': { fails: ['eye'], edits: [['src/player/camera.js', 'here !== room && indoor01 > 0.001 && pivotSnapped) {', 'here !== room && indoor01 > 0.001 && pivotSnapped && false) {']] },
   'passage-roof': { fails: ['land'], edits: [[FILE, '    block(inside, WALL_X0, WALL_X1, P.ceil, P.ceil + SLAB, P.minZ, P.maxZ, P.ceil === CEIL ? TIMBER_DARK : ROCK_DARK, {', '    if (P.ceil !== CEIL) block(inside, WALL_X0, WALL_X1, P.ceil, P.ceil + SLAB, P.minZ, P.maxZ, P.ceil === CEIL ? TIMBER_DARK : ROCK_DARK, {']] },
   skins: { fails: ['land'], edits: [[FILE, '      skin(WALL_X1, WALL_X1 + T, landUnder(WALL_X1, WALL_X1 + T, z0, z1), capTop + T, z0, z1, 42 + k * 3);', '']] },
   cap: { fails: ['land'], edits: [[FILE, 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, z0, z1, 43 + k * 3);', 'skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, P === mid ? z0 : top.minZ, z1, 43 + k * 3);']] },
@@ -168,6 +172,7 @@ const { createRoomLight } = await import('../../src/scene/interior.js');
 const { daylight } = await import('../../src/scene/daylight.js');
 const S = await import('../../src/state/state.js');
 const P = await import('../../src/state/paths.js');
+const { CONFIG } = await import('../../src/state/config.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
@@ -1450,6 +1455,34 @@ if (wanted('stone')) {
   const stayed = stone.state();
   check(sec, refused === 'in-the-way' && still === 'open' && begun === true && midWay === 'closing' && gave === 'opening' && stayed === 'open',
     `never shut on a man: a close with him in the doorway ${refused} (${still}); begun with him out of it (${midWay}), it gave way when he stepped in (${gave}), and stood open while he stood there (${stayed} after 30 s)`);
+  // the rider's bar, as at Dame Idonea's door and Lady Basilia's gate: on horseback (or with the plough in his
+  // hands) the open doorway is held — by a box with no height, for the horse's circles and the plough's ask with
+  // none (player.js) — and on foot again the way is open. (Without it a rider rode in through the open stone, his
+  // head through the rock of its lintel, and down the stair into the room.)
+  settle();
+  stone.open(outside);
+  run(outside, 3);
+  {
+    const mid = { x: (K.DOOR.minX + K.DOOR.maxX) / 2, z: (K.DOOR.minZ + K.DOOR.maxZ) / 2 };
+    const toHer = () => solidAt(world.colliders.filter((c) => c.y0 === undefined), mid.x, mid.z, 0.29); // (her circles: r 0.29 to 0.3)
+    const was = { riding: player.riding, haul: player.haul };
+    player.respawn(at.x, at.z + 0.6);
+    Object.assign(player, { riding: null, haul: null });
+    run(player, 0.1);
+    const onFoot = stone.state() === 'open' && !swing.barred() && !toHer();
+    player.riding = { rider: player }; // (in the saddle, as glue.node.mjs puts him there at Lady Basilia's gate)
+    run(player, 0.1);
+    const riding = swing.barred() && toHer() && boxHome();
+    player.riding = null;
+    player.haul = { probes: [], place() {} };
+    run(player, 0.1);
+    const hauling = swing.barred() && toHer();
+    player.haul = null;
+    run(player, 0.1);
+    const again = stone.state() === 'open' && !swing.barred() && !toHer();
+    Object.assign(player, was);
+    check(sec, onFoot && riding && hauling && again, `the rider's bar: open, its doorway clear to a man on foot (${onFoot}); on horseback held by a box with no height (${riding}); with the plough in his hands, too (${hauling}); on foot again, open (${again})`);
+  }
   // ...and the rules: shut 2 s after a man who came in has gone down; 25 s after he has gone more than 6 off;
   // and never while he stays near
   settle();
@@ -1469,6 +1502,54 @@ if (wanted('stone')) {
     if (closeAt < 0 && stone.state() === 'closing') closeAt = i * DT;
   }
   check(sec, downAt > 0 && Math.abs(closeAt - downAt - 2) < 0.05, `he came in and went down: his feet a step under the sill at ${f2(downAt)} s, the stone began to shut at ${f2(closeAt)} s (${f2(closeAt - downAt)} after; 2)`);
+  // ...and the same 2 s wherever below he goes on to: run (or walked) from the stone down the stair and on about the
+  // room — straight at the great bench (it stops him at its north side), round its west end to its spot, to the
+  // lever. (The rule once counted only the stair's line: a man who went on to the bench or the lever left it in
+  // under 2 s, and the stone stood open ~25 s more.) The lines are ones the real man was seen to walk and run on.
+  {
+    const foot = [ST.x, SR.minZ + 0.15];
+    const errands = [
+      ['straight at the great bench', [[ST.x, SR.minZ + 0.4], [place.bench.x, 18.8]]],
+      ['round its west end to its spot', [foot, [-110.9, 18.0], [-110.3, 16.3], [place.bench.x, place.bench.z]]],
+      ['to the lever', [foot, [leverSpot.x, leverSpot.z]]],
+    ];
+    const told = [];
+    let late = 0;
+    for (const [what, points] of errands) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        settle();
+        stone.open(outside);
+        run(outside, 3);
+        const path = [[at.x, at.z], [ST.x, SR.maxZ + 0.2], ...points]; // (in at the doorway's middle)
+        const who = man(at.x, at.z);
+        let leg = 1;
+        let down = -1;
+        let shut = -1;
+        for (let i = 0; i < 40 / DT && shut < 0; i++) {
+          let step = pace * DT;
+          while (step > 0 && leg < path.length) {
+            const [tx, tz] = path[leg];
+            const d = Math.hypot(tx - who.pos.x, tz - who.pos.z);
+            const go = Math.min(step, d);
+            if (d > 0) {
+              who.pos.x += ((tx - who.pos.x) / d) * go;
+              who.pos.z += ((tz - who.pos.z) / d) * go;
+            }
+            step -= go;
+            if (go === d) leg++;
+          }
+          who.pos.y = who.pos.z > SR.maxZ ? terrainHeight(who.pos.x, who.pos.z) : rampAt(who.pos.z); // (his feet on the floor: the land, the ramp, the room's)
+          place.update(DT, who);
+          if (down < 0 && who.pos.y < K.SILL - STEP && who.pos.z < SR.maxZ) down = i * DT;
+          if (shut < 0 && stone.state() === 'closing') shut = i * DT;
+        }
+        const after = down >= 0 && shut >= 0 ? shut - down : NaN;
+        if (!(Math.abs(after - 2) < 0.05)) late++;
+        told.push(`${what}, ${gait} ${f2(after)}`);
+      }
+    }
+    check(sec, late === 0, `gone down and on about the room, the stone began to shut 2 s after his feet were a step under the sill: ${told.join('; ')} s after (2)`);
+  }
   settle();
   stone.open(outside);
   run(outside, 3);
@@ -1671,6 +1752,76 @@ if (wanted('eye')) {
       stairs.push(`z ${z}: ${ds.map(f2).join(' / ')}`);
     }
     note(sec, `on the stair the orbit (up it / side-on / down it): ${stairs.join('; ')}`);
+  }
+  // From one of the eye's rooms straight into the next, on the stair (the room, the stair, its middle and its head:
+  // four rooms, each with a ceiling of its own): camera.js eases the eye from the box of the room his feet left to
+  // the box of the one they are in, never jumps. A man walked and run (config.js's paces) down from the doorway into
+  // the room and back up, his feet on the floors, the eye behind him at the usual view (6 off, pitch 0.38) and
+  // swung 0.3 and 0.6 to either side: the most it moves in a frame at each change of room and in the ease after
+  // it. (A box changed at once moved it as much as 3.8 in the one frame.)
+  {
+    const EASE = 0.35; // (camera.js's ease from room to room, in seconds)
+    const routes = [
+      ['down', { x: mid, z: SR.maxZ + 0.15 }, { x: mid, z: 21.5 }, 0],
+      ['up', { x: mid, z: 21.5 }, { x: mid, z: SR.maxZ - 0.05 }, Math.PI],
+    ];
+    let worst = 0;
+    let worstAt = '';
+    let elsewhere = 0;
+    let elsewhereAt = '';
+    let changes = 0;
+    const told = [];
+    for (const [way, from, to, behind] of routes) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        let most = 0;
+        for (const turn of [0, 0.3, -0.3, 0.6, -0.6]) {
+          settle();
+          stone.open(way === 'down' ? { pos: { x: at.x, y: terrainHeight(at.x, at.z), z: at.z } } : { pos: { x: from.x, y: K.FLOOR, z: from.z } });
+          const p = { x: from.x, y: insides.groundAt(from.x, from.z, way === 'down' ? K.SILL + 0.5 : K.FLOOR + 0.5), z: from.z };
+          for (let i = 0; i < 200; i++) place.update(DT, { pos: p }); // (open)
+          orbit.setView(behind + turn, 0.38, 6);
+          orbit.snap();
+          for (let i = 0; i < 90; i++) orbit.update(DT, p); // (settled behind him, standing)
+          const prev = cam.position.clone();
+          let roomWas = insides.roomAt(p.x, p.y, p.z);
+          let since = Infinity; // seconds since his room last changed
+          let change = '';
+          const len = Math.hypot(to.x - from.x, to.z - from.z);
+          for (let f = 1; f * DT * pace < len + pace * 0.5; f++) {
+            const k = Math.min(1, (f * DT * pace) / len);
+            p.x = from.x + (to.x - from.x) * k;
+            p.z = from.z + (to.z - from.z) * k;
+            p.y = insides.groundAt(p.x, p.z, p.y + 0.5);
+            place.update(DT, { pos: p });
+            orbit.update(DT, p);
+            const moved = cam.position.distanceTo(prev);
+            prev.copy(cam.position);
+            const room = insides.roomAt(p.x, p.y, p.z);
+            since += DT;
+            if (room && roomWas && room !== roomWas) {
+              since = 0;
+              changes++;
+              change = `${roomWas.id} into ${room.id}`;
+            }
+            if (since <= EASE + 1e-9) {
+              most = Math.max(most, moved);
+              if (moved > worst) {
+                worst = moved;
+                worstAt = `${way} ${gait}, swung ${turn}: ${change}, ${f2(since)} s after`;
+              }
+            } else if (moved > elsewhere) {
+              elsewhere = moved;
+              elsewhereAt = `${way} ${gait}, swung ${turn}, his feet at z ${f2(p.z)} in ${room?.id ?? 'no room'}`;
+            }
+            if (room) roomWas = room;
+          }
+        }
+        told.push(`${way}, ${gait} ${f2(most)}`);
+      }
+    }
+    settle();
+    check(sec, changes >= 60 && worst <= 0.7, `on the stair, from room to room: the eye moved at most ${told.join('; ')} in a frame at a change of room or in the ${EASE} s after (${changes} changes; ≤ 0.7; the most ${worstAt})`);
+    note(sec, `(elsewhere on those ways the eye moved at most ${f2(elsewhere)} in a frame: ${elsewhereAt})`);
   }
   // F12: a man with his back to the patch, the eye at its lowest and longest over it: never under the glade
   {

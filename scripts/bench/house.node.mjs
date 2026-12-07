@@ -58,6 +58,7 @@ const { createRoomLight, insideMaterial } = await import('../../src/scene/interi
 const { daylight } = await import('../../src/scene/daylight.js');
 const S = await import('../../src/state/state.js');
 const P = await import('../../src/state/paths.js');
+const { CONFIG } = await import('../../src/state/config.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
@@ -412,11 +413,12 @@ section('the PLACE (DESIGN §6)');
       want(t.pivot?.isObject3D && Math.abs(p.x - t.x) < 1e-9 && Math.abs(p.z - t.z) < 1e-9 && p.y - t.y >= 0 && p.y - t.y < 0.15 && t.pivot.rotation.x === 0 && t.pivot.rotation.y === 0 && t.pivot.rotation.z === 0 && t.pivot.parent === place.group, `the oak post's pivot at (${f2(p?.x)}, ${f3(p?.y)}, ${f2(p?.z)}) (its foot, on its socket stone, unturned, in the place's group)`);
     } else want(t.pivot === null, `the pillar has a pivot (${t.pivot})`);
   }
-  // the spot: the door's, with its words, its floor, its act (and what to say when it is refused)
+  // the spot: the door's, with its words, its floor, its act (and what to say when it is refused); its middle on
+  // the wall's inner face, the doorway's middle in x (its reach is wanted within, past the leaf's sweep)
   const ids = place.spots.map((s) => s.id).join();
   want(ids === 'house-door', `the spots are ${ids}`);
   const s = place.spots[0];
-  want(num(s, ['x', 'y', 'z', 'radius', 'raise']) && s.y === floor0 && Math.abs(s.x - DX) < 1e-9 && Math.abs(s.z - DZ) < 1e-9 && typeof s.act === 'function' && s.off === false && s.refused === 'Step clear of the door first.' && s.room === undefined, `the spot house-door: ${JSON.stringify({ ...s, act: typeof s.act })}`);
+  want(num(s, ['x', 'y', 'z', 'radius', 'raise']) && s.y === floor0 && Math.abs(s.x - DX) < 1e-9 && Math.abs(s.z - D.z0) < 1e-9 && typeof s.act === 'function' && s.off === false && s.refused === 'Step clear of the door first.' && s.room === undefined, `the spot house-door: ${JSON.stringify({ ...s, act: typeof s.act })}`);
   want(s.label === 'open the door', `shut at load, the spot says "${s.label}"`);
   // no light added: the house is lit by the one room light, at its rooms' `light`
   want(countLights() === lightsBefore, `the place added ${countLights() - lightsBefore} light(s)`);
@@ -654,10 +656,17 @@ function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false
   } else eye.run = 0;
   const room = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
   if (room && orbit.indoors() > 0.99) {
-    const floor = room === STUDY ? floor1 : floor0;
-    if (!(e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ && e.y <= room.ceilY + 1e-9 && e.y > floor)) {
+    // in its room: within the room's box, under its ceiling, over its floor — or, for the third of a second after
+    // he has gone from one room into the other (camera.js eases the eye from the box of the room he left into this
+    // one's), anywhere within the box about the two
+    const floor = (r) => (r === STUDY ? floor1 : floor0);
+    const was = feetRoom.since <= ROOM_EASE + 1e-9 ? feetRoom.was : null;
+    const box = was
+      ? { minX: Math.min(room.minX, was.minX), maxX: Math.max(room.maxX, was.maxX), minZ: Math.min(room.minZ, was.minZ), maxZ: Math.max(room.maxZ, was.maxZ), ceilY: Math.max(room.ceilY, was.ceilY), floor: Math.min(floor(room), floor(was)) }
+      : { ...room, floor: floor(room) };
+    if (!(e.x >= box.minX && e.x <= box.maxX && e.z >= box.minZ && e.z <= box.maxZ && e.y <= box.ceilY + 1e-9 && e.y > box.floor)) {
       eye.roomOut++;
-      eye.roomOutAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in ${room.id}`;
+      eye.roomOutAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in ${room.id}${was ? ` (${f2(feetRoom.since)} s in from ${was.id})` : ''}`;
     }
   } else if (!inRect(H, e.x, e.z)) {
     const over = Math.min(e.y - terrainHeight(e.x, e.z), e.y - surfaceHeight(e.x, e.z), drawn ? e.y - drawn.land(e.x, e.z) : Infinity);
@@ -676,11 +685,21 @@ function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false
     }
   }
 }
-// the world stepped: him, the eye on him, the place (its door, its flames)
+// the world stepped: him, the eye on him, the place (its door, its flames); and the room his feet are in, with the
+// one they were in before it and how long ago they left it (camera.js eases the eye from room to room)
+const ROOM_EASE = 0.35; // (camera.js's ease, in seconds)
+const feetRoom = { now: null, was: null, since: Infinity };
 function stepWorld() {
   player.update(DT, orbit.getYaw(), solids);
   orbit.update(DT, player.pos);
   place.update(DT, player);
+  const r = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
+  feetRoom.since += DT;
+  if (r && feetRoom.now && r !== feetRoom.now) {
+    feetRoom.was = feetRoom.now;
+    feetRoom.since = 0;
+  }
+  if (r) feetRoom.now = r;
 }
 // how deep he stands in anything solid on his own floor: the most a girth less than his own still finds something
 const sunk = () => {
@@ -995,7 +1014,8 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   want(!sw.inTheWay(beside), 'a man beside the door’s sweep is in its way');
   const tipAt = (out) => man(D.x0, D.z0 - 0.06 - (D.x1 - D.x0) - out, floor0);
   want(sw.inTheWay(tipAt(0.3)) && !sw.inTheWay(tipAt(0.6)), 'a man 0.3 past the door’s tip, half way round, is in its way; 0.6 past, not');
-  // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts, its box home last
+  // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts — its box never back while
+  // the leaf still stands half open or more on its way home (a man might yet pass there), and home once shut
   const clear = man(DX, DZ + 2.4);
   place.update(0, clear);
   want(spot.act(clear.pos) === true && sw.state === 'closing', `a close of the door with a man clear of it (${sw.state})`);
@@ -1007,10 +1027,10 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   let early = 0;
   for (let i = 0; i < 150; i++) {
     place.update(DT, clear);
-    if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+    if (sw.state === 'closing' && sw.shutBox.minX < 1e5 && sw.at >= 0.5) early++;
   }
   const box = sw.shutBox;
-  want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && box.y0 === home.y0 && box.y1 === home.y1 && list.indexOf(box) === index, `shut, the door's box is home (placed early on ${early} frames), in its place in the list`);
+  want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && box.y0 === home.y0 && box.y1 === home.y1 && list.indexOf(box) === index, `shut, the door's box is home (back while the leaf still stood half open on ${early} frames), in its place in the list`);
   want(insides.boxes.filter((b) => b === sw.sightBox).length === 1, 'shut, the door’s eye’s box is in the guard once');
   // its sounds, at its frame: a creak as it leaves it, a thud as it meets it — once each a swing
   const told = heard.map(([n]) => n).join(' ');
@@ -1047,6 +1067,41 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   want(!sw.barred() && sw.shutBox.minX > 1e5, 'on foot again, the door’s way is open');
   shutDoor();
   want(sw.state === 'shut', 'the door is shut for what follows');
+
+  // shut behind him, from within: the door open, a man backs away from the middle of its inner face along lines
+  // turned −30…30° from square, pressing E at every 0.05 — main.js's chooser, then the spot's own act: on every
+  // line it must shut somewhere before E stops offering it. (The leaf folds flat into the hall, a half turn about
+  // a hinge beside the doorway, and a close is refused while he stands where it sweeps: the spot must reach past.)
+  const shutWithin = [];
+  {
+    const p = { pos: { x: 0, y: 0, z: 0 } };
+    const nearest = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, p);
+    for (const deg of [-30, -15, 0, 15, 30]) {
+      sw.open();
+      stepPlace(2.2);
+      const a = (deg * Math.PI) / 180;
+      let shut = null;
+      let refused = 0;
+      let offered = false;
+      for (let d = 0.3; d <= 4 + 1e-9 && shut === null; d += 0.05) {
+        const x = DX + Math.sin(a) * d;
+        const z = D.z0 - Math.cos(a) * d;
+        if (solidAt(solids, x, z, RADIUS, floor0)) continue; // (no man stands there)
+        p.pos = { x, y: floor0, z };
+        if (nearest() !== spot) {
+          if (offered) break; // (the prompt is gone: he backed out of its reach)
+          continue;
+        }
+        offered = true;
+        if (spot.act(p.pos) === true) shut = d;
+        else refused++;
+      }
+      want(shut !== null && sw.state === 'closing', `from within, backing away from the door ${deg}° from square: ${shut === null ? `never shut (refused ${refused} times, then E was gone)` : sw.state}`);
+      shutWithin.push(`${deg}° ${shut === null ? 'never' : f2(shut)}`);
+    }
+    shutDoor();
+    want(sw.state === 'shut', 'the door is shut again for what follows');
+  }
 
   // the leaf, all through a swing open and shut: never in a wall, never under the floor; open, folded flat
   // against the wall within, west of the doorway, the way clear
@@ -1118,6 +1173,7 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   }
   want(leaks === 0, `shut, the door lets the day through to the hall along ${leaks} of ${lines} lines (first ${leakAt})`);
   say(`the door: E from both sides, from no other floor; opened, refused shut on a man in the way (and with no man given), given way, shut, its box home; barred to a rider; heard once each, softer far off; its leaf never in a wall through ${r.frames} looks (${f3(r.low)} over the floor at the least), folded flat when open, the way clear; shut, no day past it along ${lines} lines from within`);
+  say(`the door shut from within by E, backing away from the middle of its inner face: ${shutWithin.join(', ')} back`);
 }
 
 // ==================== 7. THE EYE ====================
@@ -1191,6 +1247,64 @@ section('the eye: in the hall, in the study, on the stair, about the house, at t
     }
   }
   say(`the eye on the stair: never in a wall (${stairLooks} turns); behind him climbing and coming down never crowded; turned into the west wall (the stair is 1.4 wide) drawn in to his head ${stairCrowded} times — camera.js's way at any wall`);
+  // From the hall straight into the study, at the stair's middle (the room is his feet's: a storey each): camera.js
+  // eases the eye from the box of the room he left to the box of the one he is in, never jumps. A man walked and
+  // run (config.js's paces) up the stair and down it, his feet on the floors, the eye behind him at the usual view
+  // (6 off, pitch 0.38) and swung 0.3 and 0.6 to either side: the most it moves in a frame at the change of room
+  // and in the ease after it. (The box changed at once moved it as much as 1.5 in the one frame.)
+  {
+    const routes = [
+      ['up', { x: SX, z: ST.foot + 1.0, y: floor0 }, { x: SX, z: ST.head + 0.4 }, 0],
+      ['down', { x: SX, z: ST.head + 0.2, y: floor1 }, { x: SX, z: ST.foot + 0.8 }, Math.PI],
+    ];
+    let worst = 0;
+    let worstAt = '';
+    let changes = 0;
+    const told = [];
+    for (const [way, from, to, behind] of routes) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        let most = 0;
+        for (const turn of [0, 0.3, -0.3, 0.6, -0.6]) {
+          const p = { x: from.x, y: player.groundAt(from.x, from.z, from.y + 0.5), z: from.z };
+          orbit.setView(behind + turn, 0.38, 6);
+          orbit.snap();
+          for (let i = 0; i < 90; i++) orbit.update(DT, p); // (settled behind him, standing)
+          const prev = cam.position.clone();
+          let roomWas = insides.roomAt(p.x, p.y, p.z);
+          let since = Infinity; // seconds since his room last changed
+          let change = '';
+          const len = Math.hypot(to.x - from.x, to.z - from.z);
+          for (let f = 1; f * DT * pace < len + pace * 0.5; f++) {
+            const k = Math.min(1, (f * DT * pace) / len);
+            p.x = from.x + (to.x - from.x) * k;
+            p.z = from.z + (to.z - from.z) * k;
+            p.y = player.groundAt(p.x, p.z, p.y + 0.5);
+            orbit.update(DT, p);
+            const moved = cam.position.distanceTo(prev);
+            prev.copy(cam.position);
+            const room = insides.roomAt(p.x, p.y, p.z);
+            since += DT;
+            if (room && roomWas && room !== roomWas) {
+              since = 0;
+              changes++;
+              change = `${roomWas.id} into ${room.id}`;
+            }
+            if (since <= ROOM_EASE + 1e-9) {
+              most = Math.max(most, moved);
+              if (moved > worst) {
+                worst = moved;
+                worstAt = `${way} ${gait}, swung ${turn}: ${change}, ${f2(since)} s after`;
+              }
+            }
+            if (room) roomWas = room;
+          }
+        }
+        told.push(`${way}, ${gait} ${f2(most)}`);
+      }
+    }
+    if (want(changes === 20 && worst <= 0.7, `on the stair, from the hall into the study and back: the eye moved at most ${told.join('; ')} in a frame at the change of room or in the ${ROOM_EASE} s after (${changes} changes; ≤ 0.7; the most ${worstAt})`))
+      say(`on the stair, from the hall into the study and back (${changes} changes of room), the eye eased, never more than ${f2(worst)} in a frame: ${told.join('; ')}`);
+  }
   // in the hall beside the stair's side, the eye swung over the stair: drawn in before the side (crowded at worst,
   // camera.js's way at any wall), never let past it, where the side would stand between it and him
   let beside = 0;

@@ -671,9 +671,12 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     group.add(pivot);
     own.push({ x, z, r: 0.25 });
     // ...and its arms, a round one on each: a man walks up to them, not through them. (Round, as a post is:
-    // arts.js stops a bolt at a box, and a box about its arms would keep every bolt off the straw man.)
+    // arts.js stops a bolt at a box's face, and a box about its arms would keep every bolt off the straw man.)
+    // A round one ends a bolt too, once it has flown 0.6 — so the straw man's strike (r) reaches its arms' ends,
+    // 0.72 from its middle, less the smallest bolt's girth (a quarrel's, 0.3): a bolt that comes down the line of
+    // its arms strikes it before it can end in one. (At 0.3 one Spark or quarrel in four ended in an arm, unfelt.)
     for (const s of [-1, 1]) own.push({ x: x + Math.cos(facing) * 0.5 * s, z: z - Math.sin(facing) * 0.5 * s, r: 0.22 });
-    return { x, y, z, r: 0.3, top: 1.62, kind: 'straw', pivot };
+    return { x, y, z, r: 0.42, top: 1.62, kind: 'straw', pivot };
   }
   const targets = [
     strawMan({ x: -50.6, z: -102.6, y: terrainHeight(-50.6, -102.6), facing: Math.PI / 2 }),
@@ -924,6 +927,10 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
   scene.add(group);
   group.updateMatrixWorld(true);
 
+  // Each is offered from both sides, and reaches past the sweep of its leaves within (each folds flat into the
+  // court, the hall: a half turn about a hinge beside the way) with a hand to spare. A close is refused while a
+  // man stands where a leaf sweeps, so one who backs off to shut it behind him must still be offered it once he
+  // is clear (at 1.8 and 1.6 the prompt was gone first, on most ways back from within).
   const spots = [
     {
       id: 'hall-gate',
@@ -933,7 +940,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
       x: GX,
       y: gateFloor,
       z: C.maxZ + T / 2,
-      radius: 1.8,
+      radius: 2.6,
       raise: 2.6,
       off: false,
       refused: 'Step clear of the gate first.', // (what to say when act() answers 'in-the-way')
@@ -947,7 +954,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
       x: HX,
       y: floor0,
       z: (door.z0 + door.z1) / 2,
-      radius: 1.6,
+      radius: 2.4,
       raise: 2.5,
       off: false,
       refused: 'Step clear of the door first.',

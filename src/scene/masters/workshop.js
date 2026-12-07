@@ -1168,6 +1168,10 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       start: (dir, vol) => sound?.grind?.(vol, 2.6),
       end: (dir, vol) => sound?.art?.('thud', dir === 'close' ? vol : vol * 0.6),
     },
+    // On horseback, or with the plough in his hands, he gets down at the stone, as at Dame Idonea's door and Lady
+    // Basilia's gate: the open doorway is held to him. (Without it he rode in, his head through the rock of its
+    // lintel, and down the stair into the room.)
+    riderBar: true,
   });
   for (const c of walls) colliders.push(c);
 
@@ -1184,7 +1188,11 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   let pulled = -1; // the lever's pull: seconds since it began, or -1
   const posOf = (p) => (p ? p.pos ?? p : null);
   const outsideFace = (p) => p.z > DOOR.maxZ;
-  const belowSill = (p) => p.x > S.minX - 0.3 && p.x < S.maxX + 0.3 && p.z < S.maxZ && p.z > R.minZ - 0.5 && p.y !== undefined && p.y < SILL - STEP;
+  // Gone down: his feet a step under the sill, inside the workshop's walls: on the stair, or anywhere in the room.
+  // (Counted on the stair's line alone, a man who went on to the great bench or the lever left it in under 2 s,
+  // and the stone stood open ~25 s more.) insideWalls is made further down, with what the glue is given; this is
+  // read only as he goes.
+  const belowSill = (p) => p.y !== undefined && p.y < SILL - STEP && insideWalls(p.x, p.z, p.y);
   function openStone(from) {
     const p = posOf(from ?? man);
     if (swing.state === 'shut' || swing.state === 'closing') cameFrom = p && outsideFace(p) ? 'outside' : 'inside';

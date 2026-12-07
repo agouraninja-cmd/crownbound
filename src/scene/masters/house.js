@@ -1261,6 +1261,11 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   });
 
   // ---- what E finds: the door, one spot offered from both sides, on the hall's floor ----
+  // Its middle stands on the wall's inner face, and it reaches past the leaf's sweep within with a hand to spare:
+  // a close is refused while a man stands where the leaf sweeps (a half turn into the hall about a hinge beside
+  // the doorway), so one who backs off to shut it behind him must still be offered it once he is clear. (Stood in
+  // the doorway's middle at 1.6 the prompt was gone first, on every way back; from there it would want 2.7, and
+  // that offers the door at the foot of the steps. From the inner face, 2.4 reaches 1.6 out past the doorway.)
   const spots = [
     {
       id: 'house-door',
@@ -1269,8 +1274,8 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
       },
       x: X,
       y: floor0,
-      z: (door.z0 + door.z1) / 2,
-      radius: 1.6,
+      z: door.z0,
+      radius: 2.4,
       raise: 2.5,
       off: false,
       refused: 'Step clear of the door first.', // (what to say when act() answers 'in-the-way')

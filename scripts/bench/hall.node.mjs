@@ -861,7 +861,8 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     place.update(0, beside);
     want(!sw.inTheWay(beside), `a man beside the ${name}'s sweep is in its way`);
     want(sw.inTheWay(tipAt(0.3)) && !sw.inTheWay(tipAt(0.6)), `a man 0.3 past the ${name}'s tip, half way round, is in its way; 0.6 past, not`);
-    // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts, its box home last
+    // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts — its box never back
+    // while the part still stands half open or more on its way home (a man might yet pass there), and home once shut
     const clear = man(mid.x, mid.z + 2.4);
     place.update(0, clear);
     want(spot.act(clear.pos) === true && sw.state === 'closing', `a close of the ${name} with a man clear of it (${sw.state})`);
@@ -874,10 +875,10 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     let early = 0;
     for (let i = 0; i < 150; i++) {
       place.update(DT, clear);
-      if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+      if (sw.state === 'closing' && sw.shutBox.minX < 1e5 && sw.at >= 0.5) early++;
     }
     const box = sw.shutBox;
-    want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && list.indexOf(box) === index, `shut, the ${name}'s box is home (placed early on ${early} frames), in its place in the list`);
+    want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && list.indexOf(box) === index, `shut, the ${name}'s box is home (back while the part still stood half open on ${early} frames), in its place in the list`);
     want(insides.boxes.filter((b) => b === sw.sightBox).length === 1, `shut, the ${name}'s eye's box is in the guard once`);
     // its sounds, at its frame: a creak as it leaves it, a thud as it meets it — once each a swing
     const told = heard.map(([n]) => n).join(' ');
@@ -916,6 +917,49 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     sw.close(away);
     stepPlace(2.2);
     want(sw.state === 'shut', `the ${name} is shut for what follows`);
+  }
+
+  // shut behind him, from within: the gate (the door) open, a man backs away from the middle of its inner face
+  // along lines turned −30…30° from square, pressing E at every 0.05 — main.js's chooser, then the spot's own act:
+  // on every line it must shut somewhere before E stops offering it. (The leaves fold flat into the court and the
+  // hall, and a close is refused while he stands where one sweeps: the spot must reach past that sweep.)
+  const shutWithin = [];
+  {
+    const p = { pos: { x: 0, y: 0, z: 0 } };
+    const nearest = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, p);
+    for (const [name, sw, spot, face, y] of [
+      ['gate', place.gate, place.spots[0], { x: GX, z: C.maxZ }, undefined],
+      ['door', place.door, place.spots[1], { x: HX, z: inside.maxZ }, floor0],
+    ]) {
+      const told = [];
+      for (const deg of [-30, -15, 0, 15, 30]) {
+        sw.open();
+        stepPlace(2.2);
+        const a = (deg * Math.PI) / 180;
+        let shut = null;
+        let refused = 0;
+        let offered = false;
+        for (let d = 0.3; d <= 4 + 1e-9 && shut === null; d += 0.05) {
+          const x = face.x + Math.sin(a) * d;
+          const z = face.z - Math.cos(a) * d;
+          if (solidAt(solids, x, z, RADIUS)) continue; // (no man stands there)
+          p.pos = { x, y: y ?? player.groundAt(x, z, Infinity), z };
+          if (nearest() !== spot) {
+            if (offered) break; // (the prompt is gone: he backed out of its reach)
+            continue;
+          }
+          offered = true;
+          if (spot.act(p.pos) === true) shut = d;
+          else refused++;
+        }
+        want(shut !== null && sw.state === 'closing', `from within, backing away from the ${name} ${deg}° from square: ${shut === null ? `never shut (refused ${refused} times, then E was gone)` : sw.state}`);
+        told.push(`${deg}° ${shut === null ? 'never' : f2(shut)}`);
+      }
+      shutWithin.push(`the ${name} (${told.join(', ')} back)`);
+      sw.close(away);
+      stepPlace(2.2);
+      want(sw.state === 'shut', `the ${name} is shut again for what follows`);
+    }
   }
 
   // the leaves, all through a swing open and shut: never in a wall, never under the ground; open, folded flat
@@ -977,6 +1021,7 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
   }
   shutAll();
   say(`the gate and the door: E from both sides; opened, refused shut on a man in the way, given way, shut, their boxes home; barred to a rider; heard once each, softer far off; their leaves never in a wall through ${g.frames + dr.frames} looks (the gate's ${f3(g.low)} over the land at the least, the door's ${f3(dr.low)} over the floor), folded flat when open, the way clear`);
+  say(`shut from within by E, backing away from the middle of each: ${shutWithin.join('; ')}`);
 }
 
 // ==================== 6. THE EYE ====================
@@ -1214,6 +1259,58 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       casts++;
     }
   }
+  // ...and from down the line of each of its arms: the Spark (F) and a quarrel from every stand of a sweep 0.9
+  // long (so the steps a bolt flies in fall every way about the arm's end), at 60 and 144 frames a second. A
+  // straw man's own round colliders must lie inside every bolt's strike (its r): arts.js ends a bolt in a round
+  // collider once it has flown 0.6, so a step that ends in an arm beyond the strike ends the bolt there — no
+  // number, the straw man unmoved (one Spark or quarrel in four, shot along the arms, before the r was widened).
+  trained(['crossbow']); // (key 1 the Crossbow; the staff in hand, so F is the Spark)
+  const ARM_SWEEP = 0.9;
+  const ARM_STANDS = 30;
+  let alongArms = 0;
+  for (const target of live) {
+    const mine = solids.filter((c) => c.r !== undefined && c !== lady && Math.hypot(c.x - target.x, c.z - target.z) < 0.6);
+    const others = solids.filter((c) => !mine.includes(c));
+    const room = target.y > floor0 - 0.01 ? inside : C;
+    const arms = mine.filter((c) => Math.hypot(c.x - target.x, c.z - target.z) > 0.1);
+    want(arms.length === 2, `the straw man at (${f2(target.x)}, ${f2(target.z)}) has ${arms.length} arm colliders, not 2`);
+    for (const arm of arms) {
+      const off = Math.hypot(arm.x - target.x, arm.z - target.z);
+      const [ux, uz] = [(arm.x - target.x) / off, (arm.z - target.z) / off];
+      const end = off + arm.r; // (the arm's end, from the straw man's middle)
+      const at = (d) => ({ x: target.x + ux * d, z: target.z + uz * d });
+      // a stand: in the court (or the hall), a man's girth clear of everything, nothing but the straw man's own
+      // between him and the arm's end
+      const clear = (d) => {
+        const p = at(d);
+        if (!inRect(room, p.x, p.z) || solidAt(solids, p.x, p.z, RADIUS)) return false;
+        for (let e = end; e < d; e += 0.05) if (solidAt(others, at(e).x, at(e).z, 0)) return false;
+        return true;
+      };
+      let far = 5.2; // (the farthest stand, 5.2 off where the court allows, nearer where a wall or a straw man is)
+      while (far > end + RADIUS + ARM_SWEEP && !clear(far)) far -= 0.05;
+      const stands = Array.from({ length: ARM_STANDS }, (_, i) => far - ARM_SWEEP + (ARM_SWEEP * i) / (ARM_STANDS - 1));
+      const unclear = stands.filter((d) => !clear(d));
+      want(unclear.length === 0, `along the arm of the straw man at (${f2(target.x)}, ${f2(target.z)}) toward (${f2(arm.x)}, ${f2(arm.z)}): no clear sweep of ${ARM_SWEEP} (${unclear.length} stands not clear, the farthest ${f2(far)} off)`);
+      for (const [art, dt] of [['spark', 1 / 60], ['spark', 1 / 144], ['crossbow', 1 / 60], ['crossbow', 1 / 144]]) {
+        let cast = 0;
+        const missed = [];
+        for (const d of stands) {
+          clean();
+          only = target;
+          const p = at(d);
+          put(p.x, p.z, target.x, target.z, target.y + 0.5);
+          stepArts(0.1, dt);
+          if (art === 'spark' ? arts.attack() : arts.use(1)) cast++;
+          for (let t = 0; t < 1.5 && !struck.some((s) => s.t === target); t += dt) stepArts(dt, dt);
+          if (!struck.some((s) => s.t === target)) missed.push(f2(d));
+          for (let t = 0; t < 3 && arts.state().bolts > 0; t += dt) stepArts(dt, dt); // (the bolt flown out)
+          alongArms++;
+        }
+        want(cast === stands.length && missed.length === 0, `${art === 'spark' ? 'the Spark (F)' : 'a quarrel'} at ${Math.round(1 / dt)} frames a second, down the arm of the straw man at (${f2(target.x)}, ${f2(target.z)}) toward (${f2(arm.x)}, ${f2(arm.z)}): cast ${cast} of ${stands.length}, ${missed.length} did not land (from ${missed.join(', ')} off)`);
+      }
+    }
+  }
   only = null;
   // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it
   const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild'];
@@ -1302,6 +1399,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   }
   only = null;
   say(`${casts} casts of every art at the three straw men: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on his feet where he stood`);
+  say(`${alongArms} Sparks (F) and quarrels down the line of each straw man's arms (${ARM_STANDS} stands over ${ARM_SWEEP} a line, at 60 and 144 frames a second): every one landed`);
   say(`${ended} bolts at the walls ended at their faces; nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
   if (lobbed.length) say(`(told, not a fault of the place's: struck through a wall by ${lobbed.join('; ')} — arts.js asks no wall of a blast, a shout, a tempest or a chain)`);
   localStorage.removeItem(SAVE_KEY);

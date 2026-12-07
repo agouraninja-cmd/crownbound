@@ -66,6 +66,9 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
 
   let interior = null; // { minX, maxX, minZ, maxZ, ceilY } — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
   let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
+  let roomWas = null; // ...and the one he came from, while the eye eases from its box into this one's
+  let roomTo = 1; // how far that ease has gone, 0..1
+  const ROOM_EASE = 0.35; // seconds, from one room's box to the next's
   let ground = terrainHeight; // (x, z, fromY) the floor the eye may not sink below (setGround)
   let water = null; // (x, z) → the water's surface there, or null: the eye is kept above it (setWater)
   const WATER_GAP = 0.3; // ...by this much, so the view is never from under the surface
@@ -74,8 +77,9 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
 
   // A neighbour's house between the eye and the man would hide him behind a
   // wall of thatch, so the orbit is shortened to stop the eye at the wall
-  // (setGuard: how far a line from his head is clear). It draws in at once
-  // and lets out again slowly, so passing a house's corner does not pump it.
+  // (setGuard: how far a line from his head is clear). It draws in fast (at
+  // 20 a second: most of the way in a tenth of a second) and lets out again
+  // slowly, so passing a house's corner does not pump it.
   // With his back to a wall there is no room behind him at all: the eye then
   // comes right up behind his head sooner than pass through into the house,
   // and main.js leaves him undrawn while it is that close (crowded()).
@@ -260,7 +264,16 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     let here = null; // the room he stands in, if any
     if (typeof interior === 'function') here = interior(target.x, target.y, target.z);
     else if (interior && target.x > interior.minX && target.x < interior.maxX && target.z > interior.minZ && target.z < interior.maxZ) here = interior;
+    // From one room straight into the next (a stair's storeys, a passage in lengths): the eye eases from the box
+    // of the room he left to the box of this one, never jumps (a box changed at once moved it 3 m in a frame).
+    // Not when he is set down somewhere else (snap): the eye goes with him at once.
+    if (here && room && here !== room && indoor01 > 0.001 && pivotSnapped) {
+      roomWas = room;
+      roomTo = 0;
+    }
     if (here) room = here;
+    roomTo = Math.min(1, roomTo + dt / ROOM_EASE);
+    const easing = roomWas && roomTo < 1 ? roomTo * roomTo * (3 - 2 * roomTo) : 1; // 1: in this room's box alone
     indoor01 += ((here ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
 
     if (!pivotSnapped) {
@@ -271,7 +284,10 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     }
     if (!carried) smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
 
-    let d = smoothDist + (Math.min(smoothDist, room?.dist ?? INDOOR_DIST) - smoothDist) * indoor01;
+    // the orbit a room allows (eased from the last room's, as its box is)
+    const allows = (r) => r?.dist ?? INDOOR_DIST;
+    const roomDist = easing < 1 ? allows(roomWas) + (allows(room) - allows(roomWas)) * easing : allows(room);
+    let d = smoothDist + (Math.min(smoothDist, roomDist) - smoothDist) * indoor01;
     const cp = Math.cos(pitch);
     const ox = Math.sin(yaw) * cp; // the way from his head to the eye
     const oy = Math.sin(pitch);
@@ -297,9 +313,19 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     if (indoor01 > 0.001 && room) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
-      const capped = Math.min(desired.y, room.ceilY);
-      const cx = Math.min(Math.max(desired.x, room.minX + 0.25), room.maxX - 0.25);
-      const cz = Math.min(Math.max(desired.z, room.minZ + 0.25), room.maxZ - 0.25);
+      const boxed = (r) => [
+        Math.min(Math.max(desired.x, r.minX + 0.25), r.maxX - 0.25),
+        Math.min(desired.y, r.ceilY),
+        Math.min(Math.max(desired.z, r.minZ + 0.25), r.maxZ - 0.25),
+      ];
+      let [cx, capped, cz] = boxed(room);
+      if (easing < 1) {
+        // ...on its way from the room he left: where that room's box would hold it, eased into where this one's does
+        const [wx, wy, wz] = boxed(roomWas);
+        cx = wx + (cx - wx) * easing;
+        capped = wy + (capped - wy) * easing;
+        cz = wz + (cz - wz) * easing;
+      }
       desired.y += (capped - desired.y) * indoor01;
       desired.x += (cx - desired.x) * indoor01;
       desired.z += (cz - desired.z) * indoor01;
@@ -334,12 +360,15 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     setInterior(zone) {
       interior = zone;
       room = typeof zone === 'function' ? null : zone;
+      roomWas = null;
+      roomTo = 1;
       indoor01 = 0; // (a new place: whatever room the eye was easing out of is not in it)
     },
     // set down somewhere else at once (a journey's end): the pivot jumps to him next frame instead of easing across
     snap() {
       pivotSnapped = false;
       guarded = Infinity;
+      roomTo = 1; // (and no ease from a room left behind)
     },
     // the ground the eye keeps above: (x, z, fromY) → height (floors.js groundAt; the land by default)
     setGround(fn) {
