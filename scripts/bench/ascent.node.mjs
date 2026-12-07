@@ -210,6 +210,16 @@ const xp = () => JSON.stringify(st.stats);
 const xp0 = xp();
 const heard = (re) => said.some((line) => re.test(line));
 const VIRTUES = ['ath', 'int', 'wis', 'inf'];
+// The work pays coins and a line of history, never XP. Each piece is looked at as it is paid: his virtues then
+// against what they were when it was put in hand (xpAt, taken with its coins). The last check ("and what it all
+// paid") cannot see it alone: the levels the gates ask for are SET in this bench, a virtue written whole with no XP,
+// and copies of the save are put back — either would wipe XP a piece of work had paid before that check looks.
+let xpAt = xp0;
+const noXp = (what) => {
+  const was = JSON.parse(xpAt);
+  const grown = VIRTUES.filter((k) => st.stats[k].xp !== was[k].xp || st.stats[k].level !== was[k].level);
+  return want(!grown.length, `${what}: XP paid (${grown.map((k) => `${k} ${JSON.stringify(was[k])} → ${JSON.stringify(st.stats[k])}`).join(', ')})`);
+};
 
 // ---------- his training, as a save holds it ----------
 // He is a master's squire as state.js reads a save's `training`: the arts given learned (on a day), his keys as
@@ -2122,6 +2132,7 @@ want(!arc.state().lit.some(Boolean) && heard(/Wisdom/), 'a watch fire was not re
 said.length = 0;
 st.stats.wis = { level: CONFIG.arc.wolves.wits, xp: 0 };
 let coins = st.coins;
+xpAt = xp();
 for (const f of arc.fires) {
   put(f.x + 1.2, f.z, f.x, f.z);
   step(0.3);
@@ -2151,6 +2162,7 @@ for (const f of arc.fires) {
 step(6);
 want(S.taskState('wolves') === 'done' && st.arc.wolves.how === 'wits', `the wolves after three fires: ${S.taskState('wolves')} ${JSON.stringify(st.arc.wolves)}`);
 want(st.coins - coins === CONFIG.arc.wolves.pay, `the wolves paid ${st.coins - coins} (${CONFIG.arc.wolves.pay} wanted)`);
+noXp('the wolves');
 want(foes.alive('wolves').length === 0, 'wolves still abroad after the fires');
 console.log(`the wolves: driven off with three fires, +${st.coins - coins} coins`);
 
@@ -2292,6 +2304,7 @@ if (want(!!boar, 'no boar as he comes near')) {
   }
   player.hp = player.maxHp;
   coins = st.coins;
+  xpAt = xp();
   said.length = 0;
   arc.act(arc.pit);
   step(1.2);
@@ -2310,6 +2323,7 @@ if (want(!!boar, 'no boar as he comes near')) {
   step(2);
   want(S.taskState('boar') === 'done' && st.arc.boar.how === 'wits', `the boar after the pit: ${S.taskState('boar')} ${JSON.stringify(st.arc.boar)}`);
   want(st.coins - coins === CONFIG.arc.boar.pay, `the boar paid ${st.coins - coins} (${CONFIG.arc.boar.pay} wanted)`);
+  noXp('the boar');
   console.log(`the boar: charged (${[...seen].join(' → ')}), taken in the pit, +${st.coins - coins} coins`);
 }
 
@@ -2584,6 +2598,7 @@ want(foes.alive('bandits').length === 6, 'the camp was not whole again when he c
 said.length = 0;
 pick = () => 0;
 coins = st.coins;
+xpAt = xp();
 arc.act(post);
 for (let i = 0; i < 600 && S.taskState('bandits') !== 'done'; i++) {
   step(1 / 30);
@@ -2593,6 +2608,7 @@ await new Promise((resolve) => setTimeout(resolve, 20));
 step(7);
 want(S.taskState('bandits') === 'done' && st.arc.bandits.how === 'wits', `the bandits after the parley: ${S.taskState('bandits')} ${JSON.stringify(st.arc.bandits)}`);
 want(st.coins - coins === CONFIG.arc.bandits.pay, `the bandits paid ${st.coins - coins} (${CONFIG.arc.bandits.pay} wanted)`);
+noXp('the bandits, talked off the road');
 want(foes.alive('bandits').length === 0 && !foes.truced(), 'bandits (or their truce) left on the road after the parley');
 console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
 
@@ -2610,6 +2626,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
     chief = back();
     said.length = 0;
     coins = st.coins;
+    xpAt = xp();
     return foes.alive('bandits').length;
   };
   const talkOut = async () => {
@@ -2639,6 +2656,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
   await talkOut();
   await steps(7);
   want(men === 6 && leaveAt === null && S.taskState('bandits') === 'done' && st.arc.bandits.how === 'wits' && st.coins - coins === CONFIG.arc.bandits.pay, `his word given, the talk left under the chief's answer: the work ${S.taskState('bandits')} ${JSON.stringify(st.arc.bandits)}, ${st.coins - coins} coins`);
+  noXp('the bandits, his word given as the talk was left');
   want(foes.alive('bandits').length === 0 && !foes.truced() && player.hp === player.maxHp, `…and ${foes.alive('bandits').length} of them still on the road, truce ${foes.truced()}, health ${player.hp}`);
   console.log('  …and an answer given stands, though the chief’s last line is not heard out (a threat, a toll turned down, his word)');
   arc.reset();
@@ -2965,7 +2983,8 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
 }
 
 // ---------- and what it all paid ----------
-// (virtue levels were SET above, for the gates; what is checked is that no rule of the game added a point)
+// (virtue levels were SET above, for the gates; what is checked is that no rule of the game added a point — and
+// each piece of work was looked at as it was paid, noXp, since a level set after it wipes what it paid)
 const deeds = st.history.filter((h) => h.type === 'chapter').map((h) => h.questText);
 want(deeds.length === 4, `${deeds.length} chapter deeds written (4 wanted: the militia and the three pieces of work)`);
 want(st.history.every((h) => h.type !== 'chapter' || h.statTrained == null), 'a chapter deed names a virtue trained');
@@ -3060,6 +3079,7 @@ console.log(`the deed list: ${deeds.join(' · ')}`);
   want(band().length === whole - 1 && S.taskState('bandits') === 'taken' && band().every((f) => !(f.fear > 0)), `one bandit down: ${band().length} left, the work ${S.taskState('bandits')}, ${band().filter((f) => f.fear > 0).length} running`);
   const chief = band().find((f) => f.kind === 'chief');
   const before = st.coins;
+  xpAt = xp();
   player.hp = player.maxHp;
   mark(chief)?.hit(chief.hp + 50, player.pos.x, player.pos.z, {});
   step(0.2);
@@ -3067,6 +3087,7 @@ console.log(`the deed list: ${deeds.join(' · ')}`);
   want(S.taskState('bandits') === 'done' && st.arc.bandits.how === 'arms', `the chief down: the work is ${S.taskState('bandits')} (${JSON.stringify(st.arc.bandits)})`);
   want(running.length === whole - 2 && running.every((f) => f.fear > 0), `the chief down: ${running.length} left on their feet, ${running.filter((f) => f.fear > 0).length} of them running`);
   want(st.coins - before === CONFIG.arc.bandits.pay, `the camp broken paid ${st.coins - before} (${CONFIG.arc.bandits.pay} wanted)`);
+  noXp('the camp broken');
   want(said.some((line) => /is down, and the heart goes out of the rest/.test(line)), `nothing was said of the rout: ${said.join(' / ')}`);
   const hp = player.hp;
   for (let i = 0; i < 240; i++) step(1 / 30);
