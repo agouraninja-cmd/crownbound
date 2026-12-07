@@ -38,7 +38,8 @@ import { makeRng } from '../meshUtils.js';
 //     triangles), so a walker can be MOVED to another slot (its look goes with it) and the draw range can cut
 //     the crowd at any walker. ≤ 150 walkers × 160 = 24,000 triangles. frustumCulled false, castShadow false.
 //     The bones are not Object3Ds: their matrices are written straight into the skeleton's own array (the float
-//     texture three uploads), so nothing of the crowd joins the scene graph's matrix walk.
+//     texture three uploads), so nothing of the crowd joins the scene graph's matrix walk. The skin is RIGID:
+//     every vertex rides one bone, and the material's shader reads one bone matrix a vertex, not three's four.
 //   · THEY LIVE WHERE HE IS: the first deal (as the crowd comes on, or after he is set down elsewhere) puts every
 //     walker on a lane within DEAL_R (90) of him, weighted by lane.busy along the lane's length; a walker more
 //     than REDEAL_R (110) off is dealt again OUT OF HIS SIGHT — never nearer him than SIGHT_R (70), on a lane
@@ -89,14 +90,22 @@ export const CROWD = Object.freeze({
   ASIDE_PER_SPEED: 0.5,
   MIN_GAP: 0.75, // no walker is left nearer him than this
   TELEPORT: 30, // he moved farther than this in one step: he was set down elsewhere — deal again
-  DRAW_R: 30, // a walker farther off than this favours the turnings that lead toward him...
-  DRAW_IN: 5, // ...by this much
+  DRAW_R: 25, // a walker farther off than this favours the turnings that lead toward him...
+  DRAW_IN: 6, // ...by this much
 });
 
 const T = CROWD.TRIS_PER_WALKER;
 const V = T * 3; // vertices a walker
 const B = CROWD.BONES;
 const [HIPS, CHEST, HEAD, LEG_L, LEG_R, ARM_L, ARM_R] = [0, 1, 2, 3, 4, 5, 6];
+// three's skinning chunks, for a skin whose every vertex rides one bone (see createCrowd's material)
+const RIGID_SKIN = {
+  base: '#ifdef USE_SKINNING\n\tmat4 boneMatX = getBoneMatrix( skinIndex.x );\n#endif',
+  normal:
+    '#ifdef USE_SKINNING\n\tmat4 skinMatrix = bindMatrixInverse * boneMatX * bindMatrix;\n\tobjectNormal = vec4( skinMatrix * vec4( objectNormal, 0.0 ) ).xyz;\n' +
+    '\t#ifdef USE_TANGENT\n\tobjectTangent = vec4( skinMatrix * vec4( objectTangent, 0.0 ) ).xyz;\n\t#endif\n#endif',
+  position: '#ifdef USE_SKINNING\n\ttransformed = ( bindMatrixInverse * ( boneMatX * ( bindMatrix * vec4( transformed, 1.0 ) ) ) ).xyz;\n#endif',
+};
 const SIDE_GAP = 0.62; // two walkers abeam keep at least this between them, side to side
 const ABEAM = 0.6; // ...while one is within this of the other along the lane
 const LAT_EASY = 0.55; // a walker's fastest sidestep among the others (units a second)
@@ -525,6 +534,17 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   object.name = 'martia-crowd';
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   material.name = 'martia-crowd';
+  // RIGID skinning: every vertex rides ONE bone (skinIndex.x, weight 1), so the skin reads one bone matrix a vertex,
+  // not three's four (a quarter of the texture reads and the sums; the same picture). Measured on the bench: the
+  // four-bone skin cost 5.6–6.6 ms a frame in SwiftShader over the same triangles unskinned, over DESIGN's 3 ms.
+  // Where a chunk is not found (another three), three's own four-bone skinning stands, which draws the same.
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <skinbase_vertex>', RIGID_SKIN.base)
+      .replace('#include <skinnormal_vertex>', RIGID_SKIN.normal)
+      .replace('#include <skinning_vertex>', RIGID_SKIN.position);
+  };
+  material.customProgramCacheKey = () => 'martia-crowd-rigid';
 
   let current = null; // { mode, mesh, geometry, cap, skeleton? }
   function makeMesh(kind) {

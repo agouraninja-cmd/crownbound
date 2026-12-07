@@ -225,7 +225,9 @@ export function createKit({ root, live, siteId }) {
 //     root, live, plan,
 //     kits     every kit whose stores make the city, in the order their colliders are to stand
 //              (the city's own first — the wall, the terraces — then each site's)
-//     sites    [{ id, kit, rects: [map rects], built: { furnish(), update?(dt, playerPos) } }]
+//     sites    [{ id, kit, rects: [map rects], built: { furnish(), update?(dt, playerPos), setNight?(k) } }]
+//              (RULINGS R20: setNight(k) below tells every sound site's built.setNight the night, and a site
+//              furnished later is told the night in force right after its furnish(); a throw leaves it as it stands)
 //     setNight (k) => void         CITY's: the panes after dark (optional)
 //     step     (dt, playerPos, camera) => void   CITY's own stepping while the city is drawn: the fabric's
 //              far and near, the crowd (optional)
@@ -244,7 +246,7 @@ export function createKit({ root, live, siteId }) {
 //     spots              all of them, one list (the glue owns who is offered which)
 //     rooms, doorways    all of them (for the camera, the peace rule and the benches)
 //     furnishAll()       every site furnished now (a bench)
-//     setNight(k)        0 day … 1 night
+//     setNight(k)        0 day … 1 night — CITY's panes, then each sound site's built.setNight?.(k) (R20)
 //     update(dt, playerPos, camera)   shows the city only within SHOW_WITHIN of its rect; furnishes a site the
 //                        first time he is within FURNISH_WITHIN of its ground; steps a site within UPDATE_WITHIN
 //     stats()            counts, for the benches and the test world
@@ -371,6 +373,17 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       s.built.furnish?.();
     } catch (e) {
       faulty(s, 'furnish()', e);
+      return;
+    }
+    tellNight(s); // RULINGS R20: a site furnished later is told the night in force at once (a room's glow has no other road)
+  }
+  // RULINGS R20: the night reaches a sound site's own setNight, inside the same guard its update has
+  function tellNight(s) {
+    if (s.dead || !s.built.setNight) return;
+    try {
+      s.built.setNight(night);
+    } catch (e) {
+      faulty(s, 'setNight()', e);
     }
   }
   // how far a spot of the map is from a site's ground (0 on it)
@@ -428,6 +441,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     setNight(k) {
       night = k;
       setNight?.(k);
+      for (const s of siteList) tellNight(s); // R20: every sound site, furnished or not (one that throws is left alone)
     },
     update,
     stats: () => ({

@@ -142,8 +142,9 @@ export function metalLook(id) {
   if (id == null) return null;
   if (looks.has(id)) return looks.get(id);
   const row = MATERIALS.find((m) => m.id === id);
-  const color = row?.color ?? METAL_COLOR[id];
-  const look = color == null ? null : {
+  // (the table's own keys only: an id such as 'constructor' or 'toString' is no material, not Object's function)
+  const color = row?.color ?? (Object.hasOwn(METAL_COLOR, id) ? METAL_COLOR[id] : undefined);
+  const look = typeof color !== 'number' ? null : {
     id,
     color,
     sheen: row?.sheen ?? (id === 'chain' ? MAIL_SHEEN : (GRADE_SHEEN[row?.grade] ?? GRADE_SHEEN.basic)),

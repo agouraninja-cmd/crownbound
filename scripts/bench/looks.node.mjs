@@ -16,10 +16,13 @@
 //   3. the horse in barding is still ONE skinned mesh and no other mesh more; her own vertices come first, byte for
 //      byte as they were; the barding's ride only her body, neck, crest and head, rigidly.
 //   4. no NaN anywhere: the layer, the tinted weapons, the barding, the horse after a gallop and a turn in it.
-//   5. every material its own color (metalColor), on the blade too, none of them today's steel.
+//   5. every material its own color (metalColor), on the blade too, none of them today's steel; and an id that is a
+//      key of every object ('constructor', 'toString' …) is no material: today's look, never Object's function.
 //   6. the same material again makes nothing: no geometry, no material, no dispose, no attribute touched — for
 //      setWeaponMetal, armor.setMetal and setBarding (and null on a fresh figure or horse is as quick).
 //   7. none of the three files imports src/state/state.js or names wornGear or materialById.
+//   8. a preview's figure (ui/character.js: its materials swapped for copies of its own after buildArmor) wears
+//      the layer in those copies, never in a material the whole game shares.
 // Exits non-zero on any failure.
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
@@ -223,6 +226,36 @@ const IDS = MATERIALS.map((r) => r.id);
   check(finite, 'layer posed (thigh, shin, arm turned far): its world is finite');
 }
 
+// 8. a preview's figure (ui/character.js buildStage: buildArmor, THEN every material swapped for a copy of its own)
+// wears the layer in ITS copies, never in the material the whole game shares
+{
+  const m = buildPlayerMesh();
+  const armor = buildArmor(m);
+  const shared = new Set();
+  const own = new Map();
+  const copy = (x) => own.get(x) ?? own.set(x, x.clone()).get(x);
+  m.group.traverse((o) => {
+    if (!o.material) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((x) => shared.add(x));
+    o.material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+  });
+  const copies = new Set(own.values());
+  const worn = new Set();
+  let strays = 0;
+  for (const path of [null, 'sword', 'wizard', 'artificer', 'sorcerer']) {
+    for (const mat of ['bronze', 'chain']) {
+      armor.set({ path, tier: 1 });
+      armor.setMetal(mat);
+      m.group.traverse((o) => {
+        if (o.name !== 'armor-layer' || worn.has(o)) return;
+        worn.add(o);
+        if (!copies.has(o.material) || shared.has(o.material)) strays++;
+      });
+    }
+  }
+  check(worn.size > 0 && strays === 0, `a preview's figure: its layer (${worn.size} meshes over 5 fits × 2 forms) wears the stage's own copies, none of the game's shared materials`, strays ? `${strays} stray` : '');
+}
+
 // 2, 3, 4. the barding's budget, her one skin, her own vertices first
 {
   for (const o of HORSES) {
@@ -288,6 +321,14 @@ const IDS = MATERIALS.map((r) => r.id);
   const key = (c) => [c.r, c.g, c.b].map((x) => x.toFixed(3)).join(',');
   const colors = IDS.map((id) => key(metalColor(metalLook(id))));
   check(IDS.every((id) => metalLook(id)) && new Set(colors).size === IDS.length, `${IDS.length} materials, ${new Set(colors).size} colors`);
+  // (the checker's: a key every object has is no material — never Object's own function painted black)
+  {
+    const odd = ['constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty'];
+    const r = buildPlayerMesh();
+    const a = buildArmor(r);
+    const none = odd.every((id) => metalLook(id) === null && bardingModel(id) === null && buildHorse({ barding: id }).barding === null);
+    check(none && setWeaponMetal(r, 'sword', 'constructor') === false && a.setMetal('toString') === false, `a key every object has (${odd.join(', ')}) is no material: today's look`);
+  }
   // the blade's color: the first vertex of the baked sword's blade (below the cross: the part tinted)
   const blade = (g) => {
     let first = null;

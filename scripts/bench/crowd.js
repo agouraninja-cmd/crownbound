@@ -10,10 +10,11 @@
 //                   cpu      the fallback (mode 'cpu', at most 60), at a man's eye; ALSO its timing
 //   &seed=7                  the crowd's seed
 // Sets window.__bench = { view, source, stats, updateMs, timing?, calls, errors } once the picture is drawn.
-// Timing (SwiftShader, so every figure is the CPU's: an upper bound on a GPU's): each setting a few frames at a
-// time, each frame waited for by reading a pixel back, in turn for five rounds, the median kept — the view with and
-// without the crowd; the skinning's own cost, measured with the camera turned away (no pixels): the skinned crowd
-// against the same triangles drawn unskinned.
+// Timing (SwiftShader, so every figure is the CPU's: an upper bound on a GPU's; and the machine's CPUs are shared,
+// so a few ms either way is noise): each setting a few frames at a time, each frame waited for by reading a pixel
+// back, in turn for five rounds, the median kept — the view with and without the crowd; and the skinning's own
+// cost: the crowd alone in a bare scene, camera turned away (no pixels), skinned against the same triangles
+// unskinned, nine rounds of twenty frames.
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
 import { createCrowd, CROWD } from '../../src/scene/martia/crowd.js';
@@ -134,7 +135,6 @@ const above = () => {
   himMesh.visible = true;
   look(him.x + 20, 30, him.z + 34, him.x, 0, him.z - 10);
 };
-const away = () => look(him.x, 1.62, him.z, him.x, 400, him.z - 1); // straight up: the crowd drawn, no pixel of it
 
 // a frame's time: drawn, then one pixel read back (which waits for the drawing to be done: gl.finish() does not,
 // in Chrome's GPU process)
@@ -174,23 +174,14 @@ if (view === 'eye' || view === 'cpu') {
     if (crowd.object) crowd.object.visible = on;
   };
   const skinned = crowd.object?.children[0];
-  const plain = skinned?.isSkinnedMesh ? new THREE.Mesh(skinned.geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })) : null;
-  if (plain) {
-    // the same triangles, unskinned (each walker at his bones' origin): with the camera turned away, against the
-    // skinned crowd, the skinning's own cost (no pixels drawn of either)
-    plain.frustumCulled = false;
-    plain.visible = false;
-    scene.add(plain);
-  }
   const resend = () => {
     // what a game frame sends again: the skin's bone texture, or the fallback's posed positions
     if (skinned?.isSkinnedMesh) {
       if (skinned.skeleton.boneTexture) skinned.skeleton.boneTexture.needsUpdate = true;
     } else if (skinned) skinned.geometry.attributes.position.needsUpdate = true;
   };
-  const only = (crowdOn, plainOn = false) => {
+  const only = (crowdOn) => {
     vis(crowdOn);
-    if (plain) plain.visible = plainOn;
     eachFrame = crowdOn ? resend : null;
   };
   timing = timeAll({
@@ -198,20 +189,55 @@ if (view === 'eye' || view === 'cpu') {
     eyeCrowd: () => (eye(), only(true)),
     aboveNone: () => (above(), only(false)),
     aboveCrowd: () => (above(), only(true)),
-    ...(plain
-      ? {
-          awayNone: () => (away(), only(false)),
-          awaySkinned: () => (away(), only(true)),
-          awayPlain: () => (away(), only(false, true)),
-        }
-      : {}),
   });
-  if (plain) {
-    scene.remove(plain);
-    plain.material.dispose();
-    timing.skinCost = timing.awaySkinned - timing.awayPlain;
-  }
   only(true);
+  if (skinned?.isSkinnedMesh) {
+    // the skinning's own cost: the crowd alone in a bare scene (no light, no shadow, nothing else), drawn into a
+    // small target with the camera turned away (so no pixel is drawn), against the same triangles unskinned
+    // (each walker at his bones' origin) — many frames, in turn, the median kept: what is left is the vertex work
+    const bare = new THREE.Scene();
+    const target = new THREE.WebGLRenderTarget(64, 64);
+    const plain = new THREE.Mesh(skinned.geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    plain.frustumCulled = false;
+    const home = crowd.object.parent;
+    bare.add(crowd.object, plain);
+    const awayCam = new THREE.PerspectiveCamera(55, 1, 0.05, 1500);
+    awayCam.position.set(him.x, 1.6, him.z);
+    awayCam.lookAt(him.x, 400, him.z - 1);
+    const px = new Uint8Array(4);
+    const bareMs = (n = 20) => {
+      const draw = () => {
+        eachFrame?.();
+        renderer.setRenderTarget(target);
+        renderer.render(bare, awayCam);
+        renderer.readRenderTargetPixels(target, 0, 0, 1, 1, px);
+        renderer.setRenderTarget(null);
+      };
+      draw();
+      const t0 = performance.now();
+      for (let i = 0; i < n; i++) draw();
+      return (performance.now() - t0) / n;
+    };
+    const got = { bareNone: [], bareSkinned: [], barePlain: [] };
+    for (let r = 0; r < 9; r++) {
+      only(false);
+      plain.visible = false;
+      got.bareNone.push(bareMs());
+      only(true);
+      got.bareSkinned.push(bareMs());
+      only(false);
+      plain.visible = true;
+      got.barePlain.push(bareMs());
+    }
+    const med = (v) => v.sort((a, b) => a - b)[v.length >> 1];
+    for (const k of Object.keys(got)) timing[k] = med(got[k]);
+    timing.skinCost = timing.bareSkinned - timing.barePlain;
+    bare.remove(plain);
+    plain.material.dispose();
+    target.dispose();
+    home.add(crowd.object);
+    only(true);
+  }
   timing.crowdAtEye = timing.eyeCrowd - timing.eyeNone;
   timing.crowdAbove = timing.aboveCrowd - timing.aboveNone;
   for (const k of Object.keys(timing)) timing[k] = round(timing[k]);
@@ -268,6 +294,7 @@ window.__bench = {
   stats: st,
   statsBefore: stats0,
   boneTexture: !!skinned?.skeleton?.boneTexture,
+  rigid: (renderer.info.programs ?? []).some((p) => String(p.cacheKey).includes('martia-crowd-rigid')),
   updateMs: round(updateMs),
   timing,
   calls,

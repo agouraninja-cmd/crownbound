@@ -443,9 +443,14 @@ async function main() {
   for (let i = 0; i < cs.shown * CROWD.TRIS_PER_WALKER * 9; i += 3) spread = Math.max(spread, Math.abs(cp[i + 1]));
   want(finite && spread > 1.2 && spread < 2.2, `the fallback's posed vertices finite and man-high (highest ${fmt(spread)})`);
   want(cm.geometry.drawRange.count === cs.shown * CROWD.TRIS_PER_WALKER * 3, 'the fallback draws exactly the walkers shown');
-  cpu.update(DT, himAt(route.legs, 900 * DT + shift), 2, true);
-  for (let i = 0; i < 200; i++) cpu.update(DT, himAt(route.legs, (901 + i) * DT + shift), 2, true);
-  want(cpu.stats().shown === crowdCount(2, CROWD.CPU_MAX) && cpu.stats().shown >= 40, `the fallback at night: ${cpu.stats().shown}`);
+  // The clock jumped to the night at once (the real clock never does): the farthest go home and are gone only
+  // beyond 70, so the count falls to the night's over some seconds, not in one step. Give it two minutes.
+  const cpuNight = crowdCount(2, CROWD.CPU_MAX);
+  let cpuSteps = 0;
+  for (; cpuSteps < 3600 && cpu.stats().shown !== cpuNight; cpuSteps++) {
+    cpu.update(DT, himAt(route.legs, (900 + cpuSteps) * DT + shift), 2, true);
+  }
+  want(cpu.stats().shown === cpuNight && cpuNight >= 40, `the fallback at night: ${cpu.stats().shown} (want ${cpuNight}) after ${fmt(cpuSteps * DT, 1)} s`);
 
   // ---- what the module itself may and may not do ----
   const src = readFileSync(fileURLToPath(new URL('../../src/scene/martia/crowd.js', import.meta.url)), 'utf8');

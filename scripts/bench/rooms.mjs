@@ -73,7 +73,9 @@ try {
   code = 1;
   console.error(e);
 } finally {
-  if (browser) await browser.close();
-  if (server) await server.close();
+  // (never wait on vite's close alone: it does not settle while its first scan runs — COMMON's photo-bench rule)
+  const within = (p, ms) => Promise.race([p.catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+  if (browser) await within(browser.close(), 10000);
+  if (server) await within(server.close(), 3000);
 }
 process.exit(code);

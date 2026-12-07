@@ -609,9 +609,109 @@ console.log('8 budgets:\n   ' + lines.join('\n   '));
     return h >>> 0;
   };
   const sign = (set) =>
-    set.rooms.map(({ room }) => [room.shell, ...room.furn.children].map((m) => Object.values(m.geometry.attributes).map((a) => fnv(a.array)).join('.')).join('|')).join('/');
+    set.rooms.map(({ room }) => [room.shell, room.shellInside, ...room.furn.children].map((m) => Object.values(m.geometry.attributes).map((a) => fnv(a.array)).join('.')).join('|')).join('/');
   check(sign(A) === sign(B), 'two builds of the same rooms differ in their geometry');
   check(storeText(A.kit) === storeText(B.kit), 'two builds of the same rooms differ in what they wrote');
+}
+
+// ----------------------------------------------------------------------------------------------------
+// 9 · added by the independent check: what the set above does not reach
+// ----------------------------------------------------------------------------------------------------
+{
+  const freshKit = (siteId = 'chk') => createKit({ ...makeRoots(new THREE.Scene()), siteId });
+  const counts = (k) => JSON.stringify([k.store.colliders.length, k.store.rooms.length, k.store.sightBoxes.length, k.store.doorways.length]);
+  // bad input throws, and BEFORE the first write: the kit's stores stay as they were
+  const spec = { id: 'bad', x0: 0, x1: 10, z0: 0, z1: 8, doors: [{ side: 's' }] };
+  const bad = [
+    ['an emissive that is no color', { emissive: 'red' }],
+    ['a chimney with no number', { chimneys: [{ mx: 'a', mz: 1 }] }],
+    ['a door at the corner', { doors: [{ side: 's', at: 0.4 }] }],
+    ['a door 0.8 wide', { doors: [{ side: 's', width: 0.8 }] }],
+    ['two doors that meet', { doors: [{ side: 's', at: 5 }, { side: 's', at: 6 }] }],
+    ['a window over the door', { windows: [{ side: 's', at: 5 }] }],
+    ['a vault with a window', { vault: true, windows: [{ side: 'n' }] }],
+    ['an unknown side', { doors: [{ side: 'q' }] }],
+    ['a vault too low for its door', { vault: true, height: 3.0 }],
+  ];
+  for (const [what, extra] of bad) {
+    const k = freshKit();
+    const was = counts(k);
+    let threw = false;
+    try {
+      raiseRoom(k, { ...spec, ...extra });
+    } catch {
+      threw = true;
+    }
+    check(threw && counts(k) === was, `${what}: ${threw ? 'wrote into the kit before it threw' : 'did not throw'}`);
+  }
+  {
+    const k = freshKit();
+    const room = raiseRoom(k, spec);
+    const shop = raiseRoom(k, { id: 'shop', x0: 20, x1: 30, z0: 0, z1: 8, open: 'w' }); // (a hearth or stair against its open side)
+    const was = counts(k);
+    for (const f of [() => room.table({ mx: 5, mz: 4, seats: 13 }), () => room.put(new THREE.Group(), { mx: 2, mz: 2, solid: true }), () => room.cask({ mx: 2, mz: 2, n: 9 }), () => room.stair({ side: 'n', width: 20 }), () => shop.hearth({ side: 'w' }), () => shop.stair({ side: 'w' })]) {
+      let threw = false;
+      try {
+        f();
+      } catch {
+        threw = true;
+      }
+      check(threw && counts(k) === was, 'a piece given bad input did not throw, or wrote before it threw');
+    }
+  }
+  // the shell's INSIDE wears the room's one material (it glows with setGlow; the brief: "a room's shell-inside and
+  // furnishing wear ONE Lambert material"), casts nothing, and the outside's material never glows
+  for (const { room } of rooms) {
+    const si = room.shellInside;
+    check(si && si.isMesh && si.parent === room.shell && si.material === room.material && !si.castShadow, `${room.id}: the shell's inside is not a child of the shell in the room's material`);
+    check(room.shell.material !== room.material && room.shell.material.emissive.getHex() === 0, `${room.id}: the shell's outside glows`);
+    check(si.geometry.attributes.position.count > 0, `${room.id}: the shell's inside is empty`);
+  }
+  A.dining.room.setGlow(1);
+  check(A.dining.room.shellInside.material.emissive.r > 0, "setGlow(1) does not reach the shell's inside");
+  A.dining.room.setGlow(0);
+  // a stool, a free bench, a round table of eight and a long table of twelve on benches: seats at SEAT_H, stands clear
+  {
+    const k = freshKit();
+    const room = raiseRoom(k, { id: 'seats', x0: 0, x1: 14, z0: 0, z1: 12, doors: [{ side: 's' }] });
+    const got = [room.stool({ mx: 3, mz: 3, facingMap: 1 }), room.bench({ mx: 10, mz: 3, len: 2.4, facingMap: Math.PI }), room.table({ mx: 6, mz: 7.5, seats: 8, round: true }), room.table({ mx: 10.5, mz: 8, seats: 12, benches: true, facingMap: 0.5 })];
+    room.finish();
+    k.root.updateMatrixWorld(true);
+    const all = got.flatMap((g) => g.seats);
+    check(all.length === 1 + 4 + 8 + 12, `the seats handed back are ${all.length}, not 25`);
+    for (const s of all) {
+      const y = topAt(room, s.mx, s.mz, 0.7);
+      check(y !== null && Math.abs(y - SEAT_H) < 0.002, `a stool's, bench's or long table's seat top is ${y?.toFixed(3)}, not SEAT_H`);
+      const st = W(s.stand);
+      check(!solidAt(k.store.colliders, st.x, st.z, 0.4), 'a stand is not clear by 0.4');
+    }
+    for (const f of room.audit()) fault(`seats audit: ${f}`);
+  }
+  // a doorless vault (the club: he comes and goes by a fade) holds him: from its stair's foot he reaches no way out
+  {
+    const k = freshKit();
+    const v = raiseRoom(k, { id: 'club', x0: 0, x1: 20, z0: 0, z1: 12, vault: true, doors: [] });
+    const st = v.stair({ side: 'e' });
+    check(k.store.doorways.length === 0 && v.inside(st.foot.mx, st.foot.mz), "the doorless vault has a doorway, or its stair's foot is not inside");
+    const g = gridFor(v, k.store.colliders, MAN_R);
+    const fl = g.flood(st.foot.mx, st.foot.mz);
+    let leaked = 0;
+    let cells = 0;
+    for (const [mx, mz] of g.cells(fl)) {
+      cells++;
+      if (!inRect(v.rect, mx, mz)) leaked++;
+    }
+    check(fl.ok && cells > 1000 && leaked === 0, `the doorless vault: ${cells} cells reached, ${leaked} outside it`);
+  }
+  // DESIGN §1 (nothing in a street over 14): a chimney on the tallest room stays under it; a room taller still is named
+  {
+    const k = freshKit();
+    const r3 = raiseRoom(k, { id: 'tall', x0: 0, x1: 20, z0: 0, z1: 14, storeysAbove: 2, doors: [{ side: 's' }], chimneys: [{ mx: 4, mz: 7 }] });
+    check(r3.shell.geometry.boundingBox.max.y <= 14 + 1e-6 && r3.audit().length === 0, `a three-storey room with a chimney stands ${r3.shell.geometry.boundingBox.max.y.toFixed(2)} high`);
+    const r4 = raiseRoom(k, { id: 'taller', x0: 40, x1: 60, z0: 0, z1: 14, height: 5, storeysAbove: 2, doors: [{ side: 's' }] });
+    check(r4.audit().some((f) => f.includes('DESIGN §1')), 'a room over 14 high is not named by its audit');
+  }
+  console.log('9 check: bad input writes nothing; the shell inside wears the room material; stools, benches, long tables; a doorless vault; the 14 ceiling');
 }
 
 console.log(`(${((performance.now() - t0) / 1000).toFixed(1)} s)`);

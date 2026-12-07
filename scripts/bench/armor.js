@@ -9,7 +9,9 @@
 //   &pose=rest                       rest · stride · sprint · crouch · crouchwalk — the real animator under the keys;
 //                                    aim (the weapon arm stretched out level ahead, the wrist straight) and
 //                                    read (the off forearm raised level before him) — set by hand;
-//                                    art (&art=cast&at=0.6: that moment of one of artPoses.js's tracks)
+//                                    art (&art=cast&at=0.6: that moment of one of artPoses.js's tracks);
+//                                    GEAR · LOOKS: swing (F, caught &at=0.35 of the way), sit (by a fire), ride
+//                                    (astride main.js's mare, in &barding= if given, at a stand or at &speed=)
 //   &weapon=3                        the weapon's tier (0 stick … 3 sword · 4 mace) · &peace=1: slung on his back
 //   &views=bearing,elev,dist,lookY;… the views, side by side: degrees round from his front toward his left, degrees
 //                                    up, distance, and the look's height above his waist
@@ -227,12 +229,10 @@ try {
     // ---------- the pose ----------
     const press = (code) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
     let nan = false;
-    let each = null; // (ride: the horse under him stepped with him)
     function run(seconds, yaw = 0, stop = null) {
       const n = Math.round(seconds / DT);
       for (let i = 0; i < n; i++) {
         p.update(DT, yaw, []);
-        each?.(DT);
         if (![p.pos.x, p.pos.y, p.pos.z, m.roller.rotation.x, m.legs[0].shin.rotation.x, m.arms[0].upper.quaternion.w, m.grip.quaternion.w].every(Number.isFinite)) nan = true;
         if (stop?.()) return true;
       }
@@ -283,14 +283,16 @@ try {
         const s = { x: 0, y: 0, z: 0, facing: 0, pitch: 0, speed: 0, turn: 0, rider: null };
         s.body = buildHorse({ coat: 0x7a4a2a, mane: 0x2a1a10, saddled: true, seed: 3, barding: q.get('barding') || null });
         scene.add(s.body.group);
-        each = () => {
-          s.body.update(DT, Math.abs(s.speed) > 0.01 ? { speed: s.speed, turn: s.turn } : undefined);
+        // (player.js steps her each step he is up: main.js makeSteed's s.step)
+        s.step = (dt) => {
+          s.body.update(dt, s.rider || Math.abs(s.speed) > 0.01 ? { speed: s.speed, turn: s.turn } : undefined);
           s.body.group.position.set(s.x, s.y, s.z);
           s.body.group.rotation.set(s.pitch, s.facing, 0, 'YXZ');
         };
+        s.step(0.001);
         run(0.2);
-        if (!p.mount(s) || !p.placeRide({ x: 0, z: 0, facing: 0 })) throw new Error('he would not mount');
-        run(1.0);
+        if (!p.mount(s)) throw new Error('he would not mount');
+        run(1.5); // (up into the saddle: player.js MOUNT_TIME, 0.5 s)
         if (q.has('speed')) {
           const v = parseFloat(q.get('speed'));
           for (let i = 0; i < Math.round(1.2 / DT); i++) {

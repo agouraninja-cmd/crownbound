@@ -80,7 +80,8 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //                  it beyond 16 (an open-sided room: 40 and 46); nothing before finish()
 //     setGlow(k)   0 day … 1 night: the room material's emissive = glow × k (a vault: constant); safe before
 //                  finish() and kept after
-//     audit() → [fault strings]   stands clear of every solid by ≥ 0.4 and inside, seats inside, ≤ 40 colliders,
+//     audit() → [fault strings]   stands clear of every solid by ≥ 0.4, off every other chair by ≥ 0.4, and
+//                  inside; seats inside; ≤ 40 colliders,
 //                  shell ≤ 1,200 triangles (inside included), furn ≤ 4,000 (once finished), its top ≤ 14
 //     stats() → { shellTris, furnTris, colliders, halos, furnObjects, finished, seats }
 //     material     the room's one Lambert material (furn and shellInside wear it); height, ceilY, vault, open,
@@ -88,16 +89,18 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //   }
 // Exports beside raiseRoom: SEAT_H, TABLE_H, COUNTER_H, WALL_T, DOOR_H, STOREY, NEAR, GLOW, VAULT_GLOW, BUDGET,
 // ROOM_STONE, ROOM_STYLES, PICTOGRAMS. Bad input throws (an unknown side, an opening that does not fit or meets
-// another, a vault with windows or an open side, a stair with no room for its door, a bad emissive or chimney),
+// another, a vault with windows or an open side, a vault too low for a door, a stair with no room for its door, a
+// hearth, stair, door or hatch against the open side, a bad emissive or chimney),
 // and raiseRoom checks all of its spec BEFORE its first write, so a throw leaves the kit's stores as they were.
 //
 // SEATS: every seat's top is SEAT_H above the floor (R26) — chair, bench, stool — and its data carries no height.
 // A table's top is TABLE_H: forearm height for the seated pose the university's desks use (seat 0.29 behind the
 // edge, the top 0.30 over the seat). The site registers each seat itself: kit.spot AT the stand point, with
 // seat: { mx, mz, facingMap } (R24). A stand point is chosen when its table or bench is set down, clear by
-// ≥ 0.45 of every solid the room has THEN (walls and what was set down before): so set the solid things —
-// counter, hearth, casks, racks, stair, put({ solid }) — down BEFORE the tables, and ask room.audit() (the
-// rooms bench does) — it names any stand a later solid came too near.
+// ≥ 0.45 of every solid the room has THEN (walls and what was set down before), and 0.5 from every seat set down
+// before it: so set the solid things — counter, hearth, casks, racks, stair, put({ solid }) — down BEFORE the
+// tables, and ask room.audit() (the rooms bench does) — it names any stand a later solid came too near, and any
+// stand ON another seat's chair (a table jammed against a wall leaves its wall-side seats nowhere else to stand).
 // THE MAN: a table is one circle (square r 0.6, round r + 0.05) or, long, one turned rect (benches inside it);
 // chairs and stools have none. He walks in at y 0: nothing here is a step or a floor he stands on.
 // LOOKS: no light is ever added; a flame is a bright face and a halo (a point of one additive Points cloud). The
@@ -476,6 +479,13 @@ export function raiseRoom(kit, spec = {}) {
     return f > PI ? f - 2 * PI : f;
   };
   const sideOf = (side) => SIDES[side] ?? fail(`room '${id}': no side '${side}' (n, s, e or w)`);
+  // a piece that needs a wall behind it (a hearth and its chimney, a stair's shut door, a door, a hatch)
+  const wallSide = (side, what) => {
+    sideOf(side);
+    if (side === open) fail(`room '${id}': a ${what} against the open side ${side} (there is no wall there)`);
+  };
+  // a vault's doorway must come under its barrel: the spring at least a door's head (+ 0.1) over the floor
+  if (vault && doors.length && spring < DOOR_H + 0.1) fail(`room '${id}': a vault this low (its spring ${spring.toFixed(2)}) has no room for a door of ${DOOR_H}: raise its height`);
   const isGableSide = (side) => roof === 'gable' && (longX ? side === 'e' || side === 'w' : side === 'n' || side === 's');
 
   // ----- the openings, checked -----
@@ -869,15 +879,23 @@ export function raiseRoom(kit, spec = {}) {
     const p = F.p(lx, 0, lz);
     return { mx: p[0], mz: p[2] };
   };
-  // a seat: its point, the way he looks, and a stand point on clear ground (tried in the seat's own frame)
+  // a seat: its point, the way he looks, and a stand point on clear ground (tried in the seat's own frame). Clear
+  // of the solids by 0.45, and of every chair, bench or stool seat set down before it by CHAIR_CLEAR (chairs have
+  // no collider, so only this keeps him from standing up inside the next chair; audit() names one that is)
   const STAND_TRY = [[0, -0.72], [0.6, -0.6], [-0.6, -0.6], [0, -0.95], [0.75, 0], [-0.75, 0], [0.85, -0.85], [-0.85, -0.85], [0, -1.2]];
+  const CHAIR_CLEAR = 0.5;
+  const chairGap = (mx, mz) => {
+    let best = Infinity;
+    for (const s of seats) best = Math.min(best, Math.hypot(mx - s.mx, mz - s.mz));
+    return best;
+  };
   function seatAt(mx, mz, facingMap, tries = STAND_TRY) {
     const F = frame(mx, mz, facingMap);
     let best = null;
     for (const [lx, lz] of tries) {
       const p = local(F, lx, lz);
       if (!insideBy(p.mx, p.mz, 0.45)) continue;
-      const c = clearance(p.mx, p.mz);
+      const c = Math.min(clearance(p.mx, p.mz), chairGap(p.mx, p.mz) - (CHAIR_CLEAR - 0.45));
       if (c >= 0.45) {
         best = p;
         break;
@@ -1102,6 +1120,7 @@ export function raiseRoom(kit, spec = {}) {
       if (!['fire', 'forge', 'stove'].includes(kind)) fail(`room '${id}': a hearth is 'fire', 'forge' or 'stove'`);
       const w = o.w ?? (kind === 'forge' ? 1.5 : kind === 'stove' ? 1.0 : 1.7);
       const depth = kind === 'forge' ? 1.0 : kind === 'stove' ? 0.7 : 0.62;
+      if (o.side !== undefined) wallSide(o.side, 'hearth');
       const at = placeOf(o, depth, 'hearth');
       const F = frame(at.mx, at.mz, at.facingMap);
       const extraW = kind === 'forge' ? 0.7 : 0; // the bellows at its side
@@ -1315,7 +1334,7 @@ export function raiseRoom(kit, spec = {}) {
 
     stair(o = {}) {
       const side = o.side;
-      sideOf(side);
+      wallSide(side, 'stair');
       const [a, b] = innerSpan(side);
       const at = need(o.at ?? (a + b) / 2, 'stair.at');
       const width = o.width ?? 1.1;
@@ -1354,7 +1373,7 @@ export function raiseRoom(kit, spec = {}) {
 
     door(o = {}) {
       const side = o.side;
-      sideOf(side);
+      wallSide(side, 'door');
       const [a, b] = innerSpan(side);
       const at = need(o.at ?? (a + b) / 2, 'door.at');
       const width = o.width ?? 1.0;
@@ -1372,7 +1391,7 @@ export function raiseRoom(kit, spec = {}) {
 
     hatch(o = {}) {
       const side = o.side;
-      sideOf(side);
+      wallSide(side, 'hatch');
       const [a, b] = innerSpan(side);
       const at = need(o.at ?? (a + b) / 2, 'hatch.at');
       const { width = 1.4, sill = 1.0, head = 1.9 } = o;
@@ -1469,6 +1488,10 @@ export function raiseRoom(kit, spec = {}) {
         const c = clearance(seat.stand.mx, seat.stand.mz);
         if (c < 0.4) faults.push(`seat ${i}'s stand is only ${c.toFixed(2)} clear of a solid`);
         if (!insideBy(seat.stand.mx, seat.stand.mz, 0.4)) faults.push(`seat ${i}'s stand is not inside by 0.4`);
+        for (const [j, other] of seats.entries()) {
+          const d = Math.hypot(seat.stand.mx - other.mx, seat.stand.mz - other.mz);
+          if (j !== i && d < 0.4) faults.push(`seat ${i}'s stand is on seat ${j}'s chair (${d.toFixed(2)} from it)`);
+        }
       }
       if (written.length > BUDGET.colliders) faults.push(`${written.length} colliders (budget ${BUDGET.colliders})`);
       if (shellTris > BUDGET.shellTris) faults.push(`shell ${shellTris} triangles (budget ${BUDGET.shellTris})`);
