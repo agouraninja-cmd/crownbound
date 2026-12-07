@@ -68,6 +68,7 @@ const MUTANTS = {
   'mouth-drawn': { fails: ['carves'], edits: [['src/scene/terrain.js', 'if (mouth && [a, b, cc, d].every((k) => inMouth(xs[k], zs[k]))) continue;', '']] },
   'mouth-loose': { fails: ['carves'], edits: [['src/scene/terrain.js', 'if (c === 1 && byMouth(x, z)) {', 'if (false) {']] },
   'room-shallow': { fails: ['carves'], edits: [['src/scene/layout.js', 'y: -4.7, top: -1.16,', 'y: -4.7, top: -0.9,']] },
+  'stair-cover': { fails: ['carves'], edits: [['src/scene/layout.js', 'cover: 26.7, wall: 0.3', 'cover: 27.2, wall: 0.3']] },
   'meadow-weeded': { fails: ['meadow'], edits: [['src/scene/flora.js', '|| shedGap(x, z) < 0.35 + pad;', '|| shedGap(x, z) < 0.35 + pad || (Math.abs(x - 28) < 5.1 + pad && Math.abs(z + 5) < 8.3 + pad);']] },
   'yard-paint': { fails: ['meadow'], edits: [['src/scene/terrain.js', '    const shed = shedGap(x, z);', '    if (Math.abs(x - 28) < 6 && Math.abs(z + 5) < 9) out.lerp(DIRT, 0.7);\n    const shed = shedGap(x, z);']] },
   'region-wood': { fails: ['regions'], edits: [['src/scene/realm.js', "  if (Math.min(masterGap(x, z), underGap(x, z)) < 4) return 'wood';", '']] },
@@ -662,7 +663,8 @@ SECTIONS.carves = async () => {
       const y = p[k + 1];
       const z = p[k + 2];
       if (inBox(CARVES[0], x, z, 1.7)) lowRoom = Math.min(lowRoom, y);
-      if (x > S.minX - S.wall - 1.7 && x < S.maxX + S.wall + 1.7 && z > S.minZ - 1.7 && z < S.cover && !inBox(CARVES[0], x, z)) lowStair = Math.min(lowStair, y);
+      // (1.7 round it every way, past the portal too: there the land is the mouth's edges and beside them)
+      if (x > S.minX - S.wall - 1.7 && x < S.maxX + S.wall + 1.7 && z > S.minZ - 1.7 && z < S.cover + 1.7 && !inBox(CARVES[0], x, z)) lowStair = Math.min(lowStair, y);
     }
   }
   check('carves', lowRoom >= R.top + 0.2, `the drawn land over the room and its walls and 1.7 round: lowest ${f4(lowRoom)}, the roof's top ${R.top} — ${f2(lowRoom - R.top)} under it (≥ 0.2)`);
