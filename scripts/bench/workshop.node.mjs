@@ -76,6 +76,7 @@ const MUTANTS = {
   sweep: { fails: ['stone'], edits: [[FILE, '    sweep: rectSweep(DOOR),\n', '']] },
   'rider-bar': { fails: ['stone'], edits: [[FILE, '    riderBar: true,\n', '']] },
   'down-for': { fails: ['stone'], edits: [[FILE, 'downFor >= 2 ||', 'downFor >= 200 ||']] },
+  'down-room': { fails: ['stone'], edits: [[FILE, '&& insideWalls(p.x, p.z, p.y);', '&& p.x > S.minX - 0.3 && p.x < S.maxX + 0.3 && p.z < S.maxZ && p.z > R.minZ - 0.5;']] },
   'away-for': { fails: ['stone'], edits: [[FILE, 'awayFor >= 25)', 'awayFor >= 250)']] },
   'stone-offered': { fails: ['stone'], edits: [[FILE, "return glueOff || swing.state !== 'shut' || (p !== null && !outsideFace(p));", 'return glueOff;']] },
   'lever-room': { fails: ['stone'], edits: [[FILE, "    room: 'workshop',\n", '']] },
@@ -169,6 +170,7 @@ const { createRoomLight } = await import('../../src/scene/interior.js');
 const { daylight } = await import('../../src/scene/daylight.js');
 const S = await import('../../src/state/state.js');
 const P = await import('../../src/state/paths.js');
+const { CONFIG } = await import('../../src/state/config.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
@@ -1498,6 +1500,54 @@ if (wanted('stone')) {
     if (closeAt < 0 && stone.state() === 'closing') closeAt = i * DT;
   }
   check(sec, downAt > 0 && Math.abs(closeAt - downAt - 2) < 0.05, `he came in and went down: his feet a step under the sill at ${f2(downAt)} s, the stone began to shut at ${f2(closeAt)} s (${f2(closeAt - downAt)} after; 2)`);
+  // ...and the same 2 s wherever below he goes on to: run (or walked) from the stone down the stair and on about the
+  // room — straight at the great bench (it stops him at its north side), round its west end to its spot, to the
+  // lever. (The rule once counted only the stair's line: a man who went on to the bench or the lever left it in
+  // under 2 s, and the stone stood open ~25 s more.) The lines are ones the real man was seen to walk and run on.
+  {
+    const foot = [ST.x, SR.minZ + 0.15];
+    const errands = [
+      ['straight at the great bench', [[ST.x, SR.minZ + 0.4], [place.bench.x, 18.8]]],
+      ['round its west end to its spot', [foot, [-110.9, 18.0], [-110.3, 16.3], [place.bench.x, place.bench.z]]],
+      ['to the lever', [foot, [leverSpot.x, leverSpot.z]]],
+    ];
+    const told = [];
+    let late = 0;
+    for (const [what, points] of errands) {
+      for (const [gait, pace] of [['walked', CONFIG.player.walkSpeed], ['run', CONFIG.player.walkSpeed * CONFIG.player.sprintMult]]) {
+        settle();
+        stone.open(outside);
+        run(outside, 3);
+        const path = [[at.x, at.z], [ST.x, SR.maxZ + 0.2], ...points]; // (in at the doorway's middle)
+        const who = man(at.x, at.z);
+        let leg = 1;
+        let down = -1;
+        let shut = -1;
+        for (let i = 0; i < 40 / DT && shut < 0; i++) {
+          let step = pace * DT;
+          while (step > 0 && leg < path.length) {
+            const [tx, tz] = path[leg];
+            const d = Math.hypot(tx - who.pos.x, tz - who.pos.z);
+            const go = Math.min(step, d);
+            if (d > 0) {
+              who.pos.x += ((tx - who.pos.x) / d) * go;
+              who.pos.z += ((tz - who.pos.z) / d) * go;
+            }
+            step -= go;
+            if (go === d) leg++;
+          }
+          who.pos.y = who.pos.z > SR.maxZ ? terrainHeight(who.pos.x, who.pos.z) : rampAt(who.pos.z); // (his feet on the floor: the land, the ramp, the room's)
+          place.update(DT, who);
+          if (down < 0 && who.pos.y < K.SILL - STEP && who.pos.z < SR.maxZ) down = i * DT;
+          if (shut < 0 && stone.state() === 'closing') shut = i * DT;
+        }
+        const after = down >= 0 && shut >= 0 ? shut - down : NaN;
+        if (!(Math.abs(after - 2) < 0.05)) late++;
+        told.push(`${what}, ${gait} ${f2(after)}`);
+      }
+    }
+    check(sec, late === 0, `gone down and on about the room, the stone began to shut 2 s after his feet were a step under the sill: ${told.join('; ')} s after (2)`);
+  }
   settle();
   stone.open(outside);
   run(outside, 3);
