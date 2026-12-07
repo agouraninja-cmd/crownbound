@@ -562,13 +562,14 @@ const CHORES = {
       { t: 0.9, R: [-0.1, 0.9, 0.34], L: [0.12, 0.9, 0.34], lean: 0.26 },
     ],
   },
-  // Leaning on her lantern staff, both hands on it at her right side, the right above the left (the shepherd's `lean`,
-  // lower: her staff is planted nearer and she stands taller to it).
+  // Standing with her lantern staff, leaning into it a little: her right hand on it at her waist, the staff planted
+  // beside her right foot and a little before it — never before her, where a lectern or a table stands — her left
+  // hand left to itself (folded at her girdle). The lantern hangs a long arm out to her right, at her head's height.
   staffLean: {
     period: 7, tool: 'lanternStaff',
     keys: [
-      { t: 0, R: [-0.08, 0.86, 0.3], L: [-0.07, 0.775, 0.3], lean: 0.08, twist: 0.04 },
-      { t: 0.5, R: [-0.08, 0.86, 0.3], L: [-0.07, 0.775, 0.3], lean: 0.1, twist: -0.04 },
+      { t: 0, R: [-0.24, 0.78, 0.16], lean: 0.05, twist: -0.03 },
+      { t: 0.5, R: [-0.24, 0.785, 0.17], lean: 0.07, twist: -0.06 },
     ],
   },
   // Three raps of the right fist on a face before him — a door, a stone — as the player's own knock: 0.2 s apart, with
