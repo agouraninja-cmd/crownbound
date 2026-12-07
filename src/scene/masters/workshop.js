@@ -162,6 +162,31 @@ function rock(batch, rng, x, y, z, rx, ry, rz, { moss = 0.55, keep = null, color
   batch.add(geo);
 }
 
+// how high a mesh is drawn over any stretch of the map: its triangles felt over at points ~0.15 apart, kept;
+// asked (minX, maxX, minZ, maxZ) → the highest of them over that stretch (-Infinity where there are none)
+function drawnTops(mesh) {
+  const pos = mesh.geometry.attributes.position;
+  const index = mesh.geometry.index;
+  const n = index ? index.count : pos.count;
+  const pts = [];
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i + 2 < n; i += 3) {
+    for (let c = 0; c < 3; c++) v[c].fromBufferAttribute(pos, index ? index.getX(i + c) : i + c).applyMatrix4(mesh.matrixWorld);
+    const k = Math.max(1, Math.min(40, Math.ceil(Math.max(v[0].distanceTo(v[1]), v[0].distanceTo(v[2]), v[1].distanceTo(v[2])) / 0.15)));
+    for (let a = 0; a <= k; a++)
+      for (let b = 0; a + b <= k; b++) {
+        const u = a / k;
+        const w = b / k;
+        pts.push(v[0].x + (v[1].x - v[0].x) * u + (v[2].x - v[0].x) * w, v[0].y + (v[1].y - v[0].y) * u + (v[2].y - v[0].y) * w, v[0].z + (v[1].z - v[0].z) * u + (v[2].z - v[0].z) * w);
+      }
+  }
+  return (minX, maxX, minZ, maxZ) => {
+    let top = -Infinity;
+    for (let i = 0; i < pts.length; i += 3) if (pts[i] > minX && pts[i] < maxX && pts[i + 2] > minZ && pts[i + 2] < maxZ && pts[i + 1] > top) top = pts[i + 1];
+    return top;
+  };
+}
+
 // ---------- the halos: every lamp's glow, one cloud of points (the peaks' way: one draw call) ----------
 const HALO_VERT = `
 attribute float size;
@@ -340,7 +365,11 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
         stick(glade, [px, terrainHeight(px, pz) - 0.1, pz], [px, h + 0.08, pz], 0.08, TIMBER_DARK, 6);
         circle(px, pz, 0.08);
         const out = pz < POST.z ? -1 : 1; // the guy rope, out beyond the pole
-        stick(glade, [px, h + 0.05, pz], [px + (px < POST.x ? -0.6 : 0.6), terrainHeight(px, pz + out * 0.9) + 0.02, pz + out * 0.9], 0.015, 0x9c8a64, 3);
+        const gx = px + (px < POST.x ? -0.6 : 0.6);
+        const gz = pz + out * 0.9;
+        stick(glade, [px, h + 0.05, pz], [gx, terrainHeight(gx, gz) + 0.02, gz], 0.015, 0x9c8a64, 3);
+        // ...and a man stops at it where it runs at his height (he does not walk through a guy rope)
+        for (const f of [0.35, 0.55, 0.75, 0.93]) circle(px + (gx - px) * f, pz + (gz - pz) * f, 0.1);
       }
       // the canvas: a sheet sagging a little between its poles (two strips, a sag down its middle)
       const mid = (az0 + az1) / 2;
@@ -484,20 +513,43 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     // ...and the face where the roof steps up from the middle length to the upper, over the middle's cap
     skin(WALL_X0 - T, WALL_X1 + T, midTop, topTop + T, top.minZ - 0.3 - T, top.minZ - 0.3, 47);
   }
-  // the outcrop is a rock: the eye stops at it, and so does a man (its rects square to the map)
-  rect(walls, O.minX, WALL_X0 + S.wall, O.minZ, ST.z); // west of the passage, its wall with it
-  rect(walls, WALL_X1 - S.wall, O.maxX, O.minZ, ST.z); // east
+  // the outcrop is a rock: a man stops at it (its rects square to the map, as far out as its stones are drawn:
+  // within a hand of its face about the doorway, where he stands to knock, and 0.2 before it beyond — where the
+  // great stones of the face stand out further — and just past its sides)
+  const FAR = ST.x - 1.6; // (the face is flat within 1.6 of the doorway's middle: keepOut)
+  const FAR_E = ST.x + 1.6;
+  rect(walls, O.minX - 0.05, FAR, O.minZ, ST.z + 0.2); // west of the passage...
+  rect(walls, FAR, WALL_X0 + S.wall, O.minZ, ST.z); // ...its wall with it
+  rect(walls, WALL_X1 - S.wall, FAR_E, O.minZ, ST.z); // east
+  rect(walls, FAR_E, O.maxX + 0.05, O.minZ, ST.z + 0.2);
   rect(walls, S.minX, DOOR.minX, DOOR.minZ, ST.z); // the west jamb
   rect(walls, DOOR.maxX, S.maxX, DOOR.minZ, ST.z); // the east jamb
-  guard(O.minX, WALL_X0, FLOOR - 0.3, 2.4, O.minZ, ST.z);
-  guard(WALL_X1, O.maxX, FLOOR - 0.3, 2.4, O.minZ, ST.z);
-  guard(S.minX, DOOR.minX, SILL - 0.4, 2.4, DOOR.minZ, ST.z); // the jambs
-  guard(DOOR.maxX, S.maxX, SILL - 0.4, 2.4, DOOR.minZ, ST.z);
-  guard(WALL_X0, WALL_X1, LINTEL, 2.4, DOOR.minZ, ST.z + 0.16); // the lintel and the rock over it
-  for (const P of PASSAGE.slice(1)) guard(WALL_X0, WALL_X1, P.ceil + SLAB, 2.4, P.minZ, P.maxZ); // the crown over the passage
   const outcropMesh = outcrop.build(OUT);
   outcropMesh.name = 'workshop-outcrop';
   group.add(outcropMesh);
+  // ...and the eye stops at it: boxes over each patch of it (half a pace across, a pace deep) as high as the rock
+  // drawn over that patch reaches — one box to the tallest stone would stop the eye in the air over the outcrop's
+  // low shoulders (and hide him, crowded, before nothing); one to a fixed height let it into the crown
+  {
+    const topOver = drawnTops(outcropMesh);
+    const rockGuard = (minX, maxX, minY, minZ, maxZ) => {
+      const top = topOver(minX - 0.05, maxX + 0.05, minZ - 0.05, maxZ + 0.05);
+      if (top > minY) guard(minX, maxX, minY, top + 0.05, minZ, maxZ);
+    };
+    const strips = (x0, x1, n) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / n, x0 + ((x1 - x0) * (i + 1)) / n]);
+    for (let z = O.minZ - 0.2; z < ST.z - 1e-6; z += 1) {
+      const z1 = Math.min(ST.z, z + 1);
+      for (const [x0, x1] of strips(O.minX - 0.15, WALL_X0, 4)) rockGuard(x0, x1, FLOOR - 0.3, z, z1); // west of the passage
+      for (const [x0, x1] of strips(WALL_X1, O.maxX + 0.15, 4)) rockGuard(x0, x1, FLOOR - 0.3, z, z1); // east
+    }
+    // the great stones of the face, where they stand out before it (only what is drawn before it counts here)
+    for (const [x0, x1] of [...strips(O.minX - 0.15, FAR, 2), ...strips(FAR_E, O.maxX + 0.15, 2)]) rockGuard(x0, x1, FLOOR - 0.3, ST.z, ST.z + 0.2);
+    rockGuard(DOOR.minX - 0.56, DOOR.minX, SILL - 0.4, DOOR.minZ - 0.06, ST.z + 0.13); // the jambs, as drawn
+    rockGuard(DOOR.maxX, DOOR.maxX + 0.56, SILL - 0.4, DOOR.minZ - 0.06, ST.z + 0.13);
+    rockGuard(DOOR.minX - 0.71, DOOR.maxX + 0.71, LINTEL - 0.05, DOOR.minZ - 0.11, ST.z + 0.18); // the lintel, from its foot
+    rockGuard(WALL_X0, WALL_X1, CEIL, O.minZ - 0.2, S.cover); // the rock over the covered passage, where it comes up
+    for (const P of PASSAGE.slice(1)) rockGuard(WALL_X0, WALL_X1, P.ceil + SLAB, P.minZ, P.maxZ); // the crown over the passage
+  }
 
   // ==================== the door-stone: its own Group; it sinks into the ground ====================
   const stoneGroup = new THREE.Group();
@@ -653,9 +705,13 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       block(inside, fx0 + 0.1, fx0 + 1.2, by + 0.28, by + 0.31, bz - 0.3, bz + 0.3, TIMBER);
       for (const s of [-1, 1]) stick(inside, [fx0 + 0.3, FLOOR, bz + s * 0.25], [fx0 + 0.3, by, bz + s * 0.25], 0.07, TIMBER_DARK);
       for (const s of [-1, 1]) stick(inside, [fx0 + 1.1, FLOOR, bz + s * 0.25], [fx0 + 1.1, by, bz + s * 0.25], 0.07, TIMBER_DARK);
-      stick(inside, [fx0 + 1.2, by + 0.3, bz], [fx0 + 1.9, by + 0.75, bz], 0.05, TIMBER_PALE);
+      stick(inside, [fx0 + 1.2, by + 0.3, bz], [fx0 + 1.7, by + 0.62, bz], 0.05, TIMBER_PALE); // (its end within a hand of the forge's rect)
     }
     rect(things, fx0, fx1, fz0 - 0.9, fz1);
+    // the eye stops at the hood and its flue (in the room it goes no lower than 1.16 over the floor: the hearth,
+    // the anvil and the tub are under it)
+    guard(fx0, fx0 + 1.45, hearth + 0.58, hearth + 1.72, 19.32, 21.48); // the hood (its square foot, 1.77 by 2.12)
+    guard(fx0, fx0 + 0.75, hearth + 1.68, CEIL, (fz0 + fz1) / 2 - 0.4, (fz0 + fz1) / 2 + 0.4); // its flue
     // the anvil on its stump, and the quenching tub
     piece(inside, new THREE.CylinderGeometry(0.3, 0.34, 0.55, 8), TIMBER_DARK, { x: -114.5, y: FLOOR + 0.27, z: 20.4 });
     block(inside, -114.75, -114.25, FLOOR + 0.55, FLOOR + 0.68, 20.25, 20.55, IRON);
@@ -682,7 +738,7 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     block(inside, bx0 + 0.15, bx1 - 0.15, FLOOR + 0.27, FLOOR + 0.3, bz0 + 0.15, bz1 - 0.15, TIMBER); // the shelf under it
     // the vise at its near left corner
     block(inside, bx1 - 0.45, bx1 - 0.15, top, top + 0.2, bz0 - 0.05, bz0 + 0.15, IRON);
-    stick(inside, [bx1 - 0.3, top + 0.08, bz0 - 0.2], [bx1 - 0.3, top + 0.08, bz0 + 0.05], 0.03, IRON_LIGHT);
+    stick(inside, [bx1 - 0.3, top + 0.08, bz0 - 0.12], [bx1 - 0.3, top + 0.08, bz0 + 0.05], 0.03, IRON_LIGHT);
     // a crossbow's tiller half made, a bow-stave, quarrels, a drawing, gears
     block(inside, BENCH.x - 0.5, BENCH.x + 0.4, top, top + 0.06, bz0 + 0.45, bz0 + 0.55, TIMBER);
     stick(inside, [BENCH.x - 0.35, top + 0.04, bz0 + 0.25], [BENCH.x - 0.35, top + 0.04, bz1 - 0.15], 0.04, 0x7a5a36);
@@ -721,6 +777,7 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     stick(inside, [tip[0], tip[1], (tz0 + tz1) / 2], [tip[0] + 0.4, FLOOR + 0.12, (tz0 + tz1) / 2 + 0.2], 0.02, 0x9c8a64, 3); // the sling, slack
     piece(inside, new THREE.IcosahedronGeometry(0.16, 0), 0x77736b, { x: tip[0] + 0.5, y: FLOOR + 0.14, z: (tz0 + tz1) / 2 + 0.25 }); // its stone
     rect(things, tip[0] - 0.2, tx1, tz0 - 0.15, tz1 + 0.15);
+    guard(butt[0] - 0.35, butt[0] + 0.35, butt[1] - 0.85, butt[1] - 0.2, (tz0 + tz1) / 2 - 0.35, (tz0 + tz1) / 2 + 0.35); // the eye stops at the counterweight (the frame's beams it looks between)
   }
   // THE SPRING ENGINE: a springald on its trestle, aimed down the gallery
   {
@@ -739,7 +796,8 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     stick(inside, [sx - 0.95, y + 0.36, sz - 0.25], [sx, y + 0.08, sz + 0.65], 0.015, 0xd8cfae, 3); // the cord, drawn
     stick(inside, [sx + 0.95, y + 0.36, sz - 0.25], [sx, y + 0.08, sz + 0.65], 0.015, 0xd8cfae, 3);
     stick(inside, [sx, y + 0.06, sz + 0.6], [sx, y + 0.06, sz - 1.2], 0.03, IRON_LIGHT); // a heavy quarrel in its trough
-    rect(things, sx - 0.55, sx + 0.55, sz - 1.0, sz + 0.95);
+    rect(things, sx - 0.55, sx + 0.55, sz - 1.25, sz + 0.95);
+    for (const s of [-1, 1]) rect(things, s < 0 ? sx - 1.0 : sx + 0.55, s < 0 ? sx - 0.55 : sx + 1.0, sz - 0.6, sz - 0.15); // its arms
   }
   // racks: quarrels on the east wall, tools on the north, parts on the west; drawings pinned up
   {
@@ -775,7 +833,8 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     const sx = R.minX + 0.2;
     for (const y of [FLOOR + 0.5, FLOOR + 1.1, FLOOR + 1.7]) {
       block(inside, R.minX, sx + 0.2, y - 0.04, y, 14.2, 17.2, TIMBER);
-      for (let i = 0; i < 4; i++) piece(inside, new THREE.CylinderGeometry(0.08 + (i % 2) * 0.05, 0.08 + (i % 2) * 0.05, 0.04, 8), i % 2 ? IRON : IRON_LIGHT, { x: sx, y: y + 0.08 + (i % 2) * 0.03, z: 14.6 + i * 0.7, rx: Math.PI / 2 });
+      // (the parts stand at its back, within a quarter of a pace of the wall, where the room never lets the eye)
+      for (let i = 0; i < 4; i++) piece(inside, new THREE.CylinderGeometry(0.08 + (i % 2) * 0.05, 0.08 + (i % 2) * 0.05, 0.04, 8), i % 2 ? IRON : IRON_LIGHT, { x: R.minX + 0.1, y: y + 0.08 + (i % 2) * 0.03, z: 14.6 + i * 0.7, rx: Math.PI / 2 });
     }
     for (const z of [14.2, 17.2]) block(inside, R.minX, sx + 0.2, FLOOR, FLOOR + 1.75, z - 0.03, z + 0.03, TIMBER_DARK);
     rect(things, R.minX, sx + 0.25, 14.15, 17.25);
@@ -854,7 +913,7 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     pivot.add(m);
     group.add(pivot);
     targetGroups.push(pivot);
-    circle(x, z, 0.2);
+    rect(things, x - 0.4, x + 0.4, z - 0.3, z + 0.34); // (the shield, its foot and the quarrels in it)
     targets.push({ x, y: FLOOR, z, r: 0.22, top: 1.52, kind: 'shield', pivot });
   });
 

@@ -363,14 +363,29 @@ function drawnAbout(x0, z0, reach, { all = false } = {}) {
     });
     return y;
   };
-  // anything drawn but the land standing within r of (x, z) (in plan), between the heights lo and hi
+  // anything drawn but the land standing within r of (x, z) (in plan), between the heights lo and hi: each
+  // triangle near enough in plan is felt over at points 2 cm apart, its height there and its distance both asked
   const standing = (x, z, r, lo, hi) => {
     const found = [];
     under(x - r, z - r, x + r, z + r, (t) => {
       if (owner[t].startsWith('terrain')) return;
       const b = t * 9;
       if (Math.max(tri[b + 1], tri[b + 4], tri[b + 7]) < lo || Math.min(tri[b + 1], tri[b + 4], tri[b + 7]) > hi) return;
-      if (near2D(x, z, r, tri[b], tri[b + 2], tri[b + 3], tri[b + 5], tri[b + 6], tri[b + 8])) found.push(owner[t]);
+      if (!near2D(x, z, r, tri[b], tri[b + 2], tri[b + 3], tri[b + 5], tri[b + 6], tri[b + 8])) return;
+      const span = Math.max(Math.hypot(tri[b + 3] - tri[b], tri[b + 4] - tri[b + 1], tri[b + 5] - tri[b + 2]), Math.hypot(tri[b + 6] - tri[b], tri[b + 7] - tri[b + 1], tri[b + 8] - tri[b + 2]));
+      const n = Math.max(2, Math.min(200, Math.ceil(span / 0.02)));
+      for (let i = 0; i <= n; i++)
+        for (let j = 0; i + j <= n; j++) {
+          const u = i / n;
+          const w = j / n;
+          const px = tri[b] + (tri[b + 3] - tri[b]) * u + (tri[b + 6] - tri[b]) * w;
+          const py = tri[b + 1] + (tri[b + 4] - tri[b + 1]) * u + (tri[b + 7] - tri[b + 1]) * w;
+          const pz = tri[b + 2] + (tri[b + 5] - tri[b + 2]) * u + (tri[b + 8] - tri[b + 2]) * w;
+          if (py >= lo && py <= hi && Math.hypot(px - x, pz - z) < r) {
+            found.push(owner[t]);
+            return;
+          }
+        }
     });
     return found;
   };
@@ -485,33 +500,122 @@ function settle() {
   if (stone.state() !== 'shut') throw new Error('the stone would not shut for the next section');
 }
 
+// where a man can stand, a flood over the floors on a 0.25 grid (x -121…-98, z 3…50: the workshop and its
+// glade) from the seeds given, stepping no higher than STEP from cell to cell, through the colliders as they
+// stand now: { at(x, z) → the cell's floor if he can stand there, else null; reached; ... }
+function reach(seeds) {
+  const x0 = -121;
+  const z0 = 3;
+  const N = 0.25;
+  const nx = Math.round((-98 - x0) / N);
+  const nz = Math.round((50 - z0) / N);
+  const cols = nearCols();
+  const g = new Float64Array(nx * nz);
+  const open = new Uint8Array(nx * nz);
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const x = x0 + (i + 0.5) * N;
+      const z = z0 + (j + 0.5) * N;
+      const k = i * nz + j;
+      g[k] = insides.groundAt(x, z);
+      open[k] = !REALM_BOUND.clamp({ x, z }) && !solidAt(cols, x, z, RADIUS, g[k]) ? 1 : 0;
+    }
+  const cell = (x, z) => {
+    const i = Math.floor((x - x0) / N);
+    const j = Math.floor((z - z0) / N);
+    return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : i * nz + j;
+  };
+  const seen = new Uint8Array(nx * nz);
+  const q = [];
+  for (const s of seeds) {
+    const k = cell(s.x, s.z);
+    if (k >= 0 && open[k] && !seen[k]) {
+      seen[k] = 1;
+      q.push(k);
+    }
+  }
+  while (q.length) {
+    const k = q.pop();
+    const i = Math.floor(k / nz);
+    const j = k % nz;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = i + di;
+      const b = j + dj;
+      if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
+      const n = a * nz + b;
+      if (seen[n] || !open[n] || Math.abs(g[n] - g[k]) > STEP) continue;
+      seen[n] = 1;
+      q.push(n);
+    }
+  }
+  return {
+    reached: seen.reduce((t, v) => t + v, 0),
+    at: (x, z) => {
+      const k = cell(x, z);
+      return k >= 0 && seen[k] ? g[k] : null;
+    },
+    // every floor he can stand on within r of (x, z)
+    floorsNear: (x, z, r) => {
+      const out = [];
+      for (let i = Math.floor((x - r - x0) / N); i <= Math.floor((x + r - x0) / N); i++)
+        for (let j = Math.floor((z - r - z0) / N); j <= Math.floor((z + r - z0) / N); j++) {
+          if (i < 0 || j < 0 || i >= nx || j >= nz) continue;
+          const k = i * nz + j;
+          if (seen[k] && Math.hypot(x0 + (i + 0.5) * N - x, z0 + (j + 0.5) * N - z) < r) out.push(g[k]);
+        }
+      return out;
+    },
+  };
+}
+
 // the eye, wherever it is: never inside anything drawn, never under the land, never through the shut stone,
-// crowded only where something drawn stands right behind him
-const eye = { seen: 0, inside: [], under: [], through: [], crowdedBare: [], crowded: 0, crowdedAt: new Set(), low: Infinity, lowAt: '' };
+// crowded only where something drawn stands right behind him. (On the move — swung by a glide as he walks, or
+// carried along as he goes through the doorway — the eye is drawn in to a wall's face by camera.js's guard EASED
+// in, at 20 a second, and boxed into a room as he comes into it eased at 6: it may pass into a wall for a moment.
+// That is camera.js's way everywhere, and is counted as it passes, with the longest run of frames: told, not a
+// fault of the place's, unless it lasts — a run of more than half a second is a wall the guard does not see.
+// AT REST the eye is never in anything drawn: that is the place's guard, and a fault. Foliage — the thicket's,
+// the wood's — the eye goes into as it does into any tree's: counted, told.)
+const FOLIAGE = /thicket|scatter|forest|flora|undergrowth|grass|trees/;
+const freshEye = () => ({ seen: 0, inside: [], insideCount: 0, foliage: 0, foliageAt: '', passing: 0, run: 0, longest: 0, longestAt: '', through: [], throughCount: 0, crowdedBare: [], crowded: 0, crowdedAt: new Set(), low: Infinity, lowAt: '' });
+let eye = freshEye();
 const solidOf = (p) => {
   // inside a solid: the first drawn thing up from it is met from behind (the land's sheet from under it too)
   const d = place.stone.state() === 'shut' ? drawnShut : drawnOpen;
   const up = d.hit(p, { x: p.x, y: p.y + 40, z: p.z });
   return up && up.back ? up.name : null;
 };
-function lookAtEye(what, d) {
+function lookAtEye(what, d, moving = false) {
   const e = cam.position;
   const head = { x: player.pos.x, y: player.pos.y + 1.4, z: player.pos.z };
+  const spot = `${what}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`;
   eye.seen++;
   const inSolid = solidOf(e);
-  if (inSolid && eye.inside.length < 6) eye.inside.push(`${what}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in ${inSolid}`);
-  if (inSolid) eye.insideCount = (eye.insideCount ?? 0) + 1;
+  if (inSolid && FOLIAGE.test(inSolid)) {
+    eye.foliage++;
+    eye.foliageAt ||= `${spot} in ${inSolid}`;
+  } else if (inSolid && moving) {
+    eye.passing++;
+    if (++eye.run > eye.longest) {
+      eye.longest = eye.run;
+      eye.longestAt = `${spot} in ${inSolid}`;
+    }
+  } else if (inSolid) {
+    eye.insideCount++;
+    if (eye.inside.length < 6) eye.inside.push(`${spot} in ${inSolid}`);
+  }
+  if (!inSolid || FOLIAGE.test(inSolid)) eye.run = 0;
   if (!below(e.x, e.y, e.z)) {
     const ground = d.land(e.x, e.z);
     const over = e.y - (Number.isFinite(ground) ? ground : surfaceHeight(e.x, e.z));
     if (over < eye.low) {
       eye.low = over;
-      eye.lowAt = `${what}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`;
+      eye.lowAt = spot;
     }
-  } else if (!below(head.x, player.pos.y + 0.1, head.z) && stone.state() === 'shut' && !inRect(K.DOOR, head.x, head.z) && head.z > K.DOOR.minZ) {
+  } else if (!moving && !below(head.x, player.pos.y + 0.1, head.z) && stone.state() === 'shut' && !inRect(K.DOOR, head.x, head.z) && head.z > K.DOOR.minZ) {
     // he is out of doors and the stone is shut, but the eye is in the passage: it went through the stone
-    if (eye.through.length < 6) eye.through.push(`${what}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`);
-    eye.throughCount = (eye.throughCount ?? 0) + 1;
+    eye.throughCount++;
+    if (eye.through.length < 6) eye.through.push(spot);
   }
   if (orbit.crowded()) {
     eye.crowded++;
@@ -520,7 +624,7 @@ function lookAtEye(what, d) {
     const len = Math.hypot(e.x - head.x, e.y - head.y, e.z - head.z) || 1;
     const k = 0.8 / len;
     const behind = d.hit(head, { x: head.x + (e.x - head.x) * k, y: head.y + (e.y - head.y) * k, z: head.z + (e.z - head.z) * k });
-    if (!behind) eye.crowdedBare.push(`${what}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), nothing drawn behind him`);
+    if (!behind && !moving) eye.crowdedBare.push(`${spot}, nothing drawn behind him`);
   }
 }
 const eyeDrawn = () => (stone.state() === 'shut' ? drawnShut : drawnOpen);
@@ -614,6 +718,73 @@ if (wanted('place')) {
       `rooms ${ids.join(', ')}, each with its light within the workshop's walls (the room's: (${f2(ws?.light?.x)}, ${f2(ws?.light?.y)}, ${f2(ws?.light?.z)}) at ${ws?.light?.intensity}; the passage's lamp (${rooms.slice(1).map((r) => `${f2(r.light.x)}, ${f2(r.light.y)}, ${f2(r.light.z)}`)[0]}) at ${rooms[1]?.light?.intensity})`);
     check(sec, R.maxX - R.minX >= 14 && R.maxZ - R.minZ >= 18 && K.CEIL - K.FLOOR >= 3.2 && K.SILL - K.FLOOR >= 4 && K.SILL - K.FLOOR <= 5 && ws.ceilY < K.CEIL && ws.light.y > K.FLOOR && ws.light.y < K.CEIL && ws.dist === 3,
       `the workshop ${R.maxX - R.minX} × ${R.maxZ - R.minZ} inside, ${f2(K.CEIL - K.FLOOR)} high, its floor ${f2(K.SILL - K.FLOOR)} under the sill; the eye's ceiling ${f2(ws.ceilY)}, its orbit ${ws.dist}`);
+  }
+  // WHAT IS DRAWN, KEPT (the hall's rule): every point of the place's solid things that a man can come to at
+  // his height stands within A HAND of a collider — his girth (0.35) is wider than he is drawn, so a thing proud
+  // of a collider by no more than that is brushed, never walked through. "Can come to": within his girth and a
+  // hand of a floor he can stand on (a flood over the floors, the stone shut: the glade and its path, the room
+  // and the stair), between his ankles and his crown over it (0.15 … 1.6; his crown is at 1.53). And every point
+  // of the rock (the outcrop, its jambs and lintel, the stone) drawn over the land stands within a hand of an
+  // eye's box: the eye in anything proud of a box by no more than that sees nothing of it and nothing it hides.
+  // (The thicket is leaves: brushed, as any bush of the wood is — told. The glow and the halos are light.)
+  {
+    const HAND = 0.15;
+    const reachable = reach([{ x: W.glade.x, z: W.glade.z }, { x: -109.8, z: 15.6 }]);
+    scene.updateMatrixWorld(true);
+    const pts = [];
+    const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    place.group.traverse((o) => {
+      if (!o.isMesh || o.material?.isMeshBasicMaterial || o.name === 'workshop-glow') return;
+      const pos = o.geometry.attributes.position;
+      const index = o.geometry.index;
+      const n = index ? index.count : pos.count;
+      const thicket = o.name === 'workshop-thicket';
+      const rock = o.name === 'workshop-outcrop' || o.name === 'workshop-stone-slab';
+      for (let i = 0; i + 2 < n; i += 3) {
+        for (let c = 0; c < 3; c++) v[c].fromBufferAttribute(pos, index ? index.getX(i + c) : i + c).applyMatrix4(o.matrixWorld);
+        for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]])
+          pts.push({ thicket, rock, name: o.name, x: v[0].x * a + v[1].x * b + v[2].x * c, y: v[0].y * a + v[1].y * b + v[2].y * c, z: v[0].z * a + v[1].z * b + v[2].z * c });
+      }
+    });
+    const toBox = (p, b) => Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY), Math.max(b.minZ - p.z, 0, p.z - b.maxZ));
+    const at = (list) => [...new Set(list.map((p) => `${p.name.replace('workshop-', '')} (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`))].slice(0, 8).join(' ');
+    const cols = nearCols();
+    const drawnLand = drawnShut.land;
+    let body = 0;
+    let rocks = 0;
+    let leaves = 0;
+    const loose = [];
+    const open = [];
+    const brushed = [];
+    for (const p of pts) {
+      // (a tread is walked on: a point of the stair no higher over the ramp than a rise is a step, not a thing)
+      const tread = inRect(SR, p.x, p.z, 0.1) && p.y < rampAt(p.z) + K.RISE + 0.02;
+      const atHisHeight = !tread && reachable.floorsNear(p.x, p.z, RADIUS + HAND).some((g) => p.y - g > 0.15 && p.y - g < 1.6);
+      if (atHisHeight) {
+        if (p.thicket) {
+          leaves++;
+          if (!solidAt(cols, p.x, p.z, HAND)) brushed.push(p);
+        } else {
+          body++;
+          if (!solidAt(cols, p.x, p.z, HAND)) loose.push(p);
+        }
+      }
+      if (p.rock && p.y > drawnLand(p.x, p.z) + 0.02) {
+        rocks++;
+        if (!insides.boxes.some((b) => toBox(p, b) <= HAND)) open.push(p);
+      }
+    }
+    if (process.env.WS_DEBUG) {
+      const tally = new Map();
+      for (const p of [...loose, ...open]) {
+        const k = `${p.name} ${Math.round(p.x * 2) / 2},${Math.round(p.y * 2) / 2},${Math.round(p.z * 2) / 2}`;
+        tally.set(k, (tally.get(k) ?? 0) + 1);
+      }
+      console.log([...tally].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, n]) => `${k}:${n}`).join('  '));
+    }
+    check(sec, body > 2000 && loose.length === 0, `what is drawn, kept: ${body} points of what is drawn where a man can come to it at his height (${reachable.reached} cells of floor he can stand on), ${loose.length ? `${loose.length} out of every collider by more than a hand (${HAND}): ${at(loose)}` : `every one within a hand (${HAND}) of a collider`}`);
+    check(sec, rocks > 5000 && open.length === 0, `...and ${rocks} points of the rock drawn over the land (the outcrop, its jambs and lintel, the stone), ${open.length ? `${open.length} out of every eye's box by more than a hand: ${at(open)}` : "every one within a hand of an eye's box"}`);
+    note(sec, `the thicket's leaves: ${leaves} points where a man can come to them at his height, ${brushed.length} of them out of its colliders by more than a hand — a bush, brushed${brushed.length ? ` (e.g. ${at(brushed.slice(0, 3))})` : ''}`);
   }
   // no light of its own; the world's colliders as they were, the workshop's after them, its walls last
   {
@@ -914,7 +1085,7 @@ function walk(points, seconds, what, { eyeBehind = true, onFrame = null } = {}) 
     }
     lastY = player.pos.y;
     if (REALM_BOUND.clamp({ x, z })) way.off++;
-    lookAtEye(what, eyeDrawn());
+    lookAtEye(what, eyeDrawn(), true);
   }
   player.walkRoute([], () => {});
   way.arrived = arrived;
@@ -1290,13 +1461,12 @@ if (wanted('eye')) {
   const sec = 'eye';
   settle();
   // following him: walked in from the glade to the stone, down, about the room and back up, the eye behind him
-  eye.crowdedAt.clear();
+  eye = freshEye();
   const at = stone.knockAt;
   const mid = (SR.minX + SR.maxX) / 2;
   player.respawn(W.glade.x, W.glade.z);
   orbit.setView(0, 0.35, 7);
   orbit.snap();
-  const crowdedBefore = eye.crowded;
   const crowdedWhere = [];
   const onWalk = () => {
     if (orbit.crowded()) {
@@ -1307,10 +1477,12 @@ if (wanted('eye')) {
   walk([{ x: at.x, z: at.z }], 12, 'following him to the stone', { onFrame: onWalk });
   stone.open(player);
   waitFor(() => stone.state() === 'open', 4);
-  walk([{ x: ST.x, z: ST.z - 0.25 }, { x: mid, z: 29.5 }, { x: mid, z: 25.4 }, { x: mid, z: 23.6 }, { x: -109, z: 12 }, { x: -105, z: 20 }], 30, 'following him down and about the room', { onFrame: onWalk });
-  walk([{ x: leverSpot.x, z: leverSpot.z }], 12, 'following him to the lever', { onFrame: onWalk });
+  walk([{ x: ST.x, z: ST.z - 0.25 }, { x: mid, z: 29.5 }, { x: mid, z: 25.4 }, { x: mid, z: 23.6 }, { x: -111.2, z: 19.5 }, { x: -109, z: 12 }, { x: -105, z: 15 }], 30, 'following him down and about the room', { onFrame: onWalk });
+  walk([{ x: -111.2, z: 16 }, { x: -111.2, z: 19.5 }, { x: -113.3, z: 23.6 }, { x: leverSpot.x, z: leverSpot.z }], 14, 'following him to the lever', { onFrame: onWalk });
   if (stone.state() === 'shut') leverSpot.act();
   walk([{ x: mid, z: 23.6 }, { x: mid, z: 30.8 }], 12, 'following him up to the shut stone', { onFrame: onWalk });
+  const moving = eye;
+  eye = freshEye(); // (from here the eye at rest)
   // ...his back to the shut stone (the eye between him and it): crowded there, and only there
   settle();
   player.respawn(ST.x, 31.35, rampAt(31.35) + 0.1);
@@ -1319,10 +1491,12 @@ if (wanted('eye')) {
   let backToStone = 0;
   for (let i = 0; i < 90; i++) {
     stepWorld();
+    if (i < 30) continue; // (settling)
     lookAtEye('his back to the shut stone, within', eyeDrawn());
     if (orbit.crowded()) backToStone++;
   }
-  check(sec, crowdedWhere.length === 0 && backToStone > 0, `following him (the eye behind him) from the glade to the stone, down, about the room and back up: crowded ${crowdedWhere.length ? `away from the shut stone at ${crowdedWhere.slice(0, 3).join('; ')}` : 'nowhere'}; with his back to the shut stone, crowded (${backToStone} of 90 frames)`);
+  check(sec, crowdedWhere.length === 0 && backToStone === 60, `following him (the eye behind him) from the glade to the stone, down, about the room and back up: crowded ${crowdedWhere.length ? `away from the shut stone at ${crowdedWhere.slice(0, 3).join('; ')}` : 'nowhere'}; with his back to the shut stone, crowded (${backToStone} of 60 frames)`);
+  check(sec, moving.longest <= 30, `on the move (${moving.seen} frames) the eye passed into the rock or the walls for ${moving.passing} frames, the longest run ${moving.longest} frames (camera.js's guard eases in: told, not the place's${moving.longestAt ? `; ${moving.longestAt}` : ''}); a run of more than 30 would be a wall its guard does not see`);
   // swung all round at spots above and below, at every pitch and length
   const spots = [
     ['the glade\'s middle', { x: W.glade.x, z: W.glade.z }],
@@ -1341,6 +1515,19 @@ if (wanted('eye')) {
     ['the stair\'s foot', { x: mid, z: 25.6, y: rampAt(25.6) }],
     ['the stair\'s middle', { x: mid, z: 27.6, y: rampAt(27.6) }],
     ['the stair\'s head', { x: mid, z: 30.4, y: rampAt(30.4) }],
+    // ...his back to the room's walls and its corners, a pace off them (the racks, the forge, the drawings)
+    ['by the west wall, the parts shelf', { x: R.minX + 0.75, z: 16, y: K.FLOOR }],
+    ['by the west wall, the tools', { x: R.minX + 0.75, z: 11.5, y: K.FLOOR }],
+    ['by the east wall, the quarrels', { x: R.maxX - 0.75, z: 16, y: K.FLOOR }],
+    ['by the east wall, north', { x: R.maxX - 0.75, z: 23.6, y: K.FLOOR }],
+    ['by the north wall, beside the lever', { x: -115.6, z: R.maxZ - 0.75, y: K.FLOOR }],
+    ['by the north wall, east of the stair', { x: -108, z: R.maxZ - 0.75, y: K.FLOOR }],
+    ['by the south wall, behind the targets', { x: -106.5, z: R.minZ + 0.75, y: K.FLOOR }],
+    ['the room\'s south-west corner', { x: R.minX + 0.75, z: R.minZ + 2.2, y: K.FLOOR }],
+    ['the room\'s north-east corner', { x: R.maxX - 0.75, z: R.maxZ - 0.75, y: K.FLOOR }],
+    // ...and before the outcrop's face, its far ends
+    ['before the face, east', { x: O.maxX - 0.5, z: ST.z + 0.8 }],
+    ['before the face, west', { x: O.minX + 0.5, z: ST.z + 0.8 }],
   ];
   let views = 0;
   const inRoom = [];
@@ -1354,13 +1541,13 @@ if (wanted('eye')) {
       const y = p.y ?? insides.groundAt(p.x, p.z);
       player.respawn(p.x, p.z, y + 0.1);
       for (let a = 0; a < 12; a++)
-        for (const pitch of [-0.08, 0.35, 0.8, 1.2])
+        for (const pitch of [-0.08, 0.2, 0.5, 0.8, 1.2])
           for (const dist of [3, 6.5, 10]) {
             orbit.setView((a / 12) * Math.PI * 2, pitch, dist);
             orbit.snap();
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 60; i++) {
               orbit.update(DT, player.pos);
-              place.update(DT, player);
+              if (i % 10 === 0) place.update(DT, player);
             }
             lookAtEye(`${what}${open ? ' (open)' : ''}, yaw ${f2((a / 12) * Math.PI * 2)} pitch ${pitch} dist ${dist}`, eyeDrawn());
             views++;
@@ -1375,6 +1562,7 @@ if (wanted('eye')) {
   check(sec, !eye.throughCount, `never through the shut stone into the passage from out of doors${eye.throughCount ? `: ${eye.throughCount} times: ${eye.through.join('; ')}` : ''}`);
   check(sec, eye.crowdedBare.length === 0, `crowded ${eye.crowded} times, every one with something drawn right behind him${eye.crowdedBare.length ? ` — but not at ${eye.crowdedBare.slice(0, 3).join('; ')}` : ` (${[...eye.crowdedAt].slice(0, 6).join('; ')})`}`);
   check(sec, inRoom.length === 0, `boxed in under each room's ceiling: ${views} views swung all round ${spots.length + 1} spots${inRoom.length ? `; over it: ${inRoom.slice(0, 3).join('; ')}` : ''}`);
+  note(sec, `in foliage (the thicket's bushes, the wood's trees) ${eye.foliage + moving.foliage} times, as the eye goes into any tree's${eye.foliageAt || moving.foliageAt ? `: ${eye.foliageAt || moving.foliageAt}` : ''}`);
   // F9: in the room, the orbit 3.0 under its ceiling at three yaws
   {
     const p = { x: -109.8, z: 15.6 };
