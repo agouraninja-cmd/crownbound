@@ -201,9 +201,17 @@ function load(what, rank, fields, { lv = LEVELS[rank], introductions = false } =
       const onTiles = [...bar.markup.matchAll(/data-art="([a-z]+)" data-slot="(\d)"/g)].map((m) => [Number(m[2]), m[1]]);
       want(bar.hidden === false && same(tiles, [1, 2, 3, 4, 5, 6]) && same(onTiles, keys.flatMap((id, i) => (id ? [[i + 1, id]] : []))) && !/undefined|null/.test(bar.markup), `${what}: the HUD's keys are drawn as ${bar.markup.slice(0, 200)} (hidden ${bar.hidden})`);
       want(title.textContent === P.PATHS[S.titlePath()].name, `${what}: the title line reads “${title.textContent}”`);
-      // a key with nothing on it says so (and nothing throws), as the first empty one is pressed
+      // a key with nothing on it says so (and nothing throws), as the first empty one is pressed: set your keys on
+      // the Character page — but a man who knows no art yet has nothing to set there, and is told what will fill
+      // his keys (the device waiting at his mentor's bench, or his mentor's first lesson), never to set them
       const k = keys.indexOf(null) + 1;
-      if (k > 0) want(ascent.arts.use(k) === false && toasts.some((x) => /^Nothing on this key/.test(x)), `${what}: key ${k}, empty, said ${JSON.stringify(toasts)}`);
+      if (k > 0) {
+        const waiting = P.artById(S.artToBuild());
+        const knows = S.artsKnown().length > 0;
+        const word = knows ? null : `Nothing on your keys yet. ${waiting ? T.toBuild(waiting, mentor, S.stoneShown()) : `${masterWho(mentor)} will teach you your first art.`}`;
+        const told = ascent.arts.use(k) === false && (knows ? toasts.some((x) => /^Nothing on this key — set your keys on the Character page/.test(x)) : toasts.includes(word) && !toasts.some((x) => /set your keys/.test(x)));
+        want(told, `${what}: key ${k}, empty, ${knows ? 'knowing an art' : `knowing none (“${word}” wanted)`}, said ${JSON.stringify(toasts)}`);
+      }
     } else {
       want(arts.length === 0 && bar.hidden === true && !title.textContent, `${what}: with no mentor the bar is ${JSON.stringify(arts)} (hidden ${bar.hidden}), the title line “${title.textContent}”`);
       want(ascent.arts.use(1) === false, `${what}: a key did something for a man with no mentor`);
