@@ -13,13 +13,15 @@
 //   · the keys: the first empty one, a swap, a key cleared, all six full, a stale key;
 //   · what his mentor can teach (one art a path, each by its own virtue, a device waiting holding back
 //     only devices) and what comes next, over seeded levels and learned arts;
-//   · learnArt's refusals, the wand with the first spell, the history naming the mentor; devices for
-//     anyone; a spellcaster for anyone who knows a spell; his outfit's share by his title;
+//   · learnArt's refusals (each art by its OWN virtue, never his title's), the wand with the first spell,
+//     the history naming the mentor; devices for anyone; a spellcaster for anyone who knows a spell; his
+//     outfit's share by his title; a title that is always one of the four (levels a save wrote as words);
 //   · the arts in play: each art's blow by its OWN virtue, the edge with a mentor, a cut borrowing the
 //     weapon from a spellcaster in hand, bare hands, a spellcaster's cost and wait for spells only, the
 //     keys, an empty key, F in the air and with a spellcaster, the art bar, a place's peace, and FLOORS
-//     — every ground read and every wall asked from a floor, targets on another storey let be, what is
-//     laid upstairs laid on the upper floor;
+//     — every ground read and every wall asked from a floor (the Storm Step's blink among them), targets on
+//     another storey let be, what is laid upstairs laid on the upper floor, and a bolt, the fire it bursts
+//     into and a springald's quarrels keeping the floor they were loosed on when he goes below;
 //   · the plain swing of a man with no mentor (the weapon alone) and of a trained man;
 //   · the test world's commands for all of it.
 // Exits 1 on any fault. Run it after touching state.js's training, paths.js's rules or arts.js.
@@ -326,6 +328,14 @@ section('learnArt: what is refused, what is kept');
   st.training.building = 'caltrops';
   want(S.learnArt('caltrops') && S.artToBuild() === null, 'the device that waits could not be built');
   want(S.artsKnown().map((a) => a.id).join() === 'lunge,whirl,firebolt,frost,crossbow,caltrops,wild,push', `artsKnown: ${S.artsKnown().map((a) => a.id)}`);
+  // each art by its OWN virtue, not his title's: titled Swordsman (Athleticism 9), Wisdom 3, Intelligence and Influence 1
+  st = seedSave([9, 1, 3, 1]);
+  S.chooseMentor('warin');
+  want(st.training.title === 'sword', `Athleticism 9 against 1, 3 and 1: titled ${st.training.title}`);
+  for (const id of ['lunge', 'whirl', 'rising', 'edge', 'firebolt', 'frost', 'crossbow', 'wild']) want(S.learnArt(id), `${id}: refused, though its own virtue has reached its level`);
+  for (const id of ['flash', 'ward', 'caltrops', 'push']) want(S.learnArt(id) === false, `${id}: taught before its own virtue reached its level (by his title's virtue?)`);
+  st.stats.int = { level: 3, xp: 0 };
+  want(S.learnArt('caltrops') && S.learnArt('ward') === false, 'Intelligence 3 did not open the Caltrops alone');
   // every mentor names himself in the lesson
   for (const id of MASTER_ORDER) {
     st = seedSave(SQUIRE);
@@ -957,6 +967,47 @@ section('floors: the ground and the walls asked from a floor, a storey let be');
   const g = glows.at(-1);
   want(g && g.position.y > STOREY_Y + 0.2 && g.position.y < STOREY_Y + 2.5, `a Firebolt loosed upstairs flies at ${g?.position.y} (the upper floor is ${STOREY_Y})`);
   step(2);
+  // A bolt keeps the floor it was loosed on (not his feet as it flies), and so does the fire it bursts into, and the
+  // quarrels of a springald set down upstairs. Each loosed upstairs, and then he is set down below at once: it flies
+  // on at the upper floor, and strikes the pell up there — never the one beneath it.
+  {
+    const goneBelow = (key, inFlight) => {
+      clean();
+      const above = pell(55, 0, { y: STOREY_Y, kind: 'above' });
+      const beneath = pell(55, 0, { y: terrainHeight(55, 0), kind: 'below' });
+      put(42, 0, 55, 0);
+      step(0.1);
+      glows.length = 0;
+      arts.use(key);
+      step(inFlight);
+      const flying = glows.at(-1) ?? null;
+      player.respawn(42, 0, terrainHeight(42, 0)); // (downstairs, under the slab)
+      want(player.pos.y < STOREY_Y - 2, `not set down below the upper floor (${player.pos.y})`);
+      step(0.15);
+      const flyingY = flying?.position.y ?? null;
+      step(3);
+      return { flyingY, above: struck.filter((s) => s.t === above).length, beneath: struck.filter((s) => s.t === beneath).length };
+    };
+    let gb = goneBelow(2, 0.35); // (the Firebolt: loosed 0.24 s into the cast)
+    want(gb.flyingY !== null && gb.flyingY > STOREY_Y + 0.2, `a Firebolt loosed upstairs flies at ${gb.flyingY} once he has gone below (the upper floor is ${STOREY_Y})`);
+    want(gb.above > 0 && gb.beneath === 0, `a Firebolt loosed upstairs, he gone below: struck ${JSON.stringify(gb)} (the pell above only, wanted)`);
+    S.setKey(1, 'fireball');
+    gb = goneBelow(1, 0.5); // (the Fireball: loosed 0.38 s in — and the fire it bursts into)
+    want(gb.above > 0 && gb.beneath === 0, `a Fireball loosed upstairs, he gone below: struck ${JSON.stringify(gb)} (the pell above only, wanted)`);
+    S.setKey(1, 'whirl');
+    gb = goneBelow(5, 0.8); // (the Springald: set 0.7 s in; its first quarrel half a second later)
+    want(gb.above > 0 && gb.beneath === 0, `a Springald set upstairs, he gone below: its quarrels struck ${JSON.stringify(gb)} (the pell above only, wanted)`);
+  }
+  // the Storm Step's blink feels for walls on his floor too (asked below, with every other wall question)
+  clean();
+  S.setKey(6, 'stormstep');
+  put(OPEN.x, OPEN.z, OPEN.x + 10, OPEN.z);
+  step(0.1);
+  const before = player.pos.x;
+  arts.use(6);
+  step(0.6);
+  want(player.pos.x - before > 7, `the Storm Step carried him ${(player.pos.x - before).toFixed(2)} (its blink did not run)`);
+  S.setKey(6, 'wild');
   // every ground read was asked from a height; every wall on a floor
   want(fromYs.length > 100 && fromYs.every((y) => Number.isFinite(y)), `${fromYs.filter((y) => !Number.isFinite(y)).length} of ${fromYs.length} ground reads asked from no height`);
   const calls = globalThis.__bumpCalls ?? [];
@@ -1050,6 +1101,9 @@ section('the test world’s commands');
   want(r.ok && S.stoneShown(), `stone shown for Master Gervase's squire: ${r.said}`);
   r = run('stone hidden');
   want(r.ok && !S.stoneShown(), `stone hidden: ${r.said}`);
+  run('stone shown');
+  r = run('mentor warin');
+  want(r.ok && st.training.mentor === 'warin' && !('shown' in st.training), `mentor warin after Master Gervase showed him the stone: ${JSON.stringify(st.training.shown)} kept`);
   st.met = { warin: true, idonea: true, miller: true };
   for (const id of MASTER_ORDER) {
     r = run(`${id} forget`);
