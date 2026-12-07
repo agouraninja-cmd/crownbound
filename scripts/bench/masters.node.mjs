@@ -80,9 +80,10 @@ function weigh(text, where, max = BOX) {
 // Master Gervase's workshop: never told to a man he has not shown the stone.
 //   SECRET   what tells of it, from ANY master, to anyone who is not his squire ("the way in" included)
 //   OVER     …and from Master Gervase himself, who stands over it: no "below", no "go down"
-//   PLACE    to his own squire before the showing: "the way in" and "my great bench" are his to promise
-const TELLS = 'workshop|gallery|underground|beneath|cellar|under (?:his|the|my) glade|knock|\\bforge\\b';
-const SECRET = new RegExp(`${TELLS}|great bench|way in\\b|get in\\b|the stone\\b(?! house)`, 'i'); // (Dame Idonea's stone house is no secret)
+//   PLACE    to his own squire before the showing: "the way in" and "where I work" are his to promise —
+//            the great bench and the gallery are down there, and not named until he has been shown
+const TELLS = 'workshop|gallery|great bench|underground|beneath|cellar|under (?:his|the|my) glade|knock|\\bforge\\b';
+const SECRET = new RegExp(`${TELLS}|way in\\b|get in\\b|the stone\\b(?! house)`, 'i'); // (Dame Idonea's stone house is no secret)
 const OVER = new RegExp(`${SECRET.source}|\\bbelow\\b|go down|down there|down here`, 'i');
 const PLACE = new RegExp(`${TELLS}|\\bbelow\\b|go down|down there|down here`, 'i');
 const secretOf = (master) => (master === 'gervase' ? OVER : SECRET);

@@ -6,8 +6,9 @@
 // his practice gallery are in the workshop UNDER it, behind a stone that opens to three knocks —
 // and that is NEVER said to a man he has not shown the stone (`f.shown`): not to a stranger, not to
 // another master's squire, not to his own before the showing — nor hinted at (no "mind the rocks").
-// The words for his squire before it speak only of "where I work", "my great bench" and "the way
-// in", which he is about to show him. Nothing but the glade is ever tried at above: his squire is
+// The words for his squire before it speak only of "where I work" and "the way in", which he is
+// about to show him — not of the great bench nor the gallery, which are down there (the brief: never
+// named to a man not shown the stone). Nothing but the glade is ever tried at above: his squire is
 // sent down to the gallery to try an art (there are no targets in the glade).
 // Every part here is read by src/ascent/mentorTalk.js (its head says what `f` holds).
 // A line is within 118 letters whatever the man's name (20 letters at most).
@@ -25,7 +26,7 @@ export const VOICE = {
   place: 'the glade',
   home: 'his glade, in the wood south-east of the village',
   waitsAt: 'in his glade',
-  bench: (shown) => (shown ? `the great bench in ${WHO}’s workshop, under his glade` : `${WHO}’s great bench. Ask him to show you the way`),
+  bench: (shown) => (shown ? `the great bench in ${WHO}’s workshop, under his glade` : `the bench where ${WHO} works. Ask him to show you the way`),
   // his squire only, and the stone shown afterwards by the glue: "Come. I'll show you how to get in."
   showLine: () => 'Come. I’ll show you how to get in.',
   showFirst: () => 'You don’t know the way in yet. Ask, and I’ll show you.',
@@ -117,7 +118,7 @@ export const VOICE = {
           : art.path === 'sorcerer'
             ? 'Go down and try it in the gallery — and nowhere near my forge.'
             : 'Go down and see it working.',
-  toBench: (art, f) => (f.shown ? `To the great bench, then. Build the ${art.name}, and bring it back working. I’ll know if it isn’t.` : `You’ll build the ${art.name} at my great bench. You don’t know the way to it yet.`),
+  toBench: (art, f) => (f.shown ? `To the great bench, then. Build the ${art.name}, and bring it back working. I’ll know if it isn’t.` : `You’ll build the ${art.name} where I work. You don’t know the way there yet.`),
 
   // ---------- his squire's visit ----------
   greeting: (f) => (f.late ? 'Eh? Oh — you. Late, but I’m still at it. What is it?' : `Eh? Oh — ${f.friend}. What is it? Speak up.`),
