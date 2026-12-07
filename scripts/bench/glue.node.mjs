@@ -40,8 +40,8 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const MUTANT = process.env.GLUE_MUTANT ? JSON.parse(process.env.GLUE_MUTANT) : null;
 const ONLY = process.env.GLUE_ONLY ? process.env.GLUE_ONLY.split(',') : null;
 
-// ---------- the mutants: each guard taken out once (file, its line, what it becomes, the section that
-// must catch it, and the words the fault it causes must contain) ----------
+// ---------- the mutants: each guard taken out once (file, its line, what it becomes — or, for a line moved,
+// a list of [line, what it becomes] — the section that must catch it, and the words its fault must contain) ----------
 const MUTANTS = [
   ['stone-shown-only', 'src/ascent/ascent.js', "if (!stone || knocking || showing || !stoneShown() || stone.state() !== 'shut') return false;", "if (!stone || knocking || showing || stone.state() !== 'shut') return false;", 'knock', 'like any other'],
   ['stone-from-behind', 'src/ascent/ascent.js', ' || before < 0;', ';', 'knock', 'behind the stone'],
@@ -89,7 +89,7 @@ if (process.argv.includes('--mutants')) {
   process.exit(missed ? 1 : 0);
 }
 
-// a mutant: its one line changed as its module is loaded (main.js is read as text: changed where it is read)
+// a mutant: its lines changed as its module is loaded (main.js is read as text: changed where it is read)
 if (MUTANT && MUTANT.file !== 'src/main.js') {
   const hook = `const M = ${JSON.stringify(MUTANT)};
 export async function load(url, context, next) {
