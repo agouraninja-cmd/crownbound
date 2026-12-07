@@ -913,7 +913,7 @@ section('a place’s peace, and Highstrand’s');
 
 section('floors: the ground and the walls asked from a floor, a storey let be');
 {
-  const learned = ['lunge', 'whirl', 'firebolt', 'fireball', 'crossbow', 'caltrops', 'firepot', 'snare', 'springald', 'wild', 'push', 'stormstep'];
+  const learned = ['lunge', 'whirl', 'firebolt', 'fireball', 'chain', 'starfall', 'crossbow', 'caltrops', 'firepot', 'snare', 'springald', 'wild', 'push', 'flames', 'stormstep'];
   trained({ lv: [18, 18, 18, 18], rank: 'King', learned, keys: ['whirl', 'firebolt', 'caltrops', 'snare', 'springald', 'wild'], focus: 'staff' });
   // a pell upstairs and one downstairs, one over the other
   const twoFloors = (fromUp, keyOrHow, d = 1.6) => {
@@ -936,6 +936,40 @@ section('floors: the ground and the walls asked from a floor, a storey let be');
     const up = twoFloors(true, () => arts.swing(), 1.2);
     want(up.above === 1 && up.below === 0, `a swing upstairs struck ${JSON.stringify(up)}`);
   }
+  // the arts no other check casts: Flames' fan and Chain Lightning, each on its own floor
+  for (const [what, id, d] of [['Flames', 'flames', 1.6], ['Chain Lightning', 'chain', 6]]) {
+    S.setKey(1, id);
+    const up = twoFloors(true, 1, d);
+    const down = twoFloors(false, 1, d);
+    want(up.above > 0 && up.below === 0, `${what} cast upstairs struck ${JSON.stringify(up)} (the upper pell only, wanted)`);
+    want(down.below > 0 && down.above === 0, `${what} cast downstairs struck ${JSON.stringify(down)} (the lower pell only, wanted)`);
+  }
+  // and a Starfall: its stars come down on the floor it was called down on, though he goes below as they fall.
+  // (Pells as wide as the round the stars fall over, so every star's burst reaches the one on its floor — nothing
+  // left to chance — stood where every star comes down over the upper floor.)
+  {
+    S.setKey(1, 'starfall');
+    const fall = (fromUp, goBelow) => {
+      clean();
+      const lower = pell(50, 0, { y: terrainHeight(50, 0), r: 5, kind: 'below' });
+      const upper = pell(50, 0, { y: STOREY_Y, r: 5, kind: 'above' });
+      put(42, 0, 50, 0, fromUp ? Infinity : terrainHeight(42, 0));
+      step(0.1);
+      arts.use(1);
+      step(0.8); // (the first star is called at 0.5 s; it lands 0.42 s later)
+      if (goBelow) player.respawn(42, 0, terrainHeight(42, 0));
+      step(3);
+      return { below: struck.filter((s) => s.t === lower).length, above: struck.filter((s) => s.t === upper).length };
+    };
+    const count = P.artById('starfall').does[0].count;
+    const up = fall(true, false);
+    const down = fall(false, false);
+    const went = fall(true, true);
+    want(up.above === count && up.below === 0, `a Starfall called down upstairs struck ${JSON.stringify(up)} (the upper pell ${count} times, wanted)`);
+    want(down.below === count && down.above === 0, `a Starfall called down downstairs struck ${JSON.stringify(down)} (the lower pell ${count} times, wanted)`);
+    want(went.above === count && went.below === 0, `a Starfall called down upstairs, he gone below: struck ${JSON.stringify(went)} (the upper pell ${count} times, wanted)`);
+  }
+  S.setKey(1, 'whirl');
   // aimed: a pell on another floor is not turned to
   clean();
   pell(48 + 6, 0, { y: STOREY_Y });
