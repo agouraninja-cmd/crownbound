@@ -182,7 +182,7 @@ export function initAscent(game) {
   const armor = buildArmor(player.mesh);
 
   // ---------- the four masters, at their places ----------
-  const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });
+  const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx, fx });
   world.interactables.push(...masters.spots);
   const stone = masters.gervase.place.stone ?? null; // (Master Gervase's knocking stone, over his workshop)
 
@@ -625,6 +625,7 @@ export function initAscent(game) {
       player.attend = { x: f.x, z: f.z };
       // the eye before the face, a little to the master's side (talkTo's own could put it into the rocks)
       game.focusOn(f.x + out.x * 1.2, f.z + out.z * 1.2, ground);
+      orbitCam.snap?.(); // (set down there under the fade, not eased across the glade from the master's table)
       orbitCam.glideTo(Math.atan2(out.x, out.z) - side * 0.55, 0.2, 1.2, 4.8);
       orbitCam.setGaze?.(1.0);
       fade?.classList.remove('show');

@@ -1276,11 +1276,13 @@ section('crown', async () => {
     const r = await crownAt(id, { dt: 1 / 50 });
     const mark = r.mark;
     const f = mark.facing;
-    const floor = MAIN.insides.groundAt(mark.x, mark.z);
+    const ground = MAIN.insides.groundAt(mark.x, mark.z);
     const kneel = { x: mark.x + Math.sin(f) * 1.75, z: mark.z + Math.cos(f) * 1.75 };
     const words = T.ceremonyWords(id, S.heroName());
-    // (the mark as the place gives it: its own y, the ground there — out of doors, nothing built over it)
-    want(Number.isFinite(mark.y) && Math.abs(mark.y - floor) < 0.02, `${id}: the mark's own floor ${r2(mark.y)}, the ground there ${r2(floor)}`);
+    // the mark's floor: its own y where the place gives one (the yard's, the hall's), else the land there (the
+    // house's and the workshop's give none: coronation.js falls back to it) — out of doors, nothing built over it
+    const floor = mark.y ?? ground;
+    want(mark.y === undefined || (Number.isFinite(mark.y) && Math.abs(mark.y - ground) < 0.02), `${id}: the mark's own floor ${r2(mark.y)}, the ground there ${r2(ground)}`);
     want(r.done && r.answered === true && r.crowned && !r.owed, `${id}: the Coronation did not crown him (over ${r.done}, answered ${r.answered})`);
     // (each beat ends on the first step at or past it: a step late at most, a beat)
     want(r.crownedAt !== null && r.crownedAt > CROWNED_AT - 1e-6 && r.crownedAt < CROWNED_AT + 6 / 50 + 1e-6, `${id}: crowned at ${r2(r.crownedAt)} s of the world (${r2(CROWNED_AT)} wanted)`);
