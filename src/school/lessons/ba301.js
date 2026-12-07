@@ -2184,7 +2184,7 @@ export const LESSONS = [
             'A one-page analysis of your own data',
             '13 Plan   14 Do',
             '15 Check   16 Show',
-            'Homework each time is that step, done for real',
+            'Homework each time is that step, done in real life',
           ],
         },
       },

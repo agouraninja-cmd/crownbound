@@ -2316,7 +2316,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The kit is homework you keep. Each lesson’s homework is that step of the project, done for real, so by Lesson 16 the work is already finished.' },
+      { say: 'The kit is homework you keep. Each lesson’s homework is that step of the project, done in real life, so by Lesson 16 the work is already finished.' },
       { say: 'Lesson 13 plans it. Lesson 14 builds it. Lesson 15 tests it. Lesson 16 finishes it, shows it to a real person and makes it a résumé line.' },
       { say: 'First choice: who is it for? Pick a real group you belong to: a team, a club, a dorm floor, a class or a job. Specific beats general.' },
       {

@@ -2102,7 +2102,7 @@ export const LESSONS = [
       },
       { say: 'It uses what you learned: the chain, plain words, numbers and teach-back. And it shows an employer or a school that you can explain.' },
       {
-        say: 'Four sittings, one step each. Each lesson’s homework is that step of the project, done for real. By the end you will have a finished page to show.',
+        say: 'Four sittings, one step each. Each lesson’s homework is that step of the project, done in real life. By the end you will have a finished page to show.',
         board: {
           title: 'The four sittings',
           lines: [
@@ -2198,7 +2198,7 @@ export const LESSONS = [
       'The project is a one-page explainer of how one condition works, made for one real reader.',
       'Plan four things: the condition, the reader, three key points with reasons, and two trusted sources.',
       'The page is general education, never advice, and never uses anyone’s private health details.',
-      'Four sittings: plan, do, check, finish. Each homework is that step, done for real.',
+      'Four sittings: plan, do, check, finish. Each homework is that step, done in real life.',
     ],
     words: [
       { term: 'explainer', means: 'a short page that explains how something works to a general reader' },

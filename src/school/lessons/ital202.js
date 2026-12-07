@@ -1380,7 +1380,7 @@ export const LESSONS = [
       { speak: { text: 'Credo che lei capisca tutto.', say: 'KREH-doh keh LEH-ee kah-PEE-skah TOOT-toh', means: 'I think she understands everything.' } },
       { speak: { text: 'È importante che tu esca con gli amici.', say: 'EH eem-pohr-TAHN-teh keh too EH-skah kohn lyee ah-MEE-chee', means: 'It is important that you go out with friends.' } },
       { speak: { text: 'Dubito che lui beva il caffè.', say: 'DOO-bee-toh keh LOO-ee BEH-vah eel kahf-FEH', means: 'I doubt he drinks coffee.' } },
-      { say: 'Time to check it for real. The demonstration table has a page of sentences with mistakes. You are the proofreader.' },
+      { say: 'Time to check it hands-on. The demonstration table has a page of sentences with mistakes. You are the proofreader.' },
       {
         lab: {
           title: 'The proofreader’s table',
@@ -2567,7 +2567,7 @@ export const LESSONS = [
       { speak: { text: 'Ho ascoltato la registrazione.', say: 'oh ah-skohl-TAH-toh lah reh-jee-strah-TSYOH-neh', means: 'I listened to the recording.' } },
       { speak: { text: 'Che cosa è difficile da capire?', say: 'keh KOH-zah EH deef-FEE-chee-leh dah kah-PEE-reh', means: 'What is hard to understand?' } },
       { speak: { text: 'Grazie per i tuoi consigli.', say: 'GRAH-tsyeh pehr ee TWOH-ee kohn-SEE-lyee', means: 'Thank you for your advice.' } },
-      { say: 'Let us do a proofreading pass for real. The demonstration table has a paragraph from a student’s talk, and you are the reader.' },
+      { say: 'Let us do a proofreading pass hands-on. The demonstration table has a paragraph from a student’s talk, and you are the reader.' },
       {
         lab: {
           title: 'Proofreading a student’s talk',

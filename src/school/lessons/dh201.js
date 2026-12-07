@@ -2272,7 +2272,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Part A is about you: lesson nine’s record, done for real. Your chart, a few photos and what you notice. A baseline lets you see change later.' },
+      { say: 'Part A is about you: lesson nine’s record, done in real life. Your chart, a few photos and what you notice. A baseline lets you see change later.' },
       { say: 'Part B is about someone else. Pick one real reader and one idea from this course. A handout for everyone teaches no one.' },
       { say: 'Choose your reader with care: a parent, a sibling, a roommate, a younger cousin. Someone who will read one page and answer ten questions.' },
       {

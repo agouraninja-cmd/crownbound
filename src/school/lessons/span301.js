@@ -2376,7 +2376,7 @@ export const LESSONS = [
           lines: [
             'The project: four real Spanish texts, read and logged',
             'Lesson 13: plan · 14: read · 15: check · 16: show',
-            'Each lesson’s homework is that step, for real',
+            'Each lesson’s homework is that step, in real life',
             'You keep it: for a résumé, a portfolio or yourself',
           ],
         },

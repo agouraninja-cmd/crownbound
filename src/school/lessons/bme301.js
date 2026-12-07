@@ -2050,7 +2050,7 @@ export const LESSONS = [
             'Project: does a heart-rate device agree with a reference?',
             'Lesson 13 plan · 14 collect · 15 check · 16 show',
             'Today: the question, the methods, the rule, the safety',
-            'Homework is that step, done for real',
+            'Homework is that step, done in real life',
           ],
         },
       },

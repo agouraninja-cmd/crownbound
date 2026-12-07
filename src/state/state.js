@@ -825,6 +825,64 @@ export function removeDeed(date, index) {
   return true;
 }
 
+// ---------- the week ahead (2026-12-07) ----------
+// The owner: "make it so you can schedule your tasks in advance for the week."
+// An undone deed may be moved to another day of the calendar, and a deed may be
+// set on several days at once (each copy a deed of its own, paid on its own day).
+
+// move an undone deed to another day of the calendar, keeping its time, length,
+// place and virtues. Returns the deed on its new day, or null (a day off the
+// calendar, the day it is on, that day full, or a deed done).
+export function moveDeedDay(from, which, to) {
+  if (from === to) return null;
+  const q = deedAt(from, which);
+  const target = q ? listFor(to) : null;
+  if (!q || !target || target.length >= CONFIG.quests.dailyMax) {
+    tidyAhead();
+    return null;
+  }
+  const list = deedsOn(from);
+  list.splice(list.indexOf(q), 1);
+  delete q.reminded; // its reminders are given afresh on its new day
+  delete q.missed; // a deed set ahead has not slipped
+  target.push(q);
+  tidyAhead();
+  save();
+  emit('quests');
+  return q;
+}
+
+// the same deed set again on each of `days` (at its time, for its length, at its
+// place, training its virtues). A day off the calendar, a day gone by, a full day
+// or a day that already has the same words at the same time is passed over.
+// Returns { set: [days], skipped: [days] }.
+export function repeatDeed(date, which, days) {
+  const q = deedsOn(date)[typeof which === 'number' ? which : deedsOn(date).indexOf(which)];
+  const out = { set: [], skipped: [] };
+  if (!q) return out;
+  const t = deedTime(q);
+  const same = (d) => d.text.toLowerCase() === q.text.toLowerCase() && JSON.stringify(deedTime(d)) === JSON.stringify(t);
+  for (const day of new Set(days)) {
+    if (day === date) continue;
+    const list = listFor(day);
+    if (!list || list.length >= CONFIG.quests.dailyMax || list.some(same)) {
+      out.skipped.push(day);
+      continue;
+    }
+    const copy = { text: q.text, completed: false };
+    if (t) setWhen(copy, { at: t.at, mins: t.mins, where: q.where ?? '' });
+    if (q.virtues?.length) copy.virtues = [...q.virtues];
+    list.push(copy);
+    out.set.push(day);
+  }
+  tidyAhead();
+  if (out.set.length) {
+    save();
+    emit('quests');
+  }
+  return out;
+}
+
 // ---------- the deed's hour (2026-12-03) ----------
 //
 // The owner: "add a reminder when a deed's hour comes and make it so you cant play
@@ -1865,6 +1923,26 @@ export function setHeroName(text) {
   save();
   emit('name');
   return true;
+}
+
+// His height (inches) and age (years), as chosen when the character was
+// made — state.looks, absent on a save that never chose them (no version
+// bump): he then looks as he always did (CONFIG.hero.looks). Looks only.
+export function heroLooks() {
+  const H = CONFIG.hero;
+  const l = state.looks ?? {};
+  const pick = (v, r, d) => (Number.isFinite(v) ? Math.round(Math.min(r.max, Math.max(r.min, v))) : d);
+  return { height: pick(l.height, H.height, H.looks.height), age: pick(l.age, H.age, H.looks.age), chosen: !!state.looks };
+}
+
+export function setHeroLooks({ height, age } = {}) {
+  const now = heroLooks();
+  const H = CONFIG.hero;
+  const pick = (v, r, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.round(Math.min(r.max, Math.max(r.min, Number(v)))) : d);
+  state.looks = { height: pick(height, H.height, now.height), age: pick(age, H.age, now.age) };
+  save();
+  emit('looks');
+  return heroLooks();
 }
 
 // The villagers who know him: state.folk[id] = { met: 'YYYY-MM-DD' }. Absent

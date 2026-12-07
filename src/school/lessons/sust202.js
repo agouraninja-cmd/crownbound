@@ -2237,7 +2237,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step for real: re-measure, compare, improve one thing, and get one person’s feedback. Next time, you finish and show it.' },
+      { say: 'Your homework is this step in real life: re-measure, compare, improve one thing, and get one person’s feedback. Next time, you finish and show it.' },
     ],
     recap: [
       'Re-measure exactly as at baseline: same spot, same method, similar moisture.',

@@ -2021,12 +2021,12 @@ export const LESSONS = [
             'The project: your own three statements for one month',
             '13 Plan it · 14 Record it',
             '15 Check and improve it · 16 Finish and show it',
-            'Every homework is one step of it, done for real',
+            'Every homework is one step of it, done in real life',
           ],
         },
       },
       { say: 'Why your own money? Because you can’t fake it, you care about the answer, and a finished set of statements is something real to show an employer.' },
-      { say: 'Plan on four sittings of 15 to 45 minutes, one a lesson. Small steps, done for real, beat one heroic night the day before.' },
+      { say: 'Plan on four sittings of 15 to 45 minutes, one a lesson. Small steps, done in real life, beat one heroic night the day before.' },
       {
         say: 'Here is the end product. By lesson sixteen you’ll have a workbook and a one-page summary. Everything stays private unless you choose to share it.',
         board: {

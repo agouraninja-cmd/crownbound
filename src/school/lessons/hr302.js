@@ -2211,7 +2211,7 @@ export const LESSONS = [
             'A small employer, real or made up',
             'Five parts, each a page or two',
             'Plan it, build it, test it, show it',
-            'Homework each lesson is that step, done for real',
+            'Homework each lesson is that step, done in real life',
           ],
         },
       },

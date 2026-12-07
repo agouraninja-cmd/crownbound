@@ -2495,7 +2495,7 @@ export const LESSONS = [
           example: 'Stop reading, tell the supervising lawyer, and let her notify the sender.',
         },
       },
-      { say: 'Good. That is the job: lists, motions, phones and privilege. Next, a project of your own that uses all of it, for real.' },
+      { say: 'Good. That is the job: lists, motions, phones and privilege. Next, a project of your own that uses all of it, in real life.' },
     ],
     recap: [
       'A privilege log lists each withheld document by date, author, recipients and type, with a description that does not reveal the advice.',

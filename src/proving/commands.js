@@ -25,11 +25,13 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
-  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
+import { heightWords } from '../player/playerMesh.js';
+import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
@@ -769,6 +771,38 @@ export const COMMANDS = [
       }
       if (!setHeroName(args.join(' '))) fail('That isn’t a name.');
       return `He is called ${heroName()}.`;
+    },
+  },
+  {
+    name: 'height',
+    also: ['tall'],
+    group: 'The village',
+    usage: 'height <inches | 5\'7 | 5ft7>',
+    about: `Set how tall he is, ${CONFIG.hero.height.min / 12} to ${CONFIG.hero.height.max / 12} feet (looks only).`,
+    run(args) {
+      if (!args.length) return `He stands ${heightWords(heroLooks().height)}. ${looksWords()}`;
+      const said = args.join('').toLowerCase().replace(/["″”]/g, '');
+      const m = said.match(/^(\d+)\s*(?:'|′|’|ft|feet|foot)\s*(\d+)?\s*(?:in|inches)?$/);
+      const inches = m ? Number(m[1]) * 12 + Number(m[2] ?? 0) : Number(said.replace(/in(ches)?$/, ''));
+      if (!Number.isFinite(inches) || inches <= 0) fail('Give a height in inches (67) or feet and inches (5\'7).');
+      const H = CONFIG.hero.height;
+      if (inches < H.min || inches > H.max) fail(`From ${heightWords(H.min)} to ${heightWords(H.max)}.`);
+      const l = setHeroLooks({ height: inches });
+      return `He stands ${heightWords(l.height)}. ${looksWords(l)}`;
+    },
+  },
+  {
+    name: 'age',
+    group: 'The village',
+    usage: 'age <years>',
+    about: `Set his age, ${CONFIG.hero.age.min} to ${CONFIG.hero.age.max} (looks only).`,
+    run(args) {
+      if (!args.length) return `He is ${heroLooks().age}. ${looksWords()}`;
+      const n = Number(args[0]);
+      const A = CONFIG.hero.age;
+      if (!Number.isInteger(n) || n < A.min || n > A.max) fail(`An age from ${A.min} to ${A.max}.`);
+      const l = setHeroLooks({ age: n });
+      return `He is ${l.age}. ${looksWords(l)}`;
     },
   },
 

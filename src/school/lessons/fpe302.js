@@ -2341,7 +2341,7 @@ export const LESSONS = [
             "The project: a fire safety survey",
             "Lesson 13 plan · 14 survey · 15 check · 16 finish",
             "Ends with a two-page report and a marked-up plan",
-            "A ranked list of fixes, done for real",
+            "A ranked list of fixes, done in real life",
           ],
         },
       },

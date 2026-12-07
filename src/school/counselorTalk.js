@@ -3,7 +3,7 @@ import { CONFIG } from '../state/config.js';
 import {
   UNIVERSITY, COUNSELOR, CAMPUSES, RING, MAJORS, PICKING, GEN_ED, DOCTORAL, JOB_HUNT, HALLS, ROOMS,
   majorById, classById, majorsOfCampus, minorOf, degreeOf, pathsOfCampus, careersOf, codeRange, genEdCodes,
-  hallsOfCampus, roomsOfHall, planOf, programOf, lessonCount,
+  hallsOfCampus, roomsOfHall, planOf, programOf, lessonCount, CLASSES,
 } from './catalogue.js';
 import {
   school, enroll, heroName, meetProfessor, setMajor, setMinor, dropMinor, beginPhd, leavePhd,
@@ -33,8 +33,10 @@ import { finishedClass, classProgress } from './progress.js';
 //       by step, each step his to tick off, the next one onto his Quest Board
 //     5 an internship or a job — JOB_HUNT's steps, his major's careers, the real
 //       places to look on a card he can click, a deed onto his Quest Board
-//     6 where things are — his next class, a hall here, or another peak (by
-//       bridge, by blimp)
+//     6 where things are — his next class, a class he names (its code or its
+//       title, typed: findClasses), a hall here, or another peak (by bridge, by
+//       blimp) — the owner, 2026-12-07: "make it so the counselor can show you
+//       where a certain class is that you are looking for"
 //   A menu of more than six goes in pages ("More…"): a list is never a wall.
 //
 // Nothing here pays anything. A deed he posts pays as any deed does, when DONE.
@@ -49,7 +51,7 @@ import { finishedClass, classProgress } from './progress.js';
 //       as a card he can click, or take it down; counsel() draws it in the DOM.
 //   point: where she pointed him last —
 //       { point: 'hall', campus, hall }   a hall (HALLS' key) on a peak: the hall
-//                                         of his next class, or one he asked for
+//                                         of his next class, a class he named, or one he asked for
 //       { point: 'peak', campus }         another peak he asked the way to
 //       null                              nowhere
 //
@@ -755,11 +757,11 @@ async function postDeed(ctx, text, virtue) {
   const date = days[1] ?? days[0];
   const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red' }[virtue] ?? '';
   if (deedsOn(date).some((d) => d.text === text)) {
-    await say2(ctx, 'It’s on your board for tomorrow already. Do it for real, then mark it done.');
+    await say2(ctx, 'It’s on your board for tomorrow already. Do it in real life, then mark it done.');
     return false;
   }
   const q = postDaily(text, { date, virtues: [virtue] });
-  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it for real, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
+  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
   return !!q;
 }
 
@@ -790,8 +792,9 @@ async function jobTalk(ctx) {
 
 async function whereTalk(ctx) {
   const { say, here } = ctx;
-  const r = await say('What are you looking for?', { replies: ['My next class', `A hall here on ${peakName(here)}`, 'Another campus', 'Never mind'] });
-  if (r === 3) return;
+  const r = await say('What are you looking for?', { replies: ['My next class', 'A particular class', `A hall here on ${peakName(here)}`, 'Another campus', 'Never mind'] });
+  if (r === 4) return;
+  if (r === 1) return classTalk(ctx);
   if (r === 0) {
     const book = school();
     const next = nextClassOf(book);
@@ -805,7 +808,7 @@ async function whereTalk(ctx) {
     pointAt(ctx, next);
     return;
   }
-  if (r === 1) {
+  if (r === 2) {
     const halls = hallsOfCampus(here);
     const h = await menu(say, 'Which hall?', halls.map((id) => ({ label: fitLabel(`${cap(HALLS[id].name)} — ${HALLS[id].subject}`, cap(HALLS[id].name)), value: id })), [{ label: 'Never mind', value: null }]);
     if (!h) return;
@@ -819,6 +822,72 @@ async function whereTalk(ctx) {
   await headThen(say, peakFull(p), CAMPUSES[p].about);
   await sayAll(say, wayToPeak(p, here));
   ctx.point = { point: 'peak', campus: p };
+}
+
+// ---------- a class he names ----------
+
+// "chem 101" → "chem101"; "Organic Chemistry!" → "organic chemistry"
+const squash = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+const wordsOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+export const FOUND_MAX = 18; // matches offered at most (three pages of the menu)
+
+// The classes a few typed words name, best first (pure; the bench reads it):
+//   a code, however spaced or cased ("CHEM 101", "chem101") → that class alone;
+//   a code's start ("CHEM", "chem 1") → every class it begins, in code order;
+//   else words of the title (every word found in it, whole or a word's start:
+//   "organic chem"), a title that begins with them first.
+export function findClasses(query) {
+  const q = squash(query);
+  if (!q) return [];
+  const byCode = (a, b) => a.code.localeCompare(b.code, 'en', { numeric: true });
+  const exact = CLASSES.filter((c) => squash(c.code) === q);
+  if (exact.length) return exact;
+  const begun = CLASSES.filter((c) => squash(c.code).startsWith(q)).sort(byCode);
+  if (begun.length) return begun;
+  const words = wordsOf(query);
+  const hits = CLASSES.filter((c) => {
+    const title = wordsOf(c.title);
+    return words.every((w) => title.some((t) => t.startsWith(w)));
+  });
+  const starts = (c) => (squash(c.title).startsWith(q) ? 0 : 1);
+  return hits.sort((a, b) => starts(a) - starts(b) || byCode(a, b));
+}
+
+// "Which class?" — typed, then found, told and pointed at
+async function classTalk(ctx) {
+  const { say, here } = ctx;
+  let ask = 'Which class? Tell me its code or its name, and I’ll tell you where it meets.';
+  for (let tries = 0; tries < 6; tries++) {
+    const typed = await say(ask, { ask: { lead: 'The class', max: 40, placeholder: 'e.g. CHEM 101 or Organic Chemistry', plain: true, optional: true, button: 'Ask' } });
+    if (!typed || !String(typed).trim()) return;
+    const found = findClasses(typed);
+    let id = null;
+    if (found.length === 1) id = found[0].id;
+    else if (found.length) {
+      const shown = found.slice(0, FOUND_MAX);
+      const head = found.length > shown.length ? `That could be a lot of classes. Here are the first ${shown.length} — which one?` : `I know ${NUMBER[found.length] ?? found.length} that fit. Which one?`;
+      id = await menu(say, head, shown.map((c) => ({ label: fitLabel(`${c.code} — ${c.title}`, c.code), value: c.id })), [
+        { label: 'Look for another', value: 'again' },
+        { label: 'Never mind', value: null },
+      ]);
+      if (id === 'again') {
+        ask = 'Of course. Which class?';
+        continue;
+      }
+      if (!id) return;
+    } else {
+      const r = await say('Hmm — I don’t know a class by that name. A code like “BIO 101” is surest.', { replies: ['Let me try again', 'Never mind'] });
+      if (r !== 0) return;
+      ask = 'Which class? Its code or its name.';
+      continue;
+    }
+    await sayClass(ctx, 'That’s', id);
+    const c = classById(id);
+    if (c.campus !== here) await sayAll(say, wayToPeak(c.campus, here));
+    if (ROOMS[c.room]?.hall) await say(c.campus === here ? 'I’ll mark the way to its door for you.' : 'I’ll mark the way for you.');
+    pointAt(ctx, id);
+    return;
+  }
 }
 
 // ---------- the card of places to look ----------

@@ -2176,7 +2176,7 @@ export const LESSONS = [
           model: 'Using the same numbers each year lets you compare, so you can see a trend instead of a single result. A change in a ratio points to a cause, and the review turns it into one or two actions. Without a regular review, problems grow quietly.',
         },
       },
-      { say: 'Unit 4 is yours. You will carry a real project from plan to finish, and the homework is that project, done for real.' },
+      { say: 'Unit 4 is yours. You will carry a real project from plan to finish, and the homework is that project, done in real life.' },
     ],
     recap: [
       'An annual review compares the same numbers each year, and against peers, so a trend shows instead of a single result.',
@@ -2352,7 +2352,7 @@ export const LESSONS = [
           example: 'A plan for a 12-acre market farm: 4 acres of vegetables and 8 of hay. Numbers from my state’s extension budgets and a talk with a local grower.',
         },
       },
-      { say: 'Homework is step one of the project, done for real. Next time we build the numbers in a spreadsheet.' },
+      { say: 'Homework is step one of the project, done in real life. Next time we build the numbers in a spreadsheet.' },
     ],
     recap: [
       'The project is a written farm business plan: three pages and a one-page summary, backed by a spreadsheet.',

@@ -2209,7 +2209,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Next lesson you run the baseline for real and write the program your results call for. Bring your protocol sheet.' },
+      { say: 'Next lesson you run the baseline and write the program your results call for. Bring your protocol sheet.' },
     ],
     recap: [
       'Your project: assess, program, retest and report on one real client, yourself.',
@@ -2281,7 +2281,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what did the rehearsal catch that you would have missed on the real day?',
-          after: 'Now run it for real on yourself, the same way, and write every number with its date and time.',
+          after: 'Now run it on yourself, the same way, and write every number with its date and time.',
         },
       },
       {

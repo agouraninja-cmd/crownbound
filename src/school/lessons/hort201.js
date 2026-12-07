@@ -2222,7 +2222,7 @@ export const LESSONS = [
       },
       { say: 'It takes weeks, so the four lessons are four sittings spread across them: plan, sow, check and improve, then finish and show.' },
       {
-        say: 'Here is the shape of the whole project. Each homework is that step, done for real, and the work you keep is a log, photos and a one-page summary.',
+        say: 'Here is the shape of the whole project. Each homework is that step, done in real life, and the work you keep is a log, photos and a one-page summary.',
         board: {
           title: 'The project in four sittings',
           lines: [

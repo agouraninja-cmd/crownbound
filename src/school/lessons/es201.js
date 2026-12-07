@@ -2201,7 +2201,7 @@ export const LESSONS = [
         lab: {
           title: 'Rehearse the run of show',
           at: 1,
-          intro: 'Come over to the planning board. Walk through the day once on paper, before it happens for real.',
+          intro: 'Come over to the planning board. Walk through the day once on paper, before it happens in real life.',
           steps: [
             {
               do: 'Pin up check-in',

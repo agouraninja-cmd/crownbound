@@ -1556,7 +1556,7 @@ export const LESSONS = [
           after: 'A third of the chlorine at 7.8 and two thirds at 7.2. That is why pool techs adjust pH before adding more.',
         },
       },
-      { say: 'Time to do it for real. Come to the demonstration table, where Tobias has a bucket of pool water and a drop test kit.' },
+      { say: 'Time to do it hands-on. Come to the demonstration table, where Tobias has a bucket of pool water and a drop test kit.' },
       {
         lab: {
           title: 'Testing the pool water',
@@ -2440,7 +2440,7 @@ export const LESSONS = [
       { say: 'Randomize the order. If you did all the cold ones first, a warming room or a tiring timer finger could look like a temperature effect. Mix them up.' },
       { say: 'Write each number the moment you see it. Memory is the worst instrument in the room. Include the units, and write anything odd beside it.' },
       {
-        say: 'A trial has five steps, and the order does not change. Rehearse them once without a tablet before you start for real.',
+        say: 'A trial has five steps, and the order does not change. Rehearse them once without a tablet before you start in real life.',
         board: {
           title: 'One trial, step by step',
           lines: [

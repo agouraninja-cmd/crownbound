@@ -1158,7 +1158,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Codes limit homes by counting. Today is arithmetic you will use for real: how many homes fit, how much parking is required, and the density.",
+        say: "Codes limit homes by counting. Today is arithmetic you will use in real life: how many homes fit, how much parking is required, and the density.",
         board: {
           title: "UP 101 · Lesson 7: Counting homes and parking",
           lines: [

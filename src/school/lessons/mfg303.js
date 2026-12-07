@@ -859,7 +859,7 @@ export const LESSONS = [
       {
         say: 'In lesson two you read a feature control frame and found a bonus tolerance. Today you judge real holes from real measurements, start to finish.',
         board: {
-          title: 'MFG 303 · Lesson 6: Position for real',
+          title: 'MFG 303 · Lesson 6: Position in real life',
           lines: [
             'Measured hole → position error',
             'Position error = 2 × √(Δx² + Δy²)',
@@ -2057,7 +2057,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Homework is the plan itself, written for real. Next lesson you open the product up.' },
+      { say: 'Homework is the plan itself, written in real life. Next lesson you open the product up.' },
     ],
     recap: [
       'Your project: a DFM and inspection study of one small mechanical product you own.',

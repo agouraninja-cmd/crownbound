@@ -2620,7 +2620,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Вопросы? Any questions about choosing the place, the items or the plan? Ask me: hold V to talk, or type it.' },
-      { say: 'Your homework today is the plan itself, written for real. Next lesson you build the card from it.' },
+      { say: 'Your homework today is the plan itself, written in real life. Next lesson you build the card from it.' },
       { say: 'A plan on paper beats a plan in your head, because paper can be checked later. If a date slips, move it, but do not drop the sitting.' },
     ],
     recap: [

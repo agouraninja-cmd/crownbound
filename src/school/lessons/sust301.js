@@ -1994,7 +1994,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'For the last four lessons you carry one real project: a small conservation plan for a place you know, done for real and yours to keep.',
+        say: 'For the last four lessons you carry one real project: a small conservation plan for a place you know, done in real life and yours to keep.',
         board: {
           title: 'SUST 301 · Lesson 13: Plan your project',
           lines: [

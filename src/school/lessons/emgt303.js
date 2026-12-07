@@ -2232,7 +2232,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Choose it, frame the decision, draw the boundary, name your sources, and set the dates. Then go and do the first step for real.' },
+      { say: 'Choose it, frame the decision, draw the boundary, name your sources, and set the dates. Then go and do the first step in real life.' },
     ],
     recap: [
       'Pick a real system you have the right to look at: small enough to walk, big enough to have five or more hazards.',

@@ -127,7 +127,7 @@ export const LESSONS = [
       },
       { say: 'Object storage is the star. You put a file in a bucket and get it back by name, over the network. No disk to manage, and it scales to nearly any size.' },
       { say: 'Amazon S3 is designed for eleven nines of durability (99.999999999 percent): copies across zones, so objects almost never vanish. Durable is not up.' },
-      { say: 'Object storage keeps no folders for real: the slash in a name like 2026/march/report.pdf is just part of the key. Tools draw it as folders for you.' },
+      { say: 'Object storage keeps no folders at all: the slash in a name like 2026/march/report.pdf is just part of the key. Tools draw it as folders for you.' },
       { say: 'A bucket\'s contents are public only if you make them so. New buckets block public access by default, and you should leave that switch on.' },
       {
         check: {
@@ -2162,7 +2162,7 @@ export const LESSONS = [
           lines: [
             'The project: your own site, hosted in the cloud',
             'Lesson 13 plan · 14 build · 15 test · 16 show',
-            'Each lesson’s homework is that step, for real',
+            'Each lesson’s homework is that step, in real life',
             'You keep the site, the code and the README',
           ],
         },

@@ -690,7 +690,7 @@ export const LESSONS = [
         lab: {
           title: 'A mock defense',
           at: 0,
-          intro: 'Come to the demonstration table. I will play the committee. Pilar will take notes. Answer each question the way you would for real.',
+          intro: 'Come to the demonstration table. I will play the committee. Pilar will take notes. Answer each question the way you would in real life.',
           steps: [
             {
               do: 'Face the first question',
@@ -1354,7 +1354,7 @@ export const LESSONS = [
           title: 'HIST 302 · Lesson 8: Revising a real draft',
           lines: [
             'Big to small: argument, order, paragraphs, sentences',
-            'The reverse outline, done for real',
+            'The reverse outline, done in practice',
             'Sentences: who did what, in the past tense',
             'Last: every claim cited, every note checked',
           ],
@@ -2345,7 +2345,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The finished project has four parts. Each lesson’s homework builds one step of it, for real.',
+        say: 'The finished project has four parts. Each lesson’s homework builds one step of it, in real life.',
         board: {
           title: 'What you will finish',
           lines: [

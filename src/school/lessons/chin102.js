@@ -2114,7 +2114,7 @@ export const LESSONS = [
       },
       { say: 'Why this project? It uses all of this class: strokes, parts, family, numbers and time. At the end you can show a real page to a real person.' },
       {
-        say: 'Four sittings, four homeworks. The homework of each lesson is that step of the project, done for real. Together they take about two hours.',
+        say: 'Four sittings, four homeworks. The homework of each lesson is that step of the project, done in real life. Together they take about two hours.',
         board: {
           title: 'The four steps',
           lines: [

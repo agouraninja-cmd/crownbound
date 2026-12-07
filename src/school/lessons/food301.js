@@ -2059,7 +2059,7 @@ export const LESSONS = [
             'The project: a HACCP-style plan for one batch-cooked dish',
             '13 Plan it    14 Cook it and log it',
             '15 Check it and improve it    16 Finish and show it',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
           ],
         },
       },

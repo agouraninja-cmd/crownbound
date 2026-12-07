@@ -2194,7 +2194,7 @@ export const LESSONS = [
           lines: [
             'One real question from your own life',
             'Lesson 13 plan · 14 build · 15 check · 16 show',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
             'You analyze. You do not trade or risk real money',
             'You keep the finished workbook',
           ],

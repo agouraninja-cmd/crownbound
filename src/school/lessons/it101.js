@@ -2325,7 +2325,7 @@ export const LESSONS = [
       { term: 'off-site', means: 'stored somewhere other than where the originals are' },
     ],
     homework: {
-      deed: 'Inventory, back up and restore one file — for real',
+      deed: 'Inventory, back up and restore one file — in real life',
       how: '1. Fill in your Inventory for every device in scope, from Settings and labels. 2. Turn on a backup (File History, Time Machine or a cloud backup) and note how long the first one takes. 3. Make a test file, wait for the backup, delete the original and restore it. 4. Turn on automatic updates and two-step sign-in for your email. 5. Write a work log line with the date and the result. Keep it all in the binder folder.',
       link: 'https://support.microsoft.com/windows',
     },

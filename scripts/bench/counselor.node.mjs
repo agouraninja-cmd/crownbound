@@ -11,7 +11,8 @@
 //     and not, and left; the J.D. asked about (and taken, at Gavelrock); every
 //     road to a profession walked, every step ticked, the next one posted to the
 //     Quest Board; an internship and a job, a deed posted each, the links' card
-//     shown; where things are — his next class, every hall of the peak, every other peak
+//     shown; where things are — his next class, every class by its code (from every
+//     peak), a class by its title and by a code's start, every hall of the peak, every other peak
 //   the board full; older saves (cs / software / english / the old "engineering").
 //   And what the review found broken once: a major chosen on another peak kept at
 //     Maren's first meeting; a minor made the major dropped as a minor; a PhD
@@ -72,6 +73,8 @@ async function talk(campus, script, label) {
       said.push({ who, text, replies: opts.replies ?? null, aside: opts.aside ?? '' });
       if (typeof text !== 'string' || text.length > MAX || BROKEN.test(text) || !text.trim()) bad.push(`[${label}] (${text?.length}) ${text}`);
       if (BROKEN.test(String(who)) || String(opts.aside ?? '').length > 40) bad.push(`[${label}] who/aside: ${who} / ${opts.aside}`);
+      // a box to write in: the script's next { typed } is what he writes (none: he leaves it empty)
+      if (opts.ask) return queue[0] && typeof queue[0] === 'object' && 'typed' in queue[0] ? queue.shift().typed : '';
       if (!opts.replies) return undefined;
       for (const r of opts.replies) if (typeof r !== 'string' || r.length > REPLY_MAX || BROKEN.test(r) || !r.trim()) bad.push(`[${label}] reply (${r?.length}) ${r}`);
       if (opts.replies.length > 9) bad.push(`[${label}] ${opts.replies.length} replies: more than the digits`);
@@ -135,6 +138,38 @@ const peakLabel = (c) => new RegExp(`^${esc(C.CAMPUSES[c].name)}( \\(here\\))? �
   });
   ok(`fit: ${all.length} of the catalogue's long lines each said whole, every part within the box`, !broken.length, broken.slice(0, 2).join(' | '));
   ok('fit: "U.S." does not end a sentence', T.fit(`${'a '.repeat(50)}the U.S. government says so. ${'b '.repeat(30)}`).every((p) => !/U\.S\.$/.test(p)));
+}
+
+// ---- a class he names: found, told, pointed at ----
+{
+  const all = C.CLASSES;
+  const byCode = all.filter((c) => { const f = T.findClasses(c.code.toLowerCase().replace(/\s+/g, '')); return f.length === 1 && f[0].id === c.id; });
+  ok(`findClasses: each of ${all.length} classes found alone by its code, typed squashed`, byCode.length === all.length, all.filter((c) => !byCode.includes(c)).slice(0, 3).map((c) => c.code).join(', '));
+  const chem = T.findClasses('CHEM');
+  ok('findClasses: a code\'s start lists every class it begins, in order', chem.length > 1 && chem.every((c) => c.code.startsWith('CHEM')) && chem.every((c, i) => !i || chem[i - 1].code.localeCompare(c.code, 'en', { numeric: true }) <= 0));
+  const t0 = all.find((c) => c.title.split(' ').length >= 2);
+  const w = t0.title.split(' ').slice(0, 2).map((x) => x.slice(0, 4)).join(' ');
+  ok(`findClasses: "${w}" (words of a title) finds ${t0.code}`, T.findClasses(w).some((c) => c.id === t0.id));
+  ok('findClasses: nonsense and nothing find nothing', !T.findClasses('zzqx frobnicate').length && !T.findClasses('  ').length);
+  // in the talk, on every peak: a class of this peak and a class of another
+  let wrong = [];
+  for (const campus of C.RING) {
+    for (const c of [all.find((k) => k.campus === campus && C.ROOMS[k.room]), all.find((k) => k.campus !== campus && C.ROOMS[k.room])]) {
+      fresh({ met: ['counselor', `advisor:${campus}`] });
+      const r = await talk(campus, ['Where do I find', 'A particular class', { typed: c.code }], `${campus} class ${c.code}`);
+      const ok1 = r.point?.point === 'hall' && r.point.hall === hallOf(c.id) && r.point.campus === c.campus && has(r.said, new RegExp(esc(c.code))) && (c.campus === campus || has(r.said, /blimp/));
+      if (!ok1) wrong.push(`${campus}/${c.code}`);
+    }
+  }
+  ok('in the talk on every peak: a class typed is told, its peak\'s way said, its hall pointed at', !wrong.length, wrong.join(', '));
+  // several: chosen from the list; none: tried again; left empty: nothing pointed
+  fresh({ met: ['counselor'] });
+  const several = await talk('commons', ['Where do I find', 'A particular class', { typed: 'chem' }, chem[1].code], 'several');
+  ok('several found: one chosen from the list is told and pointed at', several.point?.hall === hallOf(chem[1].id) && has(several.said, /that fit|a lot of classes/));
+  const none = await talk('commons', ['Where do I find', 'A particular class', { typed: 'zzqx' }, 'Let me try again', { typed: chem[0].code }], 'none then one');
+  ok('none found: she says so, he tries again and finds it', has(none.said, /don’t know a class/) && none.point?.hall === hallOf(chem[0].id));
+  const empty = await talk('commons', ['Where do I find', 'A particular class'], 'empty');
+  ok('left empty: nothing pointed at', !empty.point);
 }
 
 // ---- Maren at the gate, the first time ----

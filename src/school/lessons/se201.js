@@ -2930,7 +2930,7 @@ Public: only the functions listed here.`,
     goals: [
       'Write the pure core functions and check them against your examples',
       'Add the thin edge: a storage module and a command-line module',
-      'Run the tool for real and log an entry',
+      'Run the tool and log an entry',
     ],
     steps: [
       {

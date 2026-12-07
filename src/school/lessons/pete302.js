@@ -977,7 +977,7 @@ export const LESSONS = [
             'Gradients in psi/ft and in ppg',
             'The leak-off test at the shoe',
             'MAASP: the surface pressure limit',
-            'Weighing mud for real',
+            'Weighing mud',
           ],
         },
       },

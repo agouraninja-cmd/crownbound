@@ -2207,7 +2207,7 @@ export const LESSONS = [
             'The project: a starter kit for opening and running a matter',
             'Five parts, all on one made-up case',
             'Lesson 13 plan · 14 build · 15 test · 16 show',
-            'Homework each lesson: that step, done for real',
+            'Homework each lesson: that step, done in real life',
           ],
         },
       },

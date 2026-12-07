@@ -557,7 +557,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Fragen? Any questions about polite German? Ask me. Hold V to talk, or type it.' },
-      { say: 'Try it for real this week. A café, a shop, a stranger on the street. The polite forms feel strange for a day, and natural by the end of the week.' },
+      { say: 'Try it in real life this week. A café, a shop, a stranger on the street. The polite forms feel strange for a day, and natural by the end of the week.' },
     ],
     recap: [
       'Ich hätte gern … and Hätten Sie …? are how you order and ask in shops, cafés and hotels.',
@@ -3248,7 +3248,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "It is yours to keep. Lesson 13 plans it, 14 makes it, 15 checks and improves it, 16 finishes and shows it. Each homework is that step, done for real.",
+        "say": "It is yours to keep. Lesson 13 plans it, 14 makes it, 15 checks and improves it, 16 finishes and shows it. Each homework is that step, done yourself.",
         "board": {
           "title": "Meine Stimme auf Deutsch",
           "lines": [
@@ -3917,7 +3917,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "Ask politely, in German if you can. It uses the polite request and the indirect question from this class, and now it is for real."
+        "say": "Ask politely, in German if you can. It uses the polite request and the indirect question from this class, and now it is the real thing."
       },
       {
         "say": "If no German speaker is near, ask a free tutor, a language partner or your own professor here. One correction you remember is worth ten you forget."

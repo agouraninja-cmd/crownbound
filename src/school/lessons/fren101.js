@@ -1131,7 +1131,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Bonjour! You know être and je m’appelle. Today you use them for real, and you learn what to do when you hear a name and do not catch it.',
+        say: 'Bonjour! You know être and je m’appelle. Today you use them in conversation, and you learn what to do when you hear a name and do not catch it.',
         board: {
           title: 'FREN 101 · Lesson 7: Être in action',
           lines: [

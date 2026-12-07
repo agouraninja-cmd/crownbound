@@ -2500,7 +2500,7 @@ console.log(suspicious(rules, 'hartwell.example'));
           lines: [
             'A tabletop with one other person',
             'Time each step; note every stall',
-            'Test a backup restore, for real',
+            'Test a backup restore',
             'Fix the gaps; release version 2',
           ],
         },
@@ -2528,7 +2528,7 @@ console.log(suspicious(rules, 'hartwell.example'));
       },
       { say: 'The point is not to pass. A test that finds nothing was probably too easy. A test that finds three gaps is a good day.' },
       {
-        say: 'Then test a restore, for real. A backup you have never restored is a hope, not a backup.',
+        say: 'Then test a restore. A backup you have never restored is a hope, not a backup.',
         board: {
           title: 'A real restore test',
           lines: [
@@ -2622,7 +2622,7 @@ console.log(suspicious(rules, 'hartwell.example'));
     ],
     recap: [
       'A tabletop with one partner, timed, with injects that test the gaps, shows what a plan on paper hides.',
-      'Test a restore for real: three files to a new folder, opened and hashed against the originals.',
+      'Test a restore: three files to a new folder, opened and hashed against the originals.',
       'The recovery point is how much work you could lose. Back up as often as you can bear to lose.',
       'Fix the gaps the same day, ask what confused your partner, and date version 2.',
     ],

@@ -1946,7 +1946,7 @@ export const LESSONS = [
       },
       { say: 'The brief shows how one team earns its money, a sheet you built, and one improvement you would try. It is what an entry-level analyst makes.' },
       {
-        say: 'You do it in four sittings. Each lesson teaches one step, and each homework is that step, done for real.',
+        say: 'You do it in four sittings. Each lesson teaches one step, and each homework is that step, done in real life.',
         board: {
           title: 'The four sittings',
           lines: [

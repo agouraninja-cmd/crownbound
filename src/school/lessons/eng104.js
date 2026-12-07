@@ -2405,7 +2405,7 @@ Thanks, Dana, for sending the floor plans.`,
           ],
         },
       },
-      { say: "Four lessons, four steps: plan it today, do it, check and improve it, then finish and show it. Each lesson's homework is that step, done for real." },
+      { say: "Four lessons, four steps: plan it today, do it, check and improve it, then finish and show it. Each lesson's homework is that step, done in real life." },
       { say: "Why a project? Rules fade in a month. A log of your own mistakes and a sheet of your own decisions are tools you can reuse for years." },
       {
         say: 'Step one: choose the document. Pick something that matters, has a real reader and has a date.',

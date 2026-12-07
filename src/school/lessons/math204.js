@@ -2135,7 +2135,7 @@ export const LESSONS = [
           after: '0.75, and 0.25 for the other. A column that does not add to 1 is the quickest sign of a counting slip.',
         },
       },
-      { pause: 'Questions on the plan? Your homework is this step done for real, so ask now about the measure, the line or the counting.' },
+      { pause: 'Questions on the plan? Your homework is this step done in real life, so ask now about the measure, the line or the counting.' },
       {
         solve: {
           title: 'Days and pairs',

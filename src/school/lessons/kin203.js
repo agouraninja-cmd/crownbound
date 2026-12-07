@@ -2024,7 +2024,7 @@ export const LESSONS = [
       },
       { say: 'The project: learn a small motor skill with a practice plan you design, and test it honestly. A baseline, four practice sessions, then cold tests.' },
       {
-        say: 'Here is the whole road in four steps. Each lesson is one step, and each lesson\'s homework is that step, done for real.',
+        say: 'Here is the whole road in four steps. Each lesson is one step, and each lesson\'s homework is that step, done in real life.',
         board: {
           title: 'The project at a glance',
           lines: [

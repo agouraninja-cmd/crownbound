@@ -1792,7 +1792,7 @@ export const LESSONS = [
       { say: 'Tell people before and after: a short note to the warehouse on Thursday, and a “done, all normal” note on Sunday morning.' },
       {
         explain: {
-          ask: 'In your own words: why rehearse a major upgrade on a copy before doing it for real?',
+          ask: 'In your own words: why rehearse a major upgrade on a copy before doing it in real life?',
           look: ['copy', 'surprise', 'time', 'back'],
           model: 'A rehearsal on a copy finds the surprises, like a missing extension, where they cost nothing. It also tells you how long the real change will take, and lets you test the back-out plan before you might need it.',
         },
@@ -2220,7 +2220,7 @@ export const LESSONS = [
           lines: [
             'The project: your own database, run like production',
             '13 plan · 14 build · 15 test and improve · 16 show',
-            'Each lesson’s homework is that step, for real',
+            'Each lesson’s homework is that step, in real life',
             'You keep the repository, the runbook and the proof',
           ],
         },

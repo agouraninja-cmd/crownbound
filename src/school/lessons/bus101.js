@@ -766,7 +766,7 @@ export const LESSONS = [
       { term: 'gross margin', means: 'Gross profit divided by revenue, as a percentage.' },
     ],
     homework: {
-      deed: 'Sell something for real and write its income statement',
+      deed: 'Sell something in real life and write its income statement',
       how: 'Sell something small this week: a few items on a marketplace app, baked goods to coworkers, an hour of a skill you have. Keep every receipt. Afterward write the statement: revenue, cost of goods (what you spent on the items sold), expenses, and net income. Then write what you would price differently next time.',
     },
   },
@@ -2252,7 +2252,7 @@ export const LESSONS = [
           title: 'BUS 101 · Your project: a test sale',
           lines: [
             '13 Plan it: one page, with the numbers',
-            '14 Do it: sell for real and keep a log',
+            '14 Do it: sell in real life and keep a log',
             '15 Check it: the statement, then one change',
             '16 Show it: a report, a pitch and a résumé line',
           ],
@@ -2358,7 +2358,7 @@ export const LESSONS = [
         },
       },
       { say: 'Write where and when: a spot, a day and the hours. And how people will hear: messages, flyers or a post. A product no one hears of does not sell.' },
-      { pause: 'Questions about your idea, the five tests or the plan? Ask now. Your homework is this page, done for real.' },
+      { pause: 'Questions about your idea, the five tests or the plan? Ask now. Your homework is this page, done in real life.' },
       {
         note: {
           prompt: 'Write your idea in one sentence, then one reason a stranger would buy it and one thing that could go wrong.',
@@ -2390,7 +2390,7 @@ export const LESSONS = [
     title: 'Your project: run it and keep a log',
     minutes: 13,
     goals: [
-      'Sell for real and record every sale and cost as it happens',
+      'Sell in real life and record every sale and cost as it happens',
       'Handle cash, change and unsold stock honestly',
       'Collect what customers say, not only what they buy',
     ],
@@ -2553,7 +2553,7 @@ export const LESSONS = [
           after: 'Nine dollars an hour. Always log your hours; they are a cost even if you do not pay yourself.',
         },
       },
-      { pause: 'Questions about the log, safety or the customer questions? Ask now. Then go out and do it for real.' },
+      { pause: 'Questions about the log, safety or the customer questions? Ask now. Then go out and do it in real life.' },
       {
         explain: {
           ask: 'Explain in your own words why you record the price actually paid, and why a customer’s words are worth writing down.',

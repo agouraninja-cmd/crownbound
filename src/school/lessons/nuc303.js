@@ -2241,7 +2241,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the plan, done for real. Next time: the data and the numbers.' },
+      { say: 'Your homework is the plan, done in real life. Next time: the data and the numbers.' },
     ],
     recap: [
       'The project: a two-page brief and a spreadsheet profiling one real U.S. reactor unit, from public NRC and EIA data.',
@@ -2429,7 +2429,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is today’s work, done for real on your unit. Next time: checking it all, and a reader.' },
+      { say: 'Your homework is today’s work, done in real life on your unit. Next time: checking it all, and a reader.' },
     ],
     recap: [
       'Every number gets a row: value, units, source link and the date you found it.',

@@ -721,7 +721,7 @@ export const LESSONS = [
         lab: {
           title: 'A mock defense at the round table',
           at: 1,
-          intro: 'Come to the defense table. Nasser will ask the kind of questions a committee asks. Answer as you would for real.',
+          intro: 'Come to the defense table. Nasser will ask the kind of questions a committee asks. Answer as you would in real life.',
           steps: [
             {
               do: 'Nasser asks: “Why this method?”',
@@ -2218,7 +2218,7 @@ export const LESSONS = [
       },
       { pause: PAUSE },
       { say: 'Keep the plan in one document with the draft. You will add to it in each lesson, and by Lesson 16 it will tell the story of the project.' },
-      { say: 'Your homework is this plan, done for real. Next lesson, we draft.' },
+      { say: 'Your homework is this plan, done in real life. Next lesson, we draft.' },
     ],
     recap: [
       'Your project is a 3,000-word research proposal on a real question you care about, carried through four lessons.',
@@ -2566,7 +2566,7 @@ export const LESSONS = [
       },
       { pause: PAUSE },
       { say: 'Save the first draft and the revised one side by side. The difference between them is the best record of what you learned.' },
-      { say: 'Your homework is this revision, done for real. Next lesson, we finish the proposal and show it.' },
+      { say: 'Your homework is this revision, done in real life. Next lesson, we finish the proposal and show it.' },
     ],
     recap: [
       'Give your reader three focused questions: say my question back, where did you get lost, what is weakest?',

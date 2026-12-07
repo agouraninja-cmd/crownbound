@@ -1891,7 +1891,7 @@ export const LESSONS = [
             'The project: a one-sheet envelope survey of a real wall',
             'Lesson 13: plan it. Lesson 14: survey and draw it.',
             'Lesson 15: check and improve it. Lesson 16: show it.',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

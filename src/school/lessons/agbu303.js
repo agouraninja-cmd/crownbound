@@ -1932,7 +1932,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Allow about half an hour a sitting. Four sittings, four lessons. Small steps, done for real, beat one big weekend that never happens.' },
+      { say: 'Allow about half an hour a sitting. Four sittings, four lessons. Small steps, done in real life, beat one big weekend that never happens.' },
       { say: 'Lesson 14 builds parts one to three and the loan payment. Lesson 15 checks and stress-tests. Lesson 16 finishes the summary and the email.' },
       { say: 'The assumptions page comes first. A lender does not trust numbers that arrive without a source, and neither should you.' },
       {
@@ -2009,7 +2009,7 @@ export const LESSONS = [
           why: 'Small and finishable beats big and half done. A dozen sourced numbers is enough to practice every step in this class, and you can grow it later.',
         },
       },
-      { say: 'Keep it safe and legal. Sign nothing, borrow nothing and promise no one a return. If you pursue it for real, see a lender or an adviser first.' },
+      { say: 'Keep it safe and legal. Sign nothing, borrow nothing and promise no one a return. If you pursue it in real life, see a lender or an adviser first.' },
       { note: { prompt: 'In your own words: which enterprise will you use, and why is it small enough to finish?', example: 'I will use ... because it needs only ... numbers.' } },
       { pause: PAUSE },
     ],

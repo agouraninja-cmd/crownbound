@@ -2141,7 +2141,7 @@ export const LESSONS = [
           ],
           solution: 'Hi Grandma, I am taking a history class and I would love to interview you about your life, especially the years when you first moved here. It would take about forty minutes. With your permission I would like to record it on my phone, and you can stop or skip any question at any time. I will show you what I write before anyone else sees it. Would Sunday afternoon work for you?',
           review: 'Look for a warm, clear request that says what the project is, how long it takes, that recording needs permission and that the narrator may stop. Praise a promise to share the result with them.',
-          after: 'That message respects their time and their choice. Send it today, for real.',
+          after: 'That message respects their time and their choice. Send it today, in real life.',
         },
       },
     ],

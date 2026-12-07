@@ -2131,7 +2131,7 @@ export const LESSONS = [
         },
       },
       { say: "A plan also protects you. When you are stuck halfway, the success test tells you exactly what you are still trying to show." },
-      { say: "Your homework is the plan, written for real, and the empty sheet set up. Next lesson we fill it in together." },
+      { say: "Your homework is the plan, written in real life, and the empty sheet set up. Next lesson we fill it in together." },
     ],
     recap: [
       'The project: a spreadsheet that solves the Schrödinger equation and is tested where the answer is known.',

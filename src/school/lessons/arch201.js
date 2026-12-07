@@ -952,7 +952,7 @@ export const LESSONS = [
           example: `Zoning district, setbacks, lot coverage, height limit, easements, flood zone. I would start with zoning, because it sets all the other numbers.`,
         },
       },
-      { pause: `Questions? Zoning rules differ by town, so ask if you’re unsure how to find yours. We’ll do that for real in a moment.` },
+      { pause: `Questions? Zoning rules differ by town, so ask if you’re unsure how to find yours. We’ll do that properly in a moment.` },
       { say: `Next, the same discipline for the client’s program: numbers, money and a plan someone else drew badly.` },
     ],
     recap: [

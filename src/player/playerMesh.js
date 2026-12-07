@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
+import { CONFIG } from '../state/config.js';
 
 const TUNIC = 0x9a8164; // humble, patched wool
 const TUNIC_DARK = 0x7a6650;
@@ -320,20 +321,118 @@ export function buildPlayerMesh() {
   const skull = mesh(new THREE.SphereGeometry(0.17, 8, 6), SKIN, { y: 0.17 });
   skull.scale.set(1, 1.02, 0.96);
   head.add(skull);
-  // hair: a cap tipped back off the brow, a ragged fringe, tufts by the ears
-  head.add(mesh(new THREE.SphereGeometry(0.183, 8, 5, 0, Math.PI * 2, 0, 1.72), HAIR, { y: 0.18, rx: -0.5 }));
-  head.add(mesh(box(0.25, 0.055, 0.06), HAIR, { y: 0.275, z: 0.125, rx: 0.35 }));
-  head.add(mesh(box(0.09, 0.05, 0.06), tone(HAIR, 1.15), { x: -0.05, y: 0.262, z: 0.14, rx: 0.3, rz: 0.25 }));
   for (const s of [-1, 1]) {
-    head.add(mesh(box(0.03, 0.1, 0.08), HAIR, { x: s * 0.162, y: 0.19, z: 0.02 }));
     head.add(mesh(box(0.028, 0.06, 0.045), tone(SKIN, 0.9), { x: s * 0.17, y: 0.15, z: 0.0 })); // ear
-    // the face: an eye and a brow to each side of the nose
-    head.add(mesh(box(0.036, 0.046, 0.02), EYE, { x: s * 0.066, y: 0.187, z: 0.15, shadow: false }));
-    head.add(mesh(box(0.058, 0.014, 0.02), HAIR, { x: s * 0.066, y: 0.228, z: 0.152, rz: s * -0.14, shadow: false }));
+    head.add(mesh(box(0.036, 0.046, 0.02), EYE, { x: s * 0.066, y: 0.187, z: 0.15, shadow: false })); // an eye each side of the nose
   }
   head.add(mesh(box(0.042, 0.058, 0.05), tone(SKIN, 0.93), { y: 0.155, z: 0.17 })); // nose
   head.add(mesh(box(0.062, 0.012, 0.02), 0x8a5a44, { y: 0.1, z: 0.153, shadow: false })); // mouth
 
+  // the hair, the brows and whatever beard and lines his years have given
+  // him: a Group of its own, rebuilt when his looks change (applyLooks)
+  const hairdo = new THREE.Group();
+  head.add(hairdo);
+  dressHead(hairdo, lookFor(CONFIG.hero.looks));
+
   bake(group);
-  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, hairdo, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
+}
+
+// ---------- his height and his age (CONFIG.hero; the save's `looks`) ----------
+
+const GREY = 0x8f8b84;
+const WHITE = 0xe2ded4;
+const lerp = (a, b, t) => a + (b - a) * t;
+function mixHex(a, b, t) {
+  const c = (sh) => Math.round(lerp((a >> sh) & 255, (b >> sh) & 255, t));
+  return (c(16) << 16) | (c(8) << 8) | c(0);
+}
+const span = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+
+// What a height (inches) and an age (years) make of him — pure, so the
+// creator's words and the smoke suite read the same thing the body wears:
+//   scale       the whole figure, against the height it is built at
+//   head        the head against the body: a short man's head is larger for
+//               his frame, a tall man's a little smaller, a boy's larger yet
+//   hair        its colour: dark till his late thirties, greying, white past seventy
+//   recede      0 a full head of hair · 1 the brow gone back · 2 thin on top · 3 bald but for a fringe round the back
+//   beard       0 none (he is young, or shaves — the default 25 has none) · 1 short · 2 full
+//   lines       lines on the brow: 0, 1, 2
+//   stoop       how far his back has bent (rad), past fifty-five
+export function lookFor({ height, age } = CONFIG.hero.looks) {
+  const H = CONFIG.hero;
+  const h = Math.min(H.height.max, Math.max(H.height.min, Number(height) || H.looks.height));
+  const a = Math.min(H.age.max, Math.max(H.age.min, Number(age) || H.looks.age));
+  const scale = h / H.height.base;
+  const head = Math.pow(scale, -0.22) * (1 + 0.012 * Math.max(0, 18 - a));
+  const greying = span(a, 38, 60) * 0.7 + span(a, 60, 76) * 0.3;
+  const hair = greying < 0.7 ? mixHex(HAIR, GREY, greying / 0.7) : mixHex(GREY, WHITE, (greying - 0.7) / 0.3);
+  const recede = a >= 80 ? 3 : a >= 68 ? 2 : a >= 55 ? 1 : 0;
+  const beard = a >= 45 ? 2 : a >= 28 ? 1 : 0;
+  const lines = a >= 65 ? 2 : a >= 50 ? 1 : 0;
+  const stoop = 0.3 * span(a, 55, 88);
+  return { height: h, age: a, scale, head, hair, recede, beard, lines, stoop };
+}
+
+// a height in inches, as it is said: 5 ft 7 in → "5′7″"
+export function heightWords(inches) {
+  const ft = Math.floor(inches / 12);
+  const inch = Math.round(inches - ft * 12);
+  return `${ft}′${inch}″`;
+}
+
+// Hair, brows, beard and the lines on his brow, laid into `g` (the head's
+// hairdo group, emptied first). At 25 with dark hair it is exactly the
+// figure as it was first built.
+function dressHead(g, look) {
+  for (const c of [...g.children]) {
+    g.remove(c);
+    c.geometry?.dispose();
+  }
+  const HAIRC = look.hair;
+  // the cap: tipped back off the brow, further back as the brow recedes; gone
+  // to a fringe round the back of the head at the last
+  if (look.recede < 3) {
+    const theta = [1.72, 1.62, 1.4][look.recede];
+    const rx = [-0.5, -0.78, -1.05][look.recede];
+    g.add(mesh(new THREE.SphereGeometry(0.183, 8, 5, 0, Math.PI * 2, 0, theta), HAIRC, { y: 0.18, rx }));
+  } else {
+    g.add(mesh(new THREE.SphereGeometry(0.181, 8, 4, Math.PI * 0.62, Math.PI * 0.76, 1.2, 0.75), HAIRC, { y: 0.17 })); // a fringe round the back
+  }
+  if (look.recede === 0) {
+    // the ragged fringe over the brow
+    g.add(mesh(box(0.25, 0.055, 0.06), HAIRC, { y: 0.275, z: 0.125, rx: 0.35 }));
+    g.add(mesh(box(0.09, 0.05, 0.06), tone(HAIRC, 1.15), { x: -0.05, y: 0.262, z: 0.14, rx: 0.3, rz: 0.25 }));
+  }
+  for (const s of [-1, 1]) {
+    g.add(mesh(box(0.03, 0.1, 0.08), HAIRC, { x: s * 0.162, y: 0.19, z: 0.02 })); // tufts by the ears
+    // the brows: bushier past sixty-five
+    const bushy = look.lines >= 2 ? 1.5 : 1;
+    g.add(mesh(box(0.058, 0.014 * bushy, 0.02), HAIRC, { x: s * 0.066, y: 0.228, z: 0.152, rz: s * -0.14, shadow: false }));
+  }
+  // the beard: a short one along the jaw, or a full one down off the chin
+  if (look.beard) {
+    const full = look.beard === 2;
+    const beardC = tone(HAIRC, 0.95);
+    for (const s of [-1, 1]) g.add(mesh(box(0.035, 0.11, 0.13), beardC, { x: s * 0.138, y: 0.11, z: 0.065 }));
+    g.add(mesh(box(0.2, full ? 0.13 : 0.07, full ? 0.09 : 0.07), beardC, { y: full ? 0.05 : 0.075, z: full ? 0.12 : 0.125, rx: full ? 0.18 : 0 }));
+    g.add(mesh(box(0.1, 0.024, 0.03), tone(HAIRC, 0.88), { y: 0.125, z: 0.168, shadow: false })); // the moustache, over the mouth
+  }
+  // lines on the brow
+  for (let k = 0; k < look.lines; k++) {
+    g.add(mesh(box(0.11 - k * 0.02, 0.007, 0.01), tone(SKIN, 0.72), { y: 0.247 + k * 0.016, z: 0.148 - k * 0.006, shadow: false }));
+  }
+  bake(g);
+}
+
+// His height and age put on the figure: its size, the head against it, and
+// a head of hair to suit his years. Returns the look (player.js keeps it:
+// the animator reads its stoop, the seats its scale).
+export function applyLooks(m, looks) {
+  const look = lookFor(looks);
+  m.group.scale.setScalar(look.scale);
+  m.head.scale.setScalar(look.head);
+  dressHead(m.hairdo, look);
+  m.look = look;
+  return look;
 }
