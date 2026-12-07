@@ -27,7 +27,8 @@ import { register } from 'node:module';
 import './ascent-dom.mjs';
 
 // arts.js asks bump.js about walls. Every call it makes is written down here first (and then answered by the
-// real bump.js), to see that each one is asked on a floor: the last argument (pushOut: the point's y).
+// real bump.js, every argument handed on), to see that each one is asked on a floor: the LAST argument, pushOut's
+// included (bump.js reads pushOut's floor from that argument, never from the point's y).
 const BUMP = new URL('../../src/combat/bump.js', import.meta.url).href;
 const SPY = `data:text/javascript,${encodeURIComponent(`
 export * from ${JSON.stringify(BUMP)};
@@ -36,7 +37,7 @@ const log = (globalThis.__bumpCalls ??= []);
 export const solidAt = (...a) => { log.push({ fn: 'solidAt', floor: a[4] }); return real.solidAt(...a); };
 export const rectOnLine = (...a) => { log.push({ fn: 'rectOnLine', floor: a[5] }); return real.rectOnLine(...a); };
 export const firstRect = (...a) => { log.push({ fn: 'firstRect', floor: a[5] }); return real.firstRect(...a); };
-export const pushOut = (c, p, r) => { log.push({ fn: 'pushOut', floor: p?.y }); return real.pushOut(c, p, r); };
+export const pushOut = (...a) => { log.push({ fn: 'pushOut', floor: a[3] }); return real.pushOut(...a); };
 `)}`;
 register(
   `data:text/javascript,${encodeURIComponent(`
@@ -525,6 +526,16 @@ section('the migration of v5’s path, and the vetting of a training, at every l
   want(st.training.title === 'artificer', `a title called __proto__ became ${st.training.title}`);
   st = seedSave(SQUIRE, { training: { ...structuredClone(good), since: 7 } });
   want(typeof st.training.since === 'string', 'a day chosen that is a number');
+  // levels a hand-edited save wrote as words ("9"): no level is equal to them, and yet he is never left with no title
+  const worded = statsOf(SQUIRE);
+  worded.ath.level = '9';
+  st = seedSave(SQUIRE, { stats: worded, training: structuredClone(good) });
+  want(st.training.title === 'artificer', `levels written as words: the title at a load is ${st.training.title}, not the one he held`);
+  st = seedSave(SQUIRE, { stats: structuredClone(worded) });
+  S.chooseMentor('idonea');
+  want(st.training.title === 'wizard', `levels written as words: the first title is ${st.training.title}, not his mentor's own path`);
+  S.addXp('int', 10);
+  want(st.training.title === 'wizard', `levels written as words: a deed left the title ${st.training.title}`);
   // a v5 path beside a good training: the training stands, the path goes
   st = seedSave(SQUIRE, { training: structuredClone(good), ...v5('sword', { learned: { lunge: 'd' } }) });
   want(!('path' in st) && st.training.mentor === 'gervase' && !st.training.learned.lunge, 'a v5 path written over a good training');

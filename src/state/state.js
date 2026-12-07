@@ -9,7 +9,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
-import { PATHS, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -259,7 +259,7 @@ function migrate(s) {
       if ('shown' in t && !(typeof t.shown === 'string' && t.shown && t.mentor === STONE_KEEPER)) delete t.shown;
       // his title stands unless another virtue has passed it. A load only puts it right: nothing is told.
       const held = typeof t.title === 'string' && Object.hasOwn(PATHS, t.title) ? t.title : null;
-      t.title = titleOf(s.stats, held, CONFIG.masters[t.mentor].path);
+      t.title = titleFor(s.stats, held, t.mentor);
     }
   }
   if ('arc' in s) {
@@ -2450,6 +2450,14 @@ const STONE_KEEPER = 'gervase'; // the master whose squires are shown the knocki
 // an art he has learned: one of the 24, learned on a day (and never a word every object has, like "__proto__")
 const knows = (learned, id) => typeof id === 'string' && NUMBERED.has(id) && !!learned[id];
 const knowsSpell = (learned) => artsOf('wizard').some((a) => !!learned[a.id]);
+// His title by the rule (titleOf), and never anything but one of the four paths: levels a hand-edited save
+// wrote as words ("9") match no level, and would leave him no title at all — then the one he held stands,
+// or his mentor's own path.
+function titleFor(stats, held, mentor) {
+  const own = CONFIG.masters[mentor]?.path ?? null;
+  const next = titleOf(stats, held, own);
+  return Object.hasOwn(PATHS, next ?? '') ? next : held ?? own ?? PATH_ORDER[0];
+}
 
 export function getTraining() {
   return state.training ?? null;
@@ -2473,7 +2481,7 @@ export function chooseMentor(id) {
   state.training = {
     mentor: id,
     since: new Date().toISOString(),
-    title: titleOf(state.stats, null, CONFIG.masters[id].path),
+    title: titleFor(state.stats, null, id),
     learned: {},
     keys: KEY_SLOTS.map(() => null),
   };
@@ -2489,7 +2497,7 @@ export function chooseMentor(id) {
 function retitle() {
   const t = state.training;
   if (!t) return null;
-  const next = titleOf(state.stats, t.title, CONFIG.masters[t.mentor]?.path ?? null);
+  const next = titleFor(state.stats, t.title, t.mentor);
   if (next === t.title) return null;
   t.title = next;
   const path = PATHS[next];

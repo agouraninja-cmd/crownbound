@@ -411,7 +411,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     // as that leaves it on his side of every wall, in the open, and no nearer him than it was.
     const walls = solid.filter((c) => c.r === undefined);
     const spot = { x, z, y: floor };
-    for (let k = 0; k < 3 && pushOut(walls, spot, room); k++);
+    for (let k = 0; k < 3 && pushOut(walls, spot, room, floor); k++); // (asked on his floor: bump.js's last argument)
     const was = Math.min(Math.abs(out), free);
     if (rectOnLine(solid, px(), pz(), spot.x, spot.z, floor) < 0 && !solidAt(walls, spot.x, spot.z, 0, floor)
       && Math.hypot(spot.x - px(), spot.z - pz()) > was - 0.01) {
