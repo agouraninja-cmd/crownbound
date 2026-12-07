@@ -412,11 +412,12 @@ section('the PLACE (DESIGN §6)');
       want(t.pivot?.isObject3D && Math.abs(p.x - t.x) < 1e-9 && Math.abs(p.z - t.z) < 1e-9 && p.y - t.y >= 0 && p.y - t.y < 0.15 && t.pivot.rotation.x === 0 && t.pivot.rotation.y === 0 && t.pivot.rotation.z === 0 && t.pivot.parent === place.group, `the oak post's pivot at (${f2(p?.x)}, ${f3(p?.y)}, ${f2(p?.z)}) (its foot, on its socket stone, unturned, in the place's group)`);
     } else want(t.pivot === null, `the pillar has a pivot (${t.pivot})`);
   }
-  // the spot: the door's, with its words, its floor, its act (and what to say when it is refused)
+  // the spot: the door's, with its words, its floor, its act (and what to say when it is refused); its middle on
+  // the wall's inner face, the doorway's middle in x (its reach is wanted within, past the leaf's sweep)
   const ids = place.spots.map((s) => s.id).join();
   want(ids === 'house-door', `the spots are ${ids}`);
   const s = place.spots[0];
-  want(num(s, ['x', 'y', 'z', 'radius', 'raise']) && s.y === floor0 && Math.abs(s.x - DX) < 1e-9 && Math.abs(s.z - DZ) < 1e-9 && typeof s.act === 'function' && s.off === false && s.refused === 'Step clear of the door first.' && s.room === undefined, `the spot house-door: ${JSON.stringify({ ...s, act: typeof s.act })}`);
+  want(num(s, ['x', 'y', 'z', 'radius', 'raise']) && s.y === floor0 && Math.abs(s.x - DX) < 1e-9 && Math.abs(s.z - D.z0) < 1e-9 && typeof s.act === 'function' && s.off === false && s.refused === 'Step clear of the door first.' && s.room === undefined, `the spot house-door: ${JSON.stringify({ ...s, act: typeof s.act })}`);
   want(s.label === 'open the door', `shut at load, the spot says "${s.label}"`);
   // no light added: the house is lit by the one room light, at its rooms' `light`
   want(countLights() === lightsBefore, `the place added ${countLights() - lightsBefore} light(s)`);
@@ -1048,6 +1049,41 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   shutDoor();
   want(sw.state === 'shut', 'the door is shut for what follows');
 
+  // shut behind him, from within: the door open, a man backs away from the middle of its inner face along lines
+  // turned −30…30° from square, pressing E at every 0.05 — main.js's chooser, then the spot's own act: on every
+  // line it must shut somewhere before E stops offering it. (The leaf folds flat into the hall, a half turn about
+  // a hinge beside the doorway, and a close is refused while he stands where it sweeps: the spot must reach past.)
+  const shutWithin = [];
+  {
+    const p = { pos: { x: 0, y: 0, z: 0 } };
+    const nearest = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, p);
+    for (const deg of [-30, -15, 0, 15, 30]) {
+      sw.open();
+      stepPlace(2.2);
+      const a = (deg * Math.PI) / 180;
+      let shut = null;
+      let refused = 0;
+      let offered = false;
+      for (let d = 0.3; d <= 4 + 1e-9 && shut === null; d += 0.05) {
+        const x = DX + Math.sin(a) * d;
+        const z = D.z0 - Math.cos(a) * d;
+        if (solidAt(solids, x, z, RADIUS, floor0)) continue; // (no man stands there)
+        p.pos = { x, y: floor0, z };
+        if (nearest() !== spot) {
+          if (offered) break; // (the prompt is gone: he backed out of its reach)
+          continue;
+        }
+        offered = true;
+        if (spot.act(p.pos) === true) shut = d;
+        else refused++;
+      }
+      want(shut !== null && sw.state === 'closing', `from within, backing away from the door ${deg}° from square: ${shut === null ? `never shut (refused ${refused} times, then E was gone)` : sw.state}`);
+      shutWithin.push(`${deg}° ${shut === null ? 'never' : f2(shut)}`);
+    }
+    shutDoor();
+    want(sw.state === 'shut', 'the door is shut again for what follows');
+  }
+
   // the leaf, all through a swing open and shut: never in a wall, never under the floor; open, folded flat
   // against the wall within, west of the doorway, the way clear
   const r = { inWall: 0, at: null, low: Infinity, lowAt: null, frames: 0 };
@@ -1118,6 +1154,7 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
   }
   want(leaks === 0, `shut, the door lets the day through to the hall along ${leaks} of ${lines} lines (first ${leakAt})`);
   say(`the door: E from both sides, from no other floor; opened, refused shut on a man in the way (and with no man given), given way, shut, its box home; barred to a rider; heard once each, softer far off; its leaf never in a wall through ${r.frames} looks (${f3(r.low)} over the floor at the least), folded flat when open, the way clear; shut, no day past it along ${lines} lines from within`);
+  say(`the door shut from within by E, backing away from the middle of its inner face: ${shutWithin.join(', ')} back`);
 }
 
 // ==================== 7. THE EYE ====================

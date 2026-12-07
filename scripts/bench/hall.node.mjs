@@ -918,6 +918,49 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
     want(sw.state === 'shut', `the ${name} is shut for what follows`);
   }
 
+  // shut behind him, from within: the gate (the door) open, a man backs away from the middle of its inner face
+  // along lines turned −30…30° from square, pressing E at every 0.05 — main.js's chooser, then the spot's own act:
+  // on every line it must shut somewhere before E stops offering it. (The leaves fold flat into the court and the
+  // hall, and a close is refused while he stands where one sweeps: the spot must reach past that sweep.)
+  const shutWithin = [];
+  {
+    const p = { pos: { x: 0, y: 0, z: 0 } };
+    const nearest = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, p);
+    for (const [name, sw, spot, face, y] of [
+      ['gate', place.gate, place.spots[0], { x: GX, z: C.maxZ }, undefined],
+      ['door', place.door, place.spots[1], { x: HX, z: inside.maxZ }, floor0],
+    ]) {
+      const told = [];
+      for (const deg of [-30, -15, 0, 15, 30]) {
+        sw.open();
+        stepPlace(2.2);
+        const a = (deg * Math.PI) / 180;
+        let shut = null;
+        let refused = 0;
+        let offered = false;
+        for (let d = 0.3; d <= 4 + 1e-9 && shut === null; d += 0.05) {
+          const x = face.x + Math.sin(a) * d;
+          const z = face.z - Math.cos(a) * d;
+          if (solidAt(solids, x, z, RADIUS)) continue; // (no man stands there)
+          p.pos = { x, y: y ?? player.groundAt(x, z, Infinity), z };
+          if (nearest() !== spot) {
+            if (offered) break; // (the prompt is gone: he backed out of its reach)
+            continue;
+          }
+          offered = true;
+          if (spot.act(p.pos) === true) shut = d;
+          else refused++;
+        }
+        want(shut !== null && sw.state === 'closing', `from within, backing away from the ${name} ${deg}° from square: ${shut === null ? `never shut (refused ${refused} times, then E was gone)` : sw.state}`);
+        told.push(`${deg}° ${shut === null ? 'never' : f2(shut)}`);
+      }
+      shutWithin.push(`the ${name} (${told.join(', ')} back)`);
+      sw.close(away);
+      stepPlace(2.2);
+      want(sw.state === 'shut', `the ${name} is shut again for what follows`);
+    }
+  }
+
   // the leaves, all through a swing open and shut: never in a wall, never under the ground; open, folded flat
   // against the wall within, the way clear
   const ground = (x, z) => Math.max(terrainHeight(x, z), insides.groundAt(x, z, floor0 + 0.5));
@@ -977,6 +1020,7 @@ section('the gate and the door: E, refused shut on a man, the boxes, the bar, th
   }
   shutAll();
   say(`the gate and the door: E from both sides; opened, refused shut on a man in the way, given way, shut, their boxes home; barred to a rider; heard once each, softer far off; their leaves never in a wall through ${g.frames + dr.frames} looks (the gate's ${f3(g.low)} over the land at the least, the door's ${f3(dr.low)} over the floor), folded flat when open, the way clear`);
+  say(`shut from within by E, backing away from the middle of each: ${shutWithin.join('; ')}`);
 }
 
 // ==================== 6. THE EYE ====================

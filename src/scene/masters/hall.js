@@ -927,6 +927,10 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
   scene.add(group);
   group.updateMatrixWorld(true);
 
+  // Each is offered from both sides, and reaches past the sweep of its leaves within (each folds flat into the
+  // court, the hall: a half turn about a hinge beside the way) with a hand to spare. A close is refused while a
+  // man stands where a leaf sweeps, so one who backs off to shut it behind him must still be offered it once he
+  // is clear (at 1.8 and 1.6 the prompt was gone first, on most ways back from within).
   const spots = [
     {
       id: 'hall-gate',
@@ -936,7 +940,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
       x: GX,
       y: gateFloor,
       z: C.maxZ + T / 2,
-      radius: 1.8,
+      radius: 2.6,
       raise: 2.6,
       off: false,
       refused: 'Step clear of the gate first.', // (what to say when act() answers 'in-the-way')
@@ -950,7 +954,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
       x: HX,
       y: floor0,
       z: (door.z0 + door.z1) / 2,
-      radius: 1.6,
+      radius: 2.4,
       raise: 2.5,
       off: false,
       refused: 'Step clear of the door first.',
