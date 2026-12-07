@@ -61,13 +61,13 @@ const NEAR = 45; // the furnishing and the glows are drawn within this of him
 const FAR = 170; // the shell within this
 
 // ---------- the stone, the slate, the wood ----------
-const STONES = [0x4b4d55, 0x45464c, 0x504f53, 0x403f45, 0x4b4f50, 0x48494f]; // slate and basalt, a shade apart
-const MORTAR = 0x26262a; // the walls' core, seen in the joints between the stones
+const STONES = [0x565860, 0x4f5057, 0x5b5a5f, 0x4a494f, 0x55595a, 0x525359]; // slate and basalt, a shade apart
+const MORTAR = 0x2a2a2e; // the walls' core, seen in the joints between the stones
 const DRESSED = 0x5d5d63; // dressed stone: the quoins, the door's jambs and lintel, sills, copings
 const DRESSED_DARK = 0x46464c;
 const CARVED = 0x77767b; // what is carved stands out pale
 const LICHEN = 0x5b6150; // the weather's green on the stones low down
-const SLATES = [0x33353b, 0x2e3035, 0x393b40, 0x303237];
+const SLATES = [0x3d4047, 0x373a41, 0x43464c, 0x3a3d43];
 const MOSS = 0x3e4535;
 const IRON = 0x2b2b2f;
 const OAK = 0x5c4128;
@@ -76,7 +76,7 @@ const OAK_PALE = 0x7a5a3a;
 // within (drawn in the inside material)
 const IN_STONES = [0x6e6862, 0x66615c, 0x726c66, 0x625d59];
 const IN_MORTAR = 0x3a3734;
-const FLAGS = [0x645f59, 0x5b5752, 0x6a645e, 0x5f5a55];
+const FLAGS = [0x6f6256, 0x66594e, 0x76685a, 0x6a5d52]; // (warm: the sky's fill on a floor is blue)
 const BOARDS = [0x5a4129, 0x553d27, 0x5e452c, 0x523b26];
 const SOOT = 0x17151a;
 const OCHRE_RED = 0x8a2f22; // the pillar's ring
@@ -89,7 +89,7 @@ const JARS = [0x8a6a48, 0x5e6a5a, 0x9a8a6a, 0x6a4a3a, 0x4a5a6a, 0xa89878];
 const FLAME_CORE = new THREE.Color(1, 0.88, 0.55);
 const FLAME_TIP = new THREE.Color(1, 0.46, 0.1);
 const EMBER = new THREE.Color(0.95, 0.3, 0.06);
-const PANE_DAY = new THREE.Color(0xdfe5e6); // a window from within: the day's sky through the glass, tinted by the hour
+const PANE_DAY = new THREE.Color(0xcfd8dc); // a window from within: the day's sky through the glass, tinted by the hour
 const GLASS_DAY = new THREE.Color(0x22252b); // …from without: dark glass by day
 const GLASS_NIGHT = new THREE.Color(0xd9822e); // …and the firelight within after dark (world.js WINDOW_BY_NIGHT)
 
@@ -416,25 +416,20 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     // the panes: one looking out (just proud of the stones), one looking in (just inside the lining)
     panesOut.push(placed(new THREE.ShapeGeometry(lancetShape(w, h), 3), F, F.outer, 0.035, L.at, L.sill, 0));
     panesIn.push(placed(new THREE.ShapeGeometry(lancetShape(w, h), 3), F, F.inner, -0.035, L.at, L.sill, Math.PI));
-    // the dressed surround without (jambs, sill, the pointed head in two stones) and its fellow within
-    for (const [side, plane, g, color, sign] of [['out', F.outer, shell, DRESSED, 1], ['in', F.inner, inner, IN_STONES[2], -1]]) {
-      const put = (geo, along, y, rz, off) => {
-        const m = mesh(geo, shade(rng, color, 0.05), { shadow: side === 'out' });
-        m.rotation.set(0, F.ry + (sign < 0 ? Math.PI : 0), 0);
-        m.rotateZ(rz);
-        const d = plane + F.n * sign * off;
-        m.position.set(F.alongX ? along : d, y, F.alongX ? d : along);
-        g.add(m);
-      };
-      for (const s of [-1, 1]) put(B(0.13, hs, 0.1), L.at + s * (w / 2 + 0.065), L.sill + hs / 2, 0, 0.03);
-      put(B(w + 0.36, 0.11, 0.2), L.at, L.sill - 0.055, 0, sign > 0 ? 0.08 : 0.07);
+    // the dressed surround without (jambs, sill, the pointed head in two stones) and its fellow within: each
+    // drawn in a frame of its own on the face (x along it, y up from the sill, z out of the wall's face)
+    for (const [side, plane, g, color] of [['out', F.outer, shell, DRESSED], ['in', F.inner, inner, IN_STONES[2]]]) {
+      const frame = new THREE.Group();
+      frame.position.set(F.alongX ? L.at : plane, L.sill, F.alongX ? plane : L.at);
+      frame.rotation.y = F.ry + (side === 'in' ? Math.PI : 0);
+      g.add(frame);
+      const put = (geo, x, y, z, rz = 0) => frame.add(mesh(geo, shade(rng, color, 0.05), { x, y, z, rz, shadow: side === 'out' }));
+      for (const s of [-1, 1]) put(B(0.13, hs, 0.1), s * (w / 2 + 0.065), hs / 2, 0.03);
+      put(B(w + 0.36, 0.11, 0.2), 0, -0.055, side === 'out' ? 0.08 : 0.07);
       for (const s of [-1, 1]) {
-        // the chord of each half of the head, set out from the pane's curve by half its width
-        const mx = (s * w) / 4;
-        const my = hs + w * 0.433;
-        const nx = s * 0.866 * 0.075;
-        const ny = 0.5 * 0.075;
-        put(B(w + 0.12, 0.14, 0.1), L.at + mx * (sign > 0 ? 1 : 1) + nx, L.sill + my + ny, s * (Math.PI / 3), 0.03);
+        // the chord of each half of the pointed head (struck from the far springing), set out from the pane's
+        // curve by half its own width: the right half rises leftward (120 degrees), the left half rightward
+        put(B(w + 0.12, 0.14, 0.1), (s * w) / 4 + s * 0.866 * 0.075, hs + w * 0.433 + 0.5 * 0.075, 0.03, -s * (Math.PI / 3));
       }
     }
   }
@@ -497,12 +492,19 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
           if (ix1 - (x + len) < 0.6) len = ix1 - x;
           let c = shade(rng, SLATES[Math.floor(rng() * SLATES.length)], 0.07);
           if (i < 4 && rng() < 0.25) c = mix(c, MOSS, 0.5);
-          // (its top and its foot are seen; the eaves' course from below too; the rest lies under its fellows)
-          const seen = `py ${s > 0 ? 'pz' : 'nz'}${i === 0 ? ' ny' : ''}`;
-          out(faced(len - 0.012, 0.045, L, seen), c, x + len / 2, y + Math.cos(PITCH) * lift, Z + dz + s * Math.sin(PITCH) * lift, { rx: s * (PITCH - kick) });
+          // (its top and its foot are seen, the rest lies under its fellows or on the deck: and with its
+          // underside gone it can throw no shadow — three draws a shadow from the faces turned AWAY from the
+          // sun — so the slates only take one, and the deck under them throws the roof's)
+          out(faced(len - 0.012, 0.045, L, `py ${s > 0 ? 'pz' : 'nz'}`), c, x + len / 2, y + Math.cos(PITCH) * lift, Z + dz + s * Math.sin(PITCH) * lift, { rx: s * (PITCH - kick), shadow: false });
           x += len;
         }
       }
+      // the deck the slates lie on, from the eaves to just past the ridge: whole boxes, the roof's shadow (and
+      // its underside the eaves' soffit, seen from below)
+      const deckLen = slopeLen + 0.12;
+      const dzc = s * ((HALF + EAVES) - (deckLen / 2) * Math.cos(PITCH));
+      const yc = eavesY + (deckLen / 2) * Math.sin(PITCH);
+      out(B(IN * 2 + 0.2, 0.06, deckLen), 0x2f3136, X, yc - 0.01 * Math.cos(PITCH), Z + dzc - s * 0.01 * Math.sin(PITCH), { rx: s * PITCH });
     }
     // the ridge: a roll of dressed stone along its top
     out(B(IN * 2, 0.2, 0.2), DRESSED_DARK, X, ridgeY + 0.08, Z, { rx: Math.PI / 4 });
@@ -528,10 +530,12 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     out(B(sx1 - sx0 + 0.16, 0.16, 1.76), DRESSED, (sx0 + sx1) / 2, stackTop - 0.08, Z); // its cap
     out(B(0.5, 0.06, 1.0), SOOT, (sx0 + sx1) / 2, stackTop + 0.01, Z); // the flue's mouth
     out(B(sx1 - sx0 + 0.06, 0.12, 1.66), DRESSED_DARK, (sx0 + sx1) / 2, stackTop - 0.9, Z); // a string course round it
-    // the cornice under the eaves, front and back, and the corbels under the front's
+    // the cornice under the eaves, front and back, and the corbels under the front's (its top kept under the
+    // deck where the deck is lowest over it, at its outer edge: higher, it shows through the slates)
+    const corniceTop = wallTop - 0.15 * tanP - 0.08;
     for (const s of [-1, 1]) {
-      out(B(HALF * 2 + 0.1, 0.2, 0.16), DRESSED_DARK, X, wallTop - 0.12, Z + s * (HALF + 0.07));
-      if (s > 0) for (let x = H.minX + 0.5; x < H.maxX - 0.3; x += 0.75) out(B(0.14, 0.2, 0.16), DRESSED_DARK, x, wallTop - 0.32, H.maxZ + 0.07);
+      out(B(HALF * 2 + 0.1, 0.2, 0.16), DRESSED_DARK, X, corniceTop - 0.1, Z + s * (HALF + 0.07));
+      if (s > 0) for (let x = H.minX + 0.5; x < H.maxX - 0.3; x += 0.75) out(B(0.14, 0.2, 0.16), DRESSED_DARK, x, corniceTop - 0.3, H.maxZ + 0.07);
     }
   }
 
@@ -588,9 +592,11 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   lining('+x', ix0, iz0, iz1, floor1, ridgeY - 0.3, { span: inSpan });
   lining('-x', ix1, iz0, iz1, floor1, ridgeY - 0.3, { span: inSpan });
   // the joints' dark behind the linings (and the inner face of the gables' cores)
-  const back = (w, h, d, x, y, z) => inn(B(w, h, d), IN_MORTAR, x, y, z);
-  back(IN * 2, upTo - floor0, 0.02, X, (upTo + floor0) / 2, iz1 + 0.02);
-  back(IN * 2, upTo - floor0, 0.02, X, (upTo + floor0) / 2, iz0 - 0.02);
+  const back = (x0, x1, y0, y1, z) => inn(B(x1 - x0, y1 - y0, 0.02), IN_MORTAR, (x0 + x1) / 2, (y0 + y1) / 2, z);
+  back(ix0, door.x0, floor0, upTo, iz1 + 0.02); // the front's, round the doorway (the way in left open)
+  back(door.x1, ix1, floor0, upTo, iz1 + 0.02);
+  back(door.x0, door.x1, floor0 + DOOR_H, upTo, iz1 + 0.02);
+  back(ix0, ix1, floor0, upTo, iz0 - 0.02); // the back's
 
   // ---- the hall's floor: flagstones, a joint apart ----
   inn(B(IN * 2, 0.1, IN * 2), IN_MORTAR, X, floor0 - 0.06, Z);
@@ -1170,7 +1176,7 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     minY: floor0 - 1, maxY: floor1 - 1.8,
     ceilY: ceil0 - 0.25,
     dist: 3.0,
-    light: { x: X + 1.3, y: ceil0 - 0.75, z: Z - 0.4, intensity: 9 },
+    light: { x: X + 1.3, y: ceil0 - 0.75, z: Z - 0.4, intensity: 12 },
   });
   const study = insides.addRoom({
     id: 'house-study',
@@ -1188,25 +1194,39 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   const pivot = new THREE.Group();
   pivot.name = 'house-door';
   pivot.position.set(door.x0 - 0.04, floor0, door.z0 - 0.075);
+  // Its two faces apart: the face looking out drawn as the shell is, while it is shut (it is seen from the
+  // path, deep in its doorway, and lit as the doorway is), and as an inside once it has swung in past half
+  // way (it is then seen against the dark hall); the face looking in always as an inside. (Two materials
+  // the game has compiled already: swapping between them compiles nothing.)
+  const leafOut = new THREE.Group();
+  const leafIn = new THREE.Group();
   {
-    const leaf = new THREE.Group();
-    // boards edge to edge (a box, seen from both faces), every other a hair thinner: the seams show as steps
-    for (let i = 0; i < 6; i++) leaf.add(mesh(B(LW / 6, LH, i % 2 ? 0.06 : 0.07), shade(rng, 0x4e3524, 0.08), { x: (LW / 6) * (i + 0.5), y: LH / 2 + 0.01, z: 0 }));
+    // boards edge to edge, every other a hair thinner (the seams show as steps): each a half thickness a side
+    for (let i = 0; i < 6; i++) {
+      const th = i % 2 ? 0.06 : 0.07;
+      const c = shade(rng, 0x4e3524, 0.08);
+      const x = (LW / 6) * (i + 0.5);
+      leafOut.add(mesh(B(LW / 6, LH, th / 2), c, { x, y: LH / 2 + 0.01, z: th / 4 }));
+      leafIn.add(mesh(B(LW / 6, LH, th / 2), c, { x, y: LH / 2 + 0.01, z: -th / 4, shadow: false }));
+    }
     // without: iron straps with their studs, and a ring
     for (const y of [0.35, 1.15, 1.95]) {
-      leaf.add(mesh(B(LW - 0.12, 0.07, 0.02), IRON, { x: (LW - 0.12) / 2 + 0.02, y, z: 0.045 }));
-      for (let x = 0.16; x < LW - 0.1; x += 0.24) leaf.add(mesh(B(0.035, 0.035, 0.025), 0x45454a, { x, y, z: 0.06 }));
+      leafOut.add(mesh(B(LW - 0.12, 0.07, 0.02), IRON, { x: (LW - 0.12) / 2 + 0.02, y, z: 0.045 }));
+      for (let x = 0.16; x < LW - 0.1; x += 0.24) leafOut.add(mesh(B(0.035, 0.035, 0.025), 0x45454a, { x, y, z: 0.06 }));
     }
-    leaf.add(mesh(new THREE.TorusGeometry(0.075, 0.016, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: 0.07 }));
+    leafOut.add(mesh(new THREE.TorusGeometry(0.075, 0.016, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: 0.07 }));
     // within: the ledges, the brace, a ring pull
-    for (const y of [0.4, 1.9]) leaf.add(mesh(B(LW - 0.1, 0.16, 0.035), 0x3e2a1c, { x: LW / 2, y, z: -0.052 }));
+    for (const y of [0.4, 1.9]) leafIn.add(mesh(B(LW - 0.1, 0.16, 0.035), 0x3e2a1c, { x: LW / 2, y, z: -0.052, shadow: false }));
     const brace = Math.hypot(LW - 0.3, 1.35);
-    leaf.add(mesh(B(0.14, brace, 0.03), 0x3e2a1c, { x: LW / 2, y: 1.15, z: -0.05, rz: Math.atan2(LW - 0.3, 1.35) }));
-    leaf.add(mesh(new THREE.TorusGeometry(0.06, 0.014, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: -0.075 }));
-    bakeDeep(leaf);
-    dress(leaf, insideMaterial(0.35)); // (deep in its stone doorway when shut, against the dark wall within when open)
-    pivot.add(leaf);
+    leafIn.add(mesh(B(0.14, brace, 0.03), 0x3e2a1c, { x: LW / 2, y: 1.15, z: -0.05, rz: Math.atan2(LW - 0.3, 1.35), shadow: false }));
+    leafIn.add(mesh(new THREE.TorusGeometry(0.06, 0.014, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: -0.075, shadow: false }));
+    bakeDeep(leafOut);
+    bakeDeep(leafIn);
+    dress(leafIn, insideMaterial(0.35));
+    pivot.add(leafOut, leafIn);
   }
+  const leafPlain = leafOut.children[0].material; // (bakeDeep's own)
+  const leafInside = insideMaterial(0.35);
   group.add(pivot);
   const OPEN = Math.PI; // a half turn: open, it lies flat against the wall within, west of the doorway
   const swing = createSwing({
@@ -1271,6 +1291,8 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     update(dt, player) {
       t += dt;
       swing.update(dt, player);
+      const leafMat = swing.at < 0.5 ? leafPlain : leafInside;
+      for (const o of leafOut.children) o.material = leafMat;
       const p = player?.pos ?? player;
       const far = p ? Math.hypot(p.x - X, p.z - Z) : 0;
       const near = far < NEAR;
