@@ -11,7 +11,7 @@
     "guide": "node scripts/guide.mjs",
     "start": "node server.js",
     "ai-check": "node scripts/ai-proxy-check.mjs",
-    "ascent-check": "node scripts/bench/masters.node.mjs && node scripts/bench/ascent.node.mjs && node scripts/bench/glue.node.mjs && node scripts/bench/saves.node.mjs && node scripts/bench/held.node.mjs"
+    "ascent-check": "node scripts/bench/rules.node.mjs && node scripts/bench/masters.node.mjs && node scripts/bench/bodies.node.mjs && node scripts/bench/insides.node.mjs && node scripts/bench/land.node.mjs && node scripts/bench/yard.node.mjs && node scripts/bench/hall.node.mjs && node scripts/bench/character.node.mjs && node scripts/bench/glue.node.mjs && node scripts/bench/ascent.node.mjs && node scripts/bench/saves.node.mjs && node scripts/bench/held.node.mjs"
   },
   "engines": {
     "node": ">=18"
