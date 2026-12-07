@@ -148,6 +148,9 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     let attending = null; // the man he is in talk with: { x, z }
     let away = false; // stood off his post by a scene of the glue's (the Coronation's mark, beside the stone)
     const nod = () => body.anim.nod?.();
+    // Master Gervase works out in his glade, at a table his place draws only as a man comes near (within 45 of his
+    // post, its work and awning with it: workshop.js show()): he is drawn when it is, never at work on nothing
+    const table = id === 'gervase' ? place.group.getObjectByName('workshop-glade') : null;
     function placeAt(x, z, f, y = insides.groundAt(x, z)) {
       at = { x, y, z };
       facing = f;
@@ -195,7 +198,7 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
       where: () => ({ ...at, facing }),
       step(dt, p) {
         const d = Math.hypot(p.x - at.x, p.z - at.z);
-        const far = d > SEEN;
+        const far = d > SEEN || table?.visible === false;
         body.group.visible = !far;
         if (far) return;
         // he turns to the man he is talking with; else he stands as he stood

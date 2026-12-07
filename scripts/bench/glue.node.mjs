@@ -15,6 +15,8 @@
 //     taught praised within 7 of the rails (within with its y);
 //   · Lady Basilia turned to a man on any side of her, and back to her coals: nothing of her into her brazier's
 //     iron (a man a pace off or more), her head on his eyes, and a man stood as near her as he may never stepped into;
+//   · Master Gervase drawn only while his glade's table is (within 45 of his post): not from the village beyond it,
+//     nor with a man in the workshop under the rock;
 //   · the house: its door on E (as the hall's); Dame Idonea held by her own storey only (a man upstairs
 //     walks over her post), and a man squeezing behind her left in no shelf; its study's peace in its own
 //     words; a man crowned from upstairs kneels on the mark's land;
@@ -107,6 +109,7 @@ const MUTANTS = [
   ['idle-off-post', 'src/ascent/mentors.js', '...(attending || speaking || away ? body.talk : body.idle),', '...(attending || speaking ? body.talk : body.idle),', 'crown', "idle's work off his post"],
   ['brazier-unbacked', 'src/ascent/mentors.js', 'const back = away ? 0 : Math.min((BACK[id] ?? 0) * Math.min(1, turned / BACK_TURN), roomBehind(p));', 'const back = 0;', 'brazier', "into her brazier's iron"],
   ['back-into-man', 'src/ascent/mentors.js', 'Math.min(1, turned / BACK_TURN), roomBehind(p));', 'Math.min(1, turned / BACK_TURN), Infinity);', 'brazier', 'steps back into him'],
+  ['gervase-at-nothing', 'src/ascent/mentors.js', 'const far = d > SEEN || table?.visible === false;', 'const far = d > SEEN;', 'glade', 'drawn true, his table drawn false'],
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
   ['praise-any-storey', 'src/ascent/ascent.js', '        if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;\n', '', 'praise', 'from a storey away'],
   // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
@@ -905,6 +908,31 @@ section('brazier', async () => {
     want(r.nearest > NEAR - 0.005, `Lady Basilia, talking with a man stood ${deg}° round from her facing, ${r2(at.d)} from her post: she steps back into him, ${r2(r.nearest)} from him`);
   }
   console.log(`Lady Basilia turned from her brazier: a man a pace off on each of ${sides} sides of her (every 10°), nothing of her into its iron turning to him, turned, or turning back; her head on his eyes; back on her post after; a man as near as he may stand, on ${close} sides, never stepped into`);
+});
+
+// ---------- Master Gervase drawn with his glade's table ----------
+// He works out in the open, at a table (its work and awning with it) his place draws only within 45 of his post: he
+// is drawn when it is, wherever the man stands — never seen from the village at work on nothing (from 45 out to
+// where the masters are drawn, 70), nor under the rock with a man in the workshop.
+section('glade', async () => {
+  const g = G.masters.gervase;
+  const post = g.place.post;
+  const table = g.place.group.getObjectByName('workshop-glade');
+  want(!!table, "Master Gervase's place has no 'workshop-glade': his table, its work and awning");
+  if (!table) return;
+  fresh({ rank: 'Squire' });
+  // toward the village, its clearing's west edge 45.3 off him (the eye's line to him clear there: the review's)
+  const way = { x: -63.35 - post.x, z: 15.85 - post.z };
+  const len = Math.hypot(way.x, way.z);
+  const spots = [['at the stone', G.places().stone, true], ['in the workshop, under the rock', G.places().workshop, false]];
+  for (const off of [44, 45.3, 50, 60, 69, 75]) spots.push([`${off} toward the village`, { x: post.x + (way.x / len) * off, z: post.z + (way.z / len) * off }, off < 45]);
+  for (const [where, at, shown] of spots) {
+    put(at);
+    await step(0.1);
+    const off = dist(player.pos, post);
+    want(g.body.group.visible === table.visible && table.visible === shown, `Master Gervase, a man ${where} (${r2(off)} off his post): drawn ${g.body.group.visible}, his table drawn ${table.visible}`);
+  }
+  console.log(`Master Gervase drawn with his glade's table: at the stone and 44 off, both; from 45.3 to 75 toward the village, and in the workshop under the rock, neither`);
 });
 
 // ---------- run 2b: Dame Idonea's stone house ----------
