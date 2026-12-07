@@ -1,4 +1,4 @@
-import { CONFIG, rankForTotalLevels } from './config.js';
+import { CONFIG, rankForTotalLevels, masterWho } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { carriesOn } from './stock.js';
@@ -9,7 +9,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
-import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -208,18 +208,58 @@ function migrate(s) {
   // his name, and the folk who know him: both optional (absent = unnamed, none met) — but never some other thing
   if ('name' in s && (typeof s.name !== 'string' || !s.name.trim())) delete s.name;
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
-  // the Four Paths and the Ascension (v5): optional too (absent = no path chosen, no work taken, no one met).
-  // His outfit, the art bar and the Character page read `path` on the first frame without asking, so one this
-  // build did not write (a hand edit, a copy from another build, a damaged file) is put right here or dropped:
-  // a path that is none of the four is no path, and he may choose again
+  // The Four Masters and the Ascension: optional too (absent = no mentor yet, no work taken, no one met).
+  // His outfit, the art bar and the Character page read `training` on the first frame without asking, so one
+  // this build did not write (a hand edit, a copy from another build, a damaged file) is put right here or
+  // dropped: a training with no mentor among the four is none, and he may choose again.
   const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  // v5's `path` (ONE path, chosen for good) becomes a training and is deleted — so a reader left behind finds
+  // nothing, rather than something that now means another thing. Sir Warin taught every v5 save: he is its
+  // mentor. Its arts are kept, each on the key it was on (key n held the art of slot n), and its spellcaster
+  // and its device at the bench go with it (vetted below). A path that was none of the four is simply dropped.
+  const mentored = (t) => plain(t) && typeof t.mentor === 'string' && Object.hasOwn(CONFIG.masters, t.mentor);
   if ('path' in s) {
     const p = s.path;
-    if (!plain(p) || typeof p.id !== 'string' || !Object.hasOwn(PATHS, p.id)) delete s.path;
+    delete s.path;
+    if (!mentored(s.training) && plain(p) && typeof p.id === 'string' && Object.hasOwn(PATHS, p.id)) {
+      const learned = plain(p.learned) ? p.learned : {};
+      s.training = {
+        mentor: 'warin',
+        since: typeof p.chosenAt === 'string' && p.chosenAt ? p.chosenAt : new Date().toISOString(),
+        title: p.id, // (settled below: a virtue that has passed the old path's takes the title at once)
+        learned,
+        keys: artsOf(p.id).map((a) => (learned[a.id] ? a.id : null)),
+      };
+      if ('focus' in p) s.training.focus = p.focus;
+      if ('building' in p) s.training.building = p.building;
+    }
+  }
+  if ('training' in s) {
+    const t = s.training;
+    if (!mentored(t)) delete s.training;
     else {
-      if (!plain(p.learned)) p.learned = {};
-      if ('focus' in p && p.focus !== null && !(p.id === 'wizard' && typeof p.focus === 'string' && Object.hasOwn(FOCI, p.focus))) delete p.focus;
-      if ('building' in p && !(p.id === 'artificer' && typeof p.building === 'string' && builtAtBench(artById(p.building)))) delete p.building;
+      if (typeof t.since !== 'string' || !t.since) t.since = new Date().toISOString();
+      // what he has learned: numbered arts only, each kept by the day it was learned (read by truth, as a day)
+      const had = plain(t.learned) ? t.learned : {};
+      t.learned = Object.fromEntries(Object.entries(had).filter(([id, day]) => NUMBERED.has(id) && typeof day === 'string' && day));
+      // the keys: exactly six, each an art he has learned or nothing, none twice — put right, never thrown away
+      const was = Array.isArray(t.keys) ? t.keys : [];
+      const on = new Set();
+      t.keys = KEY_SLOTS.map((i) => {
+        const id = was[i];
+        if (!knows(t.learned, id) || on.has(id)) return null;
+        on.add(id);
+        return id;
+      });
+      // a spellcaster in hand: one of the three, for a man who knows a wizard's spell (null: his weapon)
+      if ('focus' in t && t.focus !== null && !(typeof t.focus === 'string' && FOCUS_ORDER.includes(t.focus) && knowsSpell(t.learned))) delete t.focus;
+      // a device taught and waiting at his mentor's bench: one the bench makes, and not yet made
+      if ('building' in t && !(NUMBERED.has(t.building) && builtAtBench(artById(t.building)) && !t.learned[t.building])) delete t.building;
+      // the knocking stone, shown to Master Gervase's own squires (on a day)
+      if ('shown' in t && !(typeof t.shown === 'string' && t.shown && t.mentor === STONE_KEEPER)) delete t.shown;
+      // his title stands unless another virtue has passed it. A load only puts it right: nothing is told.
+      const held = typeof t.title === 'string' && Object.hasOwn(PATHS, t.title) ? t.title : null;
+      t.title = titleFor(s.stats, held, t.mentor);
     }
   }
   if ('arc' in s) {
@@ -493,8 +533,11 @@ export function addXp(statKey, amount) {
       type: 'coronation',
     });
   }
+  // a virtue that has passed the one his title is of takes the title (told, and kept in the history)
+  const titled = retitle();
   save();
   emit('stats');
+  if (titled) emit('title');
   if (crowned) emit('coronation');
   return levelUps;
 }
@@ -2384,117 +2427,227 @@ export function studySessions() {
   return state.library?.study?.sessions ?? 0;
 }
 
-// ---------- the Four Paths, and the Ascension (v5) ----------
-// state.path = { id, chosenAt, learned: { <art id>: 'YYYY-MM-DD' }, focus?, building? } — the
-// path chosen at the rank of Squire, once and for good; the arts Sir Warin has
-// taught him; for a wizard, the spellcaster in his hand ('wand' | 'book' |
-// 'staff', or null: his weapon); for an artificer, the device taught and not
-// yet built at the bench. Absent = none chosen — every older save, so no
-// version bump. The paths and their arts are src/state/paths.js.
+// ---------- the training: his mentor, his title, his arts and his keys (The Four Masters) ----------
+// state.training = { mentor, since, title, learned: { <art id>: 'YYYY-MM-DD' }, keys: [id | null] × 6,
+//                    focus?, building?, shown? }
+// At the rank of Squire he chooses ONE of the four masters of the Brackenwood as his mentor, for the whole
+// game (CONFIG.masters). His mentor teaches him the arts of ALL FOUR paths, each once its OWN virtue has
+// reached the art's level (src/state/paths.js), and every art strikes with its own virtue. His TITLE is the
+// path of his strongest virtue (titleOf): it is kept here, and changes only when another virtue passes it
+// (settleTitle). His outfit and the share of a blow it turns aside are his title's. He carries six arts on
+// the keys 1–6 (any he has learned, set on the Character page); a new one goes on the first empty key.
+//   focus: the spellcaster in his hand ('wand' | 'book' | 'staff'; null or absent: his weapon) — for anyone
+//          who knows a wizard's spell. His first spell puts the wand in his hand.
+//   building: a device his mentor has taught and he has not yet built at his mentor's workbench (one at a
+//          time: it holds back only the next device, never another path's art)
+//   shown: the day Master Gervase showed his squire the knocking stone
+// Absent = no mentor yet — every older save but a v5 one (migrate turns v5's `path` into this): no version
+// bump. Nothing of it is for sale, and nothing of it pays XP.
 
-export function getPath() {
-  return state.path ?? null;
-}
-export function pathId() {
-  return state.path?.id ?? null;
+const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts a mentor teaches (never the F-arts)
+const KEY_SLOTS = [0, 1, 2, 3, 4, 5]; // the keys 1–6, as indexes
+const STONE_KEEPER = 'gervase'; // the master whose squires are shown the knocking stone over his workshop
+// an art he has learned: one of the 24, learned on a day (and never a word every object has, like "__proto__")
+const knows = (learned, id) => typeof id === 'string' && NUMBERED.has(id) && !!learned[id];
+const knowsSpell = (learned) => artsOf('wizard').some((a) => !!learned[a.id]);
+// His title by the rule (titleOf), and never anything but one of the four paths: levels a hand-edited save
+// wrote as words ("9") match no level, and would leave him no title at all — then the one he held stands,
+// or his mentor's own path.
+function titleFor(stats, held, mentor) {
+  const own = CONFIG.masters[mentor]?.path ?? null;
+  const next = titleOf(stats, held, own);
+  return Object.hasOwn(PATHS, next ?? '') ? next : held ?? own ?? PATH_ORDER[0];
 }
 
-// a path may be chosen from Squire on, and only once
-export function canChoosePath() {
-  return !state.path && rankStep(state.rank) >= rankStep(CONFIG.paths.minRank);
+export function getTraining() {
+  return state.training ?? null;
+}
+export function mentorId() {
+  return state.training?.mentor ?? null;
+}
+export function titlePath() {
+  return state.training?.title ?? null;
 }
 
-export function choosePath(id) {
-  const path = PATHS[id];
-  if (!path || !canChoosePath()) return false;
-  state.path = { id, chosenAt: new Date().toISOString(), learned: {} };
-  if (id === 'wizard') state.path.focus = 'wand'; // (a new wizard is handed his wand: ready to cast)
-  state.history.push({ date: todayStr(), questText: `Chose the path of the ${path.name}`, statTrained: null, type: 'path' });
+// a mentor may be chosen from Squire on, and only once
+export function canChooseMentor() {
+  return !state.training && rankStep(state.rank) >= rankStep(CONFIG.paths.minRank);
+}
+
+// He becomes this master's squire, for the whole game. His first title is the path of his strongest virtue
+// (his mentor's own, if it is among the strongest). No spellcaster yet: the wand comes with his first spell.
+export function chooseMentor(id) {
+  if (typeof id !== 'string' || !Object.hasOwn(CONFIG.masters, id) || !canChooseMentor()) return false;
+  state.training = {
+    mentor: id,
+    since: new Date().toISOString(),
+    title: titleFor(state.stats, null, id),
+    learned: {},
+    keys: KEY_SLOTS.map(() => null),
+  };
+  state.history.push({ date: todayStr(), questText: `Became the squire of ${masterWho(id)}`, statTrained: null, type: 'mentor' });
   save();
-  emit('path');
+  emit('training');
   return true;
 }
 
-// the level of his path's virtue: what every art is measured against (0 with no path)
-export function pathLevel() {
-  const path = PATHS[pathId()];
+// His title kept true to his virtues: → the new title if it changed (and a line of it in the history), else
+// null. The caller saves and emits 'title'. (A load settles it in migrate(), and tells nothing: it only
+// puts right what a save says.)
+function retitle() {
+  const t = state.training;
+  if (!t) return null;
+  const next = titleFor(state.stats, t.title, t.mentor);
+  if (next === t.title) return null;
+  t.title = next;
+  const path = PATHS[next];
+  state.history.push({ date: todayStr(), questText: `Became ${an(path.name)}: ${STAT_NAMES[path.virtue]} is now his strongest virtue`, statTrained: null, type: 'title' });
+  return next;
+}
+// → the new title if it changed (written to the history, saved, and 'title' emitted), else null
+export function settleTitle() {
+  const next = retitle();
+  if (!next) return null;
+  save();
+  emit('title');
+  return next;
+}
+
+// the level of a path's virtue (Athleticism for the sword's arts …), with a mentor or without
+export function virtueLevelOf(pathId) {
+  const path = typeof pathId === 'string' && Object.hasOwn(PATHS, pathId) ? PATHS[pathId] : null;
   return path ? state.stats[path.virtue].level : 0;
 }
 
-// how hard his arts strike: each level of the path's virtue past the first adds a share
-export function pathPower() {
-  return 1 + Math.max(0, pathLevel() - 1) * CONFIG.paths.powerPerLevel;
+// how hard a path's arts strike: each level of its OWN virtue past the first adds a share
+export function pathPower(pathId) {
+  return 1 + Math.max(0, virtueLevelOf(pathId) - 1) * CONFIG.paths.powerPerLevel;
 }
 
-// the share of a blow his outfit turns aside (0 with no path)
+// the share of a blow his outfit turns aside — his title's outfit (0 with no mentor: he has none)
 export function armorShare() {
-  const table = CONFIG.paths.armor[pathId()];
+  const t = state.training;
+  const table = t ? CONFIG.paths.armor[t.title] : null;
   return table ? table[armorTier(state.rank)] : 0;
 }
 
-export function artLearned(id) {
-  const art = artById(id);
-  if (!art || art.path !== pathId()) return false;
-  return artStatus(art, pathLevel(), state.path.learned) === 'learned';
-}
-
-// Sir Warin teaches an art: only one of his own path, and only once its virtue is high enough
+// His mentor teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
+// OWN virtue has reached its level. A device is taught at the lesson and learned here only as it is BUILT at
+// the bench: while another waits there, no other device is learned. The art goes on the first empty key.
+// → { key } (1–6, or null when all six keys are full: it is learned, not carried), or false.
 export function learnArt(id) {
+  const t = state.training;
+  if (!t || !NUMBERED.has(id) || t.learned[id]) return false;
   const art = artById(id);
-  if (!art || !state.path || art.path !== state.path.id || typeof art.slot !== 'number') return false;
-  if (artStatus(art, pathLevel(), state.path.learned) !== 'ready') return false;
-  state.path.learned = { ...state.path.learned, [id]: todayStr() };
-  if (state.path.building === id) delete state.path.building; // (an artificer's: it is built)
-  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from Sir ${CONFIG.knight.name}`, statTrained: null, type: 'lesson' });
+  if (nextOf(art.path, t.learned) !== art) return false; // (a path's arts come in their order)
+  if (virtueLevelOf(art.path) < art.level) return false;
+  if (builtAtBench(art) && t.building && t.building !== id) return false;
+  const firstSpell = art.path === 'wizard' && !knowsSpell(t.learned);
+  t.learned = { ...t.learned, [id]: todayStr() };
+  if (t.building === id) delete t.building; // (a device: built)
+  const at = t.keys.indexOf(null);
+  if (at >= 0) t.keys = t.keys.map((k, i) => (i === at ? id : k));
+  if (firstSpell) t.focus = 'wand'; // (his first spell puts the wand in his hand, ready to cast)
+  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from ${masterWho(t.mentor)}`, statTrained: null, type: 'lesson' });
   save();
-  emit('path');
-  return true;
+  emit('training');
+  return { key: at >= 0 ? at + 1 : null };
 }
 
-// An artificer's art that Sir Warin has taught and that waits to be BUILT at the
-// yard's workbench (state.path.building: its id), or null. Kept in the save, so
-// a lesson heard is not lost with the tab; learnArt clears it.
+// A device his mentor has taught and that waits to be BUILT at his mentor's workbench, or null. Kept in the
+// save, so a lesson heard is not lost with the tab; learnArt clears it.
 export function artToBuild() {
-  const p = state.path;
-  const id = p?.building;
-  const art = id ? artById(id) : null;
-  return p?.id === 'artificer' && builtAtBench(art) && !p.learned[id] ? id : null;
+  const t = state.training;
+  const id = t?.building;
+  return t && NUMBERED.has(id) && builtAtBench(artById(id)) && !t.learned[id] ? id : null;
 }
 export function setArtToBuild(id) {
-  if (!state.path) return false;
-  if (id) state.path.building = id;
-  else delete state.path.building;
+  const t = state.training;
+  if (!t) return false;
+  if (id === null || id === undefined) delete t.building;
+  else if (NUMBERED.has(id) && builtAtBench(artById(id)) && !t.learned[id]) t.building = id;
+  else return false;
   save();
+  emit('training');
   return true;
 }
 
-// every art he can use now, in slot order (the path's basic and air arts among them)
+// every numbered art he has learned, of all four paths: the paths in their order, each path's in its own
 export function artsKnown() {
-  if (!state.path) return [];
-  return artsOf(state.path.id).filter((a) => !!state.path.learned[a.id]);
+  const t = state.training;
+  return t ? allNumbered().filter((a) => !!t.learned[a.id]) : [];
 }
 
-// a wizard's spellcaster in hand: 'wand' | 'book' | 'staff', or null (his weapon is in hand)
+// ----- the keys 1–6 -----
+
+// what is on the six keys: an art's id or null each (a copy; six nulls with no mentor)
+export function keysOf() {
+  return state.training ? [...state.training.keys] : KEY_SLOTS.map(() => null);
+}
+// the first key with nothing on it (1–6), or null when all six are full — or he has no mentor, and no keys
+export function firstEmptyKey() {
+  if (!state.training) return null;
+  const at = state.training.keys.indexOf(null);
+  return at >= 0 ? at + 1 : null;
+}
+// An art he has learned put on key k (1–6), or the key emptied (null). An art already on another key
+// changes places with whatever was on k.
+export function setKey(k, artId) {
+  const t = state.training;
+  if (!t || !Number.isInteger(k) || k < 1 || k > 6) return false;
+  if (artId !== null && !knows(t.learned, artId)) return false;
+  const keys = [...t.keys];
+  const was = artId === null ? -1 : keys.indexOf(artId);
+  if (was >= 0) keys[was] = keys[k - 1];
+  keys[k - 1] = artId;
+  t.keys = keys;
+  save();
+  emit('training');
+  return true;
+}
+
+// ----- the spellcaster -----
+
+// he knows a wizard's spell (any): from then he may take up a wand, a book or a staff (X)
+export function knowsWizardArt() {
+  return !!state.training && knowsSpell(state.training.learned);
+}
+// the spellcaster in his hand: 'wand' | 'book' | 'staff', or null (his weapon is in hand)
 export function focusInHand() {
-  return state.path?.id === 'wizard' ? state.path.focus ?? null : null;
+  return knowsWizardArt() ? state.training.focus ?? null : null;
 }
 export function setFocus(focus) {
-  if (state.path?.id !== 'wizard') return false;
-  if (focus !== null && !Object.hasOwn(FOCI, focus)) return false; // (one of the three's own names: not a word every object has)
-  state.path.focus = focus;
+  if (!knowsWizardArt()) return false;
+  if (focus !== null && !(typeof focus === 'string' && Object.hasOwn(FOCI, focus))) return false; // (one of the three's own names: not a word every object has)
+  state.training.focus = focus;
   save();
-  emit('path');
+  emit('training');
+  return true;
+}
+
+// ----- the knocking stone (Master Gervase's workshop, under the ground) -----
+
+// has Master Gervase shown his squire the stone? (to no one else does it open)
+export function stoneShown() {
+  const t = state.training;
+  return !!t && t.mentor === STONE_KEEPER && typeof t.shown === 'string' && !!t.shown;
+}
+// he is shown it: the day is kept (the first day — a second showing changes nothing). His squires only.
+export function showStone() {
+  const t = state.training;
+  if (!t || t.mentor !== STONE_KEEPER) return false;
+  if (!t.shown) {
+    t.shown = todayStr();
+    save();
+    emit('training');
+  }
   return true;
 }
 
 // state.arc = { <task>: { taken, done?, how? }, militia?: { raised }, crowned? } — the
-// Ascension's work: `wolves`, `boar`, `bandits` each taken from Sir Warin and won
+// Ascension's work: `wolves`, `boar`, `bandits` each taken from his mentor and won
 // by 'arms' or by 'wits'; the militia raised; the Coronation held. Absent = none.
 const TASKS = ['wolves', 'boar', 'bandits'];
-
-export function getArc() {
-  return state.arc ?? {};
-}
 
 // how many of the VILLAGE know him by name: the three elders and the householders alike — but not
 // those he has met along the road (Hugh, the horse dealer at Hollin Cross, is no neighbor of Brackenley)
@@ -2503,7 +2656,7 @@ export function knownFolk() {
   return Object.entries(state.folk ?? {}).filter(([id, f]) => f?.met && !MET_ELSEWHERE.includes(id)).length;
 }
 
-// 'closed' (his rank is not yet enough) · 'open' (Sir Warin has it to give) · 'taken' · 'done'
+// 'closed' (his rank is not yet enough) · 'open' (his mentor has it to give) · 'taken' · 'done'
 export function taskState(id) {
   const t = state.arc?.[id];
   if (t?.done) return 'done';
@@ -2580,8 +2733,11 @@ export function holdCoronation() {
 
 export function commit(...reasons) {
   if (!PROVING) return;
+  // levels set by hand: his title follows them, as it follows a level won (addXp)
+  const titled = reasons.includes('stats') ? retitle() : null;
   save();
   for (const reason of reasons) emit(reason);
+  if (titled) emit('title');
 }
 
 // the test world begun again: its save is thrown away (the caller reloads)

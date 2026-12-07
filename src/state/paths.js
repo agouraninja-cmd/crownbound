@@ -1,11 +1,14 @@
-// The Four Paths (v5, The Ascension Arc): what a squire may make of himself.
-// At the rank of Squire he chooses ONE, for good, and each grows from one virtue:
+// The Four Paths (v5, The Ascension Arc; The Four Masters): the four ways of fighting,
+// each grown from one virtue:
 //   Athleticism → the Swordsman · Wisdom → the Wizard
 //   Intelligence → the Artificer · Influence → the Sorcerer
-// A path changes how he fights and what he wears. It never changes which real
-// deeds count: every deed still trains whatever virtue it trains. But a path's
-// arts are taught only as ITS virtue rises, and they strike harder with every
-// level of it — so a path is only as strong as the real work behind it.
+// At the rank of Squire he chooses one of the four masters as his MENTOR, for the
+// whole game (CONFIG.masters), and his mentor teaches him the arts of ALL FOUR paths:
+// each art once ITS OWN virtue has reached the art's level, and each strikes harder
+// with every level of that virtue — so an art is only as strong as the real work
+// behind it, and the arts of a virtue he neglects stay weak. His TITLE (and the
+// outfit he wears) is the path of his strongest virtue (titleOf). None of it ever
+// changes which real deeds count: every deed still trains whatever virtue it trains.
 //
 // Pure data and reckoning: loads in plain node (the smoke suite, the guide).
 // The arts' effects are carried out by src/combat/arts.js; the numbers that
@@ -65,14 +68,17 @@ const A = 'artificer';
 const R = 'sorcerer';
 
 // One row an art.
-//   slot    1–6 (the number key), 'basic' (F, with the caster's focus in hand) or 'air' (F in the air)
-//   level   the level of the path's virtue at which Sir Warin will teach it
+//   slot    1–6: its place in its path's order (the arts of a path are taught in it); or 'basic' (F,
+//           with a spellcaster in hand) or 'air' (F in the air) — those two are never on a key. Which
+//           arts he carries on the keys 1–6 is his own choice, kept in the save (state.js keysOf).
+//   level   the level of its path's virtue at which his mentor will teach it
 //   cost    stamina · cooldown seconds
 //   cast    how it is done: anim (a pose set in playerAnim.js ARTS), time (seconds he is at it),
 //           air (may be begun in the air), hands (a spell a bare hand can cast), show (an implement drawn for it)
 //   does    what happens, each piece at its moment t (seconds into the cast) — carried out by arts.js
 //   weapon: true on a piece → its dmg multiplies the weapon in his hand; otherwise dmg is the art's own
-//   tell    one line for the Character page · lesson: Sir Warin's words, teaching it
+//   tell    one line for the Character page · lesson: the lines that teach it (how it is done) — said by
+//           his mentor, who frames it in his own voice (src/ascent/voices/)
 export const ARTS = [
   // ───────────────────────── the swordsman ─────────────────────────
   {
@@ -398,7 +404,7 @@ for (const art of ARTS) {
   if (art.lesson) art.lesson = art.lesson.map((line) => told(art, line));
 }
 
-// an artificer's device: taught by Sir Warin, and his only once it is built at the workbench
+// an artificer's device: taught by his mentor, and his only once it is built at his mentor's workbench
 export const builtAtBench = (art) => !!art && art.path === 'artificer' && typeof art.slot === 'number';
 
 // "a Swordsman", "an Artificer": a path's name with its article, for a sentence
