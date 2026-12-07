@@ -164,7 +164,7 @@ section('settleTitle as he levels, in the test world, and at a load');
     const st = seedSave(SQUIRE);
     want(S.chooseMentor(mentor), `${mentor}: a Squire could not choose him`);
     want(st.training.title === CONFIG.masters[mentor].path, `${mentor}: a four-way tie at the choosing gave the title ${st.training.title}, not his own path's`);
-    want(!st.history.some((h) => h.type === 'title'), `${mentor}: the first title was written down as a change`);
+    want(!st.history.some((h) => h?.type === 'title'), `${mentor}: the first title was written down as a change`);
     let changes = 0;
     for (let n = 0; n < 400; n++) {
       const key = pick(KEYS);
@@ -187,13 +187,13 @@ section('settleTitle as he levels, in the test world, and at a load');
       if (now !== before) {
         changes++;
         const h = st.history.at(-1);
-        want(st.history.length === lines + 1 && h.type === 'title' && h.statTrained === null, `${mentor}: a change of title was not written once to the history (${JSON.stringify(h)})`);
+        want(st.history.length === lines + 1 && h?.type === 'title' && h?.statTrained === null, `${mentor}: a change of title was not written once to the history (${JSON.stringify(h)})`);
         const path = PATHS[now];
-        want(h.questText === `Became ${P.an(path.name)}: ${S.STAT_NAMES[path.virtue]} is now his strongest virtue`, `${mentor}: the title's line reads “${h.questText}”`);
+        want(h?.questText === `Became ${P.an(path.name)}: ${S.STAT_NAMES[path.virtue]} is now his strongest virtue`, `${mentor}: the title's line reads “${h?.questText}”`);
         const order = emitted.filter((r) => r === 'stats' || r === 'title' || r === 'coronation');
         want(order[0] === 'stats' && order[1] === 'title' && order.filter((r) => r === 'title').length === 1, `${mentor}: a change of title was told ${JSON.stringify(emitted)}`);
       } else {
-        want(!emitted.includes('title') && !st.history.slice(lines).some((h) => h.type === 'title'), `${mentor}: no change, and yet ${JSON.stringify(emitted)}`);
+        want(!emitted.includes('title') && !st.history.slice(lines).some((h) => h?.type === 'title'), `${mentor}: no change, and yet ${JSON.stringify(emitted)}`);
       }
       if (st.rank === 'King') break;
     }
@@ -227,7 +227,7 @@ section('settleTitle as he levels, in the test world, and at a load');
     want(st.training.title === 'sword' && !emitted.includes('title'), `commit('training') settled the title (${st.training.title}, ${JSON.stringify(emitted)})`);
     emitted.length = 0;
     S.commit('stats');
-    want(st.training.title === 'wizard' && st.history.at(-1).type === 'title', `commit('stats') left the title ${st.training.title}`);
+    want(st.training.title === 'wizard' && st.history.at(-1)?.type === 'title', `commit('stats') left the title ${st.training.title}`);
     want(JSON.stringify(emitted) === JSON.stringify(['stats', 'title']), `commit('stats') told ${JSON.stringify(emitted)}`);
     want(stored()?.title === 'wizard', `the title settled by commit('stats') was not saved (${stored()?.title})`);
     // two virtues set past his title at once: the title chosen anew is his mentor's own path among them
@@ -255,7 +255,7 @@ section('settleTitle as he levels, in the test world, and at a load');
   {
     const st = seedSave([3, 3, 9, 3], { training: { mentor: 'warin', since: 'x', title: 'sword', learned: {}, keys: NULL6() } });
     want(st.training.title === 'wizard', `a load left a title that was passed (${st.training.title})`);
-    want(!st.history.some((h) => h.type === 'title'), 'a load wrote a change of title into the history');
+    want(!st.history.some((h) => h?.type === 'title'), 'a load wrote a change of title into the history');
     const tie = seedSave([9, 3, 9, 3], { training: { mentor: 'idonea', since: 'x', title: 'sword', learned: {}, keys: NULL6() } });
     want(tie.training.title === 'sword', `a load took a tied title away (${tie.training.title})`);
   }
@@ -274,7 +274,7 @@ section('the mentor: chosen once, from Squire, by name');
   want(t.mentor === 'idonea' && typeof t.since === 'string' && JSON.stringify(t.learned) === '{}' && JSON.stringify(t.keys) === JSON.stringify(NULL6()), `the training written at the choosing: ${JSON.stringify(t)}`);
   want(!('focus' in t), 'a spellcaster was handed at the choosing (it comes with the first spell)');
   const h = st.history.at(-1);
-  want(h.type === 'mentor' && h.statTrained === null && h.questText === 'Became the squire of Dame Idonea', `the choosing's line: ${JSON.stringify(h)}`);
+  want(h?.type === 'mentor' && h?.statTrained === null && h?.questText === 'Became the squire of Dame Idonea', `the choosing's line: ${JSON.stringify(h)}`);
   want(JSON.stringify(stored()) === JSON.stringify(t), 'the choosing was not saved');
   want(emitted.includes('training') && !emitted.includes('title'), `the choosing told ${JSON.stringify(emitted)}`);
   want(!S.canChooseMentor() && !S.chooseMentor('warin') && st.training.mentor === 'idonea', 'a mentor was chosen twice');
@@ -296,7 +296,7 @@ section('learnArt: what is refused, what is kept');
   want(S.learnArt('rising') === false, 'the Rising Cut was learned out of order and at Athleticism 3');
   let r = S.learnArt('lunge');
   want(r && r.key === 1 && st.training.keys[0] === 'lunge', `the first art did not go on key 1 (${JSON.stringify(r)})`);
-  want(st.history.at(-1).questText === 'Learned Lunge from Lady Basilia' && st.history.at(-1).type === 'lesson', `the lesson's line: ${st.history.at(-1).questText}`);
+  want(st.history.at(-1)?.questText === 'Learned Lunge from Lady Basilia' && st.history.at(-1)?.type === 'lesson', `the lesson's line: ${st.history.at(-1)?.questText}`);
   want(emitted.includes('training'), 'a lesson told nothing');
   want(S.learnArt('lunge') === false, 'an art was learned twice');
   r = S.learnArt('whirl');
@@ -341,7 +341,7 @@ section('learnArt: what is refused, what is kept');
     st = seedSave(SQUIRE);
     S.chooseMentor(id);
     S.learnArt('firebolt');
-    want(st.history.at(-1).questText === `Learned Firebolt from ${masterWho(id)}`, `${id}'s lesson line: ${st.history.at(-1).questText}`);
+    want(st.history.at(-1)?.questText === `Learned Firebolt from ${masterWho(id)}`, `${id}'s lesson line: ${st.history.at(-1)?.questText}`);
   }
 }
 
@@ -484,7 +484,7 @@ section('the migration of v5’s path, and the vetting of a training, at every l
   want(S.artToBuild() === 'caltrops', 'a v5 artificer’s device waiting at the bench was lost');
   st = seedSave([9, 3, 3, 3], v5('wizard', { learned: { firebolt: 'd' } }));
   want(st.training.title === 'sword', `an old wizard whose Athleticism leads is titled ${st.training.title}`);
-  want(!st.history.some((h) => h.type === 'title'), 'the migration wrote a change of title');
+  want(!st.history.some((h) => h?.type === 'title'), 'the migration wrote a change of title');
   // what v5 dropped and the new rules keep, and the other way round
   st = seedSave(SQUIRE, v5('sword', { learned: { lunge: 'd' }, building: 'crossbow' }));
   want(S.artToBuild() === 'crossbow', 'a swordsman’s device waiting was dropped (anyone may have one now)');
@@ -991,6 +991,20 @@ section('floors: the ground and the walls asked from a floor, a storey let be');
       const wantY = floorY ?? terrainHeight(48 + 0.9, 0);
       want(at !== undefined && (fromUp ? Math.abs(at - STOREY_Y) < 1e-6 : Math.abs(at - STOREY_Y) > 2), `key ${key} ${fromUp ? 'upstairs' : 'downstairs'}: laid at ${at} (${fromUp ? `the upper floor ${STOREY_Y}` : `the land, about ${wantY.toFixed(2)}`})`);
     }
+  }
+  // what a foe springs or treads on: a snare and caltrops laid upstairs take a foe up there — never one standing
+  // under them, below (only a foe springs a snare: these pells fight back)
+  for (const [what, key, ahead] of [['A Snare', 4, 0.9], ['Caltrops', 3, P.artById('caltrops').does[0].dist]]) {
+    clean();
+    put(48, 0, 54, 0); // (upstairs)
+    step(0.1);
+    arts.use(key);
+    step(1.2); // (laid)
+    const beneath = pell(48 + ahead, 0, { y: terrainHeight(48 + ahead, 0), hostile: true, kind: 'below' });
+    step(1.2);
+    const above = pell(48 + ahead, 0, { y: STOREY_Y, hostile: true, kind: 'above' });
+    step(1.2);
+    want(!struck.some((s) => s.t === beneath) && struck.some((s) => s.t === above), `${what} laid upstairs struck ${JSON.stringify(struck.map((s) => s.t.kind))} (the foe above only, wanted)`);
   }
   clean();
   put(42, 0, 54, 0);
