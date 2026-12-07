@@ -6148,71 +6148,75 @@ headlessly; everything else covered by the regression suite below.
   `ascension` the Ascension's work (saves seeded; the fights stepped by hand): a peasant's gates; a Squire swordsman takes the wolves from Sir Warin in talk — the mark, the pack of five whole, a watch fire refused to a man of little Wisdom, the pack fought and killed after its first bite is taken on purpose (each bite its damage less his outfit's 30%), +60 coins and no XP, the 'chapter' deed, the caption and the bounty's toast, quiet afterwards, and "That is work for a Knight."; a Squire wizard felled by them (the line of the wolves, awake and whole at home, the foes gone, the work kept, nothing paid), the pack whole again, the three fires lit with real presses of E (by wits, +60, its deed); the road — with the pack on him he takes the Map's road to Highstrand, is not touched behind the journey's card, arrives whole with no foe abroad and the work still his; a Knight wizard: Sir Warin raises the militia and gives the boar, the pit covered, the boar seen to wind up and charge and taken in the pit with him unhurt (by wits, +120); a Knight swordsman kills it by arms (its blows 5 less 45%); a Lord wizard: the camp of six, three of the militia fallen in, the toll post's "call for a parley", Fulk talked off the road (by wits, +250, "without a blow"); a Lord swordsman of little Wisdom: "Not today." in the speech box — Fulk beside him seven seconds into his own talk, "Then go back the way you came.", the truce holding while he stands, no one marking him, no "Take him" —, then a second parley that offers no wise word and names the Wisdom it wants, the threat answered, and the camp broken by arms with the militia ("…, with the militia") (screenshots → scripts/smoke-ascension-wolves.png, -fires.png, -pit.png, -parley.png, -camp.png) ·
   `coronation` a King not yet crowned (seeded): owed, and not crowned; the Quest Board's "The crown is earned. Sir Warin waits in the training yard to set it on your head."; "Not yet" holds nothing and the talk goes on as a visit; "I am ready" → the village come to the yard, the keys withheld, a deed's lock told to wait (`ascent.busy()`), he kneels, the guard drawn up (six or more, gone afterwards), `arc.crowned`, the crown worn, "Long live the King", the gold toast, the keys back, the lock no longer held off, nothing paid; the Board then giving the day the crown was SET (today), not the day it was earned; a visit after is only a visit; a reload keeps the crown; the Character page reads "King, crowned" (screenshots → scripts/smoke-coronation-kneel.png, -crowned.png, -page.png) ·
   `aerial`/`front` screenshots.
-- The Four Paths' own checks (2026-12-06), besides its four scenarios. `npm run ascent-check` runs FIVE benches in
-  plain node, about a minute in all (most of it the ascent bench's), over scripts/bench/ascent-dom.mjs (a DOM
-  stand-in, imported first) — and each says in its head what to run it after: `warin.node.mjs` walks every script of
-  Sir Warin's talk — a peasant, the choosing at every rank, each lesson, a visit at every state of every path, the
-  Coronation's asking — some 31,000 ways with a twenty-letter name, and fails a line over 118 letters, a reply over 60
-  or a hole; it also holds the numbers he says to the rows that hold them (each re-tuned in the run: the wizard's bare
-  hands, the Snare's traps, the Tempest's rings) and the Swordsman's coat promised heavier only to a Squire and a
-  Knight. `ascent.node.mjs` builds the whole world and steps it by hand: every art cast at a pell (the caltrops and
-  the snare against a wolf: a post never walks into them); the Character page's "Your blow" weighed against forty real
-  blows; a snare in the boar's charge, under a boar still pawing, and under a gore it was winding up at him (which
-  still lands); Flash Step and Lunge at the hovel's walls, its shut door and the yard's rails at 144, 60, 30 and 20
-  frames a second, Flash Steps into a crack too narrow for him, and Storm Steps at the same walls; volleys of bolts at
-  a mark beyond a thin wall (none left hanging at it); a Springald set down facing a wall from 0.35 to 1.7 paces off
-  (behind him, or short of the wall), and beside one (0.65 off it, shooting only the mark in the open); Storm Step's
-  reach; the saddle taken amid the pack; the grudge (one bolt from beyond their sight, blows from past the leash, a
-  man who only runs, a pack frightened; the boar shot from 26 paces with the real Great Arbalest; a blow remembered by
-  the struck foe's own band only); the pack's call; the reach (the pack, the boar and the bandits led out fighting
-  give him up at 48 paces, whole, and the dismiss line beyond it); a wolf turned for home stepping round him in the
-  open and between two trunks, one lost 40 paces out going home whole, and one from 65 paces going round a post; a
-  house in a foe's way, upright and turned on the map (round it to him and round it home, its corners where they are
-  said to be, and a foe held fast at a post giving him up); a fallen man winning nothing (the last of a band dying of
-  a burn, the chief burning, the boar over the pit); the three fires, and the third lit by a fallen man or from thirty
-  paces off; the pit (covered only by a man at it); a toll post walked to along the road unseen, from the village and
-  from Hollin Cross; the parley's truce four ways (the walk back with the militia at his back among them), and the
-  talk left under the chief's last line three ways; a man who steps back as the chief comes out, and one who walks
-  off; a call with the chief out on the road, and one from the edge of the post's reach; "Not today." twice; each
-  ending's caption the last word; his word refused; no talk with a man fallen or carried home spent; the militia's
-  blows their own; the chief broken first; the REAL words of Sir Warin's work over 840 states of the save; coin paid
-  and no XP. `glue.node.mjs` boots src/ascent/ascent.js itself (initAscent, with main.js's handle stood in): the
-  Coronation crowned on the beat by the world's clock with no time passed on the wall, and cut short; the bench's
-  minute, and a fall undoing it; E refused mid-art; the saddle putting his devices away, and a journey or a fall his
-  raised crossbow; the talk staged through the real glue (one introduction, a King greeted as one, no toast over his
-  own lesson, a mark to follow, a lesson kept under its last words); the word at a load, in the village, for a load
-  that begins on a peak, and under a deed's sheet until it lifts; an artificer with a device waiting at the bench (not
-  taught it twice, the art behind it "bench first", the mark to the bench in the village and to the work out on the
-  road); a wizard told his bare hands cast at `CONFIG.paths.handsFrom` and only there (re-tuned to Lord in the run).
-  `saves.node.mjs` stores 56 saves this build did not write (a path whose id is 'swordsman' or 'constructor', no table
-  of what is learned, a swordsman holding a wand or with a Crossbow waiting at the bench, work and a militia that are
-  not tables, a spell or a cut waiting at the bench, a device learned as null, a crown on a Lord's save or one that is
-  no day …), loads each through loadState(), boots the real glue on it, steps it and draws the Character page; also
-  the militia's count, the crown owed, the test world's `rank`, `level`, `reset miller` and `hp 0`, and "__proto__",
-  "constructor" and "toString" refused as spellcasters. `held.node.mjs` runs three's own WebGLRenderer over
-  scripts/bench/gl-book.mjs — a WebGL2 stand-in that draws nothing and only keeps books — and counts what the renderer
-  still holds (geometries, GL buffers, vertex arrays, programs, listeners on the shared materials) after bands are
-  mustered and sent home, every art is cast, the Character tab opened and shut, the militia led through the camp, each
-  site ridden in on, and the Coronation's guard drawn up and dismissed, held whole and cut short. It is how a leak is
-  proved without a browser; the stand-in will serve any other "is it given back" question. The four benches of
-  pictures are served like the others, each on a port of its own, and none loads the game or a save: `node
-  scripts/bench/arts.mjs [path]` (vite on 5204: a sheet a path, each art's cast in six moments, what it struck and for
-  how much), `armor.mjs` (5201: every outfit × tier, the things held, the crown, each outfit's triangles and draw
-  calls), `foes.mjs [kind]` (5202: its gaits, its blow, how far its feet slide), `yard.mjs [view]` (5203: the yard
-  from nine views; `marks=1` draws every collider). In a cloud container the browser is
+- The Four Paths' own checks (2026-12-06), besides its four scenarios. (As v5 built them. Since The Four Masters `npm
+  run ascent-check` runs FOURTEEN — "The Four Masters' own checks", below: warin.node.mjs was remade as
+  masters.node.mjs; glue, ascent, saves and held were moved onto the four masters, and saves.node.mjs stores 150
+  saves; yard.mjs still photographs v5's yard where it stood, x 28, z −5, and place.mjs the masters' places.) `npm run
+  ascent-check` runs FIVE benches in plain node, about a minute in all (most of it the ascent bench's), over
+  scripts/bench/ascent-dom.mjs (a DOM stand-in, imported first) — and each says in its head what to run it after:
+  `warin.node.mjs` walks every script of Sir Warin's talk — a peasant, the choosing at every rank, each lesson, a
+  visit at every state of every path, the Coronation's asking — some 31,000 ways with a twenty-letter name, and fails
+  a line over 118 letters, a reply over 60 or a hole; it also holds the numbers he says to the rows that hold them
+  (each re-tuned in the run: the wizard's bare hands, the Snare's traps, the Tempest's rings) and the Swordsman's coat
+  promised heavier only to a Squire and a Knight. `ascent.node.mjs` builds the whole world and steps it by hand: every
+  art cast at a pell (the caltrops and the snare against a wolf: a post never walks into them); the Character page's
+  "Your blow" weighed against forty real blows; a snare in the boar's charge, under a boar still pawing, and under a
+  gore it was winding up at him (which still lands); Flash Step and Lunge at the hovel's walls, its shut door and the
+  yard's rails at 144, 60, 30 and 20 frames a second, Flash Steps into a crack too narrow for him, and Storm Steps at
+  the same walls; volleys of bolts at a mark beyond a thin wall (none left hanging at it); a Springald set down facing
+  a wall from 0.35 to 1.7 paces off (behind him, or short of the wall), and beside one (0.65 off it, shooting only the
+  mark in the open); Storm Step's reach; the saddle taken amid the pack; the grudge (one bolt from beyond their sight,
+  blows from past the leash, a man who only runs, a pack frightened; the boar shot from 26 paces with the real Great
+  Arbalest; a blow remembered by the struck foe's own band only); the pack's call; the reach (the pack, the boar and
+  the bandits led out fighting give him up at 48 paces, whole, and the dismiss line beyond it); a wolf turned for home
+  stepping round him in the open and between two trunks, one lost 40 paces out going home whole, and one from 65 paces
+  going round a post; a house in a foe's way, upright and turned on the map (round it to him and round it home, its
+  corners where they are said to be, and a foe held fast at a post giving him up); a fallen man winning nothing (the
+  last of a band dying of a burn, the chief burning, the boar over the pit); the three fires, and the third lit by a
+  fallen man or from thirty paces off; the pit (covered only by a man at it); a toll post walked to along the road
+  unseen, from the village and from Hollin Cross; the parley's truce four ways (the walk back with the militia at his
+  back among them), and the talk left under the chief's last line three ways; a man who steps back as the chief comes
+  out, and one who walks off; a call with the chief out on the road, and one from the edge of the post's reach; "Not
+  today." twice; each ending's caption the last word; his word refused; no talk with a man fallen or carried home
+  spent; the militia's blows their own; the chief broken first; the REAL words of Sir Warin's work over 840 states of
+  the save; coin paid and no XP. `glue.node.mjs` boots src/ascent/ascent.js itself (initAscent, with main.js's handle
+  stood in): the Coronation crowned on the beat by the world's clock with no time passed on the wall, and cut short;
+  the bench's minute, and a fall undoing it; E refused mid-art; the saddle putting his devices away, and a journey or
+  a fall his raised crossbow; the talk staged through the real glue (one introduction, a King greeted as one, no toast
+  over his own lesson, a mark to follow, a lesson kept under its last words); the word at a load, in the village, for
+  a load that begins on a peak, and under a deed's sheet until it lifts; an artificer with a device waiting at the
+  bench (not taught it twice, the art behind it "bench first", the mark to the bench in the village and to the work
+  out on the road); a wizard told his bare hands cast at `CONFIG.paths.handsFrom` and only there (re-tuned to Lord in
+  the run). `saves.node.mjs` stores 56 saves this build did not write (a path whose id is 'swordsman' or
+  'constructor', no table of what is learned, a swordsman holding a wand or with a Crossbow waiting at the bench, work
+  and a militia that are not tables, a spell or a cut waiting at the bench, a device learned as null, a crown on a
+  Lord's save or one that is no day …), loads each through loadState(), boots the real glue on it, steps it and draws
+  the Character page; also the militia's count, the crown owed, the test world's `rank`, `level`, `reset miller` and
+  `hp 0`, and "__proto__", "constructor" and "toString" refused as spellcasters. `held.node.mjs` runs three's own
+  WebGLRenderer over scripts/bench/gl-book.mjs — a WebGL2 stand-in that draws nothing and only keeps books — and
+  counts what the renderer still holds (geometries, GL buffers, vertex arrays, programs, listeners on the shared
+  materials) after bands are mustered and sent home, every art is cast, the Character tab opened and shut, the militia
+  led through the camp, each site ridden in on, and the Coronation's guard drawn up and dismissed, held whole and cut
+  short. It is how a leak is proved without a browser; the stand-in will serve any other "is it given back" question.
+  The four benches of pictures are served like the others, each on a port of its own, and none loads the game or a
+  save: `node scripts/bench/arts.mjs [path]` (vite on 5204: a sheet a path, each art's cast in six moments, what it
+  struck and for how much), `armor.mjs` (5201: every outfit × tier, the things held, the crown, each outfit's
+  triangles and draw calls), `foes.mjs [kind]` (5202: its gaits, its blow, how far its feet slide), `yard.mjs [view]`
+  (5203: the yard from nine views; `marks=1` draws every collider). In a cloud container the browser is
   `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
-- How scripts/smoke-ascent.mjs is written, for whoever adds to it. (1) Every save is SEEDED: `seed({ rank, levels,
-  path, arc, … })` makes a whole v14 save, `load()` leaves it in sessionStorage ('smoke-seed') and an
-  `evaluateOnNewDocument` hook writes it into localStorage before any of the game's code runs — so a scenario begins a
-  Lord swordsman or a King not yet crowned without playing there. (2) Arts and fights are STEPPED BY HAND inside one
-  `page.evaluate`: `window.__v5.run(seconds)` calls `player.update(DT, yaw, colliders)` and then `ascent.update(DT)`
-  sixty times a second, so a cast's 0.5 s is thirty steps however slow the frames are; a key is a real `KeyboardEvent`
-  on `window` (Digit1–6, KeyX, KeyF), a blow is counted by `ascent.trainer.onStruck`, and every expected number is
-  worked out from `window.__game.CONFIG` and `ascent.rules`, never typed in. (3) A talk is driven by `talk(pick)`,
-  which reads the speech box and presses the reply's own number key. (4) A fight is DICE: `V.fight(band, keys, {
-  takeFirst: true })` holds his hand until the first blow has landed on him when the scenario means to read a foe's
-  blow — set down among a pack already bunched, his first whirl kills all five before one bites about one time in five
-  (the merge's one failure).
+- How scripts/smoke-ascent.mjs is written, for whoever adds to it. (As v5 wrote it: its saves seed v5's `path` and its
+  blows are counted by v5's trainer, both gone from the game since The Four Masters — (to be filled: smoke).) (1)
+  Every save is SEEDED: `seed({ rank, levels, path, arc, … })` makes a whole v14 save, `load()` leaves it in
+  sessionStorage ('smoke-seed') and an `evaluateOnNewDocument` hook writes it into localStorage before any of the
+  game's code runs — so a scenario begins a Lord swordsman or a King not yet crowned without playing there. (2) Arts
+  and fights are STEPPED BY HAND inside one `page.evaluate`: `window.__v5.run(seconds)` calls `player.update(DT, yaw,
+  colliders)` and then `ascent.update(DT)` sixty times a second, so a cast's 0.5 s is thirty steps however slow the
+  frames are; a key is a real `KeyboardEvent` on `window` (Digit1–6, KeyX, KeyF), a blow is counted by
+  `ascent.trainer.onStruck`, and every expected number is worked out from `window.__game.CONFIG` and `ascent.rules`,
+  never typed in. (3) A talk is driven by `talk(pick)`, which reads the speech box and presses the reply's own number
+  key. (4) A fight is DICE: `V.fight(band, keys, { takeFirst: true })` holds his hand until the first blow has landed
+  on him when the scenario means to read a foe's blow — set down among a pack already bunched, his first whirl kills
+  all five before one bites about one time in five (the merge's one failure).
 - What v5's checks taught (2026-12-06). A talk's picker in a test must ALWAYS be able to leave: `coronation` hung for
   ten minutes because "Not yet" leads on into a visit, and a picker that fell back on reply 0 asked "What comes next?"
   for ever — it now takes the last reply (Goodbye) when the one it wants is not offered. A real-time wait beside a foe
@@ -6245,6 +6249,65 @@ headlessly; everything else covered by the regression suite below.
   with its fix taken out, and say what else it found; their copies were merged back with `git merge-file` against the
   benches they began from. Three faults came of it. A check meant to hold a fix in a fight with dice in it was run
   from fixed seeds hundreds of times (the trunk: 0 of 600) before it was trusted.
+- The Four Masters' own checks (2026-12-07), besides the browser suite's (to be filled: smoke). `npm run ascent-check`
+  runs FOURTEEN benches in plain node, one after another, stopping at the first that fails; every one runs over
+  scripts/bench/ascent-dom.mjs (three register a loader hook before it: rules.node.mjs to log bump.js's calls, land
+  and workshop for a mutant's edits or the old base's files), exits 1 on any fault and says in its head what to run it
+  after. In the script's order: `rules.node.mjs` (after state.js's training, paths.js's rules or arts.js) ·
+  `masters.node.mjs`, v5's warin.node.mjs remade (mentorTalk.js, a voice, an art's name or lesson, arc.js's words) ·
+  `bodies.node.mjs` (bodies.js, the masters' rows, chores.js's lantern staff, figure.js's barbette or palm flame,
+  trainingYard.js's buildKnight) · `insides.node.mjs` (insides.js, swing.js, interior.js, floors.js, bump.js,
+  camera.js, main.js's village wiring) · `land.node.mjs` (the land held against the commit the masters were built on,
+  b835971, read with `git show`; `LAND_BASE=<commit>` names another) · `yard.node.mjs`, `hall.node.mjs`,
+  `house.node.mjs` (the place's own file, its row of LAYOUT.masters and the land about it, and what it is built with:
+  the yard trainingYard.js; the hall and the house swing.js, insides.js and camera.js, the house floors.js too) ·
+  `workshop.node.mjs` (workshop.js, LAYOUT.masters.gervase, the land about it; `WS_ONLY=<section,…>` runs only those
+  sections) · `character.node.mjs` (character.js, rules.js, panels.js crownText) · `glue.node.mjs` (ascent.js,
+  mentors.js, coronation.js, hudArts.js, src/scene/masters/, voices/gervase.js's showing, the tp and crown commands) ·
+  `ascent.node.mjs` (an art's row, arts.js, foes.js, arc.js) · `saves.node.mjs` (migrate(), the save's fields of the
+  Four Masters) · `held.node.mjs` (artFx.js, foeMesh.js, foes.js, coronation.js, the masters' bodies or places,
+  character.js). On the merge of the glue's last run (0f63cce) all fourteen took 3 m 34 s on a machine shared with
+  other runs (bench by bench under the Noted decision's checks, at 5860220). THREE TAKE `--mutants` — land, workshop
+  and glue: each guard taken out in turn, each in a node of its own, the run failing if one is not caught
+  (`GLUE_MUTANTS=a,b` runs only those; the glue's 46 took 2 m 48 s); run it after adding or moving a guard. The other
+  benches' guards were taken out once by their builders, with scratch runners (the tallies under the Noted decision):
+  a new guard there wants the same by hand. THE PLACES' PICTURE BENCH (the plumbing builder's): serve it with `npx
+  vite --port <port> --strictPort`, then `node scripts/bench/place.mjs <yard|house|hall|workshop|test> [views…]
+  [hour=…] [port=…] [-- k=v …]` (`test` is the bench's own room) — the views path, front, sunlit (the front at the
+  hour the sun falls most squarely on it), door, open (its ways opened), inside, upstairs, post, bench, above, plan
+  (from straight above, marked), night (the front at 22) and night-inside, or `bearing,elev,dist,height` round the
+  place's middle; none named, every view but upstairs. The port is `port=`, else BENCH_PORT, else 5241; what follows
+  `--` goes on every view's query (open=1, marks=1, t=5, at=x,z: place.js says what). The pictures go to
+  scripts/bench/place-<id>-<view>.png (ignored by git); it prints each view's report (the PLACE as built, its draw
+  calls and triangles, the room light, the sounds asked for) and exits non-zero on a page error. The browser is
+  SMOKE_BROWSER, else /opt/pw-browsers/chromium — one browser at a time. scripts/bench/chore.stations.js stands each
+  master's furniture as plain boards, boxes and drums where bodies.js's STATIONS puts it (`standStation(id)` → { post,
+  face }, in his own frame) for the chore and folk benches, so that a picture shows whether a body meets its station.
+  v5's picture benches stay: arts.mjs learns a path's arts of its own master (`&mentor=` another of the four), and
+  yard.mjs shows v5's yard.
+- How The Four Masters was built (2026-12-07), for whoever plans the like. SURVEYS FIRST, before a line of the game
+  was touched: five, each measuring one thing the change would stand on — the land (where four places could stand
+  without re-rolling a stream; the hollow; the regions), the interiors (floors, two storeys, under the ground, light:
+  the plumbing it would want), the doors (a door, a gate and a stone on one controller; the knock; E; the eye at a
+  door), the figures (three new bodies; a Coronation anywhere) and the surface (every line of v5 that took one path or
+  one teacher for granted) — each with measured numbers, its traps and line numbers, and prototype scripts in plain
+  node beside it. THEN ONE DESIGN (DESIGN.md: the owner's words verbatim, the rules, the site plan, each builder's
+  files and the contracts between them, the checks each owes, the rules every builder keeps) and a brief for each
+  builder. THEN BUILDERS IN WAVES: the core (the save and the arts' rules), the words, the figures, the plumbing and
+  the land; the four places, each to the land builder's site plan; the glue — in three runs as the places came in:
+  over stand-in places, then the yard and the hall, then the house and the workshop — and the UI; the benches (v5's
+  node benches moved onto the masters), the browser suite and these notes; then the review. EACH BUILDER IN A GIT
+  WORKTREE OF ITS OWN, on a branch of its own (`git worktree add -b mentors/<id> <scratch>/wt/<id> <base>`, its
+  node_modules a link to the main tree's): told its base commit and its files (another's touched only by the smallest
+  hunk, said in its report), its report kept ON DISK from its first step (v5's review lost eleven that were not), and
+  its part proved in plain node with every guard taken out and seen to fail. It committed on its own branch and never
+  pushed, never touched another branch or worktree, nor the main working tree but to read it. AN INTEGRATOR merged
+  each branch into `mentors/int` (in a worktree of its own) with `git merge --no-edit` once its work was proved, ran
+  the benches on the merge, and based later builders on `mentors/int` at a named commit; a builder whose base moved
+  merged `mentors/int` into its own branch. While builders ran, the main working tree's CLAUDE.md was a SLIM COPY (as
+  for The Ten Peaks: marked `git update-index --skip-worktree`, NEVER committed) pointing to the full file and to
+  DESIGN.md, with the rules every builder keeps; the full file was edited by one builder only, these notes, from the
+  builders' reports and the code. How the change was reviewed: REVIEW: (to be filled).
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
   [views=…]` photographs one neighbour's house on its real plot (the browser is found as the
