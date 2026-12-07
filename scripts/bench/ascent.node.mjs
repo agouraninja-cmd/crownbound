@@ -372,6 +372,39 @@ for (const m of MASTER_ORDER) {
   want(kinds.length > 0, `${who}'s place has no target to try the arts on`);
   console.log(`  ${who.padEnd(14)} ${kinds.length} targets (${kinds.join(', ')}): ${casts} casts, every blow on the place's own, ${onIt} on the very target cast at`);
 }
+// …and a target is struck only from its own floor (arts.js: within a storey of its `y`) — the rule that lets a
+// place stand a target on a floor (the hall's flags, the workshop's, a floor upstairs). A mark of the bench's own on
+// the open road, three paces before him: given a floor a storey over his or under it, nothing he casts at it strikes
+// it — the arts that reach farthest about him and the ones that fly; given one a step over his (a dais), all do.
+{
+  const arts6 = ['tempest', 'firebolt', 'fireball', 'chain', 'push', 'crossbow'];
+  train(ALL, { keys: arts6, focus: 'staff' });
+  const floor = groundAt(open.x, open.z);
+  const at = { x: open.x, y: floor, z: open.z };
+  let hits = 0;
+  const mark = { x: open.x + open.dx * 3, z: open.z + open.dz * 3, r: 0.4, top: 1.6, alive: true, hostile: true, kind: 'mark', hit: () => ((hits += 1), true) };
+  extra.push(mark);
+  const told = [];
+  for (const [rise, should] of [
+    [3, false],
+    [-3, false],
+    [1.5, true],
+  ]) {
+    mark.y = floor + rise;
+    let took = 0; // (arts that struck it)
+    for (const id of arts6) {
+      hits = 0;
+      const r = tryArt(P.artById(id), Math.atan2(open.dx, open.dz), at);
+      want(r.cast, `${P.artById(id).name} at a mark ${rise} over his floor was not cast (${refused.join('; ')})`);
+      want(should ? hits > 0 : hits === 0, `${P.artById(id).name} at a mark ${rise > 0 ? `${rise} over` : `${-rise} under`} his floor struck it ${hits} times${should ? ': it is within a storey of him' : ''}`);
+      if (hits) took += 1;
+    }
+    told.push(`${rise > 0 ? `${rise} over` : `${-rise} under`} his floor, ${took} of ${arts6.length} struck it`);
+  }
+  extra.splice(extra.indexOf(mark), 1);
+  console.log(`  a target on another floor: six arts cast at a mark ${told.join('; ')}`);
+}
+
 // the two laid on the ground, on the open road ahead of him, and a wolf set loose beyond: it comes for him across
 // the thing
 {
@@ -938,6 +971,10 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
     const who = masterWho(m);
     // (a stand-in place has nothing solid yet: its walls are looked for once the real place stands there)
     want(walls.length > 0 || masters[m].place.standIn, `${who}'s place: no wall, gate, door or rail found to try a fast carry against`);
+    // its doors and gates (a place spot E swings, its label a door's or a gate's), shut: each stands in his way
+    for (const sp of masters[m].place.spots.filter((d) => typeof d.act === 'function' && /\b(door|gate)\b/.test(String(d.label)))) {
+      want(walls.some((e) => e.door === sp.id), `${who}'s place: its ${sp.id}, shut, was not found standing square in his way (${String(sp.label)})`);
+    }
     places.push(`${who}'s ${walls.length}`);
     for (const e of walls) {
       const inside = () => stoppedShort(e.start, e.room); // (where he stood as he cast: set below)
