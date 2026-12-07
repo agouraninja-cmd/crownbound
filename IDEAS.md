@@ -29,6 +29,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Symbolic Foes** | Boss fights that stand for something |
 | **The Campaign** | A story told in chapters, one a rank, on the road to the crown |
 | **The Four Paths** | Four classes — swordsman, artificer, wizard, sorcerer — one a virtue, one a crown |
+| **The Squire Rides Out** | War beyond the borders: a squire rides with his master — and three more kingdoms |
 
 The Homelands and The Four Crowns are two different answers to the same question — what a
 kingdom *is*. They are alternatives; the owner has not picked one.
@@ -536,6 +537,17 @@ teacher for all four paths — Sir Warin, a knight in a training yard, as the ow
 knight teaching you all the moves") — where these notes had four teachers met in a Peasant chapter;
 and no kingdom or crown by class: The Four Crowns and The Four Realms are still only ideas.*
 
+*Reshaped 2026-12-07 as The Four Masters, at the owner's word ("I changed my mind don't have to be
+constrained to one type of fighting style… whatever stat you are at the highest level, that is the
+fighting style you have… you have only have one mentor") — see "The Four Masters" in CLAUDE.md. The
+four teachers of these notes came back, though not in a Peasant chapter: four masters of the
+Brackenwood, one a path, each at their own place (Sir Warin's training yard, Dame Idonea's stone house,
+Master Gervase's glade, Lady Basilia's hall). At Squire he chooses one as his mentor, for good, who
+teaches him the arts of ALL four paths, each growing with its own virtue; his title and his outfit
+follow his strongest virtue (a tie keeps the title). Still no kingdom or crown by class — and all four
+masters live in Aldermere, "the map of the swordsmen". The war beyond the borders the owner spoke of
+then is The Squire Rides Out, below.*
+
 - The owner, later the same day: **"Aldermere is going to be the map of the swordsmen."** — the
   kingdom the game is played in now is the swordsman's realm (The Four Realms). Nothing was built
   from this yet.
@@ -598,3 +610,41 @@ Open questions:
 - Suggested order: the campaign; then choose The Four Crowns or The Homelands (Claude leans to
   The Four Crowns — simpler, and no one's real location needed); then friendly play first
   (friends' villages, a war scored by deeds), duels after.
+
+---
+
+## The Squire Rides Out — war beyond the borders, beside his master
+
+*Noted 2026-12-07, with The Four Masters. Not built: the owner put it off ("eventually").*
+
+The owner, choosing the Four Masters:
+
+> "you have only have one mentor so whoever you choose as a squire that is going to be your mentor
+> for the whole game. They just train you right now but eventually you will act as a squire in.
+> Battle in other kingdoms, right now the whole map is just one kindom, I plan to have 3 more."
+
+- **His mentor, for the whole game.** Today the mentor trains him, gives him the Ascension's work and
+  sets the crown on his head. One day the squire **rides with his master to war in other kingdoms**:
+  his master's squire in battle, not only at his master's place.
+- **Three more kingdoms.** Aldermere is the whole map today; the owner plans three more. The Four
+  Crowns and The Four Realms are two shapes they could take, and the owner has called Aldermere "the
+  map of the swordsmen".
+- Every master already says it, as the last of the warning before a man chooses: "One day there may
+  be war beyond our borders, and a squire rides with his master." (src/ascent/mentorTalk.js `WAR`)
+
+What The Four Masters left for later (a line each; none of it built):
+- The squire at war beside his master, in other kingdoms — the owner's "eventually".
+- The three more kingdoms beyond Aldermere, and what each one is.
+- A kingdom or a crown by title: the title follows his strongest virtue and changes with it, while
+  The Four Crowns are chosen once, for good — how the two meet is open.
+
+Open questions:
+- What a battle is in play: two sides of many (the village militia, grown), a siege, a raid — and
+  how a squire's arts serve his master in it.
+- Who rides: his mentor alone, or all four masters, each with their squire?
+- When: at a rank (a Knight rides to war; a Lord leads men), as a chapter of The Campaign, or in the
+  yearly war of The Four Crowns?
+- What it pays: coins and a name, never virtue (the sacred rule) — and what a lost battle costs.
+- Whether the other kingdoms are walked, as the east road is, or told on the Map, as the long road
+  to Highstrand is.
+- A crowned King: does he still ride as his master's squire, or does his master ride with him?
