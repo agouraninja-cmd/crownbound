@@ -26,7 +26,7 @@ export const CONFIG = {
     // an hour is 20 XP. A deed with no length (set before the calendar, or not yet
     // given a time) counts as `minutes`. The coins are the same for every deed.
     daily: { xpPer15: 5, coins: 10, minutes: 60 },
-    weekly: { xp: 100, coins: 50 },
+    weekly: { xp: 200, coins: 50 },
     monthly: { xp: 300, coins: 150 },
     ratCoins: 2,
     // a savings goal won when a month closes: Intelligence XP only — never coins (the two purses never mix)
@@ -34,7 +34,7 @@ export const CONFIG = {
   },
 
   quests: {
-    dailyMax: 5, // deeds the board will take in one day; each pays the daily reward in full
+    dailyMax: 10, // deeds the board will take in one day; each pays the daily reward in full
     calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)

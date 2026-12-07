@@ -726,7 +726,8 @@ try {
     if (struck.coins !== 10) errors.push(`weekly take-down: coins ${struck.coins} != 10`);
     if (!struck.box) errors.push('weekly take-down: no box to post another');
 
-    // weekly bounty: post, complete, train Wisdom (+100 XP -> level 2 with 0 spare)
+    // weekly bounty: post, complete, train Wisdom (+200 XP -> level 2 with 100 spare;
+    // level 1 costs 100, so 100 remains toward level 3)
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'Ship the Felmark proposal');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');
     await page.click('.quest-block[data-kind="weekly"] [data-complete]');
@@ -744,8 +745,8 @@ try {
     });
     console.log('weekly state:', JSON.stringify(w));
     if (w.coins !== 60) errors.push(`weekly: coins ${w.coins} != 60`);
-    if (w.wis.level !== 2 || w.wis.xp !== 0)
-      errors.push(`weekly: wis L${w.wis.level}/${w.wis.xp} != L2/0`);
+    if (w.wis.level !== 2 || w.wis.xp !== 100)
+      errors.push(`weekly: wis L${w.wis.level}/${w.wis.xp} != L2/100`);
     if (!w.done) errors.push('weekly: not completed');
     if (w.history !== 2) errors.push(`weekly: history ${w.history} != 2`);
 
@@ -880,16 +881,33 @@ try {
     d = await board();
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
-    // the board takes five deeds a day and no more; three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence)
+    // three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence).
+    // Wisdom already holds 100 spare from the weekly bounty, so it stands at 107.
+    // The day then fills to its cap: the tenth deed is taken, the eleventh is refused,
+    // and the five extras are taken down so the rest of the scenario still has these five.
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
-    if (d.deeds.length !== 5 || d.add !== 0) errors.push(`deeds: the board took ${d.deeds.length} deeds, ${d.add} hours still offered`);
+    if (d.deeds.length !== 5) errors.push(`deeds: expected 5 before filling the day, had ${d.deeds.length}`);
     const infBg = (await box(3))?.bg;
     if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
+    for (let i = 0; i < 5; i++) await setDeed(`Extra ${i}`, { hour: 8 + i });
+    d = await board();
+    if (d.deeds.length !== 10 || d.add !== 0 || !d.text.includes('The board holds 10 deeds a day'))
+      errors.push(`deeds: the board took ${d.deeds.length} of 10, ${d.add} hours still offered`);
+    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
+    d = await board();
+    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || d.deeds.length !== 10 || d.deeds.some((q) => q.text === 'One deed too many'))
+      errors.push(`deeds: an eleventh deed was taken (${eleventh?.why}, ${d.deeds.length})`);
+    for (let i = 0; i < 5; i++) {
+      await page.click('[data-deed="5"]');
+      await page.click('[data-deed-detail="5"] [data-strike]');
+    }
+    d = await board();
+    if (d.deeds.length !== 5 || d.deeds.some((q) => String(q.text).startsWith('Extra'))) errors.push(`deeds: extras not taken down (${d.deeds.length})`);
     await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
-    if (d.wis !== 7 || d.inf !== 21 || d.coins !== 230) errors.push(`deeds: three virtues did not share 7 + 7 + 6 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    if (d.wis !== 107 || d.inf !== 21 || d.coins !== 230) errors.push(`deeds: three virtues did not share 7 + 7 + 6 (wis ${d.wis} != 107, inf ${d.inf}, coins ${d.coins})`);
     await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-line="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
@@ -1174,10 +1192,22 @@ try {
     await page.evaluate(() => window.__game.openPanel('board'));
     const hadPlan = await page.evaluate(() => document.querySelector('[data-undone="1"] .undone-plan')?.textContent ?? '');
     if (!hadPlan.includes('after class, at the library')) errors.push(`plan: the undone row does not show the plan it had ("${hadPlan}")`);
-    for (const [i, text] of ['A', 'B', 'C', 'D', 'E'].entries()) await setDeed(text, { hour: 8 + i });
+    for (const [i, text] of 'ABCDEFGHIJ'.split('').entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
+    const fullCopy = await page.evaluate(() => document.querySelector('#quest-panel')?.textContent ?? '');
+    if (u.today.length !== 10) errors.push(`undone: the tenth deed was not taken (${u.today.length})`);
     if (!carryOff) errors.push('undone: carry offered with today’s board full');
+    if (!fullCopy.includes('The board holds 10 deeds a day') || !fullCopy.includes('Today’s board is full (10 deeds)'))
+      errors.push('undone: the full board does not say it holds 10 deeds');
+    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
+    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || (await look()).today.length !== 10)
+      errors.push(`undone: an eleventh deed was taken (${eleventh?.why})`);
+    for (let i = 0; i < 5; i++) {
+      await page.click('[data-deed="5"]');
+      await page.click('[data-deed-detail="5"] [data-strike]');
+    }
+    if ((await look()).today.length !== 5) errors.push('undone: the extras were not taken down');
     if (!u.pattern.includes('too big ×1') || !u.pattern.includes('forgot ×1')) errors.push(`undone: the pattern line "${u.pattern}"`);
     for (let i = 0; i < 3; i++) await page.click('[data-undone="0"] [data-let]');
     u = await look();
@@ -4667,6 +4697,99 @@ try {
     const h = await page.evaluate(() => ({ ...window.__game.spent(), mode: window.__game.player.mode }));
     console.log('hurried:', JSON.stringify(h));
     if (!hurried || h.last !== 'hurried' || h.mode !== 'sleep') errors.push(`spent: E did not hurry him home (${JSON.stringify(h)})`);
+
+    // 9) midnight with the game open (turnTheDay, from the deed clock's own check): the new day refills the
+    // pool, and he is up with his keys from whatever stage of going to bed he had reached. The save's marks of
+    // the day are set back to yesterday on the live state — what the turn finds after a real midnight.
+    const midnight = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const st = g.getState();
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        st.counters.date = st.stamina.date = st.quests.daily.date = ymd;
+        g.lock.check(); // (the interval's check: the day is turned here)
+      });
+    const upNow = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const p = g.player;
+        const st = g.getState().stamina;
+        return { ...g.spent(), mode: p.mode, enabled: p.isEnabled(), inv: p.invulnerable, route: !!p.route, stamina: st.current, flag: !!st.spent, card: !document.getElementById('rest-card').classList.contains('hidden'), abedClass: document.body.classList.contains('abed') };
+      });
+    // between the cases: should the last have put him to bed after all, a midnight abed gets him up (step 9a's
+    // own path), so that each case begins with him on his feet
+    const upFirst = async () => {
+      await until(() => !window.__game.spent().homeward && !window.__game.spent().pending && !window.__game.player.route, null, 30000);
+      await wait(2200); // (past a tuck-in's or a fade's last moments)
+      if ((await page.evaluate(() => window.__game.spent().resting))) {
+        await midnight();
+        await wait(1200);
+      }
+    };
+    const onHisFeet = (u) => !u.resting && !u.homeward && !u.pending && u.mode === 'normal' && u.enabled && !u.inv && !u.flag && u.stamina > 0 && !u.card && !u.abedClass;
+
+    // 9a) abed under the rest card (step 8 left him there)
+    await midnight();
+    await wait(1200);
+    const m0 = await upNow();
+    console.log('midnight, abed:', JSON.stringify(m0));
+    if (!onHisFeet(m0)) errors.push(`spent: a new day left him abed (${JSON.stringify(m0)})`);
+
+    // 9b) on the walk home: the walk is called off where he stands
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.respawn(4, -0.5); // by the Quest Board
+      g.drainStamina(g.getState().stamina.current);
+    });
+    const walking = await until(() => window.__game.spent().homeward && !!window.__game.player.route, null, 10000);
+    await midnight();
+    // (the old way: he walked on to his cot and was put to bed with a full pool)
+    await until(() => window.__game.spent().resting || (window.__game.player.isEnabled() && !window.__game.spent().homeward), null, 30000);
+    const m1 = await upNow();
+    await wait(3000);
+    const m1b = await upNow();
+    console.log('midnight, walking home:', JSON.stringify(m1), JSON.stringify(m1b));
+    if (!walking) errors.push('spent: he never set off home before midnight');
+    if (!onHisFeet(m1) || !onHisFeet(m1b)) errors.push(`spent: a new day on the walk home left him going to bed (${JSON.stringify(m1)} → ${JSON.stringify(m1b)})`);
+    if (!(await seenToasts()).includes('A new day')) errors.push('spent: no word of the new day');
+
+    // 9c) about to be sent home (spent under a panel; the walk waits for it to shut)
+    await upFirst();
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.drainStamina(window.__game.getState().stamina.current));
+    const pending = await page.evaluate(() => window.__game.spent().pending);
+    await midnight();
+    await page.keyboard.press('Escape');
+    await wait(3000);
+    const m2 = await upNow();
+    console.log('midnight, about to go home:', JSON.stringify({ pending }), JSON.stringify(m2));
+    if (!pending) errors.push('spent: emptied under a panel, he was not waiting to go home');
+    if (!onHisFeet(m2)) errors.push(`spent: a new day did not call off the walk home he was waiting for (${JSON.stringify(m2)})`);
+
+    // 9d) in the fade of a hurried walk home
+    await upFirst();
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.respawn(4, -0.5); // by the Quest Board again: a walk long enough to hurry
+      g.drainStamina(g.getState().stamina.current);
+    });
+    await until(() => window.__game.spent().homeward, null, 10000);
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })));
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' })));
+    await midnight();
+    await wait(2500);
+    const m3 = await upNow();
+    const fade = await page.evaluate(() => document.getElementById('fade')?.classList.contains('show') ?? false);
+    console.log('midnight, hurried:', JSON.stringify(m3), 'fade', fade);
+    if (!onHisFeet(m3) || fade) errors.push(`spent: a new day in the hurry's fade still put him to bed (${JSON.stringify(m3)}, fade ${fade})`);
+
+    // 9e) and a man truly spent on the new day is still sent home to bed
+    await upFirst();
+    await page.evaluate(() => window.__game.drainStamina(window.__game.getState().stamina.current));
+    const stillSpent = await until(() => window.__game.spent().resting, null, 30000);
+    if (!stillSpent) errors.push('spent: emptied on the new day, he was not put to bed');
   }
 
   if (scenario === 'intro') {
@@ -5108,8 +5231,10 @@ try {
     await cmd('daily ath inf');
     s = await st();
     want(s.quests.daily.deeds.length === 2 && s.stats.ath.xp === 10 && s.stats.inf.xp === 10 && s.streak.current === 9, `daily ath inf: ${JSON.stringify({ q: s.quests.daily, ath: s.stats.ath, inf: s.stats.inf, streak: s.streak })}`);
-    for (let i = 0; i < 3; i++) await cmd('daily');
-    want((await cmd('daily')).bad, 'a sixth daily deed was not refused');
+    for (let i = 0; i < 8; i++) await cmd('daily');
+    s = await st();
+    want(s.quests.daily.deeds.length === 10 && s.quests.daily.deeds.every((d) => d.completed), `the tenth daily deed was not taken (${s.quests.daily.deeds.length})`);
+    want((await cmd('daily')).bad, 'an eleventh daily deed was not refused');
     await cmd('reset daily');
     s = await st();
     want(s.quests.daily.deeds.length === 0 && s.stamina.current === 480, 'reset daily did not clear the board');
@@ -5126,7 +5251,7 @@ try {
     // 9) the strip
     await cmd('farm finish');
     s = await st();
-    want(s.farm.stage === 1 && s.coins === 54, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 50 from the five daily deeds + the wage
+    want(s.farm.stage === 1 && s.coins === 104, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 100 from the ten daily deeds + the wage
     want((await cmd('farm finish')).bad, 'a second job in one day was not refused');
     await cmd('farm grow');
     want((await page.evaluate(() => window.__game.farmJob())) === 'sow', 'farm grow did not bring the next job');

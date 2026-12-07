@@ -396,7 +396,7 @@ Open questions (it could mean either of two things):
 *Noted 2026-11-27.*
 
 - **More choices and more stats** on the task board (the Quest Board).
-- Today it holds up to five daily deeds, a weekly bounty, a monthly campaign and the Epic.
+- Today it holds up to ten daily deeds, a weekly bounty, a monthly campaign and the Epic.
   Each deed is typed by hand and trains one or more of the four virtues, its XP shared evenly.
 
 Open questions (the idea was one line; the examples are guesses, not the owner's):

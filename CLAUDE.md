@@ -352,7 +352,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
   ceremony itself is HELD since v5, in Sir Warin's yard, whenever he says he is ready (The Ascension,
   below): `coronationAt` is still the day it was earned.
-- Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +5 XP for every 15 minutes it is set
+- Daily quests: up to `CONFIG.quests.dailyMax` (10) a day, each +5 XP for every 15 minutes it is set
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
@@ -365,7 +365,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   with reminders 10 minutes before and as it starts — see "A Deed's Time".
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
-- Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
+- Weekly bounty: +200 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
   Epic: manual progress %, logged to history.
 - Streak: daily completion counts the day. Missing a full day resets to 0 → "The fire died in the night."
 - Campfire tiers by streak: 0 embers / 1–6 small flame / 7–29 healthy fire / 30+ roaring blaze.
@@ -382,7 +382,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   be), the door opens, he lies down on the cot — and the rest card says play resumes tomorrow,
   with a motivational line he says to himself. E hurries the walk (fade, abed). The Quest Board,
   Tome and Exchequer open from the card; today's daily posted from bed refills the pool (960),
-  clears `spent` and gets him up beside the cot (`wakeFromRest`, main.js) — once the daily is
+  clears `spent` and gets him up beside the cot (`rouse`, main.js) — once the daily is
   done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
   (the walk home never does). Opening the game again that day finds him abed; the next day's
   rollover clears it.
@@ -1251,8 +1251,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     `openHelp`, the same list `help` gives). P is no key in the true world.
     Commands that only take hold on a load (nextday, market, copy, reset world, reset rats)
     reload the page and leave their line in sessionStorage to be shown on return.
-  - `rouse()` (main.js) is for the console alone: stamina handed back gets him up from any
-    stage of going to bed spent. `restTimer` holds the tuck-in's and the hurry's timeouts so
+  - `rouse()` (main.js) gets him up from any stage of going to bed spent when stamina is
+    handed back: the console, and since Up at Midnight (2026-12-06) a new day or the day's
+    first deed too. `restTimer` holds the tuck-in's and the hurry's timeouts so
     it can call them off.
   - `importSave` now seals the session (`sealed`, state.js): once the stored save has been
     replaced — a Scribe restore in either world, a wipe, a copy — nothing more is written
@@ -4175,7 +4176,7 @@ headlessly; everything else covered by the regression suite below.
   No saveVersion bump (absent `spent` = false).
   Same day, the owner revisited one of those: "make doing the daily from bed refill stamina".
   completeDaily refills unconditionally again (the fresh pool drops `spent`), and main.js
-  `wakeFromRest` stands him up by the cot with a toast and hands back the keys once the board
+  `wakeFromRest` (since 2026-12-06 `rouse`) stands him up by the cot with a toast and hands back the keys once the board
   closes. The card's owed-deed line now promises that. `spent` checks the refill, the rise,
   and a second emptying (daily done) putting him back abed for good.
 
@@ -4364,7 +4365,7 @@ headlessly; everything else covered by the regression suite below.
   stick ⇄ cudgel swap at the rack, the chest's one picture) rewritten; they, `body`,
   `proving`, `combat` and the render pass (cloud container, `SMOKE_WAIT=load`).
 
-- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to five
+- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to ten
   daily deeds a day, each paid in full (+25 XP, +10 coins) — the first one done still claims
   the day (stamina refill, the fire, the streak), the rest touch neither. Any quest — daily,
   weekly or monthly — may train more than one virtue: tick each in the picker and the XP is
@@ -4372,7 +4373,7 @@ headlessly; everything else covered by the regression suite below.
   posted in error can be taken down. The Tome's deed list and the Chronicler name every
   virtue a deed trained. saveVersion 14 (the one daily slot becomes the day's list). Charter,
   opening oath, test-world `daily` command and CROWNBOUND-Guide.docx (rebuilt) say so.
-  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the five
+  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the ten
   daily deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
   `proving` (on a re-run, after that fix), `chronicle`, `tome`, `guide` and the render pass
   (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's
@@ -5134,6 +5135,20 @@ headlessly; everything else covered by the regression suite below.
   and the critics checked each file holds only its own class); commit every class the moment it passes `--full`,
   so a usage limit loses nothing.
 
+- [x] Fix — "Up at Midnight" (2026-12-06): a man who spent the last of his stamina just before midnight
+  was still put to bed after the new day (`turnTheDay`, the game left open) had refilled his pool — the
+  `'day'` handler woke him only from the rest card, not on the walk home, while waiting to set off, or in
+  the tuck-in / the hurry's fade; he lay abed under "come back tomorrow" with a full pool. Now `rouse()`
+  (main.js — `wakeFromRest` folded into it) gets him up from ANY of those stages whenever the pool is no
+  longer spent: on `'day'` and on `'quests'` (the day's first deed, which also covered a deed marked done
+  from a deed's sheet while he walked home — the same gap). On his way he stops where he stands; lying
+  down he is up beside the cot; the keys are his unless something else holds them (it used to hand them
+  back under a deed's sheet too). Two last looks: `goToRest()` and `stepSpent()`'s waiting branch rouse
+  him instead if the pool is not spent. A man truly spent is put to bed as before. `spent` step 9 proves
+  it (its three new cases fail on the old code, each from a clean start); `spent`, `rollover`, `lock` and
+  `proving` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Not seen at a
+  real midnight or on the owner's screen.
+
 - [x] **v5** — "The Four Paths and the Ascension" (2026-12-06), the owner, over a screenshot of a local session that
   had not finished it: "Finish working on this." — "Finish V5 Make it so when you turn to a squire you get to choose
   what you want to specilize in…". At the rank of Squire, Sir Warin — a knight who keeps a training yard north-west of
@@ -5292,7 +5307,10 @@ headlessly; everything else covered by the regression suite below.
   door opened, abed, keys dead, rest card says tomorrow + the owed deed; daily posted from bed
   counts, refills to 480 and gets him up; emptied again (daily done) he goes back abed and the
   card offers no refill; retire marks the bedtime; reload finds him abed; a new day
-  frees him with a full pool; E hurries a second walk (screenshot → scripts/smoke-spent.png) ·
+  frees him with a full pool; E hurries a second walk; midnight with the game open (the save's day marks set
+  back on the live state, then the deed clock's `lock.check()` turns the day) gets him up with his keys
+  abed, on the walk home (stopped where he stands), waiting to set off under a panel and in a hurry's fade,
+  and a man emptied on the new day is still put to bed (screenshot → scripts/smoke-spent.png) ·
   `map` M opens the map, both sheets draw, kingdom + village named, home ringed, hover caption,
   plan opens on The Green at the spawn, The Bounds button, M closes and frees the player, the
   arrow moves north-east when he stands by the strip, the zoom kept for the session, Esc
@@ -5699,6 +5717,10 @@ headlessly; everything else covered by the regression suite below.
   CLAUDE.md in the working tree was a slim copy (marked `git update-index --skip-worktree`) — every agent pays for
   this file on every step — and the full file was restored at the end. Agents were briefed with the base COMMIT,
   told which files were theirs, and forbidden git's history commands; the lead alone committed.
+- 2026-12-06: the day turning with the game open (`turnTheDay`) is tried without moving the clock: set the
+  live save's `counters.date` (its gate), `stamina.date` and `quests.daily.date` to yesterday through
+  `__game.getState()` and call `__game.lock.check()` — the deed clock's own check, which turns the day first
+  (even with the lock off). `spent` step 9's `midnight()` does it.
 - 2026-12-04: a scenario that opens the settings with `openPanel('settings')` and presses Esc straight after can
   leave them OPEN — panels.js ignores an Esc within 300 ms of the settings opening (the browser's own Esc, handed
   on) — and the realm waits under an open panel, so whatever the scenario does next in the world never happens.
