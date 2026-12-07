@@ -375,31 +375,33 @@ export const CONFIG = {
     biteCooldown: 1.3,
     wanderRadius: 5,
   },
-  // The Four Paths (v5, The Ascension Arc): what belongs to no one art. The arts
-  // themselves — their costs, waits and blows — are src/state/paths.js.
+  // The Four Paths (v5, The Ascension Arc; The Four Masters): what belongs to no one art.
+  // The arts themselves — their costs, waits and blows — are src/state/paths.js. He may learn
+  // the arts of all four paths from his mentor; each strikes with its OWN path's virtue.
   paths: {
-    minRank: 'Squire', // the rank at which a path is chosen, once and for good
-    powerPerLevel: 0.05, // each level of the path's virtue past the first adds this to every art's power
+    minRank: 'Squire', // the rank at which he chooses his mentor (one of CONFIG.masters, for the whole game)
+    powerPerLevel: 0.05, // each level of an art's own virtue past the first adds this to that art's power
     // spells and devices have no weapon to grow with (a sword is bought): they grow with his rank instead
     rankPower: { Peasant: 1, Squire: 1, Knight: 1.6, Lord: 2.2, King: 2.6 },
-    // a swordsman's blows are the weapon in his hand PLUS this, by his rank: a trained arm makes
-    // a stick dangerous, and good steel in it better still
+    // a sword art's blows — and a trained man's plain swing (he has a mentor) — are the weapon in his
+    // hand PLUS this, by his rank: a trained arm makes a stick dangerous, and good steel in it better still
     edge: { Peasant: 0, Squire: 1, Knight: 2, Lord: 3, King: 4 },
     // the share of every blow his outfit turns aside as a Squire, a Knight and a Lord (a King wears a Lord's).
-    // The swordsman's is the best: he has no magic to hide behind.
+    // He wears his TITLE's outfit (the path of his strongest virtue). The swordsman's is the best: it is
+    // the outfit of a man whose strength is in his arm, not in magic.
     armor: {
       sword: [0.3, 0.45, 0.6],
       artificer: [0.2, 0.3, 0.4],
       sorcerer: [0.12, 0.2, 0.28],
       wizard: [0.1, 0.18, 0.25],
     },
-    handsFrom: 'Knight', // from this rank a wizard may cast his lesser spells bare-handed…
+    handsFrom: 'Knight', // from this rank the lesser wizard spells may be cast bare-handed, by whoever knows them…
     handsPower: 0.7, // …at this share of their power (his spellcaster does better, and the great spells need it)
     aimCone: 0.45, // rad either side of where the camera looks, within which an art turns itself on the nearest foe
     aimRange: 24, // …and no further off than this
     hang: 0.4, // an art done in the air: he falls at this share of his weight while he is at it
   },
-  // The Ascension (v5): one piece of work a rank, given by Sir Warin. Each is won by
+  // The Ascension (v5): one piece of work a rank, given by his mentor. Each is won by
   // arms, or — with Wisdom enough — by wits. They pay coin and a name, never virtue.
   //   at / side: where along the east road it lies (paces from the village, and off to one side)
   //   wits: the level of Wisdom at which the other way through is open
