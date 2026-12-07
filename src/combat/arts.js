@@ -39,7 +39,7 @@ const STOREY = 2;
 const FALLING = ARTS.find((a) => a.slot === 'air');
 const SPARK = ARTS.find((a) => a.slot === 'basic');
 
-export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, camYaw, hooks }) {
+export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, camYaw, hooks }) {
   // hooks: struck(target, damage, art) · used(art) · sound(name, k) · shake(k)
   //        blocked(why, art, { key, line }) — art null for an empty key ('empty'); line: a place's own
   //          word for its peace ('peace' from peaceAt — none for Highstrand's, which is player.peaceful)
@@ -48,6 +48,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   //          ('crossbow'), or 'weapon' (a sword art cast with a spellcaster in hand borrows his weapon);
   //          show(null, 0) when that is over. showing() says what it is, meanwhile.
   // groundAt(x, z, fromY) — the floor at (x, z) at or under fromY · peaceAt(x, y, z) → a line, or null
+  // roomAt(x, y, z) — the room ({ id }) of a man whose feet are there, or null out of doors (insides.roomAt): a pot
+  //   thrown in a room comes down in it (none given: everywhere is out of doors)
   let clock = 0;
   const cooling = {}; // art id → { left, total }
   const queue = []; // pieces of the cast in hand, waiting for their moment
@@ -74,10 +76,15 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   const fwd = (yaw = player.facing) => [Math.sin(yaw), Math.cos(yaw)];
   // what stands to be struck from a floor (his own, or a bolt's, a device's …): on it, or within a storey of it
   const live = (floorY) => targets().filter((t) => t.alive && (t.y === undefined || Math.abs(t.y - floorY) <= STOREY));
+  // …and is in the open from (ax, az) on that floor: no wall, shut door or fence between (bump.js rectOnLine — the
+  // round things, a post, a trunk, a man, hide nothing). A blast, a cut, a fan of fire or a chain of lightning does
+  // not pass through a wall any more than a bolt does: not a house's in the village, nor a master's shut hall.
+  const clear = (ax, az, t, floorY = feet()) => rectOnLine(colliders(), ax, az, t.x, t.z, floorY) < 0;
 
   // ---------- where an art is aimed ----------
   // Where the camera looks — and, if a foe stands within a little of that line,
   // straight at it (the nearest to the line; what fights back before what does not).
+  // Only one he can see: never one behind a wall.
   function aim(range = CONFIG.paths.aimRange) {
     const base = camYaw() + Math.PI;
     let best = null;
@@ -88,7 +95,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const d = Math.hypot(dx, dz);
       if (d > range + t.r || d < 0.2) continue;
       const off = angleBetween(Math.atan2(dx, dz), base);
-      if (off > CONFIG.paths.aimCone) continue;
+      if (off > CONFIG.paths.aimCone || !clear(px(), pz(), t)) continue;
       const s = off * 9 + d * 0.12 + (t.hostile ? 0 : 4);
       if (s < score) {
         score = s;
@@ -100,7 +107,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
 
   // ---------- how hard it lands ----------
   // a piece's damage: its own number × the weapon in hand (a blow of steel) or his
-  // rank (spells and devices) × the power of the cast. A trained man's arm adds to
+  // rank (spells, devices and sorcery) × the power of the cast. A trained man's arm adds to
   // whatever weapon he holds (CONFIG.paths.edge): his steel matters, and so does he.
   // (Every weapon piece is a sword art's, or the plain swing's — and edge comes with a mentor.)
   const edge = () => (mentorId() ? CONFIG.paths.edge[rank()] ?? 0 : 0);
@@ -142,6 +149,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const dz = t.z - pz();
       if (Math.hypot(dx, dz) > reach + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+      if (!clear(px(), pz(), t)) continue;
       if (land(t, damageOf(piece, power), px(), pz(), fxOf(piece), art)) hit++;
     }
     if (piece.arc === 360) fx.ring(px(), player.pos.y + 0.5, pz(), 0.5, reach, 0.22, 0xf4f8ff, 0.45);
@@ -164,14 +172,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   // (ox, oz: where the one who looses it stands — him, or a springald; floor: the floor that one stands on,
   //  which the bolt keeps as it flies: its ground and its walls are that floor's)
   function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z, floor = feet() }) {
-    if (!spec.lob) {
-      // loosed by a hand that reaches past a wall he is pressed against: it is born on his side of it
-      const wall = rectOnLine(colliders(), ox, oz, x, z, floor);
-      if (wall >= 0) {
-        const keep = Math.max(0, wall - 0.06);
-        x = ox + (x - ox) * keep;
-        z = oz + (z - oz) * keep;
-      }
+    // loosed (or thrown) by a hand that reaches past a wall he is pressed against: it is born on his side of it
+    const wall = rectOnLine(colliders(), ox, oz, x, z, floor);
+    if (wall >= 0) {
+      const keep = Math.max(0, wall - 0.06);
+      x = ox + (x - ox) * keep;
+      z = oz + (z - oz) * keep;
     }
     let a = yaw;
     if (spec.spread) a += (Math.random() - 0.5) * 2 * spec.spread;
@@ -182,6 +188,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       h: y - g, // its height over the ground, kept as it flies (the land is not level)
       wantH: target ? Math.min(Math.max(target.top * 0.6, 0.3), 1.1) : Math.max(0.55, Math.min(y - g, 1.0)),
       hit: new Set(), pierce: spec.pierce ?? 0, from, trailT: 0,
+      room: spec.lob ? roomAt(ox, floor, oz)?.id ?? null : null, // (the room a pot is thrown in — none out of doors)
     };
     if (spec.lob) {
       // thrown high: it comes down where it was aimed, or at the end of its reach
@@ -214,6 +221,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     fx.flashAt(o.x, o.y, o.z, fx.lookOf(piece.look).core, piece.radius * 4 + 0.6, 0.16);
   }
 
+  // A pot comes down clear of what stands on the floor: back along its flight, toward the hand that threw it, out of
+  // a wall's thickness, a fence or a table it came down within (a burst in there would reach nothing on either side
+  // of it — see clear — and its fire would burn in the stones). (rectOnLine along a line of no length meets only a
+  // rect the point is within; a round thing, a post or a man, it may come down on.)
+  function outOfWalls(b) {
+    const solid = colliders();
+    for (let back = 0; back < b.gone && rectOnLine(solid, b.x, b.z, b.x, b.z, b.floor) >= 0; back += 0.1) {
+      b.x -= b.dx * 0.1;
+      b.z -= b.dz * 0.1;
+    }
+  }
+
   function endBolt(b, i, burstHere) {
     if (b.glow) fx.freeGlow(b.glow);
     if (b.mesh) fx.release(b.mesh);
@@ -234,8 +253,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         go -= step;
         // A wall in this step's way? Then it flies only as far as the wall's face. (The step's
         // whole length is looked along, so a wall is never stepped over, however thin, nor missed
-        // for being near his hand. A pot is thrown high: over it.)
+        // for being near his hand. A pot is thrown high: over it — out of doors, below.)
         const wall = s.lob ? -1 : rectOnLine(solid, b.x, b.z, b.x + b.dx * step, b.z + b.dz * step, b.floor);
+        const wasX = b.x;
+        const wasZ = b.z;
         const flown = wall < 0 ? step : Math.max(0, wall * step - 0.03);
         b.x += b.dx * flown;
         b.z += b.dz * flown;
@@ -245,6 +266,16 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         if (s.lob) {
           const k = 1 - b.left / b.total;
           b.y = g + b.h * (1 - k) + 4 * 1.7 * k * (1 - k);
+          // Over a fence or a stall out of doors — but under a roof, or under the ground, there is no "over": a pot
+          // thrown in a room comes down in it, at its wall (it would leave it through the wall, its height riding the
+          // land past it), and one thrown out of doors does not come down in a room (its roof stops it).
+          if ((roomAt(b.x, g, b.z)?.id ?? null) !== b.room) {
+            b.x = wasX;
+            b.z = wasZ;
+            outOfWalls(b);
+            endBolt(b, i, true);
+            done = true;
+          }
         } else {
           b.h += (b.wantH - b.h) * Math.min(1, step * 0.35);
           b.y = g + b.h;
@@ -268,6 +299,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
           }
         }
         if (!done && b.left <= 0) {
+          if (s.lob) outOfWalls(b);
           endBolt(b, i, s.lob || s.look === 'fireball');
           done = true;
         }
@@ -287,9 +319,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     }
   }
 
-  // everything within a round (or a wedge of it) about a point is struck at once
+  // everything within a round (or a wedge of it) about a point is struck at once — all that is in the open
+  // from (fromX, fromZ): its own middle, or the middle of the round a star of Starfall fell in
   // (floorY: the floor it bursts on — his own, or the floor a bolt was loosed on)
-  function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet()) {
+  function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet(), fromX = cx, fromZ = cz) {
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     const g = groundAt(cx, cz, floorY + 0.5);
     for (const t of live(floorY)) {
@@ -297,6 +330,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const dz = t.z - cz;
       if (Math.hypot(dx, dz) > piece.radius + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+      if (!clear(fromX, fromZ, t, floorY)) continue;
       land(t, damageOf(piece, power), cx, cz, fxOf(piece), art);
     }
     const look = piece.look ?? 'spark';
@@ -441,22 +475,25 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     const solid = colliders();
     let x = px();
     let z = pz();
+    let y = feet(); // (the floor carried along its steps, as his feet would go: up a stair, tread by tread)
     // (felt for in short steps, the last of them cut to end at his whole reach: he is told that number)
     const steps = Math.ceil(piece.dist / 0.4 - 1e-6);
     for (let i = 1; i <= steps; i++) {
       const d = Math.min(piece.dist, i * 0.4);
       const nx = px() + sx * d;
       const nz = pz() + sz * d;
-      if (solidAt(solid, nx, nz, 0.42, feet())) break;
+      if (solidAt(solid, nx, nz, 0.42, y)) break;
       x = nx;
       z = nz;
+      y = groundAt(nx, nz, y);
     }
     fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
-    player.teleport(x, z);
+    player.teleport(x, z, y); // (set down on the floor it came to — not the one under a stair's treads)
     fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
   }
 
   // lightning that will not stop at one: the nearest foe before him, then on to its fellows
+  // (each in the open from where it leaps: him, then the one it struck last)
   function chain(piece, power, art) {
     const o = origin('tip', v3).clone();
     const done = new Set();
@@ -474,6 +511,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         const d = Math.hypot(dx, dz);
         if (d > reach + t.r) continue;
         if (front && angleBetween(Math.atan2(dx, dz), player.facing) > 1.25) continue;
+        if (!clear(centre.x, centre.z, t)) continue;
         const s = d + (t.hostile ? 0 : 50);
         if (s < bestD) {
           bestD = s;
@@ -491,10 +529,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       front = false;
     }
     if (!done.size) {
-      // nothing to strike: it grounds itself a little way off
+      // nothing to strike: it grounds itself a little way off (short of a wall, on his side of it)
       const [sx, sz] = fwd();
-      const x = px() + sx * 6;
-      const z = pz() + sz * 6;
+      const wall = rectOnLine(colliders(), px(), pz(), px() + sx * 6, pz() + sz * 6, feet());
+      const off = wall < 0 ? 6 : Math.max(0, wall * 6 - 0.3);
+      const x = px() + sx * off;
+      const z = pz() + sz * off;
       fx.lightning(o.x, o.y, o.z, x, here(x, z) + 0.1, z, 0.2);
     }
     hooks.sound('zap', 1);
@@ -502,11 +542,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   // stars pulled down, one after another, over a round of ground ahead
+  // (its middle in the open from him: on a mark he can see, or — with none — short of a wall, on his side of it;
+  //  and a star strikes only what is in the open from that middle: see burst)
   function rain(piece, power, art) {
     const mark = aim(piece.dist + piece.radius);
     const [sx, sz] = fwd();
-    const cx = mark.target ? mark.target.x : px() + sx * piece.dist;
-    const cz = mark.target ? mark.target.z : pz() + sz * piece.dist;
+    let ahead = piece.dist;
+    if (!mark.target) {
+      const wall = rectOnLine(colliders(), px(), pz(), px() + sx * ahead, pz() + sz * ahead, feet());
+      if (wall >= 0) ahead = Math.max(0, wall * ahead - 0.3);
+    }
+    const cx = mark.target ? mark.target.x : px() + sx * ahead;
+    const cz = mark.target ? mark.target.z : pz() + sz * ahead;
     rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0, floor: feet() }); // (the stars come down on his floor)
     fx.ring(cx, here(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
     hooks.sound('ward', 0.8);
@@ -652,7 +699,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     for (let i = dashes.length - 1; i >= 0; i--) {
       const d = dashes[i];
       for (const t of live(feet())) {
-        if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r) continue;
+        if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r || !clear(px(), pz(), t)) continue;
         d.hit.add(t);
         land(t, damageOf(d.piece, d.power), px(), pz(), fxOf(d.piece), d.art);
       }
@@ -680,7 +727,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         for (const t of live(feet())) {
           const dx = t.x - px();
           const dz = t.z - pz();
-          if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+          if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half || !clear(px(), pz(), t)) continue;
           land(t, damageOf(p, c.power), px(), pz(), { burn: p.burn, knock: 0 }, c.art);
         }
       }
@@ -772,7 +819,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         const d = Math.sqrt(Math.random()) * r.piece.radius;
         const x = r.cx + Math.cos(a) * d;
         const z = r.cz + Math.sin(a) * d;
-        stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
+        stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), cx: r.cx, cz: r.cz, t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
       }
       if (r.n <= 0) rains.splice(i, 1);
     }
@@ -788,7 +835,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       if (k >= 1) {
         fx.freeGlow(s.glow);
         stars.splice(i, 1);
-        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z, s.y);
+        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z, s.y, s.cx, s.cz); // (one fallen past a wall strikes nothing beyond it)
       }
     }
 
