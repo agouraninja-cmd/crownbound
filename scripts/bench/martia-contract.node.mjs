@@ -14,15 +14,21 @@
 //     marks and places, furnish within 40 and update within 80;
 //   · the kit's writers: a rect turned on the map, what they refuse;
 //   · THE GLUE CONTRACT with a stood-in game: the door dormant until the city stands; ctx with exactly the
-//     design's members; every district of the table with the full shape; nearest() and interact() dispatch;
-//     abortAll reaches every district; a district or a site that throws is left out and the rest still load;
-//     the timers, the pinned clock, the one limiter of call-outs;
+//     design's members (ctx 28, ctx.ride 5, ctx.state 11 — each of ctx.state's a function); the three panels a
+//     district may open and no other (the lead's ruling R1); every district of the table with the full shape;
+//     nearest() and interact() dispatch; abortAll reaches every district; a district or a site that throws is
+//     left out and the rest still load; the timers, the pinned clock (and that ctx.state's day is that
+//     clock's), the one limiter of call-outs;
 //   · the static front: gate.js with its switch on (the wall's ring, the gates barred until the city is built);
-//   · the state: martiaState.js (vetting, the day's tallies, the shared purse) and gear.js's two identities
-//     (=== over the twelve outfit shares and the five forms).
+//   · the test world's hook: addCommands adds a whole row and refuses, row by row and saying so once, a word
+//     that is taken or the console's own (help, make, forget), and a row with no name, run, group, usage or about.
+// NOT HERE: what the save's Martia part and gear ARE (src/state/martiaState.js, src/state/gear.js — the purse,
+// the day's tallies, vetting, the two identities). Those checks were moved, whole, to GEAR's own bench,
+// scripts/bench/gear.node.mjs (the lead's ruling R2, 2026-12-07): this file is CITY's and pins no rule of GEAR's.
 // THE REAL HANDLE MUST PASS THIS FILE UNCHANGED: the checks are written against the contract; only the block
 // marked "the fixture's own numbers" reads the fixture, and it is skipped for any other handle.
-// Prints one `all good: …` line; exits 1 on any fault.
+// Prints one `all good: …` line; exits 1 on any fault. (`npm run martia-check` runs it both ways, with the
+// words bench, the baseline and GEAR's bench.)
 import './ascent-dom.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -40,10 +46,7 @@ const GATE = await import('../../src/scene/martia/gate.js');
 const { martiaDoor } = await import('../../src/martia/door.js');
 const { solidAt } = await import('../../src/combat/bump.js');
 const { reaches } = await import('../../src/scene/floors.js');
-const { CONFIG } = await import('../../src/state/config.js');
 const S = await import('../../src/state/state.js');
-const GEAR = await import('../../src/state/gear.js');
-const MS = await import('../../src/state/martiaState.js');
 
 const faults = [];
 let checks = 0;
@@ -562,7 +565,29 @@ want(typeof ctx.quiet === 'boolean' && ctx.quiet === false, 'ctx.quiet is not fa
 for (const k of ['hour', 'clock', 'hail', 'later', 'fade', 'sitDown', 'standUp', 'seated', 'moveTo', 'openPanel', 'facts']) want(fn(ctx[k]), `ctx.${k} is no function`);
 want(ctx.hour() === 13 && ctx.clock().getTime() === now.getTime() && ctx.facts().hour === 13, 'ctx.hour / clock / facts do not read the game’s');
 want(ctx.seated() === null && ctx.ride.mounted() === false && ctx.state.rankStep('Knight') === 2 && ctx.state.getState() === save, 'ctx.seated / ride.mounted / state.rankStep / getState');
-want(ctx.openPanel('smith') === true && seen.opened.join() === 'smith' && ctx.openPanel('board') === false && seen.opened.length === 1, 'ctx.openPanel opens anything but the smith’s panel, or not that');
+// the panels a district may open (the lead's ruling R1): EXACTLY three ids go on to the game's own opener, in the
+// order asked, each answered true; any other id is refused — false, and the game is never asked
+{
+  const PANELS = ['smith', 'board', 'map'];
+  const answers = PANELS.map((id) => ctx.openPanel(id));
+  want(answers.every((a) => a === true) && seen.opened.join() === PANELS.join(), `ctx.openPanel does not pass 'smith', 'board' and 'map' on to the game, in that order, answering true: it answered ${answers}, the game was asked for ${seen.opened.join() || 'nothing'}`);
+  // (each case is measured from where it began, so a fault names only the id that was let through)
+  for (const id of ['treasury', 'chest', '', undefined]) {
+    const before = seen.opened.length;
+    const answer = ctx.openPanel(id);
+    want(answer === false && seen.opened.length === before, `ctx.openPanel(${JSON.stringify(id) ?? 'undefined'}) is not refused (it must answer false and open nothing): it answered ${answer}${seen.opened.length > before ? ' and the game was asked for it' : ''}`);
+  }
+  // …nor any other panel of the game's, nor anything that is not one of the three words itself
+  const others = ['tome', 'ledger', 'shop', 'settings', 'rack', 'vow', 'city-board', 'city-map', 'Smith', 'board ', ' map', null, 0, ['smith'], { toString: () => 'map' }];
+  const asked = seen.opened.length;
+  const let_in = others.filter((id) => ctx.openPanel(id) !== false);
+  want(let_in.length === 0 && seen.opened.length === asked, `ctx.openPanel lets through ${let_in.map((id) => JSON.stringify(String(id))).join(', ') || 'no answer but false'}: the game was asked for ${seen.opened.slice(asked).map(String).join(', ') || 'nothing more'}`);
+  // a game with no opener opens nothing; one whose opener itself refuses (answers false) is not said to have opened
+  const glueOf = (openPanel) => ENTRY.initMartia({ ...game, addCommands: null, openPanel }, { table: [] });
+  want(glueOf(null).ctx.openPanel('smith') === false, 'with no opener handed in, ctx.openPanel answers true');
+  want(glueOf(() => false).ctx.openPanel('map') === false, 'ctx.openPanel answers true though the game’s opener refused');
+  seen.opened.length = 0;
+}
 
 // the real table: every district with the full shape
 const { DISTRICT_TABLE } = await import('../../src/martia/martia.js');
@@ -746,13 +771,19 @@ player.pos.z = 0;
   want(g.state().pinned === true && c.clock().getTime() === 0, 'a clock pinned at the first instant of all runs on, or is not told as pinned');
   g.setClock(null);
   want(g.state().pinned === false, 'setClock(null) leaves the clock told as pinned');
-  // the day's tallies read the pinned day
-  g.setClock(new Date(2026, 11, 8, 9, 0, 0));
-  const n = c.state.dayCount('one', 'try', 2);
-  want(n.n === 0 && n.left === 2 && n.take() && n.take() && !n.take() && n.n === 2 && n.left === 0 && save.martia.day.date === '2026-12-08', 'dayCount is not kept by the day of ctx.clock()');
-  g.setClock(new Date(2026, 11, 9, 9, 0, 0));
-  want(c.state.dayCount('one', 'try', 2).left === 2, 'the day’s tallies were not cleared as the date turned');
-  g.setClock(null);
+  // ctx.state's "today" is the day of ctx.clock(): of a day's tries one is used, and more are left again once the
+  // pinned clock stands in the next day. (THE GLUE'S HALF ONLY — that it binds the save's day to its own clock.
+  // What dayCount, the purse and a section ARE is GEAR's to prove: scripts/bench/gear.node.mjs, where the two
+  // checks that stood here went, 2026-12-07.)
+  {
+    g.setClock(new Date(2026, 11, 8, 9, 0, 0));
+    const took = c.state.dayCount('one', 'try', 2).take();
+    const thatDay = c.state.dayCount('one', 'try', 2).left;
+    g.setClock(new Date(2026, 11, 9, 9, 0, 0));
+    const nextDay = c.state.dayCount('one', 'try', 2).left;
+    want(took === true && thatDay < nextDay, `ctx.state does not keep the day’s tries by the day of ctx.clock(): ${thatDay} left that day, ${nextDay} the next`);
+    g.setClock(null);
+  }
   // the one limiter of call-outs: one in six seconds, never in a talk
   want(c.hail('guard', 'Welcome to Martia.', { x: 0, z: 0 }) === true && c.hail('guard', 'Again.', { x: 0, z: 0 }) === false, 'hail() let two through at once');
   for (let i = 0; i < 119; i++) g.update(0.05);
@@ -808,85 +839,62 @@ player.pos.z = 0;
   want(LAND.cityGapMap(0, C.z1) === 0 && LAND.cityGapMap(0, -25) === -1 && LAND.cityGapMap(0, -20) === 4 && LAND.cityGapMap(C.x1 + 3, C.z1 + 4) === 5 && LAND.cityGapMap(0, -167) === -140, 'cityGapMap is not the signed distance to the CITY rect');
 }
 
-// ===== the state =====
-{
-  // a save with no `martia` is left exactly as it is
-  const plainSave = { saveVersion: 14, coins: 5, met: { miller: true } };
-  const was = JSON.stringify(plainSave);
-  want(MS.vetMartia(plainSave) === plainSave && JSON.stringify(plainSave) === was, 'vetMartia changed a save with no martia field');
-  const bad = MS.vetMartia({ martia: 'junk' });
-  want(!('martia' in bad), 'vetMartia kept a martia that is no object');
-  const mixed = MS.vetMartia({ martia: { smith: { owned: ['a'] }, club: [1, 2], race: 3, day: { date: '2026-12-07', n: { 'race.stakes': 1, purse: -4, x: 'y' } } } });
-  want(JSON.stringify(mixed.martia) === JSON.stringify({ smith: { owned: ['a'] }, day: { date: '2026-12-07', n: { 'race.stakes': 1 } } }), `vetMartia left ${JSON.stringify(mixed.martia)}`);
-  want(!('day' in MS.vetMartia({ martia: { day: { date: 'yesterday', n: {} } } }).martia), 'vetMartia kept a day with no date');
-  // the purse: thirty a day, shared; what is actually paid
-  const s = { coins: 0 };
-  let day = '2026-12-07';
-  const b = MS.bindMartiaState({ getState: () => s, addCoins: (n) => (s.coins += n), today: () => day });
-  want(CONFIG.martia.purse === 30 && b.purseLeft() === 30, 'the purse is not 30 a day');
-  want(b.purseWin(12) === 12 && b.purseLeft() === 18 && b.purseWin(25) === 18 && b.purseLeft() === 0 && b.purseWin(5) === 0 && s.coins === 30, 'purseWin does not pay what is left of the purse and no more');
-  want(b.purseWin(-5) === 0 && b.purseWin(NaN) === 0 && s.coins === 30, 'purseWin pays for a loss or for nothing');
-  day = '2026-12-08';
-  want(b.purseLeft() === 30 && b.purseWin(4.9) === 4 && s.coins === 34, 'the purse is not whole again the next day (whole coins only)');
-  const sec = b.martiaSave('smith');
-  sec.owned = ['sword'];
-  want(b.martiaSave('smith') === sec && s.martia.smith.owned[0] === 'sword', 'martiaSave is not the live section of the save');
-  let threw = false;
-  try {
-    b.martiaSave('day');
-  } catch {
-    threw = true;
-  }
-  want(threw, 'martiaSave(\'day\') hands out the tallies');
-  want(b.vetSection('smith', (x) => Array.isArray(x.owned)) === true && b.vetSection('smith', () => false) === false && JSON.stringify(s.martia.smith) === '{}' && b.vetSection('smith', () => { throw new Error('x'); }) === false && b.vetSection('none', () => false) === true, 'vetSection does not make a failed section {}');
-  // through state.js: the one call in migrate, the one identity in armorShare, the prefix in knownFolk
-  const st = S.getState();
-  want(!('martia' in st) && !('gear' in st), 'a fresh save has a martia or a gear field');
-  const table = CONFIG.paths.armor;
-  let shares = 0;
-  for (const pathId of Object.keys(table)) {
-    for (const share of table[pathId]) {
-      shares++;
-      want(GEAR.armorShareWith(st, share) === share, `armorShareWith changes the ${pathId}'s share ${share}`);
-    }
-  }
-  want(shares === 12, `there are ${shares} outfit shares, not twelve`);
-  st.path = { id: 'sword' };
-  const ranks = CONFIG.ranks.map((r) => r.name ?? r);
-  if (fn(S.armorShare) && fn(S.pathId) && S.pathId() === 'sword') {
-    for (const rank of ranks) {
-      st.rank = rank;
-      const P = await import('../../src/state/paths.js');
-      want(S.armorShare() === table.sword[P.armorTier(rank)], `state.js armorShare() at ${rank} is not the table’s own number`);
-    }
-  }
-  delete st.path;
-  st.rank = 'Peasant';
-  const forms = [CONFIG.chest.stick, ...CONFIG.shop.items.filter((i) => i.category === 'hand')];
-  want(forms.length === 5, `there are ${forms.length} forms, not five`);
-  for (const f of forms) want(GEAR.handDamage(st, f) === (f.damage ?? CONFIG.player.attackDamage), `handDamage changes the damage of ${f.id}`);
-  want(GEAR.handDamage(st, undefined) === CONFIG.player.attackDamage, 'handDamage of no form is not the bare hand’s');
-  want(GEAR.blowLanded({}) === undefined && GEAR.blowTaken() === undefined, 'the wear hooks do something');
-  want(GEAR.GRADES.join() === 'basic,rare,scarce,coveted,legacy' && GEAR.MATERIALS.length === 12 && GEAR.MATERIALS.every((m) => GEAR.GRADES.includes(m.grade)), 'gear.js GRADES / MATERIALS');
-  // meeting someone of the city never counts toward the village
-  const known = S.knownFolk();
-  st.folk = { ...st.folk, 'martia:smith': { met: true } };
-  want(S.knownFolk() === known, 'someone met in Martia counts among the village’s folk');
-  delete st.folk['martia:smith'];
-  want(fn(S.commitMartia), 'state.js has no commitMartia');
-}
-
 // ===== the test world's hook =====
 {
   const C = await import('../../src/proving/commands.js');
   const n0 = C.COMMANDS.length;
+  // a whole row: name, group, usage, about, run (the three in the middle are what `help` prints)
+  const row = (more) => ({ name: 'bench-martia', group: 'Martia', usage: 'bench-martia', about: 'a bench row', run: () => 'ok', ...more });
   let got = null;
-  const added = C.addCommands([{ name: 'bench-martia', group: 'Martia', usage: 'bench-martia', about: 'a bench row', run: (a, g, tools) => ((got = tools), 'ok') }]);
-  const row = C.COMMANDS.at(-1);
-  want(added === 1 && C.COMMANDS.length === n0 + 1 && row.name === 'bench-martia' && row.run([], {}) === 'ok' && got?.fail === C.fail, 'addCommands does not add a row whose run is handed { fail }');
-  const saidOfRows = await hearing(async () => want(C.addCommands([{ name: 'help2', also: ['coins'], run() {} }, { name: 'bench-martia', run() {} }, { name: 'norun' }]) === 0, 'addCommands took a word that is taken, or a row with no run'));
-  want(saidOfRows.length === 3 && C.COMMANDS.length === n0 + 1, 'addCommands does not refuse, and say so, row by row');
-  C.COMMANDS.pop();
+  const added = C.addCommands([row({ also: ['bench-also'], run: (a, g, tools) => ((got = tools), 'ok') })]);
+  const made = C.COMMANDS.at(-1);
+  want(added === 1 && C.COMMANDS.length === n0 + 1 && made.name === 'bench-martia' && made.run([], {}) === 'ok' && got?.fail === C.fail, 'addCommands does not add a row whose run is handed { fail }');
+  // each of these is a whole row but for ONE fault: refused (0 added, nothing in COMMANDS), and said once
+  const taken = C.COMMANDS.find((c) => c.also?.length);
+  const REFUSED = [
+    ['a name that is taken (a row added before)', row()],
+    ['a name that is one of the game’s own commands', row({ name: 'coins' })],
+    ['a name that is another command’s second word', row({ name: taken.also[0] })],
+    ['a second word that is a command’s name', row({ name: 'bench-two', also: ['coins'] })],
+    ['a second word that is a row’s added before', row({ name: 'bench-two', also: ['bench-also'] })],
+    ['no name', row({ name: undefined })],
+    ['a name that is no string', row({ name: 7 })],
+    ['no run', row({ name: 'bench-two', run: undefined })],
+    // the console's own words (src/proving/console.js RESERVED): it answers them itself and never looks them up
+    ['the console’s own word help', row({ name: 'help' })],
+    ['the console’s own word make', row({ name: 'make' })],
+    ['the console’s own word forget', row({ name: 'forget' })],
+    ['the console’s own word as a second word', row({ name: 'bench-two', also: ['help'] })],
+    ['the console’s own word among the second words', row({ name: 'bench-two', also: ['bench-three', 'forget'] })],
+    // `help` lists a command by its group, usage and about
+    ['no group', row({ name: 'bench-two', group: undefined })],
+    ['no usage', row({ name: 'bench-two', usage: undefined })],
+    ['no about', row({ name: 'bench-two', about: undefined })],
+    ['a group that is no string', row({ name: 'bench-two', group: 7 })],
+    ['an empty usage', row({ name: 'bench-two', usage: '' })],
+    ['an about of spaces', row({ name: 'bench-two', about: '   ' })],
+    // …and what the console could never be typed, or would read wrongly
+    ['a name of two words', row({ name: 'bench two' })],
+    ['a name with a capital', row({ name: 'Bench-two' })],
+    // (letters only, so that this row is refused for being no LIST and for nothing else: taken letter by letter,
+    // 'q', 'x' and 'z' would each be a word that could be typed)
+    ['second words that are no list', row({ name: 'bench-two', also: 'qxz' })],
+    ['nothing at all', null],
+  ];
+  for (const [what, r] of REFUSED) {
+    const before = C.COMMANDS.length; // (measured from where the case began: a fault names only its own row)
+    let n = null;
+    const said = await hearing(async () => (n = C.addCommands([r])));
+    want(n === 0 && C.COMMANDS.length === before && said.length === 1, `addCommands does not refuse, and say once, a row with ${what}: ${n} added, said ${said.length} times`);
+    C.COMMANDS.length = before;
+  }
+  // refused row by row: the sound rows either side of a bad one are still added
+  let n = null;
+  const saidOfThree = await hearing(async () => (n = C.addCommands([row({ name: 'bench-two' }), row({ name: 'help' }), row({ name: 'bench-three', also: ['bench-four'] })])));
+  want(n === 2 && saidOfThree.length === 1 && C.COMMANDS.length === n0 + 3 && C.COMMANDS.at(-2).name === 'bench-two' && C.COMMANDS.at(-1).name === 'bench-three', `of two sound rows and one bad one addCommands added ${n} and said ${saidOfThree.length}`);
+  const afterThree = C.COMMANDS.length;
+  want(C.addCommands() === 0 && C.addCommands([]) === 0 && C.COMMANDS.length === afterThree, 'addCommands of nothing adds something');
+  C.COMMANDS.length = n0; // (the bench's own rows taken out again)
 }
 
 // ===== the build (asked for with --dist <dir>) =====

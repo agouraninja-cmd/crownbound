@@ -31,7 +31,7 @@ const gateRect = (id, g, more) => rect(id, g.x - g.width / 2, g.x + g.width / 2,
 export const SITES = {
   southGate: gateRect('southGate', GATES.south, { what: 'the east road comes in; two guards' }),
   gateSquare: rect('gateSquare', -16, 16, -48, -28, { what: 'a trough, the city map board, a second Quest Board (spot id `board`)' }),
-  strip: rect('strip', -11, 11, -152, -48, { carriageway: 12, walk: 5, what: 'the busiest street: stalls down both kerbs, the crowd, the smithy, two restaurants' }),
+  strip: rect('strip', -11, 11, -152, -48, { carriageway: 12, walk: 5, what: 'the busiest street: stalls down both curbs, the crowd, the smithy, two restaurants' }),
   smithy: rect('smithy', 11, 29, -100, -82, { side: 'east', what: 'open forge to the street; a small yard behind with the test post' }),
   clockSquare: rect('clockSquare', -26, 26, -206, -152, { what: 'the clock tower and a fountain' }),
   northAvenue: rect('northAvenue', -5, 5, -306, -206, { what: 'to the North Gate' }),

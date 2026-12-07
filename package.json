@@ -11,7 +11,8 @@
     "guide": "node scripts/guide.mjs",
     "start": "node server.js",
     "ai-check": "node scripts/ai-proxy-check.mjs",
-    "ascent-check": "node scripts/bench/warin.node.mjs && node scripts/bench/ascent.node.mjs && node scripts/bench/glue.node.mjs && node scripts/bench/saves.node.mjs && node scripts/bench/held.node.mjs"
+    "ascent-check": "node scripts/bench/warin.node.mjs && node scripts/bench/ascent.node.mjs && node scripts/bench/glue.node.mjs && node scripts/bench/saves.node.mjs && node scripts/bench/held.node.mjs",
+    "martia-check": "node scripts/bench/martia-words.mjs && node scripts/bench/martia-contract.node.mjs && node scripts/bench/martia-contract.node.mjs --real && node scripts/bench/martia-baseline.mjs --check && node scripts/bench/gear.node.mjs"
   },
   "engines": {
     "node": ">=18"

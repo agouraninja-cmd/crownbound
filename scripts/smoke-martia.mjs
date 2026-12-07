@@ -1,151 +1,250 @@
-// MARTIA'S SMOKE RUNNER — the city's scenarios in a real (headless) browser, one at a time, in the manner
-// of scripts/smoke-ascent.mjs but a runner of its own (scripts/smoke.mjs is not Martia's to edit):
-//   npx vite build && node scripts/smoke-martia.mjs fixture
-//   node scripts/smoke-martia.mjs --list          the scenarios' names
-// A name it does not know is REFUSED: the names are listed and it exits 2, before any browser is opened.
-// With no name it runs them all, in order. It serves the build with `vite preview` as smoke.mjs does, and
-// reads the same settings: SMOKE_BROWSER (the browser's path), SMOKE_PORT (default 5198 — not smoke.mjs's
-// 5199), SMOKE_WAIT (networkidle2 | load), SMOKE_OUT (the build's folder, if not dist).
+// MARTIA'S SMOKE RUNNER — the city's scenarios in a real (headless) browser, one at a time. A runner of its own
+// (scripts/smoke.mjs and scripts/smoke-ascent.mjs are not Martia's to edit). It holds NO scenario: it loads every
+// scripts/smoke-martia/*.mjs, in the order of the files' names (the lead's ruling R7). The LEAD's file.
 //
-// The scenarios:
-//   fixture   ?smoke=1&martia=fixture — the bench's FIXTURE (src/scene/martia/fixture.js) built at boot through
-//             the city's own lazy chunk, with main.js's hooks live: it awaits __game.martia.ready, checks the
-//             handle's and the glue's shape, walks him through the fixture's doorway (his place set, the
-//             walk stepped by hand) and finds the wall beside it solid, presses E at a spot and sees its
-//             district answer, finds E his own again outside the walls, and asserts no page error.
-// TO ADD ONE: write `async function <name>(t)` below and name it in SCENARIOS. t = { page, load(query),
-// g(fn, arg) (page.evaluate), want(ok, what), until(test, arg, ms), wait(ms), prompt(), toasts(), captions() }.
-// Every scenario awaits __game.martia.ready, steps by hand inside ONE evaluate wherever a number is
-// checked, pins the clock (martia.setClock) where the hour matters, and reads toasts from window.__seen.
-// Quiet is the default under ?smoke= (no crowd, no call-outs, no event by the clock): add &martia=live for
-// the one scenario that wants the city live.
+//   node scripts/smoke-martia.mjs --list          every scenario, as `name  (its file)` — no browser
+//   node scripts/smoke-martia.mjs smith dining    those scenarios, in the order asked
+//   node scripts/smoke-martia.mjs                 all of them: the files by name, each file's in its own order
+// The last line is `SMOKE OK (Martia: <names>)` (exit 0) or `SMOKE FAIL (Martia): N problems` and the list (exit 1).
+// REFUSED, exit 2, BEFORE any browser or server is started: a name no file gives (the names are listed); a name
+// two files give; a file that exports no `scenarios` (or an empty one, or one that will not load); a file that
+// imports this runner; a scenario that is no function; a name that could never be asked for (it begins with `-`
+// or holds a space); a flag other than --list. Each refusal names the file.
+//
+// ============================== HOW TO WRITE A SCENARIO (district builders: read this) ==============================
+//
+// THE SHAPE OF A FILE — scripts/smoke-martia/<district>.mjs, one owner's, importing NOTHING from this runner:
+//
+//     export const scenarios = {
+//       smith: async (t) => {
+//         await t.seed(t.save({ rank: 'Knight', coins: 400 }));          // BEFORE the load (see THE SAVE below)
+//         await t.load('martia=fixture');
+//         t.want(await t.until(() => !!window.__game?.martia), 'the game never published __game.martia');
+//         await t.g(() => window.__game.martia.ready.then(() => true));  // the glue alive: nothing before this
+//         const got = await t.g(() => { /* set, step by hand, read — all in this ONE evaluate */ return { … }; });
+//         t.want(got.price === 120, `the blade costs ${got.price}, not 120`);
+//       },
+//     };
+//
+// A file may hold several scenarios; a name is one word and no other file's. scripts/smoke-martia/fixture.mjs is
+// the worked example. Only the folder's own *.mjs are loaded: a helper two of your scenarios share lives in your
+// own file. A scenario FAILS by t.want(false, …), by throwing, by any console.error on the page or any page error.
+//
+// WHAT `t` HOLDS (all of it; made anew, with a new page on an EMPTY save, for each scenario):
+//   t.page              the puppeteer page itself (page.keyboard.press('KeyE'), page.screenshot({ path }), page.reload())
+//   t.g(fn, arg)        page.evaluate: runs fn IN THE PAGE with the one argument, awaits what it returns (JSON only)
+//   t.want(ok, what)    the assertion: a false `ok` is written down under the scenario's name; → the ok, as a boolean
+//   t.until(test, arg, ms = 30000)   asks the page `test(arg)` every 200 ms until it is truthy → true, or false in time
+//   t.wait(ms)          real time let pass (drawn frames, a fade). Never a way to measure anything: see the rules
+//   t.load(query = '')  opens the game at ?smoke=1&<query> with the day's own flags (one in the afternoon, the
+//                       village's folk indoors, no opening), and waits for the page: 'martia=fixture', 'martia=live', '…&test=1'
+//   t.save(over = {})   → a WHOLE save (saveVersion 14) to seed: { rank = 'Peasant', levels (four, they must add up
+//                       to that rank: left out, the rank's least), coins = 0, name = 'Wat', owned = [], wielded = 'stick',
+//                       …any other field of the save as it is stored: path, arc, met, folk, martia: { <district>: { … } } }
+//   t.seed(save, key = 'crownbound_save')   that save is in place when the NEXT page opens, before any of the game's
+//                       code runs — once: a later reload keeps what the game itself saved. Await it, then t.load.
+//                       (Under &test=1 the game reads the test world's own slot: key 'crownbound_test_save'.)
+//   t.prompt()          → the words of the E-prompt once it shows any (two frames drawn first), or '' after 4 s
+//   t.toasts()          → every toast since the page opened, joined by ' | ' (window.__seen.toasts)
+//   t.captions()        → every caption since the page opened, joined by ' | ' (window.__seen.captions)
+//
+// THE RULES
+//   1. Await `window.__game.martia.ready` before anything of the city is touched: the city comes in its own lazy
+//      chunk, and the glue (ctx, the districts) is alive only once that promise settles. It never rejects, so
+//      race it against a timer where a missing city must FAIL rather than hang (fixture.mjs does). Hand back
+//      `true` from the evaluate, never the promise's own value: that is the glue, t.g returns JSON only, and the
+//      browser spends a second and more finding out that the whole scene is none.
+//   2. Wherever a NUMBER is checked (a distance, a time, a count, a price after a wait), STEP BY HAND INSIDE ONE
+//      evaluate: set him down, then loop `G.player.update(1 / 60, 0, G.colliders)`, `G.martia.update(dt)`,
+//      `G.martia.<district>.step(dt)` as many times as the thing needs, and return what you read — all in the one
+//      t.g call. The headless browser here draws ~3 frames a second and a frame longer than 0.5 s loses time, so
+//      real seconds prove nothing; between two t.g calls the world runs on by itself.
+//   3. Pin the clock wherever the hour or the day matters: `window.__game.martia.setClock(new Date(2026, 5, 3, 21, 0))`
+//      inside the evaluate (ctx.clock() then stands still; `setClock(null)` lets it run). Never read the real hour.
+//   4. Read toasts and captions from `window.__seen` (t.toasts(), t.captions()): they are kept from the page's first
+//      instant, so one that came and went between two looks is still there. Never look for a toast in the DOM.
+//   5. QUIET is the default: under ?smoke= the city has no crowd, no call-outs and no event by the clock
+//      (ctx.quiet === true), so what you count is yours alone. `&martia=live` is for the ONE scenario that wants the
+//      city live; no other may pass it.
+//   6. THE SAVE is seeded BEFORE the load, never after: `await t.seed(t.save({ … }))`, then `await t.load(…)`. A
+//      save written into a page that is already running is overwritten by that page's next save. To look at what
+//      the game then stored: `t.g(() => JSON.parse(localStorage.getItem('crownbound_save')))`. A scenario that
+//      seeds nothing begins as a newcomer (a Peasant, no coins), on a page of its own.
+//   7. One scenario, one thing; a few seconds of real time; say in each t.want's words what was found
+//      (`…: ${JSON.stringify(got)}`), for the line is all the reader of a failed run will see. Leave the page as
+//      you found the rules: no console.error, no listener left on window that the next evaluate would trip on.
+//
+// THE SETTINGS (read from the environment, as scripts/smoke.mjs reads them)
+//   SMOKE_BROWSER   the browser's path (else Edge or Chrome where Windows keeps them)
+//   SMOKE_PORT      the preview server's port (default 5198 — not smoke.mjs's 5199); give every agent its own
+//   SMOKE_WAIT      what a load waits for: networkidle2 (the default) | load
+//   SMOKE_OUT       the build's folder, if not ./dist (handed to `vite preview --outDir`)
+// It serves the build with `vite preview`, opens ONE browser, and stops both when it ends.
+//
+// THE WORKING RECIPE ON THIS MACHINE (the build box; S = the scratchpad's martia folder) — ONE heavy job at a time:
+//     S/bin/heavy npx vite build --outDir /abs/my-dist --emptyOutDir            # from the repo, about half a minute
+//     W=/abs/my-run; mkdir -p $W/scripts/bench; ln -sfn /home/user/crownbound/node_modules $W/node_modules
+//     cd $W && SMOKE_BROWSER=/opt/pw-browsers/chromium SMOKE_WAIT=load SMOKE_PORT=5271 SMOKE_OUT=/abs/my-dist \
+//       S/bin/heavy node /home/user/crownbound/scripts/smoke-martia.mjs fixture
+// (SMOKE_WAIT=load because networkidle2 never settles at three frames a second; the private folder W keeps the
+// screenshots — written under ./scripts of where you stand — out of the repo and out of another agent's way.)
+// On the owner's own machine: `npx vite build && node scripts/smoke-martia.mjs`.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // (the sky held at one in the afternoon, the village's folk indoors, no opening: smoke.mjs's own DAY)
 const DAY = '&hour=13&flaxwife=in&clerkwife=in&thatcher=in&village=in&intro=0';
 
-// ---------- the scenarios ----------
+// ---------- the scenarios: every *.mjs of scripts/smoke-martia/ ----------
 
-async function fixture(t) {
-  const { g, want, until, wait, page } = t;
-  await t.load('martia=fixture');
-  want(await until(() => !!window.__game?.martia), 'the game never published __game.martia');
-  const alive = await g(() => Promise.race([window.__game.martia.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 60000))]));
-  if (!want(alive, '__game.martia.ready never settled (the fixture, or the glue, was not built)')) return;
+const ROOT = new URL('../', import.meta.url); // the repo
+const FOLDER = new URL('./smoke-martia/', import.meta.url);
 
-  // the handle's and the glue's shape
-  const shape = await g(() => {
-    const m = window.__game.martia;
-    const city = m.city;
-    const world = window.__game.colliders;
-    const HANDLE = { root: 'object', plan: 'object', holds: 'function', gap: 'function', colliders: 'object', sight: 'function', roomAt: 'function', sites: 'object', marks: 'object', spots: 'object', furnishAll: 'function', setNight: 'function', update: 'function', stats: 'function' };
-    const GLUE = ['nearest', 'interact', 'update', 'frame', 'busy', 'holdsKeys', 'abortAll', 'setClock'];
-    const DISTRICTS = ['smith', 'dining', 'club', 'contest', 'race', 'stalls'];
-    const tail = world.slice(world.length - city.colliders.length);
-    return {
-      handle: Object.entries(HANDLE).filter(([k, type]) => typeof city?.[k] !== type).map(([k]) => k),
-      glue: GLUE.filter((k) => typeof m[k] !== 'function'),
-      id: m.id,
-      districts: DISTRICTS.filter((id) => !m.districts?.[id] || m[id] !== m.districts[id]),
-      fixture: city.stats().fixture === true,
-      quiet: m.ctx.quiet,
-      // (a door opened since the load would stand after them: the city's are looked for as one run)
-      appended: city.colliders.length > 0 && (tail.every((c, i) => c === city.colliders[i]) || city.colliders.every((c) => world.includes(c))),
-      spots: city.spots.map((s) => s.kind).sort().join(),
-      inScene: !!window.__game.scene.getObjectByName('martia-map'),
-    };
-  });
-  want(shape.handle.length === 0, `the handle lacks ${shape.handle}`);
-  want(shape.glue.length === 0 && shape.id === 'martia', `the glue lacks ${shape.glue}`);
-  want(shape.districts.length === 0, `the glue has not the districts ${shape.districts} under their ids`);
-  want(shape.fixture, 'what was built is not the fixture');
-  want(shape.quiet === true, 'the city is not quiet under ?smoke=');
-  want(shape.appended, 'the fixture’s colliders are not in the world’s list');
-  want(shape.spots === 'door,panel,sit,talk', `the fixture’s spots are of the kinds ${shape.spots}`);
-  want(shape.inScene, 'the fixture is not in the scene');
+// what is wrong with the scenario files themselves: said, and the run refused (exit 2) before any browser
+class Refused extends Error {}
 
-  // through the doorway on foot, stepped by hand; and not through the wall beside it
-  const walk = await g(() => {
-    const G = window.__game;
-    const city = G.martia.city;
-    const door = city.marks['fixture.door']; // before the doorway, looking through it
-    const room = city.rooms.find((r) => r.id === 'fixture-room');
-    const fwd = { x: Math.sin(door.facing), z: Math.cos(door.facing) };
-    const side = { x: Math.cos(door.facing), z: -Math.sin(door.facing) };
-    const p = G.player;
-    const go = (from, to) => {
-      p.respawn(from.x, from.z);
-      let arrived = false;
-      p.walkRoute([to], () => (arrived = true));
-      let through = null; // the first room he is told to be in
-      for (let i = 0; i < 600 && !arrived; i++) {
-        p.update(1 / 60, 0, G.colliders);
-        through ??= city.roomAt(p.pos.x, p.pos.y, p.pos.z)?.id ?? null;
-      }
-      p.route = null;
-      return { arrived, through, at: city.roomAt(p.pos.x, p.pos.y, p.pos.z)?.id ?? null, moved: Math.hypot(p.pos.x - from.x, p.pos.z - from.z) };
-    };
-    const inside = { x: room.x, z: room.z };
-    const byDoor = go(door, inside);
-    // 1.6 along the wall from the doorway's middle (it is 1.4 wide), then straight at the room
-    const aside = { x: door.x + side.x * 1.6, z: door.z + side.z * 1.6 };
-    const atWall = go(aside, { x: aside.x + fwd.x * 3, z: aside.z + fwd.z * 3 });
-    return { byDoor, atWall, lintel: city.doorways[0]?.lintel && { y0: city.doorways[0].lintel.y0, y1: city.doorways[0].lintel.y1 } };
-  });
-  want(walk.byDoor.arrived && walk.byDoor.at === 'fixture-room', `he did not walk through the fixture’s doorway into its room: ${JSON.stringify(walk.byDoor)}`);
-  want(!walk.atWall.arrived && walk.atWall.at === null && walk.atWall.through === null, `he walked through the wall beside the doorway: ${JSON.stringify(walk.atWall)}`);
-  want(walk.lintel?.y0 === 2.2 && walk.lintel?.y1 === 6, `the doorway’s lintel is ${JSON.stringify(walk.lintel)}`);
+// a folder given as a URL, as a file: address or as a plain path → its URL, ending in a slash
+const folderUrl = (folder) => {
+  const url = folder instanceof URL ? new URL(folder.href) : /^file:/i.test(String(folder)) ? new URL(String(folder)) : pathToFileURL(String(folder));
+  if (!url.pathname.endsWith('/')) url.pathname += '/';
+  return url;
+};
 
-  // E at a spot: offered by its own words, answered by its district — and nothing else opens
-  await g(() => {
-    const G = window.__game;
-    const spot = G.martia.city.spots.find((s) => s.kind === 'talk');
-    const d = G.martia.districts[spot.district];
-    window.__martiaE = [];
-    d.interact = (s) => (window.__martiaE.push(s.id), true);
-    G.player.respawn(spot.x + 0.3, spot.z);
-    G.player.setEnabled(true);
-  });
-  const offered = await t.prompt();
-  const label = await g(() => window.__game.martia.city.spots.find((s) => s.kind === 'talk').label);
-  want(offered.includes(label), `the prompt at the spot says “${offered}”, not “${label}”`);
-  await page.keyboard.press('KeyE');
-  want(await until(() => window.__martiaE.length === 1, null, 5000), 'E at the spot did not reach its district');
-  await wait(300);
-  const afterE = await g(() => ({ answered: window.__martiaE.join(), panel: window.__game.openPanelId(), talk: document.body.classList.contains('talking') }));
-  want(afterE.answered === 'keeper' && afterE.panel === null, `E at the spot: answered ${afterE.answered}, the panel ${afterE.panel} open`);
+// does a scenario file import this runner? (Read from its text, comment lines left out, BEFORE it is loaded: a
+// file that imports the runner is refused by name rather than left to load it a second time.)
+const importsRunner = (fileUrl) => {
+  let text = '';
+  try {
+    text = readFileSync(fileUrl, 'utf8');
+  } catch {
+    return false; // (unreadable: the load below says so)
+  }
+  const code = text.split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
+  return /(?:\bfrom|\bimport)\s*\(?\s*['"`][^'"`\n]*smoke-martia\.mjs['"`]/.test(code);
+};
 
-  // outside the walls nothing of Martia answers: E is the world's again
-  const outside = await g(() => {
-    const G = window.__game;
-    const spawn = G.realm.FOREGATE.spawn;
-    G.player.respawn(spawn.x, spawn.z);
-    return { nearest: G.martia.nearest(), holds: G.martia.city.holds(spawn.x, spawn.z), busy: G.martia.busy(), keys: G.martia.holdsKeys() };
-  });
-  want(outside.nearest === null && outside.holds === false && outside.busy === false && outside.keys === false, `outside the walls Martia still answers: ${JSON.stringify(outside)}`);
-  await wait(400);
-  await page.screenshot({ path: 'scripts/bench/smoke-martia-fixture.png' });
+// → a Map, in running order: name → { run: async (t) => …, file: 'scripts/smoke-martia/<file>.mjs' }.
+// `folder` is the folder of scenario files, given as a URL, a file: address or a path (left out: this runner's
+// own scripts/smoke-martia/).
+// Throws Refused, the file named, for anything that could not be run as it stands.
+export async function loadScenarios(folder = FOLDER) {
+  folder = folderUrl(folder);
+  const whereOf = (file) => relative(fileURLToPath(ROOT), fileURLToPath(new URL(file, folder))).replaceAll('\\', '/');
+  let files;
+  try {
+    files = readdirSync(folder).filter((f) => f.endsWith('.mjs')).sort(); // (by code unit: the same order on every machine)
+  } catch {
+    throw new Refused(`the folder ${whereOf('')} could not be read`);
+  }
+  if (!files.length) throw new Refused(`the folder ${whereOf('')} holds no scenario file (*.mjs)`);
+  const table = new Map();
+  for (const file of files) {
+    const where = whereOf(file);
+    // (the rule of the head: a scenario file imports NOTHING from this runner — `t` is all it needs)
+    if (importsRunner(new URL(file, folder))) throw new Refused(`${where} imports the runner (scripts/smoke-martia.mjs): a scenario file imports nothing from it — all it needs is the \`t\` it is handed`);
+    let given;
+    try {
+      given = (await import(new URL(file, folder).href)).scenarios;
+    } catch (e) {
+      throw new Refused(`${where} could not be loaded (${e.message})`);
+    }
+    const isTable = given !== null && typeof given === 'object' && !Array.isArray(given);
+    if (!isTable || !Object.keys(given).length) throw new Refused(`${where} exports no \`scenarios\` (wanted: export const scenarios = { '<name>': async (t) => { … } })`);
+    for (const [name, run] of Object.entries(given)) {
+      if (typeof run !== 'function') throw new Refused(`${where}: its scenario “${name}” is no function`);
+      if (name.startsWith('-') || /\s/.test(name)) throw new Refused(`${where}: its scenario “${name}” could never be asked for by name (one word, not beginning with -)`);
+      if (table.has(name)) throw new Refused(`the scenario “${name}” is given twice: by ${table.get(name).file} and by ${where}`);
+      table.set(name, { run, file: where });
+    }
+  }
+  return table;
 }
 
-const SCENARIOS = { fixture };
-export const MARTIA_SCENARIOS = Object.keys(SCENARIOS);
+// ---------- a whole save to seed (t.save) ----------
+
+// A rank is what the four levels add up to (state.js's rankForTotalLevels over CONFIG.ranks): a save whose rank
+// and levels disagree is put right by the game the first time a level is gained, and reads wrong until then.
+const RANK_FROM = { Peasant: 4, Squire: 12, Knight: 25, Lord: 45, King: 70 };
+const RANK_TO = { Peasant: 11, Squire: 24, Knight: 44, Lord: 69, King: 999 };
+const LEAST = { Peasant: [1, 1, 1, 1], Squire: [3, 3, 3, 3], Knight: [7, 6, 6, 6], Lord: [12, 11, 11, 11], King: [18, 18, 17, 17] };
+const dayStr = (offset, now = new Date()) => {
+  const d = new Date(now);
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// The save a scenario begins from, whole: state.js's defaultState with a played day behind it (no greeting, no
+// opening owed), in the manner of scripts/smoke-ascent.mjs's own `seed`. levels: [Athleticism, Intelligence,
+// Wisdom, Influence]. Whatever else is given goes in as it is stored (path, arc, met, folk, martia …).
+export function wholeSave({ rank = 'Peasant', levels = LEAST[rank], coins = 0, name = 'Wat', owned = [], wielded = 'stick', ...more } = {}) {
+  if (!(rank in RANK_FROM)) throw new Error(`no such rank: ${rank}`);
+  const total = Array.isArray(levels) && levels.length === 4 ? levels.reduce((a, b) => a + b, 0) : NaN;
+  if (!(total >= RANK_FROM[rank] && total <= RANK_TO[rank])) throw new Error(`a ${rank} has four levels adding up to ${RANK_FROM[rank]}–${RANK_TO[rank]}: ${JSON.stringify(levels)} given`);
+  const iso = new Date().toISOString();
+  const [ath, int, wis, inf] = levels.map((level) => ({ level, xp: 0 }));
+  return {
+    saveVersion: 14,
+    createdAt: iso,
+    lastPlayedAt: iso,
+    lastQuestDate: dayStr(-1),
+    rank,
+    stats: { ath, int, wis, inf },
+    coins,
+    treasury: { name: '', current: 0, goal: 10000, pledge: 0, log: [], rolls: [], conquered: [] },
+    streak: { current: 1, best: 3 },
+    quests: {
+      daily: { date: dayStr(0), deeds: [] },
+      weekly: { text: '', completed: false, weekStart: '2020-01-06' },
+      monthly: { text: '', completed: false, monthStart: '2020-01-01' },
+      epic: { text: '', progressPct: 0 },
+    },
+    history: [{ date: dayStr(-1), questText: 'Lifted', statTrained: 'ath', type: 'daily' }],
+    chronicle: [],
+    daysPlayed: 30,
+    stamina: { current: 480, date: dayStr(0) },
+    counters: { date: dayStr(0), dummyHits: 0, ratsKilled: 0 },
+    sleep: { retiredAt: null, lastRewardDate: null, wellRestedDate: null, log: [] },
+    shop: { owned },
+    chest: { wielded, loaves: 0 },
+    farm: { stage: 0, done: [], workedOn: null, part: {} },
+    coronationAt: null,
+    thatch: { begun: dayStr(-30) },
+    name,
+    ...more,
+  };
+}
 
 // ---------- the runner ----------
 
 async function main(argv) {
-  if (argv.includes('--list')) {
-    console.log(MARTIA_SCENARIOS.join('\n'));
+  let table;
+  try {
+    table = await loadScenarios();
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    console.error(`Martia’s smoke scenarios are refused: ${e.message}.`);
+    return 2;
+  }
+  const known = [...table.keys()];
+  const flags = argv.filter((a) => a.startsWith('--'));
+  const odd = flags.filter((a) => a !== '--list');
+  if (odd.length) {
+    console.error(`No such flag: ${odd.join(', ')}. (--list names the scenarios; a scenario is asked for by its name.)`);
+    return 2;
+  }
+  if (flags.includes('--list')) {
+    for (const [name, { file }] of table) console.log(`${name}  (${file})`);
     return 0;
   }
   const asked = argv.filter((a) => !a.startsWith('--'));
-  const unknown = asked.filter((name) => !MARTIA_SCENARIOS.includes(name));
+  const unknown = asked.filter((name) => !table.has(name));
   if (unknown.length) {
-    console.error(`No such scenario: ${unknown.join(', ')}. Martia’s scenarios are: ${MARTIA_SCENARIOS.join(', ')}.`);
+    console.error(`No such scenario: ${unknown.join(', ')}. Martia’s scenarios are: ${known.join(', ')}.`);
     return 2;
   }
-  const names = asked.length ? asked : MARTIA_SCENARIOS;
+  const names = asked.length ? asked : known;
 
   const BROWSERS = [
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -214,6 +313,7 @@ async function main(argv) {
         localStorage.setItem('crownbound_ai', 'off'); // (no page of the suite reaches the AI)
       });
       const g = (fn, arg) => page.evaluate(fn, arg);
+      let seeds = 0;
       const t = {
         page,
         g,
@@ -232,6 +332,22 @@ async function main(argv) {
         },
         // ?smoke=1 and the day's own flags, then whatever the scenario adds ('martia=fixture', 'martia=live&test=1' …)
         load: (query = '') => page.goto(`http://localhost:${PORT}/?smoke=1${query ? `&${query}` : ''}${DAY}`, { waitUntil: WAIT, timeout: 120000 }),
+        save: wholeSave,
+        // The save is put in place by the NEW page, before any of the game's own code runs (smoke-ascent.mjs's
+        // way: nothing a page being left may still save can undo it) — and by the first page only: the mark is
+        // kept in the tab's own sessionStorage, so a reload keeps what the game itself has saved since.
+        async seed(save, key = 'crownbound_save') {
+          await page.evaluateOnNewDocument(
+            (mark, slot, text) => {
+              if (sessionStorage.getItem(mark)) return;
+              sessionStorage.setItem(mark, '1');
+              localStorage.setItem(slot, text);
+            },
+            `smoke-seeded-${++seeds}`,
+            key,
+            JSON.stringify(save),
+          );
+        },
         // what the E-prompt says once it says anything (two frames drawn first: a hidden prompt keeps its last words)
         async prompt() {
           await g(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -249,7 +365,7 @@ async function main(argv) {
         captions: () => g(() => (window.__seen?.captions ?? []).join(' | ')),
       };
       try {
-        await SCENARIOS[name](t);
+        await table.get(name).run(t);
       } catch (e) {
         errors.push(`${name}: the scenario itself failed: ${e.message}`);
       }
@@ -270,5 +386,7 @@ async function main(argv) {
   return 0;
 }
 
-// run only when this file is the one asked for (another runner may import MARTIA_SCENARIOS)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit(await main(process.argv.slice(2)));
+// run only when this file is the one asked for (a bench may import loadScenarios and wholeSave). NOT awaited at
+// the top of the module: a module that waits there never finishes loading for whatever imports it in turn (a
+// scenario file that imported the runner hung the whole run, with node's exit 13 and no word of why).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then((code) => process.exit(code));

@@ -143,6 +143,11 @@ function applyPurchases() {
   world.applyHomeUpgrades(getState().shop.owned);
 }
 applyPurchases();
+// …and when what he owns or wears of the smith's work changes: state.js's gear mutators end `emit('gear')`
+// (the hand's damage above is worked out once and kept on the player, so it must be worked out again)
+onChange((reason) => {
+  if (reason === 'gear') applyPurchases();
+});
 
 // combat actions draw from the daily stamina pool; walking and running draw on
 // it too (emptied, he is done for the day — see "spent"). Not at Highstrand

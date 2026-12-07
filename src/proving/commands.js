@@ -59,20 +59,53 @@ export function fail(line) {
 
 // Commands that come from a part of the game that is not in the first load (Martia's districts: each exports
 // a COMMANDS table, and Martia's glue hands them in here once the city's own chunk is in — this file imports
-// nothing of it). Each row is a command as above, but its run is run(args, game, { fail }). A row whose word
-// is already taken is left out and said so. → how many were added.
+// nothing of it). Each row is a command as above — name, also?, group, usage, about — but its run is
+// run(args, game, { fail }). → how many were added. A row is REFUSED — left out, and said once with the reason
+// (console.error) — when
+//   · it has no name, or no run;
+//   · it has no `group`, `usage` or `about` (each a string with something in it): `help` prints all three;
+//   · its `also` is anything but a list of words;
+//   · one of its words (its name, its `also`) is not ONE word of small letters, digits, - and _ beginning with a
+//     letter: the console reads the first word typed, in small letters, so no other could ever be typed
+//     (`martia smith` is the command `martia` given the word `smith`);
+//   · one of its words is the console's own — help, make, forget — which the console answers itself and never
+//     looks up here;
+//   · one of its words is already a command's (one of this file's, or a row added before it).
+// The console's own words are src/proving/console.js line 31, `const RESERVED = ['help', 'make', 'forget']` —
+// mirrored here, since console.js imports this file and the other way round would be a circle; a word is
+// console.js line 53's (what `make` asks of a name). Keep them in step.
+const CONSOLE_WORDS = ['help', 'make', 'forget'];
+const ONE_WORD = /^[a-z][a-z0-9_-]*$/;
+const filled = (v) => typeof v === 'string' && v.trim().length > 0;
 export function addCommands(rows) {
   let added = 0;
   for (const row of rows ?? []) {
-    const words = [row?.name, ...(row?.also ?? [])];
-    if (typeof row?.name !== 'string' || typeof row.run !== 'function' || COMMANDS.some((c) => words.includes(c.name) || c.also?.some((w) => words.includes(w)))) {
-      console.error(`The test world's command “${row?.name}” could not be added (no name, no run, or the word is taken).`);
+    const why = whyRefused(row);
+    if (why) {
+      console.error(`The test world's command “${row?.name}” could not be added: ${why}.`);
       continue;
     }
     COMMANDS.push({ ...row, run: (args, game) => row.run(args, game, { fail }) });
     added++;
   }
   return added;
+}
+// why a row handed to addCommands is refused, in a few words — or null: it may be added
+function whyRefused(row) {
+  if (!filled(row?.name)) return 'it has no name';
+  if (typeof row.run !== 'function') return 'it has no run';
+  const lacks = ['group', 'usage', 'about'].filter((k) => !filled(row[k]));
+  if (lacks.length) return `it has no ${lacks.join(', no ')} (help lists a command by all three)`;
+  const also = row.also ?? [];
+  if (!Array.isArray(also) || !also.every(filled)) return 'its `also` is not a list of words';
+  const words = [row.name, ...also];
+  const odd = words.find((w) => !ONE_WORD.test(w));
+  if (odd) return `“${odd}” could never be typed (one word of small letters and digits, beginning with a letter)`;
+  const own = words.find((w) => CONSOLE_WORDS.includes(w));
+  if (own) return `“${own}” is the command line’s own word`;
+  const taken = words.find((w) => COMMANDS.some((c) => c.name === w || c.also?.includes(w)));
+  if (taken) return `the word “${taken}” is taken`;
+  return null;
 }
 
 // ---------- reading what was typed ----------

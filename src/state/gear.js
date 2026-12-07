@@ -12,7 +12,7 @@ import { CONFIG } from './config.js';
 //
 // THE RULE THAT MAY NEVER BREAK: a save with no gear computes exactly v5's numbers, with === — handDamage
 // hands back the form's own damage untouched, armorShareWith hands back `outfit` itself (the very number: no
-// arithmetic done on it). scripts/bench/martia-contract.node.mjs checks both over every form and every outfit.
+// arithmetic done on it). scripts/bench/gear.node.mjs checks both over every form and every outfit.
 //
 // The save's field, when there is gear (optional; absent = none; no saveVersion bump):
 //   state.gear = { items: [{ id, slot, mat, sharp?, cond?, won? }], worn: { sword?, mace?, armor?, barding? } }

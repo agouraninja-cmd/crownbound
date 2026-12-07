@@ -56,7 +56,12 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   stand: { x, z } }. The glue owns who is seated (nearest() offers only that district's spots).
 //     moveTo(mark)  sets him at a WORLD mark { x, z, facing }
 //     ride          { mounted() → bool, placeAt(mark), hold(bool), paceCap(n | null), onCourse(bool) }
-//     openPanel(id) → opened. ids: 'smith' only
+//     openPanel(id) → opened. EXACTLY three ids go on to the game's own opener (the lead's ruling R1): 'smith'
+//                   (the smithy's own panel), 'board' (the Quest Board — the very panel the village's board
+//                   opens) and 'map' (the Map). Any other id, or a game with no opener: false, and nothing opens.
+//                   True once the game has been asked — unless its opener itself answers false (main.js's
+//                   answers nothing today, so: true). The SPOTS that open the last two are STRIP's `city-board`
+//                   and `city-map` — never `board`: main.js keys the village's waymark on that id.
 //     facts()       the householders' reading of his real day (folk/householdTalk.js facts)
 //     state         { spendCoins, addCoins, commit, martiaSave, dayCount, purseLeft, purseWin, rankStep, hasMet,
 //                   meet, getState } — commit(reason = 'martia') SAVES (state.js commitMartia; the test world's
@@ -278,11 +283,13 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     // CORE: he is set at a WORLD mark { x, z, facing } (the club's stair door), the keys held through a fade.
     moveTo(mark) {},
     ride,
-    // (the body's part — the pointer let go, the panel raised — is main.js's own opener, handed in)
+    // The panels a district may open: 'smith', 'board' and 'map', and no other (the lead's ruling R1). The
+    // body's part — the pointer let go, the panel raised — is main.js's own opener, handed in; an id that is
+    // none of the three never reaches it.
     openPanel(id) {
-      if (id !== 'smith' || !game.openPanel) return false;
-      game.openPanel(id);
-      return true;
+      const PANELS = ['smith', 'board', 'map'];
+      if (!PANELS.includes(id) || !game.openPanel) return false;
+      return game.openPanel(id) !== false; // (an opener that answers nothing has opened it)
     },
     facts: () => game.facts(),
     state: {

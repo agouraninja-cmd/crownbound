@@ -309,7 +309,7 @@ export function initAscent(game) {
   let takenNow = null; // work taken, or asked after, this sitting: its mark is shown from the yard on
 
   onChange((reason) => {
-    if (reason === 'path' || reason === 'arc') dress();
+    if (reason === 'path' || reason === 'arc' || reason === 'gear') dress(); // ('gear': what he wears of the smith's work changed — player.armor is kept, not asked for each blow)
     if (reason === 'path') building = artToBuild(); // (learned, or the path itself changed in the test world)
     if (reason !== 'stats' && reason !== 'path') return;
     const s = getState();

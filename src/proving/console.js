@@ -28,7 +28,7 @@ let recall = [];
 let recallAt = 0;
 
 const builtIn = (word) => COMMANDS.find((c) => c.name === word || c.also?.includes(word));
-const RESERVED = ['help', 'make', 'forget']; // commands about the commands, answered in this file
+const RESERVED = ['help', 'make', 'forget']; // commands about the commands, answered in this file (commands.js CONSOLE_WORDS mirrors this list: keep the two in step)
 
 // a line to show: a reply, or (bad) a refusal
 const ok = (text) => ({ text, bad: false });
