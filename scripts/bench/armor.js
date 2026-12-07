@@ -227,10 +227,12 @@ try {
     // ---------- the pose ----------
     const press = (code) => window.dispatchEvent(new KeyboardEvent('keydown', { code }));
     let nan = false;
+    let each = null; // (ride: the horse under him stepped with him)
     function run(seconds, yaw = 0, stop = null) {
       const n = Math.round(seconds / DT);
       for (let i = 0; i < n; i++) {
         p.update(DT, yaw, []);
+        each?.(DT);
         if (![p.pos.x, p.pos.y, p.pos.z, m.roller.rotation.x, m.legs[0].shin.rotation.x, m.arms[0].upper.quaternion.w, m.grip.quaternion.w].every(Number.isFinite)) nan = true;
         if (stop?.()) return true;
       }

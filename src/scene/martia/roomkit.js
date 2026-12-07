@@ -165,6 +165,7 @@ const HEAD_Y = 2.15;
 const FLOOR_Y = 0.05;
 const LINING = 0.02; // the inside faces (furn) stand this far in from the stone's
 const FLAME_BOOST = 1.7;
+const MAX_TOP = 14; // DESIGN §1: no building in a street he walks is over 14 high (audit() names a room that is)
 
 // one material for every shell (it never glows); both its sides cast, so a facade throws its whole shadow
 const SHELL_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, shadowSide: THREE.DoubleSide });
@@ -507,6 +508,16 @@ export function raiseRoom(kit, spec = {}) {
     addOpening(wdw.side, { kind: 'window', side: wdw.side, at: need(at, 'window.at'), width, u0: at - width / 2, u1: at + width / 2, y0: SILL_Y, y1: HEAD_Y });
   }
 
+  // the night glow and the chimneys, checked too BEFORE anything is written (a throw leaves the kit as it was)
+  const glowAt = (() => {
+    if (emissive === undefined || emissive === null) return vault ? VAULT_GLOW : GLOW;
+    if (Array.isArray(emissive) && emissive.length === 3 && emissive.every(isNum)) return emissive;
+    if (isNum(emissive)) return [((emissive >> 16) & 255) / 255, ((emissive >> 8) & 255) / 255, (emissive & 255) / 255];
+    return fail(`room '${id}': emissive must be [r, g, b] or a hex`);
+  })();
+  if (!Array.isArray(chimneys)) fail(`room '${id}': chimneys must be a list of { mx, mz }`);
+  const stacks = chimneys.map((c) => ({ mx: need(c?.mx, 'chimney.mx'), mz: need(c?.mz, 'chimney.mz') }));
+
   // ----- the kit's writes, AT ONCE -----
   const written = []; // every collider this room wrote
   const solids = []; // the same at the ground, in MAP numbers: { mx, mz, r } | { mx, mz, hx, hz, f }
@@ -552,13 +563,7 @@ export function raiseRoom(kit, spec = {}) {
   }
   const record = kit.room({ id, x0: ix0, x1: ix1, z0: iz0, z1: iz1, ceilY, dist: camDist, peace });
 
-  // ----- the room's own material: the inside and its furnishing; its emissive is the night's glow -----
-  const glowAt = (() => {
-    if (emissive === undefined || emissive === null) return vault ? VAULT_GLOW : GLOW;
-    if (Array.isArray(emissive) && emissive.length === 3 && emissive.every(isNum)) return emissive;
-    if (isNum(emissive)) return [((emissive >> 16) & 255) / 255, ((emissive >> 8) & 255) / 255, (emissive & 255) / 255];
-    return fail(`room '${id}': emissive must be [r, g, b] or a hex`);
-  })();
+  // ----- the room's own material: the shell's inside and the furnishing; its emissive is the night's glow -----
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   mat.name = `room-${id}`;
   tintGlow(mat);
@@ -573,13 +578,21 @@ export function raiseRoom(kit, spec = {}) {
 
   // ----- the shell: built now, rebuilt when a sign or a chimney is added -----
   const signs = [];
-  const stacks = chimneys.map((c) => ({ mx: need(c.mx, 'chimney.mx'), mz: need(c.mz, 'chimney.mz') }));
   const shell = new THREE.Mesh(new THREE.BufferGeometry(), SHELL_MAT);
   shell.name = `room-${id}-shell`;
   shell.castShadow = true;
   shell.receiveShadow = true;
   shell.userData.room = id;
   shell.matrixAutoUpdate = false; // (it stands where the site's group puts it: the map's own numbers)
+  // the shell's inside (its stone inside faces and the lid), a child of the shell, always drawn with it: it wears
+  // the room's ONE material (the brief: "a room's shell-inside and furnishing wear ONE Lambert material"), so a
+  // room seen through its door or windows from the street after dark glows warm even while furn is hidden
+  const shellInside = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  shellInside.name = `room-${id}-shell-inside`;
+  shellInside.castShadow = false; // (the outside faces throw the shadow)
+  shellInside.receiveShadow = true;
+  shellInside.matrixAutoUpdate = false;
+  shell.add(shellInside);
   let shellTris = 0;
 
   // the roof's frame: a along the ridge, h across it from the middle
@@ -591,6 +604,8 @@ export function raiseRoom(kit, spec = {}) {
 
   function buildShell() {
     const s = new Soup();
+    const si = new Soup(); // the shell's INSIDE (the stone inside faces, the lid): it wears the room's material
+
     const strip = (side, ua, ub, ya, yb, dOut, dIn, hex, ends = true) => {
       const o = SIDES[side].out;
       const al = SIDES[side].along;
@@ -609,7 +624,7 @@ export function raiseRoom(kit, spec = {}) {
       const ops = openings[side];
       // the faces, out and in
       for (const [u0, u1, y0, y1] of cut([oa, ob], [0, H], ops)) s.quad(P(side, u0, y0, 0), P(side, u1, y0, 0), P(side, u1, y1, 0), P(side, u0, y1, 0), out, stone.wall);
-      for (const [u0, u1, y0, y1] of cut([ia, ib], [0, H], ops)) s.quad(P(side, u0, y0, T), P(side, u1, y0, T), P(side, u1, y1, T), P(side, u0, y1, T), neg(out), stone.inner);
+      for (const [u0, u1, y0, y1] of cut([ia, ib], [0, H], ops)) si.quad(P(side, u0, y0, T), P(side, u1, y0, T), P(side, u1, y1, T), P(side, u0, y1, T), neg(out), stone.inner);
       if (E > H) s.quad(P(side, oa, H, 0), P(side, ob, H, 0), P(side, ob, E, 0), P(side, oa, E, 0), out, stone.wallUpper);
       if (isGableSide(side)) s.tri(P(side, oa, E, 0), P(side, ob, E, 0), P(side, (oa + ob) / 2, R, 0), out, stone.wallUpper);
       // the reveals: jambs, heads, sills
@@ -681,7 +696,7 @@ export function raiseRoom(kit, spec = {}) {
       }
     }
     // the lid over the room, seen from inside while furn is hidden
-    s.quad([ix0, H, iz0], [ix1, H, iz0], [ix1, H, iz1], [ix0, H, iz1], [0, -1, 0], stone.lid);
+    si.quad([ix0, H, iz0], [ix1, H, iz0], [ix1, H, iz1], [ix0, H, iz1], [0, -1, 0], stone.lid);
     // the roof
     if (roof === 'gable') {
       const oe = 0.4, ov = 0.3, t = 0.16;
@@ -712,11 +727,12 @@ export function raiseRoom(kit, spec = {}) {
     } else {
       s.quad([x0, E + 0.3, z0], [x1, E + 0.3, z0], [x1, E + 0.3, z1], [x0, E + 0.3, z1], [0, 1, 0], stone.lid);
     }
-    // the chimneys: through the roof, never above eave + 4.6
+    // the chimneys: through the roof, never above eave + 4.6, and the pot's top (0.42 over `top`) never over
+    // MAX_TOP (DESIGN §1: no building in a street over 14) unless the ridge itself is (then 0.2 over it)
     for (const c of stacks) {
       const h = longX ? c.mz - rc : c.mx - rc;
       const foot = roof === 'gable' ? roofY(h) - 0.4 : E + 0.3;
-      const top = Math.min(E + 4.6, Math.max(foot + 1.6, (roof === 'gable' ? R : E) + 0.9));
+      const top = Math.min(E + 4.6, Math.max(MAX_TOP - 0.42, R + 0.2), Math.max(foot + 1.6, (roof === 'gable' ? R : E) + 0.9));
       const F = frame(c.mx, c.mz, 0, 0);
       box(s, F, 0, (foot + top) / 2, 0, 0.9, top - foot, 0.62, stone.chimney, '-y');
       box(s, F, 0, top + 0.06, 0, 1.04, 0.12, 0.76, stone.cap, '-y');
@@ -724,7 +740,7 @@ export function raiseRoom(kit, spec = {}) {
     }
     // the signs: a bracket and a board out from the wall
     for (const g of signs) drawSign(s, g);
-    return s;
+    return [s, si];
   }
 
   function drawSign(s, { side, at, pictogram, y }) {
@@ -779,10 +795,12 @@ export function raiseRoom(kit, spec = {}) {
   }
 
   function rebuildShell() {
-    const soup = buildShell();
+    const [soup, inside] = buildShell();
     shell.geometry.dispose();
     shell.geometry = soup.geometry();
-    shellTris = soup.tris;
+    shellInside.geometry.dispose();
+    shellInside.geometry = inside.geometry();
+    shellTris = soup.tris + inside.tris;
   }
   rebuildShell();
 
