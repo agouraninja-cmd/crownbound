@@ -35,6 +35,7 @@
 // Exits 1 on any fault. Run it after touching src/scene/masters/yard.js, trainingYard.js, the site plan
 // (LAYOUT.masters.warin) or the land about it (terrain.js, realm.js, scatter.js, masterwoods.js).
 import './ascent-dom.mjs';
+import { readFileSync } from 'node:fs';
 globalThis.HTMLInputElement ??= class {}; // (camera.js asks whether a key went to a text box)
 globalThis.HTMLTextAreaElement ??= class {};
 const THREE = await import('three');
@@ -53,6 +54,13 @@ const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
 const { solidAt } = await import('../../src/combat/bump.js');
 const { buildYard } = await import('../../src/scene/masters/yard.js');
+const { SAVE_KEY } = await import('../../src/proving/proving.js');
+const { CONFIG } = await import('../../src/state/config.js');
+
+// one stream of chance for the whole run, the same every run (a Starfall's stars come down where Math.random puts
+// them: a check that passed must pass again)
+let chance = 20261207;
+Math.random = () => (chance = (chance * 1664525 + 1013904223) >>> 0) / 4294967296;
 
 const faults = [];
 const want = (ok, what) => {
@@ -144,6 +152,161 @@ function worldTriangles(root, { visibleOnly = true } = {}) {
   return out;
 }
 
+// is the triangle a-b-c (in plan) within r of (px, pz)?
+function near2D(px, pz, r, ax, az, bx, bz, cx, cz) {
+  const sign = (x1, z1, x2, z2, x3, z3) => (x1 - x3) * (z2 - z3) - (x2 - x3) * (z1 - z3);
+  const d1 = sign(px, pz, ax, az, bx, bz);
+  const d2 = sign(px, pz, bx, bz, cx, cz);
+  const d3 = sign(px, pz, cx, cz, ax, az);
+  if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true; // inside it
+  const seg = (x1, z1, x2, z2) => {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(px - x1 - t * dx, pz - z1 - t * dz);
+  };
+  return Math.min(seg(ax, az, bx, bz), seg(bx, bz, cx, cz), seg(cx, cz, ax, az)) < r;
+}
+
+// EVERYTHING DRAWN about the glade, as triangles in the world: the land's tiles, the wood (scatter.js's and the
+// masters' own), the yard — every mesh the sun lights (the sky, the stars and the glows are unlit; sprites and
+// points are no solid). Bucketed in plan, so a line asks only the triangles under it.
+const CELL = 2;
+function drawnAbout(x0, z0, reach) {
+  scene.updateMatrixWorld(true);
+  const tri = [];
+  const owner = []; // each triangle's mesh's name, its parents' after it
+  const m = new THREE.Matrix4();
+  const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isSprite || !o.geometry?.attributes?.position) return;
+    if (o.material?.isMeshBasicMaterial) return;
+    for (let p = o; p; p = p.parent) if (!p.visible) return;
+    const names = [];
+    for (let p = o; p && p !== scene; p = p.parent) if (p.name) names.push(p.name);
+    const name = names.join(' < ') || o.type;
+    const pos = o.geometry.attributes.position;
+    const index = o.geometry.index;
+    const n = index ? index.count : pos.count;
+    const count = o.isInstancedMesh ? o.count : 1;
+    for (let k = 0; k < count; k++) {
+      if (o.isInstancedMesh) {
+        o.getMatrixAt(k, m);
+        m.premultiply(o.matrixWorld);
+      } else m.copy(o.matrixWorld);
+      for (let i = 0; i + 2 < n; i += 3) {
+        let near = false;
+        for (let c = 0; c < 3; c++) {
+          corners[c].fromBufferAttribute(pos, index ? index.getX(i + c) : i + c).applyMatrix4(m);
+          if (Math.abs(corners[c].x - x0) < reach && Math.abs(corners[c].z - z0) < reach) near = true;
+        }
+        if (!near) continue;
+        for (const c of corners) tri.push(c.x, c.y, c.z);
+        owner.push(name);
+      }
+    }
+  });
+  // in plan, by cells of CELL: each triangle listed in every cell its bounds touch
+  const cells = new Map();
+  const key = (i, j) => i * 100003 + j;
+  for (let t = 0; t < owner.length; t++) {
+    const b = t * 9;
+    const i0 = Math.floor(Math.min(tri[b], tri[b + 3], tri[b + 6]) / CELL);
+    const i1 = Math.floor(Math.max(tri[b], tri[b + 3], tri[b + 6]) / CELL);
+    const j0 = Math.floor(Math.min(tri[b + 2], tri[b + 5], tri[b + 8]) / CELL);
+    const j1 = Math.floor(Math.max(tri[b + 2], tri[b + 5], tri[b + 8]) / CELL);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const k = key(i, j);
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(t);
+      }
+  }
+  const stamp = new Uint32Array(owner.length);
+  let pass = 0;
+  // the triangles whose cells the box (x0..x1, z0..z1) touches, each once
+  const under = (ax, az, bx, bz, each) => {
+    pass++;
+    for (let i = Math.floor(Math.min(ax, bx) / CELL); i <= Math.floor(Math.max(ax, bx) / CELL); i++)
+      for (let j = Math.floor(Math.min(az, bz) / CELL); j <= Math.floor(Math.max(az, bz) / CELL); j++) {
+        const list = cells.get(key(i, j));
+        if (!list) continue;
+        for (const t of list) {
+          if (stamp[t] === pass) continue;
+          stamp[t] = pass;
+          if (each(t) === false) return;
+        }
+      }
+  };
+  // the first drawn thing on the line from P to E (Moller-Trumbore, the line's own length): { t, name } or null
+  const hit = (P, E, leave = () => false) => {
+    const dx = E.x - P.x;
+    const dy = E.y - P.y;
+    const dz = E.z - P.z;
+    let first = null;
+    under(P.x, P.z, E.x, E.z, (t) => {
+      if (leave(owner[t])) return;
+      const b = t * 9;
+      const e1x = tri[b + 3] - tri[b];
+      const e1y = tri[b + 4] - tri[b + 1];
+      const e1z = tri[b + 5] - tri[b + 2];
+      const e2x = tri[b + 6] - tri[b];
+      const e2y = tri[b + 7] - tri[b + 1];
+      const e2z = tri[b + 8] - tri[b + 2];
+      const hx = dy * e2z - dz * e2y;
+      const hy = dz * e2x - dx * e2z;
+      const hz = dx * e2y - dy * e2x;
+      const det = e1x * hx + e1y * hy + e1z * hz;
+      if (Math.abs(det) < 1e-12) return;
+      const inv = 1 / det;
+      const sx = P.x - tri[b];
+      const sy = P.y - tri[b + 1];
+      const sz = P.z - tri[b + 2];
+      const u = (sx * hx + sy * hy + sz * hz) * inv;
+      if (u < 0 || u > 1) return;
+      const qx = sy * e1z - sz * e1y;
+      const qy = sz * e1x - sx * e1z;
+      const qz = sx * e1y - sy * e1x;
+      const w = (dx * qx + dy * qy + dz * qz) * inv;
+      if (w < 0 || u + w > 1) return;
+      const along = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (along < 0 || along > 1) return;
+      if (!first || along < first.t) first = { t: along, name: owner[t] };
+    });
+    return first;
+  };
+  // the drawn land's own height at (x, z): the land's tile over it (the triangles between the samples, not the
+  // function they were sampled from)
+  const land = (x, z) => {
+    let y = -Infinity;
+    under(x, z, x, z, (t) => {
+      if (!owner[t].startsWith('terrain')) return;
+      const b = t * 9;
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = [tri[b], tri[b + 1], tri[b + 2], tri[b + 3], tri[b + 4], tri[b + 5], tri[b + 6], tri[b + 7], tri[b + 8]];
+      const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(det) < 1e-12) return;
+      const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det;
+      const l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det;
+      const l3 = 1 - l1 - l2;
+      if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) return;
+      y = Math.max(y, l1 * ay + l2 * by + l3 * cy);
+    });
+    return y;
+  };
+  // anything drawn but the land standing within r of (x, z) (in plan), between the heights lo and hi
+  const standing = (x, z, r, lo, hi) => {
+    const found = [];
+    under(x - r, z - r, x + r, z + r, (t) => {
+      if (owner[t].startsWith('terrain')) return;
+      const b = t * 9;
+      if (Math.max(tri[b + 1], tri[b + 4], tri[b + 7]) < lo || Math.min(tri[b + 1], tri[b + 4], tri[b + 7]) > hi) return;
+      if (near2D(x, z, r, tri[b], tri[b + 2], tri[b + 3], tri[b + 5], tri[b + 6], tri[b + 8])) found.push(owner[t]);
+    });
+    return found;
+  };
+  return { count: owner.length, hit, land, standing };
+}
+
 // ==================== 1. THE PLACE ====================
 section('the PLACE (DESIGN §6)');
 {
@@ -188,21 +351,6 @@ const yardTris = worldTriangles(place.group, { visibleOnly: false });
   // every collider stands on something drawn: some triangle of the yard comes within its circle (in plan), at a
   // height a man could walk into. A turn the wrong way, or a collider left in the yard's own frame, would stand
   // most of them in bare turf.
-  const near2D = (px, pz, r, ax, az, bx, bz, cx, cz) => {
-    // the distance in plan from (px, pz) to the triangle a-b-c, against r
-    const sign = (x1, z1, x2, z2, x3, z3) => (x1 - x3) * (z2 - z3) - (x2 - x3) * (z1 - z3);
-    const d1 = sign(px, pz, ax, az, bx, bz);
-    const d2 = sign(px, pz, bx, bz, cx, cz);
-    const d3 = sign(px, pz, cx, cz, ax, az);
-    if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true; // inside it
-    const seg = (x1, z1, x2, z2) => {
-      const dx = x2 - x1;
-      const dz = z2 - z1;
-      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz || 1)));
-      return Math.hypot(px - x1 - t * dx, pz - z1 - t * dz);
-    };
-    return Math.min(seg(ax, az, bx, bz), seg(bx, bz, cx, cz), seg(cx, cz, ax, az)) < r;
-  };
   let bare = 0;
   const bareAt = [];
   for (const c of own) {
@@ -302,6 +450,458 @@ const yardTris = worldTriangles(place.group, { visibleOnly: false });
   for (const [lx, lz, pad, expected] of cases) want(inside(lx, lz, pad) === expected, `within() at (${lx}, ${lz}) of the yard's frame, pad ${pad ?? 'left out'}: ${!expected}`);
   want(!place.within(end[0], end[1]) && place.within(post.x, post.z), 'within(): the knight is not within, or the path’s end is');
   say(`pivots, ys, ${own.length} colliders on drawn things, all inside the glade (${f2(worst)} in); the open side on the path's end (${f2(e.z)} off its middle); facings turned; pells tip away from a blow`);
+}
+
+// ---------- him, and the eye: the real player and camera, wired as main.js wires the village ----------
+// (main.js cannot be loaded in node — it opens the renderer at its top — so its own lines are lifted out of its
+// text and run here, as insides.node.mjs does)
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+function piece(text, from) {
+  const found = text.indexOf(from);
+  if (found < 0) throw new Error(`main.js has no line beginning "${from}" — this check must be taught its new shape`);
+  const at = text.lastIndexOf('\n', found) + 1;
+  const eol = text.indexOf('\n', found);
+  if (!/\{\s*$/.test(text.slice(at, eol))) return text.slice(at, eol);
+  const close = /\n\};?\n/.exec(text.slice(eol));
+  return text.slice(at, eol + close.index + close[0].length);
+}
+function lines(text, anchor, first, last) {
+  const from = text.indexOf(first, text.indexOf(anchor));
+  const to = text.indexOf(last, from);
+  if (text.indexOf(anchor) < 0 || from < 0 || to < 0) throw new Error(`main.js has no "${first}" … "${last}" after "${anchor}" — this check must be taught its new shape`);
+  return text.slice(text.lastIndexOf('\n', from) + 1, text.indexOf('\n', to));
+}
+const lifted = (text, scope, name) => new Function(...Object.keys(scope), `'use strict';\n${text}\nreturn ${name ?? 'undefined'};`)(...Object.values(scope));
+
+const RADIUS = 0.35; // (player.js: his girth)
+const player = createPlayer(scene, LAYOUT.playerSpawn);
+player.bound = REALM_BOUND;
+player.trySpend = () => true;
+player.tire = () => {};
+player.setEnabled(true);
+lifted(piece(MAIN, 'player.groundAt = (x, z, fromY) =>'), { player, insides, field: world.field }); // the village ground, with insides
+// Sir Warin at his post: the glue stands him there with a collider on him (trainer.js's, r 0.3)
+const knight = { x: place.post.x, z: place.post.z, r: 0.3 };
+const solids = [...world.colliders, knight];
+const canvas = { addEventListener() {}, removeEventListener() {}, requestPointerLock: () => Promise.resolve() };
+const villageRooms = lifted(piece(MAIN, 'const villageRooms = (x, y, z) => {'), { world, insides }, 'villageRooms');
+// (its ground, its rooms, its guard: homeSight is among the lines lifted)
+const wireEye = (orbitCam) =>
+  lifted(lines(MAIN, 'const villageRooms = (x, y, z) => {', 'orbitCam.setGround(', 'orbitCam.setGuard(homeSight);'), { orbitCam, insides, villageRooms, world });
+const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+const orbit = createOrbitCamera(cam, canvas, () => false);
+wireEye(orbit);
+
+// everything drawn about the glade and its path (the land, the wood, the yard), and the land as drawn
+const ALONG = { x: (M.mouth.x + G.x) / 2, z: (M.mouth.z + G.z) / 2 };
+const drawn = drawnAbout(ALONG.x, ALONG.z, Math.hypot(M.mouth.x - G.x, M.mouth.z - G.z) / 2 + 40);
+{
+  // the instrument first: it sees the pavilion, the land and a trunk of the wood when a line goes through them,
+  // and nothing on a line through the open air of the glade
+  const T0 = place.yard.tent;
+  const through = (a, b) => drawn.hit(a, b)?.name ?? null;
+  const g = (x, z, up) => ({ x, y: terrainHeight(x, z) + up, z });
+  const trunk = world.masterwoods.trees.find((t) => Math.hypot(t.x - G.x, t.z - G.z) < 40 && world.masterwoods.colliders.some((c) => Math.hypot(c.x - t.x, c.z - t.z) < 0.01));
+  const tent = through(g(T0.x - 3, T0.z, 1.2), g(T0.x + 3, T0.z, 1.2));
+  const land = through(g(G.x, G.z, 1), g(G.x + 1, G.z, -1));
+  const tree = trunk ? through(g(trunk.x - 2, trunk.z, 1), g(trunk.x + 2, trunk.z, 1)) : null;
+  const air = through(g(place.ceremony.x, place.ceremony.z, 1.4), g(place.ceremony.x + 5 * Math.sin(1.26), place.ceremony.z + 5 * Math.cos(1.26), 3));
+  want(/masters-yard/.test(tent ?? '') && /^terrain/.test(land ?? '') && /masterwoods/.test(tree ?? '') && air === null, `the line test is blind: through the pavilion ${tent}, into the land ${land}, through a trunk ${tree}, through open air ${air}`);
+  say(`${drawn.count} drawn triangles about the glade and its path (a line through the pavilion meets ${tent?.split(' < ')[0]}, into the land ${land}, through a trunk ${tree?.split(' < ')[0]}; through the glade's air nothing)`);
+}
+
+// the eye, wherever it is: above the land as drawn (the camera floors it on the WALKED land: the two must agree
+// here), never crowded (nothing here to be crowded against), in no room
+const eye = { low: Infinity, lowAt: null, crowded: 0, indoors: 0, tent: 0, tentAt: new Set(), seen: 0 };
+const T = place.yard.tent;
+function lookAtEye(where) {
+  const e = cam.position;
+  const over = Math.min(e.y - drawn.land(e.x, e.z), e.y - surfaceHeight(e.x, e.z));
+  if (over < eye.low) {
+    eye.low = over;
+    eye.lowAt = `${where}: eye (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`;
+  }
+  if (orbit.crowded()) eye.crowded++;
+  if (orbit.indoors() > 0.01) eye.indoors++;
+  if (Math.hypot(e.x - T.x, e.z - T.z) < T.r && e.y < T.y + 2.6) {
+    eye.tent++; // (in the pavilion: told, not a fault)
+    eye.tentAt.add(where.split(',')[0]);
+  }
+  eye.seen++;
+}
+
+// ==================== 3. THE WALK ====================
+section('the walk: in from the path’s mouth, about the yard, and out');
+const L = (lx, lz) => toWorld(lx, lz);
+const beforeOf = (p, d) => ({ x: p.x + Math.sin(p.facing) * d, z: p.z + Math.cos(p.facing) * d });
+const clearance = (x, z) => {
+  let least = Infinity;
+  for (const c of solids) {
+    if (c.r === undefined) continue; // (the village's boxes: far off)
+    const g = Math.hypot(x - c.x, z - c.z) - c.r - RADIUS;
+    if (g < least) least = g;
+  }
+  return least;
+};
+function stepWorld(each) {
+  player.update(DT, orbit.getYaw(), solids);
+  orbit.update(DT, player.pos);
+  place.update(DT, player);
+  return each?.();
+}
+// walked through points: arrived or not, and the worst of the way
+function walk(points, seconds, what) {
+  let arrived = false;
+  player.walkRoute(points, () => (arrived = true));
+  const way = { arrived: false, tight: Infinity, feet: 0, off: 0, frames: 0 };
+  let glide = 0;
+  for (let i = 0; i < Math.round(seconds / DT) && !arrived; i++) {
+    // the eye swung about him as he goes (as a man's mouse would): round, up and down, in and out
+    if (i % 90 === 0) {
+      glide++;
+      orbit.glideTo(orbit.getYaw() + 1.3, [0.05, 0.45, 1.0, -0.08][glide % 4], 1.2, [4, 7, 10][glide % 3]);
+    }
+    stepWorld();
+    way.frames++;
+    way.tight = Math.min(way.tight, clearance(player.pos.x, player.pos.z));
+    if (!player.airborne) way.feet = Math.max(way.feet, Math.abs(player.pos.y - drawn.land(player.pos.x, player.pos.z)));
+    if (REALM_BOUND.clamp({ x: player.pos.x, z: player.pos.z })) way.off++;
+    lookAtEye(what);
+  }
+  player.walkRoute([], () => {});
+  way.arrived = arrived;
+  return way;
+}
+{
+  const end = { x: M.path.at(-1)[0], z: M.path.at(-1)[1] };
+  const C = place.ceremony;
+  const legs = [
+    ['in along the path from its mouth', M.path.map(([x, z]) => ({ x, z })), 30],
+    ['down the glade to the Coronation’s mark', [{ x: C.x, z: C.z }], 12],
+    ['in through the open side, before the knight', [L(-3, 0.6), beforeOf(place.post, 1.5)], 12],
+    ['to the bench', [L(-0.6, 3.6), { x: place.bench.x, z: place.bench.z }], 12],
+    ['before the third pell', [L(-0.6, 3.6), L(1.3, 3)], 12],
+    ['before the second pell', [L(1.3, 0)], 8],
+    ['before the first pell', [L(1.3, -3)], 8],
+    ['before the butt', [L(-0.8, -5.1)], 8],
+    ['back out to the mark', [L(-3, -1), { x: C.x, z: C.z }], 12],
+    ['out along the path to its mouth', [end, ...M.path.slice(0, -1).reverse().map(([x, z]) => ({ x, z }))], 30],
+  ];
+  player.respawn(M.mouth.x, M.mouth.z);
+  orbit.setView(Math.atan2(M.mouth.x - end.x, M.mouth.z - end.z), 0.35, 7); // (behind him as he sets off)
+  orbit.snap();
+  let worst = Infinity;
+  let feet = 0;
+  let off = 0;
+  let frames = 0;
+  for (const [what, points, seconds] of legs) {
+    const w = walk(points, seconds, what);
+    const last = points.at(-1);
+    const there = Math.hypot(player.pos.x - last.x, player.pos.z - last.z);
+    want(w.arrived && there < 0.3, `he did not get ${what}: stopped at (${f2(player.pos.x)}, ${f2(player.pos.z)}), ${f2(there)} short`);
+    worst = Math.min(worst, w.tight);
+    feet = Math.max(feet, w.feet);
+    off += w.off;
+    frames += w.frames;
+  }
+  want(worst > -0.02, `on the walk he stood ${f2(-worst)} inside something solid`);
+  want(feet < 0.12, `on the walk his feet were ${f2(feet)} off the land as drawn`);
+  want(off === 0, `on the walk he was ${off} frames off the walkable land`);
+  say(`${legs.length} legs walked (${(frames * DT).toFixed(1)} s): every one arrived; never nearer anything solid than ${f2(worst)} beyond his girth; feet within ${f2(feet)} of the land as drawn`);
+
+  // the glade holds him: a walk out into the wood from its middle stops at its edge (or at a trunk before it)
+  const gladeTo = (u, v) => ({ x: G.x + u * Math.cos(G.yaw) + v * Math.sin(G.yaw), z: G.z - u * Math.sin(G.yaw) + v * Math.cos(G.yaw) });
+  const outs = [
+    ['out of its left side', gladeTo(-G.hx - 10, 4)],
+    ['out of its right side', gladeTo(G.hx + 10, 4)],
+    ['out of its back, beside the yard', gladeTo(G.hx - 1.5, -G.hz - 10)],
+    ['out of its front, beside the path', gladeTo(G.hx * 0.6, G.hz + 10)],
+  ];
+  for (const [what, to] of outs) {
+    player.respawn(G.x + (to.x - G.x) * 0.02, G.z + (to.z - G.z) * 0.02);
+    walk([to], 10, what);
+    const inside = inGlade(player.pos.x, player.pos.z);
+    want(inside > -0.05 && Math.hypot(player.pos.x - to.x, player.pos.z - to.z) > 5, `a walk ${what} of the glade went ${f2(-inside)} beyond its edge, to (${f2(player.pos.x)}, ${f2(player.pos.z)})`);
+  }
+  // ...and so do the rails: a walk at each fenced side from inside ends inside
+  const rails = [
+    ['through the back rail', L(1.0, -5), L(10, -5)],
+    ['through the rail on its -z side', L(0.6, -3.2), L(0.6, -14)],
+    ['through the rail on its +z side', L(-2.5, 3.5), L(-2.5, 14)],
+  ];
+  for (const [what, from, to] of rails) {
+    player.respawn(from.x, from.z);
+    walk([to], 6, what);
+    const l = toLocal(player.pos.x, player.pos.z);
+    want(Math.abs(l.x) < Y.halfX && Math.abs(l.z) < Y.halfZ, `a walk ${what} went out of the yard, to (${f2(l.x)}, ${f2(l.z)}) in its frame`);
+  }
+  say(`the glade's edge held him (${outs.length} walks out into the wood); the rails held him (${rails.length} walks at them)`);
+}
+
+// ==================== 4. THE EYE ====================
+section('the eye: following him, and swung all round over the glade and the path');
+{
+  const spots = [
+    ['the path’s mouth', M.mouth],
+    ['the path’s middle', { x: (M.path[0][0] + M.path.at(-1)[0]) / 2, z: (M.path[0][1] + M.path.at(-1)[1]) / 2 }],
+    ['the path’s end', { x: M.path.at(-1)[0], z: M.path.at(-1)[1] }],
+    ['the Coronation’s mark', place.ceremony],
+    ['the yard’s middle', L(0, 0)],
+    ['before the knight', beforeOf(place.post, 1.5)],
+    ['the bench', place.bench],
+    ['by the butt and the rack', L(-2.2, -6)],
+    ['behind the yard’s back rail', L(Y.halfX + 1.2, 0)],
+    ['a corner of the glade', { x: G.x + (G.hx - 1) * Math.cos(G.yaw) + (G.hz - 1) * Math.sin(G.yaw), z: G.z - (G.hx - 1) * Math.sin(G.yaw) + (G.hz - 1) * Math.cos(G.yaw) }],
+  ];
+  let views = 0;
+  for (const [what, p] of spots) {
+    if (REALM_BOUND.clamp({ x: p.x, z: p.z }) || solidAt(solids, p.x, p.z, RADIUS)) {
+      want(false, `${what} (${f2(p.x)}, ${f2(p.z)}) is not ground a man can stand on`);
+      continue;
+    }
+    const target = new THREE.Vector3(p.x, player.groundAt(p.x, p.z, Infinity), p.z);
+    for (let a = 0; a < 16; a++)
+      for (const pitch of [-0.08, 0.35, 0.8, 1.2])
+        for (const dist of [3, 6.5, 10]) {
+          orbit.setView((a / 16) * Math.PI * 2, pitch, dist);
+          orbit.snap();
+          for (let i = 0; i < 3; i++) orbit.update(DT, target);
+          lookAtEye(`${what}, yaw ${f2((a / 16) * Math.PI * 2)} pitch ${pitch} dist ${dist}`);
+          views++;
+        }
+  }
+  want(eye.low > 0.1, `the eye went within ${f2(eye.low)} of the land as drawn, or under it (${eye.lowAt})`);
+  want(eye.crowded === 0 && eye.indoors === 0, `the eye was crowded ${eye.crowded} times and in a room ${eye.indoors} times, out in the wood`);
+  say(`${eye.seen} looks (${views} of them swung all round ${spots.length} spots): the eye never nearer the land as drawn than ${f2(eye.low)}, never crowded, never in a room; in the pavilion ${eye.tent} times (${[...eye.tentAt].join('; ')}: camera.js has no guard for it, nor had v5's yard — told, not a fault)`);
+}
+
+// ---------- a man trained in every art, for the arts and the carries ----------
+S.loadState();
+const blank = JSON.parse(S.exportSave({ vow: true }));
+const ALL = P.allNumbered().map((a) => a.id);
+function trained(keys) {
+  const stats = Object.fromEntries(['ath', 'int', 'wis', 'inf'].map((k) => [k, { level: 20, xp: 0 }]));
+  const save = { ...structuredClone(blank), rank: 'King', stats, history: [], training: { mentor: 'warin', since: 'x', title: 'sword', learned: Object.fromEntries(ALL.map((id) => [id, 'd'])), keys: [...keys, null, null, null, null, null, null].slice(0, 6), focus: 'staff' } };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  S.loadState();
+  return S.getState();
+}
+const struck = [];
+const blocked = [];
+let camYaw = 0;
+const live = place.targets.map((t) => ({ ...t, alive: true, hostile: false, hit: () => true })); // (the glue's springs aside)
+let alone = null; // one target standing alone (the others taken out of the arts' sight), or null for all four
+const arts = createArts({
+  player,
+  fx,
+  targets: () => (alone ? [alone] : live),
+  colliders: () => solids,
+  groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
+  camYaw: () => camYaw,
+  hooks: {
+    struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
+    used: () => {},
+    blocked: (why, art) => blocked.push({ why, art: art?.id ?? null }),
+    sound: () => {},
+    shake: () => {},
+    tip: () => null,
+    show: () => {},
+  },
+});
+const stepArts = (seconds, dt = DT) => {
+  for (let t = 0; t < seconds - 1e-9; t += dt) {
+    player.update(dt, camYaw, solids);
+    arts.update(dt);
+  }
+};
+// he is stood at (x, z), turned (and his eye turned) to (toX, toZ)
+const put = (x, z, toX, toZ) => {
+  player.respawn(x, z);
+  player.setEnabled(true);
+  const yaw = Math.atan2(toX - x, toZ - z);
+  player.faceYaw(yaw);
+  camYaw = yaw - Math.PI;
+};
+const clean = () => {
+  arts.reset();
+  arts.readyAll();
+  struck.length = 0;
+  blocked.length = 0;
+};
+
+// ==================== 5. THE ARTS ====================
+section('the arts: every art of the four paths cast at a pell and at the butt');
+{
+  // what an art cannot do to a pell: a ward strikes nothing; caltrops and a snare wait for a foe (arts.js: only
+  // what fights back walks into them)
+  const NONE = new Set(['ward', 'caltrops', 'snare']);
+  const NEAR = new Set(['whirl', 'rising', 'storm', 'push', 'flames', 'stormstep', 'tempest', 'shout']);
+  const tried = [];
+  for (const target of [live[1], live[3]]) {
+    // from the open side for a pell, from the yard's middle for the butt (it faces +z in the yard's frame)
+    const tl = toLocal(target.x, target.z);
+    const way = target.kind === 'butt' ? { x: 0, z: 1 } : { x: -1, z: 0 };
+    for (const id of ALL) {
+      trained([id]);
+      clean();
+      const d = id === 'lunge' || id === 'flash' ? 4 : NEAR.has(id) ? 1.6 : 6;
+      alone = target; // (which of many an art takes — the nearest, the one nearest his line — is arts.js's rule)
+      const from = L(tl.x + way.x * d, tl.z + way.z * d);
+      put(from.x, from.z, target.x, target.z);
+      stepArts(0.25);
+      const cast = arts.use(1);
+      let t = 0;
+      while (t < 6 && !struck.some((s) => s.t === target)) {
+        stepArts(DT);
+        t += DT;
+      }
+      const landed = struck.some((s) => s.t === target);
+      stepArts(3.5); // (every bolt flown out, every fire burned down)
+      const s = arts.state();
+      const l = toLocal(player.pos.x, player.pos.z);
+      const standing = player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05) && Math.abs(l.x) < Y.halfX && Math.abs(l.z) < Y.halfZ;
+      const onLand = Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y)) < 1e-6;
+      want(cast, `${id} at the ${target.kind} was not cast (${blocked.map((b) => b.why).join()})`);
+      want(landed === !NONE.has(id), `${id} at the ${target.kind}: landed ${landed}`);
+      want(s.bolts === 0, `${id} at the ${target.kind}: ${s.bolts} bolt(s) still hanging 3.5 s after`);
+      want(standing && onLand, `${id} at the ${target.kind} left him at (${f2(l.x)}, ${f2(l.z)}) in the yard's frame, in mode ${player.mode}, ${onLand ? 'on' : 'off'} the ground`);
+      tried.push(`${id}${landed ? '' : '·'}`);
+    }
+  }
+  alone = null;
+  // bolts loosed out of the yard, over each rail, into the wood: every one ends
+  let loosed = 0;
+  for (const [from, to] of [[L(3.4, -5), L(10, -5)], [L(0.6, -6.4), L(0.6, -14)], [L(-2.5, 6.0), L(-2.5, 14)]]) {
+    for (const id of ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'firepot', 'arbalest', 'wild']) {
+      trained([id]);
+      clean();
+      put(from.x, from.z, to.x, to.z);
+      stepArts(0.25);
+      want(arts.use(1), `${id} loosed over a rail was not cast (${blocked.map((b) => b.why).join()})`);
+      stepArts(5);
+      want(arts.state().bolts === 0, `${id} loosed over a rail: ${arts.state().bolts} bolt(s) still hanging 5 s after`);
+      loosed++;
+    }
+  }
+  say(`${tried.length} casts (· = landed nothing, as it should: ${[...NONE].join(', ')}): every one cast, every bolt ended, he left on his feet in the yard; ${loosed} bolts loosed over the rails into the wood, every one ended`);
+}
+
+// ==================== 6. THE FAST CARRIES ====================
+section('the fast carries at the rails, at 144, 60, 30 and 20 frames a second');
+{
+  trained(['flash', 'lunge', 'stormstep']);
+  const sides = [
+    ['the back rail', L(1.2, -5), L(10, -5)],
+    ['the rail on its -z side', L(0.6, -3.2), L(0.6, -14)],
+    ['the rail on its +z side', L(-2.5, 3.5), L(-2.5, 14)],
+  ];
+  let held = 0;
+  let runs = 0;
+  for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+    for (const [what, from, to] of sides) {
+      for (const [key, id] of [[1, 'flash'], [2, 'lunge'], [3, 'stormstep']]) {
+        clean();
+        put(from.x, from.z, to.x, to.z);
+        stepArts(0.25, dt);
+        const cast = arts.use(key);
+        stepArts(1.6, dt);
+        const l = toLocal(player.pos.x, player.pos.z);
+        const ok = cast && Math.abs(l.x) < Y.halfX && Math.abs(l.z) < Y.halfZ && player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05);
+        want(ok, `${id} at ${Math.round(1 / dt)} frames a second at ${what}: cast ${cast}, he ended at (${f2(l.x)}, ${f2(l.z)}) in the yard's frame, mode ${player.mode}`);
+        if (ok) held++;
+        runs++;
+      }
+    }
+  }
+  say(`${held} of ${runs} Flash Steps, Lunges and Storm Steps at the three fenced sides held inside the yard`);
+}
+
+// ==================== 7. THE CORONATION ====================
+section('the Coronation: its mark, its people, and the eye through every beat (figures.md §6)');
+{
+  const C = place.ceremony;
+  const f = C.facing;
+  const ah = { x: Math.sin(f), z: Math.cos(f) }; // down the aisle
+  const across = { x: Math.cos(f), z: -Math.sin(f) }; // (coronation.js's: his LEFT; the side -1 eye goes the other way)
+  const at = (along, side) => ({ x: C.x + ah.x * along + across.x * side, z: C.z + ah.z * along + across.z * side });
+  // the people: the master at the mark, the kneeling man 1.75 down the aisle, the guard in two lines of four
+  const people = [['the master', at(0, 0), 0.35], ['the kneeling man', at(1.75, 0), 0.35]];
+  for (let i = 0; i < 8; i++) people.push([`guard ${i + 1}`, at(2.9 + Math.floor(i / 2) * 1.55, (i % 2 ? 1 : -1) * 2.05), 0.45]);
+  let stood = 0;
+  let fall = 0;
+  const g0 = terrainHeight(C.x, C.z);
+  for (const [who, p, pad] of people) {
+    const g = terrainHeight(p.x, p.z);
+    const slope = Math.max(...[[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([dx, dz]) => Math.abs(terrainHeight(p.x + dx, p.z + dz) - g) / 0.5));
+    const things = drawn.standing(p.x, p.z, pad, g + 0.15, g + 1.9);
+    const ok = !solidAt(solids, p.x, p.z, pad) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && slope <= 0.35 && !things.length && Math.abs(g - drawn.land(p.x, p.z)) < 0.12;
+    want(ok, `${who} at (${f2(p.x)}, ${f2(p.z)}): solid ${solidAt(solids, p.x, p.z, pad)}, off the walkable land ${!!REALM_BOUND.clamp({ x: p.x, z: p.z })}, slope ${f2(slope)}, drawn there: ${[...new Set(things)].join('; ') || 'nothing'}`);
+    if (ok && who.startsWith('guard')) stood++;
+    fall = Math.max(fall, Math.abs(g - g0));
+  }
+  want(stood === 8, `${stood}/8 of the guard can stand`);
+
+  // the eye, the REAL camera, through the ceremony's beats (coronation.js; mirrored for the other side), the
+  // zoom carried on each glide (glideTo's distance: figures.md §6.2). Its pivot the focus, 1.0 down the aisle on
+  // the land (main.js focusOn); every 0.05 s the line from the pivot's head to the eye is asked of everything
+  // drawn, and the eye of the land as drawn.
+  const BEATS = [
+    { at: 0, set: [0.2, 0.2, 8], glide: [-0.12, 0.17, 7] },
+    { at: 3.6, glide: [-1.15, 0.12, 2.8, 4.4] },
+    { at: 14.8, glide: [-1.35, 0.08, 2.4, 3.3] },
+    { at: 18.2, glide: [-0.08, 0.24, 3.6, 8] },
+  ];
+  const END = 22.8;
+  const focus = { x: C.x + ah.x, y: 0, z: C.z + ah.z };
+  focus.y = insides.groundAt(focus.x, focus.z, focus.y + 1e6);
+  function replay(side, from) {
+    const S = side === -1 ? 1 : -1; // (the offsets as coronation.js writes them are the side -1 eye's)
+    const out = { blocked: 0, by: new Map(), low: Infinity, aside: 0, ahead: [Infinity, -Infinity], samples: 0, came: Math.hypot(from.x - focus.x, from.z - focus.z) };
+    const pivot = new THREE.Vector3(from.x, from.y, from.z); // (camera.js eases its pivot so, at 9)
+    orbit.update(DT, from);
+    let ev = 0;
+    const steps = Math.round(END / DT);
+    for (let i = 0; i <= steps; i++) {
+      const t = i * DT;
+      while (ev < BEATS.length && BEATS[ev].at <= t + 1e-9) {
+        const b = BEATS[ev++];
+        if (b.set) orbit.setView(f + S * b.set[0], b.set[1], b.set[2]);
+        if (b.glide) orbit.glideTo(f + S * b.glide[0], b.glide[1], b.glide[2], b.glide[3]);
+      }
+      orbit.update(DT, focus);
+      pivot.lerp(focus, 1 - Math.exp(-DT * 9));
+      if (i % 3) continue;
+      const E = cam.position;
+      const head = { x: pivot.x, y: pivot.y + 1.4, z: pivot.z };
+      const h = drawn.hit(head, E);
+      if (h) {
+        out.blocked++;
+        out.by.set(h.name, (out.by.get(h.name) ?? 0) + 1);
+      }
+      out.low = Math.min(out.low, E.y - drawn.land(E.x, E.z), E.y - surfaceHeight(E.x, E.z));
+      const rel = { x: E.x - C.x, z: E.z - C.z };
+      out.aside = Math.max(out.aside, Math.abs(rel.x * across.x + rel.z * across.z));
+      const along = rel.x * ah.x + rel.z * ah.z;
+      out.ahead = [Math.min(out.ahead[0], along), Math.max(out.ahead[1], along)];
+      out.samples++;
+    }
+    return out;
+  }
+  const tell = (r) => `${r.blocked} of ${r.samples} looks blocked${r.by.size ? ` (${[...r.by].map(([n, k]) => `${n} ×${k}`).join('; ')})` : ''}, the eye ${f2(r.low)} over the land at the least, out to ${f2(r.aside)} aside, ${f2(r.ahead[0])}…${f2(r.ahead[1])} down the aisle`;
+  // cut to it under the fade (the pivot set at the focus) — and eased in from where he stood before the knight
+  orbit.snap();
+  const mine = replay(C.side, focus);
+  const talk = beforeOf(place.post, 1.5);
+  orbit.snap();
+  const eased = replay(C.side, { x: talk.x, y: terrainHeight(talk.x, talk.z), z: talk.z });
+  orbit.snap();
+  const other = replay(-C.side, focus);
+  want(mine.blocked === 0 && mine.low > 0.1, `the Coronation's eye on its own side (${C.side}): ${tell(mine)}`);
+  want(eased.blocked === 0 && eased.low > 0.1, `the Coronation's eye eased in from before the knight: ${tell(eased)}`);
+  say(`the people: 8/8 of the guard, the master and the kneeling man on clear, level, walkable ground (the aisle falls ${f2(fall)} at the most)`);
+  say(`the eye on its side (${C.side}), cut in: ${tell(mine)}`);
+  say(`the eye on its side, its pivot eased in ${f2(eased.came)} from before the knight: ${tell(eased)}`);
+  say(`(the other side, ${-C.side}, for the record: ${tell(other)})`);
 }
 
 // ==================== 8. update(): the fire, the glow, far and near ====================
