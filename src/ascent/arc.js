@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CONFIG } from '../state/config.js';
+import { CONFIG, masterWho } from '../state/config.js';
 import { getState, taskState, takeTask, finishTask, militiaRaised, canRaiseMilitia, raiseMilitia, militiaStrength, knownFolk, heroName } from '../state/state.js';
 import { rankStep, inWords } from '../state/paths.js';
 import { ROAD, walkGap } from '../scene/realm.js';
@@ -7,8 +7,8 @@ import { mesh, bake, hull, tone, makeRng } from '../scene/meshUtils.js';
 import { box, cyl, WOOD, WOOD_DARK, WOOD_PALE, STONE, STONE_DARK, STRAW, LEATHER, IRON, ROPE } from '../scene/kit.js';
 import { solidAt } from '../combat/bump.js';
 
-// The Ascension's work (v5): the three things Sir Warin has for a man who has
-// risen — the wolves in the Brackenwood (a Squire's), the great boar in the open
+// The Ascension's work (v5): the three things a squire's mentor has for a man who
+// has risen — the wolves in the Brackenwood (a Squire's), the great boar in the open
 // country (a Knight's), the bandits' camp short of Hollin Cross (a Lord's) — and
 // the village militia, who will muster for a Knight enough of them know.
 //
@@ -49,7 +49,12 @@ function frameOf(id) {
   };
 }
 
-export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks }) {
+// What the narrator says as a bounty is paid: "+60 coins. Dame Idonea will want to hear of it." (`who`, the
+// mentor who gave the work: none — a test world's work taken with no mentor — and the wood hears of it)
+export const bountyLine = (payer, pay, who) => `${payer}: +${pay} coins. ${who ? `${who} will want to hear of it.` : 'The masters of the wood will hear of it.'}`;
+
+// mentorWho(): the master who gave the work, as he is named ("Sir Warin") — the glue gives it, from his mentor
+export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks, mentorWho = () => masterWho('warin') }) {
   // hooks: toast(text, kind) · caption(text) · sound(name, vol) · talk(npc, script) → what the script returns
   //        act(anim, seconds) he stoops to a job of work · paid() the purse has changed
   //        free() the keys are his and he is on his feet · leaveTalk() the talk in hand is called off
@@ -375,7 +380,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     hooks.caption(said);
     hooks.sound('fanfare', 0.8);
     later(1.6, () => {
-      hooks.toast(`${PAYER[id]}: +${res.pay} coins. Sir ${CONFIG.knight.name} will want to hear of it.`, 'gold');
+      hooks.toast(bountyLine(PAYER[id], res.pay, mentorWho()), 'gold');
       hooks.paid();
     });
     if (id === 'bandits' && mustered) cheering = 6;
@@ -390,7 +395,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     // "the wolves are still in the wood" (as no fire is lit and no parley won by a man who is down)
     if (player.hp <= 0) return;
     const left = foes.alive(f.band);
-    // "Break the chief and the rest will lose heart" (Sir Warin's counsel — hint() — and it is kept):
+    // "Break the chief and the rest will lose heart" (his mentor's counsel — hint() — and it is kept):
     // with their chief down, the bandits still on their feet run for it, and the camp is broken.
     if (f.kind === 'chief' && left.length) {
       for (const g of left) {
@@ -743,26 +748,24 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     pit.cover.visible = false;
   }
 
-  // ---------- Sir Warin's word on it (trainerTalk.js `work`) ----------
-  // What he has for a man of this rank: the first of the three not yet done.
+  // ---------- his mentor's word on it (mentorTalk.js `work`) ----------
+  // What a mentor has for a man of this rank: the first of the three not yet done. Any master may
+  // say it: the way to each place is told from the village ("Take the east road into the wood").
+  // `militia: false` leaves "Raise the militia" out of the replies — for a talk that offers it on its
+  // own (mentorTalk.js visit, through raiseMilitiaTalk below), so it is not offered twice.
   const need = (id) => `That is work for a ${CONFIG.arc[id].rank}.`;
-  function work() {
-    const militiaReply = canRaiseMilitia()
-      ? [
-          {
-            label: 'Raise the militia',
-            run: () => {
-              if (!raiseMilitia()) return { lines: ['Not yet. The village must know you better first.'] };
-              hooks.sound('horn', 0.8);
-              const n = militiaStrength();
-              return {
-                lines: [`Then I will have the horn blown. ${n} of them will stand with you — the ones who know you best.`, 'They are farmers with bills and old spears. But they will come when it matters.'],
-                aside: `The ${CONFIG.realm.village} militia is raised.`,
-              };
-            },
-          },
-        ]
-      : [];
+  // the militia raised, and what he is told of it (→ the lines to say, and the narrator's aside)
+  function raiseMilitiaTalk() {
+    if (!raiseMilitia()) return { lines: ['Not yet. The village must know you better first.'] };
+    hooks.sound('horn', 0.8);
+    const n = militiaStrength();
+    return {
+      lines: [`Then I will have the horn blown. ${n} of them will stand with you — the ones who know you best.`, 'They are farmers with bills and old spears. But they will come when it matters.'],
+      aside: `The ${CONFIG.realm.village} militia is raised.`,
+    };
+  }
+  function work({ militia = true } = {}) {
+    const militiaReply = militia && canRaiseMilitia() ? [{ label: 'Raise the militia', run: raiseMilitiaTalk }] : [];
     const id = TASKS.find((q) => taskState(q) !== 'done');
     if (!id) {
       return {
@@ -813,12 +816,12 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
   };
   const GO = {
     wolves: 'Good. Take the east road into the wood. I have marked the place.',
-    boar: 'Good. Past the wood, where the country opens out. I have marked the place.',
+    boar: 'Good. Out along the east road, past the wood, where the country opens out. I have marked the place.',
     bandits: 'Good. Nearly at Hollin Cross: you will see their toll post by the road. I have marked it.',
   };
   const REMIND = {
     wolves: () => ['The wolves are still in the Brackenwood. East road, in among the trees. Follow the mark.'],
-    boar: () => ['The boar is still out there. Past the wood, in the open country. Follow the mark.'],
+    boar: () => ['The boar is still out there. East road, past the wood, in the open country. Follow the mark.'],
     bandits: () => ['The camp is still there, short of Hollin Cross. Follow the mark.', ...(militiaRaised() ? ['The militia will fall in when you come near it.'] : canRaiseMilitia() ? ['And raise the militia before you go. You will want them.'] : [militiaShort()])],
   };
   // one piece of counsel: the wise way, if he is wise enough to hear it; else how to fight it — and that there is another way
@@ -857,6 +860,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks 
     update,
     reset,
     work,
+    raiseMilitiaTalk,
     act,
     promptFor,
     waymark,

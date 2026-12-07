@@ -72,7 +72,9 @@ const R = 'sorcerer';
 //           air (may be begun in the air), hands (a spell a bare hand can cast), show (an implement drawn for it)
 //   does    what happens, each piece at its moment t (seconds into the cast) — carried out by arts.js
 //   weapon: true on a piece → its dmg multiplies the weapon in his hand; otherwise dmg is the art's own
-//   tell    one line for the Character page · lesson: Sir Warin's words, teaching it
+//   tell    one line for the Character page · lesson: how it is done, as any master teaches it
+//           (two lines; the master's own frame for it — his own kind of fighting or another's — is
+//           src/ascent/voices/*.js, said before them)
 export const ARTS = [
   // ───────────────────────── the swordsman ─────────────────────────
   {
@@ -120,7 +122,7 @@ export const ARTS = [
     does: [{ t: 0.2, kind: 'bolt', look: 'crescent', from: 'weapon', speed: 23, range: 15, radius: 1.1, dmg: 1.3, weapon: true, pierce: 99, knock: 2 }],
     tell: 'A cut so fast the air carries it on: a blade of wind that flies {bolt.range} paces through all it meets.',
     lesson: [
-      'No magic in this, whatever the wizards say. A cut fast enough keeps going after the steel stops.',
+      'There is no magic in this. A cut fast enough keeps going after the steel stops.',
       'Snap it. All of it at the very end. If your arm isn’t sore tomorrow, you did it wrong.',
     ],
   },
@@ -148,7 +150,7 @@ export const ARTS = [
     ],
     tell: '{^#strike} cuts faster than the eye, and one more that leaves your blade as a wave of wind.',
     lesson: [
-      'I have taught this to four people in my life. Two of them could do it. Let us see about you.',
+      'Few can do this: {#strike} cuts in a breath, and a last one thrown. It comes from the legs, not the arm.',
       'Don’t count the cuts. If you can count them, they are too slow. Let the last one go.',
     ],
   },
@@ -166,8 +168,8 @@ export const ARTS = [
     does: [{ t: 0.24, kind: 'bolt', look: 'fire', from: 'tip', speed: 20, range: 20, radius: 0.45, dmg: 4.5, burn: { dps: 1, t: 3 } }],
     tell: 'A bolt of fire that flies {bolt.range} paces and leaves what it hits burning.',
     lesson: [
-      'I am no wizard. But I rode eleven years beside one, and I know how every one of these is done.',
-      'A spell is a thing you know so well you can say it in your sleep. This one first. Point, and mean it.',
+      'Fire first. It is the simplest spell there is, and the most honest: it goes where it is sent.',
+      'A spell is a thing you know so well you could say it in your sleep. Point, and mean it.',
     ],
   },
   {
@@ -186,8 +188,8 @@ export const ARTS = [
     does: [{ t: 0.3, kind: 'ward', dur: 7, guard: 0.6 }],
     tell: 'A shell of light around you: for {ward.dur} seconds, most of every blow is turned aside.',
     lesson: [
-      'You wear cloth. I wear forty pounds of mail. One of us needs a better plan for being hit.',
-      'Raise it BEFORE the teeth arrive, not after. It lasts about as long as a held breath.',
+      'Mail is worn all day. A ward is worn only when it is needed — so you must know when that is.',
+      'Raise it BEFORE the teeth arrive, not after. It lasts {ward.dur} seconds, about as long as a held breath.',
     ],
   },
   {
@@ -221,8 +223,8 @@ export const ARTS = [
     does: [{ t: 0.5, kind: 'rain', dist: 9, radius: 4.5, count: 8, over: 2.2, burst: { radius: 2.1, dmg: 8, knock: 3, look: 'star' } }],
     tell: '{^rain.count} stars pulled down onto the ground ahead of you. Needs your spellcaster.',
     lesson: [
-      'My wizard did this once, at a river crossing. Nobody on either bank spoke for some time after.',
-      'You are asking the sky for something. Ask clearly, and then stand well back.',
+      'The last of the great spells. You do not throw it: you ask the sky for {rain.count} stars, and it sends them.',
+      'Ask clearly, and then stand well back. They come down ahead of you, and they do not choose sides.',
     ],
   },
 
@@ -234,7 +236,7 @@ export const ARTS = [
     tell: 'A quarrel from the crossbow you built: hard, flat and far. The wait is the winding of it.',
     lesson: [
       'A sword takes ten years to learn. This takes an afternoon to learn and a week to build. Build it well.',
-      'Every part you cut true is a part that will not fail you. Now span it, and put a quarrel in that butt.',
+      'Every part you cut true is a part that will not fail you. Span it with your foot in the stirrup.',
     ],
   },
   {
@@ -261,7 +263,7 @@ export const ARTS = [
     ],
     tell: 'A clay pot of pitch and quicklime, lobbed {bolt.range} paces: it bursts into fire that goes on burning.',
     lesson: [
-      'Pitch, quicklime, a rag and a clay pot. Mix it out of doors. I will not explain why twice.',
+      'Pitch, quicklime, a rag and a clay pot. Mix it out of doors, and you will never have to learn why.',
       'Lob it high. It bursts where it lands and the ground burns after. Mind which way the wind sits.',
     ],
   },
@@ -281,8 +283,8 @@ export const ARTS = [
     does: [{ t: 0.7, kind: 'turret', dur: 22, every: 1.5, range: 15, bolt: { look: 'quarrel', speed: 36, range: 18, radius: 0.3, dmg: 5.5, knock: 2 } }],
     tell: 'A small bolt-thrower set on the ground. For {turret.dur} seconds it shoots the nearest foe by itself.',
     lesson: [
-      'A siege engineer showed me this, the winter we sat outside a castle doing nothing. Twisted rope and two arms.',
-      'Set it down and it keeps shooting while you do something cleverer. That is the whole of your craft.',
+      'A siege engine made small enough to carry: twisted rope, two arms, and a bolt laid between them.',
+      'Set it down and it shoots by itself while you do something cleverer. That is the artificer’s whole craft.',
     ],
   },
   {
@@ -303,7 +305,7 @@ export const ARTS = [
     does: [{ t: 0.18, kind: 'bolt', look: 'wild', from: 'off', speed: 19, range: 11, radius: 0.5, dmg: 4, spread: 0.07, knock: 2 }],
     tell: 'Raw power thrown from your open palm. Not far, not neat — but it never needs a wand.',
     lesson: [
-      'A wizard learns his power from a book. Yours was in you before you could read. I can’t teach it. I can aim it.',
+      'This power is not learned from a book. It is your own will, thrown: no wand, no page, only an open hand.',
       'Open hand. Don’t think about the spell — think about the thing you want moved. Then let go.',
     ],
   },
@@ -333,7 +335,7 @@ export const ARTS = [
     does: [{ t: 0.25, kind: 'burst', at: 'self', radius: 7.5, arc: 360, dmg: 0, fear: 4.5, look: 'shout' }],
     tell: 'One word with all your will behind it. Every foe within {burst.radius} paces turns and runs.',
     lesson: [
-      'I have seen a captain stop a rout with one word. He was no sorcerer. You are — so say it louder.',
+      'A captain can stop a rout with one word. With the power behind it, one word can break a pack.',
       'It does not matter what the word is. It matters that nothing in you doubts it.',
     ],
   },
@@ -347,7 +349,7 @@ export const ARTS = [
     ],
     tell: 'You are gone in a crack of lightning and stand {blink.dist} paces on. Both places are struck.',
     lesson: [
-      'This I cannot show you, and I would not if I could. You step, and the storm carries you.',
+      'There is no showing this one. You step, and the storm carries you {blink.dist} paces.',
       'Lightning where you were, lightning where you land. Try not to land in a tree.',
     ],
   },
@@ -361,8 +363,8 @@ export const ARTS = [
     ],
     tell: '{^#burst} rings of storm roll out from you, each wider than the last, throwing down all they reach.',
     lesson: [
-      'There is weather in you. I have felt the air change when you are angry. Today, on purpose.',
-      'Let it out in {#burst} breaths. And warn me first — I am an old man and I startle.',
+      'There is weather in you. When you are angry, the air changes. Today you change it on purpose.',
+      'Let it out in {#burst} breaths. And warn anyone near you first.',
     ],
   },
 ];
