@@ -106,6 +106,14 @@ function piece(text, from) {
   const close = /\n\};?\n/.exec(text.slice(eol));
   return text.slice(at, eol + close.index + close[0].length);
 }
+// a method of one of main.js's object literals: from its head to the `}` that closes it at its own indent
+function method(text, head) {
+  const at = text.indexOf(head);
+  if (at < 0) throw new Error(`main.js has no method "${head}" — this bench must be taught its new shape`);
+  const indent = text.slice(text.lastIndexOf('\n', at) + 1, at);
+  const close = text.indexOf(`\n${indent}}`, at);
+  return text.slice(at, close + indent.length + 2);
+}
 const lifted = (text, scope, name) => new Function(...Object.keys(scope), `'use strict';\n${text}\nreturn ${name ?? 'undefined'};`)(...Object.values(scope));
 const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
 const MAIN_BEFORE = atBefore('src/main.js');
@@ -125,6 +133,13 @@ const lightsBefore = countPointLights();
 const insides = createInsides(terrainHeight); // (main.js: made before the player's ground is set)
 const roomLight = createRoomLight(scene); // (main.js: in the village scene at load, at nothing)
 want(countPointLights() === lightsBefore + 1 && roomLight.light.intensity === 0, `the room light is one light more, made at nothing (${lightsBefore} → ${countPointLights()}, intensity ${roomLight.light.intensity})`);
+// ...stepped by main.js's own two lines of step() (lifted), for the man `lightMan.pos` stands for
+const lightMan = { pos: { x: 0, y: 0, z: 0 } };
+const stepLight = lifted(
+  `const stepLight = (dt) => {\n${piece(MAIN, 'roomLight.set(insides.roomAt(player.pos.x, player.pos.y, player.pos.z));')}\n${piece(MAIN, 'roomLight.update(dt);')}\n};`,
+  { roomLight, insides, player: lightMan },
+  'stepLight',
+);
 const villageColliders = world.colliders.length;
 
 const player = createPlayer(scene, LAYOUT.playerSpawn);
@@ -795,8 +810,8 @@ const canvas = { addEventListener() {}, removeEventListener() {}, requestPointer
   for (const [what, at, room] of stages) {
     player.respawn(at.x, at.z, at.y);
     for (let i = 0; i < 150; i++) {
-      roomLight.set(insides.roomAt(player.pos.x, player.pos.y, player.pos.z)); // as main.js's step() has it
-      roomLight.update(DT);
+      lightMan.pos = player.pos;
+      stepLight(DT); // (main.js's step())
       if (i % 30 === 0) {
         world.update(DT, player.pos, camera);
         renderer.render(scene, camera);
@@ -912,7 +927,8 @@ else {
   const empty = createInsides(terrainHeight);
   const emptyMan = {};
   lifted(piece(MAIN, 'player.groundAt = (x, z, fromY) =>'), { player: emptyMan, insides: empty, field });
-  const groundHereNow = lifted(piece(MAIN, 'function groundHere(x, z) {'), { away: null, insides, player: { pos: { y: 0 } }, terrainHeight }, 'groundHere');
+  const hereMan = { pos: { y: 0 } };
+  const groundHereNow = lifted(piece(MAIN, 'function groundHere(x, z) {'), { away: null, insides, player: hereMan, terrainHeight }, 'groundHere');
   const groundHereThen = lifted(piece(MAIN_BEFORE, 'function groundHere(x, z) {'), { away: null, insides: null, player: { pos: { y: 0 } }, terrainHeight }, 'groundHere');
   const rng = makeRng(17);
   let n = 0;
@@ -936,6 +952,39 @@ else {
   }
   want(differ === 0, `the village ground before and now differs at ${differ} of ${n} points`);
   say(`the ground before and now: the same at all ${n} points of the walkable land and the strip (main.js's own lines)`);
+  // ...and on the house, groundHere (where an art lands, where a thing is set down) is the floor of HIS storey
+  hereMan.pos.y = H.floor0 + 0.02;
+  const hereBelow = groundHereNow(H.X + 1, H.Z + 2);
+  hereMan.pos.y = H.floor1 + 0.02;
+  const hereAbove = groundHereNow(H.X + 1, H.Z + 2);
+  hereMan.pos.y = 0;
+  want(hereBelow === H.floor0 && hereAbove === H.floor1, `groundHere on the house: his own storey's floor (below ${f3(hereBelow)}, upstairs ${f3(hereAbove)})`);
+
+  // focusOn (the eye's spot for a staged talk): y given, that; left out, the floor there at his height — the land
+  // off every floor, bit for bit as before
+  const focusMan = { pos: { x: 0, y: 0, z: 0 } };
+  const focusNow = lifted(`let talkFocus = { x: 0, y: 0, z: 0 };\nconst o = {\n${method(MAIN, 'focusOn(x, z, y) {')}\n};\nconst api = { focusOn: (...a) => o.focusOn(...a), at: () => talkFocus };`, { insides, player: focusMan, terrainHeight }, 'api');
+  const focusThen = lifted(`let talkFocus = { x: 0, y: 0, z: 0 };\nconst o = {\n${method(MAIN_BEFORE, 'focusOn(x, z) {')}\n};\nconst api = { focusOn: (...a) => o.focusOn(...a), at: () => talkFocus };`, { terrainHeight }, 'api');
+  let focusUnlike = 0;
+  for (let i = 0; i < 3000; i++) {
+    const x = -78 + rng() * 156;
+    const z = -78 + rng() * 156;
+    if (walkGap(x, z) > 0 || onHouse(x, z)) continue;
+    focusMan.pos = { x, y: player.groundAt(x, z, Infinity) + (i % 5 === 0 ? 1.6 : 0), z };
+    focusNow.focusOn(x, z);
+    focusThen.focusOn(x, z);
+    const a = focusNow.at();
+    const b = focusThen.at();
+    if (a.x !== b.x || a.y !== b.y || a.z !== b.z) focusUnlike++;
+  }
+  focusMan.pos = { x: H.X + 1, y: H.floor0, z: H.Z + 2 };
+  focusNow.focusOn(H.X + 1, H.Z + 2);
+  const focusBelow = focusNow.at().y;
+  focusMan.pos = { x: H.X + 1, y: H.floor1, z: H.Z + 2 };
+  focusNow.focusOn(H.X + 1, H.Z + 2);
+  const focusAbove = focusNow.at().y;
+  focusNow.focusOn(H.X + 1, H.Z + 2, 2.25);
+  want(focusUnlike === 0 && focusBelow === H.floor0 && focusAbove === H.floor1 && focusNow.at().y === 2.25, `focusOn: off the house as before (${focusUnlike} unlike); on it, his storey's floor (${f3(focusBelow)}, ${f3(focusAbove)}); a y given is kept (${focusNow.at().y})`);
 
   // E: the chooser before and now, over the village's spots and the Ascension's (the fires and the pit carry their
   // own ground as y, arc.js) strewn over the whole walkable land, a man standing — or in the air
@@ -1024,8 +1073,8 @@ else {
       if (i === 900) orbit.glideTo(1.3, 0.8, 0.6);
       orbit.update(DT, p);
     }
-    roomLight.set(insides.roomAt(p.x, p.y, p.z)); // (main.js's step(): never a room off the masters' places)
-    roomLight.update(DT);
+    lightMan.pos = p;
+    stepLight(DT); // (main.js's step(): never a room off the masters' places)
     if (roomLight.light.intensity !== 0) lit++;
     frames++;
     const e = A.cam.position.distanceTo(B.cam.position);
@@ -1037,6 +1086,161 @@ else {
   say(`the eye before and now: the same at every one of ${frames} frames (${inHovel} of them in the hovel; three glides and two zooms); the room light never lit`);
   world.door.toggle();
   for (let i = 0; i < 60; i++) world.door.update(DT);
+}
+
+// ==================== 12. THE SOUNDS: audio.js's knock and grind ====================
+// Nothing is heard in node. What is checked is what each would have the browser play: a stand-in
+// AudioContext writes down every node, value and time — the knock before the masters and now, and the
+// grind's shape (its pitch, its bursts and their gaps, how long it lasts, how loud).
+{
+  const made = [];
+  class Param {
+    constructor(log, name) {
+      this.log = log;
+      this.name = name;
+      this.v = 0;
+    }
+    get value() {
+      return this.v;
+    }
+    set value(v) {
+      this.v = v;
+      this.log.push(`${this.name}=${v}`);
+    }
+    setValueAtTime(v, t) {
+      this.at = v;
+      this.log.push(`${this.name}@${t}=${v}`);
+    }
+    exponentialRampToValueAtTime(v, t) {
+      this.to = v;
+      this.log.push(`${this.name}~${t}=${v}`);
+    }
+    setTargetAtTime(v, t, c) {
+      this.log.push(`${this.name}>${t}=${v}:${c}`);
+    }
+  }
+  class Node {
+    constructor(ctx, kind) {
+      this.ctx = ctx;
+      this.kind = kind;
+      ctx.log.push(`+${kind}`);
+    }
+    connect(to) {
+      this.next = to;
+      this.ctx.log.push(`${this.kind}->${to.kind}`);
+      return to;
+    }
+    start(t) {
+      this.ctx.log.push(`start ${this.kind} ${t}`);
+      this.ctx.starts.push({ node: this, t });
+    }
+    stop(t) {
+      this.ctx.log.push(`stop ${this.kind} ${t}`);
+    }
+  }
+  class StandInAudio {
+    constructor() {
+      this.log = [];
+      this.starts = [];
+      this.currentTime = 0;
+      this.sampleRate = 44100;
+      this.state = 'running';
+      this.destination = { kind: 'out' };
+      made.push(this);
+    }
+    resume() {}
+    createGain() {
+      const n = new Node(this, 'gain');
+      n.gain = new Param(this.log, 'gain');
+      return n;
+    }
+    createOscillator() {
+      const n = new Node(this, 'osc');
+      n.frequency = new Param(this.log, 'freq');
+      let type = 'sine';
+      const log = this.log;
+      Object.defineProperty(n, 'type', { get: () => type, set: (v) => log.push(`type=${(type = v)}`) });
+      return n;
+    }
+    createBiquadFilter() {
+      const n = new Node(this, 'filter');
+      n.frequency = new Param(this.log, 'band');
+      return n;
+    }
+    createBufferSource() {
+      return new Node(this, 'noise');
+    }
+    createBuffer(channels, length) {
+      this.log.push(`buffer ${length}`);
+      return { getChannelData: () => new Float32Array(length) };
+    }
+  }
+  const hadAudio = globalThis.AudioContext;
+  globalThis.AudioContext = StandInAudio;
+  const audioNow = await import('../../src/ui/audio.js');
+  audioNow.wakeAudio();
+  const ctxNow = made.at(-1);
+  const played = (ctx, play) => {
+    ctx.log.length = 0;
+    ctx.starts.length = 0;
+    play();
+    return ctx.log.slice();
+  };
+  // every gain set scaled by k, and nothing else changed (the fade's floor, 0.001, is not a loudness)
+  const scaledBy = (a, b, k) =>
+    a.length === b.length &&
+    a.every((line, i) => {
+      const g = /^gain(@[^=]*)?=(.*)$/.exec(line);
+      const h = /^gain(@[^=]*)?=(.*)$/.exec(b[i]);
+      if (!g || !h) return line === b[i];
+      return g[1] === h[1] && Number(g[2]) === Number(h[2]) * k;
+    });
+  const knock = played(ctxNow, () => audioNow.sfx.knock());
+  const knockSoft = played(ctxNow, () => audioNow.sfx.knock(0.5));
+  want(knock.filter((l) => l.startsWith('start')).length === 6 && scaledBy(knockSoft, knock, 0.5), `sfx.knock(0.5): the same three raps at half the loudness (${knockSoft.length} lines)`);
+  const audioThen = MAIN_BEFORE ? await moduleBefore('src/ui/audio.js') : null;
+  if (audioThen) {
+    audioThen.wakeAudio();
+    const knockThen = played(made.at(-1), () => audioThen.sfx.knock());
+    want(knock.join('\n') === knockThen.join('\n'), `sfx.knock() as it was before the masters, line for line (${knock.length} lines / ${knockThen.length})`);
+  }
+
+  // the grind, with Math.random seeded (the same stone each run of the check)
+  const realRandom = Math.random;
+  const seeded = (seed, play) => {
+    Math.random = makeRng(seed);
+    try {
+      return played(ctxNow, play);
+    } finally {
+      Math.random = realRandom;
+    }
+  };
+  const grind = seeded(5, () => audioNow.sfx.grind(1, 2.6));
+  const starts = ctxNow.starts.slice();
+  const tones = starts.filter((s) => s.node.kind === 'osc');
+  const bursts = starts.filter((s) => s.node.kind === 'noise');
+  const gaps = (list) => list.slice(1).map((s, i) => s.t - list[i].t);
+  const toneGaps = gaps(tones);
+  const burstGaps = gaps(bursts);
+  const last = Math.max(...starts.map((s) => s.t));
+  const rumbleOk = tones.every((s) => s.node.type === 'sawtooth' && s.node.frequency.at >= 46 && s.node.frequency.at <= 60 && Math.abs(s.node.frequency.to - s.node.frequency.at * 0.8) < 1e-9);
+  const burstsOk = bursts.every((s) => s.node.next.kind === 'filter' && s.node.next.frequency.value >= 180 && s.node.next.frequency.value <= 440);
+  want(tones.length > 8 && rumbleOk && Math.min(...toneGaps) >= 0.16 && Math.max(...toneGaps) <= 0.24 + 1e-9, `sfx.grind: a low sawtooth rumble, 46–60 Hz, its pulses 0.16–0.24 apart (${tones.length} pulses, ${f3(Math.min(...toneGaps))}–${f3(Math.max(...toneGaps))})`);
+  want(bursts.length > 8 && burstsOk && Math.min(...burstGaps) >= 0.07 && Math.max(...burstGaps) > 0.12 + 0.07, `sfx.grind: gritty bursts, 180–440 Hz, never even — some skipped (${bursts.length} bursts, gaps ${f3(Math.min(...burstGaps))}–${f3(Math.max(...burstGaps))})`);
+  want(starts.every((s) => s.t >= 0 && s.t < 2.6) && last > 2.6 - 0.25, `sfx.grind(1, 2.6) lasts its 2.6 seconds (the last sound starts at ${f3(last)})`);
+  const half = seeded(5, () => audioNow.sfx.grind(0.5, 2.6));
+  want(scaledBy(half, grind, 0.5), 'sfx.grind(0.5): the same stone at half the loudness');
+  seeded(6, () => audioNow.sfx.grind(1, 100));
+  const longest = Math.max(...ctxNow.starts.map((s) => s.t));
+  seeded(6, () => audioNow.sfx.grind(1, 0));
+  const shortest = ctxNow.starts.length ? Math.max(...ctxNow.starts.map((s) => s.t)) : -1;
+  want(longest < 8 && longest > 7.5 && shortest >= 0 && shortest < 0.2, `sfx.grind's length is held to 0.2…8 seconds (asked 100: ${f3(longest)}; asked 0: ${f3(shortest)})`);
+  const unheard = seeded(7, () => audioNow.sfx.grind(0.01));
+  const faint = seeded(7, () => audioNow.sfx.grind(0.02));
+  want(unheard.length === 0 && faint.length > 0, `sfx.grind too far off to hear plays nothing (${unheard.length} lines at 0.01, ${faint.length} at 0.02)`);
+  say(`the sounds: knock() as before, line for line, and at half as loud; grind() ${tones.length} pulses and ${bursts.length} bursts over 2.6 s, held to 0.2…8 s, nothing when too far off`);
+  if (hadAudio === undefined) delete globalThis.AudioContext;
+  else globalThis.AudioContext = hadAudio;
 }
 
 if (scratch) rmSync(scratch, { recursive: true, force: true });
