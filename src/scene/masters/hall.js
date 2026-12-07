@@ -330,16 +330,21 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     ];
     for (const [y, a, b] of arms) {
       stem(vx - 0.01, y, a, vx - 0.01, y + (rng() - 0.5) * 0.08, b, 0.03);
-      // leaves in clumps along it, flat to the wall, and here and there a bunch of grapes
+      // leaves in clumps along it, flat to the wall (none more than a hand and a half proud of it: a man
+      // brushes past them, and the eye is never caught in them), and here and there a bunch of grapes
       const n = Math.round(Math.abs(b - a) / 0.42);
       for (let i = 1; i <= n; i++) {
         const z = a + ((b - a) * i) / (n + 0.4);
-        const clump = mesh(new THREE.IcosahedronGeometry(0.2 + rng() * 0.06, 0), tone(LEAF, 0.82 + rng() * 0.3), { x: vx - 0.09, y: y + 0.06 + (rng() - 0.5) * 0.16, z, ry: rng() * 3 });
-        clump.scale.set(0.42, 1, 1.15);
+        const clump = mesh(new THREE.IcosahedronGeometry(0.2 + rng() * 0.06, 0), tone(LEAF, 0.82 + rng() * 0.3), { x: vx - 0.03, y: y + 0.06 + (rng() - 0.5) * 0.16, z, ry: (rng() - 0.5) * 0.3 });
+        clump.scale.set(0.35, 1, 1.15);
         shell.add(clump);
-        if (rng() < 0.3) put(shell, new THREE.ConeGeometry(0.07, 0.17, 5), tone(GRAPE, 0.9 + rng() * 0.2), { x: vx - 0.16, y: y - 0.16, z: z + 0.08, rx: Math.PI });
+        if (rng() < 0.3) put(shell, new THREE.ConeGeometry(0.07, 0.17, 5), tone(GRAPE, 0.9 + rng() * 0.2), { x: vx - 0.11, y: y - 0.16, z: z + 0.08, rx: Math.PI });
       }
     }
+    // along the vine a man keeps a hand off the wall (so he brushes its leaves and does not walk into them),
+    // and the eye keeps off its leaves as off the wall behind them
+    own.push({ minX: x1 - 0.2, maxX: x1, minZ: vz - 1.5, maxZ: vz + 4.4 });
+    guard.push({ minX: x1 - 0.25, maxX: x1, minY: base - 0.3, maxY: head + 0.35, minZ: vz - 1.5, maxZ: vz + 4.4 });
   }
 
   // ================= THE HALL =================
@@ -532,7 +537,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     inner.add(mesh(hull([[x - 0.34, y + 1.82, z - 0.27], [x + 0.34, y + 1.82, z - 0.27], [x - 0.34, y + 1.82, z - 0.18], [x + 0.34, y + 1.82, z - 0.18], [x, y + 2.12, z - 0.27], [x, y + 2.12, z - 0.18]]), tone(OAK, 0.92), { shadow: false })); // the back's gable
     block(inner, x - 0.25, x + 0.25, y, y + 0.16, z + 0.45, z + 0.75, tone(OAK, 0.95)); // her footstool
   }
-  own.push({ minX: CHAIR.x - 0.36, maxX: CHAIR.x + 0.36, minZ: CHAIR.z - 0.3, maxZ: CHAIR.z + 0.32 });
+  own.push({ minX: CHAIR.x - 0.36, maxX: CHAIR.x + 0.36, minZ: CHAIR.z - 0.3, maxZ: CHAIR.z + 0.76 }); // (her footstool with it)
 
   // the hangings: behind the dais her colour powdered with gold, a gold flame on it; on the side walls, pales
   {
@@ -665,6 +670,9 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     if (indoors) dress(pivot, insideMaterial(0.5));
     group.add(pivot);
     own.push({ x, z, r: 0.25 });
+    // ...and its arms, a round one on each: a man walks up to them, not through them. (Round, as a post is:
+    // arts.js stops a bolt at a box, and a box about its arms would keep every bolt off the straw man.)
+    for (const s of [-1, 1]) own.push({ x: x + Math.cos(facing) * 0.5 * s, z: z - Math.sin(facing) * 0.5 * s, r: 0.22 });
     return { x, y, z, r: 0.3, top: 1.62, kind: 'straw', pivot };
   }
   const targets = [

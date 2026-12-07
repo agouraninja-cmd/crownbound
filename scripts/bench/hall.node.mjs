@@ -10,6 +10,8 @@
 //   · THE LAND — the hall's floor the site plan's (the highest land under it + 0.3); every wall's and pier's
 //     footing under the land along both its faces, its top 2.7 over the highest of it; the court's ground the
 //     land, bit for bit; the land as drawn under the hall's floor; the steps' foot sunk under the land;
+//   · WHAT IS DRAWN, KEPT — every point of the place's solid things at a man's height inside a collider (to a
+//     hand: he brushes, never walks through), every point of its shell over his head inside an eye's box;
 //   · HER BRAZIER — everything of it inside the solids bodies.node.mjs stands her before (STATIONS.basilia), as
 //     wide and as high as they are (her hands find its rim), its flames under her hands at their tallest flicker;
 //   · THE WALK — the real createPlayer (REALM_BOUND, the village's ground with insides) walked in from the path's
@@ -471,6 +473,66 @@ section('the land: the hall’s floor, the footings, the court’s ground, the s
   want(Math.abs(up - 0.3) < 1e-9 && up <= insides.STEP, `the dais stands ${f3(up)} over the floor (a man steps ${insides.STEP})`);
   say(`the hall's floor ${f3(floor0)} = the highest land under it ${f3(hi)} + 0.3 (to the mason's 5 cm); walls and piers sunk ${f2(worstFoot)} or more under the land, ${f2(worstTop)} or more over its highest; the plinth's foot ${f2(plinthLo - H.plinthFoot)} under it`);
   say(`the court's ground the land at all ${n} points (the land as drawn within ${f3(apart)} of it); the steps ${f2(steps.maxZ - steps.minZ)} long, ${f3(steps.y0 - steps.y1)} down, their toe ${f3(toeOver)} under the land; the dais ${f2(up)} up`);
+}
+
+// ==================== 2b. WHAT IS DRAWN, KEPT ====================
+section('what is drawn, kept: by the colliders at a man’s height, by the eye’s boxes over his head');
+{
+  // every corner, every edge's middle and every middle of the triangles of the place's solid things: the
+  // shell, what is within, the straw men (not the gate and the door: theirs are the swings' boxes, proved
+  // below; not the flames and the halos, which are light)
+  place.group.updateMatrixWorld(true);
+  const pts = [];
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const nameOf = (o) => {
+    for (let p = o; p; p = p.parent) if (p.name && p.name !== 'masters-hall') return p.name;
+    return o.type;
+  };
+  place.group.traverse((o) => {
+    if (!o.isMesh || !/^hall-(shell|within|straw-man)$/.test(nameOf(o))) return;
+    const shell = nameOf(o) === 'hall-shell';
+    const pos = o.geometry.attributes.position;
+    const index = o.geometry.index;
+    const n = index ? index.count : pos.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      for (let c = 0; c < 3; c++) v[c].fromBufferAttribute(pos, index ? index.getX(i + c) : i + c).applyMatrix4(o.matrixWorld);
+      for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]])
+        pts.push({ shell, x: v[0].x * a + v[1].x * b + v[2].x * c, y: v[0].y * a + v[1].y * b + v[2].y * c, z: v[0].z * a + v[1].z * b + v[2].z * c });
+    }
+  });
+  // the ground under a point: the highest a man can stand within a hand of it (the dais's lip, a step's nose)
+  const groundBy = (x, z, y) => {
+    let g = -Infinity;
+    for (const dx of [-0.1, 0, 0.1]) for (const dz of [-0.1, 0, 0.1]) g = Math.max(g, insides.groundAt(x + dx, z + dz, y + 0.02));
+    return g;
+  };
+  // A HAND: his girth (0.35) is wider than he is drawn, so a thing proud of a collider by no more than this —
+  // a sill, a hanging, a leaf of the vine — is brushed, never walked through; and the eye in anything proud of
+  // a box by no more than this sees nothing of it (its faces all turned away) and nothing it hides
+  const HAND = 0.15;
+  const toBox = (p, b) => Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY), Math.max(b.minZ - p.z, 0, p.z - b.maxZ));
+  const where = (list) => [...new Set(list.map((p) => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`))].slice(0, 6).join(' ');
+  let body = 0;
+  let over = 0;
+  const loose = [];
+  const open = [];
+  for (const p of pts) {
+    const up = p.y - groundBy(p.x, p.z, p.y);
+    // at a man's height (over his ankles, under the top of his head): kept by a collider
+    if (up > 0.15 && up < 1.75) {
+      body++;
+      if (!solidAt(world.colliders, p.x, p.z, HAND)) loose.push(p);
+    }
+    // the shell over his head, where the eye goes: kept by an eye's box (what is lower — the bench, the
+    // braziers, the steps' cheeks — the eye may look over)
+    if (p.shell && up > 1.2) {
+      over++;
+      if (!insides.boxes.some((b) => toBox(p, b) <= HAND)) open.push(p);
+    }
+  }
+  want(body > 10000 && loose.length === 0, `${loose.length} of ${body} points of what is drawn at a man's height stand out of every collider by more than a hand: ${where(loose)}`);
+  want(over > 10000 && open.length === 0, `${open.length} of ${over} points of the shell over his head stand out of every eye's box by more than a hand: ${where(open)}`);
+  say(`${body} points of what is drawn at a man's height, every one within a hand (${HAND}) of a collider; ${over} of the shell over his head, every one within a hand of an eye's box`);
 }
 
 // ==================== 3. HER BRAZIER ====================
