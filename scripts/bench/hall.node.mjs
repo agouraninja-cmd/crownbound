@@ -1,0 +1,1441 @@
+// Lady Basilia's hall and its walled court, proved in plain node (a dev tool, not the game):
+//   node scripts/bench/hall.node.mjs
+// THE FOUR MASTERS put her hall and its gated court in the wood south-west of the village
+// (src/scene/masters/hall.js, LAYOUT.masters.basilia). The whole village world is built for real (buildWorld),
+// the masters' insides and the one room light made as main.js makes them, and the hall built as the glue will
+// build it (DESIGN §6); then:
+//   · THE PLACE — every field DESIGN §6 asks for; ONE LEVEL (every collider plain); its colliders on the END of
+//     the world's list (the world's own untouched); its three floors (the hall's slab, the steps, the dais), its
+//     one room with its light, the eye's boxes; no light added; what is seen within dressed for an inside;
+//   · THE LAND — the hall's floor the site plan's (the highest land under it + 0.3); every wall's and pier's
+//     footing under the land along both its faces, its top 2.7 over the highest of it; the court's ground the
+//     land, bit for bit; the land as drawn under the hall's floor; the steps' foot sunk under the land;
+//   · HER BRAZIER — everything of it inside the solids bodies.node.mjs stands her before (STATIONS.basilia), as
+//     wide and as high as they are (her hands find its rim), its flames under her hands at their tallest flicker;
+//   · THE WALK — the real createPlayer (REALM_BOUND, the village's ground with insides) walked in from the path's
+//     mouth: stopped at the shut gate, in at the open one, about the court (before her, the straw men, the stone
+//     bench), up the steps and stopped at the shut door, in at the open one, onto the dais, to the device bench
+//     and the hall's straw man, and out, shutting the door and the gate behind him: no rise in one step taller
+//     than STEP, never inside anything solid, his feet on the floor;
+//   · THE GATE AND THE DOOR — E from both sides (main.js's own chooser); opened and shut; refused shut on a man
+//     (in the way, or where a leaf sweeps); giving way to a man who steps into them closing; their boxes parked
+//     and back with their place in the world's list kept, the eye's boxes in its guard only while shut; the
+//     rider's bar; their sounds, once each, softer far off; the leaves, all through their swing, never in a wall
+//     or under the ground, and folded flat against the wall when open, the way clear;
+//   · THE EYE — the real createOrbitCamera, wired as main.js wires the village: in the hall kept in its room,
+//     under its ceiling, never in a wall; in the court and about it never in a wall, never under the land, never
+//     crowded where a man stands in the open; his back to the shut gate or door, stopped at the leaf (crowded);
+//     the way open, through it; following him all the walk long;
+//   · THE ARTS — src/combat/arts.js with the targets' y: every art of the four paths cast at each straw man
+//     (two in the court, one in the hall), none left hanging; bolts at the walls end at their faces; nothing is
+//     struck through a wall; the carries at the walls never take him through them;
+//   · THE CORONATION — its mark planned as figures.md §6 plans it: the kneeling man and 8/8 of the guard on clear,
+//     level, walkable ground with nothing drawn standing there, and the eye's whole path through the beats (the
+//     real camera, the zoom carried on each glide) clear of everything drawn, on its side;
+//   · update() — the furnishing, the straw men and the flames put away beyond 45, the shell beyond 170, and back;
+//   · THE BUDGET — triangles and draw calls (the shadow pass counted in), near and far, by day and night.
+// Exits 1 on any fault. Run it after touching src/scene/masters/hall.js, swing.js, insides.js, camera.js, the
+// site plan (LAYOUT.masters.basilia) or the land about it (terrain.js, realm.js, scatter.js, masterwoods.js).
+import './ascent-dom.mjs';
+import { readFileSync } from 'node:fs';
+globalThis.HTMLInputElement ??= class {}; // (camera.js asks whether a key went to a text box)
+globalThis.HTMLTextAreaElement ??= class {};
+const THREE = await import('three');
+const { buildWorld } = await import('../../src/scene/world.js');
+const { terrainHeight, landHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
+const { LAYOUT } = await import('../../src/scene/layout.js');
+const { REALM_BOUND } = await import('../../src/scene/realm.js');
+const { createInsides } = await import('../../src/scene/insides.js');
+const { createRoomLight, insideMaterial } = await import('../../src/scene/interior.js');
+const { daylight } = await import('../../src/scene/daylight.js');
+const S = await import('../../src/state/state.js');
+const P = await import('../../src/state/paths.js');
+const { createPlayer } = await import('../../src/player/player.js');
+const { createOrbitCamera } = await import('../../src/player/camera.js');
+const { createArtFx } = await import('../../src/combat/artFx.js');
+const { createArts } = await import('../../src/combat/arts.js');
+const { solidAt } = await import('../../src/combat/bump.js');
+const { STATIONS } = await import('../../src/ascent/bodies.js');
+const { SAVE_KEY } = await import('../../src/proving/proving.js');
+const { buildHall } = await import('../../src/scene/masters/hall.js');
+
+// one stream of chance for the whole run, the same every run (a Starfall's stars come down where Math.random
+// puts them: a check that passed must pass again)
+let chance = 20261207;
+Math.random = () => (chance = (chance * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+const faults = [];
+const want = (ok, what) => {
+  if (!ok) faults.push(what);
+  return ok;
+};
+const say = (...a) => console.log(...a);
+const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+const f3 = (v) => (Math.round(v * 1000) / 1000).toFixed(3);
+const DT = 1 / 60;
+const section = (name) => say(`\n— ${name}`);
+const M = LAYOUT.masters.basilia;
+const RADIUS = 0.35; // (player.js: his girth)
+
+// ---------- main.js's own pieces, lifted out of its text (main.js cannot be loaded in node) ----------
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+function piece(text, from) {
+  const found = text.indexOf(from);
+  if (found < 0) throw new Error(`main.js has no line beginning "${from}" — this check must be taught its new shape`);
+  const at = text.lastIndexOf('\n', found) + 1;
+  const eol = text.indexOf('\n', found);
+  if (!/\{\s*$/.test(text.slice(at, eol))) return text.slice(at, eol);
+  const close = /\n\};?\n/.exec(text.slice(eol));
+  return text.slice(at, eol + close.index + close[0].length);
+}
+function lines(text, anchor, first, last) {
+  const from = text.indexOf(first, text.indexOf(anchor));
+  const to = text.indexOf(last, from);
+  if (text.indexOf(anchor) < 0 || from < 0 || to < 0) throw new Error(`main.js has no "${first}" … "${last}" after "${anchor}" — this check must be taught its new shape`);
+  return text.slice(text.lastIndexOf('\n', from) + 1, text.indexOf('\n', to));
+}
+const lifted = (text, scope, name) => new Function(...Object.keys(scope), `'use strict';\n${text}\nreturn ${name ?? 'undefined'};`)(...Object.values(scope));
+
+// ---------- the world, as main.js puts the village together ----------
+S.loadState();
+const now = new Date(2026, 5, 15, 13, 0, 0);
+const scene = new THREE.Scene();
+const t0 = Date.now();
+const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const insides = createInsides(terrainHeight); // (main.js: made before the player's ground is set)
+createRoomLight(scene); // (main.js: the one room light, at nothing)
+const fx = createArtFx(scene);
+const countLights = () => {
+  let n = 0;
+  scene.traverse((o) => o.isLight && n++);
+  return n;
+};
+const lightsBefore = countLights();
+const worldColliders = world.colliders.slice();
+const had = { colliders: world.colliders.length, rooms: insides.rooms.length, boxes: insides.boxes.length, surfaces: insides.surfaces.length };
+
+// ---------- the hall, built as the glue will build it (DESIGN §6) ----------
+const heard = []; // every sound the place asked for: [name, volume]
+const t1 = Date.now();
+const place = buildHall({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: (name, vol) => heard.push([name, vol]), fx, seed: 61 });
+const builtIn = Date.now() - t1;
+const own = world.colliders.slice(had.colliders);
+const C = place.court;
+const H = place.hall;
+const T = C.wall;
+const floor0 = place.floor;
+const GX = (C.gate.x0 + C.gate.x1) / 2;
+const HX = (H.door.x0 + H.door.x1) / 2;
+const inside = H.inside;
+say(`the world built in ${((t1 - t0) / 1000).toFixed(1)} s, the hall in ${builtIn} ms: ${own.length} colliders, ${place.targets.length} targets, ${insides.boxes.length - had.boxes} of the eye's boxes`);
+
+// the player, as main.js stands him in the village: held by its bound, on its ground (the insides')
+const player = createPlayer(scene, LAYOUT.playerSpawn);
+player.bound = REALM_BOUND;
+player.trySpend = () => true;
+player.tire = () => {};
+player.setEnabled(true);
+lifted(piece(MAIN, 'player.groundAt = (x, z, fromY) =>'), { player, insides, field: world.field });
+// Lady Basilia at her post: the glue stands her there with a collider on her (r 0.3, as every master's)
+const lady = { x: place.post.x, z: place.post.z, r: 0.3 };
+const solids = [...world.colliders, lady]; // (the same boxes as the world's list: the swings park them in place)
+
+// the eye, wired as main.js wires the village (its ground, its rooms, its guard: homeSight among the lines)
+const canvas = { addEventListener() {}, removeEventListener() {}, requestPointerLock: () => Promise.resolve() };
+const villageRooms = lifted(piece(MAIN, 'const villageRooms = (x, y, z) => {'), { world, insides }, 'villageRooms');
+const wireEye = (orbitCam) => lifted(lines(MAIN, 'const villageRooms = (x, y, z) => {', 'orbitCam.setGround(', 'orbitCam.setGuard(homeSight);'), { orbitCam, insides, villageRooms, world });
+const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+const orbit = createOrbitCamera(cam, canvas, () => false);
+wireEye(orbit);
+// E: main.js's own chooser, over the world's spots and the place's (the glue puts them in world.interactables)
+const chooser = (w, p) => lifted(`${piece(MAIN, 'function insideHovel() {')}\n${piece(MAIN, 'function nearestInteractable() {')}`, { world: w, player: p, insides }, 'nearestInteractable');
+
+// ---------- what is drawn, as triangles in the world (as yard.node.mjs asks it) ----------
+// every triangle of a group, in the world: a flat list [ax, ay, az, bx, by, bz, cx, cy, cz, …]
+function worldTriangles(root) {
+  root.updateMatrixWorld(true);
+  const out = [];
+  const v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    const pos = o.geometry.attributes.position;
+    const index = o.geometry.index;
+    const n = index ? index.count : pos.count;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(o.matrixWorld);
+      out.push(v.x, v.y, v.z);
+    }
+  });
+  return out;
+}
+// is the triangle a-b-c (in plan) within r of (px, pz)?
+function near2D(px, pz, r, ax, az, bx, bz, cx, cz) {
+  const sign = (x1, z1, x2, z2, x3, z3) => (x1 - x3) * (z2 - z3) - (x2 - x3) * (z1 - z3);
+  const d1 = sign(px, pz, ax, az, bx, bz);
+  const d2 = sign(px, pz, bx, bz, cx, cz);
+  const d3 = sign(px, pz, cx, cz, ax, az);
+  if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true; // inside it
+  const seg = (x1, z1, x2, z2) => {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(px - x1 - t * dx, pz - z1 - t * dz);
+  };
+  return Math.min(seg(ax, az, bx, bz), seg(bx, bz, cx, cz), seg(cx, cz, ax, az)) < r;
+}
+// EVERYTHING DRAWN about a point, as triangles in the world: the land's tiles, the wood, the hall — every
+// mesh the sun lights (the sky, the stars and the glows are unlit; sprites and points are no solid).
+// Bucketed in plan, so a line asks only the triangles under it. (Taken as it stands when it is made:
+// the gate and the door as they stand then.)
+const CELL = 2;
+function drawnAbout(x0, z0, reach) {
+  scene.updateMatrixWorld(true);
+  const tri = [];
+  const owner = [];
+  const m = new THREE.Matrix4();
+  const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isSprite || !o.geometry?.attributes?.position) return;
+    if (o.material?.isMeshBasicMaterial) return;
+    for (let p = o; p; p = p.parent) if (!p.visible) return;
+    const names = [];
+    for (let p = o; p && p !== scene; p = p.parent) if (p.name) names.push(p.name);
+    const name = names.join(' < ') || o.type;
+    const pos = o.geometry.attributes.position;
+    const index = o.geometry.index;
+    const n = index ? index.count : pos.count;
+    const count = o.isInstancedMesh ? o.count : 1;
+    for (let k = 0; k < count; k++) {
+      if (o.isInstancedMesh) {
+        o.getMatrixAt(k, m);
+        m.premultiply(o.matrixWorld);
+      } else m.copy(o.matrixWorld);
+      for (let i = 0; i + 2 < n; i += 3) {
+        let near = false;
+        for (let c = 0; c < 3; c++) {
+          corners[c].fromBufferAttribute(pos, index ? index.getX(i + c) : i + c).applyMatrix4(m);
+          if (Math.abs(corners[c].x - x0) < reach && Math.abs(corners[c].z - z0) < reach) near = true;
+        }
+        if (!near) continue;
+        for (const c of corners) tri.push(c.x, c.y, c.z);
+        owner.push(name);
+      }
+    }
+  });
+  const cells = new Map();
+  const key = (i, j) => i * 100003 + j;
+  for (let t = 0; t < owner.length; t++) {
+    const b = t * 9;
+    const i0 = Math.floor(Math.min(tri[b], tri[b + 3], tri[b + 6]) / CELL);
+    const i1 = Math.floor(Math.max(tri[b], tri[b + 3], tri[b + 6]) / CELL);
+    const j0 = Math.floor(Math.min(tri[b + 2], tri[b + 5], tri[b + 8]) / CELL);
+    const j1 = Math.floor(Math.max(tri[b + 2], tri[b + 5], tri[b + 8]) / CELL);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const k = key(i, j);
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(t);
+      }
+  }
+  const stamp = new Uint32Array(owner.length);
+  let pass = 0;
+  const under = (ax, az, bx, bz, each) => {
+    pass++;
+    for (let i = Math.floor(Math.min(ax, bx) / CELL); i <= Math.floor(Math.max(ax, bx) / CELL); i++)
+      for (let j = Math.floor(Math.min(az, bz) / CELL); j <= Math.floor(Math.max(az, bz) / CELL); j++) {
+        const list = cells.get(key(i, j));
+        if (!list) continue;
+        for (const t of list) {
+          if (stamp[t] === pass) continue;
+          stamp[t] = pass;
+          if (each(t) === false) return;
+        }
+      }
+  };
+  // the first drawn thing on the line from P to E (Moller-Trumbore, the line's own length): { t, name } or null
+  const hit = (P, E, leave = () => false) => {
+    const dx = E.x - P.x;
+    const dy = E.y - P.y;
+    const dz = E.z - P.z;
+    let first = null;
+    under(P.x, P.z, E.x, E.z, (t) => {
+      if (leave(owner[t])) return;
+      const b = t * 9;
+      const e1x = tri[b + 3] - tri[b];
+      const e1y = tri[b + 4] - tri[b + 1];
+      const e1z = tri[b + 5] - tri[b + 2];
+      const e2x = tri[b + 6] - tri[b];
+      const e2y = tri[b + 7] - tri[b + 1];
+      const e2z = tri[b + 8] - tri[b + 2];
+      const hx = dy * e2z - dz * e2y;
+      const hy = dz * e2x - dx * e2z;
+      const hz = dx * e2y - dy * e2x;
+      const det = e1x * hx + e1y * hy + e1z * hz;
+      if (Math.abs(det) < 1e-12) return;
+      const inv = 1 / det;
+      const sx = P.x - tri[b];
+      const sy = P.y - tri[b + 1];
+      const sz = P.z - tri[b + 2];
+      const u = (sx * hx + sy * hy + sz * hz) * inv;
+      if (u < 0 || u > 1) return;
+      const qx = sy * e1z - sz * e1y;
+      const qy = sz * e1x - sx * e1z;
+      const qz = sx * e1y - sy * e1x;
+      const w = (dx * qx + dy * qy + dz * qz) * inv;
+      if (w < 0 || u + w > 1) return;
+      const along = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (along < 0 || along > 1) return;
+      if (!first || along < first.t) first = { t: along, name: owner[t] };
+    });
+    return first;
+  };
+  // the drawn land's own height at (x, z): the land's tile over it
+  const land = (x, z) => {
+    let y = -Infinity;
+    under(x, z, x, z, (t) => {
+      if (!owner[t].startsWith('terrain')) return;
+      const b = t * 9;
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = [tri[b], tri[b + 1], tri[b + 2], tri[b + 3], tri[b + 4], tri[b + 5], tri[b + 6], tri[b + 7], tri[b + 8]];
+      const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(det) < 1e-12) return;
+      const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det;
+      const l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det;
+      const l3 = 1 - l1 - l2;
+      if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) return;
+      y = Math.max(y, l1 * ay + l2 * by + l3 * cy);
+    });
+    return y;
+  };
+  // anything drawn but the land standing within r of (x, z) (in plan), between the heights lo and hi
+  const standing = (x, z, r, lo, hi) => {
+    const found = [];
+    under(x - r, z - r, x + r, z + r, (t) => {
+      if (owner[t].startsWith('terrain')) return;
+      const b = t * 9;
+      if (Math.max(tri[b + 1], tri[b + 4], tri[b + 7]) < lo || Math.min(tri[b + 1], tri[b + 4], tri[b + 7]) > hi) return;
+      if (near2D(x, z, r, tri[b], tri[b + 2], tri[b + 3], tri[b + 5], tri[b + 6], tri[b + 8])) found.push(owner[t]);
+    });
+    return found;
+  };
+  return { count: owner.length, hit, land, standing };
+}
+
+// what the eye may not be in: the place's boxes (insides.boxes: the walls, the piers, the hall and its roof,
+// the plinth — and the gate's and the door's while they are shut)
+const inBox = (e) => insides.boxes.find((b) => e.x > b.minX + 1e-6 && e.x < b.maxX - 1e-6 && e.y > b.minY && e.y < b.maxY && e.z > b.minZ + 1e-6 && e.z < b.maxZ - 1e-6) ?? null;
+const inRect = (r, x, z, pad = 0) => x > r.minX - pad && x < r.maxX + pad && z > r.minZ - pad && z < r.maxZ + pad;
+// a man far off (a swing's man, out of every way)
+const away = { pos: { x: GX + 60, y: terrainHeight(GX + 60, C.maxZ + 40), z: C.maxZ + 40 } };
+const stepPlace = (seconds, man = away) => {
+  for (let i = 0; i < Math.round(seconds / DT); i++) place.update(DT, man);
+};
+
+// ==================== 1. THE PLACE ====================
+section('the PLACE (DESIGN §6)');
+{
+  const missing = ['id', 'group', 'post', 'bench', 'targets', 'ceremony', 'spots', 'within', 'update'].filter((k) => place[k] === undefined);
+  want(missing.length === 0 && place.id === 'hall' && M.place === 'hall', `the PLACE lacks ${missing.join(', ') || 'nothing'}; its id ${place.id} (the site plan's ${M.place})`);
+  const num = (o, keys) => !!o && keys.every((k) => Number.isFinite(o[k]));
+  const { post, bench, ceremony } = place;
+  want(num(post, ['x', 'y', 'z', 'facing']) && Math.abs(post.y - terrainHeight(post.x, post.z)) < 1e-9, `her post is ${JSON.stringify(post)} (its y the land there)`);
+  want(num(bench, ['x', 'y', 'z', 'facing', 'radius']) && bench.room === place.room.id && insides.roomAt(bench.x, bench.y, bench.z)?.id === bench.room && Math.abs(bench.y - floor0) < 1e-9, `the bench is ${JSON.stringify(bench)} (in the room it names, on its floor)`);
+  want(num(ceremony, ['x', 'y', 'z', 'facing']) && ceremony.x === M.ceremony.x && ceremony.z === M.ceremony.z && ceremony.facing === M.ceremony.facing && ceremony.side === M.ceremony.side && Math.abs(ceremony.y - terrainHeight(ceremony.x, ceremony.z)) < 1e-9, `the ceremony is ${JSON.stringify(ceremony)} (the site plan's ${JSON.stringify(M.ceremony)})`);
+  // the targets: three straw men, each on the floor under it (its y), its pivot at its foot, unturned (the glue
+  // tips it about the world's x and z as it is struck)
+  want(place.targets.length === 3 && place.targets.every((t) => num(t, ['x', 'y', 'z', 'r', 'top']) && t.kind === 'straw' && t.pivot?.isObject3D), `the targets are ${place.targets.length}: ${JSON.stringify(place.targets.map((t) => [t.kind, t.x, t.z]))}`);
+  for (const t of place.targets) {
+    const floor = insides.groundAt(t.x, t.z, t.y + 0.5);
+    const p = t.pivot.position;
+    want(Math.abs(t.y - floor) < 1e-9 && Math.abs(p.x - t.x) < 1e-9 && Math.abs(p.y - t.y) < 1e-9 && Math.abs(p.z - t.z) < 1e-9 && t.pivot.rotation.x === 0 && t.pivot.rotation.y === 0 && t.pivot.rotation.z === 0, `the straw man at (${f2(t.x)}, ${f2(t.z)}): y ${f3(t.y)}, the floor there ${f3(floor)}; its pivot at (${f2(p.x)}, ${f3(p.y)}, ${f2(p.z)}), turned ${t.pivot.rotation.y}`);
+  }
+  const inHall = place.targets.filter((t) => insides.roomAt(t.x, t.y, t.z)?.id === place.room.id);
+  const inCourt = place.targets.filter((t) => inRect(C, t.x, t.z, -0.5));
+  want(inHall.length === 1 && inCourt.length === 2, `two straw men in the court (${inCourt.length}), one in the hall (${inHall.length})`);
+  // the spots: the gate's and the door's, each with its words, its floor, its act
+  const ids = place.spots.map((s) => s.id).join();
+  want(ids === 'hall-gate,hall-door', `the spots are ${ids}`);
+  for (const s of place.spots) {
+    want(num(s, ['x', 'y', 'z', 'radius', 'raise']) && typeof s.act === 'function' && s.off === false && /^Step clear of the (gate|door) first\.$/.test(s.refused), `the spot ${s.id}: ${JSON.stringify({ ...s, act: typeof s.act })}`);
+  }
+  want(place.spots[0].label === 'open the gate' && place.spots[1].label === 'open the door', `shut at load, the spots say "${place.spots[0].label}" and "${place.spots[1].label}"`);
+  // no light added: the hall is lit by the one room light, at its room's `light`
+  want(countLights() === lightsBefore, `the place added ${countLights() - lightsBefore} light(s)`);
+  // the world's own colliders untouched, the place's on the end of the list; ONE LEVEL: every one plain
+  want(world.colliders.slice(0, had.colliders).every((c, i) => c === worldColliders[i]), "the world's own colliders were moved or changed");
+  const tall = own.filter((c) => c.y0 !== undefined || c.y1 !== undefined);
+  want(tall.length === 0, `ONE LEVEL: ${tall.length} of the place's colliders have heights`);
+  want(own.filter((c) => c === place.gate.shutBox).length === 1 && own.filter((c) => c === place.door.shutBox).length === 1, "the gate's and the door's shut boxes are on the world's list, once each");
+  // the insides: one room with its light, three floors, the eye's boxes
+  const room = place.room;
+  const L = room.light;
+  want(insides.rooms.length === had.rooms + 1 && insides.rooms.at(-1) === room && room.id === 'hall-hall', `the rooms: ${insides.rooms.map((r) => r.id).join()}`);
+  want(room.minX === inside.minX && room.maxX === inside.maxX && room.minZ === inside.minZ && room.maxZ === inside.maxZ && room.ceilY < H.ceiling && room.ceilY > floor0 + 3, `the room is the hall within its walls, its eye's ceiling ${f2(room.ceilY)} under the beams (${f2(H.ceiling)})`);
+  want(L && inRect(room, L.x, L.z, -0.5) && L.y > floor0 + 1.5 && L.y < room.ceilY && L.intensity > 0, `the room's light ${JSON.stringify(L)}`);
+  want(insides.surfaces.length === had.surfaces + 3, `the floors added: ${insides.surfaces.length - had.surfaces} (the hall's slab, the steps, the dais)`);
+  want(insides.boxes.length - had.boxes === place.guard.length + 2 && place.guard.every((b) => insides.boxes.includes(b)) && insides.boxes.includes(place.gate.sightBox) && insides.boxes.includes(place.door.sightBox), `the eye's boxes: ${insides.boxes.length - had.boxes} added (the place's ${place.guard.length}, the gate's and the door's)`);
+  // what is drawn: the shell and the swings throwing shadow, what is seen within dressed for an inside (fill
+  // 0.5), the flames one unlit mesh, the halos one cloud of points
+  const census = [];
+  place.group.traverse((o) => (o.isMesh || o.isPoints) && census.push(o));
+  const within = census.filter((o) => o.material === insideMaterial(0.5));
+  const glows = census.filter((o) => o.material?.isMeshBasicMaterial);
+  const points = census.filter((o) => o.isPoints);
+  const nameOf = (o) => {
+    for (let p = o; p; p = p.parent) if (p.name && p.name !== 'masters-hall') return p.name;
+    return o.type;
+  };
+  const shell = census.filter((o) => nameOf(o) === 'hall-shell');
+  const gate = census.filter((o) => nameOf(o) === 'hall-gate');
+  const door = census.filter((o) => nameOf(o) === 'hall-door');
+  want(shell.length === 1 && shell[0].castShadow && shell[0].receiveShadow, `the shell is ${shell.length} mesh(es), throwing shadow ${shell[0]?.castShadow}`);
+  want(gate.length === 1 && gate[0].castShadow && door.length === 1 && door[0].castShadow, `the gate (${gate.length}) and the door (${door.length}) one mesh each, throwing shadow`);
+  want(census.filter((o) => nameOf(o) === 'hall-within').every((o) => o.material === insideMaterial(0.5) && !o.castShadow) && within.length === 3, `what is seen within dressed for an inside, fill 0.5, throwing no shadow (${within.length} meshes: within, the hall's straw man, the door)`);
+  want(glows.length === 1 && glows[0].name === 'hall-flames' && points.length === 1 && points[0].name === 'hall-halos', `the flames: ${glows.map((o) => o.name).join()} unlit; the halos: ${points.map((o) => o.name).join()}`);
+  // within(): the court within its walls and the hall, nothing else
+  const w = place.within;
+  want(w(GX, (C.minZ + C.maxZ) / 2) && w(HX, (H.minZ + H.maxZ) / 2) && w(C.minX - T + 0.05, C.maxZ) && !w(GX, C.maxZ + T + 0.3) && !w(C.maxX + T + 0.3, C.minZ + 2) && !w(H.minX - 0.3, H.minZ + 1) && w(GX, C.maxZ + T + 0.3, 0, 0.5), 'within(): the court within its walls and the hall, nothing beyond them (but for the pad asked)');
+  say(`post (${f2(post.x)}, ${f2(post.z)}) facing ${f2(post.facing)} on the land at ${f3(post.y)}; bench (${f2(bench.x)}, ${f2(bench.z)}) facing ${f2(bench.facing)} in ${bench.room}; ceremony (${ceremony.x}, ${ceremony.z}) facing ${ceremony.facing} side ${ceremony.side}`);
+  say(`targets: ${place.targets.map((t) => `(${f2(t.x)}, ${f3(t.y)}, ${f2(t.z)})`).join(' ')}; spots: ${place.spots.map((s) => `${s.id} (${f2(s.x)}, ${f3(s.y)}, ${f2(s.z)}) r ${s.radius}`).join('; ')}`);
+  say(`room ${room.id} [${room.minX}, ${room.maxX}] × [${room.minZ}, ${room.maxZ}] ceilY ${f2(room.ceilY)} dist ${room.dist}, its light (${f2(L.x)}, ${f2(L.y)}, ${f2(L.z)}) ${L.intensity}; ${own.length} plain colliders; ${census.length} meshes and points`);
+}
+
+// ==================== 2. THE LAND ====================
+section('the land: the hall’s floor, the footings, the court’s ground, the steps');
+{
+  const over = (x, z) => Math.max(terrainHeight(x, z), landHeight(x, z), surfaceHeight(x, z));
+  const under = (x, z) => Math.min(terrainHeight(x, z), landHeight(x, z), surfaceHeight(x, z));
+  // the hall's floor: the site plan's — the highest land under the hall + 0.3 (floors.js can only RAISE the ground)
+  let hi = -Infinity;
+  for (let x = H.minX; x <= H.maxX + 1e-9; x += 0.1) for (let z = H.minZ; z <= H.maxZ + 1e-9; z += 0.1) hi = Math.max(hi, over(x, z));
+  want(floor0 === M.hall.floor && floor0 >= hi + 0.3 - 0.005 && floor0 <= hi + 0.3 + 0.05, `the hall's floor ${f3(floor0)} (the site plan's ${M.hall.floor}); the highest land under it ${f3(hi)}`);
+  // every bay of wall and every pier: its footing under the land along both its faces, its top 2.7 over the
+  // highest of it (the coping's crown, 0.15 over the wall's top; a pier's cap 0.62 over its own)
+  let worstFoot = Infinity;
+  let worstTop = Infinity;
+  const bad = [];
+  for (const b of place.wallTops) {
+    let lo = Infinity;
+    let top = -Infinity;
+    const pad = b.along === 'pier' ? 0 : 0.35;
+    for (let x = b.minX - (b.along === 'z' ? pad : 0); x <= b.maxX + (b.along === 'z' ? pad : 0) + 1e-9; x += 0.1)
+      for (let z = b.minZ - (b.along !== 'z' ? pad : 0); z <= b.maxZ + (b.along !== 'z' ? pad : 0) + 1e-9; z += 0.1) {
+        lo = Math.min(lo, under(x, z));
+        top = Math.max(top, over(x, z));
+      }
+    const sunk = lo - b.foot;
+    const tallest = b.top - (b.along === 'pier' ? 0.62 + 0.45 : 0.15) - top;
+    worstFoot = Math.min(worstFoot, sunk);
+    worstTop = Math.min(worstTop, tallest);
+    if (sunk < 0.3 || tallest < 2.7 - 1e-6) bad.push(`${b.along} [${f2(b.minX)}, ${f2(b.maxX)}] × [${f2(b.minZ)}, ${f2(b.maxZ)}]: foot ${f2(sunk)} under the land, top ${f2(tallest)} over it`);
+  }
+  want(bad.length === 0, `walls and piers: ${bad.join('; ')}`);
+  // the hall's plinth: its foot under the land about it
+  let plinthLo = Infinity;
+  for (let x = H.minX - 0.4; x <= H.maxX + 0.4 + 1e-9; x += 0.2) for (let z = H.minZ - 0.4; z <= H.maxZ + 0.4 + 1e-9; z += 0.2) plinthLo = Math.min(plinthLo, under(x, z));
+  want(H.plinthFoot < plinthLo - 0.3, `the plinth's foot ${f3(H.plinthFoot)}, the lowest land about it ${f3(plinthLo)}`);
+  // the court keeps the land: off the steps, its ground is the land, bit for bit, from any height
+  const steps = H.steps;
+  let n = 0;
+  let differ = 0;
+  let apart = 0;
+  for (let x = C.minX + 0.05; x < C.maxX; x += 0.137) {
+    for (let z = C.minZ + 0.05; z < C.maxZ; z += 0.141) {
+      if (x > steps.minX - 0.3 && x < steps.maxX + 0.3 && z < steps.maxZ) continue; // (the steps and their cheeks)
+      n++;
+      for (const fromY of [undefined, 0, 2, 100]) if (insides.groundAt(x, z, fromY) !== terrainHeight(x, z)) differ++;
+      apart = Math.max(apart, Math.abs(surfaceHeight(x, z) - terrainHeight(x, z)));
+    }
+  }
+  want(differ === 0, `the court's ground is not the land at ${differ} of ${n * 4} asks`);
+  want(apart < 0.12, `the land as drawn stands ${f3(apart)} off the walked land in the court (his feet would sink or float)`);
+  // ...and the land as drawn under the hall's floor everywhere within (no turf through the flags)
+  let poke = -Infinity;
+  for (let x = inside.minX; x <= inside.maxX + 1e-9; x += 0.2) for (let z = inside.minZ; z <= inside.maxZ + 1e-9; z += 0.2) poke = Math.max(poke, over(x, z) - floor0);
+  want(poke < -0.1, `the land comes to ${f3(poke)} of the hall's floor`);
+  // the steps: from the hall's floor at the door's sill down to under the land at their foot; smooth to walk
+  let toeOver = Infinity;
+  for (let x = steps.minX; x <= steps.maxX + 1e-9; x += 0.1) toeOver = Math.min(toeOver, terrainHeight(x, steps.maxZ) - steps.y1);
+  let jump = 0;
+  for (let x = steps.minX + 0.2; x < steps.maxX; x += 0.4) {
+    let prev = insides.groundAt(x, steps.minZ - 0.3, floor0 + 0.5);
+    for (let z = steps.minZ - 0.3; z <= steps.maxZ + 0.8 + 1e-9; z += 0.05) {
+      const g = insides.groundAt(x, z, prev + 0.5);
+      jump = Math.max(jump, Math.abs(g - prev));
+      prev = g;
+    }
+  }
+  want(steps.y0 === floor0 && toeOver > 0.02 && jump < 0.05, `the steps: from ${f3(steps.y0)} down to ${f3(steps.y1)}, their toe ${f3(toeOver)} under the land at their foot; the most the ground moves in 0.05 down them ${f3(jump)}`);
+  // the dais: a step up, no more than a man steps without a leap
+  const d = H.dais;
+  const up = insides.groundAt((d.minX + d.maxX) / 2, d.maxZ - 0.1, floor0 + 0.5) - insides.groundAt((d.minX + d.maxX) / 2, d.maxZ + 0.1, floor0 + 0.5);
+  want(Math.abs(up - 0.3) < 1e-9 && up <= insides.STEP, `the dais stands ${f3(up)} over the floor (a man steps ${insides.STEP})`);
+  say(`the hall's floor ${f3(floor0)} = the highest land under it ${f3(hi)} + 0.3 (to the mason's 5 cm); walls and piers sunk ${f2(worstFoot)} or more under the land, ${f2(worstTop)} or more over its highest; the plinth's foot ${f2(plinthLo - H.plinthFoot)} under it`);
+  say(`the court's ground the land at all ${n} points (the land as drawn within ${f3(apart)} of it); the steps ${f2(steps.maxZ - steps.minZ)} long, ${f3(steps.y0 - steps.y1)} down, their toe ${f3(toeOver)} under the land; the dais ${f2(up)} up`);
+}
+
+// ==================== 3. HER BRAZIER ====================
+section('her brazier, against the solids bodies.node.mjs stands her before (STATIONS.basilia)');
+{
+  const B = STATIONS.basilia.brazier;
+  const post = place.post;
+  // her frame (chore.stations.js): origin at her feet, +z before her, +x her LEFT
+  const f = post.facing;
+  const toHer = (x, y, z) => {
+    const dx = x - post.x;
+    const dz = z - post.z;
+    return { x: dx * Math.cos(f) - dz * Math.sin(f), y: y - post.y, z: dx * Math.sin(f) + dz * Math.cos(f) };
+  };
+  // bodies.node.mjs's solids, as it builds them from STATIONS: the bowl, the stand, the foot
+  const r2 = (p) => p.x * p.x + (p.z - B.ahead) * (p.z - B.ahead);
+  const solid = {
+    bowl: (p) => p.y > B.rimUp - B.depth && p.y < B.rimUp && r2(p) < B.radius * B.radius,
+    stand: (p) => p.y >= 0.15 && p.y < B.rimUp - B.depth && r2(p) < 0.15 * 0.15,
+    foot: (p) => p.y < 0.15 && p.z > B.clear && r2(p) < 0.3 * 0.3,
+  };
+  // a corner of the brazier is in them if it is, or a hair (4 mm) off it is: on a solid's own face counts in
+  const HAIR = 0.004;
+  const offs = [];
+  for (const a of [-HAIR, 0, HAIR]) for (const b of [-HAIR, 0, HAIR]) for (const c of [-HAIR, 0, HAIR]) offs.push([a, b, c]);
+  const inSolids = (p) => offs.some(([a, b, c]) => Object.values(solid).some((s) => s({ x: p.x + a, y: p.y + b, z: p.z + c })));
+  // everything of the shell about the bowl: from under her floor to well over the rim, within 0.6 of its middle
+  const shell = place.group.getObjectByName('hall-shell');
+  const tri = worldTriangles(shell);
+  const bz = place.brazier;
+  let corners = 0;
+  const out = [];
+  let top = -Infinity;
+  let wide = 0;
+  for (let i = 0; i < tri.length; i += 3) {
+    const [x, y, z] = [tri[i], tri[i + 1], tri[i + 2]];
+    if (Math.hypot(x - bz.x, z - bz.z) > 0.6 || y < post.y - 0.8 || y > post.y + 1.5) continue;
+    const p = toHer(x, y, z);
+    corners++;
+    if (!inSolids(p)) out.push(`(${f3(p.x)}, ${f3(p.y)}, ${f3(p.z)})`);
+    top = Math.max(top, p.y);
+    if (Math.abs(p.y - B.rimUp) < 0.03) wide = Math.max(wide, Math.sqrt(r2(p)));
+  }
+  want(corners > 50 && out.length === 0, `of the brazier's ${corners} corners, ${out.length} stand outside the solids her body is kept from (in her frame): ${[...new Set(out)].slice(0, 6).join(' ')}`);
+  // ...and it fills them where her hands go: its rim at the rim's height, as wide as the bowl
+  want(Math.abs(top - B.rimUp) < 0.005 && wide > B.radius - 0.01, `the bowl's rim stands ${f3(top)} over her floor (STATIONS ${B.rimUp}), ${f3(wide)} out from its middle (${B.radius})`);
+  want(Math.abs(bz.rim - (post.y + B.rimUp)) < 1e-9 && Math.abs(Math.hypot(bz.x - post.x, bz.z - post.z) - B.ahead) < 1e-9, `the brazier's middle ${f3(Math.hypot(bz.x - post.x, bz.z - post.z))} before her feet (${B.ahead}), its rim at ${f3(bz.rim - post.y)} over her floor`);
+  // the flames: within the bowl, under her hands (0.13 over the rim at their lowest) at the tallest flicker
+  const glow = place.group.getObjectByName('hall-flames');
+  const man = { pos: { x: post.x + 2, y: post.y, z: post.z + 2 } };
+  let flameTop = -Infinity;
+  let flameOut = 0;
+  const pos = glow.geometry.attributes.position;
+  for (let k = 0; k < 600; k++) {
+    place.update(DT, man);
+    if (k % 3) continue;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      if (Math.hypot(x - bz.x, z - bz.z) > 0.6) continue;
+      const p = toHer(x, pos.getY(i), z);
+      flameTop = Math.max(flameTop, p.y);
+      if (Math.sqrt(r2(p)) > B.radius - 0.02) flameOut++;
+    }
+  }
+  want(flameTop < B.rimUp + 0.13 && flameTop <= bz.flameTop - post.y + 1e-6 && flameOut === 0, `her flames reach ${f3(flameTop)} over her floor (her hands at ${f2(B.rimUp + 0.13)} at their lowest; the place says ${f3(bz.flameTop - post.y)}); ${flameOut} corners outside the bowl`);
+  say(`her brazier: ${corners} corners, every one inside the solids bodies.node.mjs keeps her body from; its rim ${f3(top)} over her floor and ${f3(wide)} wide (STATIONS: ${B.rimUp}, ${B.radius}); its flames at most ${f3(flameTop)} (her hands from ${f2(B.rimUp + 0.13)})`);
+}
+
+// ==================== 4. THE WALK ====================
+section('the walk: in from the path’s mouth, about the court and the hall, and out');
+// the eye, wherever it is: never in a box of the place's, never under the land (as walked and as drawn) out of
+// doors, never crowded out in the court; in the hall in its room and under its ceiling
+const eye = { seen: 0, inBox: 0, inBoxAt: null, low: Infinity, lowAt: null, crowded: 0, crowdedAt: new Set(), roomOut: 0, roomOutAt: null, run: 0, runAt: null, longest: 0, longestAt: null, passing: 0, deep: 0, deepAt: null };
+// (The eye on the move — swung by a glide as he walks at a wall — is drawn in to the wall's face by camera.js's
+// guard EASED in, at 20 a second, after a line that is shortening as it swings: it may graze into a wall for a
+// moment. That is camera.js's way everywhere (a house of the village the same), and is counted as it passes,
+// with how deep it went: told, not a fault of the place's. AT REST the eye is never in a wall: that is the
+// place's boxes, and a fault.)
+const howDeep = (e, b) => Math.min(e.x - b.minX, b.maxX - e.x, e.z - b.minZ, b.maxZ - e.z, e.y - b.minY, b.maxY - e.y);
+let drawn = null; // (made below: everything drawn about the place)
+function lookAtEye(where, { crowdOk = false, moving = false } = {}) {
+  const e = cam.position;
+  eye.seen++;
+  const b = inBox(e);
+  const at = () => `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in [${f2(b.minX)}, ${f2(b.maxX)}] × [${f2(b.minY)}, ${f2(b.maxY)}] × [${f2(b.minZ)}, ${f2(b.maxZ)}]`;
+  if (b && moving) {
+    eye.passing++;
+    if (eye.run++ === 0) eye.runAt = at();
+    if (eye.run > eye.longest) {
+      eye.longest = eye.run;
+      eye.longestAt = eye.runAt;
+    }
+    if (howDeep(e, b) > eye.deep) {
+      eye.deep = howDeep(e, b);
+      eye.deepAt = at();
+    }
+  } else if (b) {
+    eye.inBox++;
+    eye.inBoxAt ??= at();
+  } else eye.run = 0;
+  const room = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
+  if (room && orbit.indoors() > 0.99) {
+    if (!(e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ && e.y <= room.ceilY + 1e-9 && e.y > floor0)) {
+      eye.roomOut++;
+      eye.roomOutAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`;
+    }
+  } else if (!inRect(H, e.x, e.z)) {
+    const over = Math.min(e.y - terrainHeight(e.x, e.z), e.y - surfaceHeight(e.x, e.z), drawn ? e.y - drawn.land(e.x, e.z) : Infinity);
+    if (over < eye.low) {
+      eye.low = over;
+      eye.lowAt = `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)})`;
+    }
+  }
+  if (orbit.crowded() && !crowdOk) {
+    eye.crowded++;
+    eye.crowdedAt.add(where);
+  }
+}
+// the world stepped: him, the eye on him, the place (its gate, its door, its flames)
+function stepWorld() {
+  player.update(DT, orbit.getYaw(), solids);
+  orbit.update(DT, player.pos);
+  place.update(DT, player);
+}
+// walked through points: arrived or not, and the worst of the way
+function walk(points, seconds, what, { crowdOk = false } = {}) {
+  let arrived = false;
+  player.walkRoute(points, () => (arrived = true));
+  const way = { arrived: false, rise: 0, drop: 0, deep: 0, feet: 0, off: 0, frames: 0 };
+  let prev = player.pos.y;
+  let glide = 0;
+  for (let i = 0; i < Math.round(seconds / DT) && !arrived; i++) {
+    // the eye swung about him as he goes (as a man's mouse would): round, up and down, in and out
+    if (i % 90 === 0) {
+      glide++;
+      orbit.glideTo(orbit.getYaw() + 1.3, [0.05, 0.45, 1.0, -0.08][glide % 4], 1.2, [4, 7, 10][glide % 3]);
+    }
+    stepWorld();
+    way.frames++;
+    way.rise = Math.max(way.rise, player.pos.y - prev);
+    way.drop = Math.min(way.drop, player.pos.y - prev);
+    prev = player.pos.y;
+    // how deep he stands in anything solid: the most a girth less than his own still finds something
+    for (const depth of [0.02, 0.05, 0.1]) if (solidAt(solids, player.pos.x, player.pos.z, RADIUS - depth)) way.deep = Math.max(way.deep, depth);
+    if (!player.airborne) way.feet = Math.max(way.feet, Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)));
+    if (REALM_BOUND.clamp({ x: player.pos.x, z: player.pos.z })) way.off++;
+    lookAtEye(what, { crowdOk, moving: true });
+  }
+  eye.run = 0;
+  player.walkRoute([], () => {});
+  way.arrived = arrived;
+  return way;
+}
+// E where he stands: main.js's chooser over the world's spots and the place's
+const choose = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, player);
+const beforeOf = (p, d) => ({ x: p.x + Math.sin(p.facing) * d, z: p.z + Math.cos(p.facing) * d });
+{
+  // everything drawn about the place and its path (the land, the wood, the hall), and the land as drawn
+  drawn = drawnAbout((M.mouth.x + M.x) / 2, (M.mouth.z + M.z) / 2, Math.hypot(M.mouth.x - M.x, M.mouth.z - M.z) / 2 + 40);
+  // the instrument first: it sees a court wall, the hall, the land and a trunk of the wood when a line goes
+  // through them, and nothing on a line through the open air of the court
+  const g = (x, z, up) => ({ x, y: terrainHeight(x, z) + up, z });
+  const through = (a, b) => drawn.hit(a, b)?.name ?? null;
+  const trunk = world.masterwoods.trees.find((t) => Math.hypot(t.x - M.x, t.z - M.z) < 45 && world.masterwoods.colliders.some((c) => Math.hypot(c.x - t.x, c.z - t.z) < 0.01));
+  const wall = through(g(C.minX + 1, -108, 1.2), g(C.minX - T - 1, -108, 1.2));
+  const hall = through(g(HX + 3, C.minZ + 2, 1.5), { x: HX + 3, y: floor0 + 1.5, z: H.minZ + 2 });
+  const land = through(g(-40, -108, 1), g(-39, -108, -1)); // (off the walk of flags)
+  const tree = trunk ? through(g(trunk.x - 2, trunk.z, 1), g(trunk.x + 2, trunk.z, 1)) : null;
+  const air = through(g(-43, -112, 1.4), g(-43 - 4, -109, 3));
+  want(/hall-shell/.test(wall ?? '') && /hall-shell/.test(hall ?? '') && /^terrain/.test(land ?? '') && /masterwoods/.test(tree ?? '') && air === null, `the line test is blind: through a court wall ${wall}, the hall ${hall}, into the land ${land}, through a trunk ${tree}, through the court's air ${air}`);
+  say(`${drawn.count} drawn triangles about the place and its path (a line through a court wall meets ${wall?.split(' < ')[0]}, into the land ${land?.split(' < ')[0]}, through a trunk ${tree?.split(' < ')[0]}; through the court's air nothing)`);
+
+  const end = { x: M.path.at(-1)[0], z: M.path.at(-1)[1] };
+  const post = place.post;
+  const [tA, tB, tH] = place.targets;
+  const sec = { rise: 0, drop: 0, deep: 0, feet: 0, off: 0, frames: 0 };
+  const add = (w) => {
+    sec.rise = Math.max(sec.rise, w.rise);
+    sec.drop = Math.min(sec.drop, w.drop);
+    sec.deep = Math.max(sec.deep, w.deep);
+    sec.feet = Math.max(sec.feet, w.feet);
+    sec.off += w.off;
+    sec.frames += w.frames;
+  };
+  const leg = (what, points, seconds, opts) => {
+    const w = walk(points, seconds, what, opts);
+    add(w);
+    const last = points.at(-1);
+    const there = Math.hypot(player.pos.x - last.x, player.pos.z - last.z);
+    want(w.arrived && there < 0.3, `he did not get ${what}: stopped at (${f2(player.pos.x)}, ${f2(player.pos.z)}), ${f2(there)} short`);
+    return w;
+  };
+  const press = (id, what) => {
+    const s = choose();
+    want(s?.id === id, `E ${what}: ${s?.id ?? 'nothing'} offered, not ${id}`);
+    return s ? s.act(player) : null;
+  };
+  player.respawn(M.mouth.x, M.mouth.z);
+  orbit.setView(Math.atan2(M.mouth.x - end.x, M.mouth.z - end.z), 0.35, 7); // (behind him as he sets off)
+  orbit.snap();
+  leg('in along the path from its mouth', M.path.map(([x, z]) => ({ x, z })), 40);
+  leg('to the gate', [{ x: GX, z: C.maxZ + T + 1.2 }], 10);
+  // the gate shut: he is stopped at its face
+  let w = walk([{ x: GX, z: C.maxZ - 2 }], 3, 'at the shut gate', { crowdOk: true });
+  add(w);
+  want(!w.arrived && Math.abs(player.pos.z - (C.maxZ + T + RADIUS)) < 0.03, `the shut gate stops him at its face: ${f3(player.pos.z - (C.maxZ + T))} out from it (his girth ${RADIUS})`);
+  say(`the shut gate: he stopped ${f3(player.pos.z - (C.maxZ + T))} out from its face`);
+  want(press('hall-gate', 'before the shut gate') === true && place.gate.state === 'opening', `the gate opens (${place.gate.state})`);
+  for (let i = 0; i < 130; i++) stepWorld();
+  want(place.gate.state === 'open', `the gate stood open after 2.2 s (${place.gate.state})`);
+  leg('in through the gate and down the walk', [{ x: GX, z: C.maxZ - 4 }], 10);
+  leg('before her, across her brazier', [{ x: -47.5, z: -108.5 }, beforeOf(post, 1.9)], 12);
+  leg('before the first straw man', [{ x: tB.x + 1.5, z: tB.z }], 10);
+  leg('before the second straw man', [{ x: tA.x + 1.5, z: tA.z }], 10);
+  leg('to the stone bench by the sunny wall', [{ x: -41, z: -108 }, { x: C.maxX - 0.46 - 0.03 - RADIUS - 0.25, z: -112.5 }], 14);
+  leg('to the foot of the steps', [{ x: HX, z: H.steps.maxZ + 0.6 }], 10);
+  // up the steps to the shut door: stopped at its face, on the steps
+  w = walk([{ x: HX, z: inside.maxZ - 2 }], 4, 'up the steps to the shut door', { crowdOk: true });
+  add(w);
+  const onSteps = Math.abs(player.pos.y - insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) < 1e-9 && player.pos.y > floor0 - 0.3;
+  want(!w.arrived && Math.abs(player.pos.z - (H.door.z1 + RADIUS)) < 0.03 && onSteps, `the shut door stops him at its face: ${f3(player.pos.z - H.door.z1)} out from it, on the steps at ${f3(player.pos.y)} (the floor within ${f3(floor0)})`);
+  say(`the shut door: he stopped ${f3(player.pos.z - H.door.z1)} out from its face, on the top of the steps (y ${f3(player.pos.y)})`);
+  want(press('hall-door', 'at the top of the steps') === true && place.door.state === 'opening', `the door opens (${place.door.state})`);
+  for (let i = 0; i < 110; i++) stepWorld();
+  want(place.door.state === 'open', `the door stood open after 1.8 s (${place.door.state})`);
+  leg('in at the door to the middle of the hall', [{ x: HX, z: inside.maxZ - 2.2 }], 10);
+  want(Math.abs(player.pos.y - floor0) < 1e-9 && insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id === place.room.id, `in the hall he stands on its floor (${f3(player.pos.y)}) in its room`);
+  const d = H.dais;
+  leg('up onto the dais, beside her chair', [{ x: HX + 1.5, z: inside.maxZ - 5 }, { x: HX + 1.0, z: d.minZ + 0.6 }], 12);
+  want(Math.abs(player.pos.y - d.y) < 1e-9, `on the dais he stands at ${f3(player.pos.y)} (its floor ${f3(d.y)})`);
+  leg('down off the dais to the device bench', [{ x: HX + 3, z: d.maxZ + 1.2 }, { x: place.bench.x, z: place.bench.z }], 12);
+  want(Math.abs(player.pos.y - floor0) < 1e-9 && !solidAt(solids, place.bench.x, place.bench.z, RADIUS) && insides.roomAt(place.bench.x, floor0, place.bench.z)?.id === place.bench.room, 'the bench: he stands there clear of everything, on the floor, in its room');
+  leg('before the straw man of the hall', [{ x: HX + 1, z: inside.maxZ - 1.8 }, { x: tH.x + 1.5, z: tH.z }], 14);
+  leg('out at the door and down the steps', [{ x: HX, z: inside.maxZ - 1.2 }, { x: HX, z: H.door.z1 + 0.8 }], 10);
+  want(press('hall-door', 'on the steps, the door open') === true && place.door.state === 'closing', `the door shuts behind him (${place.door.state})`);
+  leg('down the steps and back up the walk', [{ x: HX, z: H.steps.maxZ + 0.8 }, { x: GX, z: C.maxZ - 3 }], 12);
+  leg('out through the gate', [{ x: GX, z: C.maxZ + T + 1.0 }], 8);
+  want(place.door.state === 'shut', `the door is shut (${place.door.state})`);
+  want(press('hall-gate', 'outside the open gate') === true && place.gate.state === 'closing', `the gate shuts behind him (${place.gate.state})`);
+  for (let i = 0; i < 130; i++) stepWorld();
+  want(place.gate.state === 'shut', `the gate is shut (${place.gate.state})`);
+  leg('back along the path to its mouth', [end, ...M.path.slice(0, -1).reverse().map(([x, z]) => ({ x, z }))], 40);
+  want(sec.rise <= insides.STEP && sec.rise < 0.31, `the biggest rise in one step of the walk was ${f3(sec.rise)} (STEP ${insides.STEP}; the dais is 0.3)`);
+  want(sec.deep === 0, `on the walk he stood ${sec.deep} inside something solid`);
+  want(sec.feet < 1e-6, `on the walk his feet were ${f3(sec.feet)} off the floor under them`);
+  want(sec.off === 0, `on the walk he was ${sec.off} frames off the walkable land`);
+  say(`walked ${(sec.frames * DT).toFixed(1)} s: every leg arrived; the biggest rise in a step ${f3(sec.rise)} (onto the dais), the biggest drop ${f3(-sec.drop)}; never inside anything solid; his feet on the floor`);
+
+  // the walls hold him: from within, at each of the court's walls and the hall's; from without, at the court's
+  const holds = [
+    ['the court’s -x wall from within', { x: C.minX + 2, z: -109 }, { x: C.minX - 4, z: -109 }, (x) => x > C.minX],
+    ['the court’s +x wall from within', { x: C.maxX - 2, z: -104 }, { x: C.maxX + 4, z: -104 }, (x) => x < C.maxX],
+    ['the court’s back corner by the hall', { x: C.minX + 1.5, z: C.minZ + 1.5 }, { x: C.minX - 3, z: C.minZ - 3 }, (x, z) => x > C.minX && z > C.minZ],
+    ['the court’s front wall beside the gate', { x: GX - 4, z: C.maxZ - 2 }, { x: GX - 4, z: C.maxZ + 4 }, (x, z) => z < C.maxZ],
+    ['the hall’s back wall from within', { x: HX + 3, z: inside.minZ + 3 }, { x: HX + 3, z: H.minZ - 3 }, (x, z) => z > inside.minZ],
+    ['the hall’s west wall from within', { x: inside.minX + 2, z: -120 }, { x: H.minX - 3, z: -120 }, (x) => x > inside.minX],
+    ['the hall’s east wall from within', { x: inside.maxX - 2, z: -125 }, { x: H.maxX + 3, z: -125 }, (x) => x < inside.maxX],
+    ['the hall’s front wall beside the door from within', { x: HX - 3, z: inside.maxZ - 2 }, { x: HX - 3, z: H.maxZ + 3 }, (x, z) => z < inside.maxZ],
+    ['the court’s -x wall from without', { x: C.minX - T - 2, z: -106 }, { x: C.minX + 3, z: -106 }, (x) => x < C.minX - T],
+    ['the steps’ cheek from the court', { x: H.steps.maxX + 1.5, z: -117 }, { x: H.steps.minX - 1.5, z: -117 }, (x) => x > H.steps.maxX],
+  ];
+  for (const [what, from, to, ok] of holds) {
+    player.respawn(from.x, from.z);
+    orbit.snap();
+    const hw = walk([to], 5, what, { crowdOk: true });
+    want(!hw.arrived && ok(player.pos.x, player.pos.z) && hw.deep === 0, `a walk at ${what} went through to (${f2(player.pos.x)}, ${f2(player.pos.z)})`);
+  }
+  say(`the walls held him: ${holds.length} walks at them, from within and without`);
+}
+
+// ==================== 5. THE GATE AND THE DOOR ====================
+section('the gate and the door: E, refused shut on a man, the boxes, the bar, the sounds, the leaves');
+{
+  const man = (x, z, y) => ({ pos: { x, y: y ?? player.groundAt(x, z, Infinity), z } });
+  const shutAll = () => {
+    for (const s of [place.gate, place.door]) s.close(away);
+    stepPlace(2.2);
+  };
+  shutAll();
+  const gw = { x: GX, z: C.maxZ + T / 2 }; // the gateway's middle
+  const dw = { x: HX, z: (H.door.z0 + H.door.z1) / 2 }; // the doorway's middle
+  // E from both sides of each, and not from across the court
+  {
+    const p = { pos: { x: 0, y: 0, z: 0 } };
+    const nearest = chooser({ interactables: [...place.spots, ...world.interactables], hovelInterior: world.hovelInterior }, p);
+    const at = (x, z, y) => {
+      p.pos = { x, y: y ?? player.groundAt(x, z, Infinity), z };
+      return nearest()?.id ?? null;
+    };
+    const cases = [
+      ['before the gate, outside', at(GX, C.maxZ + T + 0.9), 'hall-gate'],
+      ['before the gate, inside the court', at(GX, C.maxZ - 0.9), 'hall-gate'],
+      ['before the door, on the steps', at(HX, H.maxZ + 0.9), 'hall-door'],
+      ['before the door, within the hall', at(HX, inside.maxZ - 0.9, floor0), 'hall-door'],
+      ['in the middle of the court', at(GX, (C.minZ + C.maxZ) / 2), null],
+      ['in the middle of the hall', at(HX, (inside.minZ + inside.maxZ) / 2, floor0), null],
+      ['at the foot of the steps', at(HX, H.steps.maxZ + 0.5), null],
+    ];
+    for (const [what, got, expected] of cases) want(got === expected, `E ${what}: ${got}, not ${expected}`);
+  }
+  for (const [name, sw, spot, mid, outside, sweepIn, beside, tipAt] of [
+    ['gate', place.gate, place.spots[0], gw, man(GX, C.maxZ + T + 0.3), man(C.gate.x0 + 0.6, C.maxZ - 0.7), man(GX, C.maxZ - 2.2), (out) => man(C.gate.x0, C.maxZ - 0.06 - (C.gate.x1 - C.gate.x0) / 2 - out)],
+    ['door', place.door, place.spots[1], dw, man(HX, H.door.z1 + 0.3, floor0 - 0.1), man(H.door.x0 + 0.5, H.door.z0 - 0.8, floor0), man(H.door.x1 + 1.3, H.door.z0 - 0.6, floor0), (out) => man(H.door.x0, H.door.z0 - 0.06 - (H.door.x1 - H.door.x0) - out, floor0)],
+  ]) {
+    const list = world.colliders;
+    const index = list.indexOf(sw.shutBox);
+    const home = { ...sw.shutBox };
+    heard.length = 0;
+    // opened by E (its spot's act), its box parked as it passes half open, its eye's box out of the guard
+    const near = man(mid.x, mid.z + (name === 'gate' ? 1.5 : 1.5));
+    place.update(0, near);
+    want(spot.act(near.pos) === true && sw.state === 'opening' && sw.solid() && spot.label === `shut the ${name}`, `E opens the ${name}: ${sw.state}, still solid until half open; its spot now says "${spot.label}"`);
+    let parkedAt = null;
+    for (let i = 0; i < 150; i++) {
+      place.update(DT, near);
+      if (parkedAt === null && sw.shutBox.minX > 1e5) parkedAt = sw.at;
+    }
+    want(sw.state === 'open' && parkedAt !== null && parkedAt >= 0.5 && parkedAt < 0.6, `the ${name} opened, its box parked at ${parkedAt}`);
+    want(list.indexOf(sw.shutBox) === index && !insides.boxes.includes(sw.sightBox), `open, the ${name}'s box keeps its place in the world's list, and its eye's box is out of the guard`);
+    // refused shut on a man: in the way, at the way's edge, where a leaf sweeps; allowed beside
+    for (const [what, m] of [['in the way', man(mid.x, mid.z, name === 'door' ? floor0 : undefined)], ['just outside it, his girth over it', outside], ['where a leaf sweeps', sweepIn]]) {
+      place.update(0, m);
+      want(spot.act(m.pos) === 'in-the-way' && sw.state === 'open', `a close of the ${name} with a man ${what}: ${sw.state}`);
+    }
+    place.update(0, beside);
+    want(!sw.inTheWay(beside), `a man beside the ${name}'s sweep is in its way`);
+    want(sw.inTheWay(tipAt(0.3)) && !sw.inTheWay(tipAt(0.6)), `a man 0.3 past the ${name}'s tip, half way round, is in its way; 0.6 past, not`);
+    // a close allowed with him clear; he steps into it: it gives way; asked again, it shuts, its box home last
+    const clear = man(mid.x, mid.z + 2.4);
+    place.update(0, clear);
+    want(spot.act(clear.pos) === true && sw.state === 'closing', `a close of the ${name} with a man clear of it (${sw.state})`);
+    stepPlace(0.4, clear);
+    const into = man(mid.x, mid.z, name === 'door' ? floor0 : undefined);
+    place.update(DT, into);
+    want(sw.state === 'opening', `a closing ${name} gives way to a man who steps into it (${sw.state})`);
+    stepPlace(2.0, clear);
+    want(spot.act(clear.pos) === true, `asked again with him clear, the ${name} shuts`);
+    let early = 0;
+    for (let i = 0; i < 150; i++) {
+      place.update(DT, clear);
+      if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+    }
+    const box = sw.shutBox;
+    want(sw.state === 'shut' && early === 0 && box.minX === home.minX && box.maxX === home.maxX && box.minZ === home.minZ && box.maxZ === home.maxZ && list.indexOf(box) === index, `shut, the ${name}'s box is home (placed early on ${early} frames), in its place in the list`);
+    want(insides.boxes.filter((b) => b === sw.sightBox).length === 1, `shut, the ${name}'s eye's box is in the guard once`);
+    // its sounds, at its frame: a creak as it leaves it, a thud as it meets it — once each a swing
+    const told = heard.map(([n]) => n).join(' ');
+    want(told === 'creak creak shut', `the ${name}'s sounds: ${told} (opened, opened again as it gave way, shut)`);
+    want(heard.every(([, v]) => v > 0.8 && v <= 1), `the ${name} heard near at ${heard.map(([, v]) => f2(v)).join(' ')}`);
+    heard.length = 0;
+    const off9 = man(mid.x + 9, mid.z + 1);
+    place.update(0, off9);
+    sw.open();
+    stepPlace(2.2, off9);
+    sw.close(off9);
+    stepPlace(2.2, off9);
+    const soft = heard.slice();
+    heard.length = 0;
+    const off42 = man(mid.x + 30, mid.z + 30);
+    place.update(0, off42);
+    sw.open();
+    stepPlace(2.2, off42);
+    sw.close(off42);
+    stepPlace(2.2, off42);
+    want(soft.length === 2 && soft.every(([, v]) => v > 0.2 && v < 0.6) && heard.length === 0, `the ${name} heard 9 off at ${soft.map(([n, v]) => `${n} ${f2(v)}`).join(', ')}; 42 off: ${heard.length} sounds`);
+    // the rider's bar: on horseback (or with the plough) the open way is held, by a plain box
+    sw.open();
+    stepPlace(2.2, clear);
+    const rider = man(mid.x, mid.z + 2.4);
+    rider.riding = true;
+    place.update(DT, rider);
+    const barred = sw.shutBox;
+    want(sw.barred() && barred.minX === home.minX && barred.y0 === undefined, `on horseback the open ${name} is barred by a plain box`);
+    const hauler = man(mid.x, mid.z + 2.4);
+    hauler.haul = { fake: true };
+    place.update(DT, hauler);
+    want(sw.barred() && sw.shutBox.minX === home.minX, `with the plough in his hands, the ${name} is barred too`);
+    place.update(DT, clear);
+    want(!sw.barred() && sw.shutBox.minX > 1e5, `on foot again, the ${name}'s way is open`);
+    sw.close(away);
+    stepPlace(2.2);
+    want(sw.state === 'shut', `the ${name} is shut for what follows`);
+  }
+
+  // the leaves, all through a swing open and shut: never in a wall, never under the ground; open, folded flat
+  // against the wall within, the way clear
+  const ground = (x, z) => Math.max(terrainHeight(x, z), insides.groundAt(x, z, floor0 + 0.5));
+  const walls = place.guard;
+  const leafCheck = (name, sw, folded) => {
+    const r = { inWall: 0, at: null, low: Infinity, lowAt: null, frames: 0 };
+    const look = () => {
+      const tri = worldTriangles(sw.part);
+      r.frames++;
+      for (let i = 0; i < tri.length; i += 3) {
+        const [x, y, z] = [tri[i], tri[i + 1], tri[i + 2]];
+        const b = walls.find((w) => x > w.minX + 0.005 && x < w.maxX - 0.005 && z > w.minZ + 0.005 && z < w.maxZ - 0.005 && y > w.minY && y < w.maxY);
+        if (b && r.inWall++ === 0) r.at = `(${f2(x)}, ${f2(y)}, ${f2(z)}) at ${f2(sw.at)} open`;
+        const over = y - ground(x, z);
+        if (over < r.low) {
+          r.low = over;
+          r.lowAt = `(${f2(x)}, ${f2(z)}) at ${f2(sw.at)} open`;
+        }
+      }
+    };
+    look();
+    sw.open();
+    for (let i = 0; i < 130; i++) {
+      place.update(DT, away);
+      if (i % 2 === 0) look();
+    }
+    const tri = worldTriangles(sw.part);
+    const bad = [];
+    for (let i = 0; i < tri.length; i += 3) if (!folded(tri[i], tri[i + 1], tri[i + 2])) bad.push(`(${f2(tri[i])}, ${f2(tri[i + 1])}, ${f2(tri[i + 2])})`);
+    sw.close(away);
+    for (let i = 0; i < 130; i++) {
+      place.update(DT, away);
+      if (i % 2 === 0) look();
+    }
+    want(r.inWall === 0, `the ${name}'s leaves came into a wall ${r.inWall} times through a swing (first ${r.at})`);
+    want(r.low > 0.005, `the ${name}'s leaves came ${f3(r.low)} over the ground (or under it) at ${r.lowAt}`);
+    want(bad.length === 0, `open, ${bad.length} corners of the ${name} are not folded back against the wall: ${bad.slice(0, 4).join(' ')}`);
+    return r;
+  };
+  const g = leafCheck('gate', place.gate, (x, y, z) => z < C.maxZ + 0.001 && z > C.maxZ - 0.25 && !(x > C.gate.x0 + 0.01 && x < C.gate.x1 - 0.01));
+  const dr = leafCheck('door', place.door, (x, y, z) => z < inside.maxZ - 0.03 && z > inside.maxZ - 0.3 && x < H.door.x0 + 0.01 && y >= floor0);
+  // open, the way is clear: walked through the middle and hard by each post
+  for (const s of [place.gate, place.door]) s.open();
+  stepPlace(2.2);
+  const ways = [
+    ['through the open gate, in its middle', { x: GX, z: C.maxZ + T + 1.2 }, { x: GX, z: C.maxZ - 2 }],
+    ['through the open gate, by its -x pier', { x: C.gate.x0 + RADIUS + 0.05, z: C.maxZ + T + 1.2 }, { x: C.gate.x0 + RADIUS + 0.05, z: C.maxZ - 2 }],
+    ['through the open gate, by its +x pier', { x: C.gate.x1 - RADIUS - 0.05, z: C.maxZ - 2 }, { x: C.gate.x1 - RADIUS - 0.05, z: C.maxZ + T + 1.2 }],
+    ['through the open door, in its middle', { x: HX, z: H.door.z1 + 0.9 }, { x: HX, z: inside.maxZ - 1.5 }],
+    ['through the open door, by its hinge side', { x: H.door.x0 + RADIUS + 0.03, z: inside.maxZ - 1.5 }, { x: H.door.x0 + RADIUS + 0.03, z: H.door.z1 + 0.9 }],
+  ];
+  for (const [what, from, to] of ways) {
+    player.respawn(from.x, from.z, from.z < inside.maxZ ? floor0 + 0.05 : Infinity);
+    orbit.snap();
+    const w = walk([to], 6, what, { crowdOk: true });
+    want(w.arrived && w.deep === 0, `${what}: he did not get through (stopped at (${f2(player.pos.x)}, ${f2(player.pos.z)}))`);
+  }
+  shutAll();
+  say(`the gate and the door: E from both sides; opened, refused shut on a man in the way, given way, shut, their boxes home; barred to a rider; heard once each, softer far off; their leaves never in a wall through ${g.frames + dr.frames} looks (the gate's ${f3(g.low)} over the land at the least, the door's ${f3(dr.low)} over the floor), folded flat when open, the way clear`);
+}
+
+// ==================== 6. THE EYE ====================
+section('the eye: in the hall, about the court, at the gate and the door');
+{
+  const T3 = (x, z, y) => new THREE.Vector3(x, y ?? player.groundAt(x, z, Infinity), z);
+  const settle = (target, yaw, pitch, dist, seconds = 2) => {
+    player.respawn(target.x, target.z, target.y + 0.05);
+    orbit.setView(yaw, pitch, dist);
+    orbit.snap();
+    for (let i = 0; i < Math.round(seconds * 60); i++) orbit.update(DT, target);
+    return cam.position.clone();
+  };
+  // in the hall: kept in its room, under its ceiling, never in a wall, wherever he stands and however it is turned
+  const room = place.room;
+  const spots = [
+    ['the middle of the hall', T3(HX + 2, -121.5, floor0)],
+    ['before the dais', T3(HX - 2, H.dais.maxZ + 0.8, floor0)],
+    ['on the dais', T3(HX + 2, H.dais.minZ + 0.6, H.dais.y)],
+    ['at the device bench', T3(place.bench.x, place.bench.z, floor0)],
+    ['before the hall’s straw man', T3(place.targets[2].x + 1.5, place.targets[2].z, floor0)],
+    ['in the -x corner by the door', T3(inside.minX + 0.6, inside.maxZ - 0.6, floor0)],
+    ['by the east wall', T3(inside.maxX - 0.5, -125.5, floor0)],
+  ];
+  let high = -Infinity;
+  for (const [what, target] of spots) {
+    for (const [yaw, pitch, dist] of [[0, 0.38, 6], [Math.PI, 0.38, 6], [Math.PI / 2, 1.1, 8], [-Math.PI / 2, -0.05, 9], [0.8, 0.7, 12]]) {
+      const e = settle(target, yaw, pitch, dist);
+      const boxed = e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ;
+      const b = inBox(e);
+      want(boxed && e.y <= room.ceilY + 1e-9 && e.y > floor0 && !b && orbit.indoors() > 0.99, `the eye ${what} (yaw ${f2(yaw)}): at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) — in its room ${boxed}, under its ceiling ${e.y <= room.ceilY + 1e-9}, in a wall ${!!b}, indoors ${f2(orbit.indoors())}`);
+      high = Math.max(high, e.y);
+    }
+  }
+  say(`the eye in the hall: always in its room, at most ${f2(high)} up (its ceiling for the eye ${f2(room.ceilY)}; the beams ${f2(H.ceiling)})`);
+  // about the court, the gate and the hall: never in a wall, never under the land, never crowded where a man
+  // stands in the open (two paces and more from a wall)
+  const open = [
+    ['the middle of the court', { x: -45, z: -108 }],
+    ['the Coronation’s mark', place.ceremony],
+    ['before her post', beforeOf(place.post, 1.9)],
+    ['before the first straw man', { x: place.targets[0].x + 1.5, z: place.targets[0].z }],
+    ['by the stone bench', { x: C.maxX - 2, z: -112.5 }],
+    ['at the foot of the steps', { x: HX, z: H.steps.maxZ + 1 }],
+    ['before the gate, outside', { x: GX, z: C.maxZ + T + 3 }],
+    ['behind the hall', { x: HX, z: H.minZ - 3 }],
+    ['by the court’s -x wall, without', { x: C.minX - T - 2.5, z: -108 }],
+    ['by the hall’s +x corner, without', { x: H.maxX + 2.5, z: H.minZ - 2 }],
+  ];
+  const before = { ...eye };
+  let looks = 0;
+  for (const [what, p] of open) {
+    const target = T3(p.x, p.z);
+    for (let a = 0; a < 12; a++)
+      for (const [pitch, dist] of [[-0.08, 4], [0.35, 7], [0.9, 10]]) {
+        settle(target, (a / 12) * Math.PI * 2, pitch, dist, 0.6);
+        lookAtEye(`${what}, yaw ${f2((a / 12) * Math.PI * 2)} pitch ${pitch}`);
+        looks++;
+      }
+  }
+  want(eye.inBox === before.inBox, `the eye was in a wall ${eye.inBox - before.inBox} times about the court (first ${eye.inBoxAt})`);
+  want(eye.crowded === before.crowded, `the eye was crowded ${eye.crowded - before.crowded} times where a man stands in the open: ${[...eye.crowdedAt].slice(0, 4).join('; ')}`);
+  say(`${looks} looks swung all round ${open.length} spots of the court and about it: never in a wall, never crowded`);
+  // his back to the shut gate: the eye stops at the leaf, crowded (he is undrawn); open, it goes through
+  const shutThenOpen = (what, sw, target, yaw, face, past) => {
+    const e1 = settle(target, yaw, 0.25, 6);
+    const stopped = sw.state === 'shut' && face(e1) && orbit.crowded();
+    want(stopped, `his back to the shut ${what}: the eye at (${f2(e1.x)}, ${f2(e1.y)}, ${f2(e1.z)}), crowded ${orbit.crowded()}`);
+    sw.open();
+    stepPlace(2.2);
+    const e2 = settle(target, yaw, 0.25, 6);
+    want(past(e2) && !orbit.crowded() && !inBox(e2), `the ${what} open, the eye goes through it: (${f2(e2.x)}, ${f2(e2.y)}, ${f2(e2.z)}), crowded ${orbit.crowded()}`);
+    sw.close(away);
+    stepPlace(2.2);
+    return [e1, e2];
+  };
+  const [gi] = shutThenOpen('gate, from within the court', place.gate, T3(GX, C.maxZ - 0.55), 0, (e) => e.z < C.maxZ && e.z > C.maxZ - 0.2, (e) => e.z > C.maxZ + T);
+  const [go] = shutThenOpen('gate, from without', place.gate, T3(GX, C.maxZ + T + 0.55), Math.PI, (e) => e.z > C.maxZ - 0.1 && e.z < C.maxZ + T + 0.2, (e) => e.z < C.maxZ - 0.5);
+  const [dout] = shutThenOpen('door, from the steps', place.door, T3(HX, H.door.z1 + 0.55), Math.PI, (e) => e.z > H.door.z0 - 0.1 && e.z < H.door.z1 + 0.2, (e) => e.z < inside.maxZ);
+  say(`his back to the shut gate the eye stops ${f3(C.maxZ - gi.z)} within its face (and ${f3(go.z - C.maxZ)} without); to the shut door ${f3(dout.z - H.door.z1)} off its face — crowded, he undrawn; open, through`);
+  // within the hall, his back to the shut door: the room keeps the eye in, a pace off the wall
+  const e3 = settle(T3(HX, inside.maxZ - 0.5, floor0), 0, 0.3, 6);
+  want(e3.z <= inside.maxZ - 0.25 + 0.005 && e3.z > inside.maxZ - 0.6 && !inBox(e3), `within, his back to the shut door, the room keeps the eye in at ${f3(inside.maxZ - e3.z)} off the wall`);
+  // walked out of the door: the room lets the eye go within a pace or so of the threshold
+  place.door.open();
+  stepPlace(2);
+  settle(T3(HX, inside.maxZ - 1.5, floor0), Math.PI, 0.38, 6);
+  let outAt = null;
+  for (let i = 0; i < 150; i++) {
+    const z = inside.maxZ - 1.5 + (i / 150) * 4.5;
+    orbit.update(DT, T3(HX, z, player.groundAt(HX, z, floor0 + 0.5)));
+    if (outAt === null && z > H.door.z1 && orbit.indoors() < 0.5) outAt = z - H.door.z1;
+    if (inBox(cam.position)) want(false, `walking out of the door the eye went into a wall at (${f2(cam.position.x)}, ${f2(cam.position.y)}, ${f2(cam.position.z)})`);
+  }
+  want(outAt !== null && outAt < 1.5, `walking out of the door, the room lets the eye go ${outAt === null ? 'never' : `${f3(outAt)} past the threshold`}`);
+  // walked in at the door, the eye behind him: the room draws it in after him (camera.js eases it into the
+  // room's box as he comes in), through the front wall's thickness (told: camera.js's way with a room)
+  let through = 0;
+  let throughAt = null;
+  for (const yaw of [0, 0.3, -0.3, 0.6]) {
+    settle(T3(HX, H.door.z1 + 1.5), yaw, 0.38, 7);
+    let run = 0;
+    for (let i = 0; i < 150; i++) {
+      const z = H.door.z1 + 1.5 - (i / 150) * 4.5;
+      orbit.update(DT, T3(HX, z, player.groundAt(HX, z, floor0 + 0.5)));
+      if (inBox(cam.position)) {
+        run++;
+        throughAt ??= `yaw ${yaw}: (${f2(cam.position.x)}, ${f2(cam.position.y)}, ${f2(cam.position.z)})`;
+      }
+    }
+    through = Math.max(through, run);
+  }
+  void throughAt;
+  place.door.close(away);
+  stepPlace(2);
+  // and all the walk long (section 4): never in a wall, never under the land, in the hall in its room
+  want(eye.inBox === 0, `the eye was in a wall ${eye.inBox} times (first ${eye.inBoxAt})`);
+
+  want(eye.low > 0.1, `the eye went within ${f2(eye.low)} of the land, or under it (${eye.lowAt})`);
+  want(eye.roomOut === 0, `in the hall the eye was out of its room ${eye.roomOut} times (${eye.roomOutAt})`);
+  want(eye.crowded === 0, `the eye was crowded ${eye.crowded} times on the walk or about the court, his back to no shut gate or door: ${[...eye.crowdedAt].slice(0, 4).join('; ')}`);
+  say(`${eye.seen} looks in all: the eye never in a wall at rest; never nearer the land than ${f2(eye.low)}; in the hall always in its room`);
+  say(`(told, camera.js's way: on the move, swung into a wall as he walked at it, the eye grazed into one ${eye.passing} frames of the walk's, at most ${eye.longest} on end and ${f2(eye.deep)} deep — the guard eased in after it (${eye.longestAt}); walking in at the door, the room drew it through the front wall's thickness in ${through} frames)`);
+}
+
+// ==================== 7. THE ARTS ====================
+section('the arts: cast at the straw men (their y), at the walls, and through them');
+{
+  const blank = JSON.parse(S.exportSave({ vow: true }));
+  const ALL = P.allNumbered().map((a) => a.id);
+  const trained = (keys) => {
+    const stats = Object.fromEntries(['ath', 'int', 'wis', 'inf'].map((k) => [k, { level: 20, xp: 0 }]));
+    const save = { ...structuredClone(blank), rank: 'King', stats, history: [], training: { mentor: 'basilia', since: 'x', title: 'sorcerer', learned: Object.fromEntries(ALL.map((id) => [id, 'd'])), keys: [...keys, null, null, null, null, null, null].slice(0, 6), focus: 'staff' } };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    S.loadState();
+  };
+  const struck = [];
+  const blocked = [];
+  let camYaw = 0;
+  const live = place.targets.map((t) => ({ ...t, alive: true, hostile: false, hit: () => true })); // (the glue's springs aside)
+  let only = null; // one target standing alone (the others out of the arts' sight), or null for all three
+  // where every bolt flies: its glow, its quarrel, its pot or its crescent, followed from its second frame
+  const flying = new Map(); // the thing → its first sight (its position when taken is not yet its own)
+  let track = [];
+  const fxSeen = Object.create(fx);
+  for (const k of ['takeGlow', 'quarrel', 'pot', 'takeCrescent']) {
+    fxSeen[k] = (...a) => {
+      const o = fx[k](...a);
+      flying.set(o, true);
+      return o;
+    };
+  }
+  fxSeen.freeGlow = (o) => {
+    flying.delete(o);
+    return fx.freeGlow(o);
+  };
+  fxSeen.release = (o) => {
+    flying.delete(o);
+    return fx.release(o);
+  };
+  const arts = createArts({
+    player,
+    fx: fxSeen,
+    targets: () => (only ? [only] : live),
+    colliders: () => solids,
+    groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
+    peaceAt: insides.peaceAt,
+    camYaw: () => camYaw,
+    hooks: {
+      struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
+      used: () => {},
+      blocked: (why, art) => blocked.push({ why, art: art?.id ?? null }),
+      sound: () => {},
+      shake: () => {},
+      tip: () => null,
+      show: () => {},
+    },
+  });
+  const stepArts = (seconds, dt = DT) => {
+    for (let t = 0; t < seconds - 1e-9; t += dt) {
+      player.update(dt, camYaw, solids);
+      arts.update(dt);
+      fx.update(dt, player);
+      for (const [o, fresh] of flying) {
+        if (fresh) flying.set(o, false);
+        else track.push({ x: o.position.x, y: o.position.y, z: o.position.z });
+      }
+    }
+  };
+  // he is stood at (x, z) on the floor there, turned (and his eye turned) to (toX, toZ)
+  const put = (x, z, toX, toZ, fromY = Infinity) => {
+    player.respawn(x, z, fromY);
+    player.setEnabled(true);
+    const yaw = Math.atan2(toX - x, toZ - z);
+    player.faceYaw(yaw);
+    camYaw = yaw - Math.PI;
+  };
+  const clean = () => {
+    arts.reset();
+    arts.readyAll();
+    struck.length = 0;
+    blocked.length = 0;
+    track = [];
+    player.peaceful = false;
+    player.setUnarmed(false);
+  };
+  // every art of the four paths at each straw man, from before it (each faces where a man would stand)
+  const NONE = new Set(['ward', 'caltrops', 'snare']); // (a ward strikes nothing; caltrops and a snare wait for a foe)
+  const NEAR = new Set(['whirl', 'rising', 'storm', 'push', 'flames', 'stormstep', 'tempest', 'shout']);
+  let casts = 0;
+  for (const target of live) {
+    const indoors = target.y > floor0 - 0.01;
+    for (const id of ALL) {
+      trained([id]);
+      clean();
+      const d = id === 'lunge' || id === 'flash' ? 4 : NEAR.has(id) ? 1.6 : indoors ? 5 : 6;
+      only = target;
+      put(target.x + d, target.z, target.x, target.z, target.y + 0.5);
+      stepArts(0.25);
+      const cast = arts.use(1);
+      let t = 0;
+      while (t < 6 && !struck.some((s) => s.t === target)) {
+        stepArts(DT);
+        t += DT;
+      }
+      const landed = struck.some((s) => s.t === target);
+      stepArts(3.5); // (every bolt flown out, every fire burned down)
+      const s = arts.state();
+      const onFloor = Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) < 1e-6;
+      const where = indoors ? inRect(inside, player.pos.x, player.pos.z) : inRect(C, player.pos.x, player.pos.z);
+      want(cast, `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}) was not cast (${blocked.map((b) => b.why).join()})`);
+      want(landed === !NONE.has(id), `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}): landed ${landed}`);
+      want(s.bolts === 0, `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}): ${s.bolts} bolt(s) still hanging 3.5 s after`);
+      want(player.mode === 'normal' && onFloor && where && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05), `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}) left him at (${f2(player.pos.x)}, ${f3(player.pos.y)}, ${f2(player.pos.z)}), mode ${player.mode}, on the floor ${onFloor}, ${indoors ? 'in the hall' : 'in the court'} ${where}`);
+      casts++;
+    }
+  }
+  only = null;
+  // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it
+  const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild'];
+  const walls = [
+    ['the court’s -x wall', { x: C.minX + 6, z: -110.5 }, { x: C.minX - 10, z: -110.5 }, (p) => p.x > C.minX - 0.01, floor0 + 9],
+    ['the hall’s back wall, from within', { x: HX + 2, z: inside.minZ + 5.5 }, { x: HX + 2, z: H.minZ - 10 }, (p) => p.z > inside.minZ - 0.01, floor0 + 0.5],
+    ['the hall’s west wall, from within', { x: inside.minX + 5, z: -124.5 }, { x: H.minX - 10, z: -124.5 }, (p) => p.x > inside.minX - 0.01, floor0 + 0.5],
+    ['the court’s front wall beside the gate', { x: GX + 4, z: C.maxZ - 6 }, { x: GX + 4, z: C.maxZ + 10 }, (p) => p.z < C.maxZ + 0.01, floor0 + 9],
+  ];
+  let ended = 0;
+  for (const [what, from, to, ok, fromY] of walls) {
+    for (const id of BOLTS) {
+      trained([id]);
+      clean();
+      only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true }; // (nothing to aim at)
+      put(from.x, from.z, to.x, to.z, fromY);
+      stepArts(0.25);
+      want(arts.use(1), `${id} at ${what} was not cast (${blocked.map((b) => b.why).join()})`);
+      stepArts(5);
+      const through = track.filter((p) => !ok(p));
+      want(arts.state().bolts === 0 && track.length > 0 && through.length === 0, `${id} at ${what}: ${arts.state().bolts} hanging; ${through.length} of ${track.length} sightings beyond the wall (first (${through[0] ? `${f2(through[0].x)}, ${f2(through[0].z)}` : ''}))`);
+      ended++;
+    }
+  }
+  only = null;
+  // nothing struck through a wall: from without the court at a straw man in it, from the court at the hall's
+  const blinds = [
+    ['a straw man of the court, from without its -x wall', { x: C.minX - T - 4.5, z: place.targets[1].z }, place.targets[1], (p) => p.x < C.minX - T + 0.01],
+    ['the straw man of the hall, from the court before its front wall', { x: place.targets[2].x, z: H.maxZ + 2.5 }, place.targets[2], (p) => p.z > H.maxZ - 0.01],
+  ];
+  const lobbed = [];
+  const AREA = new Set(['fireball', 'firepot', 'starfall', 'shout', 'tempest', 'chain']);
+  for (const [what, from, aim, ok] of blinds) {
+    const target = live.find((t) => t.x === aim.x && t.z === aim.z);
+    for (const id of ALL) {
+      trained([id]);
+      clean();
+      only = target;
+      put(from.x, from.z, target.x, target.z);
+      stepArts(0.25);
+      arts.use(1);
+      stepArts(5);
+      const hit = struck.some((s) => s.t === target);
+      const through = track.filter((p) => !ok(p));
+      // what flies is stopped by the wall (none of it seen beyond it: but a pot, thrown high over it, and a
+      // fall of stars from the sky), and none of it hangs
+      const over = id === 'firepot' || id === 'starfall';
+      want((over || through.length === 0) && arts.state().bolts === 0, `${id} at ${what}: ${through.length} sightings beyond the wall; ${arts.state().bolts} hanging`);
+      // and nothing is struck through it — but by what arts.js strikes all round a point with no wall asked:
+      // a blast (a fireball's at the wall's face, a pot's thrown over it, a fall of stars), a shout, a tempest,
+      // a chain of lightning. Those are told, not faults of the place's.
+      if (AREA.has(id)) {
+        if (hit) lobbed.push(`${id} at ${what.split(',')[0]}`);
+        continue;
+      }
+      want(!hit, `${id} at ${what}: struck through the wall`);
+    }
+  }
+  only = null;
+  // the carries at the walls: a Flash Step, a Lunge and a Storm Step never take him through one
+  const carries = [
+    ['the court’s -x wall', { x: C.minX + 1.4, z: -110 }, { x: C.minX - 8, z: -110 }, () => inRect(C, player.pos.x, player.pos.z)],
+    ['the court’s front wall', { x: GX - 4, z: C.maxZ - 1.4 }, { x: GX - 4, z: C.maxZ + 8 }, () => inRect(C, player.pos.x, player.pos.z)],
+    ['the hall’s back wall', { x: HX + 3, z: inside.minZ + 1.6 }, { x: HX + 3, z: H.minZ - 8 }, () => inRect(inside, player.pos.x, player.pos.z)],
+    ['the hall’s front wall beside the door', { x: HX - 3, z: inside.maxZ - 1.4 }, { x: HX - 3, z: H.maxZ + 8 }, () => inRect(inside, player.pos.x, player.pos.z)],
+    ['the hall’s west wall', { x: inside.minX + 1.4, z: -123.5 }, { x: H.minX - 8, z: -123.5 }, () => inRect(inside, player.pos.x, player.pos.z)],
+  ];
+  let held = 0;
+  let runs = 0;
+  trained(['flash', 'lunge', 'stormstep']);
+  for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+    for (const [what, from, to, ok] of carries) {
+      for (const [key, id] of [[1, 'flash'], [2, 'lunge'], [3, 'stormstep']]) {
+        clean();
+        only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true };
+        put(from.x, from.z, to.x, to.z, from.z < inside.maxZ ? floor0 + 0.5 : Infinity);
+        stepArts(0.25, dt);
+        const cast = arts.use(key);
+        stepArts(1.6, dt);
+        const good = cast && ok() && player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05);
+        want(good, `${id} at ${Math.round(1 / dt)} frames a second at ${what}: cast ${cast}, he ended at (${f2(player.pos.x)}, ${f2(player.pos.z)}), mode ${player.mode}`);
+        if (good) held++;
+        runs++;
+      }
+    }
+  }
+  only = null;
+  say(`${casts} casts of every art at the three straw men: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on his feet where he stood`);
+  say(`${ended} bolts at the walls ended at their faces; nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
+  if (lobbed.length) say(`(told, not a fault of the place's: struck through a wall by ${lobbed.join('; ')} — arts.js asks no wall of a blast, a shout, a tempest or a chain)`);
+  localStorage.removeItem(SAVE_KEY);
+  S.loadState();
+}
+
+// ==================== 8. THE CORONATION ====================
+section('the Coronation: its mark, its people, and the eye through every beat (figures.md §6)');
+{
+  for (const s of [place.gate, place.door]) s.close(away);
+  stepPlace(2.2);
+  const CM = place.ceremony;
+  const f = CM.facing;
+  const ah = { x: Math.sin(f), z: Math.cos(f) }; // down the aisle
+  const across = { x: Math.cos(f), z: -Math.sin(f) }; // (coronation.js's: her LEFT; the side -1 eye goes the other way)
+  const at = (along, side) => ({ x: CM.x + ah.x * along + across.x * side, z: CM.z + ah.z * along + across.z * side });
+  // the people: the master at the mark, the kneeling man 1.75 down the aisle, the guard in two lines of four
+  const people = [['the master', at(0, 0), 0.35], ['the kneeling man', at(1.75, 0), 0.35]];
+  for (let i = 0; i < 8; i++) people.push([`guard ${i + 1}`, at(2.9 + Math.floor(i / 2) * 1.55, (i % 2 ? 1 : -1) * 2.05), 0.45]);
+  let stood = 0;
+  let fall = 0;
+  const g0 = terrainHeight(CM.x, CM.z);
+  for (const [who, p, pad] of people) {
+    const g = terrainHeight(p.x, p.z);
+    const slope = Math.max(...[[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].map(([dx, dz]) => Math.abs(terrainHeight(p.x + dx, p.z + dz) - g) / 0.5));
+    const things = drawn.standing(p.x, p.z, pad, g + 0.15, g + 1.9);
+    const ok = !solidAt(world.colliders, p.x, p.z, pad) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && slope <= 0.35 && !things.length && Math.abs(g - drawn.land(p.x, p.z)) < 0.12 && inRect(C, p.x, p.z, -pad);
+    want(ok, `${who} at (${f2(p.x)}, ${f2(p.z)}): solid ${solidAt(world.colliders, p.x, p.z, pad)}, off the walkable land ${!!REALM_BOUND.clamp({ x: p.x, z: p.z })}, slope ${f2(slope)}, drawn there: ${[...new Set(things)].join('; ') || 'nothing'}`);
+    if (ok && who.startsWith('guard')) stood++;
+    fall = Math.max(fall, Math.abs(g - g0));
+  }
+  want(stood === 8, `${stood}/8 of the guard can stand`);
+  // the eye, the REAL camera, through the ceremony's beats (coronation.js; mirrored for the other side), the
+  // zoom carried on each glide (glideTo's distance: figures.md §6.2). Its pivot the focus, 1.0 down the aisle on
+  // the land (main.js focusOn); every 0.05 s the line from the pivot's head to the eye is asked of everything
+  // drawn, and the eye of the land as drawn.
+  const BEATS = [
+    { at: 0, set: [0.2, 0.2, 8], glide: [-0.12, 0.17, 7] },
+    { at: 3.6, glide: [-1.15, 0.12, 2.8, 4.4] },
+    { at: 14.8, glide: [-1.35, 0.08, 2.4, 3.3] },
+    { at: 18.2, glide: [-0.08, 0.24, 3.6, 8] },
+  ];
+  const END = 22.8;
+  const focus = { x: CM.x + ah.x, y: 0, z: CM.z + ah.z };
+  focus.y = insides.groundAt(focus.x, focus.z, focus.y + 1e6);
+  function replay(side, from) {
+    const Sg = side === -1 ? 1 : -1; // (the offsets as coronation.js writes them are the side -1 eye's)
+    const out = { blocked: 0, by: new Map(), low: Infinity, aside: 0, ahead: [Infinity, -Infinity], samples: 0, inBox: 0, came: Math.hypot(from.x - focus.x, from.z - focus.z) };
+    const pivot = new THREE.Vector3(from.x, from.y, from.z); // (camera.js eases its pivot so, at 9)
+    orbit.update(DT, from);
+    let ev = 0;
+    const steps = Math.round(END / DT);
+    for (let i = 0; i <= steps; i++) {
+      const t = i * DT;
+      while (ev < BEATS.length && BEATS[ev].at <= t + 1e-9) {
+        const b = BEATS[ev++];
+        if (b.set) orbit.setView(f + Sg * b.set[0], b.set[1], b.set[2]);
+        if (b.glide) orbit.glideTo(f + Sg * b.glide[0], b.glide[1], b.glide[2], b.glide[3]);
+      }
+      orbit.update(DT, focus);
+      pivot.lerp(focus, 1 - Math.exp(-DT * 9));
+      if (i % 3) continue;
+      const E = cam.position;
+      const head = { x: pivot.x, y: pivot.y + 1.4, z: pivot.z };
+      const h = drawn.hit(head, E);
+      if (h) {
+        out.blocked++;
+        out.by.set(h.name, (out.by.get(h.name) ?? 0) + 1);
+      }
+      if (inBox(E)) out.inBox++;
+      out.low = Math.min(out.low, E.y - drawn.land(E.x, E.z), E.y - surfaceHeight(E.x, E.z));
+      const rel = { x: E.x - CM.x, z: E.z - CM.z };
+      out.aside = Math.max(out.aside, Math.abs(rel.x * across.x + rel.z * across.z));
+      const along = rel.x * ah.x + rel.z * ah.z;
+      out.ahead = [Math.min(out.ahead[0], along), Math.max(out.ahead[1], along)];
+      out.samples++;
+    }
+    return out;
+  }
+  const tell = (r) => `${r.blocked} of ${r.samples} looks blocked${r.by.size ? ` (${[...r.by].map(([n, k]) => `${n} ×${k}`).join('; ')})` : ''}, in a wall ${r.inBox}, the eye ${f2(r.low)} over the land at the least, out to ${f2(r.aside)} aside, ${f2(r.ahead[0])}…${f2(r.ahead[1])} down the aisle`;
+  // he talked with her before it, out in the court: the eye there, out of every room
+  const talk = beforeOf(place.post, 1.9);
+  const talkAt = new THREE.Vector3(talk.x, terrainHeight(talk.x, talk.z), talk.z);
+  orbit.setView(Math.PI * 0.8, 0.3, 5);
+  orbit.snap();
+  for (let i = 0; i < 180; i++) orbit.update(DT, talkAt);
+  // cut to it under the fade (the pivot set at the focus) — and eased in from where he stood before her
+  orbit.snap();
+  const mine = replay(CM.side, focus);
+  orbit.snap();
+  const eased = replay(CM.side, { x: talk.x, y: terrainHeight(talk.x, talk.z), z: talk.z });
+  orbit.snap();
+  const other = replay(-CM.side, focus);
+  want(mine.blocked === 0 && mine.inBox === 0 && mine.low > 0.1, `the Coronation's eye on its own side (${CM.side}): ${tell(mine)}`);
+  want(eased.blocked === 0 && eased.inBox === 0 && eased.low > 0.1, `the Coronation's eye eased in from before her: ${tell(eased)}`);
+  say(`the people: ${stood}/8 of the guard, the master and the kneeling man on clear, level, walkable ground in the court (the aisle falls ${f2(fall)} at the most)`);
+  say(`the eye on its side (${CM.side}), cut in: ${tell(mine)}`);
+  say(`the eye on its side, its pivot eased in ${f2(eased.came)} from before her: ${tell(eased)}`);
+  say(`(the other side, ${-CM.side}, for the record: ${tell(other)})`);
+}
+
+// ==================== 9. update() ====================
+section('update(): near and far');
+{
+  const shell = place.group.getObjectByName('hall-shell');
+  const within = place.group.getObjectByName('hall-within');
+  const glow = place.group.getObjectByName('hall-flames');
+  const halos = place.group.getObjectByName('hall-halos');
+  const gate = place.gate.part;
+  const door = place.door.part;
+  // a man off the place's whole rect (the court with its walls, the hall) by `d`, to the +x
+  const xEdge = C.maxX + T;
+  const off = (d) => ({ pos: { x: xEdge + d, y: 0, z: -110 } });
+  const shown = () => ({ near: within.visible && glow.visible && halos.visible && place.targets.every((t) => t.pivot.visible), far: shell.visible && gate.visible && door.visible });
+  place.update(DT, off(44));
+  const a = shown();
+  place.update(DT, off(46));
+  const b = shown();
+  place.update(DT, off(169));
+  const c = shown();
+  place.update(DT, off(171));
+  const d = shown();
+  place.update(DT, off(44));
+  const e = shown();
+  want(a.near && a.far && !b.near && b.far && !c.near && c.far && !d.near && !d.far && e.near && e.far, `put away: 44 off ${JSON.stringify(a)}, 46 off ${JSON.stringify(b)}, 169 off ${JSON.stringify(c)}, 171 off ${JSON.stringify(d)}, 44 again ${JSON.stringify(e)}`);
+  // ...and from the path's mouth, the hall is seen whole
+  place.update(DT, { pos: { x: M.mouth.x, y: 0, z: M.mouth.z } });
+  const mouth = shown();
+  want(mouth.near && mouth.far, `from the path's mouth the hall is seen whole: ${JSON.stringify(mouth)}`);
+  // the flames flicker only for a man near
+  const ys = () => Array.from(glow.geometry.attributes.position.array).filter((_, i) => i % 3 === 1);
+  place.update(DT, off(10));
+  const y1 = ys();
+  place.update(DT * 7, off(10));
+  const y2 = ys();
+  place.update(DT, off(60));
+  const y3 = ys();
+  place.update(DT * 7, off(60));
+  const y4 = ys();
+  want(y1.some((v, i) => v !== y2[i]) && y3.every((v, i) => v === y4[i]), 'the flames flicker for a man near, and are let be far off');
+  // update() with a bare position (swing.js's rule), and with nothing at all
+  let threw = null;
+  try {
+    place.update(DT, { x: GX, y: 0, z: -108 });
+    place.update(DT);
+  } catch (err) {
+    threw = err.message;
+  }
+  want(threw === null, `update() with a bare position or none: ${threw}`);
+  place.update(DT, off(10));
+  say('the furnishing, the straw men and the flames put away beyond 45 of the place, the shell, the gate and the door beyond 170; all of it seen from the path’s mouth; the flames still far off');
+}
+
+// ==================== 10. THE BUDGET ====================
+section('the budget (DESIGN §6: ≤ 25k triangles and ≤ 14 draw calls in view, the shadow pass counted in)');
+{
+  const count = () => {
+    let tris = 0;
+    let calls = 0;
+    let shadow = 0;
+    place.group.traverse((o) => {
+      if (!(o.isMesh || o.isPoints || o.isSprite)) return;
+      for (let p = o; p; p = p.parent) if (!p.visible) return;
+      calls++;
+      if (o.castShadow) shadow++;
+      if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    });
+    return { tris: Math.round(tris), calls, shadow };
+  };
+  const at = (x, z, night) => {
+    daylight.night = night;
+    place.update(DT, { pos: { x, y: terrainHeight(x, z), z } });
+    return count();
+  };
+  const budget = {
+    dayNear: at(GX, -108, 0),
+    nightNear: at(GX, -108, 1),
+    dayMouth: at(M.mouth.x, M.mouth.z, 0),
+    dayAway: at(C.maxX + T + 100, -110, 0),
+    nightAway: at(C.maxX + T + 100, -110, 1),
+    nightFar: at(C.maxX + T + 171, -110, 1),
+  };
+  daylight.night = 0;
+  place.update(DT, { pos: { x: GX, y: 0, z: -108 } });
+  for (const [k, b] of Object.entries(budget)) say(`  ${k.padEnd(9)} ${String(b.tris).padStart(6)} triangles, ${b.calls} draw calls (+${b.shadow} in the shadow pass) = ${b.calls + b.shadow}`);
+  want(budget.dayNear.tris <= 25000 && budget.nightNear.tris <= 25000, `the hall is ${budget.nightNear.tris} triangles (25k allowed)`);
+  want(budget.dayNear.calls + budget.dayNear.shadow <= 14 && budget.nightNear.calls + budget.nightNear.shadow <= 14, `the hall is ${budget.nightNear.calls} + ${budget.nightNear.shadow} draw calls (14 allowed, the shadow pass counted in)`);
+  want(budget.dayAway.calls === 3 && budget.dayAway.shadow === 3 && budget.nightAway.calls === 3, `100 off, the hall draws ${budget.dayAway.calls} things (+${budget.dayAway.shadow}): the shell, the gate and the door`);
+  want(budget.nightFar.calls === 0, `the hall still draws ${budget.nightFar.calls} things beyond 170`);
+}
+
+// ==================== the verdict ====================
+if (faults.length) {
+  console.log(`\n${faults.length} FAULT${faults.length > 1 ? 'S' : ''}:`);
+  for (const f of faults) console.log(`  ✗ ${f}`);
+  process.exit(1);
+}
+console.log('\nall good');
+process.exit(0);

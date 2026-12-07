@@ -171,7 +171,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     return top + 0.15;
   }
 
-  const wallTops = []; // { rect, top } of every bay: for the vine and the checks
+  const wallTops = []; // every bay and pier: its rect, its top, the lowest land along it and its foot (for the checks)
   for (const r of runs) {
     const len = r.along === 'x' ? r.maxX - r.minX : r.maxZ - r.minZ;
     const n = Math.max(1, Math.round(len / BAY));
@@ -197,7 +197,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
       block(shell, fx0, fx1, foot, lo + 0.22, fz0, fz1, tone(PALE_DARK, 0.95 + rng() * 0.08));
       const crown = coping(b.minX, b.maxX, b.minZ, b.maxZ, top, r.along);
       guard.push({ minX: b.minX, maxX: b.maxX, minY: foot, maxY: crown, minZ: b.minZ, maxZ: b.maxZ });
-      wallTops.push({ ...b, top: crown, lo });
+      wallTops.push({ ...b, top: crown, lo, foot });
     }
     walls.push({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ });
   }
@@ -214,6 +214,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     shell.add(mesh(hull([[p.minX - 0.02, top + 0.12, p.minZ - 0.02], [p.maxX + 0.02, top + 0.12, p.minZ - 0.02], [p.minX - 0.02, top + 0.12, p.maxZ + 0.02], [p.maxX + 0.02, top + 0.12, p.maxZ + 0.02], [cx, top + 0.62, cz]]), tone(COPE, 0.92)));
     guard.push({ minX: p.minX, maxX: p.maxX, minY: lo - 0.45, maxY: top + 0.62, minZ: p.minZ, maxZ: p.maxZ });
     walls.push({ minX: p.minX, maxX: p.maxX, minZ: p.minZ, maxZ: p.maxZ });
+    wallTops.push({ ...p, along: 'pier', top: top + 0.62, lo, foot: lo - 0.45 });
   }
 
   // ---------- the hall's steps down into the court, between two cheek walls ----------
@@ -290,11 +291,6 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     put(shell, cyl(BRAZIER.radius - 0.02, BRAZIER.radius - 0.12, bowlTop - bowlFoot, 10), IRON, { x: bz.x, y: (bowlTop + bowlFoot) / 2, z: bz.z });
     // its rim: a round bar of iron, its outer edge on the bowl's radius and its top on the rim's height
     put(shell, new THREE.TorusGeometry(BRAZIER.radius - 0.025, 0.025, 4, 12), tone(IRON, 1.12), { x: bz.x, y: rim - 0.025, z: bz.z, rx: Math.PI / 2 });
-    // four lugs of iron where the bowl sits on the collar
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      put(shell, box(0.05, 0.09, 0.12), tone(IRON, 0.9), { x: bz.x + Math.sin(a) * 0.17, y: bowlFoot + 0.02, z: bz.z + Math.cos(a) * 0.17, ry: a });
-    }
   }
   own.push({ x: bz.x, z: bz.z, r: BRAZIER.radius + 0.02 });
 
@@ -841,7 +837,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     const W = door.x1 - door.x0 - 0.01;
     const H = door.h - 0.01;
     const n = 4;
-    for (let i = 0; i < n; i++) leaf.add(mesh(box(W / n, H, i % 2 ? 0.07 : 0.08), tone(OAK, 0.88 + rng() * 0.2), { x: (W / n) * (i + 0.5), y: H / 2, z: 0.1 })); // planks: in the doorway (from DH out)
+    for (let i = 0; i < n; i++) leaf.add(mesh(box(W / n, H - 0.012, i % 2 ? 0.07 : 0.08), tone(OAK, 0.88 + rng() * 0.2), { x: (W / n) * (i + 0.5), y: (H + 0.012) / 2, z: 0.1 })); // planks: in the doorway (from DH out), a finger over the sill
     for (const y of [0.32, H / 2, H - 0.32]) leaf.add(mesh(box(W - 0.12, 0.15, 0.05), tone(OAK, 0.8), { x: W / 2, y, z: 0.035 })); // ledges within
     leaf.add(mesh(box(Math.hypot(W - 0.2, H / 2 - 0.5), 0.13, 0.045), tone(OAK, 0.84), { x: W / 2, y: H * 0.25 + 0.08, z: 0.037, rz: Math.atan2(H / 2 - 0.5, W - 0.2) }));
     leaf.add(mesh(box(Math.hypot(W - 0.2, H / 2 - 0.5), 0.13, 0.045), tone(OAK, 0.84), { x: W / 2, y: H * 0.75 - 0.08, z: 0.037, rz: Math.atan2(H / 2 - 0.5, W - 0.2) }));
@@ -1019,7 +1015,7 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     gate: gateSwing,
     door: doorSwing,
     court: { ...C, wall: T, gate: { x0: gate.x0, x1: gate.x1, floor: gateFloor } },
-    hall: { ...HL, inside: { minX: inX0, maxX: inX1, minZ: inZ0, maxZ: inZ1 }, door: { ...door }, dais: { ...DAIS }, steps: { minX: steps.x0, maxX: steps.x1, minZ: stepZ0, maxZ: stepZ1, y0: floor0, y1: toe }, ceiling, wallTop, ridgeTop },
+    hall: { ...HL, inside: { minX: inX0, maxX: inX1, minZ: inZ0, maxZ: inZ1 }, door: { ...door }, dais: { ...DAIS }, steps: { minX: steps.x0, maxX: steps.x1, minZ: stepZ0, maxZ: stepZ1, y0: floor0, y1: toe }, ceiling, wallTop, ridgeTop, plinthFoot },
     floor: floor0,
     brazier: { x: bz.x, z: bz.z, rim, flameTop: COURT_FIRE.y + COURT_FIRE.tall * STRETCH },
     wallTops,
