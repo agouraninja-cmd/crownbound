@@ -17,16 +17,20 @@
 //     up the stair, about the study, held by the walls and rails upstairs, down and out, shutting the door behind
 //     him: no rise in one step taller than STEP, never inside anything solid, his feet on the floor;
 //   · THE FLOORS — every height of the doorway, the stair's side, the rails and the nook held as a storey needs;
-//     the upper floor held (its walls, its rails, the wall over the door); a Rising Cut held by every rail, under
-//     the upper floor landing below it — and with a rail as low as a balustrade, seen to go over it;
+//     wherever a man can stand on either floor, nothing drawn within his body (nor, low down, within his whole
+//     girth, where his feet go); the upper floor held (its walls, its rails, the wall over the door); a Rising
+//     Cut held by every rail, under the upper floor landing below it — and with a rail as low as a balustrade,
+//     seen to go over it;
 //   · THE DOOR — E from both sides (main.js's own chooser) and from no other floor; opened and shut; refused shut
 //     on a man; giving way to a man who steps into it closing; its box parked and back with its place kept, the
 //     eye's box in the guard only while shut; the rider's bar; its sounds; the leaf, all through its swing, never
 //     in a wall or under the floor, folded flat against the wall when open, the way clear;
 //   · THE EYE — the real createOrbitCamera, wired as main.js wires the village: in the hall and in the study kept in
 //     its room, under its ceiling, never in a wall; on the stair never in a wall, and not crowded with the eye
-//     behind him as he climbs; about the house never in a wall, never under the land, never crowded where a man
-//     stands in the open; his back to the shut door, stopped at the leaf (crowded); the way open, through it;
+//     behind him as he climbs; beside the stair's side, swung over the stair, never let past the side; about the
+//     house (and swung up over the roof from beyond the eaves and the gables) never in a wall or the roof, never
+//     under the land, never crowded where a man stands in the open; at rest, nothing of the house's between the
+//     eye and him; his back to the shut door, stopped at the leaf (crowded); the way open, through it;
 //   · THE ARTS — src/combat/arts.js with the targets' y: every art of the four paths cast at the oak post and at
 //     the pillar, none left hanging; bolts at the walls end at their faces; nothing struck through a wall or the
 //     shut door (and struck through the open one); no art upstairs (the study's peace); the carries at the walls
@@ -339,7 +343,7 @@ const inBoxes = (boxes, e) => boxes.find((b) => e.x > b.minX + 1e-6 && e.x < b.m
 const inRect = (r, x, z, pad = 0) => x > r.minX - pad && x < r.maxX + pad && z > r.minZ - pad && z < r.maxZ + pad;
 // ...and the same told from the PLACE's own numbers, not from its boxes (so that a box left out of the guard is
 // still seen): the walls to their tops, the wall over the door, the upper floor (open over the well), the
-// stair's side as high as it is drawn
+// stair's side as high as it is drawn, the roof
 const wallTop = place.floors.wallTop;
 const ownSolid = [
   ...place.colliders.walls.slice(0, 5).map((w) => ({ minX: w.minX, maxX: w.maxX, minZ: w.minZ, maxZ: w.maxZ, minY: floor0 - 0.5, maxY: wallTop, name: w.name })),
@@ -348,7 +352,26 @@ const ownSolid = [
   { minX: inside.minX, maxX: ST.x1, minZ: inside.minZ, maxZ: ST.head, minY: ceil0, maxY: floor1, name: 'the landing' },
   { minX: inside.minX, maxX: ST.x1, minZ: ST.foot, maxZ: inside.maxZ, minY: ceil0, maxY: floor1, name: 'the upper floor beyond the well’s foot' },
 ];
-const inBox = (e) => inBoxes(insides.boxes, e) ?? inBoxes(ownSolid, e) ?? (inRect({ minX: ST.x1, maxX: ST.x1 + ST.side, minZ: ST.head, maxZ: ST.foot }, e.x, e.z, -1e-6) && e.y > floor0 && e.y < ST.rampAt(e.z) + 0.9 ? { minX: ST.x1, maxX: ST.x1 + ST.side, minY: floor0, maxY: ST.rampAt(e.z) + 0.9, minZ: ST.head, maxZ: ST.foot, name: 'the stair’s side' } : null);
+const sideSolid = (e) => (inRect({ minX: ST.x1, maxX: ST.x1 + ST.side, minZ: ST.head, maxZ: ST.foot }, e.x, e.z, -1e-6) && e.y > floor0 && e.y < ST.rampAt(e.z) + 0.9 ? { minX: ST.x1, maxX: ST.x1 + ST.side, minY: floor0, maxY: ST.rampAt(e.z) + 0.9, minZ: ST.head, maxZ: ST.foot, name: 'the stair’s side' } : null);
+// ...and the roof: the slates' plane meets the walls' outer faces at their tops and rises at the roof's pitch to
+// the ridge (over z); under it, over the tie beams, is nowhere the eye may be either (the study's stops under them)
+const ridgeY = place.floors.ridgeY;
+const roofRise = (ridgeY - wallTop) / ((H.maxZ - H.minZ) / 2); // (its rise in 1)
+const roofOver = (z) => ridgeY - Math.abs(z - Z) * roofRise + 0.05; // (the slates' thickness over the plane)
+const roofSolid = (e) => (inRect(H, e.x, e.z, -1e-6) && e.y > ceil1 && e.y < roofOver(e.z) ? { minX: H.minX, maxX: H.maxX, minY: ceil1, maxY: roofOver(e.z), minZ: H.minZ, maxZ: H.maxZ, name: 'the roof' } : null);
+const solidOf = (e) => inBoxes(ownSolid, e) ?? sideSolid(e) ?? roofSolid(e);
+const inBox = (e) => inBoxes(insides.boxes, e) ?? solidOf(e);
+// the eye sees him: nothing of the house's own (its walls, its floors, the stair's side, its roof) on the line from
+// the eye to where that line is held (camera.js: 1.4 over his feet), looked along every 2 cm
+const lineFrom = (p) => ({ x: p.x, y: p.y + 1.4, z: p.z });
+const blockedOn = (a, b) => {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 0.02);
+  for (let i = 1; i < n; i++) {
+    const s = solidOf({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n, z: a.z + ((b.z - a.z) * i) / n });
+    if (s) return s;
+  }
+  return null;
+};
 // a man far off (the swing's man, out of every way)
 const away = { pos: { x: X + 60, y: terrainHeight(X + 60, Z + 40), z: Z + 40 } };
 const stepPlace = (seconds, man = away) => {
@@ -594,7 +617,7 @@ section('her lectern, against the solids bodies.node.mjs stands her before (STAT
 section('the walk: in from the path’s mouth, about the hall, up the stair, about the study, and out');
 // the eye, wherever it is: never in a box of the place's, never under the land (as walked and as drawn) out of
 // doors, never crowded where a man has room; within, in its room and under its ceiling
-const eye = { seen: 0, inBox: 0, inBoxAt: null, low: Infinity, lowAt: null, crowded: 0, crowdedAt: new Set(), roomOut: 0, roomOutAt: null, run: 0, runAt: null, longest: 0, longestAt: null, passing: 0, deep: 0, deepAt: null, told: 0, toldAt: new Set() };
+const eye = { seen: 0, blocked: 0, blockedAt: null, inBox: 0, inBoxAt: null, low: Infinity, lowAt: null, crowded: 0, crowdedAt: new Set(), roomOut: 0, roomOutAt: null, run: 0, runAt: null, longest: 0, longestAt: null, passing: 0, deep: 0, deepAt: null, told: 0, toldAt: new Set() };
 // (The eye on the move — swung by a glide as he walks at a wall — is drawn in to the wall's face by camera.js's
 // guard EASED in, at 20 a second, after a line that is shortening as it swings: it may graze into a wall for a
 // moment. That is camera.js's way everywhere (a house of the village the same), and is counted as it passes,
@@ -602,9 +625,15 @@ const eye = { seen: 0, inBox: 0, inBoxAt: null, low: Infinity, lowAt: null, crow
 // place's boxes, and a fault.)
 const howDeep = (e, b) => Math.min(e.x - b.minX, b.maxX - e.x, e.z - b.minZ, b.maxZ - e.z, e.y - b.minY, b.maxY - e.y);
 let drawn = null; // (made below: everything drawn about the place)
-function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false } = {}) {
+function lookAtEye(where, { crowdOk = false, moving = false, tellCrowded = false, from = null } = {}) {
   const e = cam.position;
   eye.seen++;
+  // at rest, held on him at `from`, the eye sees him (on the move, catching up is camera.js's, as at a wall)
+  const hid = from && !moving ? blockedOn(lineFrom(from), e) : null;
+  if (hid) {
+    eye.blocked++;
+    eye.blockedAt ??= `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), ${hid.name} between`;
+  }
   const b = inBox(e);
   const at = () => `${where}: (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) in [${f2(b.minX)}, ${f2(b.maxX)}] × [${f2(b.minY)}, ${f2(b.maxY)}] × [${f2(b.minZ)}, ${f2(b.maxZ)}]`;
   if (b && moving) {
@@ -827,7 +856,8 @@ section('the floors: every height held as a storey needs; the upper floor held; 
         if (Math.abs(g - floor) > 1e-9 || solidAt(solids, x, z, RADIUS, g)) continue; // (the stair, the well; where he cannot stand)
         if (floor === floor0 && inRect({ minX: ST.x0, maxX: ST.x1 + ST.side, minZ: ST.head, maxZ: ST.foot }, x, z, RADIUS)) continue; // (under the stair: stone, sealed by its side, the walls and the ramp)
         looked++;
-        const found = drawn.standing(x, z, RADIUS - 0.12, g + 0.03, g + 1.45, (n) => !/house-inside/.test(n));
+        // his body a hand within his girth; low down, his feet in a stride, out to it
+        const found = [...drawn.standing(x, z, RADIUS - 0.12, g + 0.03, g + 1.45, (n) => !/house-inside/.test(n)), ...drawn.standing(x, z, RADIUS - 0.03, g + 0.03, g + 0.3, (n) => !/house-inside/.test(n))];
         if (found.length && loose.length < 6) loose.push(`${name} at (${f2(x)}, ${f2(z)})`);
       }
     }
@@ -1092,7 +1122,8 @@ section('the eye: in the hall, in the study, on the stair, about the house, at t
         const e = settle(target, yaw, pitch, dist);
         const boxed = e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ;
         const b = inBox(e);
-        want(boxed && e.y <= room.ceilY + 1e-9 && e.y > floor && !b && orbit.indoors() > 0.99, `the eye ${what} (yaw ${f2(yaw)}): at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) — in its room ${boxed}, under its ceiling ${e.y <= room.ceilY + 1e-9}, over the floor ${e.y > floor}, in a wall ${b ? JSON.stringify(b) : false}, indoors ${f2(orbit.indoors())}`);
+        const hid = blockedOn(lineFrom(target), e);
+        want(boxed && e.y <= room.ceilY + 1e-9 && e.y > floor && !b && !hid && orbit.indoors() > 0.99, `the eye ${what} (yaw ${f2(yaw)}): at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) — in its room ${boxed}, under its ceiling ${e.y <= room.ceilY + 1e-9}, over the floor ${e.y > floor}, in a wall ${b ? JSON.stringify(b) : false}, ${hid ? `${hid.name} between it and him` : 'seeing him'}, indoors ${f2(orbit.indoors())}`);
         high[room.id] = Math.max(high[room.id], e.y);
       }
     }
@@ -1108,17 +1139,35 @@ section('the eye: in the hall, in the study, on the stair, about the house, at t
     for (const [yaw, pitch, dist] of turns) {
       const e = settle(target, yaw, pitch, dist);
       const b = inBox(e);
-      want(!b, `the eye on the stair ${f2(k)} up (yaw ${f2(yaw)}, pitch ${pitch}): in a wall at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) ${JSON.stringify(b)}`);
+      const hid = blockedOn(lineFrom(target), e);
+      want(!b && !hid, `the eye on the stair ${f2(k)} up (yaw ${f2(yaw)}, pitch ${pitch}): at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), in a wall ${b ? JSON.stringify(b) : false}, ${hid ? `${hid.name} between it and him` : 'seeing him'}`);
       if (orbit.crowded()) stairCrowded++;
       stairLooks++;
     }
     for (const [yaw, how] of [[0, 'climbing'], [Math.PI, 'coming down']]) {
       const e = settle(target, yaw, 0.38, 6);
       const room = insides.roomAt(target.x, target.y, target.z);
-      want(!orbit.crowded() && !inBox(e) && room && e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ && e.y <= room.ceilY + 1e-9, `the eye behind him ${how} the stair ${f2(k)} up: at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), crowded ${orbit.crowded()}, in ${room?.id}`);
+      want(!orbit.crowded() && !inBox(e) && !blockedOn(lineFrom(target), e) && room && e.x >= room.minX && e.x <= room.maxX && e.z >= room.minZ && e.z <= room.maxZ && e.y <= room.ceilY + 1e-9, `the eye behind him ${how} the stair ${f2(k)} up: at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), crowded ${orbit.crowded()}, in ${room?.id}`);
     }
   }
   say(`the eye on the stair: never in a wall (${stairLooks} turns); behind him climbing and coming down never crowded; turned into the west wall (the stair is 1.4 wide) drawn in to his head ${stairCrowded} times — camera.js's way at any wall`);
+  // in the hall beside the stair's side, the eye swung over the stair: drawn in before the side (crowded at worst,
+  // camera.js's way at any wall), never let past it, where the side would stand between it and him
+  let beside = 0;
+  let besideCrowded = 0;
+  for (const k of [0.55, 0.7, 0.85]) {
+    const z = ST.foot - (ST.foot - ST.head) * k;
+    const target = T3(ST.x1 + ST.side + RADIUS + 0.1, z, floor0);
+    for (const pitch of [-0.08, 0.1, 0.3]) {
+      const e = settle(target, -Math.PI / 2, pitch, 6);
+      const b = inBox(e);
+      const hid = blockedOn(lineFrom(target), e);
+      want(!b && !hid, `the eye beside the stair's side ${f2(k)} up its run, swung over the stair (pitch ${pitch}): at (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}), in a wall ${b ? JSON.stringify(b) : false}, ${hid ? `${hid.name} between it and him` : 'seeing him'}`);
+      if (orbit.crowded()) besideCrowded++;
+      beside++;
+    }
+  }
+  say(`the eye beside the stair's side, swung over the stair: ${beside} looks, never past the side (drawn in to his head ${besideCrowded} times — camera.js's way at any wall)`);
   // about the house: never in a wall, never under the land, never crowded where a man stands in the open (two
   // paces and more from a wall)
   const open = [
@@ -1138,13 +1187,29 @@ section('the eye: in the hall, in the study, on the stair, about the house, at t
     for (let a = 0; a < 12; a++)
       for (const [pitch, dist] of [[-0.08, 4], [0.35, 7], [0.9, 10]]) {
         settle(target, (a / 12) * Math.PI * 2, pitch, dist, 0.6);
-        lookAtEye(`${what}, yaw ${f2((a / 12) * Math.PI * 2)} pitch ${pitch}`);
+        lookAtEye(`${what}, yaw ${f2((a / 12) * Math.PI * 2)} pitch ${pitch}`, { from: target });
         looks++;
       }
   }
+  // from out beyond the eaves and the gables, the eye swung up over the house as far as it goes: over the walls'
+  // tops its line meets the roof (or a gable), and the guard must stop it there
+  const overRoof = [];
+  for (const d of [7, 7.5, 8]) overRoof.push([`${d} before the front`, { x: X - 2, z: H.maxZ + d }, Math.PI]);
+  for (const d of [7, 7.5]) overRoof.push([`${d} behind the back`, { x: X + 1, z: H.minZ - d }, 0]);
+  for (const d of [4.5, 5.5]) overRoof.push([`${d} out from the east gable`, { x: H.maxX + d, z: Z }, -Math.PI / 2], [`${d} out from the west gable`, { x: H.minX - d, z: Z + 1 }, Math.PI / 2]);
+  let roofLooks = 0;
+  for (const [what, p, yaw] of overRoof) {
+    const target = T3(p.x, p.z);
+    for (const pitch of [0.7, 0.76, 0.82, 0.9, 1.0, 1.1]) {
+      settle(target, yaw, pitch, 10, 0.6);
+      lookAtEye(`${what}, pitch ${pitch}`, { from: target });
+      roofLooks++;
+    }
+  }
+  want(eye.blocked === before.blocked, `the eye did not see him ${eye.blocked - before.blocked} times about the house, the house between (first ${eye.blockedAt})`);
   want(eye.inBox === before.inBox, `the eye was in a wall ${eye.inBox - before.inBox} times about the house (first ${eye.inBoxAt})`);
   want(eye.crowded === before.crowded, `the eye was crowded ${eye.crowded - before.crowded} times where a man stands in the open: ${[...eye.crowdedAt].filter((w) => !before.crowdedAt.has(w)).slice(0, 4).join('; ')}`);
-  say(`${looks} looks swung all round ${open.length} spots about the house: never in a wall, never crowded`);
+  say(`${looks} looks swung all round ${open.length} spots about the house, and ${roofLooks} swung up over the roof from beyond the eaves and the gables: never in a wall, never crowded, always seeing him`);
   // his back to the shut door, on the top step: the eye stops at the leaf, crowded (he is undrawn); open, it goes
   // in through the doorway, into the hall
   const e1 = settle(T3(DX, D.z1 + 0.55, floor0), Math.PI, 0.25, 6);
