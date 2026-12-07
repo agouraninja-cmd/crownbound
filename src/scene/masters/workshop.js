@@ -71,7 +71,7 @@ const PASSAGE = [
 ];
 const SLAB = 0.3; // every roof's thickness
 const LINTEL = SILL + ST.height; // the doorway's head: the stone's top, shut
-const SINK = ST.height + 0.1; // how far the stone goes down: its top just under the turf
+const SINK = ST.height + 0.2; // how far the stone goes down: its top (0.05 over the doorway's head) 0.15 under the turf
 const WALL_X0 = S.minX - S.wall; // the passage's walls, outside its rect
 const WALL_X1 = S.maxX + S.wall;
 const POST = { x: -104.6, z: 34.6, facing: 0 }; // his post at the trestle table (y: the land, below)
@@ -393,20 +393,22 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   {
     // the face's two great stones and the crown over the doorway
     const ground = (x, z) => sinkOf(x, z) - 0.3;
+    // (the side ones stand higher than the passage's roofs beside them, the crowns sit on its roofs: nothing of
+    // the passage's own skin of rock shows over them from the glade)
     const big = [
       // [x, z, half-width, height over the land, half-depth]
-      [-114.75, 31.3, 1.05, 2.5, 1.25],
-      [-110.85, 31.3, 1.0, 2.3, 1.25],
-      [-114.85, 28.9, 0.95, 2.3, 1.35],
-      [-110.8, 28.8, 0.95, 2.15, 1.4],
-      [-114.7, 26.6, 1.0, 1.7, 1.0],
-      [-110.9, 26.5, 1.0, 1.55, 1.0],
-      [-112.8, 30.3, 1.45, 2.85, 1.7], // the crown over the passage's upper length
-      [-112.8, 27.6, 1.35, 1.95, 1.0], // ...and over its middle
+      [-114.75, 31.3, 1.1, 3.1, 1.3],
+      [-110.85, 31.3, 1.05, 2.9, 1.3],
+      [-114.85, 28.9, 1.0, 3.3, 1.4],
+      [-110.8, 28.8, 1.0, 3.1, 1.45],
+      [-114.7, 26.6, 1.05, 2.3, 1.05],
+      [-110.9, 26.5, 1.05, 2.1, 1.05],
+      [-112.8, 30.2, 1.75, 4.3, 2.0], // the crown over the passage's upper length (its foot on that roof)
+      [-112.8, 27.55, 1.5, 2.5, 0.6], // ...and over its middle (kept within that length: it sits on its roof)
     ];
     for (const [x, z, hx, h, hz] of big) {
       const y0 = ground(x, z);
-      rock(outcrop, rng, x, y0 + h / 2, z, hx, h / 2 + 0.25, hz, { keep: keepOut(x, z, hz) });
+      rock(outcrop, rng, x, y0 + h / 2, z, hx, h / 2 + 0.25, hz, { keep: keepOut(x, z, hz), moss: 0.42 });
     }
     // smaller stones heaped at its foot and on its shoulders
     for (const [x, z, s] of [[-115.4, 32.1, 0.5], [-110.15, 32.05, 0.45], [-115.45, 27.5, 0.55], [-110.1, 27.9, 0.5], [-114.15, 32.15, 0.35], [-111.45, 32.15, 0.33], [-114.0, 25.9, 0.6], [-111.6, 25.9, 0.55], [-113.5, 30.6, 0.5], [-112.1, 29.4, 0.45]]) {
@@ -423,14 +425,64 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       });
     jamb(DOOR.minX - 0.55, DOOR.minX, 3);
     jamb(DOOR.maxX, DOOR.maxX + 0.55, 4);
-    block(outcrop, DOOR.minX - 0.7, DOOR.maxX + 0.7, LINTEL, LINTEL + 0.48, DOOR.minZ - 0.1, ST.z + 0.16, ROCK_DARK, {
-      rough: 0.04,
-      seed: 5,
-      segs: 2,
-      tint: (x, y, z, ny, c) => c.setHex(ny > 0.55 ? MOSS : ROCK_DARK).multiplyScalar(0.92 + 0.1 * ny),
-    });
-    // the face's rock between the jambs and the great stones, up to the crown
-    block(outcrop, DOOR.minX - 1.25, DOOR.maxX + 1.25, LINTEL + 0.4, LINTEL + 0.95, DOOR.minZ - 0.6, ST.z - 0.05, ROCK, { rough: 0.06, seed: 6, segs: 2 });
+    // the lintel: one great stone over the doorway, from the stone's top (its foot a little lower, into the
+    // stone's: no chink of light there) up past the upper roof's cap, where the crown stands. Its foot, its back
+    // and its face are flat (a hull of the block's own corners), its top a rounded boulder's (points of an egg
+    // over the block, kept within it in plan)
+    {
+      const x0 = DOOR.minX - 0.7;
+      const x1 = DOOR.maxX + 0.7;
+      const y0 = LINTEL - 0.04;
+      const y1 = PASSAGE[2].ceil + SLAB + 0.1;
+      const z0 = DOOR.minZ - 0.1;
+      const z1 = ST.z + 0.17;
+      const pts = [];
+      for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) pts.push([x, y, z]);
+      for (let i = 0; i < 14; i++) {
+        const a = rng() * TAU;
+        const u = rng();
+        pts.push([
+          Math.min(x1, Math.max(x0, (x0 + x1) / 2 + Math.cos(a) * (x1 - x0) * 0.62 * (0.8 + rng() * 0.3))),
+          y1 + u * 0.45,
+          Math.min(z1, Math.max(z0, (z0 + z1) / 2 + Math.sin(a) * (z1 - z0) * 0.7)),
+        ]);
+      }
+      const geo = soup(hull(pts));
+      tintFaces(geo, (cx, cy, cz, ny, c) => c.setHex(ny > 0.55 ? MOSS : ny > 0.25 ? MOSS_DARK : ROCK).multiplyScalar(0.84 + 0.12 * Math.max(0, ny)));
+      outcrop.add(geo);
+    }
+    // The passage's own outside, where it stands up out of the land inside the rock: a skin of rock over its
+    // walls, its roofs and the faces where its roof steps up. (Its walls and roofs are drawn for the inside, in
+    // the cave's material, and hidden with the stone shut: what is seen between the boulders from out of doors
+    // is rock, whatever the eye finds there.)
+    const skin = (x0, x1, y0, y1, z0, z1, seedK) =>
+      block(outcrop, x0, x1, y0, y1, z0, z1, ROCK, {
+        rough: 0.04,
+        seed: seedK,
+        segs: 2,
+        tint: (x, y, z, ny, c) => c.setHex(ny > 0.6 ? MOSS : ny < -0.5 ? ROCK_DARK : ROCK).multiplyScalar(0.88 + 0.1 * ny),
+      });
+    const landUnder = (x0, x1, z0, z1) => {
+      let lo = Infinity;
+      for (let x = x0; x <= x1 + 1e-9; x += 0.2) for (let z = z0; z <= z1 + 1e-9; z += 0.2) lo = Math.min(lo, sinkOf(x, z));
+      return lo - 0.4;
+    };
+    const T = 0.12; // the skin's thickness
+    const mid = PASSAGE[1];
+    const top = PASSAGE[2];
+    const midTop = mid.ceil + SLAB;
+    const topTop = top.ceil + SLAB;
+    const head = ST.z - 0.1; // (behind the face: the jambs, the lintel and the face's rock are in front)
+    // ...where it comes up out of the land at `cover`: its south face, from under the turf to the middle's cap
+    skin(WALL_X0 - T, WALL_X1 + T, landUnder(WALL_X0, WALL_X1, mid.minZ - 0.42, mid.minZ - 0.3), midTop + T, mid.minZ - 0.3 - T, mid.minZ - 0.3, 40);
+    // ...its sides, the middle length's and the upper length's (each from under the turf to its own cap)
+    for (const [k, P, z0, z1, capTop] of [[0, mid, mid.minZ - 0.3 - T, top.minZ, midTop], [1, top, top.minZ - 0.3 - T, head, topTop]]) {
+      skin(WALL_X0 - T, WALL_X0, landUnder(WALL_X0 - T, WALL_X0, z0, z1), capTop + T, z0, z1, 41 + k * 3);
+      skin(WALL_X1, WALL_X1 + T, landUnder(WALL_X1, WALL_X1 + T, z0, z1), capTop + T, z0, z1, 42 + k * 3);
+      skin(WALL_X0 - T, WALL_X1 + T, capTop, capTop + T, P === mid ? z0 : top.minZ, z1, 43 + k * 3); // its cap
+    }
+    // ...and the face where the roof steps up from the middle length to the upper, over the middle's cap
+    skin(WALL_X0 - T, WALL_X1 + T, midTop, topTop + T, top.minZ - 0.3 - T, top.minZ - 0.3, 47);
   }
   // the outcrop is a rock: the eye stops at it, and so does a man (its rects square to the map)
   rect(walls, O.minX, WALL_X0 + S.wall, O.minZ, ST.z); // west of the passage, its wall with it
@@ -452,16 +504,17 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   stoneGroup.name = 'workshop-stone';
   {
     const b = makeBatch();
-    // a hewn slab, its foot a little into the turf, moss on its top and its weather side, lichen spots
-    block(b, -ST.width / 2 + 0.01, ST.width / 2 - 0.01, -0.1, ST.height, -ST.thick, 0, ROCK, {
-      rough: 0.025,
+    // a hewn slab, its foot a little into the turf, moss on its top and its upper corners. It is a little
+    // wider than the doorway and a little taller, into the jambs and the lintel: shut, no chink of light shows
+    // at its edges (it only ever moves up and down, within the rock)
+    block(b, -ST.width / 2 - 0.04, ST.width / 2 + 0.04, -0.1, ST.height + 0.05, -ST.thick, 0, ROCK, {
+      rough: 0.02,
       seed: 11,
       segs: 3,
       tint: (x, y, z, ny, c) => {
         if (ny > 0.6) c.setHex(MOSS);
         else if (y > ST.height - 0.35 && Math.abs(x) > 0.3) c.setHex(MOSS_DARK);
-        else if (((x * 5.3 + y * 3.7) % 1 + 1) % 1 < 0.12) c.setHex(LICHEN);
-        else c.setHex(ROCK).multiplyScalar(0.9 + 0.08 * Math.sin(y * 5));
+        else c.setHex(ROCK).multiplyScalar(0.86 + 0.06 * Math.sin(y * 5) + 0.05 * Math.cos(x * 7));
       },
     });
     const m = b.build(OUT);
@@ -841,25 +894,30 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   // ==================== the thicket over the room, and the ring that keeps a man off it ====================
   const thicket = makeBatch();
   const onLand = (x, z) => surfaceHeight(x, z);
+  // holly: two dark blobs of leaves, one over the other, and a few berries
   const holly = (x, z, s) => {
     const y = onLand(x, z) - 0.08;
-    for (let k = 0; k < 3; k++) {
-      const r = s * (0.75 - k * 0.17);
+    for (let k = 0; k < 2; k++) {
+      const r = s * (0.72 - k * 0.2);
       const geo = new THREE.IcosahedronGeometry(r, 0);
-      piece(thicket, geo, (px, py, pz, ny, c) => c.setHex(ny > 0.3 ? HOLLY_LIGHT : HOLLY).multiplyScalar(0.85 + rng() * 0.2), { x: x + (rng() - 0.5) * 0.2, y: y + r * 0.7 + k * s * 0.5, z: z + (rng() - 0.5) * 0.2, ry: rng() * TAU, sy: 1.15 });
+      piece(thicket, geo, (px, py, pz, ny, c) => c.setHex(ny > 0.3 ? HOLLY_LIGHT : HOLLY).multiplyScalar(0.85 + rng() * 0.2), { x: x + (rng() - 0.5) * 0.2, y: y + r * 0.7 + k * s * 0.55, z: z + (rng() - 0.5) * 0.2, ry: rng() * TAU, sy: 1.2 });
     }
     // (berries are little tetrahedra: four faces each, where a box is twelve, and there are hundreds of them)
-    for (let k = 0; k < 4; k++) piece(thicket, new THREE.TetrahedronGeometry(0.045), BERRY, { x: x + (rng() - 0.5) * s, y: y + s * (0.5 + rng() * 0.8), z: z + (rng() - 0.5) * s });
+    for (let k = 0; k < 3; k++) piece(thicket, new THREE.TetrahedronGeometry(0.045), BERRY, { x: x + (rng() - 0.5) * s, y: y + s * (0.5 + rng() * 0.8), z: z + (rng() - 0.5) * s });
   };
+  // bramble: a low mound, a few arching canes and blackberries
   const bramble = (x, z, s) => {
     const y = onLand(x, z) - 0.1;
     piece(thicket, new THREE.IcosahedronGeometry(s, 0), (px, py, pz, ny, c) => c.setHex(ny > 0.2 ? BRAMBLE : 0x324a2b).multiplyScalar(0.85 + rng() * 0.2), { x, y: y + s * 0.3, z, ry: rng() * TAU, s: 1, sy: 0.55 });
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 3; k++) {
       const a = rng() * TAU;
       stick(thicket, [x, y + s * 0.4, z], [x + Math.cos(a) * s * 1.1, y + s * (0.6 + rng() * 0.4), z + Math.sin(a) * s * 1.1], 0.03, CANE, 3, true);
     }
     for (let k = 0; k < 3; k++) piece(thicket, new THREE.TetrahedronGeometry(0.05), BLACKBERRY, { x: x + (rng() - 0.5) * s, y: y + s * 0.55, z: z + (rng() - 0.5) * s });
   };
+  // a mound of bramble and no more: the thicket's floor between the bushes (one shape each)
+  const mound = (x, z, s) =>
+    piece(thicket, new THREE.IcosahedronGeometry(s, 0), (px, py, pz, ny, c) => c.setHex(ny > 0.35 ? BRAMBLE : 0x2f4527).multiplyScalar(0.8 + rng() * 0.25), { x, y: onLand(x, z) - 0.12 + s * 0.22, z, ry: rng() * TAU, sy: 0.5 });
   const boulder = (x, z, s) => rock(thicket, rng, x, onLand(x, z) + s * 0.25, z, s * 1.1, s * 0.7, s * 0.95, { moss: 0.4 });
   // the fallen trunk: along the ring's south side, over its circles there
   const trunk = { x0: -116.6, x1: -110.2, z: W.ring.reduce((m, p) => Math.min(m, p[1]), Infinity) };
@@ -873,24 +931,63 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
     piece(thicket, new THREE.CircleGeometry(0.42, 7), 0xb79a72, { x: trunk.x1 + 0.005, y, z: trunk.z, ry: Math.PI / 2 }); // its broken end, pale
   }
   const inOutcrop = (x, z) => x > O.minX - 0.3 && x < O.maxX + 0.3 && z > O.minZ - 0.3;
-  W.ring.forEach(([x, z], i) => {
+  const inThicket = (x, z) => x > W.thicket.minX && x < W.thicket.maxX && z > W.thicket.minZ && z < W.thicket.maxZ;
+  const ring = W.ring;
+  // is (x, z) within the ring (the room's side of it)? (the ring is closed by the line across the stone)
+  const withinRing = (x, z) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, zi] = ring[i];
+      const [xj, zj] = ring[j];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  ring.forEach(([x, z], i) => {
     things.push({ x, z, r: 0.5 }); // the ring's own circle (layout.js): it keeps a man off the ground over the room
     if (inOutcrop(x, z)) return; // (the outcrop's rock stands over these)
     if (z === trunk.z && x > trunk.x0 - 0.2 && x < trunk.x1 + 0.2) return; // (the trunk lies over these)
     const h = (Math.sin(i * 91.7) * 43758.5453) % 1;
     const k = h < 0 ? h + 1 : h;
-    if (k < 0.55) holly(x, z, 0.85 + k * 0.4);
-    else if (k < 0.88) bramble(x, z, 0.8 + k * 0.25);
-    else boulder(x, z, 0.6 + k * 0.25);
+    // each dressed a little off the line, so that no row shows (its collider stays on the line: the bush is over it)
+    const dx = (rng() - 0.5) * 0.5;
+    const dz = (rng() - 0.5) * 0.5;
+    if (k < 0.5) holly(x + dx, z + dz, 0.9 + k * 0.5);
+    else if (k < 0.86) bramble(x + dx, z + dz, 0.85 + k * 0.3);
+    else boulder(x + dx, z + dz, 0.6 + k * 0.25);
   });
-  // ...and the thicket within it: low bramble and holly over the room and the passage
-  for (let i = 0; i < 46; i++) {
-    const x = R.minX - 0.2 + rng() * (R.maxX - R.minX + 0.4);
-    const z = R.minZ - 0.2 + rng() * (S.cover - R.minZ + 0.2);
-    if (inOutcrop(x, z)) continue;
-    if (rng() < 0.55) bramble(x, z, 0.6 + rng() * 0.45);
-    else holly(x, z, 0.6 + rng() * 0.4);
+  // ...the thicket within it, over the room and the covered passage: a floor of bramble mounds with bushes among
+  // them, on a jittered grid (none in a row)
+  for (let gx = R.minX - 0.6; gx < R.maxX + 0.6; gx += 1.5) {
+    for (let gz = R.minZ - 0.6; gz < S.cover + 0.2; gz += 1.5) {
+      const x = gx + (rng() - 0.5) * 1.1;
+      const z = gz + (rng() - 0.5) * 1.1;
+      const pick = rng();
+      if (inOutcrop(x, z) || !withinRing(x, z)) continue;
+      if (pick < 0.7) mound(x, z, 0.7 + rng() * 0.5);
+      else if (pick < 0.88) bramble(x, z, 0.7 + rng() * 0.35);
+      else holly(x, z, 0.7 + rng() * 0.3);
+    }
   }
+  // ...and out past it, here and there, as far as the thicket's own ground goes: the edge is not a line
+  ring.forEach(([x, z], i) => {
+    if (i % 2) return;
+    const [ax, az] = ring[Math.max(0, i - 1)];
+    const [bx, bz] = ring[Math.min(ring.length - 1, i + 1)];
+    const tl = Math.hypot(bx - ax, bz - az) || 1;
+    let nx = (bz - az) / tl;
+    let nz = -(bx - ax) / tl;
+    if (withinRing(x + nx * 0.3, z + nz * 0.3)) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const out = 0.7 + rng() * 0.9;
+    const px = x + nx * out + (rng() - 0.5) * 0.6;
+    const pz = z + nz * out + (rng() - 0.5) * 0.6;
+    const size = 0.55 + rng() * 0.45;
+    if (inOutcrop(px, pz) || !inThicket(px, pz) || rng() < 0.3) return;
+    mound(px, pz, size);
+  });
   for (const [x, z, s] of [[-108.2, 12.1, 0.8], [-114.9, 18.6, 0.7], [-105.1, 23.8, 0.65]]) boulder(x, z, s);
   const thicketMesh = thicket.build(OUT);
   thicketMesh.name = 'workshop-thicket';
