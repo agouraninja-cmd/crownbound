@@ -536,7 +536,7 @@ function walk(points, seconds = 20) {
   const heardBefore = H.heard.length;
   want(sw.close(player) === true, 'a close is allowed with him 1.2 outside');
   stepWorld(0.4);
-  want(sw.state === 'closing' && sw.shutBox.minX > 1e5, 'closing, the box stays parked until the leaf is home');
+  want(sw.state === 'closing' && sw.shutBox.minX > 1e5, 'closing, the box stays parked while the leaf is still well open');
   // he steps into it: it gives way
   standAt(H.X, mid, H.floor0 + 0.05);
   stepWorld(DT);
@@ -546,9 +546,10 @@ function walk(points, seconds = 20) {
   want(sw.close(player) === true, 'asked again with him clear');
   let early = 0;
   stepWorld(1.5, () => {
-    if (sw.state === 'closing' && sw.shutBox.minX < 1e5) early++;
+    if (sw.state === 'closing' && sw.shutBox.minX < 1e5 && sw.at >= 0.5) early++;
   });
-  want(early === 0, `closing, the box stays parked on every frame until the leaf is home (placed early on ${early})`);
+  // (never back while the leaf still stands half open or more on its way home, where a man might yet pass; home once shut)
+  want(early === 0, `closing, the box stays parked on every frame while the leaf still stands half open or more (back too soon on ${early})`);
   const home = sw.shutBox;
   want(sw.state === 'shut' && home.minX === H.door.x0 && home.maxX === H.door.x1 && home.minZ === H.door.z0 && home.maxZ === H.door.z1 && home.y0 === H.floor0 - 1, 'shut, the box is back on its own place with its heights');
   want(insides.boxes.includes(sw.sightBox) && insides.boxes.filter((b) => b === sw.sightBox).length === 1, 'shut, the door’s box is in the eye’s guard (once)');

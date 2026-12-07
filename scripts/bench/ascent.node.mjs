@@ -1571,6 +1571,143 @@ delete st.training;
   delete st.training;
 }
 
+// ---------- a door or a gate on its way home is shut from the moment it is back past half open ----------
+// As a part closes back past passAt its box stands again (swing.js), as it was parked there on the way open: no
+// quarrel and no Storm Step slips through the last of its close, as none slips through a shut door — while a man who
+// walks into it still has it give way to him, and it is never shut on him. Each door and gate of the places (its own
+// part: the one whose box is at its E), from either side of its doorway: opened wide and shut by E, and as it comes back
+// past passAt a Crossbow is loosed through the doorway at a mark of the bench's beyond it — the mark is not struck —
+// and, another time, a Storm Step is cast through it — he is not set down beyond; at 60 and 20 frames a second. And a
+// man who walks through it 0, 0.3 and 0.6 s into its close gets through, never in its box while it stands.
+{
+  const aside = fixed.splice(0); // (his aim on the bench's mark alone)
+  train(['crossbow', 'stormstep'], { mentor: 'basilia', focus: 'staff' });
+  const f2 = (v) => v.toFixed(2);
+  const middle = (b) => ({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 });
+  const parts = [];
+  for (const m of MASTER_ORDER) {
+    const place = masters[m].place;
+    const swings = Object.values(place).filter((v) => v && typeof v.toggle === 'function' && 'passAt' in v && v.shutBox?.minX !== undefined);
+    for (const sp of place.spots.filter((s) => typeof s.act === 'function' && /\b(door|gate)\b/.test(String(s.label)))) {
+      const off = (s) => Math.hypot(middle(s.shutBox).x - sp.x, middle(s.shutBox).z - sp.z);
+      const sw = swings.slice().sort((a, b) => off(a) - off(b))[0];
+      if (want(sw && sw.state === 'shut' && off(sw) < 1, `${masterWho(m)}'s ${sp.id}: no part of its own at its E, or not shut (${sw?.state})`)) parts.push({ name: `${masterWho(m)}'s ${sp.id}`, sp, sw, box: { ...sw.shutBox } });
+    }
+  }
+  want(parts.length >= 3, `the doors and gates of the places: ${parts.length} found (the hall's door and gate, the house's door)`);
+  // he stands `d` off the doorway's middle on its `sgn` side, on the floor there, facing through it
+  const sideOf = (p, sgn, d) => {
+    const c = middle(p.box);
+    const alongX = p.box.maxX - p.box.minX < p.box.maxZ - p.box.minZ; // (the way through the doorway is along x)
+    const nx = alongX ? sgn : 0;
+    const nz = alongX ? 0 : sgn;
+    const at = (k) => {
+      const x = c.x + nx * k;
+      const z = c.z + nz * k;
+      return { x, z, y: groundAt(x, z, p.sp.y + 0.5) };
+    };
+    return { c, nx, nz, from: at(d), beyond: at(-3), at };
+  };
+  // opened wide by E, then shut by E; stepped on until the part is back past passAt (→ false if it never was)
+  const shutTo = (p, dt) => {
+    want(p.sp.act(player) === true, `${p.name}: E would not open it`);
+    step(2.4, dt);
+    want(p.sw.state === 'open', `${p.name} is not open after 2.4 s (${p.sw.state})`);
+    const shut = p.sp.act(player);
+    want(shut === true && p.sw.state === 'closing', `${p.name}: E would not shut it with him at (${f2(player.pos.x)}, ${f2(player.pos.y)}, ${f2(player.pos.z)}): ${shut} (${p.sw.state})`);
+    for (let t = 0; t < 3 && p.sw.state === 'closing' && p.sw.at >= p.sw.passAt; t += dt) step(dt, dt);
+    return p.sw.state === 'closing';
+  };
+  // …and home again, shut by E with him stood off it (it may have given way to him)
+  const home = (p, s, dt) => {
+    put(s.from.x, s.from.z, s.c.x, s.c.z, s.from.y + 0.5);
+    step(2.4, dt);
+    if (p.sw.state !== 'shut' && p.sw.state !== 'closing') p.sp.act(player);
+    step(2.4, dt);
+    want(p.sw.state === 'shut', `${p.name} left ${p.sw.state}, not shut`);
+  };
+  let hits = 0;
+  const mark = { r: 0.3, top: 1.6, alive: true, hostile: true, kind: 'mark', hit: () => ((hits += 1), true) };
+  let loosed = 0;
+  let stepped = 0;
+  let through = 0; // quarrels that struck the mark beyond, Storm Steps that set him down beyond: each a fault
+  let walks = 0;
+  let walked = 0; // walks through as it closed: each must get through
+  for (const p of parts) {
+    for (const sgn of [1, -1]) {
+      const s = sideOf(p, sgn, 2.5);
+      const where = `from (${f2(s.from.x)}, ${f2(s.from.y)}, ${f2(s.from.z)})`;
+      for (const dt of [1 / 60, 1 / 20]) {
+        const fps = Math.round(1 / dt);
+        // a Crossbow at a mark beyond the doorway
+        arts.reset();
+        arts.readyAll();
+        put(s.from.x, s.from.z, s.beyond.x, s.beyond.z, s.from.y + 0.5);
+        step(0.2, dt);
+        Object.assign(mark, s.beyond);
+        extra.push(mark);
+        if (want(shutTo(p, dt), `${p.name} never came back past ${p.sw.passAt} open`)) {
+          const at = p.sw.at;
+          hits = 0;
+          want(useArt('crossbow'), `a Crossbow ${where} at ${p.name} was not cast (${refused.join('; ')})`);
+          step(1.2, dt);
+          if (!want(hits === 0, `a Crossbow loosed through ${p.name} ${where} at ${fps} frames a second, as it closed back past ${f2(at)} open, struck the mark beyond it`)) through += 1;
+          loosed += 1;
+        }
+        extra.splice(extra.indexOf(mark), 1);
+        home(p, s, dt);
+        // a Storm Step through the doorway (from as far off: clear of the house door's sweep, which reaches 1.9 in)
+        const t2 = s;
+        arts.reset();
+        arts.readyAll();
+        put(t2.from.x, t2.from.z, t2.beyond.x, t2.beyond.z, t2.from.y + 0.5);
+        step(0.2, dt);
+        if (shutTo(p, dt)) {
+          const at = p.sw.at;
+          want(useArt('stormstep'), `a Storm Step at ${p.name} was not cast (${refused.join('; ')})`);
+          step(1.6, dt);
+          const onHisSide = (player.pos.x - t2.c.x) * t2.nx + (player.pos.z - t2.c.z) * t2.nz > 0;
+          if (!onHisSide) through += 1;
+          want(onHisSide && player.mode === 'normal', `a Storm Step through ${p.name} from (${f2(t2.from.x)}, ${f2(t2.from.z)}) at ${fps} frames a second, as it closed back past ${f2(at)} open, set him down beyond it at (${f2(player.pos.x)}, ${f2(player.pos.y)}, ${f2(player.pos.z)}), mode ${player.mode}`);
+          stepped += 1;
+        }
+        home(p, s, dt);
+      }
+      // a man who walks through it as it closes
+      for (const late of [0, 0.3, 0.6]) {
+        const w = sideOf(p, sgn, 3);
+        put(w.from.x, w.from.z, w.c.x, w.c.z, w.from.y + 0.5);
+        step(0.2);
+        want(p.sp.act(player) === true, `${p.name}: E would not open it`);
+        step(2.4);
+        want(p.sp.act(player) === true && p.sw.state === 'closing', `${p.name}: E would not shut it with him 3 off (${p.sw.state})`);
+        step(late);
+        let arrived = false;
+        let inBox = 0;
+        let shutOnHim = false;
+        const to = w.at(-2.5);
+        player.walkRoute([w.at(2), to], () => (arrived = true));
+        for (let t = 0; t < 8 && !arrived; t += 1 / 30) {
+          const was = p.sw.state;
+          step(1 / 30);
+          const nx = Math.max(p.box.minX, Math.min(player.pos.x, p.box.maxX));
+          const nz = Math.max(p.box.minZ, Math.min(player.pos.z, p.box.maxZ));
+          if (p.sw.solid() && Math.hypot(player.pos.x - nx, player.pos.z - nz) < 0.33) inBox++;
+          if (p.sw.state === 'shut' && was === 'closing' && p.sw.inTheWay(player)) shutOnHim = true;
+        }
+        player.walkRoute([], () => {});
+        walks += 1;
+        if (arrived && !inBox && !shutOnHim) walked += 1;
+        want(arrived && !inBox && !shutOnHim, `a man walking through ${p.name} from (${f2(w.from.x)}, ${f2(w.from.z)}), ${late} s into its close: ${arrived ? 'through' : 'NOT through in 8 s'}${inBox ? `, in its standing box ${inBox} frames` : ''}${shutOnHim ? ', SHUT ON HIM' : ''} (it is ${p.sw.state}, ${f2(p.sw.at)} open)`);
+        home(p, w, 1 / 30);
+      }
+    }
+  }
+  fixed.push(...aside);
+  delete st.training;
+  console.log(`doors and gates closing: ${loosed} Crossbows and ${stepped} Storm Steps through ${parts.map((p) => p.name).join(', ')} as each came back past half open, at 60 and 20 frames a second, ${through ? `went through ${through} times` : 'struck nothing beyond it and set him down on his own side'}; ${walked} of ${walks} men walking through 0, 0.3 and 0.6 s into a close got through, never in its standing box nor shut on`);
+}
+
 // ---------- the wolves: three watch fires ----------
 const before = (id, back) => ROAD.at(CONFIG.arc[id].at - back); // a spot on the road, short of a site
 st.rank = 'Lord';

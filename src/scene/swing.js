@@ -8,8 +8,10 @@
 //    for good: PARKED off the map (1e6) while the way is open, never spliced
 //    out, so it keeps its place in the order (the walls have the last word:
 //    player.js puts a man out of each collider in turn), and neither the walk
-//    home's grid nor bump.js finds anything there. It goes back only once the
-//    part is home (k = 0).
+//    home's grid nor bump.js finds anything there. It is parked as the part
+//    opens past passAt, and stands again as it closes back past passAt: from
+//    there on the way is shut — to a quarrel or a blink (arts.js asks only the
+//    colliders) as to a man — though the part has a little way still to swing.
 //  - A close is REFUSED while a man stands where the part sweeps ('in-the-way'),
 //    and a part already closing gives way to a man who steps into it: nothing
 //    is ever shut on him.
@@ -33,6 +35,7 @@
 //              `colliders` now if it is not in it already — so make the swing where its place in the
 //              order should be (or push the box yourself first)
 //   passAt     how far open (as eased) the part must be before a man may pass: the box is parked there
+//              on the way open, and put back there on the way home
 //   sweep(x, z, r, y)  does a man of girth r, his feet at height y, at (x, z), stand where the part
 //              moves? (leafSweep / rectSweep below make the usual ones.) None: nothing is in the way.
 //   floorY     optional: the floor at the doorway. A man more than 1.3 above or below it is never in
@@ -44,7 +47,7 @@
 //              part leaving its frame, when it opens), end as it is done (meeting the frame, when it
 //              shuts). vol 0…1: as loud as it is near the man (the folk's doors' rule). Optional each.
 //   riderBar   true: the doorway held shut to a rider and to a man hauling the plough
-// → { part, shutBox, sightBox, state, k, at, isOpen(), solid(), barred(), inTheWay(man),
+// → { part, shutBox, sightBox, passAt, state, k, at, isOpen(), solid(), barred(), inTheWay(man),
 //     open() → true, close(man?) → true | 'in-the-way', toggle(), update(dt, player) }
 //   state      'shut' | 'opening' | 'open' | 'closing'
 //   k, at      how far through its move (of the time), and where the part stands (eased), 0…1
@@ -57,6 +60,11 @@
 
 const PARK = 1e6; // off the map (bump.js passes over a collider parked past 1e4)
 const MAN = 0.35; // a man's girth (player.js RADIUS)
+// What is in the part's way is asked a hair wider than his girth: a man the standing box holds is put out of it to
+// exactly his girth from its face (player.js), and the doorway's own test is strict — so without the hair, one held
+// against a closing part's box would never be in its way, and it would shut in his face instead of giving way to
+// him. (Kept small: a man a little way off the part — as at the stone's knock, 0.40 off its face — is not in its way.)
+const WAY = MAN + 0.02;
 const DEAF = 0.05; // a sound quieter than this is not made at all
 
 export const smooth = (k) => k * k * (3 - 2 * k);
@@ -130,7 +138,7 @@ export function createSwing({
     const p = posOf(man);
     if (!sweep || !p) return false;
     if (floorY !== undefined && p.y !== undefined && Math.abs(p.y - floorY) > 1.3) return false;
-    return !!sweep(p.x, p.z, MAN, p.y);
+    return !!sweep(p.x, p.z, WAY, p.y);
   }
   function volume() {
     const p = posOf(last);
@@ -184,6 +192,9 @@ export function createSwing({
       at = k <= 0 ? 0 : k >= 1 ? 1 : ease(k);
       move(at);
       if (state === 'opening' && at >= passAt) doorSolid = false;
+      // closing, it is back past passAt: the box stands again (settle, below), so no quarrel or blink slips through
+      // the last of a close. (A man held against it is in its way still, and it gives way to him: above.)
+      if (state === 'closing' && at < passAt) doorSolid = true;
       if (state === 'opening' && k >= 1) {
         state = 'open';
         sound('end', 'open');
@@ -213,6 +224,7 @@ export function createSwing({
     part,
     shutBox,
     sightBox,
+    passAt,
     get state() {
       return state;
     },
