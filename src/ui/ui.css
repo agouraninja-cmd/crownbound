@@ -650,7 +650,7 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 @media (max-width: 760px) { .cal-week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cal-wk-col { display: flex; flex-direction: column; gap: 3px; min-height: 140px; padding: 4px; border: 1px solid rgba(43, 32, 20, 0.3); border-radius: 3px; background: rgba(255, 250, 235, 0.35); }
 .cal-wk-col.today { border-color: var(--gold); background: rgba(201, 162, 39, 0.12); }
-.cal-wk-head { font-variant: small-caps; letter-spacing: 1px; font-size: 14px; font-weight: bold; border-bottom: 1px solid rgba(43, 32, 20, 0.25); padding-bottom: 2px; margin-bottom: 2px; }
+.cal-wk-head { font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; border-bottom: 1px solid rgba(43, 32, 20, 0.25); padding-bottom: 2px; margin-bottom: 2px; }
 .cal-wk-date { display: block; font-weight: normal; font-size: 11px; color: var(--ink-faded); letter-spacing: 0; }
 .cal-wk-none { font-size: 12px; margin: 2px 0; }
 .cal-wk-add { font-size: 12px; padding: 2px 4px; margin-top: auto; letter-spacing: 0; }
