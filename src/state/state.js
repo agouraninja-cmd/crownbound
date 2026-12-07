@@ -253,8 +253,10 @@ function migrate(s) {
       });
       // a spellcaster in hand: one of the three, for a man who knows a wizard's spell (null: his weapon)
       if ('focus' in t && t.focus !== null && !(typeof t.focus === 'string' && FOCUS_ORDER.includes(t.focus) && knowsSpell(t.learned))) delete t.focus;
-      // a device taught and waiting at his mentor's bench: one the bench makes, and not yet made
-      if ('building' in t && !(NUMBERED.has(t.building) && builtAtBench(artById(t.building)) && !t.learned[t.building])) delete t.building;
+      // a device taught and waiting at his mentor's bench: one the bench makes, not yet made, and the next of its
+      // path. learnArt builds no other, and while one waits no other device is taught: one out of its order would
+      // wait for good. Dropped, it is taught again in its order.
+      if ('building' in t && !(NUMBERED.has(t.building) && builtAtBench(artById(t.building)) && !t.learned[t.building] && nextOf(artById(t.building).path, t.learned) === artById(t.building))) delete t.building;
       // the knocking stone, shown to Master Gervase's own squires (on a day)
       if ('shown' in t && !(typeof t.shown === 'string' && t.shown && t.mentor === STONE_KEEPER)) delete t.shown;
       // his title stands unless another virtue has passed it. A load only puts it right: nothing is told.

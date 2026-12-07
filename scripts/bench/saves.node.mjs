@@ -12,8 +12,9 @@
 //   · every other part of a training is put right, never the whole thrown away for it: `since` a day,
 //     `title` the path of his strongest virtue (put right without a word), `learned` a table of the 24
 //     numbered arts read by truth, `keys` six and each an art he has learned (none twice), a spellcaster
-//     one of the three and only for a man who knows a spell, a device waiting one the bench makes and not
-//     yet made — at his MENTOR's bench — and the stone shown only to Master Gervase's squire; a good
+//     one of the three and only for a man who knows a spell, a device waiting one the bench makes, not
+//     yet made and the next of its path — at his MENTOR's bench (one out of its order is dropped, and his
+//     mentor teaches it again in its order) — and the stone shown only to Master Gervase's squire; a good
 //     training of each master comes through as it was written, fields this build does not know as well;
 //   · a v5 save (its `path`) becomes Sir Warin's squire whole — the day he chose, his arts on the keys
 //     they were on, his spellcaster and his device waiting, his title — and Sir Warin's is the visit;
@@ -65,8 +66,10 @@ const dummy = createDummy(world.dummy);
 // what the glue said and asked, the save being looked at: toasts, and a talk's lines and replies
 const toasts = [];
 const heard = [];
+// a reply to take, by its words, the first time a talk offers it (else the way out)
+const choose = [];
 // The glue on a save, as main.js boots it — its talks run through a speech box that takes the way out at
-// every menu (the last reply), so a talk shows which script it is. → { ascent, bar, title }: the glue, and
+// every menu (the last reply), so a talk shows which script it is — or a reply asked for in `choose`. → { ascent, bar, title }: the glue, and
 // what its art bar row and title line were last drawn with (hudArts.js).
 function boot({ introductions = false } = {}) {
   const made = [];
@@ -99,7 +102,11 @@ function boot({ introductions = false } = {}) {
         await script({
           say: async (who, text, o = {}) => {
             heard.push({ who, text, replies: o.replies ?? null });
-            return o.replies ? o.replies.length - 1 : undefined;
+            if (!o.replies) return undefined;
+            const i = o.replies.indexOf(choose[0]);
+            if (i < 0) return o.replies.length - 1;
+            choose.shift();
+            return i;
           },
           pause: async () => {},
         });
@@ -165,7 +172,7 @@ function load(what, rank, fields, { lv = LEVELS[rank], introductions = false } =
       const keys = t?.keys;
       want(Array.isArray(keys) && keys.length === 6 && keys.every((id) => id === null || (NUMBERED.has(id) && !!t.learned[id])) && new Set(keys.filter(Boolean)).size === keys.filter(Boolean).length, `${what}: the keys are not six arts he has learned, none twice (${JSON.stringify(keys)})`);
       want(!('focus' in (t ?? {})) || t.focus === null || (P.FOCUS_ORDER.includes(t.focus) && P.artsOf('wizard').some((a) => t.learned[a.id])), `${what}: a spellcaster is kept that is not his (${JSON.stringify(t?.focus)})`);
-      want(!('building' in (t ?? {})) || (NUMBERED.has(t.building) && P.builtAtBench(P.artById(t.building)) && !t.learned[t.building]), `${what}: a device is kept at the bench that the bench does not make, or that is made (${JSON.stringify(t?.building)})`);
+      want(!('building' in (t ?? {})) || (NUMBERED.has(t.building) && P.builtAtBench(P.artById(t.building)) && !t.learned[t.building] && P.nextOf(P.artById(t.building).path, t.learned) === P.artById(t.building)), `${what}: a device is kept at the bench that the bench does not make, or that is made, or that is not the next of its path (${JSON.stringify(t?.building)})`);
       want(!('shown' in (t ?? {})) || (typeof t.shown === 'string' && !!t.shown && t.mentor === 'gervase'), `${what}: the stone is kept shown (${JSON.stringify(t?.shown)}) to a squire of ${t?.mentor}`);
       // his title is the path of his strongest virtue: no virtue's level passes the title's
       const top = Math.max(...Object.values(st.stats).map((v) => v.level));
@@ -378,6 +385,41 @@ for (const [what, t] of [
     n += 1;
     const bench = out?.ascent.masters.basilia.bench;
     if (out) want(same(out.st.training.learned, { crossbow: 'd' }) && S.artToBuild() === 'caltrops' && bench.off === false && bench.label === 'build the Caltrops', `learned.caltrops ${JSON.stringify(no)}, the Caltrops waiting: to build ${S.artToBuild()}, Lady Basilia's bench ${bench.off ? 'shut' : 'open'} (“${bench.label}”)`);
+  }
+  // a device waiting out of its path's order: learnArt builds only a path's next, and while one waits no other
+  // device is taught — kept, it would wait at the bench for good, and no device come again. It is dropped at the
+  // load, and his mentor teaches the path again in its order ("Teach me something" offers its next device, which
+  // is then built); a device that IS its path's next is kept, and built. Master Gervase's squire, and another's.
+  for (const mentor of ['gervase', 'warin']) {
+    for (const [building, had, keep] of [
+      ['caltrops', [], false],
+      ['firepot', ['crossbow'], false],
+      ['arbalest', ['crossbow', 'caltrops'], false],
+      ['snare', ['caltrops', 'firepot'], false], // (learned out of order too: the Crossbow is still the next)
+      ['crossbow', [], true],
+      ['caltrops', ['crossbow'], true],
+      ['firepot', ['crossbow', 'caltrops', 'snare'], true], // (the first of its path not learned: the next)
+      ['arbalest', ['crossbow', 'caltrops', 'firepot', 'snare', 'springald'], true],
+    ]) {
+      const learned = Object.fromEntries(had.map((id) => [id, '2026-12-01']));
+      const what = `${masterWho(mentor)}’s squire, the ${P.artById(building).name} waiting, ${had.length ? `the ${had.map((id) => P.artById(id).name).join(', ')} learned` : 'no device learned'}`;
+      const out = load(what, 'Lord', { training: training(mentor, { learned, building }) }, { lv: [12, 18, 12, 12] });
+      n += 1;
+      if (!out) continue;
+      if (keep) {
+        want(out.st.training.building === building && S.artToBuild() === building && !!S.learnArt(building), `${what}: the device, its path's next, is not kept and built (to build ${S.artToBuild()})`);
+        continue;
+      }
+      want(!('building' in out.st.training) && S.artToBuild() === null && !/build the /.test(out.page), `${what}: a device out of its path's order is kept waiting (${JSON.stringify(out.st.training.building)}; to build ${S.artToBuild()})`);
+      const next = P.nextOf('artificer', out.st.training.learned);
+      heard.length = 0;
+      choose.push('Teach me something');
+      await out.ascent.talkWithMaster(mentor);
+      choose.length = 0;
+      const offered = heard.find((x) => x.replies?.includes('Not now'))?.replies ?? [];
+      want(offered.some((r) => r.startsWith(`${next.name} (`)), `${what}: his mentor does not teach the ${next.name}, the next of the path (“Teach me something” offers ${JSON.stringify(offered)})`);
+      want(S.setArtToBuild(next.id) && !!S.learnArt(next.id), `${what}: the ${next.name}, taught, is not built`);
+    }
   }
   // the knocking stone: shown on a day, to Master Gervase's squire only
   for (const shown of [7, '', true, null, ['2026-12-07']]) {
