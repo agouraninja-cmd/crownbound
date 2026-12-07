@@ -64,6 +64,11 @@ export function insideWalls(x, z, y) {
 }
 
 export function createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx = null, fx }) {
+  // The masters' own colliders go into the list BEFORE their places' (spliced in where the places' begin): a
+  // man is pushed out of each collider in its turn, and each place puts its walls and furnishing after its
+  // floor's things, so that they have the last word. Dame Idonea stands half a pace before her back shelves:
+  // after hers, her collider would push a man squeezing behind her a fifth of a pace into them.
+  let ownAt = colliders.length;
   const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound, fx });
   const spots = [];
   const targets = [];
@@ -83,7 +88,7 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     // own storey only (interiors.md Recipe 1: else he would stand in the way of a man on the floor above)
     const over = insides.groundAt(post.x, post.z); // (the topmost floor there)
     const storey = over > post.y + 1 ? { y0: post.y - 1, y1: Math.min(post.y + body.height + 0.3, over - 0.35) } : {};
-    colliders.push({ x: post.x, z: post.z, r: 0.3, ...storey });
+    colliders.splice(ownAt++, 0, { x: post.x, z: post.z, r: 0.3, ...storey });
 
     // E: him, and the bench where his squires build their devices (off unless one waits there: ascent.js) —
     // each offered only in the room it stands in, if it stands in one (the place says so, else insides does:

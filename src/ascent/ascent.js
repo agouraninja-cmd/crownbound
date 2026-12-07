@@ -36,6 +36,7 @@ import {
   hasMet,
   meet,
   heroName,
+  STAT_NAMES,
 } from '../state/state.js';
 import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, builtAtBench, levelsOf, nextOf, teachable, upcoming, titleOf } from '../state/paths.js';
 import { regionAt, ROAD } from '../scene/realm.js';
@@ -91,8 +92,9 @@ import { talking, leave as leaveTalk } from '../ui/talk.js';
 // with a wand, book or staff, a Spark; in the air with the Rising Cut learned, the Falling Cut · X a
 // spellcaster changed (wand → book → staff → weapon), once he knows a spell.
 
-// the sounds that are the game's own (ui/audio.js), not an art's: the foes', the masters' work, and the places'
-// doors and gate on their hinges ('creak' as one leaves its frame, 'shut' as it meets it)
+// the sounds that are the game's own (ui/audio.js), not an art's: the foes', the masters' work — and the doors',
+// the gate's and the stone's ('creak' as one leaves its frame, 'shut' as it meets it, the stone's 'grind'), for a
+// place handed sound() by name (a check's); the game hands the places sfx itself (mentors.js)
 const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare', 'knock', 'grind', 'tap', 'creak', 'shut']);
 const DEATH = {
   wolves: 'You wake up on your straw cot, aching. The wolves are still in the wood.',
@@ -662,10 +664,24 @@ export function initAscent(game) {
 
   // ---------- the bench: a device built where his mentor teaches ----------
   // An artificer's device, taught and waiting, is made at his MENTOR's bench: a minute's work, and it is his.
-  // (Another master's bench is no use to him: its E is off, and asked past that, it does nothing.)
+  // (Another master's bench is no use to him: its E is off, and asked past that, it does nothing.) One he
+  // cannot make yet is not begun — he is told why: learnArt's own two refusals of a device that waits, its
+  // path's order and its virtue's level (an odd save's, or the test world's `level` set below it).
+  function notYet(art) {
+    const first = nextOf(art.path, getTraining()?.learned ?? {});
+    if (first && first !== art) return `You cannot build the ${art.name} yet: the ${first.name} comes before it.`;
+    const level = virtueLevelOf(art.path);
+    if (level < art.level) return `You cannot build the ${art.name} yet: it needs ${STAT_NAMES[PATHS[art.path].virtue]} ${art.level}, and yours is ${level}.`;
+    return null;
+  }
   function buildAtBench(id) {
     const art = artById(artToBuild());
     if (id !== mentorId() || !art || player.mode !== 'normal' || player.airborne) return false;
+    const why = notYet(art);
+    if (why) {
+      say('bench', why);
+      return false;
+    }
     player.faceYaw(masters[id].bench.facing);
     player.startArt({ anim: 'craft', time: 2.6, turn: false });
     for (const at of [0.45, 0.95, 1.45, 1.95]) later(at, () => sfx.tap(0.7));
