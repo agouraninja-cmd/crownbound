@@ -1468,6 +1468,8 @@ export function raiseRoom(kit, spec = {}) {
       }
       if (written.length > BUDGET.colliders) faults.push(`${written.length} colliders (budget ${BUDGET.colliders})`);
       if (shellTris > BUDGET.shellTris) faults.push(`shell ${shellTris} triangles (budget ${BUDGET.shellTris})`);
+      const topY = shell.geometry.boundingBox?.max.y ?? 0;
+      if (topY > MAX_TOP + 1e-6) faults.push(`its top is ${topY.toFixed(2)} high (DESIGN §1: none over ${MAX_TOP} in a street)`);
       if (finished && furnTris > BUDGET.furnTris) faults.push(`furnishing ${furnTris} triangles (budget ${BUDGET.furnTris})`);
       return faults;
     },

@@ -267,6 +267,39 @@ try {
         run(1.0, NORTH);
         run(1.2, NORTH, () => apart() > parseFloat(q.get('apart') ?? '0.6'));
       },
+      // GEAR · LOOKS: a swing of the weapon in hand (F), caught at &at= of the way through (0.35 by default)
+      swing() {
+        run(0.4);
+        press('KeyF');
+        run(0.6 * parseFloat(q.get('at') ?? '0.35'));
+      },
+      // sat on the ground by a fire (as player.js sits him once he stands still near one)
+      sit() {
+        p.hearth = { x: 0, z: 1.3 };
+        run(4.5);
+      },
+      // astride the bay mare from the end stall (main.js MARE), in &barding= if given, at a stand or &speed=
+      ride() {
+        const s = { x: 0, y: 0, z: 0, facing: 0, pitch: 0, speed: 0, turn: 0, rider: null };
+        s.body = buildHorse({ coat: 0x7a4a2a, mane: 0x2a1a10, saddled: true, seed: 3, barding: q.get('barding') || null });
+        scene.add(s.body.group);
+        each = () => {
+          s.body.update(DT, Math.abs(s.speed) > 0.01 ? { speed: s.speed, turn: s.turn } : undefined);
+          s.body.group.position.set(s.x, s.y, s.z);
+          s.body.group.rotation.set(s.pitch, s.facing, 0, 'YXZ');
+        };
+        run(0.2);
+        if (!p.mount(s) || !p.placeRide({ x: 0, z: 0, facing: 0 })) throw new Error('he would not mount');
+        run(1.0);
+        if (q.has('speed')) {
+          const v = parseFloat(q.get('speed'));
+          for (let i = 0; i < Math.round(1.2 / DT); i++) {
+            s.speed = v;
+            run(DT);
+          }
+        }
+        report.riding = !!p.riding;
+      },
       // the weapon arm stretched straight out ahead at shoulder height, the wrist straight
       aim() {
         run(0.6);
