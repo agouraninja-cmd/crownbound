@@ -9390,7 +9390,7 @@ try {
 
   // The Four Paths, the Character tab, Sir Warin's work and the Coronation (v5):
   // `paths`, `character`, `ascension`, `coronation` — scripts/smoke-ascent.mjs
-  if (ASCENT_SCENARIOS.includes(scenario)) await runAscent(scenario, { page, errors, PORT, DAY, WAIT, promptOffered });
+  if (ASCENT_SCENARIOS.includes(scenario)) await runAscent(scenario, { page, errors, PORT, DAY, WAIT, promptOffered, setDeed, completeDeed });
 
   await new Promise((r) => setTimeout(r, 1500));
 
