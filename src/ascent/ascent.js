@@ -578,7 +578,7 @@ export function initAscent(game) {
     try {
       await talkTo({ x: stone.face.x, z: stone.face.z }, async () => {
         try {
-          if ((await knock()) && stoneShown() && stone.state() === 'shut') opened = stone.open() !== false;
+          if ((await knock()) && stone.state() === 'shut') opened = stone.open() !== false;
         } catch (e) {
           if (e !== CUT) throw e;
         }

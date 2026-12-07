@@ -36,19 +36,23 @@ const TURN = 2.6; // how fast he turns to the man he talks with, and back (rad a
 const EYES = 1.45; // his eyes on a man's face: this high over the man's feet
 
 // The rects of the site plan that have walls round them (LAYOUT.masters): the house, the court (its walls
-// stand outside its lines) and the hall, the workshop's stair (with its walls, up to the stone's face) and
-// its room (with its walls).
+// stand outside its lines) and the hall, the workshop's room (with its walls) and its stair (with its walls,
+// up to the stone's face). `y`, his feet, if known: the workshop is all under the ground, so a man is in it
+// only under its ceiling, or on its stair — never on the ground over it (the room's rect lies under the wood,
+// its ground a storey and more over the ceiling).
 const L = LAYOUT.masters;
 const inRect = (r, x, z, pad = 0) => x > r.minX - pad && x < r.maxX + pad && z > r.minZ - pad && z < r.maxZ + pad;
 export function insideWalls(x, z, y) {
   if (inRect(L.idonea.house, x, z)) return true;
   if (inRect(L.basilia.court, x, z, L.basilia.court.wall) || inRect(L.basilia.hall, x, z)) return true;
   const G = L.gervase;
-  // (the workshop is all under the ground: a man is in it only below the land at the stone)
-  if (y !== undefined && !(y < G.stone.sill + 1)) return false;
-  if (inRect(G.room, x, z, G.room.wall)) return true;
+  const R = G.room;
+  if (inRect(R, x, z, R.wall) && (y === undefined || y < R.top)) return true;
+  // the stair, from the room up to the stone's face: a man on it, not over it (its floor here, and a body)
   const S = G.stair;
-  return x > S.minX - S.wall && x < S.maxX + S.wall && z > S.minZ && z < G.stone.z;
+  if (!(x > S.minX - S.wall && x < S.maxX + S.wall && z > S.minZ && z < G.stone.z)) return false;
+  const k = S.axis === 'x' ? (x - S.minX) / (S.maxX - S.minX) : (z - S.minZ) / (S.maxZ - S.minZ);
+  return y === undefined || y < S.y0 + (S.y1 - S.y0) * Math.min(1, Math.max(0, k)) + 1.5;
 }
 
 export function createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx }) {
