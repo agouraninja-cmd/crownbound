@@ -1214,6 +1214,58 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       casts++;
     }
   }
+  // ...and from down the line of each of its arms: the Spark (F) and a quarrel from every stand of a sweep 0.9
+  // long (so the steps a bolt flies in fall every way about the arm's end), at 60 and 144 frames a second. A
+  // straw man's own round colliders must lie inside every bolt's strike (its r): arts.js ends a bolt in a round
+  // collider once it has flown 0.6, so a step that ends in an arm beyond the strike ends the bolt there — no
+  // number, the straw man unmoved (one Spark or quarrel in four, shot along the arms, before the r was widened).
+  trained(['crossbow']); // (key 1 the Crossbow; the staff in hand, so F is the Spark)
+  const ARM_SWEEP = 0.9;
+  const ARM_STANDS = 30;
+  let alongArms = 0;
+  for (const target of live) {
+    const mine = solids.filter((c) => c.r !== undefined && c !== lady && Math.hypot(c.x - target.x, c.z - target.z) < 0.6);
+    const others = solids.filter((c) => !mine.includes(c));
+    const room = target.y > floor0 - 0.01 ? inside : C;
+    const arms = mine.filter((c) => Math.hypot(c.x - target.x, c.z - target.z) > 0.1);
+    want(arms.length === 2, `the straw man at (${f2(target.x)}, ${f2(target.z)}) has ${arms.length} arm colliders, not 2`);
+    for (const arm of arms) {
+      const off = Math.hypot(arm.x - target.x, arm.z - target.z);
+      const [ux, uz] = [(arm.x - target.x) / off, (arm.z - target.z) / off];
+      const end = off + arm.r; // (the arm's end, from the straw man's middle)
+      const at = (d) => ({ x: target.x + ux * d, z: target.z + uz * d });
+      // a stand: in the court (or the hall), a man's girth clear of everything, nothing but the straw man's own
+      // between him and the arm's end
+      const clear = (d) => {
+        const p = at(d);
+        if (!inRect(room, p.x, p.z) || solidAt(solids, p.x, p.z, RADIUS)) return false;
+        for (let e = end; e < d; e += 0.05) if (solidAt(others, at(e).x, at(e).z, 0)) return false;
+        return true;
+      };
+      let far = 5.2; // (the farthest stand, 5.2 off where the court allows, nearer where a wall or a straw man is)
+      while (far > end + RADIUS + ARM_SWEEP && !clear(far)) far -= 0.05;
+      const stands = Array.from({ length: ARM_STANDS }, (_, i) => far - ARM_SWEEP + (ARM_SWEEP * i) / (ARM_STANDS - 1));
+      const unclear = stands.filter((d) => !clear(d));
+      want(unclear.length === 0, `along the arm of the straw man at (${f2(target.x)}, ${f2(target.z)}) toward (${f2(arm.x)}, ${f2(arm.z)}): no clear sweep of ${ARM_SWEEP} (${unclear.length} stands not clear, the farthest ${f2(far)} off)`);
+      for (const [art, dt] of [['spark', 1 / 60], ['spark', 1 / 144], ['crossbow', 1 / 60], ['crossbow', 1 / 144]]) {
+        let cast = 0;
+        const missed = [];
+        for (const d of stands) {
+          clean();
+          only = target;
+          const p = at(d);
+          put(p.x, p.z, target.x, target.z, target.y + 0.5);
+          stepArts(0.1, dt);
+          if (art === 'spark' ? arts.attack() : arts.use(1)) cast++;
+          for (let t = 0; t < 1.5 && !struck.some((s) => s.t === target); t += dt) stepArts(dt, dt);
+          if (!struck.some((s) => s.t === target)) missed.push(f2(d));
+          for (let t = 0; t < 3 && arts.state().bolts > 0; t += dt) stepArts(dt, dt); // (the bolt flown out)
+          alongArms++;
+        }
+        want(cast === stands.length && missed.length === 0, `${art === 'spark' ? 'the Spark (F)' : 'a quarrel'} at ${Math.round(1 / dt)} frames a second, down the arm of the straw man at (${f2(target.x)}, ${f2(target.z)}) toward (${f2(arm.x)}, ${f2(arm.z)}): cast ${cast} of ${stands.length}, ${missed.length} did not land (from ${missed.join(', ')} off)`);
+      }
+    }
+  }
   only = null;
   // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it
   const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild'];
@@ -1302,6 +1354,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   }
   only = null;
   say(`${casts} casts of every art at the three straw men: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on his feet where he stood`);
+  say(`${alongArms} Sparks (F) and quarrels down the line of each straw man's arms (${ARM_STANDS} stands over ${ARM_SWEEP} a line, at 60 and 144 frames a second): every one landed`);
   say(`${ended} bolts at the walls ended at their faces; nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
   if (lobbed.length) say(`(told, not a fault of the place's: struck through a wall by ${lobbed.join('; ')} — arts.js asks no wall of a blast, a shout, a tempest or a chain)`);
   localStorage.removeItem(SAVE_KEY);
