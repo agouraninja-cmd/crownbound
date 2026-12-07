@@ -3,13 +3,14 @@
 // until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
-import { CONFIG } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES } from '../state/state.js';
-// (the catalogue's PATHS are the roads to a licensed profession; the Four Paths of v5 are named apart)
-import { PATHS as FOUR_PATHS, PATH_ORDER, artsOf } from '../state/paths.js';
+// (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
+import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, artsOf, artById, allNumbered, an, inWords } from '../state/paths.js';
+import { homeOf } from '../ascent/mentorTalk.js';
 
 // the ten peaks round the ring, named with what each is: "Highstrand Commons (the Gen Ed & Liberal Arts Campus), …"
 function peaksList() {
@@ -63,18 +64,32 @@ function dummyRows() {
   return rows.join('');
 }
 
-// The Four Paths and the Ascension (v5): what a Squire chooses, how it grows, what Sir Warin has for him
+// The Four Masters and the Ascension: whom a Squire chooses, what his mentor teaches, how the arts
+// and the title grow, and what his mentor has for him. Where each master trains is told as the
+// masters' own words tell it (mentorTalk.js homeOf) — never the workshop under Master Gervase's
+// glade: that is shown only to his own squire, at the stone (src/ascent/voices/gervase.js).
 function pathsSection() {
   const P = CONFIG.paths;
   const A = CONFIG.arc;
   const virtue = (id) => STAT_NAMES[FOUR_PATHS[id].virtue];
-  const pathRows = PATH_ORDER.map(
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const art = (id) => artById(id).name;
+  const masterRows = MASTER_ORDER.map((id) => {
+    const path = CONFIG.masters[id].path;
+    return `<div class="kv" data-rules-master="${id}"><span>${masterWho(id)} <i>(${an(FOUR_PATHS[path].name)}, of ${virtue(path)})</i></span><span class="v">${cap(homeOf(id))}</span></div>`;
+  }).join('');
+  const outfitRows = PATH_ORDER.map(
     (id) =>
       `<div class="kv"><span>The ${FOUR_PATHS[id].name} <i>(${virtue(id)})</i></span><span class="v">${FOUR_PATHS[id].line} Outfit turns aside ${P.armor[id]
         .map((k) => `${Math.round(k * 100)}%`)
         .join(' / ')} of a blow.</span></div>`
   ).join('');
-  const levels = [...new Set(artsOf('sword').map((a) => a.level))].join(', ');
+  // the six levels at which a path's arts are taught — the same in every path (paths.js)
+  const levels = artsOf(PATH_ORDER[0]).map((a) => a.level);
+  const levelWords = `${levels.slice(0, -1).join(', ')} and ${levels.at(-1)}`;
+  const six = artsOf(PATH_ORDER[0]).length;
+  const titles = PATH_ORDER.map((id) => FOUR_PATHS[id].name);
+  const foci = FOCUS_ORDER.map((id) => FOCI[id].name.toLowerCase());
   const work = [
     ['wolves', 'The wolves in the Brackenwood', 'three old watch fires, lit'],
     ['boar', 'The great boar by the east road', 'an old wolf pit, covered'],
@@ -83,30 +98,46 @@ function pathsSection() {
     .map(([id, name, wits]) => `<div class="kv"><span>${name}</span><span class="v">work for a ${A[id].rank} · ${A[id].pay} coins · the wise way (Wisdom ${A[id].wits}): ${wits}</span></div>`)
     .join('');
   return `<div class="sheet-section" data-rules-paths>
-      <h2>The Four Paths</h2>
-      <p class="muted">At the rank of ${P.minRank}, Sir ${CONFIG.knight.name} — the knight in the training yard north-west of
-      the green — has you choose a path: once, and for good. Each grows out of ONE virtue. He teaches its six arts as
-      that virtue reaches levels ${levels}, and every level of it past the first makes every art strike
-      ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so choose the path of the
-      thing you will truly keep doing.</p>
-      ${pathRows}
-      <p class="muted" style="margin-top:8px">The three figures are a Squire’s outfit, a Knight’s and a Lord’s: it grows heavier with
-      your rank, and the swordsman’s is always the heaviest — he has no magic to hide behind. A swordsman’s blows
-      are the weapon in his hand plus his training (+${P.edge.Squire} as a Squire, +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so
-      better steel always tells; spells and devices grow with your rank instead. A wizard casts through a
-      wand (quick), a spell book (thrifty) or a staff (strongest) — and from the rank of ${P.handsFrom} with bare hands,
-      at ${Math.round(P.handsPower * 100)}% power, though the greater spells still want the spellcaster. A sorcerer casts with his
-      hands from the first day. An artificer builds each device at the workbench in the yard. Arts cost stamina,
-      like any blow; none is ever for sale. The pells and the straw butt in the yard are there to be hit.</p>
+      <h2>The Four Masters</h2>
+      <p class="muted">${cap(inWords(MASTER_ORDER.length))} masters live in the Brackenwood around the village, each at
+      their own place, and you will find each of them there at any hour. At the rank of ${P.minRank} you choose ONE of
+      them as your mentor: once, and for good — your mentor is yours for the whole game. Before then they will talk
+      with you, but take no squire. (A man past ${P.minRank} with no mentor yet may choose too.)</p>
+      ${masterRows}
+      <p class="muted" style="margin-top:8px">Whichever you choose teaches you EVERY kind of art: the swordsman’s cuts,
+      the wizard’s spells, the artificer’s devices and the sorcerer’s sorcery — ${inWords(six)} of each,
+      ${allNumbered().length} in all. Each art is taught once its OWN virtue reaches its level (${levelWords}), and each
+      kind’s arts come in their order. Every level of an art’s virtue past the first makes that art strike
+      ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so every art you learn is
+      one you have earned.</p>
+      <p class="muted">Your title — ${titles.slice(0, -1).join(', ')} or ${titles.at(-1)} — follows your strongest
+      virtue (the one at the highest level), and so does your outfit. Both change when another virtue passes it; a
+      tie keeps the title you hold.</p>
+      ${outfitRows}
+      <p class="muted" style="margin-top:8px">The three figures are a Squire’s outfit, a Knight’s and a Lord’s: it grows
+      heavier with your rank, and the swordsman’s is always the heaviest — he has no magic to hide behind.</p>
+      <p class="muted">Keys 1 to 6 carry any ${inWords(six)} of the arts you have learned, from any kind. A new art goes on
+      the first empty key; on the Character page (Esc) you can put any art you know on any key, or clear one. Two arts
+      need no key: the ${art('spark')} (F with a spellcaster in hand, once you know a spell) and the
+      ${art('falling')} (F in the air, once you know the ${art('rising')}).</p>
+      <p class="muted">Cuts are the weapon in your hand plus your training (+${P.edge.Squire} as a Squire,
+      +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so better steel always tells — and once you have a
+      mentor, your plain swing carries that training too. Spells and devices grow with your rank instead. Spells are
+      cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): your mentor puts the
+      ${foci[0]} in your hand with your first spell, and from then on X takes up your spellcaster. From the rank of
+      ${P.handsFrom} the lesser spells come from your bare hands too, at ${Math.round(P.handsPower * 100)}% power, though
+      the greater spells still want the spellcaster. Sorcery comes from your free hand, whatever the other one holds. A device is
+      taught, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
+      none is ever for sale. Every master’s place has something to try them on.</p>
       <h2 style="margin-top:14px">The Ascension</h2>
-      <p class="muted">Sir ${CONFIG.knight.name} also has work for those who rise — out along the east road, where the mark leads.
+      <p class="muted">Your mentor also has work for those who rise — out along the east road, where the mark leads.
       Each can be ended by arms, or by wits if your Wisdom is high enough, for the same pay. It pays coins and a
       line in your deeds — never XP: virtue is earned only by real deeds.</p>
       ${work}
-      <div class="kv"><span>The ${CONFIG.realm.village} militia</span><span class="v">raised by a ${A.militia.rank} whom ${A.militia.friends} neighbors know by name · up to ${A.militia.max} stand with you at the bandits’ camp</span></div>
-      <div class="kv"><span>The Coronation</span><span class="v">earned the moment you reach King · held in the yard when you are ready · the crown is yours to wear</span></div>
+      <div class="kv"><span>The ${CONFIG.realm.village} militia</span><span class="v">raised by your mentor for a ${A.militia.rank} whom ${A.militia.friends} neighbors know by name · up to ${A.militia.max} stand with you at the bandits’ camp</span></div>
+      <div class="kv"><span>The Coronation</span><span class="v">earned the moment you reach King · held by your mentor, at their own place, when you are ready (a King with no mentor chooses one first) · the crown is yours to wear</span></div>
       <p class="muted" style="margin-top:8px">Walk away from a fight and it is whole again when you come back; fall, and you wake at home
-      having lost nothing but your pride. Your character, your outfit and every art are on the Character tab (Esc).</p>
+      having lost nothing but your pride. Your character, your outfit, your keys and every art are on the Character tab (Esc).</p>
     </div>`;
 }
 
@@ -119,9 +150,9 @@ export function keysHtml() {
     ['Space', 'jump — costs no stamina'],
     ['C (held)', 'crouch'],
     ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
-    ['left click or F', `swing your stick (${ST.attackCost} stamina) — or, for a wizard with wand, book or staff in hand, cast a Spark`],
-    ['1 to 6', `the arts of your path, once Sir ${CONFIG.knight.name} has taught them — each costs stamina, then rests a while`],
-    ['X', 'a wizard’s spellcaster: wand, spell book, staff, then your weapon again'],
+    ['left click or F', `swing your weapon (${ST.attackCost} stamina) — with a spellcaster in hand, cast a ${artById('spark').name}; in the air, once you know the ${artById('rising').name}, the ${artById('falling').name}`],
+    ['1 to 6', `the ${inWords(artsOf(PATH_ORDER[0]).length)} arts you carry — any you have learned, set on the Character page (Esc); each costs stamina, then rests a while`],
+    ['X', `once you know a spell, your spellcaster: ${FOCUS_ORDER.map((id) => FOCI[id].name.toLowerCase()).join(', ')}, then your weapon again`],
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
