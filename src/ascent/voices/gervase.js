@@ -161,6 +161,14 @@ export const VOICE = {
     rise: `— rise, King${f.name ? ` ${f.name}` : ''} of ${f.kingdom}.`,
   }),
 
+  // ---------- the stone's first showing (staged by the glue: ascent.js showTheStone) ----------
+  // said only to his squire, as he is shown the way in: what he knocks on, and what follows
+  showing: {
+    knock: 'This is the way in. Knock on it, as you would knock on a door. Go on.',
+    opens: 'Three knocks. It knows a hand.',
+    below: 'It shuts behind you once you’re down. Pull the lever down there, and it opens again.',
+  },
+
   // ---------- an art tried before him ----------
   praise: (art) => ['Ha! It works. Of course it works.', `${art.name}! Did it make a noise? I didn’t hear it. Good.`, 'Good. Now do it again, and watch what you did.', 'That is a thing well made. Again.'],
 };

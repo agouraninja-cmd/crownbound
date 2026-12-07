@@ -346,8 +346,10 @@ export function ascentCommands({ fail }) {
         if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
         const a = needAscent(game);
         const spot = a.places()?.[id] ?? fail(`${masterWho(id)}’s place is not built here.`);
-        game.moveTo(spot.x, spot.z);
-        setTimeout(() => a.crown(), 300);
+        game.moveTo(spot.x, spot.z, spot.y);
+        // a moment later, by the world's clock (held under a panel, as the ceremony's own beats are)
+        if (a.later) a.later(0.3, () => a.crown());
+        else setTimeout(() => a.crown(), 300);
         return 'The Coronation…';
       },
     },
