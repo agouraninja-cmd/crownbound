@@ -110,6 +110,43 @@ const TOOLS = {
       g.add(mesh(box(0.03, 0.09, 0.03), WOOD_PALE, { y: -0.03, z: z + 0.09 }));
     }),
   }),
+  // A scholar's staff, taller than she is, with a lantern hung from a crook at its head (Dame Idonea's: she
+  // walks a dark house with it). Planted as a staff is, her right hand on it: the planted frame runs z from the foot
+  // (0) to that hand (1) — stretched to it — so the shaft built on to z 2 stands about twice her hand's height, over
+  // her head. In that frame +x is her LEFT and -y is before her: the crook curls out to her right and a little
+  // forward, so the lantern hangs beside her face and not before it. Its horn panes are unlit (a light burns in
+  // them, as the village's windows and flames are drawn): one draw more while the staff is in her hand.
+  lanternStaff: () => {
+    const g = new THREE.Group();
+    const STAFF = 0x4a3b2c; // old oak, dark with handling
+    g.add(mesh(cyl(0.016, 0.021, 2.0, 6), STAFF, { z: 1.0, rx: Math.PI / 2 }));
+    g.add(mesh(cyl(0.024, 0.024, 0.05, 6), IRON, { z: 0.025, rx: Math.PI / 2 })); // an iron ferrule at its foot
+    // the crook: four short lengths curling out to her right, over, and down to a hook
+    const joint = (a, b, r = 0.015) => {
+      const from = new THREE.Vector3(...a);
+      const to = new THREE.Vector3(...b);
+      const m = mesh(cyl(r, r, from.distanceTo(to) + r, 5), STAFF);
+      m.position.copy(from).add(to).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize());
+      g.add(m);
+    };
+    const crook = [[0, 0, 1.99], [-0.06, -0.01, 2.07], [-0.15, -0.03, 2.1], [-0.23, -0.045, 2.065], [-0.26, -0.05, 2.0]];
+    for (let i = 0; i + 1 < crook.length; i++) joint(crook[i], crook[i + 1], 0.016 - i * 0.001);
+    // the lantern, hung by a ring from the hook (from the top down: ring, a pointed cap, the rim, four horn panes in an
+    // iron frame, its foot)
+    const [lx, ly] = [-0.26, -0.05];
+    const LZ = 1.86; // the middle of its panes
+    g.add(mesh(new THREE.TorusGeometry(0.016, 0.004, 4, 8), IRON, { x: lx, y: ly, z: LZ + 0.125, rx: Math.PI / 2, shadow: false }));
+    g.add(mesh(new THREE.ConeGeometry(0.062, 0.055, 4), IRON, { x: lx, y: ly, z: LZ + 0.0825, rx: Math.PI / 2, ry: Math.PI / 4 }));
+    g.add(mesh(box(0.09, 0.09, 0.01), IRON, { x: lx, y: ly, z: LZ + 0.05 })); // the rim under the cap
+    g.add(mesh(box(0.09, 0.09, 0.014), IRON, { x: lx, y: ly, z: LZ - 0.052 })); // its foot
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.add(mesh(box(0.01, 0.01, 0.114), IRON, { x: lx + sx * 0.041, y: ly + sy * 0.041, z: LZ - 0.002, shadow: false }));
+    const panes = new THREE.Mesh(box(0.074, 0.074, 0.09), new THREE.MeshBasicMaterial({ color: 0xf0c470 }));
+    panes.position.set(lx, ly, LZ);
+    panes.name = 'lantern-panes';
+    g.add(panes);
+    return { mode: 'planted', arm: R, group: g, len: 1.0, lantern: { x: lx, y: ly, z: LZ } };
+  },
   mallet: () => {
     const g = new THREE.Group();
     g.add(mesh(wood(0.26), WOOD_PALE, { y: -0.1, z: 0.02, rx: 0.15 }));
@@ -511,6 +548,46 @@ const CHORES = {
       { t: 0.9, R: [-0.2, 0.7, 0.2], L: [0.17, 1.06, 0.22], lean: 0.02 },
     ],
   },
+  // ---------- the masters' (src/ascent/bodies.js says what each stands before) ----------
+  // A book open on a lectern before her: her hands on its two pages, and every so often the right page turned — taken
+  // up by its outer corner, lifted over the spine and laid down on the left — her left hand making room for it.
+  read: {
+    period: 7,
+    keys: [
+      { t: 0, R: [-0.1, 0.9, 0.34], L: [0.12, 0.9, 0.34], lean: 0.26 },
+      { t: 0.6, R: [-0.1, 0.9, 0.34], L: [0.12, 0.9, 0.34], lean: 0.26 },
+      { t: 0.66, R: [-0.14, 0.905, 0.36], L: [0.12, 0.9, 0.34], lean: 0.27, e: 'in' },
+      { t: 0.72, R: [-0.02, 0.98, 0.37], L: [0.15, 0.9, 0.33], lean: 0.24 },
+      { t: 0.8, R: [0.06, 0.91, 0.35], L: [0.15, 0.9, 0.33], lean: 0.26 },
+      { t: 0.9, R: [-0.1, 0.9, 0.34], L: [0.12, 0.9, 0.34], lean: 0.26 },
+    ],
+  },
+  // Leaning on her lantern staff, both hands on it at her right side, the right above the left (the shepherd's `lean`,
+  // lower: her staff is planted nearer and she stands taller to it).
+  staffLean: {
+    period: 7, tool: 'lanternStaff',
+    keys: [
+      { t: 0, R: [-0.08, 0.86, 0.3], L: [-0.07, 0.775, 0.3], lean: 0.08, twist: 0.04 },
+      { t: 0.5, R: [-0.08, 0.86, 0.3], L: [-0.07, 0.775, 0.3], lean: 0.1, twist: -0.04 },
+    ],
+  },
+  // Three raps of the right fist on a face before him — a door, a stone — as the player's own knock: 0.2 s apart, with
+  // its ONE hit at the first, whose sound is the game's knock (sfx.knock: three raps 0.2 s apart). So one round is the
+  // whole knock; hold it a round (choreIs('knock').period) and let it go. The fist is raised, raps, and comes down.
+  knock: {
+    period: 1.4, quick: true, hit: { t: 0.3, sound: 'knock' },
+    keys: [
+      { t: 0, R: [-0.15, 0.72, 0.22], lean: 0.03 },
+      { t: 0.24, R: [-0.11, 1.05, 0.25], lean: 0.05, e: 'in' },
+      { t: 0.3, R: [-0.1, 1.05, 0.36], lean: 0.07 },
+      { t: 0.37, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
+      { t: 0.443, R: [-0.1, 1.05, 0.36], lean: 0.07 },
+      { t: 0.51, R: [-0.11, 1.05, 0.27], lean: 0.06, e: 'in' },
+      { t: 0.586, R: [-0.1, 1.05, 0.36], lean: 0.07 },
+      { t: 0.68, R: [-0.12, 1.0, 0.25], lean: 0.05 },
+      { t: 0.9, R: [-0.15, 0.72, 0.22], lean: 0.03 },
+    ],
+  },
   // ---------- things carried on the move ----------
   pail: { period: 1.2, tool: 'pail', walks: true, keys: [{ t: 0, R: [-0.25, 0.6, 0.03], lean: 0.02 }] },
   basket: { period: 1.2, tool: 'basket', walks: true, keys: [{ t: 0, L: [0.23, 0.74, 0.12] }] },
@@ -732,6 +809,11 @@ export function createChores(rig, D) {
           lay(spin.threads[1], got[R], a);
         }
       }
+    },
+    // the tool of that name as it hangs on the figure (built now, hidden, if it was not yet): for whoever gives a tool
+    // something of its own — a master's lantern its glow after dark (src/ascent/bodies.js). Null for no such tool.
+    toolOf(kind) {
+      return TOOLS[kind] ? tool(kind) : null;
     },
     // at once in the chore, with nothing to ease from (a figure set down at its work)
     reset(want) {

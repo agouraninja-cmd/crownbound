@@ -84,6 +84,11 @@ export const WOMAN_LOOK = {
   plait: true, // (under a kerchief) her plait, over her left shoulder — an older woman's hair is put up out of sight
   sleeves: 'long', // or 'rolled': her forearms bare to the elbow, for the dough or the churn
   hood: 0x8a4f32, // headdress 'hood': a woollen hood up over her hair, its cape on her shoulders
+  // For the masters (src/ascent/bodies.js) — each left as it is, she is the woman of the flax garth:
+  //   headdress 'barbette': a lady's — a linen band under her chin and up over her temples, a stiff linen fillet
+  //   round her crown, and her hair gathered behind in a net of gold thread (`net`)
+  net: 0xc9a14a,
+  light: 'rush', // what `light` puts in her right hand: a rushlight — or 'palm': a flame held in her open palm, no rush
 };
 const EYE = 0x241a12;
 
@@ -193,7 +198,8 @@ export function buildWoman(look = {}) {
   // strap), tied off with a thread of weld yarn. It lies on the chest: her
   // head turns above it.
   const hooded = L.headdress === 'hood';
-  const covered = L.headdress === 'veil' || hooded; // not a hair showing
+  const barbette = L.headdress === 'barbette';
+  const covered = L.headdress === 'veil' || hooded || barbette; // not a hair showing (under a barbette: none but in its net)
   if (hooded) chest.add(flat(mesh(cyl(0.105, 0.225, 0.115, 10), L.hood, { y: 0.352 }), 0.8)); // the hood's cape, over her shoulders
   if (!covered) chest.add(mesh(box(0.13, 0.07, 0.07), L.hair, { x: 0.02, y: 0.455, z: -0.075 })); // the hair at her nape
   const plait = covered || !L.plait ? [] : [
@@ -296,6 +302,18 @@ export function buildWoman(look = {}) {
     head.add(mesh(cyl(0.125, 0.14, 0.12, 9), tone(L.hood, 0.94), { y: 0.03, z: -0.005 })); // …about her throat
     head.add(mesh(new THREE.ConeGeometry(0.06, 0.16, 5), tone(L.hood, 0.9), { y: 0.1, z: -0.2, rx: -2.3 })); // its point
     head.add(mesh(box(0.2, 0.03, 0.03), L.hair, { y: 0.212, z: 0.118 })); // a line of hair under its edge
+  } else if (barbette) {
+    // A lady's head: her dark hair drawn back off her brow and gathered behind in a net of gold thread; the barbette,
+    // a band of linen from under her chin up over both temples; and the fillet, a stiff linen band standing round her
+    // crown like a low drum, its top closed.
+    head.add(mesh(new THREE.SphereGeometry(0.158, 8, 5, 0, Math.PI * 2, 0, 1.5), L.hair, { y: 0.152, rx: -0.3 }));
+    const bun = mesh(ball(0.095, 8, 6), L.hair, { y: 0.115, z: -0.125 });
+    bun.scale.set(1.35, 0.95, 0.85);
+    head.add(bun);
+    for (let i = 0; i < 6; i++) head.add(mesh(box(0.016, 0.016, 0.016), L.net, { x: -0.06 + (i % 3) * 0.06, y: 0.09 + Math.floor(i / 3) * 0.055, z: -0.2 + Math.floor(i / 3) * 0.01, shadow: false })); // the net's knots
+    head.add(mesh(new THREE.TorusGeometry(0.162, 0.019, 4, 16, Math.PI * 1.43), L.linen, { y: 0.13, z: 0.01, rx: 0.12, rz: Math.PI * 0.785 }));
+    head.add(mesh(new THREE.CylinderGeometry(0.163, 0.17, 0.075, 12, 1, true), L.linen, { y: 0.268, z: -0.01, rx: -0.14 }));
+    head.add(mesh(new THREE.CylinderGeometry(0.164, 0.164, 0.012, 12), tone(L.linen, 0.93), { y: 0.305, z: -0.015, rx: -0.14, shadow: false }));
   } else {
     head.add(mesh(new THREE.SphereGeometry(0.157, 8, 5, 0, Math.PI * 2, 0, 1.4), L.hair, { y: 0.153, rx: -0.35 }));
     head.add(mesh(new THREE.SphereGeometry(0.163, 8, 5, 0, Math.PI * 2, 0, 1.45), L.linen, { y: 0.158, rx: -0.78 }));
@@ -308,14 +326,16 @@ export function buildWoman(look = {}) {
   // right hand as she comes to her door or crosses to her bench — held at a
   // slant, as a rush burns. Its flame gives no light of its own here: whoever
   // owns her hangs the lamp on it.
+  // (light 'palm', for a master: no rush at all — a flame stands upright in her open palm, and the light is hers)
+  const palm = L.light === 'palm';
   const rush = new THREE.Group();
   rush.position.y = -M.forearm;
-  rush.add(mesh(cyl(0.007, 0.009, 0.3, 4), 0xd8cfa0, { y: 0.11 }));
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 5), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
-  flame.position.y = 0.295;
+  if (!palm) rush.add(mesh(cyl(0.007, 0.009, 0.3, 4), 0xd8cfa0, { y: 0.11 }));
+  const flame = new THREE.Mesh(palm ? new THREE.ConeGeometry(0.034, 0.13, 6) : new THREE.ConeGeometry(0.022, 0.07, 5), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+  flame.position.y = palm ? 0.1 : 0.295;
   rush.add(flame);
-  const halo = glowSprite(0xffb060, 0.34, 0.5);
-  halo.position.y = 0.3;
+  const halo = palm ? glowSprite(0xff9a40, 0.5, 0.6) : glowSprite(0xffb060, 0.34, 0.5);
+  halo.position.y = palm ? 0.11 : 0.3;
   rush.add(halo);
   rush.visible = false;
   arms[0].fore.add(rush);
@@ -336,7 +356,7 @@ export function buildWoman(look = {}) {
   group.traverse((o) => {
     if (o.isMesh && o.material.vertexColors) o.material = cloth;
   });
-  return { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, cloth, pod, craft: L.craft };
+  return { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, halo, cloth, pod, craft: L.craft, light: L.light };
 }
 
 // ---------- the animator ----------
@@ -373,6 +393,7 @@ const HANDS = {
   sew: [[-0.02, 0.157, 0.248], [0.07, 0.147, 0.235]], // the needle at the stitch; the cloth held
   eye: [[-0.22, 0.68, 0.22], [-0.1, 0.64, 0.25]], // both hands held up to the light at her right: the thread put to the needle
   light: [[-0.27, 0.2, 0.2], [-0.13, 0.31, 0.27]], // a rushlight held out before her — and her free hand cupped round its flame
+  palm: [[-0.19, 0.32, 0.25], [0.035, 0.15, 0.17]], // (light 'palm') a flame held up in her open right hand; her left at her girdle
 };
 const NEEDLE = 0; // the arm that sews: her right
 const DRAWN = [-0.47, 0.4, 0.2]; // the needle hand at the top of its draw: out to her right and up, the thread taut (an arm's draw: 0.33 from her shoulder, where it was 0.22)
@@ -396,7 +417,8 @@ const SPLIT_AT = [0.02, 0.2, 0.25]; // over the bowl, where her two hands meet t
 //           step, and steps to it; a number (units a second) is for a bench that poses her without moving her
 //   gaze    { x, y, z } a point in the world for her eyes, or null (her work, or straight ahead)
 //   speak   a line of hers is being said: her head and a hand keep time with it
-//   light   she carries her rushlight (on her feet, after dark): held up in her right hand
+//   light   she carries her rushlight (on her feet, after dark): held up in her right hand — or, built with
+//           light 'palm' (a master), a flame stands upright in her open right hand, her left at her girdle
 // What it promises whoever moves her: SITTING NEVER MOVES HER FEET. Stand her
 // (the group) before her seat, its middle `seatBack` behind her (about 0.24),
 // and leave her there: seat 1 lowers her hips back and down onto it about her
@@ -411,6 +433,8 @@ const SPLIT_AT = [0.02, 0.2, 0.25]; // over the bowl, where her two hands meet t
 export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.random() * 1e4, chores = null, stoop = 0 } = {}) {
   const { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, cloth, pod } = rig;
   const shells = rig.craft === 'shell'; // her work is peas, not a seam: no needle to thread, no thread to lay
+  const LIGHT = rig.light === 'palm' ? HANDS.palm : HANDS.light; // where her hands go to hold her light
+  const upright = rig.light === 'palm'; // a flame in the palm stands straight; a rush is carried leaning
   // how far her thighs fold forward from the plumb to sit on THIS seat with her shins plumb and her soles flat
   const sitThigh = Math.acos(clamp((seatHeight + M.sitRise - M.shin) / M.thigh, 0.17, 0.62));
   const seatBack = M.thigh * Math.sin(sitThigh);
@@ -655,7 +679,7 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       up.lerp(w.set(...HANDS.carry[i]), work01);
       up.lerp(w.set(...HANDS.folded[i]), idle * (1 - light01));
       // her light held out — and the other hand, if it is free, cupped round the flame
-      up.lerp(w.set(...HANDS.light[i]), light01 * (i === NEEDLE ? 1 : (1 - work01) * (1 - going)));
+      up.lerp(w.set(...LIGHT[i]), light01 * (i === NEEDLE ? 1 : (1 - work01) * (1 - going)));
       // the arms swing against the stride (the one that carries, less)
       up.z += (i ? 1 : -1) * pump * 0.085 * going * (i ? 1 - 0.8 * work01 : 1 - 0.9 * light01);
       const down = mix(w, HANDS.lap[i], HANDS.sew[i], sew01);
@@ -718,7 +742,8 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     rush.visible = light01 > 0.5;
     if (rush.visible) {
       arms[0].fore.updateWorldMatrix(true, false);
-      rush.quaternion.copy(arms[0].fore.getWorldQuaternion(q).invert()).multiply(group.getWorldQuaternion(qi)).multiply(TILT);
+      rush.quaternion.copy(arms[0].fore.getWorldQuaternion(q).invert()).multiply(group.getWorldQuaternion(qi));
+      if (!upright) rush.quaternion.multiply(TILT);
     }
 
     // the work: in her lap, or folded in her hand
