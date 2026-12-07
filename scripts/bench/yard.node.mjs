@@ -343,7 +343,7 @@ const yardTris = worldTriangles(place.group, { visibleOnly: false });
   // every pivot is drawn where its target stands, and every target's y is the land there
   for (const t of place.targets) {
     const w = t.pivot.getWorldPosition(new THREE.Vector3());
-    want(Math.hypot(w.x - t.x, w.z - t.z) < 1e-6 && Math.abs(w.y - t.y) < 1e-9, `the ${t.kind} at (${f2(t.x)}, ${f2(t.z)}) is drawn at (${f2(w.x)}, ${f2(w.z)})`);
+    want(Math.hypot(w.x - t.x, w.z - t.z) < 1e-6 && Math.abs(w.y - t.y) < 1e-9, `the ${t.kind} at (${f2(t.x)}, ${f2(t.y)}, ${f2(t.z)}) is drawn at (${f2(w.x)}, ${f2(w.y)}, ${f2(w.z)})`);
     want(Math.abs(t.y - terrainHeight(t.x, t.z)) < 1e-9, `the ${t.kind}'s y ${f2(t.y)} is not the land under it (${f2(terrainHeight(t.x, t.z))})`);
   }
   for (const [what, p] of [['post', place.post], ['bench', place.bench], ['ceremony', place.ceremony]]) {
