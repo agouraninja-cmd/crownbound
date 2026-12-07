@@ -8469,7 +8469,7 @@ try {
     };
     // a talk pressed through: replies chosen by `pick(shown)` (0-based), lines moved on with Enter;
     // returns every line said, in order
-    const talkThrough = async (pick = () => 0, max = 400) => {
+    const talkThrough = async (pick = () => 0, max = 400, typed = 'Bay') => {
       const said = [];
       for (let i = 0; i < max; i++) {
         const shown = await g(() => window.__game.folk.talkShown());
@@ -8487,7 +8487,7 @@ try {
         }
         if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
         if (shown.asking) {
-          await page.keyboard.type('Bay');
+          await page.keyboard.type(typed);
           await page.keyboard.press('Enter');
         } else if (shown.replies) {
           const k = pick(shown);
@@ -8615,6 +8615,28 @@ try {
     // (2026-12-03) Software Engineering is offered as an open major, and every major is told of general education
     want(counsel.some((l) => l.replies?.some((r) => r === 'Software Engineering')), 'Software Engineering was not offered as an open major');
     want(counsel.some((l) => /general education: ENG 101 and 102, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
+    // (2026-12-07) the counselor shows him where a class is: "Where do I find…?" → a particular class → "eng 101" typed → told and marked
+    await wait(600);
+    await g(() => {
+      const c = window.__game.places.away().counselor;
+      window.__game.player.respawn(c.x - 1.2, c.z + 1.2, 0.5);
+    });
+    await wait(400);
+    await promptOffered();
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const findPick = (s) => {
+      for (const re of [/^Where do I find/, /^A particular class$/]) {
+        const i = s.replies.findIndex((r) => re.test(r));
+        if (i >= 0) return i;
+      }
+      return s.replies.length - 1;
+    };
+    const found = await talkThrough(findPick, 400, 'eng 101');
+    console.log('asked where a class is:', found.map((l) => l.text).join(' / '));
+    want(found.some((l) => /ENG 101, .*in the Scriptorium/.test(l.text)), 'the counselor did not say where ENG 101 meets');
+    const toEng = await g(() => ({ waymark: window.__game.places.waymark(), hallWay: window.__game.places.hallWay() }));
+    want(toEng.waymark === 'hall' && toEng.hallWay?.hall === 'en' && toEng.hallWay?.campus === 'commons', `no waymark to ENG 101's hall (${JSON.stringify(toEng)})`);
     // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
     // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
     // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102

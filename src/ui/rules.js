@@ -355,7 +355,8 @@ export function rulesHtml() {
       You may add a <b>minor</b> (five classes of any other major), and go on to a <b>doctorate</b> in any field:
       that field's degree, then the Graduate College's four classes on the Commons. Each peak's counselor also has
       road maps to its professions — how to become a doctor, a lawyer, a nurse, an engineer and more
-      (${PATHS.length} in all) — and will help you look for an internship or a job. The course catalogue's Degrees
+      (${PATHS.length} in all) — and will help you look for an internship or a job. Looking for a class? Ask any
+      counselor "Where do I find…?", give its code or its name, and she will tell you where it meets and mark the way. The course catalogue's Degrees
       tab shows what each degree is made of and how far you've got.</p>
       <p class="muted"><b>A class</b> is sixteen lessons in four units. <b>Foundations</b> teaches the ideas;
       <b>Practice</b> works them on harder, realistic cases until they are sure; <b>On the Job</b> shows how people paid

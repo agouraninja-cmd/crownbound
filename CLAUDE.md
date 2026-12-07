@@ -3402,6 +3402,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     when; the words; the creator after the waking (he is seen standing) rather than before the dream; no build, hair
     colour or face choices (not asked).
 
+- Where a Class Meets (2026-12-07), the owner: "In high strand make it so the counselor can show you where a certain
+  class is that you are looking for." Every peak's counselor's "Where do I find…?" now offers **A particular class**
+  (between "My next class" and "A hall here"): he types its code or its name in the speech box, she says where it
+  meets (its room, its floor, its hall, its peak — `placeOf`, as for his next class; "only its final test is left" or
+  "still being written" where so), how to get to another peak (bridges or the blimp), and marks the way — the same
+  `{ point: 'hall' }` her next-class answer gives, so main.js's waymark goes to the hall's door (or the dock, on
+  another peak) with its toast. `findClasses(query)` (counselorTalk.js, pure, exported): an exact code however spaced
+  or cased ("eng101") → that class; a code's start ("CHEM") → every class it begins, in code order; else every word of
+  the title, whole or begun ("organic chem"), titles that begin with them first. Several found → a paged menu of at
+  most `FOUND_MAX` (18), with "Look for another"; none → she says so and he may try again; left empty → nothing. Pays
+  nothing; no save change. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so. counselor.node.mjs finds every one
+  of the 589 classes by its code and walks the talk on every peak (its stub now types: a `{ typed }` in a script);
+  the `university` scenario asks Maren for "eng 101" and checks the waymark goes to the Scriptorium. Claude's choices
+  (the owner may revisit): typed rather than browsed peak → hall → class; the waymark to the hall's door, not the room.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4678,6 +4693,9 @@ headlessly; everything else covered by the regression suite below.
   brow, lines on the brow and a bent back. Looks only. `looks` in the save (no saveVersion bump), `CONFIG.hero.height` /
   `.age`, src/ui/looks.js, the test world's `height` and `age`. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so.
   Details: "His Height and Age" under Noted decisions.
+
+- [x] Post-v2 — "Where a Class Meets" (2026-12-07): ask any counselor at Highstrand "Where do I find…?" → "A particular
+  class", type its code or name, and she says where it meets and marks the way. Details under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
