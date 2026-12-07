@@ -415,8 +415,6 @@ export const artById = (id) => BY_ID[id] ?? null;
 
 // a path's arts in the order they are learned: its numbered six
 export const artsOf = (pathId) => ARTS.filter((a) => a.path === pathId && typeof a.slot === 'number').sort((a, b) => a.slot - b.slot);
-// the art on a slot of a path (1–6, 'basic' or 'air'), or null
-export const artOn = (pathId, slot) => ARTS.find((a) => a.path === pathId && a.slot === slot) ?? null;
 // the arts that come with another (the Falling Cut is taught with the Rising Cut)
 export const artsWith = (id) => ARTS.filter((a) => a.with === id);
 
@@ -430,15 +428,6 @@ export function artStatus(art, virtueLevel, learned = {}) {
   return virtueLevel >= art.level ? 'ready' : 'locked';
 }
 
-// the next art he could be taught (the lowest slot ready and unlearned), or null
-export function nextLesson(pathId, virtueLevel, learned = {}) {
-  return artsOf(pathId).find((a) => artStatus(a, virtueLevel, learned) === 'ready') ?? null;
-}
-// the next art still locked (to tell him what level it wants), or null
-export function nextLocked(pathId, virtueLevel, learned = {}) {
-  return artsOf(pathId).find((a) => artStatus(a, virtueLevel, learned) === 'locked') ?? null;
-}
-// (nextLesson / nextLocked / artOn are v5's, read by the old glue until it moves to the ones below.)
 
 // ───────────── The Four Masters: every path's arts, each by its own virtue ─────────────
 // A squire's mentor teaches him the arts of all four paths. Within a path they come in
