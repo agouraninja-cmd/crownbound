@@ -92,7 +92,10 @@ export function ascentCommands({ fail }) {
           if (id !== 'gervase') delete s.training.shown; // (the stone is shown to Master Gervase's squires only)
           commit('training');
         } else {
-          s.training = { mentor: id, since: new Date().toISOString(), title: titleOf(s.stats, null, CONFIG.masters[id].path), learned: {}, keys: [null, null, null, null, null, null] };
+          // (his title by the rule — or his mentor's own path, when a hand-edited save wrote his levels as words
+          // and no virtue's level is a number to lead: the title is always one of the four, as state.js keeps it)
+          const own = CONFIG.masters[id].path;
+          s.training = { mentor: id, since: new Date().toISOString(), title: titleOf(s.stats, null, own) ?? own, learned: {}, keys: [null, null, null, null, null, null] };
           commit('training');
           note = ` (Here any rank may take a mentor — in the game he waits to be a ${CONFIG.paths.minRank}.)`;
         }

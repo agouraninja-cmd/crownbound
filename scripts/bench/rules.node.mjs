@@ -1120,6 +1120,16 @@ section('the test world’s commands');
   want(!r.ok && st.training.mentor === 'basilia', `mentor __proto__: ${r.said}`);
   r = run('mentor none');
   want(r.ok && !st.training, `mentor none: ${r.said}`);
+  // a hand-edited save that wrote a level as a word: the title written by hand is still one of the four
+  const worded = statsOf([1, 1, 1, 1]);
+  worded.ath.level = '9';
+  st = seedSave([1, 1, 1, 1], { stats: worded });
+  try {
+    r = run('mentor idonea');
+  } catch (e) {
+    r = { ok: false, said: `${e.name}: ${e.message}` };
+  }
+  want(r.ok && st.training?.title === 'wizard', `mentor idonea at Peasant, a level written as a word: ${r.said} (title ${st.training?.title})`);
   st = seedSave(SQUIRE);
   r = run('mentor warin');
   want(r.ok && st.training.mentor === 'warin' && st.history.at(-1)?.type === 'mentor', `mentor warin at Squire (the game's own choosing): ${r.said}`);
