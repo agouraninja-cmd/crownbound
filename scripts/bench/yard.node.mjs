@@ -30,7 +30,8 @@
 //     the eye's whole path through the ceremony's beats (the REAL camera, the zoom carried on each glide —
 //     camera.js glideTo's distance) clear of every drawn thing on the mark's side, the land under it all;
 //   · update() — the cresset's flame puffed only for a man within 45 of it, its glow only after dark, the
-//     yard put away beyond 170 and back within it;
+//     pells and the butt put away beyond 75 (but seen from the path's mouth), the whole yard beyond 170, and
+//     each back within;
 //   · THE BUDGET — its triangles and draw calls (and the shadow pass's), by day and night, near and far.
 // Exits 1 on any fault. Run it after touching src/scene/masters/yard.js, trainingYard.js, the site plan
 // (LAYOUT.masters.warin) or the land about it (terrain.js, realm.js, scatter.js, masterwoods.js).
@@ -986,17 +987,27 @@ section('update()');
   const far = place.group.visible;
   run(man(Y.x + 169, Y.z), 0.1);
   want(!far && place.group.visible, `the yard beyond 170: shown ${far}; back within it: shown ${place.group.visible}`);
+  // the pells and the butt (each a mesh of its own) put away beyond 75 — past the path's mouth, from which
+  // the yard is seen at the end of the path — the rest of the yard kept
+  const shown = () => place.targets.every((t) => t.pivot.visible);
+  const gone = () => place.targets.every((t) => !t.pivot.visible);
+  run(man(M.mouth.x, M.mouth.z), 0.1);
+  const atMouth = shown();
+  run(man(Y.x + 76, Y.z), 0.1);
+  const past = gone() && place.group.visible;
+  run(man(Y.x + 74, Y.z), 0.1);
+  want(atMouth && past && shown(), `the pells and the butt: shown from the path's mouth ${atMouth}; put away 76 off, the yard kept ${past}; back 74 off ${shown()}`);
   // the player himself, or anything with pos — or a bare position (swing.js's rule) — and nothing at all
   place.update(DT, { x: Y.x + 171, y: 0, z: Y.z });
   const bareFar = place.group.visible;
   place.update(DT, undefined);
   want(!bareFar && !place.group.visible, 'update() does not take a bare position, or something changed for no one');
   place.update(DT, man(Y.x, Y.z));
-  say(`flame puffed ${nearPuffs}× in 2 s within 45, never beyond; glow after dark only (halo ${f2(lit)}); put away beyond 170`);
+  say(`flame puffed ${nearPuffs}× in 2 s within 45, never beyond; glow after dark only (halo ${f2(lit)}); the pells and the butt put away beyond 75 (shown from the path's mouth, ${f2(Math.hypot(M.mouth.x - Y.x, M.mouth.z - Y.z))} off), the whole yard beyond 170`);
 }
 
 // ==================== 9. THE BUDGET ====================
-section('the budget (DESIGN §6: ≤ 25k triangles and ≤ 14 draw calls in view)');
+section('the budget (DESIGN §6: ≤ 25k triangles and ≤ 14 draw calls in view; less far off)');
 const budget = {};
 {
   const count = () => {
@@ -1020,12 +1031,15 @@ const budget = {};
   budget.dayNear = at(Y.x, Y.z, 0);
   budget.nightNear = at(Y.x, Y.z, 1);
   budget.dayMouth = at(M.mouth.x, M.mouth.z, 0);
+  budget.dayAway = at(Y.x + 100, Y.z, 0);
+  budget.nightAway = at(Y.x + 100, Y.z, 1);
   budget.nightFar = at(Y.x + 171, Y.z, 1);
   daylight.night = 0;
   place.update(DT, { pos: { x: Y.x, y: 0, z: Y.z } });
   for (const [k, b] of Object.entries(budget)) say(`  ${k.padEnd(9)} ${String(b.tris).padStart(6)} triangles, ${b.calls} draw calls (+${b.shadow} in the shadow pass)`);
   want(budget.dayNear.tris <= 25000 && budget.nightNear.tris <= 25000, `the yard is ${budget.nightNear.tris} triangles (25k allowed)`);
   want(budget.dayNear.calls <= 14 && budget.nightNear.calls <= 14, `the yard is ${budget.nightNear.calls} draw calls (14 allowed)`);
+  want(budget.dayAway.calls === 2 && budget.nightAway.calls === 6, `100 off, the yard draws ${budget.dayAway.calls} things by day and ${budget.nightAway.calls} at night (its fixed parts, and the cresset's glow after dark)`);
   want(budget.nightFar.calls === 0, `the yard still draws ${budget.nightFar.calls} things beyond 170`);
 }
 

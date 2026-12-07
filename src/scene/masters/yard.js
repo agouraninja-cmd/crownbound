@@ -35,7 +35,14 @@ import { smoothstep } from '../meshUtils.js';
 
 const YARD_SEED = 4117; // trainer.js's: the yard as v5 drew it (a seeded stream is never re-rolled)
 const FIRE_NEAR = 45; // the cresset's flames are puffed only for a man this near (trainer.js's own)
-const SHELL_FAR = 170; // beyond this the whole yard is put out of the scene's way (DESIGN §6)
+// What is put out of the scene's way far off (DESIGN §6). The yard's fixed parts — rails, rack, pavilion, bench —
+// are baked by trainingYard.js into one mesh to cast shadows and one not: they go only with the whole yard. The
+// pells and the butt are each a mesh of their own (the game rocks them), four draw calls and four more in the
+// shadow pass: they go nearer, but not as near as a house's furnishing (~45): the yard is seen straight down its
+// path, and a pell that came up halfway along it would be seen to. Past the path's mouth (58 from the yard's
+// middle) they stand a few pixels tall at the end of a long view.
+const LOOSE_FAR = 75;
+const SHELL_FAR = 170; // beyond this the whole yard is put out of the scene's way
 const PUFF = 0.09; // seconds between two puffs of its flame
 
 export function buildYard({ scene, colliders, terrainHeight, fx }) {
@@ -126,9 +133,10 @@ export function buildYard({ scene, colliders, terrainHeight, fx }) {
     const p = player?.pos ?? player;
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return;
     t += dt;
-    const far = Math.hypot(p.x - Y.x, p.z - Y.z) > SHELL_FAR;
-    group.visible = !far;
-    if (far) return;
+    const off = Math.hypot(p.x - Y.x, p.z - Y.z);
+    group.visible = off <= SHELL_FAR;
+    if (!group.visible) return;
+    for (const thing of targets) thing.pivot.visible = off <= LOOSE_FAR;
     const dark = smoothstep(daylight.night, 0.3, 0.75);
     glow.visible = dark > 0.05;
     if (glow.visible) {
