@@ -23,6 +23,7 @@ import { createMillerNight } from './millerday.js';
 import { turnedRect } from './cottage.js';
 import { buildHollin } from './hollin.js';
 import { buildRoadside } from './roadside.js';
+import { buildMasterwoods } from './masterwoods.js';
 import { HOLLIN } from './realm.js';
 
 export { terrainHeight };
@@ -402,6 +403,12 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const hollin = buildHollin({ scene });
   colliders.push(...hollin.colliders);
   interactables.push(...hollin.spots);
+  // The masters' woods (2026-12-07): the near wood about each master's place in the
+  // Brackenwood and along its path, and the marker at each path's mouth
+  // (masterwoods.js) — last of all, from streams of their own; their colliders
+  // join after `statics` too.
+  const masterwoods = buildMasterwoods({ scene, wood: scatter.wood, trees: scatter.trees });
+  colliders.push(...masterwoods.colliders);
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
@@ -467,5 +474,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }
