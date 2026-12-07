@@ -2,6 +2,8 @@ import { PROVING } from './proving/proving.js'; // must stay first: the test wor
 import * as THREE from 'three';
 import './ui/ui.css';
 import { buildWorld } from './scene/world.js';
+import { createInsides } from './scene/insides.js';
+import { createRoomLight } from './scene/interior.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT } from './scene/cartday.js';
@@ -122,6 +124,16 @@ const world = buildWorld(scene, market, skyClock, cartClock, {
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.bound = REALM_BOUND; // the village's clearing, the east road and Hollin Cross: one walkable land (realm.js)
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
+
+// Buildings with insides in the village's one world (src/scene/insides.js): the
+// masters' places add their floors, rooms and the eye's guard boxes to this one
+// object. Where none has built, it is the land and nothing else: the ground, the
+// eye and E are exactly as they were.
+const insides = createInsides(terrainHeight);
+// ...and the one light their rooms share (src/scene/interior.js), made now at
+// nothing, so that the count of lights never changes and no program is compiled
+// again when he walks into a room and it comes up (stepped in step(), below)
+const roomLight = createRoomLight(scene);
 
 // the weapon in hand (chosen at the chest) and the home comforts bought from
 // the chapwoman, applied on load, on purchase, and when a weapon is taken up
@@ -432,9 +444,18 @@ const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpe
   const ask = canvas.requestPointerLock.bind(canvas);
   canvas.requestPointerLock = (...a) => (inClass() ? Promise.resolve() : ask(...a));
 }
-orbitCam.setInterior(world.hovelInterior);
-// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of Hollin Cross's
-const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.hollin.sight(x, y, z, dx, dy, dz, length));
+// the room the eye keeps to in the village: the hovel (by x and z, as the camera always tested
+// it), else a room of the masters' places (by the height of his feet too: a storey each)
+const villageRooms = (x, y, z) => {
+  const h = world.hovelInterior;
+  if (x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ) return h;
+  return insides.roomAt(x, y, z);
+};
+orbitCam.setGround(insides.groundAt);
+orbitCam.setInterior(villageRooms);
+// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of Hollin Cross's,
+// or of a building with an inside (insides.sight: its walls, its floors, a shut door's leaf)
+const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.hollin.sight(x, y, z, dx, dy, dz, length), insides.sight(x, y, z, dx, dy, dz, length));
 orbitCam.setGuard(homeSight);
 // where pointer lock is refused, a plain click on the scene is the swing
 orbitCam.setOnTap(() => {
@@ -701,9 +722,23 @@ function nearestInteractable() {
   let best = null;
   let bestD = Infinity;
   const inside = insideHovel();
+  let floor; // the floor under his feet, and...
+  let here; // ...the room he is in: each looked up only when a spot asks
   for (const it of world.interactables) {
     if (it.insideOnly && !inside) continue;
     if (it.off) continue; // not to be had just now (the chapwoman's stall, shut)
+    // A spot with a floor of its own (`y`) is offered only from that floor — the away places'
+    // rule — and a spot with a `room` only to a man in that room: the masters' insides, where a
+    // thing upstairs stands over a man below. (Measured from the floor under him, not his feet,
+    // so a leap does not take a spot from him.)
+    if (it.y !== undefined) {
+      if (floor === undefined) floor = insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
+      if (Math.abs(floor - it.y) > 1.3) continue;
+    }
+    if (it.room !== undefined) {
+      if (here === undefined) here = insides.roomAt(player.pos.x, player.pos.y, player.pos.z);
+      if (typeof it.room === 'string' ? here?.id !== it.room : here !== it.room) continue;
+    }
     const d = Math.hypot(player.pos.x - it.x, player.pos.z - it.z);
     if (d < it.radius && d < bestD) {
       bestD = d;
@@ -919,9 +954,10 @@ const ascent = initAscent({
   showDamage,
   runTalk,
   talkTo,
-  // the spot a staged talk's eye turns about, moved (the Coronation stands him somewhere new)
-  focusOn(x, z) {
-    if (talkFocus) talkFocus = { x, y: terrainHeight(x, z), z };
+  // the spot a staged talk's eye turns about, moved (the Coronation stands him somewhere new);
+  // y: its floor — left out, the floor there at his own height (the land, where nothing is built)
+  focusOn(x, z, y) {
+    if (talkFocus) talkFocus = { x, y: y ?? insides.groundAt(x, z, player.pos.y + 0.5), z };
   },
   isPanelOpen,
   place: () => place,
@@ -930,6 +966,7 @@ const ascent = initAscent({
   covered: () => !!deedLock || (lockMode !== 'off' && !!lockingDeed()),
   hour: () => skyClock().getHours(),
   introductions,
+  insides, // the masters' places build their floors, rooms and guard boxes into it (src/scene/insides.js)
 });
 
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
@@ -1402,8 +1439,9 @@ field.draw(farmRowLooks(), farmRowParts());
 onChange((reason) => {
   if (reason === 'farm') field.draw(farmRowLooks(), farmRowParts());
 });
-// he walks on the strip's ridges and furrows, not on the ground under them
-player.groundAt = (x, z) => terrainHeight(x, z) + field.riseAt(x, z);
+// he walks on the strip's ridges and furrows, not on the ground under them — and on the floors
+// of the masters' insides (the highest no higher than his feet and a step: the land, off them)
+player.groundAt = (x, z, fromY) => insides.groundAt(x, z, fromY) + field.riseAt(x, z);
 
 const FIELD_PROMPTS = { till: 'till this ridge', sow: 'sow this ridge', tend: 'weed this ridge', reap: 'reap this ridge' };
 const PLOUGH_PROMPT = 'plough this ridge <span class="muted">(<b>C</b> sets the plough down)</span>'; // tilling, with the plough in his hands
@@ -1776,7 +1814,7 @@ let gatesHeld = new Set(); // the sky gates (by the peak each leads to) he has n
 
 // the ground under (x, z) in the place he is in
 function groundHere(x, z) {
-  return away ? away.groundAt(x, z, player.pos.y + 0.5) : terrainHeight(x, z);
+  return (away ?? insides).groundAt(x, z, player.pos.y + 0.5); // (on his own floor: the land, where nothing is built)
 }
 
 // the school itself (classroom, notebook, counselor, the lessons): loaded with the campus
@@ -1928,9 +1966,10 @@ function enterPlace(id, p, from = null, setDown = null) {
     player.bound = VILLAGE_BOUND;
     player.ledges = false;
     player.hearth = LAYOUT.campfire;
-    orbitCam.setGround(null);
-    orbitCam.setInterior(world.hovelInterior);
+    orbitCam.setGround(insides.groundAt);
+    orbitCam.setInterior(villageRooms);
     orbitCam.setGuard(homeSight);
+    roomLight.reset(); // (it comes up again in the next step if he is set down in a room)
     if (setDown) {
       player.respawn(setDown.x, setDown.z);
       player.faceToward(setDown.x + Math.sin(setDown.facing), setDown.z + Math.cos(setDown.facing));
@@ -2109,6 +2148,7 @@ function edgeWords() {
   const at = regionAt(player.pos.x, player.pos.z);
   if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
   if (at === 'hollin') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
+  if (at === 'wood') return 'The wood is too thick to go on. The path leads back to the village.'; // (on a path to a master's place: realm.js regionAt)
   return 'The wood is thick off the road. Keep to it — east to Hollin Cross, west home.';
 }
 
@@ -3137,6 +3177,8 @@ if (new URLSearchParams(location.search).has('smoke')) {
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
   window.__game.ascent = ascent;
+  window.__game.insides = insides; // the masters' floors, rooms and guard boxes
+  window.__game.roomLight = roomLight;
   window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = {
@@ -3202,6 +3244,8 @@ function step(dt) {
   world.campfire.update(dt);
   world.door.update(dt);
   world.chest.update(dt);
+  roomLight.set(insides.roomAt(player.pos.x, player.pos.y, player.pos.z)); // up in a master's room, out of every other
+  roomLight.update(dt);
   world.exchequer.update(dt, player.pos);
   world.miller.update(dt, player.pos);
   stepAgnesAsleep();
