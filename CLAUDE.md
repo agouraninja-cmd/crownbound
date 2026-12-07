@@ -230,9 +230,14 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
                                                  //   v5's types, all with statTrained null (they pay no XP): 'path'
-                                                 //   ("Chose the path of the Wizard"), 'lesson' ("Learned Firebolt
-                                                 //   from Sir Warin"), 'chapter' (the Ascension's work ended, the
-                                                 //   militia raised)
+                                                 //   ("Chose the path of the Wizard" — no longer written; a v5
+                                                 //   save keeps its own), 'lesson' ("Learned Firebolt from Sir
+                                                 //   Warin": since The Four Masters from his MENTOR, by name),
+                                                 //   'chapter' (the Ascension's work ended, the militia raised);
+                                                 //   The Four Masters', statTrained null too: 'mentor' ("Became
+                                                 //   the squire of Dame Idonea"), 'title' ("Became a Wizard:
+                                                 //   Wisdom is now his strongest virtue" — as his title changes,
+                                                 //   never at the choosing or at a load)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
   // v1 additions beyond original spec (documented deviations):
   daysPlayed,                                    // incremented on first login of each local day
@@ -268,9 +273,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
                                                         //   save's first day, an older save's first load after he came
                                                         //   (set by migrate — no version bump); thatchLaid() counts from it
-  met: { miller, warin },                                 // the mute villagers who have introduced themselves (true once
-                                                        //   the card has been shown); absent = none met — a blank
-                                                        //   save and every older one alike (no version bump)
+  met: { miller, warin, idonea, gervase, basilia },     // the mute villagers who have introduced themselves (true once
+                                                        //   the card has been shown), and the four masters he has
+                                                        //   talked with (The Four Masters; v5 had Sir Warin's alone);
+                                                        //   absent = none met — a blank save and every older one
+                                                        //   alike (no version bump)
   planChips: { when: [], where: [] },                   // quick chips learned from what he writes: his own places (the
                                                         //   calendar teaches `where`; `when` was taught by the old when &
                                                         //   where box and is still read by the vow), newest first, ≤ 8
@@ -325,25 +332,48 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     open,                                               //   the draft last open
     study: { cards: { <card id>: { box: 1–5, due, seen, right, miss } }, sessions, last }
   }                                                     //   card ids 'w:<term>' and 'c:<lesson id>:<hash>'
-  // the Four Paths and the Ascension (v5, 2026-12-06) — optional, absent = none (no version bump):
-  path: { id: 'sword'|'wizard'|'artificer'|'sorcerer',  // the path chosen from Sir Warin at Squire: once, for good
-          chosenAt, learned: { <art id>: 'YYYY-MM-DD' }, //   the arts he has been taught (an artificer's: built at the bench)
-          focus?: 'wand'|'book'|'staff'|null,            //   a wizard's spellcaster in hand (null: his weapon); a new wizard
-          building?: <art id> },                         //   is handed the wand. building: an artificer's device, taught by
-                                                        //   Sir Warin and not yet built at the bench (cleared as it is learned)
-  arc: { wolves|boar|bandits: { taken, done?,           // the Ascension's work: the day it was taken from Sir Warin, the
+  // The Four Masters (2026-12-07; v5's `path` reshaped) and the Ascension (v5) — optional, absent = none (no
+  // version bump):
+  training: { mentor: 'warin'|'idonea'|'gervase'|'basilia', // his MENTOR, chosen at Squire: once, for the whole game
+              since,                                    //   the day he became that master's squire (an ISO time)
+              title: 'sword'|'wizard'|'artificer'|'sorcerer', // his TITLE: the path of his strongest virtue, kept
+                                                        //   by settleTitle (a tie keeps it)
+              learned: { <art id>: 'YYYY-MM-DD' },      //   the numbered arts of ANY path he has been taught (a
+                                                        //   device: built at his mentor's bench)
+              keys: [ <art id>|null ] × 6,              //   what is on the keys 1–6 (set on the Character page)
+              focus?: 'wand'|'book'|'staff'|null,       //   the spellcaster in hand (null/absent: his weapon); the
+                                                        //   wand comes with his first spell
+              building?: <art id>,                      //   a device taught and waiting at his mentor's bench
+                                                        //   (cleared as it is built)
+              shown?: 'YYYY-MM-DD' },                   //   Master Gervase showed him the knocking stone (his own
+                                                        //   squires only)
+                                                        // v5's `path` { id, chosenAt, learned, focus?, building? }
+                                                        //   is turned into a training by migrate() and DELETED (a
+                                                        //   reader left behind finds nothing): Sir Warin its mentor
+                                                        //   (he taught every v5 save), since = chosenAt, title = its
+                                                        //   id (settled at once if a virtue has passed it), learned
+                                                        //   kept, key n the art of slot n if learned (the keys do what
+                                                        //   they did), focus and building kept (then vetted). A path
+                                                        //   that was none of the four is dropped.
+  arc: { wolves|boar|bandits: { taken, done?,           // the Ascension's work: the day it was taken from his mentor, the
                                 how?: 'arms'|'wits' },  //   day it was ended and how (the bounty is paid as `done` is set)
          militia?: { raised }, crowned? },              //   the day the militia was raised; the day the Coronation was HELD
                                                         //   (coronationAt is still the day it was earned). NOT saved: a
                                                         //   watch fire lit, the pit covered, any foe, any cooldown — all
-                                                        //   are the sitting's. v5's fields are VETTED at load (migrate():
-                                                        //   a path that is none of the four is no path; `learned` always
-                                                        //   a table, an art in it learned only by a day that is truly
-                                                        //   there; a spellcaster a wizard's and one of the three; a
-                                                        //   device waiting an artificer's, and one the bench makes
-                                                        //   (`builtAtBench`); arc, its three tasks, its militia and met
-                                                        //   tables or nothing; the crown held `true` or a day, and a
-                                                        //   King's alone) — see saves.node.mjs
+                                                        //   are the sitting's. These fields are VETTED at every load
+                                                        //   (migrate(), saves.node.mjs its check): a training whose
+                                                        //   mentor is none of the four (Object.hasOwn on CONFIG.masters:
+                                                        //   never `__proto__`) is none, and he may choose again; every
+                                                        //   other part is put right, never the whole thrown away — since
+                                                        //   a string, `learned` a table of numbered arts each learned by
+                                                        //   a day that is truly there, `keys` exactly six, each an art he
+                                                        //   has learned or null and none twice, a spellcaster one of the
+                                                        //   three and only for a man who knows a spell, a device waiting
+                                                        //   one the bench makes (`builtAtBench`) and not yet made, `shown`
+                                                        //   a day and Master Gervase's squire's alone, the title settled
+                                                        //   (silently: a load tells nothing); arc, its three tasks, its
+                                                        //   militia and met tables or nothing; the crown held `true` or
+                                                        //   a day, and a King's alone
 }
 ```
 
@@ -358,8 +388,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   a history entry (type "coronation") is appended, and `emit('coronation')` rings the bells
   (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
-  ceremony itself is HELD since v5, in Sir Warin's yard, whenever he says he is ready (The Ascension,
-  below): `coronationAt` is still the day it was earned.
+  ceremony itself is HELD since v5 — since The Four Masters by his MENTOR, at his mentor's own place —
+  whenever he says he is ready (The Ascension, below): `coronationAt` is still the day it was earned.
 - Daily quests: up to `CONFIG.quests.dailyMax` (10) a day, each +5 XP for every 15 minutes it is set
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
@@ -492,43 +522,53 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   `CONFIG.vow.candleMinutes` (10) by the wall clock, panel open or not, then it goes out ("it
   passed"). It PAYS NOTHING AND TAKES NOTHING — no XP, coin, streak or stamina — and writes nothing
   into the history. See "The Vow" under Noted decisions.
-- The Four Paths (v5): at the rank of Squire he chooses ONE path from **Sir Warin**, the knight who keeps
-  the training yard north-west of the green — once, and for good, after being told how a path grows. Each
-  grows out of one virtue: the **Swordsman** (Athleticism), the **Wizard** (Wisdom), the **Artificer**
-  (Intelligence), the **Sorcerer** (Influence). A path changes how he fights and what he wears, NEVER
-  which deeds count. Its six arts (keys 1–6) are taught by Sir Warin as the path's virtue reaches
-  levels 1, 3, 5, 8, 12 and 18 (`ARTS` in src/state/paths.js); each costs stamina, then rests a
-  cooldown; and every level of that virtue past the first makes all of them strike 5% harder
-  (`CONFIG.paths.powerPerLevel`) — a path is only as strong as the real deeds behind it. A swordsman's
-  arts multiply the weapon in his hand plus his training (`edge`: +1 / +2 / +3 / +4 from Squire to
-  King), and so does his plain swing; spells and devices have a damage of their own, scaled by rank
-  (`rankPower`). A wizard casts through a wand (quick), a spell book (thrifty) or a staff (strongest) —
-  X changes which is in his hand — and from Knight (`handsFrom`) the lesser spells from a bare hand at
-  70% (`handsPower`); the three greater spells always want the spellcaster. A sorcerer casts with his
-  hands from the first day. An artificer builds each device at the yard's workbench after its lesson.
-  Each path's outfit turns aside a share of every blow (`CONFIG.paths.armor`: the swordsman's 30 / 45 /
-  60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40, the sorcerer's 12 / 20 / 28, the
-  wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT IS FOR SALE and
-  nothing of it pays XP: an art is bought with real deeds alone. No arts at Highstrand. See "The Four
-  Paths and the Ascension" under Noted decisions.
-- The Ascension (v5): Sir Warin has work for those who rise, met out along the east road and given one
-  at a time, in this order — the wolves in the Brackenwood (work for a Squire, 60 coins), the great boar
-  in the open country (a Knight's, 120), the bandits' camp short of Hollin Cross (a Lord's, 250)
-  (`CONFIG.arc`). Each is ended BY ARMS (every one of them killed — at the camp their chief is enough:
-  the rest lose heart and run) or, with Wisdom enough (4 / 8 / 12), BY WITS: three old watch fires lit,
-  an old wolf pit covered for the boar to charge into, a parley at either of the bandits' toll posts.
-  The bounty is the same either way, and it is COINS and a line in the history (type "chapter") — never
-  XP, streak or stamina. A fall wakes him on his cot with nothing lost, and a band walked away from is
-  whole again when he comes back. NOTHING IS KILLED FROM WHERE IT CANNOT ANSWER: a blow of his is
-  remembered `CONFIG.arc.grudge` (8) seconds by the foe and its band — struck from beyond their sight
-  they come for him, and no leash turns them home while his blows keep landing, short of
-  `CONFIG.arc.reach` (48) from their own ground, where they give him up and are whole again —, a wall
-  stops a bolt and a man alike, and in the saddle no foe troubles him and nothing of his fights on. From
-  Knight, once 8 neighbours know him by name, Sir Warin will raise the village militia: floor(known / 3)
-  of them — at least 2, at most 6 — fall in behind him at the bandits' camp. The Coronation is still
-  EARNED in `addXp()` the moment he reaches King; since v5 the ceremony is HELD — in the yard, when he
-  tells Sir Warin he is ready (`arc.crowned`) — and he wears the crown ever after. It pays nothing. The
-  Character page (Esc, the tab beside Settings) shows his figure, his virtues, his arts and this work.
+- The Four Masters (2026-12-07; v5's Four Paths reshaped): four masters in the Brackenwood each teach one KIND of
+  fighting, which grows out of one virtue — **Sir Warin** the **Swordsman**'s (Athleticism), in his training yard in
+  the wood south of the village; **Dame Idonea** the **Wizard**'s (Wisdom), in her stone house to the west; **Master
+  Gervase** the **Artificer**'s (Intelligence), in his glade to the south-east (and the workshop under it, shown only
+  to his own squires); **Lady Basilia** the **Sorcerer**'s (Influence), in her hall and walled court to the
+  south-west. They are at their posts at every hour. At the rank of Squire (`CONFIG.paths.minRank`) he chooses ONE of
+  them as his MENTOR — once, for the whole game, after being told how the arts grow. His mentor teaches him the arts
+  of ALL FOUR kinds, six a kind, each once ITS OWN virtue reaches the art's level (1, 3, 5, 8, 12, 18: `ARTS` in
+  src/state/paths.js), a kind's arts in their order; the other three teach him nothing, give him no work and crown no
+  one. Each art costs stamina, then rests a cooldown, and strikes with its own virtue: every level of it past the
+  first makes the art 5% harder (`CONFIG.paths.powerPerLevel`) — an art is only as strong as the real deeds behind ITS
+  virtue, and none of it changes which deeds count. His TITLE — Swordsman, Wizard, Artificer or Sorcerer — is the kind
+  of his strongest virtue (the highest level), and his outfit is his title's; it changes only when another virtue's
+  level passes it (a tie keeps the title he holds), and he is told. The keys 1–6 carry any six arts he has learned,
+  set on the Character page (a new art goes on the first empty key); F with a spellcaster in hand is the Spark, and in
+  the air, once the Rising Cut is his, the Falling Cut. A trained man's cuts and his plain swing multiply the weapon
+  in his hand plus his training (`edge`: +1 / +2 / +3 / +4 from Squire to King) — with a spellcaster in hand a cut
+  borrows the weapon —; spells and devices have a damage of their own, scaled by rank (`rankPower`). Spells are cast
+  through a wand (quick), a spell book (thrifty) or a staff (strongest) — X changes which is in his hand; the wand
+  comes with his first spell — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
+  the three greater spells always want the spellcaster. Sorcery is from the hand from the first day. A device, once
+  taught, is built at his MENTOR's workbench, one at a time. His title's outfit turns aside a share of every blow
+  (`CONFIG.paths.armor`: the swordsman's 30 / 45 / 60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40, the
+  sorcerer's 12 / 20 / 28, the wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT IS
+  FOR SALE and nothing of it pays XP: an art is bought with real deeds alone, and a master teaches, he neither sells
+  nor pays. No arts at Highstrand, on horseback, or upstairs among Dame Idonea's books. See "The Four Masters" (and,
+  for v5 as it was built, "The Four Paths and the Ascension") under Noted decisions.
+- The Ascension (v5): his mentor has work for those who rise (whichever master it is: the same work in
+  the same words), met out along the east road and given one at a time, in this order — the wolves in
+  the Brackenwood (work for a Squire, 60 coins), the great boar in the open country (a Knight's, 120),
+  the bandits' camp short of Hollin Cross (a Lord's, 250) (`CONFIG.arc`). Each is ended BY ARMS (every
+  one of them killed — at the camp their chief is enough: the rest lose heart and run) or, with Wisdom
+  enough (4 / 8 / 12), BY WITS: three old watch fires lit, an old wolf pit covered for the boar to
+  charge into, a parley at either of the bandits' toll posts. The bounty is the same either way, and it
+  is COINS and a line in the history (type "chapter") — never XP, streak or stamina. A fall wakes him on
+  his cot with nothing lost, and a band walked away from is whole again when he comes back. NOTHING IS
+  KILLED FROM WHERE IT CANNOT ANSWER: a blow of his is remembered `CONFIG.arc.grudge` (8) seconds by the
+  foe and its band — struck from beyond their sight they come for him, and no leash turns them home
+  while his blows keep landing, short of `CONFIG.arc.reach` (48) from their own ground, where they give
+  him up and are whole again —, a wall stops a bolt and a man alike, and in the saddle no foe troubles
+  him and nothing of his fights on. From Knight, once 8 neighbours know him by name, his mentor will
+  raise the village militia: floor(known / 3) of them — at least 2, at most 6 — fall in behind him at
+  the bandits' camp. The Coronation is still EARNED in `addXp()` the moment he reaches King; since v5
+  the ceremony is HELD — out of doors at his mentor's place, when he tells his mentor he is ready
+  (`arc.crowned`; a King with no mentor chooses one first) — and he wears the crown ever after. It pays
+  nothing. The Character page (Esc, the tab beside Settings) shows his figure, his title and his mentor,
+  his virtues, his keys (set there), every art and this work.
 - Highstrand University (the ten peaks; since The Ten Peaks, 2026-12-04): real subjects, taught in classes of four
   lessons and a final test (`CONFIG.school.test`: 8 questions drawn, 6 to pass, taken seated, retaken freely; the 26
   first classes keep their longer courses). A class is finished when every lesson is heard AND its test is passed.
