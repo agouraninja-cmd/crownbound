@@ -722,12 +722,10 @@ export function initAscent(game) {
       it.bench.off = !art;
       it.bench.label = art ? `build the ${art.name}` : 'the workbench';
     }
-    // the stone: a knock offered only to a man shown it, from before its face, while it stands shut
-    if (stone) {
-      const f = stone.face;
-      const before = (player.pos.x - f.x) * Math.sin(f.facing) + (player.pos.z - f.z) * Math.cos(f.facing);
-      stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;
-    }
+    // the stone: a knock offered only to a man shown it. That is the glue's wish, set each frame; the stone
+    // keeps the rest itself (workshop.js: its spot's `off`, read back, also counts the stone not shut and the
+    // man behind its face — E is handed that spot itself, so its rules hold)
+    if (stone) stone.spot.off = !stoneShown();
     for (const s of arc.spots) s.label = arc.promptFor(s);
   }
 

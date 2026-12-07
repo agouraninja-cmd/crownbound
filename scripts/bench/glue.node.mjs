@@ -18,8 +18,9 @@
 //     words; a man crowned from upstairs kneels on the mark's land;
 //   · the workshop: its rooms its own, E handed its spots themselves; the lever below opens the stone, the
 //     stone shuts itself behind a man gone down (the glue only steps it, with him), its grind and thud the
-//     game's own; Master Gervase's place and the eye at the showing clear of the rock; the walk home's
-//     test agreeing with the workshop's own inside(); tp into the room clear of what stands there;
+//     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
+//     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
+//     stands there;
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -62,7 +63,6 @@ const ONLY = process.env.GLUE_ONLY ? process.env.GLUE_ONLY.split(',') : null;
 // a list of [line, what it becomes] — the section that must catch it, and the words its fault must contain) ----------
 const MUTANTS = [
   ['stone-shown-only', 'src/ascent/ascent.js', "if (!stone || knocking || showing || !stoneShown() || stone.state() !== 'shut') return false;", "if (!stone || knocking || showing || stone.state() !== 'shut') return false;", 'knock', 'like any other'],
-  ['stone-from-behind', 'src/ascent/ascent.js', ' || before < 0;', ';', 'knock', 'behind the stone'],
   ['knock-anywhere', 'src/ascent/ascent.js', "return player.hp > 0 && !player.airborne && player.mode === 'normal' && Math.hypot(player.pos.x - at.x, player.pos.z - at.z) < 0.6;", 'return true;', 'knock', 'knocked away'],
   ['shown-late', 'src/ascent/ascent.js', '      showStone();\n      stone.open();\n      await beat(2.8); // (the grind)\n', '      stone.open();\n      await beat(2.8); // (the grind)\n      showStone();\n', 'showing', 'as the stone began to open'],
   ['show-unstaged', 'src/ascent/ascent.js', '            else if (flags.show) await showTheStone();\n', '', 'showing', 'never shown'],
@@ -85,7 +85,7 @@ const MUTANTS = [
   ['inside-over', 'src/ascent/mentors.js', 'if (inRect(R, x, z, R.wall) && (y === undefined || y < R.top)) return true;', 'if (inRect(R, x, z, R.wall)) return true;', 'home', 'over the workshop'],
   ['homeward', 'src/main.js', ' || ascent.inside(player.pos.x, player.pos.z, player.pos.y)', '', 'home', 'beginHomeward'],
   ['tp-tells', 'src/proving/commands.js', "const unsaid = stoneShown() ? [] : ['stone', 'workshop'];", 'const unsaid = [];', 'tp', 'names the workshop'],
-  ['stone-offered', 'src/ascent/ascent.js', "stone.spot.off = !stoneShown() || stone.state() !== 'shut' || before < 0;", "stone.spot.off = stone.state() !== 'shut' || before < 0;", 'knock', 'like any other'],
+  ['stone-offered', 'src/ascent/ascent.js', 'if (stone) stone.spot.off = !stoneShown();', 'if (stone) stone.spot.off = false;', 'knock', 'like any other'],
   ['crown-late', 'src/ascent/coronation.js', [['    holdCoronation(); // (the outfit follows the save: the crown is on his head from here)\n    crowned = true;\n', ''], ['    await beat(3.4);\n', '    await beat(3.4);\n    holdCoronation();\n    crowned = true;\n']], null, 'crown', '(crowned wanted)'],
   ['guard-in-posts', 'src/ascent/coronation.js', '      if (solidAt(world.colliders, x, z, 0.45, floor)) continue;\n', '', 'crown', 'a post in the line'],
   ['guard-any-storey', 'src/ascent/coronation.js', 'solidAt(world.colliders, x, z, 0.45, floor)', 'solidAt(world.colliders, x, z, 0.45)', 'crown', 'a beam a storey up'],
@@ -103,6 +103,9 @@ const MUTANTS = [
   ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { buildTrainingYard } from '../scene/trainingYard.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  scene.add(buildTrainingYard({ x: 0, z: 0, halfX: 6, halfZ: 4, terrainHeight, seed: 4117 }).group);\n']], null, 'places', "v5's old yard"],
   // run 2b: the real house and workshop
   ['places-deaf', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound, fx });', 'workshop', 'its sounds'],
+  ['stone-dustless', 'src/ascent/mentors.js', 'sound: sfx ?? sound, fx });', 'sound: sfx ?? sound });', 'workshop', 'puffs of dust'],
+  // (E handed copies of the places' spots: the stone's `off` would be read from a copy, its own rules lost)
+  ['spots-copied', 'src/ascent/mentors.js', 'spots.push(spot, bench, ...place.spots);', 'spots.push(spot, bench, ...place.spots.map((sp) => ({ ...sp })));', 'workshop', "the workshop's spots"],
   ['master-last', 'src/ascent/mentors.js', 'colliders.splice(ownAt++, 0, { x: post.x, z: post.z, r: 0.3, ...storey });', 'colliders.push({ x: post.x, z: post.z, r: 0.3, ...storey });', 'house', 'squeezing behind Dame Idonea'],
   ['storey-free', 'src/ascent/mentors.js', 'const storey = over > post.y + 1 ? { y0: post.y - 1, y1: Math.min(post.y + body.height + 0.3, over - 0.35) } : {};', 'const storey = {};', 'house', 'walking over where Dame Idonea'],
   ['eye-eased', 'src/ascent/coronation.js', '    orbitCam.snap?.();\n', '', 'crown', 'not set down at the mark'],
@@ -918,12 +921,21 @@ section('workshop', async () => {
   put({ x: stone.face.x + out.x * 1.2, z: stone.face.z + out.z * 1.2 });
   await step(0.2);
   sounds.length = 0;
-  G.interact(stone.spot);
-  await step(3.2);
-  await step(2.8);
+  // (the dust off its edges as it grinds: the place throws it with the glue's fx, handed to it)
+  const dust = G.fx.dust;
+  let puffs = 0;
+  G.fx.dust = (...a) => ((puffs += 1), dust.apply(G.fx, a));
+  try {
+    G.interact(stone.spot);
+    await step(3.2);
+    await step(2.8);
+  } finally {
+    G.fx.dust = dust;
+  }
   const grind = sounds.find((x) => x[0] === 'grind');
   const thud = sounds.find((x) => x[0] === 'art' && x[1] === 'thud');
   want(stone.state() === 'open' && !!grind && grind[1] > 0.5 && grind[2] === 2.6 && !!thud, `the stone knocked on: ${stone.state()}, its sounds ${JSON.stringify(sounds.filter((x) => x[0] !== 'tap'))} (the grind for 2.6 s, the thud as it stops)`);
+  want(puffs >= 3, `the stone knocked on: ${puffs} puffs of dust off its edges as it ground open`);
   const St = L.stair;
   const onStair = { x: (St.minX + St.maxX) / 2, z: (St.minZ + St.maxZ) / 2 };
   await walk({ x: stone.face.x, z: stone.face.z - 0.6 }, 2);
@@ -988,7 +1000,7 @@ section('workshop', async () => {
   // ---- his targets: three shields in the gallery, each on its post's pivot ----
   fresh({ rank: 'Squire', mentor: 'gervase', levels: lvFor('sword', 8), training: { shown: '2026-06-01' } });
   await strikeTargets('gervase', 'shield shield shield', () => ({ x: 0, z: 1 })); // (from the room, before them)
-  console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
+  console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud and the dust off its edges, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
 });
 
 // ---------- which script each master runs ----------
