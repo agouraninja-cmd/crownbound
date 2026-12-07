@@ -32,7 +32,9 @@ const T = await import('../../src/ascent/mentorTalk.js');
 const { SAVE_KEY } = await import('../../src/proving/proving.js');
 
 const faults = [];
+let checks = 0;
 const want = (ok, what) => {
+  checks += 1;
   if (!ok) faults.push(what);
   return ok;
 };
@@ -748,6 +750,10 @@ section('again, with config.js’s and paths.js’s numbers re-tuned: every numb
   const kept = structuredClone({ paths: CONFIG.paths, arc: CONFIG.arc, xp: CONFIG.xpPerLevel });
   const keptLevels = ARTS.map((a) => a.level);
   const keptFoci = FOCUS_ORDER.map((id) => FOCI[id].power);
+  const keptRanks = CONFIG.ranks.map((r) => r.totalLevels);
+  // (each rank a level sooner: every man above keeps his rank, and every count to the next one changes)
+  CONFIG.ranks.forEach((r) => r.totalLevels > 0 && (r.totalLevels -= 1));
+  CONFIG.xpPerLevel = kept.xp + 10;
   CONFIG.paths.powerPerLevel = 0.07;
   for (const id of PATH_ORDER) CONFIG.paths.armor[id] = CONFIG.paths.armor[id].map((k) => Math.round((k + 0.03) * 100) / 100);
   CONFIG.paths.edge = { Peasant: 0, Squire: 2, Knight: 3, Lord: 5, King: 6 };
@@ -762,6 +768,8 @@ section('again, with config.js’s and paths.js’s numbers re-tuned: every numb
   checkRules('How to Play (re-tuned)');
   Object.assign(CONFIG.paths, kept.paths);
   Object.assign(CONFIG.arc, kept.arc);
+  CONFIG.xpPerLevel = kept.xp;
+  CONFIG.ranks.forEach((r, i) => (r.totalLevels = keptRanks[i]));
   ARTS.forEach((a, i) => (a.level = keptLevels[i]));
   FOCUS_ORDER.forEach((id, i) => (FOCI[id].power = keptFoci[i]));
 }
@@ -792,4 +800,4 @@ if (faults.length) {
   if (faults.length > 60) console.log(`  … and ${faults.length - 60} more`);
   process.exit(1);
 }
-console.log('\nall good: the Character page, the crown’s word and How to Play hold to the Four Masters');
+console.log(`\nall good (${checks.toLocaleString()} checks, and Plain Speech on every line): the Character page, the crown’s word and How to Play hold to the Four Masters`);

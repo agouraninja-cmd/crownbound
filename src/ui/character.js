@@ -346,7 +346,9 @@ function artWords(a, f) {
   if (f.ready.has(a.id)) return ['ready', `${f.who} can teach you this now`, ''];
   const reached = f.levels[PATHS[a.path].virtue] >= a.level;
   if (reached && nextOf(a.path, f.learned) === a && f.building) return ['held', `First build the ${artById(f.building).name}; then ${f.who} can teach you this`, ''];
-  if (reached) return ['after', `After ${artsOf(a.path)[artsOf(a.path).indexOf(a) - 1].name}`, '']; // (its path's arts come in their order)
+  // (its path's arts come in their order: one whose virtue is reached waits on the art before it)
+  const before = artsOf(a.path)[artsOf(a.path).indexOf(a) - 1];
+  if (reached && before) return ['after', `After ${before.name}`, ''];
   return ['locked', `At ${V} ${a.level}`, ''];
 }
 
