@@ -1222,6 +1222,11 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
       for (let x = 0.16; x < LW - 0.1; x += 0.24) leafOut.add(mesh(B(0.035, 0.035, 0.025), 0x45454a, { x, y, z: 0.06 }));
     }
     leafOut.add(mesh(new THREE.TorusGeometry(0.075, 0.016, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: 0.07 }));
+    // a rim where it laps the jambs and the lintel, out to the wall's inner face: shut, it closes the gap the
+    // hinge leaves between the leaf and the wall (else, from within, the day shows down the leaf's free edge)
+    const RIM = 0.074 - 0.035; // (from the boards' face to a millimetre short of the wall's)
+    for (const x of [0.02, LW - 0.02]) leafOut.add(mesh(B(0.04, LH, RIM), 0x4a3222, { x, y: LH / 2 + 0.01, z: 0.035 + RIM / 2 }));
+    leafOut.add(mesh(B(LW, 0.06, RIM), 0x4a3222, { x: LW / 2, y: LH - 0.02, z: 0.035 + RIM / 2 }));
     // within: the ledges, the brace, a ring pull
     for (const y of [0.4, 1.9]) leafIn.add(mesh(B(LW - 0.1, 0.16, 0.035), 0x3e2a1c, { x: LW / 2, y, z: -0.052, shadow: false }));
     const brace = Math.hypot(LW - 0.3, 1.35);

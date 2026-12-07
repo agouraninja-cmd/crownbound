@@ -24,7 +24,8 @@
 //   · THE DOOR — E from both sides (main.js's own chooser) and from no other floor; opened and shut; refused shut
 //     on a man; giving way to a man who steps into it closing; its box parked and back with its place kept, the
 //     eye's box in the guard only while shut; the rider's bar; its sounds; the leaf, all through its swing, never
-//     in a wall or under the floor, folded flat against the wall when open, the way clear;
+//     in a wall or under the floor, folded flat against the wall when open, the way clear; shut, no line from
+//     within the hall gets out past its edges to the day;
 //   · THE EYE — the real createOrbitCamera, wired as main.js wires the village: in the hall and in the study kept in
 //     its room, under its ceiling, never in a wall; on the stair never in a wall, and not crowded with the eye
 //     behind him as he climbs; beside the stair's side, swung over the stair, never let past the side; about the
@@ -1086,7 +1087,27 @@ section('the door: E, refused shut on a man, the boxes, the bar, the sounds, the
     want(w.arrived && w.deep === 0, `${what}: he did not get through (stopped at (${f2(player.pos.x)}, ${f2(player.pos.z)}))`);
   }
   shutDoor();
-  say(`the door: E from both sides, from no other floor; opened, refused shut on a man in the way (and with no man given), given way, shut, its box home; barred to a rider; heard once each, softer far off; its leaf never in a wall through ${r.frames} looks (${f3(r.low)} over the floor at the least), folded flat when open, the way clear`);
+  // shut, it keeps the day out: from within the hall, looking past its edges at a slant along the wall (where the
+  // hinge leaves a hand between the leaf and the wall), no line reaches out through the doorway — the drawn
+  // world as it was made with the door shut
+  const eyes = [[3.9, 2.0, 2.4], [2.4, 1.6, 1.2], [-2.4, 1.6, 1.2], [1.6, 2.7, 0.9], [-1.6, 2.7, 0.9], [3.0, 1.0, 1.0], [1.2, 0.4, 2.0]];
+  let leaks = 0;
+  let lines = 0;
+  let leakAt = null;
+  for (const [dx, up, back] of eyes) {
+    const e = { x: DX + dx, y: floor0 + up, z: D.z0 - back };
+    for (let x = D.x0 - 0.3; x <= D.x1 + 0.3 + 1e-9; x += 0.01) {
+      for (let y = floor0 + 0.05; y <= floor0 + D.h + 0.4; y += 0.05) {
+        const o = { x, y, z: D.z1 + 0.4 };
+        const h = drawn.hit(e, o);
+        lines++;
+        if (h && e.z + (o.z - e.z) * h.t < D.z1 - 1e-3) continue; // (stopped within, at the leaf or the wall)
+        if (leaks++ === 0) leakAt = `from (${f2(e.x)}, ${f2(e.y)}, ${f2(e.z)}) toward (${f2(x)}, ${f2(y)}): ${h ? `first met ${h.name} outside` : 'nothing'}`;
+      }
+    }
+  }
+  want(leaks === 0, `shut, the door lets the day through to the hall along ${leaks} of ${lines} lines (first ${leakAt})`);
+  say(`the door: E from both sides, from no other floor; opened, refused shut on a man in the way (and with no man given), given way, shut, its box home; barred to a rider; heard once each, softer far off; its leaf never in a wall through ${r.frames} looks (${f3(r.low)} over the floor at the least), folded flat when open, the way clear; shut, no day past it along ${lines} lines from within`);
 }
 
 // ==================== 7. THE EYE ====================
