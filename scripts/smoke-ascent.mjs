@@ -322,6 +322,22 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     for (const l of labels) if (shown.replies.includes(l)) return shown.replies.indexOf(l);
     return shown.replies.length - 1;
   };
+  // …each of them chosen ONCE in the talk, else the last offered. A number pressed before the replies have settled
+  // is not taken (talk.js SETTLE) and the same line is asked of again, so a choice is remembered by how many lines
+  // had been heard when it was made: while that line stands, it is made again.
+  const eachOnce = (...labels) => {
+    const at = new Map();
+    return (shown, said) => {
+      for (const l of labels) {
+        const i = shown.replies.findIndex((x) => x.startsWith(l));
+        if (i >= 0 && (!at.has(l) || at.get(l) === said.length)) {
+          at.set(l, said.length);
+          return i;
+        }
+      }
+      return shown.replies.length - 1;
+    };
+  };
   // the keys his again, no talk staged
   const free = (ms = 30000) => until(() => !window.__game.folk.visiting() && !window.__game.folk.talking() && window.__game.player.isEnabled(), null, ms);
   const vitals = () =>
@@ -509,21 +525,29 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await g(() => window.__game.ascent.rules.canChooseMentor()), `a Squire with no mentor cannot choose ${who}`);
       const offer = await toMaster(id, W);
       want(offer.includes(`talk with ${v.stranger}`), `a new Squire's prompt by ${who} says “${offer}”`);
-      // the offer heard to its end: the others asked after, the yes taken back once, if this man does so
-      let asked = false;
-      let sure = 0;
+      // the offer heard to its end: the others asked after, the yes taken back once, if this man does so. (Each of
+      // those is chosen once — remembered by how many lines had been heard when it was chosen, and chosen again
+      // while that line stands: a number pressed before the replies have settled is not taken, talk.js SETTLE.)
+      let askedAt = null;
+      let againAt = null;
       let keptNothing = null;
-      const said = await talk(async (shown) => {
+      const said = await talk(async (shown, sofar) => {
         const r = shown.replies;
         if (r.includes(REPLY.want)) {
-          if (S.others && !asked) {
-            asked = true;
+          if (S.others && (askedAt === null || askedAt === sofar.length)) {
+            askedAt = sofar.length;
             return r.indexOf(REPLY.others);
           }
-          if (sure === 1 && keptNothing === null) keptNothing = await g(() => !window.__game.getState().training);
+          if (againAt !== null && keptNothing === null) keptNothing = await g(() => !window.__game.getState().training);
           return r.indexOf(REPLY.want);
         }
-        if (r.includes(REPLY.sure)) return S.thinkAgain && sure++ === 0 ? r.indexOf(REPLY.again) : r.indexOf(REPLY.sure);
+        if (r.includes(REPLY.sure)) {
+          if (S.thinkAgain && (againAt === null || againAt === sofar.length)) {
+            againAt = sofar.length;
+            return r.indexOf(REPLY.again);
+          }
+          return r.indexOf(REPLY.sure);
+        }
         return r.length - 1;
       });
       await page.screenshot({ path: `scripts/smoke-paths-${id}.png` });
@@ -1423,13 +1447,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const quiet = await g(() => ({ fires: window.__game.ascent.arc.fires.every((f) => f.off), mark: window.__game.ascent.arc.waymark(), again: window.__game.ascent.rules.finishTask('wolves', 'arms', 'x') }));
       want(quiet.fires && quiet.mark === null && quiet.again === null, `after the wolves: ${JSON.stringify(quiet)}`);
       await toMaster('basilia', W);
-      let askedWork = false;
-      const next = await talk((shown) => {
-        const k = shown.replies.findIndex((x) => x.startsWith('Is there work for me?'));
-        if (k < 0 || askedWork) return shown.replies.length - 1;
-        askedWork = true;
-        return k;
-      });
+      const next = await talk(eachOnce('Is there work for me?'));
       want(await free(), 'the keys never came back after asking for more work');
       want(heard(next, /Nothing I would send you to yet\. That is work for a Knight\./), `a Squire with the wolves done is not told the boar wants a Knight (${next.map((l) => l.text).join(' / ')})`);
     }
@@ -1533,17 +1551,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const R0 = await g(() => { const R = window.__game.ascent.rules; return { states: ['wolves', 'boar', 'bandits'].map((id) => R.taskState(id)).join(), can: R.canRaiseMilitia(), known: R.knownFolk(), raised: R.militiaRaised() }; });
       want(R0.states === 'done,open,closed' && R0.can && R0.known === 8 && !R0.raised, `a Knight eight neighbors know: ${JSON.stringify(R0)}`);
       await toMaster('idonea', W);
-      const picked = new Set();
-      const said = await talk((shown) => {
-        const r = shown.replies;
-        for (const q of ['Raise the militia', 'I’ll see to it', 'Is there work for me?']) {
-          if (r.includes(q) && !picked.has(q)) {
-            picked.add(q);
-            return r.indexOf(q);
-          }
-        }
-        return r.length - 1;
-      });
+      const said = await talk(eachOnce('Raise the militia', 'I’ll see to it', 'Is there work for me?'));
       want(await free(), 'the keys never came back after the boar was taken');
       withinBox(said, 'the boar and the militia, given');
       want(heard(said, /A boar\. A great one\./) && heard(said, /It charges, in a straight line/), 'the boar was not given as work');
