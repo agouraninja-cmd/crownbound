@@ -1168,6 +1168,10 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
       start: (dir, vol) => sound?.grind?.(vol, 2.6),
       end: (dir, vol) => sound?.art?.('thud', dir === 'close' ? vol : vol * 0.6),
     },
+    // On horseback, or with the plough in his hands, he gets down at the stone, as at Dame Idonea's door and Lady
+    // Basilia's gate: the open doorway is held to him. (Without it he rode in, his head through the rock of its
+    // lintel, and down the stair into the room.)
+    riderBar: true,
   });
   for (const c of walls) colliders.push(c);
 

@@ -74,6 +74,7 @@ const MUTANTS = {
   earth: { fails: ['eye'], edits: [[FILE, '  boxes.push(...earth);', '']] },
   room: { fails: ['eye', 'stone'], edits: [[FILE, "const workshopRoom = insides.addRoom({ id: 'workshop',", "const workshopRoom = ({ id: 'workshop',"]] },
   sweep: { fails: ['stone'], edits: [[FILE, '    sweep: rectSweep(DOOR),\n', '']] },
+  'rider-bar': { fails: ['stone'], edits: [[FILE, '    riderBar: true,\n', '']] },
   'down-for': { fails: ['stone'], edits: [[FILE, 'downFor >= 2 ||', 'downFor >= 200 ||']] },
   'away-for': { fails: ['stone'], edits: [[FILE, 'awayFor >= 25)', 'awayFor >= 250)']] },
   'stone-offered': { fails: ['stone'], edits: [[FILE, "return glueOff || swing.state !== 'shut' || (p !== null && !outsideFace(p));", 'return glueOff;']] },
@@ -1450,6 +1451,34 @@ if (wanted('stone')) {
   const stayed = stone.state();
   check(sec, refused === 'in-the-way' && still === 'open' && begun === true && midWay === 'closing' && gave === 'opening' && stayed === 'open',
     `never shut on a man: a close with him in the doorway ${refused} (${still}); begun with him out of it (${midWay}), it gave way when he stepped in (${gave}), and stood open while he stood there (${stayed} after 30 s)`);
+  // the rider's bar, as at Dame Idonea's door and Lady Basilia's gate: on horseback (or with the plough in his
+  // hands) the open doorway is held — by a box with no height, for the horse's circles and the plough's ask with
+  // none (player.js) — and on foot again the way is open. (Without it a rider rode in through the open stone, his
+  // head through the rock of its lintel, and down the stair into the room.)
+  settle();
+  stone.open(outside);
+  run(outside, 3);
+  {
+    const mid = { x: (K.DOOR.minX + K.DOOR.maxX) / 2, z: (K.DOOR.minZ + K.DOOR.maxZ) / 2 };
+    const toHer = () => solidAt(world.colliders.filter((c) => c.y0 === undefined), mid.x, mid.z, 0.29); // (her circles: r 0.29 to 0.3)
+    const was = { riding: player.riding, haul: player.haul };
+    player.respawn(at.x, at.z + 0.6);
+    Object.assign(player, { riding: null, haul: null });
+    run(player, 0.1);
+    const onFoot = stone.state() === 'open' && !swing.barred() && !toHer();
+    player.riding = { rider: player }; // (in the saddle, as glue.node.mjs puts him there at Lady Basilia's gate)
+    run(player, 0.1);
+    const riding = swing.barred() && toHer() && boxHome();
+    player.riding = null;
+    player.haul = { probes: [], place() {} };
+    run(player, 0.1);
+    const hauling = swing.barred() && toHer();
+    player.haul = null;
+    run(player, 0.1);
+    const again = stone.state() === 'open' && !swing.barred() && !toHer();
+    Object.assign(player, was);
+    check(sec, onFoot && riding && hauling && again, `the rider's bar: open, its doorway clear to a man on foot (${onFoot}); on horseback held by a box with no height (${riding}); with the plough in his hands, too (${hauling}); on foot again, open (${again})`);
+  }
   // ...and the rules: shut 2 s after a man who came in has gone down; 25 s after he has gone more than 6 off;
   // and never while he stays near
   settle();
