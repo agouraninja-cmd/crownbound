@@ -21,8 +21,10 @@ import { buildMasterBody } from './bodies.js';
 //   a master: { id, place, body, spot, bench, npc, targets, speaking(on), nod(), within(x, z, y, pad),
 //     placeAt(x, z, facing, y?), home(), where() }
 //
-// The targets are the places' own (a pell, a scorched post, a shield in the gallery): they take every
-// blow, rock on their pivots and never fall — as the yard's pells always did.
+// The targets are the places' own (the yard's pells and straw butt, Lady Basilia's straw men, a scorched
+// post, a pillar): they take every blow, rock on their pivots and never fall — as the yard's pells always
+// did. A pivot stands unturned in the world (each place turns what it carries inside it), so a blow tips it
+// about the world's own x and z: away from the one who struck it.
 
 const TAU = Math.PI * 2;
 const turnToward = (now, want, max) => {
@@ -77,11 +79,13 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     const storey = over > post.y + 1 ? { y0: post.y - 1, y1: Math.min(post.y + body.height + 0.3, over - 0.35) } : {};
     colliders.push({ x: post.x, z: post.z, r: 0.3, ...storey });
 
-    // E: him, and the bench where his squires build their devices (off unless one waits there: ascent.js)
-    const room = roomOf(post);
+    // E: him, and the bench where his squires build their devices (off unless one waits there: ascent.js) —
+    // each offered only in the room it stands in, if it stands in one (the place says so, else insides does:
+    // Lady Basilia's bench is in her hall, 'hall-hall'; she stands out in her court)
+    const room = post.room ?? roomOf(post);
     const spot = { id, label: `talk with ${masterWho(id)}`, x: post.x, y: post.y, z: post.z, radius: CONFIG.masters[id].reach, raise: body.height + 0.5, ...(room ? { room } : {}) };
     const b = place.bench;
-    const benchRoom = roomOf(b);
+    const benchRoom = b.room ?? roomOf(b);
     const bench = { id: `${id}-bench`, label: 'the workbench', x: b.x, y: b.y, z: b.z, facing: b.facing, radius: b.radius ?? 1.9, raise: 1.7, off: true, ...(benchRoom ? { room: benchRoom } : {}) };
     spots.push(spot, bench, ...place.spots);
     if (place.stone && !place.spots.includes(place.stone.spot)) spots.push(place.stone.spot);
