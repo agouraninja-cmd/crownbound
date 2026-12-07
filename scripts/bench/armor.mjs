@@ -13,6 +13,9 @@
 // (layer-sorcerer: bracers), in other metals (layer-orichalcum, layer-star-iron), a tinted sword in hand
 // (steel-bronze); a mare in barding, standing and mid-gallop, in three metals (horse-bronze, horse-bronze-gallop,
 // horse-chain…, horse-orichalcum…), none (horse), at grass (horse-graze), and the barding alone (horse-form).
+// The layer swinging the weapon in hand (layer-sword-swing, mail-artificer-swing), sat by a fire (layer-plain-sit,
+// mail-wizard-sit) and astride his mare in barding to match, at a stand, a canter and a gallop (layer-sword-ride,
+// mail-plain-ride, layer-artificer-ride).
 // Prints each shot's report — the outfit's triangles and meshes, the body's meshes it hides, the net draw
 // calls, the thing in hand — and exits non-zero on a page error, a NaN, an outfit that does not come off
 // clean, or two rigs that share anything.
@@ -21,6 +24,7 @@ import puppeteer from 'puppeteer-core';
 const PATHS = ['sword', 'wizard', 'artificer', 'sorcerer'];
 const CLOSE = 'views=20,4,1.5,0.62;-90,4,1.5,0.62;180,20,1.5,0.62;90,4,1.5,0.62';
 const WIDE = 'ahead=0.4&views=-90,6,4.1,0.42;-35,10,4.1,0.42;150,14,4.1,0.42';
+const RIDE = 'views=-90,6,3.4,-0.2;-30,12,3.4,-0.2;150,14,3.4,-0.2'; // a man astride, the horse under him in the frame
 const TALL = 'ahead=0.3&views=-90,4,4.8,0.62;-35,8,4.8,0.62;150,12,4.8,0.62';
 const ALL = [
   ['count', 'path=sword&tier=0&count=1'],
@@ -69,6 +73,14 @@ const ALL = [
   ['layer-star-iron', 'path=wizard&tier=2&armor=star-iron'],
   ['steel-bronze', `path=sword&tier=1&weapon=3&metal=bronze&armor=bronze&${CLOSE}`],
   ['steel-mace', 'path=artificer&tier=2&weapon=4&metal=cobalt-steel&armor=cobalt-steel&pose=stride'],
+  // swinging, sat by a fire, and astride (his own mare, in barding to match): the layer in every pose
+  ['layer-sword-swing', 'path=sword&tier=1&weapon=3&metal=bronze&armor=bronze&pose=swing'],
+  ['mail-artificer-swing', 'path=artificer&tier=1&weapon=4&metal=chain&armor=chain&pose=swing&at=0.6'],
+  ['layer-plain-sit', 'armor=bronze&pose=sit'],
+  ['mail-wizard-sit', 'path=wizard&tier=1&armor=chain&pose=sit'],
+  ['layer-sword-ride', `path=sword&tier=2&armor=bronze&pose=ride&barding=bronze&${RIDE}`],
+  ['mail-plain-ride', `armor=chain&pose=ride&barding=chain&speed=7&${RIDE}`],
+  ['layer-artificer-ride', `path=artificer&tier=1&armor=orichalcum&pose=ride&barding=orichalcum&speed=12&${RIDE}`],
   ['horse', 'horse=1'],
   ...['bronze', 'chain', 'orichalcum'].flatMap((m) => [[`horse-${m}`, `horse=1&barding=${m}`], [`horse-${m}-gallop`, `horse=1&barding=${m}&gait=gallop&at=0.1`]]),
   ['horse-graze', 'horse=1&barding=star-iron&gait=graze'],

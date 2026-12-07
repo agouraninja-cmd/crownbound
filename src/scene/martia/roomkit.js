@@ -39,8 +39,9 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //
 //   room = {
 //     id, rect (as given), inner (inside the walls), floorY: 0, record (kit.room's WORLD record),
-//     shell        a Mesh: the outside in the city's stone (ROOM_STONE), the inside stone faces, the lid; ONE
-//                  draw (+ its shadow)
+//     shell        a Mesh: the outside in the city's stone (ROOM_STONE), the roof, chimneys and signs; ONE draw
+//                  (+ its shadow). Its one child `shellInside` (also room.shellInside) holds the inside stone faces
+//                  and the lid in the room's own material, so they glow with it at night: a second draw, no shadow
 //     furn         a Group: empty and hidden until finish(), then shown and hidden by near(); ONE mesh in the
 //                  room's own Lambert material (+ a Points cloud of halos when anything glows)
 //     doors        [{ side, at, width, mx, mz (the doorway's middle), outside: { mx, mz, facingMap } (1.0 out,
@@ -80,13 +81,15 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 //     setGlow(k)   0 day … 1 night: the room material's emissive = glow × k (a vault: constant); safe before
 //                  finish() and kept after
 //     audit() → [fault strings]   stands clear of every solid by ≥ 0.4 and inside, seats inside, ≤ 40 colliders,
-//                  shell ≤ 1,200 triangles, furn ≤ 4,000 (once finished)
+//                  shell ≤ 1,200 triangles (inside included), furn ≤ 4,000 (once finished), its top ≤ 14
 //     stats() → { shellTris, furnTris, colliders, halos, furnObjects, finished, seats }
-//     material     the room's one Lambert material (furn wears it); height, ceilY, vault, open, doorways
+//     material     the room's one Lambert material (furn and shellInside wear it); height, ceilY, vault, open,
+//                  doorways
 //   }
 // Exports beside raiseRoom: SEAT_H, TABLE_H, COUNTER_H, WALL_T, DOOR_H, STOREY, NEAR, GLOW, VAULT_GLOW, BUDGET,
 // ROOM_STONE, ROOM_STYLES, PICTOGRAMS. Bad input throws (an unknown side, an opening that does not fit or meets
-// another, a vault with windows or an open side, a stair with no room for its door).
+// another, a vault with windows or an open side, a stair with no room for its door, a bad emissive or chimney),
+// and raiseRoom checks all of its spec BEFORE its first write, so a throw leaves the kit's stores as they were.
 //
 // SEATS: every seat's top is SEAT_H above the floor (R26) — chair, bench, stool — and its data carries no height.
 // A table's top is TABLE_H: forearm height for the seated pose the university's desks use (seat 0.29 behind the
@@ -918,6 +921,7 @@ export function raiseRoom(kit, spec = {}) {
     ceilY,
     record,
     shell,
+    shellInside,
     furn,
     material: mat,
     doors: doorsOut,
