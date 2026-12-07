@@ -52,7 +52,7 @@ function standIn(id, { scene, insides }, { post, bench, targets, ceremony, withi
     post: { x: post.x, y: floor(post), z: post.z, facing: post.facing },
     bench: { x: bench.x, y: floor(bench), z: bench.z, facing: bench.facing, radius: 1.9 },
     targets: posts,
-    ceremony: { x: ceremony.x, z: ceremony.z, facing: ceremony.facing, side: ceremony.side },
+    ceremony: { x: ceremony.x, z: ceremony.z, facing: ceremony.facing, side: ceremony.side, free: ceremony.free }, // (`free`: the box the Coronation keeps clear)
     spots: [],
     within,
     update() {},
