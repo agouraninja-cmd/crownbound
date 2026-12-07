@@ -765,8 +765,10 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     desk.rotation.x = -L.slope;
     frame.add(desk);
     for (const s of [-1, 1]) desk.add(mesh(B(L.width / 2 - 0.03, 0.03, runL - 0.04), 0xe4dcc2, { x: s * (L.width / 4 - 0.005), y: -0.015, z: runL / 2, shadow: false }));
-    desk.add(mesh(B(L.width, 0.025, runL), OAK, { y: -0.0425, z: runL / 2, shadow: false }));
-    desk.add(mesh(B(0.012, 0.004, 0.2), OCHRE_RED, { x: 0.02, y: 0.001, z: runL - 0.05, shadow: false })); // its ribbon
+    // the board a little short of the far edge along the slope: tilted, its under side would else stand out past
+    // the far edge FIGURES gives (bodies.node.mjs's desk is the slope's own slab, upright under the book)
+    desk.add(mesh(B(L.width, 0.025, runL - 0.02), OAK, { y: -0.0425, z: (runL - 0.02) / 2, shadow: false }));
+    desk.add(mesh(B(0.012, 0.004, 0.2), OCHRE_RED, { x: 0.02, y: -0.001, z: runL - 0.17, shadow: false })); // its ribbon, on the page
     const mid = (L.near + L.far) / 2;
     frame.add(mesh(C(0.04, 0.045, L.nearUp - 0.08, 7), OAK_DARK, { y: (L.nearUp - 0.06) / 2 + 0.01, z: mid, shadow: false })); // the stand
     frame.add(mesh(B(0.08, 0.06, L.far + 0.05 - L.clear - 0.01), OAK_DARK, { y: 0.03, z: (L.clear + L.far + 0.05) / 2, shadow: false })); // its foot, along…
@@ -908,14 +910,16 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   }
 
   // ---- the targets: a scorched oak post that rocks when it is struck, and a stone pillar with a painted ring ----
-  const oak = { x: X + 3.1, z: Z + 1.8, r: 0.2, top: 1.95 };
-  const pillar = { x: X - 2.2, z: Z - 1.6, r: 0.32, top: 1.92 };
+  // (r: what an art strikes; foot: what a man is stopped by — the girth of its socket or its plinth, so that no
+  // foot of his goes into the stone at its foot)
+  const oak = { x: X + 3.1, z: Z + 1.8, r: 0.2, top: 1.95, foot: 0.36, socket: 0.08 };
+  const pillar = { x: X - 2.2, z: Z - 1.6, r: 0.32, top: 1.92, foot: 0.47 };
   const oakPivot = new THREE.Group(); // the glue rocks it (trainer.js's springs): outside every bakeDeep root
   oakPivot.name = 'house-oak-post';
-  oakPivot.position.set(oak.x, floor0 + 0.1, oak.z);
+  oakPivot.position.set(oak.x, floor0 + oak.socket, oak.z); // (it rocks in its socket)
   {
     const post = new THREE.Group();
-    post.add(mesh(B(0.34, oak.top - 0.1, 0.34), 0x2b2420, { y: (oak.top - 0.1) / 2, shadow: false }));
+    post.add(mesh(B(0.34, oak.top - oak.socket, 0.34), 0x2b2420, { y: (oak.top - oak.socket) / 2, shadow: false }));
     for (const [y, h, c] of [[0.5, 0.3, 0x1c1816], [1.1, 0.42, 0x231d1a], [1.62, 0.2, 0x3a2a1e]]) post.add(mesh(B(0.355, h, 0.355), c, { y, shadow: false, ry: (rng() - 0.5) * 0.1 }));
     post.add(mesh(B(0.37, 0.06, 0.37), IRON, { y: oak.top - 0.4, shadow: false })); // an iron band
     post.add(mesh(B(0.38, 0.12, 0.38), IRON, { y: 0.06, shadow: false })); // its shoe
@@ -923,10 +927,10 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     oakPivot.add(post);
   }
   group.add(oakPivot);
-  inn(B(0.62, 0.1, 0.62), IN_STONES[2], oak.x, floor0 + 0.05, oak.z); // its socket stone
+  inn(B(0.5, oak.socket, 0.5), IN_STONES[2], oak.x, floor0 + oak.socket / 2, oak.z); // its socket stone (its corners inside `foot`)
   {
     const p = pillar;
-    inn(B(0.82, 0.18, 0.82), IN_STONES[1], p.x, floor0 + 0.09, p.z);
+    inn(C(0.42, 0.45, 0.18, 8), IN_STONES[1], p.x, floor0 + 0.09, p.z); // its plinth, eight-sided (inside `foot`)
     inn(C(p.r, p.r + 0.02, p.top - 0.32, 10), IN_STONES[0], p.x, floor0 + 0.18 + (p.top - 0.32) / 2, p.z);
     inn(B(0.74, 0.14, 0.74), IN_STONES[1], p.x, floor0 + p.top - 0.07, p.z);
     inn(C(p.r + 0.008, p.r + 0.008, 0.14, 10), OCHRE_RED, p.x, floor0 + 1.2, p.z); // the painted ring…
@@ -1115,7 +1119,7 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   const lecternBox = ground({ minX: post.x - L.width / 2, maxX: post.x + L.width / 2, minZ: post.z + L.clear, maxZ: post.z + L.far + 0.05 }, floor0 + L.nearUp + 0.12);
   own.push(lecternBox);
   own.push(ground({ x: pricket.x, z: pricket.z, r: 0.14 }, floor0 + 1.4));
-  own.push(ground({ x: oak.x, z: oak.z, r: oak.r + 0.02 }, floor0 + oak.top));
+  own.push(ground({ x: oak.x, z: oak.z, r: oak.foot }, floor0 + oak.top));
   own.push(ground({ minX: hearth.x0, maxX: hearth.x1, minZ: hearth.z0, maxZ: hearth.z1 }, ceil0)); // the hearth and its hood
   // one collider for each thing upstairs and its fellow below it (no heights: the same on both floors)
   own.push({ ...shelvesBack, name: 'the back shelves (the window seat and the shelves over them)' });
@@ -1123,7 +1127,7 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   own.push({ ...shelvesEast, name: 'the east shelves (and over them)' });
   own.push({ minX: breast.x0, maxX: breast.x1, minZ: breast.z0, maxZ: breast.z1, name: 'the chimney breast' });
   own.push({ minX: table.x0, maxX: table.x1, minZ: table.z0, maxZ: table.z1, name: 'the work table (her bed over it)' });
-  own.push({ x: pillar.x, z: pillar.z, r: pillar.r, name: 'the pillar (the armillary sphere over it)' });
+  own.push({ x: pillar.x, z: pillar.z, r: pillar.foot, name: 'the pillar (the armillary sphere over it)' });
   // the stair: its open side, a wall below and the well's rail above, run to the study's ceiling
   const stairSide = { minX: st.x1, maxX: st.x1 + SIDE, minZ: st.head, maxZ: st.foot, y0: floor0 - 1, y1: ceil1, name: 'the stair’s side and the well’s rail' };
   const nook = { minX: st.x0, maxX: st.x1 + SIDE, minZ: iz0, maxZ: st.head, y0: floor0 - 1, y1: ceil0 - 0.1, name: 'the nook under the landing' };
@@ -1219,7 +1223,7 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
     for (const y of [0.4, 1.9]) leafIn.add(mesh(B(LW - 0.1, 0.16, 0.035), 0x3e2a1c, { x: LW / 2, y, z: -0.052, shadow: false }));
     const brace = Math.hypot(LW - 0.3, 1.35);
     leafIn.add(mesh(B(0.14, brace, 0.03), 0x3e2a1c, { x: LW / 2, y: 1.15, z: -0.05, rz: Math.atan2(LW - 0.3, 1.35), shadow: false }));
-    leafIn.add(mesh(new THREE.TorusGeometry(0.06, 0.014, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: -0.075, shadow: false }));
+    leafIn.add(mesh(new THREE.TorusGeometry(0.06, 0.012, 4, 10), IRON, { x: LW - 0.22, y: 1.05, z: -0.06, shadow: false })); // (open, it lies 3 mm off the wall)
     bakeDeep(leafOut);
     bakeDeep(leafIn);
     dress(leafIn, insideMaterial(0.35));
@@ -1259,7 +1263,9 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
       z: (door.z0 + door.z1) / 2,
       radius: 1.6,
       raise: 2.5,
-      act: (man) => swing.toggle(man), // → true, or 'in-the-way' (nothing is ever shut on a man)
+      off: false,
+      refused: 'Step clear of the door first.', // (what to say when act() answers 'in-the-way')
+      act: (man) => swing.toggle(man), // → true, or 'in-the-way' (nothing is ever shut on a man); with no man, the last he was told of
     },
   ];
 
@@ -1296,7 +1302,7 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
       const p = player?.pos ?? player;
       const far = p ? Math.hypot(p.x - X, p.z - Z) : 0;
       const near = far < NEAR;
-      inner.visible = windowsIn.visible = glow.visible = oakPivot.visible = near;
+      inner.visible = windowsIn.visible = glow.visible = oakPivot.visible = leafIn.visible = near;
       shell.visible = windowsOut.visible = pivot.visible = far < FAR;
       // the windows keep the hour: from within the sky's tint, from without dark glass by day and firelight by night
       paneInMat.color.copy(PANE_DAY).multiply(daylight.veil);
