@@ -205,9 +205,13 @@ function buildIdonea(seed) {
   wear(rig, chest, (g) => {
     g.add(mesh(cloak([0.43, 0.12, -0.04, -0.135], [0.3, 0.235, -0.06, -0.178]), HOOD));
     g.add(mesh(cloak([0.3, 0.235, -0.06, -0.178], [0.0, 0.25, -0.05, -0.2]), tone(HOOD, 0.95)));
-    // the hood's long tail (a liripipe) down her back, lying on the mantle
+    // …and a hand's breadth more of it below her belt, inside the lower length while she stands straight: as she bows,
+    // the upper length's hem lifts off the lower at her back, and this fills what would open there
+    g.add(mesh(cloak([0.0, 0.248, -0.05, -0.198], [-0.09, 0.256, -0.052, -0.212]), tone(HOOD, 0.95)));
+    // the hood's long tail (a liripipe) down her back, lying on the mantle to below her belt (all of it hung from her
+    // chest: as she bows to her book it swings a little out from her, as a tail of cloth does)
     bar(g, [0.0, 0.44, -0.165], [0.012, 0.3, -0.19], 0.05, tone(HOOD, 0.85), 0.026);
-    bar(g, [0.012, 0.3, -0.19], [0.025, 0.02, -0.212], 0.046, tone(HOOD, 0.85), 0.024);
+    bar(g, [0.012, 0.3, -0.19], [0.03, -0.1, -0.222], 0.046, tone(HOOD, 0.85), 0.024);
     // a pewter ring brooch at her throat, its pin across it
     g.add(mesh(new THREE.TorusGeometry(0.03, 0.008, 4, 10), PEWTER, { y: 0.37, z: 0.126, rx: -0.12, shadow: false }));
     g.add(mesh(box(0.07, 0.008, 0.008), tone(PEWTER, 0.8), { y: 0.37, z: 0.132, rz: 0.4, shadow: false }));
@@ -216,7 +220,6 @@ function buildIdonea(seed) {
     // the mantle's lower length, from her belt (the chest's own pivot, 0.1 up) to the backs of her knees
     g.add(mesh(cloak([0.1, 0.25, -0.05, -0.2], [-0.2, 0.285, -0.06, -0.26]), tone(HOOD, 0.9)));
     g.add(mesh(cloak([-0.2, 0.285, -0.06, -0.26], [-0.225, 0.288, -0.06, -0.265]), tone(HOOD, 0.6))); // its hem, dark with the floor's dust
-    bar(g, [0.025, 0.12, -0.215], [0.035, -0.12, -0.27], 0.04, tone(HOOD, 0.8), 0.022); // the liripipe's end, on it
     // at her girdle: a cord, its two ends hanging, and a small book on a strap at her left hip (a girdle book)
     bar(g, [0.03, 0.1, 0.12], [0.05, -0.2, 0.15], 0.014, CORD);
     bar(g, [0.05, 0.1, 0.12], [0.09, -0.15, 0.14], 0.014, CORD);
@@ -364,6 +367,7 @@ function buildBasilia(seed) {
   wear(rig, chest, (g) => {
     g.add(mesh(cloak([0.42, 0.17, -0.02, -0.14], [0.33, 0.27, 0.04, -0.19]), MANTLE));
     g.add(mesh(cloak([0.33, 0.27, 0.04, -0.19], [0.0, 0.3, 0.07, -0.23]), tone(MANTLE, 0.94)));
+    g.add(mesh(cloak([0.0, 0.297, 0.068, -0.227], [-0.09, 0.306, 0.07, -0.243]), tone(MANTLE, 0.94))); // (as Dame Idonea's: what her bow opens at her back)
     for (const s of [-1, 1]) bar(g, [s * 0.27, 0.33, 0.05], [s * 0.3, 0.0, 0.08], 0.035, VAIR, 0.035); // the lining at the front edges
     // the mantle's cord across her breast, between two gilt bosses
     for (const s of [-1, 1]) g.add(mesh(cyl(0.026, 0.026, 0.014, 8), GOLD, { x: s * 0.12, y: 0.31, z: 0.122, rx: Math.PI / 2 - 0.12, shadow: false }));

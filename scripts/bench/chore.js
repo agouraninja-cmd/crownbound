@@ -164,7 +164,7 @@ try {
   report.meshes = meshes;
 
   const camera = new THREE.PerspectiveCamera(32 / parseFloat(q.get('zoom') ?? '1'), W / N / (H / names.length), 0.05, 100);
-  const eye = { side: [-4.2, 1.0, 0.25], front: [0, 1.0, 4.4], quarter: [-2.6, 1.3, 3.4] }[view] ?? [-2.6, 1.3, 3.4];
+  const eye = { side: [-4.2, 1.0, 0.25], front: [0, 1.0, 4.4], quarter: [-2.6, 1.3, 3.4], back: [0, 1.1, -4.4], left: [4.2, 1.0, 0.25] }[view] ?? [-2.6, 1.3, 3.4];
   camera.position.set(...eye);
   camera.lookAt(0, parseFloat(q.get('at') ?? '0.72'), 0.25);
   renderer.setScissorTest(true);
