@@ -91,7 +91,9 @@ import { talking, leave as leaveTalk } from '../ui/talk.js';
 // with a wand, book or staff, a Spark; in the air with the Rising Cut learned, the Falling Cut · X a
 // spellcaster changed (wand → book → staff → weapon), once he knows a spell.
 
-const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare', 'knock', 'grind', 'tap']);
+// the sounds that are the game's own (ui/audio.js), not an art's: the foes', the masters' work, and the places'
+// doors and gate on their hinges ('creak' as one leaves its frame, 'shut' as it meets it)
+const SFX_OWN = new Set(['growl', 'yelp', 'howl', 'grunt', 'squeal', 'clash', 'oof', 'horn', 'learned', 'fanfare', 'knock', 'grind', 'tap', 'creak', 'shut']);
 const DEATH = {
   wolves: 'You wake up on your straw cot, aching. The wolves are still in the wood.',
   boar: 'You wake up on your straw cot, aching all over. The boar is still out there.',
@@ -686,8 +688,11 @@ export function initAscent(game) {
     if (MASTER_ORDER.includes(a.id)) talkWithMaster(a.id);
     else if (benchOf && MASTER_ORDER.includes(benchOf)) buildAtBench(benchOf);
     else if (a.id === 'workshop-stone') knockOnStone();
-    else if (typeof a.act === 'function') a.act(); // (a place's own: its doors, its gate and its lever see to themselves)
-    else arc.act(a);
+    // a place's own: its doors, its gate and its lever see to themselves — but none is ever shut on a man
+    // standing where it swings: then it says why (the spot's own words)
+    else if (typeof a.act === 'function') {
+      if (a.act(player) === 'in-the-way') say(`refused:${a.id}`, a.refused ?? 'Step clear of it first.');
+    } else arc.act(a);
   }
   // what the prompt says of each (main.js reads `label`), and what is not to be had just now (`off`)
   function labels() {

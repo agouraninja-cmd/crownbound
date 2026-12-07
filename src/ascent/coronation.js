@@ -15,8 +15,9 @@ import { ceremonyWords } from './mentorTalk.js';
 
 const CUT = Symbol('the ceremony was cut short');
 
-// The ceremony itself, at the mark of his mentor's place — `place.ceremony`: { x, z, facing, side }, where
-// the master stands, the way he looks down the aisle, and the eye's side (−1: his right). Outdoors, at
+// The ceremony itself, at the mark of his mentor's place — `place.ceremony`: { x, y, z, facing, side }, where
+// the master stands (y: the ground there, as the place gives it), the way he looks down the aisle, and the
+// eye's side (−1: his right). Outdoors, at
 // every place: the master is stood on his mark in the fade and put back at his post after. Run inside a
 // staged talk (main.js talkTo): the keys are withheld and the eye turns about the two of them; this moves
 // the master, the man, the eye and the guard, and says the lines. → true once the crown is on his head.
@@ -42,7 +43,7 @@ export async function holdCeremony({ game, masters, id, place, fx, sound, pause,
   // yaw is the aisle's line and an offset; the offset is turned to the mark's side.
   const toSide = -(mark.side ?? -1);
   const yawOf = (offset) => f + offset * toSide;
-  const floor = groundAt(mark.x, mark.z); // (the mark is out of doors: nothing is built over it)
+  const floor = mark.y ?? groundAt(mark.x, mark.z); // (the mark is out of doors: nothing is built over it)
   const beat = async (seconds) => {
     if (!(await pause(seconds))) throw CUT;
   };

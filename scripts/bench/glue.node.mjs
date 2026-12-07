@@ -408,7 +408,7 @@ section('world', async () => {
     want(m.spot.radius === CONFIG.masters[id].reach && Number.isFinite(m.spot.y) && Number.isFinite(m.bench.y), `${id}: his spot's reach ${m.spot.radius}, floor ${m.spot.y}, the bench's ${m.bench.y}`);
     const c = m.place.ceremony;
     want(Number.isFinite(c.x) && Number.isFinite(c.facing) && Math.abs(c.side) === 1, `${id}: no ceremony mark (${JSON.stringify(c)})`);
-    want(m.targets.length === 2 && m.targets.every((t) => Number.isFinite(t.y) && t.alive), `${id}: ${m.targets.length} targets at his place`);
+    want(m.targets.length === m.place.targets.length && m.targets.length >= 2 && m.targets.every((t, i) => Number.isFinite(t.y) && t.alive && t.kind === m.place.targets[i].kind && t.y === m.place.targets[i].y), `${id}: ${m.targets.length} targets at his place (${m.place.targets.length} in it), kinds ${m.targets.map((t) => t.kind).join(' ')}`);
     for (const k of [id, `${id}-bench`]) want(PL[k] && Number.isFinite(PL[k].x) && Number.isFinite(PL[k].y), `tp ${k}: no place (${JSON.stringify(PL[k])})`);
   }
   want(!!stone && G.owns(stone.spot) && world.interactables.includes(stone.spot) && stone.state() === 'shut', 'the knocking stone is not in the world, shut, and the glue\'s');

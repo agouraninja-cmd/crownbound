@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { LAYOUT } from '../layout.js';
+import { buildYard } from './yard.js';
+import { buildHall } from './hall.js';
 
 // The four masters' places (The Four Masters, DESIGN §6), built once at load as the world is — by the
 // glue (src/ascent/mentors.js), which stands each master at his post and wires the rest:
@@ -11,17 +13,21 @@ import { LAYOUT } from '../layout.js';
 // stone? } — where the master stands, where a device is built, what the arts are tried on, where he
 // crowns a king, its own E spots (doors, the gate, the stone, a lever), and Master Gervase's stone.
 //
-// PHASE 1 (now): STAND-INS. The places themselves are being built by their own builders (yard.js,
-// house.js, hall.js, workshop.js in this folder — not here yet). Until they come, each master has a
-// PLACE with nothing to see: the spots where things stand and no more — his post, his bench, two plain
-// posts to strike (an empty pivot each, so they rock as a pell does), the ceremony's mark, no spots of
-// its own, a `within` — and Master Gervase's a stone with the real stone's handle (state, open, close),
-// so the knock and the showing can be staged and checked. No collider, no light, no mesh. Each stands
-// where the site plan's comments put that master's place (LAYOUT.masters): Sir Warin's in the yard as it
-// is turned, Dame Idonea's on her door's side of the house, Lady Basilia's in her court, Master
-// Gervase's in the glade by his stone — his bench down in the workshop, on the carved floor, in a
-// stand-in of the workshop's room (the camera's, and the bench's E: a room id).
-// PHASE 2: buildPlaces calls the four real builders in their stead.
+// Each place is its own builder's (yard.js, hall.js, house.js, workshop.js in this folder): this file
+// only calls them, each with the seed its own check builds it with. Sir Warin's yard (yard.js) and Lady
+// Basilia's hall and court (hall.js) are built. Dame Idonea's house and Master Gervase's glade and
+// workshop are not here yet: until they come, each has a STAND-IN — a PLACE with nothing to see, only
+// the spots where things stand: his post, his bench, two plain posts to strike (an empty pivot each, so
+// they rock as a pell does), the ceremony's mark, no spots of its own, a `within` — and Master Gervase's
+// a stone with the real stone's handle (state, open, close), so the knock and the showing can be staged
+// and checked. No collider, no light, no mesh. Each stands where the site plan's comments put that
+// master's place (LAYOUT.masters): Dame Idonea's on her door's side of the house, Master Gervase's in the
+// glade by his stone — his bench down in the workshop, on the carved floor, in a stand-in of the
+// workshop's room (the camera's, and the bench's E: a room id).
+
+// the seed each place's own check (scripts/bench/<place>.node.mjs) builds it with: what was proved is what
+// is built (the yard keeps v5's own stream of chance whatever it is given)
+const SEEDS = { yard: 7, hall: 61 };
 
 const M = LAYOUT.masters;
 const STAND_POST = { r: 0.2, top: 1.3, kind: 'post' }; // (a pell's girth and height: trainingYard.js)
@@ -52,35 +58,11 @@ function standIn(id, { scene, insides }, { post, bench, targets, ceremony, withi
     post: { x: post.x, y: floor(post), z: post.z, facing: post.facing },
     bench: { x: bench.x, y: floor(bench), z: bench.z, facing: bench.facing, radius: 1.9 },
     targets: posts,
-    ceremony: { x: ceremony.x, z: ceremony.z, facing: ceremony.facing, side: ceremony.side, free: ceremony.free }, // (`free`: the box the Coronation keeps clear)
+    ceremony: { x: ceremony.x, y: floor(ceremony), z: ceremony.z, facing: ceremony.facing, side: ceremony.side }, // (as the real places give it: its `free` box stays in LAYOUT)
     spots: [],
     within,
     update() {},
   };
-}
-
-// ---------- Sir Warin: the yard, turned in its glade ----------
-// Where trainingYard.js stands each thing in the yard's own frame (its open side −x, the pells by the
-// east rail, the bench along the south fence), carried through the yard's turn.
-function yard(ctx) {
-  const Y = M.warin.yard;
-  const c = Math.cos(Y.turn);
-  const s = Math.sin(Y.turn);
-  const at = (lx, lz) => ({ x: Y.x + lx * c + lz * s, z: Y.z - lx * s + lz * c });
-  const pellX = Y.halfX - 2.2;
-  const post = { ...at(pellX - 1.5, 1.5), facing: Math.atan2(-Y.halfX - (pellX - 1.5), -1.5) + Y.turn };
-  return standIn('yard', ctx, {
-    post,
-    bench: { ...at(Y.halfX - 5.4, Y.halfZ - 0.72 - 0.66), facing: Y.turn },
-    targets: [at(pellX, -3), at(pellX, 0)],
-    ceremony: M.warin.ceremony,
-    // inside the yard's rails, as it is turned (a little over: `pad`)
-    within(x, z, y, pad = 1.5) {
-      const dx = x - Y.x;
-      const dz = z - Y.z;
-      return Math.abs(dx * c - dz * s) < Y.halfX + pad && Math.abs(dx * s + dz * c) < Y.halfZ + pad;
-    },
-  });
 }
 
 // ---------- Dame Idonea: before her door ----------
@@ -98,20 +80,6 @@ function house(ctx) {
     targets: [{ x: H.maxX + 1.4, z: H.maxZ + 5.2 }, { x: H.maxX + 1.4, z: H.maxZ + 7.8 }],
     ceremony: M.idonea.ceremony,
     within: (x, z, y, pad = 1.5) => inRect(ground, x, z, pad),
-  });
-}
-
-// ---------- Lady Basilia: in her court ----------
-function hall(ctx) {
-  const C = M.basilia.court;
-  const gate = { x: (C.minX + C.maxX) / 2, z: C.maxZ };
-  const post = { x: C.minX + 3, z: C.minZ + 10 };
-  return standIn('hall', ctx, {
-    post: { ...post, facing: facingTo(post, gate) },
-    bench: { x: C.minX + 2.5, z: C.minZ + 1.6, facing: Math.PI },
-    targets: [{ x: C.maxX - 2, z: C.minZ + 9 }, { x: C.maxX - 2, z: C.minZ + 6 }],
-    ceremony: M.basilia.ceremony,
-    within: (x, z, y, pad = 1.5) => inRect(C, x, z, pad) || inRect(M.basilia.hall, x, z, pad),
   });
 }
 
@@ -200,5 +168,10 @@ function standInStone({ insides, sound }) {
 
 export function buildPlaces(ctx) {
   if (!ctx?.insides) throw new Error('buildPlaces: the places want `insides` (src/scene/insides.js)');
-  return { warin: yard(ctx), idonea: house(ctx), gervase: workshop(ctx), basilia: hall(ctx) };
+  return {
+    warin: buildYard({ ...ctx, seed: SEEDS.yard }),
+    idonea: house(ctx),
+    gervase: workshop(ctx),
+    basilia: buildHall({ ...ctx, seed: SEEDS.hall }),
+  };
 }
