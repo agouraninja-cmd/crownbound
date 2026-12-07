@@ -21,6 +21,8 @@
 //     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
 //     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
 //     stands there;
+//   · the praise: an art just taught, tried at each target of the four places, praised by a master on its
+//     floor — never by Master Gervase from his glade over the gallery (it is praised when tried before him);
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -99,6 +101,7 @@ const MUTANTS = [
   ['tip-aside', 'src/ascent/mentors.js', [['            s.velX += (dz / d) * k;\n', '            s.velX += (dx / d) * k;\n'], ['            s.velZ += -(dx / d) * k;\n', '            s.velZ += (dz / d) * k;\n']], null, 'places', 'tips'],
   ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking ? body.talk : body.idle),', '...(attending || speaking ? body.talk : {}),', 'places', 'tending'],
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
+  ['praise-any-storey', 'src/ascent/ascent.js', '        if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;\n', '', 'praise', 'from a storey away'],
   // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
   ['old-yard', 'src/ascent/ascent.js', [["import { createMasters } from './mentors.js';\n", "import { createMasters } from './mentors.js';\nimport { buildTrainingYard } from '../scene/trainingYard.js';\n"], ['  world.interactables.push(...masters.spots);\n', '  world.interactables.push(...masters.spots);\n  scene.add(buildTrainingYard({ x: 0, z: 0, halfX: 6, halfZ: 4, terrainHeight, seed: 4117 }).group);\n']], null, 'places', "v5's old yard"],
   // (a page of the game's that cannot link — the Character page reading a name the save no longer has, as v5's
@@ -996,6 +999,61 @@ section('workshop', async () => {
   fresh({ rank: 'Squire', mentor: 'gervase', levels: lvFor('sword', 8), training: { shown: '2026-06-01' } });
   await strikeTargets('gervase', 'shield shield shield', () => ({ x: 0, z: 1 })); // (from the room, before them)
   console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud and the dust off its edges, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
+});
+
+// ---------- an art just taught, tried at each target of his mentor's place: praised by a master who saw it ----------
+// Each target a lesson of its own (the praise is the art's once). The yard's pells and butt, the house's post and
+// pillar, the court's and the hall's straw men are on their master's floor: praised. Master Gervase's shields are
+// in the gallery a storey and more under his glade, where he stands: not a word from him — and the art, tried after
+// before him in the glade, praised there.
+section('praise', async () => {
+  const Y = LAYOUT.masters.warin.yard;
+  const hp = G.masters.idonea.place.post;
+  // where a blow at each is struck from (strikeTargets' own ways): a pace before it, on its floor
+  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }) };
+  const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(sword1).includes(c.text));
+  let tried = 0;
+  for (const id of MASTER_ORDER) {
+    const m = G.masters[id];
+    for (let i = 0; i < m.targets.length; i++) {
+      const t = m.targets[i];
+      const what = `${id}'s ${t.kind} ${i + 1}`;
+      fresh({ rank: 'Squire', mentor: id, levels: lvFor('sword', 8), training: id === 'gervase' ? { shown: '2026-06-01' } : {} });
+      put(G.places()[id]);
+      await step(0.3);
+      let stage = 0;
+      await talk(id, (text, replies) => {
+        if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
+        const k = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
+        if (k >= 0) stage = 2;
+        return k;
+      });
+      const way = WAYS[id](t);
+      const n = Math.hypot(way.x, way.z);
+      put({ x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y });
+      await step(0.3);
+      player.faceYaw(Math.atan2(t.x - player.pos.x, t.z - player.pos.z));
+      const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+      const below = r2(m.where().y - player.pos.y);
+      calls.length = 0;
+      G.arts.readyAll();
+      const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+      await step(1.2);
+      tried += 1;
+      if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${sword1.name}, just taught, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
+      else want(cast && praised(id), `the ${sword1.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+    }
+    if (id !== 'gervase') continue;
+    // …and up in the glade, before him: the art the gallery saw is praised there
+    put(G.places().gervase);
+    await step(0.3);
+    calls.length = 0;
+    G.arts.readyAll();
+    const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+    await step(1.2);
+    want(cast && praised(id), `the ${sword1.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+  }
+  console.log(`the praise: an art just taught, tried at each of the ${tried} targets of the four places, praised by a master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
 });
 
 // ---------- which script each master runs ----------
