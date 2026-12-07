@@ -172,6 +172,7 @@ const arts = createArts({
   colliders: () => world.colliders,
   groundAt,
   peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule, as the glue gives it)
+  roomAt: (x, y, z) => insides.roomAt(x, y, z), // (the room a pot is thrown in: it comes down in it)
   camYaw: () => camYaw,
   hooks: {
     struck: (target, damage, art) => struck.push([art?.id ?? 'swing', target.kind ?? target.foe?.kind ?? 'rat', damage, target]),
@@ -500,6 +501,125 @@ for (const m of MASTER_ORDER) {
   }
   want(from > 0 && ours > 0, `through a wall: ${from} spots cast from, ${ours} blows on his side of it (the check would pass by striking nothing)`);
   console.log(`  through a wall: ${casts} casts (${THROUGH.map((id) => P.artById(id).name).join(', ')}) struck ${through ? `${through} times` : 'nothing'} in a room not his, and his aim from ${aimed} spots picked ${peeked ? `${peeked} times` : 'nothing'} out behind a wall (${told.join('; ')}); ${ours} blows on what stood on his side`);
+}
+// …and a Fire Pot thrown in a room comes down in it — under a roof, or under the ground, there is no "over" — while one
+// thrown out of doors flies over a wall as ever, yet never comes down in a room. At each master's bench in a room
+// (where a device is built, and first tried), the place's targets stood aside so that every pot flies its whole reach:
+// thrown from the bench as he stands to build and 24 ways round, and 4 ways from spots about it in the room, its fire
+// must be laid in his room and on his floor (or a step up from it: a stair's tread, no higher than the ground is asked
+// from); thrown out of doors from rings about the room's targets, facing them, its fire must be laid out of doors. And
+// thrown in the open over a wall — at a place's target out of doors, from beyond a wall before it (the court's, before
+// Lady Basilia's straw men) — it comes down past the wall, and strikes it.
+{
+  const roomOf = (p) => insides.roomAt(p.x, p.y, p.z)?.id ?? null;
+  const f2 = (v) => v.toFixed(2);
+  const fires = []; // where each pot's fire was laid
+  const layFire = fx.laid;
+  fx.laid = (kind, x, y, z, radius) => {
+    if (kind === 'fire') fires.push({ x, y, z });
+    return layFire.call(fx, kind, x, y, z, radius);
+  };
+  const pot = P.artById('firepot');
+  // one pot, from s on its floor, facing yaw: → where its fire was laid (or null), and what it struck
+  const throwPot = (s, yaw) => {
+    fires.length = 0;
+    const r = tryArt(pot, yaw, s);
+    const from = `from (${f2(s.x)}, ${f2(s.y)}, ${f2(s.z)}) facing ${f2(yaw)}`;
+    want(r.cast, `the Fire Pot ${from} was not cast (${refused.join('; ') || 'no reason given'})`);
+    want(fires.length === 1, `the Fire Pot ${from} laid ${fires.length} fires`);
+    return { fire: fires[0] ?? null, blows: r.blows, from };
+  };
+  const at = (fire) => `(${f2(fire.x)}, ${f2(fire.y)}, ${f2(fire.z)}) ${roomOf(fire) ? `in ${roomOf(fire)}` : 'out of doors'}`;
+  const aside = fixed.splice(0);
+  let inRoom = 0;
+  let inRoomOk = 0;
+  let outDoors = 0;
+  let outDoorsOk = 0;
+  const told = [];
+  for (const m of MASTER_ORDER) {
+    const who = masterWho(m);
+    const bench = masters[m].place.bench;
+    const room = roomOf(bench);
+    train(ALL, { mentor: m, keys: ['firepot'], focus: 'staff' });
+    if (room) {
+      // from the bench, and from spots about it in its room
+      const spots = [{ x: bench.x, y: bench.y, z: bench.z, ways: Array.from({ length: 24 }, (_, i) => bench.facing + (i * Math.PI) / 12) }];
+      for (const r of [2, 4]) {
+        for (let i = 0; i < 8; i++) {
+          const a = bench.facing + (i * Math.PI) / 4;
+          const x = bench.x + Math.sin(a) * r;
+          const z = bench.z + Math.cos(a) * r;
+          const y = groundAt(x, z, bench.y + 0.5);
+          if (Math.abs(y - bench.y) > 0.3 || roomOf({ x, y, z }) !== room || solidAt(world.colliders, x, z, 0.45, y)) continue;
+          spots.push({ x, y, z, ways: [a, a + Math.PI / 2, a + Math.PI, a - Math.PI / 2] });
+        }
+      }
+      let n = 0;
+      for (const s of spots) {
+        for (const yaw of s.ways) {
+          const { fire, from } = throwPot(s, yaw);
+          n += 1;
+          if (!fire) continue;
+          const ok = roomOf(fire) === room && Math.abs(fire.y - s.y) <= 1;
+          want(ok, `the Fire Pot thrown in ${room} ${from} laid its fire at ${at(fire)}, ${f2(fire.y - s.y)} over his floor`);
+          if (ok) inRoomOk += 1;
+        }
+      }
+      inRoom += n;
+      told.push(`${who}'s bench in ${room}: ${n} from ${spots.length} spots`);
+    }
+    // out of doors, about the room's targets, facing them
+    let n = 0;
+    for (const t of aside.filter((a) => a.master === m && roomOf(a))) {
+      for (const r of [4, 6.5, 9.5]) {
+        for (let i = 0; i < 24; i += 3) {
+          const x = t.x + Math.sin((i / 24) * Math.PI * 2) * r;
+          const z = t.z + Math.cos((i / 24) * Math.PI * 2) * r;
+          if (REALM_BOUND.clamp({ x, z })) continue;
+          const y = groundAt(x, z, t.y + 0.5);
+          if (Math.abs(y - t.y) > 1 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
+          const { fire, from } = throwPot({ x, y, z }, Math.atan2(t.x - x, t.z - z));
+          n += 1;
+          if (!fire) continue;
+          want(roomOf(fire) === null, `the Fire Pot thrown out of doors ${from}, at ${who}'s ${t.kind} in ${roomOf(t)}, laid its fire at ${at(fire)}`);
+          if (roomOf(fire) === null) outDoorsOk += 1;
+        }
+      }
+    }
+    outDoors += n;
+    if (n) told.push(`out of doors about ${who}'s: ${n}`);
+  }
+  fixed.push(...aside);
+  // …over a wall in the open: from beyond a wall before a target out of doors, a long throw's length off (his aim
+  // does not pick out what stands behind a wall: the pot flies its whole reach, past the target, over the wall)
+  let over = 0;
+  let tried = 0;
+  for (const t of fixed.filter((a) => roomOf(a) === null)) {
+    let spot = null;
+    for (let i = 0; i < 48 && !spot; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const d = pot.does[0].range - 1;
+      const x = t.x + Math.sin(a) * d;
+      const z = t.z + Math.cos(a) * d;
+      if (REALM_BOUND.clamp({ x, z })) continue;
+      const y = groundAt(x, z, t.y + 0.5);
+      if (Math.abs(y - t.y) > 0.6 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
+      if (rectOnLine(world.colliders, x, z, t.x, t.z, y) < 0) continue; // (a wall between)
+      if (fixed.some((o) => o !== t && offLine(o, x, z, t.x, t.z) < o.r + 1)) continue; // (nothing else near his line)
+      spot = { x, y, z };
+    }
+    if (!spot) continue;
+    tried += 1;
+    train(ALL, { mentor: t.master, keys: ['firepot'], focus: 'staff' });
+    const { fire, blows, from } = throwPot(spot, Math.atan2(t.x - spot.x, t.z - spot.z));
+    const past = fire && rectOnLine(world.colliders, spot.x, spot.z, fire.x, fire.z, spot.y) >= 0;
+    const hit = blows.some((b) => b[3] === t);
+    want(past && hit, `the Fire Pot thrown over a wall ${from} at ${masterWho(t.master)}'s ${t.kind} out of doors: its fire laid at ${fire ? at(fire) : 'nowhere'}${past ? ', past the wall' : ', short of the wall'}; struck ${blows.map((b) => b[1]).join(', ') || 'nothing'}`);
+    if (past && hit) over += 1;
+  }
+  want(tried > 0, 'no target out of doors with a wall before it, to throw a pot over at');
+  fx.laid = layFire;
+  console.log(`  a Fire Pot thrown in a room came down in it, on his floor, ${inRoomOk} of ${inRoom} times; out of doors at a room, out of doors ${outDoorsOk} of ${outDoors} (${told.join('; ')}); over a wall in the open, past it and on the target ${over} of ${tried}`);
 }
 
 // the two laid on the ground, on the open road ahead of him, and a wolf set loose beyond: it comes for him across

@@ -281,6 +281,7 @@ export function initAscent(game) {
     colliders,
     groundAt,
     peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule: upstairs among Dame Idonea's books)
+    roomAt: (x, y, z) => insides.roomAt(x, y, z), // (a pot thrown in a room comes down in it)
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),

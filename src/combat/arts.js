@@ -39,7 +39,7 @@ const STOREY = 2;
 const FALLING = ARTS.find((a) => a.slot === 'air');
 const SPARK = ARTS.find((a) => a.slot === 'basic');
 
-export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, camYaw, hooks }) {
+export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, camYaw, hooks }) {
   // hooks: struck(target, damage, art) · used(art) · sound(name, k) · shake(k)
   //        blocked(why, art, { key, line }) — art null for an empty key ('empty'); line: a place's own
   //          word for its peace ('peace' from peaceAt — none for Highstrand's, which is player.peaceful)
@@ -48,6 +48,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   //          ('crossbow'), or 'weapon' (a sword art cast with a spellcaster in hand borrows his weapon);
   //          show(null, 0) when that is over. showing() says what it is, meanwhile.
   // groundAt(x, z, fromY) — the floor at (x, z) at or under fromY · peaceAt(x, y, z) → a line, or null
+  // roomAt(x, y, z) — the room ({ id }) of a man whose feet are there, or null out of doors (insides.roomAt): a pot
+  //   thrown in a room comes down in it (none given: everywhere is out of doors)
   let clock = 0;
   const cooling = {}; // art id → { left, total }
   const queue = []; // pieces of the cast in hand, waiting for their moment
@@ -170,14 +172,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   // (ox, oz: where the one who looses it stands — him, or a springald; floor: the floor that one stands on,
   //  which the bolt keeps as it flies: its ground and its walls are that floor's)
   function launchBolt(spec, power, art, { x, y, z, yaw, target, from, ox = x, oz = z, floor = feet() }) {
-    if (!spec.lob) {
-      // loosed by a hand that reaches past a wall he is pressed against: it is born on his side of it
-      const wall = rectOnLine(colliders(), ox, oz, x, z, floor);
-      if (wall >= 0) {
-        const keep = Math.max(0, wall - 0.06);
-        x = ox + (x - ox) * keep;
-        z = oz + (z - oz) * keep;
-      }
+    // loosed (or thrown) by a hand that reaches past a wall he is pressed against: it is born on his side of it
+    const wall = rectOnLine(colliders(), ox, oz, x, z, floor);
+    if (wall >= 0) {
+      const keep = Math.max(0, wall - 0.06);
+      x = ox + (x - ox) * keep;
+      z = oz + (z - oz) * keep;
     }
     let a = yaw;
     if (spec.spread) a += (Math.random() - 0.5) * 2 * spec.spread;
@@ -188,6 +188,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       h: y - g, // its height over the ground, kept as it flies (the land is not level)
       wantH: target ? Math.min(Math.max(target.top * 0.6, 0.3), 1.1) : Math.max(0.55, Math.min(y - g, 1.0)),
       hit: new Set(), pierce: spec.pierce ?? 0, from, trailT: 0,
+      room: spec.lob ? roomAt(ox, floor, oz)?.id ?? null : null, // (the room a pot is thrown in — none out of doors)
     };
     if (spec.lob) {
       // thrown high: it comes down where it was aimed, or at the end of its reach
@@ -220,6 +221,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     fx.flashAt(o.x, o.y, o.z, fx.lookOf(piece.look).core, piece.radius * 4 + 0.6, 0.16);
   }
 
+  // A pot comes down clear of what stands on the floor: back along its flight, toward the hand that threw it, out of
+  // a wall's thickness, a fence or a table it came down within (a burst in there would reach nothing on either side
+  // of it — see clear — and its fire would burn in the stones). (rectOnLine along a line of no length meets only a
+  // rect the point is within; a round thing, a post or a man, it may come down on.)
+  function outOfWalls(b) {
+    const solid = colliders();
+    for (let back = 0; back < b.gone && rectOnLine(solid, b.x, b.z, b.x, b.z, b.floor) >= 0; back += 0.1) {
+      b.x -= b.dx * 0.1;
+      b.z -= b.dz * 0.1;
+    }
+  }
+
   function endBolt(b, i, burstHere) {
     if (b.glow) fx.freeGlow(b.glow);
     if (b.mesh) fx.release(b.mesh);
@@ -240,8 +253,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         go -= step;
         // A wall in this step's way? Then it flies only as far as the wall's face. (The step's
         // whole length is looked along, so a wall is never stepped over, however thin, nor missed
-        // for being near his hand. A pot is thrown high: over it.)
+        // for being near his hand. A pot is thrown high: over it — out of doors, below.)
         const wall = s.lob ? -1 : rectOnLine(solid, b.x, b.z, b.x + b.dx * step, b.z + b.dz * step, b.floor);
+        const wasX = b.x;
+        const wasZ = b.z;
         const flown = wall < 0 ? step : Math.max(0, wall * step - 0.03);
         b.x += b.dx * flown;
         b.z += b.dz * flown;
@@ -251,6 +266,16 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         if (s.lob) {
           const k = 1 - b.left / b.total;
           b.y = g + b.h * (1 - k) + 4 * 1.7 * k * (1 - k);
+          // Over a fence or a stall out of doors — but under a roof, or under the ground, there is no "over": a pot
+          // thrown in a room comes down in it, at its wall (it would leave it through the wall, its height riding the
+          // land past it), and one thrown out of doors does not come down in a room (its roof stops it).
+          if ((roomAt(b.x, g, b.z)?.id ?? null) !== b.room) {
+            b.x = wasX;
+            b.z = wasZ;
+            outOfWalls(b);
+            endBolt(b, i, true);
+            done = true;
+          }
         } else {
           b.h += (b.wantH - b.h) * Math.min(1, step * 0.35);
           b.y = g + b.h;
@@ -274,6 +299,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
           }
         }
         if (!done && b.left <= 0) {
+          if (s.lob) outOfWalls(b);
           endBolt(b, i, s.lob || s.look === 'fireball');
           done = true;
         }
