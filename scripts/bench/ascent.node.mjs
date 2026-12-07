@@ -410,6 +410,97 @@ for (const m of MASTER_ORDER) {
   extra.splice(extra.indexOf(mark), 1);
   console.log(`  a target on another floor: six arts cast at a mark ${told.join('; ')}`);
 }
+// …and nothing is struck through a wall, nor is his aim turned to a target behind one. A place's targets in a room
+// (Lady Basilia's straw man in her hall, Dame Idonea's post and pillar in her house), every door shut as a load finds
+// it — each room closed all round at its floor, so a wall stands between every spot out of it and all within — and
+// he on rings of spots about each, out of its room (and in the hall, facing the straw men out in its court): every art
+// that strikes about him, or about a point it comes to, is cast at it — a fan of fire, a blast, a fireball's burst, a
+// chain of lightning, a rain of stars — and none may strike a target in a room not his, nor may his aim pick one out
+// (arts.aim, his eye turned to it). What stands on his side is struck as ever: the court's straw men from the court.
+// (Master Gervase's shields stand under the ground: no floor out of his rooms is within a storey of them. The Fire Pot
+// is thrown, over a wall: see below.)
+{
+  const THROUGH = ['flames', 'push', 'shout', 'tempest', 'fireball', 'chain', 'starfall'];
+  const roomOf = (p) => insides.roomAt(p.x, p.y, p.z)?.id ?? null;
+  const RINGS = [4, 6.5, 9.5, 12.5];
+  const EACH = 2; // spots cast from, of the ones found on a ring about a target (all of them are aimed from)
+  let from = 0;
+  let casts = 0;
+  let aimed = 0;
+  let ours = 0; // blows on what stands in his own room (or out of doors with him)
+  let through = 0; // blows on what stands in a room not his: each a fault
+  let peeked = 0; // his aim turned to what stands behind a wall: each a fault
+  const told = [];
+  for (const m of MASTER_ORDER) {
+    const who = masterWho(m);
+    const place = masters[m].place;
+    for (const sp of place.spots.filter((s) => typeof s.act === 'function' && /\b(door|gate)\b/.test(String(s.label)))) {
+      want(String(sp.label).startsWith('open'), `${who}'s ${sp.id} is not shut (its E: ${String(sp.label)})`);
+    }
+    const targets = masters[m].targets;
+    if (!targets.some((t) => roomOf(t))) continue; // (none in a room: no wall to strike through)
+    // the spots: 2 before the master, facing him (where he is taught), and rings about each target, 24 ways round —
+    // on the walkable land or a floor within half a storey of the target's, where he stands clear, in a room not its
+    const post = place.post;
+    const groups = [[{ x: post.x + Math.sin(post.facing) * 2, z: post.z + Math.cos(post.facing) * 2, toward: post }]];
+    for (const t of targets) {
+      for (const r of RINGS) groups.push(Array.from({ length: 24 }, (_, i) => ({ x: t.x + Math.sin((i / 24) * Math.PI * 2) * r, z: t.z + Math.cos((i / 24) * Math.PI * 2) * r, toward: t })));
+    }
+    const found = [];
+    const picked = [];
+    for (const group of groups) {
+      const ok = [];
+      for (const s of group) {
+        if (REALM_BOUND.clamp({ x: s.x, z: s.z })) continue;
+        const y = groundAt(s.x, s.z, s.toward.y + 0.5);
+        if (Math.abs(y - s.toward.y) > 1 || solidAt(world.colliders, s.x, s.z, 0.45, y)) continue;
+        const here = roomOf({ x: s.x, y, z: s.z });
+        const beyond = targets.filter((t) => roomOf(t) !== here && Math.abs(t.y - y) <= 2);
+        if (!beyond.length) continue;
+        const seen = beyond.filter((t) => rectOnLine(world.colliders, s.x, s.z, t.x, t.z, y) < 0);
+        if (!want(!seen.length, `${who}'s ${seen.map((t) => t.kind).join(', ')} in ${seen.map(roomOf).join(', ')} is in the open from (${s.x.toFixed(2)}, ${y.toFixed(2)}, ${s.z.toFixed(2)}) ${here ? `in ${here}` : 'out of doors'}: a gap in its walls?`)) continue;
+        ok.push({ x: s.x, y, z: s.z, here, toward: s.toward });
+      }
+      found.push(...ok);
+      for (let k = 0; k < Math.min(EACH, ok.length); k++) picked.push(ok[Math.floor((k * ok.length) / Math.min(EACH, ok.length))]);
+    }
+    const at = (s) => `from (${s.x.toFixed(2)}, ${s.y.toFixed(2)}, ${s.z.toFixed(2)}) ${s.here ? `in ${s.here}` : 'out of doors'}, facing ${s.toward === post ? who : `the ${s.toward.kind}`}`;
+    // his aim, from every spot found
+    for (const s of found) {
+      put(s.x, s.z, s.toward.x, s.toward.z, s.y + 0.5);
+      const a = arts.aim();
+      aimed += 1;
+      if (a.target && roomOf(a.target) !== s.here) {
+        peeked += 1;
+        want(false, `his aim ${at(s)} picked out the ${a.target.kind} in ${roomOf(a.target) ?? 'the open'}, behind a wall`);
+      }
+    }
+    // every art, from the spots picked
+    for (let n = 0; n < THROUGH.length; n += 6) {
+      const keys = THROUGH.slice(n, n + 6);
+      train(ALL, { mentor: m, keys, focus: 'staff' });
+      for (const s of picked) {
+        for (const id of keys) {
+          const art = P.artById(id);
+          const r = tryArt(art, Math.atan2(s.toward.x - s.x, s.toward.z - s.z), s);
+          casts += 1;
+          want(r.cast, `${art.name} ${at(s)} was not cast (${refused.join('; ') || 'no reason given'})`);
+          for (const b of r.blows) {
+            if (roomOf(b[3]) === s.here) ours += 1;
+            else {
+              through += 1;
+              want(false, `${art.name} ${at(s)} struck the ${b[1]} in ${roomOf(b[3]) ?? 'the open'} for ${b[2].toFixed(2)}, through a wall`);
+            }
+          }
+        }
+      }
+    }
+    from += picked.length;
+    told.push(`${who}'s ${targets.filter((t) => roomOf(t)).map((t) => t.kind).join(' and ')} in ${[...new Set(targets.map(roomOf).filter(Boolean))].join(', ')}: ${picked.length} spots cast from, ${found.length} aimed from`);
+  }
+  want(from > 0 && ours > 0, `through a wall: ${from} spots cast from, ${ours} blows on his side of it (the check would pass by striking nothing)`);
+  console.log(`  through a wall: ${casts} casts (${THROUGH.map((id) => P.artById(id).name).join(', ')}) struck ${through ? `${through} times` : 'nothing'} in a room not his, and his aim from ${aimed} spots picked ${peeked ? `${peeked} times` : 'nothing'} out behind a wall (${told.join('; ')}); ${ours} blows on what stood on his side`);
+}
 
 // the two laid on the ground, on the open road ahead of him, and a wolf set loose beyond: it comes for him across
 // the thing

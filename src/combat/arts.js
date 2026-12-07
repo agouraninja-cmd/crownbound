@@ -74,10 +74,15 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   const fwd = (yaw = player.facing) => [Math.sin(yaw), Math.cos(yaw)];
   // what stands to be struck from a floor (his own, or a bolt's, a device's …): on it, or within a storey of it
   const live = (floorY) => targets().filter((t) => t.alive && (t.y === undefined || Math.abs(t.y - floorY) <= STOREY));
+  // …and is in the open from (ax, az) on that floor: no wall, shut door or fence between (bump.js rectOnLine — the
+  // round things, a post, a trunk, a man, hide nothing). A blast, a cut, a fan of fire or a chain of lightning does
+  // not pass through a wall any more than a bolt does: not a house's in the village, nor a master's shut hall.
+  const clear = (ax, az, t, floorY = feet()) => rectOnLine(colliders(), ax, az, t.x, t.z, floorY) < 0;
 
   // ---------- where an art is aimed ----------
   // Where the camera looks — and, if a foe stands within a little of that line,
   // straight at it (the nearest to the line; what fights back before what does not).
+  // Only one he can see: never one behind a wall.
   function aim(range = CONFIG.paths.aimRange) {
     const base = camYaw() + Math.PI;
     let best = null;
@@ -88,7 +93,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const d = Math.hypot(dx, dz);
       if (d > range + t.r || d < 0.2) continue;
       const off = angleBetween(Math.atan2(dx, dz), base);
-      if (off > CONFIG.paths.aimCone) continue;
+      if (off > CONFIG.paths.aimCone || !clear(px(), pz(), t)) continue;
       const s = off * 9 + d * 0.12 + (t.hostile ? 0 : 4);
       if (s < score) {
         score = s;
@@ -142,6 +147,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const dz = t.z - pz();
       if (Math.hypot(dx, dz) > reach + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+      if (!clear(px(), pz(), t)) continue;
       if (land(t, damageOf(piece, power), px(), pz(), fxOf(piece), art)) hit++;
     }
     if (piece.arc === 360) fx.ring(px(), player.pos.y + 0.5, pz(), 0.5, reach, 0.22, 0xf4f8ff, 0.45);
@@ -287,9 +293,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     }
   }
 
-  // everything within a round (or a wedge of it) about a point is struck at once
+  // everything within a round (or a wedge of it) about a point is struck at once — all that is in the open
+  // from (fromX, fromZ): its own middle, or the middle of the round a star of Starfall fell in
   // (floorY: the floor it bursts on — his own, or the floor a bolt was loosed on)
-  function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet()) {
+  function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet(), fromX = cx, fromZ = cz) {
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     const g = groundAt(cx, cz, floorY + 0.5);
     for (const t of live(floorY)) {
@@ -297,6 +304,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const dz = t.z - cz;
       if (Math.hypot(dx, dz) > piece.radius + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+      if (!clear(fromX, fromZ, t, floorY)) continue;
       land(t, damageOf(piece, power), cx, cz, fxOf(piece), art);
     }
     const look = piece.look ?? 'spark';
@@ -459,6 +467,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   // lightning that will not stop at one: the nearest foe before him, then on to its fellows
+  // (each in the open from where it leaps: him, then the one it struck last)
   function chain(piece, power, art) {
     const o = origin('tip', v3).clone();
     const done = new Set();
@@ -476,6 +485,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         const d = Math.hypot(dx, dz);
         if (d > reach + t.r) continue;
         if (front && angleBetween(Math.atan2(dx, dz), player.facing) > 1.25) continue;
+        if (!clear(centre.x, centre.z, t)) continue;
         const s = d + (t.hostile ? 0 : 50);
         if (s < bestD) {
           bestD = s;
@@ -493,10 +503,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       front = false;
     }
     if (!done.size) {
-      // nothing to strike: it grounds itself a little way off
+      // nothing to strike: it grounds itself a little way off (short of a wall, on his side of it)
       const [sx, sz] = fwd();
-      const x = px() + sx * 6;
-      const z = pz() + sz * 6;
+      const wall = rectOnLine(colliders(), px(), pz(), px() + sx * 6, pz() + sz * 6, feet());
+      const off = wall < 0 ? 6 : Math.max(0, wall * 6 - 0.3);
+      const x = px() + sx * off;
+      const z = pz() + sz * off;
       fx.lightning(o.x, o.y, o.z, x, here(x, z) + 0.1, z, 0.2);
     }
     hooks.sound('zap', 1);
@@ -504,11 +516,18 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   // stars pulled down, one after another, over a round of ground ahead
+  // (its middle in the open from him: on a mark he can see, or — with none — short of a wall, on his side of it;
+  //  and a star strikes only what is in the open from that middle: see burst)
   function rain(piece, power, art) {
     const mark = aim(piece.dist + piece.radius);
     const [sx, sz] = fwd();
-    const cx = mark.target ? mark.target.x : px() + sx * piece.dist;
-    const cz = mark.target ? mark.target.z : pz() + sz * piece.dist;
+    let ahead = piece.dist;
+    if (!mark.target) {
+      const wall = rectOnLine(colliders(), px(), pz(), px() + sx * ahead, pz() + sz * ahead, feet());
+      if (wall >= 0) ahead = Math.max(0, wall * ahead - 0.3);
+    }
+    const cx = mark.target ? mark.target.x : px() + sx * ahead;
+    const cz = mark.target ? mark.target.z : pz() + sz * ahead;
     rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0, floor: feet() }); // (the stars come down on his floor)
     fx.ring(cx, here(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
     hooks.sound('ward', 0.8);
@@ -654,7 +673,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     for (let i = dashes.length - 1; i >= 0; i--) {
       const d = dashes[i];
       for (const t of live(feet())) {
-        if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r) continue;
+        if (d.hit.has(t) || Math.hypot(t.x - px(), t.z - pz()) > d.piece.width + t.r || !clear(px(), pz(), t)) continue;
         d.hit.add(t);
         land(t, damageOf(d.piece, d.power), px(), pz(), fxOf(d.piece), d.art);
       }
@@ -682,7 +701,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         for (const t of live(feet())) {
           const dx = t.x - px();
           const dz = t.z - pz();
-          if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
+          if (Math.hypot(dx, dz) > p.range + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > half || !clear(px(), pz(), t)) continue;
           land(t, damageOf(p, c.power), px(), pz(), { burn: p.burn, knock: 0 }, c.art);
         }
       }
@@ -774,7 +793,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         const d = Math.sqrt(Math.random()) * r.piece.radius;
         const x = r.cx + Math.cos(a) * d;
         const z = r.cz + Math.sin(a) * d;
-        stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
+        stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), cx: r.cx, cz: r.cz, t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });
       }
       if (r.n <= 0) rains.splice(i, 1);
     }
@@ -790,7 +809,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       if (k >= 1) {
         fx.freeGlow(s.glow);
         stars.splice(i, 1);
-        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z, s.y);
+        burst({ ...s.burst, at: 'point' }, s.power, s.art, s.x, s.z, s.y, s.cx, s.cz); // (one fallen past a wall strikes nothing beyond it)
       }
     }
 
