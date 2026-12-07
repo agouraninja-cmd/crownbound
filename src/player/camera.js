@@ -61,7 +61,8 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   let gazeNow = GAZE;
 
   // one move the eye makes by itself (glideTo): round to a new yaw and pitch
-  let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds }
+  // (and, when it is given one, out or in to a new distance on the same curve)
+  let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds, dist0?, dist1? }
 
   let interior = null; // { minX, maxX, minZ, maxZ, ceilY } — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
   let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
@@ -240,12 +241,19 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // gentle showcase orbit until the player first takes the reins
     if (!taken) yaw += dt * 0.12;
     steerByKeys(dt);
+    let carried = false; // the zoom is the glide's this step (glideTo with a distance)
     if (glide) {
       glide.t += dt;
       const k = Math.min(1, glide.t / glide.seconds);
       const e = k * k * (3 - 2 * k);
       yaw = glide.yaw0 + glide.turn * e;
       pitch = glide.pitch0 + glide.tilt * e;
+      // the distance rides the same curve — but only while nothing else has set the zoom
+      // since (the wheel, the zoom keys, zoomTo): then that is eased to, as ever
+      if (glide.dist1 !== undefined && dist === glide.dist1) {
+        smoothDist = glide.dist0 + (glide.dist1 - glide.dist0) * e;
+        carried = true;
+      }
       if (k >= 1) glide = null;
     }
 
@@ -261,7 +269,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     } else {
       pivot.lerp(target, 1 - Math.exp(-dt * 9));
     }
-    smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
+    if (!carried) smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
 
     let d = smoothDist + (Math.min(smoothDist, room?.dist ?? INDOOR_DIST) - smoothDist) * indoor01;
     const cp = Math.cos(pitch);
@@ -360,10 +368,20 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // way about — the opening's camera move, made while the mouse and the
     // keys are not yet his, and the turn to watch him at a ridge. The mouse
     // or a look key calls it off.
-    glideTo(newYaw, newPitch, seconds) {
+    // With `newDist` the eye also comes out (or in) to that distance on the
+    // glide's own curve, arriving with the turn. (A zoomTo beside a glide
+    // eases the distance in a third of a second: the eye flies far out first
+    // and only then comes round — a ceremony's long shot swung 7.6 out before
+    // it turned.) Without it, the zoom is left as it was, as ever.
+    glideTo(newYaw, newPitch, seconds, newDist) {
       const turn = Math.atan2(Math.sin(newYaw - yaw), Math.cos(newYaw - yaw));
       const tilt = Math.min(PITCH_MAX, Math.max(PITCH_MIN, newPitch)) - pitch;
       glide = { yaw0: yaw, pitch0: pitch, turn, tilt, t: 0, seconds };
+      if (newDist !== undefined) {
+        glide.dist0 = smoothDist; // from where the eye is now, not where the wheel was going
+        glide.dist1 = Math.min(DIST_MAX, Math.max(DIST_MIN, newDist));
+        dist = glide.dist1; // ...and kept there after, as a zoomTo would
+      }
       taken = true;
     },
     // Draw the eye in or back to a distance, as the wheel would (it eases

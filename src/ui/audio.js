@@ -113,11 +113,27 @@ export const sfx = {
     tone({ freq: 115, to: 58, dur: 0.09, gain: 0.22 * vol });
     noise({ dur: 0.05, gain: 0.12 * vol, freq: 340 });
   },
-  // knuckles on a plank door: three raps, wood with a hollow room behind it
-  knock: () => {
+  // knuckles on a plank door: three raps, wood with a hollow room behind it.
+  // vol: how near it is (1 his own hand at the door; less, a knock heard across a yard)
+  knock: (vol = 1) => {
     for (const when of [0, 0.2, 0.4]) {
-      tone({ freq: 185, to: 105, type: 'triangle', dur: 0.06, gain: 0.34, when });
-      noise({ dur: 0.035, gain: 0.2, freq: 760, when });
+      tone({ freq: 185, to: 105, type: 'triangle', dur: 0.06, gain: 0.34 * vol, when });
+      noise({ dur: 0.035, gain: 0.2 * vol, freq: 760, when });
+    }
+  },
+  // a great stone dragged aside over `seconds`, as loud as it is near (vol 0…1):
+  // a low rumble that comes and goes under short gritty bursts, never even —
+  // stone catching on stone. (Its stop at the end is the caller's: shut or thud.)
+  grind: (vol = 1, seconds = 2.6) => {
+    if (vol <= 0.01) return;
+    const len = Math.min(8, Math.max(0.2, seconds));
+    for (let t = 0; t < len; t += 0.16 + Math.random() * 0.08) {
+      const f = 46 + Math.random() * 14;
+      tone({ freq: f, to: f * 0.8, type: 'sawtooth', dur: 0.32, gain: (0.07 + Math.random() * 0.05) * vol, when: t });
+    }
+    for (let t = 0.03; t < len; t += 0.07 + Math.random() * 0.05) {
+      if (Math.random() < 0.22) continue; // (a catch: the stone sticks a moment, then gives)
+      noise({ dur: 0.09 + Math.random() * 0.06, gain: (0.08 + Math.random() * 0.08) * vol, freq: 180 + Math.random() * 260, when: t });
     }
   },
   // a footfall on earth: a short low scuff, never quite the same twice

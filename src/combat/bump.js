@@ -4,12 +4,21 @@
 // (player.js keeps its own copy of the first, which also takes away his speed.)
 // The three shapes: a circle { x, z, r }, an upright rect { minX, maxX, minZ, maxZ },
 // and a rect turned on the map { x, z, halfX, halfZ, cos, sin } (cottage.js turnedRect).
+//
+// floorY, the last argument of solidAt, rectOnLine, firstRect and pushOut, is
+// optional: the floor the thing asked about stands on (a bolt's floor, his feet).
+// Given, a collider with a height of its own (y0/y1) that would not stop a man on
+// that floor is passed by (floors.js reaches) — an upstairs wall over a bolt flying
+// below it, a ground-floor table under one flying above. Not given, every collider
+// counts, whatever its height: everything is as it always was.
+import { reaches } from '../scene/floors.js';
 
 const FAR = 1e4; // a collider parked off the map (the cart away, the plough in hand)
 
 // is the point (x, z), grown by `pad`, inside anything solid?
-export function solidAt(colliders, x, z, pad = 0) {
+export function solidAt(colliders, x, z, pad = 0, floorY) {
   for (const c of colliders) {
+    if (floorY !== undefined && !reaches(c, floorY)) continue; // (another storey's)
     if (c.r !== undefined) {
       if (c.x > FAR) continue;
       const dx = x - c.x;
@@ -33,16 +42,17 @@ export function solidAt(colliders, x, z, pad = 0) {
 // door, a stall? (The round things are not asked: a post or a trunk is solidAt's.) → how far
 // along the line the first is met, 0…1, or -1 for none. It is worked out, not sampled, so a
 // wall is found however thin it is and however long the line.
-export function rectOnLine(colliders, ax, az, bx, bz) {
-  return firstRect(colliders, ax, az, bx, bz)?.at ?? -1;
+export function rectOnLine(colliders, ax, az, bx, bz, floorY) {
+  return firstRect(colliders, ax, az, bx, bz, floorY)?.at ?? -1;
 }
 
 // The same, with the rect itself: → { c, at } for the first met, or null.
-export function firstRect(colliders, ax, az, bx, bz) {
+export function firstRect(colliders, ax, az, bx, bz, floorY) {
   let first = -1;
   let met = null;
   for (const c of colliders) {
     if (c.r !== undefined) continue;
+    if (floorY !== undefined && !reaches(c, floorY)) continue; // (another storey's)
     // the line, seen in the rect's own frame (its middle at the origin, its sides square to the axes)
     let x0;
     let z0;
@@ -107,9 +117,11 @@ export function rectCorner(c, sx, sz, pad = 0) {
 }
 
 // put the circle (p.x, p.z, radius) out of every collider it stands in; true if it was moved
-export function pushOut(colliders, p, radius) {
+// (floorY: what stands on a floor passes what does not reach it — pass p.y when p has a floor)
+export function pushOut(colliders, p, radius, floorY) {
   let moved = false;
   for (const c of colliders) {
+    if (floorY !== undefined && !reaches(c, floorY)) continue; // (another storey's)
     if (c.r !== undefined) {
       if (c.x > FAR) continue;
       const dx = p.x - c.x;
