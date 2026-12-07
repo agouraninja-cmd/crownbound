@@ -5,6 +5,9 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { ASCENT_SCENARIOS, runAscent } from './smoke-ascent.mjs';
+// the game's own names and words, where a check reads what the player is told (both load in plain node)
+import { masterWho } from '../src/state/config.js';
+import { VOICE as BASILIA } from '../src/ascent/voices/basilia.js';
 
 const BROWSERS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -2473,9 +2476,24 @@ try {
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
         market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
         charter: /Charter/.test(text),
+        // The Four Masters: the two tabs (Settings shown), How to Play's masters (each named as CONFIG names them),
+        // the keys 1 to 6 set on the Character page — and the workshop under the glade never named
+        tabs: [...body.querySelectorAll('[data-tab]')].map((b) => `${b.dataset.tab}:${b.textContent}${b.classList.contains('chosen') ? '*' : ''}`).join(),
+        mastersHead: body.querySelector('[data-rules] [data-rules-paths] h2')?.textContent,
+        masters: [...body.querySelectorAll('[data-rules] [data-rules-paths] [data-rules-master]')].map((r) => {
+          const m = C.masters[r.dataset.rulesMaster];
+          return `${r.dataset.rulesMaster}:${!!m && r.textContent.includes(`${m.honor} ${m.name}`)}`;
+        }).join(),
+        keysPage: [...body.querySelectorAll('[data-fold="keys"] .kv')].some((r) => /^1 to 6/.test(r.textContent) && r.textContent.includes('Character page (Esc)')),
+        workshop: /workshop/i.test(rules),
       };
     });
     console.log('settings:', JSON.stringify(st));
+    want(st.tabs === 'settings:Settings*,character:Character', `the tabs stand ${st.tabs}`);
+    want(st.mastersHead === 'The Four Masters', `How to Play's masters are headed "${st.mastersHead}"`);
+    want(st.masters === 'warin:true,idonea:true,gervase:true,basilia:true', `How to Play's masters' rows: ${st.masters}`);
+    want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
+    want(!st.workshop, 'How to Play names the workshop (it is shown only to Master Gervase’s squire)');
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
     want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
@@ -2501,14 +2519,38 @@ try {
     await page.evaluate(() => (document.getElementById('settings-panel').scrollTop = 0));
     await page.screenshot({ path: 'scripts/smoke-settings.png' });
 
-    // 4) Esc shuts them and hands back the keys; opened again, the folds are shut
+    // 3b) the Character tab beside Settings: a click shows his page, the panel takes its name, the game still paused
+    await page.click('#settings-body [data-tab="character"]');
+    want(await page.waitForFunction(() => !!document.querySelector('#settings-body [data-character] [data-ch-name]'), { timeout: 15000, polling: 300 }).then(() => true, () => false), 'the Character tab did not draw his page');
+    const sheet = await page.evaluate(() => {
+      const g = window.__game;
+      const body = document.getElementById('settings-body');
+      return {
+        title: document.querySelector('#settings-panel h1').textContent,
+        chosen: body.querySelector('[data-tab].chosen')?.dataset.tab,
+        name: body.querySelector('[data-ch-name]')?.textContent === (g.folk.heroName() || 'No name yet'),
+        rank: body.querySelector('[data-ch-rank]')?.textContent.includes(g.getState().rank),
+        // a blank save has no mentor: the four masters are shown, each where he trains
+        masters: body.querySelectorAll('[data-ch-masters] [data-master]').length,
+        settingsGone: !body.querySelector('[data-feel], [data-fold]'),
+        resume: !!body.querySelector('[data-resume]'),
+        enabled: g.player.isEnabled(),
+      };
+    });
+    console.log('character tab:', JSON.stringify(sheet));
+    want(sheet.title === 'Character' && sheet.chosen === 'character', `the Character tab shows "${sheet.title}" (${sheet.chosen} chosen)`);
+    want(sheet.name && sheet.rank && sheet.masters === 4 && sheet.settingsGone && sheet.resume && !sheet.enabled, `the Character page ${JSON.stringify(sheet)}`);
+
+    // 4) Esc shuts them and hands back the keys; opened again, they open on Settings with the folds shut
     await page.keyboard.press('Escape');
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc left "${await which()}" open`);
     await page.keyboard.press('Escape');
     await wait(300);
     want((await which()) === 'settings', 'a second Esc did not open them again');
-    want(!(await page.evaluate(() => document.querySelector('#settings-body [data-fold="rules"]').open)), 'How to Play was still unfolded on opening afresh');
+    const reopened = await page.evaluate(() => ({ chosen: document.querySelector('#settings-body [data-tab].chosen')?.dataset.tab, title: document.querySelector('#settings-panel h1').textContent }));
+    want(reopened.chosen === 'settings' && reopened.title === 'Settings', `opened afresh on the "${reopened.chosen}" tab ("${reopened.title}"), not Settings`);
+    want(!(await page.evaluate(() => document.querySelector('#settings-body [data-fold="rules"]')?.open ?? true)), 'How to Play was still unfolded on opening afresh');
 
     // 5) "Return to the game" shuts them
     await page.click('#settings-body [data-resume]');
@@ -2707,6 +2749,52 @@ try {
     await new Promise((r) => setTimeout(r, 200));
     const m2 = await mapState();
     if (m2.view !== 'bounds') errors.push('map: The Bounds button did not change the plan');
+    // The Four Masters: The Bounds holds the clearing and the wood about it, to ~150 from the middle (the clearing's
+    // ring, 78 across its radius, is drawn at 78 × 200 / that), and the four masters' places in it — each drawn inside
+    // the frame, each with its note; three named beside them, Master Gervase's clearing unnamed, and nothing on the
+    // map telling of what lies under it (masters.node.mjs's SECRET words)
+    const SECRET = /workshop|gallery|great bench|underground|beneath|cellar|under (?:his|the|my) glade|knock|\bforge\b|way in\b|get in\b|the stone\b(?! house)/i;
+    const bounds = await page.evaluate(() => {
+      const plan = document.querySelector('#map-body svg.m-plan');
+      const caption = document.getElementById('map-caption');
+      const ring = [...plan.querySelectorAll('circle[data-place="bounds"]')].map((c) => Number(c.getAttribute('r')));
+      const sites = {};
+      for (const id of ['yard', 'stone-house', 'hall', 'glade']) {
+        const el = plan.querySelector(`.m-site[data-place="${id}"]`);
+        if (!el) continue;
+        const b = el.getBBox();
+        el.dispatchEvent(new MouseEvent('mouseenter'));
+        const note = caption.textContent;
+        el.dispatchEvent(new MouseEvent('mouseleave'));
+        const label = [...plan.querySelectorAll(`text[data-place="${id}"]`)].map((t) => t.textContent).join(' | ');
+        sites[id] = { inFrame: b.width > 0 && b.x >= 0 && b.y >= 0 && b.x + b.width <= 400 && b.y + b.height <= 400, note, label };
+      }
+      const who = Object.fromEntries(Object.entries(window.__game.CONFIG.masters).map(([id, m]) => [id, `${m.honor} ${m.name}`]));
+      return { ring, sites, who, text: document.getElementById('map-body').textContent };
+    });
+    console.log('the bounds:', JSON.stringify({ ...bounds, text: undefined }));
+    const reach = bounds.ring.length ? (78 * 200) / bounds.ring[0] : NaN;
+    if (!(Math.abs(reach - 150) < 3)) errors.push(`map: The Bounds reaches ${reach.toFixed(1)} from the middle, not ~150`);
+    const own = { yard: ['warin', 'yard'], 'stone-house': ['idonea', 'house'], hall: ['basilia', 'hall'] };
+    for (const id of ['yard', 'stone-house', 'hall', 'glade']) {
+      const site = bounds.sites[id];
+      if (!site) {
+        errors.push(`map: no "${id}" drawn on The Bounds`);
+        continue;
+      }
+      if (!site.inFrame) errors.push(`map: "${id}" is not drawn inside The Bounds' frame`);
+      if (!site.note) errors.push(`map: hovering "${id}" reads nothing of it`);
+      if (own[id]) {
+        const [master, what] = own[id];
+        if (site.label !== `${bounds.who[master]}’s ${what}`) errors.push(`map: "${id}" is named "${site.label}", not "${bounds.who[master]}’s ${what}"`);
+        if (!site.note.includes(bounds.who[master])) errors.push(`map: the note on "${id}" does not name ${bounds.who[master]} ("${site.note}")`);
+      }
+    }
+    if (bounds.sites.glade) {
+      if (bounds.sites.glade.label) errors.push(`map: Master Gervase's clearing is named "${bounds.sites.glade.label}"`);
+      if (SECRET.test(bounds.sites.glade.note)) errors.push(`map: the glade's note tells of what lies under it ("${bounds.sites.glade.note}")`);
+    }
+    if (SECRET.test(bounds.text)) errors.push(`map: the map's words tell of the workshop ("${bounds.text.match(SECRET)[0]}")`);
     await page.screenshot({ path: 'scripts/smoke-map-bounds.png' });
 
     await page.keyboard.press('KeyM');
@@ -2745,6 +2833,28 @@ try {
     if (under.which !== 'settings') errors.push(`map: M under the settings opened "${under.which}"`);
     if (!under.listed) errors.push('map: the settings do not list the map key');
     await page.keyboard.press('Escape');
+
+    // a fresh sitting (the plan view is chosen once a sitting) begun at a master's place, Lady Basilia's court:
+    // M opens on The Bounds, his arrow inside its frame, not held to its edge
+    await page.reload({ waitUntil: WAIT });
+    const back = await page.waitForFunction(() => window.__game?.player?.isEnabled() && window.__game.ascent?.places, { timeout: 40000, polling: 300 }).then(() => true, () => false);
+    if (!back) errors.push('map: the game did not come back after a reload');
+    else {
+      await page.evaluate(() => {
+        const g = window.__game;
+        const at = g.ascent.places().basilia;
+        g.player.respawn(at.x, at.z, at.y + 0.5);
+      });
+      await page.keyboard.press('KeyM');
+      const opened = await page.waitForFunction(() => window.__game.openPanelId() === 'map', { timeout: 15000, polling: 300 }).then(() => true, () => false);
+      const m5 = await mapState();
+      const region = await page.evaluate(() => { const p = window.__game.player.pos; return window.__game.realm.regionAt(p.x, p.z); });
+      console.log('at Lady Basilia’s:', JSON.stringify({ opened, region, view: m5.view, you: m5.you }));
+      if (!opened || m5.view !== 'bounds') errors.push(`map: opened at Lady Basilia's court, the plan shows "${m5.view}", not The Bounds`);
+      if (region !== 'wood') errors.push(`map: Lady Basilia's court is the "${region}" region, not the wood`);
+      if (!(m5.you && m5.you.x > 10 && m5.you.x < 390 && m5.you.y > 10 && m5.you.y < 390)) errors.push(`map: at Lady Basilia's court his arrow is not inside The Bounds' frame (${JSON.stringify(m5.you)})`);
+      await page.keyboard.press('Escape');
+    }
   } else if (scenario === 'reckoning') {
     // month keys computed the same way dates.js does, offset in months
     const mk = (offset) => {
@@ -4546,18 +4656,35 @@ try {
         at: st.coronationAt,
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
-        // (since v5 the crown is EARNED here and set on his head in Sir Warin's yard: the Board says it waits)
-        boardLine: document.getElementById('quest-body').textContent.includes('The crown is earned. Sir Warin waits in the training yard'),
+        // (the crown is EARNED here and set on his head by his mentor, where the mentor trains: the Board says so)
+        board: document.getElementById('quest-body').textContent,
         toasts: document.getElementById('toasts').textContent,
       };
     });
-    console.log('crowned:', JSON.stringify(crowned));
+    console.log('crowned:', JSON.stringify({ ...crowned, board: undefined }));
     if (crowned.rank !== 'King') errors.push(`crown: rank ${crowned.rank} != King`);
     if (!crowned.at) errors.push('crown: coronationAt not recorded');
     if (crowned.histType !== 'coronation') errors.push(`crown: history type ${crowned.histType} != coronation`);
     if (crowned.hudRank !== 'King') errors.push(`crown: HUD rank "${crowned.hudRank}"`);
-    if (!crowned.boardLine) errors.push('crown: the Board does not say the crown is earned and waiting in the yard');
+    // this Lord never chose a mentor (a v5 save without a path has none): the Board tells him to choose one
+    const noMentor = 'The crown is earned. Choose a mentor among the four masters of the Brackenwood: your mentor will set it on your head.';
+    if (!crowned.board.includes(noMentor)) errors.push(`crown: the Board, with no mentor, does not say "${noMentor}"`);
     if (!crowned.toasts.includes('CORONATION')) errors.push('crown: no coronation toast rang out');
+    // a King may still choose one; then the crown's word names his mentor and the place where she waits
+    // (her name as CONFIG gives it, her place in her own words: src/ascent/voices/basilia.js)
+    const named = `The crown is earned. ${masterWho('basilia')} waits ${BASILIA.waitsAt} to set it on your head.`;
+    const chosen = await page.evaluate(() => {
+      const g = window.__game;
+      const ok = g.ascent.rules.chooseMentor('basilia');
+      g.openPanel('board');
+      const board = document.getElementById('quest-body').textContent;
+      g.openPanel('tome');
+      return { ok, board, tome: document.getElementById('tome-body').textContent };
+    });
+    if (!chosen.ok) errors.push('crown: a King could not choose a mentor');
+    if (!chosen.board.includes(named)) errors.push(`crown: the Board does not say "${named}"`);
+    if (!chosen.tome.includes(named)) errors.push(`crown: the Tome does not say "${named}"`);
+    if (chosen.board.includes(noMentor)) errors.push('crown: the Board still tells a squire to choose a mentor');
 
     // once and only once: another quest must not crown him again
     const again = await page.evaluate(() => {
@@ -8214,7 +8341,40 @@ try {
     want(held.r < 78.5 && held.r > 76, `the west edge did not hold him at the clearing's rim (r ${held.r.toFixed(2)})`);
     want(!held.travelling && held.place === 'village', 'walking into the west wood set him on a road');
     want(/Thick woods\. The east road to Hollin Cross/.test(held.toasts), 'no word of where the roads are at the west edge');
-    console.log(`edge check: north → campus, west/south/verge → none, Hollin's north road → campus, held at r ${held.r.toFixed(2)}`);
+    // The Four Masters: a path into the wood to a master's place is walkable, and is the 'wood' region; walked
+    // off its side he is held at its edge, with the wood's own word (and no road taken). The path is read from
+    // LAYOUT (Lady Basilia's), and he steps off it square to its line, halfway along.
+    const lane = await page.evaluate(() => {
+      const g = window.__game;
+      const m = g.layout.LAYOUT.masters.basilia;
+      const [[ax, az], [bx, bz]] = m.path;
+      const len = Math.hypot(bx - ax, bz - az);
+      const mid = { x: (ax + bx) / 2, z: (az + bz) / 2 };
+      const side = { x: (bz - az) / len, z: -(bx - ax) / len }; // square to the path
+      g.player.respawn(mid.x, mid.z);
+      g.player.faceToward(mid.x + side.x * 10, mid.z + side.z * 10);
+      g.orbitCam.setView(g.player.facing + Math.PI, 0.3, 6);
+      return { a: { x: ax, z: az }, d: { x: (bx - ax) / len, z: (bz - az) / len }, len, half: m.half, region: g.realm.regionAt(mid.x, mid.z), road: g.places.edgeRoad() };
+    });
+    want(lane.region === 'wood', `the middle of Lady Basilia's path is the "${lane.region}" region, not the wood`);
+    want(lane.road === null, `the middle of Lady Basilia's path is a road (${lane.road})`);
+    // (the words come at most once in 25 s, and the west edge said its own just now: wait them out, held there)
+    const woodWords = 'The wood is too thick to go on. The path leads back to the village.';
+    await page.keyboard.down('KeyW');
+    const heard = await page
+      .waitForFunction((w) => (window.__seen?.toasts ?? []).includes(w), { timeout: 45000, polling: 300 }, woodWords)
+      .then(() => true, () => false);
+    await page.keyboard.up('KeyW');
+    const off = await page.evaluate((L) => {
+      const g = window.__game;
+      const p = g.player.pos;
+      const t = Math.min(L.len, Math.max(0, (p.x - L.a.x) * L.d.x + (p.z - L.a.z) * L.d.z));
+      return { gap: Math.hypot(p.x - L.a.x - t * L.d.x, p.z - L.a.z - t * L.d.z) - L.half, region: g.realm.regionAt(p.x, p.z), travelling: g.places.travelling(), place: g.places.place() };
+    }, lane);
+    want(heard, `walked off Lady Basilia's path, no "${woodWords}"`);
+    want(off.gap > -0.6 && off.gap < 0.3, `he was not held at the path's edge (${off.gap.toFixed(2)} from it)`);
+    want(off.region === 'wood' && !off.travelling && off.place === 'village', `off the path's side he went somewhere (${JSON.stringify(off)})`);
+    console.log(`edge check: north → campus, west/south/verge → none, Hollin's north road → campus, held at r ${held.r.toFixed(2)}; a master's path: held ${off.gap.toFixed(2)} off its edge, the wood's word said`);
   }
 
   if (scenario === 'ride') {
