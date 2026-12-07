@@ -2169,7 +2169,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each lesson’s homework is that step, done for real. At the end you will have a report you can show in a portfolio or an interview.' },
+      { say: 'Each lesson’s homework is that step, done in real life. At the end you will have a report you can show in a portfolio or an interview.' },
       {
         say: 'First, choose the habit. Keep it small, safe and countable. These are good ones to choose from.',
         board: {

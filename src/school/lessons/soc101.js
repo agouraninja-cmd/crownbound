@@ -2433,7 +2433,7 @@ export const LESSONS = [
         lab: {
           title: 'Practice the observation at the table',
           at: 0,
-          intro: 'Come to the demonstration table. Dana and Tomas set up a short scene from a library entrance. We will practice taking notes before you do it for real.',
+          intro: 'Come to the demonstration table. Dana and Tomas set up a short scene from a library entrance. We will practice taking notes before you do it yourself.',
           steps: [
             {
               do: 'Read the scene card',

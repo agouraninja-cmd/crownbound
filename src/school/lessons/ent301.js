@@ -2249,7 +2249,7 @@ export const LESSONS = [
           lines: [
             '13 Plan it · 14 Do it · 15 Check and improve · 16 Show it',
             'One problem, one segment, two weeks',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

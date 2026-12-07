@@ -2308,7 +2308,7 @@ export const LESSONS = [
           example: 'Place: Shinjuku. 1 くうこうから しんじゅくえきまで でんしゃで 50ぷん 2 みなみぐちを でます 3 ホテルまで あるいて 10ぷん',
         },
       },
-      { say: 'You have a plan. Your homework is that plan, done for real. Next time, we build the card.' },
+      { say: 'You have a plan. Your homework is that plan, done in real life. Next time, we build the card.' },
     ],
     recap: [
       'The project is a one-page, two-sided pocket guide: the route on the front, ten phrases on the back.',

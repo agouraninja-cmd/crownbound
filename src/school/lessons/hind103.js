@@ -2660,7 +2660,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Add a line you will use for real: मैं हिंदी सीख रहा हूँ, “I am learning Hindi.” A woman says सीख रही हूँ. HIND 104 explains it; it is a chunk now.' },
+      { say: 'Add a line you will use in real life: मैं हिंदी सीख रहा हूँ, “I am learning Hindi.” A woman says सीख रही हूँ. HIND 104 explains it; it is a chunk now.' },
       { phrase: { text: 'मैं हिंदी सीख रहा हूँ', say: 'maiṅ hindī sīkh rahā hūṅ · maiṅ hin-dee seekh ra-haa hoo(n)', means: 'I am learning Hindi (a woman says सीख रही हूँ)' } },
       { phrase: { text: 'मैं थोड़ी हिंदी बोलता हूँ', say: 'maiṅ thoṛī hindī boltā hūṅ · maiṅ tho-ree hin-dee bol-taa hoo(n)', means: 'I speak a little Hindi (a woman says बोलती)' } },
       { phrase: { text: 'आपको क्या चाहिए?', say: 'āpko kyā chāhiye? · aap-ko kyaa chaa-hi-yeh', means: 'What do you need?' } },
@@ -2674,13 +2674,13 @@ export const LESSONS = [
           lines: [
             '1. play it for a friend; ask for one comment',
             '2. keep it in a dated folder on your computer',
-            '3. try one line for real in a shop or restaurant',
+            '3. try one line in real life in a shop or restaurant',
             '   (a smile and धन्यवाद are always welcome)',
             'staff may answer in English: that is fine',
           ],
         },
       },
-      { say: 'If you try it for real, keep it small: one request, one thank-you. A shop that answers in English is being helpful, not correcting you. Say धन्यवाद.' },
+      { say: 'If you try it out, keep it small: one request, one thank-you. A shop that answers in English is being helpful, not correcting you. Say धन्यवाद.' },
       {
         check: {
           ask: 'At an Indian restaurant you order in Hindi, and the waiter replies in English. What is the best response?',
@@ -2769,7 +2769,7 @@ export const LESSONS = [
     ],
     recap: [
       'Finish with the best take, and keep the pack together: phrase sheet, script, recording, goal and mistake log, in one dated folder.',
-      'Show it to one person, or try one line for real. If staff answer in English, thank them and carry on.',
+      'Show it to one person, or try one line in real life. If staff answer in English, thank them and carry on.',
       'Write language on a résumé honestly: the level and exactly what you can do. In an interview: name it, show it, aim it.',
       'Next is HIND 104, getting around, then HIND 201, the past. Keep a ten-minute daily habit and list what got better.',
     ],

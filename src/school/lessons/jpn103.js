@@ -2143,7 +2143,7 @@ export const LESSONS = [
           lines: [
             'One page + one recording + one real try',
             '13 Plan · 14 Build · 15 Check · 16 Show',
-            'Homework each lesson is that step, for real',
+            'Homework each lesson is that step, in real life',
           ],
         },
       },
@@ -2624,7 +2624,7 @@ export const LESSONS = [
     minutes: 13,
     goals: [
       'Finish your card and a clean final recording',
-      'Use it for real, or in a role-play with a real person',
+      'Use it in real life, or in a role-play with a real person',
       'Describe the project honestly on a résumé or in an interview, and choose what to learn next',
     ],
     steps: [
@@ -2643,7 +2643,7 @@ export const LESSONS = [
       { say: 'If you cannot get to a restaurant this week, do the role-play with a real person at home. Use a printed menu, a real bill and a real total.' },
       { say: 'Make a clean copy. Rewrite the card neatly, with every correction from last time. Then record your final take, with the card closed.' },
       {
-        say: 'Now use it for real. The best test is a Japanese restaurant or ramen shop. Go with a friend and order from your card in Japanese.',
+        say: 'Now use it in real life. The best test is a Japanese restaurant or ramen shop. Go with a friend and order from your card in Japanese.',
         board: {
           title: 'Your real try',
           lines: [
@@ -2763,7 +2763,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Finish by decision: fix the top errors, make a clean copy, record a final take, and then use it for real with a person.',
+      'Finish by decision: fix the top errors, make a clean copy, record a final take, and then use it in real life with a person.',
       'After the real try, write what worked, what you could not say and what to fix. The gaps become your next study list.',
       'Describe the project honestly: level, skills and evidence. Plan the next steps: JPN 104, more kanji and, if you like, the JLPT.',
     ],
@@ -2778,7 +2778,7 @@ export const LESSONS = [
       { term: 'じょうず (jōzu)', means: 'skilled; good at', say: 'joh-zoo' },
     ],
     homework: {
-      deed: 'Finish your Order Card, use it for real and write your résumé line',
+      deed: 'Finish your Order Card, use it in real life and write your résumé line',
       how: '1. Make a clean copy of your card and record a final take with the card closed. 2. Use it: order in Japanese at a Japanese restaurant or shop, or have a friend play the server with a real menu. 3. Write three lines: what worked, what you could not say, what to fix. 4. Write one honest résumé line and a two-sentence caption, then show the card and recording to someone. Keep everything.',
       link: 'https://www.jlpt.jp/e/',
     },

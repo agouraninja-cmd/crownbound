@@ -1068,7 +1068,7 @@ console.log(modeFor('file', '022')); // 644
         lab: {
           title: 'Lena cannot edit Ben’s file',
           at: 1,
-          intro: 'Come to the slate-racks. This is the sales ticket for real. We will find both faults and fix them without opening the folder to everyone.',
+          intro: 'Come to the slate-racks. This is the sales ticket. We will find both faults and fix them without opening the folder to everyone.',
           steps: [
             {
               do: 'Look at the file and the folder',

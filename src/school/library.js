@@ -458,7 +458,7 @@ function extraHtml(x, key, lesson) {
       <ol class="lib-lab-steps">${steps}</ol>
       ${x.after ? `<p class="lib-prose">${inline(x.after)}</p>` : ''}
       ${x.record ? thinkHtml({ kind: 'think', prompt: x.record, example: '' }, lesson) : ''}
-      <p class="lib-tip">Done for real at the station in class.</p>
+      <p class="lib-tip">Done at the station in class.</p>
     </div>`;
   }
   // a problem: worked on paper; its hints and its answer behind folds
@@ -559,7 +559,7 @@ function summaryPage(book, c) {
   return `<h3 class="lib-sum-head">What to remember</h3>
     <ul class="lib-recap">${c.recap.map((r) => `<li>${inline(r)}</li>`).join('')}</ul>
     ${c.words.length ? `<h3 class="lib-sum-head">Words</h3><dl class="sc-gloss lib-words">${c.words.map((w) => `<dt>${inline(w.term)}${w.say ? ` <i class="lib-say">${esc(w.say)}</i>` : ''}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>` : ''}
-    ${hw ? `<h3 class="lib-sum-head">Homework — ${book.campus === 'tech' ? 'for your own computer' : 'for real life'}</h3><div class="sc-hw"><b>${esc(hw.deed)}</b>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener noreferrer">${esc(hw.link)}</a></p>` : ''}</div>` : ''}
+    ${hw ? `<h3 class="lib-sum-head">Homework — ${book.campus === 'tech' ? 'for your own computer' : 'for your own life'}</h3><div class="sc-hw"><b>${esc(hw.deed)}</b>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener noreferrer">${esc(hw.link)}</a></p>` : ''}</div>` : ''}
     <p class="lib-hint">Keep it: <b>Copy to my notebook</b> puts these takeaways in your notebook, to download and take anywhere.</p>`;
 }
 

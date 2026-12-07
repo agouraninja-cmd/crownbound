@@ -831,7 +831,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: "A good budget turns a guess into a plan. Next time: the lock-in, set up for real, with its time constant and its traps." },
+      { say: "A good budget turns a guess into a plan. Next time: the lock-in, set up properly, with its time constant and its traps." },
     ],
     recap: [
       "A noise budget lists every source, in the same units at the input, and adds them in quadrature.",
@@ -855,7 +855,7 @@ export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 6
   {
     id: "ep303-6",
-    title: "Setting up a lock-in for real",
+    title: "Setting up a lock-in properly",
     minutes: 14,
     goals: [
       "Choose a reference frequency that avoids hum and 1/f noise",
@@ -977,7 +977,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: "That checklist is worth taping to the instrument. Next: vacuum and cold done for real, with pump times and heat loads." },
+      { say: "That checklist is worth taping to the instrument. Next: vacuum and cold done properly, with pump times and heat loads." },
     ],
     recap: [
       "Choose a reference frequency away from 60 Hz and its harmonics and above the 1/f region, often a few hundred hertz.",

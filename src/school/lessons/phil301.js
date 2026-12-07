@@ -2214,7 +2214,7 @@ export const LESSONS = [
             'A position paper: about 1,200 words',
             'Lesson 13: plan it. 14: draft it',
             'Lesson 15: test it on readers. 16: finish and show it',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },

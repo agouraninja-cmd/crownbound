@@ -2976,8 +2976,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
     goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 101 and 102; 301 CS 101 and 104; 302 CS 203
     and SE 201; 303 SE 202, 301 and 302 (302 needing 201). The professors' AI charge (teacher.js) names software
-    engineering among what a CS professor teaches; the classroom's homework line says "for real"
-    for an SE class (its homework is as often a person, a sketch or a team as a computer).
+    engineering among what a CS professor teaches; the classroom's homework line says "in real life"
+    (it said "for real" until 2026-12-07) for an SE class (its homework is as often a person, a sketch or a team as a computer).
   - The counselor offers Software Engineering (open) after Computer Science — ten majors now — and
     tells EVERY student of general education: an open major after its first class ("Every major also
     takes general education: ENG 101–104, downstairs in the Scriptorium."; to an English major,
@@ -3401,6 +3401,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Claude's choices (the owner may revisit): ages 13–99; 5′7″ as the figure's own height; what each age shows and
     when; the words; the creator after the waking (he is seen standing) rather than before the dream; no build, hair
     colour or face choices (not asked).
+
+- No "For Real" (2026-12-07), the owner: "the teacher says for real a lot. Please remove that from their vocabulary
+  because it sounds like slang." Every "for real" meaning "actually" (about 450, nearly all in the lessons: "done for
+  real", "Do it for real", "Now it is for real") was reworded — "in real life" for homework and things done outside the
+  game, and for what is done in the room "properly", "hands-on", "yourself", "in practice", or nothing at all; the
+  counselor and the classroom's own lines too. The 139 left are adjectives ("for real estate", "for real users") and stay.
+  The professors' AI is told: no slang (never "for real", "super", "gonna", "awesome") — ai/teacher.js. THE RULE FOR NEW
+  LESSON TEXT: no "for real" in that sense. No rule or save change. lessons-check --full, catalogue-check, classroom.node,
+  libui.node and counselor.node all good.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with

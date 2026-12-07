@@ -3909,7 +3909,7 @@ export const LESSONS = [
       "The project is Mon guide de voyage: a two-page pocket guide for one real city, in French, with a spoken tour.",
       "Scope it small: four sections of five sentences, all sayable aloud. Define a finish line you can check.",
       "Check times, prices and hours at their source and write the date you checked. Facts go old fast.",
-      "Plan four sittings: plan, write, check, show. Each lesson’s homework is that step, done for real."
+      "Plan four sittings: plan, write, check, show. Each lesson’s homework is that step, done in real life."
     ],
     "words": [
       {

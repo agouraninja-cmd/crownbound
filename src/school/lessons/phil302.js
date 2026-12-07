@@ -2196,7 +2196,7 @@ export const LESSONS = [
           lines: [
             'A two-page policy brief on a real local question',
             'Lesson 13: plan · 14: do · 15: check · 16: show',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },

@@ -1964,7 +1964,7 @@ export const LESSONS = [
           lines: [
             'The project: a listening report on one local issue',
             '13 plan · 14 listen · 15 check · 16 finish and show',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
             'You keep it',
           ],
         },

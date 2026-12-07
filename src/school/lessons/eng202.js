@@ -284,7 +284,7 @@ export const ENG202 = [
             'Alex',
           ),
           review: 'A strong email has a subject line naming the topic and the request, puts the ask and a deadline in the first sentence or two, gives only the context the reader needs, says what happens next, and sounds polite and confident — no warm-up, no apology for asking.',
-          after: 'Now send it, for real. Watch how fast it comes back.',
+          after: 'Now send it, in real life. Watch how fast it comes back.',
         },
       },
       {
@@ -989,7 +989,7 @@ export const ENG202 = [
           solution: lines(
             'Dear Ms. Grant,',
             '',
-            "I grew up hearing my family talk about cap rates at dinner, so when I saw Harbor Point Realty's opening for a summer analyst intern, I knew where I wanted to spend my summer. This semester I built a comps spreadsheet of 30 local retail sales for my finance class, and I would love to do that work for real on your team.",
+            "I grew up hearing my family talk about cap rates at dinner, so when I saw Harbor Point Realty's opening for a summer analyst intern, I knew where I wanted to spend my summer. This semester I built a comps spreadsheet of 30 local retail sales for my finance class, and I would love to do that work on your team.",
           ),
           review: 'A strong opening names the role and the company and gives a specific, true hook — why this person fits this company — in a voice only they could write, then a quick piece of proof. It avoids "My name is", "I am writing to apply", "To whom it may concern" and generic claims like "hard-working team player".',
           after: 'They will read the next paragraph. That is the whole job of an opening.',
@@ -2903,11 +2903,11 @@ export const ENG202 = [
             'The project: a one-page proposal you really send',
             'Lesson 14 plan · 15 draft · 16 test and revise · 17 send',
             'Today: the reader, the ask, the evidence, the cost',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
           ],
         },
       },
-      { say: 'A proposal asks someone with the power to say yes to approve a plan. You learned its shape in unit one. Now you will write one for real.' },
+      { say: 'A proposal asks someone with the power to say yes to approve a plan. You learned its shape in unit one. Now you will write one yourself.' },
       {
         say: 'Pick something a person can say yes to, and that you actually want. The best projects are small, specific and honest.',
         board: {
@@ -3049,7 +3049,7 @@ export const ENG202 = [
           example: 'Who decides, what they care about, my one specific ask with a number and a date, three checkable facts, the real cost, and the doubt they will have.',
         },
       },
-      { say: 'Homework is the plan, done for real. Next time we draft the page.' },
+      { say: 'Homework is the plan, done in real life. Next time we draft the page.' },
     ],
     recap: [
       'Choose a proposal a named person can say yes to, small, specific and honest.',

@@ -2479,7 +2479,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now bias. Your ten friends are not the town. People who say yes to a hypothetical may not buy for real. Name these, so no one can say you hid them.',
+        say: 'Now bias. Your ten friends are not the town. People who say yes to a hypothetical may not really buy. Name these, so no one can say you hid them.',
         board: {
           title: 'Common weak spots',
           lines: [

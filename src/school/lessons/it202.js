@@ -705,7 +705,7 @@ export const LESSONS = [
               why: 'A dry run shows exactly what would change, with no risk. Wrong usernames or a bad CSV show up here instead of in the directory.',
             },
             {
-              do: 'Run ./make_accounts.sh for real',
+              do: 'Run ./make_accounts.sh',
               see: 'The log shows three lines: created mlopez, created sokafor, created pnair. The /home folders now exist, and each account is set to force a password change at first login.',
             },
             {
@@ -1281,7 +1281,7 @@ export const LESSONS = [
               why: '-mtime +7 means older than seven whole days, so 8 or more. A file exactly 7 days old is not matched.',
             },
             {
-              do: 'Run it for real, then run it again',
+              do: 'Run it, then run it again',
               see: 'The first run deletes the two old files. The second finds nothing and prints "nothing to clean". It is safe to repeat. That is what idempotent means.',
             },
           ],
@@ -1357,7 +1357,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a cleanup script with a dry run and test it on a practice folder',
-      how: '1. Make a practice folder, ~/practice-cleanup, with five small files. Make two of them old: touch -d "10 days ago" name on Linux or WSL (on a Mac use touch -t 202501010000 name). 2. Write cleanup.sh: the folder comes in as $1; support --dry-run; guard with set -u, "${DIR:?}", a [ -d ] test, and refuse any folder whose name does not contain "practice". 3. Run the dry run and read it. Run it for real. Run it again. 4. Paste the script into shellcheck.net and fix what it flags. Keep the output as your proof.',
+      how: '1. Make a practice folder, ~/practice-cleanup, with five small files. Make two of them old: touch -d "10 days ago" name on Linux or WSL (on a Mac use touch -t 202501010000 name). 2. Write cleanup.sh: the folder comes in as $1; support --dry-run; guard with set -u, "${DIR:?}", a [ -d ] test, and refuse any folder whose name does not contain "practice". 3. Run the dry run and read it. Run it. Run it again. 4. Paste the script into shellcheck.net and fix what it flags. Keep the output as your proof.',
       link: 'https://www.shellcheck.net',
     },
   },
@@ -1849,7 +1849,7 @@ export const LESSONS = [
               see: 'A What if line names Dana’s account. Nothing changes: Get-ADUser still shows Enabled: True. That was only the rehearsal.',
             },
             {
-              do: 'On Friday at 5 PM, run it for real and write the ticket note',
+              do: 'On Friday at 5 PM, run it and write the ticket note',
               ask: 'Which note belongs on the ticket?',
               replies: [
                 'Disabled dortiz 5 PM; groups saved, removed; data kept 45 days; undo: Enable-ADAccount',
@@ -1903,7 +1903,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write an offboarding checklist and a -WhatIf function for fake accounts',
-      how: '1. Make users.csv with columns Name and Enabled and five invented people, all Enabled = TRUE. 2. Write a PowerShell function Disable-FakeUser with SupportsShouldProcess. When allowed, it reads the CSV with Import-Csv, sets Enabled to FALSE for one name, saves it with Export-Csv, and appends a line (date, name, disabled) to offboarding-log.txt. If the person is already disabled, it says so and changes nothing. 3. Run it with -WhatIf, then for real on one fake user, then again on the same user. 4. Write the five-step checklist from the board in your own words. This uses only invented names in your own files.',
+      how: '1. Make users.csv with columns Name and Enabled and five invented people, all Enabled = TRUE. 2. Write a PowerShell function Disable-FakeUser with SupportsShouldProcess. When allowed, it reads the CSV with Import-Csv, sets Enabled to FALSE for one name, saves it with Export-Csv, and appends a line (date, name, disabled) to offboarding-log.txt. If the person is already disabled, it says so and changes nothing. 3. Run it with -WhatIf, then without it on one fake user, then again on the same user. 4. Write the five-step checklist from the board in your own words. This uses only invented names in your own files.',
       link: 'https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess',
     },
   },
@@ -2027,7 +2027,7 @@ export const LESSONS = [
               see: 'Eighteen files share a hash with another file. They are exact copies, scanned twice. The script sets those aside in a Duplicates folder for a person to review.',
             },
             {
-              do: 'Run it for real, then run it again',
+              do: 'Run it, then run it again',
               see: 'The first run files 102 files into month folders and 18 into Duplicates. The second run finds an empty inbox and says so. Safe to repeat.',
             },
           ],
@@ -2095,7 +2095,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Sort a copy of ten practice files into month folders with a safe script',
-      how: '1. Make a folder practice-inbox and COPY 10 to 15 of your own harmless files into it (photos, public PDFs). Keep the originals where they are, and put no private papers in it. 2. Write sort-inbox.ps1 (PowerShell 7 runs on any computer). It takes an inbox and a destination folder, files each item into a yyyy-MM folder by LastWriteTime, supports -WhatIf with SupportsShouldProcess, never overwrites (it numbers the newcomer), and writes a CSV log of name, destination and action. 3. Run it with -WhatIf, then for real, then again. 4. Check that the files out equal the files in, and keep the log.',
+      how: '1. Make a folder practice-inbox and COPY 10 to 15 of your own harmless files into it (photos, public PDFs). Keep the originals where they are, and put no private papers in it. 2. Write sort-inbox.ps1 (PowerShell 7 runs on any computer). It takes an inbox and a destination folder, files each item into a yyyy-MM folder by LastWriteTime, supports -WhatIf with SupportsShouldProcess, never overwrites (it numbers the newcomer), and writes a CSV log of name, destination and action. 3. Run it with -WhatIf, then without it, then again. 4. Check that the files out equal the files in, and keep the log.',
       link: 'https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/move-item',
     },
   },
@@ -2319,7 +2319,7 @@ export const LESSONS = [
           lines: [
             'The project: a nightly backup of your own files',
             'Lesson 13 plan · 14 build · 15 test · 16 show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'You keep the script, the log and the README',
           ],
         },
@@ -2580,7 +2580,7 @@ export const LESSONS = [
               see: 'The log shows ERROR no destination /nope, and the exit status is 3. No archive was made and nothing was deleted. The guard works.',
             },
             {
-              do: 'Run ./backup.sh for real',
+              do: 'Run ./backup.sh',
               see: 'The log shows start, then archived 4.2M, then done. A file docs- with today’s date appears, with no .partial left beside it. tar -tzf lists the files inside.',
             },
             {
@@ -2668,7 +2668,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build backup.sh and run it on a practice folder',
-      how: '1. Make ~/practice-docs with about 20 small, harmless files, and a destination folder ~/practice-backup. 2. Write backup.sh from the boards: settings with ${VAR:-default}, log and die, the guards (source exists and is not empty, destination exists and is writable, and on Linux mountpoint -q when DEST is a mount), the .partial archive, tar -tzf to verify, mv, the prune last with the run helper, and a final done line. Add a --dry-run switch from lesson 7: the guards still run, then the script logs what it would archive and prune and exits before it writes anything. 3. Run it with SRC and DEST pointing at the practice folders: --dry-run first, then for real, then with a missing destination. 4. Run bash -n and shellcheck on it. Keep the script and backup.log. On Windows, do this in WSL, or write the same steps in PowerShell with Compress-Archive.',
+      how: '1. Make ~/practice-docs with about 20 small, harmless files, and a destination folder ~/practice-backup. 2. Write backup.sh from the boards: settings with ${VAR:-default}, log and die, the guards (source exists and is not empty, destination exists and is writable, and on Linux mountpoint -q when DEST is a mount), the .partial archive, tar -tzf to verify, mv, the prune last with the run helper, and a final done line. Add a --dry-run switch from lesson 7: the guards still run, then the script logs what it would archive and prune and exits before it writes anything. 3. Run it with SRC and DEST pointing at the practice folders: --dry-run first, then without it, then with a missing destination. 4. Run bash -n and shellcheck on it. Keep the script and backup.log. On Windows, do this in WSL, or write the same steps in PowerShell with Compress-Archive.',
       link: 'https://www.shellcheck.net',
     },
   },

@@ -2337,7 +2337,7 @@ export const LESSONS = [
           why: '가기 전에 is “before going,” and 표를 샀어요 is “I bought a ticket.”',
         },
       },
-      { say: '잘했어요! You have a story, a plan and a word list. Your homework is that plan, done for real. Next time you turn it into Korean sentences.' },
+      { say: '잘했어요! You have a story, a plan and a word list. Your homework is that plan, done in real life. Next time you turn it into Korean sentences.' },
     ],
     recap: [
       'The project is one true story in Korean: a one-page text of about twelve sentences and a recording.',

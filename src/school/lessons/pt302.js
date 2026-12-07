@@ -1954,7 +1954,7 @@ export const LESSONS = [
         say: 'Unit four is yours. One project over four lessons: plan it, do it, check and improve it, then finish it to show. And it stays yours.',
         board: {
           title: 'Your project, step 1: the plan',
-          lines: ['A fall-prevention home check, for real', 'Who, with consent, and what you will not do', 'Your tools: free CDC sheets', 'The plan on one page'],
+          lines: ['A fall-prevention home check, in real life', 'Who, with consent, and what you will not do', 'Your tools: free CDC sheets', 'The plan on one page'],
         },
       },
       { say: 'The project: a fall-prevention home check for one older adult you know, with their permission. If no one fits, do it on your own home.' },
@@ -2035,7 +2035,7 @@ export const LESSONS = [
           hints: ['Open warmly and say why you are asking: a class project on preventing falls.', 'Then what, how long, photos of rooms only, and that saying no or stopping is fine. End with a question.'],
           solution: 'Hi Grandma! For my rehab class I am learning how to make homes safer from falls. Could I walk through your house with you on Saturday, using a free checklist from the CDC? It takes about 45 minutes. I would take a few photos of rooms only, never of you, and I will not share your name. You choose any changes, and we can stop at any time, or you can say no and that is fine too. Would that work?',
           review: 'Warm, clear, honest about the scope; asks rather than tells; respects privacy and the right to stop.',
-          after: 'Send it for real, and keep a copy of the answer. Consent is the first page of your project.',
+          after: 'Send it in real life, and keep a copy of the answer. Consent is the first page of your project.',
         },
       },
       {
@@ -2151,7 +2151,7 @@ export const LESSONS = [
         lab: {
           title: 'A practice walk-through',
           at: 0,
-          intro: 'Come to the demonstration table. I have photos of a real home, shared with permission. Practice your record before you do it for real.',
+          intro: 'Come to the demonstration table. I have photos of a real home, shared with permission. Practice your record before you do it in real life.',
           steps: [
             {
               do: 'Look at the bathroom photo',
@@ -2211,7 +2211,7 @@ export const LESSONS = [
       { term: 'fix list', means: 'the hazards a person chose to change, in order' },
     ],
     homework: {
-      deed: 'Do the home check for real and record every hazard',
+      deed: 'Do the home check in real life and record every hazard',
       how: '1. Visit at the agreed time and do the walk-through with the person, room by room, plus the night route. 2. Record each hazard as room, fact, photo number and rating, with photos of rooms only. 3. Offer the Stay Independent sheet for them to fill in. 4. Agree on three fixes and do any easy, safe one together. Keep the record; no ladders, wiring or drilling.',
       link: 'https://www.cdc.gov/steadi/',
     },

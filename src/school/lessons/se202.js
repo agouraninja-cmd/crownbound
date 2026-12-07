@@ -2694,7 +2694,7 @@ console.log('exit code ' + result.exitCode);
             'Merge anyway — it passed on your laptop',
           ],
           right: 1,
-          why: 'Red means something is broken for real, or the test is. Either way, the honest fix and an early heads-up beat a surprise in front of the customer.',
+          why: 'Red means something is broken in the code, or the test is. Either way, the honest fix and an early heads-up beat a surprise in front of the customer.',
         },
       },
       {
@@ -2770,7 +2770,7 @@ console.log('exit code ' + result.exitCode);
           ask: 'Which kind of test should a team have the most of?',
           replies: ['End-to-end tests in a real browser', 'Unit tests', 'Manual tests by hand'],
           right: 1,
-          why: 'Unit tests are quick to run and point straight at the broken function. A few end-to-end tests on top prove the main paths work for real.',
+          why: 'Unit tests are quick to run and point straight at the broken function. A few end-to-end tests on top prove the main paths work in practice.',
         },
       },
       { say: 'The names you’ll hear: Jest and Vitest for unit and integration tests; Playwright and Cypress for end-to-end tests in a real browser.' },

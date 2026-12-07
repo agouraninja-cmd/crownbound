@@ -3083,7 +3083,7 @@ console.log(redact('Call (555) 867-5309 or write ana.r@mail.example.com'));
         code: {
           title: "Retry with Backoff",
           kind: "js",
-          prompt: "Write `withRetry(fn, tries, sleep)`. Call `fn()` and return its result.\n\n- If it throws an error whose `status` is 429 or 500 or more, and you have tried fewer than `tries` times, call `sleep(delay)` and try again. The delay starts at 1000 and doubles each time.\n- If the error is anything else, or you are out of tries, throw it again.\n\n(Real code is async and waits for real. Here `sleep` just records the wait, so you can see it.)",
+          prompt: "Write `withRetry(fn, tries, sleep)`. Call `fn()` and return its result.\n\n- If it throws an error whose `status` is 429 or 500 or more, and you have tried fewer than `tries` times, call `sleep(delay)` and try again. The delay starts at 1000 and doubles each time.\n- If the error is anything else, or you are out of tries, throw it again.\n\n(Real code is async and waits in real time. Here `sleep` just records the wait, so you can see it.)",
           starter: `const waits = [];
 const sleep = (ms) => waits.push(ms);
 
@@ -3271,7 +3271,7 @@ console.log(outcome(() => withRetry(failing(503, 3), 4, sleep)), waits);
           lines: [
             "One project, four lessons",
             "14 plan · 15 build · 16 score · 17 show",
-            "Each lesson's homework is that step, done for real",
+            "Each lesson's homework is that step, done in real life",
             "You keep the result",
           ],
         },

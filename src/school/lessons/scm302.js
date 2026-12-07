@@ -2346,7 +2346,7 @@ export const LESSONS = [
       },
       { say: 'What goes in the file? Four parts, plus a log of what you asked and what you were told. Everything we learned goes into one of them.' },
       {
-        say: 'Here are the four parts. Each lesson from now on builds one, and each homework is that part, done for real.',
+        say: 'Here are the four parts. Each lesson from now on builds one, and each homework is that part, done in real life.',
         board: {
           title: 'The buying file',
           lines: [

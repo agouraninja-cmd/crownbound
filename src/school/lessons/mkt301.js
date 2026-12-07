@@ -2870,7 +2870,7 @@ export const LESSONS = [
           after: 'That paragraph is the heart of a real research brief. Congratulations: you have finished MKT 301 with something you can show.',
         },
       },
-      { say: 'You started this class asking why people buy. Now you can find out for real, honestly, and tell someone what to do about it. Well done.' },
+      { say: 'You started this class asking why people buy. Now you can find out in real life, honestly, and tell someone what to do about it. Well done.' },
     ],
     recap: [
       'The one-page insight brief: question and method, three themes with counts and quotes, the insight, one recommendation, the limits.',

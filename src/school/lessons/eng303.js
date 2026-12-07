@@ -2261,7 +2261,7 @@ export const ENG303 = [
       },
       { say: `Keep the permissions you get. A short "Yes, use it" email is your record if anyone ever asks.` },
       { say: `And credit generously in the portfolio itself: "Edited by Lena Park" or "Photo by Sam Ortiz, used with permission." It costs nothing and builds trust.` },
-      { say: `That ends unit three. Next time your own project begins: the portfolio itself, built for real, from plan to showing it.` },
+      { say: `That ends unit three. Next time your own project begins: the portfolio itself, built in real life, from plan to showing it.` },
     ],
     recap: [
       'In the U.S. you own your own writing; job work is usually the employer’s; freelance follows the contract.',

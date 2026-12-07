@@ -2337,7 +2337,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the four sittings. Each lesson that follows is one of them, and its homework is that sitting of your project, done for real.',
+        say: 'Now the four sittings. Each lesson that follows is one of them, and its homework is that sitting of your project, done in real life.',
         board: {
           title: 'The four sittings',
           lines: [

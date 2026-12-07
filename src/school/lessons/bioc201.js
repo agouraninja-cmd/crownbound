@@ -1445,7 +1445,7 @@ export const LESSONS = [
         lab: {
           title: 'Measure a red blood cell',
           at: 1,
-          intro: 'Come to the microscopes. Tomasz has set up a stage micrometer and a blood smear. We will measure a cell for real.',
+          intro: 'Come to the microscopes. Tomasz has set up a stage micrometer and a blood smear. We will measure a cell.',
           steps: [
             {
               do: 'Focus the micrometer at 400×',

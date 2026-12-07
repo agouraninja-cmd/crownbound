@@ -2306,7 +2306,7 @@ export const LESSONS = [
       },
       { say: "You are the fire protection engineer, and your household is the client. The same steps you learned for a café or a warehouse work for a home." },
       {
-        say: "Here are the four steps. Each lesson's homework is that step of the project, done for real, so by lesson sixteen you have something finished.",
+        say: "Here are the four steps. Each lesson's homework is that step of the project, done in real life, so by lesson sixteen you have something finished.",
         board: {
           title: "The four steps",
           lines: [

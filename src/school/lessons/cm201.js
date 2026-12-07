@@ -300,7 +300,7 @@ export const LESSONS = [
         lab: {
           title: 'Timing a crew at the frame',
           at: 1,
-          intro: 'Come to the house frame. Amos and Renata are framing a wall. Grab a stopwatch and we will measure a production rate for real.',
+          intro: 'Come to the house frame. Amos and Renata are framing a wall. Grab a stopwatch and we will measure a production rate.',
           steps: [
             {
               do: 'Time the crew framing one wall',
@@ -666,7 +666,7 @@ export const LESSONS = [
           why: 'A big last-minute drop may mean the sub dropped scope or missed an addendum. Check it against what you leveled, and get it in writing, before it goes into the bid.',
         },
       },
-      { pause: 'Questions on the order or the checks? In a minute we run bid day for real, so ask what feels uncertain.' },
+      { pause: 'Questions on the order or the checks? In a minute we run bid day in full, so ask what feels uncertain.' },
       {
         lab: {
           title: 'Bid day at the table',

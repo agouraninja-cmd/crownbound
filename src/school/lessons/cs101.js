@@ -4373,7 +4373,7 @@ export const CS101 = [
           model: 'If you run after every small step, any bug must be in the last thing you wrote, so it is easy to find. Four functions written before a first run means four possible places for the bug.',
         },
       },
-      { say: "Your homework is to build this for real, from your own file. Run it after each function, and compare with your hand-worked answers." },
+      { say: "Your homework is to build this in real life, from your own file. Run it after each function, and compare with your hand-worked answers." },
       { say: "Next time we make it trustworthy: tests, ugly input and one or two improvements." },
     ],
     recap: [

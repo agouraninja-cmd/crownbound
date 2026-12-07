@@ -1167,7 +1167,7 @@ export const LESSONS = [
         lab: {
           title: 'Adding fans with a sound level meter',
           at: 0,
-          intro: 'At the demonstration table: two fans, a meter on a stand one meter away. We will check the 3 dB rule and the background correction for real.',
+          intro: 'At the demonstration table: two fans, a meter on a stand one meter away. We will check the 3 dB rule and the background correction hands-on.',
           steps: [
             {
               do: 'Read the room with both fans off',

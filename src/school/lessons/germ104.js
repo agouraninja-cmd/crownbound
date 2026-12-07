@@ -1219,7 +1219,7 @@ export const LESSONS = [
   // ───────────────────────────── Lesson 7
   {
     id: 'germ104-7',
-    title: 'Comparing for real: two hotels, two forecasts',
+    title: 'Comparing in practice: two hotels, two forecasts',
     minutes: 13,
     goals: [
       'Compare prices, distances and weather with the right forms, regular and irregular',

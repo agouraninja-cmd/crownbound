@@ -2572,7 +2572,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That ends IB 304. You can choose a market, pick a mode, price it, check it and present it. Now go and do it for real. Well done.' },
+      { say: 'That ends IB 304. You can choose a market, pick a mode, price it, check it and present it. Now go and do it in real life. Well done.' },
     ],
     recap: [
       'The finished brief leads with the country, the mode and a pilot with a stop point, then backs it with numbers.',

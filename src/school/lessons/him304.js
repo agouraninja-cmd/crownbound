@@ -1700,7 +1700,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today you join the compliance team for a quarterly audit. You learned the seven parts of a compliance program. This is one of them, done for real.',
+        say: 'Today you join the compliance team for a quarterly audit. You learned the seven parts of a compliance program. This is one of them, done in real life.',
         board: {
           title: 'HIM 304 · Lesson 11: An internal audit',
           lines: [
@@ -2025,7 +2025,7 @@ export const LESSONS = [
       },
       { say: 'At the end you will have a spreadsheet and a one-page guide: what the service costs at two hospitals, what a patient would pay, and why.' },
       {
-        say: 'Here are the four steps, one a lesson. Each homework is that step, done for real.',
+        say: 'Here are the four steps, one a lesson. Each homework is that step, done in real life.',
         board: {
           title: 'The project in four steps',
           lines: [

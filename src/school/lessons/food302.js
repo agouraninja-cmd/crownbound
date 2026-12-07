@@ -2079,7 +2079,7 @@ export const LESSONS = [
           lines: [
             '13 plan it · 14 make and test it',
             '15 check and improve it · 16 finish and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'At the end: a product sheet you can show anyone',
           ],
         },

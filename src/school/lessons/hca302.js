@@ -1693,7 +1693,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In a spreadsheet the rule is one formula. Copy these. You will use them for real in a moment.',
+        say: 'In a spreadsheet the rule is one formula. Copy these. You will use them in a moment.',
         board: {
           title: 'The report in a spreadsheet',
           lines: [
@@ -2367,7 +2367,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'Your homework today is the plan itself. Do it for real, with your real numbers. Next time, you put in what actually happens.' },
+      { say: 'Your homework today is the plan itself. Do it in real life, with your real numbers. Next time, you put in what actually happens.' },
     ],
     recap: [
       'A good project is real, has money moving each week, has records you can see and something countable to drive the costs.',

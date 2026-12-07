@@ -2133,7 +2133,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is that scope, written for real. Next time we gather the facts and score your country.' },
+      { say: 'Your homework is that scope, written in real life. Next time we gather the facts and score your country.' },
     ],
     recap: [
       'Your project is a two-page global brief on one real company, one country and one question.',
@@ -2291,7 +2291,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework: fill the fact table and the scorecard for real, and draft your bullets. Next time we check it all and make it better.' },
+      { say: 'Your homework: fill the fact table and the scorecard in real life, and draft your bullets. Next time we check it all and make it better.' },
     ],
     recap: [
       'The 10-K’s business section, risk factors, revenue notes and Exhibit 21 hold most of a global brief’s facts.',

@@ -2119,7 +2119,7 @@ export const LESSONS = [
           lines: [
             'The project: a documented batch of simple syrup',
             'Four sittings: plan, make, check, finish and show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'A kitchen product, not a medicine',
           ],
         },
@@ -2263,7 +2263,7 @@ export const LESSONS = [
     ],
     recap: [
       'Your project is a documented 200 mL batch of simple syrup to the Syrup NF formula: 85 g sucrose per 100 mL.',
-      'No medicine is ever added; this is practice of the method, with the paperwork done for real.',
+      'No medicine is ever added; this is practice of the method, with the paperwork done properly.',
       'The master record holds the formula, calculation, equipment, method, checks, storage, date and label.',
       'A 1 g kitchen scale suits 170 g; the jug is the weak point and gets tested by weighing water.',
     ],

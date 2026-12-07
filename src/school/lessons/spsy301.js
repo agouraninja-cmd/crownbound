@@ -2444,7 +2444,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Use the skill for real once a week. Pick a small moment, like the start of a study block or a warm-up, and use the routine on purpose.' },
+      { say: 'Use the skill in real life once a week. Pick a small moment, like the start of a study block or a warm-up, and use the routine on purpose.' },
       { say: 'Plan it ahead. “If I lose focus, then I breathe out once and say my cue” is an if-then plan. Studies find such plans help people follow through.' },
       {
         check: {

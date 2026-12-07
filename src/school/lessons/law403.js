@@ -2051,7 +2051,7 @@ export const LESSONS = [
           example: 'Executor: my sister, backup Dan. Health care agent: my sister, backup Dad. Money agent: Dad, backup my sister.',
         },
       },
-      { say: 'Homework is step one, done for real: list your accounts, choose your people, and ask each of them if they are willing.' },
+      { say: 'Homework is step one, done in real life: list your accounts, choose your people, and ask each of them if they are willing.' },
     ],
     recap: [
       'The project is your own family readiness file: an inventory, a beneficiary check, your wishes, a health care directive and a letter of instruction.',

@@ -2603,7 +2603,7 @@ export const LESSONS = [
             'The project: a three-stop guide to Greece and Rome near you',
             'Four sittings: plan, do, check, finish',
             'Today: choose stops, a question and a reader',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

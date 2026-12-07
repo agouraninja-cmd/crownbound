@@ -2605,7 +2605,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Your homework is the plan itself, done for real, including a message asking your person for time. Next lesson, you hold the interview.',
+        say: 'Your homework is the plan itself, done in real life, including a message asking your person for time. Next lesson, you hold the interview.',
       },
     ],
     recap: [

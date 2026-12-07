@@ -1970,7 +1970,7 @@ export const LESSONS = [
             'Project: the loads in one everyday task of yours',
             '13 plan · 14 measure and compute · 15 check · 16 show',
             'Today: the task, the question, the model, the list',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },

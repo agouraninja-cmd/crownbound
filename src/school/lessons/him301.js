@@ -2225,7 +2225,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Next you build it: gather your records and fill the sections for real.' },
+      { say: 'Next you build it: gather your records and fill the sections.' },
     ],
     recap: [
       'The project is a five-section personal health record binder, kept private and indexed.',

@@ -2114,13 +2114,13 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Unit 4 is your project: a one-page medicine record for one person, built for real, and yours to keep. Today you plan it.',
+        say: 'Unit 4 is your project: a one-page medicine record for one person, built in real life, and yours to keep. Today you plan it.',
         board: {
           title: 'PHAR 304 · Lesson 13: Plan the project',
           lines: [
             'The project: a household medicine record',
             'Four sittings: plan, collect, check, finish',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

@@ -2132,7 +2132,7 @@ export const LESSONS = [
             { do: 'Write the day\'s baseline in the log', ask: 'What belongs in the baseline?', replies: ['Only the planting date', 'Photos, a soil check and an insect count before anything changes', 'Nothing until it grows'], right: 1, why: 'A baseline is your starting point. Without it you cannot tell later whether the plot improved.' },
           ],
           record: 'In your own words: why did Finn leave the compost on top, and what would you do the same way?',
-          after: 'That is your plan, set into the ground. Now do it for real.',
+          after: 'That is your plan, set into the ground. Now do it in real life.',
         },
       },
       { say: "Water at the base of the plants in the morning, not on the leaves at night. Wet leaves overnight invite mold." },

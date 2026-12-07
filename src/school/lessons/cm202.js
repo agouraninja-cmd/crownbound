@@ -2263,7 +2263,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'By the end you will have a schedule, a record of how it went, and something to show an employer. Each homework is that step, done for real.' },
+      { say: 'By the end you will have a schedule, a record of how it went, and something to show an employer. Each homework is that step, done in real life.' },
       { say: 'Pick something you will really do in three to four weeks: a room refresh, a move, a garden bed, a family event or a big school project.' },
       { say: 'Keep it safe and legal. Nothing on a roof or tall ladder, no electrical or gas work, no power tool you are not trained on. A hired pro is an activity.' },
       { say: 'One more safety note. If your home was built before 1978, test old paint for lead before sanding or scraping it. Ask a pro or use a test kit.' },
@@ -2418,7 +2418,7 @@ export const LESSONS = [
           lines: [
             'Today: the CPM sheet, the baseline, the bar chart',
             'Any spreadsheet will do: Google Sheets or Excel',
-            'Then: start the first activity for real',
+            'Then: start the first activity in real life',
             'Homework: your sheet, your baseline, a first day',
           ],
         },

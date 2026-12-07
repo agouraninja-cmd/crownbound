@@ -2560,7 +2560,7 @@ export const CS203 = [
           example: 'Parse (bad → 400), validate (bad → 400), save, answer 201 with the saved item. Missing item → 404. Crash in my code → 500.',
         },
       },
-      { say: 'Next time the page meets these routes for real: loading, errors and empty lists, handled without leaving the user guessing.' },
+      { say: 'Next time the page meets these routes: loading, errors and empty lists, handled without leaving the user guessing.' },
     ],
     recap: [
       'A POST route parses the body (with try/catch), validates, saves with an id, and answers 201 with the saved item.',
@@ -3495,7 +3495,7 @@ export const CS203 = [
           example: 'Tab through with no mouse. Every input has a label. Images have alt text. Contrast passes 4.5 to 1. Run Lighthouse and fix the biggest item.',
         },
       },
-      { say: 'Next time: shipping it for real, and writing the handoff so the next developer can take over without calling you.' },
+      { say: 'Next time: shipping it, and writing the handoff so the next developer can take over without calling you.' },
     ],
     recap: [
       'Use real elements: button for buttons, h1 for titles, label for inputs, alt on images. Most accessibility comes free with good HTML.',

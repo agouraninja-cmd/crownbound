@@ -2119,11 +2119,11 @@ Dana Reyes`,
             `A pre-design study and proposal for a real small space`,
             `Lesson 13: plan it · 14: do it`,
             `15: check and improve it · 16: finish and show it`,
-            `Each lesson's homework is that step, done for real`,
+            `Each lesson's homework is that step, done in real life`,
           ],
         },
       },
-      { say: `Pre-design is the first phase from lesson 1, and the most underrated. Here you'll do it for real: listen, measure, check, and propose.` },
+      { say: `Pre-design is the first phase from lesson 1, and the most underrated. Here you'll do it properly: listen, measure, check, and propose.` },
       {
         say: `The finished packet has five parts. Each one uses a skill from this class.`,
         board: {

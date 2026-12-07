@@ -2130,7 +2130,7 @@ export const LESSONS = [
             'The project: a one-to-two page soil report on your plot',
             'Lesson 13: plan it. Lesson 14: take the data.',
             'Lesson 15: check and improve. Lesson 16: finish and show.',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

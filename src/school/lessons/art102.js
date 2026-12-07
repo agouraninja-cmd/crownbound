@@ -2515,7 +2515,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'For homework you build both pieces for real. Do not polish forever. Get to a complete draft, because a complete draft can be tested.' },
+      { say: 'For homework you build both pieces in real life. Do not polish forever. Get to a complete draft, because a complete draft can be tested.' },
     ],
     recap: [
       'Set up the file first with the real size, bleed and margins, then build big to small.',
@@ -2681,7 +2681,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'For homework you test and revise for real. People are generous with a few seconds, and you will learn more than in an hour alone.' },
+      { say: 'For homework you test and revise in real life. People are generous with a few seconds, and you will learn more than in an hour alone.' },
     ],
     recap: [
       'Run your own five tests first, then show the draft to three real people for three seconds each.',

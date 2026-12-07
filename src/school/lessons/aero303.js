@@ -2753,7 +2753,7 @@ export const LESSONS = [
       {
         note: {
           prompt: "Write your interview story for this project in four lines: the situation, the task, what you did, and the result, plus one thing that went wrong.",
-          example: "I wanted to test stability for real. I built a glider and predicted its neutral point. I flew 20 logged flights and found it. Within 6.4%. It tumbled once, and that told me where the NP was.",
+          example: "I wanted to test stability in real life. I built a glider and predicted its neutral point. I flew 20 logged flights and found it. Within 6.4%. It tumbled once, and that told me where the NP was.",
         },
       },
       { pause: PAUSE },

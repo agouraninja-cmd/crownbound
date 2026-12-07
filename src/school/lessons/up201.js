@@ -3,7 +3,7 @@
 // and projections, joining census data to places, and buffers, overlays and honest
 // maps. Its stations: 0 the demonstration table, 1 the model city, 2 the map table
 // (stacked map layers; Marco, the city planner). The work is done in words and on
-// the map table; the free program QGIS is what he would use for real.
+// the map table; the free program QGIS is what he would use in real work.
 // The shape of a lesson is in ./index.js.
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';

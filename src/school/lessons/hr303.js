@@ -96,7 +96,7 @@ export const LESSONS = [
       },
       { say: 'Jobs of similar value are grouped into pay grades. Each grade gets a pay range, so people in the same grade are paid within the same band.' },
       {
-        say: 'Every range has three numbers. Learn the formulas, because you will build them for real.',
+        say: 'Every range has three numbers. Learn the formulas, because you will build them in real life.',
         board: {
           title: 'A pay range',
           lines: [
@@ -2213,7 +2213,7 @@ export const LESSONS = [
             'One small employer, four to six jobs, public data',
             '13 plan it · 14 gather data and build the ranges',
             '15 test it and fix it · 16 finish it and show it',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
           ],
         },
       },

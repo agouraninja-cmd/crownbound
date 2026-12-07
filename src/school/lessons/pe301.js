@@ -2336,7 +2336,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Unit 4 is yours. Over four lessons you build and lead an inclusive game kit, for real. Today you plan it.',
+        say: 'Unit 4 is yours. Over four lessons you build and lead an inclusive game kit, in real life. Today you plan it.',
         board: {
           title: 'Lesson 13: Plan Your Project',
           lines: [
