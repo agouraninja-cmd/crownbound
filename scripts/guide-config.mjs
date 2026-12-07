@@ -1,11 +1,17 @@
 // Prints the numbers the player's guide quotes, read from the game's own
 // config, as JSON — scripts/build-guide.py writes them into the document.
-import { CONFIG } from '../src/state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../src/state/config.js';
 import { LAYOUT } from '../src/scene/layout.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
 import { CAMPUSES, RING, MAJORS, CLASSES, ROOMS, HALLS, PATHS, GEN_ED, genEdCodes } from '../src/school/catalogue.js';
-// (the catalogue's PATHS are the roads to a licensed profession; the Four Paths of v5 are named apart)
+// (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, inWords } from '../src/state/paths.js';
+// the masters' own words for where each one trains (src/ascent/mentorTalk.js homeOf reads the same): the
+// voices need no page to load, as mentorTalk.js (through state.js) does
+import { VOICE as warin } from '../src/ascent/voices/warin.js';
+import { VOICE as idonea } from '../src/ascent/voices/idonea.js';
+import { VOICE as gervase } from '../src/ascent/voices/gervase.js';
+import { VOICE as basilia } from '../src/ascent/voices/basilia.js';
 
 // walk the dummy's diminishing-returns curve: [{ upTo, xp }], ending where it pays nothing
 const dummy = [];
@@ -18,7 +24,12 @@ for (let h = 1; h <= 500 && xp > 0; h++) {
   }
 }
 
-// the Four Paths (v5): each path's virtue, and its arts in the order Sir Warin teaches them
+// The Four Masters: each one's name, kind and where he trains — never the workshop under Master
+// Gervase's glade, which is shown only to his own squire (the voices' `home` never names it)
+const VOICES = { warin, idonea, gervase, basilia };
+const masters = MASTER_ORDER.map((id) => ({ id, who: masterWho(id), path: CONFIG.masters[id].path, home: VOICES[id].home }));
+
+// the four paths of the arts: each path's virtue, and its arts in the order they are taught
 // (`great`: a wizard's spell that wants his spellcaster even once he is a Knight; `flies`: how far a
 // thing it looses flies, in words, read from the art's own row)
 const pathList = PATH_ORDER.map((id) => ({
@@ -50,5 +61,5 @@ const university = {
   sitting: CONFIG.theater.sitting,
 };
 
-const { realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, sage, voices, lock, travel, paths, arc, knight } = CONFIG;
-console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, blimp: travel.blimp, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, dummy, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })), paths, arc, knight, pathList, foci }));
+const { realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, sage, voices, lock, travel, paths, arc } = CONFIG;
+console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, blimp: travel.blimp, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, dummy, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })), paths, arc, masters, pathList, foci }));

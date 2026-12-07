@@ -128,7 +128,7 @@ function pathsSection() {
       ${P.handsFrom} the lesser spells come from your bare hands too, at ${Math.round(P.handsPower * 100)}% power, though
       the greater spells still want the spellcaster. Sorcery comes from your free hand, whatever the other one holds. A device is
       taught, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
-      none is ever for sale. Every master’s place has something to try them on.</p>
+      none is ever for sale.</p>
       <h2 style="margin-top:14px">The Ascension</h2>
       <p class="muted">Your mentor also has work for those who rise — out along the east road, where the mark leads.
       Each can be ended by arms, or by wits if your Wisdom is high enough, for the same pay. It pays coins and a
