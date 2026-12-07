@@ -107,7 +107,8 @@ export function rulesHtml() {
         <h2>Your Neighbors</h2>
         <p class="muted">Twenty-four houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
-        door. Come near and she will talk to you and ask your name (you can change it later, in the Tome).
+        door. Come near and she will talk to you and ask your name (you can change it later, in the Tome —
+        where you can also change how tall and how old your character is).
         At the clerk&#8217;s house on the north hill his wife,
         ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose. She keeps the
         household&#8217;s money, and will notch what came in, went out or was put into savings today on her

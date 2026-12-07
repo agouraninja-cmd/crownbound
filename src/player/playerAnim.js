@@ -587,7 +587,12 @@ export function createPlayerAnimator(m) {
     const cos = Math.cos(pl.facing);
     const vF = pl.vel.x * sin + pl.vel.y * cos; // Vector2.y holds z
     const vS = pl.vel.x * cos - pl.vel.y * sin;
-    const speed = Math.hypot(vF, vS);
+    // the stride is reckoned in his own frame: a small man's legs must step
+    // quicker to keep the same pace, a tall man's longer and slower — or the
+    // planted foot would skate (his height: playerMesh.js applyLooks)
+    const sc = m.look?.scale ?? 1;
+    const speedW = Math.hypot(vF, vS);
+    const speed = speedW / sc;
     const dirF = speed > 0.05 ? vF / speed : 1;
     const dirS = speed > 0.05 ? vS / speed : 0;
     const slopeF = pl.airborne ? 0 : pl.slope.x * sin + pl.slope.z * cos; // the ground's rise per unit ahead
@@ -645,7 +650,7 @@ export function createPlayerAnimator(m) {
     // ---- the stride ----
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
     const run = smooth(speed, 1.8, 4.4) * g; // 0 walking … 1 running, both feet off the ground between steps
-    const sprint = smooth(speed, P.walkSpeed * 1.05, P.walkSpeed * P.sprintMult);
+    const sprint = smooth(speedW, P.walkSpeed * 1.05, P.walkSpeed * P.sprintMult); // the sprint key's, not his legs'
     const cycle = 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
     const duty = 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
     const lead = lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
@@ -713,6 +718,10 @@ export function createPlayerAnimator(m) {
     pose.headPitch = -0.7 * (pose.pitch + pose.chestPitch) + 0.1 * crouch;
     pose.headYaw = -0.8 * (pose.hipYaw + pose.chestYaw) + clamp(pl.turnRate * 0.05, -0.45, 0.45) +
       idle * (Math.sin(clock * 0.23) * 0.16 + Math.sin(clock * 0.71 + 2) * 0.06);
+    // the years bend his back; his head comes up to keep looking ahead
+    const bent = m.look?.stoop ?? 0;
+    pose.chestPitch += bent;
+    pose.headPitch -= bent * 0.85;
 
     // arms swing against the legs, a touch early (the springs delay them),
     // and fold at the elbow as the pace rises

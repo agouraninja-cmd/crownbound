@@ -1276,6 +1276,46 @@ try {
     if (deeds.count !== 3) errors.push(`chronicle: ${deeds.count} deed rows != 3`);
     if (!deeds.lastTag.includes('Athleticism')) errors.push(`chronicle: oldest deed tagged "${deeds.lastTag}", no virtue named`);
     if (!deeds.firstTag.includes('40%')) errors.push('chronicle: newest deed not first');
+
+    // his look: a save that never chose one is 5′7″ and 25, as he always was; the Tome's sliders change him at once
+    const look0 = await page.evaluate(() => ({
+      h: document.querySelector('[data-tome-looks] [data-looks-height]')?.value, a: document.querySelector('[data-tome-looks] [data-looks-age]')?.value,
+      scale: window.__game.player.bodyScale, saved: window.__game.getState().looks ?? null,
+    }));
+    console.log('his look:', JSON.stringify(look0));
+    if (look0.h !== '67' || look0.a !== '25' || look0.scale !== 1 || look0.saved !== null) errors.push(`looks: an older save's look is ${JSON.stringify(look0)}`);
+    const look1 = await page.evaluate(() => {
+      for (const [k, v] of [['height', 24], ['age', 15]]) {
+        const el = document.querySelector(`[data-tome-looks] [data-looks-${k}]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const g = window.__game;
+      return { saved: g.getState().looks, scale: g.player.bodyScale, mesh: g.player.mesh.group.scale.x, shown: document.querySelector('[data-tome-looks] [data-looks-height-val]').textContent, words: document.querySelector('[data-tome-looks] [data-looks-words]').textContent };
+    });
+    console.log('set in the Tome:', JSON.stringify(look1));
+    if (look1.saved?.height !== 24 || look1.saved?.age !== 15 || Math.abs(look1.mesh - 24 / 67) > 1e-6 || look1.shown !== '2′0″' || !look1.words.includes('tiny lad')) errors.push(`looks: the Tome did not make him small and young: ${JSON.stringify(look1)}`);
+    // a tiny man walks: his legs step quick, nothing breaks
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await page.keyboard.press('Escape'); // the Tome shut
+    await wait(600);
+    if (await page.evaluate(() => window.__game.openPanelId())) errors.push('looks: Esc did not shut the Tome');
+    const from = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+    await page.keyboard.down('KeyW');
+    await wait(1500);
+    await page.keyboard.up('KeyW');
+    const walked = await page.evaluate((f) => {
+      const p = window.__game.player;
+      const legs = p.mesh.legs.flatMap((l) => [l.thigh.rotation.x, l.shin.rotation.x, l.foot.rotation.x]);
+      return { moved: Math.hypot(p.pos.x - f.x, p.pos.z - f.z), sane: legs.every(Number.isFinite) };
+    }, from);
+    console.log('the small man walks:', JSON.stringify(walked));
+    if (!walked.sane) errors.push('looks: a small man\'s legs went to NaN');
+    // ...and the look is kept across a reload
+    await page.reload({ waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    const kept = await page.evaluate(() => ({ saved: window.__game.getState().looks, scale: window.__game.player.bodyScale }));
+    if (kept.saved?.height !== 24 || Math.abs(kept.scale - 24 / 67) > 1e-6) errors.push(`looks: not kept across a reload (${JSON.stringify(kept)})`);
   } else if (scenario === 'combat') {
     // 1) dummy: teleport beside it, two swings -> 4 Athleticism XP, wobble
     await page.evaluate(() => {
@@ -4895,7 +4935,33 @@ try {
     await wait(1400);
     await page.screenshot({ path: 'scripts/smoke-intro-waking.png' });
 
-    // 5) he gets up by himself, and the oath is laid before him
+    // 5) he gets up by himself, and is asked who he is: his height and age, the figure changing as they are set
+    const selfAsked = await until(() => window.__game.intro.beat() === 'self', null, 20000);
+    want(selfAsked, 'who you are was never asked');
+    await wait(700);
+    const self0 = await page.evaluate(() => ({
+      text: document.querySelector('.intro-self')?.textContent ?? '',
+      h: document.querySelector('[data-looks-height]')?.value, a: document.querySelector('[data-looks-age]')?.value,
+      scale: window.__game.player.bodyScale, saved: window.__game.getState().looks ?? null,
+    }));
+    console.log('who you are:', JSON.stringify({ ...self0, text: self0.text.slice(0, 90) }));
+    want(self0.text.includes('Who Are You?') && self0.h === '67' && self0.a === '25' && self0.scale === 1 && self0.saved === null, `the creator opened wrong: ${JSON.stringify(self0)}`);
+    const self1 = await page.evaluate(() => {
+      for (const [k, v] of [['height', 80], ['age', 70]]) {
+        const el = document.querySelector(`[data-looks-${k}]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const g = window.__game;
+      return { saved: g.getState().looks, scale: g.player.bodyScale, look: g.player.look(), shown: document.querySelector('[data-looks-height-val]').textContent, words: document.querySelector('[data-looks-words]').textContent, keys: g.player.isEnabled() };
+    });
+    console.log('set:', JSON.stringify({ ...self1, look: undefined, stoop: self1.look.stoop, beard: self1.look.beard }));
+    want(self1.saved?.height === 80 && self1.saved?.age === 70 && Math.abs(self1.scale - 80 / 67) < 1e-6, `the sliders did not change him: ${JSON.stringify(self1.saved)}, scale ${self1.scale}`);
+    want(self1.shown === '6′8″' && self1.words.includes('towering old man') && self1.look.beard === 2 && self1.look.stoop > 0 && !self1.keys, `he does not look it: ${self1.shown}, "${self1.words}"`);
+    await page.screenshot({ path: 'scripts/smoke-intro-self.png' });
+    await page.click('[data-self-done]');
+
+    // ...and the oath is laid before him
     const sworn = await until(() => window.__game.intro.beat() === 'oath', null, 20000);
     v = await look();
     console.log('oath:', JSON.stringify({ beat: v.beat, mode: v.mode, lie: v.lie, x: v.x, z: v.z, enabled: v.enabled }));
@@ -4999,7 +5065,9 @@ try {
     await load('&intro=1');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter'); // title → dream → waking → the oath, hurried
+    await page.keyboard.press('Enter'); // title → dream → waking → who you are → the oath, hurried
+    await wait(800);
+    await page.keyboard.press('Enter');
     await wait(800);
     v = await look();
     const again = await page.evaluate(() => ({ epic: document.querySelector('[data-oath-input]')?.value, mode: window.__game.player.mode }));
@@ -5363,6 +5431,16 @@ try {
     want(s.coins === 0 && s.rank === 'Peasant' && s.history.length === 0, 'reset world did not begin again');
     await cmd('fresh');
     want((await st()).coins === 1000, 'reset world lost his own commands');
+
+    // his height and age: in feet and inches or inches alone, held to 2–7 ft and 13–99
+    const tall = await cmd("height 6'2");
+    want(!tall.bad && (await st()).looks?.height === 74 && tall.text.includes('6′2″'), `height 6'2 answered ${JSON.stringify(tall)}`);
+    want(!(await cmd('height 30')).bad && (await st()).looks?.height === 30, '"height 30" (inches) was not taken');
+    want((await cmd('height 9ft')).bad && (await cmd('height 1')).bad && (await st()).looks?.height === 30, 'a height past 2–7 feet was taken');
+    const old = await cmd('age 80');
+    want(!old.bad && (await st()).looks?.age === 80 && old.text.includes('great age'), `age 80 answered ${JSON.stringify(old)}`);
+    want((await cmd('age 5')).bad && (await cmd('age old')).bad && (await st()).looks?.age === 80, 'an age past 13–99 was taken');
+    want(Math.abs((await page.evaluate(() => window.__game.player.bodyScale)) - 30 / 67) < 1e-6, 'the height command did not change him');
 
     // 17) through all of it the true save has not changed by a letter
     const after = await page.evaluate(() => localStorage.getItem('crownbound_save'));

@@ -1798,6 +1798,26 @@ export function setHeroName(text) {
   return true;
 }
 
+// His height (inches) and age (years), as chosen when the character was
+// made — state.looks, absent on a save that never chose them (no version
+// bump): he then looks as he always did (CONFIG.hero.looks). Looks only.
+export function heroLooks() {
+  const H = CONFIG.hero;
+  const l = state.looks ?? {};
+  const pick = (v, r, d) => (Number.isFinite(v) ? Math.round(Math.min(r.max, Math.max(r.min, v))) : d);
+  return { height: pick(l.height, H.height, H.looks.height), age: pick(l.age, H.age, H.looks.age), chosen: !!state.looks };
+}
+
+export function setHeroLooks({ height, age } = {}) {
+  const now = heroLooks();
+  const H = CONFIG.hero;
+  const pick = (v, r, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.round(Math.min(r.max, Math.max(r.min, Number(v)))) : d);
+  state.looks = { height: pick(height, H.height, now.height), age: pick(age, H.age, now.age) };
+  save();
+  emit('looks');
+  return heroLooks();
+}
+
 // The villagers who know him: state.folk[id] = { met: 'YYYY-MM-DD' }. Absent
 // until the first is met — every older save, so no version bump.
 export function folkMet(id) {

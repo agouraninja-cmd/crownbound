@@ -6,6 +6,10 @@
 //                snatched away: "Not yet."
 //   the waking   the dark lifts on him abed in his hovel; two lines of ink
 //                over the scene; he gets up off the cot
+//   who you are  the eye comes round in front of him and a parchment at the
+//                side asks his height and his age — the figure changes as
+//                the sliders move (ui/looks.js); his name is still the
+//                first neighbour's to ask
 //   the oath     a parchment asks two things — the year's great work and
 //                today's deed. They are the Quest Board's Epic and Daily,
 //                written here so the board is not found empty.
@@ -19,6 +23,7 @@
 import { CONFIG } from '../state/config.js';
 import { getState, setEpicText, postDaily, dailyDeeds } from '../state/state.js';
 import { sfx, wakeAudio } from './audio.js';
+import { looksHtml, bindLooks } from './looks.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -43,7 +48,7 @@ const CROWN = `
   </svg>`;
 
 let root, stage, game;
-let beat = null; // 'title' | 'dream' | 'waking' | 'oath' — null once the opening is over
+let beat = null; // 'title' | 'dream' | 'waking' | 'self' | 'oath' — null once the opening is over
 let hush = () => {}; // stills the dream's bells
 const timers = [];
 
@@ -114,14 +119,33 @@ const BEATS = {
     });
     later(7400, () =>
       game.rise(() => {
-        if (beat === 'waking') go('oath');
+        if (beat === 'waking') go('self');
       })
     );
+  },
+
+  // who he is: his height and his age, the figure changing as they are set
+  self() {
+    hush();
+    sfx.page();
+    game.faceMe();
+    stage.innerHTML = `
+      <div class="panel intro-self" data-self>
+        <h1>Who Are You?</h1>
+        <p class="oath-lead">Look at him — that’s you. Make him as tall and as old as you like.</p>
+        ${looksHtml()}
+        <div class="row right"><button class="primary" data-self-done>This is me</button></div>
+        <div class="panel-hint">You can change this later in the Tome · Enter when he’s right · Esc to skip the rest</div>
+      </div>`;
+    bindLooks(stage);
+    stage.querySelector('[data-self-done]').addEventListener('click', () => go('oath'));
+    later(350, () => stage.querySelector('[data-looks-height]')?.focus());
   },
 
   oath() {
     hush();
     sfx.page();
+    game.behindMe();
     oathStep = 'epic';
     drawOath();
   },
@@ -225,6 +249,8 @@ function advance() {
     go('waking');
   } else if (beat === 'waking') {
     game.stand(); // on his feet at once
+    go('self');
+  } else if (beat === 'self') {
     go('oath');
   }
 }
@@ -250,6 +276,7 @@ function onKey(e) {
     finish();
   } else if (e.key === 'Enter' || e.code === 'Space') {
     if (beat === 'oath') return; // its buttons take Enter and Space themselves
+    if (beat === 'self' && (e.code === 'Space' || e.target.closest?.('button'))) return; // Space is a slider's; a button takes its own Enter
     e.preventDefault();
     advance();
   }
@@ -260,6 +287,8 @@ function onKey(e) {
 //   lieDown()    put him abed in his hovel, the eye on the cot
 //   rise(onUp)   he gets up off the cot; onUp once he stands
 //   stand()      on his feet by the cot at once (a beat hurried or skipped)
+//   faceMe()     the eye comes round in front of him (who you are)
+//   behindMe()   ...and back behind him (the oath, and the keys after it)
 //   end()        the opening is over: the keys are his
 export function initIntro(handle) {
   game = handle;
@@ -268,7 +297,7 @@ export function initIntro(handle) {
   window.addEventListener('keydown', onKey);
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-intro-skip]')) finish();
-    else if (beat !== 'oath') advance();
+    else if (beat !== 'oath' && beat !== 'self') advance(); // the parchments are moved on by their own buttons
   });
 }
 

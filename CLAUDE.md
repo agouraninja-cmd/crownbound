@@ -85,7 +85,7 @@ src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidge
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
-src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
+src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
@@ -131,7 +131,8 @@ src/ui/rest.js        the rest card shown abed once stamina is spent: his line, 
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
-src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
+src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, who you are (his height and age), the oath; caption() — a line of ink over the scene
+src/ui/looks.js       his height and age chosen: the two sliders (the opening's "Who Are You?" and the Tome's "Your Look"), looksWords — what they make of him in a line
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (four zooms: The Green, The Village, The Bounds, The East Road; every neighbour's house reads its own line)
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
@@ -238,6 +239,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
+  looks: { height, age },                               // his height (inches, 24–84) and age (13–99), set in the opening's
+                                                        //   "Who Are You?" or the Tome; absent = 5′7″ and 25, as he always
+                                                        //   looked (CONFIG.hero.looks; no version bump). Looks only
   folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
                                                         //   noticed: the day Mabel last remarked on his deeds;
@@ -3360,6 +3364,44 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     people's voices for the languages (the browser's own speech is used); the lessons read by a human expert; other
     players (papers handed over, a shared theater); weather on the peaks; a second blimp line down to the village.
 
+- His Height and Age (2026-12-07), the owner: "When you create your character have a way to create a hight minimum 2
+  feet and maximum 7 feet. And create an age for your character too. Your character looks different based off of those
+  factors." No rule, reward or number changed; `looks` is a new optional save field (no saveVersion bump). What a future
+  session must know:
+  - Where he is made. The opening gained a beat, **who you are** (`'self'`), between the waking and the oath: the eye
+    comes round in front of him (main.js `faceMe`, then `behindMe` for the oath), and a parchment at the side holds two
+    sliders — Height 2′0″ to 7′0″, Age 13 to 99 — and a line of what they make of him ("A towering old man — gray-haired,
+    with a full beard, his back bent."). He changes as a slider moves; "This is me" or Enter goes on to the oath, Esc
+    skips the rest as before. The same sliders are the Tome's "Your Look" section, for every save (an older save never
+    saw the opening). His NAME is still the first neighbour's to ask (The First Friend) — not asked here.
+  - The numbers are `CONFIG.hero.height` (min 24, max 84, base 67 — the height the figure was always built at) and
+    `.age` (13–99); `CONFIG.hero.looks` (67, 25) is what a save that never chose looks like — EXACTLY the figure as it
+    was (no beard, dark hair). state.js `heroLooks()` (clamped, with `chosen`) / `setHeroLooks({ height, age })`
+    (emits 'looks'); main.js `wearLooks()` puts them on the body at load and on every 'looks'.
+  - What they do (playerMesh.js `lookFor`, pure): `scale` = height / 67, the whole figure (`m.group.scale`); `head`,
+    the head against it (scale^-0.22, and up to 6% more under 18 — a small man's head is larger for his frame);
+    hair dark until 38, graying to 60, white by 76; `recede` 1 from 55 (no fringe), 2 from 68 (thin on top), 3 from 80
+    (a fringe round the back); `beard` 1 from 28, 2 from 45; `lines` on the brow from 50 and 65 (and bushier brows);
+    `stoop` 0 → 0.3 rad from 55 to 88 (playerAnim.js adds it to the chest's pitch and takes most of it off the head's).
+    The hair, brows, beard and lines are a Group of their own, `m.hairdo`, rebuilt by `dressHead` on each change; the
+    rest of the head is baked as before.
+  - LOOKS ONLY: his collider, pace, reach, stamina, the camera's distance are a man's whatever his size. What had to
+    learn his size: the stride is reckoned in his own frame (playerAnim.js divides the speed by his scale, so short legs
+    step quicker and a planted foot does not skate; the sprint layer still reads the true speed); the cot's `restY`
+    (divided by the scale); a desk's chair (player.js `DESK_HIPS`: a small man is lifted onto the seat, his feet
+    hanging; a tall man sits a little lower); the saddle (`HIP_UP` × the scale); the weapon laid by the fire (scaled
+    with him); the camera (`orbitCam.setBodyScale`: the eye looks at his head, and rides no lower than 0.55 of a man's).
+    Not adjusted (known, left): a very small man's hands do not reach the plough's handles or his feet the stirrups (the
+    solves stretch as far as they go); a very tall man's head reaches the hovel's rafters and herbs.
+  - "He": the figure is the one peasant man it always was; only height and age were asked for.
+  - The Proving Ground: `height <inches | 5'7 | 5ft7>` (also `tall`) and `age <years>`. Smoke: `intro` (the creator: its
+    defaults, the sliders saving and changing him, then the oath; hurried, one more Enter), `tome` (an older save is
+    5′7″ and 25; the Tome's sliders make him a tiny lad; he walks without a NaN; kept across a reload), `proving` (the
+    two commands and their bounds).
+  - Claude's choices (the owner may revisit): ages 13–99; 5′7″ as the figure's own height; what each age shows and
+    when; the words; the creator after the waking (he is seen standing) rather than before the dream; no build, hair
+    colour or face choices (not asked).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4628,6 +4670,14 @@ headlessly; everything else covered by the regression suite below.
   it (its three new cases fail on the old code, each from a clean start); `spent`, `rollover`, `lock` and
   `proving` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Not seen at a
   real midnight or on the owner's screen.
+
+- [x] Post-v2 — "His Height and Age" (2026-12-07), the owner: a height from 2 to 7 feet and an age, chosen when the
+  character is made, and the character looks different by them. The opening asks "Who Are You?" after the waking —
+  two sliders beside him, the figure changing as they move — and the Tome's "Your Look" changes them later. Height sizes
+  the whole figure (a small man's head larger for his frame); age brings a beard, gray and then white hair, a receding
+  brow, lines on the brow and a bent back. Looks only. `looks` in the save (no saveVersion bump), `CONFIG.hero.height` /
+  `.age`, src/ui/looks.js, the test world's `height` and `age`. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so.
+  Details: "His Height and Age" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's

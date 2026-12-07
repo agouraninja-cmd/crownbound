@@ -1,3 +1,4 @@
+import { looksHtml, bindLooks } from './looks.js';
 import {
   weaponHungUp,
   hangUpWeapon,
@@ -1249,6 +1250,10 @@ function renderTome() {
       ${nameRow}
       <div class="rank-ladder">${ladder}</div>
     </div>
+    <div class="sheet-section" data-tome-looks>
+      <h2>Your Look <span class="sub">height and age</span></h2>
+      ${looksHtml()}
+    </div>
     <div class="sheet-section">
       <p class="countdown"><span class="big">${crownText()}</span></p>
     </div>
@@ -1289,6 +1294,7 @@ function renderTome() {
       <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
     </div>`;
 
+  bindLooks(tomeBody.querySelector('[data-tome-looks]'));
   tomeBody.querySelector('[data-name-edit]')?.addEventListener('click', () => {
     editingName = true;
     renderTome();
