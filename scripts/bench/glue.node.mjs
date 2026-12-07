@@ -1442,12 +1442,19 @@ section('tp', async () => {
   reply = run(['nowhere']);
   want(/^REFUSED Where\?/.test(reply) && /\bwarin bench\b/.test(reply) && !/workshop|\bstone\b/.test(reply), `tp to nowhere, before he is shown the way in: the list names the workshop or the stone — ${reply}`);
   want(!/workshop|\bstone\b/i.test(tp.about), `tp's own words name the workshop or the stone: ${tp.about}`);
+  // …nor any line of help (console.js lists every command's usage and about, to anyone, shown or not): the
+  // workshop never, nor the knock; the stone only in its own command (DESIGN §9 names it `stone shown | hidden`)
+  for (const c of COMMANDS) {
+    const said = `${c.usage} ${c.about}`;
+    const tells = c.name === 'stone' ? /workshop|knock/i : /workshop|knock|\bstone\b(?! house)/i;
+    want(!tells.test(said), `help's line for “${c.name}”, read by a man not shown the stone, names “${tells.exec(said)?.[0]}”: ${said}`);
+  }
   reply = run(['workshop']);
   want(reply === 'He stands at the workshop.' && same(moves.at(-1), PL.workshop), `tp workshop (typed): “${reply}”`);
   fresh({ mentor: 'gervase', training: { shown: '2026-06-01' } });
   reply = run(['nowhere']);
   want(/\bworkshop\b/.test(reply) && /\bstone\b/.test(reply), `tp to nowhere, shown the way in: the list leaves out the stone or the workshop — ${reply}`);
-  console.log(`tp: ${Object.keys(PL).length} places, each on its floor; every master and bench in reach from his; the command's words, the workshop named only to a man shown it`);
+  console.log(`tp: ${Object.keys(PL).length} places, each on its floor; every master and bench in reach from his; the command's words and help's, the workshop named only to a man shown it`);
 });
 
 // ---------- the walk home from within a master's walls ----------

@@ -212,7 +212,8 @@ export function ascentCommands({ fail }) {
       name: 'stone',
       group: 'The Four Masters',
       usage: 'stone | stone shown | stone hidden',
-      about: 'Whether Master Gervase has shown his squire the knocking stone over the workshop — have it shown now, or forgotten.',
+      // (help lists this to anyone: nothing of the knock or of what is under the stone, which he shows only to his own)
+      about: 'Whether Master Gervase has shown his squire his stone — have it shown now, or forgotten.',
       run([word]) {
         const w = (word ?? '').toLowerCase();
         const theirs = 'Only Master Gervase’s squires are shown the stone.';
