@@ -8626,6 +8626,7 @@ try {
     await page.keyboard.press('KeyE');
     await wait(900);
     const findPick = (s) => {
+      if (/^Anything else/.test(s.text)) return s.replies.length - 1; // told once: goodbye
       for (const re of [/^Where do I find/, /^A particular class$/]) {
         const i = s.replies.findIndex((r) => re.test(r));
         if (i >= 0) return i;
