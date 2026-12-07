@@ -466,10 +466,25 @@ export const CONFIG = {
   // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training
   // yard north-west of the green. He takes a Squire through the choosing of his path and
   // teaches every art of it. He is "Sir <name>" wherever he is named.
+  // (v5 as built. The Four Masters replace this with `masters`, below: until every reader has
+  // moved over, the two stand side by side.)
   knight: {
     name: 'Warin',
     reach: 2.7, // E at him from this far off
     watch: 9, // he turns his head to a man this near
+  },
+
+  // The Four Masters (2026-12-07): four teachers in the Brackenwood, one for each kind of
+  // fighting. A Squire chooses ONE of them as his mentor, for the whole game; his mentor
+  // teaches him the arts of every path, gives him the Ascension's work and crowns him.
+  //   honor: the word before the name ("Sir Warin", "Dame Idonea")
+  //   path:  the kind of fighting the master is known for (src/state/paths.js PATHS)
+  //   reach: E at the master from this far off · watch: the master turns to a man this near
+  masters: {
+    warin: { name: 'Warin', honor: 'Sir', path: 'sword', reach: 2.7, watch: 9 },
+    idonea: { name: 'Idonea', honor: 'Dame', path: 'wizard', reach: 2.7, watch: 9 },
+    gervase: { name: 'Gervase', honor: 'Master', path: 'artificer', reach: 2.7, watch: 9 },
+    basilia: { name: 'Basilia', honor: 'Lady', path: 'sorcerer', reach: 2.7, watch: 9 },
   },
 
   // The Vow (state.js, src/state/vow.js, src/ui/vow.js): a thing he has sworn
@@ -1311,6 +1326,15 @@ export const CONFIG = {
 export function campfireTier(streak) {
   return CONFIG.campfireTiers.find((t) => streak >= t.minStreak).name;
 }
+
+// The four masters in the order their paths are told (src/state/paths.js PATH_ORDER):
+// the swordsman, the wizard, the artificer, the sorcerer.
+export const MASTER_ORDER = ['warin', 'idonea', 'gervase', 'basilia'];
+// A master as he is named: "Sir Warin", "Dame Idonea", "Master Gervase", "Lady Basilia".
+export const masterWho = (id) => {
+  const m = Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id] : null;
+  return m ? `${m.honor} ${m.name}` : '';
+};
 
 export function rankForTotalLevels(total) {
   let current = CONFIG.ranks[0].title;

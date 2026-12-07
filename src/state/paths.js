@@ -414,11 +414,13 @@ export const artOn = (pathId, slot) => ARTS.find((a) => a.path === pathId && a.s
 // the arts that come with another (the Falling Cut is taught with the Rising Cut)
 export const artsWith = (id) => ARTS.filter((a) => a.with === id);
 
-// How an art stands for him: 'learned', 'ready' (Sir Warin will teach it now) or
-// 'locked' (its virtue is not yet high enough). `learned` is the save's map of ids.
+// How an art stands for him: 'learned', 'ready' (his mentor will teach it now) or
+// 'locked' (its virtue is not yet high enough). `learned` is the save's map of ids;
+// `virtueLevel` is the level of the ART'S OWN path's virtue.
 export function artStatus(art, virtueLevel, learned = {}) {
   if (learned[art.with ?? art.id]) return 'learned';
-  if (art.slot === 'basic') return 'learned'; // a path's basic comes with the path
+  // a path's basic (the Spark) comes with the first numbered art of its path
+  if (art.slot === 'basic') return artsOf(art.path).some((a) => learned[a.id]) ? 'learned' : 'locked';
   return virtueLevel >= art.level ? 'ready' : 'locked';
 }
 
@@ -429,6 +431,75 @@ export function nextLesson(pathId, virtueLevel, learned = {}) {
 // the next art still locked (to tell him what level it wants), or null
 export function nextLocked(pathId, virtueLevel, learned = {}) {
   return artsOf(pathId).find((a) => artStatus(a, virtueLevel, learned) === 'locked') ?? null;
+}
+// (nextLesson / nextLocked / artOn are v5's, read by the old glue until it moves to the ones below.)
+
+// ───────────── The Four Masters: every path's arts, each by its own virtue ─────────────
+// A squire's mentor teaches him the arts of all four paths. Within a path they come in
+// their order (`slot`); each is taught once ITS OWN virtue reaches the art's level.
+
+// The four virtues' levels from the save's stats: { ath, int, wis, inf }.
+export const levelsOf = (stats) => Object.fromEntries(Object.keys(stats).map((k) => [k, stats[k].level]));
+
+// The 24 numbered arts, the paths in their order and each path's in its own.
+export const allNumbered = () => PATH_ORDER.flatMap((id) => artsOf(id));
+
+// The next art of a path he has not learned (its first, in order), or null when he has all six.
+export function nextOf(pathId, learned = {}) {
+  return artsOf(pathId).find((a) => !learned[a.id]) ?? null;
+}
+
+// What his mentor can teach him now: up to four arts, one a path, in PATH_ORDER — each
+// path's next, if its virtue has reached it. While a device waits to be built at the
+// bench (`building`), no other device is taught; the other paths' arts still are.
+export function teachable(levels, learned = {}, building = null) {
+  const out = [];
+  for (const id of PATH_ORDER) {
+    const art = nextOf(id, learned);
+    if (!art) continue;
+    if ((levels[PATHS[id].virtue] ?? 0) < art.level) continue;
+    if (building && builtAtBench(art)) continue;
+    out.push(art);
+  }
+  return out;
+}
+
+// What comes after: for each path whose next art is not yet within his reach, that art,
+// its virtue and the level it wants — in PATH_ORDER.
+export function upcoming(levels, learned = {}) {
+  const out = [];
+  for (const id of PATH_ORDER) {
+    const art = nextOf(id, learned);
+    if (!art) continue;
+    const virtue = PATHS[id].virtue;
+    if ((levels[virtue] ?? 0) >= art.level) continue;
+    out.push({ art, path: id, virtue, level: art.level });
+  }
+  return out;
+}
+
+// His TITLE: the path of his strongest virtue — the one at the highest LEVEL. A tie keeps
+// the title he has (`current`); a title chosen anew (none yet, or his was passed) goes to
+// the virtue at the top that is `prefer`'s (his mentor's own path), else to the one with
+// the most XP toward its next level, else the first in PATH_ORDER.
+// `stats` is the save's { ath: { level, xp }, … }.
+export function titleOf(stats, current = null, prefer = null) {
+  const levelOf = (id) => stats[PATHS[id].virtue]?.level ?? 1;
+  const top = Math.max(...PATH_ORDER.map(levelOf));
+  const leaders = PATH_ORDER.filter((id) => levelOf(id) === top);
+  if (current && leaders.includes(current)) return current;
+  if (prefer && leaders.includes(prefer)) return prefer;
+  let best = leaders[0];
+  let most = -1;
+  for (const id of leaders) {
+    const s = stats[PATHS[id].virtue] ?? { level: 1, xp: 0 };
+    const k = s.xp / (CONFIG.xpPerLevel * s.level);
+    if (k > most) {
+      most = k;
+      best = id;
+    }
+  }
+  return best;
 }
 
 // Ranks, as the paths count them: 0 Peasant (no path yet), 1 Squire, 2 Knight, 3 Lord, 4 King.
