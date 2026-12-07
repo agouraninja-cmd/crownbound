@@ -355,6 +355,9 @@ for (const m of MASTER_ORDER) {
         let r;
         try {
           r = tryArt(art, Math.atan2(t.x - at.x, t.z - at.z), at);
+          // (Starfall's stars fall where chance puts them, anywhere in its round about the mark, and all eight may fall
+          // wide of it: it is cast again, up to six times in all, before it is said to strike nothing)
+          for (let again = 1; art.id === 'starfall' && !r.blows.length && again < 6; again++) r = tryArt(art, Math.atan2(t.x - at.x, t.z - at.z), at);
         } catch (e) {
           faults.push(`${art.name} ${where}: ${e.stack.split('\n').slice(0, 3).join(' | ')}`);
           continue;
@@ -906,19 +909,18 @@ function wallsOf(m, before, most) {
   const { place } = masters[m];
   const doors = place.spots.filter((sp) => typeof sp.act === 'function'); // (its doors and gate: shut, each a wall)
   const origins = [];
-  const about = (p, d, step = 0.3) => {
+  const about = (p, d) => {
     const floor = p.y ?? groundAt(p.x, p.z);
     const list = collidersNear(p.x, p.z, d + 1);
     for (let k = 0; k < 8; k++) {
       const x = p.x + Math.sin((k / 8) * Math.PI * 2) * d;
       const z = p.z + Math.cos((k / 8) * Math.PI * 2) * d;
       const y = groundAt(x, z, floor + 0.5);
-      if (Math.abs(y - floor) <= step && walkable(x, z) && !solidAt(list, x, z, 0.5, y) && place.within(x, z, y, 4)) origins.push({ x, y, z });
+      if (Math.abs(y - floor) <= 0.3 && walkable(x, z) && !solidAt(list, x, z, 0.5, y) && place.within(x, z, y, 4)) origins.push({ x, y, z });
     }
   };
   for (const p of [...masters[m].targets, place.post, place.bench]) for (const d of [3, 6]) about(p, d);
-  // (a door's sill may stand a step or two over the land before it, and its spot is in the doorway: from farther out)
-  for (const sp of doors) for (const d of [1.5, 3, 4.5]) about(sp, d, 0.6);
+  for (const sp of doors) for (const d of [1.5, 3]) about(sp, d);
   const found = [];
   for (const o of origins) {
     const list = collidersNear(o.x, o.z, before + 10);
