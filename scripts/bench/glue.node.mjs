@@ -34,13 +34,15 @@
 //     to a man knocked away from it;
 //   · the showing: he is shown as the stone begins to open — cut short before that (a fall, a journey)
 //     the way in is still to be shown, after it it is his; the world held (Esc) at every beat holds it;
+//     Master Gervase beside the stone never at his work (its table is at his post), no tap of it heard;
 //   · his title re-dresses him on 'title' alone; X is refused before a spell and cycles after (a
 //     Swordsman who learned one); an empty key says so and blinks; a room's peace is said in its words;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
-//   · the Coronation at each of the four marks: the master stood on his mark and put back, the man
+//   · the Coronation at each of the four marks: the master stood on his mark (never at the work of his
+//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post) and put back, the man
 //     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
 //     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
 //     beat — and cut short at every beat: still owed before the crown, crowned after it, the place put
@@ -99,7 +101,8 @@ const MUTANTS = [
   ['fx-withheld', 'src/ascent/mentors.js', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound, fx });', 'const places = buildPlaces({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound: sfx ?? sound });', 'places', 'cresset'],
   ['bench-roomless', 'src/ascent/mentors.js', ", off: true, ...(benchRoom ? { room: benchRoom } : {}) };", ', off: true };', 'places', "the hall's bench"],
   ['tip-aside', 'src/ascent/mentors.js', [['            s.velX += (dz / d) * k;\n', '            s.velX += (dx / d) * k;\n'], ['            s.velZ += -(dx / d) * k;\n', '            s.velZ += (dz / d) * k;\n']], null, 'places', 'tips'],
-  ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking ? body.talk : body.idle),', '...(attending || speaking ? body.talk : {}),', 'places', 'tending'],
+  ['idle-lost', 'src/ascent/mentors.js', '...(attending || speaking || away ? body.talk : body.idle),', '...(attending || speaking || away ? body.talk : {}),', 'places', 'tending'],
+  ['idle-off-post', 'src/ascent/mentors.js', '...(attending || speaking || away ? body.talk : body.idle),', '...(attending || speaking ? body.talk : body.idle),', 'crown', "idle's work off his post"],
   ['within-old', 'src/ascent/ascent.js', '!masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)', '!masters[m].within(player.pos.x, player.pos.z, 7)', 'places', 'within 7 of'],
   ['praise-any-storey', 'src/ascent/ascent.js', '        if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;\n', '', 'praise', 'from a storey away'],
   // (v5's trainer.js is gone; its old yard could be built again only by calling trainingYard.js's builder as it did)
@@ -1285,6 +1288,20 @@ section('knock', async () => {
   console.log('the stone: opened by a knock from a man shown it, before its face — to no one else, not from behind, not to a man knocked away');
 });
 
+// A master stood off his post by a scene (on his Coronation mark; beside the stone at the showing): what his idle
+// works at — her lectern, her brazier, his table — is not there, so he must not be at it, nor a blow of it heard.
+// Counted over the step just taken (`heard`: the sounds' length before it) into r.idleOff { at (s), taps, first }.
+function awayFromWork(m, r, heard, t, dt) {
+  if (dist(m.where(), m.place.post) < 0.01) return;
+  const layer = m.body.rig.chores; // (Sir Warin's body has none: he stands)
+  const atIt = !!layer && !!m.body.idle.chore && layer.name === m.body.idle.chore && layer.k > 0.5;
+  const taps = sounds.slice(heard).filter((s) => s[0] === 'tap').length;
+  if (atIt) r.idleOff.at += dt;
+  r.idleOff.taps += taps;
+  if ((atIt || taps) && r.idleOff.first === null) r.idleOff.first = t;
+}
+const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in`;
+
 // ---------- the showing ----------
 const SHOW_BEATS = [0.8, 0.9, 3.2, 0.8, 2.8, 3.2, 4.2, 0.8];
 const ends = (beats) => beats.reduce((a, b) => [...a, (a.at(-1) ?? 0) + b], []);
@@ -1299,7 +1316,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   cam.length = 0;
   answer = once('Show me the way in');
   const g = G.masters.gervase;
-  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true };
+  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null } };
   const p = G.talkWithMaster('gervase');
   let done = false;
   p.then(() => (done = true));
@@ -1332,8 +1349,10 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
       await wall(150);
       r.held &&= calls.length === c && stone.state() === s && S.stoneShown() === sh;
     }
+    const heard = sounds.length;
     await stepOnce(dt);
     t += dt;
+    awayFromWork(g, r, heard, t, dt);
     const sh = S.stoneShown();
     const s = stone.state();
     if (sh && r.shownAt === null) r.shownAt = t;
@@ -1369,6 +1388,7 @@ section('showing', async () => {
   want(r.sounds.includes('knock') && r.sounds.includes('grind'), `the showing's sounds: ${r.sounds.join(',')}`);
   want(setDownDark(r.cam), `the showing: the eye is not set down before the stone under the fade: ${movesOf(r.cam)}`);
   want(r.busy && !r.busyAfter && r.home, `the showing: a deed's lock held off ${r.busy}, after ${r.busyAfter}; Master Gervase home ${r.home}`);
+  want(r.idleOff.at === 0 && r.idleOff.taps === 0, `the showing: Master Gervase at his idle's work off his post, beside the stone: ${idleWords(G.masters.gervase, r)}`);
   let h = await talk('gervase', pick('Goodbye'));
   want(!h.find((x) => x.replies)?.replies.includes('Show me the way in'), 'shown, he is still offered “Show me the way in”');
   // cut short at every beat: before the stone begins to open, not shown (and offered again); after, his
@@ -1556,7 +1576,7 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
   cam.length = 0;
   calls.length = 0;
   toasts.length = 0;
-  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null };
+  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null } };
   const p = G.crown();
   let done = false;
   let answered = null;
@@ -1581,8 +1601,10 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
         await settle();
         continue;
       }
+      const heard = sounds.length;
       await stepOnce(dt);
       t += dt;
+      awayFromWork(m, r, heard, t, dt);
       if (!done) r.busy &&= G.busy();
       if (!r.placed && t >= 1) {
         r.placed = m.where();
@@ -1630,6 +1652,7 @@ section('crown', async () => {
     const men = G.masters[id].place.standIn ? 6 : 8;
     want(r.kneeling && r.guard >= men && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard (${men} wanted), a deed's lock held off ${r.busy}`);
     want(r.home && r.guardAfter === 0 && !r.busyAfter && r.mode === 'normal', `${id}: after it the master is not put back (home ${r.home}), ${r.guardAfter} of the guard left, busy ${r.busyAfter}, mode ${r.mode}`);
+    want(r.idleOff.at === 0 && r.idleOff.taps === 0, `${id}: at his idle's work off his post, on his mark: ${idleWords(G.masters[id], r)}`);
     want(r.calls.includes(`${masterWho(id)}: ${words.kneel}`) && r.calls.includes(`${masterWho(id)}: ${words.rise}`), `${id}: his words over him: ${r.calls.join(' / ')}`);
     // the eye: on the mark's side (−1, his right: v5's moves), every zoom carried on its glide
     const glides = r.cam.filter((c) => c[0] === 'glideTo');

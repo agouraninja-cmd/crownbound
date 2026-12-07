@@ -139,11 +139,13 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
     let facing = post.facing; // the way he stands when no one has his ear
     let speaking = false;
     let attending = null; // the man he is in talk with: { x, z }
+    let away = false; // stood off his post by a scene of the glue's (the Coronation's mark, beside the stone)
     const nod = () => body.anim.nod?.();
     function placeAt(x, z, f, y = insides.groundAt(x, z)) {
       at = { x, y, z };
       facing = f;
       attending = null;
+      away = Math.hypot(x - post.x, z - post.z) > 0.01;
       body.group.position.set(x, y, z);
       body.group.rotation.y = f;
     }
@@ -183,8 +185,9 @@ export function createMasters({ scene, colliders, insides, terrainHeight, landHe
         const want = attending ? Math.atan2(attending.x - at.x, attending.z - at.z) : facing;
         body.group.rotation.y = turnToward(body.group.rotation.y, want, TURN * dt);
         const watching = d < CONFIG.masters[id].watch;
+        // at his work only at his post, where its lectern, brazier or table stands: away from it, as he talks
         body.anim.update(dt, {
-          ...(attending || speaking ? body.talk : body.idle),
+          ...(attending || speaking || away ? body.talk : body.idle),
           gaze: watching ? { x: p.x, y: p.y + EYES, z: p.z } : null,
           speak: speaking,
         });
