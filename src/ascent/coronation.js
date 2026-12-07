@@ -91,6 +91,9 @@ export async function holdCeremony({ game, masters, id, place, fx, sound, pause,
     // master; each zoom carried on its glide (glideTo's distance), so a swing never flies out square to
     // the aisle first (the place keeps `free` the box these moves need: layout.js).
     game.focusOn(mark.x + ahead[0] * 1.0, mark.z + ahead[1] * 1.0, floor);
+    // set down there at once, under the fade — not eased across from where they talked (from Dame Idonea's
+    // lectern at the back of her hall that would carry the eye out through her house's walls)
+    orbitCam.snap?.();
     orbitCam.setView(yawOf(0.2), 0.2, 8);
     orbitCam.glideTo(yawOf(-0.12), 0.17, 7, 8);
     sfx.bells();
