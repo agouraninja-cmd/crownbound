@@ -87,7 +87,7 @@ src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidge
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/trainingYard.js  Sir Warin's training yard, built (buildTrainingYard: rails open to the west, three pells, a straw butt, a rack of spears and wooden swords, a trestle workbench, a striped arming pavilion and its cresset — in world coordinates, on the real ground; its colliders and named spots: post, bench, pells, butt) and the knight himself (buildKnight: a man of the village's rig in mail and a surcoat) — unchanged inside since v5; since The Four Masters stood in a glade south of the village by src/scene/masters/yard.js, which turns it
-src/scene/masters/    the four masters' places (The Four Masters), built by the glue (src/ascent/mentors.js) once world.js has taken `statics`: index.js (buildPlaces — each place's builder called with the seed its own bench proved; (to be filled: glue 2b)), yard.js (Sir Warin's training yard, trainingYard.js's turned into its glade, its pells and butt rocking unturned), house.js (Dame Idonea's stone house of two storeys, west of the village), hall.js (Lady Basilia's hall on its plinth behind a gated court, south-west), workshop.js (Master Gervase's glade, the knocking stone that sinks, and the workshop down a stair under the thicket, south-east). Each gives a PLACE { id, group, post, bench, targets, ceremony, spots, within(x, z, y, pad), update(dt, player), stone? }; its colliders go on after the world's, its walls last; it adds no light (its rooms name theirs: interior.js)
+src/scene/masters/    the four masters' places (The Four Masters), built by the glue (src/ascent/mentors.js) once world.js has taken `statics`: index.js (buildPlaces — each place's builder called with the seed its own bench proved: yard 7, house 7, workshop 7, hall 61), yard.js (Sir Warin's training yard, trainingYard.js's turned into its glade, its pells and butt rocking unturned), house.js (Dame Idonea's stone house of two storeys, west of the village), hall.js (Lady Basilia's hall on its plinth behind a gated court, south-west), workshop.js (Master Gervase's glade, the knocking stone that sinks, and the workshop down a stair under the thicket, south-east). Each gives a PLACE { id, group, post, bench, targets, ceremony, spots, within(x, z, y, pad), update(dt, player), stone? }; its colliders go on after the world's, its walls last; it adds no light (its rooms name theirs: interior.js)
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery; the masters' woods built last (masterwoods.js), after `statics` is taken
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig; since v5 an art's pose layer too (artPoses.js: the cast in hand, blended in and out)
@@ -160,7 +160,7 @@ src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVEL
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
-src/ascent/           the Ascension Arc (v5) and the four masters (The Four Masters), everything of it that is not a rule, a place or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit (his title's), what he is told as he rises (and the one word at a load, kept until he is home and no deed's sheet is down or due), the talk with each master staged and its script chosen, the knock and the stone's showing, his mentor's workbench, the waymark, a fall, a journey; a clock of its own, the WORLD's — later / pause / each, answered from update(dt), never a timeout —; busy() (a scene of its own is being played: no deed's lock over it); its handle is `window.__game.ascent` under ?smoke=), mentors.js (createMasters — the four places built, src/scene/masters/, and each master stood at his post there at every hour: watching, turning to the man he talks with; their E spots, benches and targets; inside(x, z, y)), bodies.js (buildMasterBody — the four masters' bodies, one skin each; STATIONS, the furniture each one's work wants), mentorTalk.js (the scripts every master speaks: peasant / offer — the WARNING whole before any yes — / lesson / visit / comesNext / work / pupilOf / ceremonyAsk / ceremonyWords, and the narrator's lines) with voices/ (warin.js, idonea.js, gervase.js, basilia.js: each one's own words), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and its two toll posts, by the road on either side of it; who stands in each band (BODIES), their bodies made ahead one a step as he comes (AHEAD), mustered and dismissed by how near he is; the wise ways, each finished only by a man alive and still at the spot; the militia; the parley (called only while their chief is at his fire), its truce and its kept truce; the chief's rout; work(), what his mentor says of it), coronation.js (holdCeremony at his mentor's place, on its mark: the guard drawn up, the knee bent, the crown; the eye's moves mirrored to the mark's side), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his title under his rank, #hud-path (v5's id) — it only draws: the word under a tile is the glue's to say, `tileNote`), ascent.css
+src/ascent/           the Ascension Arc (v5) and the four masters (The Four Masters), everything of it that is not a rule, a place or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit (his title's), what he is told as he rises (and the one word at a load, kept until he is home and no deed's sheet is down or due), the talk with each master staged and its script chosen, the knock and the stone's showing, his mentor's workbench (a device not yet his to make is not begun, and he is told why), the waymark, a fall, a journey; a clock of its own, the WORLD's — later / pause / each, answered from update(dt), never a timeout —; busy() (a scene of its own is being played: no deed's lock over it); its handle is `window.__game.ascent` under ?smoke=), mentors.js (createMasters — the four places built, src/scene/masters/, handed the game's own sfx and the arts' fx, and each master stood at his post there at every hour, his collider put in the list BEFORE his place's: watching, turning to the man he talks with; their E spots, benches and targets; inside(x, z, y)), bodies.js (buildMasterBody — the four masters' bodies, one skin each; STATIONS, the furniture each one's work wants), mentorTalk.js (the scripts every master speaks: peasant / offer — the WARNING whole before any yes — / lesson / visit / comesNext / work / pupilOf / ceremonyAsk / ceremonyWords, and the narrator's lines) with voices/ (warin.js, idonea.js, gervase.js, basilia.js: each one's own words), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and its two toll posts, by the road on either side of it; who stands in each band (BODIES), their bodies made ahead one a step as he comes (AHEAD), mustered and dismissed by how near he is; the wise ways, each finished only by a man alive and still at the spot; the militia; the parley (called only while their chief is at his fire), its truce and its kept truce; the chief's rout; work(), what his mentor says of it), coronation.js (holdCeremony at his mentor's place, on its mark: the guard drawn up, the knee bent, the crown; the eye's moves mirrored to the mark's side), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his title under his rank, #hud-path (v5's id) — it only draws: the word under a tile is the glue's to say, `tileNote`), ascent.css
 src/ui/character.js   the Character page (v5; The Four Masters; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his title and rank; his name, rank, title and whose squire he is (since the day he chose), health, stamina and the weapon in hand, the four virtues, the four masters and where each trains (before he has a mentor) or what his outfit turns aside and what he strikes for ("Your blow", and "Arts strike" a row a kind he knows: every part of the sum, read where arts.js reads it), THE KEYS (six boxes with a × each, and a row of buttons 1–6 for every art he has learned — onto a key that holds another art, the two change places: state.js setKey), every art of the four paths and how it stands, and the Ascension's work in its order. Read-only but for the keys; it draws itself again, whole, on 'training' and 'title' while it is open. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
 src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
@@ -4356,11 +4356,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     eye's moves were set for the master's right (Sir Warin's) and are mirrored for a mark whose `side` is his left,
     the zoom carried on the glides (camera `glideTo`'s `dist`); `busy()` keeps a deed's lock off it and off the
     showing. The test world's `crown` waits `a.later(0.3)` (the console is not a panel). `inside(x, z, y)` tells
-    main.js a point is within a master's walls (a man spent there is hurried home in a fade). (to be filled: glue 2b —
-    the house and the workshop wired in place of the stand-ins that src/scene/masters/index.js builds at this entry's
-    base; the order of the masters' colliders among their places'; the places handed the game's own sfx, so that the
-    real stone grinds; the eye snapped under the fade at the Coronation and the showing; what the bench says of a
-    device that cannot be built yet; and whatever else run 2b decided.)
+    main.js a point is within a master's walls (a man spent there is hurried home in a fade). THE GLUE'S LAST RUN (2b,
+    merged into `mentors/int` at 4d92027, after this entry's base) put the real house and workshop in place of the
+    stand-ins index.js built at the base, with the seeds their benches build them with (7 each), and decided: the
+    masters' 0.3 colliders go into the world's list BEFORE their places' (spliced in where the places' begin,
+    mentors.js:71 and :91), so that a place's walls and furnishing have the last word — pushed after them, Dame
+    Idonea's left a man squeezing behind her 0.20 into her back shelves; the places are handed the game's own `sfx` as
+    their `sound` (createMasters' `sfx`; handed the glue's sound() function, the real stone was mute); the Coronation
+    (coronation.js:96) and the showing (ascent.js:630) set the eye down at once, `orbitCam.snap?.()` after `focusOn`,
+    while the screen is dark — eased from her lectern, it passed out through her house's walls; a device waiting that
+    learnArt would refuse is not begun at the bench, and he is told why in a toast (ascent.js `notYet`, :670): "You
+    cannot build the <device> yet: it needs <Virtue> <level>, and yours is <his level>." or "You cannot build the
+    <device> yet: the <device before it> comes before it." (the longest, 83 letters: "You cannot build the Great
+    Arbalest yet: it needs Intelligence 18, and yours is 17."); the glue sets only its WISH on the stone's E
+    (`stone.spot.off = !stoneShown()`, ascent.js:728) and the stone keeps its own two rules (it stands shut, and the
+    man is before its face: workshop.js `get off`), E being handed the places' spots themselves, never copies; the
+    stone's dust goes through the fx the glue hands the places; and at the showing Master Gervase stands a pace aside
+    — `stone.master`, where he would knock himself, is not used: the man knocks there.
   - **The page, the HUD, How to Play, the Map and the guide.** THE CHARACTER PAGE (src/ui/character.js, v5's second
     tab on Esc, rewritten): his figure in his title's outfit; his name, rank and title, and "squire of <his mentor>"
     since the day he chose (none of it before he has a mentor); his outfit's share, his blow and what his arts strike,
@@ -4426,8 +4438,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     that pass, as they must); hall 54 of 54; house 67 (one hid under its mortar; the check mended, it and one more
     then fail); workshop 27 of 27 (`--mutants`); character 46 of 46; glue 39 of 39 at run 2a (`--mutants`; at this
     entry's base its 'old-yard' mutant counts MISSED, ending in ERR_MODULE_NOT_FOUND now that trainer.js is gone);
-    ascent 56 of 56, held 9 of 9, saves 33 of 33. (to be filled: glue 2b — glue.node.mjs over the real house and
-    workshop, its mutants, and the benches run again on the merge.) The browser suite: (to be filled: smoke).
+    ascent 56 of 56, held 9 of 9, saves 33 of 33. At the glue's last run glue.node.mjs runs on the four real places,
+    two sections new — `house` (her door, her collider holding her own storey only, a man squeezing behind her left in
+    no shelf, the study's peace, the oak post and the pillar, crowned from upstairs) and `workshop` (its four rooms, E
+    handed its spots themselves, the stone's grind, thud and dust through the game's sfx and the glue's fx, the stone
+    shutting itself behind a man gone down, the lever, the showing clear of the rock, the walk home's test agreeing
+    with the workshop's own) — and its 46 guards are each caught: run 2a's 39 less 'stone-from-behind' (dropped: the
+    glue's guard was the stone's own two rules over again, so no behaviour could tell them apart, and it went
+    uncaught) and 'hinges-as-arts' (nothing of the game reaches the glue's own sound now), 'old-yard' rebuilt as a
+    call to trainingYard.js's builder, and nine new (places-deaf, stone-dustless, spots-copied, master-last,
+    storey-free, eye-eased, showing-eased, bench-unready, man-not-lowered). Run again by these notes on the merge
+    (0f63cce), on a machine shared with other runs: all fourteen benches good (3 m 34 s), and `glue.node.mjs
+    --mutants` "all 46 guards, each taken out in turn, caught by a check" (2 m 48 s). The browser suite:
+    (to be filled: smoke).
   - **What could not be checked.** Sounds were written down, never heard (a stand-in AudioContext): the grind, the
     knock, the hinges, the masters' work. Draw calls and triangles were counted by three's own renderer over a
     stand-in for WebGL (scripts/bench/gl-book.mjs), not timed on a GPU; frame rates on the owner's machine are not
@@ -4445,19 +4468,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     it — the workshop's stair has 22 RISERS (every 0.3, felt only by feet more than a step under the treads), at the
     cost of a Flash Step up the stair going short at a slow frame rate. (5) A place handed a FUNCTION where it wanted
     the game's `sfx` goes silent, and an own sound sent through `sfx.art` is lost: call a place's sounds through a
-    helper that takes either (playOf). (6) A mutant that cannot load is not a mutant caught: a runner counts only a
-    failure of the guard's OWN check (ERR_MODULE_NOT_FOUND counted MISSED, rightly); and a bench that throws where it
-    should tell hides the guard it was written for. (7) In a turned group a pivot the game tips about the world's x
-    and z leans sideways: what rocks stands unturned, outside it. (8) A room is found by the height of his FEET; E by
-    the floor under him (a leap keeps it); every spot inside has a `y`, and a `room` where a wall could stand between.
-    (9) Run rails and upper edges to the CEILING: a 1.1 rail lets a Rising Cut over. (10) Nothing upstairs over open
-    floor: bump.js answers in plan unless it is given a floor — stand each thing upstairs over its fellow below. (11)
-    ONE room light, made at load at nothing: a light added later recompiles every lit program (7 then). (12) A place's
+    helper that takes either (playOf) — and the glue did the same once more: the real stone was mute until the places
+    were handed `sfx` itself. (6) A mutant that cannot load is not a mutant caught: a runner counts only a failure of
+    the guard's OWN check (ERR_MODULE_NOT_FOUND counted MISSED, rightly); and a bench that throws where it should tell
+    hides the guard it was written for. (7) In a turned group a pivot the game tips about the world's x and z leans
+    sideways: what rocks stands unturned, outside it. (8) A room is found by the height of his FEET; E by the floor
+    under him (a leap keeps it); every spot inside has a `y`, and a `room` where a wall could stand between. (9) Run
+    rails and upper edges to the CEILING: a 1.1 rail lets a Rising Cut over. (10) Nothing upstairs over open floor:
+    bump.js answers in plan unless it is given a floor — stand each thing upstairs over its fellow below. (11) ONE
+    room light, made at load at nothing: a light added later recompiles every lit program (7 then). (12) A place's
     colliders go on after the world's, its walls last (the swings park their boxes in place, so nothing keeps an index
     into the list). (13) Keep anything that moves (a door's box) more than 56 from a foe's home: the foes cache what
     is near them. (14) A front that faces away from the afternoon sun reads dark by day: look at a place sunlit as
     well. (15) A check that needs a chance art to land (the Starfall's stars) casts it again when chance drops every
-    one wide, rather than counting a miss a fault.
+    one wide, rather than counting a miss a fault. (16) The last collider to push a man has the last word: a master's
+    goes into the list BEFORE his place's walls and furnishing — after them, Dame Idonea's pushed a man into her
+    shelves. (17) A guard that says again what the thing it guards already says guards nothing, and its mutant goes
+    uncaught, rightly: set only your own wish (the stone's E), and hand on the thing itself, never a copy.
   - **Claude's choices (the owner may revisit any):** the three new masters — their names, honors, looks, voices and
     places; where each place stands (the site plan) and what marks each path's mouth (nothing at Master Gervase's);
     that the swordsman trains in a yard in the open, the wizard in a house of two storeys, the sorcerer in a hall
@@ -4481,9 +4508,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     frames (never at rest); below ground the man is still lit by the daylight hemisphere while the workshop's own
     material is the same at noon and midnight; the yard's pavilion has no guard box for the eye (as in v5); a device
     waiting that its path's order or its virtue does not yet allow — reachable only from an odd save or the test world
-    — (to be filled: glue 2b); foes.js's clearing of marks as a truce begins is seen by no check; old comments still
-    name trainer.js or trainerTalk.js (trainingYard.js:19, voices/warin.js:2, bodies.js:410, yard.js and yard.node.mjs
-    as history).
+    — is not begun at the bench, and he is told why (the glue's last run), but one out of its path's order can never
+    be mended: teachable() (paths.js:450) teaches no device while one waits, learnArt() (state.js:2538) refuses the
+    one that waits, and migrate() (state.js:257) keeps it (told to CORE by the glue: migrate should drop a `building`
+    that is not its path's next); foes.js's clearing of marks as a truce begins is seen by no check; old comments
+    still name trainer.js or trainerTalk.js (trainingYard.js:19, voices/warin.js:2, bodies.js:410, house.js:921 and
+    :1281, yard.js and yard.node.mjs as history).
   - **The review:** REVIEW: (to be filled).
 
 ## Roadmap (do NOT build before its phase)
@@ -5829,9 +5859,11 @@ headlessly; everything else covered by the regression suite below.
   Map, the Character page, CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground tell of it. Built from a design by
   builders each in a worktree of their own, merged into `mentors/int` (Session notes: "How The Four Masters was
   built"). Verified at 5860220 in plain node: all fourteen benches good, and every guard of every bench seen to fail
-  with it taken out (the tallies under the Noted decision). (to be filled: glue 2b) (to be filled: smoke)
-  REVIEW: (to be filled). NOT verified: anything on a real GPU; any sound by ear; how the places FEEL to walk and the
-  arts at the keys; v4. Not merged into `main`, not deployed: the owner's to say.
+  with it taken out (the tallies under the Noted decision). Then the glue's last run (merged at 4d92027) put the real
+  house and workshop in place of the stand-ins: on that merge all fourteen benches good again (3 m 34 s) and every one
+  of the glue's 46 guards caught (2 m 48 s). (to be filled: smoke) REVIEW: (to be filled). NOT verified: anything on a
+  real GPU; any sound by ear; how the places FEEL to walk and the arts at the keys; v4. Not merged into `main`, not
+  deployed: the owner's to say.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
