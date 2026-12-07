@@ -571,7 +571,7 @@ const fx = createArtFx(scene);
 const laid = [];
 const realLaid = fx.laid;
 fx.laid = (kind, x, y, z, radius) => {
-  laid.push({ kind, y });
+  laid.push({ kind, x, y, z });
   return realLaid(kind, x, y, z, radius);
 };
 const glows = [];
@@ -1076,7 +1076,20 @@ section('floors: the ground and the walls asked from a floor, a storey let be');
       step(2);
       want(struck.some((s) => s.t === target) !== stops, `a Firebolt below a wall at ${wallY0.toFixed(1)}–${wallY1.toFixed(1)}: ${stops ? 'went through' : 'was stopped'}`);
     }
-    console.log('  bump.js keeps floors: walls of another storey tried against bolts');
+    // and a springald set down upstairs beside a wall: one of the floor below (a partition under an upper room) does
+    // not push it off its spot — it is not on his floor; one of his own floor does
+    for (const [wallY0, wallY1, pushed] of [[landTop - 1, STOREY_Y - 0.25, false], [STOREY_Y, STOREY_Y + 3.6, true]]) {
+      clean();
+      walls.push({ minX: 47, maxX: 51, minZ: 0.3, maxZ: 0.7, y0: wallY0, y1: wallY1 });
+      put(48, 0, 54, 0); // (upstairs: its spot a long pace ahead, 0.3 from the wall's side)
+      step(0.1);
+      arts.use(5);
+      step(1.2);
+      const s = laid.find((l) => l.kind === 'springald');
+      const moved = s ? Math.hypot(s.x - 49.2, s.z) : null;
+      want(s && (pushed ? moved > 0.2 : moved < 0.01), `a springald set upstairs beside a wall ${pushed ? 'of his own floor' : 'of the floor below'}: ${s ? `moved ${moved.toFixed(2)} off its spot` : 'not set down'}`);
+    }
+    console.log('  bump.js keeps floors: walls of another storey tried against bolts and a springald');
   } else {
     console.log('  (bump.js keeps no floors here yet: the walls of another storey were not tried — every question was asked on a floor)');
   }
