@@ -7,7 +7,7 @@ import { walkGap, roadGap, masterGap, underGap } from './realm.js';
 // Woodland and stone: pines, oaks and birches ringing the clearing, boulders,
 // roadside pebbles, and the forest that climbs the hills beyond the walkable
 // world. Two merged meshes — the near one casts shadows and sways, the far
-// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks }.
+// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks, wood }.
 
 const col = (hex) => new THREE.Color(hex);
 // the far (trunkless) backdrop trees are left out within this of a master's place (masterwoods.js plants to it)
@@ -324,6 +324,7 @@ export function buildScatter() {
   // let the places into the walkGap test: it is asked before the draw.) The
   // masters' own woods stand there instead (masterwoods.js).
   const THROWAWAY = { add() {} };
+  const wood = []; // every backdrop tree kept, { x, z, s, near } — for the masters' woods to keep their trunks apart from
   const woodRng = makeRng(31337);
   const plant = (count, rMin, rMax, batch, opts) => {
     let n = 0;
@@ -340,6 +341,7 @@ export function buildScatter() {
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;
       const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;
+      if (into === batch) wood.push({ x, z, s: t.s, near: batch === near });
       if (woodRng() < opts.oaks) addOak(into, woodRng, t, y, opts.oak);
       else addPine(into, woodRng, t, y, opts.pine);
       n++;
@@ -357,5 +359,5 @@ export function buildScatter() {
   const farMesh = far.build(material, { cast: false, receive: false });
   farMesh.name = 'forest';
 
-  return { meshes: [nearMesh, farMesh], colliders, trees, rocks };
+  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood };
 }
