@@ -451,7 +451,7 @@ function siteNotes() {
     dummy: 'The training dummy — honest sweat for a little Athleticism.',
     // the four masters' places in the wood (Master Gervase's only ever a clearing: what is there is his secret)
     yard: `The training yard — ${honored(MS.warin)}’s, in the wood south of the village. He takes squires.`,
-    'stone-house': `${honored(MS.idonea)}’s stone house — two storeys of dark stone in the wood west of the village.`,
+    'stone-house': `${honored(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
     hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
     cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,

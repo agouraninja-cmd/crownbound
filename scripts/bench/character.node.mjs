@@ -222,7 +222,7 @@ const BRITISH = new RegExp(
       '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|practis|criticis)(?:e[sd]?|ing|ations?)',
       'analys(?:e|ed|ing)',
       '(?:travell|modell|cancell|levell|jewell|signall|labell)(?:ed|ing|ers?)',
-      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storey|cheque|gaol|tyres?|kerb|mould',
+      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storeys?|cheque|gaol|tyres?|kerb|mould',
     ].join('|') +
     ')\\b',
   'i'

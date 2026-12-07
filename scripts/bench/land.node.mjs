@@ -24,7 +24,8 @@
 //   woods     the masters' woods: a place ≤ 20,000 triangles and ≤ 3 draw calls; no tree on a place, a path or
 //             in the workshop's thicket; colliders on exactly the trunks a man can reach; the markers (none at
 //             Master Gervase's); scatter's lists untouched
-//   map       The Bounds holds the four places, each drawn and noted in plain words; the workshop never named
+//   map       The Bounds holds the four places, each drawn and noted in plain words; the workshop never named;
+//             every note on the Map spelled the American way
 //   plan      the site plan's own promises: square to the map, the sizes, the floors, the doors toward the
 //             paths, the stone and its knock, the stair from the room to the land, the ring
 // LAND_ONLY=<section,...> runs only those. Two of the game's modules are watched as they load (in memory only:
@@ -81,6 +82,7 @@ const MUTANTS = {
   'path-blocked': { fails: ['mouths'], edits: [['src/scene/masterwoods.js', "colliders.push({ x: at.x, z: at.z, r: W.marker.kind === 'stone' ? 0.42 : 0.2 });", 'colliders.push({ x: at.x, z: at.z, r: 4 });']] },
   'map-note': { fails: ['map'], edits: [['src/ui/map.js', "A gruff old man works there.'", "A gruff old man works there, in a workshop under a stone.'"]] },
   'map-bounds': { fails: ['map'], edits: [['src/ui/map.js', "bounds: { cx: 0, cz: 0, r: 150,", "bounds: { cx: 0, cz: 0, r: 100,"]] },
+  'map-british': { fails: ['map'], edits: [['src/ui/map.js', 'two stories of dark stone', 'two storeys of dark stone']] },
   'plan-floor': { fails: ['plan'], edits: [['src/scene/layout.js', "door: '+z', floor: 0.89 }", "door: '+z', floor: 0.6 }"]] },
   'plan-stair-head': { fails: ['plan'], edits: [['src/scene/layout.js', 'y1: -0.608,', 'y1: -0.75,']] },
   'plan-ring': { fails: ['plan'], edits: [['src/scene/layout.js', '/ 0.8 - 1e-9));', '/ 1.6 - 1e-9));']] },
@@ -846,6 +848,22 @@ function isGervaseTrunk(t) {
   return Math.abs(along - 3) < 1e-6;
 }
 
+// what a player reads is plain modern American English (masters.node.mjs's list, which is catalogue-check.mjs's
+// and a few of the game's own)
+const BRITISH = new RegExp(
+  '\\b(?:' +
+    [
+      '(?:colour|favour|honour|labour|neighbour|behaviour|armour|rumour|valour|vigour|splendour|harbour|odour|parlour)(?:s|ed|ing|ful|able|hood|ers?|y)?',
+      '(?:centre|theatre|metre|litre|programme|defence|offence|sabre|sceptre|spectre)[sd]?',
+      '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|practis|criticis)(?:e[sd]?|ing|ations?)',
+      'analys(?:e|ed|ing)',
+      '(?:travell|modell|cancell|levell|jewell|signall|labell)(?:ed|ing|ers?)',
+      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storeys?|cheque|gaol|tyres?|kerb|mould',
+    ].join('|') +
+    ')\\b',
+  'i'
+);
+
 SECTIONS.map = async () => {
   const map = await ours('src/ui/map.js');
   const { CONFIG } = await ours('src/state/config.js');
@@ -854,12 +872,16 @@ SECTIONS.map = async () => {
   const name = (m) => `${m.honor} ${m.name}`;
   const want = {
     yard: `The training yard — ${name(MS.warin)}’s, in the wood south of the village. He takes squires.`,
-    'stone-house': `${name(MS.idonea)}’s stone house — two storeys of dark stone in the wood west of the village.`,
+    'stone-house': `${name(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
     hall: `${name(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
   };
   for (const [id, text] of Object.entries(want)) check('map', notes[id] === text, `the note on '${id}': ${notes[id]}`);
   check('map', !/workshop|stone|door|stair|under|cellar|forge/i.test(notes.glade), "Master Gervase's clearing never tells of a workshop, a stone or a door");
+  // every note on the Map is read by the player: plain modern American English (masters.node.mjs's list, as
+  // character.node.mjs carries it — "storey" was made American in The Ten Peaks; its plural too)
+  const british = Object.entries(notes).filter(([, note]) => BRITISH.test(note));
+  check('map', !british.length, `every note on the Map spelled the American way${british.map(([id, note]) => ` · '${id}' (“${BRITISH.exec(note)[0]}”): ${note}`).join('')}`);
   const body = { html: '', set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; }, querySelectorAll: () => [], querySelector: () => null };
   map.renderMap(body, { x: M.warin.x, z: M.warin.z, facing: 0, trees: [], rocks: [], market: false, looks: [], travel: { at: 'village', destinations: [], note: '' } });
   const html = body.html;
