@@ -4,6 +4,7 @@
 // and his yard has moved out of the village into the Brackenwood, turned to its path.
 //
 // Plain, dry, kind under it. He rode eleven years beside a wizard, sat out sieges, and drills.
+// His yard: the pells, the straw butt at its end, the workbench, his tent.
 // Every part here is read by src/ascent/mentorTalk.js, which puts them in order, adds what the
 // narrator says (the asides) and fills `f`, the facts of the moment (see the head of mentorTalk.js).
 // A line is within 118 letters whatever the man's name (20 letters at most).
@@ -45,13 +46,14 @@ export const VOICE = {
   ],
   becomeSquire: (f) => `The same way anyone becomes anything: do the work. ${f.lv}`,
   meanwhile: () => 'Until then the pells are free. Hit them all you like. They never complain.',
-  peasantAgain: (f) => `${f.lv} Go and do your deeds, ${f.friend}. I will be here.`,
+  peasantAgain: (f) => `Back again, ${f.friend}. ${f.lv}`,
   peasantAsk: () => 'Anything else?',
   othersLead: () => 'Three others take squires in this wood. Each teaches what I teach, in a way of their own.',
   othersEnd: () => 'Go and see them all, if you like. A good choice is worth a walk.',
 
   // ---------- the offer: a Squire with no master ----------
   rankGreet: (f) => (f.squire ? `A Squire. Good. Then it is time you chose a master, ${f.friend}.` : `A ${f.rank}, and no master yet. Then it is past time you chose one, ${f.friend}.`),
+  offerPlace: () => 'My squires drill here, at the pells and the straw butt. Every kind of fighting there is, not only mine.',
   crownFirst: () => 'There is a crown owed you, I hear. A master sets it on a king’s head — so choose one first.',
   offerAsk: () => 'What would you know?',
   warnLead: () => 'Before you say yes, hear how this works. I will not have you blaming me in a year.',
@@ -65,7 +67,7 @@ export const VOICE = {
       : f.tieMine
         ? `Your ${f.tieWords} stand level, at ${f.level}. Beside me you would be called ${f.anTitle}.`
         : `Your ${f.tieWords} stand level, at ${f.level}. For now you would be called ${f.anTitle}.`,
-    follows: 'Let another virtue pass it, and your name and your coat change with it.',
+    follows: 'Let another virtue pass it, and your title and your coat change with it.',
     six: 'You carry six arts at the ready, whatever you know. Which six is up to you.',
     one: 'One master, for good. There is no changing it later. Choose the one you want beside you.',
   }),
@@ -75,7 +77,7 @@ export const VOICE = {
   chosen: (f) => ({
     done: `Then it is done. You are my squire, ${f.friend}, and I am your master.`,
     outfit: `Your strongest virtue is ${f.V}: you will wear ${f.anTitle}’s colors. Put this on.${f.finer ? ' Finer will come as you rise.' : ''}`,
-    crown: 'And your crown: when you are ready for it, tell me. I will set it on your head.',
+    crown: 'And your crown. Come back when you are ready for it, and I will set it on your head.',
   }),
   firstLesson: () => 'Now. Your first lesson.',
 
@@ -91,7 +93,7 @@ export const VOICE = {
     sword: ['The sword’s own art, and mine. Watch my feet, not my blade.', 'Another cut. Drill it every day for a week and it is yours for life.'],
     wizard: ['Another of my wizard’s. He showed me this one by a campfire, to pass the time.', 'A spell. I can’t cast it, but I watched it cast for eleven years. Listen.'],
     artificer: ['Siege work. Dull for months, and then it wins the war in an afternoon.', 'An engineer’s trick. I have seen it save more men than any sword.'],
-    sorcerer: ['I have stood beside sorcerers in a fight. Stand further back than they tell you.', 'More of what is in you. I only aim it.'],
+    sorcerer: ['I have stood beside sorcerers in a fight. Stand farther back than they tell you.', 'More of what is in you. I only aim it.'],
   },
   arts: {
     storm: 'I have taught this to four people in my life. Two of them could do it. Let us see about you.',
@@ -116,7 +118,7 @@ export const VOICE = {
       : art.path === 'wizard'
         ? 'Now show me. The straw butt at the end of the yard. It has been set on fire before.'
         : art.path === 'sorcerer'
-          ? 'Now show me. A pell will do. Stand a little further back than you think.'
+          ? 'Now show me. A pell will do. Stand a little farther back than you think.'
           : 'Now show me it working.',
   toBench: (art) => `To the bench, then, and build the ${art.name}. Come back and show me what you have made.`,
 
@@ -133,7 +135,7 @@ export const VOICE = {
     'I teach each one when its virtue reaches the art’s level. And every level makes those arts strike harder.',
     'Nothing raises a virtue but real deeds of that kind, done out there and logged at the Quest Board.',
     f.title
-      ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. Let another pass it, and you change coats.`
+      ? `You wear ${f.anTitle}’s colors: ${f.V} is your strongest virtue. Let another pass it, and you change coats.`
       : 'You wear the colors of your strongest virtue. Let another pass it, and you change coats.',
   ],
   nextReady: (names) => `Ready now: ${names}. Ask me to teach you.`,
@@ -141,15 +143,14 @@ export const VOICE = {
   onlyWay: () => 'And you know the only way to get them. Real deeds — out there, not in here.',
   allDone: () => 'You have every art I can teach. From here it is only your virtues: each level still makes them stronger.',
   noWork: () => 'Nothing for you today. The board is your work.',
-  parting: (f) => (f.wounded ? 'You are bleeding. Bread, and your bed. Then come back.' : 'Go on, then. Do the work. It is the only thing that has ever worked.'),
+  parting: (f) => (f.wounded ? 'You are bleeding. Bread and your bed — and then back to work.' : 'Go on, then. Do the work. It is the only thing that has ever worked.'),
 
   // ---------- another master's squire ----------
   pupilGreet: (f) => `You are ${f.m.who}’s squire, I hear. A good master. Better than some.`,
   whereMaster: (f) => `${f.m.He} is in ${f.m.home}, if you are looking.`,
   crownElsewhere: (f) => `There is a crown waiting for you, I hear. ${f.m.who} will set it on your head, not I.`,
-  pupilAsk: () => 'What brings you to my yard?',
+  placeLine: () => 'This is my yard. Anyone may hit the pells, squire or not. They never complain.',
   notMine: (f) => [`No. ${f.m.who} is your master, and a squire has one. That is how it is done.`],
-  placeLines: () => ['A yard to drill in. Pells to hit, a straw butt, a bench, and my tent. Plain, like me.', 'Anyone may hit the pells. They never complain.'],
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}. ${f.kingAt} levels of virtue — and every one of them a real day’s work.`, 'Nobody gave you this, and nobody can take it back. The village is ready to see it done.'],

@@ -6,10 +6,10 @@
 // the asides, and the line of war.
 //
 //   peasant(t, w)        a man not yet a Squire: who this master is, what a mentor is, how far off Squire
-//   offer(t, w)          a Squire (or more) with no mentor: this master offers himself — and THE WARNING
-//                        before any yes; then "Are you sure?"; w.choose(); his first lesson; and, for
-//                        Master Gervase only, w.show() and "Come. I'll show you how to get in."
-//                        → the title w.choose() gave, or null (he did not choose)
+//   offer(t, w)          a Squire (or more) with no mentor: who this master is and his place, then what a
+//                        mentor is and THE WARNING before any yes; "Are you sure?"; w.choose(); his first
+//                        lesson; and, for Master Gervase only, w.show() and "Come. I'll show you how to
+//                        get in." → the title w.choose() gave, or null (he did not choose)
 //   lesson(t, w, art)    one art taught: the master's frame for its kind, the art's own lines (paths.js),
 //                        then the art his (w.teach) or set to wait at the bench (w.build) AS THE LAST
 //                        LINE BEGINS — code after an awaited line does not run if the talk is left there
@@ -22,11 +22,12 @@
 //   work(t, w)           the Ascension's work (src/ascent/arc.js work()), said in this master's voice
 //                        → 'leave' when the work taken sends him off, else null
 //   pupilOf(t, w)        a master who is not his mentor: a greeting, whose squire he is and where that
-//                        master is, a word of this place, goodbye
+//                        master is, a line of this master's own place, goodbye → null
 //   ceremonyAsk(t, w, first)   his mentor asks whether he is ready to be crowned → true: hold it now
+//   ceremonyWords(id, name)    what his mentor says over him at the Coronation (coronation.js's beats)
 //   and for the narrator: became, owes, hasLesson, toBuild, praise, focusLine, titleChanged, risen,
-//   crownWaits, canTeach, learnedLine, builtLine, ceremonyWords; and the masters' names and places:
-//   whoOf, placeOf, homeOf, benchOf, promptOf, contextWords (the word fields of `w`, for the glue).
+//   crownWaits, canTeach, noFocus, learnedLine, builtLine; and the masters' names and places: whoOf,
+//   placeOf, homeOf, benchOf, promptOf, afterCrown, contextWords (the word fields of `w`, for the glue).
 //
 // Plain modern American English; a line within 118 letters whatever the name (20 letters at most) —
 // scripts/bench/masters.node.mjs walks every script of every master over every state that changes a
@@ -36,8 +37,8 @@
 //
 // w = {                              (built by the glue, src/ascent/ascent.js — DESIGN §8)
 //   master      this master's id ('warin' | 'idonea' | 'gervase' | 'basilia')
-//   who         'Sir Warin' (masterWho)        · voice: his voice table (VOICES[master])
-//   place       'the training yard' (his place, VOICES[master].place)
+//   who         'Sir Warin' (masterWho)        · voice: his voice table (VOICES[master]; read if given)
+//   place       'the training yard' (his place, VOICES[master].place — the scripts' own lines name it)
 //   mentor      the man's mentor's id, or null · mentorWho: 'Dame Idonea' or null
 //   mentorPlace as another speaks of it: 'her stone house, in the wood west of the village' (VOICES[mentor].home)
 //   met         he has talked with THIS master before
@@ -46,8 +47,9 @@
 //   levelsToSquire   virtue levels still to win before Squire (a peasant's talk)
 //   title       his title's path id, or null (no mentor yet)
 //   learned     { <art id>: date } · keys: the six (art id | null) · firstEmptyKey: 1..6 | null
+//               (keys and firstEmptyKey are read by no script: the key an art lands on is teach()'s answer)
 //   building    a device taught and waiting at his mentor's bench (an art id), or null
-//   canChoose   canChooseMentor()
+//   canChoose   canChooseMentor() (read by no script: the glue chooses the script — offer when it is true)
 //   choose()    → the title (a path id): this master becomes his mentor (state.js chooseMentor)
 //   teachable() → [art]: what his mentor can teach now (paths.js teachable — live, read each time)
 //   upcoming()  → [{ art, path, virtue, level }] (paths.js upcoming — live)
@@ -56,9 +58,11 @@
 //   work(t)     → arc.js's work: { lines: [...], replies: [{ label, run }] } | null
 //                 (arc.work({ militia: false }) when `militia` below is given, so it is not offered twice)
 //   militia     { offered: bool, raise() → { lines: [...], aside? } } | null (arc.js raiseMilitiaTalk)
-//   coronation  { owed: bool, hold() } | null
+//   coronation  { owed: bool, hold() } | null — only `owed` is read: a crown owed is TOLD in the offer and to
+//               another master's squire; the asking is ceremonyAsk (the glue asks it first, as v5 did, and
+//               holds the ceremony after the box closes when it answers true)
 //   hour        the hour of his day (0–24) · wounded: bool · opening: his first words when the talk has
-//               already begun (a crown put off for another day), or null
+//               already begun (a crown put off for another day: afterCrown(master) gives them), or null
 //   show()      Master Gervase only: the stone's first showing, staged by the glue after the box closes
 //   shown       ADDED by the WORDS builder: Master Gervase's squire has been shown the stone (state.js
 //               stoneShown()); false or absent = not shown. Only Master Gervase reads it.
@@ -114,6 +118,8 @@ export const homeOf = (id) => voiceOf(id)?.home ?? '';
 export const benchOf = (id, shown = false) => voiceOf(id)?.bench(shown) ?? '';
 // the E prompt at a master: "talk with the knight" until they have met, then "talk with Sir Warin"
 export const promptOf = (id, met) => `talk with ${met ? masterWho(id) : voiceOf(id).stranger}`;
+// his first words in a visit whose crown he has just put off (`w.opening`): "What else?" in his own voice
+export const afterCrown = (id) => voiceOf(id)?.whatElse() ?? 'What else?';
 // The word fields of `w` (DESIGN §8), the same for every script: the glue spreads these into the rest.
 export function contextWords(master, mentor = null) {
   return {
@@ -186,7 +192,7 @@ const sayAll = async (t, who, lines) => {
   for (const line of [].concat(lines ?? [])) if (line) await t.say(who, line);
 };
 const begin = (w) => {
-  const v = voiceOf(w.master);
+  const v = w.voice || voiceOf(w.master);
   if (!v) throw new Error(`mentorTalk: no master '${w.master}'`);
   return { v, who: whoOf(w), f: facts(w, v) };
 };
@@ -231,6 +237,7 @@ export async function offer(t, w) {
   const m = mem(w);
   if (!w.met) await sayAll(t, who, v.introduce(f, 'offer'));
   await t.say(who, v.rankGreet(f)); // (only a Squire is called one: a Knight with no mentor is greeted as a Knight)
+  await t.say(who, v.offerPlace(f)); // (his place, and that he teaches every kind of fighting there)
   if (w.coronation?.owed) await t.say(who, v.crownFirst(f));
   for (;;) {
     const pick = await t.say(who, v.offerAsk(f), { replies: [REPLY.mentor, REPLY.others, REPLY.want, 'Not today'] });
@@ -419,7 +426,9 @@ export async function work(t, w) {
 }
 
 // ---------- another master's squire ----------
-// He teaches him nothing, gives him no work and does not crown him: one master to a squire.
+// He teaches him nothing, gives him no work and does not crown him: one master to a squire. A greeting,
+// whose squire he is and where that master is, a line of this place (anyone may use its targets), and
+// goodbye — after "Will you teach me?", if he asks it.
 export async function pupilOf(t, w) {
   const { v, who, f } = begin(w);
   if (!f.m) return peasant(t, w); // (no mentor after all: the glue asked the wrong script)
@@ -427,16 +436,9 @@ export async function pupilOf(t, w) {
   await t.say(who, v.pupilGreet(f));
   await t.say(who, v.whereMaster(f));
   if (w.coronation?.owed) await t.say(who, v.crownElsewhere(f));
-  let line = v.pupilAsk(f);
-  for (;;) {
-    const pick = await t.say(who, line, { replies: ['Will you teach me?', 'What is this place?', 'Goodbye'] });
-    if (pick === 2) {
-      await t.say(who, v.parting(f));
-      return null;
-    }
-    await sayAll(t, who, pick === 0 ? v.notMine(f) : v.placeLines(f));
-    line = v.whatElse(f);
-  }
+  if ((await t.say(who, v.placeLine(f), { replies: ['Will you teach me?', 'Goodbye'] })) === 0) await sayAll(t, who, v.notMine(f));
+  await t.say(who, v.parting(f));
+  return null;
 }
 
 // ---------- the Coronation ----------
@@ -459,8 +461,8 @@ export function ceremonyWords(masterId, name = '') {
 }
 
 // ---------- what the narrator says (toasts) ----------
-export const became = () => `You are a ${SQUIRE}. Four masters in the Brackenwood take squires: choose one of them as your mentor, for good.`;
-export const owes = () => 'Four masters in the Brackenwood take squires, and you have none yet. It is time you chose your mentor.';
+export const became = () => `You are a ${SQUIRE}. Four masters in the Brackenwood take squires: choose one as your mentor, for good. The Map (M) shows where.`;
+export const owes = () => 'You have no mentor yet. Four masters in the Brackenwood take squires: it is time you chose one. The Map (M) shows where.';
 // one art or several: "Dame Idonea has a new art for you: Frost Shard." / "…new arts for you: A, B and C."
 export function hasLesson(arts, mentorId) {
   const list = [].concat(arts).filter(Boolean);
@@ -475,6 +477,9 @@ export function praise(art, masterId, r = Math.random()) {
   return lines[Math.min(lines.length - 1, Math.floor(r * lines.length))];
 }
 export const focusLine = (id) => (id ? `${FOCI[id].name} in hand. ${FOCI[id].tell}` : null);
+// X before he knows any spell: no spellcaster yet (his mentor hands him a wand with his first)
+export const noFocus = (mentorId = null) =>
+  mentorId ? `You have no spellcaster yet. ${masterWho(mentorId)} will hand you a wand with your first spell.` : 'You have no spellcaster yet. A mentor hands his squire a wand with his first spell.';
 // his title changed: another virtue has passed the one it was named for
 export function titleChanged(pathId) {
   const P = PATHS[pathId];
@@ -482,7 +487,7 @@ export function titleChanged(pathId) {
 }
 // a rank risen past Squire (Knight, Lord): his outfit, a wizard's free hand, and his mentor's harder work
 export function risen(rank, { mentor = null, title = null, knowsSpell = false } = {}) {
-  if (!mentor || !title) return `You are ${an(rank)}. The masters of the Brackenwood have work for ${an(rank)} — and you have no mentor yet.`;
+  if (!mentor || !title) return `You are ${an(rank)}, and still no one’s squire. Four masters in the Brackenwood take squires: choose your mentor.`;
   const coat = `${PATHS[title].name.toLowerCase()}’s outfit`;
   const hands = knowsSpell && rank === CONFIG.paths.handsFrom ? ', and your bare hand can cast the lesser spells' : '';
   const who = masterWho(mentor);

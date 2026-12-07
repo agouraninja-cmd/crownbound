@@ -34,36 +34,34 @@ export const VOICE = {
 
   // ---------- a man not yet a Squire ----------
   notYet: () => 'You are not a Squire yet. That can be mended.',
-  teaches: () => [
-    'Everything a squire can learn. The spells are mine. But the cuts and the engines are written down, and I have read them.',
-    'Forty winters of reading. Most of it was worth it.',
-  ],
+  teaches: () => ['All of it. The spells are mine. The cuts and the engines are written down too, and I have read them.', 'Forty winters of reading. Most of it was worth it.'],
   mentorIs: () => [
     'A mentor is the master a squire chooses to learn from. One, for good. Four of us take squires in this wood.',
     'Your mentor teaches you every art of every kind, as your virtues allow. Gives you work. And one day, perhaps, a crown.',
   ],
   becomeSquire: (f) => `By deeds, done and counted. ${f.lv}`,
   meanwhile: () => 'Until then, my practice post is free to anyone who wipes his feet.',
-  peasantAgain: (f) => `${f.lv} The books will wait. So will I.`,
+  peasantAgain: (f) => `${f.Friend}. ${f.lv}`,
   peasantAsk: () => 'Was there something else?',
   othersLead: () => 'Three others take squires in this wood. Each teaches what I teach, differently.',
   othersEnd: () => 'Meet them all before you choose. It costs only a walk.',
 
   // ---------- the offer: a Squire with no master ----------
-  rankGreet: (f) => (f.squire ? 'A Squire now. Good. And no master yet, I think.' : `A ${f.rank}, and no master yet. Late — but not too late.`),
+  rankGreet: (f) => (f.squire ? 'A Squire now. Good. And no master yet, I think.' : `A ${f.rank}, and no master yet. Late, but not too late.`),
+  offerPlace: () => 'My squires learn in the hall below my books. Every kind of art, not only spells.',
   crownFirst: () => 'There is a crown waiting for you. A master must set it on your head, so choose one first.',
   offerAsk: () => 'Ask what you came to ask.',
   warnLead: () => 'Before you say yes, hear how it works. I will say it once, exactly.',
   warning: (f) => ({
     grows: 'Each art grows with its own virtue. A spell with Wisdom, a cut with Athleticism, an engine with Intelligence.',
-    deeds: 'And nothing raises a virtue but real deeds of that kind. Not wishing. Not reading about it.',
+    deeds: 'And nothing raises a virtue but real deeds of that kind, logged at the Quest Board. Not wishing. Not waiting.',
     neglect: 'A virtue you neglect keeps its arts weak. I cannot change that, and neither can you.',
     title: !f.tie.length
       ? `Today your strongest virtue is ${f.V}, at ${f.level}: you would be called ${f.anTitle}, and dressed as one.`
       : f.tieMine
         ? `Today your ${f.tieWords} stand level, at ${f.level}. Here, you would be called ${f.anTitle}.`
         : `Today your ${f.tieWords} stand level, at ${f.level}. For now, you would be called ${f.anTitle}.`,
-    follows: 'If another virtue passes it, the name and the coat follow.',
+    follows: 'If another virtue passes it, the title and the coat follow.',
     six: 'Six arts at the ready, of any kind you know. Choose them well.',
     one: 'One master, for good. Choose the one you want beside you.',
   }),
@@ -73,7 +71,7 @@ export const VOICE = {
   chosen: (f) => ({
     done: `Then it is done. You are my squire, ${f.friend}. I do not say that lightly.`,
     outfit: `Your strongest virtue is ${f.V}, so you wear ${f.anTitle}’s colors. Here.${f.finer ? ' You will have finer as you rise.' : ''}`,
-    crown: 'And your crown. When you are ready for it, say so. I will set it on your head.',
+    crown: 'And your crown. Come back when you are ready for it, and I will set it on your head.',
   }),
   firstLesson: () => 'Now. Your first lesson.',
 
@@ -138,9 +136,8 @@ export const VOICE = {
   pupilGreet: (f) => `You are ${f.m.who}’s squire. ${f.m.He} will do well by you.`,
   whereMaster: (f) => `${f.m.He} is in ${f.m.home}.`,
   crownElsewhere: (f) => `A crown waits for you, I hear. ${f.m.who} will set it on your head, not I.`,
-  pupilAsk: () => 'What do you want of me?',
+  placeLine: () => 'My house. Anyone may practice down here. My books are upstairs, and nothing is cast among them.',
   notMine: (f) => [`No. You have a master: ${f.m.who}. One is all a squire gets.`],
-  placeLines: () => ['My house. The practice hall is down here. My books are upstairs, and nothing is cast among them.', 'Forty winters of reading. Most of it was worth it.'],
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}. ${f.kingAt} levels of virtue. I have counted them, and every one was earned.`, 'No one handed you this, and no one can take it back. The village is waiting to see it done.'],

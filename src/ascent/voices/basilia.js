@@ -43,13 +43,14 @@ export const VOICE = {
   ],
   becomeSquire: (f) => `By doing the work, and letting it show. ${f.lv}`,
   meanwhile: () => 'Until then my posts are free to anyone. Use them.',
-  peasantAgain: (f) => `${f.lv} I will be here when you are ready.`,
+  peasantAgain: (f) => `Welcome back, ${f.friend}. ${f.lv}`,
   peasantAsk: () => 'Is there anything else?',
   othersLead: () => 'Three others take squires in this wood. They teach what I teach. Ask them how they do it.',
   othersEnd: () => 'See them all. Then come back, and choose me.',
 
   // ---------- the offer: a Squire with no master ----------
   rankGreet: (f) => (f.squire ? 'A Squire. I heard. And no one has claimed you yet.' : `A ${f.rank}, and no master yet. That can be put right.`),
+  offerPlace: () => 'My squires learn in my court and my hall: every kind of fighting, not only mine. And how to be heard.',
   crownFirst: () => 'You have earned a crown, I hear. Your master will set it on your head — so choose one.',
   offerAsk: () => 'Ask me anything. I like a question.',
   warnLead: () => 'Before you say yes, hear how this works. I would rather you choose me knowing.',
@@ -62,7 +63,7 @@ export const VOICE = {
       : f.tieMine
         ? `Today your ${f.tieWords} stand level, at ${f.level}. In my court, you would be ${f.anTitle}.`
         : `Today your ${f.tieWords} stand level, at ${f.level}. For now, you would be ${f.anTitle}.`,
-    follows: 'Let another virtue pass it, and your name and your coat change with it.',
+    follows: 'Let another virtue pass it, and your title and your coat change with it.',
     six: 'You carry six arts at the ready. Choose them as you would choose your friends.',
     one: 'One master, for good. Choose the one you want beside you.',
   }),
@@ -72,7 +73,7 @@ export const VOICE = {
   chosen: (f) => ({
     done: `Then it is done. You are my squire, ${f.friend}, and everyone in this wood will know it.`,
     outfit: `Your strongest virtue is ${f.V}, so you wear ${f.anTitle}’s colors. Put them on.${f.finer ? ' Finer will follow.' : ''}`,
-    crown: 'And your crown. When you are ready for it, tell me, and I will set it on your head.',
+    crown: 'And your crown. Come back when you are ready for it, and I will set it on your head.',
   }),
   firstLesson: () => 'Now. Your first lesson.',
 
@@ -102,11 +103,11 @@ export const VOICE = {
   ],
   tryLine: (art) =>
     art.path === 'sword'
-      ? 'Now show me. The post by the gate. Hit it as if it had insulted you.'
+      ? 'Now show me. On one of my posts. Hit it as if it had insulted you.'
       : art.path === 'wizard'
-        ? 'Now show me. The far post. My brazier has had all the fire it needs.'
+        ? 'Now show me. On a post, please. My brazier has all the fire it needs.'
         : art.path === 'sorcerer'
-          ? 'Now show me. On the post — and not at my brazier. That fire is mine.'
+          ? 'Now show me. On a post — and not at my brazier. That fire is mine.'
           : 'Now show me it working.',
   toBench: (art) => `The bench in my hall is yours for this. Build the ${art.name}, and come and show me.`,
 
@@ -123,7 +124,7 @@ export const VOICE = {
     'I teach an art when its virtue reaches the art’s level. Every level after that makes those arts strike harder.',
     'Nothing raises a virtue but real deeds of that kind, done out there and logged at the Quest Board.',
     f.title
-      ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. Let another pass it, and you change them.`
+      ? `You wear ${f.anTitle}’s colors: ${f.V} is your strongest virtue. Let another pass it, and you change them.`
       : 'You wear the colors of your strongest virtue. Let another pass it, and you change them.',
   ],
   nextReady: (names) => `You are ready for ${names}. Ask, and I will teach you.`,
@@ -137,9 +138,8 @@ export const VOICE = {
   pupilGreet: (f) => `You are ${f.m.who}’s squire. I know. I know most things that happen in this wood.`,
   whereMaster: (f) => `${f.m.He} is in ${f.m.home}.`,
   crownElsewhere: (f) => `There is a crown waiting for you. ${f.m.who} will set it on your head. I will come and watch.`,
-  pupilAsk: () => 'You are welcome in my court. What can I do for you?',
+  placeLine: () => 'My hall, and my court. The posts are for anyone’s practice. The brazier is for me.',
   notMine: (f) => [`Teach you? You have a master: ${f.m.who}. I don’t take another’s squire.`],
-  placeLines: () => ['My hall, and my court. Guests come for the fire and stay for the talk.', 'The posts are for practice. The brazier is for me.'],
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}. ${f.kingAt} levels of virtue — and you earned every one, out where no one was watching.`, 'Nobody gave you this, and nobody can take it from you. The village is ready to see it done.'],

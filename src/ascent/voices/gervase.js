@@ -5,8 +5,10 @@
 // His trestle table, his stool and his awning stand in the glade. His great bench, his forge and
 // his practice gallery are in the workshop UNDER it, behind a stone that opens to three knocks —
 // and that is NEVER said to a man he has not shown the stone (`f.shown`): not to a stranger, not to
-// another master's squire, not to his own before the showing. The words for his squire before it
-// speak only of "where I work" and "the way in", which he is about to show him.
+// another master's squire, not to his own before the showing — nor hinted at (no "mind the rocks").
+// The words for his squire before it speak only of "where I work", "my great bench" and "the way
+// in", which he is about to show him. Nothing but the glade is ever tried at above: his squire is
+// sent down to the gallery to try an art (there are no targets in the glade).
 // Every part here is read by src/ascent/mentorTalk.js (its head says what `f` holds).
 // A line is within 118 letters whatever the man's name (20 letters at most).
 import { masterWho } from '../../state/config.js';
@@ -45,13 +47,14 @@ export const VOICE = {
   ],
   becomeSquire: (f) => `Same way you build anything: one piece at a time. ${f.lv}`,
   meanwhile: () => 'Until then, keep out from under my feet. And come back when you are one.',
-  peasantAgain: (f) => `${f.lv} Off you go, ${f.friend}. I’ll be here.`,
+  peasantAgain: (f) => `Eh? Oh — you again. ${f.lv}`,
   peasantAsk: () => 'Anything else? Speak up.',
   othersLead: () => 'Three others take squires in this wood. They teach what I teach. Worse, mostly.',
   othersEnd: () => 'Go and look at them. Then come back. Ha!',
 
   // ---------- the offer: a Squire with no master ----------
   rankGreet: (f) => (f.squire ? 'A Squire, eh? Good. And nobody’s squire yet.' : `A ${f.rank}, and no master? Huh. Late, but there it is.`),
+  offerPlace: () => 'Here in my glade, my squires learn the lot — cuts, spells, engines. Not only my own trade.',
   crownFirst: () => 'A crown waiting, eh? Your master puts it on. Pick one first.',
   offerAsk: () => 'Well? What do you want to know?',
   warnLead: () => 'Before you say yes — listen. How a thing works matters more than what it does.',
@@ -64,7 +67,7 @@ export const VOICE = {
       : f.tieMine
         ? `Your ${f.tieWords} stand level now, at ${f.level}. Here you’d be called ${f.anTitle}.`
         : `Your ${f.tieWords} stand level now, at ${f.level}. For now you’d be called ${f.anTitle}.`,
-    follows: 'If another virtue passes it, your name and your coat go with it.',
+    follows: 'If another virtue passes it, your title and your coat go with it.',
     six: 'Six arts ready to hand, any six you know. Pick them like tools.',
     one: 'One master, for good. No changing later. Pick the one you want beside you.',
   }),
@@ -74,7 +77,7 @@ export const VOICE = {
   chosen: (f) => ({
     done: `Ha! Done, then. You’re my squire, ${f.friend}. Don’t make me regret it.`,
     outfit: `Your strongest virtue is ${f.V}, so you get ${f.anTitle}’s colors. Here, put it on.${f.finer ? ' Better ones come later.' : ''}`,
-    crown: 'And that crown of yours. When you’re ready for it, tell me. Loud.',
+    crown: 'And that crown of yours. Come back when you’re ready for it, and I’ll put it on you.',
   }),
   firstLesson: () => 'Right. Your first lesson.',
 
@@ -88,7 +91,7 @@ export const VOICE = {
   frames: {
     artificer: ['Ha! Now you’re asking how a thing works. That is the only question worth asking.', 'Another engine. Build it slow. Use it fast.'],
     sword: ['Another cut. The knights think it’s a mystery. It’s weight and timing, nothing else.', 'Footwork. Same as a trebuchet: it’s all in what you plant first.'],
-    wizard: ['A spell. I can’t do it, but I can tell you why it works when it does.', 'More of the wizards’ work. Do it where I can see it. I won’t hear it anyway.'],
+    wizard: ['A spell. I can’t do it, but I can tell you why it works when it does.', 'More of the wizards’ work. Loud, I’m told. I wouldn’t know.'],
     sorcerer: ['More of your own power. Not near my awning, if you please.', 'Sorcery. No gears in it at all. It annoys me.'],
   },
   arts: {
@@ -102,17 +105,18 @@ export const VOICE = {
       ? `You’re ${f.anRank} already: your bare hand can cast the lesser spells. The great ones want the proper tool.`
       : `Once you’re ${f.anHandsFrom}, the lesser spells will come from your bare hand. The great ones never will.`,
   ],
-  // where an art is tried: down in his gallery — once his squire knows the way in
+  // where an art is tried: down in his gallery (his glade has nothing to try it on) — once his
+  // squire knows the way in
   tryLine: (art, f) =>
     !f.shown
-      ? 'Show me where I work, once I’ve shown you the way in.'
+      ? 'You’ll try it where I work, once you know the way in.'
       : art.path === 'sword'
-        ? 'Now show me. Down in the gallery — the targets there have taken worse.'
+        ? 'Go down and try it in the gallery. The targets there have taken worse.'
         : art.path === 'wizard'
-          ? 'Now show me. In the gallery, at a target. Not at my engines.'
+          ? 'Go down and try it on a target in the gallery. Not on my engines.'
           : art.path === 'sorcerer'
-            ? 'Now show me. In the gallery, and nowhere near my forge.'
-            : 'Now show me it working.',
+            ? 'Go down and try it in the gallery — and nowhere near my forge.'
+            : 'Go down and see it working.',
   toBench: (art, f) => (f.shown ? `To the great bench, then. Build the ${art.name}, and bring it back working. I’ll know if it isn’t.` : `You’ll build the ${art.name} at my great bench. You don’t know the way to it yet.`),
 
   // ---------- his squire's visit ----------
@@ -142,9 +146,8 @@ export const VOICE = {
   pupilGreet: (f) => `Eh? Oh — ${f.m.who}’s squire. I heard.`,
   whereMaster: (f) => `${f.m.He}’s in ${f.m.home}. Go and bother ${f.m.him}.`,
   crownElsewhere: (f) => `A crown for you, they say. ${f.m.who} will put it on you. Not me.`,
-  pupilAsk: () => 'Well? What do you want?',
+  placeLine: () => 'My glade. My table, my stool, my awning, and whatever I’m building this week. Mind the engine.',
   notMine: (f) => [`Teach you? No. You have a master — ${f.m.who}. One to a squire.`],
-  placeLines: () => ['My glade. My table, my stool, my awning, and whatever I am building this week.', 'That’s all there is to see. Don’t go poking at the rocks.'],
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}! ${f.kingAt} levels of virtue, and every one of them made by hand.`, 'Nobody gave you this. Nobody can take it apart. The village wants to see it done.'],

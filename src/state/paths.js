@@ -72,9 +72,7 @@ const R = 'sorcerer';
 //           air (may be begun in the air), hands (a spell a bare hand can cast), show (an implement drawn for it)
 //   does    what happens, each piece at its moment t (seconds into the cast) — carried out by arts.js
 //   weapon: true on a piece → its dmg multiplies the weapon in his hand; otherwise dmg is the art's own
-//   tell    one line for the Character page · lesson: how it is done, as any master teaches it
-//           (two lines; the master's own frame for it — his own kind of fighting or another's — is
-//           src/ascent/voices/*.js, said before them)
+//   tell    one line for the Character page · lesson: Sir Warin's words, teaching it
 export const ARTS = [
   // ───────────────────────── the swordsman ─────────────────────────
   {
