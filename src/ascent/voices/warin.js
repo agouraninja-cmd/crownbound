@@ -1,7 +1,8 @@
 // Sir Warin's own words (The Four Masters): the old knight who keeps the training yard in the
-// wood south of the village. v5's Sir Warin (trainerTalk.js), re-cut for the new rules: he no
-// longer hands a squire ONE path — he is one of four masters, any of whom teaches every art —
-// and his yard has moved out of the village into the Brackenwood, turned to its path.
+// wood south of the village. v5's Sir Warin (his talk was trainerTalk.js, retired by this
+// change), re-cut for the new rules: he no longer hands a squire ONE path — he is one of four
+// masters, any of whom teaches every art — and his yard has moved out of the village into the
+// Brackenwood, turned to its path.
 //
 // Plain, dry, kind under it. He rode eleven years beside a wizard, sat out sieges, and drills.
 // His yard: the pells, the straw butt at its end, the workbench, his tent.
