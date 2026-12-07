@@ -37,6 +37,43 @@ export function hMap(x, z) {
 
 export const inPaddock = (x, z, pad = 0) => x > PADDOCK.x0 - pad && x < PADDOCK.x1 + pad && z > PADDOCK.z0 - pad && z < PADDOCK.z1 + pad;
 
+// ---------- the city itself (FROZEN 2026-12-07 by the wiring commit: every builder reads these) ----------
+// The city of Martia stands north of the Foregate, on this same map: a rect of ground inside one wall, the
+// east road coming in at the South Gate and going out at the North Gate toward Highstrand. Only numbers and
+// pure sums here — nothing is built, drawn or made solid by this file (src/scene/martia/ does that).
+export const CITY = { x0: -140, x1: 140, z0: -310, z1: -24 }; // the ground inside the walls (280 × 286)
+export const GATES = { south: { x: 0, z: -24, width: 7 }, north: { x: 0, z: -310, width: 7 } }; // open arches in the wall, by their middles
+export const NORTH_ROAD = { x: 2, z: -314 }; // just beyond the North Gate: the signpost, and where the road to Highstrand is taken
+export const WALL = { thick: 2.4, height: 7 }; // the wall's middle runs on the CITY line: half its thickness lies either side
+
+// How far a spot of the map is from the CITY line, signed: negative inside the walls, 0 on the line, positive
+// outside (there, the plain distance to the nearest point of the rect).
+export function cityGapMap(mx, mz) {
+  const dx = Math.max(CITY.x0 - mx, mx - CITY.x1);
+  const dz = Math.max(CITY.z0 - mz, mz - CITY.z1);
+  if (dx <= 0 && dz <= 0) return Math.max(dx, dz);
+  return Math.hypot(Math.max(dx, 0), Math.max(dz, 0));
+}
+
+// The wall as rects of the map, square to it: [{ x, z, halfX, halfZ }] — the south and the north wall each in
+// two lengths with its gate's opening left between them, the west and the east wall whole between those two
+// (so no corner is covered twice). Six rects.
+export function wallRectsMap() {
+  const t = WALL.thick / 2;
+  const out = [];
+  for (const g of [GATES.south, GATES.north]) {
+    const a = CITY.x0 - t; // from the wall's outer face at the west corner…
+    const b = g.x - g.width / 2; // …to the gate's west jamb
+    const c = g.x + g.width / 2;
+    const d = CITY.x1 + t;
+    out.push({ x: (a + b) / 2, z: g.z, halfX: (b - a) / 2, halfZ: t }, { x: (c + d) / 2, z: g.z, halfX: (d - c) / 2, halfZ: t });
+  }
+  const z0 = CITY.z0 + t;
+  const z1 = CITY.z1 - t;
+  for (const x of [CITY.x0, CITY.x1]) out.push({ x, z: (z0 + z1) / 2, halfX: t, halfZ: (z1 - z0) / 2 });
+  return out;
+}
+
 // How bare the ground is, 0 grass … 1 trodden earth: the road, the yard, the market place, the street.
 export function dirtAt(x, z) {
   const fray = (fbm2(x * 0.5 + 9.1, z * 0.5 + 4.3, 2) - 0.5) * 0.9;
