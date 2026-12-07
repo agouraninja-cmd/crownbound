@@ -11,12 +11,13 @@
 //     would build it: nothing of him goes into it, and what rests on it rests there — her palms on the book, his
 //     glove on the table, the mallet's head coming down on the work (and never near his face), her hands over the
 //     coals; her lantern staff stands within the room it is given, on the floor, in her hand, outside her gown; the
-//     flame stands upright on her palm;
+//     flame stands upright on her palm; at his table, all of it again with a man watched 3 off to either side of him
+//     (his head turns to him, not his shoulders: man.js `steady`);
 //   · the knock: from a man standing at his ease, three raps of his fist on a face 0.42 before him, at the stone's
 //     height, 0.2 s apart, the knock's one sound just before the first, nothing else of him through the face;
 //   · given no gaze, his eyes are on his work; and blow() gives each sound once.
 // Exits 1 on any fault. Run it after touching src/ascent/bodies.js, the masters' rows or the lantern staff in
-// src/folk/chores.js, figure.js's barbette or palm flame, or trainingYard.js's buildKnight.
+// src/folk/chores.js, figure.js's barbette or palm flame, man.js's gaze, or trainingYard.js's buildKnight.
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { bookGL } = await import('./gl-book.mjs');
@@ -335,15 +336,21 @@ for (const id of MASTER_BODIES) {
   }
 
   // ---------- his idle at the furniture of his station ----------
+  // Square to it; and at his table again with a man stood still 3 off to each side of him, watched (within his watch
+  // mentors.js hands him the man's eyes as his gaze): his hands and his mallet keep to his station all the same.
   const S = STATIONS[id];
   const solids = furniture(id);
   const names = Object.keys(solids).filter((k) => k !== 'top');
-  if (names.length) {
+  const watches = !names.length ? [] : S.table ? [null, -90, -45, 45, 90] : [null];
+  for (const watched of watches) {
+    const gaze = watched === null ? undefined : new THREE.Vector3(Math.sin((watched * Math.PI) / 180) * 3, 1.45, Math.cos((watched * Math.PI) / 180) * 3);
+    const seen = watched === null ? '' : ` (a man watched ${watched}° round from him, 3 off)`;
+    const said = (what) => fault(what + seen);
     const intent = body.idle;
     const def = choreIs(intent.chore);
     anim.reset({ ...intent });
     for (let n = 0; n < 120; n++) {
-      anim.update(DT, { ...intent });
+      anim.update(DT, { ...intent, gaze });
       body.blow(); // (asked each step, as the owner asks: a sound not asked for stays till it is)
     }
     const hands = [handVerts(body, 0), handVerts(body, 1)];
@@ -364,7 +371,7 @@ for (const id of MASTER_BODIES) {
     }
     const steps = Math.round(def.period * 3 * 60);
     for (let n = 0; n < steps; n++) {
-      anim.update(DT, { ...intent });
+      anim.update(DT, { ...intent, gaze });
       const sound = body.blow();
       group.updateMatrixWorld(true);
       const phase = rig.chores.phase;
@@ -411,33 +418,33 @@ for (const id of MASTER_BODIES) {
         }
       }
     }
-    for (const [k, where] of Object.entries(into)) fault(`at ${his} idle (${intent.chore}), into the ${k}: ${where}`);
+    for (const [k, where] of Object.entries(into)) said(`at ${his} idle (${intent.chore}), into the ${k}: ${where}`);
     if (S.lectern) {
       for (const side of ['R', 'L']) {
         const [lo, hi] = rest[side];
-        if (lo < -0.01 || hi > 0.025) fault(`reading, her ${side} palm lies ${f3(lo)}..${f3(hi)} over the book's top (it should rest on it: -0.01..0.025)`);
+        if (lo < -0.01 || hi > 0.025) said(`reading, her ${side} palm lies ${f3(lo)}..${f3(hi)} over the book's top (it should rest on it: -0.01..0.025)`);
       }
     }
     if (S.table) {
       const [lo, hi] = rest.L;
-      if (lo < -0.005 || hi > 0.035) fault(`at his work, his glove lies ${f3(lo)}..${f3(hi)} over the table (it should rest on it: -0.005..0.035)`);
+      if (lo < -0.005 || hi > 0.035) said(`at his work, his glove lies ${f3(lo)}..${f3(hi)} over the table (it should rest on it: -0.005..0.035)`);
       const W = S.table.work;
       const top = S.table.up + W.up;
       // the head comes down ON the work: at its lowest within 1.5 cm over the work's top, never into it, and over it
-      if (lowest.y < top - 0.001) fault(`the mallet's head goes down to ${f3(lowest.y)}, into the work (its top ${f3(top)})`);
-      if (lowest.y - top > 0.015) fault(`the mallet's head comes down no lower than ${f3(lowest.y)}, ${f3(lowest.y - top)} over the work's top: it never meets it`);
+      if (lowest.y < top - 0.001) said(`the mallet's head goes down to ${f3(lowest.y)}, into the work (its top ${f3(top)})`);
+      if (lowest.y - top > 0.015) said(`the mallet's head comes down no lower than ${f3(lowest.y)}, ${f3(lowest.y - top)} over the work's top: it never meets it`);
       const f = lowest.foot;
-      if (f && (-f.max.x < W.aside[0] - 0.005 || -f.min.x > W.aside[1] + 0.005 || f.min.z < W.ahead[0] - 0.005 || f.max.z > W.ahead[1] + 0.005)) fault(`the mallet's head comes down at ${f3(-f.max.x)}..${f3(-f.min.x)} to his right, ${f3(f.min.z)}..${f3(f.max.z)} ahead — off the work (${JSON.stringify(W)})`);
+      if (f && (-f.max.x < W.aside[0] - 0.005 || -f.min.x > W.aside[1] + 0.005 || f.min.z < W.ahead[0] - 0.005 || f.max.z > W.ahead[1] + 0.005)) said(`the mallet's head comes down at ${f3(-f.max.x)}..${f3(-f.min.x)} to his right, ${f3(f.min.z)}..${f3(f.max.z)} ahead — off the work (${JSON.stringify(W)})`);
       // the tap sounds as the head comes down, not as it is raised
-      for (const y of tapAt) if (y - lowest.y > 0.03) fault(`a tap sounds with the mallet's head ${f3(y - lowest.y)} over where it comes down`);
-      if (!tapAt.length) fault('three rounds at his work and not a tap');
-      if (nearFace < 0.05) fault(`the mallet comes within ${f3(nearFace)} of his head (through his face)`);
+      for (const y of tapAt) if (y - lowest.y > 0.03) said(`a tap sounds with the mallet's head ${f3(y - lowest.y)} over where it comes down`);
+      if (!tapAt.length) said('three rounds at his work and not a tap');
+      if (nearFace < 0.05) said(`the mallet comes within ${f3(nearFace)} of his head (through his face)`);
     }
     if (S.brazier) {
-      if (over.lowest < 0.1) fault(`tending, a hand comes down to ${f3(over.lowest)} over the brazier's rim (keep them 0.1 over the flames)`);
-      if (over.outside) fault(`tending, a hand is not over the coals: ${over.outside}`);
+      if (over.lowest < 0.1) said(`tending, a hand comes down to ${f3(over.lowest)} over the brazier's rim (keep them 0.1 over the flames)`);
+      if (over.outside) said(`tending, a hand is not over the coals: ${over.outside}`);
     }
-    numbers.push(`${id} at ${his} idle: ${S.lectern ? `palms ${f3(rest.R[0])}..${f3(rest.R[1])} (R) ${f3(rest.L[0])}..${f3(rest.L[1])} (L) over the book` : ''}${S.table ? `glove ${f3(rest.L[0])}..${f3(rest.L[1])} over the table, the mallet's head down to ${f3(lowest.y)} (the work's top ${f3(S.table.up + S.table.work.up)}; the taps at ${tapAt.map(f3).join(' ')}), never nearer his head than ${f3(nearFace)}` : ''}${S.brazier ? `hands ${f3(over.lowest)} over the rim at their lowest` : ''}`);
+    numbers.push(`${id} at ${his} idle${seen}: ${S.lectern ? `palms ${f3(rest.R[0])}..${f3(rest.R[1])} (R) ${f3(rest.L[0])}..${f3(rest.L[1])} (L) over the book` : ''}${S.table ? `glove ${f3(rest.L[0])}..${f3(rest.L[1])} over the table, the mallet's head down to ${f3(lowest.y)} (the work's top ${f3(S.table.up + S.table.work.up)}; the taps at ${tapAt.map(f3).join(' ')}), never nearer his head than ${f3(nearFace)}` : ''}${S.brazier ? `hands ${f3(over.lowest)} over the rim at their lowest` : ''}`);
   }
 
   // ---------- given no gaze, his eyes on his work ----------

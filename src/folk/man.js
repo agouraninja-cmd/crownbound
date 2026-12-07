@@ -314,8 +314,10 @@ const SPAR_HANDS = { rod: [0.07, 0.12, 0.3], hookUp: [-0.02, 0.36, 0.3], hookDow
 //   chores   a chore layer (chores.js createChores) — then intent.chore names the work he is at
 //   stoop    how far an old man's back is bent, always (radians)
 //   intent.duck  0…1: he bows under a low lintel
+// …and for a master at his station (src/ascent/bodies.js), one more: `steady` — at his chore a gaze turns his head
+// alone, his shoulders kept square to his work (his hands rest on his station's furniture, measured with them square)
 // …and he may be built smaller or taller: scale the group, and his stride is measured in his own lengths.
-export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random() * 1e4, chores = null, stoop: bent = 0 } = {}) {
+export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random() * 1e4, chores = null, stoop: bent = 0, steady = false } = {}) {
   const { group, body, legs, chest, arms, head, eyes, mouth, leggett, handful, rod, hook, shouldered, cloth } = rig;
   const seatBack = 0.27;
   let roll = seed;
@@ -568,6 +570,7 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       const gy = Math.atan2(v.x, v.z);
       if (Math.abs(gy) < HEAD_TURN + CHEST_TURN + 0.5) {
         turn = clamp(gy * 0.35, -CHEST_TURN, CHEST_TURN);
+        if (steady && ck) turn *= 1 - ck; // (a master at his station: his head alone, as he works)
         yaw = clamp(gy - turn, -HEAD_TURN, HEAD_TURN);
         pitch = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) - lean_, -HEAD_TILT, HEAD_TILT);
       }
