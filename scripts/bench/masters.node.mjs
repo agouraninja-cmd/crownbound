@@ -58,7 +58,7 @@ const BRITISH = new RegExp(
       '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|practis|criticis)(?:e[sd]?|ing|ations?)',
       'analys(?:e|ed|ing)',
       '(?:travell|modell|cancell|levell|jewell|signall|labell)(?:ed|ing|ers?)',
-      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storey|cheque|gaol|tyres?|kerb|mould',
+      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storeys?|cheque|gaol|tyres?|kerb|mould',
     ].join('|') +
     ')\\b',
   'i'
@@ -209,6 +209,10 @@ const others = (id) => MASTER_ORDER.filter((m) => m !== id);
 const owedCrown = () => ({ owed: true, hold() {} });
 // what the offer may not say: before the yes he is no one's squire; after it, Master Gervase's own
 const offerSecret = (master) => (master === 'gervase' ? (calls) => (calls === 0 ? OVER : PLACE) : SECRET);
+// what a mentor may not say to his own squire: Master Gervase, the PLACE until he has shown him the stone, and
+// nothing after; any other master, all of SECRET — his squire is never shown it (state.js stoneShown: Master
+// Gervase's squire alone), so his lessons, his visits and what comes next are walked as they can be, never shown
+const mentorSecret = (master, shown) => (master !== 'gervase' ? SECRET : shown ? null : PLACE);
 
 // ---------- a peasant: met and not, named and not, one level short and many ----------
 for (const master of MASTER_ORDER)
@@ -391,10 +395,10 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
     for (const master of MASTER_ORDER) {
       for (const keysFull of [false, true]) {
         for (const rank of art.path === 'wizard' && art.slot === 1 ? ['Squire', 'Knight', 'Lord'] : ['Knight']) {
-          for (const shown of master === 'gervase' ? [false, true] : [true]) {
+          for (const shown of master === 'gervase' ? [false, true] : [false]) {
             for (const name of [NAME, '']) {
               const w = world(master, { mentor: master, rank, keysFull, shown, name, stats: stats(lv), learned: before });
-              const r = await walk((t) => T.lesson(t, w, art), w, { where: `${master} teaches ${art.name}`, secret: master === 'gervase' && !shown ? PLACE : null });
+              const r = await walk((t) => T.lesson(t, w, art), w, { where: `${master} teaches ${art.name}`, secret: mentorSecret(master, shown) });
               lessons += 1;
               const all = r.heard.map((h) => h.text);
               const last = r.heard.at(-1);
@@ -459,7 +463,7 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
       }
       const next = P.nextOf('artificer', learned);
       const building = next && next.level <= levels.int && rnd() < 0.4 ? next.id : null;
-      const shown = master !== 'gervase' || rnd() < 0.6;
+      const shown = master === 'gervase' && rnd() < 0.6; // (drawn for Master Gervase alone, as ever: the same walk)
       const militiaOn = rnd() < 0.3;
       const owed = rnd() < 0.2;
       const raised = [];
@@ -481,7 +485,7 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
         militia: militiaOn ? { offered: true, raise: () => (raised.push(1), { lines: ['Then I will have the horn blown. 4 of them will stand with you — the ones who know you best.', 'They are farmers with bills and old spears. But they will come when it matters.'], aside: 'The Brackenley militia is raised.' }) } : null,
       });
       const ready0 = P.teachable(levels, learned, building);
-      const r = await walk((t) => T.visit(t, w), w, { where: `${master}'s visit`, secret: master === 'gervase' && !shown ? PLACE : null });
+      const r = await walk((t) => T.visit(t, w), w, { where: `${master}'s visit`, secret: mentorSecret(master, shown) });
       visits += 1;
       const menu0 = r.heard[0]?.replies ?? [];
       if (menu0.includes('Teach me something') !== ready0.length > 0) fault(`${master}: “Teach me something” ${ready0.length ? 'not offered, with arts ready' : 'offered with nothing ready'}`);
@@ -519,8 +523,9 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
       for (const id of P.PATH_ORDER) for (const a of P.artsOf(id).filter((q) => q.level <= levels[P.PATHS[id].virtue]).slice(0, Math.floor(rnd() * 7))) learned[a.id] = 'x';
       const next = P.nextOf('artificer', learned);
       const building = next && next.level <= levels.int && rnd() < 0.3 ? next.id : null;
-      const w = world(master, { mentor: master, stats: st, learned, building, shown: true });
-      const r = await walk((t) => T.comesNext(t, w), w, { where: `${master}: what comes next` });
+      const shown = master === 'gervase';
+      const w = world(master, { mentor: master, stats: st, learned, building, shown });
+      const r = await walk((t) => T.comesNext(t, w), w, { where: `${master}: what comes next`, secret: mentorSecret(master, shown) });
       const told = say(r.heard);
       for (const u of P.upcoming(levels, learned)) {
         if (!told.includes(`${u.art.name}, at ${S.STAT_NAMES[u.virtue]} ${u.level}. Yours is ${levels[u.virtue]}:`)) fault(`${master}: what comes next leaves out ${u.art.name}: ${told}`);
@@ -568,7 +573,7 @@ for (const master of MASTER_ORDER) {
       for (const shown of master === 'gervase' ? [false, true] : [false])
         for (let i = 0; i < 6; i++) {
           const w = world(master, { mentor: master, name, met: !first, rank: 'King', shown });
-          const r = await walk((t) => T.ceremonyAsk(t, w, first), w, { where: `${master} asks a King`, secret: master === 'gervase' && !shown ? PLACE : master === 'gervase' ? null : SECRET });
+          const r = await walk((t) => T.ceremonyAsk(t, w, first), w, { where: `${master} asks a King`, secret: mentorSecret(master, shown) });
           if (typeof r.out !== 'boolean' && !r.left) fault(`${master}: the asking answers ${r.out}`);
           const told = say(r.heard);
           if (!told.includes(`${CONFIG.ranks.find((q) => q.title === 'King').totalLevels} levels of virtue`)) fault(`${master}: the asking does not count the King's levels: ${told}`);

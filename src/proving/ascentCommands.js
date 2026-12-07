@@ -16,7 +16,7 @@ import {
   artsKnown, keysOf, setKey, knowsWizardArt, setFocus, stoneShown, showStone,
   taskState, militiaStrength, knownFolk, coronationOwed, isCrowned,
 } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, allNumbered, artStatus, nextOf, titleOf } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, allNumbered, artStatus, nextOf, titleOf, inWords } from '../state/paths.js';
 import { FOE_KINDS } from '../combat/foeMesh.js';
 
 const TASKS = ['wolves', 'boar', 'bandits'];
@@ -76,7 +76,7 @@ export function ascentCommands({ fail }) {
         if (!word) {
           const t = getTraining();
           if (!t) return `No mentor yet. ${canChooseMentor() ? 'Any of the four masters will take him: he is a Squire or better.' : `The masters take a squire at the rank of ${CONFIG.paths.minRank}.`}`;
-          return `The squire of ${masterWho(t.mentor)} since ${t.since.slice(0, 10)}. Title: ${PATHS[t.title].name}. Knows ${artsKnown().length} of the 24 arts.`;
+          return `The squire of ${masterWho(t.mentor)} since ${t.since.slice(0, 10)}. Title: ${PATHS[t.title].name}. Knows ${artsKnown().length} of the ${allNumbered().length} arts.`;
         }
         if (word.toLowerCase() === 'none') {
           delete s.training;
@@ -120,7 +120,8 @@ export function ascentCommands({ fail }) {
       also: ['arts'],
       group: 'The Four Masters',
       usage: `art | art <name> | art all [${PATH_ORDER.join(' | ')}] | art none`,
-      about: 'List the arts of all four paths and how each stands, or teach one (a path’s six, or all 24) whatever his levels, or forget them all. A new art goes on the first empty key. “cool” makes every art ready at once.',
+      // (every count of the arts read from paths.js, as it is said: a re-tune of the arts never leaves these lying)
+      about: `List the arts of all four paths and how each stands, or teach one (a path’s arts, or all ${allNumbered().length}) whatever his levels, or forget them all. A new art goes on the first empty key. “cool” makes every art ready at once.`,
       run([word, which]) {
         const t = needMentor();
         if (!word) {
@@ -145,7 +146,7 @@ export function ascentCommands({ fail }) {
         }
         let list;
         if (w === 'all') {
-          const path = which ? pathWord(which) ?? fail(`Which path? ${PATH_ORDER.join(', ')} — or leave it off for all 24.`) : null;
+          const path = which ? pathWord(which) ?? fail(`Which path? ${PATH_ORDER.join(', ')} — or leave it off for all ${allNumbered().length}.`) : null;
           list = path ? artsOf(path) : allNumbered();
         } else {
           const f = ARTS.find((a) => typeof a.slot !== 'number' && (a.id === w || (w.length >= 3 && a.name.toLowerCase().startsWith(w))));
@@ -155,7 +156,7 @@ export function ascentCommands({ fail }) {
         const told = teach(list);
         if (!told.length) return 'He knows them already.';
         const loose = told.some((x) => x.endsWith('(not carried)'));
-        return `Learned: ${told.join(', ')}.${loose ? ' All six keys are full: “keys 3 <art>” puts one on a key.' : ''}`;
+        return `Learned: ${told.join(', ')}.${loose ? ` All ${inWords(keysOf().length)} keys are full: “keys 3 <art>” puts one on a key.` : ''}`;
       },
     },
     {
@@ -212,7 +213,8 @@ export function ascentCommands({ fail }) {
       name: 'stone',
       group: 'The Four Masters',
       usage: 'stone | stone shown | stone hidden',
-      about: 'Whether Master Gervase has shown his squire the knocking stone over the workshop — have it shown now, or forgotten.',
+      // (help lists this to anyone: nothing of the knock or of what is under the stone, which he shows only to his own)
+      about: 'Whether Master Gervase has shown his squire his stone — have it shown now, or forgotten.',
       run([word]) {
         const w = (word ?? '').toLowerCase();
         const theirs = 'Only Master Gervase’s squires are shown the stone.';

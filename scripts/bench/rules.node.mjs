@@ -23,7 +23,9 @@
 //     another storey let be, what is laid upstairs laid on the upper floor, and a bolt, the fire it bursts
 //     into and a springald's quarrels keeping the floor they were loosed on when he goes below;
 //   · the plain swing of a man with no mentor (the weapon alone) and of a trained man;
-//   · the test world's commands for all of it.
+//   · the test world's commands for all of it;
+//   · the sacred rule: the choosing, a lesson, a device built, the stone shown, the work and the crown
+//     pay no XP (nor rank, streak or strength), and no line they add to the history trains a virtue.
 // Exits 1 on any fault. Run it after touching state.js's training, paths.js's rules or arts.js.
 import { register } from 'node:module';
 import './ascent-dom.mjs';
@@ -1185,6 +1187,73 @@ section('the test world’s commands');
   want(!r.ok, `warin remember: ${r.said}`);
   r = run('crown', { place: () => 'village', abed: () => false, ascent: { places: () => ({}) } });
   want(!r.ok && /not reached King/.test(r.said), `crown before King: ${r.said}`);
+}
+
+section('How to Play: every kind of art whose blows carry no weapon is told that it grows with his rank');
+{
+  // (arts.js damageOf: a piece marked `weapon` lands by the weapon in hand and his edge, every other piece by
+  // CONFIG.paths.rankPower of his rank — so a kind none of whose damaging pieces carries the weapon grows with
+  // his rank, and one whose every piece carries it grows with the weapon instead)
+  const { rulesHtml } = await import('../../src/ui/rules.js');
+  const text = rulesHtml().replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  const damaging = (o, out = []) => {
+    if (Array.isArray(o)) o.forEach((x) => damaging(x, out));
+    else if (o && typeof o === 'object') {
+      if (typeof o.dmg === 'number' && o.dmg > 0) out.push(o);
+      for (const v of Object.values(o)) if (v && typeof v === 'object') damaging(v, out);
+    }
+    return out;
+  };
+  // each kind's word, as the same page names the four: "the swordsman’s cuts, the wizard’s spells, …"
+  const kinds = /EVERY kind of art: ([^—]*)—/.exec(text)?.[1] ?? '';
+  const grows = text.match(/[^.]*grow with your rank[^.]*\./g) ?? [];
+  want(grows.length === 1, `How to Play tells ${grows.length} times what grows with his rank: ${JSON.stringify(grows)}`);
+  for (const id of PATH_ORDER) {
+    const kind = new RegExp(`the ${PATHS[id].name.toLowerCase()}’s (\\w+)`).exec(kinds)?.[1];
+    if (!want(kind, `How to Play does not name the ${PATHS[id].name}'s kind of art among the four (“${kinds}”)`)) continue;
+    const pieces = damaging(P.ARTS.filter((a) => a.path === id).map((a) => a.does ?? []));
+    const told = new RegExp(`\\b${kind}\\b`, 'i').test(grows[0] ?? '');
+    if (pieces.length && pieces.every((p) => !p.weapon)) want(told, `How to Play: the ${PATHS[id].name}'s arts (“${kind}”) carry no weapon (${pieces.length} damaging pieces) and grow with his rank, but are not told so — “${grows[0]?.trim()}”`);
+    if (pieces.length && pieces.every((p) => p.weapon)) want(!told, `How to Play: the ${PATHS[id].name}'s arts (“${kind}”) grow with the weapon, yet are told they grow with his rank — “${grows[0]?.trim()}”`);
+  }
+}
+
+section('the sacred rule: the choosing, a lesson, a device built, the stone, the work and the crown pay no XP');
+{
+  // (coins buy comfort and swagger, never virtue: what the masters' rules give is coins and history lines alone —
+  // every virtue's level and XP, his rank, his streak and his strength are as they were, and no line they add to
+  // the history trains a virtue. Weighed around each rule of state.js, for each master.)
+  const flat = (o, at = '') => Object.entries(o ?? {}).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, `${at}${k}.`) : [[`${at}${k}`, v]]));
+  const weigh = () => {
+    const { stats, rank, streak, stamina } = S.getState();
+    return new Map(flat({ stats, rank, streak, stamina }));
+  };
+  const paysNothing = (what, rule) => {
+    const before = weigh();
+    const lines = S.getState().history.length;
+    const done = rule();
+    const after = weigh();
+    const added = S.getState().history.slice(lines);
+    const moved = [...new Set([...before.keys(), ...after.keys()])].filter((k) => before.get(k) !== after.get(k));
+    want(done, `${what}: the rule refused (${JSON.stringify(done)}), so it weighed nothing`);
+    want(!moved.length, `${what}: paid what coins never buy — ${moved.map((k) => `${k} ${before.get(k)} → ${after.get(k)}`).join(', ')}`);
+    want(added.every((h) => h.statTrained === null), `${what}: a line of the history trains a virtue: ${JSON.stringify(added)}`);
+  };
+  for (const id of MASTER_ORDER) {
+    seedSave([5, 5, 5, 5]);
+    paysNothing(`${id}: the choosing`, () => S.chooseMentor(id));
+    for (const art of ['lunge', 'firebolt', 'wild']) paysNothing(`${id}: the lesson of ${art}`, () => S.learnArt(art));
+    paysNothing(`${id}: the Crossbow taught, to wait at the bench`, () => S.setArtToBuild('crossbow'));
+    paysNothing(`${id}: the Crossbow built`, () => S.learnArt('crossbow'));
+    seedSave([18, 18, 18, 18], { coronationAt: '2026-01-01T00:00:00.000Z' });
+    S.chooseMentor(id);
+    if (id === 'gervase') paysNothing(`${id}: the stone shown`, () => S.showStone());
+    for (const task of ['wolves', 'boar', 'bandits']) {
+      paysNothing(`${id}: the ${task} taken`, () => S.takeTask(task));
+      paysNothing(`${id}: the ${task} done`, () => S.finishTask(task, 'wits', `Ended the ${task}`));
+    }
+    paysNothing(`${id}: the Coronation`, () => S.coronationOwed() && S.holdCoronation());
+  }
 }
 
 // ---------- the end ----------

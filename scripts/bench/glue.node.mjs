@@ -1442,12 +1442,72 @@ section('tp', async () => {
   reply = run(['nowhere']);
   want(/^REFUSED Where\?/.test(reply) && /\bwarin bench\b/.test(reply) && !/workshop|\bstone\b/.test(reply), `tp to nowhere, before he is shown the way in: the list names the workshop or the stone — ${reply}`);
   want(!/workshop|\bstone\b/i.test(tp.about), `tp's own words name the workshop or the stone: ${tp.about}`);
+  // …nor any line of help (console.js lists every command's usage and about, to anyone, shown or not): the
+  // workshop never, nor the knock; the stone only in its own command (DESIGN §9 names it `stone shown | hidden`)
+  for (const c of COMMANDS) {
+    const said = `${c.usage} ${c.about}`;
+    const tells = c.name === 'stone' ? /workshop|knock/i : /workshop|knock|\bstone\b(?! house)/i;
+    want(!tells.test(said), `help's line for “${c.name}”, read by a man not shown the stone, names “${tells.exec(said)?.[0]}”: ${said}`);
+  }
   reply = run(['workshop']);
   want(reply === 'He stands at the workshop.' && same(moves.at(-1), PL.workshop), `tp workshop (typed): “${reply}”`);
   fresh({ mentor: 'gervase', training: { shown: '2026-06-01' } });
   reply = run(['nowhere']);
   want(/\bworkshop\b/.test(reply) && /\bstone\b/.test(reply), `tp to nowhere, shown the way in: the list leaves out the stone or the workshop — ${reply}`);
-  console.log(`tp: ${Object.keys(PL).length} places, each on its floor; every master and bench in reach from his; the command's words, the workshop named only to a man shown it`);
+  // The test world's counts of the arts (the `mentor` reply, `art`'s about and its refusal) are each the one
+  // paths.js holds, as it is said: so they are read as shipped, and again with paths.js re-tuned as it loads
+  // (a seventh art in every path, a copy of its last) — each in a node of its own, its commands made there.
+  const RETUNE = `export async function load(url, context, next) {
+  const out = await next(url, context);
+  if (!url.endsWith('/src/state/paths.js')) return out;
+  const text = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
+  const end = text.indexOf('\\n];\\n', text.indexOf('export const ARTS = ['));
+  if (end < 0) throw new Error('the end of ARTS is not found in paths.js');
+  const seventh = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'seventh-' + p, name: 'Seventh ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
+  return { ...out, source: text.slice(0, end + 4) + seventh + text.slice(end + 4) };
+}`;
+  const url = (path) => JSON.stringify(new URL(path, import.meta.url).href);
+  const counting = (retuned) => `
+    import { register } from 'node:module';
+    ${retuned ? `register('data:text/javascript,' + encodeURIComponent(${JSON.stringify(RETUNE)}));` : ''}
+    await import(${url('./ascent-dom.mjs')});
+    const S = await import(${url('../../src/state/state.js')});
+    const P = await import(${url('../../src/state/paths.js')});
+    const { SAVE_KEY } = await import(${url('../../src/proving/proving.js')});
+    const { COMMANDS, Refusal } = await import(${url('../../src/proving/commands.js')});
+    const run = (line) => {
+      const [name, ...args] = line.split(' ');
+      try {
+        return COMMANDS.find((c) => c.name === name).run(args, { place: () => 'village', abed: () => false });
+      } catch (e) {
+        if (e instanceof Refusal) return 'REFUSED ' + e.message;
+        throw e;
+      }
+    };
+    S.loadState();
+    const blank = JSON.parse(S.exportSave({ vow: true }));
+    const stats = { ath: { level: 4, xp: 0 }, int: { level: 4, xp: 0 }, wis: { level: 4, xp: 0 }, inf: { level: 4, xp: 0 } };
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...blank, rank: 'Squire', stats, history: [] }));
+    S.loadState();
+    run('mentor warin');
+    const taught = run('art all');
+    console.log(JSON.stringify({ total: P.allNumbered().length, perPath: P.PATH_ORDER.map((id) => P.artsOf(id).length), known: S.artsKnown().length, keys: S.keysOf().length, taught, mentor: run('mentor'), about: COMMANDS.find((c) => c.name === 'art').about, refused: run('art all nowhere') }));`;
+  for (const retuned of [false, true]) {
+    const how = retuned ? 'with a seventh art in every path' : 'as shipped';
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', counting(retuned)], { encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 24 });
+    const got = r.status === 0 ? JSON.parse(r.stdout.trim().split('\n').at(-1)) : null;
+    if (!want(got, `the test world's commands ${how} would not run in a node of their own: ${String(r.stderr).split('\n').slice(0, 4).join(' | ')}`)) continue;
+    want(got.perPath.every((n) => n === (retuned ? 7 : 6)) && got.known === got.total, `the test world ${how}: ${got.perPath.join(' / ')} arts a path, ${got.known} of ${got.total} taught by “art all” — the re-tune did not take`);
+    for (const [what, says, words] of [
+      ['the mentor reply’s “of the N arts”', got.mentor.match(/of the (\d+) arts/)?.[1], got.mentor],
+      ['art’s about, “or all N”', got.about.match(/or all (\d+)\)/)?.[1], got.about],
+      ['art all <no path>, “for all N”', got.refused.match(/for all (\d+)\./)?.[1], got.refused],
+    ]) want(Number(says) === got.total, `the test world ${how}, ${what}: says ${says}, paths.js holds ${got.total} — “${words}”`);
+    const per = got.about.match(/a path’s (\w+)/)?.[1];
+    want(per === 'arts' || got.perPath.every((n) => P.inWords(n) === per), `the test world ${how}, art’s about says “a path’s ${per}”: the paths hold ${got.perPath.join(' / ')}`);
+    want(got.taught.includes(`All ${P.inWords(got.keys)} keys are full`), `the test world ${how}, “art all” with every key full: “${got.taught.slice(-90)}” (keys ${got.keys})`);
+  }
+  console.log(`tp: ${Object.keys(PL).length} places, each on its floor; every master and bench in reach from his; the command's words and help's, the workshop named only to a man shown it`);
 });
 
 // ---------- the walk home from within a master's walls ----------

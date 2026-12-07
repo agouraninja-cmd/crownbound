@@ -381,7 +381,7 @@ export const CONFIG = {
   paths: {
     minRank: 'Squire', // the rank at which he chooses his mentor (one of CONFIG.masters, for the whole game)
     powerPerLevel: 0.05, // each level of an art's own virtue past the first adds this to that art's power
-    // spells and devices have no weapon to grow with (a sword is bought): they grow with his rank instead
+    // spells, devices and sorcery have no weapon to grow with (a sword is bought): they grow with his rank instead
     rankPower: { Peasant: 1, Squire: 1, Knight: 1.6, Lord: 2.2, King: 2.6 },
     // a sword art's blows — and a trained man's plain swing (he has a mentor) — are the weapon in his
     // hand PLUS this, by his rank: a trained arm makes a stick dangerous, and good steel in it better still

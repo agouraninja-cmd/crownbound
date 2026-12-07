@@ -153,6 +153,10 @@ export const characterStage = () => (stage ? { triangles: stage.renderer.info.re
 // the tab shut (settings.js calls this on every redraw of the panel and as it closes): the figure's
 // drawing surface is given back, and a change to his training no longer redraws the page
 export function disposeCharacter() {
+  // (a button of the page left holding the focus — paint() gives it back after a key set — would still take a Space
+  // or an Enter pressed in the world once the panel is hidden: it is let go as the page shuts)
+  const held = page?.ownerDocument?.activeElement;
+  if (held && page.contains?.(held)) held.blur?.();
   page = null;
   noFigure = false;
   if (!stage) return;
@@ -526,12 +530,25 @@ function pageHtml() {
     ${ascension()}`;
 }
 
-// the page drawn (again) from the save — the figure's canvas carried across, so its renderer lives on
+// the page drawn (again) from the save — the figure's canvas carried across, so its renderer lives on. A key set
+// from the keyboard keeps his place: the button he pressed is drawn afresh and the focus goes back to it — or, as
+// it is now disabled (his art is on that key; the key emptied), to the next button on from it.
 function paint() {
   if (!page) return;
+  // (only a focus the keys put there — its ring shown, :focus-visible, as talk.js tells a tabbed-to button from a
+  // clicked one: after a click the focus is left where the browser leaves it)
+  const active = page.ownerDocument?.activeElement;
+  const had = page.contains?.(active) && active.matches?.(':focus-visible') ? active : null;
+  const mark = had?.dataset?.put ? `[data-put="${had.dataset.put}"]` : had?.dataset?.clear ? `[data-clear="${had.dataset.clear}"]` : null;
   page.innerHTML = pageHtml();
   if (stage) page.querySelector?.('[data-ch-canvas]')?.replaceWith?.(stage.canvas);
   else if (noFigure) page.querySelector?.('.ch-figure')?.classList.add('none');
+  const again = mark ? page.querySelector(mark) : null;
+  if (!again) return;
+  const buttons = [...page.querySelectorAll('button')];
+  const at = buttons.indexOf(again);
+  const on = buttons.slice(at).find((b) => !b.disabled) ?? buttons.slice(0, at).reverse().find((b) => !b.disabled);
+  on?.focus({ preventScroll: true });
 }
 
 // a click on the page: a key set or emptied (setKey) — and nothing else. setKey tells 'training', and

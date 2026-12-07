@@ -289,6 +289,8 @@ great = words_list(a['name'] for a in W['arts'] if a['great'])
 FOCUS = {f['id']: f for f in C['foci']}
 KIND = {p['id']: p['name'] for p in C['pathList']}
 SIX = {6: 'six'}.get(len(PATH['sword']['arts']), str(len(PATH['sword']['arts'])))
+# the keys' own count, beside their "1 to 6" (state.js KEY_SLOTS, the digit keys): not the arts in a path
+KEYS = 'six'
 # each master as the guide tells of them (their characters, DESIGN §5) — nothing of what lies under the glade
 ABOUT = {
     'warin': 'An old knight, plain and dry, and kind under it; he rode eleven years beside a wizard.',
@@ -311,7 +313,7 @@ for line in [
     f"**The {PATH['sorcerer']['name']}’s sorcery** ({VIRTUE[PATH['sorcerer']['virtue']]}) needs no wand and no book: {arts_of('sorcerer')}, cast from your free hand from the first day, whatever the other holds. Close and wild. The {PATH['sorcerer']['name']}’s outfit: {outfit('sorcerer')}.",
 ]:
     b = para_after(b, BULLET, line)
-p4 = para_after(b, BODY, f"**The keys.** Keys **1 to 6** carry any {SIX} of the arts you have learned, from any kind, shown as {SIX} tiles along the foot of the screen. A new art goes on the first empty key; on the **Character** page (Esc, the second tab) you can put any art you know on any key — an art already on another key changes places with the one there — or clear one. Two arts need no key: the {W['basic']} (F with a spellcaster in hand) and the {PATH['sword']['air']} (F in the air, once you know the {PATH['sword']['airWith']}). Each art costs stamina, like any blow, and then rests a while; spells and devices grow with your rank as well as their virtue. **No art is ever for sale**, and none is used on horseback or at Highstrand, which is a place of peace.")
+p4 = para_after(b, BODY, f"**The keys.** Keys **1 to 6** carry any {KEYS} of the arts you have learned, from any kind, shown as {KEYS} tiles along the foot of the screen. A new art goes on the first empty key; on the **Character** page (Esc, the second tab) you can put any art you know on any key — an art already on another key changes places with the one there — or clear one. Two arts need no key: the {W['basic']} (F with a spellcaster in hand) and the {PATH['sword']['air']} (F in the air, once you know the {PATH['sword']['airWith']}). Each art costs stamina, like any blow, and then rests a while; spells, devices and sorcery grow with your rank as well as their virtue. **No art is ever for sale**, and none is used on horseback or at Highstrand, which is a place of peace.")
 
 ah = para_after(p4, H2, "The Ascension")
 a1 = para_after(ah, BODY, "Your mentor also has work for those who rise — out along the east road, where a gold mark leads. Each piece of it can be ended **by arms**, or **by wits** if your Wisdom is high enough, for the same pay; and the pay is coin and a line in your deeds — **never XP, streak or stamina**. Virtue is earned only by real deeds.")

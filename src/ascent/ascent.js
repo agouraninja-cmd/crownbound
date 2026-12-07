@@ -297,7 +297,14 @@ export function initAscent(game) {
       blocked(why, art, { key = null, line } = {}) {
         if (key) nudgeKey(key); // (a key pressed and refused: its tile blinks — F has none)
         if (why === 'cooling') return;
-        if (why === 'empty') say(why, EMPTY_KEY);
+        if (why === 'empty') {
+          // a key with nothing on it is set on the Character page — but a man who knows no art yet has nothing
+          // to set there: he is told what will fill his keys (the device waiting at the bench, or his first lesson)
+          const waiting = artById(artToBuild());
+          if (artsKnown().length) say(why, EMPTY_KEY);
+          else if (waiting) say(why, `Nothing on your keys yet. ${toBuild(waiting, mentorId(), stoneShown())}`);
+          else say(why, `Nothing on your keys yet. ${masterWho(mentorId())} will teach you your first art.`);
+        }
         // (the keys never ask for an art at Highstrand — see the key handler — so the refusal without a
         // room's own line is said only to a call made past them: the test world's, a check's)
         else if (why === 'peace') say(why, line ?? AT_PEACE);

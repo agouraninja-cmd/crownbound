@@ -9,6 +9,9 @@
 //     empties key k, [data-put="<art>:<k>"] puts an art on key k (one already on another key changes
 //     places with what was there); a click changes nothing but the keys; the page draws itself again on
 //     'training' and on 'title', and only while it is open;
+//   · a key set from the keyboard keeps his place: the focus goes back to the button he pressed, drawn
+//     afresh — or, disabled now, to the next one on from it; a click of the mouse hands no button the
+//     focus; the page shut lets its button go;
 //   · his title is his strongest virtue's (a tie keeps the one he holds), and he is "squire of <his
 //     mentor>" since the day he chose — none of it before he has a mentor;
 //   · every art of the four paths is there, in its state as the design words it, each by ITS OWN virtue;
@@ -222,7 +225,7 @@ const BRITISH = new RegExp(
       '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|practis|criticis)(?:e[sd]?|ing|ations?)',
       'analys(?:e|ed|ing)',
       '(?:travell|modell|cancell|levell|jewell|signall|labell)(?:ed|ing|ers?)',
-      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storey|cheque|gaol|tyres?|kerb|mould',
+      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storeys?|cheque|gaol|tyres?|kerb|mould',
     ].join('|') +
     ')\\b',
   'i'
@@ -655,6 +658,97 @@ section('six keys full: a new art is learned onto no key, and told so');
   checkPage('six keys full, a seventh art learned', { lv: [9, 3, 9, 4], mentor: 'basilia', held: 'sorcerer', learned: [...learned, 'push'] });
 }
 
+// ---------- the keys set from the keyboard ----------
+// Tab reaches the page's buttons and Enter or Space presses one (a <button>'s own click), but every key set draws
+// the page afresh: the button he pressed is thrown away with the markup, and a browser lets the focus fall to the
+// <body> — eleven Tabs back to where he was with two arts known, thirty with five. So the page gives it back.
+// A stand-in page that knows its <button>s from the markup it is given (each with its data-*, disabled, focus(),
+// blur() and :focus-visible), in a stand-in document whose activeElement they set: a markup replaced lets the
+// focus fall to nothing, as a browser's falls to <body>. A key set "from the keyboard": the button focused, then
+// the page's own click listener fed a click on it.
+function focusingPage() {
+  const doc = { activeElement: null, byKeys: true }; // byKeys: the last input was the keyboard's (a browser's modality)
+  const el = { ownerDocument: doc, html: '', buttons: [], clicks: [] };
+  Object.defineProperty(el, 'innerHTML', {
+    get: () => el.html,
+    set(v) {
+      el.html = String(v);
+      if (el.buttons.includes(doc.activeElement)) doc.activeElement = null;
+      el.buttons = [...el.html.matchAll(/<button\b([^>]*)>/g)].map(([, attrs]) => {
+        const b = { dataset: {}, disabled: /\sdisabled(?=[\s>]|$)/.test(attrs) };
+        for (const [, name, value] of attrs.matchAll(/\sdata-([a-z-]+)="([^"]*)"/g)) b.dataset[camelOf(name)] = value;
+        b.focus = () => {
+          if (b.disabled) return;
+          doc.activeElement = b;
+          b.byKeys = doc.byKeys; // (a ring after the keys, none after a click)
+        };
+        b.blur = () => {
+          if (doc.activeElement === b) doc.activeElement = null;
+        };
+        b.matches = (sel) => sel === ':focus-visible' && doc.activeElement === b && b.byKeys;
+        b.closest = (sel) => ((sel === '[data-put]' && b.dataset.put) || (sel === '[data-clear]' && b.dataset.clear) ? b : null);
+        return b;
+      });
+    },
+  });
+  el.contains = (node) => el.buttons.includes(node); // (a button of a markup replaced is in the page no more)
+  el.querySelectorAll = (sel) => (sel === 'button' ? [...el.buttons] : []);
+  el.querySelector = (sel) => {
+    const m = /^\[data-(put|clear)="([^"]+)"\]$/.exec(sel);
+    return m ? (el.buttons.find((b) => b.dataset[m[1]] === m[2]) ?? null) : null;
+  };
+  el.addEventListener = (type, fn) => type === 'click' && el.clicks.push(fn);
+  return el;
+}
+
+section('a key set from the keyboard keeps his place: the focus goes back to the button pressed, or the next one on');
+{
+  seedMan({ lv: [6, 6, 3, 3], mentor: 'warin', held: 'artificer', learned: ['lunge', 'whirl', 'crossbow'] });
+  const el = focusingPage();
+  const doc = el.ownerDocument;
+  renderCharacter(el);
+  const named = (b) => (b ? Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join('') : 'nothing');
+  // where the focus is owed after a key set: the button pressed, drawn afresh — or, as it is disabled now (his art
+  // is on that key; the key is empty), the next button on from it that is not (with none after it, the last before)
+  const owed = (sel) => {
+    const at = el.buttons.indexOf(el.querySelector(sel));
+    return el.buttons.slice(at).find((b) => !b.disabled) ?? el.buttons.slice(0, at).reverse().find((b) => !b.disabled) ?? null;
+  };
+  const press = (sel, what) => {
+    const b = el.querySelector(sel);
+    if (!want(b && !b.disabled, `${what}: ${sel} is on the page and enabled`)) return;
+    b.focus();
+    for (const fn of el.clicks) fn({ target: b });
+    const now = doc.activeElement;
+    want(!!now && el.contains(now) && !now.disabled, `${what}: no button of the page holds the focus after the key set (it is on ${named(now)})`);
+    want(now === owed(sel), `${what}: the focus is on ${named(now)}, not ${named(owed(sel))} (the button pressed or the next one on)`);
+  };
+  press('[data-put="crossbow:5"]', 'the Crossbow put on key 5');
+  want(S.keysOf().join() === 'lunge,whirl,,,crossbow,', `the keys, after the Crossbow put on key 5: ${S.keysOf().join()}`);
+  press('[data-clear="5"]', 'key 5 emptied');
+  want(S.keysOf().join() === 'lunge,whirl,,,,', `the keys, after key 5 emptied: ${S.keysOf().join()}`);
+  // the page's last button pressed: none on after it, the focus goes back to the last one before it
+  const last = el.buttons.at(-1);
+  const lastSel = last?.dataset.put ? `[data-put="${last.dataset.put}"]` : `[data-clear="${last?.dataset.clear}"]`;
+  press(lastSel, `the page's last button (${lastSel})`);
+  // a click of the MOUSE (a browser may focus the button, with no ring): the page leaves the focus as a browser
+  // leaves it — on no button of the page
+  doc.byKeys = false;
+  const clicked = el.querySelector('[data-put="whirl:3"]');
+  clicked.focus();
+  for (const fn of el.clicks) fn({ target: clicked });
+  want(S.keysOf()[2] === 'whirl', `a mouse click put Whirl on key ${S.keysOf().indexOf('whirl') + 1}, not 3`);
+  want(!el.contains(doc.activeElement), `a mouse click: a button of the page was handed the focus (${named(doc.activeElement)})`);
+  // …and the keys again
+  doc.byKeys = true;
+  press('[data-put="lunge:4"]', 'Lunge put on key 4');
+  // as the panel shuts (panels.js close() → resetSettings() → disposeCharacter()), no button of the page keeps the
+  // focus: a hidden one would still take a Space or an Enter pressed in the world
+  const held = doc.activeElement;
+  disposeCharacter();
+  want(!(held && doc.activeElement === held), `the page shut: its button ${named(held)} still holds the focus`);
+}
+
 // ---------- the crown's word (panels.js crownText) ----------
 section('the crown waits with his mentor, at his place; a King with none chooses one first');
 {
@@ -702,6 +796,8 @@ function checkRules(where) {
     ['a tie keeps the title you hold', 'a tie keeps the title'],
     ['and so does your outfit', 'the outfit by the title'],
     ['on the Character page (Esc) you can put any art you know on any key', 'the keys set on the Character page'],
+    // (the keys' own count — six, keysOf() — never the arts in a path, which may be more)
+    [`Keys 1 to 6 carry any ${P.inWords(S.keysOf().length)} of the arts you have learned`, 'the keys’ count, as the keys are'],
     ['X takes up your spellcaster', 'X once a spell is known'],
     ['built at your mentor’s bench', 'devices at the mentor’s bench'],
     ['Your mentor also has work', 'the work from the mentor'],
@@ -727,7 +823,7 @@ function checkRules(where) {
   const f = row('left click or F');
   want(f.includes(`cast a ${artById('spark').name}`) && f.includes(`the ${artById('falling').name}`) && f.includes(`once you know the ${artById('rising').name}`), `${where}: the F row (“${f}”)`);
   const n = row('1 to 6');
-  want(n.includes('Character page') && n.includes(`the ${P.inWords(6)} arts you carry`), `${where}: the 1 to 6 row (“${n}”)`);
+  want(n.includes('Character page') && n.includes(`the ${P.inWords(S.keysOf().length)} arts you carry`), `${where}: the 1 to 6 row (“${n}”)`);
   const x = row('X');
   want(x.startsWith('once you know a spell') && x.includes(FOCUS_ORDER.map((id) => FOCI[id].name.toLowerCase()).join(', ')), `${where}: the X row (“${x}”)`);
   plainSpeech([f, n, x], `${where} (keys)`);
@@ -773,6 +869,27 @@ section('again, with config.js’s and paths.js’s numbers re-tuned: every numb
   CONFIG.ranks.forEach((r, i) => (r.totalLevels = keptRanks[i]));
   ARTS.forEach((a, i) => (a.level = keptLevels[i]));
   FOCUS_ORDER.forEach((id, i) => (FOCI[id].power = keptFoci[i]));
+}
+
+// ---------- the keys are six, however many arts a path holds ----------
+// The number of arts the keys carry is the keys' own (state.js KEY_SLOTS: six, keysOf()), never the number
+// of arts in a path, though both are six as shipped. So a seventh art is put in every path (a copy of its
+// last, at a level of its own), How to Play is read again — "seven of each", the keys still six — and the
+// guide's sentence on the keys is read in build-guide.py: its count must not be made from a path's arts.
+section('again, with a seventh art in every path: How to Play and the guide still give the keys their own six');
+{
+  const added = PATH_ORDER.map((id) => {
+    const last = numbered(id).at(-1);
+    return { ...last, id: `seventh-${id}`, name: `Seventh ${PATHS[id].name} Art`, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] };
+  });
+  ARTS.push(...added);
+  want(PATH_ORDER.every((id) => P.artsOf(id).length === 7) && S.keysOf().length === 6, `the seventh arts did not take: ${PATH_ORDER.map((id) => P.artsOf(id).length)} a path, ${S.keysOf().length} keys`);
+  checkRules('How to Play (a seventh art in every path)');
+  ARTS.splice(ARTS.length - added.length, added.length);
+  const guide = readFileSync(new URL('../build-guide.py', import.meta.url), 'utf8');
+  const keys = /Keys \*\*1 to 6\*\* carry any \{(\w+)\} of the arts you have learned, from any kind, shown as \{(\w+)\} tiles/.exec(guide);
+  const made = keys ? new RegExp(`^${keys[1]} = ([^#\n]*)`, 'm').exec(guide)?.[1].trim() : null;
+  want(keys && keys[1] === keys[2] && made && !/arts/.test(made), `the guide's keys (build-guide.py) carry a count made from a path's arts: {${keys?.[1]}} = ${made}`);
 }
 
 // ---------- nothing reads what is gone ----------
