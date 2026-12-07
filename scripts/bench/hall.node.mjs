@@ -398,7 +398,7 @@ section('the PLACE (DESIGN §6)');
   want(w(GX, (C.minZ + C.maxZ) / 2) && w(HX, (H.minZ + H.maxZ) / 2) && w(C.minX - T + 0.05, C.maxZ) && !w(GX, C.maxZ + T + 0.3) && !w(C.maxX + T + 0.3, C.minZ + 2) && !w(H.minX - 0.3, H.minZ + 1) && w(GX, C.maxZ + T + 0.3, 0, 0.5), 'within(): the court within its walls and the hall, nothing beyond them (but for the pad asked)');
   say(`post (${f2(post.x)}, ${f2(post.z)}) facing ${f2(post.facing)} on the land at ${f3(post.y)}; bench (${f2(bench.x)}, ${f2(bench.z)}) facing ${f2(bench.facing)} in ${bench.room}; ceremony (${ceremony.x}, ${ceremony.z}) facing ${ceremony.facing} side ${ceremony.side}`);
   say(`targets: ${place.targets.map((t) => `(${f2(t.x)}, ${f3(t.y)}, ${f2(t.z)})`).join(' ')}; spots: ${place.spots.map((s) => `${s.id} (${f2(s.x)}, ${f3(s.y)}, ${f2(s.z)}) r ${s.radius}`).join('; ')}`);
-  say(`room ${room.id} [${room.minX}, ${room.maxX}] × [${room.minZ}, ${room.maxZ}] ceilY ${f2(room.ceilY)} dist ${room.dist}, its light (${f2(L.x)}, ${f2(L.y)}, ${f2(L.z)}) ${L.intensity}; ${own.length} plain colliders; ${census.length} meshes and points`);
+  say(`room ${room.id} [${room.minX}, ${room.maxX}] × [${room.minZ}, ${room.maxZ}] ceilY ${f2(room.ceilY)} dist ${room.dist}, its light ${L ? `(${f2(L.x)}, ${f2(L.y)}, ${f2(L.z)}) ${L.intensity}` : 'none'}; ${own.length} plain colliders; ${census.length} meshes and points`);
 }
 
 // ==================== 2. THE LAND ====================
