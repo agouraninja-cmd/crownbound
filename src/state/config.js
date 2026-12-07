@@ -26,7 +26,7 @@ export const CONFIG = {
     // an hour is 20 XP. A deed with no length (set before the calendar, or not yet
     // given a time) counts as `minutes`. The coins are the same for every deed.
     daily: { xpPer15: 5, coins: 10, minutes: 60 },
-    weekly: { xp: 100, coins: 50 },
+    weekly: { xp: 200, coins: 50 },
     monthly: { xp: 300, coins: 150 },
     ratCoins: 2,
     // a savings goal won when a month closes: Intelligence XP only — never coins (the two purses never mix)
