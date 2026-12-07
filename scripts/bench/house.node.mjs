@@ -848,6 +848,7 @@ section('the floors: every height held as a storey needs; the upper floor held; 
   // ...and nothing a man walks into stands drawn where nothing holds him: on each floor, wherever his girth is
   // clear of every collider of that floor, nothing within (but the door's leaf) stands within his body
   const loose = [];
+  const covered = [];
   let looked = 0;
   for (const [floor, name] of [[floor0, 'the hall'], [floor1, 'the study']]) {
     for (let x = inside.minX + RADIUS; x <= inside.maxX - RADIUS + 1e-9; x += 0.25) {
@@ -859,11 +860,19 @@ section('the floors: every height held as a storey needs; the upper floor held; 
         // his body a hand within his girth; low down, his feet in a stride, out to it
         const found = [...drawn.standing(x, z, RADIUS - 0.12, g + 0.03, g + 1.45, (n) => !/house-inside/.test(n)), ...drawn.standing(x, z, RADIUS - 0.03, g + 0.03, g + 0.3, (n) => !/house-inside/.test(n))];
         if (found.length && loose.length < 6) loose.push(`${name} at (${f2(x)}, ${f2(z)})`);
+        // and what he stands on, as drawn, is the floor itself (the flags, the boards; a joint between them shows
+        // what they are laid on, a little lower), or a rug no thicker than 2 cm on it, nothing of the shell's —
+        // but at the stair's head and foot, where the treads meet the floor
+        const atTread = x > ST.x0 && x < ST.x1 && Math.min(Math.abs(z - ST.head), Math.abs(z - ST.foot)) < 0.13;
+        const under = drawn.hit({ x, y: g + 0.5, z }, { x, y: g - 0.3, z });
+        const at = under ? g + 0.5 - 0.8 * under.t : null;
+        if (!atTread && (!under || !/house-inside/.test(under.name) || at > g + 0.02 || at < g - 0.04) && covered.length < 6) covered.push(`${name} at (${f2(x)}, ${f2(z)}): ${under ? `${under.name} at ${f3(at)}` : 'nothing'}`);
       }
     }
   }
   want(loose.length === 0, `something drawn stands where a man walks into it: ${loose.join('; ')}`);
-  say(`the doorway, the stair's side, the well's foot and the nook right at all ${heights.length} heights from ${f2(heights[0])} to ${f2(heights.at(-1))}; ${plain.length} colliders with no heights each with something drawn on both floors; ${looked} places a man can stand, none of them in anything drawn`);
+  want(covered.length === 0, `the floor he stands on is not what is drawn under his feet: ${covered.join('; ')}`);
+  say(`the doorway, the stair's side, the well's foot and the nook right at all ${heights.length} heights from ${f2(heights[0])} to ${f2(heights.at(-1))}; ${plain.length} colliders with no heights each with something drawn on both floors; ${looked} places a man can stand, none of them in anything drawn, the floor as drawn under every one`);
 
   // held upstairs: at the wall over the open door, at the well's rail, at the rail at its foot, at the walls
   sw.open();

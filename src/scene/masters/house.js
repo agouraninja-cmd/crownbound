@@ -272,7 +272,10 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   {
     const P = 0.15; // it stands out from the walls
     const top = floor0 + PLINTH;
-    out(B(HALF * 2 + P * 2 - 0.06, top - foot - 0.02, HALF * 2 + P * 2 - 0.06), 0x2f2f34, X, (top + foot) / 2 - 0.02, Z); // its core
+    // its core, up to under the hall's mortar bed (higher, its top would be the hall's floor, over the flags:
+    // dark, and in the shell's light); its band round the walls is closed by the courses and the dressed edge
+    const coreTop = floor0 - 0.12;
+    out(B(HALF * 2 + P * 2 - 0.06, coreTop - foot + 0.01, HALF * 2 + P * 2 - 0.06), 0x2f2f34, X, (coreTop + foot - 0.01) / 2, Z);
     const side = (face, at, a0, a1, skip) => courses(shell, { face, at, a0, a1, y0: foot, y1: top, h: 0.5, min: 0.7, max: 1.4, tones: [0x3e3e44, 0x434349, 0x3a3a40], skip, weather: 9 });
     side('+z', H.maxZ + P, H.minX - P, H.maxX + P, (a0, a1) => a1 > X - 1.32 && a0 < X + 1.32);
     side('-z', H.minZ - P, H.minX - P, H.maxX + P);
