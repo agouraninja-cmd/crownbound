@@ -504,9 +504,10 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
       // "Show me the way in": asked for before its line, once, and the talk ends there (the glue stages it)
       const shows = w.log.filter((c) => c[0] === 'show').length;
       if (shows > 1 || (shows && (r.out !== 'show' || r.heard.at(-1).calls !== w.log.length || r.heard.at(-1).text !== 'Come. I’ll show you how to get in.'))) fault(`gervase: the way in shown ${shows} times, or not as its line begins, or the visit goes on after it`);
-      // after a lesson the visit goes on (the menu comes back), unless the talk ended there
+      // after a lesson the visit goes on: the menu comes back — it never ends on the lesson's last line
+      // (no visit here is left with Esc, so the line after it is always there to be heard)
       const taughtAt = r.heard.findIndex((h, i) => i > 0 && h.calls > r.heard[i - 1].calls && w.log[h.calls - 1]?.[0] !== 'show');
-      if (taughtAt >= 0 && taughtAt < r.heard.length - 1 && !r.heard[taughtAt + 1].replies) fault(`${master}: the visit does not go on after a lesson: ${r.heard[taughtAt + 1].text}`);
+      if (taughtAt >= 0 && !r.heard[taughtAt + 1]?.replies) fault(`${master}: the visit does not go on after a lesson: ${r.heard[taughtAt + 1]?.text ?? '(it ends there)'}`);
     }
     // "What comes next?": a line a kind not yet in reach, its numbers its own
     for (let k = 0; k < 200; k++) {
