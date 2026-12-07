@@ -1,22 +1,45 @@
 import * as THREE from 'three';
 import './character.css';
-import { CONFIG, rankProgress } from '../state/config.js';
-import { getState, heroName, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getPath, pathId, pathLevel, pathPower, armorShare, focusInHand, artToBuild, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, artById, artsOf, artStatus, armorTier, rankStep } from '../state/paths.js';
+import { CONFIG, rankProgress, MASTER_ORDER, masterWho } from '../state/config.js';
+import { getState, onChange, heroName, totalLevels, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
+import { PATHS, PATH_ORDER, FOCI, ARTS, an, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
+import { homeOf, benchOf, voiceOf } from '../ascent/mentorTalk.js';
 import { buildPlayerMesh } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
 
-// The Character page (v5): the second tab of the Esc panel, beside Settings.
-// His figure, turning, in the outfit of his path and rank — a small scene and
-// renderer of its own, alive only while the tab is open — and beside it what he
-// is: name, rank, path, the four virtues, what his outfit and his arts are
-// worth, each art and how it stands, and the Ascension's work.
-// Read-only: nothing here is bought, set or changed (the Tome renames him; Sir
-// Warin teaches him; the Quest Board is where a virtue grows).
+// The Character page (v5; The Four Masters): the second tab of the Esc panel, beside Settings.
+// His figure, turning, in the outfit of his title and rank — a small scene and renderer of its own,
+// alive only while the tab is open — and beside it what he is: name, rank, his title and whose squire
+// he is, what his outfit turns aside and how hard he strikes, the four virtues, the six keys and what
+// is on them, every art of the four paths and how it stands, and the Ascension's work. Before he has a
+// mentor: the four masters of the Brackenwood and where each one trains.
+// One thing is set here, and only one: which arts he carries on the keys 1–6 (a click calls setKey;
+// the page draws itself again when the training changes). Nothing is bought here and nothing pays XP
+// (the Tome renames him; his mentor teaches him; the Quest Board is where a virtue grows).
+// Every number on it is read where the game reads it: config.js, paths.js, the save, and the same
+// reckoning arts.js does.
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (k) => `${Math.round(k * 100)}%`;
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const TIERS = ['Squire', 'Knight', 'Lord'];
+// "A", "A and B", "A, B and C" — or, with `or`, "A, B or C"
+const listOf = (names, and = 'and') => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`);
+// each path's arts as the masters speak of them: a cut, a spell, a device, sorcery
+const KIND = { sword: 'cuts', wizard: 'spells', artificer: 'devices', sorcerer: 'sorcery' };
+const KIND_ONE = { sword: 'cut', wizard: 'spell', artificer: 'device', sorcerer: 'sorcery' };
+// a state's words end without a stop, unless they hold a sentence of their own (Master Gervase's bench
+// before the showing: "…where Master Gervase works. Ask him to show you the way")
+const sentence = (s) => (/\.\s/.test(s) ? `${s}.` : s);
+
+// a day as the Tome writes a deed's: "7 Dec ’26" (training.since is an ISO time, or a bare day)
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dayOf(when) {
+  if (typeof when !== 'string') return '';
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(when);
+  const d = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : new Date(when); // (a bare day is his own local day)
+  return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ’${String(d.getFullYear()).slice(2)}` : '';
+}
 
 // what main.js knows that the save does not: his health now ({ hp, maxHp })
 let liveView = () => null;
@@ -25,7 +48,10 @@ export function setCharacterView(fn) {
 }
 
 // ---------- the figure ----------
-let stage = null; // { renderer, scene, camera, rig, armor, materials, raf, turn, drag }
+let stage = null; // { renderer, scene, camera, rig, armor, materials, raf, turn, drag, canvas }
+let page = null; // the element the page is drawn in, while the tab is open (null once it is shut)
+let noFigure = false; // no drawing surface could be had for the figure on this opening
+const bound = new WeakSet(); // the elements whose clicks are already listened to
 
 function buildStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -90,7 +116,8 @@ function buildStage(canvas) {
   return s;
 }
 
-// the figure dressed as the save says: the weapon in his fist, his path's outfit for his rank, his crown
+// the figure dressed as the save says: the weapon in his fist, his TITLE's outfit for his rank (none
+// before he has a mentor), his crown
 function dressStage() {
   if (!stage) return;
   const s = getState();
@@ -99,7 +126,7 @@ function dressStage() {
   const item = focusInHand();
   stage.rig.slot.visible = !weaponHungUp() && !item;
   stage.rig.back.visible = false;
-  stage.armor.set({ path: pathId(), tier: armorTier(s.rank), crowned: isCrowned() });
+  stage.armor.set({ path: titlePath(), tier: armorTier(s.rank), crowned: isCrowned() });
   stage.armor.setHand(item);
 }
 
@@ -123,7 +150,11 @@ function frame() {
 // what is drawn of him just now, for the smoke suite: null while the tab is shut
 export const characterStage = () => (stage ? { triangles: stage.renderer.info.render.triangles, worn: stage.armor.worn(), hand: stage.armor.hand(), weapon: stage.rig.slot.visible } : null);
 
+// the tab shut (settings.js calls this on every redraw of the panel and as it closes): the figure's
+// drawing surface is given back, and a change to his training no longer redraws the page
 export function disposeCharacter() {
+  page = null;
+  noFigure = false;
   if (!stage) return;
   cancelAnimationFrame(stage.raf);
   stage.scene.traverse((o) => {
@@ -135,44 +166,79 @@ export function disposeCharacter() {
   stage = null;
 }
 
-// ---------- the page ----------
+// ---------- who he is ----------
+
+// why his title is his: the virtue it follows — or, over a tie at the top, that a tie keeps the title
+// he holds (state.js settleTitle: it changes only when another virtue PASSES it)
+function strongest(title, stats) {
+  const mine = PATHS[title].virtue;
+  const lv = stats[mine].level;
+  const keys = Object.keys(STAT_NAMES);
+  if (keys.some((k) => stats[k].level > lv)) return ''; // (never so: a load puts the title right)
+  const level = keys.filter((k) => k !== mine && stats[k].level === lv);
+  if (!level.length) return `${STAT_NAMES[mine]} is your strongest virtue, at level ${lv}: your title and your outfit follow it.`;
+  return `${listOf([mine, ...level].map((k) => STAT_NAMES[k]))} stand level, at ${lv}: a tie keeps the title you hold.`;
+}
+
+// his title under his rank, and whose squire he is — none of it before he has a mentor
+function titleLines(t, s) {
+  if (!t) return '';
+  const since = dayOf(t.since);
+  const why = strongest(t.title, s.stats);
+  return `<div class="ch-title" data-ch-title>${PATHS[t.title].name}</div>
+        <div class="ch-mentor" data-ch-mentor>squire of ${masterWho(t.mentor)}${since ? ` since ${since}` : ''}</div>
+        ${why ? `<p class="ch-line">${esc(why)}</p>` : ''}`;
+}
+
+// ---------- what he is worth in a fight ----------
+
+const row = ([k, v], hook = '', cls = '') => `<div class="ch-row${cls ? ` ${cls}` : ''}"${hook ? ` ${hook}` : ''}><span>${k}</span><b>${esc(v)}</b></div>`;
+const trim = (n) => String(Number(n.toFixed(2)));
 
 function vitals() {
   const s = getState();
+  const t = getTraining();
   const live = liveView() ?? {};
-  const id = pathId();
   const w = wieldedWeapon();
   const item = focusInHand();
-  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const hand = item ? FOCI[item].name : weaponHungUp() ? 'Nothing (your weapon is on the rack)' : `${cap(w.name ?? 'your stick')} — damage ${w.damage ?? CONFIG.player.attackDamage}`;
-  const rows = [
+  // (with a spellcaster in hand, F — or a click — casts the Spark through it: arts.js attack())
+  const spark = ARTS.find((a) => a.path === 'wizard' && a.slot === 'basic');
+  const hand = item ? `${FOCI[item].name} — F casts the ${spark.name} through it` : weaponHungUp() ? 'Nothing (your weapon is on the rack)' : `${cap(w.name ?? 'your stick')} — damage ${w.damage ?? CONFIG.player.attackDamage}`;
+  let out = [
     ['Health', live.maxHp ? `${Math.ceil(live.hp)} of ${live.maxHp}` : '—'],
     ['Stamina today', `${Math.floor(s.stamina.current)} of ${staminaCap()}`],
     ['In hand', hand],
-  ];
-  if (id) {
-    rows.push(['Outfit', `the ${PATHS[id].name}’s, as a ${TIERS[armorTier(s.rank)]} wears it — turns aside ${pct(armorShare())} of every blow`]);
-    rows.push(striking(id, s.rank, w, item));
+  ]
+    .map((r) => row(r))
+    .join('');
+  if (!t) return out; // (no mentor: no outfit, and his swing is the weapon in his hand alone — the row above)
+  out += row(['Outfit', `the ${PATHS[t.title].name}’s, as ${an(TIERS[armorTier(s.rank)])} wears it — turns aside ${pct(armorShare())} of every blow`], 'data-outfit');
+  out += row(['Your blow', blowWords(s.rank, w)], 'data-blow');
+  const known = new Set(artsKnown().map((a) => a.path));
+  if (known.size) {
+    out += row(['Arts strike', 'each kind with its own virtue'], 'data-strike');
+    for (const id of PATH_ORDER) if (known.has(id)) out += row([cap(KIND[id]), strikeWords(id, s.rank, w, item)], `data-strike="${id}"`, 'ch-sub');
   }
-  return rows.map(([k, v]) => `<div class="ch-row"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  return out;
 }
 
 // How hard he strikes, every part of it shown — the rule itself is src/combat/arts.js (damageOf, cast,
 // swing), and each figure here is read from the same places it reads them:
-//   a swordsman's blow is the weapon's damage plus his rank's training, raised by his virtue (his
-//   plain swing is exactly that, and each sword art is a measure of it);
-//   a spell or a device is its own number raised by his virtue, by his rank and — a wizard's — by what
-//   he casts through.
-const trim = (n) => String(Number(n.toFixed(2)));
-function striking(id, rank, weapon, item) {
-  const virtue = `${STAT_NAMES[PATHS[id].virtue]} ${pathLevel()}`;
-  const grown = pathPower();
-  if (id === 'sword') {
-    if (weaponHungUp()) return ['Your blow', 'None with empty hands: a sword art needs a weapon'];
-    const base = weapon.damage ?? CONFIG.player.attackDamage;
-    const edge = CONFIG.paths.edge[rank] ?? 0;
-    return ['Your blow', `${trim((base + edge) * grown)} — the weapon’s ${base}${edge ? ` + ${edge} for a ${rank}’s training` : ''}, ×${grown.toFixed(2)} for ${virtue}`];
-  }
+//   his plain swing (F, or a click) is the weapon's damage plus his rank's training, raised by
+//   Athleticism (a trained man's: he has a mentor), and every cut is a measure of that blow;
+//   a spell, a device or sorcery is its own number raised by ITS OWN virtue, by his rank and — a
+//   spell's — by what he casts it through.
+function blowWords(rank, weapon) {
+  if (weaponHungUp()) return 'None with empty hands';
+  const base = weapon.damage ?? CONFIG.player.attackDamage;
+  const edge = CONFIG.paths.edge[rank] ?? 0;
+  const grown = pathPower('sword');
+  return `${trim((base + edge) * grown)} — the weapon’s ${base}${edge ? ` + ${edge} for ${an(rank)}’s training` : ''}, ×${grown.toFixed(2)} for ${STAT_NAMES[PATHS.sword.virtue]} ${virtueLevelOf('sword')}`;
+}
+function strikeWords(id, rank, weapon, item) {
+  const grown = pathPower(id);
+  const virtue = `${STAT_NAMES[PATHS[id].virtue]} ${virtueLevelOf(id)} ×${grown.toFixed(2)}`;
+  if (id === 'sword') return weaponHungUp() ? 'None with empty hands: a cut needs a weapon' : `each a measure of your blow — ${virtue}`;
   const byRank = CONFIG.paths.rankPower[rank] ?? 1;
   let through = 1;
   let how = '';
@@ -182,23 +248,24 @@ function striking(id, rank, weapon, item) {
       how = `, the ${FOCI[item].name.toLowerCase()} ×${through}`;
     } else if (rankStep(rank) >= rankStep(CONFIG.paths.handsFrom)) {
       through = CONFIG.paths.handsPower;
-      how = `, bare hands ×${through}`;
+      how = `, bare hands ×${through} (the lesser spells only)`;
     } else {
-      return ['Arts strike', 'Not without a spellcaster in hand (X takes one up)'];
+      return 'Not without a spellcaster in hand (X takes one up)';
     }
   }
-  return ['Arts strike', `×${(grown * byRank * through).toFixed(2)} — ${virtue} ×${grown.toFixed(2)}, a ${rank} ×${byRank}${how}`];
+  return `×${(grown * byRank * through).toFixed(2)} — ${virtue}, ${an(rank)} ×${byRank}${how}`;
 }
 
 function virtues() {
   const s = getState();
-  const mine = PATHS[pathId()]?.virtue;
+  const mine = PATHS[titlePath()]?.virtue;
   return Object.entries(STAT_NAMES)
     .map(([key, name]) => {
       const st = s.stats[key];
       const need = CONFIG.xpPerLevel * st.level;
+      const feeds = PATH_ORDER.find((id) => PATHS[id].virtue === key);
       return `<div class="ch-virtue v-${key}${key === mine ? ' mine' : ''}" data-virtue="${key}">
-          <span class="ch-v-name">${name}${key === mine ? ' <i>your path</i>' : ''}</span>
+          <span class="ch-v-name">${name} <small>${KIND[feeds]}</small>${key === mine ? ' <i>your title</i>' : ''}</span>
           <span class="ch-v-level">level ${st.level}</span>
           <span class="ch-v-bar"><i style="width:${Math.min(100, Math.round((st.xp / need) * 100))}%"></i></span>
           <span class="ch-v-xp">${st.xp} / ${need} XP</span>
@@ -207,77 +274,179 @@ function virtues() {
     .join('');
 }
 
-function arts() {
-  const path = getPath();
-  if (!path) return '';
-  const P = PATHS[path.id];
-  const V = STAT_NAMES[P.virtue];
-  const level = pathLevel();
-  const rows = artsOf(path.id)
-    .map((a) => {
-      const st = artStatus(a, level, path.learned);
-      // (an artificer's device, taught and waiting at the bench, is still 'ready' in the save's terms)
-      const word =
-        st === 'learned'
-          ? 'Learned'
-          : st === 'ready'
-            ? artToBuild() === a.id
-              ? 'Taught — to be built at the workbench in the training yard'
-              : artToBuild()
-                ? `First build the ${artById(artToBuild()).name}; then Sir ${CONFIG.knight.name} can teach you this`
-                : `Sir ${CONFIG.knight.name} can teach you this now`
-            : `Taught at ${V} level ${a.level}`;
-      return `<div class="ch-art" data-art="${a.id}" data-state="${st}">
-          <span class="ch-key">${a.slot}</span>
-          <span class="ch-art-name">${esc(a.name)}</span>
-          <span class="ch-art-state">${word}</span>
-          <span class="ch-art-tell">${esc(a.tell)}</span>
+// ---------- the keys 1–6 ----------
+// Six boxes, each with the art on it (or "empty") and a × that empties it; and for every art he has
+// learned (never the F-arts), the keys to put it on. An art already on another key changes places with
+// the one there (setKey). Every button here calls setKey and nothing else: the page draws itself again
+// when the training changes (the listener at the foot of this file).
+function keysSection(t) {
+  const keys = keysOf();
+  // (an id he does not know — a stale save — is no art: arts.js treats that key as empty, and so does this)
+  const onKey = keys.map((id) => (typeof id === 'string' && t.learned[id] ? artById(id) : null));
+  const boxes = onKey
+    .map((art, i) => {
+      const k = i + 1;
+      const what = art ? `Take ${art.name} off key ${k}` : keys[i] === null ? `Key ${k} is empty` : `Clear key ${k}`;
+      return `<div class="ch-keybox${art ? '' : ' empty'}" data-key-slot="${k}" data-art="${art ? art.id : ''}">
+          <span class="ch-k">${k}</span>
+          <span class="ch-k-name">${art ? esc(art.name) : 'empty'}</span>
+          <button class="ch-k-clear" data-clear="${k}" title="${esc(what)}" aria-label="${esc(what)}"${keys[i] === null ? ' disabled' : ''}>×</button>
         </div>`;
     })
     .join('');
-  const extra =
-    path.id === 'wizard'
-      ? `<p class="muted">F (or a click) casts a Spark through the wand, book or staff in your hand; X changes which. ${
-          rankStep(getState().rank) >= rankStep(CONFIG.paths.handsFrom)
-            ? `At your rank the lesser spells can also be cast bare-handed, at ${pct(CONFIG.paths.handsPower)} power.`
-            : `From the rank of ${CONFIG.paths.handsFrom} the lesser spells can be cast bare-handed.`
-        }</p>`
-      : path.id === 'sword'
-        ? '<p class="muted">Your plain swing (F, or a click) is your path’s own blow and grows with it; each art here is measured from that blow. In the air, once you know the Rising Cut, F is the Falling Cut.</p>'
-        : path.id === 'artificer'
-          ? `<p class="muted">Each device is taught by Sir ${CONFIG.knight.name} and then built at the workbench in his yard.</p>`
-          : '<p class="muted">You cast with your off hand: your weapon stays in the other.</p>';
-  return `<div class="sheet-section" data-ch-arts>
-      <h2>The Arts of the ${P.name} <span class="sub">keys 1–6</span></h2>
-      ${rows}
-      ${extra}
+  const known = artsKnown();
+  const puts = known
+    .map((a) => {
+      const on = onKey.indexOf(a) + 1;
+      const buttons = keys
+        .map((_, i) => `<button data-put="${a.id}:${i + 1}" title="Put ${esc(a.name)} on key ${i + 1}"${on === i + 1 ? ' class="on" disabled' : ''}>${i + 1}</button>`)
+        .join('');
+      return `<div class="ch-put" data-put-art="${a.id}">
+          <span class="ch-put-name">${esc(a.name)} <small>${KIND_ONE[a.path]}</small></span>
+          <span class="ch-put-on">${on ? `on key ${on}` : 'on no key'}</span>
+          <span class="ch-put-keys">${buttons}</span>
+        </div>`;
+    })
+    .join('');
+  const teacher = masterWho(t.mentor);
+  return `<div class="sheet-section" data-ch-keys>
+      <h2>The Keys <span class="sub">the ${inWords(keys.length)} arts you carry</span></h2>
+      <div class="ch-keys">${boxes}</div>
+      ${
+        known.length
+          ? `<p class="muted">Put any art you have learned on a key. An art already on another key changes places with the one there.</p>
+      ${puts}`
+          : `<p class="muted">Nothing learned yet. ${
+              artToBuild() ? `Once built, the ${artById(artToBuild()).name} goes on the first empty key.` : `${teacher} teaches you your first art, and it goes on the first empty key.`
+            }</p>`
+      }
     </div>`;
 }
 
-function noPath() {
+// ---------- every art of the four paths ----------
+// Grouped by path, each with how it stands for him, in plain words. Each path's arts come in their
+// order, each once ITS OWN virtue reaches its level (paths.js teachable / upcoming; state.js learnArt).
+function artWords(a, f) {
+  const V = STAT_NAMES[PATHS[a.path].virtue];
+  // the F-arts: never taught, never on a key — they come with another
+  if (a.slot === 'basic') {
+    return artStatus(a, f.levels[PATHS[a.path].virtue], f.learned) === 'learned'
+      ? ['learned', 'Yours: F, with a spellcaster in hand', 'F']
+      : ['locked', `Comes with your first ${KIND_ONE[a.path]}`, 'F'];
+  }
+  if (a.slot === 'air') {
+    return artStatus(a, f.levels[PATHS[a.path].virtue], f.learned) === 'learned' ? ['learned', 'Yours: F, in the air', 'F'] : ['locked', `Comes with the ${artById(a.with).name}`, 'F'];
+  }
+  if (f.learned[a.id]) {
+    const key = f.onKey.indexOf(a.id) + 1;
+    return ['learned', key ? `Learned · on key ${key}` : 'Learned · on no key', key ? String(key) : ''];
+  }
+  if (!f.mentor) return ['mentor', `A mentor teaches this, from ${V} ${a.level}`, ''];
+  if (f.building === a.id) return ['build', sentence(`Taught — build it at ${f.bench}`), ''];
+  if (f.ready.has(a.id)) return ['ready', `${f.who} can teach you this now`, ''];
+  const reached = f.levels[PATHS[a.path].virtue] >= a.level;
+  if (reached && nextOf(a.path, f.learned) === a && f.building) return ['held', `First build the ${artById(f.building).name}; then ${f.who} can teach you this`, ''];
+  if (reached) return ['after', `After ${artsOf(a.path)[artsOf(a.path).indexOf(a) - 1].name}`, '']; // (its path's arts come in their order)
+  return ['locked', `At ${V} ${a.level}`, ''];
+}
+
+// a word for each kind, under its arts: how they are used, and (a device) where it is built
+function kindNote(id, f) {
+  const S = getState();
+  if (id === 'sword') {
+    const air = ARTS.find((a) => a.path === 'sword' && a.slot === 'air');
+    return `Every cut is a measure of your blow, and needs a weapon in hand: with a spellcaster in hand, a cut borrows your weapon for the stroke. In the air, once you know the ${artById(air.with).name}, F is the ${air.name}.`;
+  }
+  if (id === 'wizard') {
+    const spark = ARTS.find((a) => a.path === 'wizard' && a.slot === 'basic');
+    return `Spells go through the wand, book or staff in your hand — X changes which, once you know a spell — and F casts the ${spark.name} through it. ${
+      rankStep(S.rank) >= rankStep(CONFIG.paths.handsFrom)
+        ? `At your rank the lesser spells can also be cast bare-handed, at ${pct(CONFIG.paths.handsPower)} power.`
+        : `From the rank of ${CONFIG.paths.handsFrom} the lesser spells can be cast bare-handed.`
+    }`;
+  }
+  // (the bench last: Master Gervase's, before the showing, ends in a sentence of its own)
+  if (id === 'artificer') return f.mentor ? `Each device is taught, and yours once built — at ${f.bench}.` : 'Each device is taught by your mentor, and yours once built at your mentor’s bench.';
+  return 'Sorcery comes from your free hand, whatever the other holds.';
+}
+
+function artsSection(t) {
   const s = getState();
-  const can = rankStep(s.rank) >= rankStep(CONFIG.paths.minRank);
-  const list = PATH_ORDER.map((id) => {
+  const learned = t?.learned ?? {};
+  const levels = levelsOf(s.stats);
+  const mentor = t?.mentor ?? null;
+  const building = mentor ? artToBuild() : null;
+  const f = {
+    mentor,
+    learned,
+    levels,
+    building,
+    who: mentor ? masterWho(mentor) : '',
+    // his mentor's bench, as the narrator names it — Master Gervase's workshop only to a squire shown the stone
+    bench: mentor ? benchOf(mentor, stoneShown()) : '',
+    ready: new Set(mentor ? teachable(levels, learned, building).map((a) => a.id) : []),
+    onKey: keysOf().map((id) => (typeof id === 'string' && learned[id] ? id : null)),
+  };
+  const groups = PATH_ORDER.map((id) => {
     const P = PATHS[id];
-    return `<div class="ch-path v-${P.virtue}"><b>The ${P.name}</b> <span>${STAT_NAMES[P.virtue]} — yours is level ${s.stats[P.virtue].level}</span><p>${esc(P.line)}</p></div>`;
+    const V = STAT_NAMES[P.virtue];
+    const arts = [...artsOf(id), ...ARTS.filter((a) => a.path === id && typeof a.slot !== 'number')];
+    const rows = arts
+      .map((a) => {
+        const [state, word, key] = artWords(a, f);
+        return `<div class="ch-art" data-art="${a.id}" data-state="${state}">
+          <span class="ch-key">${key}</span>
+          <span class="ch-art-name">${esc(a.name)}</span>
+          <span class="ch-art-state">${esc(word)}</span>
+          <span class="ch-art-tell">${esc(a.tell)}</span>
+        </div>`;
+      })
+      .join('');
+    return `<div class="ch-artgroup" data-ch-path="${id}">
+        <h3>The ${P.name}’s arts <span class="sub">${KIND[id]}, by ${V} — yours is ${levels[P.virtue]}</span></h3>
+        ${rows}
+        <p class="muted">${esc(kindNote(id, f))}</p>
+      </div>`;
   }).join('');
-  return `<div class="sheet-section" data-ch-nopath>
-      <h2>The Four Paths <span class="sub">${can ? 'yours to choose' : `at the rank of ${CONFIG.paths.minRank}`}</span></h2>
+  return `<div class="sheet-section" data-ch-arts>
+      <h2>The Arts <span class="sub">all four kinds, each by its own virtue</span></h2>
+      ${groups}
+    </div>`;
+}
+
+// ---------- before a mentor: the four masters ----------
+function mastersSection() {
+  const s = getState();
+  const can = canChooseMentor(); // (a Squire or more with no mentor — a King with none, too)
+  const four = inWords(MASTER_ORDER.length);
+  const squireAt = CONFIG.ranks.find((r) => r.title === CONFIG.paths.minRank).totalLevels;
+  const toGo = Math.max(1, squireAt - totalLevels());
+  const list = MASTER_ORDER.map((id) => {
+    const P = PATHS[CONFIG.masters[id].path];
+    return `<div class="ch-master v-${P.virtue}" data-master="${id}"><b>${masterWho(id)}</b> <span>${an(P.name)}, of ${STAT_NAMES[P.virtue]}</span><p>${esc(cap(homeOf(id)))}.</p></div>`;
+  }).join('');
+  const levels = [...new Set(allNumbered().map((a) => a.level))].sort((a, b) => a - b);
+  return `<div class="sheet-section" data-ch-masters>
+      <h2>The ${cap(four)} Masters <span class="sub">${can ? 'yours to choose' : `at the rank of ${CONFIG.paths.minRank}`}</span></h2>
       <p class="muted">${
         can
-          ? `You are a ${s.rank}: Sir ${CONFIG.knight.name}, in the training yard north-west of the green, will have you choose one — once, and for good.`
-          : `When you are a ${CONFIG.paths.minRank}, Sir ${CONFIG.knight.name} (in the training yard north-west of the green) will have you choose one — once, and for good.`
-      } Each grows out of one virtue: he teaches its arts as that virtue rises, and every level of it makes them strike harder.</p>
+          ? `You are ${an(s.rank)} with no mentor yet. Choose one of the ${four} masters of the Brackenwood — once, and for good: talk with the one you want beside you.`
+          : `When you are ${an(CONFIG.paths.minRank)} — ${toGo} more virtue level${toGo === 1 ? '' : 's'} — you choose one of the ${four} masters of the Brackenwood as your mentor, once and for good. Until then they will talk with you, but take no squire.`
+      }</p>
       ${list}
+      <p class="muted">Any of them teaches you every kind of art — ${listOf(PATH_ORDER.map((id) => KIND[id]))} alike. Each art comes once its own virtue reaches its level (${listOf(levels.map(String), 'or')}), and every level of that virtue past the first makes it strike ${pct(CONFIG.paths.powerPerLevel)} harder. Your title — ${listOf(PATH_ORDER.map((id) => PATHS[id].name), 'or')} — and your outfit follow your strongest virtue, and change when another passes it.</p>
     </div>`;
 }
 
+// ---------- the Ascension ----------
 function ascension() {
   const s = getState();
   if (rankStep(s.rank) < 1 && !s.arc) return '';
+  const mentor = getTraining()?.mentor ?? null;
+  const who = mentor ? masterWho(mentor) : '';
   const WORK = { wolves: 'The wolves in the Brackenwood', boar: 'The great boar by the east road', bandits: 'The bandits’ camp short of Hollin Cross' };
   const AFTER = { wolves: 'the wolves', boar: 'the boar', bandits: 'the bandits' };
-  // (he gives the work one piece at a time, in this order: a later piece his rank already allows waits on the one before it)
+  // (his mentor gives the work one piece at a time, in this order: a later piece his rank already allows waits on the one before it)
   const ids = Object.keys(WORK);
   const next = ids.find((id) => taskState(id) !== 'done');
   const rows = Object.entries(WORK)
@@ -291,9 +460,11 @@ function ascension() {
             ? 'In hand: follow the mark along the east road'
             : st === 'open'
               ? id === next
-                ? `Sir ${CONFIG.knight.name} has it to give`
+                ? mentor
+                  ? `${who} has it to give`
+                  : 'Your mentor’s to give — choose a mentor first'
                 : `After ${AFTER[ids[i - 1]]}`
-              : `Work for a ${CONFIG.arc[id].rank}`;
+              : `Work for ${an(CONFIG.arc[id].rank)}`;
       return `<div class="ch-row" data-task="${id}" data-state="${st}"><span>${name}</span><b>${word}</b></div>`;
     })
     .join('');
@@ -301,12 +472,20 @@ function ascension() {
     ? `Raised — ${militiaStrength()} will stand with you`
     : rankStep(s.rank) >= rankStep(CONFIG.arc.militia.rank)
       ? knownFolk() >= CONFIG.arc.militia.friends
-        ? `Sir ${CONFIG.knight.name} can raise it for you`
+        ? mentor
+          ? `${who} can raise it for you`
+          : 'Your mentor can raise it — choose a mentor first'
         : `${knownFolk()} of ${CONFIG.arc.militia.friends} neighbors know you by name`
-      : `Will muster for a ${CONFIG.arc.militia.rank} the village knows`;
-  const crown = isCrowned() ? 'Crowned' : coronationOwed() ? `Earned — Sir ${CONFIG.knight.name} waits to crown you` : `At the rank of King (${CONFIG.ranks.at(-1).totalLevels} virtue levels)`;
+      : `Will muster for ${an(CONFIG.arc.militia.rank)} the village knows`;
+  const crown = isCrowned()
+    ? 'Crowned'
+    : coronationOwed()
+      ? mentor
+        ? `Earned — ${who} waits to crown you`
+        : 'Earned — choose a mentor first: your mentor will crown you'
+      : `At the rank of King (${CONFIG.ranks.at(-1).totalLevels} virtue levels)`;
   return `<div class="sheet-section" data-ch-arc>
-      <h2>The Ascension <span class="sub">Sir ${CONFIG.knight.name}’s work</span></h2>
+      <h2>The Ascension <span class="sub">${mentor ? `${who}’s work` : 'your mentor’s work'}</span></h2>
       ${rows}
       <div class="ch-row" data-militia><span>The ${CONFIG.realm.village} militia</span><b>${militia}</b></div>
       <div class="ch-row" data-crown><span>The Coronation</span><b>${crown}</b></div>
@@ -314,19 +493,20 @@ function ascension() {
     </div>`;
 }
 
-export function renderCharacter(el) {
-  disposeCharacter();
+// ---------- the page ----------
+
+function pageHtml() {
   const s = getState();
-  const id = pathId();
+  const t = getTraining();
   const name = heroName();
   const prog = rankProgress(s.stats);
-  el.innerHTML = `
+  return `
     <div class="ch-top">
       <div class="ch-figure"><canvas data-ch-canvas width="300" height="420"></canvas><span class="muted">drag to turn</span></div>
       <div class="ch-who">
         <div class="ch-name" data-ch-name>${name ? esc(name) : 'No name yet'}</div>
-        <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}${id ? ` · ${PATHS[id].name}` : ''}</div>
-        ${id ? `<p class="ch-line">${esc(PATHS[id].line)}</p>` : ''}
+        <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}</div>
+        ${titleLines(t, s)}
         ${
           prog.next
             ? `<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(prog.frac * 100)}%"></i></span><span class="muted">${prog.need} virtue level${prog.need === 1 ? '' : 's'} to ${prog.next} · ${prog.total} of ${prog.to}</span></div>`
@@ -339,8 +519,40 @@ export function renderCharacter(el) {
       <h2>The Four Virtues <span class="sub">earned by real deeds</span></h2>
       ${virtues()}
     </div>
-    ${id ? arts() : noPath()}
+    ${t ? keysSection(t) : mastersSection()}
+    ${artsSection(t)}
     ${ascension()}`;
+}
+
+// the page drawn (again) from the save — the figure's canvas carried across, so its renderer lives on
+function paint() {
+  if (!page) return;
+  page.innerHTML = pageHtml();
+  if (stage) page.querySelector?.('[data-ch-canvas]')?.replaceWith?.(stage.canvas);
+  else if (noFigure) page.querySelector?.('.ch-figure')?.classList.add('none');
+}
+
+// a click on the page: a key set or emptied (setKey) — and nothing else. setKey tells 'training', and
+// the page draws itself again from that (below).
+function onPageClick(e) {
+  const put = e.target?.closest?.('[data-put]');
+  if (put) {
+    const [id, k] = put.dataset.put.split(':');
+    setKey(Number(k), id);
+    return;
+  }
+  const clear = e.target?.closest?.('[data-clear]');
+  if (clear) setKey(Number(clear.dataset.clear), null);
+}
+
+export function renderCharacter(el) {
+  disposeCharacter();
+  page = el;
+  paint();
+  if (!bound.has(el)) {
+    bound.add(el);
+    el.addEventListener?.('click', onPageClick); // (the benches' stand-in elements listen to nothing)
+  }
   try {
     stage = buildStage(el.querySelector('[data-ch-canvas]'));
     dressStage();
@@ -348,6 +560,15 @@ export function renderCharacter(el) {
   } catch {
     // (no second drawing surface to be had on this device: the page is still his stats)
     stage = null;
+    noFigure = true;
     el.querySelector('.ch-figure')?.classList.add('none');
   }
 }
+
+// While the tab is open, a change to his training (a key set here, or anything else that tells it) or
+// to his title draws the page again and dresses the figure afresh.
+onChange((reason) => {
+  if (!page || (reason !== 'training' && reason !== 'title')) return;
+  paint();
+  dressStage();
+});
