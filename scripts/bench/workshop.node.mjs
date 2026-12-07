@@ -11,7 +11,8 @@
 //             spots, the stone's face and its knock (the fist on the drawn face), the four rooms with their light,
 //             no light added, the world's colliders untouched and the workshop's after them, walls last; what is
 //             drawn, kept (within a hand of a collider, the rock of an eye's box); the stair's risers (never felt
-//             on the ramp; a carry up the stair stopped while the ramp is in reach)
+//             on the ramp; a carry up the stair stopped while the ramp is in reach); built with no seed given,
+//             the very workshop proved here (its seed unless given is this bench's, 7)
 //   land      the shell on the BUILT meshes: the roofs 0.2 under the drawn land, the earth's guard boxes over it,
 //             the stair's mouth (left undrawn by LAND) closed — no ray from anywhere inside gets out but through
 //             the open doorway, and no ray from outside sees anything below but through it; the stone's foot in
@@ -91,6 +92,7 @@ const MUTANTS = {
   lintel: { fails: ['place'], edits: [[FILE, '    rockGuard(DOOR.minX - 0.71, DOOR.maxX + 0.71, LINTEL - 0.05, DOOR.minZ - 0.11, ST.z + 0.18); // the lintel, from its foot\n', '']] },
   ropes: { fails: ['place'], edits: [[FILE, '        for (const f of [0.35, 0.55, 0.75, 0.93]) circle(px + (gx - px) * f, pz + (gz - pz) * f, 0.1);\n', '']] },
   hood: { fails: ['eye'], edits: [[FILE, '    guard(fx0, fx0 + 1.45, hearth + 0.58, hearth + 1.72, 19.32, 21.48); // the hood', '    // the hood']] },
+  seed: { fails: ['place'], edits: [[FILE, 'fx = null, seed = 7 })', 'fx = null, seed = 37 })']] },
 };
 
 // ---------- the parent: each mutant in a node of its own ----------
@@ -814,6 +816,23 @@ if (wanted('place')) {
     check(sec, same && inOrder && K.walls.every((c) => c.r === undefined && c.y0 === undefined) && plain.every((c) => c.y0 === undefined),
       `the world's ${had.colliders} colliders untouched; the workshop's ${own.length} after them (${K.things.length} things, ${K.risers.length} risers, the stone's box, ${K.walls.length} walls last), every one but the risers plain (one level)`);
     check(sec, insides.surfaces.length - had.surfaces === 1 && insides.boxes.length - had.boxes === K.boxes.length + 1, `insides: 1 ramp, ${K.boxes.length} guard boxes and the shut stone's`);
+  }
+  // built as the glue may build it, with no seed given, it is the workshop proved here: the rock and the
+  // thicket, and the eye's boxes laid over the rock as drawn, were proved for the bench's seed (7) and no other
+  {
+    const again = [];
+    const ins = createInsides(terrainHeight);
+    const twin = buildWorkshop({ scene: new THREE.Scene(), colliders: again, insides: ins, terrainHeight, landHeight, surfaceHeight });
+    const unlike = (xs, ys) => xs.filter((c, i) => JSON.stringify(c) !== JSON.stringify(ys[i])).length + Math.abs(xs.length - ys.length);
+    const cols = unlike(again, own);
+    const boxes = unlike(ins.boxes, insides.boxes.slice(had.boxes));
+    const tris = (g) => {
+      let n = 0;
+      g.traverse((o) => o.isMesh && (n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3));
+      return n;
+    };
+    check(sec, cols === 0 && boxes === 0 && tris(twin.group) === tris(place.group),
+      `built with no seed given, it is the workshop proved here (its colliders ${cols ? `${cols} not the same` : 'the same'}, its guard boxes ${boxes ? `${boxes} not the same` : 'the same'}, ${tris(twin.group)} triangles drawn against ${tris(place.group)}): its seed unless given is the bench's, 7`);
   }
   // THE RISERS: a man on the ramp never feels one; and a man carried up the stair faster than a step a frame
   // (his feet held where the frame began, as player.js holds them while it hops him on) is stopped by one while

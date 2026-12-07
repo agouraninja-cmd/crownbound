@@ -17,6 +17,8 @@
 //                    update, stone: { spot, face, knockAt, master, state(), open(), close(man?), shownOnly },
 //                    parts (what it is made of, for the benches) }
 //   sound  the game's sfx (grind, art('thud')); fx the arts' effects (dust). Either may be left out.
+//   seed   7 unless given: the seed scripts/bench/workshop.node.mjs and the picture bench build it with (the
+//          rock, the thicket and the guard boxes drawn from them are what was proved only for that seed).
 //
 // How it is made, and why:
 // - The WALKED land is carved out under the room and the stair (terrain.js CARVES), so the room's floor is
@@ -256,7 +258,7 @@ export function jerky(k) {
   return 1;
 }
 
-export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight = landHeight, sound = null, fx = null, seed = 37 }) {
+export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight = landHeight, sound = null, fx = null, seed = 7 }) {
   const rng = makeRng(seed);
   const group = new THREE.Group();
   group.name = 'workshop';
