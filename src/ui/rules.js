@@ -183,7 +183,10 @@ export function rulesHtml() {
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
       <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky. Come back, mark it complete, and the reward goes to the virtue it trained.
+      real sky, then mark it complete, and the reward goes to the virtue it trained.
+      The board stands in the village, and the same one opens from these settings
+      (The Quest Board) — so a deed can be posted, completed or taken down from the
+      road, from Hollin Cross or from the university, without walking back.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
       <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
@@ -209,9 +212,11 @@ export function rulesHtml() {
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
       To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
       once the day&#8217;s first deed is done.</p>
-      <p class="muted">Post as many daily deeds as the day needs. Each is done
+      <p class="muted">A day’s deeds may take up to ${CONFIG.quests.dayMinutes / 60} hours altogether.
+      A deed with no length counts as an hour. Each is done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
-      stamina; the rest pay their XP and coins and nothing more.</p>
+      stamina; the rest pay their XP and coins and nothing more. The board says how much of the
+      ${CONFIG.quests.dayMinutes / 60} hours is left, and refuses a deed that would run past it.</p>
       <p class="muted">A deed left undone doesn&#8217;t vanish overnight: the next morning it waits
       at the top of the board under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
       step you could start in two minutes), or let it go — none of these costs anything. Say why it

@@ -882,24 +882,35 @@ try {
 
     // three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence).
     // Wisdom already holds 100 spare from the weekly bounty, so it stands at 107.
-    // A long day is taken in full — the board still offers hours — then the extras
-    // are taken down so the rest of the scenario still has these five.
+    // The day already holds 5½ hours (60 + 90 + three hours). Nine more hours and
+    // one of 90 minutes fill it to 16. A further deed will not fit. The extras
+    // are then taken down so the rest of the scenario still has these five.
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
-    if (d.deeds.length !== 5) errors.push(`deeds: expected 5 before the long day, had ${d.deeds.length}`);
+    if (d.deeds.length !== 5) errors.push(`deeds: expected 5 before filling the day, had ${d.deeds.length}`);
     const infBg = (await box(3))?.bg;
     if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
-    for (let i = 0; i < 8; i++) await setDeed(`Extra ${i}`, { hour: 8 + i });
+    for (const hour of [8, 9, 10, 11, 12, 13, 14, 15, 17]) await setDeed(`Extra ${hour}`, { hour });
+    await setDeed('Extra ninety', { hour: 21, mins: 90 });
     d = await board();
     const hoursBox = await page.evaluate(() => {
       const el = document.querySelector('[data-cal-hours]');
       const s = getComputedStyle(el);
-      return { scroll: el.scrollHeight > el.clientHeight + 1, overflow: s.overflowY };
+      const load = window.__game.getState().quests.daily.deeds.reduce((n, q) => n + (Number.isInteger(q.mins) ? q.mins : 60), 0);
+      return { scroll: el.scrollHeight > el.clientHeight + 1, overflow: s.overflowY, load, left: document.querySelector('[data-day-left]')?.textContent ?? '' };
     });
-    if (d.deeds.length !== 13 || d.add === 0 || /board is full|holds \d+ deeds a day/i.test(d.text))
-      errors.push(`deeds: a long day was capped (${d.deeds.length} deeds, ${d.add} hours offered)`);
+    if (d.deeds.length !== 15 || hoursBox.load !== 960 || !hoursBox.left.includes('full (16 hours)'))
+      errors.push(`deeds: 16 hours not exactly full (${d.deeds.length} deeds, ${hoursBox.load} min, "${hoursBox.left}")`);
     if (!hoursBox.scroll || hoursBox.overflow !== 'auto') errors.push(`deeds: the day's column does not scroll (${JSON.stringify(hoursBox)})`);
-    for (let i = 0; i < 8; i++) {
+    await page.$eval('[data-cal-add="22"]', (el) => el.click());
+    const blocked = await page.evaluate(() => ({
+      disabled: document.querySelector('[data-cal-set]')?.disabled ?? null,
+      msg: document.querySelector('[data-day-full]')?.textContent ?? '',
+    }));
+    if (blocked.disabled !== true || !blocked.msg.includes('full (16 hours)'))
+      errors.push(`deeds: a deed past 16 hours was still offered (${JSON.stringify(blocked)})`);
+    await page.click('[data-cal-cancel]');
+    for (let i = 0; i < 10; i++) {
       await page.click('[data-deed="5"]');
       await page.click('[data-deed-detail="5"] [data-strike]');
     }
@@ -2496,6 +2507,9 @@ try {
     // tried here); what is in them, How to Play's rules drawn live from config;
     // a fold kept open across a redraw; Esc and "Return to the game" shut them;
     // Esc with another panel open shuts only that; the Tome no longer carries them.
+    // The Quest Board button opens the village's board from here (deeds post,
+    // complete and come down), and closing it returns to the settings; E at the
+    // post still opens it, and that one closes straight back to the game.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
       if (!ok) errors.push(`settings: ${what}`);
@@ -2539,6 +2553,8 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
+        board: body.querySelector('[data-board]')?.textContent.includes('Quest Board') ?? false,
+        anywhere: /without walking back/.test(rules),
         sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
@@ -2555,7 +2571,7 @@ try {
     });
     console.log('settings:', JSON.stringify(st));
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
@@ -2593,6 +2609,144 @@ try {
     await page.click('#settings-body [data-resume]');
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
+
+    // 5b) the Quest Board from the settings: the same panel, used where he stands
+    // (not at the post), and closing it comes back here. Deeds post, complete and
+    // come down with the same pay and the same save as at the post.
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === 'settings', 'the settings did not reopen for the board');
+    const stood = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+    await page.click('#settings-body [data-board]');
+    await wait(400);
+    const fromSettings = await page.evaluate(() => {
+      const g = window.__game;
+      const body = document.getElementById('quest-body');
+      return {
+        which: g.openPanelId(),
+        board: !document.getElementById('quest-panel').classList.contains('hidden'),
+        settingsHidden: document.getElementById('settings-panel').classList.contains('hidden'),
+        hint: document.querySelector('#quest-panel .panel-hint').textContent,
+        back: !!body.querySelector('[data-board-back]'),
+        weekly: body.textContent.includes('Weekly Bounty'),
+        monthly: body.textContent.includes('Monthly Campaign'),
+        calendar: !!body.querySelector('[data-cal]'),
+        enabled: g.player.isEnabled(),
+        x: g.player.pos.x,
+        z: g.player.pos.z,
+      };
+    });
+    console.log('board from settings:', JSON.stringify(fromSettings));
+    want(
+      fromSettings.which === 'board' && fromSettings.board && fromSettings.settingsHidden && !fromSettings.enabled,
+      `opening it ${JSON.stringify(fromSettings)}`
+    );
+    want(fromSettings.weekly && fromSettings.monthly && fromSettings.calendar, 'the board from settings is not the full board');
+    want(fromSettings.back && /return to settings/.test(fromSettings.hint), `closing it is not offered (${fromSettings.hint})`);
+    want(Math.hypot(fromSettings.x - stood.x, fromSettings.z - stood.z) < 0.05, 'opening the board from settings moved him');
+    await page.screenshot({ path: 'scripts/smoke-settings-board.png' });
+
+    await setDeed('Settings lift', { hour: 8, where: 'the gym' });
+    await completeDeed(0);
+    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#quest-body [data-kind="weekly"] [data-post]');
+    await page.click('#quest-body [data-kind="weekly"] [data-strike]');
+    const weeklyDown = await page.evaluate(() => window.__game.getState().quests.weekly.text);
+    want(weeklyDown === '', `taking the bounty down left "${weeklyDown}"`);
+    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#quest-body [data-kind="weekly"] [data-post]');
+    await page.click('#quest-body [data-kind="weekly"] [data-complete]');
+    await page.click('#quest-body [data-kind="weekly"] [data-pick="int"]');
+    await page.click('#quest-body [data-kind="weekly"] [data-pick-done]');
+    await fill('#quest-body [data-kind="monthly"] [data-input]', 'A long campaign');
+    await page.click('#quest-body [data-kind="monthly"] [data-post]');
+    await page.click('#quest-body [data-kind="monthly"] [data-strike]');
+    await setDeed('A spare deed', { hour: 10 });
+    await page.click('[data-deed="1"]');
+    await page.click('[data-deed-detail="1"] [data-strike]');
+    const paid = await page.evaluate(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const C = g.CONFIG;
+      const saved = JSON.parse(localStorage.getItem('crownbound_save'));
+      const deeds = s.quests.daily.deeds;
+      return {
+        text: deeds[0]?.text,
+        done: deeds[0]?.completed,
+        where: deeds[0]?.where,
+        spare: deeds.some((d) => d.text === 'A spare deed'),
+        xp: s.stats.ath.xp,
+        int: s.stats.int.xp,
+        intLevel: s.stats.int.level,
+        coins: s.coins,
+        weekly: s.quests.weekly.text,
+        weeklyDone: s.quests.weekly.completed,
+        monthly: s.quests.monthly.text,
+        wantDaily: C.rewards.daily.xpPer15 * ((deeds[0]?.mins ?? C.rewards.daily.minutes) / C.quests.quarter),
+        // a weekly's XP can cross a level: the next level costs xpPerLevel × the level it leaves
+        wantInt: (() => {
+          let level = 1;
+          let left = C.rewards.weekly.xp;
+          while (left >= C.xpPerLevel * level) {
+            left -= C.xpPerLevel * level;
+            level += 1;
+          }
+          return { level, xp: left };
+        })(),
+        wantCoins: C.rewards.daily.coins + C.rewards.weekly.coins,
+        savedDone: saved.quests.daily.deeds[0]?.completed === true,
+        savedWeekly: saved.quests.weekly.text,
+        savedCoins: saved.coins,
+      };
+    });
+    console.log('paid from settings:', JSON.stringify(paid));
+    want(paid.done && paid.text === 'Settings lift' && paid.where === 'the gym', `the daily ${JSON.stringify(paid)}`);
+    want(!paid.spare, 'taking a deed down from settings left it up');
+    want(
+      paid.xp === paid.wantDaily && paid.intLevel === paid.wantInt.level && paid.int === paid.wantInt.xp && paid.coins === paid.wantCoins,
+      `the pay ${JSON.stringify(paid)}`
+    );
+    want(paid.weekly === 'Stack the wood' && paid.weeklyDone && paid.monthly === '', `weekly/monthly ${JSON.stringify(paid)}`);
+    want(paid.savedDone && paid.savedWeekly === 'Stack the wood' && paid.savedCoins === paid.wantCoins, 'the save was not written');
+    const told = await seenToasts();
+    want(/Athleticism XP/.test(told) && /Intelligence XP/.test(told), `no reward toasts (${told})`);
+
+    await page.click('#quest-body [data-board-back]');
+    await wait(300);
+    want((await which()) === 'settings' && (await page.evaluate(() => document.getElementById('quest-panel').classList.contains('hidden'))), 'Back to settings did not return');
+    want(!(await page.evaluate(() => window.__game.player.isEnabled())), 'Back to settings handed the keys back');
+    await page.click('#settings-body [data-board]');
+    await wait(300);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === 'settings', `Esc over the board from settings left "${await which()}"`);
+    await page.click('#settings-body [data-board]');
+    await wait(300);
+    await page.mouse.click(8, 8);
+    await wait(300);
+    want((await which()) === 'settings', `a click outside the board left "${await which()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc from the settings after the board left "${await which()}"`);
+
+    // 5c) the post in the village still opens the board, and Esc returns to the game
+    await page.evaluate(() => {
+      const b = window.__game.layout.LAYOUT.questBoard;
+      window.__game.player.respawn(b.x, b.z + 1.5);
+    });
+    await frames();
+    await page.keyboard.press('KeyE');
+    await wait(400);
+    const atPost = await page.evaluate(() => ({
+      which: window.__game.openPanelId(),
+      hint: document.querySelector('#quest-panel .panel-hint').textContent,
+      back: !!document.querySelector('#quest-body [data-board-back]'),
+    }));
+    console.log('board at the post:', JSON.stringify(atPost));
+    want(atPost.which === 'board' && atPost.hint === 'Esc to close' && !atPost.back, `the post ${JSON.stringify(atPost)}`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === null, `Esc at the post's board left "${await which()}"`);
 
     // 6) Esc with another panel open shuts only that one
     await page.evaluate(() => window.__game.openPanel('board'));

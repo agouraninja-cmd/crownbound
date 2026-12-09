@@ -54,7 +54,7 @@ import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, class
 import * as CATALOGUE from './school/catalogue.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
+import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
 import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakName, peakPlain } from './ui/peaksmap.js';
 
 const { messages: bootMessages } = loadState();
@@ -2871,7 +2871,7 @@ async function openSlate(exercise, opts) {
 // Wisdom on the Quest Board — posted at this hour and done, paid as any deed is.
 function logLessonDeed(text) {
   const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'] });
-  if (!q) return { ok: false, why: 'The board would not take it just now.' };
+  if (!q) return { ok: false, why: dayFullWords(dayRoom(dailyDeeds()).left, { today: true }) };
   const res = completeDaily(['wis'], dailyDeeds().indexOf(q));
   if (!res) return { ok: false, why: 'The board would not take it just now.' };
   const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');

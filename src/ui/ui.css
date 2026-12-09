@@ -551,6 +551,7 @@ button:disabled {
 }
 .cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; }
 .cal-dayname { font-size: 16px; font-variant: small-caps; letter-spacing: 1px; }
+.cal-dayleft { font-size: 13px; color: var(--wax); }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--ink-faded); }
 .cal-legend span::before {
   content: '';
@@ -2187,6 +2188,7 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 @media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
 
 /* ---------- the settings (Esc) ---------- */
+.board-back { margin: 2px 0 0; }
 .set-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .set-top p { margin: 0; }
 .set-folds { margin: 18px 0; }

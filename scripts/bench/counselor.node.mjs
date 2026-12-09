@@ -13,7 +13,7 @@
 //     Quest Board; an internship and a job, a deed posted each, the links' card
 //     shown; where things are — his next class, every class by its code (from every
 //     peak), a class by its title and by a code's start, every hall of the peak, every other peak
-//   a long day still takes another deed; older saves (cs / software / english / the old "engineering").
+//   a day of 16 hours refuses another deed; older saves (cs / software / english / the old "engineering").
 //   And what the review found broken once: a major chosen on another peak kept at
 //     Maren's first meeting; a minor made the major dropped as a minor; a PhD
 //     attested in his own major sending him to GRAD 601 next; every major's careers
@@ -357,14 +357,14 @@ for (const campus of C.RING) {
   }
 }
 
-// ---- a long day: the counselor still posts another deed ----
+// ---- 16 hours: the counselor's next deed will not fit ----
 {
   fresh({ met: ['advisor:health'] });
   const tomorrow = S.calendarDays()[1];
-  for (let i = 0; i < 24; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
-  ok('a day takes as many deeds as are posted', S.deedsOn(tomorrow).length === 24);
-  const r = await talk('health', [/^How do I become/, /^A doctor/, 'Stop here', 'Put the next step on my Quest Board'], 'many');
-  ok('the counselor still posts when tomorrow already holds many, and does not call the board full', S.deedsOn(tomorrow).length === 25 && !has(r.said, /board is full/) && has(r.said, /Quest Board for tomorrow/));
+  for (let i = 0; i < 16; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
+  ok('sixteen untimed hours fill tomorrow', S.deedsOn(tomorrow).length === 16);
+  const r = await talk('health', [/^How do I become/, /^A doctor/, 'Stop here', 'Put the next step on my Quest Board'], 'full day');
+  ok('the counselor posts nothing past 16 hours, and says the day is full', S.deedsOn(tomorrow).length === 16 && has(r.said, /full \(16 hours\)/) && !has(r.said, /Quest Board for tomorrow/));
 }
 
 // ---- older saves ----

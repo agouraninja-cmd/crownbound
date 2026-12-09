@@ -7,7 +7,7 @@ import {
 } from './catalogue.js';
 import {
   school, enroll, heroName, meetProfessor, setMajor, setMinor, dropMinor, beginPhd, leavePhd,
-  tickPath, pathTicks, postDaily, calendarDays, deedsOn,
+  tickPath, pathTicks, postDaily, calendarDays, deedsOn, dayRoom, dayFullWords,
 } from '../state/state.js';
 import { finishedClass, classProgress } from './progress.js';
 
@@ -761,7 +761,7 @@ async function postDeed(ctx, text, virtue) {
     return false;
   }
   const q = postDaily(text, { date, virtues: [virtue] });
-  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : 'It could not be posted just now — write it in yourself.');
+  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { name: 'Tomorrow' }));
   return !!q;
 }
 
