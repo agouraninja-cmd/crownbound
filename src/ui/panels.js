@@ -497,11 +497,10 @@ function weekGrid() {
               <span class="cal-wk-time">${t ? spanLabel(t.at, t.mins) : 'no time yet'}</span><span class="cal-wk-text">${esc(q.text)}</span></button>`;
         })
         .join('');
-      const full = list.length >= CONFIG.quests.dailyMax;
       return `<div class="cal-wk-col${d === today ? ' today' : ''}" data-wk-col="${d}">
           <div class="cal-wk-head">${dayLabel(d, i)}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
-          ${items || '<p class="muted cal-wk-none">Nothing set</p>'}
-          ${full ? '<p class="muted cal-wk-none">Full</p>' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`}
+          <div class="cal-wk-list">${items || '<p class="muted cal-wk-none">Nothing set</p>'}</div>
+          <button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>
         </div>`;
     })
     .join('');
@@ -518,9 +517,6 @@ function calendarBlock(sub) {
   if (calOpen && !list.includes(calOpen)) calOpen = calMove = null;
   // any deed with no virtue yet goes to the sage, if he may be asked
   for (const q of list) if (!q.completed && !q.virtues?.length && sageWillJudge(q.text)) askSage(date, q);
-  const max = CONFIG.quests.dailyMax;
-  const full = list.length >= max;
-  if (full) calAdd = null;
   const strip = days
     .map((d, i) => {
       const n = deedsOn(d).length;
@@ -555,12 +551,10 @@ function calendarBlock(sub) {
   let lines = '';
   for (let h = 0; h < 24; h++) lines += `<div class="cal-hourline" data-cal-line="${h}" style="top:${h * HOUR_PX}px"><span class="cal-time">${hourLabel(h)}</span></div>`;
   let quarters = '';
-  if (!full) {
-    for (let m = 0; m < DAY_MIN; m += QUARTER) {
-      const top = m % 60 === 0;
-      quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
-        aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
-    }
+  for (let m = 0; m < DAY_MIN; m += QUARTER) {
+    const top = m % 60 === 0;
+    quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
+      aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
   }
   const boxes = list.map((q, i) => (pos.has(q) ? deedBox(q, i, { ...pos.get(q), running: q === running }) : '')).join('');
   const done = isToday && list.some((q) => q.completed);
@@ -584,7 +578,6 @@ function calendarBlock(sub) {
           </div>
         </div>
       </div>
-      ${full ? `<p class="muted">The board holds ${max} deeds a day — this day is full.</p>` : ''}
       ${done ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
       ${remindLine()}
     </div>`;
@@ -811,13 +804,13 @@ function bindCalendar() {
       }
       const q = postDaily(words, { date, at: Number(start.value), mins: Number(len.value), where: where.value, virtues: calDraft.virtues });
       if (!q) {
-        toast('That day is full.', 'grim');
+        toast('The board would not take that deed.', 'grim');
         return;
       }
       sfx.page();
       const also = calDraft.also.length ? repeatDeed(date, q, calDraft.also) : null;
       toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}${also?.set.length ? ` — and on ${also.set.length} more day${also.set.length > 1 ? 's' : ''}` : ''}.`, 'gold');
-      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
       calFocus = q.at;
       calAdd = null;
       calDraft = BLANK_DRAFT();
@@ -893,7 +886,7 @@ function bindCalendar() {
     if (to === date) return;
     const moved = moveDeedDay(date, i, to);
     if (!moved) {
-      toast(`${dayName(to)} is full — take a deed down there first.`, 'grim');
+      toast(`${dayName(to)} would not take it.`, 'grim');
       renderBoard();
       return;
     }
@@ -924,7 +917,7 @@ function bindCalendar() {
       sfx.page();
       toast(`Set on ${res.set.map(dayName).join(', ')} too.`, 'gold');
     }
-    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
     calAlso = [];
     renderBoard();
   });
@@ -1002,7 +995,6 @@ const unfinishedKey = (u) => `${u.from}|${u.text}`;
 function unfinishedBlock() {
   const list = unfinishedDeeds();
   if (!list.length) return '';
-  const full = dailyDeeds().length >= CONFIG.quests.dailyMax;
   const rows = list
     .map((u, i) => {
       const st = settling.get(unfinishedKey(u)) ?? {};
@@ -1019,13 +1011,13 @@ function unfinishedBlock() {
           <div class="row">
             <input type="text" class="grow" data-shrink-input maxlength="120" value="${esc(st.draft ?? '')}"
               placeholder="e.g. just the first step of it..." />
-            <button class="primary" data-shrink-post ${full ? 'disabled' : ''}>Post the smaller deed</button>
+            <button class="primary" data-shrink-post>Post the smaller deed</button>
           </div>
           <div class="row right"><button class="tr-quiet" data-shrink-cancel>Never mind</button></div>`
         : `<div class="row right undone-acts">
             <button class="tr-quiet" data-let>Let it go</button>
-            <button data-shrink ${full ? 'disabled' : ''} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
-            <button data-carry ${full ? 'disabled' : ''} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
+            <button data-shrink class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
+            <button data-carry class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
@@ -1048,8 +1040,7 @@ function unfinishedBlock() {
     <div class="quest-block undone-block" data-kind="undone">
       <h2>Left Undone <span class="sub">no XP lost, whichever you choose</span></h2>
       <p class="muted">Posted, and not done. A miss is a clue, not a crime — carry each to today, make it smaller, or let it go.</p>
-      ${full ? `<p class="muted">Today’s board is full (${CONFIG.quests.dailyMax} deeds). Take one down, or let these go.</p>` : ''}
-      ${rows}
+      <div class="undone-list">${rows}</div>
       ${pattern}
     </div>`;
 }
@@ -1070,7 +1061,7 @@ function bindUnfinished() {
     }
     const settle = (fate, text) => {
       if (!settleUnfinished(i, fate, { text, reason: st().reason })) {
-        toast(fate === 'shrink' ? 'Write it smaller than it was.' : 'Today’s board is full.', 'grim');
+        toast(fate === 'shrink' ? 'Write it smaller than it was.' : 'That deed could not be settled.', 'grim');
         return;
       }
       settling.delete(key);

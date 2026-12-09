@@ -569,14 +569,14 @@ async function finish(say, lesson, c, n) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
     const q = postDaily(hw.deed, { date, virtues: ['wis'] });
-    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : 'Your board is full that day — write it in yourself when there’s room.');
+    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : 'It could not be posted just now — write it in yourself.');
   }
   if (first) {
     const lr = await say('You studied today. Shall I sign your Quest Board for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
     finishLesson(lesson.id);
     if (lr === 0) {
       const done = live.logDeed(`Studied ${c.code}: ${lesson.title}`);
-      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your board is full today — well done.');
+      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'The board would not take it just now.');
     }
   }
   const all = lessonsOf(c.id);

@@ -751,7 +751,7 @@ async function pathTalk(ctx) {
   if (r === 0) await postDeed(ctx, stepDeed(p, k), 'wis');
 }
 
-// a deed onto his Quest Board for tomorrow (the board's own rules: its cap, its day)
+// a deed onto his Quest Board for tomorrow (the board's own day)
 async function postDeed(ctx, text, virtue) {
   const days = calendarDays();
   const date = days[1] ?? days[0];
@@ -761,7 +761,7 @@ async function postDeed(ctx, text, virtue) {
     return false;
   }
   const q = postDaily(text, { date, virtues: [virtue] });
-  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
+  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : 'It could not be posted just now — write it in yourself.');
   return !!q;
 }
 

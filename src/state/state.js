@@ -700,13 +700,13 @@ function setWhen(q, { at = null, hour = null, mins = null, where } = {}) {
 
 // Another deed on the calendar: today's list (or a day ahead), at a time and for a
 // length (`at` in minutes, or `hour`; `mins`), at a place, with its virtues if they
-// are already known. Returns the deed, or null (blank words, a day off the
-// calendar, or that day full — CONFIG.quests.dailyMax).
+// are already known. Returns the deed, or null (blank words, or a day off the
+// calendar). A day holds as many deeds as are posted.
 export function postDaily(text, { date = todayStr(), at = null, hour = null, mins = null, where = '', virtues = null } = {}) {
   const t = String(text ?? '').trim();
   if (!t) return null;
   const list = listFor(date);
-  if (!list || list.length >= CONFIG.quests.dailyMax) {
+  if (!list) {
     tidyAhead();
     return null;
   }
@@ -763,12 +763,12 @@ export function removeDeed(date, index) {
 
 // move an undone deed to another day of the calendar, keeping its time, length,
 // place and virtues. Returns the deed on its new day, or null (a day off the
-// calendar, the day it is on, that day full, or a deed done).
+// calendar, the day it is on, or a deed done).
 export function moveDeedDay(from, which, to) {
   if (from === to) return null;
   const q = deedAt(from, which);
   const target = q ? listFor(to) : null;
-  if (!q || !target || target.length >= CONFIG.quests.dailyMax) {
+  if (!q || !target) {
     tidyAhead();
     return null;
   }
@@ -784,8 +784,8 @@ export function moveDeedDay(from, which, to) {
 }
 
 // the same deed set again on each of `days` (at its time, for its length, at its
-// place, training its virtues). A day off the calendar, a day gone by, a full day
-// or a day that already has the same words at the same time is passed over.
+// place, training its virtues). A day off the calendar, a day gone by, or a day
+// that already has the same words at the same time is passed over.
 // Returns { set: [days], skipped: [days] }.
 export function repeatDeed(date, which, days) {
   const q = deedsOn(date)[typeof which === 'number' ? which : deedsOn(date).indexOf(which)];
@@ -796,7 +796,7 @@ export function repeatDeed(date, which, days) {
   for (const day of new Set(days)) {
     if (day === date) continue;
     const list = listFor(day);
-    if (!list || list.length >= CONFIG.quests.dailyMax || list.some(same)) {
+    if (!list || list.some(same)) {
       out.skipped.push(day);
       continue;
     }
@@ -910,7 +910,7 @@ function turnDailyList(today) {
   for (const day of Object.keys(ahead).sort()) {
     if (day < today) for (const d of ahead[day]) leave(d, day);
   }
-  const coming = (ahead[today] ?? []).slice(0, CONFIG.quests.dailyMax);
+  const coming = ahead[today] ?? [];
   for (const day of Object.keys(ahead)) if (day <= today) delete ahead[day];
   tidyAhead();
   if (waiting.length) state.quests.unfinished = waiting;
@@ -925,7 +925,7 @@ export function unfinishedDeeds() {
 // Settle one deed left undone. fate: 'carry' (onto today's list as it was),
 // 'shrink' (onto today's list as `text`, a smaller first piece of it) or 'let'
 // (let go). `reason` is a key of MISS_REASONS, or nothing. Returns false — and
-// changes nothing — when today's list is full, or a shrink is blank or unchanged.
+// changes nothing — when a shrink is blank or unchanged.
 export function settleUnfinished(index, fate, { text = '', reason = null } = {}) {
   const list = unfinishedDeeds();
   const u = list[index];
@@ -933,7 +933,6 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
   const today = todayStr();
   if (fate !== 'let') {
     if (state.quests.daily.date !== today) turnDailyList(today);
-    if (state.quests.daily.deeds.length >= CONFIG.quests.dailyMax) return false;
     const t = fate === 'shrink' ? text.trim() : u.text;
     if (!t || (fate === 'shrink' && t === u.text)) return false;
     // carried, it remembers the days it has gone undone; made smaller, it starts afresh.

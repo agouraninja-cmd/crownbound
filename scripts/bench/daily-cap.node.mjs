@@ -1,6 +1,6 @@
-// The daily deed cap (CONFIG.quests.dailyMax): ten are taken, the eleventh is not.
-// Posts on today and on a later calendar day, a carried deed that would be the
-// tenth or the eleventh, and a day turning over with more set ahead than the cap.
+// A day holds as many deeds as are posted. There is no daily cap.
+// Posts on today and on a later calendar day, a carried deed onto a long day,
+// a day turning over with many set ahead, and an older save that already holds many.
 //   node scripts/bench/daily-cap.node.mjs
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +20,7 @@ globalThis.addEventListener = () => {};
 const { CONFIG } = await import(`${W}/state/config.js`);
 const S = await import(`${W}/state/state.js`);
 
+const MANY = 40;
 const ymd = (n) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -38,31 +39,26 @@ const fresh = () => {
   S.loadState();
 };
 
-const max = CONFIG.quests.dailyMax;
-ok('the shared cap is ten', max === 10);
+ok('the daily cap is gone', CONFIG.quests.dailyMax === undefined);
 
 fresh();
-const today = S.getState().quests.daily.date;
 const posted = [];
-for (let i = 0; i < max; i++) posted.push(S.postDaily(`Deed ${i + 1}`, { hour: i }));
-ok('the tenth deed is taken', posted.every(Boolean) && S.dailyDeeds().length === max && S.dailyDeeds().at(-1)?.text === 'Deed 10');
-ok('the eleventh deed is refused', S.postDaily('Deed 11') === null && S.dailyDeeds().length === max && !S.dailyDeeds().some((d) => d.text === 'Deed 11'));
-
-ok('taking one down makes room for another', S.removeDaily(max - 1) && S.postDaily('Deed 10 again') && S.dailyDeeds().length === max);
-ok('and the board is full again after that', S.postDaily('Still one too many') === null && S.dailyDeeds().length === max);
+for (let i = 0; i < MANY; i++) posted.push(S.postDaily(`Deed ${i + 1}`, { hour: i % 24, mins: 15 }));
+ok('many deeds are taken, including one past any old cap', posted.every(Boolean) && S.dailyDeeds().length === MANY && S.dailyDeeds().at(-1)?.text === `Deed ${MANY}`);
+ok('another still posts', !!S.postDaily('And one more') && S.dailyDeeds().length === MANY + 1);
 
 const tomorrow = S.calendarDays()[1];
-for (let i = 0; i < max; i++) S.postDaily(`Tomorrow ${i + 1}`, { date: tomorrow, hour: i });
-ok('tomorrow takes its own tenth', S.deedsOn(tomorrow).length === max && S.deedsOn(tomorrow).at(-1)?.text === `Tomorrow ${max}`);
-ok('tomorrow refuses an eleventh, and today is untouched', S.postDaily('Tomorrow 11', { date: tomorrow }) === null && S.deedsOn(tomorrow).length === max && S.dailyDeeds().length === max);
+for (let i = 0; i < MANY; i++) S.postDaily(`Tomorrow ${i + 1}`, { date: tomorrow, hour: i % 24 });
+ok('tomorrow takes its own long list, and today is untouched', S.deedsOn(tomorrow).length === MANY && S.dailyDeeds().length === MANY + 1);
+ok('a deed still moves onto a long day', (() => {
+  const moved = S.moveDeedDay(S.getState().quests.daily.date, 0, tomorrow);
+  return !!moved && S.deedsOn(tomorrow).length === MANY + 1 && S.dailyDeeds().length === MANY;
+})());
 
 fresh();
-for (let i = 0; i < max - 1; i++) S.postDaily(`Held ${i + 1}`);
+for (let i = 0; i < MANY; i++) S.postDaily(`Held ${i + 1}`);
 S.getState().quests.unfinished = [{ text: 'Carry me', from: ymd(-1), days: 1 }];
-ok('carrying onto a day of nine is the tenth, and it is allowed', S.settleUnfinished(0, 'carry') === true && S.dailyDeeds().length === max && S.dailyDeeds().at(-1)?.text === 'Carry me');
-S.getState().quests.unfinished = [{ text: 'No room', from: ymd(-1), days: 1 }];
-ok('carrying onto a full day is refused and the deed still waits', S.settleUnfinished(0, 'carry') === false && S.dailyDeeds().length === max && S.unfinishedDeeds().length === 1 && S.unfinishedDeeds()[0].text === 'No room');
-ok('letting a deed go still works on a full day', S.settleUnfinished(0, 'let') === true && S.unfinishedDeeds().length === 0 && S.dailyDeeds().length === max);
+ok('carrying onto a long day is allowed', S.settleUnfinished(0, 'carry') === true && S.dailyDeeds().length === MANY + 1 && S.dailyDeeds().at(-1)?.text === 'Carry me' && S.unfinishedDeeds().length === 0);
 
 fresh();
 const s = S.getState();
@@ -70,18 +66,25 @@ const day = s.quests.daily.date;
 s.quests.daily.date = ymd(-1);
 s.counters.date = ymd(-1);
 s.stamina.date = ymd(-1);
-s.quests.ahead = { [day]: Array.from({ length: max + 2 }, (_, i) => ({ text: `Ahead ${i + 1}`, completed: false })) };
+s.quests.ahead = { [day]: Array.from({ length: MANY }, (_, i) => ({ text: `Ahead ${i + 1}`, completed: false })) };
 localStorage.setItem(CONFIG.saveKey, JSON.stringify(s));
 S.loadState();
 const came = S.dailyDeeds();
 ok(
-  'a day turning over keeps only the first ten set ahead',
-  came.length === max && came[0]?.text === 'Ahead 1' && came[max - 1]?.text === `Ahead ${max}` && !came.some((d) => d.text === `Ahead ${max + 1}`),
+  'a day turning over keeps every deed set ahead',
+  came.length === MANY && came[0]?.text === 'Ahead 1' && came[MANY - 1]?.text === `Ahead ${MANY}`,
   came.map((d) => d.text).join(', ')
 );
+
+fresh();
+const old = S.getState();
+old.quests.daily.deeds = Array.from({ length: 15 }, (_, i) => ({ text: `Old ${i + 1}`, completed: i === 0 }));
+localStorage.setItem(CONFIG.saveKey, JSON.stringify(old));
+S.loadState();
+ok('an older save with many deeds loads them all', S.dailyDeeds().length === 15 && S.dailyDeeds()[0].text === 'Old 1' && S.dailyDeeds()[0].completed === true);
 
 if (failed) {
   console.error(`${failed} failed`);
   process.exit(1);
 }
-console.log('daily cap: all checks passed');
+console.log('daily deeds: all checks passed');

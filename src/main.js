@@ -2871,7 +2871,7 @@ async function openSlate(exercise, opts) {
 // Wisdom on the Quest Board — posted at this hour and done, paid as any deed is.
 function logLessonDeed(text) {
   const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'] });
-  if (!q) return { ok: false, why: `Your Quest Board is full today — ${CONFIG.quests.dailyMax} deeds is the most a day holds. That’s a good day.` };
+  if (!q) return { ok: false, why: 'The board would not take it just now.' };
   const res = completeDaily(['wis'], dailyDeeds().indexOf(q));
   if (!res) return { ok: false, why: 'The board would not take it just now.' };
   const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
