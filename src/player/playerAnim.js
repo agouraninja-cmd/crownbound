@@ -648,9 +648,10 @@ export function createPlayerAnimator(m) {
     if (pl.hoist) ledge = pl.hoist.hands;
 
     // ---- the stride ----
+    const pace = pl.paceScale; // the proving ground's pace (1 = normal), so a faster walk still walks
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
-    const run = smooth(speed, 1.8, 4.4) * g; // 0 walking … 1 running, both feet off the ground between steps
-    const sprint = smooth(speedW, P.walkSpeed * 1.05, P.walkSpeed * P.sprintMult); // the sprint key's, not his legs'
+    const run = smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
+    const sprint = smooth(speedW, P.walkSpeed * pace * 1.05, P.walkSpeed * pace * P.sprintMult); // the sprint key's, not his legs'
     const cycle = 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
     const duty = 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
     const lead = lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind

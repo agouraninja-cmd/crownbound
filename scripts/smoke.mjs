@@ -5289,6 +5289,80 @@ try {
     await cmd('reset stamina');
     want((await st()).stamina.current === 480, 'reset stamina did not fill the pool');
 
+    // 4b) pace: a percentage of a man's walk and sprint, this sitting only
+    const pace0 = await cmd('speed');
+    want(!pace0.bad && pace0.text.includes('100%') && pace0.text.includes('4.2') && pace0.text.includes('6.9'), `speed: ${pace0.text}`);
+    const fast = await cmd('speed 150');
+    let scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!fast.bad && scale === 1.5 && fast.text.includes('150%') && fast.text.includes('6.3') && fast.text.includes('10.4'), `speed 150: ${fast.text} (${scale})`);
+    const half = await cmd('speed 50%');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!half.bad && scale === 0.5 && half.text.includes('50%'), `speed 50%: ${half.text} (${scale})`);
+    const spaced = await cmd('speed 150 %');
+    want(!spaced.bad && (await page.evaluate(() => window.__game.player.paceScale)) === 1.5, `speed 150 %: ${spaced.text}`);
+    for (const badLine of ['0', '-20', 'fast', '%']) {
+      const refused = await cmd(`speed ${badLine}`);
+      want(refused.bad && refused.text.includes('above zero'), `speed ${badLine} answered "${refused.text}"`);
+    }
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1.5, 'a refused pace changed his speed');
+    const capped = await cmd('speed 9000');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!capped.bad && scale === 4 && capped.text.includes('400%') && capped.text.includes('as fast as this allows'), `speed 9000: ${capped.text} (${scale})`);
+    await cmd('speed 100');
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1, 'speed 100 did not restore normal');
+    const moved = await page.evaluate(() => {
+      const p = window.__game.player;
+      const was = p.isEnabled();
+      const x0 = p.pos.x;
+      const y0 = p.pos.y;
+      const z0 = p.pos.z;
+      const fatigue = p.fatigue;
+      const stam = window.__game.getState().stamina.current;
+      const sample = (s, sprint) => {
+        p.paceScale = s;
+        p.mode = 'normal';
+        p.sitK = p.sit01 = p.stillFor = p.crouch01 = p.jumpIn = 0;
+        p.crouching = false;
+        p.airborne = false;
+        p.route = null;
+        p.vel.set(0, 0);
+        p.fatigue = 0;
+        p.pos.set(x0, y0, z0);
+        p.setEnabled(true);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftRight' }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyC' }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+        if (sprint) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
+        for (let i = 0; i < 12; i++) {
+          p.pos.set(x0, y0, z0);
+          p.update(0.05, 0, []);
+        }
+        const speed = Math.hypot(p.vel.x, p.vel.y);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+        p.vel.set(0, 0);
+        p.pos.set(x0, y0, z0);
+        p.fatigue = 0;
+        return speed;
+      };
+      const walk = sample(1, false);
+      const quicker = sample(1.5, false);
+      const sprint = sample(1.5, true);
+      p.paceScale = 1;
+      p.fatigue = fatigue;
+      p.mode = 'normal';
+      p.pos.set(x0, y0, z0);
+      p.vel.set(0, 0);
+      p.setEnabled(was);
+      return { walk, quicker, sprint, stam, stamAfter: window.__game.getState().stamina.current, scale: p.paceScale };
+    });
+    console.log('pace:', JSON.stringify(moved));
+    want(moved.stam === moved.stamAfter && moved.scale === 1, `the pace trial changed the save or left the scale: ${JSON.stringify(moved)}`);
+    want(moved.walk > 2 && Math.abs(moved.quicker / moved.walk - 1.5) < 0.02 && Math.abs(moved.sprint / moved.quicker - 1.65) < 0.02, `pace did not scale the walk and the sprint: ${JSON.stringify(moved)}`);
+    const savedPace = await page.evaluate(() => (localStorage.getItem('crownbound_test_save') || '') + (localStorage.getItem('crownbound_save') || ''));
+    want(!savedPace.includes('paceScale'), 'pace leaked into a save');
+
     // 5) rank and virtues — "level me up to sage" is answered, not obeyed
     const squire = await cmd('rank squire');
     let s = await st();
@@ -5409,7 +5483,7 @@ try {
     await cmd('help');
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
-    want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    want(helped.includes('stamina full') && helped.includes('speed [<percent>]') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
     // P opens the line with the whole list already shown, read from its top
     await page.keyboard.press('Escape');
     await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
@@ -5419,7 +5493,7 @@ try {
       log: document.querySelector('#proving-console .pc-log').textContent,
       typed: document.querySelector('#proving-console input').value,
     }));
-    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('speed [<percent>]') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');
