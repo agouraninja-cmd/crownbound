@@ -1130,9 +1130,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     4° down; motes dim. The hovel's window shows the sky's colour from within and firelight
     from without after dark (world.js `sky.onLook`). Fires, the hearth and the lantern were
     already lights — night is simply when they show.
-  - Night is tuned to be played in (most sessions will be evening ones): about a quarter of
-    day's brightness, blue, with the campfire the brightest thing in the village. If it reads
-    too dark on the owner's screen, raise `hemi` / `keyPower` in the night row.
+  - Night (retuned 2026-12-09) is a dark, moonlit one, not a blue-washed dusk. The old
+    night row was bright enough that midnight grass outshone the dusk, and blue enough
+    (hemiSky `0x5a74b8`, key `0xa8bcf0`, hemi 0.78, keyPower 1.2) that the ground read as
+    a tinted daytime. Now the night row (−14°) is a very low cool-grey fill (`hemi` 0.08,
+    `hemiSky` `0x8494a6`) plus a dim desaturated moon key (`key` `0x748496`, `keyPower` 0.74,
+    then ×0.6–1 by the moon — a moonless night is about half as bright as before, a full
+    moon lifts the ground back toward twilight). The blue-hour row (−8°, `hemi` 0.32,
+    darker sky) and a slightly lower dusk fill (−4°, `hemi` 0.86, sky colours unchanged)
+    carry sunset down to it, so the light falls and does not come back. Day, golden hour
+    and the sunset row are unchanged. Windows, the hearth and the campfire stay the warm
+    lights against it. If night reads too dark, raise `hemi` and `keyPower` in the night
+    row only.
   - `?hour=17.5` holds the sky at that hour of today (any hour, for a look); the smoke suite
     opens every page with `?hour=13` so screenshots do not depend on when it is run.
     `__game.sky.setClock(date)` pins any moment; `sky.state` is what was last painted.
