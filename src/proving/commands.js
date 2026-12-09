@@ -1003,9 +1003,10 @@ export const COMMANDS = [
           resetQuests(['daily', 'weekly', 'monthly']);
           return 'The daily, weekly and monthly slots are empty again.';
         case 'dummy':
+          if (!s.counters || typeof s.counters !== 'object') s.counters = { date: todayStr(), dummyHits: 0, ratsKilled: 0 };
           s.counters.dummyHits = 0;
           commit();
-          return 'The training dummy’s XP for today starts over.';
+          return 'Today’s blows on the training dummy are forgotten.';
         case 'rats':
           s.counters.ratsKilled = 0;
           commit();

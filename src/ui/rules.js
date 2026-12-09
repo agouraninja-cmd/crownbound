@@ -44,22 +44,6 @@ function fireRows() {
     .join('');
 }
 
-// walk the diminishing-returns curve until it hits zero
-function dummyRows() {
-  const rows = [];
-  let start = 0;
-  let xp = CONFIG.dummy.xpForHit(0);
-  for (let h = 1; h <= 500 && xp > 0; h++) {
-    const v = CONFIG.dummy.xpForHit(h);
-    if (v === xp) continue;
-    rows.push(`<div class="kv"><span>hits ${start + 1}–${h}</span><span class="v">${xp} Athleticism XP each</span></div>`);
-    start = h;
-    xp = v;
-  }
-  rows.push(`<div class="kv"><span>after that</span><span class="v">nothing until tomorrow</span></div>`);
-  return rows.join('');
-}
-
 // The keys, one row each
 export function keysHtml() {
   const ST = CONFIG.stamina;
@@ -279,9 +263,9 @@ export function rulesHtml() {
     </div>
     <div class="sheet-section">
       <h2>Arms &amp; the Yard</h2>
-      <p class="muted">The training dummy pays a trickle of Athleticism for honest sweat,
-      less with every hit:</p>
-      ${dummyRows()}
+      <p class="muted">The training dummy stands by the campfire: straw on a post, for practicing a swing.
+      Hit it and it rocks, and a number shows how hard the blow landed. It pays no XP — Athleticism,
+      like every virtue, is earned only by real deeds at the Quest Board.</p>
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
       the miller pays ${R.ratCoins} coins a tail, and the dead ones come back tomorrow. From
       ${hourWords(CONFIG.miller.abed)} until ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. If you
