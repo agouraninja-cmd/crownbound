@@ -24,21 +24,31 @@ import { CONFIG } from '../state/config.js';
 //   veil         the tint for unlit things (smoke, butterflies): daylight.veil
 const LOOKS = [
   {
+    // Full night. The fill is low and nearly neutral so it does not paint the
+    // ground a flat blue; the key is a cool, desaturated moonlight and does
+    // the shaping. A bluer, stronger fill made midnight brighter than dusk.
+    // The fill stays very low — a light grey-blue still throws a lot of light —
+    // and the key's colour is dim, so a moonless night is about half the old
+    // brightness while its intensity still clears the smoke suite's floor.
+    // keyPower is scaled again by the moon (see refresh); a full moon lifts it.
     alt: -14, // night
-    zenith: 0x070d26, mid: 0x0e1836, horizon: 0x1a2648, below: 0x10162c, glow: 0x1a2648, wash: 0,
-    haze: 0x162040, hemiSky: 0x5a74b8, hemiGround: 0x262a44, hemi: 0.78, key: 0xa8bcf0, keyPower: 1.2,
-    cloudLit: 0x55689c, cloudTop: 0x2e3a64, cloudShade: 0x141c3a, veil: 0x3c4668,
+    zenith: 0x02040a, mid: 0x070c18, horizon: 0x101826, below: 0x06080f, glow: 0x101826, wash: 0,
+    haze: 0x0c141c, hemiSky: 0x8494a6, hemiGround: 0x101218, hemi: 0.08, key: 0x748496, keyPower: 0.74,
+    cloudLit: 0x2a3448, cloudTop: 0x101624, cloudShade: 0x070a12, veil: 0x343a46,
   },
   {
+    // Blue hour. Dimmer than the afterglow and brighter than night, so the
+    // light falls steadily instead of holding, then dropping. keyPower stays 0:
+    // the beam changes hands in this dark (sun above −6°, moon below).
     alt: -8, // the last of the dusk: the light is gone, the stars are coming
-    zenith: 0x14224e, mid: 0x283868, horizon: 0x55588a, below: 0x2a2c48, glow: 0x8a5a70, wash: 0.4,
-    haze: 0x363f66, hemiSky: 0x6274b0, hemiGround: 0x33324c, hemi: 0.92, key: 0xa8bcf0, keyPower: 0,
-    cloudLit: 0x5c608e, cloudTop: 0x3c4672, cloudShade: 0x202a50, veil: 0x5a6088,
+    zenith: 0x0c1634, mid: 0x18243f, horizon: 0x343a56, below: 0x161828, glow: 0x6a4c5e, wash: 0.28,
+    haze: 0x1e2636, hemiSky: 0x6e7a90, hemiGround: 0x24222c, hemi: 0.32, key: 0xb4c2d8, keyPower: 0,
+    cloudLit: 0x424a68, cloudTop: 0x262e48, cloudShade: 0x121828, veil: 0x464c5c,
   },
   {
     alt: -4, // dusk: the sun is down, its afterglow stands where it sank
     zenith: 0x24386e, mid: 0x5a5c92, horizon: 0xc47f78, below: 0x5c4c5c, glow: 0xf0703c, wash: 0.65,
-    haze: 0x7b6f8a, hemiSky: 0x8088bc, hemiGround: 0x54465a, hemi: 1.1, key: 0xff8f52, keyPower: 0,
+    haze: 0x7b6f8a, hemiSky: 0x8088bc, hemiGround: 0x54465a, hemi: 0.86, key: 0xff8f52, keyPower: 0,
     cloudLit: 0xc07a80, cloudTop: 0x7a6a96, cloudShade: 0x3c4270, veil: 0x8c88a8,
   },
   {
