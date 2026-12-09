@@ -5318,6 +5318,13 @@ try {
       const z0 = p.pos.z;
       const fatigue = p.fatigue;
       const stam = window.__game.getState().stamina.current;
+      // W is pressed once. A second press inside the dodge window is a roll,
+      // which spends stamina and is not the walk this is measuring.
+      p.setEnabled(true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftRight' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyC' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
       const sample = (s, sprint) => {
         p.paceScale = s;
         p.mode = 'normal';
@@ -5328,19 +5335,13 @@ try {
         p.vel.set(0, 0);
         p.fatigue = 0;
         p.pos.set(x0, y0, z0);
-        p.setEnabled(true);
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftRight' }));
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyC' }));
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
         if (sprint) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
+        else window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
         for (let i = 0; i < 12; i++) {
           p.pos.set(x0, y0, z0);
           p.update(0.05, 0, []);
         }
         const speed = Math.hypot(p.vel.x, p.vel.y);
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
         p.vel.set(0, 0);
         p.pos.set(x0, y0, z0);
         p.fatigue = 0;
@@ -5349,6 +5350,8 @@ try {
       const walk = sample(1, false);
       const quicker = sample(1.5, false);
       const sprint = sample(1.5, true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
       p.paceScale = 1;
       p.fatigue = fatigue;
       p.mode = 'normal';
