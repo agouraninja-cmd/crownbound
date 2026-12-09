@@ -67,6 +67,11 @@ let onOpenChange = () => {};
 // may open them now (settingsAllowed) and what returning to the game does (onResume)
 let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null, settingsAllowed: () => false, onResume: () => {} };
 let settingsAt = -1e9; // when the settings last opened (performance.now())
+// the Quest Board opened from the settings: closing it (Esc, a click outside,
+// or Back) returns there, instead of to the game. The post in the village,
+// the rest card and openPanel('board') leave this false, so they still close
+// straight back to the game.
+let boardFromSettings = false;
 // The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
@@ -1140,6 +1145,11 @@ function renderBoard() {
   const hoursBox = boardBody.querySelector('[data-cal-hours]');
   const prevScroll = hoursBox ? { day: hoursBox.dataset.day, top: hoursBox.scrollTop } : null;
   boardBody.innerHTML = `
+    ${
+      boardFromSettings
+        ? `<div class="row right board-back"><button class="tr-quiet" data-board-back>Back to settings</button></div>`
+        : ''
+    }
     ${unfinishedBlock()}
     ${calendarBlock(`+${r.daily.xpPer15} XP each 15 minutes · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
@@ -1183,6 +1193,7 @@ function openPicker(slot) {
 }
 
 function bindBoard() {
+  boardBody.querySelector('[data-board-back]')?.addEventListener('click', () => close());
   bindUnfinished();
   bindCalendar();
   // posting: one box per kind (the daily's adds another deed to today's list)
@@ -1784,7 +1795,10 @@ function renderChest() {
 
 function close() {
   if (!open) return;
-  open = null;
+  // opened from the settings: go back there, still paused, folds as he left them.
+  // `open` stays set until the next panel is up, so a frame in between never
+  // sees the game as resumed.
+  const backToSettings = open === 'board' && boardFromSettings;
   pickFor = null;
   picked = [];
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
@@ -1798,6 +1812,13 @@ function close() {
   openWares.clear();
   resetTreasury();
   resetVow();
+  if (backToSettings) {
+    boardFromSettings = false;
+    openPanel('settings', { returning: true });
+    return;
+  }
+  open = null;
+  boardFromSettings = false;
   resetSettings();
   overlay.classList.add('hidden');
   boardPanel.classList.add('hidden');
@@ -1827,7 +1848,20 @@ export function openPanelId() {
   return open;
 }
 
-export function openPanel(id) {
+function boardHint() {
+  const hint = boardPanel.querySelector('.panel-hint');
+  if (!hint) return;
+  hint.textContent = boardFromSettings ? 'Esc to return to settings' : 'Esc to close';
+}
+
+// the settings' Quest Board button: the village's own panel, and closing it comes back
+function openBoardFromSettings() {
+  openPanel('board', { from: 'settings' });
+}
+
+export function openPanel(id, opts) {
+  if (id === 'board') boardFromSettings = opts?.from === 'settings';
+  else if (!opts?.returning) boardFromSettings = false;
   open = id;
   sfx.page();
   overlay.classList.remove('hidden');
@@ -1841,13 +1875,19 @@ export function openPanel(id) {
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
   vowPanel.classList.toggle('hidden', id !== 'vow');
-  if (id === 'board') renderBoard();
+  if (id === 'board') {
+    boardHint();
+    renderBoard();
+  }
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'shop') renderShop();
   else if (id === 'settings') {
-    settingsAt = performance.now();
-    renderSettings(settingsBody, resumeGame);
+    // a return from the Quest Board is not a fresh opening. The pointer-lock
+    // guard (an Esc within 300 ms of the settings opening is ignored) must not
+    // swallow the next Esc — that one should leave the game.
+    settingsAt = opts?.returning ? -1e9 : performance.now();
+    renderSettings(settingsBody, resumeGame, openBoardFromSettings);
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();

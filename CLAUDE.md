@@ -2765,7 +2765,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Play, two folds shut on every opening (kept open across a redraw while it stays open); the Sage's
     key; the Scribe (with the vow's tick box); the Proving Ground's door. The Reins, the Sage, the
     Scribe and the door were moved out of the Tome, which is now his character only (a line at its
-    foot says where they went); their `data-*` hooks are unchanged. "The realm waits while this is
+    foot says where they went); their `data-*` hooks are unchanged. The Quest Board
+    (`data-board`, "Open the Quest Board"): the same panel as the post in the village
+    (`openPanel('board', { from: 'settings' })`). Closing it — Esc, a click on the dim ground,
+    or Back to settings — returns to the settings (folds kept; the pointer-lock Esc guard is
+    not re-armed, so the next Esc leaves the game). Opened from the post, from bed, or by
+    `openPanel('board')`, Esc still returns to the game, and that board shows no Back button.
+    Nothing on the board checks that he is standing at the post: rewards, toasts and the save
+    are the panel's own. While a deed's time-lock is up, the settings stay shut, as before —
+    the lock sheet is how that deed is marked done. "The realm waits while this is
     open": it is a panel like any other, so the sim pauses under it. It fills the whole screen
     (2026-12-02, the owner: "make the settings full screen" — `#settings-panel` in ui.css), its
     writing kept to a column ~820 wide down the middle. Its title is plain "Settings",

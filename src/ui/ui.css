@@ -2183,6 +2183,7 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 @media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
 
 /* ---------- the settings (Esc) ---------- */
+.board-back { margin: 2px 0 0; }
 .set-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .set-top p { margin: 0; }
 .set-folds { margin: 18px 0; }
