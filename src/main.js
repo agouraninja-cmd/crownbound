@@ -1200,7 +1200,7 @@ function stepHail(dt) {
     if (folkMet(n.id) || n.calls === false) continue;
     const b = n.body;
     const F = n.cfg;
-    const walkedUp = () => atLeisure() && b.hails(player.pos, F.reach) && player.vel.length() <= CONFIG.player.walkSpeed * 1.1;
+    const walkedUp = () => atLeisure() && b.hails(player.pos, F.reach) && player.vel.length() <= CONFIG.player.walkSpeed * player.paceScale * 1.1;
     if (n.callLeft > 0) {
       // (dropped while there is still time on it: dropCall() does nothing for a call that is not standing)
       if (n.callLeft <= dt || !b.hails(player.pos, F.callGone)) dropCall(n);

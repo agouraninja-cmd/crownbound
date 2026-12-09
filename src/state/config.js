@@ -354,15 +354,6 @@ export const CONFIG = {
     plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
   },
 
-  dummy: {
-    // Athleticism XP per hit by hits-so-far-today: heavily diminishing, hard cap
-    xpForHit(hitsToday) {
-      if (hitsToday < 10) return 2;
-      if (hitsToday < 25) return 1;
-      return 0;
-    },
-  },
-
   rats: {
     count: 3,
     hp: 3,
