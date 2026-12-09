@@ -183,7 +183,10 @@ export function rulesHtml() {
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
       <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky. Come back, mark it complete, and the reward goes to the virtue it trained.
+      real sky, then mark it complete, and the reward goes to the virtue it trained.
+      The board stands in the village, and the same one opens from these settings
+      (The Quest Board) — so a deed can be posted, completed or taken down from the
+      road, from Hollin Cross or from the university, without walking back.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
       <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
