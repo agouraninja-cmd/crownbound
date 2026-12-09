@@ -1347,7 +1347,7 @@ try {
     const kept = await page.evaluate(() => ({ saved: window.__game.getState().looks, scale: window.__game.player.bodyScale }));
     if (kept.saved?.height !== 24 || Math.abs(kept.scale - 24 / 67) > 1e-6) errors.push(`looks: not kept across a reload (${JSON.stringify(kept)})`);
   } else if (scenario === 'combat') {
-    // 1) dummy: teleport beside it, two swings -> 4 Athleticism XP, wobble
+    // 1) dummy: teleport beside it, two swings -> wobble and a damage number, and no XP on any virtue
     await page.evaluate(() => {
       const g = window.__game;
       g.player.pos.x = g.dummy.x + 1.1;
@@ -1411,16 +1411,21 @@ try {
     if (!dmgShown.length || dmgShown[0] !== 1) errors.push(`combat: no damage number of 1 over the dummy (${JSON.stringify(dmgShown)})`);
     const afterDummy = await page.evaluate(() => {
       const st = window.__game.getState();
+      const xp = Object.fromEntries(Object.entries(st.stats).map(([k, v]) => [k, v.xp]));
       return {
-        athXp: st.stats.ath.xp,
+        xp,
         hits: st.counters.dummyHits,
         stamina: st.stamina.current,
         staminaWant: window.__game.CONFIG.stamina.baseCap - 2 * window.__game.CONFIG.stamina.attackCost, // two swings off a fresh pool
         wobble: Math.abs(window.__game.dummy ? 1 : 0),
+        toast: document.getElementById('toasts')?.textContent ?? '',
+        pays: 'dummy' in window.__game.CONFIG,
       };
     });
     console.log('dummy:', JSON.stringify(afterDummy));
-    if (afterDummy.athXp !== 4) errors.push(`combat: dummy athXp ${afterDummy.athXp} != 4`);
+    if (Object.values(afterDummy.xp).some((n) => n !== 0)) errors.push(`combat: dummy granted XP ${JSON.stringify(afterDummy.xp)}`);
+    if (/Athleticism rises|taught you all it can/i.test(afterDummy.toast)) errors.push(`combat: dummy still toasts XP ("${afterDummy.toast}")`);
+    if (afterDummy.pays) errors.push('combat: CONFIG.dummy is still set');
     if (afterDummy.hits !== 2) errors.push(`combat: dummyHits ${afterDummy.hits} != 2`);
     if (afterDummy.stamina !== afterDummy.staminaWant) errors.push(`combat: stamina ${afterDummy.stamina} != ${afterDummy.staminaWant}`);
 
@@ -2547,6 +2552,7 @@ try {
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
         market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
         charter: /Charter/.test(text),
+        dummy: rules.includes('pays no XP') && !/Athleticism XP/.test(rules) && !('dummy' in C),
       };
     });
     console.log('settings:', JSON.stringify(st));
@@ -2558,6 +2564,7 @@ try {
     want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
     want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
     want(!st.charter, 'the settings still speak of the Charter');
+    want(st.dummy, 'How to Play still says the dummy pays Athleticism XP, or no longer says it pays no XP');
 
     // 3) How to Play unfolds, and stays unfolded across a redraw (a feel chosen)
     await page.click('#settings-body [data-fold="rules"] summary');
@@ -2913,6 +2920,13 @@ try {
     console.log('hover:', JSON.stringify(hover));
     if (!hover.on.includes('Kingsholt')) errors.push('map: hovering Kingsholt reads nothing of it');
     if (hover.off.includes('Kingsholt')) errors.push('map: the caption kept Kingsholt after the hover');
+    const dummyCap = await page.evaluate(() => {
+      const el = document.querySelector('#map-body [data-place="dummy"]');
+      if (!el) return '';
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      return document.getElementById('map-caption').textContent;
+    });
+    if (!dummyCap.includes('pays nothing') || /Athleticism|XP/i.test(dummyCap)) errors.push(`map: the dummy’s caption still speaks of XP ("${dummyCap}")`);
     await page.screenshot({ path: 'scripts/smoke-map.png' });
 
     await page.click('#map-body [data-view="bounds"]');
@@ -3554,12 +3568,14 @@ try {
         uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
         damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
         bigPicture: !!box && !!box.querySelector('.ware-big svg'),
+        trains: !!box && /Athleticism|the dummy/i.test(box.textContent),
       };
     });
     console.log('read more:', JSON.stringify(lore));
     if (lore.open !== 1 || !lore.uses) errors.push(`market: the cudgel's picture did not unfold its read-more -> ${JSON.stringify(lore)}`);
     if (!lore.damage) errors.push('market: the cudgel read-more does not give its damage from config');
     if (!lore.bigPicture) errors.push('market: the read-more has no large picture');
+    if (lore.trains) errors.push('market: the cudgel still says the dummy counts Athleticism');
     await page.click('#shop-body .ware-more-link[data-more="cudgel"]');
     await new Promise((r) => setTimeout(r, 150));
     if (await page.evaluate(() => document.querySelectorAll('#shop-body .ware-more').length))
@@ -5432,6 +5448,83 @@ try {
     await cmd('reset stamina');
     want((await st()).stamina.current === 480, 'reset stamina did not fill the pool');
 
+    // 4b) pace: a percentage of a man's walk and sprint, this sitting only
+    const pace0 = await cmd('speed');
+    want(!pace0.bad && pace0.text.includes('100%') && pace0.text.includes('4.2') && pace0.text.includes('6.9'), `speed: ${pace0.text}`);
+    const fast = await cmd('speed 150');
+    let scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!fast.bad && scale === 1.5 && fast.text.includes('150%') && fast.text.includes('6.3') && fast.text.includes('10.4'), `speed 150: ${fast.text} (${scale})`);
+    const half = await cmd('speed 50%');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!half.bad && scale === 0.5 && half.text.includes('50%'), `speed 50%: ${half.text} (${scale})`);
+    const spaced = await cmd('speed 150 %');
+    want(!spaced.bad && (await page.evaluate(() => window.__game.player.paceScale)) === 1.5, `speed 150 %: ${spaced.text}`);
+    for (const badLine of ['0', '-20', 'fast', '%']) {
+      const refused = await cmd(`speed ${badLine}`);
+      want(refused.bad && refused.text.includes('above zero'), `speed ${badLine} answered "${refused.text}"`);
+    }
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1.5, 'a refused pace changed his speed');
+    const capped = await cmd('speed 9000');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!capped.bad && scale === 4 && capped.text.includes('400%') && capped.text.includes('as fast as this allows'), `speed 9000: ${capped.text} (${scale})`);
+    await cmd('speed 100');
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1, 'speed 100 did not restore normal');
+    const moved = await page.evaluate(() => {
+      const p = window.__game.player;
+      const was = p.isEnabled();
+      const x0 = p.pos.x;
+      const y0 = p.pos.y;
+      const z0 = p.pos.z;
+      const fatigue = p.fatigue;
+      const stam = window.__game.getState().stamina.current;
+      // W is pressed once. A second press inside the dodge window is a roll,
+      // which spends stamina and is not the walk this is measuring.
+      p.setEnabled(true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftRight' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyC' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+      const sample = (s, sprint) => {
+        p.paceScale = s;
+        p.mode = 'normal';
+        p.sitK = p.sit01 = p.stillFor = p.crouch01 = p.jumpIn = 0;
+        p.crouching = false;
+        p.airborne = false;
+        p.route = null;
+        p.vel.set(0, 0);
+        p.fatigue = 0;
+        p.pos.set(x0, y0, z0);
+        if (sprint) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
+        else window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+        for (let i = 0; i < 12; i++) {
+          p.pos.set(x0, y0, z0);
+          p.update(0.05, 0, []);
+        }
+        const speed = Math.hypot(p.vel.x, p.vel.y);
+        p.vel.set(0, 0);
+        p.pos.set(x0, y0, z0);
+        p.fatigue = 0;
+        return speed;
+      };
+      const walk = sample(1, false);
+      const quicker = sample(1.5, false);
+      const sprint = sample(1.5, true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+      p.paceScale = 1;
+      p.fatigue = fatigue;
+      p.mode = 'normal';
+      p.pos.set(x0, y0, z0);
+      p.vel.set(0, 0);
+      p.setEnabled(was);
+      return { walk, quicker, sprint, stam, stamAfter: window.__game.getState().stamina.current, scale: p.paceScale };
+    });
+    console.log('pace:', JSON.stringify(moved));
+    want(moved.stam === moved.stamAfter && moved.scale === 1, `the pace trial changed the save or left the scale: ${JSON.stringify(moved)}`);
+    want(moved.walk > 2 && Math.abs(moved.quicker / moved.walk - 1.5) < 0.02 && Math.abs(moved.sprint / moved.quicker - 1.65) < 0.02, `pace did not scale the walk and the sprint: ${JSON.stringify(moved)}`);
+    const savedPace = await page.evaluate(() => (localStorage.getItem('crownbound_test_save') || '') + (localStorage.getItem('crownbound_save') || ''));
+    want(!savedPace.includes('paceScale'), 'pace leaked into a save');
+
     // 5) rank and virtues — "level me up to sage" is answered, not obeyed
     const squire = await cmd('rank squire');
     let s = await st();
@@ -5552,7 +5645,7 @@ try {
     await cmd('help');
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
-    want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    want(helped.includes('stamina full') && helped.includes('speed [<percent>]') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
     // P opens the line with the whole list already shown, read from its top
     await page.keyboard.press('Escape');
     await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
@@ -5562,7 +5655,7 @@ try {
       log: document.querySelector('#proving-console .pc-log').textContent,
       typed: document.querySelector('#proving-console input').value,
     }));
-    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('speed [<percent>]') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');

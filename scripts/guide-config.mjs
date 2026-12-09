@@ -5,17 +5,6 @@ import { LAYOUT } from '../src/scene/layout.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
 import { CAMPUSES, RING, MAJORS, CLASSES, ROOMS, HALLS, PATHS, GEN_ED, genEdCodes } from '../src/school/catalogue.js';
 
-// walk the dummy's diminishing-returns curve: [{ upTo, xp }], ending where it pays nothing
-const dummy = [];
-let xp = CONFIG.dummy.xpForHit(0);
-for (let h = 1; h <= 500 && xp > 0; h++) {
-  const next = CONFIG.dummy.xpForHit(h);
-  if (next !== xp) {
-    dummy.push({ upTo: h, xp });
-    xp = next;
-  }
-}
-
 // Highstrand University, as the catalogue has it: the ten peaks round their ring and what is taught there
 const university = {
   peaks: RING.map((id) => ({ id, name: CAMPUSES[id].name, plain: CAMPUSES[id].plain, about: CAMPUSES[id].about })),
@@ -33,4 +22,4 @@ const university = {
 };
 
 const { realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, sage, voices, lock, travel } = CONFIG;
-console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, blimp: travel.blimp, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, dummy, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })) }));
+console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, blimp: travel.blimp, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })) }));

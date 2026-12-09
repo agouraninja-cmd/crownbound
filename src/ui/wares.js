@@ -372,8 +372,8 @@ const LORE = {
       return (
         `${f.damage} damage a blow (the stick does ${stick.damage}). ${ratLine(f.blows)} instead of ` +
         `${stick.blows}, so fewer bites are taken and the bounty (+${CONFIG.rewards.ratCoins} coins a ` +
-        `tail) comes quicker. A swing still costs ${CONFIG.stamina.attackCost} stamina, and the dummy ` +
-        'counts Athleticism by blows, not by weight, so its XP is the same with any weapon.'
+        `tail) comes quicker. A swing still costs ${CONFIG.stamina.attackCost} stamina. Like every weapon, ` +
+        'it adds nothing to a virtue — the heavier blow only matters against the rats.'
       );
     },
   },
@@ -404,8 +404,8 @@ const LORE = {
       const stick = weaponFacts(CONFIG.chest.stick);
       return (
         `${f.damage} damage a blow and a long reach (${f.reach}, the stick's is ${stick.reach}). ` +
-        `${ratLine(f.blows)}. A swing still costs ${CONFIG.stamina.attackCost} stamina, and the dummy's ` +
-        'Athleticism is the same with any weapon: the sword is the mark of what you have become, not the way there.'
+        `${ratLine(f.blows)}. A swing still costs ${CONFIG.stamina.attackCost} stamina. The sword is the ` +
+        'mark of what you have become, not the way there: like every weapon, it adds nothing to a virtue.'
       );
     },
   },

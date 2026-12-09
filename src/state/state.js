@@ -1941,13 +1941,18 @@ export function setThatchLaid(laid, now = new Date()) {
   save();
 }
 
-// ---------- combat-day counters (dummy XP cap, rat respawns) ----------
+// ---------- combat-day counters (blows on the dummy, rat respawns) ----------
+// A hit on the training dummy is practice only: it never grants XP. dummyHits
+// is kept so the swineherd can tell whether the straw man was struck today, and
+// so an older save that still carries the counter loads and rolls over as before.
 
-export function dummyHitXp() {
-  const xp = CONFIG.dummy.xpForHit(state.counters.dummyHits);
-  state.counters.dummyHits += 1;
+export function recordDummyHit() {
+  if (!state.counters || typeof state.counters !== 'object') {
+    state.counters = { date: todayStr(), dummyHits: 0, ratsKilled: 0 };
+  }
+  const n = state.counters.dummyHits;
+  state.counters.dummyHits = (typeof n === 'number' && Number.isFinite(n) ? n : 0) + 1;
   save();
-  return xp;
 }
 
 export function recordRatKill() {

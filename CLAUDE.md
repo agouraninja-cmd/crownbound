@@ -90,7 +90,7 @@ src/player/playerAnim.js  the body in motion: solved legs, the stride, pose laye
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
-src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
+src/combat/dummy.js   training dummy wobble — practice only; a hit pays no XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
 src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js)
 src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
@@ -217,7 +217,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   daysPlayed,                                    // incremented on first login of each local day
   stamina: { current, date, spent },             // daily pool, persisted within the day; spent: true once
                                                  //   it hit 0 today (abed till the morrow; absent = false)
-  counters: { date, dummyXp, ratsKilled },       // per-day scratch: dummy diminishing returns, rat respawn
+  counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
+                                                 //   notices; a hit pays no XP), rat respawn.
+                                                 //   An older save's dummyHits still loads.
   sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
            log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
                                                         //   for the v2 Chronicler; ledger shows last 7)
@@ -356,9 +358,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
   (the walk home never does). Opening the game again that day finds him abed; the next day's
   rollover clears it.
-- Dummy: tiny Athleticism XP, hard daily cap (diminishing: 2 XP/hit → 1 → 0, capped in config).
-  Each blow throws up its damage over the dummy's head (the weapon in hand: stick 1, cudgel 2,
-  quarterstaff 3) — looks only; the dummy has no HP and the number is never XP.
+- Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
+  its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
+  no HP, and a hit grants no XP to any virtue. `counters.dummyHits` still counts the day's blows
+  so the swineherd can say whether the straw man was struck; it is scratch, not a reward, and an
+  older save that still carries the counter loads unchanged (no saveVersion bump).
 - Rats: 3 at the granary, chase + bite chip damage, 3 HP, +2 coins each ("the miller pays a bounty per tail"),
   dead rats respawn next day. Player death (0 HP): wake on the cot inside the hovel, full HP, flavor text, no penalty.
 - The miller's strip (the farming job): a fenced wheat field of 10 ridges (`CONFIG.farm.rows`),
@@ -522,7 +526,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Village Charter (post by the path at (1.2, 0.4), E → guide panel) was the in-game rule
   sheet until 2026-12-02; the post is gone and the sheet is How to Play in the settings (Esc,
   src/ui/rules.js — see "The Settings"). Wherever an older entry here says "the Charter tells of
-  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder, dummy curve,
+  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder,
   sleep clock — are read from config.js at render time so re-tuning can never leave it stale;
   only the prose in src/ui/rules.js is fixed. The Chapman section renders only while
   CONFIG.shop exists. (Companion out-of-game doc: CROWNBOUND-Guide.docx, built by
@@ -1130,9 +1134,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     4° down; motes dim. The hovel's window shows the sky's colour from within and firelight
     from without after dark (world.js `sky.onLook`). Fires, the hearth and the lantern were
     already lights — night is simply when they show.
-  - Night is tuned to be played in (most sessions will be evening ones): about a quarter of
-    day's brightness, blue, with the campfire the brightest thing in the village. If it reads
-    too dark on the owner's screen, raise `hemi` / `keyPower` in the night row.
+  - Night (retuned 2026-12-09) is a dark, moonlit one, not a blue-washed dusk. The old
+    night row was bright enough that midnight grass outshone the dusk, and blue enough
+    (hemiSky `0x5a74b8`, key `0xa8bcf0`, hemi 0.78, keyPower 1.2) that the ground read as
+    a tinted daytime. Now the night row (−14°) is a very low cool-grey fill (`hemi` 0.08,
+    `hemiSky` `0x8494a6`) plus a dim desaturated moon key (`key` `0x748496`, `keyPower` 0.74,
+    then ×0.6–1 by the moon — a moonless night is about half as bright as before, a full
+    moon lifts the ground back toward twilight). The blue-hour row (−8°, `hemi` 0.32,
+    darker sky) and a slightly lower dusk fill (−4°, `hemi` 0.86, sky colours unchanged)
+    carry sunset down to it, so the light falls and does not come back. Day, golden hour
+    and the sunset row are unchanged. Windows, the hearth and the campfire stay the warm
+    lights against it. If night reads too dark, raise `hemi` and `keyPower` in the night
+    row only.
   - `?hour=17.5` holds the sky at that hour of today (any hour, for a look); the smoke suite
     opens every page with `?hour=13` so screenshots do not depend on when it is run.
     `__game.sky.setClock(date)` pins any moment; `sky.state` is what was last painted.
