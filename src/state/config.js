@@ -34,10 +34,10 @@ export const CONFIG = {
   },
 
   quests: {
-    dailyMax: 10, // deeds the board will take in one day; each pays the daily reward in full
     calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)
+    dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
   },
 
   // The deed's hour (2026-12-03, the owner: "add a reminder when a deed's hour comes

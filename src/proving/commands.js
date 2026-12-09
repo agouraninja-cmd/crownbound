@@ -25,6 +25,7 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
+  dayRoom, dayFullWords,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks,
@@ -144,7 +145,7 @@ function completeQuest(kind, args) {
   const keys = args.length ? args.map(virtueKey) : ['ath'];
   if (kind === 'daily') {
     if (!dailyDeeds().some((d) => !d.completed) && !postDaily('A test deed')) {
-      fail(`All ${CONFIG.quests.dailyMax} of today’s deeds are done. “reset daily” clears the board.`);
+      fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
     }
   } else {
     const quest = getState().quests[kind];
@@ -528,7 +529,7 @@ export const COMMANDS = [
       const now = new Date();
       const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
       const q = postDaily(text, { at, mins, virtues: ['ath'] });
-      if (!q) fail('Today’s board is full.');
+      if (!q) fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
       L.mode('auto');
       L.check();
       return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;

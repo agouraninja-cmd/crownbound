@@ -23,6 +23,10 @@ import {
   whereChips,
   deedTime,
   deedXp,
+  dayRoom,
+  fitsDay,
+  dayFullWords,
+  dayCapWords,
   lockingDeed,
   shareXp,
   deedVirtues,
@@ -393,6 +397,8 @@ function addForm(at) {
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
       : 'Which virtue does it train? (The sage can’t be reached just now, so name it yourself.)';
+  const room = dayRoom(deedsOn(shownDay()));
+  const tooLong = calDraft.mins > room.left;
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -410,9 +416,10 @@ function addForm(at) {
       <div class="plan-chips cal-also" data-cal-also><span class="plan-chips-label">Also on</span>${alsoChips(shownDay(), calDraft.also, 'data-cal-also-day')}<button class="tr-quiet tr-link" data-cal-also-week>Weekdays</button></div>
       <p class="muted cal-ask">${ask}</p>
       <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
+      ${tooLong ? `<p class="muted" data-day-full>${dayFullWords(room.left, { today: shownDay() === todayStr(), name: dayName(shownDay()) })}</p>` : ''}
       <div class="row right">
         <button class="tr-quiet" data-cal-cancel>Cancel</button>
-        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}${calDraft.also.length ? ` · ${calDraft.also.length + 1} days` : ''}</button>
+        <button class="primary" data-cal-set ${(judged || calDraft.virtues.length) && !tooLong ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}${calDraft.also.length ? ` · ${calDraft.also.length + 1} days` : ''}</button>
       </div>
     </div>`;
 }
@@ -502,11 +509,17 @@ function weekGrid() {
               <span class="cal-wk-time">${t ? spanLabel(t.at, t.mins) : 'no time yet'}</span><span class="cal-wk-text">${esc(q.text)}</span></button>`;
         })
         .join('');
-      const full = list.length >= CONFIG.quests.dailyMax;
+      const room = dayRoom(list);
+      const name = dayLabel(d, i);
+      const left = room.left <= 0
+        ? `<p class="muted cal-wk-none" data-day-left>${dayFullWords(0, { today: d === today, name })}</p>`
+        : `<p class="muted cal-wk-none" data-day-left>${lengthLabel(room.left)} left</p>`;
+      const add = room.left < QUARTER ? '' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`;
       return `<div class="cal-wk-col${d === today ? ' today' : ''}" data-wk-col="${d}">
-          <div class="cal-wk-head">${dayLabel(d, i)}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
-          ${items || '<p class="muted cal-wk-none">Nothing set</p>'}
-          ${full ? '<p class="muted cal-wk-none">Full</p>' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`}
+          <div class="cal-wk-head">${name}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
+          <div class="cal-wk-list">${items || '<p class="muted cal-wk-none">Nothing set</p>'}</div>
+          ${left}
+          ${add}
         </div>`;
     })
     .join('');
@@ -523,9 +536,6 @@ function calendarBlock(sub) {
   if (calOpen && !list.includes(calOpen)) calOpen = calMove = null;
   // any deed with no virtue yet goes to the sage, if he may be asked
   for (const q of list) if (!q.completed && !q.virtues?.length && sageWillJudge(q.text)) askSage(date, q);
-  const max = CONFIG.quests.dailyMax;
-  const full = list.length >= max;
-  if (full) calAdd = null;
   const strip = days
     .map((d, i) => {
       const n = deedsOn(d).length;
@@ -560,20 +570,22 @@ function calendarBlock(sub) {
   let lines = '';
   for (let h = 0; h < 24; h++) lines += `<div class="cal-hourline" data-cal-line="${h}" style="top:${h * HOUR_PX}px"><span class="cal-time">${hourLabel(h)}</span></div>`;
   let quarters = '';
-  if (!full) {
-    for (let m = 0; m < DAY_MIN; m += QUARTER) {
-      const top = m % 60 === 0;
-      quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
-        aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
-    }
+  for (let m = 0; m < DAY_MIN; m += QUARTER) {
+    const top = m % 60 === 0;
+    quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
+      aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
   }
   const boxes = list.map((q, i) => (pos.has(q) ? deedBox(q, i, { ...pos.get(q), running: q === running }) : '')).join('');
   const done = isToday && list.some((q) => q.completed);
+  const room = dayRoom(list);
+  const budget = room.left <= 0
+    ? dayFullWords(0, { today: isToday, name: dayName(date) })
+    : `${lengthLabel(room.left)} left of ${dayCapWords()}`;
   return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}">
       <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
       <div class="cal-days" data-cal-days>${strip}</div>
-      <div class="cal-head">${views}<span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
+      <div class="cal-head">${views}<span class="cal-dayname">${dayTitle(date)}</span><span class="cal-dayleft" data-day-left>${budget}</span><span class="cal-legend">${legend}</span></div>
       ${list.length ? '' : `<p class="muted">${isToday ? 'What real deeds will you do today? Click a time — or drag down over the hours it takes — and set one.' : 'Nothing set for this day yet. Click a time and set a deed.'}</p>`}
       ${editor}
       ${loose}
@@ -589,7 +601,6 @@ function calendarBlock(sub) {
           </div>
         </div>
       </div>
-      ${full ? `<p class="muted">The board holds ${max} deeds a day — this day is full.</p>` : ''}
       ${done ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
       ${remindLine()}
     </div>`;
@@ -775,7 +786,11 @@ function bindCalendar() {
             if (dragged) renderBoard();
             return;
           }
-          scheduleDeed(date, i, resizing ? { at: t.at, mins } : { at, mins: t.mins });
+          if (!scheduleDeed(date, i, resizing ? { at: t.at, mins } : { at, mins: t.mins })) {
+            toast(dayFullWords(dayRoom(deedsOn(date)).left, { today: date === todayStr(), name: dayName(date) }), 'grim');
+            renderBoard();
+            return;
+          }
           sfx.page();
           calFocus = null;
           if (calOpen === q) calMove = null;
@@ -816,13 +831,15 @@ function bindCalendar() {
       }
       const q = postDaily(words, { date, at: Number(start.value), mins: Number(len.value), where: where.value, virtues: calDraft.virtues });
       if (!q) {
-        toast('That day is full.', 'grim');
+        const roomNow = dayRoom(deedsOn(date));
+        toast(dayFullWords(roomNow.left, { today: date === todayStr(), name: dayName(date) }), 'grim');
         return;
       }
       sfx.page();
       const also = calDraft.also.length ? repeatDeed(date, q, calDraft.also) : null;
       toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}${also?.set.length ? ` — and on ${also.set.length} more day${also.set.length > 1 ? 's' : ''}` : ''}.`, 'gold');
-      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
+      for (const d of also?.full ?? []) toast(dayFullWords(dayRoom(deedsOn(d)).left, { today: d === todayStr(), name: dayName(d) }), 'grim');
       calFocus = q.at;
       calAdd = null;
       calDraft = BLANK_DRAFT();
@@ -880,9 +897,13 @@ function bindCalendar() {
     quiet(sel);
   }
   whereIn.addEventListener('input', keepMove);
-  const move = () => {
+    const move = () => {
     keepMove();
-    scheduleDeed(date, i, calMove);
+    if (!scheduleDeed(date, i, calMove)) {
+      toast(dayFullWords(dayRoom(deedsOn(date)).left, { today: date === todayStr(), name: dayName(date) }), 'grim');
+      renderBoard();
+      return;
+    }
     toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}. When the time comes, go.`, 'gold');
     calFocus = q.at;
     calOpen = calMove = null;
@@ -898,7 +919,7 @@ function bindCalendar() {
     if (to === date) return;
     const moved = moveDeedDay(date, i, to);
     if (!moved) {
-      toast(`${dayName(to)} is full — take a deed down there first.`, 'grim');
+      toast(dayFullWords(dayRoom(deedsOn(to)).left, { today: to === todayStr(), name: dayName(to) }), 'grim');
       renderBoard();
       return;
     }
@@ -929,7 +950,8 @@ function bindCalendar() {
       sfx.page();
       toast(`Set on ${res.set.map(dayName).join(', ')} too.`, 'gold');
     }
-    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
+    for (const d of res.full ?? []) toast(dayFullWords(dayRoom(deedsOn(d)).left, { today: d === todayStr(), name: dayName(d) }), 'grim');
     calAlso = [];
     renderBoard();
   });
@@ -1007,7 +1029,8 @@ const unfinishedKey = (u) => `${u.from}|${u.text}`;
 function unfinishedBlock() {
   const list = unfinishedDeeds();
   if (!list.length) return '';
-  const full = dailyDeeds().length >= CONFIG.quests.dailyMax;
+  const room = dayRoom(dailyDeeds());
+  const carryFits = fitsDay(dailyDeeds(), CONFIG.rewards.daily.minutes);
   const rows = list
     .map((u, i) => {
       const st = settling.get(unfinishedKey(u)) ?? {};
@@ -1024,13 +1047,13 @@ function unfinishedBlock() {
           <div class="row">
             <input type="text" class="grow" data-shrink-input maxlength="120" value="${esc(st.draft ?? '')}"
               placeholder="e.g. just the first step of it..." />
-            <button class="primary" data-shrink-post ${full ? 'disabled' : ''}>Post the smaller deed</button>
+            <button class="primary" data-shrink-post ${carryFits ? '' : 'disabled'}>Post the smaller deed</button>
           </div>
           <div class="row right"><button class="tr-quiet" data-shrink-cancel>Never mind</button></div>`
         : `<div class="row right undone-acts">
             <button class="tr-quiet" data-let>Let it go</button>
-            <button data-shrink ${full ? 'disabled' : ''} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
-            <button data-carry ${full ? 'disabled' : ''} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
+            <button data-shrink ${carryFits ? '' : 'disabled'} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
+            <button data-carry ${carryFits ? '' : 'disabled'} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
@@ -1053,8 +1076,8 @@ function unfinishedBlock() {
     <div class="quest-block undone-block" data-kind="undone">
       <h2>Left Undone <span class="sub">no XP lost, whichever you choose</span></h2>
       <p class="muted">Posted, and not done. A miss is a clue, not a crime — carry each to today, make it smaller, or let it go.</p>
-      ${full ? `<p class="muted">Today’s board is full (${CONFIG.quests.dailyMax} deeds). Take one down, or let these go.</p>` : ''}
-      ${rows}
+      ${carryFits ? `<p class="muted" data-day-left>${lengthLabel(room.left)} left today.</p>` : `<p class="muted" data-day-full>${dayFullWords(room.left, { today: true })}</p>`}
+      <div class="undone-list">${rows}</div>
       ${pattern}
     </div>`;
 }
@@ -1075,7 +1098,7 @@ function bindUnfinished() {
     }
     const settle = (fate, text) => {
       if (!settleUnfinished(i, fate, { text, reason: st().reason })) {
-        toast(fate === 'shrink' ? 'Write it smaller than it was.' : 'Today’s board is full.', 'grim');
+        toast(fate === 'shrink' && (!String(text ?? '').trim() || String(text).trim() === u.text) ? 'Write it smaller than it was.' : dayFullWords(dayRoom(dailyDeeds()).left, { today: true }), 'grim');
         return;
       }
       settling.delete(key);

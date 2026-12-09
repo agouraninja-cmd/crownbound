@@ -185,7 +185,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   quests: {
     daily:  { date, deeds: [ { text, completed, at?, mins?, hour?, where?, plan?, virtues?, missed?,
                                reminded?, quote? } ] },  // today's deeds
-                                                 //   (≤ quests.dailyMax), each paid on its own, set on the
+                                                 //   together at most quests.dayMinutes (16 hours; no length counts as an hour), set on the
                                                  //   board's calendar; the list turns over each local day.
                                                  //   at = its start in minutes from midnight, on a quarter hour;
                                                  //   mins = how long (15…480; absent = 60) — it pays 5 XP a
@@ -324,7 +324,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The full
   Coronation ceremony (visuals, the event itself) remains v5 scope.
-- Daily quests: up to `CONFIG.quests.dailyMax` (10) a day, each +5 XP for every 15 minutes it is set
+- Daily quests: together at most `CONFIG.quests.dayMinutes` (960 minutes, 16 hours; a deed with no length counts as an hour), each +5 XP for every 15 minutes it is set
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
@@ -1276,7 +1276,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   three answers (do not undo): streaks stay in the game but the extra deeds never touch them;
   every deed pays the full daily XP (no taper — King comes faster for a full day, accepted);
   only the day's first deed refills stamina. What a future session must know:
-  - `quests.daily` is `{ date, deeds: [] }`. `postDaily(text)` appends (false at the cap),
+  - `quests.daily` is `{ date, deeds: [] }`. `postDaily(text)` appends (false for blank words, a day off the calendar, or a day that would pass 16 hours),
     `removeDaily(i)` takes down an undone deed, `completeDaily(virtues, i)` completes one
     (`i` defaults to the first waiting; returns `first: true` when it claimed the day).
     `dailyDeeds()` is today's list; `dailyDoneToday()` = any deed done today.
@@ -1285,13 +1285,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     state.js is the shared payout.
   - The board: one Daily Quests block, a row per deed (`data-slot="daily:N"`; weekly and
     monthly are `data-slot="weekly"` / `"monthly"`), a "Take down" button on undone deeds, and
-    one box to post another until the cap. The manual picker is toggles (`data-pick` →
+    one box to post another. The manual picker is toggles (`data-pick` →
     `.chosen`) plus `data-pick-done` ("Claim", disabled until one is ticked) with the share
     shown live (`data-pick-share`).
   - The Sage replies with one or more keys ("ath inf"); one word off the list and the whole
     answer is distrusted (picker). The prompt asks for a second virtue only when plain.
   - The opening's oath posts the first deed; the test world's `daily ath inf` shares XP and
-    posts a fresh deed whenever none is waiting (refused at the cap).
+    posts a fresh deed whenever none is waiting.
 
 - The Neighbours (2026-11-28), the owner: "Add 24 more houses to the villege dont, make all of
   the houses look the same, have a unique touch to each one of the houses, make sure to have
@@ -1853,8 +1853,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     `bindUnfinished`), one row each: an optional reason (Too big · Forgot · No time · Didn't
     want to — `MISS_REASONS`), then Carry to today · Make it smaller · Let it go
     (`settleUnfinished(i, fate, { text, reason })`). Make it smaller asks for a first piece he
-    could start in two minutes; unchanged or blank words are refused. Carry and smaller need
-    room on today's list (refused at the cap; let go always works). From two days undone the
+    could start in two minutes; unchanged or blank words are refused. Carry and smaller
+    land on today's list unless that hour would pass the day's 16 hours (let go always works). From two days undone the
     row says it is probably too big and "Make it smaller" becomes the primary button.
   - NOTHING IS PAID OR TAKEN: no XP, coins, streak or stamina either way (Claude's reading of
     the owner's ADHD and "healthy" brief: penalties breed avoidance; partial credit would
@@ -3952,16 +3952,16 @@ headlessly; everything else covered by the regression suite below.
   stick ⇄ cudgel swap at the rack, the chest's one picture) rewritten; they, `body`,
   `proving`, `combat` and the render pass (cloud container, `SMOKE_WAIT=load`).
 
-- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to ten
-  daily deeds a day, each paid in full (+25 XP, +10 coins) — the first one done still claims
+- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes several
+  daily deeds a day, together at most 16 hours, each paid in full (+25 XP, +10 coins) — the first one done still claims
   the day (stamina refill, the fire, the streak), the rest touch neither. Any quest — daily,
   weekly or monthly — may train more than one virtue: tick each in the picker and the XP is
   shared evenly (13 + 12, 9 + 8 + 8), shown before "Claim". The Sage may name two. A deed
   posted in error can be taken down. The Tome's deed list and the Chronicler name every
   virtue a deed trained. saveVersion 14 (the one daily slot becomes the day's list). Charter,
   opening oath, test-world `daily` command and CROWNBOUND-Guide.docx (rebuilt) say so.
-  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the ten
-  daily deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
+  `quests` and `sage` smoke scenarios extended; `proving`'s farm check expects the day's
+  deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
   `proving` (on a re-run, after that fix), `chronicle`, `tome`, `guide` and the render pass
   (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's
   screen. Details: "Many Deeds, Many Virtues" under Noted decisions.
@@ -4814,8 +4814,8 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
-  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry still offered while the day has an hour left, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the day filled to 16 hours, a further deed refused + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
   `walk` movement · `keys` no mouse, the camera stepped by hand: F swings (5 stamina), ← held 1s turns 2.2 rad and stops dead on letting go, → turns back, a tap nudges (even one let go before any frame saw it), − known by its character alone, ↑ ↓ to the pitch bounds, − = to the zoom bounds, a touchpad glide zooms by how far and a pinch zooms the eye not the page, W + → walks a curve, a panel opened mid-turn stops the eye and the arrows do nothing under it, the Charter lists F and the arrows · `body` the player's weight and limbs, stepped by hand at a fixed rate:

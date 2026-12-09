@@ -15,7 +15,7 @@ import { SCHOOL, classRoaming } from './session.js';
 import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
 import {
   school, lessonDone, finishLesson, resumeAt, keepPlace, savedCode, keepCode, tallyCheck,
-  keepQuestion, metProfessor, meetProfessor, heroName, postDaily, calendarDays,
+  keepQuestion, metProfessor, meetProfessor, heroName, postDaily, calendarDays, deedsOn, dayRoom, dayFullWords,
 } from '../state/state.js';
 
 // The classroom: a lesson taught, start to finish. He sits at a desk (main.js
@@ -569,14 +569,14 @@ async function finish(say, lesson, c, n) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
     const q = postDaily(hw.deed, { date, virtues: ['wis'] });
-    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : 'Your board is full that day — write it in yourself when there’s room.');
+    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { today: hr !== 0, name: 'Tomorrow' }));
   }
   if (first) {
     const lr = await say('You studied today. Shall I sign your Quest Board for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
     finishLesson(lesson.id);
     if (lr === 0) {
       const done = live.logDeed(`Studied ${c.code}: ${lesson.title}`);
-      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your board is full today — well done.');
+      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'The board would not take it just now.');
     }
   }
   const all = lessonsOf(c.id);

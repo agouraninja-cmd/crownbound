@@ -551,6 +551,7 @@ button:disabled {
 }
 .cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; }
 .cal-dayname { font-size: 16px; font-variant: small-caps; letter-spacing: 1px; }
+.cal-dayleft { font-size: 13px; color: var(--wax); }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--ink-faded); }
 .cal-legend span::before {
   content: '';
@@ -649,6 +650,7 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
 @media (max-width: 760px) { .cal-week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cal-wk-col { display: flex; flex-direction: column; gap: 3px; min-height: 140px; padding: 4px; border: 1px solid rgba(43, 32, 20, 0.3); border-radius: 3px; background: rgba(255, 250, 235, 0.35); }
+.cal-wk-list { display: flex; flex-direction: column; gap: 3px; max-height: 280px; overflow-y: auto; min-height: 0; }
 .cal-wk-col.today { border-color: var(--gold); background: rgba(201, 162, 39, 0.12); }
 .cal-wk-head { font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; border-bottom: 1px solid rgba(43, 32, 20, 0.25); padding-bottom: 2px; margin-bottom: 2px; }
 .cal-wk-date { display: block; font-weight: normal; font-size: 11px; color: var(--ink-faded); letter-spacing: 0; }
@@ -816,10 +818,13 @@ button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: b
   padding: 6px 8px;
   border: 1px dashed var(--gold);
   border-radius: 3px;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 /* left undone: yesterday's deeds waiting to be carried, made smaller or let go */
 .undone-block { border-left: 3px solid var(--gold); }
+.undone-list { max-height: 320px; overflow-y: auto; }
 .undone-from { font-size: 13px; font-style: normal; color: var(--ink-faded); margin-left: 6px; }
 .undone-nudge { margin: 0 0 6px; font-size: 14px; color: var(--wax); }
 .undone-why { margin: 2px 0 8px; }

@@ -13,7 +13,7 @@
 //     Quest Board; an internship and a job, a deed posted each, the links' card
 //     shown; where things are — his next class, every class by its code (from every
 //     peak), a class by its title and by a code's start, every hall of the peak, every other peak
-//   the board full; older saves (cs / software / english / the old "engineering").
+//   a day of 16 hours refuses another deed; older saves (cs / software / english / the old "engineering").
 //   And what the review found broken once: a major chosen on another peak kept at
 //     Maren's first meeting; a minor made the major dropped as a minor; a PhD
 //     attested in his own major sending him to GRAD 601 next; every major's careers
@@ -33,7 +33,6 @@ globalThis.addEventListener = () => {};
 const T = await import(`${W}/school/counselorTalk.js`);
 const C = await import(`${W}/school/catalogue.js`);
 const S = await import(`${W}/state/state.js`);
-const { CONFIG } = await import(`${W}/state/config.js`);
 const { finishedClass } = await import(`${W}/school/progress.js`);
 
 const MAX = 118;
@@ -358,19 +357,14 @@ for (const campus of C.RING) {
   }
 }
 
-// ---- the board full: the tenth deed is taken, the eleventh is not ----
+// ---- 16 hours: the counselor's next deed will not fit ----
 {
   fresh({ met: ['advisor:health'] });
-  const max = CONFIG.quests.dailyMax;
   const tomorrow = S.calendarDays()[1];
-  ok('a day holds ten deeds', max === 10);
-  for (let i = 0; i < max - 1; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
-  ok('nine deeds sit on tomorrow before the last', S.deedsOn(tomorrow).length === max - 1);
-  const tenth = S.postDaily('The tenth', { date: tomorrow });
-  ok('the tenth deed is taken', !!tenth && S.deedsOn(tomorrow).length === max && S.deedsOn(tomorrow).at(-1)?.text === 'The tenth');
-  ok('an eleventh deed posted directly is refused', S.postDaily('The eleventh', { date: tomorrow }) === null && S.deedsOn(tomorrow).length === max);
-  const r = await talk('health', [/^How do I become/, /^A doctor/, 'Stop here', 'Put the next step on my Quest Board'], 'full');
-  ok('the board full: the counselor posts nothing, and he is told so', S.deedsOn(tomorrow).length === max && S.deedsOn(tomorrow).at(-1)?.text === 'The tenth' && has(r.said, /board is full/));
+  for (let i = 0; i < 16; i++) S.postDaily(`Something ${i}`, { date: tomorrow });
+  ok('sixteen untimed hours fill tomorrow', S.deedsOn(tomorrow).length === 16);
+  const r = await talk('health', [/^How do I become/, /^A doctor/, 'Stop here', 'Put the next step on my Quest Board'], 'full day');
+  ok('the counselor posts nothing past 16 hours, and says the day is full', S.deedsOn(tomorrow).length === 16 && has(r.said, /full \(16 hours\)/) && !has(r.said, /Quest Board for tomorrow/));
 }
 
 // ---- older saves ----
