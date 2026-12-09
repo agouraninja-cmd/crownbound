@@ -90,7 +90,7 @@ src/player/playerAnim.js  the body in motion: solved legs, the stride, pose laye
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
-src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
+src/combat/dummy.js   training dummy wobble — practice only; a hit pays no XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
 src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js)
 src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
@@ -217,7 +217,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   daysPlayed,                                    // incremented on first login of each local day
   stamina: { current, date, spent },             // daily pool, persisted within the day; spent: true once
                                                  //   it hit 0 today (abed till the morrow; absent = false)
-  counters: { date, dummyXp, ratsKilled },       // per-day scratch: dummy diminishing returns, rat respawn
+  counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
+                                                 //   notices; a hit pays no XP), rat respawn.
+                                                 //   An older save's dummyHits still loads.
   sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
            log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
                                                         //   for the v2 Chronicler; ledger shows last 7)
@@ -356,9 +358,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
   (the walk home never does). Opening the game again that day finds him abed; the next day's
   rollover clears it.
-- Dummy: tiny Athleticism XP, hard daily cap (diminishing: 2 XP/hit → 1 → 0, capped in config).
-  Each blow throws up its damage over the dummy's head (the weapon in hand: stick 1, cudgel 2,
-  quarterstaff 3) — looks only; the dummy has no HP and the number is never XP.
+- Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
+  its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
+  no HP, and a hit grants no XP to any virtue. `counters.dummyHits` still counts the day's blows
+  so the swineherd can say whether the straw man was struck; it is scratch, not a reward, and an
+  older save that still carries the counter loads unchanged (no saveVersion bump).
 - Rats: 3 at the granary, chase + bite chip damage, 3 HP, +2 coins each ("the miller pays a bounty per tail"),
   dead rats respawn next day. Player death (0 HP): wake on the cot inside the hovel, full HP, flavor text, no penalty.
 - The miller's strip (the farming job): a fenced wheat field of 10 ridges (`CONFIG.farm.rows`),
@@ -522,7 +526,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Village Charter (post by the path at (1.2, 0.4), E → guide panel) was the in-game rule
   sheet until 2026-12-02; the post is gone and the sheet is How to Play in the settings (Esc,
   src/ui/rules.js — see "The Settings"). Wherever an older entry here says "the Charter tells of
-  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder, dummy curve,
+  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder,
   sleep clock — are read from config.js at render time so re-tuning can never leave it stale;
   only the prose in src/ui/rules.js is fixed. The Chapman section renders only while
   CONFIG.shop exists. (Companion out-of-game doc: CROWNBOUND-Guide.docx, built by

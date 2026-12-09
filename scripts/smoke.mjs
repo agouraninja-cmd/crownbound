@@ -1347,7 +1347,7 @@ try {
     const kept = await page.evaluate(() => ({ saved: window.__game.getState().looks, scale: window.__game.player.bodyScale }));
     if (kept.saved?.height !== 24 || Math.abs(kept.scale - 24 / 67) > 1e-6) errors.push(`looks: not kept across a reload (${JSON.stringify(kept)})`);
   } else if (scenario === 'combat') {
-    // 1) dummy: teleport beside it, two swings -> 4 Athleticism XP, wobble
+    // 1) dummy: teleport beside it, two swings -> wobble and a damage number, and no XP on any virtue
     await page.evaluate(() => {
       const g = window.__game;
       g.player.pos.x = g.dummy.x + 1.1;
@@ -1411,16 +1411,21 @@ try {
     if (!dmgShown.length || dmgShown[0] !== 1) errors.push(`combat: no damage number of 1 over the dummy (${JSON.stringify(dmgShown)})`);
     const afterDummy = await page.evaluate(() => {
       const st = window.__game.getState();
+      const xp = Object.fromEntries(Object.entries(st.stats).map(([k, v]) => [k, v.xp]));
       return {
-        athXp: st.stats.ath.xp,
+        xp,
         hits: st.counters.dummyHits,
         stamina: st.stamina.current,
         staminaWant: window.__game.CONFIG.stamina.baseCap - 2 * window.__game.CONFIG.stamina.attackCost, // two swings off a fresh pool
         wobble: Math.abs(window.__game.dummy ? 1 : 0),
+        toast: document.getElementById('toasts')?.textContent ?? '',
+        pays: 'dummy' in window.__game.CONFIG,
       };
     });
     console.log('dummy:', JSON.stringify(afterDummy));
-    if (afterDummy.athXp !== 4) errors.push(`combat: dummy athXp ${afterDummy.athXp} != 4`);
+    if (Object.values(afterDummy.xp).some((n) => n !== 0)) errors.push(`combat: dummy granted XP ${JSON.stringify(afterDummy.xp)}`);
+    if (/Athleticism rises|taught you all it can/i.test(afterDummy.toast)) errors.push(`combat: dummy still toasts XP ("${afterDummy.toast}")`);
+    if (afterDummy.pays) errors.push('combat: CONFIG.dummy is still set');
     if (afterDummy.hits !== 2) errors.push(`combat: dummyHits ${afterDummy.hits} != 2`);
     if (afterDummy.stamina !== afterDummy.staminaWant) errors.push(`combat: stamina ${afterDummy.stamina} != ${afterDummy.staminaWant}`);
 
@@ -2542,6 +2547,7 @@ try {
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
         market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
         charter: /Charter/.test(text),
+        dummy: rules.includes('pays no XP') && !/Athleticism XP/.test(rules) && !('dummy' in C),
       };
     });
     console.log('settings:', JSON.stringify(st));
@@ -2553,6 +2559,7 @@ try {
     want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
     want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
     want(!st.charter, 'the settings still speak of the Charter');
+    want(st.dummy, 'How to Play still says the dummy pays Athleticism XP, or no longer says it pays no XP');
 
     // 3) How to Play unfolds, and stays unfolded across a redraw (a feel chosen)
     await page.click('#settings-body [data-fold="rules"] summary');
@@ -2770,6 +2777,13 @@ try {
     console.log('hover:', JSON.stringify(hover));
     if (!hover.on.includes('Kingsholt')) errors.push('map: hovering Kingsholt reads nothing of it');
     if (hover.off.includes('Kingsholt')) errors.push('map: the caption kept Kingsholt after the hover');
+    const dummyCap = await page.evaluate(() => {
+      const el = document.querySelector('#map-body [data-place="dummy"]');
+      if (!el) return '';
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      return document.getElementById('map-caption').textContent;
+    });
+    if (!dummyCap.includes('pays nothing') || /Athleticism|XP/i.test(dummyCap)) errors.push(`map: the dummy’s caption still speaks of XP ("${dummyCap}")`);
     await page.screenshot({ path: 'scripts/smoke-map.png' });
 
     await page.click('#map-body [data-view="bounds"]');
@@ -3411,12 +3425,14 @@ try {
         uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
         damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
         bigPicture: !!box && !!box.querySelector('.ware-big svg'),
+        trains: !!box && /Athleticism|the dummy/i.test(box.textContent),
       };
     });
     console.log('read more:', JSON.stringify(lore));
     if (lore.open !== 1 || !lore.uses) errors.push(`market: the cudgel's picture did not unfold its read-more -> ${JSON.stringify(lore)}`);
     if (!lore.damage) errors.push('market: the cudgel read-more does not give its damage from config');
     if (!lore.bigPicture) errors.push('market: the read-more has no large picture');
+    if (lore.trains) errors.push('market: the cudgel still says the dummy counts Athleticism');
     await page.click('#shop-body .ware-more-link[data-more="cudgel"]');
     await new Promise((r) => setTimeout(r, 150));
     if (await page.evaluate(() => document.querySelectorAll('#shop-body .ware-more').length))
