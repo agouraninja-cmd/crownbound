@@ -9607,6 +9607,201 @@ try {
     });
     want(reloaded < 1, `the reload did not set him down at Coppercrown's dock (${reloaded})`);
     console.log(`peaks: ${Math.round((Date.now() - t0) / 1000)} s`);
+  } else if (scenario === 'lantern') {
+    // The hand lantern: bought at the cart (coins, ownership), no light before
+    // that, quiet by day, a warm pool at night that follows him, L and the
+    // settings shutter it, and an older save migrates (absent = burning, a
+    // broken field dropped). Night screenshots, lit and shuttered.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`lantern: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    await page.goto(`http://localhost:${PORT}/?smoke=lantern&market=1&stock=all${DAY}`, { waitUntil: WAIT });
+    await wait(2000);
+    const price = await g(() => window.__game.CONFIG.shop.items.find((i) => i.id === 'handlantern').price);
+    const before = await g(() => {
+      const s = window.__game.player.lantern.state();
+      window.__game.getState().coins = 200;
+      return s;
+    });
+    console.log('before:', JSON.stringify(before), 'price', price);
+    want(!before.owned && !before.hasLight && !before.visible, `a new save already carries a lantern (${JSON.stringify(before)})`);
+
+    await g(() => {
+      window.__game.player.pos.x = 1.5;
+      window.__game.player.pos.z = 9.0;
+    });
+    const prompt = await promptOffered();
+    want(prompt.includes('peddler'), `the cart was not offered ("${prompt}")`);
+    await page.keyboard.press('KeyE');
+    await wait(400);
+    want(!(await g(() => document.getElementById('shop-panel').classList.contains('hidden'))), 'E by the cart did not open the shop');
+    const row = await g(() => {
+      const pic = document.querySelector('#shop-body .ware-pic[data-more="handlantern"] svg');
+      return {
+        buy: !!document.querySelector('[data-buy="handlantern"]'),
+        drawn: pic ? pic.querySelectorAll('path, rect, circle, ellipse').length : 0,
+        lore: !!document.querySelector('#shop-body .ware-more-link[data-more="handlantern"]'),
+      };
+    });
+    want(row.buy && row.drawn >= 5 && row.lore, `the hand lantern is not on the cart as a ware (${JSON.stringify(row)})`);
+    await page.click('[data-buy="handlantern"]');
+    await wait(300);
+    const bought = await g(() => {
+      const s = window.__game.getState();
+      return {
+        coins: s.coins,
+        owned: s.shop.owned.includes('handlantern'),
+        hist: s.history.at(-1),
+        lantern: window.__game.player.lantern.state(),
+      };
+    });
+    console.log('bought:', JSON.stringify(bought));
+    want(bought.coins === 200 - price, `coins ${bought.coins} != ${200 - price}`);
+    want(bought.owned, 'not owned after buying');
+    want(bought.hist?.type === 'purchase' && /hand lantern/.test(bought.hist.questText), `history ${JSON.stringify(bought.hist)}`);
+    want(bought.lantern.owned && bought.lantern.hasLight && bought.lantern.castShadow === false, `the light was not added unshadowed (${JSON.stringify(bought.lantern)})`);
+    await page.keyboard.press('Escape');
+    await wait(400);
+
+    const stand = async (hour) => {
+      await g((hour) => {
+        const game = window.__game;
+        const [y, mo, d, h, mi] = hour;
+        game.sky.setClock(new Date(y, mo, d, h, mi));
+        game.player.respawn(1.2, -12);
+        game.player.faceToward(1.2, -2);
+        const f = game.player.facing;
+        game.orbitCam.setView(f + Math.PI, 0.42, 4.6);
+        game.player.lantern.update(0);
+      }, hour);
+      await wait(400);
+      return g(() => {
+        const L = window.__game.player.lantern.state();
+        const lights = window.__game.scene.children.filter((o) => o.name === 'hand-lantern' && o.isPointLight).length;
+        return { ...L, sunAlt: window.__game.sky.state.sunAlt, lights };
+      });
+    };
+    const noon = await stand([2026, 10, 16, 12, 0]);
+    const sunset = await stand([2026, 10, 16, 17, 55]);
+    const night = await stand([2026, 10, 17, 0, 30]);
+    console.log('noon', JSON.stringify(noon));
+    console.log('sunset', JSON.stringify(sunset));
+    console.log('night', JSON.stringify(night));
+    want(noon.sunAlt > 6 && noon.share === 0 && noon.intensity < 0.05, `noon is not dark for the lantern (${JSON.stringify(noon)})`);
+    want(night.sunAlt < -8 && night.share === 1 && night.intensity > 2 && night.visible, `midnight is not lit (${JSON.stringify(night)})`);
+    want(sunset.share > 0.1 && sunset.share < 0.9 && sunset.intensity > noon.intensity && sunset.intensity < night.intensity, `dusk does not sit between day and night (${JSON.stringify(sunset)})`);
+    want(night.lights === 1 && night.castShadow === false && night.near < 1.6 && night.y > 0.3 && night.y < 2, `the light is not one unshadowed lamp at his hip (${JSON.stringify(night)})`);
+    await page.screenshot({ path: 'scripts/smoke-lantern-on.png' });
+
+    const moved = await g(() => {
+      const game = window.__game;
+      const from = game.player.lantern.state();
+      game.player.respawn(8, -4);
+      game.player.lantern.update(0);
+      const to = game.player.lantern.state();
+      return { from: [from.x, from.z], to: [to.x, to.z], near: to.near };
+    });
+    console.log('followed:', JSON.stringify(moved));
+    want(moved.near < 1.6 && Math.hypot(moved.to[0] - moved.from[0], moved.to[1] - moved.from[1]) > 4, `the light did not follow him (${JSON.stringify(moved)})`);
+
+    await g(() => {
+      window.__game.player.respawn(1.2, -12);
+      window.__game.player.faceToward(1.2, -2);
+      const f = window.__game.player.facing;
+      window.__game.orbitCam.setView(f + Math.PI, 0.42, 4.6);
+    });
+    await page.keyboard.press('KeyL');
+    await wait(300);
+    const shuttered = await g(() => {
+      const s = window.__game.getState();
+      const L = window.__game.player.lantern.state();
+      window.__game.player.lantern.update(0);
+      return { out: s.lantern?.out === true, ...window.__game.player.lantern.state(), toast: (window.__seen?.toasts ?? []).at(-1) };
+    });
+    console.log('L off:', JSON.stringify(shuttered));
+    want(shuttered.out && shuttered.intensity === 0 && shuttered.visible, `L did not shutter it (${JSON.stringify(shuttered)})`);
+    want(/shutter/.test(shuttered.toast ?? ''), `no word that it was shuttered ("${shuttered.toast}")`);
+    await page.screenshot({ path: 'scripts/smoke-lantern-off.png' });
+    await page.keyboard.press('KeyL');
+    await wait(300);
+    const relit = await g(() => {
+      window.__game.player.lantern.update(0);
+      const s = window.__game.getState();
+      const L = window.__game.player.lantern.state();
+      return { field: s.lantern ?? null, intensity: L.intensity, lit: L.lit };
+    });
+    console.log('L on:', JSON.stringify(relit));
+    want(relit.field === null && relit.lit && relit.intensity > 2, `L did not light it again (${JSON.stringify(relit)})`);
+
+    await page.keyboard.press('Escape');
+    await wait(500);
+    const sheet = await g(() => {
+      const body = document.getElementById('settings-body');
+      const rules = body?.querySelector('[data-rules]')?.textContent ?? '';
+      const keys = body?.textContent ?? '';
+      return {
+        open: window.__game.openPanelId() === 'settings',
+        button: body?.querySelector('[data-lantern]')?.dataset.lantern ?? null,
+        rules: rules.includes('hand lantern') && rules.includes(String(window.__game.CONFIG.shop.items.find((i) => i.id === 'handlantern').price)),
+        key: /light or shutter your hand lantern/.test(keys),
+      };
+    });
+    console.log('settings:', JSON.stringify(sheet));
+    want(sheet.open && sheet.button === 'lit' && sheet.rules && sheet.key, `the settings do not offer the lantern (${JSON.stringify(sheet)})`);
+    await page.click('#settings-body [data-lantern="lit"]');
+    await wait(300);
+    const fromSettings = await g(() => {
+      window.__game.player.lantern.update(0);
+      return { out: window.__game.getState().lantern?.out === true, intensity: window.__game.player.lantern.state().intensity, button: document.querySelector('#settings-body [data-lantern]')?.dataset.lantern };
+    });
+    want(fromSettings.out && fromSettings.intensity === 0 && fromSettings.button === 'out', `the settings did not shutter it (${JSON.stringify(fromSettings)})`);
+    await page.click('#settings-body [data-lantern="out"]');
+    await wait(200);
+    await page.keyboard.press('Escape');
+    await wait(300);
+
+    // an older save: no lantern field means burning; { out: true } stays shuttered;
+    // a broken field is dropped; a save that never bought it has no light
+    const migrate = async (patch) => {
+      const raw = await g(() => JSON.parse(window.__game.exportSave()));
+      raw.saveVersion = 14;
+      patch(raw);
+      await g((text) => window.__game.importSave(text), JSON.stringify(raw));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game?.player?.lantern && window.__game.sky, { timeout: 90000 });
+      await g(() => {
+        window.__game.sky.setClock(new Date(2026, 10, 17, 0, 30));
+        window.__game.player.lantern.update(0);
+      });
+      return g(() => ({
+        owned: window.__game.getState().shop.owned.includes('handlantern'),
+        field: window.__game.getState().lantern ?? null,
+        ...window.__game.player.lantern.state(),
+      }));
+    };
+    const burning = await migrate((raw) => {
+      delete raw.lantern;
+    });
+    console.log('older, burning:', JSON.stringify(burning));
+    want(burning.owned && burning.field === null && burning.intensity > 2, `an older save did not keep the lantern lit (${JSON.stringify(burning)})`);
+    const shutteredSave = await migrate((raw) => {
+      raw.lantern = { out: true, junk: 1 };
+    });
+    console.log('older, shuttered:', JSON.stringify(shutteredSave));
+    want(shutteredSave.field?.out === true && shutteredSave.field.junk === undefined && shutteredSave.intensity === 0, `a shuttered older save did not stay shuttered (${JSON.stringify(shutteredSave)})`);
+    const broken = await migrate((raw) => {
+      raw.lantern = 'nope';
+    });
+    console.log('broken field:', JSON.stringify(broken));
+    want(broken.field === null && broken.owned && broken.intensity > 2, `a broken field was not dropped (${JSON.stringify(broken)})`);
+    const none = await migrate((raw) => {
+      raw.shop.owned = raw.shop.owned.filter((id) => id !== 'handlantern');
+      delete raw.lantern;
+    });
+    console.log('never bought:', JSON.stringify(none));
+    want(!none.owned && !none.hasLight && !none.visible, `a save that never bought it still has a light (${JSON.stringify(none)})`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));

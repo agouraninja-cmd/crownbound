@@ -9,7 +9,7 @@
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
 // The Quest Board button calls panels.js (openBoard): it opens the existing
 // board, and closing that board returns here.
-import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
+import { exportSave, isSaveText, importSave, getVow, ownsItem, lanternOut, setLanternOut } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
@@ -91,6 +91,22 @@ function draw() {
           .join('')}
       </div>
     </div>
+    <div class="sheet-section">
+      <h2>The Lantern <span class="sub">light for the dark</span></h2>
+      ${
+        ownsItem(CONFIG.lantern.id)
+          ? `<p class="muted">The hand lantern at your hip. It burns warm after dusk and fades by morning.
+              <b>L</b> does the same, while you are in the game.</p>
+            <div class="row right">
+              <button data-lantern="${lanternOut() ? 'out' : 'lit'}">${lanternOut() ? 'Light the lantern' : 'Shutter the lantern'}</button>
+            </div>`
+          : `<p class="muted">The peddler sells a hand lantern. Once it is yours it hangs at your hip and lights
+              the ground around you after dark. <b>L</b> lights and shutters it, and so does the button here.</p>
+            <div class="row right">
+              <button data-lantern="none" disabled>Not yet yours</button>
+            </div>`
+      }
+    </div>
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
@@ -157,6 +173,14 @@ function bind() {
       else openFolds.delete(d.dataset.fold);
     });
   }
+
+  body.querySelector('[data-lantern]')?.addEventListener('click', (e) => {
+    if (e.target.dataset.lantern === 'none' || !ownsItem(CONFIG.lantern.id)) return;
+    const out = !lanternOut();
+    setLanternOut(out);
+    toast(out ? 'You shutter the lantern.' : 'The lantern is lit.', '');
+    draw();
+  });
 
   for (const btn of body.querySelectorAll('[data-feel]')) {
     btn.addEventListener('click', () => {

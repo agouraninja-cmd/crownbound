@@ -3,6 +3,7 @@ import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
 import { buildPlayerMesh, RIG, WEAPON_LOOKS, applyLooks } from './playerMesh.js';
 import { createPlayerAnimator } from './playerAnim.js';
+import { createCarriedLantern } from './lantern.js';
 import { flash } from '../scene/meshUtils.js';
 import { reaches } from '../scene/floors.js';
 import { HORSE } from '../scene/horse.js';
@@ -236,6 +237,10 @@ export function createPlayer(scene, spawn) {
     },
     isEnabled: () => enabled,
   };
+
+  // the hand lantern: the model is on the rig; the light follows it (main.js
+  // says whether he owns it and whether it is shuttered)
+  player.lantern = createCarriedLantern(scene, player);
 
   window.addEventListener('mousedown', (e) => {
     if (!enabled || e.button !== 0) return;

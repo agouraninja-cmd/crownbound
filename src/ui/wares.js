@@ -295,6 +295,24 @@ const PICTURES = {
     <path d="M21.5 22 L21.5 48 M42.5 22 L42.5 48" fill="none" ${line(0.6)}/>
     <path d="M21.5 35 L42.5 35" stroke="#3a3a3f" stroke-width="1.2" opacity="0.6"/>
     <rect x="19.5" y="48" width="25" height="5" rx="1" fill="#3a3a3f" ${line()}/>`,
+
+  // the same lantern, strapped, to be carried: a belt, a leather strap, the cage at the hip
+  handlantern: () => `
+    <circle cx="36" cy="40" r="22" fill="#ffc866" opacity="0.12"/>
+    <circle cx="36" cy="40" r="14" fill="#ffc866" opacity="0.16"/>
+    ${shadow(36, 58, 12, 2.2)}
+    <path d="M8 16 Q14 20 18 28" fill="none" stroke="#6b3a26" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M8 16 Q14 20 18 28" fill="none" ${line(0.7)}/>
+    <rect x="4" y="12" width="14" height="5" rx="1.2" fill="#5a3a22" ${line(0.9)}/>
+    <circle cx="22" cy="30" r="2.4" fill="none" ${line(1.3)}/>
+    <path d="M18 34 L28 26 L40 34 Z" fill="#3a3a3f" ${line()}/>
+    <rect x="20" y="34" width="20" height="20" fill="#e9c67c" opacity="0.92" ${line(1)}/>
+    <ellipse cx="30" cy="43" rx="6" ry="7" fill="#fff0c4" opacity="0.55"/>
+    <path d="M30 36.5 Q32.6 40.5 30 44 Q27.4 40.5 30 36.5 Z" fill="#ffb347" ${line(0.7)}/>
+    <path d="M30 39.5 Q31.2 41.5 30 43 Q28.8 41.5 30 39.5 Z" fill="#fff3c0"/>
+    <path d="M20 34 L20 54 M40 34 L40 54" stroke="#3a3a3f" stroke-width="2.2"/>
+    <path d="M20 44 L40 44" stroke="#3a3a3f" stroke-width="1.1" opacity="0.6"/>
+    <rect x="18" y="54" width="24" height="4" rx="1" fill="#3a3a3f" ${line()}/>`,
 };
 
 // The picture of one ware as an SVG string ('' for an id with no picture yet,
@@ -499,6 +517,18 @@ const LORE = {
     about: 'A candle burning in an iron lantern with panes of thin horn, hung from a bracket.',
     use: () => 'As soon as you buy it, it hangs beside your hovel&#8217;s door, lit and glowing warm.',
     boon: () => COMFORT_ONLY,
+  },
+
+  handlantern: {
+    about:
+      'A candle in a small iron lantern, its panes thin horn, with a leather strap so it hangs at your hip.',
+    use: () =>
+      'Once you own it, it hangs at your left hip wherever you walk. Press <b>L</b> to light it or shutter it. ' +
+      'The same switch is in the settings (Esc). It stays yours: one purchase, kept in your save.',
+    boon: () =>
+      'After dark it throws a warm light a few paces around you, on the ground and on whatever stands near. ' +
+      'It fades in at dusk and is gone again by the end of the golden hour, so by day it is only the lantern at your side. ' +
+      'Comfort, not virtue: it earns no XP, no streak and no stamina.',
   },
 };
 

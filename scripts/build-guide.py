@@ -110,6 +110,7 @@ fill(controls, [
     ["Arrow keys", "No mouse needed: ← → turn the camera, ↑ ↓ tilt it. Walking with W while turning with ← or → walks a curve. The camera’s feel in the settings sets how fast they turn"],
     ["− and =", "Zoom the camera out and in"],
     ["E", "Interact — one key for everything; the nearest thing in range wins"],
+    ["L", "Light or shutter your hand lantern, once you own one. It hangs at your hip and lights the ground around you after dark; by morning the light is gone. The settings (Esc) have the same switch"],
     ["In a talk", "E or Enter says the line and moves on; 1, 2, 3 (or ↑ ↓ and Enter) choose a reply; Esc takes your leave"],
     ["M", "Unroll the Map of the Kingdom (M or Esc rolls it up)"],
     ["Esc", "Open the settings (the game waits while they are open) — or close whatever panel is open"],
@@ -223,6 +224,7 @@ wares = table_after(c1, quests, [
     ["A hearty loaf", coins(ITEM['loaf']['price']), "Goes to the chest’s larder; eaten there for a full heal"],
     ["A mounted rat", coins(ITEM['trophy']['price']), "A trophy for the wall"],
     ["A candle lantern", coins(ITEM['lantern']['price']), "A light for the doorpost"],
+    ["A hand lantern", coins(ITEM['handlantern']['price']), "Hung at your hip. After dark it lights the ground a few paces around you; L shutters it. No XP, streak or stamina"],
 ])
 c2h = para_after(wares, H3, "The chest")
 c2 = para_after(c2h, BODY, f"Your weapons hang on the peg rack by the hovel door (E, inside). You hold **one weapon** — the stick, the cudgel, the quarterstaff, the sword or the mace — and “Take up” swaps it; “Hang up” puts it on the rack too, so you walk about empty-handed (no swinging). A newly bought weapon goes straight to your hand. The chest beside your cot (E) is the larder: loaves wait there (**{C['chest']['larderCap']} at most**) and are eaten, when wounded, for a full heal. Bread mends HP and nothing else.")
@@ -252,6 +254,7 @@ v8 = para_after(v7, BODY, "The vow pays nothing and takes nothing — no XP, no 
 mh = para_after(v8, H2, "The Map & the Sky")
 m1 = para_after(mh, BODY, f"**M** unrolls the Map of the Kingdom of {C['realm']['kingdom']} — coast, mountains, {C['realm']['lake']}, roads and towns, each named when you hover — with {C['realm']['village']} ringed in wax. Beside it is a plan drawn from the game itself, in four zooms: your hovel and every neighbor’s house (point at a roof to read whose it is), the lanes, the trees, today’s crop on the strip, the whole clearing, and the east road out to Hollin Cross — with an arrow for where you stand. The roads under the map take you up to Highstrand University.")
 m2 = para_after(m1, BODY, "The sky keeps the hour of your own clock. The sun rises at six in the morning and sets at six in the evening by your clock, wherever you play, riding high in summer and low in winter; night brings stars, the moon in her true phase, firelight in the hovel’s window and in the neighbors’ doorways and windows, and the campfire the brightest thing in the village.")
+m2 = para_after(m2, BODY, f"A **hand lantern** from the peddler ({coins(ITEM['handlantern']['price'])}) hangs at your hip. After dark it throws a warm pool of light a few paces around you — on the ground and on what stands near — full from the blue hour and gone again by the end of the golden hour, so by day it is only the lantern you carry. **L** lights it and shutters it, and the settings have the same switch. It buys sight, never virtue.")
 
 rh = para_after(m2, H2, "The East Road & Your Horse")
 r1 = para_after(rh, BODY, f"{C['realm']['village']} is not the whole world. The **east road** leaves the village past the peddler’s pitch and runs through the Brackenwood and over open country to **Hollin Cross**, the market town — one world, walked the whole way: about a minute on foot, the town’s street and the horse dealer’s yard at its end. Off the road the wood is thick and holds you; the road north to **Highstrand University** leaves Hollin Cross past the signpost (or walk off the village’s north edge), and that long road is a journey told on the Map.")
