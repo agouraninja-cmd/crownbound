@@ -50,6 +50,26 @@ for (let i = 0; i < 16; i++) posted.push(S.postDaily(`Hour ${i + 1}`));
 ok('sixteen untimed hours are taken', posted.every(Boolean) && S.dailyDeeds().length === 16 && S.dayLoad(S.dailyDeeds()) === CAP);
 ok('one more untimed hour is refused', S.postDaily('Hour 17') === null && S.dailyDeeds().length === 16 && S.dayLoad(S.dailyDeeds()) === CAP);
 
+// The old cap was ten deeds, whatever they took. A day of short deeds, or of
+// ten hours with time still left, must take another.
+fresh();
+const quarters = [];
+for (let i = 0; i < 12; i++) quarters.push(S.postDaily(`Quarter ${i + 1}`, { hour: 8, mins: 15 }));
+ok(
+  'twelve quarter-hour deeds are taken, more than the old count of ten',
+  quarters.every(Boolean) && S.dailyDeeds().length === 12 && S.dayLoad(S.dailyDeeds()) === 180,
+  `length ${S.dailyDeeds().length}, load ${S.dayLoad(S.dailyDeeds())}`
+);
+ok('a thirteenth quarter hour still fits', !!S.postDaily('Still room', { hour: 9, mins: 15 }) && S.dayLoad(S.dailyDeeds()) === 195);
+
+fresh();
+for (let i = 0; i < 10; i++) S.postDaily(`Hour ${i}`, { hour: i, mins: 60 });
+ok(
+  'an eleventh hour fits after ten hour-long deeds (6 hours still free)',
+  !!S.postDaily('Eleventh', { hour: 10, mins: 60 }) && S.dailyDeeds().length === 11 && S.dayLoad(S.dailyDeeds()) === 660,
+  `length ${S.dailyDeeds().length}, load ${S.dayLoad(S.dailyDeeds())}`
+);
+
 fresh();
 S.getState().quests.daily.deeds = [{ text: 'Almost', completed: false, mins: CAP - 1 }];
 ok('exactly 16 hours fits, and one more minute does not', S.fitsDay(S.dailyDeeds(), 1) && !S.fitsDay(S.dailyDeeds(), 2) && !S.fitsDay([{ mins: CAP }], 1));

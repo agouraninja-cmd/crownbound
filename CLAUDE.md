@@ -4752,6 +4752,8 @@ headlessly; everything else covered by the regression suite below.
   Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
   "The Week Ahead" under Noted decisions.
 
+- [x] Fix — "The Dummy Still Paid" (2026-12-10): #60 already stopped a dummy hit from granting XP on `main`. The owner plays the GitHub Pages site, and that build was still `345f8bd` (7 Dec) — before the fix — so its bundle still ran `dummy.xpForHit` (2 XP, then 1) and toasted “Athleticism rises” / “taught you all it can”. No service worker. The save does not store the curve: `dummyHits` only counts blows, and nothing in localStorage stores the quest cap. That same build still had `dailyMax: 10`, so an eleventh deed was refused however short the day was. On `main` the cap is `dayMinutes: 960`; twelve quarter-hour deeds, and an eleventh hour after ten hour-long ones, are taken (`node scripts/bench/daily-cap.node.mjs`). Pushing `main` does not publish Pages. GitHub’s edge kept serving the 7 Dec `index.html` through a hard refresh (`cache-control: max-age=600`, `x-cache: HIT`) until `gh-pages` was rebuilt from `3f9ad79`. The live bundle is `index-Bf8xgVNa.js`: no `xpForHit`, no `dailyMax`, `dayMinutes: 960`. `node scripts/bench/dummy-hit.node.mjs` locks the source; the `combat` smoke scenario already swings twice and requires every virtue’s XP to stay 0. GitHub Pages caches `index.html` for about 10 minutes, so a tab open on the old page needs a reload, and a hard refresh if the old page is still cached.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -4780,7 +4782,8 @@ headlessly; everything else covered by the regression suite below.
   the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
   scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node); the
   counselor's talk (`node scripts/bench/counselor.node.mjs`, plain node — run it after touching the
-  catalogue's majors or general education); the library's shelves and every spot reached from its
+  catalogue's majors or general education); a dummy hit (`node scripts/bench/dummy-hit.node.mjs`, plain node —
+  two blows change no virtue, and an older save's `dummyHits` still loads); the library's shelves and every spot reached from its
   doors (`node scripts/bench/enghall-node.mjs`, plain node). In a
   cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
 - Headless verification: `npm run smoke` (or `node scripts/smoke.mjs <scenario>` after a build) serves dist,
