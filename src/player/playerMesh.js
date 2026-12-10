@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
+import { glowSprite } from '../scene/sprites.js';
 import { CONFIG } from '../state/config.js';
 
 const TUNIC = 0x9a8164; // humble, patched wool
@@ -303,6 +304,42 @@ export function buildPlayerMesh() {
   seedlip.visible = false;
   chest.add(seedlip);
 
+  // The hand lantern, hung at the off hip from a strap on the belt. Hidden
+  // until he owns it (player/lantern.js shows it and lights it). Built before
+  // bake() so the iron and horn fold into one mesh; the flame and the glow
+  // stay apart, because they are not the shared Lambert material.
+  const lantern = new THREE.Group();
+  lantern.name = 'hand-lantern-model';
+  // out to the off side and a little behind the hip, so the chase camera
+  // (behind him) sees the cage and not only the pool of light
+  lantern.position.set(-0.4, 0.1, -0.18);
+  lantern.rotation.z = 0.35;
+  lantern.scale.setScalar(1.55);
+  const CAGE = 0x3a3a3f;
+  const HORN = 0xc4924a;
+  lantern.add(mesh(box(0.016, 0.055, 0.012), LEATHER, { y: 0.02, shadow: false })); // the strap
+  lantern.add(mesh(cyl(0.016, 0.016, 0.012, 6), CAGE, { y: -0.012, shadow: false })); // the ring
+  lantern.add(mesh(new THREE.ConeGeometry(0.055, 0.04, 4), CAGE, { y: -0.046, ry: Math.PI / 4, shadow: false }));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    lantern.add(mesh(box(0.012, 0.1, 0.012), CAGE, { x: x * 0.036, y: -0.11, z: z * 0.036, shadow: false }));
+  }
+  lantern.add(mesh(box(0.064, 0.082, 0.01), HORN, { y: -0.11, z: 0.038, shadow: false }));
+  lantern.add(mesh(box(0.064, 0.082, 0.01), HORN, { y: -0.11, z: -0.038, shadow: false }));
+  lantern.add(mesh(box(0.01, 0.082, 0.064), HORN, { x: 0.038, y: -0.11, shadow: false }));
+  lantern.add(mesh(box(0.01, 0.082, 0.064), HORN, { x: -0.038, y: -0.11, shadow: false }));
+  lantern.add(mesh(box(0.078, 0.016, 0.078), CAGE, { y: -0.162, shadow: false }));
+  lantern.add(mesh(cyl(0.012, 0.014, 0.045, 5), 0xefe6cc, { y: -0.125, shadow: false })); // the candle
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.038, 5), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
+  flame.name = 'flame';
+  flame.position.y = -0.09;
+  lantern.add(flame);
+  const glow = glowSprite(0xffc266, 1.15, 0.7);
+  glow.name = 'glow';
+  glow.position.y = -0.1;
+  lantern.add(glow);
+  lantern.visible = false;
+  chest.add(lantern);
+
   // Where the weapon rides when it is not in his hand and not laid down: slung
   // across his back, the grip up over the stick-hand shoulder (player.js
   // moves the weapon mesh here — where swinging is not allowed, and in the
@@ -335,7 +372,7 @@ export function buildPlayerMesh() {
   dressHead(hairdo, lookFor(CONFIG.hero.looks));
 
   bake(group);
-  return { group, roller, hips, chest, head, hairdo, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, hairdo, legs, arms, grip, hold, slot, back, weapon, weaponTiers, lantern, tools: { hoe, sickle, seedlip } };
 }
 
 // ---------- his height and his age (CONFIG.hero; the save's `looks`) ----------

@@ -85,7 +85,8 @@ src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidge
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
-src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
+src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; the hand lantern hung at the off hip (hidden until owned); lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
+src/player/lantern.js  the hand lantern's light: one warm point light that follows the flame, no shadows, full from the blue hour and gone by the end of the golden hour (lanternShare); L and the settings shutter it
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
@@ -224,7 +225,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
            log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
                                                         //   for the v2 Chronicler; ledger shows last 7)
   shop: { owned: [] },                                  // ids of one-time chapman purchases; purchases
-                                                        //   also land in history as type "purchase"
+                                                        //   also land in history as type "purchase".
+                                                        //   'handlantern' is the carried light (see lantern)
+  lantern: { out: true },                               // the hand lantern shuttered. Absent = burning, once
+                                                        //   owned — or not owned at all. Optional: no saveVersion
+                                                        //   bump. A broken field is dropped on load (migrate)
   chest: { wielded, loaves, hungUp },                   // weapon in hand ('stick' or an owned hand item; the
                                                         //   rest hang on the peg rack by the door) + loaves in
                                                         //   the chest's larder; hungUp: true while the one in
@@ -389,7 +394,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (cudgel 300c → damage 2; quarterstaff 1000c → damage 3 + reach, Squire-gated), home upgrades
   (rug 250c, door paint 300c, glass window 400c, garden 600c — pre-built hidden meshes in the
   hovel, shown when owned), comforts (loaf 10c → the chest's larder; rat trophy 60c;
-  lantern 120c). One-time items live in shop.owned; the loaf repeats. Since The Turning Stock
+  lantern 120c; a hand lantern 140c — hung at his hip, one warm point light
+  that follows him, full from the blue hour and gone by the golden hour's end,
+  L or the settings to shutter it; see "The Hand Lantern"). One-time items live in shop.owned; the loaf repeats. Since The Turning Stock
   (v3, 2026-12-02): an arming sword (2500c → damage 4 + reach, Knight-gated) and a flanged mace
   (5000c → damage 5, Lord-gated); a feather bolster (350c), a pair of hens (400c) and a painted
   cloth (500c) for the home; and she carries only a day's share — see "The Turning Stock".
@@ -2704,6 +2711,27 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     talk with words of the AI's, the AI choosing their greetings, voice (speech), and the Chronicler
     reading these talks.
 
+- The Hand Lantern (2026-12-10). Nights are darker since PR #63 (sky.js LOOKS). The peddler
+  already sold a candle lantern (120c) that only hangs by the hovel door. The hand lantern is a
+  second ware, `handlantern`, 140 coins, once: above that doorpost light and under the horse (150)
+  and the cudgel (300). A weekly bounty (50) and nine daily deeds (90) buy it, or a monthly
+  campaign (150) with coins left. Comfort only — sight, never XP, streak or stamina.
+  What a future session must know:
+  - Ownership is `shop.owned` including `'handlantern'`. Shuttered is optional `lantern: { out: true }`
+    (absent = burning). No saveVersion bump. migrate() drops a broken `lantern` field. An older save
+    simply has not bought it, so the light is not there; one that owns it and has no `lantern` field
+    finds it lit.
+  - The model hangs at his off hip (playerMesh.js, hidden until owned; the iron and horn bake with
+    the figure, the flame and the glow sprite stay loose). src/player/lantern.js adds ONE PointLight
+    to the scene the first time he owns it — no shadow, distance `CONFIG.lantern.distance` (8),
+    decay 2. `lanternShare(sunAlt)` is 1 at `full` (−8°, the blue hour) and 0 at `gone` (6°, the end
+    of the golden hour), the same sun heights as sky.js LOOKS. By day the lantern is only the model.
+  - L shutters it (main.js; nothing if he does not own it, and not while a panel or a text box has
+    the keys). The settings (Esc) have the same switch, including a disabled line before he owns it.
+    Asleep or swimming, it is hidden and dark. It follows him on the road and at Highstrand.
+  - The doorpost lantern is unchanged. How to Play, the keys toast (`KEYS_LINE` still ends "· Esc
+    settings") and CROWNBOUND-Guide.docx tell of L. Smoke scenario `lantern`.
+
 - The Turning Stock (2026-12-02), the owner: "Start v3". v3 is four things (festival mini-games,
   rotating cart stock, more gear tiers, home upgrades); Claude began with the three that make the
   shop — festivals are a build of their own, next. Nothing about the sacred rule changed: every new
@@ -4841,6 +4869,7 @@ headlessly; everything else covered by the regression suite below.
   mesh shown, rank gate, cudgel damage, loaves fill the larder to its cap) + the chest (stick ⇄ cudgel
   damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot
   + the stock turning (bread every day, every other ware once in each of forty rounds, a ware not carried today refused, the day's stock the same on asking again, the shop's rows today's unowned share and "Coming Another Day" the rest, "tomorrow" said → scripts/smoke-shop-today.png) ·
+  `lantern` the hand lantern: bought at the cart (coins drop by its price, shop.owned, a purchase in the history), no light before that, quiet at noon, burning at midnight and following him (one point light, no shadow), L and the settings shutter and light it, an older save keeps it burning unless lantern.out, a broken field is dropped (night screenshots → scripts/smoke-lantern-on.png, scripts/smoke-lantern-off.png) ·
   `crown` v5→current migration (incl. best owned weapon → chest.wielded, str's level
   landing on ath, and int reset to level 1 with the rank recounted)
   + last-level daily completion → King + coronation once-only · `farm` v10→current migration

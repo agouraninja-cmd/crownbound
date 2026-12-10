@@ -134,7 +134,27 @@ export const CONFIG = {
         price: 60, category: 'comforts', once: true },
       { id: 'lantern', name: 'a candle lantern', flavor: 'A little light for the doorpost.',
         price: 120, category: 'comforts', once: true },
+      // The one he carries. 140 coins: above the doorpost lantern (120, a glow
+      // at home) and under the horse (150) and the cheapest weapon (300). A
+      // weekly bounty (50) and nine daily deeds (90), or a monthly campaign
+      // (150) with coins left over. Comfort only — it buys sight, never virtue.
+      { id: 'handlantern', name: 'a hand lantern', flavor: 'A candle in horn panes, to see by after dark.',
+        price: 140, category: 'comforts', once: true },
     ],
+  },
+
+  // The hand lantern, once it is his (shop id `handlantern`). One warm point
+  // light at his off hip, no shadows. It is full at the blue hour and gone by
+  // the end of the golden hour, so it matters after dark and stays quiet by day.
+  // `full` and `gone` are the sun's height in degrees (sky.js LOOKS).
+  lantern: {
+    id: 'handlantern',
+    color: 0xffc07a,
+    intensity: 4.2, // at full night, before the flame's flicker
+    distance: 8, // world units: a few paces, then it dies
+    decay: 2,
+    full: -8, // blue hour and darker: the whole light
+    gone: 6, // the golden hour's end: none
   },
 
   // The chest by the cot keeps the larder; the hand holds one weapon and the peg rack by the door the rest;

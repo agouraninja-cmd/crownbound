@@ -209,6 +209,12 @@ function migrate(s) {
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
   // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
   if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
+  // the hand lantern, shuttered: optional (absent = burning, once owned — no
+  // saveVersion bump). Ownership is shop.owned. A broken field is dropped.
+  if ('lantern' in s) {
+    if (!s.lantern || typeof s.lantern !== 'object' || Array.isArray(s.lantern) || s.lantern.out !== true) delete s.lantern;
+    else s.lantern = { out: true };
+  }
   // the vow: optional (absent = none sworn) — but never a broken one
   if ('vow' in s) {
     const v = s.vow;
@@ -361,7 +367,7 @@ function rollover() {
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings';
+export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · L lantern · Esc settings';
 
 export function loadState() {
   const raw = localStorage.getItem(SAVE_KEY);
@@ -1232,6 +1238,23 @@ export function buyItem(id) {
   emit('coins');
   emit('shop');
   return { ok: true, item };
+}
+
+// The hand lantern (CONFIG.lantern). Owned in shop.owned. Whether it is
+// shuttered is optional: absent = burning. An older save that never bought it
+// has neither, and one that bought it before the light followed him has no
+// `lantern` field, so it burns.
+export function lanternOut() {
+  return state.lantern?.out === true;
+}
+
+export function setLanternOut(out) {
+  if (!ownsItem(CONFIG.lantern.id)) return false;
+  if (out) state.lantern = { out: true };
+  else delete state.lantern;
+  save();
+  emit('lantern');
+  return true;
 }
 
 // ---------- the chest by the cot ----------

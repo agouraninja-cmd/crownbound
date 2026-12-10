@@ -17,7 +17,7 @@ import { terrainHeight } from './scene/terrain.js';
 import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
 import { RAIL } from './scene/hollinLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
-import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, ownsItem, lanternOut, setLanternOut, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
@@ -137,8 +137,17 @@ function applyPurchases() {
   }
   world.setRackWeapons(looks);
   world.applyHomeUpgrades(getState().shop.owned);
+  syncLantern();
+}
+// the hand lantern follows what the save says: owned, and lit unless shuttered
+function syncLantern() {
+  player.lantern.setOwned(ownsItem(CONFIG.lantern.id));
+  player.lantern.setLit(!lanternOut());
 }
 applyPurchases();
+onChange((reason) => {
+  if (reason === 'shop' || reason === 'lantern') syncLantern();
+});
 
 // combat actions draw from the daily stamina pool; walking and running draw on
 // it too (emptied, he is done for the day — see "spent"). Not at Highstrand
@@ -2183,6 +2192,7 @@ function stepAway(dt) {
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos);
   player.mesh.group.visible = !orbitCam.crowded();
+  player.lantern.update(dt);
   away.update(dt, player.pos, camera, { sitting: seatedAt?.kind === 'sit' ? seatedAt.spot.id : null }); // (the theater's seats: what he sits in)
   stepStage();
   stepScholars(dt);
@@ -3057,6 +3067,17 @@ window.addEventListener('keydown', (e) => {
   if (player.mode === 'normal') player.dropHaul();
 });
 
+// L shutters the hand lantern, or lights it again. Nothing, until he owns one.
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyL' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!player.isEnabled()) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (!ownsItem(CONFIG.lantern.id)) return;
+  const out = !lanternOut();
+  setLanternOut(out);
+  toast(out ? 'You shutter the lantern.' : 'The lantern is lit.', '');
+});
+
 // The Proving Ground (?test=1): the test world's command line, and what its
 // commands may lay hands on. Nothing here exists in the true world.
 if (PROVING) {
@@ -3195,6 +3216,7 @@ function step(dt) {
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
+  player.lantern.update(dt);
   world.update(dt, player.pos, camera);
 }
 

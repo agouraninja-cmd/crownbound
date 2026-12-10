@@ -1704,7 +1704,12 @@ function renderShop() {
     btn.addEventListener('click', () => {
       const res = buyItem(btn.dataset.buy);
       if (res.ok) {
-        const where = res.item.id === 'loaf' ? ' It’s waiting in your chest at home.' : '';
+        const where =
+          res.item.id === 'loaf'
+            ? ' It’s waiting in your chest at home.'
+            : res.item.id === 'handlantern'
+              ? ' It hangs at your hip. Press L to shutter it — it lights your way after dark.'
+              : '';
         toast(`${res.item.name} — bought and paid for.${where}`, 'gold');
         sfx.questDone();
         shopActions.onPurchase(res.item);

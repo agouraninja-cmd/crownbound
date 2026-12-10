@@ -58,6 +58,7 @@ export function keysHtml() {
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
+    ['L', 'light or shutter your hand lantern, once you own one'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
     ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
@@ -148,6 +149,15 @@ export function rulesHtml() {
               and walk around empty-handed.</p>`
             : ''
         }
+        ${(() => {
+          const hand = CONFIG.shop.items.find((i) => i.id === CONFIG.lantern?.id);
+          return hand
+            ? `<p class="muted">A hand lantern (${hand.price} coins) hangs at your hip once it is yours.
+              After dark it throws a warm light a few paces around you, on the ground and on what stands
+              near, and it fades out again by morning. <b>L</b> lights it and shutters it; the same switch
+              is in these settings. Like everything on her cart, it earns no XP, no streak and no stamina.</p>`
+            : '';
+        })()}
       </div>`
     : '';
 
