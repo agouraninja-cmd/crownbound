@@ -2568,7 +2568,7 @@ try {
         daily: rules.includes(`+${C.rewards.daily.xpPer15} XP for every 15 minutes`),
         caps: rules.includes(`${C.stamina.baseCap}`) && rules.includes(`${C.stamina.questCap}`),
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
-        market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
+        market: !/peddler/i.test(rules) && rules.includes('Your Things'),
         charter: /Charter/.test(text),
         dummy: rules.includes('pays no XP') && !/Athleticism XP/.test(rules) && !('dummy' in C),
         // The Four Masters: the two tabs (Settings shown), How to Play's masters (each named as CONFIG names them),
@@ -2595,7 +2595,7 @@ try {
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
     want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
-    want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
+    want(st.market, 'How to Play still speaks of the peddler, or has no Your Things section');
     want(!st.charter, 'the settings still speak of the Charter');
     want(st.dummy, 'How to Play still says the dummy pays Athleticism XP, or no longer says it pays no XP');
 
@@ -3319,9 +3319,8 @@ try {
     await page.screenshot({ path: 'scripts/smoke-reckoning.png' });
     await page.keyboard.press('Escape');
   } else if (scenario === 'alive') {
-    // the villagers breathe, watch, nod, and fidget — force a market day so
-    // the chapman is present too
-    await page.goto(`http://localhost:${PORT}/?smoke=alive&market=1${DAY}`, { waitUntil: WAIT });
+    // the villagers breathe, watch, nod, and fidget
+    await page.goto(`http://localhost:${PORT}/?smoke=alive${DAY}`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
 
     // 1) breathing is visible: the clerk's sway lean actually moves
@@ -3345,7 +3344,7 @@ try {
       for (let i = 0; i < 30; i++) {
         const greeted = await page.evaluate((w) => {
           const g = window.__game;
-          const npc = w === 'chapman' ? g.cart?.chapman : g[w];
+          const npc = g[w];
           return npc ? npc.greetedYet() : null;
         }, who);
         if (greeted) return true;
@@ -3372,9 +3371,8 @@ try {
     await new Promise((r) => setTimeout(r, 1200));
     await page.screenshot({ path: 'scripts/smoke-alive.png' });
 
-    // 3) the miller and the chapman notice you too
+    // 3) the miller notices you too
     if (!(await approach(7.6, 8.6, 'miller'))) errors.push('alive: miller never greeted');
-    if (!(await approach(2.2, 7.6, 'chapman'))) errors.push('alive: chapman never greeted');
 
     // 4) walk away: the clerk's head drifts back to his work
     await page.evaluate(() => {
@@ -3638,133 +3636,57 @@ try {
     else if (!shown[0].includes('ball court')) errors.push('chronicle: Tome journal is not newest-first');
     await page.screenshot({ path: 'scripts/smoke-chronicle.png' });
   } else if (scenario === 'market') {
-    // 1) keep her stall open at every hour (market=1), carrying every ware
-    //    (stock=all: her day's share is checked at the end), and seed a fat purse
-    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1&stock=all${DAY}`, { waitUntil: WAIT });
+    // The peddler's cart is gone (2026-12-12): nothing stands on her old pitch
+    // and nothing sells there. What a man owns still works at home: seed a
+    // save that owns the rug and the cudgel with a full larder, then check the
+    // rug in the hovel, the cudgel in hand, the rack and the chest.
+    await page.goto(`http://localhost:${PORT}/?smoke=market${DAY}`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
-    if (!(await page.evaluate(() => !!window.__game.cart)))
-      errors.push('market: cart absent though market=1');
-    await page.evaluate(() => {
+    const cap = await page.evaluate(() => window.__game.CONFIG.chest.larderCap);
+    await page.evaluate((cap) => {
       const g = window.__game;
       const copy = JSON.parse(g.exportSave());
       copy.coins = 2000;
+      copy.shop = { owned: ['rug', 'cudgel'] };
+      copy.chest = { ...(copy.chest ?? {}), wielded: 'cudgel', loaves: cap };
       return g.importSave(JSON.stringify(copy));
-    });
+    }, cap);
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
 
-    // 2) the prompt offers the cart; E opens the shop
-    await page.evaluate(() => {
+    // 1) no cart, no shop, nothing offered on the old pitch
+    const gone = await page.evaluate(() => {
       const g = window.__game;
-      g.player.pos.x = 1.5; // on the path, the chapwoman's side
+      g.player.pos.x = 1.5; // where her stall stood
       g.player.pos.z = 9.0;
-    });
-    const prompt = await promptOffered();
-    console.log('prompt:', JSON.stringify(prompt));
-    if (!prompt.includes('peddler')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
-    await page.keyboard.press('KeyE');
-    await new Promise((r) => setTimeout(r, 300));
-    if (await page.evaluate(() => document.getElementById('shop-panel').classList.contains('hidden')))
-      errors.push('market: E by the cart did not open the shop');
-
-    // 2b) every ware in the catalogue has its picture drawn beside it
-    const pictures = await page.evaluate(() =>
-      window.__game.CONFIG.shop.items.map((item) => {
-        const svg = document.querySelector(`#shop-body .ware-pic[data-more="${item.id}"] svg`);
-        return {
-          id: item.id,
-          drawn: svg ? svg.querySelectorAll('path, rect, circle, ellipse').length : 0,
-          readMore: !!document.querySelector(`#shop-body .ware-more-link[data-more="${item.id}"]`),
-        };
-      })
-    );
-    console.log('pictures:', JSON.stringify(pictures));
-    for (const p of pictures) if (p.drawn < 5) errors.push(`market: ${p.id} has no picture in the shop`);
-    for (const p of pictures) if (!p.readMore) errors.push(`market: ${p.id} has no "read more" in the shop`);
-
-    // 2c) clicking a picture unfolds its "read more" (numbers from config), the link folds it
-    await page.click('#shop-body .ware-pic[data-more="cudgel"]');
-    await new Promise((r) => setTimeout(r, 150));
-    const lore = await page.evaluate(() => {
-      const box = document.querySelector('#shop-body .ware-more');
-      const cudgel = window.__game.CONFIG.shop.items.find((i) => i.id === 'cudgel');
       return {
-        open: document.querySelectorAll('#shop-body .ware-more').length,
-        uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
-        damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
-        bigPicture: !!box && !!box.querySelector('.ware-big svg'),
-        trains: !!box && /Athleticism|the dummy/i.test(box.textContent),
+        cart: 'cart' in g,
+        shopPanel: !!document.getElementById('shop-panel'),
+        layout: 'cart' in g.layout.LAYOUT,
       };
     });
-    console.log('read more:', JSON.stringify(lore));
-    if (lore.open !== 1 || !lore.uses) errors.push(`market: the cudgel's picture did not unfold its read-more -> ${JSON.stringify(lore)}`);
-    if (!lore.damage) errors.push('market: the cudgel read-more does not give its damage from config');
-    if (!lore.bigPicture) errors.push('market: the read-more has no large picture');
-    if (lore.trains) errors.push('market: the cudgel still says the dummy counts Athleticism');
-    await page.click('#shop-body .ware-more-link[data-more="cudgel"]');
-    await new Promise((r) => setTimeout(r, 150));
-    if (await page.evaluate(() => document.querySelectorAll('#shop-body .ware-more').length))
-      errors.push('market: "Read less" did not fold the read-more');
+    await new Promise((r) => setTimeout(r, 600));
+    const pitchPrompt = await page.evaluate(() => {
+      const el = document.getElementById('interact-prompt');
+      return el.classList.contains('hidden') ? '' : el.textContent;
+    });
+    console.log('gone:', JSON.stringify({ ...gone, pitchPrompt }));
+    if (gone.cart) errors.push('market: the game still has a cart');
+    if (gone.shopPanel) errors.push('market: the shop panel is still in the page');
+    if (gone.layout) errors.push('market: the layout still has the cart\'s pitch');
+    if (/peddler|cart|shop/i.test(pitchPrompt)) errors.push(`market: the old pitch still offers "${pitchPrompt}"`);
 
-    // 3) buy the rug: coins drop, ownership sticks, the hovel shows it
-    await page.click('[data-buy="rug"]');
-    await new Promise((r) => setTimeout(r, 200));
-    const afterRug = await page.evaluate(() => ({
-      coins: window.__game.getState().coins,
-      owned: window.__game.getState().shop.owned,
-      visible: window.__game.homeUpgrades.rug.visible,
-      buyAgain: !!document.querySelector('[data-buy="rug"]'),
-      histType: window.__game.getState().history.at(-1).type,
-    }));
-    console.log('rug:', JSON.stringify(afterRug));
-    if (afterRug.coins !== 1750) errors.push(`market: coins ${afterRug.coins} != 1750 after the rug`);
-    if (!afterRug.owned.includes('rug')) errors.push('market: rug not owned after purchase');
-    if (!afterRug.visible) errors.push('market: rug bought but not shown in the hovel');
-    if (afterRug.buyAgain) errors.push('market: rug still for sale after purchase');
-    if (afterRug.histType !== 'purchase') errors.push(`market: history type ${afterRug.histType} != purchase`);
-
-    // 4) rank gate: the quarterstaff is not sold to a Peasant
-    const staff = await page.evaluate(() => ({
-      buyable: !!document.querySelector('[data-buy="quarterstaff"]'),
-      gated: document.getElementById('shop-body').textContent.includes('for a Squire'),
-    }));
-    console.log('staff gate:', JSON.stringify(staff));
-    if (staff.buyable) errors.push('market: quarterstaff sold to a Peasant');
-    if (!staff.gated) errors.push('market: quarterstaff gate not shown');
-    // the shop with its pictures: the rug owned, the quarterstaff faded behind its gate
-    await (await page.$('#shop-panel')).screenshot({ path: 'scripts/smoke-shop.png' });
-
-    // 5) the cudgel arms the player
-    await page.click('[data-buy="cudgel"]');
-    await new Promise((r) => setTimeout(r, 200));
-    const armed = await page.evaluate(() => ({
-      coins: window.__game.getState().coins,
+    // 2) what he owns still shows and works
+    const owned = await page.evaluate(() => ({
+      rug: window.__game.homeUpgrades.rug.visible,
       damage: window.__game.player.attackDamage,
-    }));
-    console.log('cudgel:', JSON.stringify(armed));
-    if (armed.coins !== 1450) errors.push(`market: coins ${armed.coins} != 1450 after the cudgel`);
-    if (armed.damage !== 2) errors.push(`market: attackDamage ${armed.damage} != 2 with the cudgel`);
-
-    // 6) loaves: sold at full health now — they go to the chest's larder, not
-    //    the mouth — until the larder is full
-    const cap = await page.evaluate(() => window.__game.CONFIG.chest.larderCap);
-    for (let i = 0; i < cap; i++) {
-      await page.click('[data-buy="loaf"]');
-      await new Promise((r) => setTimeout(r, 120));
-    }
-    const stocked = await page.evaluate(() => ({
-      hp: window.__game.player.hp,
       coins: window.__game.getState().coins,
-      loaves: window.__game.getState().chest.loaves,
-      full: document.querySelector('[data-buy="loaf"]')?.disabled,
     }));
-    console.log('larder:', JSON.stringify(stocked));
-    if (stocked.loaves !== cap) errors.push(`market: larder holds ${stocked.loaves} != ${cap} loaves`);
-    if (stocked.coins !== 1450 - 10 * cap) errors.push(`market: coins ${stocked.coins} != ${1450 - 10 * cap} after the loaves`);
-    if (stocked.hp !== 20) errors.push(`market: hp ${stocked.hp} changed by buying bread`);
-    if (!stocked.full) errors.push('market: loaf still sold with the larder full');
-    await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 300));
+    console.log('owned:', JSON.stringify(owned));
+    if (!owned.rug) errors.push('market: the rug he owns is not shown in the hovel');
+    if (owned.damage !== 2) errors.push(`market: attackDamage ${owned.damage} != 2 with the cudgel`);
+    if (owned.coins !== 2000) errors.push(`market: coins ${owned.coins} changed`);
+
 
     // 6b) home: at the rack by the door the stick and the cudgel trade places
     //     in hand (each pictured, each with its read-more, without the cart's
@@ -3846,328 +3768,6 @@ try {
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
     if (await page.evaluate(() => window.__game.chest.isOpen)) errors.push('market: closing the chest panel left the lid up');
-    await page.evaluate(() => {
-      const g = window.__game;
-      g.player.pos.x = 1.5; // back to the cart for its portrait
-      g.player.pos.z = 9.0;
-    });
-
-    // 7) cart portrait, then the empty pitch with her kept away (market=0)
-    await page.evaluate(() => window.__game.orbitCam.setView(-1.1, 0.3, 5.5));
-    await new Promise((r) => setTimeout(r, 600));
-    await page.screenshot({ path: 'scripts/smoke-market.png' });
-    await page.goto(`http://localhost:${PORT}/?smoke=market&market=0${DAY}`, { waitUntil: WAIT });
-    await new Promise((r) => setTimeout(r, 2000));
-    const offDay = await page.evaluate(() => {
-      const g = window.__game;
-      g.player.pos.x = 1.5;
-      g.player.pos.z = 9.0;
-      return { cart: g.cart };
-    });
-    await new Promise((r) => setTimeout(r, 400));
-    const offPrompt = await page.evaluate(() =>
-      document.getElementById('interact-prompt').classList.contains('hidden')
-    );
-    console.log('off-day:', JSON.stringify({ cart: offDay.cart, promptHidden: offPrompt }));
-    if (offDay.cart !== null) errors.push('market: cart present though market=0');
-    if (!offPrompt) errors.push('market: something still prompts at the empty spot');
-
-    // 8) her stock turns over: bread every day; every other ware once in each
-    //    round of `rotation` days; the shop shows only today's share (what is
-    //    not owned) and lists the rest with the day it comes; a ware not on
-    //    her cart today is refused
-    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
-    await new Promise((r) => setTimeout(r, 2000));
-    const turn = await page.evaluate(() => {
-      const g = window.__game;
-      const C = g.CONFIG.shop;
-      const bad = [];
-      const pool = C.items.map((i) => i.id).filter((id) => !C.always.includes(id));
-      const at = new Date(2026, 0, 1);
-      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      for (let round = 0; round < 40; round++) {
-        const seen = {};
-        for (let k = 0; k < C.rotation; k++) {
-          const day = g.stock.stockOn(iso(at));
-          if (!day.includes('loaf')) bad.push(`no bread on ${iso(at)}`);
-          if (day.length < 2) bad.push(`only ${day.join(',')} on ${iso(at)}`);
-          for (const id of day) seen[id] = (seen[id] ?? 0) + 1;
-          at.setDate(at.getDate() + 1);
-        }
-        for (const id of pool) if (seen[id] !== 1) bad.push(`${id} came ${seen[id] ?? 0} times in round ${round}`);
-      }
-      const today = g.stock.stockOn();
-      const away = pool.find((id) => !today.includes(id) && !g.getState().shop.owned.includes(id));
-      const coins = g.getState().coins;
-      const refused = g.stock.buyItem(away);
-      return { bad: bad.slice(0, 5), today, away, refused: refused.why, coinsKept: g.getState().coins === coins, again: g.stock.stockOn() };
-    });
-    console.log('stock:', JSON.stringify(turn));
-    if (turn.bad.length) errors.push(`market: the stock does not turn over fairly: ${turn.bad.join('; ')}`);
-    if (turn.refused !== 'stock' || !turn.coinsKept) errors.push(`market: ${turn.away}, not on her cart today, was sold (${turn.refused})`);
-    if (turn.today.join() !== turn.again.join()) errors.push('market: the day\'s stock changed within the day');
-    await page.evaluate(() => {
-      const g = window.__game;
-      g.player.pos.x = 1.5;
-      g.player.pos.z = 9.0;
-    });
-    const cartPrompt = await promptOffered();
-    if (!cartPrompt.includes('peddler')) errors.push(`market: the cart not offered for the day's stock ("${cartPrompt}")`);
-    await page.keyboard.press('KeyE');
-    await new Promise((r) => setTimeout(r, 400));
-    const shown = await page.evaluate(() => {
-      const g = window.__game;
-      const owned = g.getState().shop.owned;
-      return {
-        rows: [...document.querySelectorAll('#shop-body .deed.ware .ware-pic')].map((b) => b.dataset.more),
-        later: [...document.querySelectorAll('#shop-body [data-stock-later]')].map((li) => li.dataset.stockLater),
-        want: g.stock.stockOn().filter((id) => !owned.includes(id)),
-        wantLater: g.CONFIG.shop.items.map((i) => i.id).filter((id) => !owned.includes(id) && !g.stock.stockOn().includes(id)),
-        tomorrow: document.getElementById('shop-body').textContent.includes('tomorrow'),
-      };
-    });
-    console.log('shop today:', JSON.stringify(shown));
-    if (shown.rows.join() !== shown.want.join()) errors.push(`market: the shop shows ${shown.rows.join()} for today's ${shown.want.join()}`);
-    if ([...shown.later].sort().join() !== [...shown.wantLater].sort().join())
-      errors.push(`market: "coming another day" lists ${shown.later.join()}, not ${shown.wantLater.join()}`);
-    if (!shown.tomorrow) errors.push('market: nothing in the shop says what comes tomorrow');
-    await (await page.$('#shop-panel')).screenshot({ path: 'scripts/smoke-shop-today.png' });
-    await page.keyboard.press('Escape');
-  } else if (scenario === 'cart') {
-    // The chapwoman's day, by the clock: up the east road a little before
-    // she opens, her stall open till closing, off down the west road after.
-    // The clock is pinned through cart.setClock; her feet are quickened
-    // (cart.hurry) where the walk itself is not what is being checked.
-    // 0) opened at seven in the morning: her pitch empty — no cart, no prompt,
-    //    and no nod to him from nobody
-    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&clerkwife=in&village=in&intro=0`, { waitUntil: WAIT });
-    await new Promise((r) => setTimeout(r, 2000));
-    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
-    await new Promise((r) => setTimeout(r, 1200));
-    const dawn = await page.evaluate(() => ({
-      phase: window.__game.cart.phase(),
-      shown: window.__game.cart.group.visible,
-      greeted: window.__game.cart.chapman.greetedYet(),
-      promptHidden: document.getElementById('interact-prompt').classList.contains('hidden'),
-    }));
-    console.log('loaded at 7:00:', JSON.stringify(dawn));
-    if (dawn.phase !== 'before' || dawn.shown || !dawn.promptHidden) errors.push(`cart: something at her pitch on a 7:00 load -> ${JSON.stringify(dawn)}`);
-    if (dawn.greeted) errors.push('cart: she greeted him from an empty pitch');
-
-    await page.goto(`http://localhost:${PORT}/?smoke=cart${DAY}`, { waitUntil: WAIT });
-    await new Promise((r) => setTimeout(r, 2000));
-    const at = (h, m, s = 0) => `${h}:${m}:${s}`;
-    // pin her clock to a moment (running on from it, or held) — evaluated in the page
-    const pin = (hms, run = true) =>
-      page.evaluate(({ hms, run }) => {
-        const g = window.__game;
-        const [h, m, s] = hms.split(':').map(Number);
-        const d = new Date();
-        d.setHours(h, m, s, 0);
-        const t0 = performance.now();
-        g.cart.setClock(run ? () => new Date(d.getTime() + performance.now() - t0) : () => d);
-      }, { hms, run });
-    const cartNow = () =>
-      page.evaluate(() => {
-        const g = window.__game;
-        const c = g.cart;
-        const [bed, mule] = c.colliders;
-        return {
-          phase: c.phase(),
-          d: c.distance(),
-          shown: c.group.visible,
-          x: c.group.position.x,
-          z: c.group.position.z,
-          off: c.spot.off,
-          bed: [bed.x, bed.z],
-          mule: [mule.x, mule.z],
-          toasts: window.__toastLog || [],
-          shop: !document.getElementById('shop-panel').classList.contains('hidden'),
-        };
-      });
-    // every toast raised from here on, kept (they fade before they can be read)
-    const words = await page.evaluate(() => {
-      window.__toastLog = [];
-      new MutationObserver((ms) => {
-        for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
-      }).observe(document.getElementById('toasts'), { childList: true });
-      const g = window.__game;
-      return { opens: g.cartday.hourWords(g.CONFIG.shop.opens), closes: g.cartday.hourWords(g.CONFIG.shop.closes) };
-    });
-    const waitPhase = (phase, ms = 15000) =>
-      page.waitForFunction((p) => window.__game.cart.phase() === p, { timeout: ms, polling: 'raf' }, phase).then(() => true, () => false);
-
-    // 1) the timetable: on the road a little before she opens, gone soon after she shuts
-    const tt = await page.evaluate(() => {
-      const g = window.__game;
-      const { cartDay, timetable, ROAD_IN, ROAD_OUT } = g.cartday;
-      const T = timetable();
-      const S = g.CONFIG.shop;
-      return {
-        T, opens: S.opens * 3600, closes: S.closes * 3600, roadIn: ROAD_IN.length, roadOut: ROAD_OUT.length,
-        at7: cartDay(7 * 3600).phase, at759: cartDay(T.sets + 10).phase, at8: cartDay(S.opens * 3600).phase,
-        at13: cartDay(13 * 3600).phase, at5: cartDay(S.closes * 3600 + 1).phase, at6: cartDay(18 * 3600).phase,
-      };
-    });
-    console.log('timetable:', JSON.stringify(tt));
-    if (!(tt.T.sets < tt.opens && tt.opens - tt.T.sets < 300)) errors.push(`cart: she does not set out a little before opening -> ${tt.opens - tt.T.sets}s before`);
-    if (tt.T.closes !== tt.closes || tt.T.gone - tt.closes > 300) errors.push(`cart: she is not gone soon after closing -> ${tt.T.gone - tt.closes}s after`);
-    const phases = [tt.at7, tt.at759, tt.at8, tt.at13, tt.at5, tt.at6].join(' ');
-    if (phases !== 'before coming stall stall packing after') errors.push(`cart: her day reads ${phases}`);
-
-    // 2) her roads are clear: the cart, the mule and she, at every step along
-    //    both, keep off every collider in the village (her own two aside)
-    const clear = await page.evaluate(() => {
-      const g = window.__game;
-      const own = new Set(g.cart.colliders);
-      const cols = g.colliders.filter((c) => !own.has(c));
-      const gap = (x, z) => {
-        let best = Infinity;
-        for (const c of cols) {
-          let d;
-          if (c.r !== undefined) d = Math.hypot(x - c.x, z - c.z) - c.r;
-          else if (c.cos !== undefined) {
-            const dx = x - c.x, dz = z - c.z;
-            const u = dx * c.cos - dz * c.sin, w = dx * c.sin + dz * c.cos;
-            d = Math.hypot(Math.max(Math.abs(u) - c.halfX, 0), Math.max(Math.abs(w) - c.halfZ, 0));
-          } else d = Math.hypot(Math.max(c.minX - x, 0, x - c.maxX), Math.max(c.minZ - z, 0, z - c.maxZ));
-          best = Math.min(best, d);
-        }
-        return best;
-      };
-      const foot = [];
-      for (let x = -1.1; x <= 1.01; x += 0.35) for (const z of [-0.9, 0, 0.9]) foot.push([x, z]);
-      for (let x = 1.2; x <= 2.81; x += 0.4) for (const z of [-0.45, 0, 0.45]) foot.push([x, z]);
-      foot.push([2.4, -0.7]); // she, at the mule's head
-      const out = {};
-      for (const [name, road] of [['in', g.cartday.ROAD_IN], ['out', g.cartday.ROAD_OUT]]) {
-        let worst = Infinity;
-        for (let d = 0; d <= road.length; d += 0.5) {
-          const p = road.at(d);
-          const c = Math.cos(p.rotY), s = Math.sin(p.rotY);
-          for (const [lx, lz] of foot) worst = Math.min(worst, gap(p.x + lx * c + lz * s, p.z - lx * s + lz * c));
-        }
-        out[name] = +worst.toFixed(2);
-      }
-      return out;
-    });
-    console.log('roads clear by:', JSON.stringify(clear));
-    if (!(clear.in > 0.3)) errors.push(`cart: the road in passes within ${clear.in} of something solid`);
-    if (!(clear.out > 0.3)) errors.push(`cart: the road out passes within ${clear.out} of something solid`);
-
-    // 3) at one in the afternoon her stall is open, and E is offered at it
-    const noon = await cartNow();
-    if (noon.phase !== 'stall' || noon.off || !noon.shown) errors.push(`cart: not open at 13:00 -> ${JSON.stringify(noon)}`);
-    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
-    const openPrompt = await promptOffered();
-    if (!openPrompt.includes('peddler')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
-
-    // 4) seven in the morning: nobody there — no cart, nothing solid, no prompt
-    await pin(at(7, 0));
-    await waitPhase('before', 4000);
-    await new Promise((r) => setTimeout(r, 800));
-    const seven = await cartNow();
-    const sevenPrompt = await page.evaluate(() => document.getElementById('interact-prompt').classList.contains('hidden'));
-    console.log('7:00:', JSON.stringify({ ...seven, toasts: undefined, promptHidden: sevenPrompt }));
-    if (seven.phase !== 'before' || seven.shown || seven.bed[0] < 1000 || seven.mule[0] < 1000) errors.push(`cart: still about at 7:00 -> ${JSON.stringify(seven)}`);
-    if (!sevenPrompt) errors.push('cart: something prompts at her empty pitch at 7:00');
-
-    // 5) half a minute after she sets out: on the east road, walking, the
-    //    shop shut; the cart moves along it
-    await page.evaluate(() => { const g = window.__game; g.player.pos.x = -5; g.player.pos.z = 4; });
-    const setOut = tt.T.sets + 30;
-    await pin(`${Math.floor(setOut / 3600)}:${Math.floor(setOut / 60) % 60}:${Math.floor(setOut % 60)}`);
-    await waitPhase('coming', 4000);
-    const c1 = await cartNow();
-    await new Promise((r) => setTimeout(r, 1500));
-    const c2 = await cartNow();
-    console.log('coming:', JSON.stringify({ d1: c1.d, d2: c2.d, z: c2.z, off: c2.off }));
-    if (c1.phase !== 'coming' || !c1.shown || !c1.off) errors.push(`cart: not coming, shown and shut at 30s past setting out -> ${JSON.stringify(c1)}`);
-    if (!(c1.z > 20)) errors.push(`cart: not on the east road -> z ${c1.z}`);
-    if (!(c2.d > c1.d + 0.5)) errors.push(`cart: did not move along the road (${c1.d} → ${c2.d})`);
-    if (Math.hypot(c2.mule[0] - c2.x, c2.mule[1] - c2.z) > 2.0) errors.push('cart: the mule’s collider does not follow the cart');
-    // her screenshot on the road, held still
-    await page.evaluate(() => {
-      const g = window.__game;
-      g.cart.hurry(1e-6);
-      const q = g.cartday.ROAD_IN.at(g.cart.distance() + 2.2);
-      g.player.pos.x = q.x - 0.5 * Math.sin(q.rotY);
-      g.player.pos.z = q.z - 0.5 * Math.cos(q.rotY);
-      g.player.vel.set(0, 0);
-      g.player.mesh.group.scale.setScalar(0.001);
-      g.orbitCam.setView(-q.rotY - 1.6, 0.12, 3.4); // from ahead of her, on her side of the road
-    });
-    await new Promise((r) => setTimeout(r, 2500));
-    await page.screenshot({ path: 'scripts/smoke-cart.png' });
-    await page.evaluate(() => { const g = window.__game; g.player.mesh.group.scale.setScalar(1); g.cart.hurry(1); });
-
-    // 6) he stands in the road ahead of the mule: she waits; he steps aside: on she comes
-    const blockAt = await page.evaluate(() => {
-      const g = window.__game;
-      const q = g.cartday.ROAD_IN.at(g.cart.distance());
-      g.player.pos.x = q.x + 3.3 * Math.cos(q.rotY) + 0.4 * Math.sin(q.rotY);
-      g.player.pos.z = q.z - 3.3 * Math.sin(q.rotY) + 0.4 * Math.cos(q.rotY);
-      g.player.vel.set(0, 0);
-      return g.cart.distance();
-    });
-    await new Promise((r) => setTimeout(r, 1500));
-    const held = await page.evaluate(() => window.__game.cart.distance());
-    await page.evaluate(() => { const g = window.__game; g.player.pos.x = -5; g.player.pos.z = 4; });
-    await new Promise((r) => setTimeout(r, 1500));
-    const freed = await page.evaluate(() => window.__game.cart.distance());
-    console.log('held up:', JSON.stringify({ blockAt, held, freed }));
-    if (held - blockAt > 0.15) errors.push(`cart: she walked on into him (${blockAt} → ${held})`);
-    if (!(freed > held + 0.5)) errors.push(`cart: she did not walk on once he stepped aside (${held} → ${freed})`);
-
-    // 7) on along the road to half a minute short of her pitch (her road from
-    //    Hollin Cross is four minutes' walk: quickened feet would run more than
-    //    the three minutes ahead of her clock she waits out), then quicker feet
-    //    for the rest of the walk: onto her pitch, a few steps to her place, and
-    //    the stall opens with a word of it
-    const near = tt.T.pitched - 30;
-    await pin(`${Math.floor(near / 3600)}:${Math.floor(near / 60) % 60}:${Math.floor(near % 60)}`);
-    await new Promise((r) => setTimeout(r, 600));
-    await page.evaluate(() => window.__game.cart.hurry(25));
-    const opened = await waitPhase('stall', 20000);
-    const o = await cartNow();
-    console.log('opened:', JSON.stringify({ phase: o.phase, x: o.x, z: o.z, off: o.off, toasts: o.toasts }));
-    if (!opened || o.off) errors.push(`cart: the stall never opened -> ${JSON.stringify(o)}`);
-    if (Math.hypot(o.x - 3.2, o.z - 8.5) > 0.05) errors.push(`cart: not on her pitch -> (${o.x}, ${o.z})`);
-    if (!o.toasts.some((t) => t.includes('peddler') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
-    if (!o.toasts.some((t) => t.includes('peddler has arrived') && t.includes(words.closes)))
-      errors.push('cart: no word of the stall opening, with its closing hour');
-
-    // 8) closing time with the shop open: she waits for him to finish
-    await page.evaluate(() => { const g = window.__game; g.cart.hurry(1); g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
-    await promptOffered();
-    await page.keyboard.press('KeyE');
-    await new Promise((r) => setTimeout(r, 400));
-    await pin(at(17, 0, 10));
-    await new Promise((r) => setTimeout(r, 1500));
-    const waiting = await cartNow();
-    if (!waiting.shop || waiting.phase !== 'stall') errors.push(`cart: she did not wait while the shop was open at closing -> ${waiting.phase}, shop ${waiting.shop}`);
-    await page.keyboard.press('Escape');
-    const packed = await waitPhase('packing', 4000);
-    if (!packed) errors.push(`cart: she did not pack up once the shop was shut -> ${(await cartNow()).phase}`);
-    await page.evaluate(() => window.__game.cart.hurry(25));
-
-    // 9) the road out, and gone: nothing solid left, no prompt, a word of her going
-    const gone = await waitPhase('after', 20000);
-    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
-    await new Promise((r) => setTimeout(r, 800));
-    const g6 = await cartNow();
-    const gonePrompt = await page.evaluate(() => document.getElementById('interact-prompt').classList.contains('hidden'));
-    console.log('gone:', JSON.stringify({ phase: g6.phase, shown: g6.shown, bed: g6.bed, promptHidden: gonePrompt, toasts: g6.toasts }));
-    if (!gone || g6.shown || g6.bed[0] < 1000) errors.push(`cart: not gone after closing -> ${JSON.stringify(g6)}`);
-    if (!gonePrompt) errors.push('cart: something still prompts at her pitch after she has gone');
-    if (!g6.toasts.some((t) => t.includes('packs up') && t.includes(words.opens)))
-      errors.push('cart: no word of her packing up, with the hour she comes again');
-
-    // 10) the clock put back to the afternoon: her stall stands again at once
-    await pin(at(13, 0));
-    const back = await waitPhase('stall', 4000);
-    const b = await cartNow();
-    if (!back || b.off || !b.shown) errors.push(`cart: not back on her pitch at 13:00 -> ${JSON.stringify(b)}`);
   } else if (scenario === 'farm') {
     // The miller's strip. A v10 save gains a fallow field; E at a ridge works
     // it (tool in hand, the ridge redrawn, no pay yet); the last ridge
@@ -5826,9 +5426,9 @@ try {
     await cmdReload('time real');
     want((await st()).counters.date === dstr(0), 'time real did not return to today');
 
-    // 14) the chapman called
-    await cmdReload('market on');
-    want((await page.evaluate(() => !!window.__game.cart)) && page.url().includes('test=1'), 'market on brought no cart (or left the test world)');
+    // 14) the peddler is gone: `market` is no command now
+    await cmd('market on');
+    want(!(await page.evaluate(() => 'cart' in window.__game)) && page.url().includes('test=1'), 'a cart is still in the test world');
 
     // 15) a copy of the true save — which stays as it was
     await cmdReload('copy');
@@ -5921,7 +5521,7 @@ try {
       const things = [
         ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9], ['the Quest Board', L.questBoard, 1.2],
         ['the Tome', L.tome, 0.6], ['the campfire', L.campfire, 0.7], ['the dummy', L.dummy, 0.5],
-        ['the chapman’s pitch', L.cart, 2.6], ['the spawn', L.playerSpawn, 0.5],
+        ['the old cart pitch', { x: 3.2, z: 8.5 }, 2.6], ['the spawn', L.playerSpawn, 0.5],
       ];
       for (const h of L.houses) {
         for (const [name, at, r] of things) {
@@ -6478,7 +6078,7 @@ try {
       if (!ok) errors.push(`miller: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=miller&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game, 30000);
       await page.evaluate(() => {
         window.__toastLog = [];
@@ -6663,7 +6263,7 @@ try {
       if (!ok) errors.push(`shed: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&village=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=shed&flaxwife=in&village=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game);
       await wait(1500);
       // the rats are put out of the yard, and the player well away from it: nobody keeps the miller company
@@ -6818,7 +6418,7 @@ try {
     const road = await page.evaluate(() => {
       const g = window.__game;
       const pts = g.clerk.road();
-      const moving = new Set([g.clerk.collider, ...(g.cart?.colliders ?? [])]);
+      const moving = new Set([g.clerk.collider]);
       const fixed = g.colliders.filter((c) => !moving.has(c) && c.x !== undefined && c.r !== undefined && c.r < 1.3); // circles (the booth's own, and the houses' rects, are entered on purpose at the ends)
       let worst = Infinity;
       let where = null;

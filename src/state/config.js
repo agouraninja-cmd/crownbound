@@ -86,22 +86,13 @@ export const CONFIG = {
     staminaBonus: 80, // extra cap (and pool) for the rest of the day (doubled with the caps, 2026-12-03)
   },
 
-  // The Chapwoman's Cart. The sacred rule: coins buy comfort and swagger,
-  // never virtue — no XP, no streak repair, no stamina is ever for sale.
-  // She keeps her cart by the path every day from `opens` till `closes` (hours
-  // by the player's own clock). She walks her mule up the east road a little
-  // before `opens`, timed to be set up on the hour, and leads it on down the
-  // west road at `closes` (src/scene/cartday.js is her timetable).
+  // The goods he may own: weapons for the hand, comforts for the hovel, bread for
+  // the larder. The peddler who sold them by the path is gone (2026-12-12): they
+  // are to come from the source — fought for, earned, or bought where they are
+  // made — and nothing sells them yet. Owned ones still show (rack, hovel,
+  // chest); `price` is what she asked, kept for whatever comes next. The sacred
+  // rule still holds: coins buy comfort and swagger, never virtue.
   shop: {
-    opens: 8, // 8 AM
-    closes: 17, // 5 PM
-    pace: 1.2, // how fast she and the mule walk the road, units a second (he walks 4.2)
-    // Her stock turns over day by day (src/state/stock.js): bread every day,
-    // and of everything else a share, so that each ware comes round once in
-    // every `rotation` days. ?stock=all (and the test world's `stock all`)
-    // has her carry everything.
-    always: ['loaf'],
-    rotation: 3,
     items: [
       // wares for the hand (gear; damage/reach read by main.js)
       { id: 'cudgel', name: 'an oak cudgel', flavor: 'Twice the argument of a stick.',
@@ -138,7 +129,7 @@ export const CONFIG = {
   },
 
   // The chest by the cot keeps the larder; the hand holds one weapon and the peg rack by the door the rest;
-  // loaves bought from the chapwoman wait in its larder until eaten (a full
+  // loaves wait in its larder until eaten (a full
   // heal, wounded only). Still the sacred rule — bread mends HP, nothing more.
   chest: {
     larderCap: 6, // loaves the chest can keep at once
@@ -503,7 +494,7 @@ export const CONFIG = {
 
   // The folk: villagers with a name, a home, a day of their own and a memory
   // of him (the owner's word for them: "elite NPCs") — as against the
-  // villagers who only nod (the clerk, the miller, the keeper of the cart).
+  // villagers who only nod (the clerk, the miller).
   // Each lives in src/folk/.
   folk: {
     // The spinner of the flax garth, the house the hovel looks out on: the

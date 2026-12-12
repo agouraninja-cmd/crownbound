@@ -123,7 +123,7 @@ export function notice() {
 }
 
 // A word of advice, by how his day stands: the first of these that holds.
-// now: { hour, wounded, lit, cartCloses } from main.js. (Never the streak: the fire may
+// now: { hour, wounded, lit } from main.js. (Never the streak: the fire may
 // be named, the count of days may not.)
 function advice(now, noticed = false) {
   const deeds = dailyDeeds();
@@ -136,7 +136,6 @@ function advice(now, noticed = false) {
   if (now.hour >= 21 || now.hour < 1) return 'It’s late, and tomorrow is long. Off to your cot — be up before dawn, and the whole day goes easier.';
   if (now.hour < 4) return 'It’s very late. Off to your cot — there’s little enough of the night left to sleep in.';
   if (farmJob()) return 'The miller wants hands on his strip, out past the granary. A day’s work, a day’s coin — all it asks is that you show up.';
-  if (now.cartCloses) return 'The peddler packs up soon. If you want her bread, go now — and buy what you came for, not what she’s selling.';
   return 'From what I see across the green, you’re doing well enough. Keep it up — and come by when you want company.';
 }
 

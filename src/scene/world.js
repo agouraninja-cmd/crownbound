@@ -8,7 +8,6 @@ import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
 import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
-import { createCart } from './cart.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
@@ -33,15 +32,14 @@ const WINDOW_BY_DAY = new THREE.Color(0x4a2c16);
 const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
-// market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
-// cartClock: () => Date — the moment her day is read from
+// worldClock: () => Date — the moment the clerk's day is read from (it runs on under ?hour=)
 // folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
 //         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
 //         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
 //         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
 //         village: 'in' | 'out' | null — the householders of the other houses all kept indoors, or out (?village=);
 //         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
-export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
+export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
 
@@ -80,7 +78,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   };
   sky.refresh();
 
-  // home upgrades bought from the chapwoman: meshes pre-built, shown when owned
+  // home upgrades he owns: meshes pre-built, shown when owned
   const homeUpgrades = hovel.upgrades;
   function applyHomeUpgrades(ownedIds) {
     for (const [id, obj] of Object.entries(homeUpgrades)) {
@@ -180,17 +178,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const field = buildField();
   scene.add(field.group);
   colliders.push(...field.colliders);
-
-  // the chapwoman's cart: by the path every day from opening to closing, up
-  // the east road before it and down the west road after (cart.js). Her
-  // colliders and the shop's E follow where she is; ?market=0 keeps her away
-  // altogether. (Her wheel ruts stay painted on her pitch at every hour.)
-  let cart = null;
-  if (market !== 'never') {
-    cart = createCart({ terrainHeight, clock: cartClock, always: market === 'always' });
-    scene.add(cart.group);
-    colliders.push(...cart.colliders);
-  }
 
   // hovel collision: axis-aligned wall/furniture rects (the hovel is unrotated)
   const H = HOVEL;
@@ -297,15 +284,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   };
 
   // what never moves, of all that stops a man: the householders' ways about their yards are found round these
-  // (taken now, before anyone who walks has joined the list — the miller, the cart and the plough left out)
-  const moving = [millerCollider, ...(cart?.colliders ?? []), ...field.plough.colliders];
+  // (taken now, before anyone who walks has joined the list — the miller and the plough left out)
+  const moving = [millerCollider, ...field.plough.colliders];
   const statics = colliders.filter((c) => !moving.includes(c));
 
   // The clerk: behind his counter by day, home in the wayside house by night
   // (clerk.js) — he walks between the two by the clock, and is abed soon
   // after he is home (his windows go dark). He breathes, watches, nods and
   // fidgets at the counter as before (alive.js drives that); clerk.js carries
-  // him about. His day is read from the cart's clock: it runs on under ?hour=.
+  // him about. His day is read from the world's clock: it runs on under ?hour=.
   const ex = exch.clerk;
   let clerkGlow = 1; // what the clerk's own hours say of the wayside house's windows (dark once he is abed)
   const clerk = createClerk({
@@ -313,9 +300,9 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     booth: LAYOUT.exchequer,
     door: village.doors.wayside,
     colliders,
-    avoid: [millerCollider, ...(cart?.colliders ?? [])], // they move: his road is planned round what does not
+    avoid: [millerCollider], // he moves: his road is planned round what does not
     terrainHeight,
-    clock: cartClock,
+    clock: worldClock,
     glow: (k) => { clerkGlow = k; }, // the house goes dark only once his wife is asleep too (update(), below)
   });
   const exchequer = makeAlive({
@@ -389,8 +376,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // by the door of an evening, within at night (src/folk/householder.js; who they are: households.js)
   const householders = HOUSEHOLDS.map((spec) => createHouseholder({ spec, scene, village, terrainHeight, colliders, statics, clock: skyClock ?? (() => new Date()), pinned: folk.village ?? null }));
   for (const h of householders) interactables.push(h.spot);
-
-  if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
 
   // The east road, walkable all the way to Hollin Cross (since 2026-12-03): the
   // roadside (its woods, fences, a signpost and a wayside cross — roadside.js)
@@ -474,5 +459,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

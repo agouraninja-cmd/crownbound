@@ -80,7 +80,7 @@ const want = (ok, what) => {
 S.loadState();
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
 // the floors of the masters' places, as main.js keeps them (`insides`: the land wherever nothing is built over it)
 const insides = createInsides(terrainHeight);
 const groundAt = (x, z, fromY) => insides.groundAt(x, z, fromY);

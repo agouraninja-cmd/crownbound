@@ -393,9 +393,9 @@ export const WORDS = {
 
   ovenwife: {
     place: 'the baker, east of the green — follow your nose',
-    first: 'So you’re the one! Any loaf you’ve had off the peddler’s cart was mine. Did nobody tell you?',
+    first: 'So you’re the one! New faces smell my oven before they find my door. Did nobody tell you who bakes here?',
     reply: 'Nobody did. Then I know who to thank.',
-    self: ['Lettice. I bake for the village — and for the peddler’s basket.', 'Now you know whose loaf it is, {you}. Come and tell me if one is ever short.'],
+    self: ['Lettice. I bake for the village — every loaf in it comes out of this oven.', 'Now you know whose bread it is, {you}. Come and tell me if one is ever short.'],
     hello: ['{You}! Mind the oven’s mouth — it bites.', '{You}. The oven is cooling, and so am I.'],
     work: [
       'Drawing the batch. You know it by the knock: rap the bottom of a loaf, and done bread sounds hollow.',
@@ -403,7 +403,7 @@ export const WORDS = {
       'Grinding a little at my quern, a hand mill. Don’t tell the miller — by rights every grain goes through his stones.',
     ],
     ease: 'Done for the day at last. I’ve been up since before the birds, firing the oven.',
-    ask: 'Is it your bread the peddler sells?',
+    ask: 'Is all the village’s bread yours?',
     news: [
       'The dairymaid’s butter on my bread — there is the best thing in this village, and I’ll fight the alewife over it.',
       'Half the village brings its dough to my oven on Saturdays. I know every household by its loaves.',
@@ -549,7 +549,6 @@ const JOB_DONE = { till: 'tilled', sow: 'sown', tend: 'weeded', reap: 'reaped' }
 //   dummy            he has struck the dummy today
 //   wounded, hour    · night, moonLit (0..1), waxing — the sky
 //   slept            'dawn' | 'late' | null: how today's rising was judged
-//   cart             'early' | 'open' | 'gone': the chapwoman's day
 //   sleepHours       a night's rest, in hours (config)
 //
 // An answer is one line or a list of them. Never the streak's count.
@@ -612,7 +611,7 @@ export const ANSWERS = {
   cottar: (f) =>
     f.coins >= f.cudgel
       ? ['Hard enough. You’ve coin in your purse, I hear — good. Spend it on what pleases you.', 'But I’ve seen coin buy a soft bed, and never once a better man. That part is still done by hand.']
-      : ['Hard, and honest. Your purse is light too, I think. There’s no shame in that.', 'Work makes the man; coin only feeds him. The peddler would say otherwise — she has a cart to empty.'],
+      : ['Hard, and honest. Your purse is light too, I think. There’s no shame in that.', 'Work makes the man; coin only feeds him. Anyone with something to sell would say otherwise.'],
   beekeeper: (f) => [
     'A drop a bee, a crock a summer. No bee ever carried more than a drop.',
     f.saved > 0 ? 'You’ve put something aside this month yourself. That’s a bee home with her load. It is always enough.' : 'Put a little aside this month, however little. The clerk’s wife will mark it down for you.',
@@ -630,11 +629,7 @@ export const ANSWERS = {
   },
   carter: (f) => [
     'East to Hollin Cross and on to Kingsholt; west to the Marches. Unroll a map sometime — it’s all there.',
-    f.cart === 'open'
-      ? 'The peddler came up the east road this morning. She’s at her stall by the path now, till late afternoon.'
-      : f.cart === 'early'
-        ? 'The peddler comes up the east road each morning. She’s not in yet today — watch for the mule.'
-        : 'The peddler comes up the east road each morning, and is gone west before evening. You’ve missed her today.',
+    'Hollin Cross is the market town. What you can’t make or win yourself, you go to the ones who make it.',
   ],
   widow: (f) => {
     if (f.wounded) return ['For that hurt? Bread and rest — I’ve nothing in the garden to beat them.', 'There’s a loaf in your chest, if you’ve been wise. Eat it. And keep out of the rats’ yard a day.'];
@@ -643,7 +638,7 @@ export const ANSWERS = {
     return [`Sleep. ${Cap(count(f.sleepHours))} hours of it, and up with the light.`, 'It’s the one medicine I’d give everybody, and the one nobody takes. Lie down on your cot tonight, and see.'];
   },
   ovenwife: (f) => [
-    'It is. She takes a basket of mine every morning.',
+    'All of it. Every house brings its dough or takes my loaves.',
     f.loaves > 0
       ? `You’ve ${count(f.loaves)} of mine in your chest, I bet. Don’t save ${f.loaves === 1 ? 'it' : 'them'} for a feast — eat when you’re hurt. Bread heals.`
       : 'You’ve none in your chest, though. Keep a loaf by you: when you’re hurt, it’s bread that heals.',

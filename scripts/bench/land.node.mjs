@@ -559,7 +559,7 @@ SECTIONS.mouths = async () => {
   const { buildWorld } = await ours('src/scene/world.js');
   const { planPath } = await ours('src/player/pathfind.js');
   const now = new Date(2026, 11, 7, 13, 0, 0);
-  const world = buildWorld(new THREE.Scene(), 'clock', () => now, () => now, {});
+  const world = buildWorld(new THREE.Scene(), () => now, () => now, {});
   const cols = world.colliders;
   const spawn = LAYOUT.playerSpawn;
   for (const [id, m] of Object.entries(M)) {

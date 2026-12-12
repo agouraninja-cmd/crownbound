@@ -93,7 +93,7 @@ async function placeBench() {
   const surfaceHeight = terrain.surfaceHeight ?? terrainHeight;
   const scene = new THREE.Scene();
   const t0 = performance.now();
-  const world = buildWorld(scene, 'clock', clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
+  const world = buildWorld(scene, clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
   report.worldMs = Math.round(performance.now() - t0);
   // as main.js makes them, before any place is built: the insides of the one world, and the one room light at nothing
   const insides = createInsides(terrainHeight);

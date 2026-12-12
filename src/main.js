@@ -6,11 +6,9 @@ import { createInsides } from './scene/insides.js';
 import { createRoomLight } from './scene/interior.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
-import { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT } from './scene/cartday.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
 import { createPlayer } from './player/player.js';
 import { WEAPON_LOOKS } from './player/playerMesh.js';
-import { stockOn, setStockAll, daysUntil } from './state/stock.js';
 import { KNOCK_RAPS } from './player/playerAnim.js';
 import { createOrbitCamera } from './player/camera.js';
 import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.js';
@@ -19,7 +17,7 @@ import { terrainHeight } from './scene/terrain.js';
 import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
 import { RAIL } from './scene/hollinLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
-import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
@@ -63,15 +61,6 @@ import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakN
 const { messages: bootMessages } = loadState();
 initMirror(); // dev-only: shadow the save to saves/crownbound-save.json (adopts it on an empty boot; never in the test world)
 
-// The chapwoman keeps her cart by the path every day from opening to closing
-// by the player's own clock (src/scene/cartday.js). ?market=1 keeps her there
-// at every hour, ?market=0 keeps her away (smoke tests, the test world).
-const marketParam = new URLSearchParams(location.search).get('market');
-const market = marketParam === '1' ? 'always' : marketParam === '0' ? 'never' : 'clock';
-// Her stock turns over from day to day (src/state/stock.js); ?stock=all has
-// her carry every ware (smoke tests, the test world's `stock all`).
-setStockAll(new URLSearchParams(location.search).get('stock') === 'all');
-
 // The sky shows the hour of the player's own clock. ?hour=17.5 holds it at
 // that hour of today instead (smoke tests, and a look at any time of day).
 const hourParam = parseFloat(new URLSearchParams(location.search).get('hour'));
@@ -80,12 +69,12 @@ function skyClock() {
   if (Number.isFinite(hourParam)) now.setHours(0, 0, hourParam * 3600, 0);
   return now;
 }
-// Her day is read from the same clock, but it runs on under ?hour= (the sky
-// holds still, she does not), so ?hour=7.97 shows her coming up the road.
+// The clerk's day is read from the same clock, but it runs on under ?hour=
+// (the sky holds still, he does not), so ?hour=18.45 shows him going home.
 const loadedAt = performance.now();
-const cartStart = skyClock().getTime();
-function cartClock() {
-  return Number.isFinite(hourParam) ? new Date(cartStart + (performance.now() - loadedAt)) : new Date();
+const worldStart = skyClock().getTime();
+function worldClock() {
+  return Number.isFinite(hourParam) ? new Date(worldStart + (performance.now() - loadedAt)) : new Date();
 }
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -112,7 +101,7 @@ const folkParam = (id, may = ['in', 'out']) => {
   return may.includes(p) ? p : null;
 };
 
-const world = buildWorld(scene, market, skyClock, cartClock, {
+const world = buildWorld(scene, skyClock, worldClock, {
   flaxwife: folkParam('flaxwife'),
   clerkwife: folkParam('clerkwife'),
   stranger: (id) => !folkMet(id),
@@ -136,7 +125,7 @@ const insides = createInsides(terrainHeight);
 const roomLight = createRoomLight(scene);
 
 // the weapon in hand (chosen at the chest) and the home comforts bought from
-// the chapwoman, applied on load, on purchase, and when a weapon is taken up
+// the shop, applied on load, on purchase, and when a weapon is taken up
 function applyPurchases() {
   const w = wieldedWeapon(); // the stick carries no damage/reach/tier of its own
   player.attackDamage = w.damage ?? CONFIG.player.attackDamage;
@@ -519,7 +508,6 @@ initPanels(
       facing: player.facing,
       trees: world.mapMarks.trees,
       rocks: world.mapMarks.rocks,
-      market: !!world.cart?.present(), // her cart standing on its pitch
       looks: farmRowLooks(),
       travel: roadsFromHere(),
     }),
@@ -747,7 +735,7 @@ function nearestInteractable() {
   let here; // ...the room he is in: each looked up only when a spot asks
   for (const it of world.interactables) {
     if (it.insideOnly && !inside) continue;
-    if (it.off) continue; // not to be had just now (the chapwoman's stall, shut)
+    if (it.off) continue; // not to be had just now (a spot switched off: the knocking stone, shut to a man not shown it)
     // A spot with a floor of its own (`y`) is offered only from that floor — the away places'
     // rule — and a spot with a `room` only to a man in that room: the masters' insides, where a
     // thing upstairs stands over a man below. (Measured from the floor under him, not his feet,
@@ -923,29 +911,6 @@ world.miller.onGreet = () => {
   if (introductions && (!hasMet('miller') || millerTalking)) return;
   toast('The miller raises a floury hand.', '');
 };
-// what is new on her cart today, said as she opens (bread goes without saying)
-function todaysWares() {
-  const owned = getState().shop.owned;
-  const names = stockOn()
-    .filter((id) => !(CONFIG.shop.always ?? []).includes(id) && !owned.includes(id))
-    .map((id) => CONFIG.shop.items.find((i) => i.id === id).name);
-  if (!names.length) return '';
-  if (names.length === 1) return ` Today she has ${names[0]}.`;
-  if (names.length === 2) return ` Today she has ${names[0]} and ${names[1]}.`;
-  return ` Today she has ${names[0]}, ${names[1]} and more.`;
-}
-if (world.cart) {
-  world.cart.chapman.onGreet = () =>
-    toast(world.cart.walking() ? 'The peddler nods to you as she leads her mule past.' : 'The peddler looks up from her wares.', '');
-  // her day, as it happens while he is about: the cart on the road, the stall
-  // opened, the stall packed up (a load in the middle of her day says nothing)
-  world.cart.onEvent = (what) => {
-    if (what === 'coming') toast('A cart creaks up the east road — the peddler is coming.', '');
-    if (what === 'opened') toast(`The peddler has arrived — her cart stands by the path until ${hourWords(CONFIG.shop.closes)}.${todaysWares()}`, 'gold');
-    if (what === 'packing') toast(`The peddler packs up her wares. She’ll be back at ${hourWords(CONFIG.shop.opens)}.`, '');
-  };
-}
-
 // Meeting the miller: the first time he is ever come near (once a save —
 // `met.miller`), the miller turns to him and says who he is and what he pays
 // for, in the speech box the folk talk in (src/folk/millerTalk.js). It waits
@@ -1128,10 +1093,7 @@ const NEIGHBOURS = [
     seen: () => her.where() === 'bench', // where a newcomer is told of her at a load
     looks: () => flaxwifeWords.looksUp(skyClock().getHours(), her.lit()),
     // what her words want to know of the world
-    now: () => {
-      const cartHour = cartClock().getHours() + cartClock().getMinutes() / 60;
-      return { lit: her.lit(), cartCloses: !!world.cart?.open() && cartHour >= CONFIG.shop.closes - 1 && cartHour < CONFIG.shop.closes };
-    },
+    now: () => ({ lit: her.lit() }),
     parting: (hour) => flaxwifeWords.parting(hour),
   },
   {
@@ -1198,7 +1160,7 @@ for (const b of world.householders) {
     // what their answers want to know of the world (householdTalk.js facts)
     now: () => {
       const sky = skyAt(skyClock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset);
-      return { station: b.state().station, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open() };
+      return { station: b.state().station, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5 };
     },
     parting: () => words.parting(),
   });
@@ -1995,7 +1957,7 @@ function enterPlace(id, p, from = null, setDown = null) {
       player.respawn(setDown.x, setDown.z);
       player.faceToward(setDown.x + Math.sin(setDown.facing), setDown.z + Math.cos(setDown.facing));
     } else if (from) {
-      // in from the east road, as the peddler comes
+      // in from the east road
       const z = 70;
       player.respawn(pathX(z), z);
       player.faceToward(pathX(z - 6), z - 6);
@@ -2167,7 +2129,7 @@ function onDeck(x, z) {
 function edgeWords() {
   if (place === 'campus') return `The edge of ${peakName(peak ?? 'commons')}: a long drop. ${peakRoadsWords(peak ?? 'commons')}`;
   const at = regionAt(player.pos.x, player.pos.z);
-  if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
+  if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the green; walk out to the north for the long road to Highstrand.`;
   if (at === 'hollin') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
   if (at === 'wood') return 'The wood is too thick to go on. The path leads back to the village.'; // (on a path to a master's place: realm.js regionAt)
   return 'The wood is thick off the road. Keep to it — east to Hollin Cross, west home.';
@@ -3192,7 +3154,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -3270,7 +3232,6 @@ function step(dt) {
   world.exchequer.update(dt, player.pos);
   world.miller.update(dt, player.pos);
   stepAgnesAsleep();
-  world.cart?.update(dt, player.pos, openPanelId() === 'shop'); // she will not pack up on him mid-purchase
   her.update(dt, player.pos);
   thatcher.update(dt, player.pos);
   agnes.update(dt, player.pos);

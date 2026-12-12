@@ -152,7 +152,7 @@ async function placeBench() {
   );
   const scene = new THREE.Scene();
   const t0 = performance.now();
-  const world = buildWorld(scene, 'clock', clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
+  const world = buildWorld(scene, clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
   report.buildMs = Math.round(performance.now() - t0); // (the whole world's, not the town's alone)
   const place = world.hollin;
   place.scene = place.root; // what is the town's own (its triangles, its parts)

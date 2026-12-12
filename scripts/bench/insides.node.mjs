@@ -130,7 +130,7 @@ const MAIN_BEFORE = atBefore('src/main.js');
 S.loadState();
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
 const field = world.field;
 const countPointLights = () => {
   let n = 0;

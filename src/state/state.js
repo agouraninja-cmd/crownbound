@@ -1,7 +1,6 @@
 import { CONFIG, rankForTotalLevels, masterWho } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
-import { carriesOn } from './stock.js';
 import { passMarkFor } from '../school/progress.js';
 import { majorById, minorOf, pathById, planOf } from '../school/catalogue.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere, lengthLabel } from './plans.js';
@@ -115,7 +114,7 @@ function defaultState(now = new Date()) {
     stamina: { current: CONFIG.stamina.baseCap, date: today },
     counters: { date: today, dummyHits: 0, ratsKilled: 0 },
     sleep: { retiredAt: null, lastRewardDate: null, wellRestedDate: null, log: [] },
-    shop: { owned: [] }, // ids of one-time purchases from the chapwoman
+    shop: { owned: [] }, // ids of the one-time goods he owns (weapons, home comforts) — none sold in the village since the peddler left
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
     farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
     coronationAt: null, // set the moment the rank reaches King — the Coronation
@@ -1255,7 +1254,7 @@ export function setEpicProgress(pct) {
   emit('quests');
 }
 
-// ---------- the shop (the chapwoman's cart) ----------
+// ---------- the goods he owns (weapons and home comforts; the peddler who sold them is gone) ----------
 
 const handItems = () => CONFIG.shop.items.filter((i) => i.category === 'hand');
 
@@ -1272,35 +1271,6 @@ function rankIndex(title) {
 
 export function ownsItem(id) {
   return state.shop.owned.includes(id);
-}
-
-// Why a purchase was refused, or { ok: true, item } on success. Purchases land
-// in history (type 'purchase') so the future Chronicler can gossip about them.
-export function buyItem(id) {
-  const item = CONFIG.shop.items.find((i) => i.id === id);
-  if (!item) return { ok: false, why: 'unknown' };
-  if (item.once && ownsItem(id)) return { ok: false, why: 'owned' };
-  if (!carriesOn(id, todayStr())) return { ok: false, why: 'stock' }; // not on her cart today
-  if (item.minRank && rankIndex(state.rank) < rankIndex(item.minRank)) return { ok: false, why: 'rank' };
-  if (id === 'loaf' && state.chest.loaves >= CONFIG.chest.larderCap) return { ok: false, why: 'larder' };
-  if (state.coins < item.price) return { ok: false, why: 'coins' };
-  state.coins -= item.price;
-  if (item.once) state.shop.owned.push(id);
-  if (item.category === 'hand') {
-    state.chest.wielded = id; // new gear goes straight to hand
-    delete state.chest.hungUp; // ...off the rack, if the old one hung there
-  }
-  if (id === 'loaf') state.chest.loaves += 1; // bread keeps in the chest's larder
-  state.history.push({
-    date: todayStr(),
-    questText: `Bought ${item.name} from the peddler`,
-    statTrained: null,
-    type: 'purchase',
-  });
-  save();
-  emit('coins');
-  emit('shop');
-  return { ok: true, item };
 }
 
 // ---------- the chest by the cot ----------
@@ -2134,7 +2104,7 @@ export function horseName() {
 }
 
 // Bought from the dealer at Hollin Cross: coins only, and once. Lands in the
-// history as a purchase, as the chapwoman's wares do.
+// history as a purchase.
 export function buyHorse(name = '') {
   if (state.horse) return { ok: false, why: 'owned' };
   const price = CONFIG.travel.horse.price;

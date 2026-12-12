@@ -36,7 +36,6 @@ import {
   completeMonthly,
   setEpicText,
   setEpicProgress,
-  buyItem,
   ownedWeapons,
   wieldedWeapon,
   wieldWeapon,
@@ -53,9 +52,7 @@ import {
 } from '../state/state.js';
 import { CONFIG, masterWho } from '../state/config.js';
 import { voiceOf } from '../ascent/mentorTalk.js';
-import { hourWords } from '../scene/cartday.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
-import { stockOn, daysUntil } from '../state/stock.js';
 import { renderSettings, resetSettings } from './settings.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, timeLabel, spanLabel, lengthLabel, WHERE_MAX } from '../state/plans.js';
 import { notifyState, askNotify } from './notify.js';
@@ -68,7 +65,7 @@ import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
+let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
 let open = null;
 let onOpenChange = () => {};
 // main.js's hooks: the shop's and the map's, and the settings' — whether Esc
@@ -1646,93 +1643,6 @@ function bindWareToggles(body, rerender) {
   }
 }
 
-// ---------- The Chapwoman's Cart (open by day: CONFIG.shop.opens–closes) ----------
-
-const SHOP_SECTIONS = [
-  ['hand', 'Wares for the Hand'],
-  ['home', 'Wares for the Home'],
-  ['comforts', 'Small Comforts'],
-];
-
-function renderShop() {
-  const s = getState();
-  const rankIdx = (title) => CONFIG.ranks.findIndex((r) => r.title === title);
-  const today = todayStr();
-  const carried = stockOn(today);
-  const owned = (item) => item.once && s.shop.owned.includes(item.id);
-  // the wares still to be had that are not on her cart today, soonest first
-  const later = CONFIG.shop.items
-    .filter((i) => !owned(i) && !carried.includes(i.id))
-    .map((i) => ({ item: i, days: daysUntil(i.id, today) }))
-    .filter((w) => w.days !== null)
-    .sort((a, b) => a.days - b.days);
-  const whenWords = (d) => (d === 1 ? 'tomorrow' : `in ${d} days`);
-
-  const sections = SHOP_SECTIONS.map(([cat, title]) => {
-    const rows = CONFIG.shop.items
-      .filter((i) => i.category === cat && carried.includes(i.id) && !owned(i))
-      .map((item) => {
-        const locked = item.minRank && rankIdx(s.rank) < rankIdx(item.minRank);
-        const larderFull = item.id === 'loaf' && s.chest.loaves >= CONFIG.chest.larderCap;
-        const action = locked
-          ? `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`
-          : `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
-            title="${larderFull ? 'The larder in your chest is full.' : ''}">${item.price}c</button>`;
-        return `<div class="deed ware${locked ? ' locked' : ''}">
-          ${warePic(item)}
-          <span class="deed-text"><b>${item.name}</b> — <span class="muted">${item.flavor}</span>
-            ${wareMoreLink(item)}</span>
-          ${action}
-          ${wareMore(item)}
-        </div>`;
-      })
-      .join('');
-    const none = `<p class="muted" data-shop-none="${cat}">Nothing of this kind on her cart today.</p>`;
-    return `<div class="sheet-section"><h2>${title}</h2>${rows || none}</div>`;
-  }).join('');
-
-  const laterRows = later
-    .map(
-      ({ item, days }) =>
-        `<li data-stock-later="${item.id}"><b>${item.name}</b> <span class="muted">— ${whenWords(days)}, ${item.price}c</span></li>`
-    )
-    .join('');
-  const laterSection = later.length
-    ? `<div class="sheet-section"><h2>Coming Another Day</h2>
-        <p class="muted">Her wares change from day to day, and each one comes round at least once every
-          ${CONFIG.shop.rotation} days. Bread she brings every day.</p>
-        <ul class="stock-later">${laterRows}</ul></div>`
-    : '';
-
-  shopBody.innerHTML = `
-    <div class="sheet-section">
-      <div class="kv"><span>Your purse</span><span class="v">${s.coins} coins</span></div>
-      <p class="muted">The peddler sells comfort and swagger. Virtue is not for sale, at any price.
-        Click an item&#8217;s picture to read more about it.</p>
-    </div>
-    ${sections}
-    ${laterSection}`;
-
-  bindWareToggles(shopBody, renderShop);
-
-  for (const btn of shopBody.querySelectorAll('[data-buy]')) {
-    btn.addEventListener('click', () => {
-      const res = buyItem(btn.dataset.buy);
-      if (res.ok) {
-        const where = res.item.id === 'loaf' ? ' It’s waiting in your chest at home.' : '';
-        toast(`${res.item.name} — bought and paid for.${where}`, 'gold');
-        sfx.questDone();
-        shopActions.onPurchase(res.item);
-      } else if (res.why === 'coins') {
-        toast('You don’t have enough coins for that.', 'grim');
-      } else if (res.why === 'stock') {
-        toast('She hasn’t that on her cart today — look for it another day.', 'grim');
-      }
-      renderShop();
-    });
-  }
-}
-
 // ---------- The Weapon Rack (by the door) ----------
 // Every weapon not in hand hangs here, the stick among them; the hand holds
 // one, or none while all of them are on their pegs.
@@ -1807,7 +1717,7 @@ function renderChest() {
           <span class="muted">${
             loaves
               ? 'A loaf heals every wound at once. Bread keeps; eat it when you’re hurt.'
-              : `Empty. The peddler sells loaves at her cart, ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`
+              : 'Empty.'
           }</span>
           ${wareMoreLink(loaf)}
         </div>
@@ -1863,7 +1773,6 @@ function close() {
   tomePanel.classList.add('hidden');
   ledgerPanel.classList.add('hidden');
   treasuryPanel.classList.add('hidden');
-  shopPanel.classList.add('hidden');
   settingsPanel.classList.add('hidden');
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
@@ -1907,7 +1816,6 @@ export function openPanel(id, opts) {
   tomePanel.classList.toggle('hidden', id !== 'tome');
   ledgerPanel.classList.toggle('hidden', id !== 'ledger');
   treasuryPanel.classList.toggle('hidden', id !== 'treasury');
-  shopPanel.classList.toggle('hidden', id !== 'shop');
   settingsPanel.classList.toggle('hidden', id !== 'settings');
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
@@ -1919,7 +1827,6 @@ export function openPanel(id, opts) {
   }
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
-  else if (id === 'shop') renderShop();
   else if (id === 'settings') {
     // a return from the Quest Board is not a fresh opening. The pointer-lock
     // guard (an Esc within 300 ms of the settings opening is ignored) must not
@@ -1947,7 +1854,6 @@ export function initPanels(openChangeCallback, shopHooks) {
   tomePanel = document.getElementById('tome-panel');
   ledgerPanel = document.getElementById('ledger-panel');
   treasuryPanel = document.getElementById('treasury-panel');
-  shopPanel = document.getElementById('shop-panel');
   settingsPanel = document.getElementById('settings-panel');
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
@@ -1957,7 +1863,6 @@ export function initPanels(openChangeCallback, shopHooks) {
   tomeBody = document.getElementById('tome-body');
   ledgerBody = document.getElementById('ledger-body');
   treasuryBody = document.getElementById('treasury-body');
-  shopBody = document.getElementById('shop-body');
   settingsBody = document.getElementById('settings-body');
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
