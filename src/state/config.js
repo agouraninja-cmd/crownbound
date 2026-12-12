@@ -34,7 +34,7 @@ export const CONFIG = {
   },
 
   quests: {
-    calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
+    calendarDays: 7, // days the journal's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)
     dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
@@ -77,13 +77,13 @@ export const CONFIG = {
   },
 
   // The cot marks a bedtime; the next game load judges it against the dawn.
+  // The journal's Sleep page (2026-12-12): he writes when he means to be in bed and
+  // up, and the game asks after the night whether he was. A tool — it pays nothing.
+  // (The cot's bedtime and the Well-Rested bonus, which paid Wisdom, are gone.)
   sleep: {
-    minHours: 7, // a real night's rest
-    maxHours: 13, // the bedtime must be from last night, not days ago
-    wakeByHour: 8, // back at the game by 08:00 local to count as rising with the dawn
-    wisXp: 10,
-    coins: 10,
-    staminaBonus: 80, // extra cap (and pool) for the rest of the day (doubled with the caps, 2026-12-03)
+    bed: '22:30', // what the plan's two boxes offer before he has written his own
+    wake: '06:30',
+    hours: 7, // a night's rest, as the herb-wife speaks of it
   },
 
   // The Chapwoman's Cart. The sacred rule: coins buy comfort and swagger,

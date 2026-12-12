@@ -18,7 +18,9 @@ function keepClear(scatter) {
   const th = L.cart.rotY;
   const zones = [
     { x: L.campfire.x, z: L.campfire.z, r: 1.3 },
-    { x: L.questBoard.x, z: L.questBoard.z, r: 1.2 },
+    // where the Quest Board stood until 2026-12-12 (the journal took its place):
+    // kept bare for the same reason as the Charter's post, just below
+    { x: 4, z: -2, r: 1.2 },
     { x: L.tome.x, z: L.tome.z, r: 0.85 },
     // where the Village Charter's post stood until 2026-12-02: kept bare, because
     // the meadow is drawn from one stream of chance and a tuft no longer refused

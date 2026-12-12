@@ -118,8 +118,8 @@ function advice(now) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt, lad. See to that first. A roof with a hole in it lets all the rest rot.';
   if (unfinishedDeeds().length) return 'You’ve a job left from yesterday. Too big, was it? Then cut it in two. Nobody lays a whole roof in a morning.';
-  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed of yours on the board, waiting. Don’t stand looking at the whole of it. Do the first handful.';
-  if (!deeds.length) return 'Nothing on the board today? Put one thing up. Just the one. One row of straw is still a row.';
+  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed in your journal, waiting. Don’t stand looking at the whole of it. Do the first handful.';
+  if (!deeds.length) return 'Nothing in your journal today? Write one thing down. Just the one. One row of straw is still a row.';
   if (now.hour >= 21 || now.hour < 4) return 'It’s late. Go to your cot. A tired man lays crooked straw, and pulls it out again in the morning.';
   if (farmJob()) return 'The miller’s strip wants working. A ridge at a time, same as a roof. There’s no other way a field gets done.';
   const day = Math.floor(new Date(getState().createdAt).getTime() / 86400000) + getState().daysPlayed;

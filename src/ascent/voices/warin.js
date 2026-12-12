@@ -61,7 +61,7 @@ export const VOICE = {
   // the warning, in parts (mentorTalk.js says them in order, and the line of war after `one`)
   warning: (f) => ({
     grows: 'Every art I teach grows with its own virtue. A cut grows with Athleticism, a spell with Wisdom, and so on.',
-    deeds: 'Nothing raises a virtue but real deeds of that kind, done out there and logged at the Quest Board.',
+    deeds: 'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     neglect: 'Neglect a virtue, and the arts that grow from it stay weak. Level one hits like a boy. Level twenty, like a siege.',
     title: !f.tie.length
       ? `Your strongest virtue is ${f.V}, at ${f.level}. That makes you ${f.anTitle} — and you would dress like one.`
@@ -134,7 +134,7 @@ export const VOICE = {
     'Every art grows with its own virtue: a cut with Athleticism, a spell with Wisdom.',
     'An engine grows with Intelligence. A sorcerer’s power with Influence.',
     'I teach each one when its virtue reaches the art’s level. And every level makes those arts strike harder.',
-    'Nothing raises a virtue but real deeds of that kind, done out there and logged at the Quest Board.',
+    'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     f.title
       ? `You wear ${f.anTitle}’s colors: ${f.V} is your strongest virtue. Let another pass it, and you change coats.`
       : 'You wear the colors of your strongest virtue. Let another pass it, and you change coats.',
@@ -143,7 +143,7 @@ export const VOICE = {
   waitingFirst: (art) => `The ${art.name} first: build it at the bench. Then we will see.`,
   onlyWay: () => 'And you know the only way to get them. Real deeds — out there, not in here.',
   allDone: () => 'You have every art I can teach. From here it is only your virtues: each level still makes them stronger.',
-  noWork: () => 'Nothing for you today. The board is your work.',
+  noWork: () => 'Nothing for you today. Your journal is your work.',
   parting: (f) => (f.wounded ? 'You are bleeding. Bread and your bed — and then back to work.' : 'Go on, then. Do the work. It is the only thing that has ever worked.'),
 
   // ---------- another master's squire ----------

@@ -313,7 +313,7 @@ export function initAscent(game) {
         // (the keys never ask for an art at Highstrand — see the key handler — so the refusal without a
         // room's own line is said only to a call made past them: the test world's, a check's)
         else if (why === 'peace') say(why, line ?? AT_PEACE);
-        else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — the Quest Board is waiting.', 'grim');
+        else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — your journal is waiting.', 'grim');
         else if (why === 'unarmed') say(why, 'Your hands are empty. Take a weapon down from the rack by your door.');
         else if (why === 'great') say(why, `${art.name} is too great a spell for bare hands. Take up your wand, book or staff (X).`);
         else if (why === 'focus') say(why, `You need your wand, book or staff in hand to cast (X). Bare hands come with the rank of ${CONFIG.paths.handsFrom}.`);

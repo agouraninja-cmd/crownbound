@@ -844,7 +844,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await completeDeed(0);
       want(await until(() => window.__game.getState().stats.inf.level === 6, null, 10000), 'the deed did not lift his Influence to 6');
       await page.keyboard.press('Escape');
-      want(await until(() => !window.__game.openPanelId(), null, 10000), 'the Quest Board would not shut');
+      want(await until(() => !window.__game.openPanelId(), null, 10000), 'the journal would not shut');
       want(await until((line) => (window.__seen?.toasts ?? []).includes(line), titleChanged('sorcerer'), 20000), `he is not told his title has changed (${await toasts()})`);
       const s1 = await g(() => {
         const G = window.__game;
@@ -1828,8 +1828,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     // the Quest Board's line under the deeds: what it says of the crown, read with the Board open
     const boardSays = async () => {
       await g(() => window.__game.openPanel('board'));
-      await until(() => window.__game.openPanelId() === 'board', null, 10000);
-      const text = await g(() => document.querySelector('#quest-body .countdown')?.textContent ?? '');
+      await until(() => window.__game.openPanelId() === 'journal', null, 10000);
+      const text = await g(() => document.querySelector('#journal-body .countdown')?.textContent ?? '');
       await page.keyboard.press('Escape');
       await until(() => window.__game.openPanelId() === null, null, 10000);
       return text;
@@ -2163,6 +2163,13 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         await page.keyboard.press('KeyE');
         await wait(1500);
         want((await stateOf('stone')) === 'shut' && !(await g(() => window.__game.folk.talking())), 'E at the stone did something for a man not shown it');
+        // (with nothing in reach, E opens his journal — The Journal, 2026-12-12 — and nothing else: shut it again)
+        const opened = await g(() => window.__game.openPanelId());
+        want(opened === null || opened === 'journal', `E at the stone opened “${opened}”`);
+        if (opened) {
+          await page.keyboard.press('Escape');
+          await until(() => !window.__game.openPanelId(), null, 5000);
+        }
       }
     }
 

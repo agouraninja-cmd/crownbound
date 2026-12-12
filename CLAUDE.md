@@ -7,7 +7,7 @@ twenty-four neighbours' houses about a green, someone at home in every one and h
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
 **Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
-(lifting, tennis, business, learning, saving), logs them as quests at the in-game Quest Board, and
+(lifting, tennis, business, learning, saving), writes them as deeds in his journal (J), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
 The Epic Quest is the year's great work, and **the Coronation is earned, not scheduled: it
 happens the moment the character reaches King** (70 total virtue levels).
@@ -52,6 +52,7 @@ src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events; "the training" (The Four Masters: his mentor, his title, the arts he has learned, his six keys, his spellcaster, the stone shown — getTraining … showStone) and the Ascension's `arc`
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
+src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
@@ -78,7 +79,7 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on the pot shelf, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
+src/scene/structures.js  hovel (+interior, the sleep board on the wall — it opens the journal's Sleep page —, the vow candle on the pot shelf, shop upgrades), tome pedestal, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
@@ -134,12 +135,13 @@ src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak fla
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
-src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
-src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
+src/ui/panels.js      the journal (#journal-panel: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
+src/ui/journal.js     the journal's Sleep page (The Journal): last night's question (in bed by? up by? — for a no, roughly when — or "I don't remember"), the sleep plan written, changed or taken away, the last seven nights; renderSleep / resetSleep
+src/ui/vow.js         the journal's Vow page (J, or E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has two tabs, Settings and Character (ui/character.js): showSettingsTab / settingsTab, always opened on Settings
 src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js; pathsSection() — The Four Masters (a row a master, `data-rules-master`: his kind, its virtue, where he trains) and The Ascension
-src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
+src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", buttons for the journal, the Tome and the Exchequer (it marks no bedtime)
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
@@ -247,9 +249,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
                                                  //   notices; a hit pays no XP), rat respawn.
                                                  //   An older save's dummyHits still loads.
-  sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
-           log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
-                                                        //   for the v2 Chronicler; ledger shows last 7)
+  sleep: { plan?: { bed, wake, set },                   // the journal's sleep plan ('HH:MM' each; set = when it was
+                                                        //   written — a night before it is never asked about); absent = none
+           asked?,                                      // the last night (its evening, YYYY-MM-DD) asked about
+           log: [ { night, plan: { bed, wake }, bedOk, wakeOk,   // every night answered, append-only, kept in full;
+                    verdict: kept|partly|missed, bed?, wake? } ] }, //   bed / wake ISO times when known (the plan's for
+                                                        //   a yes, his rough time for a no). Older saves keep the cot's
+                                                        //   nights as they were ({ bed, wake, verdict: dawn|late|
+                                                        //   unwitnessed }); retiredAt, lastRewardDate and wellRestedDate
+                                                        //   are dropped at the load (The Journal, 2026-12-12; no version bump)
   shop: { owned: [] },                                  // ids of one-time chapman purchases; purchases
                                                         //   also land in history as type "purchase"
   chest: { wielded, loaves, hungUp },                   // weapon in hand ('stick' or an owned hand item; the
@@ -386,13 +394,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 ## Core rules (tuned in config.js)
 - The four virtues (keys in `STAT_NAMES`, state.js): Athleticism `ath` (lifting, sport,
   labour), Intelligence `int` (planning, strategy, discipline, judgment, money), Wisdom `wis`
-  (learning, study, coursework, reading, coding — and the sleep boon), Influence `inf`
+  (learning, study, coursework, reading, coding), Influence `inf`
   (business, people).
 - Stats start level 1. Next level = 100 × level XP. Rank by total stat levels:
   Peasant (4+) → Squire (12) → Knight (25) → Lord (45) → King (70). v1 renders only Peasant visuals.
 - The Coronation fires in `addXp()` the moment rank first reaches King: `coronationAt` is set,
   a history entry (type "coronation") is appended, and `emit('coronation')` rings the bells
-  (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
+  (toasts in main.js). Once only — the timestamp guards re-triggering. The journal and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
   ceremony itself is HELD since v5 — since The Four Masters by his MENTOR, at his mentor's own place —
   whenever he says he is ready (The Ascension, below): `coronationAt` is still the day it was earned.
@@ -400,8 +408,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
-  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
-  calendar — at an hour of today or one of the next six days, with a place — and each wears the
+  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the journal's
+  calendar (its Deeds page — the Quest Board until The Journal) — at an hour of today or one of the next six days, with a place — and each wears the
   colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
   purple), named as it is set by the Sage (when he can be reached, and only under 0.005¢ a judgment) or the
   player. See "The Calendar" under Noted decisions. While a deed's time runs and it is not done the
@@ -424,11 +432,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Spent for the day: the moment stamina hits 0, `stamina.spent` is set and he walks himself
   home — the keys let go, a path is found round everything (out through the field gate if need
   be), the door opens, he lies down on the cot — and the rest card says play resumes tomorrow,
-  with a motivational line he says to himself. E hurries the walk (fade, abed). The Quest Board,
+  with a motivational line he says to himself. E hurries the walk (fade, abed). The journal,
   Tome and Exchequer open from the card; today's daily posted from bed refills the pool (960),
   clears `spent` and gets him up beside the cot (`rouse`, main.js) — once the daily is
-  done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
-  (the walk home never does). Opening the game again that day finds him abed; the next day's
+  done, a second emptying is final till tomorrow. Nothing marks a real bedtime (the sleep plan in the
+  journal does that work since The Journal). Opening the game again that day finds him abed; the next day's
   rollover clears it.
 - Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
   its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
@@ -512,16 +520,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   from how his real day stands (the reeve reads the weekly bounty, the collier whether the
   day's fire has caught, …). Pays nothing. See "The Householders".
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
-  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
-  and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
-  8:00 AM local or earlier → Well-Rested boon: +10 WIS XP, +10 coins, +80 stamina cap for the day,
-  history entry type "sleep". Once per day; after 8:00 a grim flavor line and no boon. Honor system —
-  "wake time" is when the game is next opened, which doubles as the morning check-in habit.
-- The Sleep Ledger (plank board on the hovel's -z interior wall, E to read): every judged night is
-  appended to sleep.log (bed/wake/verdict: dawn|late|unwitnessed); the panel shows the last 7 nights
-  with times, hours slept, and a weekly well-rested count. Log is kept in full — storage is
-  negligible (~20 KB/year) and the v2 Chronicler will narrate from it.
-- The Vow (the candle at the pot shelf's end in the hovel; E, or "The Vow" on the rest card): a thing
+  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal —
+  and nothing more since The Journal (2026-12-12): it marks no bedtime, and there is no Well-Rested
+  bonus (it paid XP, coins and stamina; gone at the owner's word).
+- The journal (J anywhere, or E with nothing near; The Journal, 2026-12-12): three pages — Deeds (all the
+  old Quest Board was: the calendar, Left Undone, the bounty, the campaign, the Epic), Sleep and The Vow.
+  On the Sleep page he writes a sleep plan (in bed by, up by); once a night's planned waking has passed,
+  the next time the game is open the journal opens itself there and asks — in bed on time? up on time?
+  (for a no, roughly when) — or "I don't remember". Each night is asked once and appended to sleep.log
+  (kept / half kept / not kept); the page shows the last 7 nights. IT PAYS NOTHING AND TAKES NOTHING —
+  no XP, coin, stamina or streak — and writes nothing into the history (the owner: "for right now you
+  dont get any xp for it but it just is used as a tool"). The plank board on the hovel's -z wall (the
+  old Sleep Ledger) opens the Sleep page. The Chronicler still reads the log. See "The Journal".
+- The Vow (the journal's last page — J, or E at the candle at the pot shelf's end in the hovel): a thing
   he has sworn off, or cut down to N times a week (`limit`, 0 = not at all). Days are marked kept or
   slipped (or, cut down, a count); days kept are counted up and NEVER back down — there is no streak.
   A day of none is always kept; a day with uses is kept while the week (Monday on) is within the
@@ -604,8 +615,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Controls: Space jumps (grounded gravity arc, no double-jump, free — stamina blocks combat only);
   dodge-roll is double-tap of a movement key, rolling in that key's camera-relative direction;
   hold C to crouch (visual stance + slower walk, no stealth effect — Ctrl was rejected because
-  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — quest board, tome, cot, and the hovel
-  door all use it, nearest target wins (a separate F-for-doors binding was tried and consolidated
+  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — tome, cot, the hovel
+  door all use it, nearest target wins, and with nothing near it opens the journal (J opens it anywhere) (a separate F-for-doors binding was tried and consolidated
   away). None work while a UI panel is open. Esc opens the settings (see "The Settings").
 - No mouse needed (2026-11-16, the owner: "Make it easier to play crowbound on a labtop if you
   dont have a mouse"). The keys do everything the mouse does: ← → turn the camera, ↑ ↓ tilt it
@@ -629,9 +640,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   patch painted under the footprint. The hearth adds the scene's one extra light (PointLight,
   no shadows, tight falloff) — still within the perf budget. Indoor camera: orbit distance clamps
   to ~1.8 and stays under ceilY while the player is inside the room bounds.
-- Sleep reward clock rules live in `evaluateSleep()` (pure, exported) so the smoke suite can test
-  fixed dates; `applySleepReward()` is likewise exported for the suite. Sleeping always heals fully
-  and re-records the bedtime (last bed-use of the night wins).
+- (Gone since The Journal, 2026-12-12: the cot's bedtime and its Well-Rested rules — `evaluateSleep`,
+  `applySleepReward`. The sleep plan's rules are src/state/sleep.js, pure, for the same reason.)
+  Sleeping always heals fully.
 - Sleeping plays a tuck-in animation (player mode 'sleep': glide to the cot, lie back on the
   pillow, breathe; the stick is hidden while lying) before the 0.7s fade — full timeline ~2.6s,
   timed in main.js `sleepAtCot()`. `respawn()` is the universal way out of the sleep pose.
@@ -4665,6 +4676,58 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
     the Week view, more than seven days ahead.
 
+- The Journal (2026-12-12), the owner: "Instead of the task board in settings and in the game make it a journal
+  that you open pressing e you have the sleep tracker in there also along with the addiction thing and remove the
+  feature that going to bed in the game sets up what time you actually go to bed in real life. you write down what
+  time you want to go to bed and the next time your on the game it asks you did you go to bed and wake up at the same
+  time for right now you dont get any xp for it but it just is used as a tool". What a future session must know:
+  - The Quest Board is gone, from the village and from the settings (its post, `buildQuestBoard`,
+    `LAYOUT.questBoard`, its collider and E-spot; the settings' "Open the Quest Board" button and its Back to
+    settings; the map's mark; `tp board`). Everything it held is the journal's **Deeds** page, unchanged (the
+    calendar, Left Undone, the bounty, the campaign, the Epic): renderBoard now writes #journal-body. Wherever an
+    older entry here says the Quest Board or "the board", read the journal's Deeds page; what the player reads
+    says "your journal". The bare ground where the post stood is still in flora.js `keepClear()` as a literal
+    circle at (4, -2) — the meadow's stream of chance, as with the Charter's.
+  - Opening it: **J** anywhere (toggles; not over another panel, a talk, a class, the opening or a deed's lock;
+    abed under the rest card it opens), and **E** when nothing is in reach and he is simply on his feet or seated by
+    the fire (main.js `journalByE`: not mid-work on the strip, at the plough, in the saddle, swimming, at a desk,
+    mid-art, mid-leap or on a walk he was sent on) (Claude's choice for "open pressing e":
+    E is still the one interact key, so the nearest thing wins; inside the hovel or at Highstrand E always finds
+    something, hence J as well). The rest card's "Your Journal"; the plank board on the hovel's wall (the old Sleep
+    Ledger) opens the Sleep page; the vow candle the Vow page. `openPanel('board' | 'ledger' | 'vow')` still works
+    and opens the journal on that page; `openPanelId()` says 'journal'; `openJournalPage()` which page. Tabs
+    `[data-journal-page]`; it always opens on Deeds unless a page is asked for (or a night is to be asked about).
+    Changing page lets go of the page left (the calendar's open box, the vow's ticker, the sleep page's answers).
+  - The cot only heals. `recordBedtime`, `evaluateSleep`, `applySleepReward`, rollover's judging of the night,
+    the Well-Rested bonus (+10 Wisdom XP, +10 coins, +80 stamina) and the rest card's "Retire for the night" are
+    gone; `CONFIG.sleep` is now { bed: '22:30', wake: '06:30' } (the plan's starting times) and `hours` (7 — the
+    herb-wife's "enough sleep"). Taking away the bonus was the owner's ("you dont get any xp for it").
+  - The sleep plan (state.js "the sleep plan"; src/state/sleep.js, pure): `setSleepPlan(bed, wake)` — a standing
+    plan, 'HH:MM' each, `set` the time it was written; `clearSleepPlan`; `sleepAsks(now)` — the night to ask about,
+    the latest of the last three whose planned waking has passed, never one whose bedtime came before the plan was
+    written, nor one already answered or passed over (`sleep.asked`); `answerSleep(night, { bedOk, wakeOk, bedAt?,
+    wakeAt? })` → a log entry (kept / partly / missed, with ISO bed and wake times where known); `passSleep(night)`
+    ("I don't remember": asked no more, nothing written). A night is named by its evening; a planned bedtime
+    before noon is after midnight.
+  - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
+    once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
+    class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load or for J.
+  - NOTHING IS PAID OR TAKEN and nothing goes into the history. Old saves keep the cot's nights in the log (shown
+    as before: well rested / up too late / morning not logged); the Chronicler reads both kinds; the vow's "sleep
+    side by side" and the herb-wife's answer read the new entries (her "dawn" / "late" now mean last night's plan
+    kept / not kept).
+  - Claude's choices (the owner may revisit): J as well as E; the plan standing until changed rather than written
+    afresh each night; asked once the planned waking has passed (so a morning check-in, as the old dawn rule was);
+    the rough time asked only for a "no", and optional; "I don't remember"; the post removed outright rather than
+    left as scenery; How to Play and CROWNBOUND-Guide.docx rewritten to match.
+  - The suite, learned on the way: an E pressed a frame too soon after a teleport (the prompt still last frame's)
+    used to do nothing; now it opens the journal, which pauses the game and stalls what follows. `farm` waits for the
+    field's spot to be in reach from where he stands (not only aimed at the ridge), and `masters` shuts the journal
+    its E at Master Gervase's stone opens for a man not shown it. A new scenario that presses E should wait for the
+    prompt first (`promptOffered`).
+  - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
+    a different plan for weekends, the plan on the Map or the HUD.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -6038,6 +6101,20 @@ headlessly; everything else covered by the regression suite below.
   Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
   "The Week Ahead" under Noted decisions.
 
+- [x] Post-v2 — "The Journal" (2026-12-12), the owner: the task board (in the village and in the settings) becomes a
+  journal opened with E, holding the sleep tracker and the vow too; going to bed in the game no longer marks a real
+  bedtime — instead he writes when he means to sleep and wake, and the next time he plays the journal asks whether he
+  did; no XP for it, "just used as a tool". The Quest Board's post, its settings button and its waymark are gone; J
+  opens the journal anywhere and E opens it when nothing is in reach; three pages: Deeds (the board as it was),
+  Sleep (the plan, last night's question, the last seven nights) and The Vow. The cot only heals; the Well-Rested
+  bonus and "Retire for the night" are gone. The board on the hovel wall and the candle open their pages. No
+  saveVersion bump (the old sleep bookkeeping dropped at the load, the old nights kept). New: src/state/sleep.js,
+  src/ui/journal.js; How to Play, every villager's and master's line that sent him to the board, the lessons'
+  homework lines, the Chronicler's and the folk's charges, and CROWNBOUND-Guide.docx (rebuilt) say "journal". New
+  smoke scenario `journal` (screenshot → scripts/smoke-journal-sleep.png); `house`, `settings`, `spent`, `intro`,
+  `proving`, `village` and `vow` rewritten where they read the board, the cot's bedtime or the vow's old panel.
+  RESULTS_PENDING Details: "The Journal" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -6117,7 +6194,8 @@ headlessly; everything else covered by the regression suite below.
   (screenshot → scripts/smoke-hearth.png) ·
   `tome` save export/import round-trip + chronicle deed list + screenshot ·
   `house` door collider open/close + the peg rack (E opens its panel, all three weapons listed, Hang up empties the hands — no swing, no stamina, saved — and Take up the cudgel puts it in hand) + chest E opens lid + panel, Esc lowers it + cot sleep/heal (mid-nap pose screenshot → scripts/smoke-sleep.png)
-  + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
+  + the cot heals and marks no night (no bedtime, nothing in the log) + an older save's cot nights kept and its
+  bedtime bookkeeping dropped at the load, read on the journal's Sleep page (openPanel('ledger')) +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
   `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (her clock pinned near her pitch before her feet are quickened — she waits out anything over three minutes ahead of it; screenshot of her on the road → scripts/smoke-cart.png) ·
   `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
@@ -6140,8 +6218,19 @@ headlessly; everything else covered by the regression suite below.
   (Esc named), How to Play's rules drawn from config (daily reward, stamina caps, the King's levels,
   the chapwoman's hours) and no word of the Charter, a fold kept open across a redraw, Esc shuts them
   (keys back) and a second Esc opens them again with the folds shut, "Return to the game" shuts them,
-  Esc over the board shuts only the board, the Tome without them and saying where they went
-  (screenshot → scripts/smoke-settings.png) ·
+  no Quest Board in them; J opens the journal where he stands (Deeds, Sleep, The Vow tabs; the board's deeds,
+  bounty and campaign posted, done and taken down with their pay and save — screenshot → scripts/smoke-settings-board.png),
+  J and a click outside shut it; nothing where the board's post stood, and E there opens the journal; Esc over the
+  board shuts only the board, the Tome without them and saying where they went (screenshot → scripts/smoke-settings.png) ·
+  `journal` the journal (The Journal, 2026-12-12): no post and a blank save's empty sleep; J opens it on Deeds
+  ("Your Journal", the tabs Deeds · Sleep · The Vow, the calendar and the bounty; a deed set there kept); the Sleep
+  page with no plan (the config's times, "8 hours of sleep", no question, "earns no XP"); a plan written (10:30 PM,
+  6:30 AM), no question about a night before it, nothing paid; The Vow page; Esc, J and E with nothing near; the
+  ledger and the candle opening their pages; the plan backdated three days and a reload: the journal opens itself on
+  the Sleep page asking about last night (Save held until both are answered — screenshot →
+  scripts/smoke-journal-sleep.png); in bed yes, up no at 7:15 → half kept, its times, nothing paid, told, not asked
+  again after Esc or a reload; "I don't remember" passes it over with nothing written; the plan changed and taken
+  away; no night in the history ·
   `reckoning` v6→current migration (no month closed on an empty ledger) + verdict rules (with and without income/spending) + a day's money through the panel (blank refused, in/out/save with notes, a mistake struck out, the month's sums) + the month closed on a pinned clock (fat from in/out/saved, conquest, 300 Intelligence XP, no coin, log cleared, no second close) & next summit + a v12 save's `laid` migrated and its owed months closed on load (two unreckoned, one held) + a recount and a later month's entry counted apart (bled, then held) + the climb's bars and the seals (months past unfolded → scripts/smoke-reckoning.png) ·
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
@@ -6153,7 +6242,7 @@ headlessly; everything else covered by the regression suite below.
   `spent` stamina to 0 inside the field fence → he walks home through the gate (not hurried),
   door opened, abed, keys dead, rest card says tomorrow + the owed deed; daily posted from bed
   counts, refills to 480 and gets him up; emptied again (daily done) he goes back abed and the
-  card offers no refill; retire marks the bedtime; reload finds him abed; a new day
+  card offers no refill; the card marks no bedtime (no "Retire for the night"); reload finds him abed; a new day
   frees him with a full pool; E hurries a second walk; midnight with the game open (the save's day marks set
   back on the live state, then the deed clock's `lock.check()` turns the day) gets him up with his keys
   abed, on the walk home (stopped where he stands), waiting to set off under a panel and in a hurry's fade,
@@ -6184,8 +6273,8 @@ headlessly; everything else covered by the regression suite below.
   wake spot, the oath (an empty answer refused, the Epic inscribed, the daily's config numbers,
   the Daily posted), the keys handed over (owed no more, the keys told, no "humble clearing"),
   his door offered first though the cot is nearer and E opens it, outside the line said and
-  the waymark on the board with its paces — at the screen's side when the board is behind —
-  put away when the board is read, the first deed lighting the fire with its one toast, an
+  the waymark put away (no board since The Journal) with the line sending him to his journal (J), J opening it
+  on its Deeds page with the oath's words, the first deed lighting the fire with its one toast, an
   ordinary load after, `?intro=1` once (the word taken off the address; Esc skips, nothing
   lost; played through, the oath shows what is sworn), a newcomer back with no deed shown the
   way again, skipped at the title, `?intro=0` the old first load, the test world owing none

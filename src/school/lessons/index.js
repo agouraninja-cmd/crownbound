@@ -46,7 +46,7 @@
 //     words: [{ term, means }, …],   the new words, for the notebook's glossary
 //                                    (a language class: its vocabulary, each with `say` — THE LANGUAGE STEPS)
 //     homework: {
-//       deed: '…',                   ≤ 80 letters: goes on the Quest Board as a deed (Wisdom)
+//       deed: '…',                   ≤ 80 letters: goes into the journal as a deed (Wisdom)
 //       how: '…',                    what to do in real life, step by step, on his own computer or on paper
 //       link: 'https://…',           optional: a real free page that helps
 //     },

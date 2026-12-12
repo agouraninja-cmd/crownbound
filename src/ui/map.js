@@ -441,9 +441,8 @@ function siteNotes() {
   const houses = Object.fromEntries(LAYOUT.houses.map((h) => [`house-${h.id}`, HOUSES[h.id].note]));
   return {
     ...houses,
-    hovel: 'Your hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and your own.',
+    hovel: 'Your hovel — cot, hearth, chest and weapon rack. The smallest roof in the village, and your own.',
     campfire: 'The campfire — it burns as long as your streak does.',
-    board: 'The Quest Board — where deeds are posted and claimed.',
     tome: 'The Tome — your deeds, your virtues and the pattern of your days.',
     exchequer: 'The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
@@ -601,7 +600,6 @@ function drawPlan(view, info) {
     site('granary', `<path d="${rect(L.granary.x, L.granary.z, 1.7, 1.3, L.granary.rotY)}" class="m-roof"/>`),
     site('shed', `<path d="${rect(L.millerShed.x, L.millerShed.z, L.millerShed.halfX, L.millerShed.halfZ, L.millerShed.rotY)}" class="m-roof"/>`),
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
-    site('board', `<path d="${rect(L.questBoard.x, L.questBoard.z, 0.9, 0.18, L.questBoard.rotY)}" fill="#7a5a34" stroke="${INK}" stroke-width="0.8"/>`),
     site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),
     site('campfire', dot(L.campfire.x, L.campfire.z, Math.max(0.6 * k, 2.4), '#d9822b')),
     site('dummy', (() => {
@@ -659,7 +657,6 @@ function drawPlan(view, info) {
     out.push(
       label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 34) +
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
-      label('board', L.questBoard.x, L.questBoard.z, 'Quest Board', -6, -12) +
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +

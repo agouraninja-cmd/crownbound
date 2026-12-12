@@ -30,9 +30,9 @@ import { finishedClass, classProgress } from './progress.js';
 //     3 a doctorate — in any field: its degree (finished, or attested on his
 //       honor) and then the Graduate College's four; the J.D. at Gavelrock
 //     4 "How do I become a …?" — this peak's roads to a profession (PATHS), step
-//       by step, each step his to tick off, the next one onto his Quest Board
+//       by step, each step his to tick off, the next one into his journal
 //     5 an internship or a job — JOB_HUNT's steps, his major's careers, the real
-//       places to look on a card he can click, a deed onto his Quest Board
+//       places to look on a card he can click, a deed into his journal
 //     6 where things are — his next class, a class he names (its code or its
 //       title, typed: findClasses), a hall here, or another peak (by bridge, by
 //       blimp) — the owner, 2026-12-07: "make it so the counselor can show you
@@ -681,7 +681,7 @@ async function explainJd(ctx) {
 
 // ---------- 4 · how do I become a …? ----------
 
-// a step of a road as a deed for his Quest Board (the board takes 120 letters): its
+// a step of a road as a deed for his journal (a deed takes 120 letters): its
 // first sentence, or its first clause, said plainly
 export function stepDeed(path, i) {
   const s = path.steps[i];
@@ -747,21 +747,21 @@ async function pathTalk(ctx) {
     await say('Every step ticked off. Whatever you set out for, you got there. Congratulations.');
     return;
   }
-  const r = await say(`Your next step is step ${k + 1}. Shall I put it on your Quest Board?`, { replies: ['Put the next step on my Quest Board', 'Not now'] });
+  const r = await say(`Your next step is step ${k + 1}. Shall I put it in your journal?`, { replies: ['Put the next step in my journal', 'Not now'] });
   if (r === 0) await postDeed(ctx, stepDeed(p, k), 'wis');
 }
 
-// a deed onto his Quest Board for tomorrow (the board's own day)
+// a deed into his journal for tomorrow (the calendar's own day)
 async function postDeed(ctx, text, virtue) {
   const days = calendarDays();
   const date = days[1] ?? days[0];
   const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red' }[virtue] ?? '';
   if (deedsOn(date).some((d) => d.text === text)) {
-    await say2(ctx, 'It’s on your board for tomorrow already. Do it in real life, then mark it done.');
+    await say2(ctx, 'It’s in your journal for tomorrow already. Do it in real life, then mark it done.');
     return false;
   }
   const q = postDaily(text, { date, virtues: [virtue] });
-  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { name: 'Tomorrow' }));
+  await sayAll(ctx.say, q ? `It’s in your journal for tomorrow${colour ? `, in ${colour}` : ''}. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { name: 'Tomorrow' }));
   return !!q;
 }
 
@@ -784,7 +784,7 @@ async function jobTalk(ctx) {
   if (minor && careersOf(minor.id).length) await sayList(say, `Your minor in ${minor.name} opens doors too:`, careersOf(minor.id).slice(0, 3));
   ctx.card(JOB_HUNT.links);
   await say('I’ve put the best places to look on a card for you. Click any of them — it opens in a new tab.');
-  const d = await say('Shall I put one of these on your Quest Board?', { replies: [...hunt.deeds, 'Not now'] });
+  const d = await say('Shall I put one of these in your journal?', { replies: [...hunt.deeds, 'Not now'] });
   if (d < hunt.deeds.length) await postDeed(ctx, hunt.deeds[d], 'inf');
 }
 

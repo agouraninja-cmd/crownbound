@@ -1,6 +1,7 @@
 import { CONFIG } from '../state/config.js';
 import { getState, heroName, meetFolk, folkMet, xpToNext, dailyDeeds, unfinishedDeeds, farmJob, monthTally } from '../state/state.js';
 import { todayStr, monthKey } from '../state/dates.js';
+import { shiftDate } from '../state/sleep.js';
 import { HOUSEHOLDS } from './households.js';
 import { WORDS, ANSWERS, ELDER_PLACES } from './householdWords.js';
 
@@ -38,7 +39,7 @@ export function facts(spec, now = {}) {
   const unmet = EVERYONE.filter((id) => id !== spec.id && !folkMet(id));
   const stats = {};
   for (const k of Object.keys(s.stats)) stats[k] = s.stats[k].level + s.stats[k].xp / xpToNext(k);
-  const rose = (s.sleep.log ?? []).at(-1);
+  const night = (s.sleep.log ?? []).at(-1); // the last night told to his journal
   const hour = now.hour ?? 12;
   return {
     weekly: { text: s.quests.weekly.text, done: !!s.quests.weekly.completed },
@@ -66,9 +67,9 @@ export function facts(spec, now = {}) {
     night: now.night ?? dark(hour),
     moonLit: now.moonLit ?? 0.5,
     waxing: now.waxing ?? true,
-    slept: rose?.wake && todayStr(new Date(rose.wake)) === todayStr() && (rose.verdict === 'dawn' || rose.verdict === 'late') ? rose.verdict : null,
+    slept: night?.night && night.night === shiftDate(todayStr(), -1) ? (night.verdict === 'kept' ? 'dawn' : 'late') : null,
     cart: now.cartOpen ? 'open' : hour < (CONFIG.shop?.opens ?? 8) ? 'early' : 'gone',
-    sleepHours: CONFIG.sleep.minHours,
+    sleepHours: CONFIG.sleep.hours,
   };
 }
 

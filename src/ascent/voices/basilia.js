@@ -56,7 +56,7 @@ export const VOICE = {
   warnLead: () => 'Before you say yes, hear how this works. I would rather you choose me knowing.',
   warning: (f) => ({
     grows: 'Every art grows with its own virtue. My power with Influence, a cut with Athleticism, a spell with Wisdom.',
-    deeds: 'Nothing raises a virtue but real deeds of that kind, done in your own life and logged at the Quest Board.',
+    deeds: 'Nothing raises a virtue but real deeds of that kind, done in your own life and logged in your journal.',
     neglect: 'Neglect a virtue, and its arts stay weak. People notice. So do wolves.',
     title: !f.tie.length
       ? `Today your strongest virtue is ${f.V}, at ${f.level}. That makes you ${f.anTitle}, and you would dress as one.`
@@ -122,7 +122,7 @@ export const VOICE = {
     'Every art grows with its own virtue. My power with Influence, a cut with Athleticism.',
     'A spell with Wisdom. An engine with Intelligence.',
     'I teach an art when its virtue reaches the art’s level. Every level after that makes those arts strike harder.',
-    'Nothing raises a virtue but real deeds of that kind, done out there and logged at the Quest Board.',
+    'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     f.title
       ? `You wear ${f.anTitle}’s colors: ${f.V} is your strongest virtue. Let another pass it, and you change them.`
       : 'You wear the colors of your strongest virtue. Let another pass it, and you change them.',
@@ -131,7 +131,7 @@ export const VOICE = {
   waitingFirst: (art) => `First, build the ${art.name} at the bench in my hall.`,
   onlyWay: () => 'You know how to get there. Do the work, and let it show.',
   allDone: () => 'You know every art there is. Every level you gain makes them stronger. Go and gain them.',
-  noWork: () => 'Nothing for you today. The board is full of work.',
+  noWork: () => 'Nothing for you today. Your journal is full of work.',
   parting: (f) => (f.wounded ? 'You are hurt. Go home, and let someone look after you for once.' : 'Go on. Do your deeds — and let people see you do them.'),
 
   // ---------- another master's squire ----------

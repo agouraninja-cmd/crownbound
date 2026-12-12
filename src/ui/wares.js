@@ -345,7 +345,7 @@ function gatedUse(item, inChest) {
   const rank = CONFIG.ranks.find((r) => r.title === item.minRank);
   const gate =
     rank && !inChest
-      ? `The peddler sells it only to a ${rank.title} or higher: ${rank.totalLevels} virtue levels in all, won by real deeds at the Quest Board. `
+      ? `The peddler sells it only to a ${rank.title} or higher: ${rank.totalLevels} virtue levels in all, won by real deeds logged in your journal. `
       : '';
   return `${gate}${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`;
 }

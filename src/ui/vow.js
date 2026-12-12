@@ -1,5 +1,5 @@
-// The Vow panel: E at the candle on the hovel's shelf (or from the rest card,
-// abed). A thing he has sworn off, or cut down to so many times a week — and
+// The Vow: the last page of the journal (J, or E at the candle on the hovel's
+// shelf, which opens it there; panels.js hosts the journal). A thing he has sworn off, or cut down to so many times a week — and
 // the days he has kept it, counted up and never back down.
 //
 // One thing at a time comes first: the candle while it burns (the pull is

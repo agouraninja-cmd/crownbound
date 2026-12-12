@@ -2338,3 +2338,17 @@ body.deed-locked #proving-console { z-index: 26; }
   animation: jn-in 0.8s ease-out;
 }
 #peaks-crossing.out { opacity: 0; transition: opacity 0.5s ease; }
+
+/* ---------- the journal (2026-12-12): Deeds · Sleep · The Vow, one panel ---------- */
+#journal-panel .journal-tabs { margin-top: 2px; }
+/* the Sleep page (src/ui/journal.js) */
+.jr-ask { border: 2px solid var(--gold); border-radius: 8px; padding: 10px 14px 12px; background: rgba(201, 162, 39, 0.12); }
+.jr-q { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; }
+.jr-yn { display: inline-flex; gap: 6px; }
+.jr-yn button { min-width: 64px; }
+.jr-yn button.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.3); font-weight: bold; }
+.jr-when { margin: 0 0 6px 14px; gap: 8px; font-size: 15px; }
+.jr-when input, .jr-times input { font: inherit; padding: 2px 6px; }
+.jr-plan { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; font-size: 18px; margin: 6px 0 8px; }
+.jr-times { gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+.jr-times label { display: inline-flex; align-items: center; gap: 8px; }

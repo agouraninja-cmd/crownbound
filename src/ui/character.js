@@ -15,7 +15,7 @@ import { buildArmor } from '../player/armor.js';
 // mentor: the four masters of the Brackenwood and where each one trains.
 // One thing is set here, and only one: which arts he carries on the keys 1–6 (a click calls setKey;
 // the page draws itself again when the training changes). Nothing is bought here and nothing pays XP
-// (the Tome renames him; his mentor teaches him; the Quest Board is where a virtue grows).
+// (the Tome renames him; his mentor teaches him; his journal is where a virtue grows).
 // Every number on it is read where the game reads it: config.js, paths.js, the save, and the same
 // reckoning arts.js does.
 
@@ -509,7 +509,7 @@ function ascension() {
       ${rows}
       <div class="ch-row" data-militia><span>The ${CONFIG.realm.village} militia</span><b>${militia}</b></div>
       <div class="ch-row" data-crown><span>The Coronation</span><b>${crown}</b></div>
-      <p class="muted">This work pays coins and a line in your deeds — never XP. Virtue is earned only by real deeds, logged at the Quest Board.</p>
+      <p class="muted">This work pays coins and a line in your deeds — never XP. Virtue is earned only by real deeds, logged in your journal.</p>
     </div>`;
 }
 

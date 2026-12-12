@@ -3,6 +3,7 @@
 // until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
+import { hmLabel } from '../state/sleep.js';
 import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
@@ -140,7 +141,8 @@ export function keysHtml() {
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
-    ['E', 'the one action key — whatever is nearest responds'],
+    ['E', 'the one action key — whatever is nearest responds; with nothing near, your journal'],
+    ['J', 'your journal: your deeds, your sleep plan and your vow — anywhere'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
     ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
@@ -182,7 +184,7 @@ export function rulesHtml() {
         tally stick — which goes straight into the clerk&#8217;s day book. When either woman is inside, knock —
         E at her door — and she will come (though once the clerk&#8217;s wife is asleep, from
         ${hourWords(CONFIG.folk.clerkwife?.sleeps ?? 22)} until ${hourWords(CONFIG.folk.clerkwife?.up ?? 6.5)}, no knock wakes her). They are friends, not quests: talking earns no XP and no coins.</p>
-        <p class="muted">The woman of the flax garth sees the Quest Board as she walks past. Visit her and she
+        <p class="muted">The woman of the flax garth asks after the deeds in your journal. Visit her and she
         may mention a deed of yours that slipped — gently, once a day — and she is glad when one that slipped
         finally gets done.</p>
         ${CONFIG.folk.thatcher ? `<p class="muted">By the field lane the thatcher is putting a new roof on his own
@@ -260,19 +262,19 @@ export function rulesHtml() {
       <p class="quest-text" style="text-align:center">Real life levels you up;
       the game is where you feel it.</p>
       <p class="muted">Deeds are done out in the real world — lifting, learning, building, saving —
-      and logged at the Quest Board in your own words. Nothing is checked. The realm trusts
+      and logged in your journal in your own words. Nothing is checked. The realm trusts
       your word, and is worth exactly what your word is worth.</p>
     </div>
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
-      <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky, then mark it complete, and the reward goes to the virtue it trained.
-      The board stands in the village, and the same one opens from these settings
-      (The Quest Board) — so a deed can be posted, completed or taken down from the
-      road, from Hollin Cross or from the university, without walking back.
+      <p class="muted">You carry a journal. Press <b>J</b> to open it anywhere — or <b>E</b> when there is nothing
+      near to use. It has three pages: <i>Deeds</i>, <i>Sleep</i> and <i>The Vow</i>. Write a quest on the Deeds page
+      in your own words. Do the real deed under the
+      real sky, then mark it complete, and the reward goes to the virtue it trained — from the village, the
+      road, Hollin Cross or the university alike.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
-      <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
+      <p class="muted">The daily deeds live on the journal&#8217;s <i>calendar</i>: today and the
       ${CONFIG.quests.calendarDays - 1} days after it, laid out like Google Calendar. Click a time (or
       drag down over the time it takes), write the deed and where you will do it — the place is written
       under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
@@ -286,10 +288,10 @@ export function rulesHtml() {
       Sage names the virtue as the deed is set (he is asked only while a judgment costs
       under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to change its time or length,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
-      A deed set for a later day comes onto the board when that day arrives.</p>
+      A deed set for a later day comes onto today&#8217;s page when that day arrives.</p>
       <p class="muted"><b>A deed&#8217;s time.</b> ${CONFIG.lock.ahead} minutes before a deed starts, and
       again as it starts, the game reminds you (and so does your phone or computer, if you allow
-      reminders on the board — while the game is open in a tab). While its time runs and it isn&#8217;t done,
+      reminders in your journal — while the game is open in a tab). While its time runs and it isn&#8217;t done,
       the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
       by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
@@ -298,12 +300,12 @@ export function rulesHtml() {
       <p class="muted">A day’s deeds may take up to ${CONFIG.quests.dayMinutes / 60} hours altogether.
       A deed with no length counts as an hour. Each is done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
-      stamina; the rest pay their XP and coins and nothing more. The board says how much of the
+      stamina; the rest pay their XP and coins and nothing more. The journal says how much of the
       ${CONFIG.quests.dayMinutes / 60} hours is left, and refuses a deed that would run past it.</p>
       <p class="muted">A deed left undone doesn&#8217;t vanish overnight: the next morning it waits
-      at the top of the board under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
+      at the top of the Deeds page under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
       step you could start in two minutes), or let it go — none of these costs anything. Say why it
-      didn&#8217;t happen, if you like, and the board shows what most often stops you.</p>
+      didn&#8217;t happen, if you like, and the journal shows what most often stops you.</p>
       <p class="muted">A deed carried over, or made smaller, comes back without an hour and asks for one
       right away: a set hour and place make a deed far more likely to get done.</p>
       <p class="muted">The Tome keeps <i>The Pattern</i> of your last thirty days: how many deeds
@@ -342,8 +344,8 @@ export function rulesHtml() {
       more; only a jump is free. The cap is ${ST.baseCap}; complete the day&#8217;s first daily deed and the
       pool refills, with the cap raised to ${ST.questCap} for the rest of the day. Use it all up and your day
       is done: your legs carry you home to your cot, and you can play again tomorrow. From your
-      bed the Quest Board, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
-      yet, post it there: the pool refills and you&#8217;re up again.</p>
+      bed your journal, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
+      yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${ST.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${ST.dodgeCost} stamina</span></div>
       <div class="kv"><span>walking</span><span class="v">${ST.walkDrain} stamina a second</span></div>
@@ -353,7 +355,7 @@ export function rulesHtml() {
       <h2>Arms &amp; the Yard</h2>
       <p class="muted">The training dummy stands by the campfire: straw on a post, for practicing a swing.
       Hit it and it rocks, and a number shows how hard the blow landed. It pays no XP — Athleticism,
-      like every virtue, is earned only by real deeds at the Quest Board.</p>
+      like every virtue, is earned only by real deeds logged in your journal.</p>
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
       the miller pays ${R.ratCoins} coins a tail, and the dead ones come back tomorrow. From
       ${hourWords(CONFIG.miller.abed)} until ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. If you
@@ -361,17 +363,18 @@ export function rulesHtml() {
     </div>
     ${pathsSection()}
     <div class="sheet-section">
-      <h2>Sleep &amp; the Dawn</h2>
-      <p class="muted">E at your cot heals you fully and marks the night; opening the game again
-      marks the morning. ${SL.minHours} hours in bed and back by ${SL.wakeByHour} o&#8217;clock earns
-      the Well-Rested bonus — +${SL.wisXp} Wisdom XP, +${SL.coins} coins, +${SL.staminaBonus} stamina
-      cap for the day, once a day. The Sleep Ledger on the hovel wall keeps a record of every night it judged.</p>
+      <h2>Sleep</h2>
+      <p class="muted">On your journal&#8217;s <i>Sleep</i> page, write down when you mean to be in bed and when you mean
+      to be up (say ${hmLabel(SL.bed)} and ${hmLabel(SL.wake)}). After each night, the next time you open the game,
+      the journal asks whether you kept it — in bed on time? up on time? (and, if not, roughly when) — and keeps
+      the last seven nights. It earns nothing and costs nothing: it is a tool to help you sleep. E at your cot in
+      the game heals you fully; it doesn&#8217;t count as a night.</p>
     </div>
     ${
       CONFIG.vow
         ? `<div class="sheet-section">
         <h2>The Vow</h2>
-        <p class="muted">On the shelf in your hovel stands a candle. Press E there to swear a vow: something you
+        <p class="muted">The last page of your journal is the Vow (the candle on the shelf in your hovel opens it too). Swear a vow there: something you
         will stay away from, or cut down to so many times a week — named however you like, in code if you&#8217;d
         rather. Mark each day as it goes, kept or slipped: the days kept are counted up, and never back down. A slip
         is one day, not a fall. The next morning it asks what came before it (one tap: tired, lonely, bored, stressed,
@@ -379,7 +382,7 @@ export function rulesHtml() {
         <p class="muted">When the pull comes, light the candle. It burns for ${CONFIG.vow.candleMinutes} minutes wherever
         you go (the minutes show under your streak): breathe with its flame, do one of your things instead, and
         ride the pull out. Make if-then plans ahead of time — &#8220;If late at night, in my room — a walk outside
-        instead.&#8221; Over time the candle&#8217;s panel shows your pattern (when the pull comes, and why), your sleep
+        instead.&#8221; Over time the Vow page shows your pattern (when the pull comes, and why), your sleep
         after a day kept next to your sleep after a slip, and the money the vow kept you from spending, which you can
         put into savings there or with the clerk&#8217;s wife.</p>
         <p class="muted">The vow pays nothing and takes nothing — no XP, no coins, no streak, no stamina, kept or
@@ -444,8 +447,8 @@ export function rulesHtml() {
       the room pauses the lesson and keeps your place. A <b>lab</b> is done at its station: follow the mark, press E
       to go to it, and work through its steps with the people there. Problems are worked on a sheet, code on the
       slate, writing at the writing desk, and a language is spoken aloud (or typed, if you have no microphone).
-      Write notes in your notebook; ask anything, any time. A lesson heard through can be logged on the Quest
-      Board as a deed of Wisdom, the same as any other.</p>
+      Write notes in your notebook; ask anything, any time. A lesson heard through can be logged in your
+      journal as a deed of Wisdom, the same as any other.</p>
       <p class="muted"><b>The final test.</b> When every lesson of a class is heard, its test is offered:
       ${CONFIG.school.test.questions} questions, ${CONFIG.school.test.pass} right to pass. It is taken at your desk
       and you stay seated until it is handed in — no walking about, no notebook, no questions. Fall short and you
@@ -457,9 +460,9 @@ export function rulesHtml() {
     </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>
-      <p class="muted">Get up before ${SL.wakeByHour} and collect the dawn bonus. Post the daily. Go live —
+      <p class="muted">In the morning, tell your journal how the night went. Set the day&#8217;s deeds. Go live —
       the deed happens out there, not in here. In the evening, mark it done and name its virtue.
-      Then shut the door, press E at the cot, and let the night be marked. The crown is not given;
+      Then go to bed when your sleep plan says. The crown is not given;
       it is earned, one honest day at a time.</p>
     </div>`;
 }

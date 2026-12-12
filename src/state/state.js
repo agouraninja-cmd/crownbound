@@ -9,6 +9,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
+import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 
 export const STAT_NAMES = {
@@ -114,7 +115,7 @@ function defaultState(now = new Date()) {
     daysPlayed: 1,
     stamina: { current: CONFIG.stamina.baseCap, date: today },
     counters: { date: today, dummyHits: 0, ratsKilled: 0 },
-    sleep: { retiredAt: null, lastRewardDate: null, wellRestedDate: null, log: [] },
+    sleep: { log: [] }, // the sleep plan and the nights asked about (sleep.js); no plan until he writes one
     shop: { owned: [] }, // ids of one-time purchases from the chapwoman
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
     farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
@@ -194,8 +195,14 @@ function migrate(s) {
   if (!Array.isArray(s.quests.daily?.deeds)) s.quests.daily = { date: todayStr(), deeds: [] };
   if (!s.farm) s.farm = { stage: 0, done: [], workedOn: null };
   if (!s.farm.part) s.farm.part = {}; // ridges begun, not finished (absent before ridges were worked along their length — no version bump)
-  if (!s.sleep) s.sleep = { retiredAt: null, lastRewardDate: null, wellRestedDate: null };
-  if (!s.sleep.log) s.sleep.log = [];
+  if (!s.sleep) s.sleep = { log: [] };
+  if (!Array.isArray(s.sleep.log)) s.sleep.log = [];
+  // the cot's bedtime and the Well-Rested bonus are gone (2026-12-12, the journal): their
+  // bookkeeping is dropped, the nights they wrote kept (no version bump)
+  delete s.sleep.retiredAt;
+  delete s.sleep.lastRewardDate;
+  delete s.sleep.wellRestedDate;
+  if (s.sleep.plan && (parseHm(s.sleep.plan.bed) === null || parseHm(s.sleep.plan.wake) === null)) delete s.sleep.plan;
   if (!s.chronicle) s.chronicle = [];
   if (!s.shop) s.shop = { owned: [] };
   if (!s.chest) s.chest = { wielded: bestOwnedWeapon(s.shop.owned), loaves: 0 };
@@ -290,52 +297,57 @@ function migrate(s) {
   return s;
 }
 
-// ---------- sleep (the cot) ----------
+// ---------- sleep (the journal's Sleep page; read in sleep.js) ----------
+// The cot heals and nothing more: he writes in his journal when he means to be
+// in bed and up, and the game asks, after the night, whether he was. A tool
+// only — no XP, coin, stamina or streak, and nothing in the history.
 
-// Pure verdict on a recorded bedtime, exported so the smoke suite can test the
-// clock rules against fixed dates instead of the real wall clock:
-//   'reward'  slept ≥ minHours and back by wakeByHour — grant Well-Rested
-//   'late'    slept enough but the morning is gone — clear it, no reward
-//   'pending' not enough hours yet (an evening session) — keep it
-//   'stale'   too old to be last night — clear it silently
-//   'none'    no bedtime recorded
-export function evaluateSleep(retiredAtIso, now = new Date()) {
-  if (!retiredAtIso) return 'none';
-  const S = CONFIG.sleep;
-  const hours = (now.getTime() - new Date(retiredAtIso).getTime()) / 3600e3;
-  if (hours < S.minHours) return 'pending';
-  if (hours > S.maxHours) return 'stale';
-  const byTheBell =
-    now.getHours() < S.wakeByHour || (now.getHours() === S.wakeByHour && now.getMinutes() === 0);
-  return byTheBell ? 'reward' : 'late';
+export function sleepPlan() {
+  return state.sleep.plan ?? null;
 }
 
-// the cot marks the night; the next load judges it (see evaluateSleep)
-export function recordBedtime() {
-  state.sleep.retiredAt = new Date().toISOString();
+// bed / wake: 'HH:MM'. False if either is not a time (or they are the same).
+export function setSleepPlan(bed, wake) {
+  const b = parseHm(bed);
+  const w = parseHm(wake);
+  if (b === null || w === null || b === w) return false;
+  const was = state.sleep.plan;
+  if (was && parseHm(was.bed) === b && parseHm(was.wake) === w) return true;
+  state.sleep.plan = { bed: hmOf(b), wake: hmOf(w), set: new Date().toISOString() };
   save();
-}
-
-// Grants the Well-Rested boon, once per day. Called by the load path; exported
-// so the smoke suite can exercise the grant without faking the wall clock.
-export function applySleepReward() {
-  const today = todayStr();
-  if (state.sleep.lastRewardDate === today) return false;
-  const S = CONFIG.sleep;
-  state.sleep.lastRewardDate = today;
-  state.sleep.wellRestedDate = today; // staminaCap() reads this for the rest of the day
-  state.coins += S.coins;
-  // a body spent for the day stays abed — the boon raises the cap, not the pool
-  if (!state.stamina.spent) state.stamina.current = Math.min(state.stamina.current + S.staminaBonus, staminaCap());
-  state.history.push({
-    date: today,
-    questText: 'Rose with the dawn, well-rested',
-    statTrained: 'wis',
-    type: 'sleep',
-  });
-  addXp('wis', S.wisXp); // saves + emits
   emit('sleep');
   return true;
+}
+
+export function clearSleepPlan() {
+  delete state.sleep.plan;
+  save();
+  emit('sleep');
+}
+
+// the night the journal should ask about now ({ night, bed, wake }), or null
+export function sleepAsks(now = new Date()) {
+  return sleepQuestion(state.sleep, now);
+}
+
+// his answer about a night: in bed by the plan's time? up by it? (and, for a no,
+// roughly when — 'HH:MM', optional). Written into the sleep log.
+export function answerSleep(night, answers) {
+  const plan = state.sleep.plan;
+  if (!plan || state.sleep.log.some((n) => n.night === night)) return null;
+  const entry = nightEntry(night, plan, answers);
+  state.sleep.log.push(entry);
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
+  return entry;
+}
+
+// "I don't remember": the night is not asked about again, and nothing is written
+export function passSleep(night) {
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
 }
 
 // Detect date changes since last play. Returns flavor messages for the player.
@@ -349,7 +361,7 @@ function rollover() {
     // the vow: a slip of a day gone by waits to be looked at (said once a day,
     // and never in its own words — it may be read over his shoulder)
     if (state.vow && slipsToLookAt(state.vow).length) {
-      messages.push({ text: 'A slip is waiting by the candle on your shelf. The vow still stands.', style: '' });
+      messages.push({ text: 'A slip is waiting in your journal, on the Vow page. The vow still stands.', style: '' });
     }
   }
   // a candle lit for the pull, and the game shut before it burned down
@@ -359,7 +371,7 @@ function rollover() {
     const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
     if (left) {
       messages.push({
-        text: left === 1 ? 'A deed left undone yesterday waits at the Quest Board.' : `${left} deeds left undone yesterday wait at the Quest Board.`,
+        text: left === 1 ? 'A deed left undone yesterday waits in your journal.' : `${left} deeds left undone yesterday wait in your journal.`,
         style: '',
       });
     }
@@ -390,19 +402,6 @@ function rollover() {
     state.stamina.spent = true; // emptied today before the walk home existed — abed all the same
   }
 
-  // judge last night's bedtime against the dawn (after the stamina reset,
-  // so the Well-Rested bonus lands in today's pool)
-  const verdict = evaluateSleep(state.sleep.retiredAt);
-  if (verdict !== 'none' && verdict !== 'pending') {
-    // every judged night lands in the ledger — the full log is kept (a year
-    // is ~20 KB; the v2 Chronicler will want it), the board shows the last 7
-    state.sleep.log.push({
-      bed: state.sleep.retiredAt,
-      wake: verdict === 'stale' ? null : new Date().toISOString(),
-      verdict: verdict === 'reward' ? 'dawn' : verdict === 'late' ? 'late' : 'unwitnessed',
-    });
-    state.sleep.retiredAt = null;
-  }
   // the clerk closes every finished month from the day book — nothing to remember, nothing to file
   for (const res of closeMonths()) {
     const v = { fat: 'a strong month', held: 'a steady month', bled: 'a losing month' }[res.roll.verdict];
@@ -413,21 +412,11 @@ function rollover() {
     }
   }
 
-  if (verdict === 'reward' && applySleepReward()) {
-    const S = CONFIG.sleep;
-    messages.push({
-      text: `Well-Rested — a full night, up with the dawn. (+${S.wisXp} Wisdom XP, +${S.coins}c, +${S.staminaBonus} stamina)`,
-      style: 'gold',
-    });
-  } else if (verdict === 'late') {
-    messages.push({ text: 'You slept long past dawn. No Well-Rested bonus today.', style: 'grim' });
-  }
-
   return messages;
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings';
+export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact (with nothing near: your journal) · J journal · Esc settings';
 
 export function loadState() {
   const raw = localStorage.getItem(SAVE_KEY);
@@ -436,7 +425,7 @@ export function loadState() {
     state = defaultState();
     // a newcomer's greeting — the opening says both in its own way, so main.js
     // leaves these out when it plays
-    messages.push({ text: 'You wake in a humble clearing. The board awaits.', style: '', greeting: true });
+    messages.push({ text: 'You wake in a humble clearing. Your journal awaits (J).', style: '', greeting: true });
     messages.push({ text: KEYS_LINE, style: '', greeting: true });
   } else {
     try {
@@ -577,9 +566,7 @@ export function dailyDoneToday() {
 }
 
 export function staminaCap() {
-  const base = dailyDoneToday() ? CONFIG.stamina.questCap : CONFIG.stamina.baseCap;
-  const rested = state.sleep.wellRestedDate === todayStr() ? CONFIG.sleep.staminaBonus : 0;
-  return base + rested;
+  return dailyDoneToday() ? CONFIG.stamina.questCap : CONFIG.stamina.baseCap;
 }
 
 // Spent for the day: the pool ran dry, he walked home to his cot, and play
@@ -657,7 +644,7 @@ function rewardQuest(type, text, keys, reward, extra = {}) {
 //
 // The owner: "create a calendar system … have the user create the tasks in the
 // hour of the calendar instead of just saying it in general". A daily deed is
-// set on the Quest Board's calendar, at an hour of a day:
+// set on the journal's calendar (its Deeds page), at an hour of a day:
 //   { text, completed, hour?, where?, plan?, virtues?, missed? }
 //   hour    0–23, its hour on the calendar. Absent: not yet given one (the
 //           opening's oath, a deed carried over, one posted before the calendar)
@@ -1004,7 +991,7 @@ export const MISS_REASONS = {
   want: 'Didn’t want to',
 };
 
-// the day turns over today's list: the undone go to wait at the board (once
+// the day turns over today's list: the undone go to wait in the journal (once
 // each — the same words are not listed twice), and the list starts with what
 // was set ahead for the new day. A day set ahead that went by unopened was
 // never done either: its deeds wait too. Returns how many were newly left waiting.

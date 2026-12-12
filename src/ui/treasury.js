@@ -250,7 +250,7 @@ function outcome(roll, t) {
       : 'No ground lost. Set a monthly pledge under “Change the plan” and a month can count as a strong one.';
   }
   if (roll.verdict === 'bled') {
-    return 'A hard month, honestly recorded — and being honest about it is half the work. Choose one cost to cut this month and post it at the Quest Board: that deed earns virtue.';
+    return 'A hard month, honestly recorded — and being honest about it is half the work. Choose one cost to cut this month and set it as a deed in your journal: that deed earns virtue.';
   }
   return 'Nothing was entered that month. A few seconds a day keeps the clerk&#8217;s count true.';
 }
@@ -660,7 +660,7 @@ function renderLedger(t) {
      <p class="muted">Enter both money in and money out and the clerk judges the month by them; enter neither and he judges by whether your savings grew.
      A mistaken entry is struck out with its ×. If your account says otherwise, use Recount.</p>
      <p class="muted">Real money, on your honor. Game coins never come into it, and the Treasury pays no coins. Its one reward is the
-     ${CONFIG.rewards.goalXp} Intelligence XP for a goal won — and a saving deed posted at the Quest Board earns virtue like any other.</p>`
+     ${CONFIG.rewards.goalXp} Intelligence XP for a goal won — and a saving deed set in your journal earns virtue like any other.</p>`
   );
 
   body.innerHTML = `${hero}${nextGoal}${day}${status}${monthBook}${months}${won}${plan}${how}`;

@@ -73,14 +73,14 @@ function facts({ at, now }) {
   const lines = [
     `It is ${hourWords(now.hour)}. You are ${PLACE[at] ?? 'outside your house'}, talking with ${him}.`,
     `He is new to ${village()}: he came from far away and spent the last of his coin on the hovel by the campfire. He wants to become King one day by growing in four virtues — Athleticism, Intelligence, Wisdom, Influence; he holds the rank of ${s.rank} (${totalLevels()} of the 70 levels it takes).`,
-    'He keeps a Quest Board of deeds he means to do. They are real work in his life, in his own words, and they may name things you have never seen (a gym, a class, an essay, a phone) — he has been places you have not. Take them in stride and care about the work behind them.',
+    'He keeps a journal of deeds he means to do. They are real work in his life, in his own words, and they may name things you have never seen (a gym, a class, an essay, a phone) — he has been places you have not. Take them in stride and care about the work behind them.',
   ];
   if (deeds.length) {
     lines.push(
       'His deeds for today:',
       ...deeds.map((d) => `- "${d.text}" — ${d.completed ? 'done' : 'not done yet'}${d.plan ? ` (he planned it for ${d.plan})` : ''}`)
     );
-  } else lines.push('He has put no deeds on the board today.');
+  } else lines.push('He has written no deeds in his journal today.');
   const left = unfinishedDeeds();
   if (left.length) lines.push(`Left undone from before, waiting for him to carry, shrink or let go: ${left.map((d) => `"${d.text}"`).join(', ')}.`);
   const q = s.quests;
