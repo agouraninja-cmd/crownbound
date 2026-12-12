@@ -8,6 +8,7 @@ import {
 } from './stone.js';
 import { drape } from './vines.js';
 import { createBoard } from '../../school/board.js';
+import { createSign } from './signs.js';
 import { ROOMS, CLASSES } from '../../school/catalogue.js';
 
 // The Scriptorium: Highstrand University's Hall of English, on its own terrace
@@ -177,8 +178,8 @@ export function buildEnglishHall({ floors } = {}) {
   floors.slab({ minX: S.x0, maxX: S.x1, minZ: S.z0, maxZ: HZ0, y: F1 }); // the south wing upstairs
   floors.slab({ minX: S.x0, maxX: S.x1, minZ: HZ1, maxZ: S.z1, y: F1 }); // the north wing upstairs
   floors.slab({ minX: LANDING, maxX: S.x1, minZ: HZ0, maxZ: HZ1, y: F1 }); // the landing, over the vestibule
-  floors.ramp({ minX: STAIR.x0, maxX: STAIR.x1, minZ: STAIR.z0, maxZ: STAIR.z1, axis: 'x', y0: F0, y1: F1 });
-  floors.ramp({ minX: S.x1, maxX: S.x1 + 1.3, minZ: S.door.z0 - 0.4, maxZ: S.door.z1 + 0.4, axis: 'x', y0: F0, y1: S.ground }); // the step up at the door
+  floors.ramp({ minX: STAIR.x0, maxX: STAIR.x1, minZ: STAIR.z0, maxZ: STAIR.z1, axis: 'x', y0: F0, y1: F1, steps: 16 });
+  floors.ramp({ minX: S.x1, maxX: S.x1 + 1.3, minZ: S.door.z0 - 0.4, maxZ: S.door.z1 + 0.4, axis: 'x', y0: F0, y1: S.ground, steps: 2 }); // the step up at the door
 
   // ---------- the ground floor: sandstone flags, light and dark on the diagonal ----------
   {
@@ -853,12 +854,12 @@ export function buildEnglishHall({ floors } = {}) {
 
   // ---------- the signs: where each class is ----------
   // by the door, on the wall under the stair's head (it faces the door)
-  const doorSign = createBoard({ width: 2.3, height: 1.25, frame: 0x8a6a3a });
+  const doorSign = createSign({ width: 2.3, height: 1.25, frame: 0x8a6a3a });
   doorSign.group.position.set(LANDING + 0.03, F0 + 1.95, (STAIR.z0 - 0.3 + STAIR.z1) / 2);
   doorSign.group.rotation.y = Math.PI / 2;
   doorSign.write({ title: 'This floor · General Education', lines: [`→ ${roomName('marsh')}: ${codesOf('marsh')}`, `← ${roomName('abara')}: ${codesOf('abara')}`, 'Upstairs: take the stairs at the back'] }, { atOnce: true });
   // at the foot of the stair, on the wall beside its first step (clear of its balustrade)
-  const stairSign = createBoard({ width: 1.42, height: 1.05, frame: 0x8a6a3a });
+  const stairSign = createSign({ width: 1.42, height: 1.05, frame: 0x8a6a3a });
   stairSign.group.position.set((HX0 + STAIR.x0) / 2 - 0.05, F0 + 1.75, HZ1 - 0.03);
   stairSign.group.rotation.y = Math.PI;
   stairSign.write({ title: 'Upstairs', lines: [`${roomName('thorne')}: ${codesOf('thorne')} — right at the top`, `${roomName('vale')}: ${codesOf('vale')} — across the landing`] }, { atOnce: true });

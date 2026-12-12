@@ -44,14 +44,16 @@ import { finishedClass, classProgress } from './progress.js';
 //   counsel({ campus, onVoice, onHall }) → Promise<point | null>
 //       the talk run in the speech box (main.js stages it: talkTo). `campus`:
 //       the peak he is on (CAMPUSES' key; absent: the Commons). onHall(hall,
-//       campus) is told just before a 'hall' point resolves.
+//       campus, point) is told just before a 'hall' point resolves.
 //   counselorTalk(t, { campus, card }) → Promise<point | null>
 //       the script alone, for any speech box (or a stub, in plain node).
 //       card(links | null): show the places to look for work (JOB_HUNT.links)
 //       as a card he can click, or take it down; counsel() draws it in the DOM.
 //   point: where she pointed him last —
-//       { point: 'hall', campus, hall }   a hall (HALLS' key) on a peak: the hall
-//                                         of his next class, a class he named, or one he asked for
+//       { point: 'hall', campus, hall, room?, cls? }   a hall (HALLS' key) on a peak: the hall
+//                                         of his next class, a class he named, or one he asked for;
+//                                         room and cls (ROOMS' and CLASSES' keys) when it was a class —
+//                                         main.js's mark then leads on into that very room (roomway.js)
 //       { point: 'peak', campus }         another peak he asked the way to
 //       null                              nowhere
 //
@@ -74,7 +76,7 @@ export function counsel({ campus = 'commons', onVoice, onHall } = {}) {
     { onVoice, you: () => heroName() || 'You' }
   )
     .then(() => {
-      if (point?.point === 'hall') onHall?.(point.hall, point.campus);
+      if (point?.point === 'hall') onHall?.(point.hall, point.campus, point);
       return point;
     })
     .finally(() => card.show(null));
@@ -273,11 +275,11 @@ function nextClassOf(book) {
   return planOf(book).find((id) => classById(id) && !finishedClass(book, id)) ?? null;
 }
 
-// point him at a class's hall
+// point him at a class's hall — and the room in it, which the mark leads into
 function pointAt(ctx, classId) {
   const c = classById(classId);
   const hall = ROOMS[c?.room]?.hall;
-  if (hall) ctx.point = { point: 'hall', campus: c.campus, hall };
+  if (hall) ctx.point = { point: 'hall', campus: c.campus, hall, room: c.room, cls: c.id };
 }
 
 // "Start with ACCT 101, Financial Accounting, in the Balance Room, downstairs in the Counting House."
@@ -884,7 +886,7 @@ async function classTalk(ctx) {
     await sayClass(ctx, 'That’s', id);
     const c = classById(id);
     if (c.campus !== here) await sayAll(say, wayToPeak(c.campus, here));
-    if (ROOMS[c.room]?.hall) await say(c.campus === here ? 'I’ll mark the way to its door for you.' : 'I’ll mark the way for you.');
+    if (ROOMS[c.room]?.hall) await say(c.campus === here ? 'I’ll mark the way to its room for you.' : 'I’ll mark the way for you.');
     pointAt(ctx, id);
     return;
   }

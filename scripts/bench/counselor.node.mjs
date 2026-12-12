@@ -19,9 +19,8 @@
 //     attested in his own major sending him to GRAD 601 next; every major's careers
 //     (and a minor's) said within the box; a road's ticks as a hand-written save holds them.
 //   node scripts/bench/counselor.node.mjs        exits 1 on any failure
-import { fileURLToPath } from 'node:url';
 
-const W = fileURLToPath(new URL('../../src', import.meta.url));
+const W = new URL('../../src', import.meta.url).href; // (a URL: a bare Windows path is no module address)
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const anything = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : anything()), apply: () => anything(), set: () => true });

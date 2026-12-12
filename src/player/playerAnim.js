@@ -34,6 +34,7 @@ const smooth = (x, a, b) => {
   return t * t * (3 - 2 * t);
 };
 const ease = (now, target, rate, dt) => now + (target - now) * (1 - Math.exp(-rate * dt));
+const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a stair's tread is felt for besides the heel
 
 // A damped spring chasing a target, advanced by its exact solution — steady
 // at any step length (the loop simulates in slices of up to 50ms). zeta 1
@@ -328,6 +329,8 @@ export function createPlayerAnimator(m) {
     swing0: 0, spread0: 0, elbow0: 0, swing1: 0, spread1: 0, elbow1: 0, grip: 0, twist: 0,
   };
   const ground = [foot(), foot()]; // where the ankles belong on the ground (x aside, y up, z ahead of the root)
+  const treadUp = [0, 0]; // each foot set up onto the tread of a stair under it, above the slope he walks (eased)
+  const treadFlat = [0, 0]; // ...and its sole laid flat on that tread, not to the slope (eased 0..1)
   const body = [foot(), foot()]; // where they belong off it (from each hip joint, in the pelvis's frame)
   const air = { pose: { ...AFLOAT.pose }, feet: [foot(), foot()] }; // scratch: the leap, blended
   const blow = { ...WINDUP }; // scratch: the swing, blended
@@ -1036,6 +1039,43 @@ export function createPlayerAnimator(m) {
     const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5, wKnock, wArt));
     for (const k of SPRUNG) pose[k] = chase(sprung[k], pose[k], stiff, 0.75, dt);
 
+    // ---- a stair's treads (the owner, 2026-12-12: "make it so you walk on the stairs and not in them") ----
+    // what he walks is the stair's smooth slope (floors.js); its steps are drawn standing above it by up to a
+    // rise. Each foot is set on the tread it is over — the higher of the treads under its heel and its toe, so
+    // a toe never runs into a nose — with its sole flat, and the hips come up with the lower foot. Nothing of
+    // where he IS changes: only where his feet are drawn. Off a stair (the village: stepAt null) it is all nought.
+    {
+      const yaw = m.group.rotation.y;
+      const ys = Math.sin(yaw);
+      const yc = Math.cos(yaw);
+      const onStairs = pl.stepAt && !pl.airborne && pl.mode !== 'swim' && pl.mode !== 'roll' && lie < 0.5;
+      for (let i = 0; i < 2; i++) {
+        let up = 0;
+        let flat = 0;
+        if (onStairs) {
+          const f = ground[i];
+          const from = pl.pos.y + 0.25;
+          let top = -Infinity;
+          let base = null;
+          for (const ahead of [0, TOE_REACH]) {
+            const wx = pl.pos.x + sc * (f.x * yc + (f.z + ahead) * ys);
+            const wz = pl.pos.z + sc * (-f.x * ys + (f.z + ahead) * yc);
+            const t = pl.stepAt(wx, wz, from);
+            const slope = pl.groundAt(wx, wz, from);
+            if (ahead === 0) base = slope;
+            if (t !== null) {
+              top = Math.max(top, slope + t);
+              flat = 1;
+            }
+          }
+          if (flat) up = clamp((top - base) / sc, 0, 0.6);
+        }
+        treadUp[i] = ease(treadUp[i], up, 28, dt);
+        treadFlat[i] = ease(treadFlat[i], flat, 10, dt);
+      }
+      pose.drop -= Math.min(treadUp[0], treadUp[1]);
+    }
+
     // ---- lay the pose on the rig ----
     const standY = RIG.waist - pose.drop + bounce.x + rise.x;
     const leanX = pose.pitch * (1 - lie) - (Math.PI / 2) * lie; // lying back onto the pillow
@@ -1066,13 +1106,13 @@ export function createPlayerAnimator(m) {
     for (let i = 0; i < 2; i++) {
       const g0 = ground[i];
       const b0 = body[i];
-      v3.set(g0.x, g0.y, g0.z).applyMatrix4(toPelvis);
+      v3.set(g0.x, g0.y + treadUp[i], g0.z).applyMatrix4(toPelvis);
       solveLeg(
         m.legs[i],
         lerp(v3.x - (i ? RIG.hipX : -RIG.hipX), b0.x, bodyFeet),
         lerp(v3.y, b0.y, bodyFeet),
         lerp(v3.z, b0.z, bodyFeet),
-        lerp(g0.pitch - leanX, b0.pitch, bodyFeet)
+        lerp(g0.pitch + Math.atan(slopeF) * treadFlat[i] - leanX, b0.pitch, bodyFeet)
       );
     }
   }

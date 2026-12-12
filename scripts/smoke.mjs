@@ -9082,6 +9082,40 @@ try {
     want(found.some((l) => /ENG 101, .*in the Scriptorium/.test(l.text)), 'the counselor did not say where ENG 101 meets');
     const toEng = await g(() => ({ waymark: window.__game.places.waymark(), hallWay: window.__game.places.hallWay() }));
     want(toEng.waymark === 'hall' && toEng.hallWay?.hall === 'en' && toEng.hallWay?.campus === 'commons', `no waymark to ENG 101's hall (${JSON.stringify(toEng)})`);
+    // (2026-12-12) …and on into its very room: the mark is a way on foot (school/roomway.js), not the hall's front door,
+    // and goes out only once he is in the room
+    want(toEng.hallWay?.cls === 'eng101' && !!toEng.hallWay?.room, `the mark does not name ENG 101's room (${JSON.stringify(toEng.hallWay)})`);
+    // (far off, at the gate, the mark hangs at the hall's door: the way on foot is worked out about the hall — so he is
+    // stood at the Scriptorium's door, and the mark asked once a frame or two has drawn it)
+    const was = await g(() => {
+      const P = window.__game.places;
+      const d = P.away().halls?.[P.hallWay().hall]?.door;
+      const at = { ...window.__game.player.pos };
+      if (d) window.__game.player.respawn(d.x, d.z, (d.y ?? 0) + 0.5);
+      return at;
+    });
+    await wait(1200);
+    await g(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toRoom = await g(() => {
+      const P = window.__game.places;
+      const m = P.roomMark();
+      const room = P.away().classrooms[P.hallWay().room];
+      return { paces: m?.paces ?? null, label: document.getElementById('waymark')?.textContent ?? '', room: room && { box: room.box, y: room.y } };
+    });
+    toRoom.was = was;
+    console.log('the way to ENG 101:', JSON.stringify({ paces: toRoom.paces, label: toRoom.label }));
+    want(toRoom.paces > 5, `no way on foot to ENG 101's room (${toRoom.paces})`);
+    want(!toRoom.label || /ENG 101/.test(toRoom.label), `the waymark does not name ENG 101 (${toRoom.label})`);
+    if (toRoom.room) {
+      await g((r) => {
+        const b = r.box;
+        window.__game.player.respawn((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (r.y ?? b.minY ?? 0) + 0.3);
+      }, toRoom.room);
+      want(await until(() => window.__game.places.waymark() === null, null, 10000), 'stood in ENG 101\'s room, the mark is still up');
+      want(await until(() => window.__seen?.toasts?.some?.((t) => /ENG 101, .* meets here/.test(t)) ?? true, null, 6000), 'nothing said on finding ENG 101\'s room');
+      await g((p) => window.__game.player.respawn(p.x, p.z, p.y + 0.3), toRoom.was);
+      await wait(600);
+    }
     // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
     // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
     // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102
@@ -9168,6 +9202,7 @@ try {
     }, 900);
     // the slate: it opens full screen over the class, runs, and lets him go back
     if (await g(() => window.__game.folk.talking())) {
+      await wait(450); // (a line is deaf for 300 ms once it is written: a key pressed sooner is lost — talk.js)
       await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
       want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
       await wait(800);
