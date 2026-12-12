@@ -4712,7 +4712,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     farmhouse" — the same daub-and-oak shell under a whole roof (two patches of new straw), a bench by the door
     (he sits it: `rest.seat` 0.36), corn sacks and a seed basket, a flail and a winnowing basket, seed sheaves
     hung at the gable, and behind it a little barn (the threshing floor), a rick, a dung heap with a fork in it, a
-    leek bed, an onion bed and two hens. Its yard was run out wider and deeper for them (`yard` [-4.0, -4.85, 3.1,
+    leek bed, an onion bed and two hens. Its yard was run out wider and deeper for them (`yard` [-4.0, -5.1, 3.1,
     2.6], was [-3.0, -2.4, 2.4, 2.4]): the meadow is weeded from it and its turf painted worn AFTER the draws, as
     every yard's is — land.node.mjs proves the meadow bit for bit what it was everywhere else (its `SINCE` list
     names this one deliberate change to the land since the masters' base commit). The roof no longer goes on by
@@ -4797,7 +4797,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     "the miller's strip" is the wheat field and "the miller pays" is Roger.
   - Checks: farming.node.mjs and farmhand.node.mjs (plain node; six guards of the rules each taken out and seen
     caught by its own check: never fired, no warning kept, a rested day unpaid, a rested day not used, taken back
-    at once, a line too long for the box); the `farmer` smoke scenario in place of `thatcher`.
+    at once, a line too long for the box); the `farmer` smoke scenario in place of `thatcher`; the house bench
+    (`node scripts/bench/shot.mjs farmer out.png`: nothing outside its yard); `households` reads the villagers'
+    answers over how he stands with the farmer too.
   - Claude's choices (the owner may revisit any): the plot kept and the house rebuilt; twelve rules, three a job,
     and which they are; one new rule each time a job comes round rather than all at once; that the thinking is a
     choice read off the day's signs before a job, not a puzzle on every ridge; that some days the right call is to
@@ -6184,6 +6186,44 @@ headlessly; everything else covered by the regression suite below.
   on several days at once (or every weekday), and a Day select to move a deed to another day. No save change. How to
   Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
   "The Week Ahead" under Noted decisions.
+
+- [x] Post-v2 — "The Farmer's Hand" (2026-12-12), the owner: "I want the farming to involve critical thinking and
+  strategy while also being a fun learning experience that teaches you how farming really works in the real world.
+  if you mess up something he fixes it for you and then warns you not to make that mistake again if you make that
+  same mistake again you get fired. the farm in brekenridge is a weat farm and move the roofer next to the farm and
+  change him to a farmer that trains you and pays you." Roger the thatcher is Roger the farmer, and the wheat field
+  is his. Ask him for work and he takes the player on as his hand. Before each job he teaches one rule of real
+  wheat farming — twelve in all, three a job: never plough wet ground, plough along the ridge, turn only the dark
+  earth; sow even, cover the seed the same day, sow the best grain; take a weed by the root, cut thistles in bud,
+  hoe on a dry day; bite a grain to judge it, cut dry, stand the sheaves the same day. Then, before a job is begun,
+  the player reads the day's signs at the ridge and chooses what to do — some days the right call is to leave the
+  field alone, and that day is paid. A rule broken: Roger puts it right and warns him, once. The same rule broken
+  again: turned off the field (taken back after three days if he asks, the warnings standing). Wage or a share of
+  the crop is struck before a crop's first furrow. His cottage, already at the field's gate, was rebuilt as a
+  farmhouse (a barn, a rick, a dung heap, leeks, a bench he whittles on of an evening; a knock at night brings him
+  to his door). Coins only, as ever. New: src/state/farming.js, src/folk/farmer.js, farmerTalk.js,
+  src/scene/houses/farmer.js, `spec.answers` in householder.js, `CONFIG.folk.farmer`, `CONFIG.farm.share` /
+  `firedDays`, the `farm.*` fields above (no saveVersion bump), the test world's `farm …` and `farmer …`, two
+  plain-node benches; gone: thatcher.js, thatcherTalk.js, houses/thatcher.js, `thatch` in the save, the roof that
+  went on by the day. How to Play, the Map and CROWNBOUND-Guide.docx (rebuilt) say so.
+  Checked (cloud container, headless Chromium in software, `SMOKE_WAIT=load`, one scenario at a time):
+  farming.node.mjs and farmhand.node.mjs all good (12 rules, 27 cases; 211,076 checks, 52,232 lines of Roger's
+  read), six guards each seen caught with the rule taken out; `npm run ascent-check` all fourteen good — the land
+  bench only once it was told of the farmhouse's wider yard (its `meadow` section then proves nothing else in the
+  meadow moved). The browser suite, all 50 runs: the first pass was stopped by the two-hour limit of its background
+  job after 45 runs, of which 44 passed and one failed truly (`households`: the ploughman's new line about Roger
+  was 121 letters — shortened; the scenario now also reads every villager's answer for a stranger, a hand and a man
+  turned off, 810 ways); `households`, the last five (`ascension`, `coronation`, `masters`, `aerial`, `front`) and
+  the render then passed on the rebuilt game. After that the house bench found the barn's eave and the hens a
+  hand's width outside the farmhouse's yard (the yard deepened a quarter pace, the hens moved in), and `farmer`,
+  `village`, `households` and the render were run once more on that last build: all four pass. So 40 of the
+  scenarios last ran on a build three small edits older than the last (four of Roger's lines, two unused names in
+  main.js, that yard) — none of which they read.
+  NOT verified: anything on a real GPU or the owner's screen (Roger at his fence, his walk, the door's swing at a
+  knock — judged from stills); any sound; how the call reads at a real frame rate; the farming itself against a
+  source (the rules were written from memory; no network here) — a farmer would find things to sharpen; the AI's
+  free talk as the farmer (never tried against the real API).
+  Details: "The Farmer's Hand" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
