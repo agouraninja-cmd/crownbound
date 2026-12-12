@@ -70,7 +70,7 @@ export const LAYOUT = {
     { id: 'swineherd', row: 'east', seed: 9490, x: -5.8, z: 42.0, rotY: 1.484, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-4.0, -4.2, 4.0, 3.0] },
     // by the field lane and the east road
     // (the farmhouse: six paces from the wheat field's fence, its door looking at the gate — the thatcher's cottage until 2026-12-12)
-    { id: 'farmer', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -4.85, 3.1, 2.6] },
+    { id: 'farmer', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -5.1, 3.1, 2.6] },
     { id: 'hayward', row: 'lane', seed: 9752, x: 11.8, z: 39.4, rotY: -1.466, length: 4.2, width: 3.0, door: ['front', 0.4], yard: [-2.8, -2.2, 7.0, 3.0] },
     // up on the hill, at the wood's edge
     { id: 'collier', row: 'hill', seed: 9883, x: 39.0, z: -12.0, rotY: -1.309, length: 4.2, width: 3.0, door: ['front', -0.3], yard: [-5.6, -3.4, 3.0, 3.2] },

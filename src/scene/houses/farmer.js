@@ -112,8 +112,8 @@ export default {
     c.bed(-3.05, -1.45, -2.5, -0.25, { crop: 'leeks' });
     c.bed(-3.05, -0.05, -2.5, 1.0, { crop: 'onions' });
     // a hen or two after the spilled grain
-    c.beast(-0.9, c.hz + 1.05, { kind: 'hen', ry: 2.2 });
-    c.beast(-2.3, c.hz + 0.95, { kind: 'hen', ry: 0.6, colour: 0x8a5a3a });
+    c.beast(-0.9, c.hz + 0.9, { kind: 'hen', ry: 2.2 });
+    c.beast(-2.3, c.hz + 0.85, { kind: 'hen', ry: 0.6, colour: 0x8a5a3a });
     // a little chaff and spilled grain before the door, not yet swept
     for (const [u, v, ry] of [[-1.3, 2.25, 2.6], [-0.9, 2.42, 0.2], [-1.95, 2.3, 1.4], [0.5, 2.2, 0.5]]) {
       c.at(u, v, ry).add(mesh(box(0.16 + c.rng() * 0.12, 0.016, 0.03), tone(GRAIN, 0.9 + c.rng() * 0.14), { y: 0.01, shadow: false }));

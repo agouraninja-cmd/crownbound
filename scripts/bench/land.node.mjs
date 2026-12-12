@@ -61,7 +61,7 @@ const VARIANTS = {
 //     and deeper yard (a barn, a rick and a dung heap behind) — the meadow weeded from it and its turf painted
 //     worn, AFTER the draws, as every yard's is. So the meadow check below also proves it re-rolled nothing.
 const SINCE = [
-  ['src/scene/layout.js', "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] }", "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -4.85, 3.1, 2.6] }"],
+  ['src/scene/layout.js', "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] }", "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -5.1, 3.1, 2.6] }"],
 ];
 
 // Each guard taken out (or broken) in turn, and the sections that must then fail.
