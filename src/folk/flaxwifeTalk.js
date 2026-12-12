@@ -98,11 +98,11 @@ const HER_STORY = [
   'I loved Hugh. I don’t need another. There — now you know more about me than half the village does.',
 ];
 
-// What she has noticed of his deeds — a friend who sees the board on her way
+// What she has noticed of his deeds — a friend he tells of his journal
 // past and says so, once a day, by name, and kindly: never a scolding, never
 // a count of days missed beyond "two". The first of these that holds:
 //   a deed that had slipped and is done today — she is glad of it;
-//   a deed left undone yesterday, still waiting at the board;
+//   a deed left undone yesterday, still waiting in his journal;
 //   a deed carried back that has now gone undone two days or more;
 //   a deed carried back once — a second day for it (and its when & where).
 // (The owner, 2026-12-01: "add 7 mabel noticing" — the seventh idea of the list
@@ -114,11 +114,11 @@ export function notice() {
   const back = deeds.find((d) => d.completed && d.missed);
   if (back) return `I saw ${quoted(back.text)} is done at last. That one had been hanging about you — well done, truly.`;
   const waiting = unfinishedDeeds()[0];
-  if (waiting) return `${quoted(waiting.text)} was left on the board, wasn’t it? No shame in that. Carry it, or cut it smaller.`;
+  if (waiting) return `${quoted(waiting.text)} was left undone, wasn’t it? No shame in that. Carry it, or cut it smaller.`;
   const stuck = deeds.find((d) => !d.completed && d.missed >= 2);
   if (stuck) return `${quoted(stuck.text)} again? It has followed you a while. Make it small enough to start before supper.`;
   const again = deeds.find((d) => !d.completed && d.missed);
-  if (again) return again.plan ? `${quoted(again.text)} is back, I see — ${clip(again.plan, 30)}, you said. I’ll hold you to it.` : `${quoted(again.text)} is back on the board, I see. Good — it gets a second day. When will you do it?`;
+  if (again) return again.plan ? `${quoted(again.text)} is back, I see — ${clip(again.plan, 30)}, you said. I’ll hold you to it.` : `${quoted(again.text)} is back in your journal, I see. Good — it gets a second day. When will you do it?`;
   return null;
 }
 
@@ -128,11 +128,11 @@ export function notice() {
 function advice(now, noticed = false) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt — I can see it from here. A loaf from the chest by your cot will heal you, or a sleep on the cot itself.';
-  if (unfinishedDeeds().length && !noticed) return 'Yesterday’s work is still waiting at the board, I bet. Carry it, cut it smaller, or let it go — but do choose.';
+  if (unfinishedDeeds().length && !noticed) return 'Yesterday’s work is still waiting in your journal, I bet. Carry it, cut it smaller, or let it go — but do choose.';
   const planned = deeds.find((d) => !d.completed && d.plan);
-  if (planned && !deeds.some((d) => d.completed)) return `You told the board “${planned.plan}” for one of yours. Hold to that — and mark it done after.`;
-  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed of yours on the board, still waiting. Go and do it — then mark it done, and watch your fire catch.';
-  if (!deeds.length) return 'Been to the board by the path today? Write up one thing you mean to do. A day asked nothing gives nothing back.';
+  if (planned && !deeds.some((d) => d.completed)) return `You wrote “${planned.plan}” in your journal for one of yours. Hold to that — and mark it done after.`;
+  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed in your journal, still waiting. Go and do it — then mark it done, and watch your fire catch.';
+  if (!deeds.length) return 'Opened your journal today? Write down one thing you mean to do. A day asked nothing gives nothing back.';
   if (now.hour >= 21 || now.hour < 1) return 'It’s late, and tomorrow is long. Off to your cot — be up before dawn, and the whole day goes easier.';
   if (now.hour < 4) return 'It’s very late. Off to your cot — there’s little enough of the night left to sleep in.';
   if (farmStanding() === 'stranger' && !folkMet('farmer')) return `${CONFIG.folk.farmer.name} the farmer wants a hand on his wheat field, out past the granary. He teaches the work, and he pays. Go and ask him.`;

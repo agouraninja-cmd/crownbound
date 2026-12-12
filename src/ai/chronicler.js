@@ -42,9 +42,10 @@ export function weeksOwed(state, now = new Date()) {
 export function weekMaterial(state, weekStart) {
   const end = shiftWeek(weekStart, 6);
   const deeds = state.history.filter((h) => h.date >= weekStart && h.date <= end);
+  // a night is counted in the week its evening falls in (sleep.js); the cot's old nights by their morning
   const nights = state.sleep.log.filter((n) => {
-    const d = (n.wake ?? n.bed).slice(0, 10);
-    return d >= weekStart && d <= end;
+    const d = n.night ?? (n.wake ?? n.bed ?? '').slice(0, 10);
+    return d && d >= weekStart && d <= end;
   });
   return { weekStart, weekEnd: end, rank: state.rank, deeds, nights };
 }
@@ -56,13 +57,13 @@ function ledgerText(m) {
     const pct = h.type === 'epic' ? ` — the great work stands at ${h.progressPct}%` : '';
     return `- ${h.date} [${h.type}] ${h.questText}${virtue}${pct}`;
   });
-  const dawns = m.nights.filter((n) => n.verdict === 'dawn').length;
+  const kept = m.nights.filter((n) => n.verdict === 'dawn' || n.verdict === 'kept').length;
   return [
     `Week of ${m.weekStart} to ${m.weekEnd}. The villager holds the rank of ${m.rank}.`,
     'Deeds in the ledger:',
     ...lines,
     m.nights.length
-      ? `Nights recorded: ${m.nights.length}, of which ${dawns} rose with the dawn.`
+      ? `Nights recorded: ${m.nights.length}, of which ${kept} kept to the hours he set himself for sleep.`
       : 'No nights were recorded.',
   ].join('\n');
 }

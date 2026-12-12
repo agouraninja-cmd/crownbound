@@ -2097,7 +2097,7 @@ export const LESSONS = [
       },
       { say: 'Privacy matters even here. Your project will be shown later. Keep full SSNs, account numbers and employer IDs out of the file you will share.' },
       { say: 'And know the edge of the project. If your year is complicated, such as a business sale or a home sale, note it and plan to see a professional.' },
-      { say: 'Set your dates now: build it this week, check it the next, show it after. Put the four steps on your own calendar, or on the Quest Board.' },
+      { say: 'Set your dates now: build it this week, check it the next, show it after. Put the four steps on your own calendar, or in your Crownbound journal.' },
       {
         solve: {
           title: 'A full year from a pay stub',

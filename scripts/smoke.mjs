@@ -1035,7 +1035,7 @@ try {
           nudges: block ? [...block.querySelectorAll('[data-undone]')].map((r) => !!r.querySelector('.undone-nudge')) : [],
           pattern: document.querySelector('[data-undone-pattern]')?.textContent ?? '',
           toasts: window.__toastLog ?? '',
-          first: document.querySelector('#quest-panel .quest-block')?.dataset.kind,
+          first: document.querySelector('#journal-panel .quest-block')?.dataset.kind,
         };
       });
     // every toast the page raises, kept (they leave the screen on their own)
@@ -1223,7 +1223,7 @@ try {
     await page.keyboard.press('Enter');
     const seen = await talkLine('Stretch');
     console.log('mabel notices:', JSON.stringify(seen));
-    if (!seen || !seen.text.includes('was left on the board') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
+    if (!seen || !seen.text.includes('was left undone') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
     await page.keyboard.press('Digit4'); // goodbye
     await new Promise((r) => setTimeout(r, 1200));
     const noticedSaved = await page.evaluate(() => window.__game.getState().folk.flaxwife.noticed);
@@ -1241,7 +1241,7 @@ try {
     for (const [i, text] of 'ABCDEFGHIJ'.split('').entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
-    const fullCopy = await page.evaluate(() => document.querySelector('#quest-panel')?.textContent ?? '');
+    const fullCopy = await page.evaluate(() => document.querySelector('#journal-panel')?.textContent ?? '');
     const undoneScroll = await page.evaluate(() => {
       const el = document.querySelector('.undone-list');
       return el ? getComputedStyle(el).overflowY : '';
@@ -2286,91 +2286,53 @@ try {
     await new Promise((r) => setTimeout(r, 2300));
     const slept = await page.evaluate(() => ({
       hp: window.__game.player.hp,
-      retired: window.__game.getState().sleep.retiredAt,
+      sleep: window.__game.getState().sleep,
       x: window.__game.player.pos.x,
       z: window.__game.player.pos.z,
     }));
     console.log('after sleep:', JSON.stringify(slept));
     if (slept.hp !== 20) errors.push(`house: sleep left hp at ${slept.hp}`);
-    if (!slept.retired) errors.push('house: bedtime not recorded');
+    // since the journal (2026-12-12) the cot marks no real bedtime: it heals, and nothing more
+    if (slept.sleep.retiredAt !== undefined || slept.sleep.log.length) errors.push(`house: the cot marked a night (${JSON.stringify(slept.sleep)})`);
+    if ((await seenToasts()).includes('bedtime')) errors.push('house: the cot still speaks of a bedtime noted');
     if (Math.hypot(slept.x + 9.3, slept.z - 1.4) > 1.0)
       errors.push(`house: woke at ${slept.x.toFixed(1)},${slept.z.toFixed(1)} not by the cot`);
 
-    // 4) the dawn rules, judged against fixed clocks (pure function)
-    const verdicts = await page.evaluate(() => {
-      const ev = window.__game.evaluateSleep;
-      const bed = new Date(2026, 5, 11, 23, 0).toISOString(); // 11pm
-      return {
-        goodDawn: ev(bed, new Date(2026, 5, 12, 7, 30)), // 8.5h, up at 7:30
-        lateRise: ev(bed, new Date(2026, 5, 12, 9, 0)), // 10h, but 9:00
-        shortNight: ev(bed, new Date(2026, 5, 12, 3, 0)), // only 4h so far
-        forgotten: ev(bed, new Date(2026, 5, 13, 7, 0)), // 32h ago
-        noBed: ev(null, new Date()),
-      };
-    });
-    console.log('verdicts:', JSON.stringify(verdicts));
-    if (verdicts.goodDawn !== 'reward') errors.push(`house: good dawn -> ${verdicts.goodDawn}`);
-    if (verdicts.lateRise !== 'late') errors.push(`house: late rise -> ${verdicts.lateRise}`);
-    if (verdicts.shortNight !== 'pending') errors.push(`house: short night -> ${verdicts.shortNight}`);
-    if (verdicts.forgotten !== 'stale') errors.push(`house: forgotten bedtime -> ${verdicts.forgotten}`);
-    if (verdicts.noBed !== 'none') errors.push(`house: no bedtime -> ${verdicts.noBed}`);
-
-    // 5) the Well-Rested boon: once per day, +coins +wis xp +stamina headroom
-    const boon = await page.evaluate(() => {
-      const g = window.__game;
-      const before = g.getState();
-      const b = { coins: before.coins, wisXp: before.stats.wis.xp, stamina: before.stamina.current };
-      const granted = g.applySleepReward();
-      const again = g.applySleepReward();
-      const st = g.getState();
-      return {
-        granted,
-        again,
-        dCoins: st.coins - b.coins,
-        dWis: st.stats.wis.xp - b.wisXp,
-        stamina: st.stamina.current,
-        histType: st.history[st.history.length - 1].type,
-        rested: st.sleep.wellRestedDate,
-      };
-    });
-    console.log('boon:', JSON.stringify(boon));
-    if (!boon.granted) errors.push('house: boon refused on first grant');
-    if (boon.again) errors.push('house: boon granted twice in one day');
-    if (boon.dCoins !== 10) errors.push(`house: boon coins ${boon.dCoins} != 10`);
-    if (boon.dWis !== 10) errors.push(`house: boon wis xp ${boon.dWis} != 10`);
-    if (boon.stamina !== 560) errors.push(`house: stamina ${boon.stamina} != 560 (480 + rested cap)`);
-    if (boon.histType !== 'sleep') errors.push(`house: history type ${boon.histType} != sleep`);
-    if (!boon.rested) errors.push('house: wellRestedDate not set');
-
-    // 6) the ledger: a bedtime from 8h ago gets judged on load and lands in
-    //    the log (verdict depends on the wall clock, but it always lands)
+    // 4) the sleep ledger on the wall opens the journal's Sleep page, and an older save's
+    //    nights (the cot's, from before the journal) are read there beside a planned one;
+    //    the old bookkeeping (a marked bedtime, the Well-Rested day) is dropped at the load
     const imported = await page.evaluate(() => {
       const g = window.__game;
       const copy = JSON.parse(g.exportSave());
-      copy.sleep.retiredAt = new Date(Date.now() - 8 * 3600e3).toISOString();
-      copy.sleep.lastRewardDate = null;
-      copy.sleep.log = [];
+      const day = (n, h) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10) + `T${h}:00:00.000Z`;
+      copy.sleep = {
+        retiredAt: new Date(Date.now() - 8 * 3600e3).toISOString(),
+        lastRewardDate: '2026-01-01',
+        wellRestedDate: '2026-01-01',
+        log: [{ bed: day(3, '04'), wake: day(3, '12'), verdict: 'dawn' }],
+      };
       return g.importSave(JSON.stringify(copy));
     });
     if (!imported) errors.push('house: ledger save import refused');
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
-    const log = await page.evaluate(() => window.__game.getState().sleep.log);
-    console.log('ledger log:', JSON.stringify(log));
-    if (log.length !== 1) errors.push(`house: ledger log ${log.length} entries != 1`);
-    else {
-      if (!log[0].bed || !log[0].wake) errors.push('house: ledger entry missing times');
-      if (!['dawn', 'late'].includes(log[0].verdict))
-        errors.push(`house: ledger verdict "${log[0].verdict}" not dawn/late`);
-    }
-    await page.evaluate(() => window.__game.openPanel('ledger'));
+    const vetted = await page.evaluate(() => window.__game.getState().sleep);
+    console.log('vetted sleep:', JSON.stringify(vetted));
+    if ('retiredAt' in vetted || 'lastRewardDate' in vetted || 'wellRestedDate' in vetted) errors.push('house: the old bedtime bookkeeping was kept');
+    if (vetted.log.length !== 1) errors.push(`house: the old night was not kept (${vetted.log.length})`);
+    const ledgerSpot = 'openPanel(ledger)';
+    await page.evaluate(() => window.__game.openPanel('ledger')); // what E at the board on the wall calls
+    await page.waitForFunction(() => window.__game.openJournalPage() === 'sleep', { timeout: 6000 }).catch(() => {});
     const ledgerRows = await page.evaluate(() => ({
-      rows: document.querySelectorAll('#ledger-body .deed').length,
-      summary: document.querySelector('#ledger-body .kv .v')?.textContent ?? '',
+      page: window.__game.openJournalPage(),
+      rows: document.querySelectorAll('#journal-body [data-sleep-nights] .deed').length,
+      text: document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? '',
+      plan: !!document.querySelector('#journal-body [data-sleep-plan]'),
     }));
-    console.log('ledger panel:', JSON.stringify(ledgerRows));
-    if (ledgerRows.rows !== 1) errors.push(`house: ledger panel rows ${ledgerRows.rows} != 1`);
-    if (!ledgerRows.summary.includes('of 1 night')) errors.push(`house: ledger summary "${ledgerRows.summary}"`);
+    console.log('ledger:', ledgerSpot, JSON.stringify(ledgerRows));
+    if (ledgerRows.page !== 'sleep') errors.push(`house: the ledger (${ledgerSpot}) opened ${ledgerRows.page}, not the journal's Sleep page`);
+    if (ledgerRows.rows !== 1 || !ledgerRows.text.includes('well rested')) errors.push(`house: the old night not shown on the Sleep page (${ledgerRows.rows})`);
+    if (!ledgerRows.plan) errors.push('house: the Sleep page offers no plan to write');
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
 
@@ -2511,9 +2473,10 @@ try {
     // tried here); what is in them, How to Play's rules drawn live from config;
     // a fold kept open across a redraw; Esc and "Return to the game" shut them;
     // Esc with another panel open shuts only that; the Tome no longer carries them.
-    // The Quest Board button opens the village's board from here (deeds post,
-    // complete and come down), and closing it returns to the settings; E at the
-    // post still opens it, and that one closes straight back to the game.
+    // Since the journal (2026-12-12) there is no Quest Board in the settings or the
+    // village: J opens the journal where he stands (deeds post, complete and come
+    // down there, as on the board), Esc and J shut it, and E where the post stood
+    // offers nothing and opens the journal.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
       if (!ok) errors.push(`settings: ${what}`);
@@ -2557,8 +2520,9 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
-        board: body.querySelector('[data-board]')?.textContent.includes('Quest Board') ?? false,
-        anywhere: /without walking back/.test(rules),
+        board: !body.querySelector('[data-board]') && !/Quest Board/.test(text),
+        // How to Play sends him to the Journal tab, and no key of its own is named for it
+        anywhere: /You keep a journal: press Esc and open the Journal tab/.test(rules) && !/\bJ\b/.test(text) && !/with nothing near/.test(text),
         sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
@@ -2584,7 +2548,7 @@ try {
       };
     });
     console.log('settings:', JSON.stringify(st));
-    want(st.tabs === 'settings:Settings*,character:Character', `the tabs stand ${st.tabs}`);
+    want(st.tabs === 'settings:Settings*,character:Character,journal:Journal', `the tabs stand ${st.tabs}`);
     want(st.mastersHead === 'The Four Masters', `How to Play's masters are headed "${st.mastersHead}"`);
     want(st.masters === 'warin:true,idonea:true,gervase:true,basilia:true', `How to Play's masters' rows: ${st.masters}`);
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
@@ -2653,24 +2617,28 @@ try {
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
 
-    // 5b) the Quest Board from the settings: the same panel, used where he stands
-    // (not at the post), and closing it comes back here. Deeds post, complete and
-    // come down with the same pay and the same save as at the post.
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === 'settings', 'the settings did not reopen for the board');
+    // 5b) the Journal tab of the Esc panel: the journal, where he stands, on its Deeds page — the board
+    // as it was (deeds post, complete and come down with the same pay and the same save)
     const stood = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
-    await page.click('#settings-body [data-board]');
-    await wait(400);
-    const fromSettings = await page.evaluate(() => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 6000 }).catch(() => {});
+    await page.click('#settings-body [data-tab="journal"]');
+    await page.waitForFunction(() => window.__game.openPanelId() === 'journal', { timeout: 6000 }).catch(() => {});
+    const fromJ = await page.evaluate(() => {
       const g = window.__game;
-      const body = document.getElementById('quest-body');
+      const body = document.getElementById('journal-body');
       return {
         which: g.openPanelId(),
-        board: !document.getElementById('quest-panel').classList.contains('hidden'),
+        page: g.openJournalPage(),
+        shown: !document.getElementById('journal-panel').classList.contains('hidden'),
         settingsHidden: document.getElementById('settings-panel').classList.contains('hidden'),
-        hint: document.querySelector('#quest-panel .panel-hint').textContent,
-        back: !!body.querySelector('[data-board-back]'),
+        title: document.querySelector('#journal-panel h1').textContent,
+        top: [...document.querySelectorAll('#journal-top [data-tab]')].map((t) => `${t.dataset.tab}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+        resume: !!document.querySelector('#journal-top [data-resume]'),
+        still: document.getElementById('journal-panel').classList.contains('tab-switch'),
+        full: document.getElementById('journal-panel').getBoundingClientRect().width >= window.innerWidth - 2,
+        tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+        hint: document.querySelector('#journal-panel .panel-hint').textContent,
         weekly: body.textContent.includes('Weekly Bounty'),
         monthly: body.textContent.includes('Monthly Campaign'),
         calendar: !!body.querySelector('[data-cal]'),
@@ -2679,31 +2647,31 @@ try {
         z: g.player.pos.z,
       };
     });
-    console.log('board from settings:', JSON.stringify(fromSettings));
-    want(
-      fromSettings.which === 'board' && fromSettings.board && fromSettings.settingsHidden && !fromSettings.enabled,
-      `opening it ${JSON.stringify(fromSettings)}`
-    );
-    want(fromSettings.weekly && fromSettings.monthly && fromSettings.calendar, 'the board from settings is not the full board');
-    want(fromSettings.back && /return to settings/.test(fromSettings.hint), `closing it is not offered (${fromSettings.hint})`);
-    want(Math.hypot(fromSettings.x - stood.x, fromSettings.z - stood.z) < 0.05, 'opening the board from settings moved him');
+    console.log('the journal by its tab:', JSON.stringify(fromJ));
+    want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && fromJ.settingsHidden && !fromJ.enabled, `the Journal tab opened ${JSON.stringify(fromJ)}`);
+    want(fromJ.title === 'Journal' && fromJ.top === 'settings:Settings,character:Character,journal:Journal*' && fromJ.resume, `the journal's row of tabs ${JSON.stringify(fromJ)}`);
+    want(fromJ.still && fromJ.full, `the journal is not drawn in the settings' place (still ${fromJ.still}, full ${fromJ.full})`);
+    want(fromJ.tabs === 'deeds:Deeds*,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
+    want(fromJ.weekly && fromJ.monthly && fromJ.calendar, 'the journal\'s Deeds page is not the full board');
+    want(/Esc to return to the game/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
+    want(Math.hypot(fromJ.x - stood.x, fromJ.z - stood.z) < 0.05, 'opening the journal moved him');
     await page.screenshot({ path: 'scripts/smoke-settings-board.png' });
 
     await setDeed('Settings lift', { hour: 8, where: 'the gym' });
     await completeDeed(0);
-    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
-    await page.click('#quest-body [data-kind="weekly"] [data-post]');
-    await page.click('#quest-body [data-kind="weekly"] [data-strike]');
+    await fill('#journal-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#journal-body [data-kind="weekly"] [data-post]');
+    await page.click('#journal-body [data-kind="weekly"] [data-strike]');
     const weeklyDown = await page.evaluate(() => window.__game.getState().quests.weekly.text);
     want(weeklyDown === '', `taking the bounty down left "${weeklyDown}"`);
-    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
-    await page.click('#quest-body [data-kind="weekly"] [data-post]');
-    await page.click('#quest-body [data-kind="weekly"] [data-complete]');
-    await page.click('#quest-body [data-kind="weekly"] [data-pick="int"]');
-    await page.click('#quest-body [data-kind="weekly"] [data-pick-done]');
-    await fill('#quest-body [data-kind="monthly"] [data-input]', 'A long campaign');
-    await page.click('#quest-body [data-kind="monthly"] [data-post]');
-    await page.click('#quest-body [data-kind="monthly"] [data-strike]');
+    await fill('#journal-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#journal-body [data-kind="weekly"] [data-post]');
+    await page.click('#journal-body [data-kind="weekly"] [data-complete]');
+    await page.click('#journal-body [data-kind="weekly"] [data-pick="int"]');
+    await page.click('#journal-body [data-kind="weekly"] [data-pick-done]');
+    await fill('#journal-body [data-kind="monthly"] [data-input]', 'A long campaign');
+    await page.click('#journal-body [data-kind="monthly"] [data-post]');
+    await page.click('#journal-body [data-kind="monthly"] [data-strike]');
     await setDeed('A spare deed', { hour: 10 });
     await page.click('[data-deed="1"]');
     await page.click('[data-deed-detail="1"] [data-strike]');
@@ -2754,42 +2722,49 @@ try {
     const told = await seenToasts();
     want(/Athleticism XP/.test(told) && /Intelligence XP/.test(told), `no reward toasts (${told})`);
 
-    await page.click('#quest-body [data-board-back]');
+    // its Settings and Character tabs go back to the settings' own; Journal comes back to it
+    await page.click('#journal-top [data-tab="character"]');
     await wait(300);
-    want((await which()) === 'settings' && (await page.evaluate(() => document.getElementById('quest-panel').classList.contains('hidden'))), 'Back to settings did not return');
-    want(!(await page.evaluate(() => window.__game.player.isEnabled())), 'Back to settings handed the keys back');
-    await page.click('#settings-body [data-board]');
+    const backTo = await page.evaluate(() => ({ which: window.__game.openPanelId(), chosen: document.querySelector('#settings-body [data-tab].chosen')?.dataset.tab, journalHidden: document.getElementById('journal-panel').classList.contains('hidden') }));
+    want(backTo.which === 'settings' && backTo.chosen === 'character' && backTo.journalHidden, `the Character tab from the journal ${JSON.stringify(backTo)}`);
+    await page.click('#settings-body [data-tab="journal"]');
     await wait(300);
+    want((await which()) === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `back to the Journal tab: "${await which()}"`);
+    // Esc shuts it, and the keys are his; J is no key of its own any more
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
+    await page.keyboard.press('KeyJ');
+    await wait(400);
+    want((await which()) === null, `J opened "${await which()}"`);
+    // "Return to the game" on the journal's row
     await page.keyboard.press('Escape');
     await wait(300);
-    want((await which()) === 'settings', `Esc over the board from settings left "${await which()}"`);
-    await page.click('#settings-body [data-board]');
+    await page.click('#settings-body [data-tab="journal"]');
     await wait(300);
-    await page.mouse.click(8, 8);
+    await page.click('#journal-top [data-resume]');
     await wait(300);
-    want((await which()) === 'settings', `a click outside the board left "${await which()}"`);
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc from the settings after the board left "${await which()}"`);
+    want((await which()) === null, `"Return to the game" on the journal left "${await which()}"`);
 
-    // 5c) the post in the village still opens the board, and Esc returns to the game
-    await page.evaluate(() => {
-      const b = window.__game.layout.LAYOUT.questBoard;
-      window.__game.player.respawn(b.x, b.z + 1.5);
-    });
+    // 5c) the Quest Board's post is gone: nothing where it stood, off the layout,
+    // and E there (nothing near) opens nothing — the journal is the Esc panel's
+    await page.evaluate(() => window.__game.player.respawn(4, -0.5));
     await frames();
+    await wait(600);
+    const atPost = await page.evaluate(() => {
+      const g = window.__game;
+      const p = document.getElementById('interact-prompt');
+      return {
+        prompt: p.classList.contains('hidden') ? '' : p.textContent,
+        solid: g.colliders.some((c) => Math.hypot(c.x - 4, c.z + 2) < 0.05),
+        layout: 'questBoard' in g.layout.LAYOUT,
+      };
+    });
+    console.log('where the board stood:', JSON.stringify(atPost));
+    want(!atPost.prompt && !atPost.solid && !atPost.layout, `the Quest Board's post is still there ${JSON.stringify(atPost)}`);
     await page.keyboard.press('KeyE');
     await wait(400);
-    const atPost = await page.evaluate(() => ({
-      which: window.__game.openPanelId(),
-      hint: document.querySelector('#quest-panel .panel-hint').textContent,
-      back: !!document.querySelector('#quest-body [data-board-back]'),
-    }));
-    console.log('board at the post:', JSON.stringify(atPost));
-    want(atPost.which === 'board' && atPost.hint === 'Esc to close' && !atPost.back, `the post ${JSON.stringify(atPost)}`);
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === null, `Esc at the post's board left "${await which()}"`);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
 
     // 6) Esc with another panel open shuts only that one
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -4289,7 +4264,11 @@ try {
 
     // 2d) E again takes up where he left off, from the same end
     await standAt(2);
-    await until(() => window.__game.field.spot.row === 2, undefined, 5000);
+    await until(() => {
+      const g = window.__game;
+      const s = g.field.spot;
+      return s.row === 2 && Math.hypot(g.player.pos.x - s.x, g.player.pos.z - s.z) < s.radius; // aimed from here, not last frame
+    }, undefined, 5000);
     await page.keyboard.press('KeyE');
     // where he stands the first frame he is back at work (read in that frame: they are slow here)
     const resumed = await page
@@ -4340,13 +4319,22 @@ try {
     await page.evaluate(() => { window.__game.CONFIG.farm.workPace = 9; });
     for (const row of Array.from({ length: rows }, (_, r) => r).filter((r) => r !== 2)) {
       await standAt(row);
-      await until((r) => window.__game.field.spot.row === r, row, 5000);
+      // the spot aimed at this ridge FROM HERE: its row alone can be last frame's, aimed from where he stood
+      // (an E with nothing in reach is lost — for an afternoon it opened the journal, and stalled every ridge after)
+      await until((r) => {
+        const g = window.__game;
+        const s = g.field.spot;
+        return s.row === r && Math.hypot(g.player.pos.x - s.x, g.player.pos.z - s.z) < s.radius;
+      }, row, 5000);
       await page.keyboard.press('KeyE');
       const worked = await until((r) => {
         const f = window.__game.getState().farm;
         return f.done.includes(r) || f.stage === 1;
       }, row, 30000);
-      if (!worked) errors.push(`farm: ridge ${row} was never finished`);
+      if (!worked) {
+        const why = await page.evaluate(() => { const g = window.__game; const p = document.getElementById('interact-prompt'); return { panel: g.openPanelId(), mode: g.player.mode, enabled: g.player.isEnabled(), spot: g.field.spot.row, prompt: p.classList.contains('hidden') ? '' : p.textContent, x: +g.player.pos.x.toFixed(2), z: +g.player.pos.z.toFixed(2) }; });
+        errors.push(`farm: ridge ${row} was never finished (${JSON.stringify(why)})`);
+      }
     }
     await page.evaluate((p) => { window.__game.CONFIG.farm.workPace = p; }, pace);
     await new Promise((r) => setTimeout(r, 300));
@@ -4900,7 +4888,7 @@ try {
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
         // (the crown is EARNED here and set on his head by his mentor, where the mentor trains: the Board says so)
-        board: document.getElementById('quest-body').textContent,
+        board: document.getElementById('journal-body').textContent,
         toasts: document.getElementById('toasts').textContent,
       };
     });
@@ -4920,7 +4908,7 @@ try {
       const g = window.__game;
       const ok = g.ascent.rules.chooseMentor('basilia');
       g.openPanel('board');
-      const board = document.getElementById('quest-body').textContent;
+      const board = document.getElementById('journal-body').textContent;
       g.openPanel('tome');
       return { ok, board, tome: document.getElementById('tome-body').textContent };
     });
@@ -5000,8 +4988,8 @@ try {
     const still = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, mode: window.__game.player.mode }));
     if (Math.hypot(still.x - before.x, still.z - before.z) > 0.05 || still.mode !== 'sleep') errors.push('spent: W moved him out of bed');
 
-    // 4) the Quest Board from bed: the deed counts, refills the pool, and gets him up
-    await page.click('[data-rest="board"]');
+    // 4) the journal from bed: the deed counts, refills the pool, and gets him up
+    await page.click('[data-rest="journal"]');
     await setDeed('Evening lift', { hour: 20 });
     await completeDeed(0);
     await page.keyboard.press('Escape');
@@ -5025,10 +5013,10 @@ try {
     if (!again || !card2b.shown) errors.push('spent: a second emptying did not put him back to bed');
     if (card2b.text.includes('your strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
 
-    // 5) retire for the night marks a real bedtime
-    await page.click('[data-rest="retire"]');
-    const retired = await page.evaluate(() => Date.now() - new Date(window.__game.getState().sleep.retiredAt).getTime());
-    if (!(retired >= 0 && retired < 60000)) errors.push(`spent: retiring did not mark the bedtime (${retired}ms ago)`);
+    // 5) the card marks no bedtime any more (2026-12-12, the journal): no "Retire for
+    //    the night", and the night is not written down
+    const marks = await page.evaluate(() => ({ retire: !!document.querySelector('[data-rest="retire"]'), log: window.__game.getState().sleep.log.length, retiredAt: window.__game.getState().sleep.retiredAt }));
+    if (marks.retire || marks.log || marks.retiredAt !== undefined) errors.push(`spent: the rest card still marks a bedtime (${JSON.stringify(marks)})`);
 
     // 6) opened again the same day: found abed at once
     await page.reload({ waitUntil: WAIT });
@@ -5339,32 +5327,33 @@ try {
     await wait(600);
     want(await page.evaluate(() => window.__game.door.isOpen), 'E did not open his door');
 
-    // 7) out under the sky: the line is said, and the waymark moves to the Quest Board
+    // 7) out under the sky: the line is said, sending him to his journal (since the
+    // journal, 2026-12-12, there is no board for the waymark to move to: it is put away)
     await page.evaluate(() => {
       const g = window.__game;
       g.player.respawn(-6.3, 1.6);
-      g.orbitCam.setView(-2.2, 0.3, 7); // the board ahead
+      g.orbitCam.setView(-2.2, 0.3, 7);
     });
-    await until(() => window.__game.intro.waymark() === 'board', null, 6000);
-    await until(() => !document.getElementById('waymark').classList.contains('hidden') && document.getElementById('waymark').dataset.edge === '', null, 6000);
+    await until(() => window.__game.intro.waymark() === null, null, 6000);
+    await until(() => window.__seen.captions.some((c) => c.includes('The fire is cold')), null, 8000);
     v = await look();
-    console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, edge: v.edge, caption: v.caption }));
-    want(v.waymark === 'board' && v.mark.includes('The Quest Board') && v.mark.includes('paces') && v.edge === '', `outside, the waymark reads "${v.mark}" (edge "${v.edge}")`);
-    want(v.caption === 'The fire is cold. Only a finished deed will light it.', `the line said was "${v.caption}"`);
+    v.caption = await seenCaptions();
+    console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, caption: v.caption }));
+    want(v.waymark === null && v.mark === '', `outside, the waymark still hangs on ${v.waymark} ("${v.mark}")`);
+    want(v.caption.includes('The fire is cold. Only a finished deed will light it') && v.caption.includes('press Esc, open your Journal'), `the line said was "${v.caption}"`);
     await wait(1200);
     await page.screenshot({ path: 'scripts/smoke-intro-fire.png' });
-    // the board behind him: the waymark waits at the side to turn toward
-    await page.evaluate(() => window.__game.orbitCam.setView(-2.2 + Math.PI, 0.3, 7));
-    await until(() => ['left', 'right'].includes(document.getElementById('waymark').dataset.edge), null, 6000);
-    want(['left', 'right'].includes((await look()).edge), 'with the board behind him the waymark is not at the side of the screen');
 
-    // 8) the board, read: the waymark is put away, and the oath's words are on it
-    await page.evaluate(() => window.__game.openPanel('board'));
-    await wait(700);
+    // 8) the journal, opened by Esc and its Journal tab: the oath's words are on its Deeds page
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings', null, 6000);
+    await page.click('#settings-body [data-tab="journal"]');
+    await until(() => window.__game.openPanelId() === 'journal', null, 6000);
+    await wait(500);
     v = await look();
-    const board = await page.evaluate(() => document.getElementById('quest-body').textContent);
-    want(v.waymark === null && v.mark === '', `the waymark stayed up over the board (${v.waymark})`);
-    want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the board does not hold what was sworn');
+    const board = await page.evaluate(() => document.getElementById('journal-body').textContent);
+    want(v.panel === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `the Journal tab opened "${v.panel}", not the journal's deeds`);
+    want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the journal does not hold what was sworn');
 
     // 9) the first deed lights the fire (the oath's deed has no hour: it waits in the
     // calendar's tray, and is named and done from there)
@@ -5428,7 +5417,7 @@ try {
     v.caption = await seenCaptions();
     console.log('back again:', JSON.stringify({ beat: v.beat, waymark: v.waymark, caption: v.caption, enabled: v.enabled }));
     want(v.beat === null && v.enabled && !inHovel(v), 'a returning newcomer was shown the opening again');
-    want(v.waymark === 'board' && v.caption.includes('The fire is cold'), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
+    want(v.waymark === null && v.caption.includes('The fire is cold') && /journal/i.test(v.caption), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
 
     // 13) skipped at the title on a blank save: on his feet, owed no more, the door shown
     await page.evaluate(() => localStorage.clear());
@@ -5736,12 +5725,13 @@ try {
     want((await st()).farm.stage === 3, 'farm reap did not set the job');
 
     // 10) tp sets him down where E offers the thing
-    await cmd('tp board');
+    await cmd('tp tome');
+    want((await cmd('tp board')).bad, 'tp board was not refused (the board is gone: the journal took its place)');
     want((await cmd('tp moon')).bad, 'tp to nowhere was not refused');
     await page.keyboard.press('Escape');
     want(!(await consoleOpen()), 'Esc did not close the command line');
     const offered = await promptOffered();
-    want(offered.includes('Quest Board') && (await page.evaluate(() => window.__game.player.isEnabled())), `tp board: prompt "${offered}"`);
+    want(offered.includes('Tome') && (await page.evaluate(() => window.__game.player.isEnabled())), `tp tome: prompt "${offered}"`);
 
     // 11) spent, then stamina handed back: stopped on the road home...
     await page.keyboard.press('/');
@@ -5758,7 +5748,7 @@ try {
     want(await until(() => window.__game.spent().resting), 'he never reached his bed');
     await page.keyboard.press('/'); // the line opens abed
     want(await consoleOpen(), 'the command line did not open abed');
-    want((await cmd('tp board')).bad, 'tp moved a man abed');
+    want((await cmd('tp tome')).bad, 'tp moved a man abed');
     await cmd('stamina full');
     await page.keyboard.press('Escape');
     up = await page.evaluate(() => ({
@@ -5919,7 +5909,7 @@ try {
 
       // 2) each on ground of its own
       const things = [
-        ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9], ['the Quest Board', L.questBoard, 1.2],
+        ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9],
         ['the Tome', L.tome, 0.6], ['the campfire', L.campfire, 0.7], ['the dummy', L.dummy, 0.5],
         ['the chapman’s pitch', L.cart, 2.6], ['the spawn', L.playerSpawn, 0.5],
       ];
@@ -5967,7 +5957,7 @@ try {
         if (len > straight * 1.5 + 8) problems.push(`${h.id}: the way home from its door is ${len.toFixed(0)} long for ${straight.toFixed(0)} as the crow flies`);
       }
       // ...and from the strip, and from places a spent man is often found
-      for (const [name, x, z] of [['the strip', 27, 33], ['the Quest Board', 4, -0.5], ['the far lane', -36, 2], ['the east road', 4, 44], ['the hill', 36, -8]]) {
+      for (const [name, x, z] of [['the strip', 27, 33], ['the green by the fire', 4, -0.5], ['the far lane', -36, 2], ['the east road', 4, 44], ['the hill', 36, -8]]) {
         if (!g.planPath(g.colliders, { x, z }, home)) problems.push(`no way home from ${name}`);
       }
       p.respawn(L.playerSpawn.x, L.playerSpawn.z);
@@ -8400,6 +8390,211 @@ try {
     want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
+  } else if (scenario === 'journal') {
+    // The journal (2026-12-12): the Quest Board's post and the settings' button are
+    // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of
+    // it, since the same evening); three pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
+    // and the candle open its Sleep and Vow pages. On the Sleep page a plan is written
+    // (in bed by, up by); once a night's planned waking has passed, the next time the
+    // game is open the journal opens itself there and asks whether it was kept — in
+    // bed on time? up on time? (for a no, roughly when) — or "I don't remember". It is
+    // asked once, written into the sleep log, and pays nothing: no XP, coins, stamina,
+    // streak or history. The cot marks no night (the house scenario checks that).
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`journal: ${what}`);
+    };
+    const which = () => page.evaluate(() => window.__game.openPanelId());
+    const pageOf = () => page.evaluate(() => window.__game.openJournalPage());
+    const ledger = () =>
+      page.evaluate(() => {
+        const s = window.__game.getState();
+        return { coins: s.coins, xp: Object.values(s.stats).map((v) => `${v.level}:${v.xp}`).join(), history: s.history.length, streak: s.streak.current, stamina: s.stamina.current };
+      });
+
+    // 1) no post, no button: Esc and the Journal tab open the journal on its Deeds page, where he stands
+    await page.evaluate(() => window.__game.player.respawn(4, -0.5)); // where the Quest Board stood
+    await wait(800);
+    const bare = await page.evaluate(() => ({
+      layout: 'questBoard' in window.__game.layout.LAYOUT,
+      prompt: document.getElementById('interact-prompt').classList.contains('hidden') ? '' : document.getElementById('interact-prompt').textContent,
+      sleep: window.__game.getState().sleep,
+    }));
+    want(!bare.layout && !bare.prompt, `the Quest Board's post still stands (${JSON.stringify(bare)})`);
+    want(!bare.sleep.plan && !bare.sleep.retiredAt && bare.sleep.log.length === 0, `a blank save's sleep ${JSON.stringify(bare.sleep)}`);
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    want(await until(() => window.__game.openPanelId() === 'journal'), `the Journal tab opened "${await which()}", not the journal`);
+    const first = await page.evaluate(() => ({
+      title: document.querySelector('#journal-panel h1').textContent,
+      tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+      calendar: !!document.querySelector('#journal-body [data-cal]'),
+      weekly: document.getElementById('journal-body').textContent.includes('Weekly Bounty'),
+      enabled: window.__game.player.isEnabled(),
+    }));
+    console.log('the journal:', JSON.stringify(first));
+    want(first.title === 'Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
+    want(first.calendar && first.weekly && !first.enabled, 'the Deeds page is not the board (or the keys were left his)');
+    await setDeed('Journal run', { hour: 7, where: 'the park' });
+    want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]?.text)) === 'Journal run', 'a deed set in the journal was not kept');
+
+    // 2) the Sleep page with no plan: the form, filled with the config's times
+    await page.click('#journal-tabs [data-journal-page="sleep"]');
+    await wait(300);
+    const form = await page.evaluate(() => ({
+      page: window.__game.openJournalPage(),
+      ask: !!document.querySelector('#journal-body [data-sleep-ask]'),
+      bed: document.querySelector('#journal-body [data-sleep-bed-input]')?.value,
+      wake: document.querySelector('#journal-body [data-sleep-wake-input]')?.value,
+      hours: document.querySelector('#journal-body [data-sleep-hours]')?.textContent,
+      none: /No nights written yet/.test(document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? ''),
+      xp: /earns no XP/.test(document.getElementById('journal-body').textContent),
+      C: window.__game.CONFIG.sleep,
+    }));
+    console.log('the Sleep page:', JSON.stringify(form));
+    want(form.page === 'sleep' && !form.ask && form.none, `the Sleep page with no plan ${JSON.stringify(form)}`);
+    want(form.bed === form.C.bed && form.wake === form.C.wake && /8 hours of sleep/.test(form.hours), `the plan's form ${JSON.stringify(form)}`);
+    want(form.xp, 'the Sleep page does not say it earns no XP');
+    // the plan written: 22:30 → 06:30, nothing paid, and no question tonight about last night
+    const before = await ledger();
+    await fill('#journal-body [data-sleep-bed-input]', '22:30');
+    await fill('#journal-body [data-sleep-wake-input]', '06:30');
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    const planned = await page.evaluate(() => ({ plan: window.__game.getState().sleep.plan, asks: window.__game.sleep.asks(), text: document.querySelector('#journal-body [data-sleep-plan]')?.textContent ?? '' }));
+    console.log('the plan:', JSON.stringify(planned));
+    want(planned.plan?.bed === '22:30' && planned.plan?.wake === '06:30' && !!planned.plan?.set, `the plan was not written ${JSON.stringify(planned.plan)}`);
+    want(!planned.asks, 'a plan written today asked about a night before it');
+    want(/10:30 PM/.test(planned.text) && /6:30 AM/.test(planned.text) && /Change it/.test(planned.text), `the plan reads "${planned.text}"`);
+    want(JSON.stringify(await ledger()) === JSON.stringify(before), 'writing a sleep plan paid or took something');
+
+    // 3) The Vow page, then Esc shuts the journal and the Journal tab opens it again on Deeds
+    await page.click('#journal-tabs [data-journal-page="vow"]');
+    await wait(300);
+    want((await pageOf()) === 'vow' && (await page.evaluate(() => !!document.querySelector('#journal-body [data-vow-setup]'))), 'The Vow page does not offer a vow to swear');
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    await until(() => window.__game.openPanelId() === 'journal');
+    want((await pageOf()) === 'deeds', `the Journal tab opened the journal on "${await pageOf()}", not Deeds`);
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null, `Esc over the journal left "${await which()}"`);
+    // J and E with nothing near open nothing; the ledger and the candle open their pages
+    await page.keyboard.press('KeyJ');
+    await wait(500);
+    want((await which()) === null, `J opened "${await which()}"`);
+    await page.keyboard.press('KeyE');
+    await wait(500);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
+    await page.evaluate(() => window.__game.openPanel('ledger'));
+    want((await which()) === 'journal' && (await pageOf()) === 'sleep', `the ledger opened "${await which()}/${await pageOf()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    want((await which()) === 'journal' && (await pageOf()) === 'vow', `the candle opened "${await which()}/${await pageOf()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+
+    // 4) the plan as if written three days ago: the next load, the journal opens itself
+    //    on the Sleep page and asks about the last night whose waking has passed
+    await page.evaluate(() => {
+      const g = window.__game;
+      const copy = JSON.parse(g.exportSave());
+      copy.sleep.plan.set = new Date(Date.now() - 3 * 864e5).toISOString();
+      g.importSave(JSON.stringify(copy));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    const opened = await until(() => window.__game.openPanelId() === 'journal' && window.__game.openJournalPage() === 'sleep' && !!document.querySelector('#journal-body [data-sleep-ask]'), null, 20000);
+    const q = await page.evaluate(() => ({
+      asks: window.__game.sleep.asks(),
+      night: document.querySelector('#journal-body [data-sleep-ask]')?.dataset.sleepAsk,
+      text: document.querySelector('#journal-body [data-sleep-ask]')?.textContent.replace(/\s+/g, ' ') ?? '',
+      save: document.querySelector('#journal-body [data-sleep-save]')?.disabled,
+    }));
+    console.log('the question:', JSON.stringify(q));
+    want(opened, 'the journal did not open itself on the Sleep page to ask about the night');
+    want(q.asks && q.night === q.asks.night && /In bed by 10:30 PM\?/.test(q.text) && /Up by 6:30 AM\?/.test(q.text), `the question reads "${q.text}"`);
+    want(q.save === true, 'Save was offered before both questions were answered');
+    await page.screenshot({ path: 'scripts/smoke-journal-sleep.png' });
+
+    // 5) in bed on time, up late (about 7:15): written as half kept, and nothing paid
+    const before2 = await ledger();
+    await page.click('#journal-body [data-sleep-bed="yes"]');
+    await page.click('#journal-body [data-sleep-wake="no"]');
+    await wait(200);
+    want(await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-wake-at]') && !document.querySelector('#journal-body [data-sleep-bed-at]')), 'a "no" did not ask roughly when (or a "yes" did)');
+    await fill('#journal-body [data-sleep-wake-at]', '07:15');
+    await page.click('#journal-body [data-sleep-save]');
+    await wait(400);
+    const told = await page.evaluate(() => {
+      const s = window.__game.getState().sleep;
+      const n = s.log[s.log.length - 1];
+      return {
+        n,
+        asked: s.asked,
+        wakeAt: n?.wake ? [new Date(n.wake).getHours(), new Date(n.wake).getMinutes()].join(':') : null,
+        bedAt: n?.bed ? [new Date(n.bed).getHours(), new Date(n.bed).getMinutes()].join(':') : null,
+        asks: window.__game.sleep.asks(),
+        ask: !!document.querySelector('#journal-body [data-sleep-ask]'),
+        kept: document.querySelector('#journal-body [data-sleep-kept]')?.textContent,
+        row: document.querySelector('#journal-body [data-sleep-nights] .deed')?.textContent.replace(/\s+/g, ' ') ?? '',
+      };
+    });
+    console.log('answered:', JSON.stringify(told));
+    want(told.n?.night === q.night && told.n.bedOk === true && told.n.wakeOk === false && told.n.verdict === 'partly', `the night written ${JSON.stringify(told.n)}`);
+    want(told.bedAt === '22:30' && told.wakeAt === '7:15', `the night's times ${told.bedAt} → ${told.wakeAt}`);
+    want(told.asked === q.night && !told.asks && !told.ask, 'the night was asked again after it was answered');
+    want(told.kept === '0 of 1 night' && /half kept/.test(told.row) && /up 7:15/.test(told.row), `the nights read "${told.kept}" / "${told.row}"`);
+    want(JSON.stringify(await ledger()) === JSON.stringify(before2), 'answering about a night paid or took something');
+    want(/half the plan kept/.test(await seenToasts()), 'answering was not told');
+    // shut, then the next look and a reload: not asked again
+    await page.keyboard.press('Escape');
+    await wait(3500);
+    want((await which()) === null, `the journal opened itself again (${await which()}/${await pageOf()})`);
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    await wait(5000);
+    want((await which()) === null, 'a reload asked about the same night again');
+
+    // 6) "I don't remember": the night passed over, nothing written
+    await page.evaluate(() => {
+      const g = window.__game;
+      const copy = JSON.parse(g.exportSave());
+      copy.sleep.log = [];
+      delete copy.sleep.asked;
+      g.importSave(JSON.stringify(copy));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    want(await until(() => !!document.querySelector('#journal-body [data-sleep-pass]'), null, 20000), 'the question was not asked afresh');
+    await page.click('#journal-body [data-sleep-pass]');
+    await wait(300);
+    const passed = await page.evaluate(() => ({ s: window.__game.getState().sleep, asks: window.__game.sleep.asks(), ask: !!document.querySelector('#journal-body [data-sleep-ask]') }));
+    want(passed.s.log.length === 0 && !!passed.s.asked && !passed.asks && !passed.ask, `"I don't remember" ${JSON.stringify(passed)}`);
+
+    // 7) the plan changed (23:00 → 07:00) and taken away
+    await page.click('#journal-body [data-sleep-edit]');
+    await wait(200);
+    await fill('#journal-body [data-sleep-bed-input]', '23:00');
+    await fill('#journal-body [data-sleep-wake-input]', '07:00');
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    const changed = await page.evaluate(() => window.__game.getState().sleep.plan);
+    want(changed?.bed === '23:00' && changed?.wake === '07:00', `the plan was not changed ${JSON.stringify(changed)}`);
+    await page.click('#journal-body [data-sleep-clear]');
+    await wait(300);
+    want(!(await page.evaluate(() => window.__game.getState().sleep.plan)) && (await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-set]'))), 'the plan was not taken away');
+    await page.keyboard.press('Escape');
+    await wait(300);
+    // nothing of the sleep tool in the history, ever
+    want(!(await page.evaluate(() => window.__game.getState().history.some((h) => h.type === 'sleep'))), 'a night was written into the history');
   } else if (scenario === 'vow') {
     // The Vow (the candle on the hovel's shelf): offered at the candle, sworn
     // (no words refused; days already kept counted), the days marked, a slip
@@ -8458,7 +8653,7 @@ try {
     want(offered.includes('the vow candle'), `the candle was not offered ("${offered}")`);
     await page.keyboard.press('KeyE');
     await wait(500);
-    want(await shown('#vow-panel:not(.hidden) [data-vow-setup]'), 'E at the candle did not open the vow, to be sworn');
+    want(await shown('#journal-panel:not(.hidden) [data-vow-setup]'), 'E at the candle did not open the vow, to be sworn');
     want((await text('[data-vow-caution]')).includes('doctor'), 'no word of caution about drink or pills');
 
     // 2) sworn: no words refused; then words, three days already kept, a cost
@@ -9304,6 +9499,40 @@ try {
     want(found.some((l) => /ENG 101, .*in the Scriptorium/.test(l.text)), 'the counselor did not say where ENG 101 meets');
     const toEng = await g(() => ({ waymark: window.__game.places.waymark(), hallWay: window.__game.places.hallWay() }));
     want(toEng.waymark === 'hall' && toEng.hallWay?.hall === 'en' && toEng.hallWay?.campus === 'commons', `no waymark to ENG 101's hall (${JSON.stringify(toEng)})`);
+    // (2026-12-12) …and on into its very room: the mark is a way on foot (school/roomway.js), not the hall's front door,
+    // and goes out only once he is in the room
+    want(toEng.hallWay?.cls === 'eng101' && !!toEng.hallWay?.room, `the mark does not name ENG 101's room (${JSON.stringify(toEng.hallWay)})`);
+    // (far off, at the gate, the mark hangs at the hall's door: the way on foot is worked out about the hall — so he is
+    // stood at the Scriptorium's door, and the mark asked once a frame or two has drawn it)
+    const was = await g(() => {
+      const P = window.__game.places;
+      const d = P.away().halls?.[P.hallWay().hall]?.door;
+      const at = { ...window.__game.player.pos };
+      if (d) window.__game.player.respawn(d.x, d.z, (d.y ?? 0) + 0.5);
+      return at;
+    });
+    await wait(1200);
+    await g(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toRoom = await g(() => {
+      const P = window.__game.places;
+      const m = P.roomMark();
+      const room = P.away().classrooms[P.hallWay().room];
+      return { paces: m?.paces ?? null, label: document.getElementById('waymark')?.textContent ?? '', room: room && { box: room.box, y: room.y } };
+    });
+    toRoom.was = was;
+    console.log('the way to ENG 101:', JSON.stringify({ paces: toRoom.paces, label: toRoom.label }));
+    want(toRoom.paces > 5, `no way on foot to ENG 101's room (${toRoom.paces})`);
+    want(!toRoom.label || /ENG 101/.test(toRoom.label), `the waymark does not name ENG 101 (${toRoom.label})`);
+    if (toRoom.room) {
+      await g((r) => {
+        const b = r.box;
+        window.__game.player.respawn((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (r.y ?? b.minY ?? 0) + 0.3);
+      }, toRoom.room);
+      want(await until(() => window.__game.places.waymark() === null, null, 10000), 'stood in ENG 101\'s room, the mark is still up');
+      want(await until(() => window.__seen?.toasts?.some?.((t) => /ENG 101, .* meets here/.test(t)) ?? true, null, 6000), 'nothing said on finding ENG 101\'s room');
+      await g((p) => window.__game.player.respawn(p.x, p.z, p.y + 0.3), toRoom.was);
+      await wait(600);
+    }
     // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
     // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
     // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102
@@ -9382,7 +9611,7 @@ try {
       if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
       if (r.some((x) => /Explain it/.test(x))) return 1;
       if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
-      if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+      if (r.some((x) => /journal for tomorrow/.test(x))) return 0;
       if (r.some((x) => /log this lesson/i.test(x))) return 0;
       if (r.some((x) => /Start it now/.test(x))) return 1;
       checks++;
@@ -9390,6 +9619,7 @@ try {
     }, 900);
     // the slate: it opens full screen over the class, runs, and lets him go back
     if (await g(() => window.__game.folk.talking())) {
+      await wait(450); // (a line is deaf for 300 ms once it is written: a key pressed sooner is lost — talk.js)
       await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
       want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
       await wait(800);
@@ -9408,7 +9638,7 @@ try {
         if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
         if (r.some((x) => /Explain it/.test(x))) return 1;
         if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
-        if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+        if (r.some((x) => /journal for tomorrow/.test(x))) return 0;
         if (r.some((x) => /log this lesson/i.test(x))) return 0;
         if (r.some((x) => /Start it now/.test(x))) return 1;
         checks++;

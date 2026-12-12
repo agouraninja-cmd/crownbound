@@ -7,7 +7,7 @@ twenty-four neighbours' houses about a green, someone at home in every one and h
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
 **Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
-(lifting, tennis, business, learning, saving), logs them as quests at the in-game Quest Board, and
+(lifting, tennis, business, learning, saving), writes them as deeds in his journal (Esc → Journal), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
 The Epic Quest is the year's great work, and **the Coronation is earned, not scheduled: it
 happens the moment the character reaches King** (70 total virtue levels).
@@ -53,6 +53,7 @@ src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay whi
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farmer's Hand; pure, loads in plain node): FARMING_JOBS, RULES — twelve rules, three a job (till: wet, across, deep · sow: rate, cover, seed · tend: root, thistle, damp · reap: ripe, dew, stook), each { id, job, name, mistake, lesson[], fix[2], cases[{ id, signs[], options[{ say, ok?, rest?, bad? }], right[], meh? }] } —, ruleById / rulesOf / caseOf, lessonDue(job, taught, crops) (one new rule each time a job comes round), drawCall(job, { taught, date, crops, rested }) (the day's case, seeded by the date; a rule taught today is the one asked), judgeCall(rule, kase, pick) → right | meh | bad (+ rest: the field is left today), JOB_WORDS
+src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
@@ -79,7 +80,7 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on the pot shelf, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
+src/scene/structures.js  hovel (+interior, the sleep board on the wall — it opens the journal's Sleep page —, the vow candle on the pot shelf, shop upgrades), tome pedestal, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
@@ -135,12 +136,13 @@ src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak fla
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
-src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
-src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
+src/ui/panels.js      the journal (#journal-panel, the Esc panel's third tab, drawn full screen in the settings' place under the same row of tabs — #journal-top, showEscTab: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
+src/ui/journal.js     the journal's Sleep page (The Journal): last night's question (in bed by? up by? — for a no, roughly when — or "I don't remember"), the sleep plan written, changed or taken away, the last seven nights; renderSleep / resetSleep
+src/ui/vow.js         the journal's Vow page (the Esc panel's Journal tab, or E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
-src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has two tabs, Settings and Character (ui/character.js): showSettingsTab / settingsTab, always opened on Settings
+src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has tabs — Settings and Character (ui/character.js), and since The Journal in the Settings (2026-12-12) Journal, which is the journal panel shown in their place (ESC_TABS / escTabsHtml; showSettingsTab('journal') hands over to it): showSettingsTab / settingsTab, always opened on Settings
 src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js; pathsSection() — The Four Masters (a row a master, `data-rules-master`: his kind, its virtue, where he trains) and The Ascension
-src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
+src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", buttons for the journal, the Tome and the Exchequer (it marks no bedtime)
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
@@ -150,15 +152,15 @@ src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + 
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap); v5: sfx.art(name) — a cast, a whoosh, a twang, a thud… —, a growl, yelp, howl, grunt, squeal, clash, the horn, an art learned, the fanfare; The Four Masters: sfx.knock(vol) and sfx.grind(vol, seconds) (the stone: a low rumble under short gritty bursts, never even)
-src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand); in the village's world made through insides.js
+src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; stepAt(x, z, fromY) the drawn tread's lift over a stepped ramp (a ramp's `steps`: his feet laid on the treads — The University's Five Bugs); reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand); in the village's world made through insides.js
 src/scene/insides.js  the masters' insides in the village's one world (The Four Masters; createInsides(land), made once by main.js and handed to whoever builds a place): slab / ramp (floors.js), groundAt(x, z, fromY) (off every slab and ramp the land, bit for bit), addRoom / roomAt(x, y, z) (by the height of his FEET; a room's `peace` and `light`), boxes / addBoxes (the camera's guard, a live list), sight, peaceAt
 src/scene/swing.js    createSwing: one machine for what swings in a place — a door, a gate of two leaves, a stone that sinks: its shut box kept in the world's list for good, PARKED off the map while open (back only once the part is home); a close refused on a man where the part sweeps, a closing part giving way to one who steps in; its eye box in the guard only while shut; `riderBar`; its sounds at the frame
 src/scene/interior.js  what is seen from within: insideMaterial(fill) (the sky's fill scaled under a roof), caveMaterial(color) (a constant fill: the workshop), dress(group, material) (only what is seen from WITHIN), and createRoomLight(scene) — the ONE point light the masters' rooms share, made at load at intensity 0 and eased up at the `light` of the room he stands in
 src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (Hollin Cross's yard, his own horse in the world, his horse at Highstrand's rail); its bench scripts/bench/gait.* and gait-node.mjs
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: built into the village's own scene out along the east road (buildHollin({ scene }): root, colliders, spots — the dealer, the signpost north —, dealer, horses, sight, marks, setSold, update)
-src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost; createSign — every sign's painted board, one mesh, two-sided where it stands free — and signBody, its oak board baked with the scenery), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown)
 src/scene/peaks/      the nine other peaks of Highstrand, each a scene of its own, all built with ONE kit: index.js (PEAKS[id]() — a lazy import a peak, by Vite's glob), kit.js (createPeak — a peak's own file declares its summit and what stands on it, and the kit makes it a PLACE main.js can enter: scene, groundAt, bound, colliders with heights, rooms, sight, spots, classrooms (box, seats, stations), teachers, counselor, people, halls' doors, the dock, the bridges' gates, arrivals, places, update, dispose, stats; its head comment is the contract), land.js (the mountain top cut into level PADS joined by STAIRS; every pad's edge walled, so nothing can be fallen off), hallkit.js (the generic teaching hall: classrooms off an arcade, a gallery and an outside stair when the catalogue gives it an upstairs, each room's desks, board, stations, exhibits and people read from the catalogue's ROOMS), people.js (every professor, counselor, assistant, student and passer-by: the village's two figures in each campus's dress, one skin each), props.js (the shared apparatus and furniture, a factory each: benches, microscopes, lathes, looms, hospital beds, a wind tunnel…), skyways.js (the blimp moored at its dock, the bridge heads and their long spans, the sky gates), palettes.js (a palette a peak: its stone, roofs, trim, banners), and a file a peak, with `<id>-parts.js` for its furnishing where it is large — tech.js (Coppercrown), languages.js (Manytongues), law.js (Gavelrock), business.js (Goldmark), construction.js (Keystone), engineering.js (Ironhold), health.js (Heartsease), sports.js (Laurelcrest), farming.js (Greenmantle); each begins with its DESIGN in a head comment — read it before changing the peak
-src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), roomway.js (the way from a hall's door to a classroom, pure: routeTo(room, place, hallDoor) — a walking map of the floors flooded from the room — and inRoom; the counselor's waymark to a class's ROOM), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
@@ -174,6 +176,7 @@ scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS ever
 scripts/catalogue-check.mjs  checks the course catalogue (its spec in its head comment): every id and reference, rooms and halls and their campuses, degrees, minors, needs, a shared class written once at its home campus, lengths the speech box and the signs can hold, the paths' steps; warnings for what is odd but allowed (`node scripts/catalogue-check.mjs` — run it after touching any catalogue file)
 scripts/lessons-sync.mjs  writes src/school/lessons/manifest.js from the lesson files that are there (`--check` only says whether it is in step); run it, then lessons-check, after adding or removing a lesson file
 scripts/fixtures/lessons/  a fixture class in format v2 (sample101…) that lessons-check's `--fixtures` and the classroom benches prove themselves on
+scripts/bench/roomway-node.mjs  every hall's door to every classroom of the ten peaks, the waymark followed in plain node as a man would walk it (`ROOMWAY OK (120 rooms)`)
 scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls; its crown, edge, settings and map scenarios moved onto the four masters: they read the masters and their places in the wood where they read Sir Warin and his yard
 scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (v5's training yard from nine views, its colliders marked — still stood at its old place in the meadow by default: the yard as the game now stands it is place.mjs's `yard`); The Four Masters': place.html + place.js + place.mjs (a master's place — yard, house, hall, workshop — built into the real village world as the glue builds it and photographed from named views: path, front, sunlit, door, open, inside, upstairs, post, bench, above, plan, night, night-inside; each view's report the PLACE, its draw calls and triangles, the room light, the sounds — see Session notes), chore.stations.js (a master's furniture from bodies.js STATIONS, stood as plain solids for the chore and folk benches), and in plain node, over ascent-dom.mjs (their DOM stand-in), the fourteen of `npm run ascent-check`, in its order: rules.node.mjs (the save's and the arts' rules: the title, the mentor, the migration, the keys, the lessons, each art by its own virtue, floors), masters.node.mjs (every script of every master over every state that changes a line, within the speech box), bodies.node.mjs (the four bodies: NaN-free, one draw call and one shadow, their hands on their stations, the knock), insides.node.mjs (the plumbing on a prototype two-storey house in the real world, and the village as it was), land.node.mjs (the land against the commit the masters were built on: never re-rolled, the hollow, the carves, the mouth, regionAt, the woods; `--mutants`), yard.node.mjs, hall.node.mjs, house.node.mjs and workshop.node.mjs (each place built, walked, seen and struck; the workshop's `--mutants`), character.node.mjs (the Character page, the crown's word and How to Play), glue.node.mjs (initAscent itself booted and stepped: which script each master runs, a lesson on its key, the bench, the knock and the showing, the waymark, the Coronation at each place on the world's clock, E mid-art, a load's word; `--mutants`), ascent.node.mjs (the whole world built: every art of every kind cast at every master's targets from their floors, each blow by its own virtue, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), saves.node.mjs (150 saves this build did not write, v5's among them, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts, talks, the Character tab and the Coronation's guard have come and gone)
@@ -250,9 +253,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
                                                  //   notices; a hit pays no XP), rat respawn.
                                                  //   An older save's dummyHits still loads.
-  sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
-           log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
-                                                        //   for the v2 Chronicler; ledger shows last 7)
+  sleep: { plan?: { bed, wake, set },                   // the journal's sleep plan ('HH:MM' each; set = when it was
+                                                        //   written — a night before it is never asked about); absent = none
+           asked?,                                      // the last night (its evening, YYYY-MM-DD) asked about
+           log: [ { night, plan: { bed, wake }, bedOk, wakeOk,   // every night answered, append-only, kept in full;
+                    verdict: kept|partly|missed, bed?, wake? } ] }, //   bed / wake ISO times when known (the plan's for
+                                                        //   a yes, his rough time for a no). Older saves keep the cot's
+                                                        //   nights as they were ({ bed, wake, verdict: dawn|late|
+                                                        //   unwitnessed }); retiredAt, lastRewardDate and wellRestedDate
+                                                        //   are dropped at the load (The Journal, 2026-12-12; no version bump)
   shop: { owned: [] },                                  // ids of one-time chapman purchases; purchases
                                                         //   also land in history as type "purchase"
   chest: { wielded, loaves, hungUp },                   // weapon in hand ('stick' or an owned hand item; the
@@ -403,13 +412,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 ## Core rules (tuned in config.js)
 - The four virtues (keys in `STAT_NAMES`, state.js): Athleticism `ath` (lifting, sport,
   labour), Intelligence `int` (planning, strategy, discipline, judgment, money), Wisdom `wis`
-  (learning, study, coursework, reading, coding — and the sleep boon), Influence `inf`
+  (learning, study, coursework, reading, coding), Influence `inf`
   (business, people).
 - Stats start level 1. Next level = 100 × level XP. Rank by total stat levels:
   Peasant (4+) → Squire (12) → Knight (25) → Lord (45) → King (70). v1 renders only Peasant visuals.
 - The Coronation fires in `addXp()` the moment rank first reaches King: `coronationAt` is set,
   a history entry (type "coronation") is appended, and `emit('coronation')` rings the bells
-  (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
+  (toasts in main.js). Once only — the timestamp guards re-triggering. The journal and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
   ceremony itself is HELD since v5 — since The Four Masters by his MENTOR, at his mentor's own place —
   whenever he says he is ready (The Ascension, below): `coronationAt` is still the day it was earned.
@@ -417,8 +426,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
-  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
-  calendar — at an hour of today or one of the next six days, with a place — and each wears the
+  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the journal's
+  calendar (its Deeds page — the Quest Board until The Journal) — at an hour of today or one of the next six days, with a place — and each wears the
   colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
   purple), named as it is set by the Sage (when he can be reached, and only under 0.005¢ a judgment) or the
   player. See "The Calendar" under Noted decisions. While a deed's time runs and it is not done the
@@ -441,11 +450,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Spent for the day: the moment stamina hits 0, `stamina.spent` is set and he walks himself
   home — the keys let go, a path is found round everything (out through the field gate if need
   be), the door opens, he lies down on the cot — and the rest card says play resumes tomorrow,
-  with a motivational line he says to himself. E hurries the walk (fade, abed). The Quest Board,
+  with a motivational line he says to himself. E hurries the walk (fade, abed). The journal,
   Tome and Exchequer open from the card; today's daily posted from bed refills the pool (960),
   clears `spent` and gets him up beside the cot (`rouse`, main.js) — once the daily is
-  done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
-  (the walk home never does). Opening the game again that day finds him abed; the next day's
+  done, a second emptying is final till tomorrow. Nothing marks a real bedtime (the sleep plan in the
+  journal does that work since The Journal). Opening the game again that day finds him abed; the next day's
   rollover clears it.
 - Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
   its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
@@ -541,16 +550,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   from how his real day stands (the reeve reads the weekly bounty, the collier whether the
   day's fire has caught, …). Pays nothing. See "The Householders".
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
-  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
-  and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
-  8:00 AM local or earlier → Well-Rested boon: +10 WIS XP, +10 coins, +80 stamina cap for the day,
-  history entry type "sleep". Once per day; after 8:00 a grim flavor line and no boon. Honor system —
-  "wake time" is when the game is next opened, which doubles as the morning check-in habit.
-- The Sleep Ledger (plank board on the hovel's -z interior wall, E to read): every judged night is
-  appended to sleep.log (bed/wake/verdict: dawn|late|unwitnessed); the panel shows the last 7 nights
-  with times, hours slept, and a weekly well-rested count. Log is kept in full — storage is
-  negligible (~20 KB/year) and the v2 Chronicler will narrate from it.
-- The Vow (the candle at the pot shelf's end in the hovel; E, or "The Vow" on the rest card): a thing
+  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal —
+  and nothing more since The Journal (2026-12-12): it marks no bedtime, and there is no Well-Rested
+  bonus (it paid XP, coins and stamina; gone at the owner's word).
+- The journal (the Esc panel's third tab, Journal — beside Settings and Character; The Journal, 2026-12-12): three pages — Deeds (all the
+  old Quest Board was: the calendar, Left Undone, the bounty, the campaign, the Epic), Sleep and The Vow.
+  On the Sleep page he writes a sleep plan (in bed by, up by); once a night's planned waking has passed,
+  the next time the game is open the journal opens itself there and asks — in bed on time? up on time?
+  (for a no, roughly when) — or "I don't remember". Each night is asked once and appended to sleep.log
+  (kept / half kept / not kept); the page shows the last 7 nights. IT PAYS NOTHING AND TAKES NOTHING —
+  no XP, coin, stamina or streak — and writes nothing into the history (the owner: "for right now you
+  dont get any xp for it but it just is used as a tool"). The plank board on the hovel's -z wall (the
+  old Sleep Ledger) opens the Sleep page. The Chronicler still reads the log. See "The Journal".
+- The Vow (the journal's last page — Esc → Journal, or E at the candle at the pot shelf's end in the hovel): a thing
   he has sworn off, or cut down to N times a week (`limit`, 0 = not at all). Days are marked kept or
   slipped (or, cut down, a count); days kept are counted up and NEVER back down — there is no streak.
   A day of none is always kept; a day with uses is kept while the week (Monday on) is within the
@@ -633,8 +645,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Controls: Space jumps (grounded gravity arc, no double-jump, free — stamina blocks combat only);
   dodge-roll is double-tap of a movement key, rolling in that key's camera-relative direction;
   hold C to crouch (visual stance + slower walk, no stealth effect — Ctrl was rejected because
-  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — quest board, tome, cot, and the hovel
-  door all use it, nearest target wins (a separate F-for-doors binding was tried and consolidated
+  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — tome, cot, the hovel
+  door all use it, nearest target wins, and with nothing near it does nothing (for an afternoon, 2026-12-12, it opened the journal, as J did; the journal is the Esc panel's Journal tab now) (a separate F-for-doors binding was tried and consolidated
   away). None work while a UI panel is open. Esc opens the settings (see "The Settings").
 - No mouse needed (2026-11-16, the owner: "Make it easier to play crowbound on a labtop if you
   dont have a mouse"). The keys do everything the mouse does: ← → turn the camera, ↑ ↓ tilt it
@@ -658,9 +670,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   patch painted under the footprint. The hearth adds the scene's one extra light (PointLight,
   no shadows, tight falloff) — still within the perf budget. Indoor camera: orbit distance clamps
   to ~1.8 and stays under ceilY while the player is inside the room bounds.
-- Sleep reward clock rules live in `evaluateSleep()` (pure, exported) so the smoke suite can test
-  fixed dates; `applySleepReward()` is likewise exported for the suite. Sleeping always heals fully
-  and re-records the bedtime (last bed-use of the night wins).
+- (Gone since The Journal, 2026-12-12: the cot's bedtime and its Well-Rested rules — `evaluateSleep`,
+  `applySleepReward`. The sleep plan's rules are src/state/sleep.js, pure, for the same reason.)
+  Sleeping always heals fully.
 - Sleeping plays a tuck-in animation (player mode 'sleep': glide to the cot, lie back on the
   pillow, breathe; the stick is hidden while lying) before the 0.7s fade — full timeline ~2.6s,
   timed in main.js `sleepAtCot()`. `respawn()` is the universal way out of the sleep pose.
@@ -4813,6 +4825,118 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     round; threshing and winnowing in his barn as jobs; oxen at the plough; Roger walking out to the ridge to
     mend it (he calls from where he stands); a second warning tier or forgiveness of old warnings; the miller
     buying the grain; XP of any kind for the field (the sacred rule says no).
+- The University's Five Bugs (2026-12-12), the owner: "for the univercity fix all of these bugs. The press V to speak to
+  the teacher doesnt work. Make it so you walk on the stairs and not in them. When your looking at the text book, the
+  blue text overlaps the black one. The counsiler still doesnt show you where a certain class is. The signs are all
+  weird." No rule, reward or save change. What a future session must know:
+  - **Hold V.** The first V of a class worked; every one after it did not. The question box (askbox.js) stays open after
+    a question, its focus in its text box, and its own V only listened when the key was NOT typed into that box — so
+    each later V went into the box as the letter v (the classroom's handler ignores a key typed in a text field). Now
+    V held in the box talks whenever the box is EMPTY (and from anywhere in it but the text box, as before); a V tapped
+    and let go within `TAP_MS` (260 ms) is still the letter, so a typed question may begin with v (`listenCancel`: the
+    listening it began is called off unheard). Only where the browser can hear (`voiceSupported()`); late words from a
+    listening already over are not shown. And V in a classroom with no class in session (before he sits) is no longer
+    nothing: a toast says to sit at a desk, then hold V or press Q (main.js, once in 15 s). Tried with the browser's
+    speech recognition stubbed (three holds, three questions; a tap typed "v"); never with a real microphone.
+  - **The stairs.** A stair is still a RAMP to everything that walks (floors.js groundAt, colliders, the benches, the
+    foes): only his feet and hips are laid on the drawn treads. A ramp may carry `steps` (how many treads it is drawn
+    with); `floors.stepAt(x, z, fromY)` says how far the tread under a point stands above the ramp's line there (null
+    where no stepped ramp is the surface). main.js sets `player.stepAt` from the place's floors (null in the village);
+    playerAnim.js samples each planted foot's heel and toe, lifts the foot onto the tread (`treadUp`, eased fast) and
+    lays it flat on it (`treadFlat`), and the body rises by the LESSER lift so the hips ride the treads. Stepped: the
+    campus's grand stairs (walls.js, from their own `steps`), the Hall of Mathematics & Physics' stair, door steps and
+    the Belvedere's roof stair, the Scriptorium's stair and door step, the library's grand stair, the hall kit's front
+    steps (2) and outside stair (20), and every peak stair (land.js `stairSteps`: its own `steps`, else a tread each
+    0.2 of rise — the same count it is drawn with). Left as ramps: the village's, the theater's raked floors, the crag's
+    and the footbridges'. A new stair drawn with treads should carry `steps` to match.
+  - **The textbook.** A book's chapter rows put the class code (MATH 101, teal) in a 34 px column, over the title. The
+    first grid column is 6.2em now, the code left-set on one line (school.css `.lib-case .lib-ch`). Checked on every
+    shelf of the ten bookcases (589 rows) and a full page of five books: no overlap.
+  - **Where a class meets, to the room.** "Where do I find… → A particular class" marked only the hall's DOOR, and he
+    was left to find the room inside. Now the counselor's point carries the room and the class (`{ point: 'hall',
+    campus, hall, room, cls }`) and the waymark goes all the way to the room: src/school/roomway.js `routeTo(room,
+    place, hallDoor)` (pure) floods a walking map of the peak's floors (a 0.5 grid, a man's girth, colliders with
+    heights, the steps a man may climb, the drops he may not) out from the room's box, and `from(pos)` gives the
+    point a man can walk to in a straight line from where he stands (up to 14 ahead on the route) and the paces left.
+    main.js `roomMark()` (four times a second) feeds WAYMARKS.hall's `at` and `paces`; the label is the class and
+    the room ("MATH 201 · The Lantern Room"; on another peak, the dock as before). Inside the room the mark is put
+    away and a toast says the class meets here. A route that cannot be found falls back to the hall's door.
+    scripts/bench/roomway-node.mjs follows the mark, step by step, from each hall's door to all 120 classrooms of the
+    ten peaks; the `university` scenario checks ENG 101's mark, its paces and the toast in the Quill Room.
+  - **The signs.** They were a classroom's chalk slate on posts (ledge and chalk stick and all), the words bunched in
+    its top-left corner and shrunk on a small board, and from afar or from behind an empty frame. signs.js
+    `createSign({ width, height, frame, twoSided, body })`: a green-painted board in an oak frame, a gilt title and
+    cream lines (bulleted when more than one, wrapped with a hanging indent, class codes never split), the whole block
+    centred and set as large as fits up to 0.12 m a letter. Its painted face — and its back, for a sign that stands
+    free, reading rightly from behind — is ONE mesh. A signpost's board is baked with its posts and roof
+    (`signBody`), so from afar the board is there and only its words (a canvas each) are hidden, beyond 40 of the
+    player (campus.js, peaks kit.js `SIGNS_SEEN`). Every sign that was a slate is one now: the campus's gate name and
+    map, the library's name, the halls' catalogues, the Scriptorium's door and stair signs, the theater's foyer
+    boards, name and playbill, the hall kit's catalogue. The classroom boards are still chalk slates (they are
+    written up as a lesson goes). Worst view on the peaks 109 draw calls (budget 120).
+  - Found on the way: scripts/bench/counselor.node.mjs could not load on Windows (a bare C:\ path handed to import());
+    it imports by URL now.
+- The Journal (2026-12-12), the owner: "Instead of the task board in settings and in the game make it a journal
+  that you open pressing e you have the sleep tracker in there also along with the addiction thing and remove the
+  feature that going to bed in the game sets up what time you actually go to bed in real life. you write down what
+  time you want to go to bed and the next time your on the game it asks you did you go to bed and wake up at the same
+  time for right now you dont get any xp for it but it just is used as a tool". What a future session must know:
+  - The Quest Board is gone, from the village and from the settings (its post, `buildQuestBoard`,
+    `LAYOUT.questBoard`, its collider and E-spot; the settings' "Open the Quest Board" button and its Back to
+    settings; the map's mark; `tp board`). Everything it held is the journal's **Deeds** page, unchanged (the
+    calendar, Left Undone, the bounty, the campaign, the Epic): renderBoard now writes #journal-body. Wherever an
+    older entry here says the Quest Board or "the board", read the journal's Deeds page; what the player reads
+    says "your journal". The bare ground where the post stood is still in flora.js `keepClear()` as a literal
+    circle at (4, -2) — the meadow's stream of chance, as with the Charter's.
+  - Opening it: since the same evening, the Esc panel's **Journal** tab (below, "The journal in the settings"). For
+    its first afternoon it was J anywhere and E with nothing in reach (`journalByE`); both are gone. The rest card's "Your Journal"; the plank board on the hovel's wall (the old Sleep
+    Ledger) opens the Sleep page; the vow candle the Vow page. `openPanel('board' | 'ledger' | 'vow')` still works
+    and opens the journal on that page; `openPanelId()` says 'journal'; `openJournalPage()` which page. Tabs
+    `[data-journal-page]`; it always opens on Deeds unless a page is asked for (or a night is to be asked about).
+    Changing page lets go of the page left (the calendar's open box, the vow's ticker, the sleep page's answers).
+  - The cot only heals. `recordBedtime`, `evaluateSleep`, `applySleepReward`, rollover's judging of the night,
+    the Well-Rested bonus (+10 Wisdom XP, +10 coins, +80 stamina) and the rest card's "Retire for the night" are
+    gone; `CONFIG.sleep` is now { bed: '22:30', wake: '06:30' } (the plan's starting times) and `hours` (7 — the
+    herb-wife's "enough sleep"). Taking away the bonus was the owner's ("you dont get any xp for it").
+  - The sleep plan (state.js "the sleep plan"; src/state/sleep.js, pure): `setSleepPlan(bed, wake)` — a standing
+    plan, 'HH:MM' each, `set` the time it was written; `clearSleepPlan`; `sleepAsks(now)` — the night to ask about,
+    the latest of the last three whose planned waking has passed, never one whose bedtime came before the plan was
+    written, nor one already answered or passed over (`sleep.asked`); `answerSleep(night, { bedOk, wakeOk, bedAt?,
+    wakeAt? })` → a log entry (kept / partly / missed, with ISO bed and wake times where known); `passSleep(night)`
+    ("I don't remember": asked no more, nothing written). A night is named by its evening; a planned bedtime
+    before noon is after midnight.
+  - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
+    once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
+    class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load, on the Journal tab's Sleep page.
+  - NOTHING IS PAID OR TAKEN and nothing goes into the history. Old saves keep the cot's nights in the log (shown
+    as before: well rested / up too late / morning not logged); the Chronicler reads both kinds; the vow's "sleep
+    side by side" and the herb-wife's answer read the new entries (her "dawn" / "late" now mean last night's plan
+    kept / not kept).
+  - Claude's choices (the owner may revisit): the plan standing until changed rather than written
+    afresh each night; asked once the planned waking has passed (so a morning check-in, as the old dawn rule was);
+    the rough time asked only for a "no", and optional; "I don't remember"; the post removed outright rather than
+    left as scenery; How to Play and CROWNBOUND-Guide.docx rewritten to match.
+  - The suite, learned on the way: an E pressed a frame too soon after a teleport (the prompt still last frame's)
+    does nothing (for the afternoon E opened the journal it paused the game and stalled what followed). `farm` still
+    waits for the field's spot to be in reach from where he stands (not only aimed at the ridge). A new scenario that
+    presses E should wait for the prompt first (`promptOffered`).
+  - The journal in the settings (the same evening, the owner: "Never mind just move that to settings with the escape
+    button it will be labeled in one of the tabs as journal"). The Esc panel has three tabs — Settings · Character ·
+    Journal (settings.js `ESC_TABS`). Journal is the journal panel itself, not a copy: it is drawn full screen in the
+    settings' place (#settings-panel and #journal-panel share the rule in ui.css), titled "Journal", with the same
+    row of tabs over its own three pages (#journal-top, drawn once by panels.js from `escTabsHtml('journal')`, with
+    "Return to the game" at its end). Going from tab to tab is going from panel to panel (panels.js `showEscTab`):
+    openPanel lets go of the panel left (resetPages / resetSettings, as close() would) and neither panel eases in
+    (`.tab-switch`), so it reads as one sheet. The Journal tab opens on Deeds, or on Sleep while last night's
+    question waits. Esc shuts it as it shuts the settings; Esc opens the settings on their Settings tab, as before.
+    J and E with nothing near open nothing now (`journalByE` and the J handler removed). Still opening it straight
+    on a page: the hovel's board (Sleep), the candle (The Vow), the rest card (Deeds) and the sleep question at a load. `openPanelId()` still says 'journal' while it shows. What the player reads says "Esc, then
+    Journal" where it said J (the cold fire's line, the opening's oath, the first toasts, How to Play and its keys,
+    CROWNBOUND-Guide.docx, rebuilt). Claude's choices: the tab's place (last), its name on the panel ("Journal"),
+    the Esc panel still opening on Settings, and J taken away rather than kept beside it (the owner's "just move
+    that to settings").
+  - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
+    a different plan for weekends, the plan on the Map or the HUD.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -6228,6 +6352,61 @@ headlessly; everything else covered by the regression suite below.
   request, and a merge takes the owner's own word. Until it is merged and deployed (the recipe is in Session
   notes), the live game still has the thatcher.
   Details: "The Farmer's Hand" under Noted decisions.
+- [x] Fix — "The University's Five Bugs" (2026-12-12), the owner: "for the univercity fix all of these bugs". Holding V
+  asks the professor every time (after the first question the box kept the focus and every later V was typed into it as
+  a letter), and V before a class begins says how; he walks ON the stairs (his feet and hips laid on the drawn treads; the
+  stair is still a ramp to everything else); a book's class codes no longer run over its chapter titles; the counselor's
+  "A particular class" marks the way to the class's ROOM, not the hall's door (src/school/roomway.js); the signs are
+  painted boards, their words centred and sized to fit, readable from behind, the board there from afar. No rule or save
+  change. Checks (owner's machine, headless Edge): roomway-node (120 rooms), peaks-node (worst view 109 draw calls),
+  campus-node, enghall-node, counselor.node (now loads on Windows), libui.node all good; `walk`, `body`, `keys` pass;
+  `university` passes (the mark from the Scriptorium's door "ENG 101 · The Quill Room · 8 paces", put away in the room
+  with its word). Two fixes to the scenario on the way: the slate's choice pressed only past the speech box's deaf
+  300 ms (a race that lost the key on a fast machine), and the room's way asked from the hall's door. NOT verified: a real microphone (speech recognition stubbed), anything
+  on a real GPU. Details: "The University's Five Bugs" under Noted decisions.
+- [x] Post-v2 — "The Journal" (2026-12-12), the owner: the task board (in the village and in the settings) becomes a
+  journal opened with E, holding the sleep tracker and the vow too; going to bed in the game no longer marks a real
+  bedtime — instead he writes when he means to sleep and wake, and the next time he plays the journal asks whether he
+  did; no XP for it, "just used as a tool". The Quest Board's post, its settings button and its waymark are gone; J
+  opens the journal anywhere and E opens it when nothing is in reach; three pages: Deeds (the board as it was),
+  Sleep (the plan, last night's question, the last seven nights) and The Vow. The cot only heals; the Well-Rested
+  bonus and "Retire for the night" are gone. The board on the hovel wall and the candle open their pages. No
+  saveVersion bump (the old sleep bookkeeping dropped at the load, the old nights kept). New: src/state/sleep.js,
+  src/ui/journal.js; How to Play, every villager's and master's line that sent him to the board, the lessons'
+  homework lines, the Chronicler's and the folk's charges, and CROWNBOUND-Guide.docx (rebuilt) say "journal". New
+  smoke scenario `journal` (screenshot → scripts/smoke-journal-sleep.png); `house`, `settings`, `spent`, `intro`,
+  `proving`, `village` and `vow` rewritten where they read the board, the cot's bedtime or the vow's old panel.
+  Checks (owner's machine, headless Edge, `SMOKE_WAIT=load`, three or four at a time): `journal` passes first time,
+  and so do `house`, `settings`, `spent`, `intro`, `proving`, `village`, `vow`, `quests`, `undone`, `crown`,
+  `rollover`, `sage`, `lock`, `fire`, `tome`, `chronicle`, `map`, `households`, `paths`, `combat`, `plough`,
+  `keys`, `walk`, `hearth`, `body`, `market`, `exchequer`, `cart`, `alive`, `miller`, `shed`, `clerk`,
+  `clerkwife`, `reckoning`, `sky`, `ride`, `character`, `coronation`, `voices` and the render. `farm` failed (an E
+  pressed while the field's spot was still aimed from where he had stood opened the journal and stalled every ridge
+  after): E now opens the journal only to a man simply on his feet (`journalByE`) and the scenario waits for the
+  spot to be in reach — it passes. `masters` failed the same way at Master Gervase's stone: it shuts the journal
+  now, and passes. `edge`, `neighbour` and `thatcher` failed under the load and pass alone. `ascension` fails
+  one check ("no warning as the pack sees him") — the same on unchanged `main` (58fdbdb), so not this change's.
+  `university` failed once on the slate's key (the race The University's Five Bugs fixed in the scenario); merged
+  with `main`, `university`, `journal`, `house`, `intro`, `settings`, `aerial` and `front` pass; `peaks` fails on
+  "no welcome from Manytongues' counselor" — the same on unchanged `main` (58fdbdb). Plain node: counselor.node (352
+  ways), roomway-node (120 rooms), lessons-check and catalogue-check all good; of `npm run ascent-check`, rules,
+  bodies, insides, yard, hall, house, character, ascent, saves and held good — land (3, the backdrop), masters (1,
+  "rows were not re-tuned") and glue (1, "a seventh art in every path") fail on Windows' CRLF line endings, land
+  the same on unchanged `main`: not this change's. Not yet seen on the owner's screen. Details: "The Journal"
+  under Noted decisions.
+
+- [x] Post-v5 — "The Journal in the Settings" (2026-12-12, the same evening), the owner: "Never mind just move that to
+  settings with the escape button it will be labeled in one of the tabs as journal." The journal is the Esc panel's
+  third tab — Settings · Character · Journal — drawn full screen in the settings' place under the same row of tabs
+  (with "Return to the game" at its end); J and E with nothing near open nothing any more. The hovel's board, the
+  candle, the rest card and the sleep question still open it straight on their page. No rule,
+  reward or save change. How to Play (its keys too), the opening's oath, the first toasts, the cold fire's line and
+  CROWNBOUND-Guide.docx (rebuilt) say "Esc, then Journal". `settings`, `journal`, `intro` and `character`
+  rewritten where they pressed J or counted two tabs; `masters`' check at the stone is tightened (E opens nothing).
+  Checks (owner's machine, headless Edge, `SMOKE_WAIT=load`): `settings`, `journal`, `character`, `masters`,
+  `spent`, `house`, `vow`, `farm`, `paths`, `lock` and the render pass; `intro` timed out loading with three
+  browsers at once, then failed alone on its own check (it looked for "journal" in lower case in the cold fire's line,
+  which now says "Journal") and passes since. Not yet seen on the owner's screen. Details: "The journal in the settings" under "The Journal" in Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -6311,7 +6490,8 @@ headlessly; everything else covered by the regression suite below.
   (screenshot → scripts/smoke-hearth.png) ·
   `tome` save export/import round-trip + chronicle deed list + screenshot ·
   `house` door collider open/close + the peg rack (E opens its panel, all three weapons listed, Hang up empties the hands — no swing, no stamina, saved — and Take up the cudgel puts it in hand) + chest E opens lid + panel, Esc lowers it + cot sleep/heal (mid-nap pose screenshot → scripts/smoke-sleep.png)
-  + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
+  + the cot heals and marks no night (no bedtime, nothing in the log) + an older save's cot nights kept and its
+  bedtime bookkeeping dropped at the load, read on the journal's Sleep page (openPanel('ledger')) +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
   `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (her clock pinned near her pitch before her feet are quickened — she waits out anything over three minutes ahead of it; screenshot of her on the road → scripts/smoke-cart.png) ·
   `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
@@ -6334,8 +6514,22 @@ headlessly; everything else covered by the regression suite below.
   (Esc named), How to Play's rules drawn from config (daily reward, stamina caps, the King's levels,
   the chapwoman's hours) and no word of the Charter, a fold kept open across a redraw, Esc shuts them
   (keys back) and a second Esc opens them again with the folds shut, "Return to the game" shuts them,
-  Esc over the board shuts only the board, the Tome without them and saying where they went
-  (screenshot → scripts/smoke-settings.png) ·
+  no Quest Board in them, three tabs (Settings · Character · Journal); the Journal tab opens the journal where he
+  stands, in the settings' place (titled Journal, the same row of tabs with Journal chosen and Return to the game,
+  full screen, not easing in; Deeds, Sleep, The Vow tabs; the board's deeds, bounty and campaign posted, done and
+  taken down with their pay and save — screenshot → scripts/smoke-settings-board.png), its Character tab back to
+  the settings' Character page and Journal back again, Esc shuts it, J opens nothing, its Return to the game shuts
+  it; nothing where the board's post stood, and E there opens nothing; Esc over the
+  board shuts only the board, the Tome without them and saying where they went (screenshot → scripts/smoke-settings.png) ·
+  `journal` the journal (The Journal, 2026-12-12): no post and a blank save's empty sleep; Esc and the Journal tab open it on Deeds
+  ("Journal", the tabs Deeds · Sleep · The Vow, the calendar and the bounty; a deed set there kept); the Sleep
+  page with no plan (the config's times, "8 hours of sleep", no question, "earns no XP"); a plan written (10:30 PM,
+  6:30 AM), no question about a night before it, nothing paid; The Vow page; Esc and the Journal tab again, J and E with nothing near opening nothing; the
+  ledger and the candle opening their pages; the plan backdated three days and a reload: the journal opens itself on
+  the Sleep page asking about last night (Save held until both are answered — screenshot →
+  scripts/smoke-journal-sleep.png); in bed yes, up no at 7:15 → half kept, its times, nothing paid, told, not asked
+  again after Esc or a reload; "I don't remember" passes it over with nothing written; the plan changed and taken
+  away; no night in the history ·
   `reckoning` v6→current migration (no month closed on an empty ledger) + verdict rules (with and without income/spending) + a day's money through the panel (blank refused, in/out/save with notes, a mistake struck out, the month's sums) + the month closed on a pinned clock (fat from in/out/saved, conquest, 300 Intelligence XP, no coin, log cleared, no second close) & next summit + a v12 save's `laid` migrated and its owed months closed on load (two unreckoned, one held) + a recount and a later month's entry counted apart (bled, then held) + the climb's bars and the seals (months past unfolded → scripts/smoke-reckoning.png) ·
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
@@ -6347,7 +6541,7 @@ headlessly; everything else covered by the regression suite below.
   `spent` stamina to 0 inside the field fence → he walks home through the gate (not hurried),
   door opened, abed, keys dead, rest card says tomorrow + the owed deed; daily posted from bed
   counts, refills to 480 and gets him up; emptied again (daily done) he goes back abed and the
-  card offers no refill; retire marks the bedtime; reload finds him abed; a new day
+  card offers no refill; the card marks no bedtime (no "Retire for the night"); reload finds him abed; a new day
   frees him with a full pool; E hurries a second walk; midnight with the game open (the save's day marks set
   back on the live state, then the deed clock's `lock.check()` turns the day) gets him up with his keys
   abed, on the walk home (stopped where he stands), waiting to set off under a panel and in a hurry's fade,
@@ -6378,8 +6572,8 @@ headlessly; everything else covered by the regression suite below.
   wake spot, the oath (an empty answer refused, the Epic inscribed, the daily's config numbers,
   the Daily posted), the keys handed over (owed no more, the keys told, no "humble clearing"),
   his door offered first though the cot is nearer and E opens it, outside the line said and
-  the waymark on the board with its paces — at the screen's side when the board is behind —
-  put away when the board is read, the first deed lighting the fire with its one toast, an
+  the waymark put away (no board since The Journal) with the line sending him to his journal ("press Esc, open your Journal"), Esc and the Journal tab opening it
+  on its Deeds page with the oath's words, the first deed lighting the fire with its one toast, an
   ordinary load after, `?intro=1` once (the word taken off the address; Esc skips, nothing
   lost; played through, the oath shows what is sworn), a newcomer back with no deed shown the
   way again, skipped at the title, `?intro=0` the old first load, the test world owing none
@@ -6802,7 +6996,9 @@ headlessly; everything else covered by the regression suite below.
 - Two sessions sharing this folder (no worktree) both serve the suite on port 5199 by default,
   and whichever binds second silently tests the other's server — an old build ("getView is
   not a function"). Give one `SMOKE_PORT=5198` (2026-11-16). They still share dist/: a build
-  in one lands under the other's run.
+  in one lands under the other's run. Worktrees are no cure (2026-12-12): another session's worktree took the very
+  port this one had picked (5194) between two of its runs, and the second run tested that worktree's build ("roomMark
+  is not a function"). Before a run, `netstat -ano | grep :<port>` — nothing listening — and pick another if not.
 - If headless Edge quits at once ("Failed to launch the browser process: Code: 0" — seen
   2026-11-13 with Edge already open), point the suite at Chrome:
   `SMOKE_BROWSER="C:\Program Files\Google\Chrome\Application\chrome.exe" node scripts/smoke.mjs <scenario>`.

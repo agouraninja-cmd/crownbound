@@ -549,16 +549,16 @@ const JOB_DONE = { till: 'tilled', sow: 'sown', tend: 'weeded', reap: 'reaped' }
 //   saved            put into savings this month    loaves   in the chest's larder
 //   dummy            he has struck the dummy today
 //   wounded, hour    · night, moonLit (0..1), waxing — the sky
-//   slept            'dawn' | 'late' | null: how today's rising was judged
+//   slept            'dawn' | 'late' | null: last night against his sleep plan (journal) — kept, or not
 //   cart             'early' | 'open' | 'gone': the chapwoman's day
 //   sleepHours       a night's rest, in hours (config)
 //
 // An answer is one line or a list of them. Never the streak's count.
 export const ANSWERS = {
   reeve: (f) => {
-    if (f.weekly.text && !f.weekly.done) return [`One who finishes his week. You’ve a bounty posted at the board — “${brief(f.weekly.text)}”.`, 'See it done before the week turns, and you’ll have my good word. I don’t give many.'];
+    if (f.weekly.text && !f.weekly.done) return [`One who finishes his week. You’ve a bounty written in your journal — “${brief(f.weekly.text)}”.`, 'See it done before the week turns, and you’ll have my good word. I don’t give many.'];
     if (f.weekly.text) return 'One who finishes his week — and you have: your bounty is done. Half my ploughmen can’t say as much.';
-    return ['One who finishes his week. You’ve no weekly bounty posted at the board.', 'A week with no aim is a field with no furrow. Post one. I would.'];
+    return ['One who finishes his week. You’ve no weekly bounty in your journal.', 'A week with no aim is a field with no furrow. Post one. I would.'];
   },
   alewife: (f) => {
     if (f.deedsDone >= 3) return 'Three deeds and more in one day? You’ll shame us all. Ale tastes best to a tired man — you’ve earned the taste.';
@@ -572,8 +572,8 @@ export const ANSWERS = {
   wright: (f) => {
     const planned = f.waiting.find((d) => d.plan);
     if (planned) return [`I mark a line first. So have you — “${brief(planned.text, 26)}”: ${brief(planned.plan, 34)}.`, 'That’s your line scribed — marked out. Now cut to it, and don’t look up till it’s done.'];
-    if (f.waiting.length) return ['I scribe a line — mark where to cut — before I lift the axe. A cut with no line wanders.', 'That deed of yours on the board — give it an hour and a place. Then it’s scribed.'];
-    return ['Mark the line, then cut to it. No line, no cut.', 'You’ve nothing waiting on the board today, so I won’t preach. Post something worth the oak.'];
+    if (f.waiting.length) return ['I scribe a line — mark where to cut — before I lift the axe. A cut with no line wanders.', 'That deed in your journal — give it an hour and a place. Then it’s scribed.'];
+    return ['Mark the line, then cut to it. No line, no cut.', 'You’ve nothing waiting in your journal today, so I won’t preach. Post something worth the oak.'];
   },
   turfhut: (f) => {
     const keys = Object.keys(VIRTUE_WORDS);
@@ -640,9 +640,9 @@ export const ANSWERS = {
   ],
   widow: (f) => {
     if (f.wounded) return ['For that hurt? Bread and rest — I’ve nothing in the garden to beat them.', 'There’s a loaf in your chest, if you’ve been wise. Eat it. And keep out of the rats’ yard a day.'];
-    if (f.slept === 'dawn') return 'You slept long and rose early — I see it in your eyes. There’s the remedy. I’ve nothing in the garden to match it.';
-    if (f.slept === 'late') return ['You rose late today. No herb mends that.', `Off to your cot earlier tonight, and up when it’s light. ${Cap(count(f.sleepHours))} hours: the one medicine I’d give everyone.`];
-    return [`Sleep. ${Cap(count(f.sleepHours))} hours of it, and up with the light.`, 'It’s the one medicine I’d give everybody, and the one nobody takes. Lie down on your cot tonight, and see.'];
+    if (f.slept === 'dawn') return 'You kept to your hours last night — I see it in your eyes. There’s the remedy. I’ve nothing in the garden to match it.';
+    if (f.slept === 'late') return ['Your night went astray, didn’t it? No herb mends that.', `To bed at the hour you wrote down, tonight, and up when it’s light. ${Cap(count(f.sleepHours))} hours: the one medicine I’d give everyone.`];
+    return [`Sleep. ${Cap(count(f.sleepHours))} hours of it, and up with the light.`, 'Write down in that journal of yours when you mean to sleep, and keep to it. The medicine nobody takes.'];
   },
   ovenwife: (f) => [
     'It is. She takes a basket of mine every morning.',
@@ -666,7 +666,7 @@ export const ANSWERS = {
     f.deedsDone >= 1 ? 'Your own fire has caught today, I see — a deed done. Do the same tomorrow. A fire is kept, not made.' : `Your own fire is burning low by the hovel — it wants its deed. Feed it before ${f.night ? 'you sleep' : 'dark'}.`,
   ],
   woodward: (f) => {
-    if (!f.epic.text) return ['A hundred years to a beam. So somebody has to start.', 'You’ve named no great work at the board. The oak you never plant is the one that never grows.'];
+    if (!f.epic.text) return ['A hundred years to a beam. So somebody has to start.', 'You’ve named no great work in your journal. The oak you never plant is the one that never grows.'];
     const stands = f.epic.pct >= 100 ? 'is done, they say. Then plant another.' : f.epic.pct > 0 ? `stands at ${f.epic.pct} out of a hundred. It grows while you’re not looking.` : 'is still an acorn. Every oak was one.';
     return ['A hundred years to a beam. You plant an oak for somebody else.', `Your own great work — “${brief(f.epic.text, 26)}” — ${stands}`];
   },

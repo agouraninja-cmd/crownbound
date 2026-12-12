@@ -10,7 +10,6 @@ import { buildCommons, THEATER_ORIGIN } from './commons.js';
 import { buildEnglishHall } from './enghall.js';
 import { buildVines, drape } from './vines.js';
 import { createScholar } from './scholars.js';
-import { createBoard } from '../../school/board.js';
 import { buildLibrary } from './library.js';
 import { campusLand, waterAt, buildGround, STAIRS, BOUND, STREAM, WATER_Y, FALLS_TOP, FORK, TRAIL } from './terrain.js';
 import { deriveEdges, edgeColliders, buildEdges, buildStair, buildFootbridge, buildPlatform, viewFinder } from './walls.js';
@@ -19,7 +18,7 @@ import { buildWater } from './water.js';
 import { buildView } from './view.js';
 import { buildJungle, plantOn } from './jungle.js';
 import { buildTrail } from './trail.js';
-import { signpost, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
+import { signpost, createSign, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
 import * as CAT from '../../school/catalogue.js';
 import {
   wall, battlements, roundTower, banner, lantern, flowerPot,
@@ -290,7 +289,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     g.add(mesh(new THREE.BoxGeometry(3.4, 0.08, 0.08), 0x4a4440, { x: 0, y: Y + 3.6, z: G.z }));
     banner(g, { x: -2.6, z: G.z - 0.82, y: Y + 6.0, face: 'nz', h: 2.4 });
     banner(g, { x: 2.6, z: G.z - 0.82, y: Y + 6.0, face: 'nz', h: 2.4 });
-    const name = createBoard({ width: 3.4, height: 0.7, frame: 0xc9a14a });
+    const name = createSign({ width: 3.4, height: 0.7, frame: 0xc9a14a });
     name.group.position.set(0, Y + 5.1, G.z - 0.84);
     name.group.rotation.y = Math.PI;
     name.write({ title: 'Highstrand University' }, { atOnce: true });
@@ -312,7 +311,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   }
 
   // ---------- the plaza inside the gate: the campus map, a hitching rail, the counselor's place ----------
-  const campusMap = createBoard({ width: 2.8, height: 1.9, frame: 0x8a6a3a });
+  const campusMap = createSign({ width: 2.8, height: 1.9, frame: 0x8a6a3a, twoSided: true });
   {
     campusMap.group.position.set(-6.2, Y + 1.85, 49.5);
     campusMap.group.rotation.y = Math.PI / 2 + 0.5;
@@ -651,6 +650,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     if (c) litRoom = c;
     roomLight.intensity += ((c ? 14 : 0) - roomLight.intensity) * Math.min(1, dt * 6);
     // a sign's board is drawn only from near enough to read it
+    // (a sign's painted words only near — a canvas each; a signpost's board is baked with the scenery and stays)
     for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < 40;
   }
 

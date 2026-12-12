@@ -12,8 +12,11 @@ import { voiceSupported, listen } from './voice.js';
 //      first: a question to send at once (what he said holding V)
 //   askOpen(), askListening()
 //   holdV(on): V held / let go, from the game's keys (classroom.js) — talking while the box is open
+//   In the box itself V talks while he is not writing: from anywhere in it but the text box, and from the
+//   text box while it is empty (a V tapped there and let go at once is typed: a question may begin with v)
 
 let box = null; // { root, close, send, listenStart, listenStop }
+const TAP_MS = 260; // V let go sooner than this, in the empty box: a letter typed, not a question said
 
 export const askOpen = () => box !== null;
 
@@ -91,16 +94,26 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
   // holding to talk: the words heard go straight to her as a question
   let live = null;
   let byV = false; // the listening was begun by V held down (let go of V, it stops — wherever the focus is)
+  let vDown = 0; // when V went down in the empty box (a tap of it, let go at once, is the letter v typed)
+  let quiet = false; // a listening called off unheard: nothing is said of it
   function listenStart() {
     if (live || !voiceSupported()) return;
     root.querySelector('[data-mic]')?.classList.add('listening');
     heard.textContent = 'Listening…';
-    live = listen({
-      onInterim: (t) => (heard.textContent = t || 'Listening…'),
+    let me = null;
+    me = live = listen({
+      onInterim: (t) => {
+        if (live === me) heard.textContent = t || 'Listening…'; // (never a late word of a listening already over)
+      },
       onError: (w) => (heard.textContent = w),
       onFinal: (t) => {
         root.querySelector('[data-mic]')?.classList.remove('listening');
         live = null;
+        if (quiet) {
+          quiet = false;
+          heard.textContent = '';
+          return;
+        }
         if (t) {
           heard.textContent = '';
           send(t);
@@ -115,6 +128,14 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
   function listenStop() {
     byV = false;
     live?.stop();
+  }
+  // V only tapped in the empty box, not held: it was the letter he meant
+  function listenCancel() {
+    byV = false;
+    if (live) {
+      quiet = true;
+      live.stop();
+    }
   }
   const mic = root.querySelector('[data-mic]');
   if (mic) {
@@ -146,15 +167,25 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
     }
     if (e.key === 'Enter' && e.target === input) send();
     if (e.key === 'Escape') close();
-    // V held while not writing: talk
-    if (e.code === 'KeyV' && e.target !== input && !e.repeat) {
+    // V held while not writing — and in the box while it is still empty (the owner, 2026-12-12: "the press V to
+    // speak to the teacher doesnt work": after the first question the box kept the focus, and every V after it
+    // was typed into it as a letter) — talk. A V tapped there and let go at once is still the letter v.
+    const empty = e.target === input && !input.value && !e.shiftKey;
+    if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && voiceSupported() && (e.target !== input || empty)) {
+      e.preventDefault();
       byV = true;
+      vDown = e.target === input ? performance.now() : 0;
       listenStart();
     }
   });
   root.addEventListener('keyup', (e) => {
     e.stopPropagation();
-    if (e.code === 'KeyV' && byV) listenStop();
+    if (e.code !== 'KeyV' || !byV) return;
+    if (vDown && performance.now() - vDown < TAP_MS && e.target === input) {
+      listenCancel();
+      input.value += 'v';
+    } else listenStop();
+    vDown = 0;
   });
 
   // begun by V from the game's keys: the box listens at once, and the focus waits till he lets go

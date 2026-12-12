@@ -7,7 +7,7 @@ import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
+import { buildHovel, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { createCart } from './cart.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
@@ -88,7 +88,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     }
   }
 
-  placeAt(buildQuestBoard(), LAYOUT.questBoard, 0.8);
   placeAt(buildTome(), LAYOUT.tome, 0.55);
   placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
@@ -336,7 +335,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   exchequer.clerk = clerk;
 
   const interactables = [
-    { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls

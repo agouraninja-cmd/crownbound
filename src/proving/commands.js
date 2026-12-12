@@ -28,9 +28,11 @@ import {
   dayRoom, dayFullWords,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, farmStanding, hireFarmHand, farmLessonDue, teachFarmRule, farmCall, answerFarmCall, farmFired, farmTaught, farmWarnings, farmTerms, farmShare,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
+  sleepPlan, setSleepPlan, sleepAsks,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
+import { hmLabel, nightToAsk } from '../state/sleep.js';
 import { heightWords } from '../player/playerMesh.js';
 import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
@@ -202,7 +204,6 @@ function places(world) {
     home: { x: door.x + 1.3, z: door.z }, // the doorstep
     bed: world.wakeSpot, // indoors, beside the cot
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
-    board: { x: 4, z: -0.5 },
     tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
     cart: { x: 1.3, z: 9.1 },
@@ -501,7 +502,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, cart, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run(words, game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
@@ -850,6 +851,49 @@ export const COMMANDS = [
     },
   },
   {
+    name: 'sleep',
+    also: ['bedtime'],
+    group: 'The village',
+    usage: 'sleep | sleep plan <bed> <wake> | sleep ask | sleep forget',
+    about: 'The journal’s sleep plan: show how it stands; write one (24-hour times, as “sleep plan 22:30 6:30” — dated three days back, so last night is asked at once); ask about last night again (its answer forgotten, the journal opened on it); or remove the plan and the nights written from it.',
+    run([word, ...rest], game) {
+      const s = getState();
+      const backdate = () => {
+        s.sleep.plan.set = new Date(Date.now() - 3 * 86400e3).toISOString();
+      };
+      if (word === 'plan') {
+        if (!setSleepPlan(rest[0], rest[1])) fail('Two times, bed then wake, 24-hour: sleep plan 22:30 6:30');
+        backdate();
+        commit('sleep');
+        const p = sleepPlan();
+        return `Sleep plan: in bed by ${hmLabel(p.bed)}, up by ${hmLabel(p.wake)}. ${sleepAsks() ? 'Last night is waiting to be asked about.' : ''}`;
+      }
+      const plan = sleepPlan();
+      if (word === 'ask') {
+        if (!plan) fail('No sleep plan is written. Type “sleep plan 22:30 6:30” first.');
+        const night = nightToAsk(plan);
+        s.sleep.log = s.sleep.log.filter((n) => n.night !== night);
+        if (s.sleep.asked && s.sleep.asked >= night) delete s.sleep.asked;
+        backdate();
+        commit('sleep');
+        game.askSleep?.();
+        return `The night of ${night} is asked about again.`;
+      }
+      if (word === 'forget') {
+        delete s.sleep.plan;
+        delete s.sleep.asked;
+        s.sleep.log = s.sleep.log.filter((n) => !n.night);
+        commit('sleep');
+        return 'The sleep plan is removed, and every night written from it.';
+      }
+      if (word) fail('sleep, sleep plan <bed> <wake>, sleep ask, or sleep forget.');
+      if (!plan) return 'No sleep plan is written. Type “sleep plan 22:30 6:30”.';
+      const nights = s.sleep.log.filter((n) => n.night).length;
+      const q = sleepAsks();
+      return `In bed by ${hmLabel(plan.bed)}, up by ${hmLabel(plan.wake)} · ${nights} night${nights === 1 ? '' : 's'} written${q ? ` · the night of ${q.night} waits to be asked about` : ''}.`;
+    },
+  },
+  {
     name: 'name',
     group: 'The village',
     usage: 'name <a name> | none',
@@ -1120,7 +1164,7 @@ export const COMMANDS = [
         case 'weekly':
         case 'monthly':
           resetQuests([word]);
-          return word === 'daily' ? 'Today’s deeds are taken down — the board is empty.' : `The ${word} slot is empty again.`;
+          return word === 'daily' ? 'Today’s deeds are taken down — the day in the journal is empty.' : `The ${word} slot is empty again.`;
         case 'quests':
           resetQuests(['daily', 'weekly', 'monthly']);
           return 'The daily, weekly and monthly slots are empty again.';

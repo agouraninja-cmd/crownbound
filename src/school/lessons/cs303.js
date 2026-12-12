@@ -537,7 +537,7 @@ console.log(planWeeks(plan, 5));
           after: 'A real schedule, from real numbers. When a week slips, and one will, run it again. Plans are tools, not promises.',
         },
       },
-      { say: "Then put the very first task on your Quest Board tonight. A plan you've started is worth ten you haven't." },
+      { say: "Then put the very first task in your journal tonight. A plan you've started is worth ten you haven't." },
       {
         explain: {
           ask: 'Explain why breaking a project into small tasks helps someone who loves starting things but struggles to finish them.',
@@ -562,7 +562,7 @@ console.log(planWeeks(plan, 5));
     ],
     homework: {
       deed: 'Write my capstone’s task list, data model and page sketch',
-      how: '1. Make a new repository on GitHub for the project (as in CS 104), with a README.md.\n2. In the README, write your one-sentence pitch and your must-have user stories.\n3. Break each story into tasks of one or two hours, each starting with a verb. Give each a priority (1–3) and an hour guess, then double the guess.\n4. Sketch your tables on paper: names, columns, and the keys that link them. Take a photo and add it to the repo.\n5. Sketch the main page on paper and show it to your real user. Write down what they say.\n6. Decide how many hours a week you truly have, and mark which tasks fit in week one. Put the first one on your Quest Board.',
+      how: '1. Make a new repository on GitHub for the project (as in CS 104), with a README.md.\n2. In the README, write your one-sentence pitch and your must-have user stories.\n3. Break each story into tasks of one or two hours, each starting with a verb. Give each a priority (1–3) and an hour guess, then double the guess.\n4. Sketch your tables on paper: names, columns, and the keys that link them. Take a photo and add it to the repo.\n5. Sketch the main page on paper and show it to your real user. Write down what they say.\n6. Decide how many hours a week you truly have, and mark which tasks fit in week one. Put the first one in your journal.',
       link: 'https://docs.github.com/en/repositories',
     },
   },
@@ -822,7 +822,7 @@ console.log(streaks(days));
     ],
     homework: {
       deed: 'Build my MVP’s first feature in small steps, with 3+ git commits',
-      how: '1. Open your project in VS Code. Build the walking skeleton: one page that shows one hard-coded item (one fake lease, say).\n2. Run it (open the page, or start your server with node). When it works, commit: git add . then git commit -m "Add walking skeleton", then git push.\n3. Take your top task. Make the smallest change toward it, run it, and commit when it works. Repeat until the first must-have story is done.\n4. If you use an AI tool, say what and why with context, ask for one small step, and read every line before you keep it.\n5. Check your history with git log --oneline: at least three commits, each saying what changed.\n6. Log today on your Quest Board, and start your streak.',
+      how: '1. Open your project in VS Code. Build the walking skeleton: one page that shows one hard-coded item (one fake lease, say).\n2. Run it (open the page, or start your server with node). When it works, commit: git add . then git commit -m "Add walking skeleton", then git push.\n3. Take your top task. Make the smallest change toward it, run it, and commit when it works. Repeat until the first must-have story is done.\n4. If you use an AI tool, say what and why with context, ask for one small step, and read every line before you keep it.\n5. Check your history with git log --oneline: at least three commits, each saying what changed.\n6. Log today in your journal, and start your streak.',
       link: 'https://code.visualstudio.com/docs/sourcecontrol/overview',
     },
   },
@@ -1309,7 +1309,7 @@ console.log(triage(feedback));
             'Shrink the task until starting is easy',
             'Same time, same place: make it a habit',
             'Miss a day? Fine. Never miss twice.',
-            'Track it: a streak, a log, your Quest Board',
+            'Track it: a streak, a log, your journal',
           ],
         },
       },
@@ -1317,7 +1317,7 @@ console.log(triage(feedback));
       { say: 'So make starting tiny. Not “work on the app”. “Open the project and fix one thing.” Twenty minutes. Once you have started, you usually keep going.' },
       { say: 'Miss a day? Fine. Life happens. The rule is: never miss twice. One day off is rest. Two days off is the start of quitting.' },
       { say: 'On a bad day, do the smallest version: open the project, read your task list, fix one typo. The habit survives, and so does the project.' },
-      { say: 'And you have a Quest Board right here, tracking real deeds. Use it. Seeing the streak grow is half the motivation.' },
+      { say: 'And you have a journal right here, tracking real deeds. Use it. Seeing the streak grow is half the motivation.' },
       {
         note: {
           prompt: 'Write your launch plan: where it will be hosted, your first five users by name, and the small daily habit that will keep it going.',
@@ -1350,7 +1350,7 @@ console.log(triage(feedback));
     ],
     homework: {
       deed: 'Deploy my capstone and send the link to 5 real users',
-      how: '1. Deploy it. A plain HTML, CSS and JS site: in your GitHub repo open Settings → Pages and publish from your main branch. A Node server: create a web service on a host that runs Node (such as Render) from your GitHub repo, with npm start as the start command and your keys in its environment variables.\n2. Open the live link on your phone and a laptop, and fix anything that breaks.\n3. Send it to 5 real people who have the problem, with one clear ask: “Try to …”. Watch at least one of them use it.\n4. Collect every piece of feedback in one place (a note, or a GitHub issue each). Sort it: bugs first, then ideas by how many asked.\n5. Ship the top fix within a week, and tell the person who asked for it.\n6. Add a daily deed to your Quest Board: 20 minutes on the project. Never miss twice.',
+      how: '1. Deploy it. A plain HTML, CSS and JS site: in your GitHub repo open Settings → Pages and publish from your main branch. A Node server: create a web service on a host that runs Node (such as Render) from your GitHub repo, with npm start as the start command and your keys in its environment variables.\n2. Open the live link on your phone and a laptop, and fix anything that breaks.\n3. Send it to 5 real people who have the problem, with one clear ask: “Try to …”. Watch at least one of them use it.\n4. Collect every piece of feedback in one place (a note, or a GitHub issue each). Sort it: bugs first, then ideas by how many asked.\n5. Ship the top fix within a week, and tell the person who asked for it.\n6. Add a daily deed to your journal: 20 minutes on the project. Never miss twice.',
       link: 'https://docs.github.com/en/pages',
     },
   },

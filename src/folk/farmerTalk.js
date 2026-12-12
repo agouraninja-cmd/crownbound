@@ -239,8 +239,8 @@ function advice(now) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt, lad. See to that first. Nobody ploughs with a lame ox.';
   if (unfinishedDeeds().length) return 'You’ve a job left from yesterday. Too big, was it? Then cut it in two. Nobody ploughs a field in one furrow.';
-  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed of yours on the board, waiting. Don’t stand looking at the whole field. Plough the first furrow.';
-  if (!deeds.length) return 'Nothing on the board today? Put one thing up. Just the one. One ridge sown is still a ridge sown.';
+  if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed in your journal, waiting. Don’t stand looking at the whole field. Plough the first furrow.';
+  if (!deeds.length) return 'Nothing in your journal today? Write one thing down. Just the one. One ridge sown is still a ridge sown.';
   if (now.hour >= 21 || now.hour < 4) return 'It’s late. Go to your cot. A tired man sows crooked, and the field remembers it all year.';
   if (farmStanding() === 'hand' && farmJob()) return 'My field wants working, and you’re my hand. A ridge at a time. There’s no other way a field gets done.';
   const day = Math.floor(new Date(getState().createdAt).getTime() / 86400000) + getState().daysPlayed;

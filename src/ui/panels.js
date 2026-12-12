@@ -50,36 +50,53 @@ import {
   coronationOwed,
   isCrowned,
   mentorId,
+  sleepAsks,
 } from '../state/state.js';
 import { CONFIG, masterWho } from '../state/config.js';
 import { voiceOf } from '../ascent/mentorTalk.js';
 import { hourWords } from '../scene/cartday.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
-import { renderSettings, resetSettings } from './settings.js';
+import { renderSettings, resetSettings, escTabsHtml, showSettingsTab } from './settings.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, timeLabel, spanLabel, lengthLabel, WHERE_MAX } from '../state/plans.js';
 import { notifyState, askNotify } from './notify.js';
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
+import { renderSleep, resetSleep } from './journal.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
 import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
+let overlay, journalPanel, journalTop, tomePanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, journalBody, journalTabs, tomeBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody;
 let open = null;
 let onOpenChange = () => {};
 // main.js's hooks: the shop's and the map's, and the settings' — whether Esc
 // may open them now (settingsAllowed) and what returning to the game does (onResume)
 let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null, settingsAllowed: () => false, onResume: () => {} };
 let settingsAt = -1e9; // when the settings last opened (performance.now())
-// the Quest Board opened from the settings: closing it (Esc, a click outside,
-// or Back) returns there, instead of to the game. The post in the village,
-// the rest card and openPanel('board') leave this false, so they still close
-// straight back to the game.
-let boardFromSettings = false;
+// The journal (2026-12-12, the owner: "Instead of the task board in settings and in the game
+// make it a journal that you open pressing e you have the sleep tracker in there also along with
+// the addiction thing"): one panel of three pages — Deeds (what was the Quest Board: the calendar,
+// what was left undone, the bounty, the campaign, the Epic), Sleep (journal.js) and The Vow
+// (vow.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
+// their page. Since the same evening (the owner: "Never mind just move that to settings with the
+// escape button it will be labeled in one of the tabs as journal") it is no longer carried on keys
+// of its own (J, or E with nothing near, are gone): it is the third tab of the Esc panel —
+// Settings · Character · Journal. The journal panel is drawn full screen in the settings' place
+// with the same row of tabs over its own three (showEscTab), so going from tab to tab is going from
+// panel to panel, without the panels' easing in. The hovel's board and its candle, the rest card
+// and the sleep question still open it straight on their page.
+const JOURNAL_PAGES = [
+  ['deeds', 'Deeds'],
+  ['sleep', 'Sleep'],
+  ['vow', 'The Vow'],
+];
+const PAGE_OF = { board: 'deeds', ledger: 'sleep', vow: 'vow' };
+let journalPage = 'deeds';
+const onDeeds = () => open === 'journal' && journalPage === 'deeds';
 // The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
@@ -458,7 +475,7 @@ function askSage(date, q) {
           : 'The sage is silent. Name its virtue yourself.',
         'grim'
       );
-    if (open === 'board') renderBoard();
+    if (onDeeds()) renderBoard();
   });
 }
 
@@ -491,7 +508,7 @@ function layoutDay(list) {
   return pos;
 }
 
-// The reminders' line on the board: what the lock does, and the device's
+// The reminders' line on the calendar: what the lock does, and the device's
 // notifications (a click is the only way a page may ask for them).
 function remindLine() {
   const n = notifyState();
@@ -656,14 +673,14 @@ function dragFrom(e, { move, end }) {
 }
 
 function bindCalendar() {
-  const block = boardBody.querySelector('[data-cal]');
+  const block = journalBody.querySelector('[data-cal]');
   if (!block) return;
   const date = block.dataset.cal;
   const list = deedsOn(date);
   const typing = (input, onEnter) => {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') onEnter();
-      if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the board)
+      if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the journal)
     });
   };
   const quiet = (sel) => sel?.addEventListener('keydown', (e) => e.key !== 'Escape' && e.stopPropagation());
@@ -674,7 +691,7 @@ function bindCalendar() {
     calDraft = BLANK_DRAFT(mins);
     calFocus = calAdd;
     renderBoard();
-    boardBody.querySelector('[data-cal-text]')?.focus();
+    journalBody.querySelector('[data-cal-text]')?.focus();
   };
   const showDay = (d) => {
     calView = 'day';
@@ -696,7 +713,7 @@ function bindCalendar() {
   block.querySelector('[data-notify-ask]')?.addEventListener('click', async () => {
     const got = await askNotify();
     toast(got === 'granted' ? 'Reminders are on — this device will tell you when a deed’s time comes, while the game is open.' : 'No reminders on this device — the game will still remind you while it is open.', got === 'granted' ? 'gold' : '');
-    if (open === 'board') renderBoard();
+    if (onDeeds()) renderBoard();
   });
   // the week at a glance: a deed opens on its day, "+ Add" sets one there
   if (block.dataset.calMode === 'week') {
@@ -1003,7 +1020,7 @@ function bindCalendar() {
 // After a drawing: the column keeps its scroll, or is brought round to the
 // minute that matters — a deed just set, the open deed's, the form's, now.
 function settleCalendarScroll(prev) {
-  const box = boardBody.querySelector('[data-cal-hours]');
+  const box = journalBody.querySelector('[data-cal-hours]');
   if (!box) return;
   const want = calFocus ?? (calOpen && hasTime(calOpen) ? deedTime(calOpen).at : calAdd);
   calFocus = null;
@@ -1098,7 +1115,7 @@ function unfinishedBlock() {
 }
 
 function bindUnfinished() {
-  for (const el of boardBody.querySelectorAll('[data-undone]')) {
+  for (const el of journalBody.querySelectorAll('[data-undone]')) {
     const i = Number(el.dataset.undone);
     const u = unfinishedDeeds()[i];
     if (!u) continue;
@@ -1128,7 +1145,7 @@ function bindUnfinished() {
           : 'It slipped once. Give it an hour today — and a place.';
       }
       toast(
-        fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
+        fate === 'carry' ? 'Carried to today.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
         fate === 'let' ? '' : 'gold'
       );
       renderBoard();
@@ -1180,14 +1197,9 @@ function renderBoard() {
           <button data-epic-edit>Rewrite</button>
         </div>`;
 
-  const hoursBox = boardBody.querySelector('[data-cal-hours]');
+  const hoursBox = journalBody.querySelector('[data-cal-hours]');
   const prevScroll = hoursBox ? { day: hoursBox.dataset.day, top: hoursBox.scrollTop } : null;
-  boardBody.innerHTML = `
-    ${
-      boardFromSettings
-        ? `<div class="row right board-back"><button class="tr-quiet" data-board-back>Back to settings</button></div>`
-        : ''
-    }
+  journalBody.innerHTML = `
     ${unfinishedBlock()}
     ${calendarBlock(`+${r.daily.xpPer15} XP each 15 minutes · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
@@ -1231,11 +1243,10 @@ function openPicker(slot) {
 }
 
 function bindBoard() {
-  boardBody.querySelector('[data-board-back]')?.addEventListener('click', () => close());
   bindUnfinished();
   bindCalendar();
   // posting: one box per kind (the daily's adds another deed to today's list)
-  for (const block of boardBody.querySelectorAll('.quest-block[data-kind]')) {
+  for (const block of journalBody.querySelectorAll('.quest-block[data-kind]')) {
     const kind = block.dataset.kind;
     const input = block.querySelector('[data-input]');
     const postBtn = block.querySelector('[data-post]');
@@ -1253,7 +1264,7 @@ function bindBoard() {
   }
 
   // a posted quest's own buttons
-  for (const el of boardBody.querySelectorAll('[data-slot]')) {
+  for (const el of journalBody.querySelectorAll('[data-slot]')) {
     const slot = el.dataset.slot;
     el.querySelector('[data-complete]')?.addEventListener('click', () => {
       if (!sageEnabled()) {
@@ -1317,10 +1328,10 @@ function bindBoard() {
     });
   }
 
-  const epicInput = boardBody.querySelector('[data-epic-input]');
+  const epicInput = journalBody.querySelector('[data-epic-input]');
   if (epicInput) {
     epicInput.addEventListener('keydown', (e) => e.stopPropagation());
-    boardBody.querySelector('[data-epic-save]').addEventListener('click', () => {
+    journalBody.querySelector('[data-epic-save]').addEventListener('click', () => {
       if (!epicInput.value.trim()) return;
       setEpicText(epicInput.value);
       editingEpic = false;
@@ -1328,17 +1339,17 @@ function bindBoard() {
       renderBoard();
     });
   }
-  boardBody.querySelector('[data-epic-edit]')?.addEventListener('click', () => {
+  journalBody.querySelector('[data-epic-edit]')?.addEventListener('click', () => {
     editingEpic = true;
     renderBoard();
   });
-  boardBody.querySelector('[data-epic-update]')?.addEventListener('click', () => {
-    const v = Number(boardBody.querySelector('[data-epic-pct]').value);
+  journalBody.querySelector('[data-epic-update]')?.addEventListener('click', () => {
+    const v = Number(journalBody.querySelector('[data-epic-pct]').value);
     setEpicProgress(v);
     toast(`The great work stands at ${getState().quests.epic.progressPct}%.`, 'gold');
     renderBoard();
   });
-  boardBody.querySelector('[data-epic-pct]')?.addEventListener('keydown', (e) => e.stopPropagation());
+  journalBody.querySelector('[data-epic-pct]')?.addEventListener('keydown', (e) => e.stopPropagation());
 }
 
 // ---------- Character Sheet (the Tome) ----------
@@ -1351,7 +1362,7 @@ function deedDate(ymd) {
 }
 
 function deedRows(history) {
-  if (!history.length) return `<p class="muted">No deeds written yet. The board is waiting.</p>`;
+  if (!history.length) return `<p class="muted">No deeds written yet. Your journal is waiting.</p>`;
   return [...history]
     .reverse()
     .map((h) => {
@@ -1388,7 +1399,7 @@ function patternSection() {
   const p = dailyPattern(30);
   const posted = p.done + p.undone;
   if (!posted) {
-    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show you where your days go and where they slip.</p>`;
+    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Set them in your journal — in a few days this will show you where your days go and where they slip.</p>`;
   }
   const rows = [
     `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
@@ -1425,7 +1436,7 @@ function patternSection() {
       <p class="muted">Try this: ${REASON_HINTS[why[0][0]]}</p>
     </div>`);
   } else if (p.undone) {
-    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show you what stops you most often.</p>`);
+    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why in your journal — this will show you what stops you most often.</p>`);
   }
   return `<div data-pattern>${rows.join('')}</div>`;
 }
@@ -1553,58 +1564,6 @@ function renderTome() {
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function nightDate(iso) {
-  const d = new Date(iso);
-  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-}
-
-function nightTime(iso) {
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
-const NIGHT_TAGS = {
-  dawn: ['well rested', 'tag-gold'],
-  late: ['up too late', 'tag-grim'],
-  unwitnessed: ['morning not logged', ''],
-};
-
-function renderLedger() {
-  const log = getState().sleep.log;
-  const week = log.slice(-7).reverse(); // newest morning first
-  const wellRested = week.filter((n) => n.verdict === 'dawn').length;
-
-  const rows = week
-    .map((n) => {
-      const [tagText, tagClass] = NIGHT_TAGS[n.verdict] ?? ['—', ''];
-      let times = `in bed ${nightTime(n.bed)}`;
-      if (n.wake) {
-        const mins = Math.max(0, Math.round((new Date(n.wake) - new Date(n.bed)) / 60000));
-        times += ` · up ${nightTime(n.wake)} · ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
-      } else {
-        times += ' · no morning logged';
-      }
-      return `<div class="deed">
-        <span class="deed-date">${nightDate(n.wake ?? n.bed)}</span>
-        <span class="deed-text">${times}</span>
-        <span class="deed-tag ${tagClass}">${tagText}</span>
-      </div>`;
-    })
-    .join('');
-
-  ledgerBody.innerHTML = `
-    <div class="sheet-section">
-      <p class="muted">Sleep in your cot to log the night; come back in the morning to log the morning.
-      Seven hours in bed and back by ${CONFIG.sleep.wakeByHour} o&#8217;clock earns the Well-Rested bonus.</p>
-      ${
-        week.length
-          ? `<div class="kv"><span>This week</span>
-              <span class="v">${wellRested} of ${week.length} night${week.length === 1 ? '' : 's'} well-rested</span></div>
-            <div class="deed-list">${rows}</div>`
-          : `<p class="muted" style="text-align:center; margin-top:14px">No nights recorded yet.
-              Sleep in your cot, and the morning will be counted.</p>`
-      }
-    </div>`;
-}
 
 // ---------- the wares' pictures and their "read more" (shop + chest) ----------
 
@@ -1831,12 +1790,9 @@ function renderChest() {
 
 // ---------- open/close ----------
 
-function close() {
-  if (!open) return;
-  // opened from the settings: go back there, still paused, folds as he left them.
-  // `open` stays set until the next panel is up, so a frame in between never
-  // sees the game as resumed.
-  const backToSettings = open === 'board' && boardFromSettings;
+// what a journal page holds while it is shown (a form half filled, a deed open), let go
+// as he turns to another page or shuts the journal
+function resetPages() {
   pickFor = null;
   picked = [];
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
@@ -1847,28 +1803,28 @@ function close() {
   calDay = calAdd = calOpen = calMove = calFocus = null;
   calNote = '';
   calDraft = BLANK_DRAFT();
+  resetVow();
+  resetSleep();
+}
+
+function close() {
+  if (!open) return;
+  resetPages();
   openWares.clear();
   resetTreasury();
-  resetVow();
-  if (backToSettings) {
-    boardFromSettings = false;
-    openPanel('settings', { returning: true });
-    return;
-  }
   open = null;
-  boardFromSettings = false;
   resetSettings();
+  settingsPanel.classList.remove('tab-switch');
+  journalPanel.classList.remove('tab-switch');
   overlay.classList.add('hidden');
-  boardPanel.classList.add('hidden');
+  journalPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
-  ledgerPanel.classList.add('hidden');
   treasuryPanel.classList.add('hidden');
   shopPanel.classList.add('hidden');
   settingsPanel.classList.add('hidden');
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
-  vowPanel.classList.add('hidden');
   onOpenChange(false);
 }
 
@@ -1881,56 +1837,89 @@ function resumeGame() {
   shopActions.onResume();
 }
 
-// which panel is open ('board', 'map', …), or null
+// a tab of the Esc panel: Settings and Character are the settings panel's own;
+// Journal is the journal panel, on its first page (last night's question first, if one waits)
+function showEscTab(id) {
+  if (id === 'journal') return openPanel('journal', { page: sleepAsks() ? 'sleep' : 'deeds' });
+  if (open !== 'settings') openPanel('settings');
+  showSettingsTab(id);
+}
+
+// which panel is open ('journal', 'map', …), or null
 export function openPanelId() {
   return open;
 }
 
-function boardHint() {
-  const hint = boardPanel.querySelector('.panel-hint');
-  if (!hint) return;
-  hint.textContent = boardFromSettings ? 'Esc to return to settings' : 'Esc to close';
+// the journal's page shown ('deeds' | 'sleep' | 'vow'), or null when it is shut
+export function openJournalPage() {
+  return open === 'journal' ? journalPage : null;
 }
 
-// the settings' Quest Board button: the village's own panel, and closing it comes back
-function openBoardFromSettings() {
-  openPanel('board', { from: 'settings' });
+// draw the journal's page: its tab chosen, its body, its hint
+function renderJournal() {
+  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) {
+    const on = b.dataset.journalPage === journalPage;
+    b.classList.toggle('chosen', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  const hint = journalPanel.querySelector('.panel-hint');
+  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc to return to the game · the candle keeps burning' : 'Esc to return to the game';
+  journalPanel.scrollTop = 0;
+  if (journalPage === 'sleep') renderSleep(journalBody);
+  else if (journalPage === 'vow') renderVow(journalBody);
+  else renderBoard();
+}
+
+// another page of the journal, while it is open
+export function showJournalPage(page) {
+  if (open !== 'journal' || (!PAGE_OF[page] && !JOURNAL_PAGES.some(([id]) => id === page))) return;
+  const to = PAGE_OF[page] ?? page;
+  if (to === journalPage) return;
+  resetPages();
+  journalPage = to;
+  sfx.page();
+  renderJournal();
 }
 
 export function openPanel(id, opts) {
-  if (id === 'board') boardFromSettings = opts?.from === 'settings';
-  else if (!opts?.returning) boardFromSettings = false;
+  // the journal's old names open it on their page
+  if (PAGE_OF[id]) {
+    opts = { ...opts, page: PAGE_OF[id] };
+    id = 'journal';
+  }
+  if (id === 'journal') {
+    const page = opts?.page && JOURNAL_PAGES.some(([p]) => p === opts.page) ? opts.page : 'deeds';
+    if (open === 'journal' && page !== journalPage) resetPages();
+    journalPage = page;
+  }
+  // one panel giving way to another: what the one going held is let go (as close() would)
+  if (open === 'journal' && id !== 'journal') resetPages();
+  if (open === 'settings' && id !== 'settings') resetSettings();
+  // from tab to tab of the Esc panel (the settings and the journal): no easing in, as one sheet
+  const tabSwitch = (open === 'settings' && id === 'journal') || (open === 'journal' && id === 'settings');
+  settingsPanel.classList.toggle('tab-switch', tabSwitch);
+  journalPanel.classList.toggle('tab-switch', tabSwitch);
   open = id;
   sfx.page();
   overlay.classList.remove('hidden');
-  boardPanel.classList.toggle('hidden', id !== 'board');
+  journalPanel.classList.toggle('hidden', id !== 'journal');
   tomePanel.classList.toggle('hidden', id !== 'tome');
-  ledgerPanel.classList.toggle('hidden', id !== 'ledger');
   treasuryPanel.classList.toggle('hidden', id !== 'treasury');
   shopPanel.classList.toggle('hidden', id !== 'shop');
   settingsPanel.classList.toggle('hidden', id !== 'settings');
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
-  vowPanel.classList.toggle('hidden', id !== 'vow');
-  if (id === 'board') {
-    boardHint();
-    renderBoard();
-  }
-  else if (id === 'ledger') renderLedger();
+  if (id === 'journal') renderJournal();
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'shop') renderShop();
   else if (id === 'settings') {
-    // a return from the Quest Board is not a fresh opening. The pointer-lock
-    // guard (an Esc within 300 ms of the settings opening is ignored) must not
-    // swallow the next Esc — that one should leave the game.
-    settingsAt = opts?.returning ? -1e9 : performance.now();
-    renderSettings(settingsBody, resumeGame, openBoardFromSettings);
+    settingsAt = performance.now();
+    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'));
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
-  else if (id === 'vow') renderVow(vowBody);
   else renderTome();
   onOpenChange(true);
 }
@@ -1943,26 +1932,32 @@ export function initPanels(openChangeCallback, shopHooks) {
   onOpenChange = openChangeCallback;
   if (shopHooks) shopActions = { ...shopActions, ...shopHooks };
   overlay = document.getElementById('panel-overlay');
-  boardPanel = document.getElementById('quest-panel');
+  journalPanel = document.getElementById('journal-panel');
+  journalTabs = document.getElementById('journal-tabs');
+  journalTop = document.getElementById('journal-top');
   tomePanel = document.getElementById('tome-panel');
-  ledgerPanel = document.getElementById('ledger-panel');
   treasuryPanel = document.getElementById('treasury-panel');
   shopPanel = document.getElementById('shop-panel');
   settingsPanel = document.getElementById('settings-panel');
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
-  vowPanel = document.getElementById('vow-panel');
-  boardBody = document.getElementById('quest-body');
+  journalBody = document.getElementById('journal-body');
   tomeBody = document.getElementById('tome-body');
-  ledgerBody = document.getElementById('ledger-body');
   treasuryBody = document.getElementById('treasury-body');
   shopBody = document.getElementById('shop-body');
   settingsBody = document.getElementById('settings-body');
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
-  vowBody = document.getElementById('vow-body');
+  // the journal's three pages, a tab each (drawn once here; renderJournal marks the one shown)
+  journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
+  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
+  // over them, the Esc panel's row of tabs (Journal chosen), and the way back to the game
+  journalTop.innerHTML = escTabsHtml('journal');
+  journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
+  for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
+  journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
 
   // an Esc pressed with nothing in particular in focus — not in a box, nor in
   // one of the school's overlays (the notebook, the library, the slate), which

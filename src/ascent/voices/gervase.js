@@ -61,7 +61,7 @@ export const VOICE = {
   warnLead: () => 'Before you say yes — listen. How a thing works matters more than what it does.',
   warning: (f) => ({
     grows: 'Every art grows with its own virtue. An engine with Intelligence, a cut with Athleticism, and so on.',
-    deeds: 'And only real deeds raise a virtue. Done out there, logged at the Quest Board. No shortcuts. I looked.',
+    deeds: 'And only real deeds raise a virtue. Done out there, logged in your journal. No shortcuts. I looked.',
     neglect: 'Let a virtue rust, and its arts stay weak. Like a gear nobody oils.',
     title: !f.tie.length
       ? `Your strongest virtue now is ${f.V}, at ${f.level}. That makes you ${f.anTitle}, and you’d dress like one.`
@@ -131,7 +131,7 @@ export const VOICE = {
     'Every art grows with its own virtue. An engine with Intelligence, a cut with Athleticism.',
     'A spell with Wisdom. A sorcerer’s power with Influence.',
     'I teach an art when its virtue reaches its level. Every level after that, it hits harder. Simple.',
-    'And only real deeds raise a virtue. Done out there, logged at the Quest Board.',
+    'And only real deeds raise a virtue. Done out there, logged in your journal.',
     f.title
       ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. Another passes it, you change coats.`
       : 'You wear the colors of your strongest virtue. Another passes it, you change coats.',

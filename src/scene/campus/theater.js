@@ -6,6 +6,7 @@ import {
   SAND, SAND_LIGHT, SAND_DARK, PAVING, PAVING_DARK, TERRACOTTA, TERRACOTTA_DARK, COPPER, OPENING, OAK, OAK_DARK, BRASS, CLOTH_TEAL, CLOTH_GOLD,
 } from './stone.js';
 import { createBoard } from '../../school/board.js';
+import { createSign } from './signs.js';
 import { createPerson, lookFor, personSeed } from '../peaks/people.js';
 import { easel, stool as propStool, table as propTable, cabinet, shelf, rug, rack, bench as propBench } from '../peaks/props.js';
 import { buildMan, createManAnimator, MAN } from '../../folk/man.js';
@@ -1120,7 +1121,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     let board = null;
     const ensure = () => {
       if (board) return board;
-      board = createBoard({ width, height, frame: 0x8a6a3a });
+      board = createSign({ width, height, frame: 0x8a6a3a });
       board.group.position.set(X(bx), Y(by), Z(bz));
       board.group.rotation.y = HALF;
       board.write(content, { atOnce: true });
@@ -1133,7 +1134,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   foyerBoard(T.house.x1 + 0.06, 2.2, 15.0, 3.0, 1.5, { title: 'The Great Theater', lines: ['The House and the Stage: the doors at either end', 'Upstairs: the Art Studio (north), the Music Room (south)', 'and the Balcony (straight ahead)'] });
   spots.push({ id: 'catalogue:theater', kind: 'catalogue', hall: 'theater', label: 'the course catalogue', x: X(20.3), z: Z(5.0), y: Y(F0), radius: 1.6 });
   // the name over the door, on the entablature
-  const nameBoard = createBoard({ width: 7.2, height: 0.78, frame: 0xb08a3a });
+  const nameBoard = createSign({ width: 7.2, height: 0.78, frame: 0xb08a3a });
   nameBoard.group.position.set(X(30.17), Y(H.front - 0.48), Z(10));
   nameBoard.group.rotation.y = HALF;
   nameBoard.write({ title: 'The Great Theater', lines: [] }, { atOnce: true });
@@ -1846,7 +1847,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       const card = shows.playbill();
       const text = card.lines.slice(0, 2).join('|');
       if (!playbillBoard) {
-        playbillBoard = createBoard({ width: 1.75, height: 1.25, frame: 0xb08a3a });
+        playbillBoard = createSign({ width: 1.75, height: 1.25, frame: 0xb08a3a });
         playbillBoard.group.position.set(X(PB.x + 0.08), Y(PB.y + 1.55), Z(PB.z));
         playbillBoard.group.rotation.y = HALF;
         live.add(playbillBoard.group);
