@@ -7834,7 +7834,8 @@ try {
       const LONG = 'Write the whole of the business plan for the company and send it to everyone at once';
       const everyone = ['flaxwife', 'clerkwife', 'farmer', ...ids];
       const ways = [];
-      for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
+      // (and how he stands with the farmer: a stranger to the field, his hand, or turned off it)
+      for (const hand of ['stranger', 'hand', 'fired']) for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
         for (const done of [0, 1, 5]) {
           for (const job of [null, 'till', 'sow', 'tend', 'reap']) {
             for (const night of [false, true]) {
@@ -7847,7 +7848,7 @@ try {
                   stats: done === 0 ? { ath: 1, int: 1, wis: 1, inf: 1 } : { ath: 12.4, int: 1.2, wis: 7, inf: 3.3 },
                   met: done === 0 ? 1 : 23, unmet: done === 5 ? [] : done === 1 ? ['potter'] : everyone.filter((id) => id !== 'wellhouse'), day: ways.length,
                   days: done === 0 ? 1 : 364, rats: done === 0 ? 0 : done === 1 ? 1 : 3,
-                  job, ridges: done === 0 ? 0 : 7, rows: 10,
+                  job, ridges: done === 0 ? 0 : 7, rows: 10, hand,
                   coins: done * 400, cudgel: 300, saved: done * 10, loaves: done === 0 ? 0 : done === 1 ? 1 : 6,
                   dummy: done > 0, wounded: done === 1 && night, hour: night ? 22 : 13, night, moonLit, waxing: job !== 'sow',
                   slept: job === 'till' ? 'dawn' : job === 'sow' ? 'late' : null, cart: job === 'till' ? 'open' : job === 'sow' ? 'early' : 'gone', sleepHours: 7,
