@@ -597,7 +597,7 @@ export const ANSWERS = {
       ? `Fewer than this morning — you’ve killed ${count(f.rats)}, the miller says. My geese thank you. They’ll still bite.`
       : ['They’re after the eggs, the brutes. They breed in the granary and raid from there.', 'The miller pays for tails. Thin them out, and you’ll have my blessing on top of his coin.'],
   oxhouse: (f) => {
-    if (f.hand !== 'hand') return ['Fix your eye on a mark at the far end, and never look at your feet.', f.hand === 'fired' ? 'I hear Roger turned you off his field. He’ll take a man back who has learned the thing. Ask him, when he’s cooled.' : 'If you want a field to practice on, ask Roger the farmer for work. He teaches a hand properly. I learned from his father.'];
+    if (f.hand !== 'hand') return ['Fix your eye on a mark at the far end, and never look at your feet.', f.hand === 'fired' ? 'I hear Roger turned you off his field. He’ll take a man back who has learned the thing. Ask him, when he’s cooled.' : 'Want a field to practice on? Ask Roger the farmer for work. He teaches a hand properly. I learned from his father.'];
     if (f.job === 'till') return ['Fix your eye on a mark at the far end, and never look at your feet.', 'Roger’s field wants tilling today, and his plough is by the gate. Use it. A hoe is for gardens.'];
     if (f.job) return ['Fix your eye on a mark at the far end, and never look at your feet.', `Roger’s field wants ${JOB_DOING[f.job]} today. A day missed there costs only the day — but it does cost the day.`];
     return ['Eye on the far mark, never on your feet.', 'The field wants nothing more of you today; I saw. That’s how a field gets done: not by strength. By days.'];
