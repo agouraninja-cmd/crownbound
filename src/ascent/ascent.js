@@ -352,7 +352,19 @@ export function initAscent(game) {
     player.armor = armorShare();
     hand();
     setTitleLine(title ? PATHS[title].name : null);
+    measure();
   }
+  // how tall he stands — his height (His Height and Age), his crown, his hat — for the low doors he stoops under
+  // (player.js `overheads`): the masters' doorways and the passage down to the workshop
+  function measure() {
+    const look = player.look?.() ?? { scale: 1, head: 1 };
+    const s = look.scale ?? 1;
+    const h = look.head ?? 1;
+    const extra = armor.headExtra();
+    player.bareTop = 1.48 * s + extra.crown * s * h;
+    player.headTop = player.bareTop + Math.max(0, extra.hat - extra.crown) * s * h;
+  }
+  player.overheads = MASTER_ORDER.flatMap((id) => masters.places[id].overhead ?? []);
   dress();
 
   // X: a spellcaster changed — wand, book, staff, and back to his weapon. Before he knows a spell he has
@@ -405,6 +417,7 @@ export function initAscent(game) {
   }
   onChange((reason) => {
     if (reason === 'stats' || reason === 'training' || reason === 'title' || reason === 'arc') dress();
+    if (reason === 'looks' || reason === 'load') measure();
     if (reason === 'title' && !quiet && titlePath()) tell(1.4, titleChanged(titlePath()), 'gold');
     if (reason !== 'stats' && reason !== 'training') return;
     const s = getState();
@@ -798,6 +811,7 @@ export function initAscent(game) {
   let mounted = false;
   function update(dt) {
     clock += dt;
+    armor.doff(player.hatOff); // (a hat too tall for a low door taken off while he is under it)
     stepWaits(dt);
     stepDue(dt);
     // In the saddle no foe can reach him and he casts nothing — so nothing of his fights on for him
@@ -846,6 +860,9 @@ export function initAscent(game) {
     deathLine: () => (lastHurt && clock - lastHurt.at < 8 ? DEATH[lastHurt.band] ?? null : null),
     // a journey: away from the village's world nothing of this is stepped
     onPlace(id) {
+      // (the low doors he stoops under are the masters', in the village's world: none elsewhere)
+      player.overheads = id === 'village' ? MASTER_ORDER.flatMap((m) => masters.places[m].overhead ?? []) : [];
+      if (player.hatOff) armor.doff((player.hatOff = false));
       if (id !== 'village') dropWaits(); // (this world is not stepped from here on: nothing may be left waiting on it)
       arts.reset();
       arc.reset();

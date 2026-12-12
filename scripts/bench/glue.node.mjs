@@ -1163,6 +1163,57 @@ section('workshop', async () => {
 // pillar, the court's and the hall's straw men are on their master's floor: praised. Master Gervase's shields are
 // in the gallery a storey and more under his glade, where he stands: not a word from him — and the art, tried after
 // before him in the glade, praised there.
+// a tall man, and a tall hat, stoop to the workshop's doorway (1.7 under the stone): crouched as he goes under it,
+// a hat too tall to stoop under taken off and put back on below — and a man of the figure's own height, bare-headed,
+// walks straight in (player.js `overheads`, measured by the glue from his looks and his outfit)
+section('stoop', async () => {
+  const L = LAYOUT.masters.gervase;
+  const St = L.stair;
+  // (main.js puts his looks on his body as they change, and the glue measures him by them: done here by hand)
+  const looks = (height, age) => {
+    S.setHeroLooks({ height, age });
+    player.setLooks(S.heroLooks());
+    G.dress();
+  };
+  const through = async () => {
+    await shut();
+    put({ x: stone.face.x + out.x * 1.2, z: stone.face.z + out.z * 1.2 });
+    await step(0.2);
+    G.interact(stone.spot);
+    await step(6);
+    let crouch = 0;
+    let hatOff = false;
+    let hatOffBelow = false;
+    player.walkRoute([{ x: stone.face.x, z: stone.face.z - 0.6 }, { x: (St.minX + St.maxX) / 2, z: St.maxZ - 1.2 }, { x: (St.minX + St.maxX) / 2, z: St.minZ + 0.2 }, { x: (St.minX + St.maxX) / 2, z: L.room.maxZ - 2 }], () => {});
+    for (let t = 0; t < 9; t += 1 / 30) {
+      await stepOnce(1 / 30);
+      crouch = Math.max(crouch, player.crouch01);
+      if (player.hatOff) hatOff = true;
+      if (player.pos.z < L.room.maxZ - 0.5 && player.hatOff) hatOffBelow = true; // (in the room, 3.2 to its ceiling)
+    }
+    player.route = null;
+    const below = player.pos.y < sill - 2;
+    return { crouch, hatOff, hatOffBelow, below };
+  };
+  // the figure's own height, a peasant's bare head: no stoop
+  looks(67, 25);
+  fresh({ mentor: 'gervase', training: { shown: '2026-06-01' } });
+  const plain = await through();
+  want(plain.below && plain.crouch < 0.05 && !plain.hatOff, `a man of 5′7″, bare-headed, through the stone's doorway: ${JSON.stringify(plain)} (no stoop, gone down)`);
+  // seven feet tall, a Lord wizard in his tall pointed hat
+  looks(84, 40);
+  fresh({ rank: 'Lord', levels: [10, 10, 16, 10], mentor: 'gervase', training: { shown: '2026-06-01' } });
+  want(S.titlePath() === 'wizard' && player.headTop > 2.2 && player.bareTop > 1.8 && player.bareTop < player.headTop, `a seven-foot Lord wizard measured: title ${S.titlePath()}, ${r2(player.headTop)} with his hat, ${r2(player.bareTop)} without`);
+  const tall = await through();
+  want(tall.below && tall.crouch > 0.4 && tall.hatOff && !tall.hatOffBelow && !player.hatOff, `a seven-foot Lord wizard through the stone's doorway: ${JSON.stringify(tall)} (stooped, his hat off under the stone and on again in the room)`);
+  // at Highstrand nothing of the masters' hangs over him
+  G.onPlace('campus');
+  want(player.overheads.length === 0 && !player.hatOff, `away from the village: ${player.overheads.length} overheads`);
+  G.onPlace('village');
+  want(player.overheads.length >= 7, `home again: ${player.overheads.length} overheads (the house's door, the hall's, the workshop's room, passage and doorway)`);
+  looks(67, 25);
+  fresh();
+});
 section('praise', async () => {
   const Y = LAYOUT.masters.warin.yard;
   const hp = G.masters.idonea.place.post;

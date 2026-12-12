@@ -554,7 +554,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     }
     const cx = mark.target ? mark.target.x : px() + sx * ahead;
     const cz = mark.target ? mark.target.z : pz() + sz * ahead;
-    rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0, floor: feet() }); // (the stars come down on his floor)
+    rains.push({ piece, power, art, cx, cz, n: piece.count, every: piece.over / piece.count, t: 0, floor: feet(), onMark: !!mark.target }); // (the stars come down on his floor)
     fx.ring(cx, here(cx, cz), cz, piece.radius * 0.9, piece.radius, piece.over, fx.lookOf('star').core, 0.5);
     hooks.sound('ward', 0.8);
   }
@@ -816,7 +816,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
         r.t += r.every;
         r.n--;
         const a = Math.random() * TAU;
-        const d = Math.sqrt(Math.random()) * r.piece.radius;
+        // (aimed at a foe, the first star comes down on the mark itself — so a Starfall cast at a lone foe never
+        //  misses him altogether; the rest fall where chance puts them. The same draws are taken either way.)
+        const first = r.onMark && r.n === r.piece.count - 1;
+        const d = Math.sqrt(Math.random()) * r.piece.radius * (first ? 0 : 1);
         const x = r.cx + Math.cos(a) * d;
         const z = r.cz + Math.sin(a) * d;
         stars.push({ x, z, y: groundAt(x, z, r.floor + 0.5), cx: r.cx, cz: r.cz, t: 0, dur: 0.42, burst: r.piece.burst, power: r.power, art: r.art, glow: fx.takeGlow(fx.lookOf('star').core, 1.5, 1), sx: (Math.random() - 0.5) * 5, sz: (Math.random() - 0.5) * 5 });

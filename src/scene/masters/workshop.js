@@ -1347,6 +1347,9 @@ export function buildWorkshop({ scene, colliders, insides, terrainHeight, landHe
   show(posOf(man));
   return {
     id: 'workshop',
+    // what hangs low over a man walking under it (player.js `overheads`): the room's ceiling, the passage's three
+    // roofs and the doorway's head under the stone (1.7: a tall man, or a tall hat, stoops to it)
+    overhead: UNDER.map((u) => ({ minX: u.minX, maxX: u.maxX, minZ: u.minZ, maxZ: u.maxZ, top: u.top })),
     group,
     post,
     bench: { x: BENCH.x, y: FLOOR, z: BENCH.z, facing: BENCH.facing, radius: 1.9 },

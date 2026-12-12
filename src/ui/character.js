@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import './character.css';
 import { CONFIG, rankProgress, MASTER_ORDER, masterWho } from '../state/config.js';
-import { getState, onChange, heroName, totalLevels, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
+import { getState, onChange, heroName, heroLooks, totalLevels, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
 import { PATHS, PATH_ORDER, FOCI, ARTS, an, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
 import { homeOf, benchOf } from '../ascent/mentorTalk.js';
-import { buildPlayerMesh } from '../player/playerMesh.js';
+import { buildPlayerMesh, applyLooks } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
 
 // The Character page (v5; The Four Masters): the second tab of the Esc panel, beside Settings.
@@ -90,7 +90,7 @@ function buildStage(canvas) {
   });
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-  const s = { renderer, scene, camera, rig, armor, materials: [...own.values()], raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
+  const s = { renderer, scene, camera, rig, armor, ground, fit: 1, own, copy, materials: [...own.values()], raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
 
   const size = () => {
     const w = canvas.clientWidth || 300;
@@ -121,6 +121,19 @@ function buildStage(canvas) {
 function dressStage() {
   if (!stage) return;
   const s = getState();
+  // his height and age, as he is in the world (His Height and Age): his size, his head, his hair and beard, the
+  // years' bend in his back (the animator's stoop: the chest forward, the head brought up)
+  const look = applyLooks(stage.rig, heroLooks());
+  // (his hair is built afresh with the game's shared materials: put the stage's own copies on it, as on the rest)
+  stage.rig.hairdo.traverse((o) => {
+    if (o.material) o.material = Array.isArray(o.material) ? o.material.map(stage.copy) : stage.copy(o.material);
+  });
+  stage.materials = [...stage.own.values()];
+  stage.rig.chest.rotation.x = look.stoop;
+  stage.rig.head.rotation.x = -0.85 * look.stoop;
+  // the eye framed to him: a tall man (and his hat) kept in the picture, a small one smaller in it but never lost
+  stage.fit = Math.max(0.62, look.scale);
+  stage.ground.scale.setScalar(Math.max(0.5, look.scale));
   const tier = wieldedWeapon().tier ?? 0;
   stage.rig.weaponTiers.forEach((w, i) => (w.group.visible = i === tier));
   const item = focusInHand();
@@ -141,8 +154,9 @@ function frame() {
   const breath = Math.sin(now / 900) * 0.006;
   stage.rig.chest.position.y += (breath - (stage.breath ?? 0));
   stage.breath = breath;
-  stage.camera.position.set(0, 1.12, 5.1);
-  stage.camera.lookAt(0, 0.92, 0);
+  const k = stage.fit ?? 1;
+  stage.camera.position.set(0, 1.12 * k, 5.1 * k);
+  stage.camera.lookAt(0, 0.92 * k, 0);
   stage.renderer.render(stage.scene, stage.camera);
   stage.raf = requestAnimationFrame(frame);
 }
@@ -587,7 +601,7 @@ export function renderCharacter(el) {
 // While the tab is open, a change to his training (a key set here, or anything else that tells it) or
 // to his title draws the page again and dresses the figure afresh.
 onChange((reason) => {
-  if (!page || (reason !== 'training' && reason !== 'title')) return;
+  if (!page || (reason !== 'training' && reason !== 'title' && reason !== 'looks')) return;
   paint();
   dressStage();
 });

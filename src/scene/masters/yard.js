@@ -160,6 +160,7 @@ export function buildYard({ scene, colliders, terrainHeight, fx }) {
 
   return {
     id: 'yard',
+    overhead: [], // (out of doors: nothing hangs over a man in the yard)
     group,
     post,
     bench,

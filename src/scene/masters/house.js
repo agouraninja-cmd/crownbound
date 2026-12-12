@@ -1294,6 +1294,8 @@ export function buildHouse({ scene, colliders, insides, terrainHeight, landHeigh
   let t = 0;
   return {
     id: 'house',
+    // what hangs low over a man walking under it (player.js `overheads`): the doorway's head
+    overhead: [{ minX: door.x0, maxX: door.x1, minZ: door.z0, maxZ: door.z1, top: floor0 + DOOR_H }],
     group,
     post,
     bench,

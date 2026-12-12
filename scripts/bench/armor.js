@@ -63,6 +63,7 @@ try {
   p.bound = { x: 0, z: 0, r: 30 };
   p.trySpend = () => true;
   const m = p.mesh;
+  if (q.has('height') || q.has('age')) p.setLooks({ height: parseFloat(q.get('height') ?? '67'), age: parseFloat(q.get('age') ?? '25') }); // (his height and age: height=84 age=80)
   if (q.has('weapon')) p.setWeaponTier(parseInt(q.get('weapon'), 10));
   if (q.get('peace') === '1') p.peaceful = true;
 

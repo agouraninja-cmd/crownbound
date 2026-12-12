@@ -10,6 +10,9 @@ import { HORSE } from '../scene/horse.js';
 const P = CONFIG.player;
 const S = CONFIG.swim;
 const RADIUS = 0.35; // the player's own girth
+const STAND_TOP = 1.48; // the top of his head over his feet, standing, as the figure was built (5′7″)
+const DUCK_DROP = 0.26; // how far his head comes down crouched (crouch01 = 1), at that size
+const HEAD_R = 0.18; // his head's girth, against what hangs over it
 const WORLD_RADIUS = 78;
 const SLOPE_PROBE = 0.25; // how far each way the ground is felt for its tilt
 const TAU = Math.PI * 2;
@@ -128,7 +131,16 @@ export function createPlayer(scene, spawn) {
     slope: { x: 0, z: 0 }, // the ground's rise per unit along world x and z, under the feet
     turnRate: 0, // radians per second the body is turning
     crouching: false,
-    crouch01: 0, // eased crouch amount, 0 standing → 1 fully crouched
+    crouch01: 0, // eased crouch amount, 0 standing → 1 fully crouched (C held, or ducking under a low head: `overheads`)
+    // What hangs low over a man walking under it — a doorway's head, a low passage (the masters' places give theirs:
+    // { minX, maxX, minZ, maxZ, top }, `top` the underside's height). Coming under one lower than he stands, he
+    // stoops to it (crouch01, looks only: his pace and footprint are as ever), and a hat too tall to stoop under comes
+    // off (`hatOff`: the glue takes it off his head) until he is clear. headTop / bareTop: how tall he stands with
+    // his headgear and without it (the glue sets them from his looks and his outfit).
+    overheads: [],
+    headTop: STAND_TOP,
+    bareTop: STAND_TOP,
+    hatOff: false,
     lie01: 0, // eased lying-down amount on the cot, 0 upright → 1 flat
     rising: null, // getting up off the cot in plain sight (the opening): { spot, facing, onUp, t, from }
     restY: 0, // where the waist settles on the mattress, above the ground (in his own frame: his size divides it)
@@ -550,6 +562,39 @@ export function createPlayer(scene, spawn) {
       } else if (p.x > c.minX - r && p.x < c.maxX + r && p.z > c.minZ - r && p.z < c.maxZ + r) return true;
     }
     return false;
+  }
+
+  // How much room there is over his head where he stands and a step ahead of him (Infinity: nothing low hangs
+  // over him), from `overheads` — and so how far he must stoop (0..1 of a crouch), the hat taken off when stooping
+  // will not bring it under.
+  function roomOver(x, z, feet) {
+    let room = Infinity;
+    for (const b of player.overheads) {
+      if (feet > b.top - 0.3) continue; // (on it, or above it: not over him)
+      if (x < b.minX - HEAD_R || x > b.maxX + HEAD_R || z < b.minZ - HEAD_R || z > b.maxZ + HEAD_R) continue;
+      room = Math.min(room, b.top - feet);
+    }
+    return room;
+  }
+  function duckUnder() {
+    if (!player.overheads.length || player.mode === 'sleep' || player.mode === 'desk' || player.mode === 'ride' || player.swimming) {
+      player.hatOff = false;
+      return 0;
+    }
+    const p = player.pos;
+    const ax = p.x + player.vel.x * 0.3; // (a step ahead, on the ground there: a stair down brings him lower)
+    const az = p.z + player.vel.y * 0.3;
+    const room = Math.min(roomOver(p.x, p.z, p.y), roomOver(ax, az, player.groundAt(ax, az, p.y)));
+    if (room === Infinity) {
+      player.hatOff = false;
+      return 0;
+    }
+    const drop = DUCK_DROP * (player.bodyScale || 1);
+    const hatted = player.headTop > player.bareTop + 0.01;
+    // off it comes when stooping will not bring it under, and it stays off until there is room for it again
+    player.hatOff = hatted && (player.headTop + 0.02 - room > drop || (player.hatOff && player.headTop + 0.1 > room));
+    const top = player.hatOff ? player.bareTop : player.headTop;
+    return clamp((top + 0.02 - room) / drop, 0, 1);
   }
 
   // colliders are circles {x, z, r} (trees, rocks), axis-aligned rects
@@ -1445,7 +1490,8 @@ export function createPlayer(scene, spawn) {
     const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
 
     player.crouching = keys.has('KeyC') && player.mode === 'normal' && !player.airborne && !player.haul;
-    player.crouch01 += ((player.crouching ? 1 : 0) - player.crouch01) * (1 - Math.exp(-dt * 12));
+    const duck = duckUnder();
+    player.crouch01 += (Math.max(player.crouching ? 1 : 0, duck) - player.crouch01) * (1 - Math.exp(-dt * 12));
 
     const fwdX = -Math.sin(camYaw);
     const fwdZ = -Math.cos(camYaw);

@@ -1527,6 +1527,28 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
       casts++;
     }
   }
+  // a Starfall aimed at a lone mark lands on it every time, whatever the dice: its first star comes down on the
+  // mark itself, at once (before, all eight could fall wide — about one cast in fifteen at a lone target)
+  {
+    let starfalls = 0;
+    for (let k = 0; k < 24; k++) {
+      trained(['starfall']);
+      clean();
+      only = live.find((t) => t.kind === 'pillar');
+      const target = only;
+      put(target.x + 5, target.z, target.x, target.z, target.y + 0.5);
+      stepArts(0.25);
+      arts.use(1);
+      let t = 0;
+      while (t < 1.3 && !struck.some((s) => s.t === target)) { // (the cast's moment, 0.5 s, and a star's fall, 0.42 s)
+        stepArts(DT);
+        t += DT;
+      }
+      if (struck.some((s) => s.t === target)) starfalls++;
+      stepArts(3);
+    }
+    want(starfalls === 24, `a Starfall aimed at the pillar landed its first star on it ${starfalls} of 24 times`);
+  }
   only = null;
   // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it
   const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild'];

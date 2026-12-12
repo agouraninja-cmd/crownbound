@@ -882,7 +882,20 @@ export function buildArmor(rig) {
     bake(g);
     g.visible = false;
     joint.add(g);
-    pieces.push({ g, path, tiers, joint, hides, headgear });
+    // a hat's or a helm's top over the head's pivot, in the head's own frame (how much taller it makes him:
+    // headExtra — a man stoops under a low door to it, or takes it off)
+    let top = -Infinity;
+    if (headgear) {
+      g.updateMatrix();
+      g.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        o.updateMatrix();
+        const box = o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(g.matrix, o.matrix));
+        top = Math.max(top, box.max.y);
+      });
+    }
+    pieces.push({ g, path, tiers, joint, hides, headgear, top });
   }
   dressSword(wear, rig);
   dressWizard(wear, rig);
@@ -898,11 +911,13 @@ export function buildArmor(rig) {
   // path: one of OUTFITS, or null — nothing worn, the plain peasant as he was built.
   // tier: 0 Squire, 1 Knight, 2 Lord. crowned: the crown on his bare head.
   let worn = { path: null, tier: 0, crowned: false, pieces: 0 };
+  let doffed = false; // his headgear taken off for a moment (under a low door: doff)
   function set({ path = null, tier = 0, crowned = false } = {}) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
     for (const p of pieces) {
-      p.g.visible = p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      p.on = p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      p.g.visible = p.on && !(p.headgear && doffed);
       if (p.g.visible && p.hides) covered.add(p.joint);
     }
     for (const [joint, meshes] of bodies) {
@@ -979,5 +994,28 @@ export function buildArmor(rig) {
   }
 
   // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of it are shown }
-  return { set, setHand, hand: () => shown, tip, items, worn: () => worn };
+  // how much taller his headgear makes him than his bare hair (0.36 over the head's pivot), in the head's own frame:
+  // hat (the outfit's, while it is on), crown (once he is crowned: it is never taken off)
+  const HAIR_TOP = 0.36;
+  crownOn.updateMatrix();
+  let crownTop = -Infinity;
+  crownOn.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    o.updateMatrix();
+    crownTop = Math.max(crownTop, o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(crownOn.matrix, o.matrix)).max.y);
+  });
+  function headExtra() {
+    let hat = 0;
+    for (const p of pieces) if (p.on && p.headgear) hat = Math.max(hat, p.top - HAIR_TOP);
+    return { hat, crown: worn.crowned ? Math.max(0, crownTop - HAIR_TOP) : 0 };
+  }
+  // his headgear off (under a low door) or back on
+  function doff(off) {
+    if (doffed === !!off) return;
+    doffed = !!off;
+    for (const p of pieces) if (p.headgear) p.g.visible = !!p.on && !doffed;
+  }
+
+  return { set, setHand, hand: () => shown, tip, items, worn: () => worn, headExtra, doff, doffed: () => doffed };
 }

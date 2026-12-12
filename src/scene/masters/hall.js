@@ -999,6 +999,8 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
 
   return {
     id: 'hall',
+    // what hangs low over a man walking under it (player.js `overheads`): the door's head (the gate is open to the sky)
+    overhead: [{ minX: door.x0, maxX: door.x1, minZ: door.z0, maxZ: door.z1, top: floor0 + door.h }],
     group,
     post,
     bench,
