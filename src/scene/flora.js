@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { terrainHeight, dirtAmount, grassTint } from './terrain.js';
-import { LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
+import { LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
 import { withWind } from './wind.js';
 
 // Everything that grows low: grass tufts, tall meadow grass, wildflowers,
@@ -197,9 +197,9 @@ const BUSH = [
 ];
 const FERN = [col(0x3d6b33), col(0x7fa648)];
 
-function addBush(batch, rng, x, z, size) {
+// (exported for the masters' woods, masterwoods.js, which stands them on the drawn land: `y`)
+export function addBush(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const [shade, light] = BUSH[Math.floor(rng() * BUSH.length)];
-  const y = terrainHeight(x, z);
   const n = 2 + Math.floor(rng() * 2);
   for (let k = 0; k < n; k++) {
     const r = size * (0.55 + rng() * 0.45);
@@ -218,7 +218,7 @@ function addBush(batch, rng, x, z, size) {
   }
 }
 
-function addFern(batch, rng, x, z, size) {
+export function addFern(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const g = raggedCone(size, size * 0.42, 7, rng, 0.22);
   g.rotateX(Math.PI); // fronds arch up and out from the heart
   g.translate(0, size * 0.42, 0);
@@ -227,7 +227,7 @@ function addFern(batch, rng, x, z, size) {
     out.copy(FERN[0]).lerp(FERN[1], smoothstep(Math.hypot(vx, vz) / size, 0.2, 1)).multiplyScalar(tone);
   });
   setSway(g, (vx, vy, vz) => (Math.hypot(vx, vz) / size) * 0.45);
-  batch.add(g, { x, y: terrainHeight(x, z) - 0.02, z, ry: rng() * Math.PI * 2 });
+  batch.add(g, { x, y: y - 0.02, z, ry: rng() * Math.PI * 2 });
 }
 
 // ---------- the whole flora ----------
@@ -247,9 +247,7 @@ export function buildFlora(scatter) {
   // (a whole yard counts: it is trodden, dug and grazed, and what stands in it
   // — a pond, a bed of leeks, a heap of chips — must not have meadow growing through)
   // (the miller's shed behind his granary is weeded the same way)
-  // (and the training yard north-west of the green: trampled earth, weeded the same way)
-  const built = (x, z, pad = 0) =>
-    houseGap(x, z) < 0.5 + pad || yardGap(x, z) < 0.1 + pad || shedGap(x, z) < 0.35 + pad || drillGap(x, z) < 0.3 + pad;
+  const built = (x, z, pad = 0) => houseGap(x, z) < 0.5 + pad || yardGap(x, z) < 0.1 + pad || shedGap(x, z) < 0.35 + pad;
   const trodden = (x, z) => doorGap(x, z) < 0.9 || laneGap(x, z) < 0.5;
 
   // thin blades are lit as if they lay flat like the ground (see wind.js)

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
+import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
 import { hMap, hollinColour, roadX } from './hollinLand.js';
-import { HOLLIN, toMap, roadGap, VILLAGE_R, ROAD_HALF } from './realm.js';
+import { HOLLIN, toMap, roadGap, VILLAGE_R, ROAD_HALF, masterGap, underGap, MASTERS_REACH } from './realm.js';
 
 export { grassTint }; // (it lives in grass.js now; flora.js and others still ask for it here)
 
@@ -63,9 +63,38 @@ function heightAt(x, z, w) {
   return h;
 }
 
+// Master Gervase's workshop lies under the thicket behind his glade, down a
+// stair from the stone in the outcrop (LAYOUT.masters.gervase). The ground a
+// man WALKS on is cut out under the room and the stair, walls and all, down to
+// the room's floor (the stair's treads are a ramp laid over it: floors.js);
+// the DRAWN land stays whole over them — seen from below it is not drawn at
+// all, so the room's own ceiling is what a man sees there — but for the open
+// part of the stair, its MOUTH, where the land is not drawn at all (tileGrid,
+// addTile). It is left out rather than let down: over the covered part the
+// land must lie above the roof and over the open part under the treads, and
+// whatever facets joined the two would cross the passage at the portal — a
+// bank of turf from the treads to over a man's head, facing him as he went
+// down. Its edges are the walls' inner faces, the portal and the stone's back,
+// which close it.
+const W = LAYOUT.masters.gervase;
+const CARVES = [
+  { minX: W.room.minX - W.room.wall, maxX: W.room.maxX + W.room.wall, minZ: W.room.minZ - W.room.wall, maxZ: W.room.maxZ + W.room.wall, y: W.room.y },
+  { minX: W.stair.minX - W.stair.wall, maxX: W.stair.maxX + W.stair.wall, minZ: W.stair.minZ, maxZ: W.stair.maxZ, y: W.room.y },
+];
+const MOUTH = { minX: W.stair.minX, maxX: W.stair.maxX, minZ: W.stair.cover, maxZ: W.stair.maxZ };
+const inRect = (r, x, z) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ;
+const CARVED = { minX: Math.min(...CARVES.map((c) => c.minX)), maxX: Math.max(...CARVES.map((c) => c.maxX)), minZ: Math.min(...CARVES.map((c) => c.minZ)), maxZ: Math.max(...CARVES.map((c) => c.maxZ)) };
+function carvedAt(x, z) {
+  if (!inRect(CARVED, x, z)) return null;
+  for (const c of CARVES) if (inRect(c, x, z)) return c.y;
+  return null;
+}
+
 // The ground a man walks on, anywhere in the world (in the village, exactly
 // what it always was: everything there is stood on it).
 export function terrainHeight(x, z) {
+  const carved = carvedAt(x, z); // (asked first: the village's quick answer below would miss it)
+  if (carved !== null) return carved;
   if (x * x + z * z < VILLAGE_BLEND[0] * VILLAGE_BLEND[0]) return villageHeight(x, z);
   return heightAt(x, z, where(x, z));
 }
@@ -92,12 +121,20 @@ function hillGap(x, z, w) {
 // a ring of mountains — the Grimfells. Around the village this is the land as
 // it always was (the hills keep their distance from the clearing's rim, as
 // they kept it from radius 78); along the road they stand back from its verges.
+// The masters' places in the wood lie in hollows of their own: within 14 of a
+// place or its path the drawn land IS the walked land (the same margin the
+// hills keep from all the walkable land, so the eye, which keeps above the
+// walked land, never meets a bank), rising back to the hills as they were by
+// 40 out. (where().walk itself must not learn the places: the hills are
+// measured from the nearest walkable land with a long ramp, and the whole
+// backdrop would sink behind each place.)
 function drawn(x, z, w) {
   const h = heightAt(x, z, w);
   const g = hillGap(x, z, w);
   const hills = smoothstep(g, 14, 172) * (9 + 17 * fbm2(x * 0.011 + 40.3, z * 0.011 - 7.1, 3));
   const peaks = smoothstep(g, 222, 352) * (26 + 105 * Math.pow(fbm2(x * 0.0065 - 13.2, z * 0.0065 + 29.6, 3), 1.4));
-  return h + hills + peaks;
+  const hollow = w.dv < MASTERS_REACH + 40 ? smoothstep(masterGap(x, z), 14, 40) : 1;
+  return h + hills * hollow + peaks * hollow; // (so, where hollow is 1, bit for bit the land as it was)
 }
 
 export function landHeight(x, z) {
@@ -145,6 +182,67 @@ function laneColour(dirt, x, z, middle, out) {
   out.lerp(_dirt, dirt);
 }
 
+// The masters' places: a worn track down each path, the glades' turf trodden
+// thin in patches, Sir Warin's yard trampled bare, Lady Basilia's court packed
+// hard, and the ways from the paths' ends to Dame Idonea's door and through
+// Lady Basilia's gate. Gaps of their own, never dirtAmount (the meadow's
+// draws read that) — though no meadow grows out there anyway.
+const M = LAYOUT.masters;
+const rectGap = (r, x, z) => {
+  const c = Math.cos(r.yaw ?? 0);
+  const s = Math.sin(r.yaw ?? 0);
+  const dx = x - r.x;
+  const dz = z - r.z;
+  const u = Math.abs(dx * c - dz * s) - r.hx;
+  const v = Math.abs(dx * s + dz * c) - r.hz;
+  return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0);
+};
+const boxRect = (b) => ({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, hx: (b.maxX - b.minX) / 2, hz: (b.maxZ - b.minZ) / 2, yaw: 0 });
+const lastOf = (m) => m.path[m.path.length - 1];
+// the worn ways: each path, then on from its end to the door or gate; [a, b, how worn]
+const WAYS = [];
+for (const m of Object.values(M)) {
+  for (let i = 0; i < m.path.length - 1; i++) WAYS.push({ a: m.path[i], b: m.path[i + 1], worn: m.place === 'workshop' ? 0.5 : 0.85, half: m.half });
+}
+WAYS.push({ a: lastOf(M.idonea), b: [lastOf(M.idonea)[0], M.idonea.house.maxZ], worn: 0.7, half: 1.6 });
+WAYS.push({ a: lastOf(M.basilia), b: [lastOf(M.basilia)[0], M.basilia.court.maxZ], worn: 0.75, half: 1.8 });
+const GROUNDS = Object.values(M).map((m) => m.pieces[0]); // each place's glade, clearing or ground
+const YARD = { x: M.warin.yard.x, z: M.warin.yard.z, hx: M.warin.yard.halfX, hz: M.warin.yard.halfZ, yaw: M.warin.yard.turn };
+const COURT = boxRect(M.basilia.court);
+function wayGap(w, x, z) {
+  const [ax, az] = w.a;
+  const dx = w.b[0] - ax;
+  const dz = w.b[1] - az;
+  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - ax - t * dx, z - az - t * dz);
+}
+function masterEarth(x, z, out) {
+  const fray = (fbm2(x * 0.6 - 5.1, z * 0.6 + 8.3, 2) - 0.5) * 0.6;
+  const patch = fbm2(x * 0.31 + 40.7, z * 0.31 - 12.9, 2);
+  // the glades: their turf worn thin in patches, right out to the trees
+  let ground = 99;
+  for (const r of GROUNDS) ground = Math.min(ground, rectGap(r, x, z));
+  if (ground < 1.5) out.lerp(DIRT, (1 - smoothstep(ground + fray, -1.2, 0.6)) * (0.1 + patch * 0.32));
+  // the yard: earth trampled bare by years of drill, worn further out on its open side (its own -x)
+  const yard = rectGap(YARD, x, z);
+  if (yard < 3) {
+    const c = Math.cos(YARD.yaw);
+    const s = Math.sin(YARD.yaw);
+    const open = (x - YARD.x) * c - (z - YARD.z) * s < -YARD.hx ? 1.4 : 0;
+    out.lerp(DIRT, (1 - smoothstep(yard + fray, 0.1, 0.9 + open)) * (0.74 + fbm2(x * 0.45 + 17.3, z * 0.45 - 3.8, 2) * 0.22));
+  }
+  // the court: packed earth from wall to wall
+  const court = rectGap(COURT, x, z);
+  if (court < 0.5) out.lerp(DIRT, (1 - smoothstep(court + fray * 0.5, -0.4, 0.3)) * (0.55 + patch * 0.25));
+  // the ways: a track worn down the middle of each
+  for (const w of WAYS) {
+    const d = wayGap(w, x, z);
+    if (d > w.half + 1) continue;
+    const dirt = (1 - smoothstep(d + fray * 0.8, w.half * 0.35, w.half * 0.9)) * w.worn;
+    if (dirt > 0) laneColour(dirt, x, z, d, out);
+  }
+}
+
 // the colour of the ground at a spot (y: its height, for the snow on the fells)
 function groundColor(x, y, z, out) {
   const w = where(x, z);
@@ -157,8 +255,10 @@ function groundColor(x, y, z, out) {
     out.lerp(hollinColour(m.x, m.z, _hollin), wH);
   }
   // under the trees beyond the walkable land, grass gives way to forest floor
+  // (the masters' glades and paths are grassed like the walkable land)
   const g = hillGap(x, z, w);
-  out.lerp(WOODS, smoothstep(g, -4, 26) * 0.8);
+  const mg = d < MASTERS_REACH + 30 ? masterGap(x, z) : 99;
+  out.lerp(WOODS, smoothstep(Math.min(g, mg), -4, 26) * 0.8);
   if (g > 202) out.lerp(ROCK, smoothstep(g, 222, 322));
   if (y > 110) out.lerp(SNOW, smoothstep(y, 118, 142));
 
@@ -171,6 +271,7 @@ function groundColor(x, y, z, out) {
     const dirt = roadDirt(x, z, w.road) * (1 - wH);
     if (dirt > 0) laneColour(dirt, x, z, w.road, out);
   }
+  if (mg < 3) masterEarth(x, z, out);
   if (d > 74) return out;
 
   // the miller's strip: bare earth under the bed (field.js lays the ploughland
@@ -203,13 +304,6 @@ function groundColor(x, y, z, out) {
     // the miller's shed: earth under it and trodden before its door
     const shed = shedGap(x, z);
     if (shed < 2) out.lerp(DIRT_DARK, (1 - smoothstep(shed + fray * 0.5, 0.1, 0.9)) * 0.85);
-    // the training yard: earth trampled bare by years of drill, fraying out at its
-    // open west side where men come and go
-    const drill = drillGap(x, z);
-    if (drill < 3) {
-      const out_west = x < LAYOUT.drill.x - LAYOUT.drill.halfX ? 1.4 : 0; // (worn further out on the side it is entered by)
-      out.lerp(DIRT, (1 - smoothstep(drill + fray, 0.1, 0.9 + out_west)) * (0.74 + fbm2(x * 0.45 + 17.3, z * 0.45 - 3.8, 2) * 0.22));
-    }
   }
   return out;
 }
@@ -242,9 +336,11 @@ function tileCells() {
       const w = where(cx, cz);
       const gap = w.walk - half; // the nearest the tile comes to the walkable land, near enough
       const nearRoad = Math.min(w.road, w.dv - VILLAGE_R + 8, w.dh - HOLLIN.r + 8) - half;
+      // ...and to the masters' places in the wood, their paths and the workshop under the thicket
+      const master = (w.dv < MASTERS_REACH + 60 ? Math.min(masterGap(cx, cz), underGap(cx, cz)) : 99) - half;
       let c;
-      if (nearRoad < 6 || gap < -6) c = 1;
-      else if (gap < 14) c = 2;
+      if (nearRoad < 6 || gap < -6 || master < -6) c = 1;
+      else if (gap < 14 || master < 14) c = 2;
       else if (gap < 44) c = 4;
       else if (gap < 110) c = 8;
       else if (gap < 230) c = 16;
@@ -258,6 +354,23 @@ const cellOf = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : tileCells()
 
 // which way a cell is cut in two — mixed, so no diagonal grain shows
 const cutFlipped = (x, z) => hash2(Math.round(x * 2) + 7001, Math.round(z * 2) - 3301) > 0.5;
+
+// By the workshop stair's MOUTH the vertices are not nudged, and the line of
+// them nearest each of its edges is laid ON that edge (the nearer whole line,
+// unless that is a tile's own edge, shared with the tile beyond: then the
+// other), so that the cells over the mouth are left out whole and the land
+// ends exactly at its walls, the portal and the stone, at its own height.
+function lineOn(e, o) {
+  const lo = Math.floor(e);
+  const hi = Math.ceil(e);
+  const near = e - lo <= hi - e ? lo : hi;
+  return (near - o) % TILE === 0 ? (near === lo ? hi : lo) : near;
+}
+const MOUTH_X = new Map([[lineOn(MOUTH.minX, X0), MOUTH.minX], [lineOn(MOUTH.maxX, X0), MOUTH.maxX]]);
+const MOUTH_Z = new Map([[lineOn(MOUTH.minZ, Z0), MOUTH.minZ], [lineOn(MOUTH.maxZ, Z0), MOUTH.maxZ]]);
+const byMouth = (x, z) => x >= Math.floor(MOUTH.minX) && x <= Math.ceil(MOUTH.maxX) && z >= Math.floor(MOUTH.minZ) && z <= Math.ceil(MOUTH.maxZ);
+// (a vertex is in it to a hair: the positions are kept in 32-bit floats)
+const inMouth = (x, z) => x > MOUTH.minX - 1e-3 && x < MOUTH.maxX + 1e-3 && z > MOUTH.minZ - 1e-3 && z < MOUTH.maxZ + 1e-3;
 
 // One tile's vertices: heights read off the land, the fine ones nudged
 // sideways for a hand-cut look (never on a tile's edge), and an edge that
@@ -303,7 +416,10 @@ function tileGrid(ti, tj) {
         const beyond = j === 0 ? south : north;
         y = beyond > c ? along(x, z, beyond, true) : H(x, z);
       } else {
-        if (c <= 2) {
+        if (c === 1 && byMouth(x, z)) {
+          x = MOUTH_X.get(x) ?? x;
+          z = MOUTH_Z.get(z) ?? z;
+        } else if (c <= 2) {
           const hx = Math.round(x);
           const hz = Math.round(z);
           x += (hash2(hx * 3 + 11, hz * 5 + 2) - 0.5) * 0.62 * c;
@@ -363,12 +479,15 @@ function addTile(t, out) {
       out.col.push(c.r * tone, c.g * tone, c.b * tone);
     }
   };
+  // does the workshop stair's mouth lie in this tile? (its corners are never moved)
+  const mouth = t.c === 1 && xs[0] < MOUTH.maxX && xs[n] > MOUTH.minX && zs[0] < MOUTH.maxZ && zs[n * (n + 1)] > MOUTH.minZ;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i;
       const b = a + 1;
       const cc = a + n + 1;
       const d = cc + 1;
+      if (mouth && [a, b, cc, d].every((k) => inMouth(xs[k], zs[k]))) continue; // left open
       const mx = (xs[a] + xs[d]) / 2;
       const mz = (zs[a] + zs[d]) / 2;
       if (cutFlipped(Math.floor(mx / t.c) * t.c + t.c / 2, Math.floor(mz / t.c) * t.c + t.c / 2)) {

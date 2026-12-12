@@ -1,7 +1,8 @@
 // A DOM stand-in, good enough to load the game's modules and build its world in
 // plain node (a dev tool, not the game): every element swallows what is done to
 // it, a canvas's context is a Proxy that takes any call, storage is a Map.
-// Imported FIRST by scripts/bench/ascent.node.mjs, glue.node.mjs and warin.node.mjs.
+// Imported FIRST by the plain-node benches that load the game's modules (scripts/bench/*.node.mjs:
+// ascent, glue, saves, held, masters, rules, bodies, insides, land, character, yard, hall …).
 // (location.search is ?test=1: the Proving Ground's save slot, in that Map.)
 // A module's stylesheet (`import './ascent.css'` — vite's business) loads as nothing.
 import { register } from 'node:module';

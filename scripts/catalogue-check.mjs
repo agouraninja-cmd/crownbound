@@ -304,17 +304,18 @@ const ascii = (s) =>
     .replace(/[øłđßæœıðþ]/g, (ch) => UNACCENTED[ch])
     .replace(/[^a-z]/g, '');
 
-// what a player reads is plain modern American English
+// what a player reads is plain modern American English (the masters' benches keep the same list, with a few of
+// the game's own: masters.node.mjs, character.node.mjs, land.node.mjs — "two storeys" went by this one until
+// 2026-12-07). A British spelling is a problem, not a warning: Plain Speech is a rule, not a matter of taste.
 const BRITISH = new RegExp(
   '\\b(?:' +
     [
-      '(?:colour|favour|honour|labour|neighbour|behaviour)(?:s|ed|ing|ful|able|hood|ers?)?',
-      '(?:centre|theatre|metre|litre|programme|defence|offence)[sd]?',
-      '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|emphasis|practis)(?:e[sd]?|ing|ations?)',
+      '(?:colour|favour|honour|labour|neighbour|behaviour|armour|rumour|valour|vigour|splendour|harbour|odour|parlour)(?:s|ed|ing|ful|able|hood|ers?|y)?',
+      '(?:centre|theatre|metre|litre|programme|defence|offence|sabre|sceptre|spectre)[sd]?',
+      '(?:organis|realis|recognis|specialis|summaris|apologis|memoris|emphasis|practis|criticis)(?:e[sd]?|ing|ations?)',
       'analys(?:e|ed|ing)',
-      'travell(?:ed|ing|ers?)',
-      'modell(?:ed|ing)',
-      'grey|maths|whilst|learnt',
+      '(?:travell|modell|cancell|levell|jewell|signall|labell)(?:ed|ing|ers?)',
+      'grey|maths|whilst|amongst|learnt|spelt|dreamt|storeys?|cheque|gaol|tyres?|kerb|mould',
     ].join('|') +
     ')\\b',
   'i',
@@ -409,7 +410,7 @@ export async function checkCatalogue(wanted = [], { school = new URL('../src/sch
     if (!isText(text)) return problem(file, `${what} is missing`);
     if (text.length > max) problem(file, `${what} is ${text.length} letters (${max} at most): “${text}”`);
     if (text !== text.trim()) problem(file, `${what} has a space at an end`);
-    if (BRITISH.test(text)) warn(file, `${what} has a British spelling (“${BRITISH.exec(text)[0]}”): “${text}”`);
+    if (BRITISH.test(text)) problem(file, `${what} has a British spelling (“${BRITISH.exec(text)[0]}”): “${text}”`);
     if (ARCHAIC.test(text)) warn(file, `${what} has an old word (“${ARCHAIC.exec(text)[0]}”): the game speaks plain modern English`);
     return undefined;
   };

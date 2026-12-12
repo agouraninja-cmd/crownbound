@@ -1762,6 +1762,14 @@ export function createPlayer(scene, spawn) {
         player.art.move = null;
         break;
       }
+      // A move of many hops climbs with the ground as it goes. The ground is asked from his feet, and finds
+      // nothing more than a step above them: a rush up a stair at a pace a frame (Dame Idonea's has no
+      // risers) would leave the treads out of that reach by the frame's end and set him down on the floor
+      // under them. (A walk is one hop a step: it climbs below, as ever.)
+      if (hops > 1 && !player.airborne) {
+        const ground = player.groundAt(player.pos.x, player.pos.z, player.pos.y);
+        if (ground > player.pos.y) player.pos.y = ground;
+      }
     }
     if (player.haul && player.mode === 'normal') resolveHaul(colliders); // at work its line is clear by the laying-out
     const px = player.pos.x;
@@ -1900,10 +1908,13 @@ export function createPlayer(scene, spawn) {
     airFrom = player.pos.y;
     leapt = true;
   };
-  // set down somewhere else at once (a blink): out of anything solid, on the ground there
-  player.teleport = function teleport(x, z) {
+  // set down somewhere else at once (a blink): out of anything solid, on the ground there. fromY, if given, is
+  // the floor he was carried along to (a blink up a stair rises with its treads): the ground there is found
+  // from it — from his old feet, a stair's treads are out of reach and he would stand on the floor under them.
+  player.teleport = function teleport(x, z, fromY) {
     player.pos.x = x;
     player.pos.z = z;
+    if (fromY !== undefined && !player.airborne) player.pos.y = player.groundAt(x, z, fromY);
     if (player.lastColliders) resolveCollisions(player.lastColliders);
     if (!player.airborne) player.pos.y = player.groundAt(player.pos.x, player.pos.z, player.pos.y);
   };

@@ -9,15 +9,29 @@
 //   &skin=0                        leave the figure in its joints (default: one skinned mesh, as the game draws it)
 //   &seat=0.385                    for a seated chore: the seat's height
 //   &look={"head":"hat"}           the look (JSON: MAN_LOOK / WOMAN_LOOK keys) · &size=1.05 · &stoop=0.2
+// One of the four masters instead (src/ascent/bodies.js — his own rig, dress, size and stoop, as the game builds him):
+//   &master=idonea                 warin · idonea · gervase · basilia: a row to each of his intents (default idle,talk)
+//   &rows=idle,talk                …or name them (a chore's name is a row of that chore)
+//   &furniture=1                   what his station wants, stood where bodies.js's STATIONS say (a lectern, a table and
+//                                  the work on it, a brazier; with the knock, the face he knocks on)
+//   &night=1                       after dark (daylight.night = 1): his lantern's or his flame's glow shows
+//   &zoom=2&at=1.0                 closer (the lens's zoom), looking at that height
 import * as THREE from 'three';
 import { buildWoman, createWomanAnimator, FIGURE } from '../../src/folk/figure.js';
 import { buildMan, createManAnimator, MAN } from '../../src/folk/man.js';
 import { createChores, CHORE_NAMES, choreIs } from '../../src/folk/chores.js';
 import { skinFigure } from '../../src/folk/skin.js';
+import { buildMasterBody } from '../../src/ascent/bodies.js';
+import { standStation } from './chore.stations.js';
+import { daylight } from '../../src/scene/daylight.js';
 
 const q = new URLSearchParams(location.search);
-const who = q.get('who') === 'woman' ? 'woman' : 'man';
-const names = (q.get('chores') || CHORE_NAMES.join(',')).split(',').filter((n) => choreIs(n));
+const master = q.get('master');
+const who = master ?? (q.get('who') === 'woman' ? 'woman' : 'man');
+const names = master
+  ? (q.get('rows') || q.get('chores') || 'idle,talk').split(',').filter((n) => n === 'idle' || n === 'talk' || choreIs(n))
+  : (q.get('chores') || CHORE_NAMES.join(',')).split(',').filter((n) => choreIs(n));
+if (q.get('night')) daylight.night = 1;
 const N = parseInt(q.get('n') ?? '6', 10);
 const view = q.get('view') || 'quarter';
 const W = 1600;
@@ -60,15 +74,30 @@ if (block) {
 const report = { who, names, errors: [] };
 try {
   const look = JSON.parse(q.get('look') || '{}');
-  const rig = who === 'woman' ? buildWoman(look) : buildMan(look);
-  const D = who === 'woman' ? { H: FIGURE.hip + FIGURE.spine + FIGURE.shoulderY, upper: FIGURE.upperArm, fore: FIGURE.forearm } : { H: MAN.hip - 0.025 + MAN.spine + MAN.shoulderY, upper: MAN.upperArm, fore: MAN.forearm };
-  const chores = createChores(rig, D);
-  const opts = { chores, seed: 7, stoop: parseFloat(q.get('stoop') ?? '0'), seatHeight: parseFloat(q.get('seat') ?? (who === 'woman' ? '0.243' : '0.385')) };
-  const anim = who === 'woman' ? createWomanAnimator(rig, opts) : createManAnimator(rig, opts);
-  rig.group.scale.setScalar(parseFloat(q.get('size') ?? '1'));
-  scene.add(rig.group);
-  rig.group.updateMatrixWorld(true);
-  if (q.get('skin') !== '0') report.skinned = !!skinFigure(rig.group, rig.cloth);
+  let rig, anim;
+  let body = null;
+  let furniture = null;
+  if (master) {
+    body = buildMasterBody(master);
+    ({ rig, anim } = body);
+    scene.add(rig.group);
+    report.skinned = !!rig.skin;
+    report.height = +body.height.toFixed(3);
+    if (q.get('furniture')) {
+      furniture = standStation(master);
+      scene.add(furniture.post, furniture.face);
+    }
+  } else {
+    rig = who === 'woman' ? buildWoman(look) : buildMan(look);
+    const D = who === 'woman' ? { H: FIGURE.hip + FIGURE.spine + FIGURE.shoulderY, upper: FIGURE.upperArm, fore: FIGURE.forearm } : { H: MAN.hip - 0.025 + MAN.spine + MAN.shoulderY, upper: MAN.upperArm, fore: MAN.forearm };
+    const chores = createChores(rig, D);
+    const opts = { chores, seed: 7, stoop: parseFloat(q.get('stoop') ?? '0'), seatHeight: parseFloat(q.get('seat') ?? (who === 'woman' ? '0.243' : '0.385')) };
+    anim = who === 'woman' ? createWomanAnimator(rig, opts) : createManAnimator(rig, opts);
+    rig.group.scale.setScalar(parseFloat(q.get('size') ?? '1'));
+    scene.add(rig.group);
+    rig.group.updateMatrixWorld(true);
+    if (q.get('skin') !== '0') report.skinned = !!skinFigure(rig.group, rig.cloth);
+  }
   let meshes = 0;
   rig.group.traverse((o) => {
     let shown = o.isMesh;
@@ -77,16 +106,20 @@ try {
   });
   report.meshes = meshes;
 
-  const camera = new THREE.PerspectiveCamera(32, W / N / (H / names.length), 0.05, 100);
-  const eye = { side: [-4.2, 1.0, 0.25], front: [0, 1.0, 4.4], quarter: [-2.6, 1.3, 3.4] }[view] ?? [-2.6, 1.3, 3.4];
+  const camera = new THREE.PerspectiveCamera(32 / parseFloat(q.get('zoom') ?? '1'), W / N / (H / names.length), 0.05, 100);
+  const eye = { side: [-4.2, 1.0, 0.25], front: [0, 1.0, 4.4], quarter: [-2.6, 1.3, 3.4], back: [0, 1.1, -4.4], left: [4.2, 1.0, 0.25] }[view] ?? [-2.6, 1.3, 3.4];
   camera.position.set(...eye);
-  camera.lookAt(0, 0.72, 0.25);
+  camera.lookAt(0, parseFloat(q.get('at') ?? '0.72'), 0.25);
   renderer.setScissorTest(true);
   names.forEach((name, row) => {
-    const def = choreIs(name);
-    const seat = def.seated ? 1 : 0;
-    const intent = { chore: name, seat };
-    anim.reset({ chore: name, seat });
+    // a master's row is one of his intents (or a chore), played as his owner plays it
+    const intent = body && (name === 'idle' || name === 'talk') ? { ...body[name] } : { chore: name, seat: choreIs(name).seated ? 1 : 0 };
+    const def = choreIs(intent.chore) ?? { period: 4 };
+    if (furniture) {
+      furniture.post.visible = name !== 'knock';
+      furniture.face.visible = name === 'knock';
+    }
+    anim.reset(intent);
     for (let col = 0; col < N; col++) {
       // on to this moment of the round (the chore's own clock: it runs only while he is at it)
       const until = (col / N) * def.period;

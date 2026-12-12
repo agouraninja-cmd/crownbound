@@ -14,10 +14,10 @@
 //               'stamina', 'quests', 'farm', 'shop', 'chest', 'streak') so it
 //               is stored and the HUD and the world follow.
 //   game        main.js's handle on the running game: player, world, rouse(),
-//               moveTo(x, z), applyPurchases(), abed(), stranger().
+//               moveTo(x, z, y?), applyPurchases(), abed(), stranger().
 // Prefer the game's own functions (addXp, completeDaily, drainStamina …) to
 // editing by hand where one exists — then the command tests the real rule.
-import { CONFIG, rankForTotalLevels } from '../state/config.js';
+import { CONFIG, rankForTotalLevels, MASTER_ORDER, masterWho } from '../state/config.js';
 import { LAYOUT } from '../scene/layout.js';
 import { ROAD } from '../scene/realm.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr } from '../state/dates.js';
@@ -28,7 +28,7 @@ import {
   dayRoom, dayFullWords,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
-  setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks,
+  setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { heightWords } from '../player/playerMesh.js';
@@ -182,6 +182,14 @@ function resetQuests(kinds) {
   // with the daily undone, the day's cap is the lower one again
   s.stamina.current = Math.min(s.stamina.current, staminaCap());
   commit('quests', 'stamina');
+}
+
+// where `tp` set him down, as the reply says it: before a master, at his workbench, or at the place named
+function tpWhere(place, said) {
+  const bench = /^(\w+)-bench$/.exec(place)?.[1];
+  if (MASTER_ORDER.includes(place)) return `before ${masterWho(place)}`;
+  if (bench && MASTER_ORDER.includes(bench)) return `at ${masterWho(bench)}’s workbench`;
+  return `at the ${said}`;
 }
 
 // where `tp` sets him down: a clear spot in front of each thing
@@ -492,18 +500,22 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost, yard (Sir Warin’s), warin, bench (his workbench), wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
-    run([word], game) {
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    run(words, game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
-      const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: yard, warin, bench, wolves, boar, bandits)
+      const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
       const steed = game.steed?.();
       if (steed) all.horse = { x: steed.x + Math.cos(steed.facing) * 1.2, z: steed.z - Math.sin(steed.facing) * 1.2 }; // at her near side
-      const place = (word ?? '').toLowerCase();
+      // one word or two: “warin bench” is the place called warin-bench
+      const said = words.join(' ').toLowerCase();
+      const place = words.join('-').toLowerCase();
       const spot = all[place === 'neighbour' ? 'neighbor' : place]; // (either spelling)
-      if (!spot) fail(`Where? ${Object.keys(all).join(', ')}.`);
+      // (Master Gervase's stone and what is under it are named only to a man he has shown the way in)
+      const unsaid = stoneShown() ? [] : ['stone', 'workshop'];
+      if (!spot) fail(`Where? ${Object.keys(all).filter((k) => !unsaid.includes(k)).map((k) => k.replace('-', ' ')).join(', ')}.`);
       if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
-      game.moveTo(spot.x, spot.z);
-      return `He stands at the ${word.toLowerCase()}.`;
+      game.moveTo(spot.x, spot.z, spot.y); // (y: the floor he is set down on, where the place has floors)
+      return `He stands ${tpWhere(place, said)}.`;
     },
   },
   {

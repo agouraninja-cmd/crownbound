@@ -2183,7 +2183,7 @@ export const LESSONS = [
       { term: 'переулок', means: 'lane', say: 'pyeh-ryeh-OO-lahk' },
       { term: 'дом', means: 'house, building', say: 'dohm' },
       { term: 'квартира', means: 'flat, apartment', say: 'kvahr-TEE-rah' },
-      { term: 'этаж', means: 'floor, storey', say: 'eh-TAHSH' },
+      { term: 'этаж', means: 'floor, story', say: 'eh-TAHSH' },
       { term: 'подъезд', means: 'entrance (of a building)', say: 'pahd-YEZD' },
       { term: 'курьер', means: 'courier', say: 'koo-RYER' },
       { term: 'домофон', means: 'door intercom', say: 'dah-mah-FOHN' },

@@ -1,4 +1,4 @@
-import { pathX, NORTH } from './layout.js';
+import { pathX, NORTH, LAYOUT } from './layout.js';
 import { roadX } from './hollinLand.js';
 
 // The land between (2026-12-03, the owner: "Expand the area you are able to
@@ -13,10 +13,14 @@ import { roadX } from './hollinLand.js';
 //   toWorld / toMap     between Hollin Cross's map and the world
 //   ROAD                the east road as one line: { points, length, at(d) → { x, z, dx, dz } }
 //   roadGap(x, z)       how far a spot is from the road's middle
-//   walkGap(x, z)       how far a spot is outside the walkable land (< 0 inside it)
+//   walkGap(x, z)       how far a spot is outside the walkable land (< 0 inside it) — the land
+//                       as the seeded scenery was drawn round it (it never learns the masters' places)
+//   masterGap(x, z)     how far a spot is outside the masters' places in the wood and their paths
+//   underGap(x, z)      ...and outside their underground pieces (the workshop's room and stair)
 //   REALM_BOUND         the walkable land as player.js's `bound`: { clamp(p) } — the village's
-//                       clearing, a broad way along the road, and the yard and town at Hollin Cross
-//   regionAt(x, z)      'village' | 'road' | 'hollin': which part of the world a spot is in
+//                       clearing, a broad way along the road, the yard and town at Hollin Cross,
+//                       and the masters' places and paths
+//   regionAt(x, z)      'village' | 'road' | 'hollin' | 'wood': which part of the world a spot is in
 //
 // The world's axes are the village's (layout.js): x and z on the ground, north
 // lying NORTH radians round from +x toward +z, the east road leaving along +z.
@@ -223,20 +227,85 @@ export function roadGap(x, z) {
 export const VILLAGE_R = 78; // the village's clearing, as it always was (player.js held him to it)
 export const ROAD_HALF = 20; // the way along the road: its verges, the fields and the wood's edge either side
 
+// The DRAWS' gap: the walkable land as it was when the wood, the roadside and
+// Hollin Cross were planted round it. scatter.js, roadside.js, hollin.js and the
+// Map's East Road picture all ask it in the middle of drawing their random
+// numbers, so a change to what it answers anywhere they ask re-rolls them (a
+// wider walkGap moves 1,268 of the wood's 1,280 trees). Leave it exactly as it
+// is: the masters' places are walkable by masterGap/underGap (below), which
+// the bound, regionAt and the drawn land ask alongside it.
 export function walkGap(x, z) {
   return Math.min(Math.hypot(x, z) - VILLAGE_R, roadGap(x, z) - ROAD_HALF, Math.hypot(x - HOLLIN.x, z - HOLLIN.z) - HOLLIN.r);
+}
+
+// ---------- the masters' places ----------
+// LAYOUT.masters (layout.js): each master's place is a few rects and a path in
+// from the clearing's rim. Kept here as plain numbers, so the gaps are a few
+// sums a call (the land asks them for every facet of the ground).
+const PIECES = []; // { x, z, cos, sin, hx, hz, under }
+const LANES = []; // { ax, az, dx, dz, len2, half }
+for (const m of Object.values(LAYOUT.masters)) {
+  for (const p of m.pieces) PIECES.push({ x: p.x, z: p.z, cos: Math.cos(p.yaw), sin: Math.sin(p.yaw), hx: p.hx, hz: p.hz, under: !!p.under });
+  for (let i = 0; i < m.path.length - 1; i++) {
+    const [ax, az] = m.path[i];
+    const [bx, bz] = m.path[i + 1];
+    LANES.push({ ax, az, dx: bx - ax, dz: bz - az, len2: (bx - ax) ** 2 + (bz - az) ** 2, half: m.half });
+  }
+}
+
+// every master's piece and path lies within this of the village's middle (the
+// land asks the gaps only inside it — and 40 more, the hollow's reach)
+export const MASTERS_REACH = Math.max(
+  ...PIECES.map((p) => Math.hypot(p.x, p.z) + Math.hypot(p.hx, p.hz)),
+  ...LANES.map((l) => Math.max(Math.hypot(l.ax, l.az), Math.hypot(l.ax + l.dx, l.az + l.dz)) + l.half)
+);
+
+// a rect's own frame (as layout.js worldToHouse): u along its x, v along its z
+function rectGap(p, x, z) {
+  const dx = x - p.x;
+  const dz = z - p.z;
+  const u = Math.abs(dx * p.cos - dz * p.sin) - p.hx;
+  const v = Math.abs(dx * p.sin + dz * p.cos) - p.hz;
+  return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0);
+}
+function laneGap(l, x, z) {
+  const t = Math.min(1, Math.max(0, ((x - l.ax) * l.dx + (z - l.az) * l.dz) / l.len2));
+  return Math.hypot(x - l.ax - t * l.dx, z - l.az - t * l.dz) - l.half;
+}
+
+// How far a spot lies outside the masters' places (their glades, clearings and
+// grounds) and the paths to them — < 0 inside. Their underground pieces are
+// not counted: the land over them is not walked on (underGap).
+export function masterGap(x, z) {
+  let best = Infinity;
+  for (const p of PIECES) if (!p.under) best = Math.min(best, rectGap(p, x, z));
+  for (const l of LANES) best = Math.min(best, laneGap(l, x, z));
+  return best;
+}
+
+// How far a spot lies outside the masters' underground pieces (the workshop's
+// room and its stair) — < 0 inside, in plan.
+export function underGap(x, z) {
+  let best = Infinity;
+  for (const p of PIECES) if (p.under) best = Math.min(best, rectGap(p, x, z));
+  return best;
 }
 
 export function regionAt(x, z) {
   if (Math.hypot(x - HOLLIN.x, z - HOLLIN.z) < HOLLIN.r + 14) return 'hollin';
   if (Math.hypot(x, z) < VILLAGE_R + 4) return 'village';
+  if (Math.min(masterGap(x, z), underGap(x, z)) < 4) return 'wood'; // at a master's place, or on the way there
   return 'road';
 }
 
 // Put a man found outside the walkable land back on its edge: the nearest
-// point of the clearing's rim, the road's verge or the round at Hollin Cross.
-// Returns null while he is inside, else where he goes and the way out
-// ({ x, z, nx, nz }), which player.js takes the speed out of.
+// point of the clearing's rim, the road's verge, the round at Hollin Cross, or
+// the edge of a master's place or path (underground pieces too: a man may stand
+// wherever any of them says he may — the workshop's ring of colliders keeps him
+// off the ground over its room). Returns null while he is inside, else where he
+// goes and the way out ({ x, z, nx, nz }), which player.js takes the speed out
+// of. The nearest edge of all is always an edge of the whole: were it inside
+// another piece, that piece's own edge would be nearer.
 function clamp(p) {
   const x = p.x;
   const z = p.z;
@@ -249,11 +318,37 @@ function clamp(p) {
     { gap: dh - HOLLIN.r, cx: HOLLIN.x, cz: HOLLIN.z, d: dh, R: HOLLIN.r },
     { gap: r.d - ROAD_HALF, cx: r.x, cz: r.z, d: r.d, R: ROAD_HALF },
   ];
+  // a path: like the road, the nearest point of its middle line and its half-width
+  for (const l of LANES) {
+    const t = Math.min(1, Math.max(0, ((x - l.ax) * l.dx + (z - l.az) * l.dz) / l.len2));
+    const cx = l.ax + t * l.dx;
+    const cz = l.az + t * l.dz;
+    const d = Math.hypot(x - cx, z - cz);
+    if (d <= l.half) return null;
+    options.push({ gap: d - l.half, cx, cz, d, R: l.half });
+  }
   let o = options[0];
   for (const k of options) if (k.gap < o.gap) o = k;
-  const nx = (x - o.cx) / (o.d || 1);
-  const nz = (z - o.cz) / (o.d || 1);
-  return { x: o.cx + nx * o.R, z: o.cz + nz * o.R, nx, nz };
+  let nx = (x - o.cx) / (o.d || 1);
+  let nz = (z - o.cz) / (o.d || 1);
+  let best = { gap: o.gap, x: o.cx + nx * o.R, z: o.cz + nz * o.R, nx, nz };
+  // a piece: the nearest point of its rect, and the way out from there
+  for (const q of PIECES) {
+    const dx = x - q.x;
+    const dz = z - q.z;
+    const u = dx * q.cos - dz * q.sin;
+    const v = dx * q.sin + dz * q.cos;
+    const cu = Math.max(-q.hx, Math.min(q.hx, u));
+    const cv = Math.max(-q.hz, Math.min(q.hz, v));
+    if (cu === u && cv === v) return null; // inside it
+    const gap = Math.hypot(u - cu, v - cv);
+    if (gap < best.gap) {
+      const ex = q.x + cu * q.cos + cv * q.sin;
+      const ez = q.z - cu * q.sin + cv * q.cos;
+      best = { gap, x: ex, z: ez, nx: (x - ex) / gap, nz: (z - ez) / gap };
+    }
+  }
+  return { x: best.x, z: best.z, nx: best.nx, nz: best.nz };
 }
 
 export const REALM_BOUND = { clamp };

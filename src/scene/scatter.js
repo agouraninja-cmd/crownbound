@@ -2,14 +2,16 @@ import * as THREE from 'three';
 import { makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, hash2 } from './meshUtils.js';
 import { terrainHeight, distToPath, surfaceHeight } from './terrain.js';
 import { withWind } from './wind.js';
-import { walkGap, roadGap } from './realm.js';
+import { walkGap, roadGap, masterGap, underGap } from './realm.js';
 
 // Woodland and stone: pines, oaks and birches ringing the clearing, boulders,
 // roadside pebbles, and the forest that climbs the hills beyond the walkable
 // world. Two merged meshes — the near one casts shadows and sways, the far
-// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks }.
+// one is backdrop. Returns { meshes, colliders: [{x, z, r}], trees, rocks, wood }.
 
 const col = (hex) => new THREE.Color(hex);
+// the far (trunkless) backdrop trees are left out within this of a master's place (masterwoods.js plants to it)
+export const FAR_CLEAR = 32;
 const BARK = [col(0x7a5d42), col(0x86674a), col(0x6e553d)];
 const BIRCH_BARK = col(0xd8d0bd);
 const BIRCH_MARK = col(0x3d362e);
@@ -103,7 +105,7 @@ function addTrunk(batch, place, { height, top, base, lean, bark, sway }) {
   batch.add(g, place);
 }
 
-function addPine(batch, rng, t, y, { boughs = 5, spokes = 7, trunk = true } = {}) {
+export function addPine(batch, rng, t, y, { boughs = 5, spokes = 7, trunk = true } = {}) {
   const [shade, light] = PINE[Math.floor(rng() * PINE.length)];
   const height = 5.0 + rng() * 1.3;
   const reach = 1.25 + rng() * 0.4;
@@ -149,7 +151,7 @@ function addCrownBlob(batch, rng, place, { x, y, z, r, shade, light, sway, detai
   batch.add(g, place);
 }
 
-function addOak(batch, rng, t, y, { detail = 1, blobs = 0, trunk = true } = {}) {
+export function addOak(batch, rng, t, y, { detail = 1, blobs = 0, trunk = true } = {}) {
   const [shade, light] = rng() < 0.2 ? AUTUMN[Math.floor(rng() * AUTUMN.length)] : LEAF[Math.floor(rng() * LEAF.length)];
   const bole = 1.9 + rng() * 0.7;
   const height = bole + 2.9;
@@ -183,7 +185,7 @@ function addOak(batch, rng, t, y, { detail = 1, blobs = 0, trunk = true } = {}) 
   addCrownBlob(batch, rng, place, { x: 0, y: bole + 2.0, z: 0, r: 1.15 + rng() * 0.3, shade, light, sway, detail, seed: seed + 9 });
 }
 
-function addBirch(batch, rng, t, y) {
+export function addBirch(batch, rng, t, y) {
   const [shade, light] = rng() < 0.3 ? AUTUMN[0] : BIRCH_LEAF;
   const bole = 3.0 + rng() * 0.8;
   const height = bole + 1.9;
@@ -312,6 +314,17 @@ export function buildScatter() {
   // The forest beyond the village's clearing (radius 78; the walkable way along the east road excepted).
   // Thick at its edge, thinning as it climbs into the haze; the road keeps a
   // corridor through it. Simpler trees the farther they stand.
+  // The masters' places in the wood (2026-12-07) are kept clear AFTER each
+  // tree's place, size and shape are drawn: a tree on or over a place or its
+  // path, or one of the far trees (they have no trunks: their lowest boughs
+  // hang a man's height and more over the ground) near enough to be seen from
+  // one, is drawn into a batch that keeps nothing — every random number is
+  // still drawn, so no tree after it moves. (Never `continue` there: the loop
+  // would draw a tree in its stead, and every tree after it would move. Never
+  // let the places into the walkGap test: it is asked before the draw.) The
+  // masters' own woods stand there instead (masterwoods.js).
+  const THROWAWAY = { add() {} };
+  const wood = []; // every backdrop tree kept, { x, z, s, near } — for the masters' woods to keep their trunks apart from
   const woodRng = makeRng(31337);
   const plant = (count, rMin, rMax, batch, opts) => {
     let n = 0;
@@ -327,13 +340,18 @@ export function buildScatter() {
       if ((z > 0 ? roadGap(x, z) : distToPath(x, z)) < 7 || walkGap(x, z) < 2) continue;
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;
-      if (woodRng() < opts.oaks) addOak(batch, woodRng, t, y, opts.oak);
-      else addPine(batch, woodRng, t, y, opts.pine);
+      const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;
+      if (into === batch) wood.push({ x, z, s: t.s, near: batch === near });
+      if (woodRng() < opts.oaks) addOak(into, woodRng, t, y, opts.oak);
+      else addPine(into, woodRng, t, y, opts.pine);
       n++;
     }
   };
-  plant(330, 80.5, 106, near, { s0: 1.0, s1: 1.0, oaks: 0.3, oak: { detail: 0, blobs: 3 }, pine: { boughs: 4, spokes: 6 } });
-  plant(950, 106, 255, far, { s0: 1.6, s1: 1.5, oaks: 0.25, oak: { detail: 0, blobs: 2, trunk: false }, pine: { boughs: 3, spokes: 5, trunk: false } });
+  // clear: how far from a master's place a tree must stand to be kept — a near
+  // one clear of it, crown and all; a far one out of sight of it, behind the
+  // masters' own woods (masterwoods.js plants out to FAR_CLEAR)
+  plant(330, 80.5, 106, near, { s0: 1.0, s1: 1.0, oaks: 0.3, oak: { detail: 0, blobs: 3 }, pine: { boughs: 4, spokes: 6 }, clear: (s) => 2.2 * s });
+  plant(950, 106, 255, far, { s0: 1.6, s1: 1.5, oaks: 0.25, oak: { detail: 0, blobs: 2, trunk: false }, pine: { boughs: 3, spokes: 5, trunk: false }, clear: () => FAR_CLEAR });
 
   const material = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.085);
   const nearMesh = near.build(material);
@@ -341,5 +359,5 @@ export function buildScatter() {
   const farMesh = far.build(material, { cast: false, receive: false });
   farMesh.name = 'forest';
 
-  return { meshes: [nearMesh, farMesh], colliders, trees, rocks };
+  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood };
 }

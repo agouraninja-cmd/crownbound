@@ -2547,7 +2547,7 @@ export const LESSONS = [
       },
       {
         "term": "un étage",
-        "means": "a floor; a storey",
+        "means": "a floor; a story",
         "say": "uhN nay-tahzh"
       },
       {
