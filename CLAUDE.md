@@ -52,6 +52,7 @@ src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events; "the training" (The Four Masters: his mentor, his title, the arts he has learned, his six keys, his spellcaster, the stone shown — getTraining … showStone) and the Ascension's `arc`
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
+src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farmer's Hand; pure, loads in plain node): FARMING_JOBS, RULES — twelve rules, three a job (till: wet, across, deep · sow: rate, cover, seed · tend: root, thistle, damp · reap: ripe, dew, stook), each { id, job, name, mistake, lesson[], fix[2], cases[{ id, signs[], options[{ say, ok?, rest?, bad? }], right[], meh? }] } —, ruleById / rulesOf / caseOf, lessonDue(job, taught, crops) (one new rule each time a job comes round), drawCall(job, { taught, date, crops, rested }) (the day's case, seeded by the date; a rule taught today is the one asked), judgeCall(rule, kase, pick) → right | meh | bad (+ rest: the field is left today), JOB_WORDS
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
@@ -62,7 +63,7 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own; `live: 'flat'`: no doorway cut — the leaf or hurdle hung on the wall's face, for walls that cannot be cut), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and farmer.js — the farmhouse at the wheat field's gate, the thatcher's cottage until The Farmer's Hand: a live door, his bench, a little barn, a rick and a dung heap behind)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Hollin Cross (the village's heights exactly as they were within 92; Hollin's from hollinLand.js; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain); about the four masters' places (The Four Masters) the HOLLOW (the drawn hills let down onto the walked land within 14 of a place), their glades' earth and their paths' dirt, the CARVES (the WALKED land only, lowered under the workshop's room and stair) and the MOUTH (no drawn land over the stair's open part)
 src/scene/realm.js    the land between (pure): HOLLIN (where Hollin Cross's own map lies in the world, turned) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d)), nearestOnRoad / roadGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the round about Hollin's yard — as player.js's `bound`, with clamp()), masterGap / underGap / MASTERS_REACH (the masters' places and paths, and the workshop's under pieces: REALM_BOUND and regionAt ask them beside walkGap, which is unchanged), regionAt ('village' | 'road' | 'hollin' | 'wood' — at a master's place or on the way there)
@@ -82,7 +83,7 @@ src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
-src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
+src/scene/field.js    the wheat field (Roger the farmer's; "the miller's strip" until The Farmer's Hand): the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
@@ -109,12 +110,12 @@ src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woma
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
 src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (CLERKWIFE_LOOK), her hours (clerkwifeOut) and createClerkwife
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
-src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js)
-src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
-src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, the strip's wage, numbers from config.js
-src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js) — the ladder, the thatching and the spars were the thatcher's, and nobody uses them since The Farmer's Hand
+src/folk/farmer.js    the third of the folk: Roger the farmer (the thatcher until The Farmer's Hand) — FARMER, a householder's spec (his look, his hours, his stations: the wheat field's fence, his dung heap, his leek bed; his bench of an evening; `answers`: he comes to a knock), farmerWants(date) (pure), createFarmer — householder.js told who he is
+src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, whose wheat he grinds (the farmer's) and what a hand is paid there, numbers from config.js
+src/folk/farmerTalk.js  his words: the introduction (never asks a name), the work offered and its terms told before the yes (takeOn), a lesson (teach: the rule his BEFORE its last line), a visit's menu (work today · teach me again · how do I stand · about my pay · advice · take me back), theCall(t, call) — the signs he finds at the ridge, his choice, Roger's word on it (answerFarmCall at once) —, and the narrator's lines (notHired, turnedOff, lessonFirst, fieldWaits, paid)
 src/folk/households.js  the householders — the folk of the other 21 houses: HOUSEHOLDS, one entry a house (name, trade, look, hours, the stations of their work, their ease by the door), and their day by the clock, householderDay / householderStation (pure; loads in plain node)
-src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin()
+src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin(); one whose spec says `answers` comes to a knock at his shut door and talks in the doorway (answer / withdraw, stance 'door' — Roger the farmer), `spec.reach` his own E-reach
 src/folk/chores.js    the work a figure's hands do: a layer over either animator — rounds of keyed hand places with lean, crouch and twist, and the tool in hand (hoe, spade, rake, fork, besom, churn dash, axe, mallet, pail, distaff…); `hit`, for a blow's sound; for the masters (The Four Masters) `read`, `staffLean` (the `lanternStaff`), `peg` and `knock` (three raps of the fist on a face before him)
 src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh with rigid weights, its bones the rig's own Groups — one draw call a villager (and one for all the village's door leaves: village.js)
 src/folk/yardpath.js  makeYard(): one yard's static colliders drawn once onto a fine grid; a way across it found by A*, pulled taut, and kept
@@ -165,6 +166,8 @@ src/ascent/           the Ascension Arc (v5) and the four masters (The Four Mast
 src/ui/character.js   the Character page (v5; The Four Masters; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his title and rank; his name, rank, title and whose squire he is (since the day he chose), health, stamina and the weapon in hand, the four virtues, the four masters and where each trains (before he has a mentor) or what his outfit turns aside and what he strikes for ("Your blow", and "Arts strike" a row a kind he knows: every part of the sum, read where arts.js reads it), THE KEYS (six boxes with a × each, and a row of buttons 1–6 for every art he has learned — onto a key that holds another art, the two change places: state.js setKey), every art of the four paths and how it stands, and the Ascension's work in its order. Read-only but for the keys; it draws itself again, whole, on 'training' and 'title' while it is open. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
 src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
+scripts/bench/farming.node.mjs  the farmer's twelve rules read in plain node: every rule's shape (three a job, one right answer a case, a broken rule only where a rule can be broken), every line within the speech box and every reply within its row, the game's spelling, and the dice (the same call all day, the rule taught today the one asked, no two "leave it" days running) (`node scripts/bench/farming.node.mjs` — run it after touching farming.js)
+scripts/bench/farmhand.node.mjs  the farmer's hand in plain node: the save's rules (hired once, a lesson a job crop by crop, the call right / harmless / warned / fired, the days served and taken back with his warnings standing, wage and share, NO XP), saves this build did not write (the thatcher's meeting carried to the farmer, the roof dropped, every farm field vetted), the test world's `farm` and `farmer` commands, and every script of Roger's talk and of the call over every state that changes a line (`node scripts/bench/farmhand.node.mjs` — run it after touching state.js's farm, farming.js, farmerTalk.js or those commands)
 scripts/smoke-ascent.mjs  the smoke suite's four v5 scenarios — paths, character, ascension, coronation — kept in a file of their own (smoke.mjs calls runAscent): every save is SEEDED before the game's own code runs, and the arts and the fights are stepped by hand, sixty steps a second, inside the page (see Session notes); moved onto the Four Masters: five scenarios now, each seeding the save's `training` in place of v5's `path` and reading the masters' own voices (paths — every master chosen in turn —, character, ascension, coronation at each master's mark, and the new `masters`, walking the four places, their doors, the gate, the stair and the knocking stone); its head comment says what each checks
 scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
@@ -257,7 +260,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   the chest's larder; hungUp: true while the one in
                                                         //   hand hangs on the rack too (empty hands; absent =
                                                         //   in hand, no version bump)
-  farm: { stage, done, workedOn, part },                // the miller's strip: the job owed (0 till · 1 sow ·
+  farm: { stage, done, workedOn, part,                 // the wheat field: the job owed (0 till · 1 sow ·
                                                         //   2 tend · 3 reap), the ridges done of it, the local
                                                         //   day the last job was finished (one job a day);
                                                         //   part: { [row]: { end: ±1, k } } the ridges begun —
@@ -265,20 +268,34 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   emptied when the job is done (absent = {}, no
                                                         //   version bump); a harvest also lands in history
                                                         //   as type "harvest"
+          hired?, taught?: { <rule id>: 'YYYY-MM-DD' }, //   The Farmer's Hand (all optional, absent = a stranger to
+          warned?: { <rule id>: 'YYYY-MM-DD' },         //   the field; no version bump): the day Roger took him on;
+          fired?: { on, rule },                         //   the rules taught (farming.js RULES) and the day of each;
+          call?: { date, rule, kase, pick, result },    //   the rules he has broken ONCE (a warning each); turned off
+          rested?, crops?, slips?, terms?: 'share' },   //   the field — the day and the rule broken twice; today's
+                                                        //   call as answered (right | meh | warned | fired); rested:
+                                                        //   the field was left today on his call; crops: harvests
+                                                        //   brought in (a new rule a job each crop); slips: rules
+                                                        //   broken on THIS crop (they cut a share); terms: 'share'
+                                                        //   of the crop, absent = the day wage. Hiring, a firing and
+                                                        //   a taking-back land in history as type "farm" (statTrained
+                                                        //   null). VETTED at every load (migrate → vetFarm): a rule
+                                                        //   that is none, a day that is none, a firing with no hiring
+                                                        //   are dropped
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
   looks: { height, age },                               // his height (inches, 24–84) and age (13–99), set in the opening's
                                                         //   "Who Are You?" or the Tome; absent = 5′7″ and 25, as he always
                                                         //   looked (CONFIG.hero.looks; no version bump). Looks only
-  folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife|clerkwife|farmer|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
                                                         //   noticed: the day Mabel last remarked on his deeds;
                                                         //   talk: [ { date, you, them } ] — a friend's free talks
-                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none
-  thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
-                                                        //   save's first day, an older save's first load after he came
-                                                        //   (set by migrate — no version bump); thatchLaid() counts from it
+                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none.
+                                                        //   An older save's `folk.thatcher` is carried to `folk.farmer` by
+                                                        //   migrate() (the meeting kept, his talk about the roof dropped),
+                                                        //   and its `thatch` (the roof's first day) is deleted
   met: { miller, warin, idonea, gervase, basilia },     // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown), and the four masters he has
                                                         //   talked with (The Four Masters; v5 had Sir Warin's alone);
@@ -437,21 +454,31 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   older save that still carries the counter loads unchanged (no saveVersion bump).
 - Rats: 3 at the granary, chase + bite chip damage, 3 HP, +2 coins each ("the miller pays a bounty per tail"),
   dead rats respawn next day. Player death (0 HP): wake on the cot inside the hovel, full HP, flavor text, no penalty.
-- The miller's strip (the farming job): a fenced wheat field of 10 ridges (`CONFIG.farm.rows`),
-  each 18.4 long and 1.4 wide, out past the granary to the north-east at (27, 33), reached by a cart track
-  from the granary yard. One job per real local day, each in its
-  turn — till, sow, tend (weed), reap — and a job is every ridge: E at a ridge → he walks to
-  its head and works his way along it (hoe, sowing hand or sickle in place of the stick), the
-  ridge changing its look only as far as each blow has reached (~12s a ridge at
-  `CONFIG.farm.workPace`). A movement key calls him off; the stretch worked is kept. The last
-  ridge finishes the job and the miller pays: +4 coins for a day's tilling, sowing or weeding,
-  +20 for the harvest (`wage` / `harvestPay`). The crop grows only across the days worked
-  (shoots the night after sowing, ripe wheat the night after weeding). Nothing spoils: a missed
-  day costs only the day, and a half-done job keeps its ridges. The plough laid by outside the
-  gate is the quicker way to till: E at its handles takes them, it is wheeled in at the gate
-  (W on, A/D round, S back; C sets it down), and E at a ridge ploughs it at a steady walk
-  (`ploughPace`, ~6s a ridge) — the same job, the same pay. COINS ONLY — field work pays no
-  XP, costs no stamina and feeds no streak; virtue is still earned only by real deeds.
+- The wheat field (the farming job; "the miller's strip" until The Farmer's Hand, 2026-12-12): a fenced
+  wheat field of 10 ridges (`CONFIG.farm.rows`), each 18.4 long and 1.4 wide, out past the granary to the
+  north-east at (27, 33), reached by a cart track from the granary yard — **Roger the farmer's**, whose farmhouse
+  stands at its gate. It is worked AS HIS HAND: ask him for work (E at him; a knock at night) and he takes the
+  player on. One job per real local day, each in its turn — till, sow, tend (weed), reap — and a job is every
+  ridge: E at a ridge → he walks to its head and works his way along it (hoe, sowing hand or sickle in place of
+  the stick), the ridge changing its look only as far as each blow has reached (~12s a ridge at
+  `CONFIG.farm.workPace`). A movement key calls him off; the stretch worked is kept. Before a job is begun:
+  **a lesson** — each time a job comes round Roger teaches ONE new rule of it (twelve in all, three a job:
+  src/state/farming.js `RULES`, each how wheat is really farmed), and the field is barred until it is heard —
+  and then **the call**: at the ridge he reads the day's signs (the soil a hand deep, the sky, the weeds, the
+  grain between his teeth) and chooses what to do. Right, and the work goes on — or, where the right call is to
+  leave the field today, the day is used and paid a wage. Wrong but harmless, and Roger only corrects him.
+  **A rule broken: Roger puts it right and warns him, once** (`farm.warned[rule]`); **the same rule broken
+  again and he is turned off the field** (`farm.fired`) — after `CONFIG.farm.firedDays` (3) days Roger takes him
+  back if asked, his warnings standing. He is never held to a rule he has not been taught. The last ridge
+  finishes the job and Roger pays: +4 coins for a day's tilling, sowing or weeding, +20 for the harvest (`wage` /
+  `harvestPay`) — or, on **a share** struck before a crop's first furrow, nothing by the day and at harvest
+  `share.full` (60) less `share.perSlip` (15) for every rule broken on that crop. The crop grows only across the
+  days worked (shoots the night after sowing, ripe wheat the night after weeding). Nothing spoils: a missed day
+  costs only the day, and a half-done job keeps its ridges. The plough laid by outside the gate is the quicker
+  way to till: E at its handles takes them, it is wheeled in at the gate (W on, A/D round, S back; C sets it
+  down), and E at a ridge ploughs it at a steady walk (`ploughPace`, ~6s a ridge) — the same job, the same pay.
+  COINS ONLY — field work pays no XP, costs no stamina and feeds no streak; virtue is still earned only by real
+  deeds. See "The Farmer's Hand" under Noted decisions.
 - The shop (the chapwoman's cart): by the path every day from `CONFIG.shop.opens` (8 AM) to
   `closes` (5 PM) by the player's own clock. She walks her mule and cart up the east road a
   little before opening and down the west road at closing — see "The Chapwoman's Hours" under
@@ -498,10 +525,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   gets a nod; E greets her). Her part is the household purse: a visit asks coin came in / went
   out / put some by, how much and (optionally) for what, and `logMoney` enters it in the
   Treasury's day book — no panel opened. Still pays nothing. See "The Clerk's Wife".
-  The third is the thatcher, **Roger** (`CONFIG.folk.thatcher`): up his own roof by day,
-  new-laying it a course a real day; on his stool of an evening; within at night. He calls to no
-  one (E at his ladder's foot brings him down), turns to face him, never asks his name (he is told
-  the one Mabel had), and pays nothing either. See "The Thatcher".
+  The third is the farmer, **Roger** (`CONFIG.folk.farmer`; the thatcher until The Farmer's Hand, 2026-12-12),
+  of the farmhouse at the wheat field's gate: by day leaning on his fence or at work about his yard; on the bench
+  by his door of an evening, whittling; within at night, when a knock brings him to his door. He calls to no one,
+  turns to face the man he talks with, never asks his name (he is told the one Mabel had). He is the one who gives
+  work on the field, teaches it and pays for it (the wheat field, above); a talk in itself pays nothing. See "The
+  Farmer's Hand" (and, for the man he was, "The Thatcher").
   The householders (2026-12-01): the other twenty-one houses have their people too — one named
   villager a house, each with a trade (`HOUSEHOLDS`, src/folk/households.js: Gilbert the reeve,
   Alice the alewife, Osbert the potter, …). By the clock each is out at work about the yard by
@@ -2065,7 +2094,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     alone and the noticing carries the menu; her advice skips its own Left Undone line that
     visit. Pays nothing. `__game.folk.notice` for the suite.
 
-- The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
+- The Thatcher (2026-11-30) — **SUPERSEDED by The Farmer's Hand (2026-12-12): Roger is the farmer now, his roof
+  whole, and thatcher.js, thatcherTalk.js, houses/thatcher.js, `thatch` in the save, `thatchLaid`, `c.today` in use,
+  the `thatcher` scenario and the `thatcher` / `roof` commands are gone. Kept as it was written, for the man he was
+  and for man.js's ladder and thatching poses, which still stand unused.** The owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
   (not a mute villager); up on his own roof, coming down to talk; and both roles offered — a neighbor
   with sayings AND a roof that gets finished over the real days. What a future session must know:
@@ -4665,6 +4697,121 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
     the Week view, more than seven days ahead.
 
+- The Farmer's Hand (2026-12-12), the owner: "I want the farming to involve critical thinking and strategy while
+  also being a fun learning experience that teaches you how farming really works in the real world. if you mess up
+  something he fixes it for you and then warns you not to make that mistake again if you make that same mistake
+  again you get fired. the farm in brekenridge is a weat farm and move the roofer next to the farm and change him
+  to a farmer that trains you and pays you." Roger the thatcher is **Roger the farmer**; the wheat field is his;
+  the player works it as his hand, is taught it a rule at a time, must THINK before each job, and is warned once
+  and then turned off for the same mistake twice. Everything he did not say was left to Claude. The sacred rule
+  holds: the field pays COINS ONLY. `farm.hired / taught / warned / fired / call / rested / crops / slips / terms`
+  are new optional save fields (no saveVersion bump). What a future session must know:
+  - **"Move the roofer next to the farm."** The thatcher's cottage ALREADY stood beside the field — six paces from
+    its fence, its door looking at the gate, the plough laid by between them — so the plot was kept (same place,
+    turn, size and seed: `LAYOUT.houses` id `farmer`) and the HOUSE was changed: src/scene/houses/farmer.js, "The
+    farmhouse" — the same daub-and-oak shell under a whole roof (two patches of new straw), a bench by the door
+    (he sits it: `rest.seat` 0.36), corn sacks and a seed basket, a flail and a winnowing basket, seed sheaves
+    hung at the gable, and behind it a little barn (the threshing floor), a rick, a dung heap with a fork in it, a
+    leek bed, an onion bed and two hens. Its yard was run out wider and deeper for them (`yard` [-4.0, -4.85, 3.1,
+    2.6], was [-3.0, -2.4, 2.4, 2.4]): the meadow is weeded from it and its turf painted worn AFTER the draws, as
+    every yard's is — land.node.mjs proves the meadow bit for bit what it was everywhere else (its `SINCE` list
+    names this one deliberate change to the land since the masters' base commit). The roof no longer goes on by
+    the day: `thatch` is deleted from a save at load, and `thatchLaid`, `c.today` in use, the ladders and the
+    `roof` command are gone. If the owner meant the house itself to stand somewhere else, it is one row of
+    `LAYOUT.houses` — and then the `village` scenario says whether the new ground is free.
+  - **Who Roger is now** (keep to it): the farmer of Brackenley, as his father and his father's father were; older,
+    gruff, short with words, fair, says a thing once. The wheat is his and the miller only grinds it (the miller
+    still pays the rat bounty, and now says whose field it is and what a hand is paid there). `CONFIG.folk.farmer`
+    { name, reach 2.6, knock, up 5.5, rest 19, abed 22 }. A save that had met the thatcher knows the farmer
+    (migrate(): `folk.thatcher.met` → `folk.farmer`; what he remembered of free talk — about a roof — is dropped).
+    The village's gossip follows: Alice's jug stands on his bench of an evening; the straw on Tom's new roof came
+    off Roger's own rick; the hayward counts Roger's ridges and the ploughman points a man to Roger for a field to
+    practice on. His free talk (voices.js) knows how the player stands as his hand, and is told to give no work,
+    lesson, warning or pay there — for those, his own questions.
+  - **His body is a householder's** (src/folk/farmer.js `FARMER`, a spec for householder.js — no file of his own
+    like the thatcher's): by the clock at work — leaning on the field's fence by the gate (weight 4), forking his
+    dung heap, hoeing his leeks —, on his bench whittling from seven (and over a nooning), within from ten. One
+    skinned mesh, a straw hat. Two things householder.js learned for him: `spec.answers` — a knock at his shut
+    door brings him to stand in his doorway (`answer()` / `withdraw()`, stance 'door'; 'busy' on his way to it or
+    back), where the talk is had and after which he goes in and shuts it; and `spec.reach`, his own E-reach. The
+    other twenty-one are untouched (they still answer a knock through the door). main.js's NEIGHBOURS entry
+    `farmer` (`calls: false`, `talksAt` work / rest / afoot / door); his prompt reads "greet the farmer", then
+    "talk with Roger", or "ask Roger about the day's work" while he is his hand and the field wants a job.
+    `?farmer=in|out` pins him; the suite's addresses carry `&farmer=in`.
+  - **The twelve rules** (src/state/farming.js `RULES`, pure data — the lessons' lines, the call's signs and
+    choices, Roger's word on a right answer, his two lines of mending): TILL — `wet` Never plough wet ground
+    (squeeze a handful from a hand deep: crumbles = fit, holds like clay = leave it) · `across` Along the ridge,
+    never across (the furrows are the field's drains) · `deep` Turn the dark earth, and no deeper (yellow clay is
+    dead ground). SOW — `rate` Sow even: a handful to two steps · `cover` Seed is not sown till it is covered
+    (harrow it in the same day: rooks, and drying) · `seed` Sow your best grain (musty or floating seed is dead).
+    TEND — `root` Know the weed, and take its root (a dock cut at the top comes back double) · `thistle` Thistles:
+    cut them in bud (too early they shoot again, too late they seed) · `damp` The hoe only kills on a dry day.
+    REAP — `ripe` The tooth decides, not the eye (milky = wait, firm = cut, hard = cut today or it sheds) · `dew`
+    Cut dry, bind dry · `stook` Stand the sheaves the same day. Each is real husbandry of ridge-and-furrow wheat,
+    said in his voice with no year or country; each was written from memory (no network here) and none was checked
+    against a source — an agronomist or a farming historian would find things to sharpen. A thirteenth rule, or a
+    new case of an old one, is a row there: farming.node.mjs holds its shape (one right answer a case; `bad` only
+    where the rule is truly broken; `rest` where the right call is to leave the field).
+  - **Lessons** (state.js `farmLessonDue`, `teachFarmRule`; farmerTalk.js `teach`): each time a job comes round
+    while he still has a rule of it to learn — the first crop its first rule, the second crop its second, the third
+    its third (`lessonDue`: taught rules of the job ≤ `farm.crops`) — the field is BARRED for that job until Roger
+    has shown him the rule (a toast at the ridge says so and where Roger is). Four lessons a crop, twelve over three
+    crops (about two real weeks of days each), and after that only the calls. A rule is his as the lesson's LAST
+    line begins (the talk's law: settle before the line that tells it). "Teach me again…" on a visit says any of
+    them over, as often as he likes.
+  - **The call** (state.js `farmCall` / `answerFarmCall`; farming.js `drawCall` / `judgeCall`; main.js
+    `makeTheCall`; farmerTalk.js `theCall`): owed once a job, before its first ridge — E at a ridge reads "look at
+    what the field needs today". The narrator tells what he finds (two or three signs), the last carrying two or
+    three choices; his pick is settled in the save AT ONCE (`farm.call`), and then Roger is heard — from his fence,
+    or from his door if he is within. The day's case is drawn by a hash of the date, the job and the crop's count
+    from the rules he has been TAUGHT of that job (the rule taught today is the one asked; the same case all day,
+    reload or not; never two "leave it" days running — `farm.rested`). RIGHT: the work begins at that ridge — or,
+    where the right call is to leave the field (wet ground, milky grain, dew), the day is used, the field stands as
+    it stood, and on the wage he is paid a day's wage for it (Roger: "the wage all the same"). HARMLESS (`meh`):
+    corrected, and the work goes on. A RULE BROKEN (`bad`): `farm.slips` + 1; the first time for that rule Roger
+    puts it right and warns him (`farm.warned[rule]`: "That's your one warning for …") and, on a working day, sets
+    him to work the right way (a day that should have been left is lost, unpaid); the SECOND time for that same
+    rule he is turned off (`farm.fired` { on, rule }, a 'farm' line in the history). A different rule broken is a
+    warning of its own. Warnings never fade.
+  - **Turned off** (`farmStanding()` 'fired'): `farmJob()` is null — no ridge can be worked, by E or by the plough
+    — and the ridge's toast says why and for how long. After `CONFIG.farm.firedDays` (3) real days "Will you take me
+    back?" is granted (`farmAskBack`; before that, "Not yet" and the days left), with every warning standing — the
+    same rule again and he is off again. The crop waits as it stood (nothing spoils).
+  - **Wage or share — the strategy** (`farmTerms` / `setFarmTerms` / `farmShare`; "About my pay…" on a visit, only
+    before a crop's first furrow): the WAGE is safe (4 a working or rightly-rested day, 20 at harvest: 32 a crop
+    and more); a SHARE pays nothing by the day and `share.full` (60) at harvest less `share.perSlip` (15) for every
+    rule broken on that crop — better than the wage with none or one, worse with two. The terms and the slips are
+    cleared at each harvest.
+  - **The gate in main.js** (`farmSchooling`, `fieldBarred`, `workTheField`): E at a ridge → barred (a toast: not
+    his hand / turned off / a lesson first) → else the call, if owed → else the work, as it always was. The plough
+    obeys the same gate. `farmSchooling` is OFF under `?intro=0` unless `?farm=1` (and off with `?farm=0`): then
+    the field is worked as before the farmer, which is what the suite's older scenarios stand on.
+  - **An older save** is a stranger to the field (`farm.hired` absent): its crop stands where it stood, and the
+    field is barred until he asks Roger for work — who then teaches the rule of whatever job is owed.
+  - The Proving Ground: `farm` (how he stands), `farm hire | teach [rule | all] | call [n] | warn <rule> | fire
+    [rule] | back | fresh`, with `farm <job> | grow | finish` as before; `farmer out | rest | in | free | forget`
+    (also `roger`); `tp farmer`. `thatcher` and `roof` are gone.
+  - How to Play ("The Wheat Field", and Roger under "Your Neighbors"), the Map (the field's and the village's
+    notes), the wares' read-mores, Mabel's, the miller's and the householders' lines and CROWNBOUND-Guide.docx
+    (rebuilt) say so; nothing the player reads says "the miller's strip" any more. In older entries of this file,
+    "the miller's strip" is the wheat field and "the miller pays" is Roger.
+  - Checks: farming.node.mjs and farmhand.node.mjs (plain node; six guards of the rules each taken out and seen
+    caught by its own check: never fired, no warning kept, a rested day unpaid, a rested day not used, taken back
+    at once, a line too long for the box); the `farmer` smoke scenario in place of `thatcher`.
+  - Claude's choices (the owner may revisit any): the plot kept and the house rebuilt; twelve rules, three a job,
+    and which they are; one new rule each time a job comes round rather than all at once; that the thinking is a
+    choice read off the day's signs before a job, not a puzzle on every ridge; that some days the right call is to
+    leave the field, and that such a day is paid; that "fixes it for you" costs the mistake nothing in coin on the
+    wage (only the warning) but 15 off a share; that a firing lasts three days and the warnings stand for good; the
+    share and its numbers; that he is never held to a rule he has not been taught; that Roger comes to a knock;
+    his hours; that an older save must ask him for work before touching the field again.
+  - Not done (ask first): the field's look changing with a mistake (wet ground smeared, a crop thinner for a
+    slip — the harm is told, not drawn); a yield that varies with how well the year was farmed; weather drawn in
+    the sky to match the day's signs (the signs are words); more crops than wheat, fallow years, the three-field
+    round; threshing and winnowing in his barn as jobs; oxen at the plough; Roger walking out to the ridge to
+    mend it (he calls from where he stands); a second warning tier or forgiveness of old warnings; the miller
+    buying the grain; XP of any kind for the field (the sacred rule says no).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -6078,11 +6225,14 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
-- And with `&thatcher=in` (`NOON` again): the thatcher kept within, so no scenario is called down
-  to from his roof (the walk home from the strip passes his yard). Only the `thatcher` scenario
-  loads without it.
+- And with `&farmer=in` (`NOON` again; `&thatcher=in` until The Farmer's Hand): the farmer kept within, so
+  that nobody stands at the field's fence or in his yard in a walk the suite takes (the walk home from the
+  field passes his door) or takes its E. Only the `farmer` scenario brings him out. And because `&intro=0`
+  switches the field's schooling off (main.js `farmSchooling`: no hiring, lesson or call — the field worked
+  as it was before the farmer), `farm`, `plough`, `spent` and `proving` work the field as they always did;
+  `farmer` loads with `&farm=1` to have it.
 - And with `&village=in` (`NOON` again, and written onto the eight loads that build their own
-  address — `cart`, `neighbour`, `miller`, `shed`, `clerk`, `clerkwife`, `thatcher` ×2): the
+  address — `cart`, `neighbour`, `miller`, `shed`, `clerk`, `clerkwife`, `farmer`): the
   householders kept indoors, so that nobody stands in a walk the suite takes, takes its E (nearest
   wins) or is in a screenshot by the hour. Only `households` loads without it. A new scenario that
   builds its own address must carry it too.
@@ -6221,16 +6371,25 @@ headlessly; everything else covered by the regression suite below.
   next load has only the wave, a save without `met` is introduced once it is free (not under
   the Charter) and Esc part-way still keeps the meeting, the test world meets him on its own
   save and `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
-  `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
-  eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
-  rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
-  the lane NOT called to (no call, no box, the keys his); at the ladder's foot "call up to the
-  thatcher"; E: "come down", the talk at the ladder's foot a guest's distance off, turned to face
-  him (within 0.35 rad), his name, the man's reply telling his own ("I'm Wat") and no name asked,
-  met, the meeting deed, nothing paid, the friend's toast, back up his ladders after; a friend's prompt
-  ("call up to Roger") and the roof report by the courses down; his stool and spars; within behind
-  a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
-  "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
+  `farmer` Roger the farmer and his hand (`&farm=1`; it replaced `thatcher`): his day by the clock (pure);
+  on a blank save at ten he leans on the fence of his wheat (one skinned mesh, 0.3–1.6 outside the fence, his
+  door ajar, the farmhouse on the layout where the thatcher's cottage was); a stranger's E at a ridge is "look
+  over the field" and sends him to Roger (no work, no call); E at him — "greet the farmer", the introduction a
+  guest's distance off with Roger turned to him, his name, the man telling his own, met with its deed, the work
+  offered, the terms and the warning said BEFORE the yes, taken on (its 'farm' deed), the first lesson (the rule
+  his only as its last line begins), nothing paid, the friend's toast, "ask Roger about the day's work"; at the
+  ridge "look at what the field needs today" → the call put by the narrator with its choices; a day the wet
+  ground must be left answered right (Roger's word, the wage paid, the day used, the field not worked, E after
+  says it was left); a fit day answered right (set to work at once, no pay for the call; the ridges done pay the
+  wage on wage terms); a rule broken (the second ploughing rule, made the fresh one) — Roger's two lines of
+  mending, "That's your one warning for filling the furrows", then set to work; the same rule broken again —
+  "I warned you…", "off my field", `fired`, no job, the ridge back to "look over the field" with its word, the
+  firing in the history, and NO XP, rank or streak moved by any of it; asked back too soon ("Not yet", the days
+  named) and, the days served, taken back with his warning standing (its deed); pinned to his bench — seated,
+  whittling; sent in — within, his door shut, "knock at Roger's door", the knock bringing him to stand in his
+  doorway (stance 'door', the leaf wide) with a hand's menu, Esc sending him back in; How to Play's "The Wheat
+  Field" and the Map's "the wheat field" (no "Miller's Strip") (screenshots → scripts/smoke-farmer-house.png,
+  -talk.png, -call.png, -warned.png, -bench.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
@@ -6422,6 +6581,25 @@ headlessly; everything else covered by the regression suite below.
   with its fix taken out, and say what else it found; their copies were merged back with `git merge-file` against the
   benches they began from. Three faults came of it. A check meant to hold a fix in a fight with dice in it was run
   from fixed seeds hundreds of times (the trunk: 0 of 600) before it was trusted.
+- The Farmer's Hand's own checks (2026-12-12), besides the `farmer` scenario. Plain node, under a minute together:
+  `node scripts/bench/farming.node.mjs` (the twelve rules' shape, every line's length and spelling, the dice — after
+  touching farming.js) and `node scripts/bench/farmhand.node.mjs` (the save's rules, odd saves, the test world's
+  `farm` / `farmer` commands, and every script of Roger's talk and of the call over every state that changes a line
+  — after touching state.js's farm, farmerTalk.js or those commands; its talk walker branches only the first three
+  menus deep and then takes the last reply, or a looping menu runs it out of memory). Its faults are told even if a
+  later check throws (`report()` on an uncaught exception): a broken rule used to crash it before it said which.
+  Six guards were each taken out and seen caught by their OWN check (never fired · no warning kept · a rested day
+  unpaid · a rested day not used · taken back at once · a line too long); a new guard wants the same by hand.
+- The land bench and a yard (2026-12-12): scripts/bench/land.node.mjs holds the meadow and the ground's paint bit
+  for bit to the commit the masters were built on, so ANY change to a house's `yard` in `LAYOUT.houses` (the meadow
+  is weeded from a yard, its turf painted worn) fails its `meadow` section. A deliberate one goes in that bench's
+  `SINCE` list (the base's own files are given it as they load): the check then still proves the change re-rolled
+  nothing anywhere else. The farmhouse's wider yard is its first entry.
+- In the `farmer` scenario the day's CALL is a hash of the date, the job and `farm.crops`, so the scenario turns
+  `farm.crops` until the case it wants comes up (`caseWhere`), and makes the rule it wants the "fresh" one by
+  dating it today in `farm.taught` (a rule taught today is the one asked). The wet ground's working case has no
+  wrong answer, so a rule is BROKEN with the second ploughing rule (`across`). And a householder sent in while the
+  man stands between him and his door waits for him: move the man off first.
 - The Four Masters' own checks (2026-12-07), besides the browser suite's five scenarios (paths, character, ascension, coronation, masters — scripts/smoke-ascent.mjs). `npm run ascent-check`
   runs FOURTEEN benches in plain node, one after another, stopping at the first that fails; every one runs over
   scripts/bench/ascent-dom.mjs (three register a loader hook before it: rules.node.mjs to log bump.js's calls, land

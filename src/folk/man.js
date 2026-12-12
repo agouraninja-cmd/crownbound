@@ -18,7 +18,7 @@ import { mesh, bake, tone } from '../scene/meshUtils.js';
 //
 // He faces +z, his feet on the ground at the group's origin when he stands.
 // createManAnimator() is the only thing that turns these joints; whoever owns
-// him (thatcher.js) moves and turns the group, and says what he is about.
+// him (householder.js — Roger the farmer's body, since The Farmer's Hand) moves and turns the group, and says what he is about.
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (rt, rb, h, seg = 8) => new THREE.CylinderGeometry(rt, rb, h, seg);

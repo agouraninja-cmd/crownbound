@@ -64,7 +64,7 @@ export const WORDS = {
     ease: 'Resting. The brew works on without me — that’s the best thing about ale.',
     ask: 'Is there ale for me?',
     news: [
-      'The thatcher has a jug of mine at his door in the evening, and says one thing an hour. Always worth the hour.',
+      'Roger the farmer has a jug of mine on his bench in the evening, and says one thing an hour. Always worth the hour.',
       'When the new house has its hearth, young Tom marries the goose-wife’s Cecily. I’m brewing for it already.',
       'The ale-taster comes around unannounced to test it. Mine has never failed him. Ask anyone but the potter.',
     ],
@@ -180,7 +180,7 @@ export const WORDS = {
     news: [
       'Cecily and I marry when the hearth is laid. Her mother counts the days louder than we do.',
       'My father says a house built slow stands long. He says it mostly when I ask him for help.',
-      'The thatcher laid my roof before he so much as began his own. His waited on mine. I owe him ale.',
+      'The straw on my roof came off Roger the farmer’s own rick, and he wouldn’t take a coin for it. I owe him ale.',
     ],
     bye: 'Come and see her when the hearth is in!',
     abed: 'Tomorrow! I’ve daub in my hair and no strength left.',
@@ -448,7 +448,7 @@ export const WORDS = {
       'Watching the wheat. From sowing to harvest nothing four-footed sets hoof in it. Nor two-footed, without permission.',
     ],
     ease: 'Whittling pegs for the hurdles. A hayward mends fences sitting down, when he can.',
-    ask: 'How does the miller’s strip look?',
+    ask: 'How does the wheat field look?',
     news: [
       'I penned the reeve’s own cow a while back. He paid his penny like any man. I’ll say that for him.',
       'The goose-wife’s geese think the lord’s wheat is theirs. I think not. We’ve discussed it, the geese and I.',
@@ -509,7 +509,7 @@ export const WORDS = {
 export const ELDER_PLACES = {
   flaxwife: 'the widow at the flax garth, who sews at her door',
   clerkwife: 'the clerk’s wife, at the house with the rose on the knoll',
-  thatcher: 'the thatcher, at the house with the new gold roof by the field lane',
+  farmer: 'the farmer, at the farmhouse by the wheat field’s gate',
 };
 
 // ---------- small tools for their answers ----------
@@ -543,7 +543,8 @@ const JOB_DONE = { till: 'tilled', sow: 'sown', tend: 'weeded', reap: 'reaped' }
 //   stats            { ath, int, wis, inf } each level + the part of the next won
 //   met, unmet       how many of the village he knows · the ids of those he does not (not the speaker)
 //   days             days he has played    rats     rats killed today
-//   job              the strip's job owed today (null: done) · ridges, rows: done of how many
+//   job              the wheat field's job owed him today (null: done, or he is no hand of the farmer's) · ridges, rows: done of how many
+//   hand             how he stands with the farmer: 'stranger' | 'hand' | 'fired'
 //   coins, cudgel    his purse · what the cudgel costs
 //   saved            put into savings this month    loaves   in the chest's larder
 //   dummy            he has struck the dummy today
@@ -596,9 +597,10 @@ export const ANSWERS = {
       ? `Fewer than this morning — you’ve killed ${count(f.rats)}, the miller says. My geese thank you. They’ll still bite.`
       : ['They’re after the eggs, the brutes. They breed in the granary and raid from there.', 'The miller pays for tails. Thin them out, and you’ll have my blessing on top of his coin.'],
   oxhouse: (f) => {
-    if (f.job === 'till') return ['Fix your eye on a mark at the far end, and never look at your feet.', 'The miller’s strip wants tilling today, and his plough is by the gate. Use it. A hoe is for gardens.'];
-    if (f.job) return ['Fix your eye on a mark at the far end, and never look at your feet.', `The miller’s strip wants ${JOB_DOING[f.job]} today. A day missed there costs only the day — but it does cost the day.`];
-    return ['Eye on the far mark, never on your feet.', 'You’ve done the strip’s work for today; I saw. That’s how a field gets done: not by strength. By days.'];
+    if (f.hand !== 'hand') return ['Fix your eye on a mark at the far end, and never look at your feet.', f.hand === 'fired' ? 'I hear Roger turned you off his field. He’ll take a man back who has learned the thing. Ask him, when he’s cooled.' : 'If you want a field to practice on, ask Roger the farmer for work. He teaches a hand properly. I learned from his father.'];
+    if (f.job === 'till') return ['Fix your eye on a mark at the far end, and never look at your feet.', 'Roger’s field wants tilling today, and his plough is by the gate. Use it. A hoe is for gardens.'];
+    if (f.job) return ['Fix your eye on a mark at the far end, and never look at your feet.', `Roger’s field wants ${JOB_DOING[f.job]} today. A day missed there costs only the day — but it does cost the day.`];
+    return ['Eye on the far mark, never on your feet.', 'The field wants nothing more of you today; I saw. That’s how a field gets done: not by strength. By days.'];
   },
   cruckhouse: (f) => {
     if (f.monthly.text && !f.monthly.done) return ['Seven years, an apple. You plant for a season you can’t see yet.', `Your month’s campaign — “${brief(f.monthly.text)}” — is the same. Tend it like a graft: a little, often.`];
@@ -653,9 +655,11 @@ export const ANSWERS = {
     f.dummy ? 'But I saw you at the straw man today, hitting hard. Keep at it. Strike a thing daily and you learn where it’s soft.' : 'You’ve a straw man by your fire who has not felt you today. Start with him. He doesn’t hit back.',
   ],
   hayward: (f) => {
-    if (!f.job) return 'All its ridges done for today — I counted. Come back tomorrow. Wheat grows at night, when nobody is looking at it.';
-    if (f.ridges === 0) return [`The miller’s? Not a ridge of the ${count(f.rows)} ${JOB_DONE[f.job]} yet. I count them from the fence.`, 'Start at one end and go ridge by ridge. Nothing spoils if you stop — but he pays only when all are done.'];
-    return [`The miller’s? ${Cap(count(f.ridges))} of the ${count(f.rows)} ridges ${JOB_DONE[f.job]} so far. I count them from the fence.`, 'Finish the rest and he pays. Leave them, and they’ll wait for you — a strip is patient.'];
+    if (f.hand === 'fired') return ['Roger’s wheat? It looks better since he took it back in his own hands, if you’ll forgive my saying it.', 'He turned you off for the same mistake twice. Learn the rule, let him cool, and ask him again. He’s hard, not unfair.'];
+    if (f.hand !== 'hand') return ['Roger’s wheat? Ten ridges, and the best-kept in the village. I count them from the fence.', 'No hand touches it without his say. If you want the work, ask him: he’s at his fence most of the day.'];
+    if (!f.job) return 'Nothing more for you on it today — I counted. Come back tomorrow. Wheat grows at night, when nobody is looking at it.';
+    if (f.ridges === 0) return [`Roger’s? Not a ridge of the ${count(f.rows)} ${JOB_DONE[f.job]} yet. I count them from the fence.`, 'Start at one end and go ridge by ridge. Nothing spoils if you stop — but he pays only when all are done.'];
+    return [`Roger’s? ${Cap(count(f.ridges))} of the ${count(f.rows)} ridges ${JOB_DONE[f.job]} so far. I count them from the fence.`, 'Finish the rest and he pays. Leave them, and they’ll wait for you — a field is patient.'];
   },
   collier: (f) => [
     'Feed it a little, often, and never let it blaze. That’s all the craft there is.',

@@ -15,7 +15,7 @@ import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
 import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
-import { createThatcher } from '../folk/thatcher.js';
+import { createFarmer } from '../folk/farmer.js';
 import { createClerkwife } from '../folk/clerkwife.js';
 import { createHouseholder } from '../folk/householder.js';
 import { HOUSEHOLDS } from '../folk/households.js';
@@ -37,10 +37,10 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 // cartClock: () => Date — the moment her day is read from
 // folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
 //         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
-//         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
+//         farmer: 'in' | 'out' | null — the farmer kept indoors or out at his work whatever the hour (?farmer=);
 //         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
 //         village: 'in' | 'out' | null — the householders of the other houses all kept indoors, or out (?village=);
-//         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
+//         today: { [house id]: … } how a house that changes from day to day stands today (none does since the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
@@ -65,7 +65,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   // the neighbours' houses: 24 of them, round the green and down the lanes
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
-  // the flax garth and the thatcher's, whose doors work (village.live holds their leaves).
+  // the flax garth and the farmhouse, whose doors work (village.live holds their leaves).
   const village = buildVillage(terrainHeight, folk.today);
   scene.add(village.group, village.live);
   colliders.push(...village.colliders);
@@ -367,7 +367,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // The strip's prompt hangs on whichever ridge the player is nearest: main.js
   // moves this spot and words its label every step (aimFieldSpot). The radius
   // is how far off that ridge's crest he may stand.
-  field.spot = { id: 'field', label: 'the miller’s strip', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
+  field.spot = { id: 'field', label: 'the wheat field', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
   interactables.push(field.spot);
   interactables.push(field.plough.spot); // the plough's handles: it moves the spot as it is wheeled about
 
@@ -379,11 +379,10 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // …and the clerk's wife, Agnes, at the wayside house (src/folk/clerkwife.js): the same, at her own bench and door
   const clerkwife = createClerkwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.clerkwife ?? null, stranger: () => !!folk.stranger?.('clerkwife') });
   interactables.push(clerkwife.spot);
-  // The thatcher, up his roof by day, on his stool of an evening, within at
-  // night (src/folk/thatcher.js); his prompt hangs at his ladder's foot while
-  // he is up it.
-  const thatcher = createThatcher({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.thatcher ?? null });
-  interactables.push(thatcher.spot);
+  // Roger the farmer, about his yard and at the wheat field's fence by day, on the bench by his door of an
+  // evening, within at night — where a knock brings him to the door (src/folk/farmer.js: a householder's body).
+  const farmer = createFarmer({ scene, village, terrainHeight, colliders, statics, clock: skyClock ?? (() => new Date()), pinned: folk.farmer ?? null });
+  interactables.push(farmer.spot);
 
   // …and the householders: one to each of the other houses, at their work about the yard by day, at their ease
   // by the door of an evening, within at night (src/folk/householder.js; who they are: households.js)
@@ -474,5 +473,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, farmer, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

@@ -473,7 +473,7 @@ const LORE = {
     about: 'Seed, string and a spade&#8217;s worth of work: a little kitchen plot of cabbages and seedlings.',
     use: () =>
       'As soon as you buy it, it is dug along the side wall of your hovel. It is there to look at: you don&#8217;t ' +
-      'work it like the miller&#8217;s strip, and it grows no crop. (For a wage, work the miller&#8217;s strip.)',
+      'work it like the farmer&#8217;s wheat field, and it grows no crop. (For a wage, ask Roger the farmer for work.)',
     boon: () => COMFORT_ONLY,
   },
 

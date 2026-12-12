@@ -26,11 +26,11 @@ const WORDS = {
     tired: 'I’ve talked more than I’ve shelled. Come by again of an evening — I’ll be here.',
     thinking: 'She turns a pod over in her fingers.',
   },
-  thatcher: {
-    open: (him) => `Talk away, ${him}. My hands can work while my ears listen.`,
+  farmer: {
+    open: (him) => `Talk away, ${him}. A field teaches a man to listen.`,
     back: 'Anything else?',
     lost: 'Eh? The wind took that. Tell me again another day.',
-    tired: 'That’s enough talk for one roof. Come back tomorrow and see how far I’ve got.',
+    tired: 'That’s enough talk for one day. The wheat won’t grow any faster for it. Come back tomorrow.',
     thinking: 'He rubs his beard.',
   },
 };

@@ -431,13 +431,21 @@ export const CONFIG = {
     abed: 21,
   },
 
-  // The miller's strip: a wheat field worked one job per real day — till,
+  // The wheat field: Roger the farmer's, worked one job per real day — till,
   // sow, tend, reap — so the crop grows only across the days you turn up.
   // It pays the purse and never a virtue: no XP is earned in the field.
+  // Since The Farmer's Hand (2026-12-12) Roger takes him on, teaches him each
+  // job's rules (src/state/farming.js), and holds him to them: a rule broken
+  // once is put right and warned of; the same rule broken again, he is turned
+  // off the field for `firedDays`.
   farm: {
-    rows: 10, // ridges in the strip; a day's job is every one of them
-    wage: 4, // coins for a finished day of tilling, sowing or weeding
-    harvestPay: 20, // coins when the wheat is brought in
+    rows: 10, // ridges in the field; a day's job is every one of them
+    wage: 4, // coins for a finished day of tilling, sowing or weeding — and for a day the field was rightly left alone
+    harvestPay: 20, // coins when the wheat is brought in (on a day wage)
+    // …or he works for a SHARE of the crop instead of a wage (chosen before a crop's first furrow): nothing
+    // by the day, and at harvest `full`, less `perSlip` for every rule he broke on that crop (never under 0)
+    share: { full: 60, perSlip: 15 },
+    firedDays: 3, // days turned off the field before Roger will hear of taking him back
     strokeTime: 0.5, // seconds each blow of the hoe (cast of seed, cut of the sickle) takes
     workPace: 1.6, // how fast he works his way along a ridge, a step between blows (units a second; a ridge is ~18)
     workReach: 0.75, // how far ahead of him each blow lands
@@ -532,30 +540,20 @@ export const CONFIG = {
       outByNight: 0.4,
       pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
     },
-    // The thatcher, by the field lane: up on his own roof from first light,
-    // new-laying the front slope a course a day, down his ladders for another
-    // yealm now and then. Gruff, and full of sayings about getting a job done
-    // a piece at a time. Of an evening he sits on his stool at the door
-    // pointing spars; at night he is within, and comes to a knock.
-    thatcher: {
+    // The farmer, at the farmhouse by the wheat field's gate (he was the
+    // thatcher until The Farmer's Hand, 2026-12-12): Roger. The field is his.
+    // By day he is about his yard and at the field's fence; of an evening on
+    // the bench by his door; at night within, and a knock brings him to the
+    // door. He takes a man on as his hand, teaches him how wheat is farmed and
+    // pays him (src/folk/farmer.js his body, farmerTalk.js his words,
+    // src/state/farming.js what he teaches). Gruff, and says a thing once.
+    farmer: {
       name: 'Roger',
-      hail: 5.5, // from up there he sees a stranger coming further off than she does
-      callFor: 9,
-      callGone: 8,
-      reach: 2.6, // how near him (or the foot of his ladder, while he is up it) E is offered
-      knock: 1.7,
-      notice: 7,
-      company: 6.5, // he does not go up, come down or go in while he is this near (not for the clock, anyway)
-      up: 7, // out of his door and up his ladder
-      down: 18, // down off the roof when the sun is: to his stool by the door
-      abed: 21, // in at his door
-      pace: 0.8, // his walk, units a second
-      climb: 0.5, // up or down a ladder, units a second (his hips' rise)
-      trip: [55, 95], // seconds of work on the roof between trips down for another yealm
-      // His front slope: `first` courses down as the house was built, `courses`
-      // in all (eight strakes of three — the house's own file counts them too),
-      // and `perDay` more each real day from the day a save first sees it.
-      roof: { first: 12, courses: 24, perDay: 1 },
+      reach: 2.6, // how near him E is offered
+      knock: 1.7, // how near the middle of his doorstep, to knock
+      up: 5.5, // out at his door, and to work
+      rest: 19, // the day's work put by: to the bench at his door
+      abed: 22, // in at his door
     },
     // The clerk's wife, of the wayside house: she keeps the household's purse
     // as he keeps the Exchequer's, and she will cut what came and went today

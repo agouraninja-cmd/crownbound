@@ -25,7 +25,7 @@ if (!existsSync(executablePath)) {
   process.exit(2);
 }
 const port = process.env.BENCH_PORT || 5233;
-const URL = `http://localhost:${port}/?smoke=1&hour=13&flaxwife=in&clerkwife=in&thatcher=in&village=in&intro=0&lock=0`;
+const URL = `http://localhost:${port}/?smoke=1&hour=13&flaxwife=in&clerkwife=in&farmer=in&village=in&intro=0&lock=0`;
 
 let failures = 0;
 const check = (ok, what) => {

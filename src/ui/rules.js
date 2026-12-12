@@ -8,6 +8,7 @@ import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES, keysOf } from '../state/state.js';
+import { RULES } from '../state/farming.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, artsOf, artById, allNumbered, an, inWords } from '../state/paths.js';
 import { homeOf } from '../ascent/mentorTalk.js';
@@ -185,14 +186,13 @@ export function rulesHtml() {
         <p class="muted">The woman of the flax garth sees the Quest Board as she walks past. Visit her and she
         may mention a deed of yours that slipped — gently, once a day — and she is glad when one that slipped
         finally gets done.</p>
-        ${CONFIG.folk.thatcher ? `<p class="muted">By the field lane the thatcher is putting a new roof on his own
-        house, one row of straw a day: watch it fill with gold straw as the days go by. Call up to him and he
-        climbs down his ladders. In the evening he sits at his door sharpening spars (the wooden pins that hold
-        thatch down), and at night a knock brings him to the door. He has sayings, not rewards — talking with him
-        earns nothing either.</p>` : ''}
+        ${CONFIG.folk.farmer ? `<p class="muted">By the wheat field&#8217;s gate stands the farmhouse, and the field is
+        ${CONFIG.folk.farmer.name} the farmer&#8217;s. By day he leans on his fence or works about his yard; in the
+        evening he sits on the bench by his door; at night a knock brings him to it. He is the one who gives work on the
+        field, teaches it and pays for it — see The Wheat Field below. Talking with him earns nothing in itself.</p>` : ''}
         ${CONFIG.voices ? `<p class="muted">These three friends —
         ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'} and
-        ${CONFIG.folk.thatcher?.name ?? 'the thatcher'} — will talk about anything: on a visit, choose
+        ${CONFIG.folk.farmer?.name ?? 'the farmer'} — will talk about anything: on a visit, choose
         &#8220;Talk about something else&#8230;&#8221; and type what you like. They know how your day is going,
         and they remember what you told them before. Leave the box empty to stop. At most
         ${CONFIG.voices.perDay} replies a day, all three together, and still no XP or coins.</p>` : ''}
@@ -238,20 +238,37 @@ export function rulesHtml() {
   const FM = CONFIG.farm;
   const farmSection = FM
     ? `<div class="sheet-section">
-        <h2>The Miller&#8217;s Strip</h2>
+        <h2>The Wheat Field</h2>
         <p class="muted">Past the granary to the north-east, at the end of a cart track and behind a
-        rail fence, lies the miller&#8217;s wheat field, and honest work on it is paid in coins. One job a day, each in
-        its turn — till, sow, weed, reap — and a job means all ${FM.rows} ridges (the raised rows of the field). Press E
-        at a ridge and you walk to one end of it and work your way along to the other; step away to stop, and what is
-        done stays done. The crop only grows on the days you show up; a missed day costs nothing but the day.</p>
+        rail fence, lies ${CONFIG.folk.farmer?.name ?? 'the farmer'}&#8217;s wheat field, with his farmhouse at its gate.
+        Honest work on it is paid in coins — but it is his field, and you work it as his hand. Ask him for work
+        (E at him; at night, knock at the farmhouse) and he takes you on.</p>
+        <p class="muted" style="margin-top:8px">One job a day, each in its turn — till, sow, weed, reap — and a job
+        means all ${FM.rows} ridges (the raised rows of the field). Press E at a ridge and you walk to one end of it and
+        work your way along to the other; step away to stop, and what is done stays done. The crop only grows on the
+        days you show up; a missed day costs nothing but the day.</p>
+        <p class="muted" style="margin-top:8px"><b>He teaches you first.</b> Before you touch a job he shows you one
+        rule of it — why it is so, and how to tell: never plough wet ground, cover the seed the day it is sown, bite a
+        grain to know if it is ripe. One new rule each time a job comes round, ${RULES.length} in all, and every one
+        of them is how wheat is really farmed. Ask him to teach any of them again, as often as you like.</p>
+        <p class="muted" style="margin-top:8px"><b>Then the thinking is yours.</b> Before each job is begun you look
+        the field over — the feel of the soil, the sky, the weeds, the grain between your teeth — and say what you will
+        do. The signs change from day to day, so the answer has to be read off them: some days the right call is to
+        leave the field alone (and that day is paid like any other).</p>
+        <p class="muted" style="margin-top:8px"><b>Mistakes.</b> Break a rule he has taught you and he puts it right
+        and warns you — once. Break the <i>same</i> rule again and you are turned off his field; after
+        ${FM.firedDays} days he will take you back if you ask, but his warnings stand. He never holds you to a thing
+        he has not taught you.</p>
         <p class="muted" style="margin-top:8px">The plough left outside the gate tills faster than the hoe.
         Press E at its handles to take hold, and you push it ahead of you: W pushes it forward, A and D turn it, S pulls
         it back. Wheel it in through the gate, and E at a ridge ploughs it from end to end. C sets the plough down where it
         stands. The same job and the same pay — it just takes less of your day.</p>
-        <div class="kv"><span>a day&#8217;s tilling, sowing or weeding</span><span class="v">${FM.wage} coins</span></div>
+        <div class="kv"><span>a day&#8217;s tilling, sowing or weeding (or a day rightly left alone)</span><span class="v">${FM.wage} coins</span></div>
         <div class="kv"><span>bringing in the wheat</span><span class="v">${FM.harvestPay} coins</span></div>
-        <p class="muted" style="margin-top:8px">The field fills your purse but never trains a virtue:
-        those are earned only out in the real world.</p>
+        <div class="kv"><span>or, for a share of the crop: nothing by the day, and at harvest</span><span class="v">${FM.share.full} coins, less ${FM.share.perSlip} a mistake</span></div>
+        <p class="muted" style="margin-top:8px">Wage or share is struck with him before a crop&#8217;s first furrow
+        (&#8220;About my pay&#8230;&#8221;): the wage is safe; the share pays the hand who knows his work. Either way
+        the field fills your purse but never trains a virtue: those are earned only out in the real world.</p>
       </div>`
     : '';
 

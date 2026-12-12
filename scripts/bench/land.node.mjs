@@ -55,6 +55,15 @@ const VARIANTS = {
   nocarve: [['src/scene/terrain.js', 'function carvedAt(x, z) {', 'function carvedAt(x, z) {\n  return null;']],
 };
 
+// What later work has changed in the land ON PURPOSE since the base, each change named: the base's own files
+// are given it as they load, so that everything else is still held to the base bit for bit.
+//   · The Farmer's Hand (2026-12-12): the thatcher's cottage became the farmhouse on the same plot, with a wider
+//     and deeper yard (a barn, a rick and a dung heap behind) — the meadow weeded from it and its turf painted
+//     worn, AFTER the draws, as every yard's is. So the meadow check below also proves it re-rolled nothing.
+const SINCE = [
+  ['src/scene/layout.js', "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] }", "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -4.85, 3.1, 2.6] }"],
+];
+
 // Each guard taken out (or broken) in turn, and the sections that must then fail.
 const MUTANTS = {
   reroll: { fails: ['backdrop'], edits: [['src/scene/scatter.js', 'const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;', 'if (Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s)) continue;\n      const into = batch;']] },
@@ -158,6 +167,7 @@ export async function load(url, context, next) {
   if (url.startsWith(VIRTUAL)) {
     file = u.pathname.slice('/__land_base__/'.length);
     src = execFileSync('git', ['-C', fileURLToPath(D.root), 'show', D.base + ':' + file], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    src = apply(src, D.since, file, 'what changed since');
   } else if (url.startsWith(D.root) && u.pathname.endsWith('.js') && u.pathname.includes('/src/')) {
     file = fileURLToPath(url.split('?')[0]).slice(fileURLToPath(D.root).length);
     const r = await next(url, context);
@@ -171,7 +181,7 @@ export async function load(url, context, next) {
 `;
 const MUTANT = process.env.LAND_MUTANT ? MUTANTS[process.env.LAND_MUTANT] : null;
 if (process.env.LAND_MUTANT && !MUTANT) throw new Error(`no such mutant: ${process.env.LAND_MUTANT}`);
-register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, mutant: MUTANT?.edits ?? [] } });
+register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, since: SINCE, mutant: MUTANT?.edits ?? [] } });
 await import('./ascent-dom.mjs');
 const THREE = await import('three');
 const ours = (p, v = '') => import(new URL(p, ROOT).href + (v ? `?${v}` : ''));

@@ -14,7 +14,7 @@ import { householderDay, householderStation } from './households.js';
 // what stands there (yardpath.js) — a place to take their ease of an evening,
 // and a door they go in at when the day is done. They are lighter folk than
 // the three of src/folk/ who came first (the flax garth's, the clerk's wife,
-// the thatcher): they call to no one and come to no knock, and what they say
+// the farmer): they call to no one and come to no knock, and what they say
 // is a short talk (householdTalk.js). But they are built of the same figures,
 // and main.js stages a talk with one exactly as it does with those.
 //
@@ -137,6 +137,7 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
   let glance = 0;
   let nextGlance = 0;
   let checkIn = 0;
+  let doorIdle = 0; // seconds stood in the doorway, come to a knock, with nobody speaking (spec.answers)
   let waited = 0; // seconds stopped for a man in the way
   let playerFar = Infinity;
   let lag = 0; // time owed to joints not turned (a figure far off)
@@ -148,6 +149,7 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
   let solid = false;
   const spot = { id: spec.id, kind: null, label: spec.title, x: door.x, z: door.z, radius: 0, raise: 2 };
   const AJAR = spec.ajar ?? 0.62; // how the door stands while they are out and about
+  const MY_REACH = spec.reach ?? REACH; // how near E is offered
 
   const api = {
     spec,
@@ -295,6 +297,21 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     plan = steps;
   }
 
+  // To the doorway: someone has knocked (only those who come to a knock — spec.answers: the farmer). Slower from bed.
+  function answer() {
+    where = 'door';
+    station = -1;
+    doorIdle = 0;
+    const h = clock().getHours() + clock().getMinutes() / 60;
+    const late = h >= spec.hours.abed || h < spec.hours.up;
+    plan = [wait(late ? 2.2 : 1), swing(WIDE), now(() => appear(WITHIN, door.facing)), walk(SILL), turn(door.facing)];
+  }
+  // …and back within, the door shut
+  function withdraw() {
+    where = 'within';
+    plan = [turn(door.facing + Math.PI), walk(WITHIN), now(vanish), swing(SHUT)];
+  }
+
   // the group stood where they are
   function position() {
     rig.group.position.set(pos.x, footing(pos), pos.z);
@@ -354,7 +371,10 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     playerFar = shown ? Math.hypot(p.x - pos.x, p.z - pos.z) : Math.hypot(p.x - door.x, p.z - door.z);
 
     // is it time they were somewhere else?
-    if (settled && !engaged && (checkIn -= dt) <= 0) {
+    if (where === 'door') {
+      // come to a knock: a few breaths in the doorway with nobody speaking, and back in
+      if (settled && !engaged && (doorIdle += dt) > 5) withdraw();
+    } else if (settled && !engaged && (checkIn -= dt) <= 0) {
       checkIn = 1.5;
       const day = wanted();
       if (day.place !== where || (day.place === 'work' && day.station !== station)) goTo(day);
@@ -363,7 +383,7 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     // the step in hand (and any that are done as soon as begun)
     while (plan.length && plan[0](dt)) plan.shift();
     // spoken to at their work, they turn from it to him (seated, they only look round)
-    if (engaged && plan.length === 0 && !seated && shown) facing = turnToward(facing, Math.atan2(him.x - pos.x, him.z - pos.z), 1 - Math.exp(-dt * 4)).facing;
+    if (engaged && plan.length === 0 && !seated && shown && where !== 'door') facing = turnToward(facing, Math.atan2(him.x - pos.x, him.z - pos.z), 1 - Math.exp(-dt * 4)).facing;
 
     // the door
     if (leaf !== leafTo) {
@@ -448,7 +468,8 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
 
     // where E would find them: wherever they are out of doors, or — gone in — by a knock
     const free = !engaged && quiet === 0;
-    if (free && shown && !passing) Object.assign(spot, { x: pos.x, z: pos.z, kind: 'talk', radius: REACH, raise: (seated ? 1.25 : 1.75) * size + 0.2 });
+    if (free && shown && where === 'door') Object.assign(spot, from(door, 0, 0.5), { kind: settled ? 'talk' : null, radius: settled ? MY_REACH : 0, raise: 1.95 });
+    else if (free && shown && !passing) Object.assign(spot, { x: pos.x, z: pos.z, kind: 'talk', radius: MY_REACH, raise: (seated ? 1.25 : 1.75) * size + 0.2 });
     else if (free && !shown && settled) Object.assign(spot, from(door, 0, 0.75), { kind: 'knock', radius: KNOCK, raise: 1.95 });
     else Object.assign(spot, { kind: null, radius: 0 });
   };
@@ -461,11 +482,13 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
   api.doorFront = (paces) => from(door, 0, paces);
   api.shown = () => rig.group.visible;
   // how they are found: 'work' at a chore · 'rest' at their ease · 'afoot' on a way · 'within' · 'busy' in the doorway
-  api.stance = () => (passing ? 'busy' : !rig.group.visible ? 'within' : plan.length ? 'afoot' : where);
+  // (and, for one who comes to a knock: 'door', stood in the doorway — 'busy' while on the way to it or back)
+  api.stance = () => (passing ? 'busy' : !rig.group.visible ? 'within' : where === 'door' ? (plan.length ? 'busy' : 'door') : plan.length ? 'afoot' : where);
   api.seated = () => seated && anim.seat01 > 0.5;
   // Where the two stand for a talk: theirs (where they are), and the guest's — where he stands already, if that
   // will do, else a pace and a half off on the side he came from.
   api.stage = (stance, p) => {
+    if (stance === 'door') return { hers: SILL, his: from(door, 0, 1.3), along }; // in the doorway: the guest a pace back off the step
     const hers = { x: pos.x, z: pos.z };
     const far = Math.hypot(p.x - hers.x, p.z - hers.z) || 1;
     let his = { x: p.x, z: p.z };
@@ -478,14 +501,21 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
   api.hails = () => false; // they call to no one
   // spoken to: they stop where they are, whatever they were on the way to, and turn to him (engage() follows, or release())
   api.attend = () => {
+    if (where === 'door' && plan.length) return; // on the way to the door for him: they come on
     engaged = true;
     intent.chore = null;
   };
   api.called = () => {};
-  api.knock = () => false; // …and come to no knock (main.js answers it for them, from within)
+  // …and come to no knock (main.js answers it for them, from within) — but for one who does (spec.answers)
+  api.knock = () => {
+    if (!spec.answers || where !== 'within' || plan.length || rig.group.visible) return false;
+    answer();
+    return true;
+  };
   // a talk begins: the work rests, and they give him their eyes…
   api.engage = () => {
     engaged = true;
+    doorIdle = 0;
     anim.blink();
     intent.chore = null;
   };
@@ -496,7 +526,9 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     intent.speak = false;
     quiet = 0.9; // the key that said goodbye is not also a new greeting
     checkIn = 3; // a breath before they think of the hour again
-    if (plan.length === 0) {
+    if (where === 'door') {
+      if (plan.length === 0) withdraw(); // the talk in the doorway over: back within
+    } else if (plan.length === 0) {
       const s = where === 'rest' ? rest : where === 'work' ? stations[station] : null;
       if (s) plan = [turn(s.facing), takeUp(s)];
     }

@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, meetFolk, folkMet, xpToNext, dailyDeeds, unfinishedDeeds, farmJob, monthTally } from '../state/state.js';
+import { getState, heroName, meetFolk, folkMet, xpToNext, dailyDeeds, unfinishedDeeds, farmJob, farmStanding, monthTally } from '../state/state.js';
 import { todayStr, monthKey } from '../state/dates.js';
 import { HOUSEHOLDS } from './households.js';
 import { WORDS, ANSWERS, ELDER_PLACES } from './householdWords.js';
@@ -53,7 +53,8 @@ export function facts(spec, now = {}) {
     day: dayCount(),
     days: s.daysPlayed,
     rats: s.counters.ratsKilled ?? 0,
-    job: farmJob(),
+    job: farmStanding() === 'hand' ? farmJob() : null,
+    hand: farmStanding(),
     ridges: s.farm.done.length,
     rows: CONFIG.farm.rows,
     coins: s.coins,

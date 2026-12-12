@@ -51,7 +51,7 @@ function voicesLine() {
   const v = CONFIG.voices;
   const s = spentToday();
   return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
+    ${CONFIG.folk.farmer.name} can also talk freely: visit one and choose “Talk about something else…”, then type
     whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
       sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
     }.</p>`;

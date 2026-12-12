@@ -1,6 +1,6 @@
 import { CONFIG } from '../state/config.js';
 import { chat, canChat } from './chat.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, unfinishedDeeds, farmJob, noticedToday, markNoticed } from '../state/state.js';
+import { getState, heroName, setHeroName, cleanName, meetFolk, folkMet, dailyDeeds, unfinishedDeeds, farmJob, farmStanding, noticedToday, markNoticed } from '../state/state.js';
 
 // What the woman of the flax garth says: the introduction, and what a friend
 // says on every visit after. Each is a script for the speech box (ui/talk.js):
@@ -135,7 +135,8 @@ function advice(now, noticed = false) {
   if (!deeds.length) return 'Been to the board by the path today? Write up one thing you mean to do. A day asked nothing gives nothing back.';
   if (now.hour >= 21 || now.hour < 1) return 'It’s late, and tomorrow is long. Off to your cot — be up before dawn, and the whole day goes easier.';
   if (now.hour < 4) return 'It’s very late. Off to your cot — there’s little enough of the night left to sleep in.';
-  if (farmJob()) return 'The miller wants hands on his strip, out past the granary. A day’s work, a day’s coin — all it asks is that you show up.';
+  if (farmStanding() === 'stranger' && !folkMet('farmer')) return `${CONFIG.folk.farmer.name} the farmer wants a hand on his wheat field, out past the granary. He teaches the work, and he pays. Go and ask him.`;
+  if (farmStanding() === 'hand' && farmJob()) return `${CONFIG.folk.farmer.name}’s wheat field wants you today, out past the granary. A day’s work, a day’s coin — all it asks is that you show up.`;
   if (now.cartCloses) return 'The peddler packs up soon. If you want her bread, go now — and buy what you came for, not what she’s selling.';
   return 'From what I see across the green, you’re doing well enough. Keep it up — and come by when you want company.';
 }

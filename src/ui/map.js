@@ -143,7 +143,7 @@ function realmPlaces() {
   const R = CONFIG.realm;
   return [
     { id: 'home', name: R.village, kind: 'village', x: 330, y: 442, lx: 0, ly: 22, home: true,
-      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip.` },
+      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, a field of wheat.` },
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'hollin', name: 'Hollin Cross', kind: 'town', x: 470, y: 402, lx: 0, ly: 19,
@@ -455,7 +455,7 @@ function siteNotes() {
     hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
     cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
-    field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
+    field: `The wheat field — ${CONFIG.folk.farmer.name} the farmer’s: ${CONFIG.farm.rows} ridges, one job a day. He teaches his hand, and pays in coin.`,
     bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
     you: 'You — and the way you are facing.',
     road: 'The east road — out of the clearing, through the Brackenwood and over open country to Hollin Cross. Walk it, or ride it.',
@@ -702,7 +702,7 @@ function drawPlan(view, info) {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
       out.push(label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
     }
-    out.push(label('field', fc.x, fc.z, 'the miller’s strip', 0, 4 + fw * k + 10));
+    out.push(label('field', fc.x, fc.z, 'the wheat field', 0, 4 + fw * k + 10));
     // where the road leaves: east toward Hollin Cross, west toward the Marches
     const far = wide ? 92 : 46;
     const east = P(pathX(far), far);

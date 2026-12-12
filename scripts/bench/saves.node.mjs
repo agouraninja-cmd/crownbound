@@ -54,7 +54,7 @@ S.loadState();
 const blank = JSON.parse(S.exportSave({ vow: true }));
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.bound = REALM_BOUND;
 player.trySpend = () => true;

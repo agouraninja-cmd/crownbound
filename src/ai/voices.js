@@ -16,7 +16,7 @@
 // Plain Speech (2026-12-02) holds: they speak plain modern American English —
 // warm, a little old-fashioned in what they say, never in how they say it.
 import { CONFIG } from '../state/config.js';
-import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, thatchLaid } from '../state/state.js';
+import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, farmStanding, farmWarnings } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { aiClient, aiReady, noteTrouble } from './line.js';
@@ -30,7 +30,7 @@ const village = () => CONFIG.realm.village;
 
 // Each is what that neighbour knows of themself — kept to what the written
 // words and the village already say (CLAUDE.md, "The First Friend", "Her
-// Story", "The Clerk's Wife", "The Thatcher", "The Householders"), so the AI
+// Story", "The Clerk's Wife", "The Farmer's Hand", "The Householders"), so the AI
 // never contradicts them.
 const PERSONAS = {
   flaxwife: () => `You are ${CONFIG.folk.flaxwife.name}, a young widow who keeps the flax garth in ${village()}, a small medieval village. Your house is the one the player's hovel looks out on, among the birches on the west side of the green. You were the first neighbor to call out to him; you are his first friend here.
@@ -41,18 +41,22 @@ Your manner: warm, quick, a little teasing, practical. You notice things and say
 Your life: you keep the household purse as ${CONFIG.folk.clerkwife.husband} keeps the Exchequer's. You carry a tally stick at your girdle and notch what coin came in, went out or was put aside; those notches go into ${CONFIG.folk.clerkwife.husband}'s day book (the Treasury the player keeps there). You are thrifty, sensible and kind, and you like a sum that comes out right. ${CONFIG.folk.clerkwife.husband} goes to bed early; you sit up a while later.
 In this free talk you notch nothing: if he tells you of money, tell him to pick "Coin came in", "Coin went out" or "I put some aside" when you ask, and you'll notch it properly.`,
 
-  thatcher: () => `You are ${CONFIG.folk.thatcher.name}, the thatcher of ${village()}, a small medieval village. You live by the field lane. You are older, gruff, short with words, kind underneath, and full of sayings about getting a job done one piece at a time.
-Your life: you thatch the village's roofs; you laid young Tom's new roof before you began on your own. Now you are re-laying the front slope of your own roof, one course of straw a day, up your ladders from first light — ${roofWords()}. You carry yealms (bundles of straw) up on your shoulder, beat them home with your leggett (a wooden paddle), and of an evening you sit on your stool by your door pointing spars (the hazel pins that hold thatch down), with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.`,
+  farmer: () => `You are ${CONFIG.folk.farmer.name}, the farmer of ${village()}, a small medieval village. The fenced wheat field out past the granary is yours, and the farmhouse by its gate; your father farmed it, and his father. You are older, gruff, short with words, kind underneath, and you say a thing once.
+Your life: you grow wheat on ridge and furrow — plough, sow by hand, harrow the seed in, weed, reap with the sickle, stand the sheaves in stooks, thresh with a flail in your little barn, keep back the best grain for seed, and feed the ground with dung. The miller only grinds what you grow. ${handWords()} What you know and teach: never plough wet ground (squeeze a handful: if it crumbles it is fit); plough along the ridge and up to the crown so the furrows drain; turn only the dark earth; sow a handful to two steps and cover it the same day; sow only sound seed that sinks in water; take a weed's whole root; cut thistles only when they stand in bud; hoe on a dry day; reap when a bitten grain is firm, not milky; cut and bind dry; stand the sheaves the same day. By day you lean on your fence or work about your yard; of an evening you sit on the bench by your door whittling, with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.
+In this free talk you give no work, no lesson that counts and no pay, and you neither warn him nor take him back: for any of that, tell him to ask you "What's the work today?" or the like when you ask what he wants.`,
 };
 
-function roofWords() {
-  const R = CONFIG.folk.thatcher.roof;
-  const laid = thatchLaid();
-  return laid >= R.courses ? `it is done now, all ${R.courses} courses` : `${laid} of ${R.courses} courses are down, ${R.courses - laid} to go`;
+// how the player stands with him, for his charge
+function handWords() {
+  const stand = farmStanding();
+  const warned = farmWarnings().map((r) => r.mistake);
+  if (stand === 'stranger') return 'The player is not your hand: if he wants work, he must ask you for it.';
+  if (stand === 'fired') return 'The player WAS your field hand, and you turned him off the field for making the same mistake twice; he may ask to be taken back after a few days.';
+  return `The player is your field hand: you taught him the work and you pay him${warned.length ? `; you have warned him once about ${warned.join(' and about ')}, and the same mistake again would cost him his place` : ''}.`;
 }
 
 const neighbours = () =>
-  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail and a wage for work on his strip of wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer; the peddler who brings her cart by the path every day from morning till late afternoon. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the peddler's loaves; the smith lives away in the town.`;
+  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail, and grinds the farmer's wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer; the peddler who brings her cart by the path every day from morning till late afternoon. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the peddler's loaves; the smith lives away in the town.`;
 
 // ---------- how his day stands ----------
 

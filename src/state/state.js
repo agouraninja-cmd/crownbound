@@ -10,6 +10,7 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -117,9 +118,8 @@ function defaultState(now = new Date()) {
     sleep: { retiredAt: null, lastRewardDate: null, wellRestedDate: null, log: [] },
     shop: { owned: [] }, // ids of one-time purchases from the chapwoman
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
-    farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
+    farm: { stage: 0, done: [], workedOn: null, part: {} }, // Roger's wheat field: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
     coronationAt: null, // set the moment the rank reaches King — the Coronation
-    thatch: { begun: today }, // the day the thatcher's roof began to go on in this save (thatchLaid)
     // a save begun from nothing owes its player the opening (never in the test world)
     ...(PROVING ? {} : { introOwed: true }),
   };
@@ -273,8 +273,15 @@ function migrate(s) {
     }
   }
   if ('met' in s && !plain(s.met)) delete s.met;
-  // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
-  if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
+  // The Farmer's Hand (2026-12-12): Roger the thatcher is Roger the farmer. A save that met the thatcher knows
+  // the farmer (what they said to one another of his roof is dropped: he has no roof to lay); the roof's own
+  // day goes. No version bump.
+  delete s.thatch;
+  if (plain(s.folk) && Object.hasOwn(s.folk, 'thatcher')) {
+    if (!Object.hasOwn(s.folk, 'farmer') && plain(s.folk.thatcher) && s.folk.thatcher.met) s.folk.farmer = { met: s.folk.thatcher.met };
+    delete s.folk.thatcher;
+  }
+  vetFarm(s.farm);
   // the vow: optional (absent = none sworn) — but never a broken one
   if ('vow' in s) {
     const v = s.vow;
@@ -1347,13 +1354,33 @@ export function eatLoaf() {
   return true;
 }
 
-// ---------- the farm (the miller's strip) ----------
+// ---------- the farm (Roger's wheat field) ----------
 // One job per real day, each in its turn: till, sow, tend, reap. A job is
-// every ridge in the strip, worked along its length from one end to the
+// every ridge in the field, worked along its length from one end to the
 // other; a job left half-done keeps its ridges — and a ridge left half-done
 // keeps the stretch already worked — and is finished another day. Nothing
 // spoils — a missed day costs only the day.
 // Field work pays coins and nothing else: no virtue is earned in the field.
+//
+// Since The Farmer's Hand (2026-12-12) the field is Roger the farmer's, and
+// working it is a job he gives: he takes a man on (hireFarmHand), teaches him
+// a job's rules before he is let loose on it (farmLessonDue / teachFarmRule —
+// what the rules are: src/state/farming.js), and before each job is begun the
+// hand makes THE CALL (farmCall / answerFarmCall): shown the day's signs, he
+// says what he will do. A rule broken once is put right and warned of
+// (`warned`); the same rule broken again and he is turned off the field
+// (`fired`) until Roger takes him back (farmAskBack, after CONFIG.farm.
+// firedDays). All of it is optional in the save (no version bump):
+//   farm.hired   'YYYY-MM-DD' the day Roger took him on (absent: not his hand)
+//   farm.taught  { rule id: day } the rules Roger has taught him
+//   farm.warned  { rule id: day } the rules he has broken once
+//   farm.fired   { on: day, rule } turned off the field (absent: not)
+//   farm.call    { date, rule, kase, pick, result } the last call he made
+//   farm.rested  true while the field waits on a call of his to leave it (so the next is not another)
+//   farm.crops   harvests brought in · farm.slips: rules broken on this crop
+//   farm.terms   'share' while he works this crop for a share (absent: a day wage)
+// main.js is what asks for the hiring, the lesson and the call before a ridge
+// is worked; the functions that work a ridge refuse only a man turned off.
 
 export const FARM_JOBS = ['till', 'sow', 'tend', 'reap'];
 
@@ -1367,17 +1394,192 @@ const FARM_LOOKS = [
   { done: 'stook', grown: 'ripe', fresh: 'tended' }, // to be reaped
 ];
 
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+const isDay = (d) => typeof d === 'string' && YMD.test(d);
+
+// The farm's fields put right at a load (migrate): each is kept only if it is what this build wrote.
+function vetFarm(f) {
+  const table = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (!Number.isInteger(f.stage) || f.stage < 0 || f.stage >= FARM_JOBS.length) f.stage = 0;
+  if (!Array.isArray(f.done)) f.done = [];
+  if (!table(f.part)) f.part = {};
+  if ('hired' in f && !isDay(f.hired)) delete f.hired;
+  for (const key of ['taught', 'warned']) {
+    if (!(key in f)) continue;
+    const kept = {};
+    if (table(f[key])) for (const id of Object.keys(f[key])) if (ruleById(id) && isDay(f[key][id])) kept[id] = f[key][id];
+    f[key] = kept;
+  }
+  if ('fired' in f && !(table(f.fired) && isDay(f.fired.on) && ruleById(f.fired.rule))) delete f.fired;
+  if ('call' in f && !(table(f.call) && isDay(f.call.date) && ruleById(f.call.rule))) delete f.call;
+  if ('rested' in f && f.rested !== true) delete f.rested;
+  if ('terms' in f && f.terms !== 'share') delete f.terms;
+  for (const key of ['crops', 'slips']) if (key in f && !(Number.isInteger(f[key]) && f[key] >= 0)) delete f[key];
+  if (!f.hired) for (const key of ['fired', 'call', 'rested', 'terms']) delete f[key]; // only a hand can be turned off, or have terms
+}
+
+// How he stands with the farmer: 'stranger' (never taken on) · 'hand' · 'fired'.
+export function farmStanding() {
+  const f = state.farm;
+  return !f.hired ? 'stranger' : f.fired ? 'fired' : 'hand';
+}
+
+// Roger takes him on. False if he is his hand already (or turned off: that is farmAskBack's).
+export function hireFarmHand(now = new Date()) {
+  const f = state.farm;
+  if (f.hired) return false;
+  f.hired = todayStr(now);
+  state.history.push({ date: todayStr(now), questText: `Taken on as a field hand by ${CONFIG.folk.farmer.name} the farmer`, statTrained: null, type: 'farm' });
+  save();
+  emit('farm');
+  return true;
+}
+
 // The job waiting to be worked today, or null once today's is finished (the
-// field needs the night). Takes `now` so the smoke suite can pin the clock.
+// field needs the night) — and null for a man turned off it. Takes `now` so
+// the smoke suite can pin the clock.
 export function farmJob(now = new Date()) {
+  if (state.farm.fired) return null;
   return state.farm.workedOn === todayStr(now) ? null : FARM_JOBS[state.farm.stage];
 }
+
+// the job the field is waiting on, whoever may work it, and whatever the day
+export const farmStage = () => FARM_JOBS[state.farm.stage];
+
+// today's job has not been begun: no ridge of it done, none part-worked
+const jobUnbegun = () => state.farm.done.length === 0 && Object.keys(state.farm.part).length === 0;
+
+// The rule Roger must teach before today's job is begun (a rule of farming.js), or null: none owed — he has
+// taught what this crop's turn of the job holds, the job is under way, there is no job today, or he is no hand.
+export function farmLessonDue(now = new Date()) {
+  const f = state.farm;
+  const job = farmJob(now);
+  if (!job || farmStanding() !== 'hand' || !jobUnbegun()) return null;
+  return lessonDue(job, f.taught, f.crops ?? 0);
+}
+
+// The rules he has been taught, in the order of the year (farming.js RULES).
+export const farmTaught = () => RULES.filter((r) => state.farm.taught?.[r.id]);
+// …and the rules he has been warned about, once each
+export const farmWarnings = () => RULES.filter((r) => state.farm.warned?.[r.id]);
+
+// A lesson heard: the rule is his to keep from now on. (Any rule may be taught again; it is taught once.)
+export function teachFarmRule(id, now = new Date()) {
+  const f = state.farm;
+  if (!ruleById(id) || farmStanding() !== 'hand') return false;
+  if (f.taught?.[id]) return false;
+  f.taught = { ...f.taught, [id]: todayStr(now) };
+  save();
+  emit('farm');
+  return true;
+}
+
+// The call he must make before today's job is begun: { rule, kase } (farming.js), or null — none owed: made
+// already today, the job under way (its call was made the day it was begun), a lesson owed first, no job, no hand.
+export function farmCall(now = new Date()) {
+  const f = state.farm;
+  const job = farmJob(now);
+  const today = todayStr(now);
+  if (!job || farmStanding() !== 'hand' || !jobUnbegun() || f.call?.date === today) return null;
+  if (farmLessonDue(now)) return null;
+  return drawCall(job, { taught: f.taught, date: today, crops: f.crops ?? 0, rested: !!f.rested });
+}
+
+// His answer to the call: option `pick` of today's case. Returns null if no call is owed, else
+//   { result: 'right' | 'meh' | 'warned' | 'fired', rest, coins, rule, kase }
+// right: the call was good · meh: wrong, harmless (corrected, nothing more) · warned: the rule broken for the
+// first time (put right, and warned of) · fired: broken again — turned off the field.
+// rest: the field is left alone today (the right call was to leave it; a wrong one is stopped) — the day is
+// used, and a RIGHT call to leave it is paid the day's wage (`coins`; nothing on a share).
+export function answerFarmCall(pick, now = new Date()) {
+  const call = farmCall(now);
+  if (!call) return null;
+  const judged = judgeCall(call.rule, call.kase, pick);
+  if (!judged) return null;
+  const f = state.farm;
+  const today = todayStr(now);
+  const id = call.rule.id;
+  let result = judged.result;
+  let coins = 0;
+  if (result === 'bad') {
+    f.slips = (f.slips ?? 0) + 1;
+    if (f.warned?.[id]) {
+      result = 'fired';
+      f.fired = { on: today, rule: id };
+      state.history.push({ date: today, questText: `Turned off ${CONFIG.folk.farmer.name}’s wheat field for ${call.rule.mistake}`, statTrained: null, type: 'farm' });
+    } else {
+      result = 'warned';
+      f.warned = { ...f.warned, [id]: today };
+    }
+  }
+  f.call = { date: today, rule: id, kase: call.kase.id, pick, result };
+  if (judged.rest) {
+    f.workedOn = today; // the field is left: nothing more is done on it today
+    f.rested = true;
+    if (result === 'right' && f.terms !== 'share') {
+      coins = CONFIG.farm.wage;
+      state.coins += coins;
+    }
+  } else {
+    delete f.rested;
+  }
+  save();
+  if (coins) emit('coins');
+  emit('farm');
+  return { result, rest: judged.rest, coins, rule: call.rule, kase: call.kase };
+}
+
+// Turned off the field: { on, rule (farming.js), daysLeft } — daysLeft 0 once Roger will hear of taking him
+// back — or null.
+export function farmFired(now = new Date()) {
+  const fired = state.farm.fired;
+  if (!fired) return null;
+  const [y, m, d] = fired.on.split('-').map(Number);
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+  return { on: fired.on, rule: ruleById(fired.rule), daysLeft: Math.max(0, CONFIG.farm.firedDays - Math.max(0, days)) };
+}
+
+// He asks for his place back: given, once the days are served. His warnings stand.
+export function farmAskBack(now = new Date()) {
+  const fired = farmFired(now);
+  if (!fired || fired.daysLeft > 0) return false;
+  delete state.farm.fired;
+  state.history.push({ date: todayStr(now), questText: `Taken back onto ${CONFIG.folk.farmer.name}’s wheat field`, statTrained: null, type: 'farm' });
+  save();
+  emit('farm');
+  return true;
+}
+
+// What he works for: 'wage' (by the day, and the harvest's pay) or 'share' (nothing by the day; a share of
+// the crop at harvest, less for every rule broken on it).
+export const farmTerms = () => (state.farm.terms === 'share' ? 'share' : 'wage');
+// The terms may be changed only before a crop's first furrow: the field in stubble, nothing begun, no call made.
+export function canSetFarmTerms(now = new Date()) {
+  const f = state.farm;
+  return farmStanding() === 'hand' && f.stage === 0 && jobUnbegun() && f.workedOn !== todayStr(now) && f.call?.date !== todayStr(now);
+}
+export function setFarmTerms(terms, now = new Date()) {
+  if (!canSetFarmTerms(now) || (terms !== 'wage' && terms !== 'share')) return false;
+  if (terms === 'share') state.farm.terms = 'share';
+  else delete state.farm.terms;
+  save();
+  emit('farm');
+  return true;
+}
+// what a share of this crop would come to, as it stands
+export function farmShare() {
+  const S = CONFIG.farm.share;
+  return Math.max(0, S.full - S.perSlip * (state.farm.slips ?? 0));
+}
+// what a finished day of `job` pays him on his terms
+const farmPay = (job) => (farmTerms() === 'share' ? (job === 'reap' ? farmShare() : 0) : job === 'reap' ? CONFIG.farm.harvestPay : CONFIG.farm.wage);
 
 // What each ridge looks like, first to last — the field draws itself from this.
 export function farmRowLooks(now = new Date()) {
   const f = state.farm;
   const look = FARM_LOOKS[f.stage];
-  const waiting = f.workedOn === todayStr(now) ? look.fresh : look.grown;
+  // (a day the field was left alone on his call: it stands as it stood — nothing was done to it)
+  const waiting = f.workedOn === todayStr(now) && !f.rested ? look.fresh : look.grown;
   return Array.from({ length: CONFIG.farm.rows }, (_, i) => (f.done.includes(i) ? look.done : waiting));
 }
 
@@ -1416,9 +1618,10 @@ export function workFarmStretch(row, end, k, now = new Date()) {
 }
 
 // Work one ridge of today's job. Returns null if there is nothing to do
-// (no job today, or that ridge is already done), else { job, done, coins }:
-// `done` once the last ridge finishes the job, `coins` what the miller pays
-// for it. A harvest also lands in history (type 'harvest').
+// (no job today, or that ridge is already done), else { job, done, coins, terms }:
+// `done` once the last ridge finishes the job, `coins` what Roger pays for it on
+// his terms (a day's wage, the harvest's pay — or, on a share, nothing by the
+// day and the share at harvest). A harvest also lands in history (type 'harvest').
 export function workFarmRow(row, now = new Date()) {
   const job = farmJob(now);
   const f = state.farm;
@@ -1427,27 +1630,33 @@ export function workFarmRow(row, now = new Date()) {
   delete f.part[row];
 
   let coins = 0;
+  const terms = farmTerms();
   const done = f.done.length >= CONFIG.farm.rows;
   if (done) {
-    coins = job === 'reap' ? CONFIG.farm.harvestPay : CONFIG.farm.wage;
+    coins = farmPay(job);
     f.done = [];
     f.part = {};
     f.stage = (f.stage + 1) % FARM_JOBS.length;
     f.workedOn = todayStr(now);
+    delete f.rested;
     state.coins += coins;
     if (job === 'reap') {
+      // the crop is in: the next is a new one — its slips counted afresh, its terms to be struck again
+      f.crops = (f.crops ?? 0) + 1;
+      delete f.slips;
+      delete f.terms;
       state.history.push({
         date: todayStr(now),
-        questText: 'Brought in the wheat from the miller’s strip',
+        questText: `Brought in the wheat from ${CONFIG.folk.farmer.name}’s field`,
         statTrained: null,
         type: 'harvest',
       });
     }
   }
   save();
-  if (done) emit('coins');
+  if (done && coins) emit('coins');
   emit('farm');
-  return { job, done, coins };
+  return { job, done, coins, terms };
 }
 
 // ---------- treasury (the day book and the monthly rolls) ----------
@@ -2045,28 +2254,6 @@ export function rememberTalk(id, you, them) {
   if (!folkMet(id)) return;
   const talk = [...talkMemory(id), { date: todayStr(), you, them }].slice(-CONFIG.voices.memory);
   state.folk[id] = { ...state.folk[id], talk };
-  save();
-}
-
-// ---------- the thatcher's roof ----------
-
-// He new-lays the front slope of his own roof a course a day (CONFIG.folk.
-// thatcher.roof): how many courses of it are down on the day of `now`, from
-// the day this save first saw it (`thatch.begun`). Real days, played or not —
-// it is the village's time passing, not a reward. The house is built from it
-// at each load (src/scene/houses/thatcher.js).
-export function thatchLaid(now = new Date()) {
-  const R = CONFIG.folk.thatcher.roof;
-  const [y, m, d] = (state.thatch?.begun ?? todayStr(now)).split('-').map(Number);
-  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
-  return Math.min(R.courses, R.first + Math.max(0, days) * R.perDay);
-}
-
-// The test world's `roof` command: the roof as if `laid` courses were down today.
-export function setThatchLaid(laid, now = new Date()) {
-  const R = CONFIG.folk.thatcher.roof;
-  const days = Math.max(0, Math.ceil((Math.max(R.first, Math.min(R.courses, laid)) - R.first) / R.perDay));
-  state.thatch = { begun: todayStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)) };
   save();
 }
 

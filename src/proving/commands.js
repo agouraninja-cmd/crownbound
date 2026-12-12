@@ -26,7 +26,7 @@ import {
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
   dayRoom, dayFullWords,
-  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, farmStanding, hireFarmHand, farmLessonDue, teachFarmRule, farmCall, answerFarmCall, farmFired, farmTaught, farmWarnings, farmTerms, farmShare,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
 } from '../state/state.js';
@@ -34,6 +34,7 @@ import { vowTally, shiftDay } from '../state/vow.js';
 import { heightWords } from '../player/playerMesh.js';
 import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
+import { RULES } from '../state/farming.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { CLASSES, classById, lessonCount, majorById, minorOf, pathById, PATHS } from '../school/catalogue.js';
@@ -207,10 +208,10 @@ function places(world) {
     cart: { x: 1.3, z: 9.1 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
-    field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
+    field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the wheat field
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
-    thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: out of his reach
+    farmer: world.farmer.doorFront(4.5), // out before the farmhouse, by the wheat field's gate: out of his reach
     wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
     // …and before the door of any of the other houses, by the house's name (reeve, potter, dairy, …)
@@ -500,7 +501,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run(words, game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
@@ -607,26 +608,89 @@ export const COMMANDS = [
   {
     name: 'farm',
     group: 'The village',
-    usage: `farm ${FARM_JOBS.join(' | ')} | grow | finish`,
-    about: 'Set the next job on the miller’s strip; “grow” lets a night pass on it; “finish” works every ridge left today.',
-    run([word]) {
+    usage: `farm ${FARM_JOBS.join(' | ')} | grow | finish | hire | teach [rule | all] | call [1–3] | warn <rule> | fire [rule] | back | fresh`,
+    about:
+      'The wheat field. A job’s name sets the next job; “grow” lets a night pass on it; “finish” works every ridge left today. ' +
+      'As Roger’s hand: “farm” says how you stand; “hire” takes you on; “teach” gives the lesson owed (or a rule by name, or all); ' +
+      '“call” shows today’s call, and “call 2” answers it; “warn” and “fire” set a warning or turn you off; “back” serves the days and takes you back; “fresh” makes you a stranger to the field again.',
+    run([word, arg]) {
       const s = getState();
+      const f = s.farm;
+      const rule = (id) => RULES.find((r) => r.id === id) ?? fail(`No such rule. They are: ${RULES.map((r) => r.id).join(', ')}.`);
+      if (!word) {
+        const stand = farmStanding();
+        const fired = farmFired();
+        const call = farmCall();
+        return [
+          stand === 'stranger' ? 'You are not Roger’s hand.' : stand === 'fired' ? `Turned off the field for ${fired.rule?.mistake} (${fired.daysLeft} days left).` : `Roger’s hand since ${f.hired}; ${f.crops ?? 0} harvests in; on ${farmTerms() === 'share' ? `a share (${farmShare()}c as it stands)` : 'the day wage'}.`,
+          `The field wants: ${farmJob() ?? `nothing more today (next: ${FARM_JOBS[f.stage]})`}.`,
+          `Taught: ${farmTaught().map((r) => r.id).join(', ') || 'nothing'}. Warned: ${farmWarnings().map((r) => r.id).join(', ') || 'nothing'}.`,
+          farmLessonDue() ? `A lesson is owed: ${farmLessonDue().id}.` : call ? `Today’s call: ${call.rule.id}/${call.kase.id} — ${call.kase.options.map((o, i) => `${i + 1}) ${o.say}${o.ok ? ' ✓' : ''}`).join('  ')}` : 'No call is owed.',
+        ].join(' ');
+      }
       if (word === 'grow') {
-        s.farm.workedOn = null;
+        f.workedOn = null;
         commit('farm');
-        return `A night passes on the strip. Next job: ${farmJob()}.`;
+        return `A night passes on the field. Next job: ${farmJob() ?? FARM_JOBS[f.stage]}.`;
       }
       if (word === 'finish') {
-        if (!farmJob()) fail('Today’s job is done. “farm grow” lets the night pass on the strip.');
+        if (!farmJob()) fail('Today’s job is done. “farm grow” lets the night pass on the field.');
         let paid = null;
         for (let row = 0; row < CONFIG.farm.rows; row++) paid = workFarmRow(row) ?? paid;
-        return `The strip is worked: ${paid.job} done, +${paid.coins} coins.`;
+        return `The field is worked: ${paid.job} done, +${paid.coins} coins.`;
+      }
+      if (word === 'hire') {
+        if (!hireFarmHand()) fail('You are his hand already.');
+        return 'Roger takes you on as his field hand.';
+      }
+      if (word === 'teach') {
+        if (farmStanding() !== 'hand') fail('Only his hand is taught. (“farm hire”.)');
+        const which = arg === 'all' ? RULES : arg ? [rule(arg)] : farmLessonDue() ? [farmLessonDue()] : fail('No lesson is owed today. (“farm teach all”, or a rule by name.)');
+        const taught = which.filter((r) => teachFarmRule(r.id));
+        return taught.length ? `Taught: ${taught.map((r) => r.name).join('; ')}.` : 'You know that already.';
+      }
+      if (word === 'call') {
+        const call = farmCall();
+        if (!call) fail(farmStanding() !== 'hand' ? 'Only his hand makes the call. (“farm hire”.)' : farmLessonDue() ? 'A lesson is owed first. (“farm teach”.)' : 'No call is owed: it is made, the job is under way, or the field wants nothing today.');
+        if (!arg) return `${call.rule.name} — ${call.kase.signs.join(' ')} ${call.kase.options.map((o, i) => `${i + 1}) ${o.say}`).join('  ')}`;
+        const out = answerFarmCall(Number(arg) - 1);
+        if (!out) fail(`Answer 1 to ${call.kase.options.length}.`);
+        return `${{ right: 'Right.', meh: 'Wrong, but no harm done.', warned: `Wrong: warned about ${out.rule.mistake}.`, fired: `Wrong again: turned off the field for ${out.rule.mistake}.` }[out.result]}${out.rest ? ' The field is left today.' : ''}${out.coins ? ` +${out.coins} coins.` : ''}`;
+      }
+      if (word === 'warn') {
+        if (farmStanding() === 'stranger') fail('Only his hand is warned. (“farm hire”.)');
+        const r = rule(arg);
+        f.warned = { ...f.warned, [r.id]: todayStr() };
+        commit('farm');
+        return `Roger has warned you once about ${r.mistake}.`;
+      }
+      if (word === 'fire') {
+        if (farmStanding() === 'stranger') fail('Only his hand can be turned off. (“farm hire”.)');
+        const r = arg ? rule(arg) : (farmWarnings()[0] ?? RULES[0]);
+        f.warned = { ...f.warned, [r.id]: f.warned?.[r.id] ?? todayStr() };
+        f.fired = { on: todayStr(), rule: r.id };
+        commit('farm');
+        return `Roger has turned you off his field for ${r.mistake}. (“farm back” serves the days.)`;
+      }
+      if (word === 'back') {
+        if (!f.fired) fail('You are not turned off.');
+        const d = new Date();
+        d.setDate(d.getDate() - CONFIG.farm.firedDays);
+        f.fired.on = todayStr(d);
+        commit('farm');
+        return 'The days are served: ask Roger to take you back.';
+      }
+      if (word === 'fresh') {
+        for (const key of ['hired', 'taught', 'warned', 'fired', 'call', 'rested', 'crops', 'slips', 'terms']) delete f[key];
+        commit('farm');
+        return 'You are a stranger to the field again: no hand of Roger’s, taught nothing, warned of nothing.';
       }
       const stage = FARM_JOBS.indexOf(word);
-      if (stage < 0) fail(`farm ${FARM_JOBS.join(', ')}, grow or finish.`);
-      s.farm = { stage, done: [], workedOn: null, part: {} };
+      if (stage < 0) fail(`farm ${FARM_JOBS.join(', ')}, grow, finish, hire, teach, call, warn, fire, back or fresh.`);
+      for (const key of ['call', 'rested']) delete f[key];
+      Object.assign(f, { stage, done: [], workedOn: null, part: {} });
       commit('farm');
-      return `The strip’s next job: ${word}.`;
+      return `The field’s next job: ${word}.`;
     },
   },
 
@@ -656,46 +720,27 @@ export const COMMANDS = [
     },
   },
   {
-    name: 'thatcher',
+    name: 'farmer',
     also: ['roger'],
     group: 'The village',
-    usage: 'thatcher roof | stool | in | free | fetch | forget',
-    about: `The thatcher (${CONFIG.folk.thatcher.name}): kept up on his roof, on his stool, or inside — or back on his own hours; sent down for a yealm (a bundle of straw); or made a stranger again.`,
+    usage: 'farmer out | rest | in | free | forget',
+    about: `The farmer (${CONFIG.folk.farmer.name}): kept out at his work, on the bench by his door, or inside — or back on his own hours; or made a stranger again. (How you stand as his hand: “farm”.)`,
     run([word], game) {
-      const him = game.world.thatcher;
-      if (word === 'roof' || word === 'stool' || word === 'in') {
-        if (word === 'roof' && him.done) fail('His roof is done: there is nothing up there for him. (“roof new” starts it again.)');
-        him.pin(word);
-        return { roof: 'He climbs his ladders, and stays at his work.', stool: 'He sits on his stool whittling spars (the pegs that pin thatch), and stays there.', in: 'He goes inside and shuts his door, and stays there.' }[word];
+      const him = game.world.farmer;
+      if (word === 'out' || word === 'rest' || word === 'in') {
+        him.pin(word === 'in' ? 'in' : 'out', { at: word === 'rest' ? 'rest' : word === 'out' ? 0 : null });
+        return { out: 'He goes to the fence of his wheat field, and stays there.', rest: 'He sits on the bench by his door, whittling, and stays there.', in: 'He goes inside and shuts his door, and stays there.' }[word];
       }
       if (word === 'free') {
         him.pin(null);
         return 'He keeps his own hours again.';
       }
-      if (word === 'fetch') {
-        if (!him.fetch()) fail('He isn’t up on the roof working.');
-        return 'He climbs down for another yealm (a bundle of straw).';
-      }
       if (word === 'forget') {
-        if (!folkMet('thatcher')) fail('He doesn’t know you yet.');
-        forgetFolk('thatcher');
-        return 'He no longer knows you.';
+        if (!folkMet('farmer')) fail('He doesn’t know you yet.');
+        forgetFolk('farmer');
+        return 'He no longer knows you. (As his hand you stand as you did: “farm fresh” undoes that.)';
       }
-      fail('thatcher roof, thatcher stool, thatcher in, thatcher free, thatcher fetch, or thatcher forget.');
-    },
-  },
-  {
-    name: 'roof',
-    group: 'The village',
-    usage: 'roof <courses> | done | new',
-    about: `How far along the thatcher's roof is, in courses (rows of straw): ${CONFIG.folk.thatcher.roof.first} at the start, ${CONFIG.folk.thatcher.roof.courses} when it is done. The game reloads to build it.`,
-    run([word]) {
-      const R = CONFIG.folk.thatcher.roof;
-      if (!word) return `${thatchLaid()} of ${R.courses} courses are laid.`;
-      const n = word === 'done' ? R.courses : word === 'new' ? R.first : Number(word);
-      if (!Number.isInteger(n) || n < R.first || n > R.courses) fail(`roof ${R.first}…${R.courses}, done or new.`);
-      setThatchLaid(n);
-      reloadWith(n >= R.courses ? 'The thatcher’s roof is done.' : `${n} of ${R.courses} courses of the thatcher’s roof are laid.`);
+      fail('farmer out, farmer rest, farmer in, farmer free, or farmer forget.');
     },
   },
   {
@@ -1090,9 +1135,10 @@ export const COMMANDS = [
           reloadWith('The rats are back in the granary.');
           return 'The rats return…';
         case 'farm':
-          s.farm = { stage: 0, done: [], workedOn: null, part: {} };
+          for (const key of ['call', 'rested']) delete s.farm[key];
+          Object.assign(s.farm, { stage: 0, done: [], workedOn: null, part: {} });
           commit('farm');
-          return 'The strip lies in stubble, waiting to be tilled.';
+          return 'The field lies in stubble, waiting to be tilled.';
         case 'miller':
           if (s.met) delete s.met.miller; // (only the miller: Sir Warin's first meeting is `warin forget`)
           commit();
