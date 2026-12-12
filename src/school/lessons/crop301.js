@@ -2257,7 +2257,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Do your first visit for real this week. Bring back honest counts, even if the plot looks fine, because a boring result is still a result.' },
+      { say: 'Do your first visit in real life this week. Bring back honest counts, even if the plot looks fine, because a boring result is still a result.' },
     ],
     recap: [
       'Walk the planned route, check the same number of plants at every stop, and look at undersides and stems.',

@@ -2345,7 +2345,7 @@ export const LESSONS = [
       { phrase: { text: 'Come si arriva in centro?', say: 'KOH-meh see ahr-REE-vah een CHEHN-troh', means: 'How do you get to the center?' } },
       { say: 'The plan is four sittings. Today you plan. Then you read and write up the facts. Then you check them. Then you finish and show it.' },
       {
-        say: 'Here is the plan on one board. Keep it on your wall or in your notes. Each lesson’s homework is one of these steps, done for real.',
+        say: 'Here is the plan on one board. Keep it on your wall or in your notes. Each lesson’s homework is one of these steps, done in real life.',
         board: {
           title: 'The plan: four sittings',
           lines: [

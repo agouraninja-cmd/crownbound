@@ -2088,7 +2088,7 @@ export const LESSONS = [
       },
       { say: 'This is what an inventory planner does for a living, at a size you can manage. Everything from units one to three goes into it.' },
       {
-        say: 'Here is what you will have at the end. Each lesson builds one part, and each homework is that part, done for real.',
+        say: 'Here is what you will have at the end. Each lesson builds one part, and each homework is that part, done in real life.',
         board: {
           title: 'The finished project',
           lines: [

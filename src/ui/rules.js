@@ -47,22 +47,6 @@ function fireRows() {
     .join('');
 }
 
-// walk the diminishing-returns curve until it hits zero
-function dummyRows() {
-  const rows = [];
-  let start = 0;
-  let xp = CONFIG.dummy.xpForHit(0);
-  for (let h = 1; h <= 500 && xp > 0; h++) {
-    const v = CONFIG.dummy.xpForHit(h);
-    if (v === xp) continue;
-    rows.push(`<div class="kv"><span>hits ${start + 1}–${h}</span><span class="v">${xp} Athleticism XP each</span></div>`);
-    start = h;
-    xp = v;
-  }
-  rows.push(`<div class="kv"><span>after that</span><span class="v">nothing until tomorrow</span></div>`);
-  return rows.join('');
-}
-
 // The Four Paths and the Ascension (v5): what a Squire chooses, how it grows, what Sir Warin has for him
 function pathsSection() {
   const P = CONFIG.paths;
@@ -159,7 +143,8 @@ export function rulesHtml() {
         <h2>Your Neighbors</h2>
         <p class="muted">Twenty-four houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
-        door. Come near and she will talk to you and ask your name (you can change it later, in the Tome).
+        door. Come near and she will talk to you and ask your name (you can change it later, in the Tome —
+        where you can also change how tall and how old your character is).
         At the clerk&#8217;s house on the north hill his wife,
         ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose. She keeps the
         household&#8217;s money, and will notch what came in, went out or was put into savings today on her
@@ -250,7 +235,10 @@ export function rulesHtml() {
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
       <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky. Come back, mark it complete, and the reward goes to the virtue it trained.
+      real sky, then mark it complete, and the reward goes to the virtue it trained.
+      The board stands in the village, and the same one opens from these settings
+      (The Quest Board) — so a deed can be posted, completed or taken down from the
+      road, from Hollin Cross or from the university, without walking back.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
       <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
@@ -258,7 +246,9 @@ export function rulesHtml() {
       drag down over the time it takes), write the deed and where you will do it — the place is written
       under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
       minutes to ${CONFIG.quests.maxMinutes / 60} hours; drag a box to move it, or drag its bottom edge to
-      make it longer or shorter. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
+      make it longer or shorter. Plan the whole week: <i>Week</i> shows all seven days side by side, a deed&#8217;s
+      <i>Also on</i> days set it on several days at once (or every weekday), and its <i>Day</i> moves it to another
+      day. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
       set for. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
@@ -274,9 +264,11 @@ export function rulesHtml() {
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
       To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
       once the day&#8217;s first deed is done.</p>
-      <p class="muted">The board holds up to ${CONFIG.quests.dailyMax} daily deeds a day, each done
+      <p class="muted">A day’s deeds may take up to ${CONFIG.quests.dayMinutes / 60} hours altogether.
+      A deed with no length counts as an hour. Each is done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
-      stamina; the rest pay their XP and coins and nothing more.</p>
+      stamina; the rest pay their XP and coins and nothing more. The board says how much of the
+      ${CONFIG.quests.dayMinutes / 60} hours is left, and refuses a deed that would run past it.</p>
       <p class="muted">A deed left undone doesn&#8217;t vanish overnight: the next morning it waits
       at the top of the board under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
       step you could start in two minutes), or let it go — none of these costs anything. Say why it
@@ -328,9 +320,9 @@ export function rulesHtml() {
     </div>
     <div class="sheet-section">
       <h2>Arms &amp; the Yard</h2>
-      <p class="muted">The training dummy pays a trickle of Athleticism for honest sweat,
-      less with every hit:</p>
-      ${dummyRows()}
+      <p class="muted">The training dummy stands by the campfire: straw on a post, for practicing a swing.
+      Hit it and it rocks, and a number shows how hard the blow landed. It pays no XP — Athleticism,
+      like every virtue, is earned only by real deeds at the Quest Board.</p>
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
       the miller pays ${R.ratCoins} coins a tail, and the dead ones come back tomorrow. From
       ${hourWords(CONFIG.miller.abed)} until ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. If you
@@ -407,7 +399,8 @@ export function rulesHtml() {
       You may add a <b>minor</b> (five classes of any other major), and go on to a <b>doctorate</b> in any field:
       that field's degree, then the Graduate College's four classes on the Commons. Each peak's counselor also has
       road maps to its professions — how to become a doctor, a lawyer, a nurse, an engineer and more
-      (${PATHS.length} in all) — and will help you look for an internship or a job. The course catalogue's Degrees
+      (${PATHS.length} in all) — and will help you look for an internship or a job. Looking for a class? Ask any
+      counselor "Where do I find…?", give its code or its name, and she will tell you where it meets and mark the way. The course catalogue's Degrees
       tab shows what each degree is made of and how far you've got.</p>
       <p class="muted"><b>A class</b> is sixteen lessons in four units. <b>Foundations</b> teaches the ideas;
       <b>Practice</b> works them on harder, realistic cases until they are sure; <b>On the Job</b> shows how people paid

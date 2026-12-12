@@ -2328,7 +2328,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: "Your homework is both runs, for real. Next time we check the result hard and make it better." },
+      { say: "Your homework is both runs, in real life. Next time we check the result hard and make it better." },
     ],
     recap: [
       "Record every reading with its time, the room temperature first and last, and leave missed points blank.",

@@ -2021,7 +2021,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That ends the casework. In unit 4 you do it for real: one plan for a real place you know, carried from start to finish.' },
+      { say: 'That ends the casework. In unit 4 you do it in real life: one plan for a real place you know, carried from start to finish.' },
     ],
     recap: [
       'Name the hazards a plan touches: tractor rollovers (ROPS and a seatbelt), PTO shafts, grain bins, manure pit gases, children near work.',
@@ -2179,7 +2179,7 @@ export const LESSONS = [
       },
       { say: 'Keep everything in one folder from today: notes, photos, numbers, drafts. That folder becomes your portfolio piece.' },
       { pause: PAUSE },
-      { say: 'Your homework is the first step done for real. Next time, the visit and the numbers.' },
+      { say: 'Your homework is the first step done in real life. Next time, the visit and the numbers.' },
     ],
     recap: [
       'Choose a real place you can visit twice, and get the owner’s permission in writing, saying what you will and won’t do.',
@@ -2340,7 +2340,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the visit and the numbers, done for real. Next time we check them, and make the plan better.' },
+      { say: 'Your homework is the visit and the numbers, done in real life. Next time we check them, and make the plan better.' },
     ],
     recap: [
       'Look online first (soil survey, aerial photo, local climate, prices), then walk the whole place and sketch a map with a north arrow.',

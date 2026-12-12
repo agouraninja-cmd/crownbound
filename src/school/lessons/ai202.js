@@ -1107,7 +1107,7 @@ export const LESSONS = [
             'It needs scaling first',
           ],
           right: 1,
-          why: 'That is target leakage: the feature is only available once the outcome is nearly known. Scores look amazing in testing and the model fails when it is used for real.',
+          why: 'That is target leakage: the feature is only available once the outcome is nearly known. Scores look amazing in testing and the model fails when it is used in real life.',
         },
       },
       {
@@ -2211,7 +2211,7 @@ export const LESSONS = [
           lines: [
             'The project: predict something from a public table',
             '13 plan it · 14 build it · 15 improve it · 16 show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'You keep: a notebook, a model card and a repository',
           ],
         },

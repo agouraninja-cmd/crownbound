@@ -586,7 +586,7 @@ export const LESSONS = [
           example: 'ろくじに おきます。 じゅうにじに ひるごはんを たべます。 げつようびから きんようびまで がっこうに いきます。',
         },
       },
-      { say: 'Clock, calendar, ni and kara made. You can now plan a day, a week and a meeting. That’s a big step toward using Japanese for real.' },
+      { say: 'Clock, calendar, ni and kara made. You can now plan a day, a week and a meeting. That’s a big step toward using Japanese in real life.' },
     ],
     recap: [
       'Hours are number + じ. Four, seven and nine are irregular: よじ, しちじ, くじ. Half past is はん.',

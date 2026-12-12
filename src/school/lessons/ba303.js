@@ -2050,7 +2050,7 @@ export const LESSONS = [
             'One forecast of a real number, tested honestly',
             '13 Plan   14 Build',
             '15 Check and improve   16 Finish and show',
-            'Homework each time is that step, for real',
+            'Homework each time is that step, in real life',
           ],
         },
       },

@@ -2431,7 +2431,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the plan for the four sittings. Each one has a job, and each lesson’s homework is that step done for real.',
+        say: 'Here is the plan for the four sittings. Each one has a job, and each lesson’s homework is that step done in real life.',
         board: {
           title: 'The four sittings',
           lines: [

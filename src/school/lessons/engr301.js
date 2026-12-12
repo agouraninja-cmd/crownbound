@@ -1662,7 +1662,7 @@ export const LESSONS = [
           title: 'ENGR 301 · On the Job: The Request to Sign',
           lines: [
             'A client wants a number you cannot support',
-            'The five-step method, used for real',
+            'The five-step method, used in practice',
             'Declining without burning the relationship',
             'Records: your protection and your client’s',
           ],

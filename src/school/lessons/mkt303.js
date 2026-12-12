@@ -2460,7 +2460,7 @@ export const LESSONS = [
         code: {
           title: 'Write the launch post',
           kind: 'write',
-          prompt: 'Practice on this case, then write your own for real: a community garden holds a plant swap this Saturday at 10 AM at Elm Park. Write three short paragraphs: a hook, one useful fact, one ask to RSVP at the link.',
+          prompt: 'Practice on this case, then write your own in real life: a community garden holds a plant swap this Saturday at 10 AM at Elm Park. Write three short paragraphs: a hook, one useful fact, one ask to RSVP at the link.',
           starter: 'Click here for our event!!!',
           tests: [
             { name: 'Three short parts', paragraphs: [3, 3] },
@@ -2807,7 +2807,7 @@ export const LESSONS = [
         code: {
           title: 'Write the résumé line',
           kind: 'write',
-          prompt: 'Practice with these facts, then write your own for real. You ran a one-week email and social campaign for a community bake sale. It brought 38 RSVPs from 412 link visits (9.2%). You tracked it with tagged links and a spreadsheet. Write one résumé bullet.',
+          prompt: 'Practice with these facts, then write your own in real life. You ran a one-week email and social campaign for a community bake sale. It brought 38 RSVPs from 412 link visits (9.2%). You tracked it with tagged links and a spreadsheet. Write one résumé bullet.',
           starter: 'Responsible for marketing for a bake sale and did lots of social media.',
           tests: [
             { name: 'One bullet of 15 to 45 words', words: [15, 45] },

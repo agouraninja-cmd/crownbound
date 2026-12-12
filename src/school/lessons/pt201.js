@@ -2430,7 +2430,7 @@ export const LESSONS = [
       },
       { pause: PAUSE },
       { say: 'Plan backward from your goal. If week 4 needs 16 stands, what must week 2 look like? Write that as your short-term goal.' },
-      { say: 'Keep it small enough to finish. Thirty to forty minutes, three times a week, done for real, beats a perfect plan never started.' },
+      { say: 'Keep it small enough to finish. Thirty to forty minutes, three times a week, done in real life, beats a perfect plan never started.' },
       { say: 'Write the plan on one page. If it does not fit on one page, a patient would not follow it, and neither will you.' },
       { say: 'Choose exercises you already know from this class: sit-to-stands, step-ups, bridges, heel raises, a stretch, a balance ladder.' },
       { say: 'Next lesson, you do the work and keep the log that proves it.' },

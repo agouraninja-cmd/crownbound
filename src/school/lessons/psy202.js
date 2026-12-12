@@ -1996,7 +1996,7 @@ export const LESSONS = [
       },
       { say: 'A field guide is what a naturalist writes after watching birds. Yours is about you: when others push your choices, and what you did.' },
       {
-        say: 'Here is the whole plan. Each lesson has one step, and each homework is that step done for real.',
+        say: 'Here is the whole plan. Each lesson has one step, and each homework is that step done in real life.',
         board: {
           title: 'The four steps',
           lines: [

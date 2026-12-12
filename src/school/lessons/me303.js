@@ -2230,7 +2230,7 @@ export const LESSONS = [
       { say: 'Next, sketch it by hand in three views: front, side and top. Mark the features that matter most: the slot width, the lip height and the angle.' },
       { say: 'Name what you will not do. You will not buy a mold; a molder designs that. You will not drop-test a thousand stands. Write those limits down.' },
       {
-        say: 'Here is the plan for the next three lessons. Each lesson’s homework is that step, done for real.',
+        say: 'Here is the plan for the next three lessons. Each lesson’s homework is that step, done in real life.',
         board: {
           title: 'The project, four steps',
           lines: [

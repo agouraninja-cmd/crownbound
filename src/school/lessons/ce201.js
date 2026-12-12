@@ -2279,7 +2279,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Now you do it for real. For four lessons you will survey and map your own yard, and you will keep the result. Today is the plan.',
+        say: 'Now you do it in real life. For four lessons you will survey and map your own yard, and you will keep the result. Today is the plan.',
         board: {
           title: 'Your Project: A Yard Survey',
           lines: [
@@ -2922,7 +2922,7 @@ export const LESSONS = [
           after: '12 feet from the low point, a third of the way along.',
         },
       },
-      { say: 'Now write the résumé line for your own project. Use your real numbers when you finish it for real.' },
+      { say: 'Now write the résumé line for your own project. Use your real numbers when you finish it in real life.' },
       {
         code: {
           title: 'Your résumé line',

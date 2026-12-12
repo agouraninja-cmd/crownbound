@@ -87,14 +87,14 @@ src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, C
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/trainingYard.js  Sir Warin's training yard, built (buildTrainingYard: rails open to the west, three pells, a straw butt, a rack of spears and wooden swords, a trestle workbench, a striped arming pavilion and its cresset — in world coordinates, on the real ground; its colliders and named spots: post, bench, pells, butt) and the knight himself (buildKnight: a man of the village's rig in mail and a surcoat)
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
-src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
+src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig; since v5 an art's pose layer too (artPoses.js: the cast in hand, blended in and out)
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend; since v5 mode 'art' (startArt / carry / launch / teleport / faceYaw — driven by combat/arts.js; and EVERY move of his walked in hops no longer than his own girth, each pushed out of what is solid before the next, so that a wall stops him however fast an art carries him — a hop that would leave him jammed between two solid things is not taken, and the carry ends there), `armor` and `guard` (the shares of a blow his outfit and a ward turn aside), `ghost`, `implement` (a wand, staff, book or crossbow in hand: the weapon rides on his back), `onAttack` (F offered to his path first)
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/player/armor.js   what he wears once he has a path (v5; buildArmor(rig)): the four paths' outfits at Squire, Knight and Lord, the crown, and the things held (wand, staff, spell book, crossbow) — every piece ONE baked Group on a joint of his own rig, built once and hidden; set({ path, tier, crowned }) only shows and hides (and hides the body's own mesh where an outfit stands in for it), setHand(item), tip(out) (the end of what is held: where a spell leaves it), worn()
 src/player/artPoses.js  how his body does each art (v5): ART_POSES, a track of keyed poses for every `anim` an art names (thrust, spin, rise, fall, wave, flash, flurry, flick, cast, palm, shove, fan, roar, raise, aim, scatter, lob, set — and craft, kneel), in the animator's own channels
-src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
+src/combat/dummy.js   training dummy wobble — practice only; a hit pays no XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn; strike() (a blow with an art's knock, stun, root or fear) and `targets` — each rat as a thing an art can strike
 src/combat/arts.js    the arts of the Four Paths carried out (v5; createArts): use(slot) for the number keys, attack() for F (a wizard's Spark, a swordsman's Falling Cut in the air), swing() — the plain swing landing on every target in its arc —, the aim (where the camera looks, bent onto a foe near that line), an art's refusals (peace, cooling, unlearned, focus, great, unarmed, stamina), its cost and cooldown through a wizard's spellcaster, and the pieces of a cast at their moments: strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge. A bolt stops at a wall's face, however thin the wall and however near (bump.js rectOnLine, asked for the whole of every step and for the reach from the man to his own hand) — so a springald is stood on his own side of any wall nearer than its long pace, off a wall beside it by the sweep of its arms, and turns only to a mark with no wall between; a blink is felt for in short steps, the last cut to end at the row's whole reach. A TARGET is { x, z, r, top, alive, hostile, hit(damage, fromX, fromZ, fx) }
 src/combat/artFx.js   what the arts look like (v5; createArtFx): two puff pools (one that glows, one that veils), pooled glow billboards, unlit rings, a blade of light or a lightning line made and freed a stroke, and the LIT baked things an artificer shoots and leaves on the ground (quarrels, a fire pot, caltrops, a snare, a springald: each baked once and handed out as copies that share its geometry — `copyOf` —, a scatter of caltrops giving its own back when cleared) — no lights, no post-processing
@@ -141,7 +141,8 @@ src/ui/rest.js        the rest card shown abed once stamina is spent: his line, 
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
-src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
+src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, who you are (his height and age), the oath; caption() — a line of ink over the scene
+src/ui/looks.js       his height and age chosen: the two sliders (the opening's "Who Are You?" and the Tome's "Your Look"), looksWords — what they make of him in a line
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (four zooms: The Green, The Village, The Bounds, The East Road; every neighbour's house reads its own line); Sir Warin's yard drawn on the plan with its note
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
@@ -197,7 +198,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   quests: {
     daily:  { date, deeds: [ { text, completed, at?, mins?, hour?, where?, plan?, virtues?, missed?,
                                reminded?, quote? } ] },  // today's deeds
-                                                 //   (≤ quests.dailyMax), each paid on its own, set on the
+                                                 //   together at most quests.dayMinutes (16 hours; no length counts as an hour), set on the
                                                  //   board's calendar; the list turns over each local day.
                                                  //   at = its start in minutes from midnight, on a quarter hour;
                                                  //   mins = how long (15…480; absent = 60) — it pays 5 XP a
@@ -233,7 +234,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   daysPlayed,                                    // incremented on first login of each local day
   stamina: { current, date, spent },             // daily pool, persisted within the day; spent: true once
                                                  //   it hit 0 today (abed till the morrow; absent = false)
-  counters: { date, dummyXp, ratsKilled },       // per-day scratch: dummy diminishing returns, rat respawn
+  counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
+                                                 //   notices; a hit pays no XP), rat respawn.
+                                                 //   An older save's dummyHits still loads.
   sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
            log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
                                                         //   for the v2 Chronicler; ledger shows last 7)
@@ -255,6 +258,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
+  looks: { height, age },                               // his height (inches, 24–84) and age (13–99), set in the opening's
+                                                        //   "Who Are You?" or the Tome; absent = 5′7″ and 25, as he always
+                                                        //   looked (CONFIG.hero.looks; no version bump). Looks only
   folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
                                                         //   noticed: the day Mabel last remarked on his deeds;
@@ -355,7 +361,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
   ceremony itself is HELD since v5, in Sir Warin's yard, whenever he says he is ready (The Ascension,
   below): `coronationAt` is still the day it was earned.
-- Daily quests: up to `CONFIG.quests.dailyMax` (10) a day, each +5 XP for every 15 minutes it is set
+- Daily quests: together at most `CONFIG.quests.dayMinutes` (960 minutes, 16 hours; a deed with no length counts as an hour), each +5 XP for every 15 minutes it is set
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
@@ -389,9 +395,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
   (the walk home never does). Opening the game again that day finds him abed; the next day's
   rollover clears it.
-- Dummy: tiny Athleticism XP, hard daily cap (diminishing: 2 XP/hit → 1 → 0, capped in config).
-  Each blow throws up its damage over the dummy's head (the weapon in hand: stick 1, cudgel 2,
-  quarterstaff 3) — looks only; the dummy has no HP and the number is never XP.
+- Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
+  its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
+  no HP, and a hit grants no XP to any virtue. `counters.dummyHits` still counts the day's blows
+  so the swineherd can say whether the straw man was struck; it is scratch, not a reward, and an
+  older save that still carries the counter loads unchanged (no saveVersion bump).
 - Rats: 3 at the granary, chase + bite chip damage, 3 HP, +2 coins each ("the miller pays a bounty per tail"),
   dead rats respawn next day. Player death (0 HP): wake on the cot inside the hovel, full HP, flavor text, no penalty.
 - The miller's strip (the farming job): a fenced wheat field of 10 ridges (`CONFIG.farm.rows`),
@@ -592,7 +600,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Village Charter (post by the path at (1.2, 0.4), E → guide panel) was the in-game rule
   sheet until 2026-12-02; the post is gone and the sheet is How to Play in the settings (Esc,
   src/ui/rules.js — see "The Settings"). Wherever an older entry here says "the Charter tells of
-  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder, dummy curve,
+  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder,
   sleep clock — are read from config.js at render time so re-tuning can never leave it stale;
   only the prose in src/ui/rules.js is fixed. The Chapman section renders only while
   CONFIG.shop exists. (Companion out-of-game doc: CROWNBOUND-Guide.docx, built by
@@ -1200,9 +1208,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     4° down; motes dim. The hovel's window shows the sky's colour from within and firelight
     from without after dark (world.js `sky.onLook`). Fires, the hearth and the lantern were
     already lights — night is simply when they show.
-  - Night is tuned to be played in (most sessions will be evening ones): about a quarter of
-    day's brightness, blue, with the campfire the brightest thing in the village. If it reads
-    too dark on the owner's screen, raise `hemi` / `keyPower` in the night row.
+  - Night (retuned 2026-12-09) is a dark, moonlit one, not a blue-washed dusk. The old
+    night row was bright enough that midnight grass outshone the dusk, and blue enough
+    (hemiSky `0x5a74b8`, key `0xa8bcf0`, hemi 0.78, keyPower 1.2) that the ground read as
+    a tinted daytime. Now the night row (−14°) is a very low cool-grey fill (`hemi` 0.08,
+    `hemiSky` `0x8494a6`) plus a dim desaturated moon key (`key` `0x748496`, `keyPower` 0.74,
+    then ×0.6–1 by the moon — a moonless night is about half as bright as before, a full
+    moon lifts the ground back toward twilight). The blue-hour row (−8°, `hemi` 0.32,
+    darker sky) and a slightly lower dusk fill (−4°, `hemi` 0.86, sky colours unchanged)
+    carry sunset down to it, so the light falls and does not come back. Day, golden hour
+    and the sunset row are unchanged. Windows, the hearth and the campfire stay the warm
+    lights against it. If night reads too dark, raise `hemi` and `keyPower` in the night
+    row only.
   - `?hour=17.5` holds the sky at that hour of today (any hour, for a look); the smoke suite
     opens every page with `?hour=13` so screenshots do not depend on when it is run.
     `__game.sky.setClock(date)` pins any moment; `sky.state` is what was last painted.
@@ -1333,7 +1350,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   three answers (do not undo): streaks stay in the game but the extra deeds never touch them;
   every deed pays the full daily XP (no taper — King comes faster for a full day, accepted);
   only the day's first deed refills stamina. What a future session must know:
-  - `quests.daily` is `{ date, deeds: [] }`. `postDaily(text)` appends (false at the cap),
+  - `quests.daily` is `{ date, deeds: [] }`. `postDaily(text)` appends (false for blank words, a day off the calendar, or a day that would pass 16 hours),
     `removeDaily(i)` takes down an undone deed, `completeDaily(virtues, i)` completes one
     (`i` defaults to the first waiting; returns `first: true` when it claimed the day).
     `dailyDeeds()` is today's list; `dailyDoneToday()` = any deed done today.
@@ -1342,13 +1359,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     state.js is the shared payout.
   - The board: one Daily Quests block, a row per deed (`data-slot="daily:N"`; weekly and
     monthly are `data-slot="weekly"` / `"monthly"`), a "Take down" button on undone deeds, and
-    one box to post another until the cap. The manual picker is toggles (`data-pick` →
+    one box to post another. The manual picker is toggles (`data-pick` →
     `.chosen`) plus `data-pick-done` ("Claim", disabled until one is ticked) with the share
     shown live (`data-pick-share`).
   - The Sage replies with one or more keys ("ath inf"); one word off the list and the whole
     answer is distrusted (picker). The prompt asks for a second virtue only when plain.
   - The opening's oath posts the first deed; the test world's `daily ath inf` shares XP and
-    posts a fresh deed whenever none is waiting (refused at the cap).
+    posts a fresh deed whenever none is waiting.
 
 - The Neighbours (2026-11-28), the owner: "Add 24 more houses to the villege dont, make all of
   the houses look the same, have a unique touch to each one of the houses, make sure to have
@@ -1910,8 +1927,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     `bindUnfinished`), one row each: an optional reason (Too big · Forgot · No time · Didn't
     want to — `MISS_REASONS`), then Carry to today · Make it smaller · Let it go
     (`settleUnfinished(i, fate, { text, reason })`). Make it smaller asks for a first piece he
-    could start in two minutes; unchanged or blank words are refused. Carry and smaller need
-    room on today's list (refused at the cap; let go always works). From two days undone the
+    could start in two minutes; unchanged or blank words are refused. Carry and smaller
+    land on today's list unless that hour would pass the day's 16 hours (let go always works). From two days undone the
     row says it is probably too big and "Make it smaller" becomes the primary button.
   - NOTHING IS PAID OR TAKEN: no XP, coins, streak or stamina either way (Claude's reading of
     the owner's ADHD and "healthy" brief: penalties breed avoidance; partial credit would
@@ -2835,7 +2852,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Play, two folds shut on every opening (kept open across a redraw while it stays open); the Sage's
     key; the Scribe (with the vow's tick box); the Proving Ground's door. The Reins, the Sage, the
     Scribe and the door were moved out of the Tome, which is now his character only (a line at its
-    foot says where they went); their `data-*` hooks are unchanged. "The realm waits while this is
+    foot says where they went); their `data-*` hooks are unchanged. The Quest Board
+    (`data-board`, "Open the Quest Board"): the same panel as the post in the village
+    (`openPanel('board', { from: 'settings' })`). Closing it — Esc, a click on the dim ground,
+    or Back to settings — returns to the settings (folds kept; the pointer-lock Esc guard is
+    not re-armed, so the next Esc leaves the game). Opened from the post, from bed, or by
+    `openPanel('board')`, Esc still returns to the game, and that board shows no Back button.
+    Nothing on the board checks that he is standing at the post: rewards, toasts and the save
+    are the panel's own. While a deed's time-lock is up, the settings stay shut, as before —
+    the lock sheet is how that deed is marked done. "The realm waits while this is
     open": it is a panel like any other, so the sim pauses under it. It fills the whole screen
     (2026-12-02, the owner: "make the settings full screen" — `#settings-panel` in ui.css), its
     writing kept to a column ~820 wide down the middle. Its title is plain "Settings",
@@ -3046,8 +3071,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
     goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 101 and 102; 301 CS 101 and 104; 302 CS 203
     and SE 201; 303 SE 202, 301 and 302 (302 needing 201). The professors' AI charge (teacher.js) names software
-    engineering among what a CS professor teaches; the classroom's homework line says "for real"
-    for an SE class (its homework is as often a person, a sketch or a team as a computer).
+    engineering among what a CS professor teaches; the classroom's homework line says "in real life"
+    (it said "for real" until 2026-12-07) for an SE class (its homework is as often a person, a sketch or a team as a computer).
   - The counselor offers Software Engineering (open) after Computer Science — ten majors now — and
     tells EVERY student of general education: an open major after its first class ("Every major also
     takes general education: ENG 101–104, downstairs in the Scriptorium."; to an English major,
@@ -3965,6 +3990,88 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     piece by piece; sounds judged by ear; the Chronicler told what a 'chapter' is (he reads the deed's
     words, as he reads a meeting's); the Tome listing his path (the Character page does).
 
+- His Height and Age (2026-12-07), the owner: "When you create your character have a way to create a hight minimum 2
+  feet and maximum 7 feet. And create an age for your character too. Your character looks different based off of those
+  factors." No rule, reward or number changed; `looks` is a new optional save field (no saveVersion bump). What a future
+  session must know:
+  - Where he is made. The opening gained a beat, **who you are** (`'self'`), between the waking and the oath: the eye
+    comes round in front of him (main.js `faceMe`, then `behindMe` for the oath), and a parchment at the side holds two
+    sliders — Height 2′0″ to 7′0″, Age 13 to 99 — and a line of what they make of him ("A towering old man — gray-haired,
+    with a full beard, his back bent."). He changes as a slider moves; "This is me" or Enter goes on to the oath, Esc
+    skips the rest as before. The same sliders are the Tome's "Your Look" section, for every save (an older save never
+    saw the opening). His NAME is still the first neighbour's to ask (The First Friend) — not asked here.
+  - The numbers are `CONFIG.hero.height` (min 24, max 84, base 67 — the height the figure was always built at) and
+    `.age` (13–99); `CONFIG.hero.looks` (67, 25) is what a save that never chose looks like — EXACTLY the figure as it
+    was (no beard, dark hair). state.js `heroLooks()` (clamped, with `chosen`) / `setHeroLooks({ height, age })`
+    (emits 'looks'); main.js `wearLooks()` puts them on the body at load and on every 'looks'.
+  - What they do (playerMesh.js `lookFor`, pure): `scale` = height / 67, the whole figure (`m.group.scale`); `head`,
+    the head against it (scale^-0.22, and up to 6% more under 18 — a small man's head is larger for his frame);
+    hair dark until 38, graying to 60, white by 76; `recede` 1 from 55 (no fringe), 2 from 68 (thin on top), 3 from 80
+    (a fringe round the back); `beard` 1 from 28, 2 from 45; `lines` on the brow from 50 and 65 (and bushier brows);
+    `stoop` 0 → 0.3 rad from 55 to 88 (playerAnim.js adds it to the chest's pitch and takes most of it off the head's).
+    The hair, brows, beard and lines are a Group of their own, `m.hairdo`, rebuilt by `dressHead` on each change; the
+    rest of the head is baked as before.
+  - LOOKS ONLY: his collider, pace, reach, stamina, the camera's distance are a man's whatever his size. What had to
+    learn his size: the stride is reckoned in his own frame (playerAnim.js divides the speed by his scale, so short legs
+    step quicker and a planted foot does not skate; the sprint layer still reads the true speed); the cot's `restY`
+    (divided by the scale); a desk's chair (player.js `DESK_HIPS`: a small man is lifted onto the seat, his feet
+    hanging; a tall man sits a little lower); the saddle (`HIP_UP` × the scale); the weapon laid by the fire (scaled
+    with him); the camera (`orbitCam.setBodyScale`: the eye looks at his head, and rides no lower than 0.55 of a man's).
+    Not adjusted (known, left): a very small man's hands do not reach the plough's handles or his feet the stirrups (the
+    solves stretch as far as they go); a very tall man's head reaches the hovel's rafters and herbs.
+  - "He": the figure is the one peasant man it always was; only height and age were asked for.
+  - The Proving Ground: `height <inches | 5'7 | 5ft7>` (also `tall`) and `age <years>`. Smoke: `intro` (the creator: its
+    defaults, the sliders saving and changing him, then the oath; hurried, one more Enter), `tome` (an older save is
+    5′7″ and 25; the Tome's sliders make him a tiny lad; he walks without a NaN; kept across a reload), `proving` (the
+    two commands and their bounds).
+  - Claude's choices (the owner may revisit): ages 13–99; 5′7″ as the figure's own height; what each age shows and
+    when; the words; the creator after the waking (he is seen standing) rather than before the dream; no build, hair
+    colour or face choices (not asked).
+
+- Where a Class Meets (2026-12-07), the owner: "In high strand make it so the counselor can show you where a certain
+  class is that you are looking for." Every peak's counselor's "Where do I find…?" now offers **A particular class**
+  (between "My next class" and "A hall here"): he types its code or its name in the speech box, she says where it
+  meets (its room, its floor, its hall, its peak — `placeOf`, as for his next class; "only its final test is left" or
+  "still being written" where so), how to get to another peak (bridges or the blimp), and marks the way — the same
+  `{ point: 'hall' }` her next-class answer gives, so main.js's waymark goes to the hall's door (or the dock, on
+  another peak) with its toast. `findClasses(query)` (counselorTalk.js, pure, exported): an exact code however spaced
+  or cased ("eng101") → that class; a code's start ("CHEM") → every class it begins, in code order; else every word of
+  the title, whole or begun ("organic chem"), titles that begin with them first. Several found → a paged menu of at
+  most `FOUND_MAX` (18), with "Look for another"; none → she says so and he may try again; left empty → nothing. Pays
+  nothing; no save change. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so. counselor.node.mjs finds every one
+  of the 589 classes by its code and walks the talk on every peak (its stub now types: a `{ typed }` in a script);
+  the `university` scenario asks Maren for "eng 101" and checks the waymark goes to the Scriptorium. Claude's choices
+  (the owner may revisit): typed rather than browsed peak → hall → class; the waymark to the hall's door, not the room.
+- No "For Real" (2026-12-07), the owner: "the teacher says for real a lot. Please remove that from their vocabulary
+  because it sounds like slang." Every "for real" meaning "actually" (about 450, nearly all in the lessons: "done for
+  real", "Do it for real", "Now it is for real") was reworded — "in real life" for homework and things done outside the
+  game, and for what is done in the room "properly", "hands-on", "yourself", "in practice", or nothing at all; the
+  counselor and the classroom's own lines too. The 139 left are adjectives ("for real estate", "for real users") and stay.
+  The professors' AI is told: no slang (never "for real", "super", "gonna", "awesome") — ai/teacher.js. THE RULE FOR NEW
+  LESSON TEXT: no "for real" in that sense. No rule or save change. lessons-check --full, catalogue-check, classroom.node,
+  libui.node and counselor.node all good.
+
+- The Week Ahead (2026-12-07), the owner: "make it so you can schedule your tasks in advance for the week."
+  The calendar already held today and six days ahead, one day at a time; this makes the week plannable as a
+  week. No rule, reward or save shape changed (copies and moves live in `quests.ahead` as any deed set ahead).
+  What a future session must know:
+  - **Day / Week** (panels.js `calView`, `weekGrid`): Week draws the seven days side by side (two columns on a
+    narrow screen), each day's deeds in hour order, colored by virtue, done ones struck through. A deed clicked
+    opens on its own day in the Day view; "+ Add" opens that day's form. Hooks `[data-cal-view]`,
+    `[data-cal-mode="week"]`, `[data-wk-col]`, `[data-wk-deed]` + `[data-wk-day]`, `[data-wk-add]`.
+  - **Also on** (state.js `repeatDeed(date, which, days)`): the new deed's form and an open deed's editor offer
+    the calendar's other days as chips, and a "Weekdays" chip (Mon–Fri). Each picked day gets a deed of its own
+    (same words, time, length, place and virtues; paid on its own day). A full day, or one already holding the
+    same words at the same time, is passed over and told. Hooks `[data-cal-also-day]`, `[data-cal-also-week]`,
+    `[data-deed-also-day]`, `[data-deed-also-week]`, `[data-deed-repeat]`.
+  - **Day** (state.js `moveDeedDay(from, which, to)`): an open undone deed's editor has a Day select; changing it
+    moves the deed at once (its time, place and virtues kept, `reminded` and `missed` dropped) and the board
+    follows it there. Refused for a full day. ("Moving a deed to another day", under The Calendar's "Not done",
+    is done now.)
+  - Still a rolling seven days from today (`CONFIG.quests.calendarDays`), not a Monday-to-Sunday week.
+  - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
+    the Week view, more than seven days ahead.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4455,16 +4562,16 @@ headlessly; everything else covered by the regression suite below.
   stick ⇄ cudgel swap at the rack, the chest's one picture) rewritten; they, `body`,
   `proving`, `combat` and the render pass (cloud container, `SMOKE_WAIT=load`).
 
-- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes up to ten
-  daily deeds a day, each paid in full (+25 XP, +10 coins) — the first one done still claims
+- [x] Post-v1 — "Many Deeds, Many Virtues" (2026-11-27): the Quest Board takes several
+  daily deeds a day, together at most 16 hours, each paid in full (+25 XP, +10 coins) — the first one done still claims
   the day (stamina refill, the fire, the streak), the rest touch neither. Any quest — daily,
   weekly or monthly — may train more than one virtue: tick each in the picker and the XP is
   shared evenly (13 + 12, 9 + 8 + 8), shown before "Claim". The Sage may name two. A deed
   posted in error can be taken down. The Tome's deed list and the Chronicler name every
   virtue a deed trained. saveVersion 14 (the one daily slot becomes the day's list). Charter,
   opening oath, test-world `daily` command and CROWNBOUND-Guide.docx (rebuilt) say so.
-  `quests` and `sage` smoke scenarios extended; `proving`'s farm check now expects the ten
-  daily deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
+  `quests` and `sage` smoke scenarios extended; `proving`'s farm check expects the day's
+  deeds' coins. `quests`, `sage`, `rollover`, `fire`, `crown`, `spent`, `intro`,
   `proving` (on a re-run, after that fix), `chronicle`, `tome`, `guide` and the render pass
   (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's
   screen. Details: "Many Deeds, Many Virtues" under Noted decisions.
@@ -5284,6 +5391,22 @@ headlessly; everything else covered by the regression suite below.
   rate is unmeasured; seen only in the software renderer's stills); any sound by ear; how the arts FEEL at the keys;
   night in the yard and at the sites; v4. Details: "The Four Paths and the Ascension" under Noted decisions.
 
+- [x] Post-v2 — "His Height and Age" (2026-12-07), the owner: a height from 2 to 7 feet and an age, chosen when the
+  character is made, and the character looks different by them. The opening asks "Who Are You?" after the waking —
+  two sliders beside him, the figure changing as they move — and the Tome's "Your Look" changes them later. Height sizes
+  the whole figure (a small man's head larger for his frame); age brings a beard, gray and then white hair, a receding
+  brow, lines on the brow and a bent back. Looks only. `looks` in the save (no saveVersion bump), `CONFIG.hero.height` /
+  `.age`, src/ui/looks.js, the test world's `height` and `age`. How to Play and CROWNBOUND-Guide.docx (rebuilt) say so.
+  Details: "His Height and Age" under Noted decisions.
+
+- [x] Post-v2 — "Where a Class Meets" (2026-12-07): ask any counselor at Highstrand "Where do I find…?" → "A particular
+  class", type its code or name, and she says where it meets and marks the way. Details under Noted decisions.
+- [x] Post-v2 — "The Week Ahead" (2026-12-07), the owner: "make it so you can schedule your tasks in advance for
+  the week." The Quest Board's calendar gains a Week view (all seven days side by side), "Also on" days to set a deed
+  on several days at once (or every weekday), and a Day select to move a deed to another day. No save change. How to
+  Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
+  "The Week Ahead" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -5346,8 +5469,8 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
-  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry still offered while the day has an hour left, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the day filled to 16 hours, a further deed refused + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
   `walk` movement · `keys` no mouse, the camera stepped by hand: F swings (5 stamina), ← held 1s turns 2.2 rad and stops dead on letting go, → turns back, a tap nudges (even one let go before any frame saw it), − known by its character alone, ↑ ↓ to the pitch bounds, − = to the zoom bounds, a touchpad glide zooms by how far and a pinch zooms the eye not the page, W + → walks a curve, a panel opened mid-turn stops the eye and the arrows do nothing under it, the Charter lists F and the arrows · `body` the player's weight and limbs, stepped by hand at a fixed rate:

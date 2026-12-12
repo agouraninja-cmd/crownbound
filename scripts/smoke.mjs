@@ -883,22 +883,35 @@ try {
 
     // three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence).
     // Wisdom already holds 100 spare from the weekly bounty, so it stands at 107.
-    // The day then fills to its cap: the tenth deed is taken, the eleventh is refused,
-    // and the five extras are taken down so the rest of the scenario still has these five.
+    // The day already holds 5½ hours (60 + 90 + three hours). Nine more hours and
+    // one of 90 minutes fill it to 16. A further deed will not fit. The extras
+    // are then taken down so the rest of the scenario still has these five.
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
     if (d.deeds.length !== 5) errors.push(`deeds: expected 5 before filling the day, had ${d.deeds.length}`);
     const infBg = (await box(3))?.bg;
     if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
-    for (let i = 0; i < 5; i++) await setDeed(`Extra ${i}`, { hour: 8 + i });
+    for (const hour of [8, 9, 10, 11, 12, 13, 14, 15, 17]) await setDeed(`Extra ${hour}`, { hour });
+    await setDeed('Extra ninety', { hour: 21, mins: 90 });
     d = await board();
-    if (d.deeds.length !== 10 || d.add !== 0 || !d.text.includes('The board holds 10 deeds a day'))
-      errors.push(`deeds: the board took ${d.deeds.length} of 10, ${d.add} hours still offered`);
-    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
-    d = await board();
-    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || d.deeds.length !== 10 || d.deeds.some((q) => q.text === 'One deed too many'))
-      errors.push(`deeds: an eleventh deed was taken (${eleventh?.why}, ${d.deeds.length})`);
-    for (let i = 0; i < 5; i++) {
+    const hoursBox = await page.evaluate(() => {
+      const el = document.querySelector('[data-cal-hours]');
+      const s = getComputedStyle(el);
+      const load = window.__game.getState().quests.daily.deeds.reduce((n, q) => n + (Number.isInteger(q.mins) ? q.mins : 60), 0);
+      return { scroll: el.scrollHeight > el.clientHeight + 1, overflow: s.overflowY, load, left: document.querySelector('[data-day-left]')?.textContent ?? '' };
+    });
+    if (d.deeds.length !== 15 || hoursBox.load !== 960 || !hoursBox.left.includes('full (16 hours)'))
+      errors.push(`deeds: 16 hours not exactly full (${d.deeds.length} deeds, ${hoursBox.load} min, "${hoursBox.left}")`);
+    if (!hoursBox.scroll || hoursBox.overflow !== 'auto') errors.push(`deeds: the day's column does not scroll (${JSON.stringify(hoursBox)})`);
+    await page.$eval('[data-cal-add="22"]', (el) => el.click());
+    const blocked = await page.evaluate(() => ({
+      disabled: document.querySelector('[data-cal-set]')?.disabled ?? null,
+      msg: document.querySelector('[data-day-full]')?.textContent ?? '',
+    }));
+    if (blocked.disabled !== true || !blocked.msg.includes('full (16 hours)'))
+      errors.push(`deeds: a deed past 16 hours was still offered (${JSON.stringify(blocked)})`);
+    await page.click('[data-cal-cancel]');
+    for (let i = 0; i < 10; i++) {
       await page.click('[data-deed="5"]');
       await page.click('[data-deed-detail="5"] [data-strike]');
     }
@@ -927,6 +940,36 @@ try {
     if (ahead.ahead?.length !== 1 || ahead.ahead[0].hour !== 6 || ahead.ahead[0].where !== 'the river path' || ahead.today !== 5 || ahead.count !== '1')
       errors.push(`calendar: tomorrow's deed ${JSON.stringify(ahead)}`);
     if (aheadOpen.complete || !aheadOpen.says.includes('Marked done on its day')) errors.push('calendar: tomorrow’s deed could be marked done today');
+
+    // the week ahead (2026-12-07): set the open deed on two more days, see the week, move one to another day
+    await page.click(`[data-deed-also-day="${dstr(2)}"]`);
+    await page.click(`[data-deed-also-day="${dstr(3)}"]`);
+    await page.click('[data-deed-repeat]');
+    const copied = await page.evaluate((a, b) => {
+      const ah = window.__game.getState().quests.ahead ?? {};
+      return { a: ah[a]?.map((q) => [q.text, q.at, q.mins, q.where, q.virtues?.join()]), b: ah[b]?.length };
+    }, dstr(2), dstr(3));
+    console.log('repeated:', JSON.stringify(copied));
+    if (JSON.stringify(copied.a) !== JSON.stringify([['Long run before class', 360, 60, 'the river path', 'ath']]) || copied.b !== 1)
+      errors.push(`week: a deed set on more days ${JSON.stringify(copied)}`);
+    await page.click('[data-cal-view="week"]');
+    const week = await page.evaluate(() => ({
+      cols: document.querySelectorAll('[data-wk-col]').length,
+      deeds: document.querySelectorAll('[data-wk-deed]').length,
+      red: document.querySelectorAll('[data-wk-deed].v-ath').length,
+    }));
+    console.log('week:', JSON.stringify(week));
+    if (week.cols !== 7 || week.deeds !== 8) errors.push(`week: the grid ${JSON.stringify(week)}`);
+    await page.screenshot({ path: 'scripts/smoke-week.png' });
+    await page.click(`[data-wk-day="${dstr(3)}"][data-wk-deed="0"]`);
+    await page.select('[data-move-day]', dstr(4));
+    await page.waitForFunction((d) => document.querySelector('[data-cal]')?.dataset.cal === d, { timeout: 15000 }, dstr(4)).catch(() => {});
+    const movedDay = await page.evaluate((a, b) => {
+      const ah = window.__game.getState().quests.ahead ?? {};
+      return { from: ah[a]?.length ?? 0, to: ah[b]?.[0]?.at, shown: document.querySelector('[data-cal]')?.dataset.cal, open: !!document.querySelector('[data-deed-detail]') };
+    }, dstr(3), dstr(4));
+    console.log("moved:", JSON.stringify(movedDay));
+    if (movedDay.from !== 0 || movedDay.to !== 360 || movedDay.shown !== dstr(4) || !movedDay.open) errors.push(`week: a deed moved to another day ${JSON.stringify(movedDay)}`);
     await page.click(`[data-cal-day="${dstr(0)}"]`);
 
     // tomorrow the list is bare again but for the deed set ahead, and yesterday's deed keeps the streak
@@ -1196,13 +1239,14 @@ try {
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
     const fullCopy = await page.evaluate(() => document.querySelector('#quest-panel')?.textContent ?? '');
-    if (u.today.length !== 10) errors.push(`undone: the tenth deed was not taken (${u.today.length})`);
-    if (!carryOff) errors.push('undone: carry offered with today’s board full');
-    if (!fullCopy.includes('The board holds 10 deeds a day') || !fullCopy.includes('Today’s board is full (10 deeds)'))
-      errors.push('undone: the full board does not say it holds 10 deeds');
-    const eleventh = await page.evaluate(() => window.__game.school.logLessonDeed('One deed too many'));
-    if (eleventh?.ok !== false || !String(eleventh?.why ?? '').includes('10 deeds') || (await look()).today.length !== 10)
-      errors.push(`undone: an eleventh deed was taken (${eleventh?.why})`);
+    const undoneScroll = await page.evaluate(() => {
+      const el = document.querySelector('.undone-list');
+      return el ? getComputedStyle(el).overflowY : '';
+    });
+    if (u.today.length !== 10) errors.push(`undone: ten deeds were not taken (${u.today.length})`);
+    if (carryOff) errors.push('undone: carry refused though a day has no cap');
+    if (/board is full|holds \d+ deeds a day/i.test(fullCopy)) errors.push('undone: the board still speaks of a daily cap');
+    if (undoneScroll !== 'auto') errors.push(`undone: the waiting list does not scroll (${undoneScroll})`);
     for (let i = 0; i < 5; i++) {
       await page.click('[data-deed="5"]');
       await page.click('[data-deed-detail="5"] [data-strike]');
@@ -1277,8 +1321,48 @@ try {
     if (deeds.count !== 3) errors.push(`chronicle: ${deeds.count} deed rows != 3`);
     if (!deeds.lastTag.includes('Athleticism')) errors.push(`chronicle: oldest deed tagged "${deeds.lastTag}", no virtue named`);
     if (!deeds.firstTag.includes('40%')) errors.push('chronicle: newest deed not first');
+
+    // his look: a save that never chose one is 5′7″ and 25, as he always was; the Tome's sliders change him at once
+    const look0 = await page.evaluate(() => ({
+      h: document.querySelector('[data-tome-looks] [data-looks-height]')?.value, a: document.querySelector('[data-tome-looks] [data-looks-age]')?.value,
+      scale: window.__game.player.bodyScale, saved: window.__game.getState().looks ?? null,
+    }));
+    console.log('his look:', JSON.stringify(look0));
+    if (look0.h !== '67' || look0.a !== '25' || look0.scale !== 1 || look0.saved !== null) errors.push(`looks: an older save's look is ${JSON.stringify(look0)}`);
+    const look1 = await page.evaluate(() => {
+      for (const [k, v] of [['height', 24], ['age', 15]]) {
+        const el = document.querySelector(`[data-tome-looks] [data-looks-${k}]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const g = window.__game;
+      return { saved: g.getState().looks, scale: g.player.bodyScale, mesh: g.player.mesh.group.scale.x, shown: document.querySelector('[data-tome-looks] [data-looks-height-val]').textContent, words: document.querySelector('[data-tome-looks] [data-looks-words]').textContent };
+    });
+    console.log('set in the Tome:', JSON.stringify(look1));
+    if (look1.saved?.height !== 24 || look1.saved?.age !== 15 || Math.abs(look1.mesh - 24 / 67) > 1e-6 || look1.shown !== '2′0″' || !look1.words.includes('tiny lad')) errors.push(`looks: the Tome did not make him small and young: ${JSON.stringify(look1)}`);
+    // a tiny man walks: his legs step quick, nothing breaks
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await page.keyboard.press('Escape'); // the Tome shut
+    await wait(600);
+    if (await page.evaluate(() => window.__game.openPanelId())) errors.push('looks: Esc did not shut the Tome');
+    const from = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+    await page.keyboard.down('KeyW');
+    await wait(1500);
+    await page.keyboard.up('KeyW');
+    const walked = await page.evaluate((f) => {
+      const p = window.__game.player;
+      const legs = p.mesh.legs.flatMap((l) => [l.thigh.rotation.x, l.shin.rotation.x, l.foot.rotation.x]);
+      return { moved: Math.hypot(p.pos.x - f.x, p.pos.z - f.z), sane: legs.every(Number.isFinite) };
+    }, from);
+    console.log('the small man walks:', JSON.stringify(walked));
+    if (!walked.sane) errors.push('looks: a small man\'s legs went to NaN');
+    // ...and the look is kept across a reload
+    await page.reload({ waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    const kept = await page.evaluate(() => ({ saved: window.__game.getState().looks, scale: window.__game.player.bodyScale }));
+    if (kept.saved?.height !== 24 || Math.abs(kept.scale - 24 / 67) > 1e-6) errors.push(`looks: not kept across a reload (${JSON.stringify(kept)})`);
   } else if (scenario === 'combat') {
-    // 1) dummy: teleport beside it, two swings -> 4 Athleticism XP, wobble
+    // 1) dummy: teleport beside it, two swings -> wobble and a damage number, and no XP on any virtue
     await page.evaluate(() => {
       const g = window.__game;
       g.player.pos.x = g.dummy.x + 1.1;
@@ -1342,16 +1426,21 @@ try {
     if (!dmgShown.length || dmgShown[0] !== 1) errors.push(`combat: no damage number of 1 over the dummy (${JSON.stringify(dmgShown)})`);
     const afterDummy = await page.evaluate(() => {
       const st = window.__game.getState();
+      const xp = Object.fromEntries(Object.entries(st.stats).map(([k, v]) => [k, v.xp]));
       return {
-        athXp: st.stats.ath.xp,
+        xp,
         hits: st.counters.dummyHits,
         stamina: st.stamina.current,
         staminaWant: window.__game.CONFIG.stamina.baseCap - 2 * window.__game.CONFIG.stamina.attackCost, // two swings off a fresh pool
         wobble: Math.abs(window.__game.dummy ? 1 : 0),
+        toast: document.getElementById('toasts')?.textContent ?? '',
+        pays: 'dummy' in window.__game.CONFIG,
       };
     });
     console.log('dummy:', JSON.stringify(afterDummy));
-    if (afterDummy.athXp !== 4) errors.push(`combat: dummy athXp ${afterDummy.athXp} != 4`);
+    if (Object.values(afterDummy.xp).some((n) => n !== 0)) errors.push(`combat: dummy granted XP ${JSON.stringify(afterDummy.xp)}`);
+    if (/Athleticism rises|taught you all it can/i.test(afterDummy.toast)) errors.push(`combat: dummy still toasts XP ("${afterDummy.toast}")`);
+    if (afterDummy.pays) errors.push('combat: CONFIG.dummy is still set');
     if (afterDummy.hits !== 2) errors.push(`combat: dummyHits ${afterDummy.hits} != 2`);
     if (afterDummy.stamina !== afterDummy.staminaWant) errors.push(`combat: stamina ${afterDummy.stamina} != ${afterDummy.staminaWant}`);
 
@@ -2419,6 +2508,9 @@ try {
     // tried here); what is in them, How to Play's rules drawn live from config;
     // a fold kept open across a redraw; Esc and "Return to the game" shut them;
     // Esc with another panel open shuts only that; the Tome no longer carries them.
+    // The Quest Board button opens the village's board from here (deeds post,
+    // complete and come down), and closing it returns to the settings; E at the
+    // post still opens it, and that one closes straight back to the game.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
       if (!ok) errors.push(`settings: ${what}`);
@@ -2462,6 +2554,8 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
+        board: body.querySelector('[data-board]')?.textContent.includes('Quest Board') ?? false,
+        anywhere: /without walking back/.test(rules),
         sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
@@ -2473,17 +2567,19 @@ try {
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
         market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
         charter: /Charter/.test(text),
+        dummy: rules.includes('pays no XP') && !/Athleticism XP/.test(rules) && !('dummy' in C),
       };
     });
     console.log('settings:', JSON.stringify(st));
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
     want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
     want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
     want(!st.charter, 'the settings still speak of the Charter');
+    want(st.dummy, 'How to Play still says the dummy pays Athleticism XP, or no longer says it pays no XP');
 
     // 3) How to Play unfolds, and stays unfolded across a redraw (a feel chosen)
     await page.click('#settings-body [data-fold="rules"] summary');
@@ -2514,6 +2610,144 @@ try {
     await page.click('#settings-body [data-resume]');
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
+
+    // 5b) the Quest Board from the settings: the same panel, used where he stands
+    // (not at the post), and closing it comes back here. Deeds post, complete and
+    // come down with the same pay and the same save as at the post.
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === 'settings', 'the settings did not reopen for the board');
+    const stood = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+    await page.click('#settings-body [data-board]');
+    await wait(400);
+    const fromSettings = await page.evaluate(() => {
+      const g = window.__game;
+      const body = document.getElementById('quest-body');
+      return {
+        which: g.openPanelId(),
+        board: !document.getElementById('quest-panel').classList.contains('hidden'),
+        settingsHidden: document.getElementById('settings-panel').classList.contains('hidden'),
+        hint: document.querySelector('#quest-panel .panel-hint').textContent,
+        back: !!body.querySelector('[data-board-back]'),
+        weekly: body.textContent.includes('Weekly Bounty'),
+        monthly: body.textContent.includes('Monthly Campaign'),
+        calendar: !!body.querySelector('[data-cal]'),
+        enabled: g.player.isEnabled(),
+        x: g.player.pos.x,
+        z: g.player.pos.z,
+      };
+    });
+    console.log('board from settings:', JSON.stringify(fromSettings));
+    want(
+      fromSettings.which === 'board' && fromSettings.board && fromSettings.settingsHidden && !fromSettings.enabled,
+      `opening it ${JSON.stringify(fromSettings)}`
+    );
+    want(fromSettings.weekly && fromSettings.monthly && fromSettings.calendar, 'the board from settings is not the full board');
+    want(fromSettings.back && /return to settings/.test(fromSettings.hint), `closing it is not offered (${fromSettings.hint})`);
+    want(Math.hypot(fromSettings.x - stood.x, fromSettings.z - stood.z) < 0.05, 'opening the board from settings moved him');
+    await page.screenshot({ path: 'scripts/smoke-settings-board.png' });
+
+    await setDeed('Settings lift', { hour: 8, where: 'the gym' });
+    await completeDeed(0);
+    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#quest-body [data-kind="weekly"] [data-post]');
+    await page.click('#quest-body [data-kind="weekly"] [data-strike]');
+    const weeklyDown = await page.evaluate(() => window.__game.getState().quests.weekly.text);
+    want(weeklyDown === '', `taking the bounty down left "${weeklyDown}"`);
+    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#quest-body [data-kind="weekly"] [data-post]');
+    await page.click('#quest-body [data-kind="weekly"] [data-complete]');
+    await page.click('#quest-body [data-kind="weekly"] [data-pick="int"]');
+    await page.click('#quest-body [data-kind="weekly"] [data-pick-done]');
+    await fill('#quest-body [data-kind="monthly"] [data-input]', 'A long campaign');
+    await page.click('#quest-body [data-kind="monthly"] [data-post]');
+    await page.click('#quest-body [data-kind="monthly"] [data-strike]');
+    await setDeed('A spare deed', { hour: 10 });
+    await page.click('[data-deed="1"]');
+    await page.click('[data-deed-detail="1"] [data-strike]');
+    const paid = await page.evaluate(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const C = g.CONFIG;
+      const saved = JSON.parse(localStorage.getItem('crownbound_save'));
+      const deeds = s.quests.daily.deeds;
+      return {
+        text: deeds[0]?.text,
+        done: deeds[0]?.completed,
+        where: deeds[0]?.where,
+        spare: deeds.some((d) => d.text === 'A spare deed'),
+        xp: s.stats.ath.xp,
+        int: s.stats.int.xp,
+        intLevel: s.stats.int.level,
+        coins: s.coins,
+        weekly: s.quests.weekly.text,
+        weeklyDone: s.quests.weekly.completed,
+        monthly: s.quests.monthly.text,
+        wantDaily: C.rewards.daily.xpPer15 * ((deeds[0]?.mins ?? C.rewards.daily.minutes) / C.quests.quarter),
+        // a weekly's XP can cross a level: the next level costs xpPerLevel × the level it leaves
+        wantInt: (() => {
+          let level = 1;
+          let left = C.rewards.weekly.xp;
+          while (left >= C.xpPerLevel * level) {
+            left -= C.xpPerLevel * level;
+            level += 1;
+          }
+          return { level, xp: left };
+        })(),
+        wantCoins: C.rewards.daily.coins + C.rewards.weekly.coins,
+        savedDone: saved.quests.daily.deeds[0]?.completed === true,
+        savedWeekly: saved.quests.weekly.text,
+        savedCoins: saved.coins,
+      };
+    });
+    console.log('paid from settings:', JSON.stringify(paid));
+    want(paid.done && paid.text === 'Settings lift' && paid.where === 'the gym', `the daily ${JSON.stringify(paid)}`);
+    want(!paid.spare, 'taking a deed down from settings left it up');
+    want(
+      paid.xp === paid.wantDaily && paid.intLevel === paid.wantInt.level && paid.int === paid.wantInt.xp && paid.coins === paid.wantCoins,
+      `the pay ${JSON.stringify(paid)}`
+    );
+    want(paid.weekly === 'Stack the wood' && paid.weeklyDone && paid.monthly === '', `weekly/monthly ${JSON.stringify(paid)}`);
+    want(paid.savedDone && paid.savedWeekly === 'Stack the wood' && paid.savedCoins === paid.wantCoins, 'the save was not written');
+    const told = await seenToasts();
+    want(/Athleticism XP/.test(told) && /Intelligence XP/.test(told), `no reward toasts (${told})`);
+
+    await page.click('#quest-body [data-board-back]');
+    await wait(300);
+    want((await which()) === 'settings' && (await page.evaluate(() => document.getElementById('quest-panel').classList.contains('hidden'))), 'Back to settings did not return');
+    want(!(await page.evaluate(() => window.__game.player.isEnabled())), 'Back to settings handed the keys back');
+    await page.click('#settings-body [data-board]');
+    await wait(300);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === 'settings', `Esc over the board from settings left "${await which()}"`);
+    await page.click('#settings-body [data-board]');
+    await wait(300);
+    await page.mouse.click(8, 8);
+    await wait(300);
+    want((await which()) === 'settings', `a click outside the board left "${await which()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc from the settings after the board left "${await which()}"`);
+
+    // 5c) the post in the village still opens the board, and Esc returns to the game
+    await page.evaluate(() => {
+      const b = window.__game.layout.LAYOUT.questBoard;
+      window.__game.player.respawn(b.x, b.z + 1.5);
+    });
+    await frames();
+    await page.keyboard.press('KeyE');
+    await wait(400);
+    const atPost = await page.evaluate(() => ({
+      which: window.__game.openPanelId(),
+      hint: document.querySelector('#quest-panel .panel-hint').textContent,
+      back: !!document.querySelector('#quest-body [data-board-back]'),
+    }));
+    console.log('board at the post:', JSON.stringify(atPost));
+    want(atPost.which === 'board' && atPost.hint === 'Esc to close' && !atPost.back, `the post ${JSON.stringify(atPost)}`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === null, `Esc at the post's board left "${await which()}"`);
 
     // 6) Esc with another panel open shuts only that one
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -2701,6 +2935,13 @@ try {
     console.log('hover:', JSON.stringify(hover));
     if (!hover.on.includes('Kingsholt')) errors.push('map: hovering Kingsholt reads nothing of it');
     if (hover.off.includes('Kingsholt')) errors.push('map: the caption kept Kingsholt after the hover');
+    const dummyCap = await page.evaluate(() => {
+      const el = document.querySelector('#map-body [data-place="dummy"]');
+      if (!el) return '';
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      return document.getElementById('map-caption').textContent;
+    });
+    if (!dummyCap.includes('pays nothing') || /Athleticism|XP/i.test(dummyCap)) errors.push(`map: the dummy’s caption still speaks of XP ("${dummyCap}")`);
     await page.screenshot({ path: 'scripts/smoke-map.png' });
 
     await page.click('#map-body [data-view="bounds"]');
@@ -3342,12 +3583,14 @@ try {
         uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
         damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
         bigPicture: !!box && !!box.querySelector('.ware-big svg'),
+        trains: !!box && /Athleticism|the dummy/i.test(box.textContent),
       };
     });
     console.log('read more:', JSON.stringify(lore));
     if (lore.open !== 1 || !lore.uses) errors.push(`market: the cudgel's picture did not unfold its read-more -> ${JSON.stringify(lore)}`);
     if (!lore.damage) errors.push('market: the cudgel read-more does not give its damage from config');
     if (!lore.bigPicture) errors.push('market: the read-more has no large picture');
+    if (lore.trains) errors.push('market: the cudgel still says the dummy counts Athleticism');
     await page.click('#shop-body .ware-more-link[data-more="cudgel"]');
     await new Promise((r) => setTimeout(r, 150));
     if (await page.evaluate(() => document.querySelectorAll('#shop-body .ware-more').length))
@@ -4897,7 +5140,33 @@ try {
     await wait(1400);
     await page.screenshot({ path: 'scripts/smoke-intro-waking.png' });
 
-    // 5) he gets up by himself, and the oath is laid before him
+    // 5) he gets up by himself, and is asked who he is: his height and age, the figure changing as they are set
+    const selfAsked = await until(() => window.__game.intro.beat() === 'self', null, 20000);
+    want(selfAsked, 'who you are was never asked');
+    await wait(700);
+    const self0 = await page.evaluate(() => ({
+      text: document.querySelector('.intro-self')?.textContent ?? '',
+      h: document.querySelector('[data-looks-height]')?.value, a: document.querySelector('[data-looks-age]')?.value,
+      scale: window.__game.player.bodyScale, saved: window.__game.getState().looks ?? null,
+    }));
+    console.log('who you are:', JSON.stringify({ ...self0, text: self0.text.slice(0, 90) }));
+    want(self0.text.includes('Who Are You?') && self0.h === '67' && self0.a === '25' && self0.scale === 1 && self0.saved === null, `the creator opened wrong: ${JSON.stringify(self0)}`);
+    const self1 = await page.evaluate(() => {
+      for (const [k, v] of [['height', 80], ['age', 70]]) {
+        const el = document.querySelector(`[data-looks-${k}]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const g = window.__game;
+      return { saved: g.getState().looks, scale: g.player.bodyScale, look: g.player.look(), shown: document.querySelector('[data-looks-height-val]').textContent, words: document.querySelector('[data-looks-words]').textContent, keys: g.player.isEnabled() };
+    });
+    console.log('set:', JSON.stringify({ ...self1, look: undefined, stoop: self1.look.stoop, beard: self1.look.beard }));
+    want(self1.saved?.height === 80 && self1.saved?.age === 70 && Math.abs(self1.scale - 80 / 67) < 1e-6, `the sliders did not change him: ${JSON.stringify(self1.saved)}, scale ${self1.scale}`);
+    want(self1.shown === '6′8″' && self1.words.includes('towering old man') && self1.look.beard === 2 && self1.look.stoop > 0 && !self1.keys, `he does not look it: ${self1.shown}, "${self1.words}"`);
+    await page.screenshot({ path: 'scripts/smoke-intro-self.png' });
+    await page.click('[data-self-done]');
+
+    // ...and the oath is laid before him
     const sworn = await until(() => window.__game.intro.beat() === 'oath', null, 20000);
     v = await look();
     console.log('oath:', JSON.stringify({ beat: v.beat, mode: v.mode, lie: v.lie, x: v.x, z: v.z, enabled: v.enabled }));
@@ -5001,7 +5270,9 @@ try {
     await load('&intro=1');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter'); // title → dream → waking → the oath, hurried
+    await page.keyboard.press('Enter'); // title → dream → waking → who you are → the oath, hurried
+    await wait(800);
+    await page.keyboard.press('Enter');
     await wait(800);
     v = await look();
     const again = await page.evaluate(() => ({ epic: document.querySelector('[data-oath-input]')?.value, mode: window.__game.player.mode }));
@@ -5193,6 +5464,83 @@ try {
     await cmd('reset stamina');
     want((await st()).stamina.current === 480, 'reset stamina did not fill the pool');
 
+    // 4b) pace: a percentage of a man's walk and sprint, this sitting only
+    const pace0 = await cmd('speed');
+    want(!pace0.bad && pace0.text.includes('100%') && pace0.text.includes('4.2') && pace0.text.includes('6.9'), `speed: ${pace0.text}`);
+    const fast = await cmd('speed 150');
+    let scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!fast.bad && scale === 1.5 && fast.text.includes('150%') && fast.text.includes('6.3') && fast.text.includes('10.4'), `speed 150: ${fast.text} (${scale})`);
+    const half = await cmd('speed 50%');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!half.bad && scale === 0.5 && half.text.includes('50%'), `speed 50%: ${half.text} (${scale})`);
+    const spaced = await cmd('speed 150 %');
+    want(!spaced.bad && (await page.evaluate(() => window.__game.player.paceScale)) === 1.5, `speed 150 %: ${spaced.text}`);
+    for (const badLine of ['0', '-20', 'fast', '%']) {
+      const refused = await cmd(`speed ${badLine}`);
+      want(refused.bad && refused.text.includes('above zero'), `speed ${badLine} answered "${refused.text}"`);
+    }
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1.5, 'a refused pace changed his speed');
+    const capped = await cmd('speed 9000');
+    scale = await page.evaluate(() => window.__game.player.paceScale);
+    want(!capped.bad && scale === 4 && capped.text.includes('400%') && capped.text.includes('as fast as this allows'), `speed 9000: ${capped.text} (${scale})`);
+    await cmd('speed 100');
+    want((await page.evaluate(() => window.__game.player.paceScale)) === 1, 'speed 100 did not restore normal');
+    const moved = await page.evaluate(() => {
+      const p = window.__game.player;
+      const was = p.isEnabled();
+      const x0 = p.pos.x;
+      const y0 = p.pos.y;
+      const z0 = p.pos.z;
+      const fatigue = p.fatigue;
+      const stam = window.__game.getState().stamina.current;
+      // W is pressed once. A second press inside the dodge window is a roll,
+      // which spends stamina and is not the walk this is measuring.
+      p.setEnabled(true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftRight' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyC' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+      const sample = (s, sprint) => {
+        p.paceScale = s;
+        p.mode = 'normal';
+        p.sitK = p.sit01 = p.stillFor = p.crouch01 = p.jumpIn = 0;
+        p.crouching = false;
+        p.airborne = false;
+        p.route = null;
+        p.vel.set(0, 0);
+        p.fatigue = 0;
+        p.pos.set(x0, y0, z0);
+        if (sprint) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
+        else window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+        for (let i = 0; i < 12; i++) {
+          p.pos.set(x0, y0, z0);
+          p.update(0.05, 0, []);
+        }
+        const speed = Math.hypot(p.vel.x, p.vel.y);
+        p.vel.set(0, 0);
+        p.pos.set(x0, y0, z0);
+        p.fatigue = 0;
+        return speed;
+      };
+      const walk = sample(1, false);
+      const quicker = sample(1.5, false);
+      const sprint = sample(1.5, true);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+      p.paceScale = 1;
+      p.fatigue = fatigue;
+      p.mode = 'normal';
+      p.pos.set(x0, y0, z0);
+      p.vel.set(0, 0);
+      p.setEnabled(was);
+      return { walk, quicker, sprint, stam, stamAfter: window.__game.getState().stamina.current, scale: p.paceScale };
+    });
+    console.log('pace:', JSON.stringify(moved));
+    want(moved.stam === moved.stamAfter && moved.scale === 1, `the pace trial changed the save or left the scale: ${JSON.stringify(moved)}`);
+    want(moved.walk > 2 && Math.abs(moved.quicker / moved.walk - 1.5) < 0.02 && Math.abs(moved.sprint / moved.quicker - 1.65) < 0.02, `pace did not scale the walk and the sprint: ${JSON.stringify(moved)}`);
+    const savedPace = await page.evaluate(() => (localStorage.getItem('crownbound_test_save') || '') + (localStorage.getItem('crownbound_save') || ''));
+    want(!savedPace.includes('paceScale'), 'pace leaked into a save');
+
     // 5) rank and virtues — "level me up to sage" is answered, not obeyed
     const squire = await cmd('rank squire');
     let s = await st();
@@ -5234,7 +5582,9 @@ try {
     for (let i = 0; i < 8; i++) await cmd('daily');
     s = await st();
     want(s.quests.daily.deeds.length === 10 && s.quests.daily.deeds.every((d) => d.completed), `the tenth daily deed was not taken (${s.quests.daily.deeds.length})`);
-    want((await cmd('daily')).bad, 'an eleventh daily deed was not refused');
+    const eleventh = await cmd('daily');
+    s = await st();
+    want(!eleventh.bad && s.quests.daily.deeds.length === 11 && s.quests.daily.deeds.every((d) => d.completed), `an eleventh daily deed was not taken (${eleventh.text}, ${s.quests.daily.deeds.length})`);
     await cmd('reset daily');
     s = await st();
     want(s.quests.daily.deeds.length === 0 && s.stamina.current === 480, 'reset daily did not clear the board');
@@ -5251,7 +5601,7 @@ try {
     // 9) the strip
     await cmd('farm finish');
     s = await st();
-    want(s.farm.stage === 1 && s.coins === 104, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 100 from the ten daily deeds + the wage
+    want(s.farm.stage === 1 && s.coins === 114, `farm finish: stage ${s.farm.stage}, coins ${s.coins}`); // 110 from the eleven daily deeds + the wage
     want((await cmd('farm finish')).bad, 'a second job in one day was not refused');
     await cmd('farm grow');
     want((await page.evaluate(() => window.__game.farmJob())) === 'sow', 'farm grow did not bring the next job');
@@ -5313,7 +5663,7 @@ try {
     await cmd('help');
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
-    want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    want(helped.includes('stamina full') && helped.includes('speed [<percent>]') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
     // P opens the line with the whole list already shown, read from its top
     await page.keyboard.press('Escape');
     await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
@@ -5323,7 +5673,7 @@ try {
       log: document.querySelector('#proving-console .pc-log').textContent,
       typed: document.querySelector('#proving-console input').value,
     }));
-    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('speed [<percent>]') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');
@@ -5365,6 +5715,16 @@ try {
     want(s.coins === 0 && s.rank === 'Peasant' && s.history.length === 0, 'reset world did not begin again');
     await cmd('fresh');
     want((await st()).coins === 1000, 'reset world lost his own commands');
+
+    // his height and age: in feet and inches or inches alone, held to 2–7 ft and 13–99
+    const tall = await cmd("height 6'2");
+    want(!tall.bad && (await st()).looks?.height === 74 && tall.text.includes('6′2″'), `height 6'2 answered ${JSON.stringify(tall)}`);
+    want(!(await cmd('height 30')).bad && (await st()).looks?.height === 30, '"height 30" (inches) was not taken');
+    want((await cmd('height 9ft')).bad && (await cmd('height 1')).bad && (await st()).looks?.height === 30, 'a height past 2–7 feet was taken');
+    const old = await cmd('age 80');
+    want(!old.bad && (await st()).looks?.age === 80 && old.text.includes('great age'), `age 80 answered ${JSON.stringify(old)}`);
+    want((await cmd('age 5')).bad && (await cmd('age old')).bad && (await st()).looks?.age === 80, 'an age past 13–99 was taken');
+    want(Math.abs((await page.evaluate(() => window.__game.player.bodyScale)) - 30 / 67) < 1e-6, 'the height command did not change him');
 
     // 17) through all of it the true save has not changed by a letter
     const after = await page.evaluate(() => localStorage.getItem('crownbound_save'));
@@ -8393,7 +8753,7 @@ try {
     };
     // a talk pressed through: replies chosen by `pick(shown)` (0-based), lines moved on with Enter;
     // returns every line said, in order
-    const talkThrough = async (pick = () => 0, max = 400) => {
+    const talkThrough = async (pick = () => 0, max = 400, typed = 'Bay') => {
       const said = [];
       for (let i = 0; i < max; i++) {
         const shown = await g(() => window.__game.folk.talkShown());
@@ -8411,7 +8771,7 @@ try {
         }
         if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
         if (shown.asking) {
-          await page.keyboard.type('Bay');
+          await page.keyboard.type(typed);
           await page.keyboard.press('Enter');
         } else if (shown.replies) {
           const k = pick(shown);
@@ -8539,6 +8899,29 @@ try {
     // (2026-12-03) Software Engineering is offered as an open major, and every major is told of general education
     want(counsel.some((l) => l.replies?.some((r) => r === 'Software Engineering')), 'Software Engineering was not offered as an open major');
     want(counsel.some((l) => /general education: ENG 101 and 102, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
+    // (2026-12-07) the counselor shows him where a class is: "Where do I find…?" → a particular class → "eng 101" typed → told and marked
+    await wait(600);
+    await g(() => {
+      const c = window.__game.places.away().counselor;
+      window.__game.player.respawn(c.x - 1.2, c.z + 1.2, 0.5);
+    });
+    await wait(400);
+    await promptOffered();
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const findPick = (s) => {
+      if (/^Anything else/.test(s.text)) return s.replies.length - 1; // told once: goodbye
+      for (const re of [/^Where do I find/, /^A particular class$/]) {
+        const i = s.replies.findIndex((r) => re.test(r));
+        if (i >= 0) return i;
+      }
+      return s.replies.length - 1;
+    };
+    const found = await talkThrough(findPick, 400, 'eng 101');
+    console.log('asked where a class is:', found.map((l) => l.text).join(' / '));
+    want(found.some((l) => /ENG 101, .*in the Scriptorium/.test(l.text)), 'the counselor did not say where ENG 101 meets');
+    const toEng = await g(() => ({ waymark: window.__game.places.waymark(), hallWay: window.__game.places.hallWay() }));
+    want(toEng.waymark === 'hall' && toEng.hallWay?.hall === 'en' && toEng.hallWay?.campus === 'commons', `no waymark to ENG 101's hall (${JSON.stringify(toEng)})`);
     // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
     // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
     // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102

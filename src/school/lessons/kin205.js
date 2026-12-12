@@ -2281,7 +2281,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'For homework you plan it for real and begin the baseline. Keep the plan page. You will use it in every lesson of this unit.' },
+      { say: 'For homework you plan it in real life and begin the baseline. Keep the plan page. You will use it in every lesson of this unit.' },
     ],
     recap: [
       'The project is a one-week test of one fueling change for a workout you already do. It is not a diet or a weight-loss plan.',

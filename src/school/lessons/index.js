@@ -256,7 +256,7 @@
 //                                         and improve it, 16 finish and show it — and how to name it
 //                                         on a résumé, in a portfolio or in an interview, and what to
 //                                         learn next. Each lesson's homework is that step of the
-//                                         project, done for real.
+//                                         project, done in real life.
 //
 // A later unit builds on the first and never re-teaches it: it names what was
 // taught and uses it. Every lesson of every unit keeps A NEW LESSON, BY THE

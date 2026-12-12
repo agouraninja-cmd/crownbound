@@ -1478,7 +1478,7 @@ export const LESSONS = [
           example: '동생이 있어요. 돈이 없어요. 커피를 좋아해요. 저는 학생이 아니에요.',
         },
       },
-      { say: '잘했어요! Keep those six sentences. In Unit 4 they become part of something you build for real.' },
+      { say: '잘했어요! Keep those six sentences. In Unit 4 they become part of something you build in real life.' },
     ],
     recap: [
       'The question tells the answer: have → 있어요/없어요, like → 좋아해요, noun → 이/가 아니에요, verb → 안.',

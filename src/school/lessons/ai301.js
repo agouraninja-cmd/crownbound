@@ -2468,7 +2468,7 @@ console.log(percentile(times, 95)); // 95
             'The project: a three-class photo sorter, yours to keep',
             '13 Plan · 14 Do it · 15 Check · 16 Show it',
             'Free tools: a phone, Colab, a free GitHub account',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

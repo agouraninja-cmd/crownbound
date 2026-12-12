@@ -2241,7 +2241,7 @@ export const LESSONS = [
       { say: "Write your assumptions down too: the winter penalty, electricity price, fuel price, how long you keep the car. Each gets its own labeled cell later." },
       { say: "Time-box it. Four sittings of 15 to 45 minutes each is enough. A finished plain project beats an unfinished perfect one." },
       {
-        say: "Here is the plan for all four sittings. Each lesson’s homework is one of them, done for real.",
+        say: "Here is the plan for all four sittings. Each lesson’s homework is one of them, done in real life.",
         board: {
           title: 'The four sittings',
           lines: [

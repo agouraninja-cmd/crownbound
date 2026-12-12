@@ -1367,7 +1367,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why bother with a work frame? Because if maintenance moves the tray table 2 cm, you re-teach three points on it, and every place position follows.' },
-      { say: 'Let us teach a TCP for real, because every number after this depends on it. A TCP off by 5 mm puts every part off by 5 mm.' },
+      { say: 'Let us teach a TCP hands-on, because every number after this depends on it. A TCP off by 5 mm puts every part off by 5 mm.' },
       {
         lab: {
           title: 'Teaching a tool center point',
@@ -2046,7 +2046,7 @@ export const LESSONS = [
     title: 'Project: plan your own two-link arm model',
     minutes: 13,
     goals: [
-      'Choose a project that uses frames, kinematics and checking for real',
+      'Choose a project that uses frames, kinematics and checking in practice',
       'Write requirements and test points with a clear pass mark',
       'Plan the build, the spreadsheet and the checks on one page',
     ],

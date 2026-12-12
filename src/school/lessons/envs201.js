@@ -2240,7 +2240,7 @@ export const LESSONS = [
       },
       { say: 'I do not want a school report that gets thrown away. I want something a town board, a farmer or an employer would read, made by you.' },
       {
-        say: 'Four lessons, four sittings. Each lesson teaches a step, and your homework is that step, done for real. Skip one and the next gets harder.',
+        say: 'Four lessons, four sittings. Each lesson teaches a step, and your homework is that step, done in real life. Skip one and the next gets harder.',
         board: {
           title: 'The four sittings',
           lines: [

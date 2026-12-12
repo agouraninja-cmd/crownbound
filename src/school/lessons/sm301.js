@@ -1952,7 +1952,7 @@ export const LESSONS = [
         },
       },
       { say: 'Pick an event you could really run: a 3-on-3 tournament, a fun run, a field day, a watch party. Small beats grand: a small plan done well wins.' },
-      { say: 'You may run it for real, but you do not have to. The packet is the project. Never spend money you cannot lose, or promise what you have not checked.' },
+      { say: 'You may run it, but you do not have to. The packet is the project. Never spend money you cannot lose, or promise what you have not checked.' },
       {
         say: 'Choose a headcount first. Thirty to sixty people is a good size. That one number drives almost everything else in the plan.',
         board: {
@@ -2120,7 +2120,7 @@ export const LESSONS = [
           why: 'Round a fee up, as you round lanes up. At $17 every player leaves you 20 cents short, and the shortfall adds up.',
         },
       },
-      { say: 'Here the money lives on paper. If you run it for real, handle others’ money only through your school or club, with an adult’s approval.' },
+      { say: 'Here the money lives on paper. If you run it in real life, handle others’ money only through your school or club, with an adult’s approval.' },
       {
         say: 'Now the timeline. Day 0 is the event. Make a table of every task, then add up each chain as in lesson six.',
         board: {

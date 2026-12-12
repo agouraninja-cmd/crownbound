@@ -1,12 +1,16 @@
 // The settings (Esc): the game's own options, kept apart from the Tome, which
 // is thy character. The realm waits while they are open, as under any panel.
+//   Return to the game · The Quest Board (the same panel as the post in the
+//   village, so it can be used from anywhere) · The Reins (how the camera answers)
+//   · The Keys (a fold) · How to Play (a fold: the rules of the realm, once the
+//   Village Charter) · The Sage (what he costs; nothing to set up) · The Scribe
+//   (a copy of the save) · The Proving Ground
 // Since v5 the panel has a second tab, Character (ui/character.js): his figure
 // in his path's outfit, his virtues, his arts and the Ascension's work.
-//   Return to the game · The Reins (how the camera answers) · The Keys (a fold)
-//   · How to Play (a fold: the rules of the realm, once the Village Charter)
-//   · The Sage (what he costs; nothing to set up) · The Scribe (a copy of the save) · The Proving Ground
 // The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
+// The Quest Board button calls panels.js (openBoard): it opens the existing
+// board, and closing that board returns here.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
@@ -20,6 +24,7 @@ import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
+let openBoard = () => {}; // panels.js: the village's Quest Board, and closing it comes back here
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
 let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
@@ -86,9 +91,10 @@ function bindTabs() {
   if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
-export function renderSettings(el, onResume) {
+export function renderSettings(el, onResume, onQuestBoard) {
   body = el;
   if (onResume) resume = onResume;
+  if (onQuestBoard) openBoard = onQuestBoard;
   draw();
 }
 
@@ -110,6 +116,14 @@ function draw() {
     <div class="sheet-section set-top">
       <p class="muted">The game is paused while this is open.</p>
       <button class="primary" data-resume>Return to the game</button>
+    </div>
+    <div class="sheet-section">
+      <h2>The Quest Board <span class="sub">from anywhere</span></h2>
+      <p class="muted">The same board that stands in the village. Post, complete and take down
+        deeds, the week&#8217;s bounty and the month&#8217;s campaign — here, without walking back to it.</p>
+      <div class="row right">
+        <button class="primary" data-board>Open the Quest Board</button>
+      </div>
     </div>
     <div class="sheet-section">
       <h2>The Reins <span class="sub">camera speed</span></h2>
@@ -178,6 +192,7 @@ function draw() {
 function bind() {
   bindTabs();
   body.querySelector('[data-resume]').addEventListener('click', () => resume());
+  body.querySelector('[data-board]').addEventListener('click', () => openBoard());
 
   // a fold stays as he left it while the settings are open, whatever is redrawn
   for (const d of body.querySelectorAll('[data-fold]')) {

@@ -2331,7 +2331,7 @@ export const LESSONS = [
           example: 'Apr 6 plan done · Apr 20 draft done · Apr 27 checked and revised · May 10 finished and shared.',
         },
       },
-      { say: 'Your homework is this plan, for real. Next time we do the work: search, screen, build a matrix and draft.' },
+      { say: 'Your homework is this plan, in real life. Next time we do the work: search, screen, build a matrix and draft.' },
     ],
     recap: [
       'Your project is a 1,500 to 2,500-word literature review of 8 to 12 sources on a question of your own, written for a real reader.',

@@ -1,14 +1,13 @@
 import { LAYOUT } from '../scene/layout.js';
-import { dummyHitXp, addXp } from '../state/state.js';
-import { toast } from '../ui/toasts.js';
+import { recordDummyHit } from '../state/state.js';
 import { sfx } from '../ui/audio.js';
 
-// The straw dummy: comical wobble spring + heavily diminishing daily Athleticism XP.
+// The straw dummy: a practice target. A hit rocks it and is counted for the day
+// (the swineherd notices). It never grants XP to any virtue.
 export function createDummy(worldDummy) {
   const pivot = worldDummy.pivot;
   let velX = 0;
   let velZ = 0;
-  let taughtToastShown = false;
 
   return {
     x: LAYOUT.dummy.x,
@@ -24,18 +23,7 @@ export function createDummy(worldDummy) {
       velX += (dz / d) * 7; // rotX tips the top along +z
       velZ += -(dx / d) * 7; // rotZ tips the top along -x
       sfx.thud();
-
-      const xp = dummyHitXp();
-      if (xp > 0) {
-        const ups = addXp('ath', xp);
-        for (const lvl of ups) {
-          toast(`Athleticism rises to level ${lvl}!`, 'gold');
-          sfx.levelUp();
-        }
-      } else if (!taughtToastShown) {
-        taughtToastShown = true;
-        toast('The dummy has taught you all it can today.');
-      }
+      recordDummyHit();
     },
 
     update(dt) {

@@ -2138,7 +2138,7 @@ export const LESSONS = [
         },
       },
       { say: 'The idea is simple. Study one stretch of street as a planner would, grade how well it serves everyone, and propose one change backed by numbers.' },
-      { say: 'Each lesson’s homework is that step, done for real. By the end you will have a two-page brief, and something to say in an interview.' },
+      { say: 'Each lesson’s homework is that step, done in real life. By the end you will have a two-page brief, and something to say in an interview.' },
       {
         say: 'Choose the segment first. About a quarter mile is right: long enough to hold something interesting, short enough to cover in a few sittings.',
         board: {

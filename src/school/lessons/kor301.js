@@ -2415,7 +2415,7 @@ export const LESSONS = [
             'One project, four lessons, yours to keep',
             'The Reader’s Guide: one page of real Korean',
             '13 plan · 14 do · 15 check · 16 show',
-            'Each lesson’s homework is that step, for real',
+            'Each lesson’s homework is that step, in real life',
           ],
         },
       },

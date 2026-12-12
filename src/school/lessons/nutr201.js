@@ -2212,7 +2212,7 @@ export const LESSONS = [
             'The project: a one-week plan for one real person',
             '13 Plan it · 14 Build it · 15 Check it · 16 Show it',
             'Output: a one-page plan and a grocery list',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

@@ -2278,7 +2278,7 @@ export const LESSONS = [
           example: 'I will review Northgate Outfitters’ latest 10-K against the year before. My questions: what it owes and when, its leases, its tax rate, its EPS, and whether cash covers its payouts.',
         },
       },
-      { say: 'Your homework is this step, done for real. Next lesson you fill the workbook and compute your six measures.' },
+      { say: 'Your homework is this step, done in real life. Next lesson you fill the workbook and compute your six measures.' },
     ],
     recap: [
       'The project: a financing review of one real U.S. public company from its 10-K.',
@@ -2448,7 +2448,7 @@ export const LESSONS = [
           model: 'Free cash flow is cash from operations minus capital spending: the cash left after keeping the business going. If dividends and buybacks exceed it, the company is paying owners with borrowed money or its savings.',
         },
       },
-      { say: 'Your homework is step two, done for real. Next lesson we check your numbers, tie them out and make your findings sharper.' },
+      { say: 'Your homework is step two, done in real life. Next lesson we check your numbers, tie them out and make your findings sharper.' },
     ],
     recap: [
       'Six measures: debt to equity, interest coverage, lease liabilities, effective tax rate, EPS and dilution, payouts to free cash flow.',
@@ -2616,7 +2616,7 @@ export const LESSONS = [
           example: 'Balance sheet balances both years; EPS matched to the cent; cash tied after adding restricted cash. My reader stalled on finding 6, so I put the payout percent first.',
         },
       },
-      { say: 'Your homework is step three, done for real. Next lesson you finish the memo, show it to someone and learn to name it on a résumé.' },
+      { say: 'Your homework is step three, done in real life. Next lesson you finish the memo, show it to someone and learn to name it on a résumé.' },
     ],
     recap: [
       'Tie out: the balance sheet balances, EPS matches, cash ties to the cash reconciliation, units and years agree.',

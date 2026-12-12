@@ -1966,7 +1966,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
-      { say: 'That is a day in a biomedical technician’s shift: inspect, test, judge, record. Unit 4 is yours: one project, done for real over four lessons.' },
+      { say: 'That is a day in a biomedical technician’s shift: inspect, test, judge, record. Unit 4 is yours: one project, done in real life over four lessons.' },
     ],
     recap: [
       'A new monitor gets an incoming inspection, an electrical safety test and a performance check before any patient uses it.',
@@ -2005,7 +2005,7 @@ export const LESSONS = [
             'Project: a two-page dossier on one real device',
             'Lesson 13 plan · 14 build · 15 check · 16 show',
             'Today: choose the device, the questions, the sources',
-            'Homework is that step, done for real',
+            'Homework is that step, done in real life',
           ],
         },
       },

@@ -2683,7 +2683,7 @@ export const LESSONS = [
             { do: 'Close the call', see: 'You say: “شكرا على وقتك، كان حديثا جميلا. المرة الجاية، إن شاء الله.” She answers: “الله يسلمك,” and you stop the recording. Ten minutes, done.' },
           ],
           record: 'Write the three things you want to look up after your call.',
-          after: 'That is a whole conversation, from السلام عليكم to the goodbye. Now do it for real.',
+          after: 'That is a whole conversation, from السلام عليكم to the goodbye. Now do it yourself.',
         },
       },
       { speak: { text: 'كَيْفَ نَقُولُ هَذَا بِالعَرَبِيَّة؟', say: 'kayfa naqūlu hādhā bi-l-ʿarabiyya? · KAY-fa na-QOO-lu HAA-dhaa bil-ʿa-ra-BEE-ya', means: 'How do we say this in Arabic?' } },

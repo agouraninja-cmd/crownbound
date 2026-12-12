@@ -2587,7 +2587,7 @@ export const LESSONS = [
       { term: 'data quality check', means: 'a routine look at counts, blanks and errors, done without looking at results' },
     ],
     homework: {
-      deed: 'Run your study for real and keep a daily log with deviations noted',
+      deed: 'Run your study in real life and keep a daily log with deviations noted',
       how: 'Follow your protocol for its full length, filling in one row a day at the set time. Leave missed days blank with a reason and note every deviation. Each week, count days, blanks and deviations, and back up the log. Stop at once if the habit makes you feel unwell. A few minutes a day; about 30 minutes in all to set up and check.',
     },
   },

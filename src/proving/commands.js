@@ -25,11 +25,14 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
-  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
+  dayRoom, dayFullWords,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
+import { heightWords } from '../player/playerMesh.js';
+import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
@@ -69,6 +72,33 @@ function wholeNumber(word, what, min, max) {
   const n = Number(word);
   if (!Number.isInteger(n) || n < min || n > max) fail(`${what} must be a whole number from ${min} to ${max}.`);
   return n;
+}
+
+// The proving ground's pace, as a percentage of a man's walk (100 = CONFIG.player).
+// Past this the stride only skates, so a higher number is held here.
+const PACE_MAX = 400;
+
+// one decimal, without turning a small pace into 0
+function onePlace(n) {
+  if (!(n > 0)) return '0';
+  const r = Math.round(n * 10) / 10;
+  if (r >= 0.1) return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  return String(Number(n.toPrecision(2)));
+}
+
+// "150", "150%", "150 %" → 150. Anything else, or zero or less, is refused.
+function pacePercent(words) {
+  const raw = words.join('').trim().replace(/^%/, '').replace(/%$/, '');
+  if (!/^\d+(\.\d+)?$/.test(raw) || !(Number(raw) > 0)) {
+    fail('A pace is a percentage of normal, and it has to be above zero. 100 is an ordinary walk, 50 is half speed, 150 is half again as fast — a “%” may follow the number.');
+  }
+  return Number(raw);
+}
+
+function paceLine(pct) {
+  const walk = CONFIG.player.walkSpeed * pct / 100;
+  const sprint = walk * CONFIG.player.sprintMult;
+  return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
 }
 
 // "7", "7:30", "19:45", "7pm", "7:30pm" → { h, m }, or null if it is no time
@@ -123,7 +153,7 @@ function completeQuest(kind, args) {
   const keys = args.length ? args.map(virtueKey) : ['ath'];
   if (kind === 'daily') {
     if (!dailyDeeds().some((d) => !d.completed) && !postDaily('A test deed')) {
-      fail(`All ${CONFIG.quests.dailyMax} of today’s deeds are done. “reset daily” clears the board.`);
+      fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
     }
   } else {
     const quest = getState().quests[kind];
@@ -272,6 +302,26 @@ export const COMMANDS = [
       p.hp = n;
       p.onHpChange(p.hp, p.maxHp);
       return `Health is ${n} of ${p.maxHp}.`;
+    },
+  },
+  {
+    name: 'speed',
+    group: 'Body',
+    usage: 'speed [<percent>]',
+    about: `How fast he walks and sprints, as a percentage of normal — 100 an ordinary pace, 150 half again, 50 half speed. A sprint stays that much faster than the walk. “speed” alone says where it stands; a “%” may follow the number. Above ${PACE_MAX} is held at ${PACE_MAX}. Stamina still drains by the second. It lasts this sitting only and is not written into the save.`,
+    // Stamina is still walkDrain / sprintDrain a second, not a cost a step,
+    // so a faster walk covers more ground on the same pool. Nothing here is
+    // committed: paceScale lives on the player, and a reload builds him at 1.
+    run(args, game) {
+      if (!args.length) return paceLine(game.player.paceScale * 100);
+      let pct = pacePercent(args);
+      let held = false;
+      if (pct > PACE_MAX) {
+        pct = PACE_MAX;
+        held = true;
+      }
+      game.player.paceScale = pct / 100;
+      return paceLine(pct) + (held ? ` ${PACE_MAX}% is as fast as this allows.` : '');
     },
   },
 
@@ -493,7 +543,7 @@ export const COMMANDS = [
       const now = new Date();
       const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
       const q = postDaily(text, { at, mins, virtues: ['ath'] });
-      if (!q) fail('Today’s board is full.');
+      if (!q) fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
       L.mode('auto');
       L.check();
       return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;
@@ -759,6 +809,38 @@ export const COMMANDS = [
       return `He is called ${heroName()}.`;
     },
   },
+  {
+    name: 'height',
+    also: ['tall'],
+    group: 'The village',
+    usage: 'height <inches | 5\'7 | 5ft7>',
+    about: `Set how tall he is, ${CONFIG.hero.height.min / 12} to ${CONFIG.hero.height.max / 12} feet (looks only).`,
+    run(args) {
+      if (!args.length) return `He stands ${heightWords(heroLooks().height)}. ${looksWords()}`;
+      const said = args.join('').toLowerCase().replace(/["″”]/g, '');
+      const m = said.match(/^(\d+)\s*(?:'|′|’|ft|feet|foot)\s*(\d+)?\s*(?:in|inches)?$/);
+      const inches = m ? Number(m[1]) * 12 + Number(m[2] ?? 0) : Number(said.replace(/in(ches)?$/, ''));
+      if (!Number.isFinite(inches) || inches <= 0) fail('Give a height in inches (67) or feet and inches (5\'7).');
+      const H = CONFIG.hero.height;
+      if (inches < H.min || inches > H.max) fail(`From ${heightWords(H.min)} to ${heightWords(H.max)}.`);
+      const l = setHeroLooks({ height: inches });
+      return `He stands ${heightWords(l.height)}. ${looksWords(l)}`;
+    },
+  },
+  {
+    name: 'age',
+    group: 'The village',
+    usage: 'age <years>',
+    about: `Set his age, ${CONFIG.hero.age.min} to ${CONFIG.hero.age.max} (looks only).`,
+    run(args) {
+      if (!args.length) return `He is ${heroLooks().age}. ${looksWords()}`;
+      const n = Number(args[0]);
+      const A = CONFIG.hero.age;
+      if (!Number.isInteger(n) || n < A.min || n > A.max) fail(`An age from ${A.min} to ${A.max}.`);
+      const l = setHeroLooks({ age: n });
+      return `He is ${l.age}. ${looksWords(l)}`;
+    },
+  },
 
   // ----- the roads and Highstrand -----
   {
@@ -986,9 +1068,10 @@ export const COMMANDS = [
           resetQuests(['daily', 'weekly', 'monthly']);
           return 'The daily, weekly and monthly slots are empty again.';
         case 'dummy':
+          if (!s.counters || typeof s.counters !== 'object') s.counters = { date: todayStr(), dummyHits: 0, ratsKilled: 0 };
           s.counters.dummyHits = 0;
           commit();
-          return 'The training dummy’s XP for today starts over.';
+          return 'Today’s blows on the training dummy are forgotten.';
         case 'rats':
           s.counters.ratsKilled = 0;
           commit();

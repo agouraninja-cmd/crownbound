@@ -2413,7 +2413,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Do the planning for real. Everything you build next sits on the choices you make now.' },
+      { say: 'Do the planning properly. Everything you build next sits on the choices you make now.' },
     ],
     recap: [
       'The project is a six-page leader’s packet for one real day hike, from the trip plan to an emergency card.',

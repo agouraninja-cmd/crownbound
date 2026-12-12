@@ -2656,7 +2656,7 @@ export const LESSONS = [
         "pause": "Any questions so far? Ask me anything — hold V to talk, or type it."
       },
       {
-        "say": "Homework is the planning for real. Next lesson you gather the facts and draft the first page."
+        "say": "Homework is the planning in real life. Next lesson you gather the facts and draft the first page."
       }
     ],
     "recap": [

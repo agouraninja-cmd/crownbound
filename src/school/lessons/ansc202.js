@@ -2137,7 +2137,7 @@ export const LESSONS = [
           lines: [
             'The project: a plan and a record book for one herd',
             'Lesson 13 plan · 14 build · 15 check · 16 show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'You will end with a file you can show',
           ],
         },
@@ -2255,7 +2255,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is this step done for real. Tomorrow we start to build.' },
+      { say: 'Your homework is this step done in real life. Tomorrow we start to build.' },
     ],
     recap: [
       'Choose a herd of 20 to 40 females, real with the owner’s permission or a case herd, and say which. Ask for numbers, not to handle animals.',

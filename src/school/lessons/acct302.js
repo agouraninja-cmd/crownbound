@@ -2136,7 +2136,7 @@ export const LESSONS = [
       { say: 'Last, a timetable. Put four dates in your calendar, one per step. Each step should fit in one sitting of under an hour.' },
       { note: { prompt: 'Write your project’s scope note in two sentences: whose records, which month, and which totals you will test.', example: 'I will test my own budget spreadsheet for October. I will test total money in, total money out and the ending balance against my bank statement.' } },
       { pause: 'Questions about choosing records, materiality or writing the program?' },
-      { say: 'Your homework is this plan, done for real. Next lesson you carry out the tests and document them as workpapers.' },
+      { say: 'Your homework is this plan, done in real life. Next lesson you carry out the tests and document them as workpapers.' },
     ],
     recap: [
       'This is a practice audit: you report procedures and findings, not an opinion, because you are not independent.',

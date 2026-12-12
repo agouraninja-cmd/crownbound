@@ -2348,7 +2348,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: `Your homework is this plan, done for real. Next time we collect the numbers and make the page take shape.` },
+      { say: `Your homework is this plan, done in real life. Next time we collect the numbers and make the page take shape.` },
     ],
     recap: [
       `A project begins with a question: one measure, one place, one comparison and a year. A topic is not a question.`,

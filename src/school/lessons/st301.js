@@ -2150,7 +2150,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to Unit 4. Over four lessons you will build one thing and keep it: a procedure sheet for a single operation, made for real.',
+        say: 'Welcome to Unit 4. Over four lessons you will build one thing and keep it: a procedure sheet for a single operation, made in real life.',
         board: {
           title: 'ST 301 · Lesson 13: Plan your project',
           lines: [

@@ -2083,7 +2083,7 @@ export const LESSONS = [
         board: {
           title: 'Lesson 13: Plan Your Trial',
           lines: [
-            'The project: a seed germination trial, done for real',
+            'The project: a seed germination trial, done in real life',
             '13 plan · 14 run · 15 check and improve · 16 report',
             'Small, cheap, safe, and done in about two weeks',
             'Everything from units 1–3, used once more',

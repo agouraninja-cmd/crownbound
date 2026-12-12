@@ -1031,7 +1031,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today you fix games for real. Noor found some problem games in the supply closet. We will use one simple tool for all of them.',
+        say: 'Today you fix games hands-on. Noor found some problem games in the supply closet. We will use one simple tool for all of them.',
         board: {
           title: 'Lesson 6: Four Levers',
           lines: [

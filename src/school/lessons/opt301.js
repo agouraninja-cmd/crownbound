@@ -2244,7 +2244,7 @@ export const LESSONS = [
           lines: [
             'Mount the objective at one end of a tube',
             'Mount the eyepiece in a sliding tube',
-            'Measure each focal length for real',
+            'Measure each focal length yourself',
             'Update your predicted magnification',
           ],
         },

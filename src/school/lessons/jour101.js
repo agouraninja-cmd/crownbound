@@ -2222,7 +2222,7 @@ export const LESSONS = [
         },
       },
       { say: 'Everything from this class goes in: leads, the pyramid, quotes, checking, deadlines. The four lessons are plan, report and write, check, then finish.' },
-      { say: 'Each lesson’s homework is that step of the project, done for real. At the end you will have work to show and a story about how you made it.' },
+      { say: 'Each lesson’s homework is that step of the project, done in real life. At the end you will have work to show and a story about how you made it.' },
       {
         say: 'Step one is the beat. Choose a small world you can visit this week: a club, a class, a building, a local shop, a team, a council.',
         board: {

@@ -59,6 +59,11 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   const GAZE = 1.25;
   let gaze = GAZE;
   let gazeNow = GAZE;
+  let gazeSet = false; // a height asked for (setGaze), not his head's
+  // his size (his height: setBodyScale): the eye rides at his head, never
+  // lower than a little over half a man's (a small man is still seen over the grass)
+  let bodyK = 1;
+  let eyeUp = 1.4;
 
   // one move the eye makes by itself (glideTo): round to a new yaw and pitch
   let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds }
@@ -269,7 +274,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     const oy = Math.sin(pitch);
     const oz = Math.cos(yaw) * cp;
     if (guard) {
-      const free = guard(pivot.x, pivot.y + 1.4, pivot.z, ox, oy, oz, d);
+      const free = guard(pivot.x, pivot.y + eyeUp, pivot.z, ox, oy, oz, d);
       // the orbit this line of sight allows — never past the wall, however near that is
       const want = free >= d ? d : Math.max(free - GUARD_GAP, Math.min(GUARD_MIN, free - GUARD_SKIN), 0.05);
       if (guarded > d) guarded = d; // not drawn in — or the orbit itself has been shortened
@@ -279,7 +284,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
       if (letGo) guarded = Infinity;
     }
     crowded = d < CROWDED;
-    desired.set(pivot.x + ox * d, pivot.y + 1.4 + oy * d, pivot.z + oz * d);
+    desired.set(pivot.x + ox * d, pivot.y + eyeUp + oy * d, pivot.z + oz * d);
     const floor = ground(desired.x, desired.z, pivot.y + 0.5) + 0.35;
     if (desired.y < floor) desired.y = floor;
     if (water) {
@@ -309,7 +314,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // drawn in hard behind his head, the eye looks out along its own line — at the
     // orbit's middle, not down at the small of his back, which so close would be the ground
     const near = 1 - Math.min(1, Math.max(0, (d - 0.5) / 0.7));
-    lookTarget.set(pivot.x, pivot.y + gazeNow + (1.4 - gazeNow) * near, pivot.z);
+    lookTarget.set(pivot.x, pivot.y + gazeNow + (eyeUp - gazeNow) * near, pivot.z);
     camera.lookAt(lookTarget);
   }
 
@@ -374,8 +379,16 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // look at a spot this high above his feet instead of at his head (null:
     // his head again). The first call takes hold at once; after that it eases.
     setGaze(height) {
-      gaze = height ?? GAZE;
+      gazeSet = height != null;
+      gaze = height ?? GAZE * bodyK;
       if (!pivotSnapped) gazeNow = gaze;
+    },
+    // his size against the figure as built (player.bodyScale): the eye looks
+    // at his head wherever it is
+    setBodyScale(k) {
+      bodyK = k;
+      eyeUp = 1.4 * Math.max(0.55, k);
+      if (!gazeSet) gaze = GAZE * k;
     },
     // where the eye is, for the smoke suite
     getView: () => ({ yaw, pitch, dist, taken }),

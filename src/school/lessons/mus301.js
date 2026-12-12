@@ -2099,7 +2099,7 @@ export const LESSONS = [
           lines: [
             'The project: one piece, practiced, recorded, mixed, shared',
             '13 plan it · 14 do it · 15 check it · 16 finish it',
-            'Each lesson\'s homework is that step, done for real',
+            'Each lesson\'s homework is that step, done in real life',
           ],
         },
       },

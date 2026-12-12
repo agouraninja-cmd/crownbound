@@ -3276,7 +3276,7 @@ export const LESSONS = [
         }
       },
       {
-        "say": "The four steps are plan, do, improve and show. It is how anyone gets better at a skill: try it for real, look at it, and fix one thing."
+        "say": "The four steps are plan, do, improve and show. It is how anyone gets better at a skill: try it in real life, look at it, and fix one thing."
       },
       {
         "say": "First, the partner. You need someone who speaks French and will talk with you for ten minutes. Several real options are free or nearly free.",
@@ -3502,7 +3502,7 @@ export const LESSONS = [
         "pause": "Des questions ? Tell me who you could really talk to, and we will plan the safest way to do it. Hold V to talk, or type it."
       },
       {
-        "say": "Your homework is the plan itself, done for real. Finish the card, find the partner, fix the time, and ask the recording question in French."
+        "say": "Your homework is the plan itself, done in real life. Finish the card, find the partner, fix the time, and ask the recording question in French."
       }
     ],
     "recap": [

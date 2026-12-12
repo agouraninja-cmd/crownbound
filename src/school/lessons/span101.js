@@ -1417,7 +1417,7 @@ export const LESSONS = [
     ],
     "homework": {
       "deed": "Make a tú or usted map of ten people in your life",
-      "how": "1. Write ten real people you see in a week: a boss, a classmate, a cashier, a neighbor, a grandparent, a child.\n2. Next to each, write tú or usted and one reason.\n3. For each, write one greeting and one goodbye in Spanish.\n4. Say all ten aloud.\n5. If you meet a Spanish speaker this week, use one of them for real."
+      "how": "1. Write ten real people you see in a week: a boss, a classmate, a cashier, a neighbor, a grandparent, a child.\n2. Next to each, write tú or usted and one reason.\n3. For each, write one greeting and one goodbye in Spanish.\n4. Say all ten aloud.\n5. If you meet a Spanish speaker this week, use one of them in real life."
     }
   },
   {
@@ -4519,18 +4519,18 @@ export const LESSONS = [
     "title": "Finish and show it: use it, then put it on your résumé",
     "minutes": 13,
     "goals": [
-      "Finish the project, use it once for real, and keep it",
+      "Finish the project, use it once in real life, and keep it",
       "Describe your Spanish level honestly on a résumé",
       "Tell the story of the project in an interview in thirty seconds"
     ],
     "steps": [
       {
-        "say": "Last lesson. Finishing means three things: a final proofread, using the card once for real, and describing the work honestly.",
+        "say": "Last lesson. Finishing means three things: a final proofread, using the card once in real life, and describing the work honestly.",
         "board": {
           "title": "SPAN 101 · Lesson 16: Finish and show",
           "lines": [
             "Finish: final proof, PDF and audio saved",
-            "Use it once for real, with permission",
+            "Use it once in real life, with permission",
             "Name it honestly on a résumé",
             "Say it in one breath in an interview"
           ]
@@ -4543,7 +4543,7 @@ export const LESSONS = [
         "say": "Do a last pass for letters and marks, then save a PDF and your best recording in one folder. Name them so a stranger could find them."
       },
       {
-        "say": "Use it once for real. If it will sit at a workplace, ask permission first. If not, offer it to a volunteer coordinator or a Spanish-speaking neighbor."
+        "say": "Use it once yourself. If it will sit at a workplace, ask permission first. If not, offer it to a volunteer coordinator or a Spanish-speaking neighbor."
       },
       {
         "say": "Now name your level honestly. Employers value a true statement over a big word. A common scale is the European framework, where A1 is beginner.",
@@ -4787,7 +4787,7 @@ export const LESSONS = [
       }
     ],
     "recap": [
-      "Finish by proofreading, saving a PDF and audio together, and using the card once for real, with permission.",
+      "Finish by proofreading, saving a PDF and audio together, and using the card once in real life, with permission.",
       "On a résumé write a true, specific line: Spanish, beginner (A1), what you can do, and the project.",
       "Tell the project in thirty seconds with STAR: situation, task, action, result.",
       "Keep going: SPAN 102 next, and ten minutes a day."
@@ -4841,7 +4841,7 @@ export const LESSONS = [
     ],
     "homework": {
       "deed": "Finish your card, use it once and add it to your résumé",
-      "how": "1. Do a last pass on your card and save a PDF and your best recording in one folder.\n2. Use the card once for real: ask permission first if it will be posted at a workplace, or offer it to a coordinator or neighbor.\n3. Take a photo of the card in place, with no people in it, or note who you gave it to.\n4. Write your résumé line and a thirty-second interview story in English.\n5. Pick one next step, such as a time each day for SPAN 102.",
+      "how": "1. Do a last pass on your card and save a PDF and your best recording in one folder.\n2. Use the card once in real life: ask permission first if it will be posted at a workplace, or offer it to a coordinator or neighbor.\n3. Take a photo of the card in place, with no people in it, or note who you gave it to.\n4. Write your résumé line and a thirty-second interview story in English.\n5. Pick one next step, such as a time each day for SPAN 102.",
       "link": "https://www.coe.int/en/web/common-european-framework-reference-languages"
     }
   },

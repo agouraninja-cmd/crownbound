@@ -2405,7 +2405,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is today\'s step, done for real. Next lesson you walk the place, time it, and write the first draft.' },
+      { say: 'Your homework is today\'s step, done in real life. Next lesson you walk the place, time it, and write the first draft.' },
     ],
     recap: [
       'The project: a one-page emergency plan and a heat card for one real place you train, drafted for its manager.',
@@ -2576,7 +2576,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the walk and the draft, done for real. Next lesson you test the draft with another person and make it better.' },
+      { say: 'Your homework is the walk and the draft, done in real life. Next lesson you test the draft with another person and make it better.' },
     ],
     recap: [
       'Walk at training hours with a checklist: address, EMS entrance, AED (look only), signal, water and shade.',
@@ -2747,7 +2747,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the test, done for real. Next lesson, the last: you finish it, hand it over, and learn how to talk about it.' },
+      { say: 'Your homework is the test, done in real life. Next lesson, the last: you finish it, hand it over, and learn how to talk about it.' },
     ],
     recap: [
       'A tabletop drill is a talk-through with someone new: every question they ask is a gap in the page. Never practice CPR on a real person.',

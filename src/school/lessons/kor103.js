@@ -2926,7 +2926,7 @@ export const LESSONS = [
     title: 'Your project: finish, show it and what comes next',
     minutes: 13,
     goals: [
-      'Use the kit for real, or in a role-play, and write what happened',
+      'Use the kit in real life, or in a role-play, and write what happened',
       'Package the kit and name it honestly on a résumé or in an interview',
       'Choose your next step in Korean',
     ],
@@ -3089,7 +3089,7 @@ export const LESSONS = [
       { say: '정말 잘했어요! You finished KOR 103, and you built something real. In KOR 104 you find your way around Korea.' },
     ],
     recap: [
-      'Use the kit for real, safely, or in a role-play, and write three lines: what you said, understood and would fix.',
+      'Use the kit in real life, safely, or in a role-play, and write three lines: what you said, understood and would fix.',
       'Package the kit: card, menu, recording and report in one folder, under a plain name.',
       'Name it honestly: Beginner Korean, can order, count and pay. In an interview tell the problem, the build, the check and the result.',
       'Next steps: KOR 104 for places, KOR 201 for the past, TOPIK I as a goal, and five minutes a day saying your card aloud.',

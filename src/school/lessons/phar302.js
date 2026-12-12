@@ -1109,7 +1109,7 @@ export const LESSONS = [
       {
         say: 'Welcome back. In lesson 3 the problems handed you the weight to use. Real charts do not. Today you choose it, and handle the other traps.',
         board: {
-          title: 'PHAR 302 · Lesson 7: Kidney numbers for real',
+          title: 'PHAR 302 · Lesson 7: Kidney numbers in real life',
           lines: [
             'Which weight: actual, ideal or adjusted',
             'Creatinine in other units',
@@ -2132,7 +2132,7 @@ export const LESSONS = [
           lines: [
             'The project: a dosing workbook in a spreadsheet',
             'Four sittings: plan, build, test, finish',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'For study only, with made-up patients',
           ],
         },

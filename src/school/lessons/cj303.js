@@ -595,7 +595,7 @@ export const LESSONS = [
           lines: [
             'Sleep: a fixed wind-down and a dark room, even on night shifts',
             'Body: something that moves you, a few times a week',
-            'People: one friend or relative you talk to for real',
+            'People: one friend or relative you talk to properly',
             'Mind: a habit of talking through the hard calls',
             'Help: a counselor, peer team, 988 — names and numbers saved',
           ],

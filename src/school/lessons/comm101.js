@@ -2982,7 +2982,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'This is the last lesson. You have a plan, a talk, a rehearsal and a revision. Now you give it for real, keep it, and show what you did.',
+        say: 'This is the last lesson. You have a plan, a talk, a rehearsal and a revision. Now you give it in real life, keep it, and show what you did.',
         board: {
           title: 'COMM 101 · Lesson 16: Show it',
           lines: [

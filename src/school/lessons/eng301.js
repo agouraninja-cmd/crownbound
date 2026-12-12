@@ -3,7 +3,7 @@
 // precise about words. Five lessons from Aristotle's three appeals to a pitch
 // said out loud: the appeals, the audience, the arguments that cheat, the
 // shape of a speech, and the pitch delivered. Every exercise is written at the
-// writing desk (kind 'write'), and the homework is persuasion done for real,
+// writing desk (kind 'write'), and the homework is persuasion done in real life,
 // on real people, in his own week. Shape: see ./index.js.
 
 // Text is written as rows joined with newlines, so quotes need no escaping.
@@ -2582,7 +2582,7 @@ export const ENG301 = [
     ],
     steps: [
       {
-        say: `Unit four is your project. One real ask, carried from plan to result in four lessons. It will be yours to keep, and you will make it for real.`,
+        say: `Unit four is your project. One real ask, carried from plan to result in four lessons. It will be yours to keep, and you will make it in real life.`,
         board: {
           title: 'ENG 301 · Lesson 14: Plan the Ask',
           lines: [
@@ -2745,7 +2745,7 @@ export const ENG301 = [
           example: 'Because a specific person can actually answer it, and a vague goal about feelings can only get a vague reply.',
         },
       },
-      { say: `For homework you plan for real. Choose your ask today, and set your decide-by date.` },
+      { say: `For homework you plan in real life. Choose your ask today, and set your decide-by date.` },
     ],
     recap: [
       'A good project ask is real, specific, in the decider’s power, honest and safe.',
@@ -2862,7 +2862,7 @@ export const ENG301 = [
         },
       },
       { pause: PAUSE },
-      { say: `Write your email first. If you chose a real ask, write it for real. If you want practice, use the manager-and-library ask.` },
+      { say: `Write your email first. If you chose a real ask, write it in real life. If you want practice, use the manager-and-library ask.` },
       {
         code: {
           kind: 'write',
@@ -3173,7 +3173,7 @@ export const ENG301 = [
     title: 'Your Project: Make the Ask and Show It',
     minutes: 14,
     goals: [
-      'Make the ask for real, follow up, and record the result honestly',
+      'Make the ask in real life, follow up, and record the result honestly',
       'Turn the project into one honest résumé bullet and a sixty-second interview story',
       'Choose what to practice and study next',
     ],

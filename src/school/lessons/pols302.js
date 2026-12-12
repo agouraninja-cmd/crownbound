@@ -2220,7 +2220,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Each lesson is one sitting, and each homework is that step of the project, done for real. Copy the four steps so you can see where you are.',
+        say: 'Each lesson is one sitting, and each homework is that step of the project, done in real life. Copy the four steps so you can see where you are.',
         board: {
           title: 'The four sittings',
           lines: [

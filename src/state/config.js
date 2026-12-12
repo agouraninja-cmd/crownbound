@@ -34,10 +34,10 @@ export const CONFIG = {
   },
 
   quests: {
-    dailyMax: 10, // deeds the board will take in one day; each pays the daily reward in full
     calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)
+    dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
   },
 
   // The deed's hour (2026-12-03, the owner: "add a reminder when a deed's hour comes
@@ -355,15 +355,6 @@ export const CONFIG = {
     plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
   },
 
-  dummy: {
-    // Athleticism XP per hit by hits-so-far-today: heavily diminishing, hard cap
-    xpForHit(hitsToday) {
-      if (hitsToday < 10) return 2;
-      if (hitsToday < 25) return 1;
-      return 0;
-    },
-  },
-
   rats: {
     count: 3,
     hp: 3,
@@ -461,6 +452,12 @@ export const CONFIG = {
   // and his to rewrite in the Tome.
   hero: {
     nameMax: 20, // letters a name may run to
+    // His height and age, set when the character is made (the opening's
+    // "Who are you?", or the Tome) and shown in how he looks (playerMesh.js
+    // lookFor). Looks only: no speed, reach or stamina changes with either.
+    height: { min: 24, max: 84, base: 67 }, // inches: 2 ft to 7 ft; `base` is the height the figure is built at (5 ft 7)
+    age: { min: 13, max: 99 }, // years
+    looks: { height: 67, age: 25 }, // a save that never set them looks as he always did
   },
 
   // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training

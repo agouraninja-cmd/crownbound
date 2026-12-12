@@ -2395,7 +2395,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Your homework is the plan itself, done for real. Next lesson we go and gather the facts, and talk with real people.' },
+      { say: 'Your homework is the plan itself, done in real life. Next lesson we go and gather the facts, and talk with real people.' },
     ],
     recap: [
       'A project starts with one question that names two roads, a choice and a time frame.',
@@ -2581,7 +2581,7 @@ export const LESSONS = [
           ],
           solution: 'Dear Ms. Alvarez, my name is Sam and I am a college student studying kinesiology. I am comparing careers in sports health, and your work as a physical therapist at Eastside Clinic interests me. Would you be willing to talk with me for 20 minutes, or let me shadow for a morning if your clinic allows it? I can work around your schedule, and I understand if it is not possible. Thank you for considering it.',
           review: 'Short, specific, honest about why, and easy to say no to. No pressure.',
-          after: 'Polite and specific. Send it for real, and you may be surprised how often the answer is yes.',
+          after: 'Polite and specific. Send it in real life, and you may be surprised how often the answer is yes.',
         },
       },
       {

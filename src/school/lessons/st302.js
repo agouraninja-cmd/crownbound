@@ -2291,7 +2291,7 @@ export const LESSONS = [
           lines: [
             'One handbook, six pages, one reader',
             'Four sittings: plan, build, test, finish',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
             'You keep it, and you can show it',
           ],
         },

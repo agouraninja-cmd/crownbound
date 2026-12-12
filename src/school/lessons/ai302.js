@@ -729,7 +729,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write one prompt you use for real, then rewrite it with context, task, constraints, format and one example.',
+          prompt: 'Write one prompt you use in real life, then rewrite it with context, task, constraints, format and one example.',
           example: 'Before: “Summarize this email.” After: “You are my assistant. Summarize the email below in 3 bullets for my manager. No jargon. Format: • bullet. Example: …”',
         },
       },
@@ -2221,7 +2221,7 @@ export const LESSONS = [
             'The project: a helper that answers from YOUR documents',
             'It must cite its source and admit when it cannot find one',
             'Lesson 13 plan · 14 build · 15 improve · 16 show',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

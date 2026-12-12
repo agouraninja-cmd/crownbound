@@ -2179,7 +2179,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Unit 4 is one project: a short field report on a religious gathering or place you can visit, or a public livestream. You do it for real, and keep it.',
+        say: 'Unit 4 is one project: a short field report on a religious gathering or place you can visit, or a public livestream. You do it yourself and keep it.',
         board: {
           title: 'REL 302 · Lesson 13: Plan your field study',
           lines: [
@@ -2307,7 +2307,7 @@ export const LESSONS = [
           after: 'That is a plan you can act on this week.',
         },
       },
-      { say: 'Your homework is this plan, for real, with the first message actually sent. A plan you send is a project; a plan in a drawer is a wish.' },
+      { say: 'Your homework is this plan, in real life, with the first message actually sent. A plan you send is a project; a plan in a drawer is a wish.' },
       {
         note: {
           prompt: 'Write your site, backup, question and lens in four lines.',

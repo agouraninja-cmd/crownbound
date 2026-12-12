@@ -1977,7 +1977,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Unit four is your own project, done for real and yours to keep. Over four lessons you will write a housing profile of a place you know.',
+        say: 'Unit four is your own project, done in real life and yours to keep. Over four lessons you will write a housing profile of a place you know.',
         board: {
           title: 'UP 203 · Lesson 13: Plan your project',
           lines: [

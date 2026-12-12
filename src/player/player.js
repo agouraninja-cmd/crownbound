@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
-import { buildPlayerMesh, RIG, WEAPON_LOOKS } from './playerMesh.js';
+import { buildPlayerMesh, RIG, WEAPON_LOOKS, applyLooks } from './playerMesh.js';
 import { createPlayerAnimator } from './playerAnim.js';
 import { flash } from '../scene/meshUtils.js';
 import { reaches } from '../scene/floors.js';
@@ -69,10 +69,12 @@ export function createPlayer(scene, spawn) {
       // to his stick-hand side, as he will sit facing the flames
       const h = player.hearth;
       const f = h ? Math.atan2(h.x - player.pos.x, h.z - player.pos.z) : player.facing;
-      const x = player.pos.x + Math.cos(f) * 0.42 + Math.sin(f) * 0.08;
-      const z = player.pos.z - Math.sin(f) * 0.42 + Math.cos(f) * 0.08;
+      const sc = player.bodyScale; // his weapon is the size it is in his hand
+      const x = player.pos.x + (Math.cos(f) * 0.42 + Math.sin(f) * 0.08) * sc;
+      const z = player.pos.z + (-Math.sin(f) * 0.42 + Math.cos(f) * 0.08) * sc;
       laid.position.set(x, player.groundAt(x, z, player.pos.y), z);
       laid.rotation.set(0, f + 0.25, 0); // along his side, angled a touch out
+      laid.scale.setScalar(sc);
       laid.add(w);
       w.position.set(0, model.rest, 0); // resting on the ground, not in it
       w.rotation.set(...model.lie); // lying flat (a sword on its flat, not its edge)
@@ -129,7 +131,14 @@ export function createPlayer(scene, spawn) {
     crouch01: 0, // eased crouch amount, 0 standing → 1 fully crouched
     lie01: 0, // eased lying-down amount on the cot, 0 upright → 1 flat
     rising: null, // getting up off the cot in plain sight (the opening): { spot, facing, onUp, t, from }
-    restY: 0, // where the waist settles on the mattress, above the ground
+    restY: 0, // where the waist settles on the mattress, above the ground (in his own frame: his size divides it)
+    bodyScale: 1, // his size against the figure as built (his height: setLooks) — looks only, his footprint and pace are a man's
+    // The proving ground's pace (`speed` in commands.js). 1 is the walk and
+    // sprint in CONFIG.player. It is not saved and never written back into
+    // CONFIG, so the true world stays as it is. Crouch, the weary walk home
+    // and the plough's walk are shares of the same walk, so they follow; a
+    // sprint stays sprintMult times the walk. A reload builds him anew at 1.
+    paceScale: 1,
     hearth: null, // { x, z } of the campfire he sits down by (main.js sets it)
     attend: null, // { x, z } someone he is talking with: stood still, he turns to face them (main.js)
     knocking: -1, // seconds into a knock at a door (-1: not knocking) — looks only, playerAnim.js raps the fist
@@ -327,7 +336,7 @@ export function createPlayer(scene, spawn) {
     // then lie back, eased, and settle the waist onto the mattress
     const lt = clamp((player.modeT - 0.4) / 0.6, 0, 1);
     player.lie01 = lt * lt * (3 - 2 * lt);
-    player.restY = b.y + 0.16 - player.pos.y;
+    player.restY = (b.y + 0.16 - player.pos.y) / player.bodyScale;
     m.weapon.visible = player.lie01 < 0.5; // the stick rests for the night too
   }
 
@@ -457,12 +466,23 @@ export function createPlayer(scene, spawn) {
     takeUp(player.haul ? 'plough' : null);
   }
 
+  // His height and age (the save's `looks`: state.js heroLooks), worn by the
+  // figure (playerMesh.js applyLooks). Looks only: his footprint, pace,
+  // reach and stamina are what they always were.
+  player.setLooks = function setLooks(looks) {
+    const look = applyLooks(m, looks);
+    player.bodyScale = look.scale;
+    return look;
+  };
+  player.look = () => m.look;
+
   // A chair at a desk (the university's classrooms): he steps round to it and
   // sits — upright, forearms on the desk, eyes to the front. `seat` is
   // { x, z, y: the floor's height, facing }. Nothing moves him from it but a
   // movement key or leaveDesk(); main.js withholds the keys through a lesson.
   const DESK_DOWN = 0.55; // seconds onto the chair
   const DESK_UP = 0.35; // ...and up off it
+  const DESK_HIPS = 0.26; // his hips above the floor, sat at a desk (playerAnim.js DESK), at the height the figure is built
   player.sitAtDesk = function sitAtDesk(seat) {
     if (player.mode !== 'normal' || player.airborne || player.haul) return false;
     player.route = null;
@@ -488,7 +508,9 @@ export function createPlayer(scene, spawn) {
     const dz = (d.z - player.pos.z) * k;
     player.pos.x += dx;
     player.pos.z += dz;
-    player.pos.y = d.y;
+    // the chair's seat is a man's height: a small man is lifted onto it (his
+    // feet hang), a tall one sits lower and his feet find the floor
+    player.pos.y = d.y + DESK_HIPS * (1 - player.bodyScale) * player.desk01;
     player.vy = 0;
     player.airborne = false;
     if (dt > 1e-4) player.vel.set(dx / dt, dz / dt).clampLength(0, 1.4); // the last steps shuffle
@@ -1128,7 +1150,7 @@ export function createPlayer(scene, spawn) {
     const ly = HORSE.seat.y * Math.cos(p) - (HORSE.seat.z + sd.surge) * Math.sin(p) + sd.lift;
     seatAt.x = s.x + sd.sway * cos + lz * sin;
     seatAt.z = s.z - sd.sway * sin + lz * cos;
-    seatAt.y = s.y + ly - HIP_UP; // his frame's foot, under hips on the seat
+    seatAt.y = s.y + ly - HIP_UP * player.bodyScale; // his frame's foot, under hips on the seat
     return seatAt;
   }
 
@@ -1640,6 +1662,7 @@ export function createPlayer(scene, spawn) {
     player.sit01 = player.sitK * player.sitK * (3 - 2 * player.sitK);
 
     let haulTurn = 0; // how far the plough lets him turn this step
+    const paceScale = player.paceScale; // 1 unless the proving ground has said otherwise
     if (player.mode === 'normal' && player.haul) {
       // The plough goes only the way it points: he turns it toward where he
       // is steered (no faster than it will come round) and walks on as it
@@ -1662,7 +1685,7 @@ export function createPlayer(scene, spawn) {
         } else if (!turning) {
           const lined = clamp((Math.cos(off) - 0.6) / 0.35, 0, 1); // far off the line he only turns
           const gait = player.route ? CONFIG.stamina.homewardPace : 1;
-          want = P.walkSpeed * W.haulPace * gait * lined * (back ? -0.6 : 1);
+          want = P.walkSpeed * paceScale * W.haulPace * gait * lined * (back ? -0.6 : 1);
           if (!player.route) {
             player.fatigue += CONFIG.stamina.walkDrain * dt;
             if (player.fatigue >= 1) {
@@ -1675,7 +1698,7 @@ export function createPlayer(scene, spawn) {
       }
       let pace = player.vel.x * sin + player.vel.y * cos; // what he has along its line; the rest is shed
       const gap = want - pace;
-      pace += Math.sign(gap) * Math.min(Math.abs(gap), (len > 0 ? P.accel : P.brake) * 0.6 * dt);
+      pace += Math.sign(gap) * Math.min(Math.abs(gap), (len > 0 ? P.accel : P.brake) * paceScale * 0.6 * dt);
       player.vel.set(sin * pace, cos * pace);
     } else if (player.mode === 'normal' && player.route?.turning) {
       // at the end of a walk he was asked to take: round to the way he was asked to face
@@ -1695,7 +1718,7 @@ export function createPlayer(scene, spawn) {
       const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
       // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
       const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
-      const pace = P.walkSpeed * gait * (1 - player.sit01) * wade;
+      const pace = P.walkSpeed * paceScale * gait * (1 - player.sit01) * wade;
       if (player.airborne) {
         // nothing to push against: momentum carries the leap, the keys only nudge it
         if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel, dt);
@@ -1705,7 +1728,7 @@ export function createPlayer(scene, spawn) {
         const want = len > 0 ? pace * (1 - grade * (grade > 0 ? P.climbDrag : P.descentGain)) : 0;
         // pushing off toward the wanted pace, or braking: easing off, or turning back on himself
         const turnedBack = player.vel.x * dirX + player.vel.y * dirZ < 0;
-        steer(dirX * want, dirZ * want, len > 0 && !turnedBack ? P.accel : P.brake, dt);
+        steer(dirX * want, dirZ * want, (len > 0 && !turnedBack ? P.accel : P.brake) * paceScale, dt);
         // walking and running wear on the stamina pool (the walk home is free)
         if (len > 0 && !player.route) {
           const ST = CONFIG.stamina;

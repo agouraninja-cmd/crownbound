@@ -2222,7 +2222,7 @@ export const LESSONS = [
             'Project: a materials teardown of one everyday object',
             'Lesson 13: plan it · 14: do it',
             'Lesson 15: check and improve it · 16: finish and show it',
-            'Each lesson’s homework is that step, done for real',
+            'Each lesson’s homework is that step, done in real life',
           ],
         },
       },

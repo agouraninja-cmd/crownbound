@@ -1983,7 +1983,7 @@ export const LESSONS = [
           lines: [
             'The project: a climate snapshot of a place you know',
             '13 plan · 14 measure · 15 check · 16 finish and show',
-            'Each homework is that step, done for real',
+            'Each homework is that step, done in real life',
             'The result is yours to keep and to send',
           ],
         },

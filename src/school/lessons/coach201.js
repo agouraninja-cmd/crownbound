@@ -2148,7 +2148,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the whole packet. Each lesson of this unit builds a piece of it, and each homework is that piece done for real.',
+        say: 'Here is the whole packet. Each lesson of this unit builds a piece of it, and each homework is that piece done in real life.',
         board: {
           title: 'The season packet',
           lines: [

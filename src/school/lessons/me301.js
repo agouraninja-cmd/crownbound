@@ -1656,7 +1656,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write a checkable one-page calculation for a hanging load',
-      how: '1. Pick something light you could hang, such as a 5 kg planter on a chain or rod. Do not hang anything for real.\n2. Open Google Sheets or Excel. Put the inputs in cells with units and a source column, then compute the stress and the factor of safety from cell references.\n3. Add an assumptions line and a conclusion that says what you did not check.\n4. Ask a friend or relative to find one weak spot. Save the file with a revision letter.',
+      how: '1. Pick something light you could hang, such as a 5 kg planter on a chain or rod. Do not hang anything in real life.\n2. Open Google Sheets or Excel. Put the inputs in cells with units and a source column, then compute the stress and the factor of safety from cell references.\n3. Add an assumptions line and a conclusion that says what you did not check.\n4. Ask a friend or relative to find one weak spot. Save the file with a revision letter.',
     },
   },
 
@@ -2298,7 +2298,7 @@ export const LESSONS = [
           example: 'Working load 50 kg, design factor 1.5, hand force under 40 N, shaft n of 3 static and 2 in fatigue, drum 80 mm and crank 200 mm.',
         },
       },
-      { say: 'Good. Your homework is this step of the project, done for real. Choose your own numbers. They do not have to match mine.' },
+      { say: 'Good. Your homework is this step of the project, done in real life. Choose your own numbers. They do not have to match mine.' },
     ],
     recap: [
       'Write requirements as numbers you can test, before you design anything.',

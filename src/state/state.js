@@ -4,7 +4,7 @@ import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMont
 import { carriesOn } from './stock.js';
 import { passMarkFor } from '../school/progress.js';
 import { majorById, minorOf, pathById, planOf } from '../school/catalogue.js';
-import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
+import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere, lengthLabel } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
@@ -692,6 +692,51 @@ export function deedXp(q) {
   return D.xpPer15 * Math.max(1, Math.round(mins / CONFIG.quests.quarter));
 }
 
+// Minutes a deed takes of the day's 16 hours. No length — not yet given a time,
+// or only an hour from before lengths — counts as the daily default, the same
+// hour deedXp pays for.
+export function deedLoad(q) {
+  return Number.isInteger(q?.mins) ? q.mins : CONFIG.rewards.daily.minutes;
+}
+
+export function dayLoad(list) {
+  return (list ?? []).reduce((n, q) => n + deedLoad(q), 0);
+}
+
+// minutes a deed would take once the calendar has fitted its start and length
+export function deedSpan({ at = null, hour = null, mins = null } = {}) {
+  const start = Number.isFinite(at) ? at : Number.isInteger(hour) && hour >= 0 && hour < 24 ? hour * 60 : null;
+  if (start === null) return CONFIG.rewards.daily.minutes;
+  return fitTime(start, mins).mins;
+}
+
+export function dayRoom(list, except = null) {
+  const cap = CONFIG.quests.dayMinutes;
+  const used = dayLoad((list ?? []).filter((q) => q !== except));
+  return { cap, used, left: Math.max(0, cap - used) };
+}
+
+export function fitsDay(list, minutes, except = null) {
+  return dayLoad((list ?? []).filter((q) => q !== except)) + minutes <= CONFIG.quests.dayMinutes;
+}
+
+export function dayCapWords() {
+  const m = CONFIG.quests.dayMinutes;
+  if (m % 60 === 0) {
+    const h = m / 60;
+    return `${h} hour${h === 1 ? '' : 's'}`;
+  }
+  return lengthLabel(m);
+}
+
+// "Today’s board is full (16 hours). 30 min left." — or, with nothing left, no second sentence.
+export function dayFullWords(left, { today = false, name = 'That day' } = {}) {
+  const who = today ? 'Today’s board' : `${name}’s board`;
+  const full = `${who} is full (${dayCapWords()})`;
+  if (left <= 0) return `${full}.`;
+  return `${full}. ${lengthLabel(left)} left.`;
+}
+
 // a start and a length made good: on quarter hours, inside the day, no longer than the most
 function fitTime(at, mins) {
   const Q = CONFIG.quests.quarter;
@@ -725,12 +770,12 @@ function setWhen(q, { at = null, hour = null, mins = null, where } = {}) {
 // Another deed on the calendar: today's list (or a day ahead), at a time and for a
 // length (`at` in minutes, or `hour`; `mins`), at a place, with its virtues if they
 // are already known. Returns the deed, or null (blank words, a day off the
-// calendar, or that day full — CONFIG.quests.dailyMax).
+// calendar, or a day that would go past CONFIG.quests.dayMinutes).
 export function postDaily(text, { date = todayStr(), at = null, hour = null, mins = null, where = '', virtues = null } = {}) {
   const t = String(text ?? '').trim();
   if (!t) return null;
   const list = listFor(date);
-  if (!list || list.length >= CONFIG.quests.dailyMax) {
+  if (!list || !fitsDay(list, deedSpan({ at, hour, mins }))) {
     tidyAhead();
     return null;
   }
@@ -749,6 +794,8 @@ export function postDaily(text, { date = todayStr(), at = null, hour = null, min
 export function scheduleDeed(date, which, { at = null, hour = null, mins = null, where } = {}) {
   const q = deedAt(date, which);
   if (!q || !(Number.isFinite(at) || Number.isInteger(hour))) return false;
+  const span = deedSpan({ at, hour, mins: mins ?? (Number.isInteger(q.mins) ? q.mins : null) });
+  if (!fitsDay(deedsOn(date), span, q)) return false;
   setWhen(q, { at, hour, mins, where });
   save();
   emit('quests');
@@ -778,6 +825,69 @@ export function removeDeed(date, index) {
   save();
   emit('quests');
   return true;
+}
+
+// ---------- the week ahead (2026-12-07) ----------
+// The owner: "make it so you can schedule your tasks in advance for the week."
+// An undone deed may be moved to another day of the calendar, and a deed may be
+// set on several days at once (each copy a deed of its own, paid on its own day).
+
+// move an undone deed to another day of the calendar, keeping its time, length,
+// place and virtues. Returns the deed on its new day, or null (a day off the
+// calendar, the day it is on, a deed done, or a day that would go past 16 hours).
+export function moveDeedDay(from, which, to) {
+  if (from === to) return null;
+  const q = deedAt(from, which);
+  const target = q ? listFor(to) : null;
+  if (!q || !target || !fitsDay(target, deedLoad(q))) {
+    tidyAhead();
+    return null;
+  }
+  const list = deedsOn(from);
+  list.splice(list.indexOf(q), 1);
+  delete q.reminded; // its reminders are given afresh on its new day
+  delete q.missed; // a deed set ahead has not slipped
+  target.push(q);
+  tidyAhead();
+  save();
+  emit('quests');
+  return q;
+}
+
+// the same deed set again on each of `days` (at its time, for its length, at its
+// place, training its virtues). A day off the calendar, a day gone by, a day
+// that already has the same words at the same time, or a day that would go past
+// 16 hours is passed over. Returns { set: [days], skipped: [days], full: [days] }.
+export function repeatDeed(date, which, days) {
+  const q = deedsOn(date)[typeof which === 'number' ? which : deedsOn(date).indexOf(which)];
+  const out = { set: [], skipped: [], full: [] };
+  if (!q) return out;
+  const t = deedTime(q);
+  const same = (d) => d.text.toLowerCase() === q.text.toLowerCase() && JSON.stringify(deedTime(d)) === JSON.stringify(t);
+  const span = deedLoad(q);
+  for (const day of new Set(days)) {
+    if (day === date) continue;
+    const list = listFor(day);
+    if (!list || list.some(same)) {
+      out.skipped.push(day);
+      continue;
+    }
+    if (!fitsDay(list, span)) {
+      out.full.push(day);
+      continue;
+    }
+    const copy = { text: q.text, completed: false };
+    if (t) setWhen(copy, { at: t.at, mins: t.mins, where: q.where ?? '' });
+    if (q.virtues?.length) copy.virtues = [...q.virtues];
+    list.push(copy);
+    out.set.push(day);
+  }
+  tidyAhead();
+  if (out.set.length) {
+    save();
+    emit('quests');
+  }
+  return out;
 }
 
 // ---------- the deed's hour (2026-12-03) ----------
@@ -876,7 +986,14 @@ function turnDailyList(today) {
   for (const day of Object.keys(ahead).sort()) {
     if (day < today) for (const d of ahead[day]) leave(d, day);
   }
-  const coming = (ahead[today] ?? []).slice(0, CONFIG.quests.dailyMax);
+  const coming = [];
+  let used = 0;
+  for (const d of ahead[today] ?? []) {
+    const n = deedLoad(d);
+    if (used + n > CONFIG.quests.dayMinutes) break;
+    coming.push(d);
+    used += n;
+  }
   for (const day of Object.keys(ahead)) if (day <= today) delete ahead[day];
   tidyAhead();
   if (waiting.length) state.quests.unfinished = waiting;
@@ -891,7 +1008,8 @@ export function unfinishedDeeds() {
 // Settle one deed left undone. fate: 'carry' (onto today's list as it was),
 // 'shrink' (onto today's list as `text`, a smaller first piece of it) or 'let'
 // (let go). `reason` is a key of MISS_REASONS, or nothing. Returns false — and
-// changes nothing — when today's list is full, or a shrink is blank or unchanged.
+// changes nothing — when a shrink is blank or unchanged, or today's 16 hours
+// would not hold another hour (a carried or smaller deed has no length yet).
 export function settleUnfinished(index, fate, { text = '', reason = null } = {}) {
   const list = unfinishedDeeds();
   const u = list[index];
@@ -899,7 +1017,7 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
   const today = todayStr();
   if (fate !== 'let') {
     if (state.quests.daily.date !== today) turnDailyList(today);
-    if (state.quests.daily.deeds.length >= CONFIG.quests.dailyMax) return false;
+    if (!fitsDay(state.quests.daily.deeds, CONFIG.rewards.daily.minutes)) return false;
     const t = fate === 'shrink' ? text.trim() : u.text;
     if (!t || (fate === 'shrink' && t === u.text)) return false;
     // carried, it remembers the days it has gone undone; made smaller, it starts afresh.
@@ -1822,6 +1940,26 @@ export function setHeroName(text) {
   return true;
 }
 
+// His height (inches) and age (years), as chosen when the character was
+// made — state.looks, absent on a save that never chose them (no version
+// bump): he then looks as he always did (CONFIG.hero.looks). Looks only.
+export function heroLooks() {
+  const H = CONFIG.hero;
+  const l = state.looks ?? {};
+  const pick = (v, r, d) => (Number.isFinite(v) ? Math.round(Math.min(r.max, Math.max(r.min, v))) : d);
+  return { height: pick(l.height, H.height, H.looks.height), age: pick(l.age, H.age, H.looks.age), chosen: !!state.looks };
+}
+
+export function setHeroLooks({ height, age } = {}) {
+  const now = heroLooks();
+  const H = CONFIG.hero;
+  const pick = (v, r, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.round(Math.min(r.max, Math.max(r.min, Number(v)))) : d);
+  state.looks = { height: pick(height, H.height, now.height), age: pick(age, H.age, now.age) };
+  save();
+  emit('looks');
+  return heroLooks();
+}
+
 // The villagers who know him: state.folk[id] = { met: 'YYYY-MM-DD' }. Absent
 // until the first is met — every older save, so no version bump.
 export function folkMet(id) {
@@ -1887,13 +2025,18 @@ export function setThatchLaid(laid, now = new Date()) {
   save();
 }
 
-// ---------- combat-day counters (dummy XP cap, rat respawns) ----------
+// ---------- combat-day counters (blows on the dummy, rat respawns) ----------
+// A hit on the training dummy is practice only: it never grants XP. dummyHits
+// is kept so the swineherd can tell whether the straw man was struck today, and
+// so an older save that still carries the counter loads and rolls over as before.
 
-export function dummyHitXp() {
-  const xp = CONFIG.dummy.xpForHit(state.counters.dummyHits);
-  state.counters.dummyHits += 1;
+export function recordDummyHit() {
+  if (!state.counters || typeof state.counters !== 'object') {
+    state.counters = { date: todayStr(), dummyHits: 0, ratsKilled: 0 };
+  }
+  const n = state.counters.dummyHits;
+  state.counters.dummyHits = (typeof n === 'number' && Number.isFinite(n) ? n : 0) + 1;
   save();
-  return xp;
 }
 
 export function recordRatKill() {

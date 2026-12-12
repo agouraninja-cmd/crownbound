@@ -159,7 +159,7 @@ export const LESSONS = [
           ],
           solution: 'Stand with your feet hip-width and your knees soft. Roll your shoulders and shake out your hands. Breathe in for four counts and out for six. Hum a low note, then say a tongue twister slowly.',
           review: 'Is it a short, practical warm-up covering body, breath and ideally voice, in steps that start with action words? It should be something a person could really do in about two minutes.',
-          after: 'Good. Do that warm-up for real before your next speech, interview or rehearsal.',
+          after: 'Good. Do that warm-up in real life before your next speech, interview or rehearsal.',
         },
       },
     ],
@@ -1260,7 +1260,7 @@ export const LESSONS = [
           why: 'Find the exact moment, then ask whether you were pursuing a specific want. Disbelief usually means a general or empty choice, not too little volume.',
         },
       },
-      { say: 'Try the note for real before you judge it. A change that feels odd the first time often reads well from the seats.' },
+      { say: 'Try the note out before you judge it. A change that feels odd the first time often reads well from the seats.' },
       { say: 'Make one change at a time. If you change your objective, your pace and your voice all at once, you will not know which one helped.' },
       { say: 'Now self-review. Recording yourself is the best tool you own. The skill is watching it like a fair coach: kind and exact.' },
       {
@@ -1646,7 +1646,7 @@ export const LESSONS = [
         },
       },
       { say: 'Then the email: a short note with the link or attachment. Test the link in a private window, so you know the person on the other end can open it.' },
-      { say: 'Let us practice the lighting part for real. Go up to the gallery. Bea will set a lamp, and you will see how much it changes what a camera sees.' },
+      { say: 'Let us practice the lighting part hands-on. Go up to the gallery. Bea will set a lamp, and you will see how much it changes what a camera sees.' },
       {
         lab: {
           title: 'Light the face',
