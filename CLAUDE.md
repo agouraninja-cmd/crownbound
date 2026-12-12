@@ -4476,12 +4476,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     storey-free, eye-eased, showing-eased, bench-unready, man-not-lowered). Run again by these notes on the merge
     (0f63cce), on a machine shared with other runs: all fourteen benches good (3 m 34 s), and `glue.node.mjs
     --mutants` "all 46 guards, each taken out in turn, caught by a check" (2 m 48 s). The browser suite:
-    (to be filled: smoke).
+    all 50 runs (the render and 49 scenarios) pass on the merge with `main` (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time, 2026-12-12); `masters` first failed on its own check — the passage's middle room, under two paces long, stepped over by a look every 300 ms at a few frames a second — and passes since the rooms are read at every step of the world.
   - **What could not be checked.** Sounds were written down, never heard (a stand-in AudioContext): the grind, the
     knock, the hinges, the masters' work. Draw calls and triangles were counted by three's own renderer over a
     stand-in for WebGL (scripts/bench/gl-book.mjs), not timed on a GPU; frame rates on the owner's machine are not
     known. The places' pictures were taken on the picture bench and looked at by the builder of each place, not by the
-    owner. The browser suite: (to be filled: smoke). The review: a review by area once `main` was merged in (the places, the arts in them, the rules, the words, the checks, the glue, the masters' bodies, a newcomer's journey, the Character page, the eye): 27 findings, each mended in a commit of its own named for it (places-a-01 … words-05) and merged as mentors/mend-places, -arts, -words and -glue — straw men struck down their arms; the doors and the gate shut from within; the stone bars a rider and shuts 2 s after he goes down; the eye eased from room to room on a stair; a Flash Step, Lunge or Storm Step up a stair kept to its treads; no blast, cut, fan, chain or rain of stars struck through a wall, nor the aim turned to a target behind one; a Fire Pot thrown in a room comes down in it; a closing door shut to bolts from half way; a device waiting out of its order dropped at a load; sorcery said to grow with rank as spells and devices do; How to Play telling the keys' own count; 'two stories'; the test world's words read from paths.js and its help silent on the workshop; a key set from the keyboard on the Character page keeping its place; a squire who knows no art told what will fill his keys; Master Gervase drawn only with his glade and praising nothing tried under it; Lady Basilia stepping back from her brazier; no master working at furniture away from his post — and four checks tightened (no XP unseen, Wisdom paid seen, the workshop kept from the other squires, the glue bench failing when the Character page cannot link). The last four items left open at that session's end were finished on 2026-12-12 ("The Four Masters, finished", below).
+    owner. The browser suite ran only in a software renderer at a few frames a second. The review: a review by area once `main` was merged in (the places, the arts in them, the rules, the words, the checks, the glue, the masters' bodies, a newcomer's journey, the Character page, the eye): 27 findings, each mended in a commit of its own named for it (places-a-01 … words-05) and merged as mentors/mend-places, -arts, -words and -glue — straw men struck down their arms; the doors and the gate shut from within; the stone bars a rider and shuts 2 s after he goes down; the eye eased from room to room on a stair; a Flash Step, Lunge or Storm Step up a stair kept to its treads; no blast, cut, fan, chain or rain of stars struck through a wall, nor the aim turned to a target behind one; a Fire Pot thrown in a room comes down in it; a closing door shut to bolts from half way; a device waiting out of its order dropped at a load; sorcery said to grow with rank as spells and devices do; How to Play telling the keys' own count; 'two stories'; the test world's words read from paths.js and its help silent on the workshop; a key set from the keyboard on the Character page keeping its place; a squire who knows no art told what will fill his keys; Master Gervase drawn only with his glade and praising nothing tried under it; Lady Basilia stepping back from her brazier; no master working at furniture away from his post — and four checks tightened (no XP unseen, Wisdom paid seen, the workshop kept from the other squires, the glue bench failing when the Character page cannot link). The last four items left open at that session's end were finished on 2026-12-12 ("The Four Masters, finished", below).
   - **The lessons, for whoever builds the like.** (1) Never re-roll a stream to make room: SKIP after the draw (`into
     = … ? THROWAWAY : batch`, scatter.js:343), never a `continue`; walkGap, read in the middle of four streams' draws,
     stays as it was, and the places have gaps of their own. (2) THE TRAP DOOR: REALM_BOUND.clamp puts a man found
@@ -4578,7 +4578,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     kept in the picture, a small one smaller but never lost: `fit` = max(0.62, scale)), redrawn on 'looks'. His hair,
     built afresh by applyLooks with the game's SHARED materials, is put on the stage's own copies — the held bench
     caught the dead renderers' listeners it left before that was done.
-  - **The browser suite:** SMOKERES
+  - **The browser suite:** all 50 runs (the render and 49 scenarios) pass on the merge with `main` (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time, 2026-12-12); `masters` first failed on its own check — the passage's middle room, under two paces long, stepped over by a look every 300 ms at a few frames a second — and passes since the rooms are read at every step of the world.
   - Claude's choices (the owner may revisit): the first star on the mark; ducking rather than raising the stone's
     doorway (the land, the stone's sink and the workshop's benches all stand on its 1.7); the hat taken off rather
     than squashed; the crown never taken off (he stoops lower for it).
@@ -6018,7 +6018,7 @@ headlessly; everything else covered by the regression suite below.
   merged with `main`'s latest; Starfall aimed at a foe always lands its first star on him (the house bench's last
   fault); a tall man, or a tall hat, stoops under the masters' low doors and the workshop's doorway (the hat taken off
   when stooping is not enough); the Character page wears his height and age; the CLAUDE.md notes filled in. All
-  fourteen of `npm run ascent-check` good. SMOKERES2 Merged into `main` and deployed to Pages. NOT verified: anything on a
+  fourteen of `npm run ascent-check` good; the whole browser suite, 50 runs, passes (cloud container, headless Chromium). Merged into `main` and deployed to Pages. NOT verified: anything on a
   real GPU, sounds by ear, how the stoop looks at a real frame rate. Details: "The Four Masters, finished" under
   Noted decisions.
 
@@ -6422,7 +6422,7 @@ headlessly; everything else covered by the regression suite below.
   with its fix taken out, and say what else it found; their copies were merged back with `git merge-file` against the
   benches they began from. Three faults came of it. A check meant to hold a fix in a fight with dice in it was run
   from fixed seeds hundreds of times (the trunk: 0 of 600) before it was trusted.
-- The Four Masters' own checks (2026-12-07), besides the browser suite's (to be filled: smoke). `npm run ascent-check`
+- The Four Masters' own checks (2026-12-07), besides the browser suite's five scenarios (paths, character, ascension, coronation, masters — scripts/smoke-ascent.mjs). `npm run ascent-check`
   runs FOURTEEN benches in plain node, one after another, stopping at the first that fails; every one runs over
   scripts/bench/ascent-dom.mjs (three register a loader hook before it: rules.node.mjs to log bump.js's calls, land
   and workshop for a mutant's edits or the old base's files), exits 1 on any fault and says in its head what to run it
