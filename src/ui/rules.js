@@ -141,13 +141,12 @@ export function keysHtml() {
     ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
-    ['E', 'the one action key — whatever is nearest responds; with nothing near, your journal'],
-    ['J', 'your journal: your deeds, your sleep plan and your vow — anywhere'],
+    ['E', 'the one action key — whatever is nearest responds'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
     ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
-    ['Esc', 'these settings — or close whatever is open'],
+    ['Esc', 'these settings, your Character page and your Journal (your deeds, your sleep plan, your vow) — or close whatever is open'],
   ]
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
@@ -267,8 +266,8 @@ export function rulesHtml() {
     </div>
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
-      <p class="muted">You carry a journal. Press <b>J</b> to open it anywhere — or <b>E</b> when there is nothing
-      near to use. It has three pages: <i>Deeds</i>, <i>Sleep</i> and <i>The Vow</i>. Write a quest on the Deeds page
+      <p class="muted">You keep a journal: press <b>Esc</b> and open the <i>Journal</i> tab, beside Settings and
+      Character. It has three pages: <i>Deeds</i>, <i>Sleep</i> and <i>The Vow</i>. Write a quest on the Deeds page
       in your own words. Do the real deed under the
       real sky, then mark it complete, and the reward goes to the virtue it trained — from the village, the
       road, Hollin Cross or the university alike.

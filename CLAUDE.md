@@ -7,7 +7,7 @@ twenty-four neighbours' houses about a green, someone at home in every one and h
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
 **Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
-(lifting, tennis, business, learning, saving), writes them as deeds in his journal (J), and
+(lifting, tennis, business, learning, saving), writes them as deeds in his journal (Esc → Journal), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
 The Epic Quest is the year's great work, and **the Coronation is earned, not scheduled: it
 happens the moment the character reaches King** (70 total virtue levels).
@@ -135,11 +135,11 @@ src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak fla
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
-src/ui/panels.js      the journal (#journal-panel: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
+src/ui/panels.js      the journal (#journal-panel, the Esc panel's third tab, drawn full screen in the settings' place under the same row of tabs — #journal-top, showEscTab: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
 src/ui/journal.js     the journal's Sleep page (The Journal): last night's question (in bed by? up by? — for a no, roughly when — or "I don't remember"), the sleep plan written, changed or taken away, the last seven nights; renderSleep / resetSleep
-src/ui/vow.js         the journal's Vow page (J, or E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
+src/ui/vow.js         the journal's Vow page (the Esc panel's Journal tab, or E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
-src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has two tabs, Settings and Character (ui/character.js): showSettingsTab / settingsTab, always opened on Settings
+src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has tabs — Settings and Character (ui/character.js), and since The Journal in the Settings (2026-12-12) Journal, which is the journal panel shown in their place (ESC_TABS / escTabsHtml; showSettingsTab('journal') hands over to it): showSettingsTab / settingsTab, always opened on Settings
 src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js; pathsSection() — The Four Masters (a row a master, `data-rules-master`: his kind, its virtue, where he trains) and The Ascension
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", buttons for the journal, the Tome and the Exchequer (it marks no bedtime)
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
@@ -524,7 +524,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal —
   and nothing more since The Journal (2026-12-12): it marks no bedtime, and there is no Well-Rested
   bonus (it paid XP, coins and stamina; gone at the owner's word).
-- The journal (J anywhere, or E with nothing near; The Journal, 2026-12-12): three pages — Deeds (all the
+- The journal (the Esc panel's third tab, Journal — beside Settings and Character; The Journal, 2026-12-12): three pages — Deeds (all the
   old Quest Board was: the calendar, Left Undone, the bounty, the campaign, the Epic), Sleep and The Vow.
   On the Sleep page he writes a sleep plan (in bed by, up by); once a night's planned waking has passed,
   the next time the game is open the journal opens itself there and asks — in bed on time? up on time?
@@ -533,7 +533,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   no XP, coin, stamina or streak — and writes nothing into the history (the owner: "for right now you
   dont get any xp for it but it just is used as a tool"). The plank board on the hovel's -z wall (the
   old Sleep Ledger) opens the Sleep page. The Chronicler still reads the log. See "The Journal".
-- The Vow (the journal's last page — J, or E at the candle at the pot shelf's end in the hovel): a thing
+- The Vow (the journal's last page — Esc → Journal, or E at the candle at the pot shelf's end in the hovel): a thing
   he has sworn off, or cut down to N times a week (`limit`, 0 = not at all). Days are marked kept or
   slipped (or, cut down, a count); days kept are counted up and NEVER back down — there is no streak.
   A day of none is always kept; a day with uses is kept while the week (Monday on) is within the
@@ -617,7 +617,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   dodge-roll is double-tap of a movement key, rolling in that key's camera-relative direction;
   hold C to crouch (visual stance + slower walk, no stealth effect — Ctrl was rejected because
   Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — tome, cot, the hovel
-  door all use it, nearest target wins, and with nothing near it opens the journal (J opens it anywhere) (a separate F-for-doors binding was tried and consolidated
+  door all use it, nearest target wins, and with nothing near it does nothing (for an afternoon, 2026-12-12, it opened the journal, as J did; the journal is the Esc panel's Journal tab now) (a separate F-for-doors binding was tried and consolidated
   away). None work while a UI panel is open. Esc opens the settings (see "The Settings").
 - No mouse needed (2026-11-16, the owner: "Make it easier to play crowbound on a labtop if you
   dont have a mouse"). The keys do everything the mouse does: ← → turn the camera, ↑ ↓ tilt it
@@ -4740,12 +4740,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     older entry here says the Quest Board or "the board", read the journal's Deeds page; what the player reads
     says "your journal". The bare ground where the post stood is still in flora.js `keepClear()` as a literal
     circle at (4, -2) — the meadow's stream of chance, as with the Charter's.
-  - Opening it: **J** anywhere (toggles; not over another panel, a talk, a class, the opening or a deed's lock;
-    abed under the rest card it opens), and **E** when nothing is in reach and he is simply on his feet or seated by
-    the fire (main.js `journalByE`: not mid-work on the strip, at the plough, in the saddle, swimming, at a desk,
-    mid-art, mid-leap or on a walk he was sent on) (Claude's choice for "open pressing e":
-    E is still the one interact key, so the nearest thing wins; inside the hovel or at Highstrand E always finds
-    something, hence J as well). The rest card's "Your Journal"; the plank board on the hovel's wall (the old Sleep
+  - Opening it: since the same evening, the Esc panel's **Journal** tab (below, "The journal in the settings"). For
+    its first afternoon it was J anywhere and E with nothing in reach (`journalByE`); both are gone. The rest card's "Your Journal"; the plank board on the hovel's wall (the old Sleep
     Ledger) opens the Sleep page; the vow candle the Vow page. `openPanel('board' | 'ledger' | 'vow')` still works
     and opens the journal on that page; `openPanelId()` says 'journal'; `openJournalPage()` which page. Tabs
     `[data-journal-page]`; it always opens on Deeds unless a page is asked for (or a night is to be asked about).
@@ -4763,20 +4759,34 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     before noon is after midnight.
   - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
     once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
-    class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load or for J.
+    class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load, on the Journal tab's Sleep page.
   - NOTHING IS PAID OR TAKEN and nothing goes into the history. Old saves keep the cot's nights in the log (shown
     as before: well rested / up too late / morning not logged); the Chronicler reads both kinds; the vow's "sleep
     side by side" and the herb-wife's answer read the new entries (her "dawn" / "late" now mean last night's plan
     kept / not kept).
-  - Claude's choices (the owner may revisit): J as well as E; the plan standing until changed rather than written
+  - Claude's choices (the owner may revisit): the plan standing until changed rather than written
     afresh each night; asked once the planned waking has passed (so a morning check-in, as the old dawn rule was);
     the rough time asked only for a "no", and optional; "I don't remember"; the post removed outright rather than
     left as scenery; How to Play and CROWNBOUND-Guide.docx rewritten to match.
   - The suite, learned on the way: an E pressed a frame too soon after a teleport (the prompt still last frame's)
-    used to do nothing; now it opens the journal, which pauses the game and stalls what follows. `farm` waits for the
-    field's spot to be in reach from where he stands (not only aimed at the ridge), and `masters` shuts the journal
-    its E at Master Gervase's stone opens for a man not shown it. A new scenario that presses E should wait for the
-    prompt first (`promptOffered`).
+    does nothing (for the afternoon E opened the journal it paused the game and stalled what followed). `farm` still
+    waits for the field's spot to be in reach from where he stands (not only aimed at the ridge). A new scenario that
+    presses E should wait for the prompt first (`promptOffered`).
+  - The journal in the settings (the same evening, the owner: "Never mind just move that to settings with the escape
+    button it will be labeled in one of the tabs as journal"). The Esc panel has three tabs — Settings · Character ·
+    Journal (settings.js `ESC_TABS`). Journal is the journal panel itself, not a copy: it is drawn full screen in the
+    settings' place (#settings-panel and #journal-panel share the rule in ui.css), titled "Journal", with the same
+    row of tabs over its own three pages (#journal-top, drawn once by panels.js from `escTabsHtml('journal')`, with
+    "Return to the game" at its end). Going from tab to tab is going from panel to panel (panels.js `showEscTab`):
+    openPanel lets go of the panel left (resetPages / resetSettings, as close() would) and neither panel eases in
+    (`.tab-switch`), so it reads as one sheet. The Journal tab opens on Deeds, or on Sleep while last night's
+    question waits. Esc shuts it as it shuts the settings; Esc opens the settings on their Settings tab, as before.
+    J and E with nothing near open nothing now (`journalByE` and the J handler removed). Still opening it straight
+    on a page: the hovel's board (Sleep), the candle (The Vow), the rest card (Deeds) and the sleep question at a load. `openPanelId()` still says 'journal' while it shows. What the player reads says "Esc, then
+    Journal" where it said J (the cold fire's line, the opening's oath, the first toasts, How to Play and its keys,
+    CROWNBOUND-Guide.docx, rebuilt). Claude's choices: the tab's place (last), its name on the panel ("Journal"),
+    the Esc panel still opening on Settings, and J taken away rather than kept beside it (the owner's "just move
+    that to settings").
   - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
     a different plan for weekends, the plan on the Map or the HUD.
 
@@ -6196,6 +6206,19 @@ headlessly; everything else covered by the regression suite below.
   the same on unchanged `main`: not this change's. Not yet seen on the owner's screen. Details: "The Journal"
   under Noted decisions.
 
+- [x] Post-v5 — "The Journal in the Settings" (2026-12-12, the same evening), the owner: "Never mind just move that to
+  settings with the escape button it will be labeled in one of the tabs as journal." The journal is the Esc panel's
+  third tab — Settings · Character · Journal — drawn full screen in the settings' place under the same row of tabs
+  (with "Return to the game" at its end); J and E with nothing near open nothing any more. The hovel's board, the
+  candle, the rest card and the sleep question still open it straight on their page. No rule,
+  reward or save change. How to Play (its keys too), the opening's oath, the first toasts, the cold fire's line and
+  CROWNBOUND-Guide.docx (rebuilt) say "Esc, then Journal". `settings`, `journal`, `intro` and `character`
+  rewritten where they pressed J or counted two tabs; `masters`' check at the stone is tightened (E opens nothing).
+  Checks (owner's machine, headless Edge, `SMOKE_WAIT=load`): `settings`, `journal`, `character`, `masters`,
+  `spent`, `house`, `vow`, `farm`, `paths`, `lock` and the render pass; `intro` timed out loading with three
+  browsers at once, then failed alone on its own check (it looked for "journal" in lower case in the cold fire's line,
+  which now says "Journal") and passes since. Not yet seen on the owner's screen. Details: "The journal in the settings" under "The Journal" in Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -6299,14 +6322,17 @@ headlessly; everything else covered by the regression suite below.
   (Esc named), How to Play's rules drawn from config (daily reward, stamina caps, the King's levels,
   the chapwoman's hours) and no word of the Charter, a fold kept open across a redraw, Esc shuts them
   (keys back) and a second Esc opens them again with the folds shut, "Return to the game" shuts them,
-  no Quest Board in them; J opens the journal where he stands (Deeds, Sleep, The Vow tabs; the board's deeds,
-  bounty and campaign posted, done and taken down with their pay and save — screenshot → scripts/smoke-settings-board.png),
-  J and a click outside shut it; nothing where the board's post stood, and E there opens the journal; Esc over the
+  no Quest Board in them, three tabs (Settings · Character · Journal); the Journal tab opens the journal where he
+  stands, in the settings' place (titled Journal, the same row of tabs with Journal chosen and Return to the game,
+  full screen, not easing in; Deeds, Sleep, The Vow tabs; the board's deeds, bounty and campaign posted, done and
+  taken down with their pay and save — screenshot → scripts/smoke-settings-board.png), its Character tab back to
+  the settings' Character page and Journal back again, Esc shuts it, J opens nothing, its Return to the game shuts
+  it; nothing where the board's post stood, and E there opens nothing; Esc over the
   board shuts only the board, the Tome without them and saying where they went (screenshot → scripts/smoke-settings.png) ·
-  `journal` the journal (The Journal, 2026-12-12): no post and a blank save's empty sleep; J opens it on Deeds
-  ("Your Journal", the tabs Deeds · Sleep · The Vow, the calendar and the bounty; a deed set there kept); the Sleep
+  `journal` the journal (The Journal, 2026-12-12): no post and a blank save's empty sleep; Esc and the Journal tab open it on Deeds
+  ("Journal", the tabs Deeds · Sleep · The Vow, the calendar and the bounty; a deed set there kept); the Sleep
   page with no plan (the config's times, "8 hours of sleep", no question, "earns no XP"); a plan written (10:30 PM,
-  6:30 AM), no question about a night before it, nothing paid; The Vow page; Esc, J and E with nothing near; the
+  6:30 AM), no question about a night before it, nothing paid; The Vow page; Esc and the Journal tab again, J and E with nothing near opening nothing; the
   ledger and the candle opening their pages; the plan backdated three days and a reload: the journal opens itself on
   the Sleep page asking about last night (Save held until both are answered — screenshot →
   scripts/smoke-journal-sleep.png); in bed yes, up no at 7:15 → half kept, its times, nothing paid, told, not asked
@@ -6354,7 +6380,7 @@ headlessly; everything else covered by the regression suite below.
   wake spot, the oath (an empty answer refused, the Epic inscribed, the daily's config numbers,
   the Daily posted), the keys handed over (owed no more, the keys told, no "humble clearing"),
   his door offered first though the cot is nearer and E opens it, outside the line said and
-  the waymark put away (no board since The Journal) with the line sending him to his journal (J), J opening it
+  the waymark put away (no board since The Journal) with the line sending him to his journal ("press Esc, open your Journal"), Esc and the Journal tab opening it
   on its Deeds page with the oath's words, the first deed lighting the fire with its one toast, an
   ordinary load after, `?intro=1` once (the word taken off the address; Esc skips, nothing
   lost; played through, the oath shows what is sworn), a newcomer back with no deed shown the

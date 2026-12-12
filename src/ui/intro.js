@@ -165,7 +165,7 @@ function drawOath() {
   const asked =
     oathStep === 'epic'
       ? `<h2>What great work will you do this year?</h2>
-         <p class="muted">Your Epic Quest — the one thing this year is for. You can change it in your journal (J).</p>
+         <p class="muted">Your Epic Quest — the one thing this year is for. You can change it in your journal (Esc, then Journal).</p>
          <div class="row">
            <input type="text" class="grow" data-oath-input maxlength="160" value="${esc(s.quests.epic.text)}"
              placeholder="The one great deed of this year..." />
@@ -174,11 +174,11 @@ function drawOath() {
       : posted
         ? `<h2>And what will you do today?</h2>
            <div class="quest-text">“${esc(daily.text)}”</div>
-           <p class="muted">${daily.completed ? 'Today’s deed is already done.' : 'Today’s deed is already posted. Do it, then mark it done in your journal (J).'}</p>
+           <p class="muted">${daily.completed ? 'Today’s deed is already done.' : 'Today’s deed is already posted. Do it, then mark it done in your journal (Esc, then Journal).'}</p>
            <div class="row right"><button class="primary" data-oath-later>Continue</button></div>`
         : `<h2>And what will you do today?</h2>
            <p class="muted">Your first Daily Quest — one real deed, small enough to finish today. Do it out in the real world,
-             then mark it done in your journal (press J): +${r.xpPer15} XP for every 15 minutes it takes, +${r.coins} coins, and your fire is lit.
+             then mark it done in your journal (press Esc, then Journal): +${r.xpPer15} XP for every 15 minutes it takes, +${r.coins} coins, and your fire is lit.
              Your journal takes more than one deed when your day has room for them.</p>
            <div class="row">
              <input type="text" class="grow" data-oath-input maxlength="120"

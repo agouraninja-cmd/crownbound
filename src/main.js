@@ -524,22 +524,9 @@ window.addEventListener('keydown', (e) => {
   else if (!isPanelOpen() && player.isEnabled() && !inClass()) openPanel('map');
 });
 
-// J opens his journal (deeds, sleep, the vow) and shuts it again, anywhere — as E
-// does with nothing in reach (the E handler, below). Abed under the rest card too.
-// (Not while typing in a box: a deed's words may have a j in them.)
-window.addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyJ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? '') || e.target?.isContentEditable) return;
-  if (openPanelId() === 'journal') closePanel();
-  else if (!isPanelOpen() && (player.isEnabled() || resting) && !inClass() && !deedLock) openJournal();
-});
-
-// E with nothing in reach opens the journal only when he is simply on his feet (or seated by the
-// fire): not mid-work on the strip, at the plough's handles, in the saddle, swimming, at a desk,
-// mid-art, mid-leap or on a walk he was sent on — there E has its own say, or none
-const journalByE = () => (player.mode === 'normal' || player.mode === 'sit') && !player.airborne && !player.haul && !player.route;
-
-// the journal, on its first page (a night to be asked about first, if one waits)
+// His journal (deeds, sleep, the vow) is the Esc panel's third tab (panels.js), since
+// 2026-12-12: J, and E with nothing in reach, opened it for an afternoon and no longer do.
+// The journal opened on a page of its own (the sleep question, below):
 function openJournal(page) {
   orbitCam.unlock();
   openPanel('journal', { page: page ?? (sleepAsks() ? 'sleep' : 'deeds') });
@@ -619,10 +606,10 @@ function greet() {
 // The cold fire: until a first daily deed has ever been logged the fire has
 // never been lit, and a newcomer is shown the way — straight out of the
 // opening a waymark hangs on his own door, and the one line is said as he
-// comes out under the sky, with where to set a deed: his journal (E or J). (The
-// waymark went on to the Quest Board until the journal took its place,
-// 2026-12-12.) The first deed logged ends it for good.
-const COLD_FIRE = 'The fire is cold. Only a finished deed will light it — open your journal (J) and set one.';
+// comes out under the sky, with where to set a deed: his journal, the Esc panel's
+// last tab. (The waymark went on to the Quest Board until the journal took its
+// place, 2026-12-12.) The first deed logged ends it for good.
+const COLD_FIRE = 'The fire is cold. Only a finished deed will light it — press Esc, open your Journal and set one.';
 const WAYMARKS = {
   door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
   // at Highstrand: the way to a hall (his major's, or one the counselor pointed out) — on the
@@ -3139,15 +3126,10 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
   if (place !== 'village') {
     if (promptFor) actAway(promptFor);
-    else if (!inClass() && !visiting && !travelling && journalByE()) openJournal(); // nothing in reach: his journal
     return;
   }
   const a = nearestAction();
-  if (!a) {
-    // nothing in reach: his journal (not mid-work, mid-art or mid-leap; not across a talk)
-    if (journalByE() && !visiting) openJournal();
-    return;
-  }
+  if (!a) return;
   // (his body still an art's — a cut in the air, a dash: E waits until he is on his feet, as at Sir Warin's,
   // so that nothing of the art fires on under a talk, a knock or a journey's beginning)
   if (player.mode === 'art' || player.airborne) return;

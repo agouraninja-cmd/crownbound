@@ -416,7 +416,7 @@ function rollover() {
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact (with nothing near: your journal) · J journal · Esc settings';
+export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
 
 export function loadState() {
   const raw = localStorage.getItem(SAVE_KEY);
@@ -425,7 +425,7 @@ export function loadState() {
     state = defaultState();
     // a newcomer's greeting — the opening says both in its own way, so main.js
     // leaves these out when it plays
-    messages.push({ text: 'You wake in a humble clearing. Your journal awaits (J).', style: '', greeting: true });
+    messages.push({ text: 'You wake in a humble clearing. Your journal awaits (Esc, then Journal).', style: '', greeting: true });
     messages.push({ text: KEYS_LINE, style: '', greeting: true });
   } else {
     try {

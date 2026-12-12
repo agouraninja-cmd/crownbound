@@ -1167,13 +1167,13 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await rig();
     await page.keyboard.press('Escape');
     want(await until(() => window.__game.openPanelId() === 'settings', null, 10000), 'Esc did not open the settings');
-    want((await tabs()) === 'Settings* | Character', `the Esc panel's tabs read “${await tabs()}”`);
+    want((await tabs()) === 'Settings* | Character | Journal', `the Esc panel's tabs read “${await tabs()}”`);
     await page.click('#settings-panel [data-tab="character"]');
     want(await until(() => !!document.querySelector('#settings-panel [data-character] [data-ch-virtues]'), null, 10000), 'the Character tab did not draw');
     await frames(3);
     const p = await read();
     console.log('character (peasant):', JSON.stringify({ ...p, artWords: undefined, artsText: undefined, page: undefined }));
-    want((await tabs()) === 'Settings | Character*', 'the Character tab is not marked as shown');
+    want((await tabs()) === 'Settings | Character* | Journal', 'the Character tab is not marked as shown');
     want(p.title === 'Character', `the panel's title on the Character tab is “${p.title}”`);
     want(p.name === 'No name yet' && p.rank === 'Peasant', `a nameless peasant reads “${p.name}”, “${p.rank}”`);
     want(p.path === null && p.mentor === null, `a peasant has a title or a mentor (“${p.path}”, “${p.mentor}”)`);
@@ -1198,7 +1198,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled(), null, 10000), 'Esc did not shut the Character tab and hand back the keys');
     await page.keyboard.press('Escape');
     want(await until(() => window.__game.openPanelId() === 'settings', null, 10000), 'Esc did not open the settings again');
-    want((await tabs()) === 'Settings* | Character', 'the panel did not open on Settings again');
+    want((await tabs()) === 'Settings* | Character | Journal', 'the panel did not open on Settings again');
     await page.keyboard.press('Escape');
     await wait(500);
 
@@ -2163,9 +2163,9 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         await page.keyboard.press('KeyE');
         await wait(1500);
         want((await stateOf('stone')) === 'shut' && !(await g(() => window.__game.folk.talking())), 'E at the stone did something for a man not shown it');
-        // (with nothing in reach, E opens his journal — The Journal, 2026-12-12 — and nothing else: shut it again)
+        // (with nothing in reach E opens nothing — for an afternoon, 2026-12-12, it opened his journal)
         const opened = await g(() => window.__game.openPanelId());
-        want(opened === null || opened === 'journal', `E at the stone opened “${opened}”`);
+        want(opened === null, `E at the stone opened “${opened}”`);
         if (opened) {
           await page.keyboard.press('Escape');
           await until(() => !window.__game.openPanelId(), null, 5000);

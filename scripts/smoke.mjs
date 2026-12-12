@@ -2521,7 +2521,8 @@ try {
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
         board: !body.querySelector('[data-board]') && !/Quest Board/.test(text),
-        anywhere: /You carry a journal/.test(rules) && /\bJ\b/.test(text),
+        // How to Play sends him to the Journal tab, and no key of its own is named for it
+        anywhere: /You keep a journal: press Esc and open the Journal tab/.test(rules) && !/\bJ\b/.test(text) && !/with nothing near/.test(text),
         sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
@@ -2547,7 +2548,7 @@ try {
       };
     });
     console.log('settings:', JSON.stringify(st));
-    want(st.tabs === 'settings:Settings*,character:Character', `the tabs stand ${st.tabs}`);
+    want(st.tabs === 'settings:Settings*,character:Character,journal:Journal', `the tabs stand ${st.tabs}`);
     want(st.mastersHead === 'The Four Masters', `How to Play's masters are headed "${st.mastersHead}"`);
     want(st.masters === 'warin:true,idonea:true,gervase:true,basilia:true', `How to Play's masters' rows: ${st.masters}`);
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
@@ -2616,10 +2617,12 @@ try {
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
 
-    // 5b) J: the journal, where he stands, on its Deeds page — the board as it was
-    // (deeds post, complete and come down with the same pay and the same save)
+    // 5b) the Journal tab of the Esc panel: the journal, where he stands, on its Deeds page — the board
+    // as it was (deeds post, complete and come down with the same pay and the same save)
     const stood = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
-    await page.keyboard.press('KeyJ');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 6000 }).catch(() => {});
+    await page.click('#settings-body [data-tab="journal"]');
     await page.waitForFunction(() => window.__game.openPanelId() === 'journal', { timeout: 6000 }).catch(() => {});
     const fromJ = await page.evaluate(() => {
       const g = window.__game;
@@ -2628,6 +2631,12 @@ try {
         which: g.openPanelId(),
         page: g.openJournalPage(),
         shown: !document.getElementById('journal-panel').classList.contains('hidden'),
+        settingsHidden: document.getElementById('settings-panel').classList.contains('hidden'),
+        title: document.querySelector('#journal-panel h1').textContent,
+        top: [...document.querySelectorAll('#journal-top [data-tab]')].map((t) => `${t.dataset.tab}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+        resume: !!document.querySelector('#journal-top [data-resume]'),
+        still: document.getElementById('journal-panel').classList.contains('tab-switch'),
+        full: document.getElementById('journal-panel').getBoundingClientRect().width >= window.innerWidth - 2,
         tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
         hint: document.querySelector('#journal-panel .panel-hint').textContent,
         weekly: body.textContent.includes('Weekly Bounty'),
@@ -2638,11 +2647,13 @@ try {
         z: g.player.pos.z,
       };
     });
-    console.log('the journal by J:', JSON.stringify(fromJ));
-    want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && !fromJ.enabled, `J opened ${JSON.stringify(fromJ)}`);
+    console.log('the journal by its tab:', JSON.stringify(fromJ));
+    want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && fromJ.settingsHidden && !fromJ.enabled, `the Journal tab opened ${JSON.stringify(fromJ)}`);
+    want(fromJ.title === 'Journal' && fromJ.top === 'settings:Settings,character:Character,journal:Journal*' && fromJ.resume, `the journal's row of tabs ${JSON.stringify(fromJ)}`);
+    want(fromJ.still && fromJ.full, `the journal is not drawn in the settings' place (still ${fromJ.still}, full ${fromJ.full})`);
     want(fromJ.tabs === 'deeds:Deeds*,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
     want(fromJ.weekly && fromJ.monthly && fromJ.calendar, 'the journal\'s Deeds page is not the full board');
-    want(/J to close/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
+    want(/Esc to return to the game/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
     want(Math.hypot(fromJ.x - stood.x, fromJ.z - stood.z) < 0.05, 'opening the journal moved him');
     await page.screenshot({ path: 'scripts/smoke-settings-board.png' });
 
@@ -2711,18 +2722,32 @@ try {
     const told = await seenToasts();
     want(/Athleticism XP/.test(told) && /Intelligence XP/.test(told), `no reward toasts (${told})`);
 
-    // J shuts it again, and the keys are his
-    await page.keyboard.press('KeyJ');
-    await wait(400);
-    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `J over the journal left "${await which()}"`);
-    await page.keyboard.press('KeyJ');
-    await wait(400);
-    await page.mouse.click(8, 8);
+    // its Settings and Character tabs go back to the settings' own; Journal comes back to it
+    await page.click('#journal-top [data-tab="character"]');
     await wait(300);
-    want((await which()) === null, `a click outside the journal left "${await which()}"`);
+    const backTo = await page.evaluate(() => ({ which: window.__game.openPanelId(), chosen: document.querySelector('#settings-body [data-tab].chosen')?.dataset.tab, journalHidden: document.getElementById('journal-panel').classList.contains('hidden') }));
+    want(backTo.which === 'settings' && backTo.chosen === 'character' && backTo.journalHidden, `the Character tab from the journal ${JSON.stringify(backTo)}`);
+    await page.click('#settings-body [data-tab="journal"]');
+    await wait(300);
+    want((await which()) === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `back to the Journal tab: "${await which()}"`);
+    // Esc shuts it, and the keys are his; J is no key of its own any more
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
+    await page.keyboard.press('KeyJ');
+    await wait(400);
+    want((await which()) === null, `J opened "${await which()}"`);
+    // "Return to the game" on the journal's row
+    await page.keyboard.press('Escape');
+    await wait(300);
+    await page.click('#settings-body [data-tab="journal"]');
+    await wait(300);
+    await page.click('#journal-top [data-resume]');
+    await wait(300);
+    want((await which()) === null, `"Return to the game" on the journal left "${await which()}"`);
 
     // 5c) the Quest Board's post is gone: nothing where it stood, off the layout,
-    // and E there (nothing near) opens the journal
+    // and E there (nothing near) opens nothing — the journal is the Esc panel's
     await page.evaluate(() => window.__game.player.respawn(4, -0.5));
     await frames();
     await wait(600);
@@ -2739,10 +2764,7 @@ try {
     want(!atPost.prompt && !atPost.solid && !atPost.layout, `the Quest Board's post is still there ${JSON.stringify(atPost)}`);
     await page.keyboard.press('KeyE');
     await wait(400);
-    want((await which()) === 'journal', `E with nothing near opened "${await which()}", not the journal`);
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === null, `Esc over the journal left "${await which()}"`);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
 
     // 6) Esc with another panel open shuts only that one
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -4298,7 +4320,7 @@ try {
     for (const row of Array.from({ length: rows }, (_, r) => r).filter((r) => r !== 2)) {
       await standAt(row);
       // the spot aimed at this ridge FROM HERE: its row alone can be last frame's, aimed from where he stood
-      // (since the journal, an E with nothing in reach opens it, and would stall every ridge after)
+      // (an E with nothing in reach is lost — for an afternoon it opened the journal, and stalled every ridge after)
       await until((r) => {
         const g = window.__game;
         const s = g.field.spot;
@@ -5318,17 +5340,19 @@ try {
     v.caption = await seenCaptions();
     console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, caption: v.caption }));
     want(v.waymark === null && v.mark === '', `outside, the waymark still hangs on ${v.waymark} ("${v.mark}")`);
-    want(v.caption.includes('The fire is cold. Only a finished deed will light it') && v.caption.includes('journal (J)'), `the line said was "${v.caption}"`);
+    want(v.caption.includes('The fire is cold. Only a finished deed will light it') && v.caption.includes('press Esc, open your Journal'), `the line said was "${v.caption}"`);
     await wait(1200);
     await page.screenshot({ path: 'scripts/smoke-intro-fire.png' });
 
-    // 8) the journal, opened by J: the oath's words are on its Deeds page
-    await page.keyboard.press('KeyJ');
+    // 8) the journal, opened by Esc and its Journal tab: the oath's words are on its Deeds page
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings', null, 6000);
+    await page.click('#settings-body [data-tab="journal"]');
     await until(() => window.__game.openPanelId() === 'journal', null, 6000);
     await wait(500);
     v = await look();
     const board = await page.evaluate(() => document.getElementById('journal-body').textContent);
-    want(v.panel === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `J opened "${v.panel}", not the journal's deeds`);
+    want(v.panel === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `the Journal tab opened "${v.panel}", not the journal's deeds`);
     want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the journal does not hold what was sworn');
 
     // 9) the first deed lights the fire (the oath's deed has no hour: it waits in the
@@ -5393,7 +5417,7 @@ try {
     v.caption = await seenCaptions();
     console.log('back again:', JSON.stringify({ beat: v.beat, waymark: v.waymark, caption: v.caption, enabled: v.enabled }));
     want(v.beat === null && v.enabled && !inHovel(v), 'a returning newcomer was shown the opening again');
-    want(v.waymark === null && v.caption.includes('The fire is cold') && v.caption.includes('journal'), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
+    want(v.waymark === null && v.caption.includes('The fire is cold') && /journal/i.test(v.caption), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
 
     // 13) skipped at the title on a blank save: on his feet, owed no more, the door shown
     await page.evaluate(() => localStorage.clear());
@@ -8146,8 +8170,8 @@ try {
     await ended();
   } else if (scenario === 'journal') {
     // The journal (2026-12-12): the Quest Board's post and the settings' button are
-    // gone; J opens the journal anywhere and E opens it when nothing is near; three
-    // pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
+    // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of
+    // it, since the same evening); three pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
     // and the candle open its Sleep and Vow pages. On the Sleep page a plan is written
     // (in bed by, up by); once a night's planned waking has passed, the next time the
     // game is open the journal opens itself there and asks whether it was kept — in
@@ -8167,7 +8191,7 @@ try {
         return { coins: s.coins, xp: Object.values(s.stats).map((v) => `${v.level}:${v.xp}`).join(), history: s.history.length, streak: s.streak.current, stamina: s.stamina.current };
       });
 
-    // 1) no post, no button: J opens the journal on its Deeds page, where he stands
+    // 1) no post, no button: Esc and the Journal tab open the journal on its Deeds page, where he stands
     await page.evaluate(() => window.__game.player.respawn(4, -0.5)); // where the Quest Board stood
     await wait(800);
     const bare = await page.evaluate(() => ({
@@ -8177,8 +8201,10 @@ try {
     }));
     want(!bare.layout && !bare.prompt, `the Quest Board's post still stands (${JSON.stringify(bare)})`);
     want(!bare.sleep.plan && !bare.sleep.retiredAt && bare.sleep.log.length === 0, `a blank save's sleep ${JSON.stringify(bare.sleep)}`);
-    await page.keyboard.press('KeyJ');
-    want(await until(() => window.__game.openPanelId() === 'journal'), `J opened "${await which()}", not the journal`);
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    want(await until(() => window.__game.openPanelId() === 'journal'), `the Journal tab opened "${await which()}", not the journal`);
     const first = await page.evaluate(() => ({
       title: document.querySelector('#journal-panel h1').textContent,
       tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}${t.classList.contains('chosen') ? '*' : ''}`).join(),
@@ -8187,7 +8213,7 @@ try {
       enabled: window.__game.player.isEnabled(),
     }));
     console.log('the journal:', JSON.stringify(first));
-    want(first.title === 'Your Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
+    want(first.title === 'Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
     want(first.calendar && first.weekly && !first.enabled, 'the Deeds page is not the board (or the keys were left his)');
     await setDeed('Journal run', { hour: 7, where: 'the park' });
     want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]?.text)) === 'Journal run', 'a deed set in the journal was not kept');
@@ -8222,24 +8248,28 @@ try {
     want(/10:30 PM/.test(planned.text) && /6:30 AM/.test(planned.text) && /Change it/.test(planned.text), `the plan reads "${planned.text}"`);
     want(JSON.stringify(await ledger()) === JSON.stringify(before), 'writing a sleep plan paid or took something');
 
-    // 3) The Vow page, then Esc shuts the journal and J opens it again on Deeds
+    // 3) The Vow page, then Esc shuts the journal and the Journal tab opens it again on Deeds
     await page.click('#journal-tabs [data-journal-page="vow"]');
     await wait(300);
     want((await pageOf()) === 'vow' && (await page.evaluate(() => !!document.querySelector('#journal-body [data-vow-setup]'))), 'The Vow page does not offer a vow to swear');
     await page.keyboard.press('Escape');
     await wait(400);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
-    await page.keyboard.press('KeyJ');
-    await until(() => window.__game.openPanelId() === 'journal');
-    want((await pageOf()) === 'deeds', `J opened the journal on "${await pageOf()}", not Deeds`);
-    await page.keyboard.press('KeyJ');
-    await wait(400);
-    want((await which()) === null, `J over the journal left "${await which()}"`);
-    // E with nothing near: the journal; the ledger and the candle open their pages
-    await page.keyboard.press('KeyE');
-    want(await until(() => window.__game.openPanelId() === 'journal', null, 6000), `E with nothing near opened "${await which()}"`);
     await page.keyboard.press('Escape');
-    await wait(300);
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    await until(() => window.__game.openPanelId() === 'journal');
+    want((await pageOf()) === 'deeds', `the Journal tab opened the journal on "${await pageOf()}", not Deeds`);
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null, `Esc over the journal left "${await which()}"`);
+    // J and E with nothing near open nothing; the ledger and the candle open their pages
+    await page.keyboard.press('KeyJ');
+    await wait(500);
+    want((await which()) === null, `J opened "${await which()}"`);
+    await page.keyboard.press('KeyE');
+    await wait(500);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
     await page.evaluate(() => window.__game.openPanel('ledger'));
     want((await which()) === 'journal' && (await pageOf()) === 'sleep', `the ledger opened "${await which()}/${await pageOf()}"`);
     await page.keyboard.press('Escape');

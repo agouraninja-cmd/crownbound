@@ -9,7 +9,10 @@
 // The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
 // The Quest Board was opened from here from 2026-12-09 until 2026-12-12, when it
-// became the journal's Deeds page (E with nothing near, or J — panels.js).
+// became the journal's Deeds page. Since the same day's evening the journal is the
+// panel's third tab, Journal (the owner: "just move that to settings with the escape
+// button it will be labeled in one of the tabs as journal"): it is the journal panel
+// itself (panels.js), shown in the settings' place with the same row of tabs.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
@@ -23,16 +26,20 @@ import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
+let toJournal = () => {}; // panels.js: the Journal tab — the journal panel shown in the settings' place
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
 let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 // The panel has two tabs (v5, the owner: "In a separate tab from Settings, when you press Escape,
 // you should have a character page"): Settings, which Esc opens on, and Character (ui/character.js).
 let tab = 'settings';
-const TABS = [
+// the Esc panel's tabs, in their order — the journal panel draws the same row (escTabsHtml)
+export const ESC_TABS = [
   ['settings', 'Settings'],
   ['character', 'Character'],
+  ['journal', 'Journal'],
 ];
+const TABS = ESC_TABS.filter(([id]) => id !== 'journal'); // the two drawn here
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -72,26 +79,31 @@ export function resetSettings() {
 }
 
 // which tab is shown ('settings' | 'character') — and, for main.js and the suite, a way to show one
+// ('journal' hands over to the journal panel)
 export const settingsTab = () => tab;
 export function showSettingsTab(id) {
+  if (id === 'journal') return toJournal();
   if (!body || !TABS.some(([t]) => t === id)) return;
   tab = id;
   draw();
 }
 
-const tabsHtml = () => `
+// the row of tabs, with `chosen` marked — drawn here and over the journal
+export const escTabsHtml = (chosen) => `
     <div class="set-tabs" role="tablist">
-      ${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}"${id === tab ? ' class="chosen" aria-selected="true"' : ''}>${name}</button>`).join('')}
+      ${ESC_TABS.map(([id, name]) => `<button role="tab" data-tab="${id}"${id === chosen ? ' class="chosen" aria-selected="true"' : ' aria-selected="false"'}>${name}</button>`).join('')}
     </div>`;
+const tabsHtml = () => escTabsHtml(tab);
 function bindTabs() {
   for (const b of body.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== tab && showSettingsTab(b.dataset.tab));
   const title = body.closest('.panel')?.querySelector('h1');
   if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
-export function renderSettings(el, onResume) {
+export function renderSettings(el, onResume, onJournal) {
   body = el;
   if (onResume) resume = onResume;
+  if (onJournal) toJournal = onJournal;
   draw();
 }
 

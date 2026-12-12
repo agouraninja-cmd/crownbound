@@ -50,13 +50,14 @@ import {
   coronationOwed,
   isCrowned,
   mentorId,
+  sleepAsks,
 } from '../state/state.js';
 import { CONFIG, masterWho } from '../state/config.js';
 import { voiceOf } from '../ascent/mentorTalk.js';
 import { hourWords } from '../scene/cartday.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
-import { renderSettings, resetSettings } from './settings.js';
+import { renderSettings, resetSettings, escTabsHtml, showSettingsTab } from './settings.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, timeLabel, spanLabel, lengthLabel, WHERE_MAX } from '../state/plans.js';
 import { notifyState, askNotify } from './notify.js';
 import { placeIcon } from './placeIcons.js';
@@ -69,7 +70,7 @@ import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, journalPanel, tomePanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, journalBody, journalTabs, tomeBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody;
+let overlay, journalPanel, journalTop, tomePanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, journalBody, journalTabs, tomeBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody;
 let open = null;
 let onOpenChange = () => {};
 // main.js's hooks: the shop's and the map's, and the settings' — whether Esc
@@ -80,9 +81,14 @@ let settingsAt = -1e9; // when the settings last opened (performance.now())
 // make it a journal that you open pressing e you have the sleep tracker in there also along with
 // the addiction thing"): one panel of three pages — Deeds (what was the Quest Board: the calendar,
 // what was left undone, the bounty, the campaign, the Epic), Sleep (journal.js) and The Vow
-// (vow.js). It is carried, not stood anywhere: E with nothing in reach opens it, and so does J
-// (main.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
-// their page.
+// (vow.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
+// their page. Since the same evening (the owner: "Never mind just move that to settings with the
+// escape button it will be labeled in one of the tabs as journal") it is no longer carried on keys
+// of its own (J, or E with nothing near, are gone): it is the third tab of the Esc panel —
+// Settings · Character · Journal. The journal panel is drawn full screen in the settings' place
+// with the same row of tabs over its own three (showEscTab), so going from tab to tab is going from
+// panel to panel, without the panels' easing in. The hovel's board and its candle, the rest card
+// and the sleep question still open it straight on their page.
 const JOURNAL_PAGES = [
   ['deeds', 'Deeds'],
   ['sleep', 'Sleep'],
@@ -1808,6 +1814,8 @@ function close() {
   resetTreasury();
   open = null;
   resetSettings();
+  settingsPanel.classList.remove('tab-switch');
+  journalPanel.classList.remove('tab-switch');
   overlay.classList.add('hidden');
   journalPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
@@ -1829,6 +1837,14 @@ function resumeGame() {
   shopActions.onResume();
 }
 
+// a tab of the Esc panel: Settings and Character are the settings panel's own;
+// Journal is the journal panel, on its first page (last night's question first, if one waits)
+function showEscTab(id) {
+  if (id === 'journal') return openPanel('journal', { page: sleepAsks() ? 'sleep' : 'deeds' });
+  if (open !== 'settings') openPanel('settings');
+  showSettingsTab(id);
+}
+
 // which panel is open ('journal', 'map', …), or null
 export function openPanelId() {
   return open;
@@ -1847,7 +1863,7 @@ function renderJournal() {
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   }
   const hint = journalPanel.querySelector('.panel-hint');
-  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc or J to close · the candle keeps burning' : 'Esc or J to close';
+  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc to return to the game · the candle keeps burning' : 'Esc to return to the game';
   journalPanel.scrollTop = 0;
   if (journalPage === 'sleep') renderSleep(journalBody);
   else if (journalPage === 'vow') renderVow(journalBody);
@@ -1876,6 +1892,13 @@ export function openPanel(id, opts) {
     if (open === 'journal' && page !== journalPage) resetPages();
     journalPage = page;
   }
+  // one panel giving way to another: what the one going held is let go (as close() would)
+  if (open === 'journal' && id !== 'journal') resetPages();
+  if (open === 'settings' && id !== 'settings') resetSettings();
+  // from tab to tab of the Esc panel (the settings and the journal): no easing in, as one sheet
+  const tabSwitch = (open === 'settings' && id === 'journal') || (open === 'journal' && id === 'settings');
+  settingsPanel.classList.toggle('tab-switch', tabSwitch);
+  journalPanel.classList.toggle('tab-switch', tabSwitch);
   open = id;
   sfx.page();
   overlay.classList.remove('hidden');
@@ -1892,7 +1915,7 @@ export function openPanel(id, opts) {
   else if (id === 'shop') renderShop();
   else if (id === 'settings') {
     settingsAt = performance.now();
-    renderSettings(settingsBody, resumeGame);
+    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'));
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
@@ -1911,6 +1934,7 @@ export function initPanels(openChangeCallback, shopHooks) {
   overlay = document.getElementById('panel-overlay');
   journalPanel = document.getElementById('journal-panel');
   journalTabs = document.getElementById('journal-tabs');
+  journalTop = document.getElementById('journal-top');
   tomePanel = document.getElementById('tome-panel');
   treasuryPanel = document.getElementById('treasury-panel');
   shopPanel = document.getElementById('shop-panel');
@@ -1929,6 +1953,11 @@ export function initPanels(openChangeCallback, shopHooks) {
   // the journal's three pages, a tab each (drawn once here; renderJournal marks the one shown)
   journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
   for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
+  // over them, the Esc panel's row of tabs (Journal chosen), and the way back to the game
+  journalTop.innerHTML = escTabsHtml('journal');
+  journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
+  for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
+  journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
 
   // an Esc pressed with nothing in particular in focus — not in a box, nor in
   // one of the school's overlays (the notebook, the library, the slate), which
