@@ -6347,10 +6347,10 @@ headlessly; everything else covered by the regression suite below.
   knock — judged from stills); any sound; how the call reads at a real frame rate; the farming itself against a
   source (the rules were written from memory; no network here) — a farmer would find things to sharpen; the AI's
   free talk as the farmer (never tried against the real API).
-  On the branch `claude/dazzling-darwin-cmr81f` (draft pull request agouraninja-cmd/crownbound#68). NOT merged into
-  `main` and NOT deployed to Pages: the cloud session that built it was held to its own branch and a draft pull
-  request, and a merge takes the owner's own word. Until it is merged and deployed (the recipe is in Session
-  notes), the live game still has the thatcher.
+  Merged with `main` (The Journal, The University's Five Bugs: Roger's advice speaks of the journal; the guide
+  rebuilt), then merged into `main` and deployed to Pages on 2026-12-12 at the owner's word. On that merge: all
+  fourteen of `npm run ascent-check`, the two farming benches, and the render, `farmer`, `farm`, `households`,
+  `proving` and `settings` scenarios pass (the rest of the browser suite was not run again on the merge).
   Details: "The Farmer's Hand" under Noted decisions.
 - [x] Fix — "The University's Five Bugs" (2026-12-12), the owner: "for the univercity fix all of these bugs". Holding V
   asks the professor every time (after the first question the box kept the focus and every later V was typed into it as
