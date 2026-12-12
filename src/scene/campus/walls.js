@@ -360,7 +360,7 @@ export function buildEdges(runs, { g, rock, openings, rng, visual = true }) {
 // off its sides. A viaduct stair crosses a gorge on arches.
 export function buildStair(g, rock, st, { floors, colliders, boxes, rng }) {
   const { axis } = st;
-  floors.ramp({ minX: st.x0, maxX: st.x1, minZ: st.z0, maxZ: st.z1, axis, y0: st.ya, y1: st.yb });
+  floors.ramp({ minX: st.x0, maxX: st.x1, minZ: st.z0, maxZ: st.z1, axis, y0: st.ya, y1: st.yb, steps: st.steps }); // (its treads: drawn below)
   const [a0, a1] = axis === 'x' ? [st.x0, st.x1] : [st.z0, st.z1];
   const [w0, w1] = axis === 'x' ? [st.z0, st.z1] : [st.x0, st.x1];
   const run = a1 - a0;

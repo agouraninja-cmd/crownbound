@@ -55,6 +55,7 @@ import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
 import * as CATALOGUE from './school/catalogue.js';
+import { routeTo, inRoom } from './school/roomway.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
 import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
@@ -626,14 +627,18 @@ const WAYMARKS = {
   door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
   // at Highstrand: the way to a hall (his major's, or one the counselor pointed out) — on the
   // peak he is on, to its door (the place's `halls`); on another peak, to this peak's dock, with
-  // the far peak's name ("Coppercrown · by blimp or bridge")
+  // the far peak's name ("Coppercrown · by blimp or bridge"). A CLASS she named (hallWay.room) is
+  // led to on foot, into its very room ("MATH 201 · The Lantern Room"): roomMark, below
   hall: {
     get label() {
-      if (hallWay.campus && hallWay.campus !== peak) return `${peakName(hallWay.campus)} · by blimp or bridge`;
-      const name = CATALOGUE.HALLS?.[hallWay.hall]?.name ?? 'your hall';
+      const C = hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
+      if (hallWay.campus && hallWay.campus !== peak) return `${C ? `${C.code} on ` : ''}${peakName(hallWay.campus)} · by blimp or bridge`;
+      const room = C && hallWay.room ? CATALOGUE.ROOMS?.[hallWay.room] : null;
+      const name = room ? `${C.code} · ${room.name.charAt(0).toUpperCase()}${room.name.slice(1)}` : CATALOGUE.HALLS?.[hallWay.hall]?.name ?? 'your hall';
       return name.charAt(0).toUpperCase() + name.slice(1);
     },
-    at: () => (hallWay.campus && hallWay.campus !== peak ? away?.dock ?? null : away?.halls?.[hallWay.hall]?.door ?? null),
+    at: () => (hallWay.campus && hallWay.campus !== peak ? away?.dock ?? null : roomMark()?.at ?? away?.halls?.[hallWay.hall]?.door ?? null),
+    paces: () => (hallWay.campus && hallWay.campus !== peak ? null : roomMark()?.paces ?? null),
     raise: 3.2,
     where: 'campus',
   },
@@ -650,7 +655,28 @@ const WAYMARKS = {
 };
 // where the waymark leads at the university: { campus, hall } — a hall (HALLS' key) on a peak (CAMPUSES'
 // key), his major's or one the counselor pointed out; hall null: the peak itself (she pointed him there)
-let hallWay = { campus: 'commons', hall: 'en' };
+let hallWay = { campus: 'commons', hall: 'en' }; // (+ room, cls: a class she named — its room is led to)
+
+// The way on foot into the room of the class the counselor named (school/roomway.js): a few paces on from where he
+// stands, and how far the whole way is — asked four times a second, not every frame. Null with no room named, on
+// another peak, or off the walking map about the hall (then the mark is the hall's door, as before).
+let roomMarkKept = null; // { t, room, mark }
+function roomMark() {
+  if (place !== 'campus' || !hallWay.room || hallWay.campus !== (peak ?? 'commons')) return null;
+  const room = away?.classrooms?.[hallWay.room];
+  const door = away?.halls?.[hallWay.hall]?.door;
+  if (!room?.box || !door) return null;
+  const now = performance.now();
+  if (roomMarkKept?.room === room && now - roomMarkKept.t < 250) return roomMarkKept.mark;
+  let mark = null;
+  try {
+    mark = routeTo(room, away, door).from(player.pos);
+  } catch {
+    mark = null; // (a way that cannot be worked out is the hall's door, never a broken frame)
+  }
+  roomMarkKept = { t: now, room, mark };
+  return mark;
+}
 let toldWhereMajor = false; // (enterPlace: his major's peak named on the Commons, once a sitting)
 const hallOfMajor = () => {
   const hall = schoolUi?.hallFor?.(school()) ?? CATALOGUE.hallFor(school() ?? {});
@@ -901,7 +927,7 @@ function waymarkPlace() {
   const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
   promptV.set(at.x, y, at.z).project(camera);
-  const paces = Math.round(Math.hypot(at.x - player.pos.x, at.z - player.pos.z));
+  const paces = w.paces?.() ?? Math.round(Math.hypot(at.x - player.pos.x, at.z - player.pos.z)); // (the way on foot, where it is known)
   const text = paces > 3 ? `${w.label} · ${paces} paces` : w.label;
   if (promptV.z < 1 && Math.abs(promptV.x) < 0.88 && Math.abs(promptV.y) < 0.88) {
     const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
@@ -1968,6 +1994,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   (p ? p.scene : scene).add(player.mesh.group);
   if (p) {
     player.groundAt = p.groundAt;
+    player.stepAt = p.floors?.stepAt ?? null; // (a stair's treads, for his feet: playerAnim.js)
     player.waterAt = p.waterAt ?? noWater; // the pond and the stream at Highstrand: he wades, swims, dives (player.js)
     orbitCam.setWater(p.waterAt ?? null);
     player.bound = p.bound;
@@ -2005,6 +2032,7 @@ function enterPlace(id, p, from = null, setDown = null) {
     }
   } else {
     player.groundAt = villageGround;
+    player.stepAt = null;
     player.waterAt = noWater;
     orbitCam.setWater(null);
     player.bound = VILLAGE_BOUND;
@@ -2255,10 +2283,21 @@ function stepAway(dt) {
   if (seatedAt && player.mode !== 'desk') seatedAt = null;
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
   if (waymark === 'hall' && hallWay.campus === (peak ?? 'commons')) {
-    // at its door, or in one of its classrooms: found (on another peak the mark is the dock's, and stays)
-    const d = WAYMARKS.hall.at();
-    const atDoor = d && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
-    if (atDoor || inHall(hallWay.hall) || !hallWay.hall) waymark = null; // (no hall: the peak itself was the goal)
+    const room = hallWay.room ? away?.classrooms?.[hallWay.room] : null;
+    if (room?.box) {
+      // a class's room: found once he is in it (the mark leads on past the hall's door, up any stair)
+      if (inRoom(room, player.pos)) {
+        waymark = null;
+        const C = CATALOGUE.classById(hallWay.cls);
+        const name = CATALOGUE.ROOMS?.[hallWay.room]?.name;
+        if (C && name) toast(`This is ${name}: ${C.code}, ${C.title}, meets here.`, '');
+      }
+    } else {
+      // at its door, or in one of its classrooms: found (on another peak the mark is the dock's, and stays)
+      const d = WAYMARKS.hall.at();
+      const atDoor = d && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
+      if (atDoor || inHall(hallWay.hall) || !hallWay.hall) waymark = null; // (no hall: the peak itself was the goal)
+    }
   }
   stepClass();
   if (!isUiOpen()) {
@@ -2807,7 +2846,7 @@ async function talkWithCounselor() {
   const here = peak ?? 'commons';
   let toHall = null;
   const point = await talkTo(away.counselor, () =>
-    schoolUi.counsel({ campus: here, onVoice: (who, on) => (counselorSpeaking = on), onHall: (hall, campus) => (toHall = { campus: campus ?? CATALOGUE.campusOfHall(hall) ?? here, hall }) })
+    schoolUi.counsel({ campus: here, onVoice: (who, on) => (counselorSpeaking = on), onHall: (hall, campus, pt) => (toHall = { campus: campus ?? CATALOGUE.campusOfHall(hall) ?? here, hall, room: pt?.room ?? null, cls: pt?.cls ?? null }) })
   );
   counselorSpeaking = false;
   // she points the way: to a hall ({ point: 'hall', campus, hall }; 'hall', older) or to another peak ({ point: 'peak', campus })
@@ -2818,12 +2857,15 @@ async function talkWithCounselor() {
   } else return;
   waymark = 'hall';
   const H = CATALOGUE.HALLS?.[hallWay.hall];
+  const C = hallWay.room && hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
   const line =
     hallWay.campus !== here
       ? `${peakName(hallWay.campus)}${H ? ` (${H.name})` : ''}: by blimp from the dock, or on foot over the bridges.`
-      : H
-        ? `${WAYMARKS.hall.label}: ${H.where}.`
-        : 'Your hall is marked on the way.';
+      : C
+        ? `${C.code} meets ${schoolUi.placeOf(C.id, here)}. Follow the mark.`
+        : H
+          ? `${WAYMARKS.hall.label}: ${H.where}.`
+          : 'Your hall is marked on the way.';
   setTimeout(() => toast(line, 'gold'), 400);
 }
 
@@ -3158,6 +3200,20 @@ window.addEventListener('keydown', (e) => {
   if (player.mode === 'normal') player.dropHaul();
 });
 
+// V in a classroom with no class in session: holding V asks the professor only once the class has begun
+// (school/classroom.js) — before that he is told how, not met with nothing (the owner, 2026-12-12: "the
+// press V to speak to the teacher doesnt work")
+let vToldAt = -Infinity;
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyV' || e.repeat || place !== 'campus' || inClass() || isPanelOpen() || !player.isEnabled() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return;
+  if (!Object.values(away?.classrooms ?? {}).some((c) => c?.box && inRoom(c, player.pos))) return;
+  if (performance.now() - vToldAt < 15000) return;
+  vToldAt = performance.now();
+  toast('Sit at any desk and the class begins — then hold V to ask the professor out loud, or press Q to type.', '');
+});
+
 // The Proving Ground (?test=1): the test world's command line, and what its
 // commands may lay hands on. Nothing here exists in the true world.
 if (PROVING) {
@@ -3245,6 +3301,7 @@ if (window.__game) {
     failNext: (id) => (failNextPeak = id),
     roads: roadsFromHere,
     hallWay: () => hallWay,
+    roomMark: () => roomMark(),
   };
   window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI, classInSession: () => schoolUi?.classInSession?.() ?? null, classLab, classRoaming, testing, pauseClass: () => schoolUi?.pauseClass?.(), jumpToLab: () => schoolUi?.jumpToLab?.(), walkToStation, seatInRoom, goAtOnce };
 }

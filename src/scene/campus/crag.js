@@ -3,7 +3,7 @@ import { mesh, hull, roughen, soup, tintFaces } from '../meshUtils.js';
 import { GROTTO, TUNNEL, FALLS, FALLS_TOP, LIBRARY_BOX } from './terrain.js';
 import { rockFace } from './walls.js';
 import { wall, doorLeaf, lantern, stoneTone, SAND, SAND_LIGHT, SAND_DARK, PAVING, PAVING_DARK } from './stone.js';
-import { createBoard } from '../../school/board.js';
+import { createSign } from './signs.js';
 
 // What is cut into the crag and hung on it: the lip the falls pour over; the
 // grotto behind the falls, its ledge, its pool and the steps up out of the
@@ -130,7 +130,7 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
     g.add(mesh(new THREE.BoxGeometry(T.x1 - T.x0 + 1.8, 0.2, 0.7), SAND_LIGHT, { x: (T.x0 + T.x1) / 2, y: 4.05, z: face + 0.2 }));
     colliders.push({ minX: T.x0 - 0.7, maxX: T.x0, minZ: face - 0.1, maxZ: face + 0.45, y0: -1, y1: 4 }, { minX: T.x1, maxX: T.x1 + 0.7, minZ: face - 0.1, maxZ: face + 0.45, y0: -1, y1: 4 });
     // its name over it
-    const name = createBoard({ width: 2.6, height: 0.62, frame: 0xc9a14a });
+    const name = createSign({ width: 2.6, height: 0.62, frame: 0xc9a14a });
     name.group.position.set((T.x0 + T.x1) / 2, 4.6, face + 0.5);
     name.write({ title: 'The Library' }, { atOnce: true });
     signs.push(name);

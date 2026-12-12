@@ -530,7 +530,7 @@ export function buildLibrary({ floors } = {}) {
   floors.slab({ minX: IX0, maxX: DW, minZ: IZ0, maxZ: IZ1, y: G }); // the west gallery
   floors.slab({ minX: DE, maxX: IX1, minZ: IZ0, maxZ: IZ1, y: G }); // the east gallery
   floors.slab({ minX: DW, maxX: DE, minZ: IZ0, maxZ: DN, y: G }); // the north gallery
-  floors.ramp({ minX: L.stair.x0, maxX: L.stair.x1, minZ: L.stair.z0, maxZ: L.stair.z1, axis: 'z', y0: G, y1: F }); // the grand stair
+  floors.ramp({ minX: L.stair.x0, maxX: L.stair.x1, minZ: L.stair.z0, maxZ: L.stair.z1, axis: 'z', y0: G, y1: F, steps: 16 }); // the grand stair
 
   // the hall's floor: sandstone flags in courses, each a shade of its own — and along
   // the south wall a last course, broken where the steps come up from the doors

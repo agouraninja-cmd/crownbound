@@ -7,10 +7,16 @@
 //
 //   const floors = createFloors(land)         land(x, z): the bare ground's height
 //   floors.slab({ minX, maxX, minZ, maxZ, y })   a level floor (a room, a landing, a bridge's deck)
-//   floors.ramp({ minX, maxX, minZ, maxZ, axis: 'x' | 'z', y0, y1 })
-//                                            a stair or a slope: y0 at the low end of `axis`, y1 at the high
+//   floors.ramp({ minX, maxX, minZ, maxZ, axis: 'x' | 'z', y0, y1, steps? })
+//                                            a stair or a slope: y0 at the low end of `axis`, y1 at the high;
+//                                            steps: how many treads are DRAWN on it, each as high as the slope
+//                                            reaches over its run (every stair builder draws them so)
 //   floors.groundAt(x, z, fromY)            the ground a man standing at fromY finds there
 //                                            (fromY Infinity: the topmost — where to stand someone put down from above)
+//   floors.stepAt(x, z, fromY)              on a stair with drawn steps, how far the tread there stands above the
+//                                            smooth slope he walks (0 … one rise); null on anything else. The body
+//                                            rides the slope; the animator sets each FOOT on its tread (the owner,
+//                                            2026-12-12: "make it so you walk on the stairs and not in them")
 //
 // It is all axis-aligned: whatever is built on floors is built square to x and z.
 //
@@ -31,14 +37,20 @@ export function createFloors(land) {
     return s;
   }
 
-  function ramp({ minX, maxX, minZ, maxZ, axis = 'x', y0, y1 }) {
+  function ramp({ minX, maxX, minZ, maxZ, axis = 'x', y0, y1, steps = 0 }) {
     const lo = axis === 'x' ? minX : minZ;
     const span = (axis === 'x' ? maxX - minX : maxZ - minZ) || 1;
-    const at = (x, z) => {
-      const k = Math.min(1, Math.max(0, ((axis === 'x' ? x : z) - lo) / span));
-      return y0 + (y1 - y0) * k;
-    };
+    const kAt = (x, z) => Math.min(1, Math.max(0, ((axis === 'x' ? x : z) - lo) / span));
+    const at = (x, z) => y0 + (y1 - y0) * kAt(x, z);
     const s = { minX, maxX, minZ, maxZ, at, kind: 'ramp', axis, y0, y1 };
+    if (steps >= 1) {
+      // tread i of n runs over the i-th n-th of the slope, its top the higher of the slope's two ends there
+      s.steps = steps;
+      s.tread = (x, z) => {
+        const i = Math.min(steps - 1, Math.floor(kAt(x, z) * steps));
+        return Math.max(y0 + ((y1 - y0) * i) / steps, y0 + ((y1 - y0) * (i + 1)) / steps);
+      };
+    }
     surfaces.push(s);
     return s;
   }
@@ -54,8 +66,24 @@ export function createFloors(land) {
     return best;
   }
 
+  // the tread under a foot, above the slope groundAt gives there (null: no drawn step under it)
+  function stepAt(x, z, fromY = Infinity) {
+    let best = land(x, z);
+    let up = null;
+    const reach = fromY + STEP;
+    for (const s of surfaces) {
+      if (x < s.minX || x > s.maxX || z < s.minZ || z > s.maxZ) continue;
+      const h = s.at(x, z);
+      if (h <= reach && h > best) {
+        best = h;
+        up = s.tread ? Math.max(0, s.tread(x, z) - h) : null;
+      }
+    }
+    return up;
+  }
+
   // the floor a point stands over, from where it is (for the prompt's height and the camera's floor)
-  return { surfaces, slab, ramp, groundAt, STEP };
+  return { surfaces, slab, ramp, groundAt, stepAt, STEP };
 }
 
 // A collider is felt only by a man whose body reaches its height: from his
