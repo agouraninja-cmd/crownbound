@@ -6223,6 +6223,10 @@ headlessly; everything else covered by the regression suite below.
   knock — judged from stills); any sound; how the call reads at a real frame rate; the farming itself against a
   source (the rules were written from memory; no network here) — a farmer would find things to sharpen; the AI's
   free talk as the farmer (never tried against the real API).
+  On the branch `claude/dazzling-darwin-cmr81f` (draft pull request agouraninja-cmd/crownbound#68). NOT merged into
+  `main` and NOT deployed to Pages: the cloud session that built it was held to its own branch and a draft pull
+  request, and a merge takes the owner's own word. Until it is merged and deployed (the recipe is in Session
+  notes), the live game still has the thatcher.
   Details: "The Farmer's Hand" under Noted decisions.
 
 ### Session notes
