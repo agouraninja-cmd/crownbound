@@ -2357,8 +2357,25 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       // (the workshop bench's own walk: through the doorway, down the middle of the stair, into the room)
       const ST = L.gervase.stone;
       const mid = (L.gervase.stair.minX + L.gervase.stair.maxX) / 2;
+      // (every room he stands in, read at every slice of the world's step: the middle length of the passage is
+      // under two paces, and a look every 300 ms at a few frames a second can step clean over it)
+      await g(() => {
+        const G = window.__game;
+        const p = G.player;
+        window.__rooms = [];
+        if (!p.__roomRead) {
+          const update = p.update;
+          p.update = function (...a) {
+            const r = update.apply(this, a);
+            const id = G.insides.roomAt(p.pos.x, p.pos.y, p.pos.z)?.id ?? null;
+            if (window.__rooms && window.__rooms.at(-1) !== id) window.__rooms.push(id);
+            return r;
+          };
+          p.__roomRead = true;
+        }
+      });
       const downStair = await walk([[ST.x, ST.z - 0.25], [mid, 29.5], [mid, 25.4], [mid, 23.6], [-111.2, 19.5]]);
-      const passed = [...new Set(downStair.seen.map((s) => s.room))];
+      const passed = [...new Set([...(await g(() => window.__rooms)), ...downStair.seen.map((s) => s.room)])];
       console.log('workshop: down the stair', JSON.stringify({ passed, end: downStair.last }));
       want(downStair.arrived && downStair.last.room === 'workshop' && Math.abs(downStair.last.y - L.gervase.room.y) < 0.15, `down his stair: ${JSON.stringify(downStair.last)}`);
       want(['workshop-stair-top', 'workshop-stair-mid', 'workshop-stair', 'workshop'].every((r) => passed.includes(r)), `the rooms on the way down: ${passed.join(' → ')}`);
