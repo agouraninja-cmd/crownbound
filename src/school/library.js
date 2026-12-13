@@ -869,7 +869,7 @@ export async function openStudy({ today = todayStr(), rand = Math.random } = {})
         // the oldest set waiting (homeworkSheet.js), and back to the carrel after it
         const lesson = homeworkWaiting()[0];
         if (!lesson) return;
-        after = () => openHomework({ lessonId: lesson }).then(() => openStudy({ today, rand }));
+        after = () => openHomework({ lessonId: lesson }).catch((e) => console.warn('[study] the homework would not open:', e)).then(() => openStudy({ today, rand }));
         close();
       }
     });

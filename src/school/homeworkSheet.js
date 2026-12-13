@@ -179,7 +179,8 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
     const close = () => {
       hush();
       unmountSheet(root, cleanup);
-      if (after) after().then(() => resolve(last));
+      // (a sheet handed over to — a chapter to re-read — that fails still hands the keys back: the promise always resolves)
+      if (after) Promise.resolve().then(after).catch((e) => console.warn('[homework] what came after would not open:', e)).then(() => resolve(last));
       else resolve(last);
     };
     const focus = (sel) => setTimeout(() => (root.querySelector(sel) ?? card).focus({ preventScroll: true }), 30);
@@ -498,7 +499,8 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
     const close = () => {
       hush();
       unmountSheet(root, cleanup);
-      if (after) after().then(() => resolve(last));
+      // (a sheet handed over to — a chapter to re-read — that fails still hands the keys back: the promise always resolves)
+      if (after) Promise.resolve().then(after).catch((e) => console.warn('[homework] what came after would not open:', e)).then(() => resolve(last));
       else resolve(last);
     };
     const focus = (sel) => setTimeout(() => (root.querySelector(sel) ?? card).focus({ preventScroll: true }), 30);
