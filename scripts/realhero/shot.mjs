@@ -142,7 +142,7 @@ try {
         return orig(scene, cam);
       };
     });
-    const CLOSE = { head: [0, 1.48, 0.55, 0.02], head34: [0.7, 1.48, 0.55, 0.03], headside: [1.5, 1.48, 0.55, 0.02], hand1: [1.2, 0.8, 0.45, 0.05], hand0: [-1.2, 0.8, 0.45, 0.05], feet: [0.5, 0.15, 0.9, 0.25], feetside: [1.9, 0.1, 0.8, 0.1], feetback: [3.1, 0.1, 0.8, 0.15], torso: [0.3, 1.1, 1.1, 0.1] };
+    const CLOSE = { head: [0, 1.48, 0.55, 0.02], head34: [0.7, 1.48, 0.55, 0.03], headside: [1.5, 1.48, 0.55, 0.02], hand1: [1.2, 0.8, 0.45, 0.05], hand0: [-1.2, 0.8, 0.45, 0.05], feet: [0.5, 0.15, 0.9, 0.25], feetside: [1.9, 0.1, 0.8, 0.1], feetback: [3.1, 0.1, 0.8, 0.15], torso: [0.3, 1.0, 1.25, 0.1], torsoback: [3.1, 1.0, 1.25, 0.15], torsoside: [1.57, 1.0, 1.25, 0.1], skirt: [0.5, 0.6, 1.1, 0.05] };
     for (const name of opt.close.split(',')) {
       const [bearing, y, dist, up] = CLOSE[name];
       await page.evaluate((c) => { window.__close = c; }, { bearing, y: hero === 'classic' ? y * 0.84 : y, dist: hero === 'classic' ? dist * 1.5 : dist, up });

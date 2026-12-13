@@ -18,6 +18,7 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { readObj, applyTarget, readJson, centroid, fitProxy } from './mh.mjs';
 import { dressBody } from './clothes.mjs';
+import { shadeOf } from './shade.mjs';
 
 const MH = (process.argv[2] || 'C:/Users/agour/mhdata').replace(/\\/g, '/');
 const D = MH + '/mh/';
@@ -356,6 +357,39 @@ proxyPart('brows', 'brow', S + 'eyebrows/eyebrow001/eyebrow001.mhclo', { push: 0
 proxyPart('lashes', 'lash', S + 'eyelashes/eyelashes01/eyelashes01.mhclo');
 proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
 
+// ---------- 6b. the skin's own shading, in its vertices (multiplied over its texture) ----------
+// the creases a little darker — the eyes' sockets, behind the ears, between the fingers, the nostrils — and the
+// scalp under the hair taken toward the hair's colour, so the hairline is hair thinning into skin, not a card's
+// edge on a bare forehead
+{
+  const body = parts.find((p) => p.name === 'body');
+  const hair = parts.find((p) => p.name === 'hair');
+  const ao = shadeOf(body, { hem: 0, mottle: 0, crease: 0.55, seed: 21 });
+  const HP = hair.position;
+  // the hair's points in a coarse grid, for the nearest one to each scalp point
+  const cell = 0.01, grid = new Map();
+  const keyOf = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+  for (let i = 0; i < HP.length; i += 3) { const k = keyOf(HP[i], HP[i + 1], HP[i + 2]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); }
+  const nearHair = (x, y, z) => {
+    let best = Infinity;
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) for (let dz = -3; dz <= 3; dz++) {
+      const list = grid.get((cx + dx) + ',' + (cy + dy) + ',' + (cz + dz));
+      if (list) for (const i of list) best = Math.min(best, Math.hypot(HP[i] - x, HP[i + 1] - y, HP[i + 2] - z));
+    }
+    return best;
+  };
+  const tint = [0.36, 0.29, 0.25]; // the skin's texture times this reads as the dark brown of the hair
+  const BP = body.position;
+  body.color = [];
+  for (let k = 0; k < BP.length / 3; k++) {
+    const d = BP[k * 3 + 1] > rig.waist + rig.spine + rig.neck ? nearHair(BP[k * 3], BP[k * 3 + 1], BP[k * 3 + 2]) : Infinity;
+    const h = d < 0.006 ? 1 : d < 0.02 ? 1 - (d - 0.006) / 0.014 : 0; // under the hair, fading out over a finger's width
+    const a = 0.82 + 0.18 * ao[k]; // the creases only half as deep as cloth's: skin scatters light
+    body.color.push(a * (1 + (tint[0] - 1) * h), a * (1 + (tint[1] - 1) * h), a * (1 + (tint[2] - 1) * h));
+  }
+}
+
 // ---------- 7. the clothes folded into one mesh (one draw call): each garment's colour in its vertices ----------
 {
   const cloth = parts.filter((p) => p.material === 'cloth');
@@ -363,11 +397,11 @@ proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
   for (const p of cloth) {
     const base = merged.position.length / 3;
     const c = new THREE.Color(p.color); // to the linear working colour space, as three reads vertex colours
-    const shade = p.rough < 0.8 ? 0.9 : 1; // leather a shade darker than its cloth neighbours
+    const shade = shadeOf(p, p.shading || {});
     merged.position.push(...p.position); merged.normal.push(...p.normal); merged.uv.push(...p.uv);
     merged.skinIndex.push(...p.skinIndex); merged.skinWeight.push(...p.skinWeight);
     for (const i of p.index) merged.index.push(base + i);
-    for (let k = 0; k < p.position.length / 3; k++) merged.color.push(c.r * shade, c.g * shade, c.b * shade);
+    for (let k = 0; k < p.position.length / 3; k++) merged.color.push(c.r * shade[k], c.g * shade[k], c.b * shade[k]);
   }
   for (const p of cloth) parts.splice(parts.indexOf(p), 1);
   parts.unshift(merged);
