@@ -7,6 +7,9 @@ const canvas = { width: 64, height: 64, getContext: () => swallow, style: {}, ad
 globalThis.document = { createElement: () => ({ ...canvas }), createElementNS: () => ({ ...canvas }) };
 globalThis.window = globalThis;
 globalThis.self = globalThis;
+// prefs.js reads localStorage at load (since The Classic Lighting): a Map stands in for it (as libui.node.mjs's)
+const lsStore = new Map();
+globalThis.localStorage = { getItem: (k) => (lsStore.has(k) ? lsStore.get(k) : null), setItem: (k, v) => lsStore.set(k, String(v)), removeItem: (k) => lsStore.delete(k), clear: () => lsStore.clear() };
 if (!globalThis.performance) globalThis.performance = { now: () => Date.now() };
 
 const { buildCampus } = await import('../../src/scene/campus/campus.js');
@@ -151,6 +154,74 @@ function walk(name, from, pts, { jumps = false } = {}) {
 }
 const P = campus.places;
 const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
+
+// ---------- the Quiet Rooms: the library's closed-off wing (The Tutors and the Quiet Rooms) ----------
+// Its land carved to the sill, inside the bound, its camera rooms holding what they should, every spot with a
+// room in that room; its three doors shut at the load — the hall's and the study rooms' — keeping a man out of
+// what is behind them, and open, letting him in (the walks below, and the flood from the gate at the end, are
+// made with them open).
+{
+  const { LIBRARY_ANNEX: AN } = await import('../../src/scene/campus/terrain.js');
+  const lib = campus.library;
+  for (let x = AN.x0 + 0.5; x < AN.x1; x += 1.5) {
+    for (let z = AN.z0 + 0.5; z < AN.z1; z += 1.5) {
+      const save = campus.floors.surfaces.slice();
+      campus.floors.surfaces.length = 0;
+      const y = G(x, z, 0.6);
+      campus.floors.surfaces.push(...save);
+      say(y <= 0.05 + 1e-6, `the Quiet Rooms' land at ${x},${z} is ${y.toFixed(2)}, above 0.05`);
+      say(Math.abs(G(x, z, 0.9) - 0.6) < 1e-6 || x < AN.x0 + 0.8 || x > AN.x1 - 0.8 || z < AN.z0 + 0.8 || z > AN.z1 - 0.8, `the Quiet Rooms' floor at ${x},${z} is ${G(x, z, 0.9).toFixed(2)}, not 0.6`);
+    }
+  }
+  for (const [x, z] of [[AN.x0, AN.z0], [AN.x1, AN.z0], [AN.x0, AN.z1], [AN.x1, AN.z1]]) say(!campus.bound.clamp({ x, z }), `the Quiet Rooms' corner (${x}, ${z}) is outside the bound`);
+  say(lib.doors?.length === 3 && ['quiet-door', 'study-door:0', 'study-door:1'].every((id) => lib.doors.some((d) => d.id === id)), `the library's doors: ${JSON.stringify(lib.doors?.map((d) => d.id))}`);
+  say(lib.studyRooms?.length === 2 && lib.tutors?.length === 3 && lib.seats?.studies?.length === 2, 'the library hands back two study rooms, three tutors and two study seats');
+  for (const d of lib.doors ?? []) say(d.swing.state === 'shut' && d.swing.solid() && campus.colliders.includes(d.swing.shutBox), `door ${d.id} is not shut, solid and in the campus's colliders at the load`);
+  // the camera's rooms: each room's own at its middle, and the hall's still the hall's
+  const roomHere = (x, z) => campus.rooms(x, 0.6, z)?.id ?? null;
+  for (const [id, x, z] of [['library', -20, -57], ['library', -7.2, -62.2], ['quiet', -6.4, -62.2], ['quiet', 2, -62.2], ['study:0', -3.3, -66], ['study:1', 2.5, -66], ['tutors', -0.4, -58.6], ['tutors', 4.5, -58]]) say(roomHere(x, z) === id, `the camera's room at (${x}, ${z}) is ${roomHere(x, z)}, not ${id}`);
+  for (const s of campus.spots.filter((s) => s.room && /^(whiteboard|study-seat|tutor):/.test(s.id))) say(roomHere(s.x, s.z) === s.room, `spot ${s.id} stands in ${roomHere(s.x, s.z)}, not its room ${s.room}`);
+  for (const r of lib.studyRooms ?? []) {
+    say(r.board?.canvas?.width === 2048 && r.board?.canvas?.height === 1024 && typeof r.board?.refresh === 'function' && r.board?.texture, `${r.id}'s board wants a 2048 × 1024 canvas, a texture and refresh()`);
+    say(roomHere(r.seat.x, r.seat.z) === r.id && Math.abs(G(r.seat.x, r.seat.z, 0.9) - 0.6) < 1e-6, `${r.id}'s seat is not on its floor in its room`);
+  }
+  for (const T of lib.tutors ?? []) say(roomHere(T.x, T.z) === 'tutors', `tutor ${T.id} stands outside the tutors' room`);
+  // shut, the doors keep him out: through the hall's door, and through a study room's from the passage
+  const blocked = (name, from, path) => {
+    const before = problems.length;
+    walk(name, from, path);
+    const stuck = problems.slice(before).some((s) => s.includes('stuck'));
+    problems.length = before;
+    say(stuck, `with the doors shut, "${name}" got through`);
+  };
+  console.log('the Quiet Rooms, their doors shut (each walk should stop):');
+  blocked('the hall → the shut door → the passage', pt(-8.5, -62.2, 0.6), [pt(-6.4, -62.2), pt(-4.5, -62.2)]);
+  blocked('the passage → the shut door of Study Room I', pt(-1.35, -62.2, 0.6), [pt(-1.35, -64.4)]);
+  blocked('the passage → the shut door of Study Room II', pt(0.55, -62.2, 0.6), [pt(0.55, -64.4)]);
+  blocked('Study Room I → its shut door → the passage', pt(-1.35, -64.4, 0.6), [pt(-1.35, -62.2)]);
+  // a door is not shut on a man who stands where it sweeps, and E's spot is offered from both sides of it
+  for (const d of lib.doors ?? []) {
+    const spot = campus.spots.find((s) => s.id === d.id);
+    say(spot && spot.kind === 'door' && typeof spot.act === 'function' && spot.radius >= 1.8 && !spot.room && spot.label === 'open the door', `door ${d.id}'s spot: ${JSON.stringify(spot && { kind: spot.kind, radius: spot.radius, room: spot.room, label: spot.label })}`);
+    const b = d.swing.shutBox;
+    const inWay = { x: (b.minX + b.maxX) / 2, y: 0.6, z: (b.minZ + b.maxZ) / 2 };
+    d.swing.open();
+    d.swing.update(2, inWay);
+    say(d.swing.isOpen() && !d.swing.solid() && b.minX > 1e5, `door ${d.id} did not open (its box parked)`);
+    say(spot.label === 'shut the door', `door ${d.id}'s spot does not offer to shut it once open`);
+    say(d.swing.close(inWay) === 'in-the-way' && spot.act(inWay) === 'in-the-way', `door ${d.id} would shut on a man in its doorway`);
+  }
+  // open, every room is walked into, to its board, its chair, its tutors
+  console.log('the Quiet Rooms, their doors open:');
+  const inside = walk('the dry door → the east aisle → the passage', P.tunnel, [pt(-11, -47.5), pt(-11, -50.5), pt(-11, -57.38), pt(-8.5, -57.38), pt(-8.5, -62.2), pt(-6.4, -62.2), pt(-3.0, -62.2)]);
+  say(Math.abs(inside.y - 0.6) < 0.05 && inside.x > -3.3, `not through the Quiet Rooms' door into the passage (${JSON.stringify(inside)})`);
+  const room1 = walk('the passage → Study Room I → its board', inside, [pt(-1.35, -62.2), pt(-1.35, -64.4), pt(-2.0, -65.4), pt(-2.0, -67.2)]);
+  say(Math.abs(room1.y - 0.6) < 0.05 && room1.z < -67, `not before Study Room I's board (${JSON.stringify(room1)})`);
+  const room2 = walk('the passage → Study Room II → its chair', inside, [pt(0.55, -62.2), pt(0.55, -64.4), pt(1.4, -65.2), pt(2.5, -65.4)]);
+  say(Math.abs(room2.y - 0.6) < 0.05 && room2.z < -65, `not at Study Room II's table (${JSON.stringify(room2)})`);
+  const tut = walk('the passage → the tutors\' room → before each tutor', inside, [pt(-0.4, -62.2), pt(-0.4, -60.0), pt(-3.9, -59.8), pt(-0.4, -59.8), pt(3.1, -59.8)]);
+  say(Math.abs(tut.y - 0.6) < 0.05 && tut.x > 3, `not before the third tutor (${JSON.stringify(tut)})`);
+}
 console.log('walks:');
 const up = walk('spawn → landing → lawn', P.gate, [pt(0, 45), pt(0, 38), pt(0, 35), pt(0, 30), pt(0, 18)]);
 say(Math.abs(up.y) < 0.05, `the grand stair did not bring him to the lawn (y ${up.y})`);

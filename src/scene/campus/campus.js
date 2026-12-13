@@ -63,6 +63,8 @@ import {
 //     inFalls(x, y, z), places, library
 //   }
 //   horse: optional — () => { group, update(dt) } (horse.js), stood tethered inside the gate
+//   sound: optional — (name, vol) => …, the game's sounds by name (main.js: sfx[name]?.(vol)): the library's
+//          doors (the Quiet Rooms') creak open and shut by it
 
 const GATE_Y = -6;
 export const CAMPUS = {
@@ -146,7 +148,7 @@ function viewpoints() {
 
 // ---------- the campus ----------
 
-export function buildCampus({ clock, horse = null, theater = null } = {}) {
+export function buildCampus({ clock, horse = null, theater = null, sound = null } = {}) {
   const rng = makeRng(1250);
   const scene = new THREE.Scene();
   // the campus is laid out with north along −z (the crag and its falls to the north, the lake to
@@ -199,7 +201,8 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   vineStrands.push(...(english.vines ?? []));
 
   // ---------- the library, in the crag behind the falls ----------
-  const library = buildLibrary({ floors, rng, scene });
+  // (handed the campus's own live lists: the Quiet Rooms' doors keep their boxes in them as they open and shut)
+  const library = buildLibrary({ floors, rng, scene, colliders, boxes, sound });
   for (const l of library.lights ?? []) if (!l.parent) library.group.add(l);
   scene.add(library.group);
   colliders.push(...library.colliders);
@@ -544,7 +547,8 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   const roomLight = new THREE.PointLight(0xffdcae, 0, 20, 1.0);
   roomLight.name = 'room-light';
   scene.add(roomLight);
-  const classroomList = Object.values(classrooms).filter((c) => c?.box);
+  // (and the library's Quiet Rooms — the passage, the two study rooms, the tutors' room — which are not classrooms)
+  const classroomList = [...Object.values(classrooms), ...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter((c) => c?.box);
   const lampOf = (c) => c.lamp ?? { x: (c.box.minX + c.box.maxX) / 2, y: c.box.minY + 3.0, z: (c.box.minZ + c.box.maxZ) / 2 };
   const classroomAt = (p) => classroomList.find((c) => p.x > c.box.minX && p.x < c.box.maxX && p.z > c.box.minZ && p.z < c.box.maxZ && p.y + 1 > c.box.minY && p.y + 1 < c.box.maxY) ?? null;
   let litRoom = null;
@@ -619,6 +623,8 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     'observatory-stair': P(39, 0, -19, Math.PI),
     seminar: P(40.5, HALL.floor1, 29.4, 0),
   };
+  // the library's (library, and the Quiet Rooms': quiet, study-1, study-2, tutors) — a name the campus has keeps its own
+  for (const [k, p] of Object.entries(library.places ?? {})) places[k] ??= p;
   // the Commons' own (dock, blimp, gate:west, gate:east, glasshouse, hall:<id>, and the Great Theater's): a name the
   // campus already has keeps the campus's meaning, and the theater's is kept beside it as theater-<name> (its
   // inner `landing` is the theater's landing, not the grand stair's)
