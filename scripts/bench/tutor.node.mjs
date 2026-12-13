@@ -6,7 +6,8 @@
 //   TUTOR_BASE=<commit>  the commit whose teacher.js and aiproxy.js the professors' charges and the server's
 //                        rules are held to (default fc1608f, the tutors' foundation); TUTOR_BASE=none skips that
 // Run it after touching src/ai/tutor.js, tutorLedger.js, teacher.js's charges, src/school/tutorTalk.js,
-// src/school/tutors.js, CONFIG.tutor, or server/aiproxy.js's USES.
+// src/school/tutors.js, CONFIG.tutor, server/aiproxy.js's USES, or main.js's talkWithTutor, talkTo, overlay,
+// keysWithheld or the eye's hold (the test createOrbitCamera is given).
 //
 // What it holds:
 //   - every professor's charge (all 120 rooms, two kinds of call) byte-identical to the base; subjectRules
@@ -27,6 +28,9 @@
 //     class of THIS tutor's; a class of another field sent to its own tutor and table
 //   - the sacred rule: nothing paid, nothing recorded as the test, no history line; the tutor's files call
 //     none of recordTest / finishLesson / keepPlace / logDeed / postDaily
+//   - main.js's own staging (lifted from its text, run over a clock of our own): from E at a tutor's table until
+//     the sheet is shut, the keys and the eye held every millisecond, the gap between the talk and the sheet too;
+//     given back after goodbye, after a sheet that fails, and never a second talk on E in that gap
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -594,6 +598,95 @@ ok('…and nothing recorded as a test', !S.getState().school.tests);
   ok('the sheet hands practice and homework to homeworkSheet.js, by a dynamic import, with the tutor as helper', /import\('\.\/homeworkSheet\.js'\)/.test(sheet) && /openPractice\(\{ classId: c\.id, helper \}\)/.test(sheet) && /openHomework\(\{ lessonId, helper \}\)/.test(sheet) && !/examOf\(classId\)\.map[\s\S]{0,80}push/.test('') /* (the quiz's exam filter: below) */);
   ok('the sheet’s quiz is tutor.js’s quizPool (checked over every lesson above), and its helper tutor.js’s tutorHelper', /quizPool\(lesson\(\), st\.cid\)/.test(sheet) && /tutorHelper\(\{ tutor: T, prof, cls, lesson \}\)/.test(sheet) && !/function quizPool|function partOfItem/.test(sheet));
   ok('the sheet lets the words heard fall when it shuts (never asked after), and asks nothing once shut', /st\.closed = true;\s*listenCancel\(\);/.test(sheet) && /if \(!q \|\| st\.asking \|\| st\.closed\) return;/.test(sheet));
+}
+
+// ---------- 8b. the keys and the eye held, from E to the sheet shut (main.js's own staging, lifted) ----------
+// main.js's talkWithTutor, talkTo, overlay, keysWithheld and the eye's hold (the test createOrbitCamera is given),
+// cut out of main.js's text and run together over a clock of our own, one millisecond at a time: talkTo lets go
+// of `visiting` 280 ms after the talk's box closes and the tutor's sheet opens 320 ms after it, so for those 40 ms
+// only `tutorHeld` holds anything — the keys AND the eye must answer to it (review, 2026-12-13).
+{
+  const MAIN = readFileSync(join(ROOT, 'src/main.js'), 'utf8').replace(/\r\n/g, '\n');
+  // from the line holding `from` through the lone `}` that closes the block it opens (or the line itself)
+  const piece = (from) => {
+    const found = MAIN.indexOf(from);
+    if (found < 0) throw new Error(`main.js has no "${from}" — this bench must be taught its new shape`);
+    const at = MAIN.lastIndexOf('\n', found) + 1;
+    const eol = MAIN.indexOf('\n', found);
+    if (!/\{\s*$/.test(MAIN.slice(at, eol))) return MAIN.slice(at, eol);
+    const close = /\n\};?\n/.exec(MAIN.slice(eol));
+    return MAIN.slice(at, eol + close.index + close[0].length);
+  };
+  const eyeHold = /createOrbitCamera\(camera, renderer\.domElement, (\(\) => [^\n]*)\);/.exec(MAIN)?.[1];
+  if (!eyeHold) throw new Error('main.js no longer hands createOrbitCamera its test on one line — this bench must be taught its new shape');
+  const staging = [piece('let tutorHeld = false;'), piece('const keysWithheld = () =>'), `const eyeHeld = ${eyeHold};`, piece('const wait = (ms) =>'), piece('async function overlay(open) {'), piece('async function talkTo(npc, script) {'), piece('async function talkWithTutor(spot) {')].join('\n');
+
+  // one run: E at Theo's table, the talk's box closing at `talkEnds` with `choice`, the sheet (if one is opened)
+  // shut `sheetFor` ms after it opens — or failing then, if `sheetFails`
+  const runTalk = async ({ choice, talkEnds = 500, sheetFor = 600, sheetFails = false, again = false }) => {
+    let now = 0;
+    const timers = []; // the clock's own setTimeout: { due, fn }
+    const setTimeout = (fn, ms) => timers.push({ due: now + Math.max(0, ms | 0), fn });
+    const player = { enabled: true, setEnabled(v) { this.enabled = !!v; }, pos: { x: 0, y: 0, z: 0 }, route: null, attend: null };
+    const orbitCam = { unlock() {}, getView: () => ({ yaw: 0, pitch: 0.3, dist: 6 }), glideTo() {}, zoomTo() {}, setGaze() {} };
+    const scholar = { x: 1, z: 1, turnTo() {}, turnBack() {}, nod() {} };
+    let endTalk, endSheet, failSheet;
+    let talks = 0, sheetOpenedAt = null, sheetShutAt = null;
+    const schoolUi = {
+      talkWithTutor: () => (talks++, new Promise((r) => (endTalk = r))),
+      openTutor: () => ((sheetOpenedAt = now), new Promise((r, j) => ((endSheet = r), (failSheet = j)))),
+    };
+    const scope = {
+      setTimeout, player, orbitCam, schoolUi,
+      away: { library: { tutors: [{ id: 'theo', scholar }] } },
+      place: 'campus',
+      console: { error() {} }, // (a sheet that fails is said in the console: not here)
+      isPanelOpen: () => false, abed: () => false, introPlaying: () => false, classHoldsKeys: () => false, notebookOpen: () => false,
+      hush() {}, showPrompt() {},
+    };
+    const W = new Function(...Object.keys(scope), `'use strict';
+      let visiting = false, talkFocus = null, tutorSpeaking = null;
+      const resting = false, travelling = false, deedLock = null;
+      ${staging}
+      return { talkWithTutor, keysWithheld, eyeHeld, held: () => tutorHeld, visiting: () => visiting };`)(...Object.values(scope));
+    const settle = () => new Promise((r) => setImmediate(r)); // (every promise the staging chains runs out before the next tick)
+    const loose = []; // the ms, from E to the sheet shut (or the talk let go), at which the keys or the eye were his
+    let done = false;
+    const going = W.talkWithTutor({ tutor: 'theo' }).then(() => (done = true));
+    await settle();
+    let secondTalk = null;
+    for (now = 0; now <= talkEnds + 320 + sheetFor + 600; now++) {
+      for (const t of timers.filter((t) => t.due <= now).sort((a, b) => a.due - b.due)) {
+        timers.splice(timers.indexOf(t), 1);
+        t.fn();
+        await settle();
+      }
+      if (now === talkEnds) endTalk(choice);
+      if (again && now === talkEnds + 300) secondTalk = W.talkWithTutor({ tutor: 'theo' }); // E again, in the gap
+      if (sheetOpenedAt !== null && sheetShutAt === null && now === sheetOpenedAt + sheetFor) {
+        sheetShutAt = now;
+        if (sheetFails) failSheet(new Error('the sheet could not open'));
+        else endSheet();
+      }
+      await settle();
+      const heldUntil = choice ? sheetShutAt ?? Infinity : talkEnds;
+      if (now < heldUntil && (player.enabled || !W.eyeHeld())) loose.push(`${now}${player.enabled ? ' keys' : ''}${W.eyeHeld() ? '' : ' eye'}`);
+    }
+    await going;
+    if (secondTalk) await Promise.race([secondTalk, settle()]); // (a second talk, wrongly begun, is never ended here: not waited for)
+    return { loose, talks, sheetOpenedAt, done, end: { enabled: player.enabled, eyeHeld: W.eyeHeld(), held: W.held(), visiting: W.visiting(), keysWithheld: W.keysWithheld() } };
+  };
+  const back = (r) => r.done && r.end.enabled && !r.end.eyeHeld && !r.end.held && !r.end.visiting && !r.end.keysWithheld;
+
+  const a = await runTalk({ choice: { classId: 'hist101', mode: 'lesson' } });
+  ok(`E to the sheet shut: the keys and the eye held every millisecond (the sheet opened at ${a.sheetOpenedAt} ms)`, a.sheetOpenedAt === 500 + 320 && !a.loose.length, a.loose.length ? `loose at: ${a.loose.slice(0, 6).join(', ')}${a.loose.length > 6 ? ` … (${a.loose.length} ms)` : ''}` : '');
+  ok('…and both given back once the sheet is shut', back(a), JSON.stringify(a.end));
+  const b = await runTalk({ choice: null });
+  ok('goodbye (no choice): no sheet, held through the talk, and the keys and the eye given back', b.sheetOpenedAt === null && !b.loose.length && back(b), JSON.stringify({ loose: b.loose.slice(0, 4), ...b.end }));
+  const c = await runTalk({ choice: { classId: 'hist101', mode: 'test' }, sheetFails: true });
+  ok('a sheet that fails: held until it fails, then the keys and the eye given back', !c.loose.length && back(c), JSON.stringify({ loose: c.loose.slice(0, 4), ...c.end }));
+  const d = await runTalk({ choice: { classId: 'hist101', mode: 'homework' }, again: true });
+  ok('E again in the gap between the talk and the sheet begins no second talk', d.talks === 1 && !d.loose.length && back(d), JSON.stringify({ talks: d.talks, loose: d.loose.slice(0, 4) }));
 }
 
 // ---------- 9. nothing left the machine ----------

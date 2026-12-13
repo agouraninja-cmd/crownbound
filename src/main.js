@@ -423,7 +423,8 @@ function stepSpent(dt) {
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock);
+// (tutorHeld: between a tutor's talk and his sheet `visiting` is let go for a moment; the eye stays held through it, as the keys do)
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock || tutorHeld);
 // His height and age, worn by the figure (playerMesh.js applyLooks) and
 // followed by the eye — at load, and whenever the creator or the Tome
 // changes them. Looks only.
