@@ -36,3 +36,9 @@ export { homeworkSet, lessonItems, judgeItem, practicePool, drawPractice, weakLe
 // onSave, heard }) → Promise<{ changed, full }> — the board's own canvas written on full screen; paintBoard(canvas,
 // model) paints a saved board (or a clean one) into a board's canvas
 export { openWhiteboard, paintBoard } from './whiteboard.js';
+// The tutors of the Quiet Rooms (The Tutors and the Quiet Rooms): the talk at a tutor's table
+// (tutorTalk.js: talkWithTutor({ tutorId, onVoice }) → { mode, classId, lessonId? } | null) and the
+// tutor's sheet it opens (tutorSheet.js: openTutor({ tutorId, mode, classId, lessonId }) → Promise)
+export { talkWithTutor, tutorTalk, tutorLines } from './tutorTalk.js';
+export { openTutor } from './tutorSheet.js';
+export { TUTORS } from './tutors.js';

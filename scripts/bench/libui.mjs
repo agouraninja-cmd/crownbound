@@ -2,13 +2,15 @@
 //   node scripts/bench/libui.mjs              every scene, wide (1280×800) and narrow (900×700)
 //   node scripts/bench/libui.mjs papers wb-js just the scenes named
 // Served by the dev server on the bench's own port:  npx vite --port 5197 --strictPort
-// Pictures go to scripts/bench/libui-<scene>-<width>.png (git-ignored). Each
+// Pictures go to scripts/bench/libui-<scene>-<width>.png (git-ignored). The tutors' scenes (tutor-*) are
+// scripts/bench/libui.tutor.js and libui.tutor.checks.mjs. Each
 // scene's checks are printed ok/FAIL; any console error fails it too.
 // The keys-* scenes drive each sheet with real key presses. Exits 1 on any
 // failure. (SMOKE_BROWSER picks the browser; BENCH_PORT the port.) The words
 // and the save are checked without a browser by libui.node.mjs.
 import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
+import { TUTOR_CHECKS, TUTOR_DRIVES, TUTOR_BEFORE } from './libui.tutor.checks.mjs';
 
 const executablePath = process.env.SMOKE_BROWSER || '/opt/pw-browsers/chromium';
 if (!existsSync(executablePath)) {
@@ -476,6 +478,10 @@ const DRIVES = {
   },
 };
 
+// the tutors' scenes (tutor-*), in a module of their own
+Object.assign(SCENES, TUTOR_CHECKS);
+Object.assign(DRIVES, TUTOR_DRIVES);
+
 const want = process.argv.slice(2);
 const names = want.length ? want : Object.keys(SCENES);
 const SIZES = [
@@ -498,6 +504,7 @@ try {
       page.on('console', (m) => m.type() === 'error' && !quiet(m.text()) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.setViewport({ width: w, height: h });
+      if (TUTOR_BEFORE[name]) await page.evaluateOnNewDocument(TUTOR_BEFORE[name]);
       await page.goto(`${base}?scene=${name}`, { waitUntil: 'load', timeout: 40000 });
       await page.waitForFunction(() => window.__bench?.ready, { timeout: 20000 });
       await new Promise((r) => setTimeout(r, 350));
