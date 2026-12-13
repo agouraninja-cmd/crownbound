@@ -85,6 +85,9 @@ for (const c of classes) {
   }
   const ids = all.map((l) => l.id);
   const candidates = all.map((l) => H.lessonItems(l, { lessons: all, exam }));
+  // every question as the lesson writes it, and every word's meaning: a dealt pick's right reply must be the same words
+  const wrote = new Map(candidates.flatMap((x) => x.picks).map((it) => [it.id, it.replies[it.right]]));
+  for (const l of all) for (const w of l.words ?? []) wrote.set(`${l.id}|w:${String(w.term).toLowerCase()}`, w.means); // (a word: as its own lesson means it)
   all.forEach((lesson, at) => {
     lessons++;
     const heard = ids.slice(0, at + 1);
@@ -128,6 +131,7 @@ for (const c of classes) {
       if (it.kind === 'pick') {
         if (!Array.isArray(it.replies) || it.replies.length < 2 || it.replies.length > 4) fault('a pick has 2–4 replies', it.id);
         if (!Number.isInteger(it.right) || it.right < 0 || it.right >= it.replies.length) fault('a pick’s right reply is one of them', it.id);
+        if (it.replies[it.right] !== wrote.get(it.source === "word" ? `${it.from}|${it.id}` : it.id)) fault('a dealt pick’s right reply is the one the lesson wrote right', it.id);
         if (new Set(it.replies.map((r) => r.trim())).size !== it.replies.length) fault('a pick’s replies all differ', `${it.id}: ${it.replies.join(' | ').slice(0, 80)}`);
         it.replies.forEach((r, k) => {
           longest.reply = Math.max(longest.reply, r.length);
