@@ -19,6 +19,7 @@
 //       lesson of the class (else another of this lesson's). Short of any, the rest are filled
 //       from what is left: every lesson of the corpus yields a full set.
 //   lessonItems(lesson, { lessons, exam, lang }) → every question a lesson could give (picks and typed)
+//       (lessons: the class's — absent, those loaded; the guard needs them to know the first 26's "exam" is their checks)
 //   judgeItem(item, answer) → { ok, said, empty? }
 //       pick: the index of the reply chosen (as the item's replies stand) · solve: what he typed,
 //       judged by answercheck.js rightAnswer · translate: rightTranslation
@@ -51,7 +52,7 @@ import { hashText } from './study.js';
 import { rightAnswer, rightTranslation } from './answercheck.js';
 import { drawTest } from './progress.js';
 import { langOf } from './catalogue.js';
-import { classOfLesson } from './lessons/index.js';
+import { classOfLesson, lessonsOf } from './lessons/index.js';
 
 export const HOMEWORK_ITEMS = () => CONFIG.school?.homework?.items ?? 5;
 export const PRACTICE_QUESTIONS = () => CONFIG.school?.practice?.questions ?? CONFIG.school?.test?.questions ?? 12;
@@ -137,9 +138,16 @@ function labContext(lab, k) {
   return { title: lab.title ?? 'A lab', lines };
 }
 
+const lessonsOfClass = (lesson) => {
+  const loaded = lesson?.id ? lessonsOf(classOfLesson(lesson.id)) : [];
+  return loaded.some((l) => l.id === lesson.id) ? loaded : [lesson];
+};
+
 // every question a lesson could give: its multiple-choice ones (picks) and its typed ones
 export function lessonItems(lesson, { lessons = [], exam = [], lang = null, guard = null } = {}) {
-  const keep = guard ?? examGuard(exam, lessons.length ? lessons : [lesson]);
+  // (the guard wants the whole class to tell a real EXAM from the first 26's checks: given only the exam,
+  // the class's lessons as loaded — or, short of them, this one — else an old class's checks all go)
+  const keep = guard ?? examGuard(exam, lessons.length ? lessons : lessonsOfClass(lesson));
   const free = (ask) => !keep.has(plainAsk(ask));
   const picks = [];
   const typed = [];

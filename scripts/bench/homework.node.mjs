@@ -8,6 +8,7 @@
 //   · THE FINAL TEST KEPT BACK: no item asks what the class's EXAM asks (the file's own EXAM, read
 //     here directly — not through the guard under test); the first 26 classes (no EXAM: their
 //     test is their checks) keep nothing back
+//   · lessonItems handed only the exam (no lessons) the same as with the class's lessons (the first 26's checks kept)
 //   · every judge: each pick's right reply judged right and every other wrong; each typed item's
 //     own answer (a problem's, a translation's as the book prints it) judged right, and '' and '0'
 //     not (unless 0 is the answer); every word's four meanings different
@@ -85,6 +86,11 @@ for (const c of classes) {
   }
   const ids = all.map((l) => l.id);
   const candidates = all.map((l) => H.lessonItems(l, { lessons: all, exam }));
+  // a caller that hands only the exam (a tutor's "Quiz me") gets the same questions: the class's lessons are read as loaded
+  for (const l of [all[0], all.at(-1)]) {
+    const idsOf = (x) => [...x.picks, ...x.typed].map((it) => it.id).join('|');
+    if (idsOf(H.lessonItems(l, { exam })) !== idsOf(H.lessonItems(l, { lessons: all, exam }))) fault('lessonItems given only the exam deals what it deals with the class', l.id);
+  }
   // every question as the lesson writes it, and every word's meaning: a dealt pick's right reply must be the same words
   const wrote = new Map(candidates.flatMap((x) => x.picks).map((it) => [it.id, it.replies[it.right]]));
   for (const l of all) for (const w of l.words ?? []) wrote.set(`${l.id}|w:${String(w.term).toLowerCase()}`, w.means); // (a word: as its own lesson means it)
