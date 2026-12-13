@@ -1942,7 +1942,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       if (!seen) return;
       // the Quiet Rooms' things: while he is in the wing (or at its door), or its door is not shut
       const quietDoor = doors.find((d) => d.id === 'quiet-door');
-      const inWing = playerPos.x > IX1 - 1.5 && playerPos.x < A.x1 && playerPos.z > A.z0 && playerPos.z < A.z1;
+      // (in the wing is past the hall's east face: with its door shut nothing of it can be seen from the hall, however near
+      // — the computers and a printer stand by that door)
+      const inWing = playerPos.x > IX1 && playerPos.x < A.x1 && playerPos.z > A.z0 && playerPos.z < A.z1;
       const wing = !quietDoor || inWing || quietDoor.swing.state !== 'shut';
       if (wing !== annex.visible) annex.visible = wing;
     }
