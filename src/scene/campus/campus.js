@@ -220,21 +220,21 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   edgeColliders(deriveEdges(false), colliders, boxes);
   const { hedges } = buildEdges(deriveEdges(true), { g, rock, openings: faceOpenings, rng });
   for (const st of STAIRS) buildStair(g, rock, st, { floors, colliders, boxes, rng });
-  // the rock the camera may not pass into: the crag (round the top of the falls, which is open). The Quiet
-  // Rooms (the library's east annex) are cut out of it whole: a line from the eye is let off a box it starts
-  // inside, so a seam between two of these boxes across the annex would stop the eye in the middle of a room
-  // (the annex keeps its own rock's boxes, library.js)
+  // the rock the camera may not pass into: the crag (round the top of the falls, which is open). A line from the eye
+  // is let off a box it starts inside, so the library's hall and its Quiet Rooms (the east annex) stand in ONE box
+  // (and in no other): a line from the wing back out through its open door into the hall is let off it, as one from
+  // the hall is, and no seam between two boxes crosses a room of the wing to stop the eye mid-room (each keeps its
+  // own rock's boxes, library.js). Over the wing's ceiling a box of its own, which a line from the hall is not let
+  // off: an eye pitched down from the hall through the open door would else come to rest in the rock over the
+  // passage and see through its single-sided ceiling (it starts under the rough ceiling's lowest, 3.91; the wing's
+  // rooms keep the eye under 3.5)
   const QA = LIBRARY_ANNEX;
   boxes.push(
     { minX: -68, maxX: -46, minY: -8, maxY: 40, minZ: -100, maxZ: -42.3 },
-    { minX: -46, maxX: QA.x0, minY: -8, maxY: 40, minZ: -100, maxZ: -48.3 },
-    { minX: QA.x0, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: QA.z0 },
-    { minX: QA.x0, maxX: 4, minY: -8, maxY: 40, minZ: QA.z1, maxZ: -48.3 },
+    { minX: -46, maxX: QA.x1, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -48.3 }, // (the hall's and the wing's)
+    { minX: -46, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: QA.z0 },
     { minX: QA.x1, maxX: 14, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -49.3 },
-    { minX: 4, maxX: QA.x1, minY: -8, maxY: 40, minZ: QA.z1, maxZ: -49.3 },
-    // (over its ceiling — from just under the rough ceiling's lowest, ~3.87: an eye from the hall that came in at the open
-    // door above the wing's rooms' own ceilY (3.5) would else come to rest in the rock, and see through the ceiling)
-    { minX: QA.x0, maxX: QA.x1, minY: QA.ceil - 0.2, maxY: 40, minZ: QA.z0, maxZ: QA.z1 },
+    { minX: QA.x0, maxX: QA.x1, minY: QA.ceil - 0.2, maxY: 40, minZ: QA.z0, maxZ: QA.z1 }, // (over the wing's ceiling)
     { minX: -46, maxX: FALLS_TOP.x0 - 0.3, minY: -8, maxY: 40, minZ: -48.3, maxZ: -44.3 },
     { minX: FALLS_TOP.x0 - 0.3, maxX: FALLS_TOP.x1 + 0.3, minY: 4.9, maxY: FALLS_TOP.y - 0.3, minZ: -48.3, maxZ: -44.3 },
   );
