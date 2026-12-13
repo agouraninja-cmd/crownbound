@@ -111,10 +111,13 @@ const lends = new WeakMap();
 export function openWhiteboard(opts = {}) {
   current?.close();
   return new Promise((resolve) => {
-    current = build(opts, (result) => {
-      current = null;
+    let editor = null, over = false;
+    editor = build(opts, (result) => {
+      over = true;
+      if (current === editor) current = null;
       resolve(result);
     });
+    if (!over) current = editor; // (an editor that could not open has already said so, and resolved)
   });
 }
 
@@ -131,8 +134,15 @@ function heardIds(heard) {
 }
 
 function build({ id = 'board', name = 'The whiteboard', canvas = null, model = null, onSave = null, heard = [] } = {}, done) {
-  const board = canvas ?? document.createElement('canvas');
-  if (!board.width || !board.height || !canvas) {
+  // the board's own canvas — or, given none, or one that has no 2D drawing to give (a WebGL canvas), one of
+  // the editor's own: he can still write, and what he writes is still kept (the room's board shows it once
+  // painted from the save)
+  let board = canvas?.getContext?.('2d') ? canvas : null;
+  if (!board) {
+    board = document.createElement('canvas');
+    board.width = BOARD.w;
+    board.height = BOARD.h;
+  } else if (!board.width || !board.height) {
     board.width = BOARD.w;
     board.height = BOARD.h;
   }
@@ -897,12 +907,30 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     document.exitPointerLock?.(); // the game's mouse-look lets go of the pointer
   } catch {}
   document.body.append(root);
-  hold();
-  fit();
-  setTool('pen');
-  refreshButtons();
-  rebuildInk();
-  draw();
+  try {
+    hold();
+    fit();
+    setTool('pen');
+    refreshButtons();
+    rebuildInk();
+    draw();
+  } catch (err) {
+    // it could not be opened after all: nothing of it may be left behind (a screen over the game that swallows
+    // every key, SCHOOL.sheet and talk-held held for good) — and the caller is answered, nothing changed
+    console.warn('The whiteboard could not be opened:', err);
+    st.closed = true;
+    clearTimeout(saidTimer);
+    for (const c of cleanups) {
+      try {
+        c();
+      } catch {}
+    }
+    giveBack();
+    root.remove();
+    letGo();
+    done({ changed: false, full: false });
+    return { close() {}, root };
+  }
   document.fonts?.ready?.then(() => !st.closed && queueDraw());
   root.focus({ preventScroll: true });
 
