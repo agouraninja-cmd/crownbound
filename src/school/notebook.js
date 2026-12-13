@@ -1,6 +1,6 @@
 import './school.css';
 import { esc, rich } from './rich.js';
-import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school } from '../state/state.js';
+import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school, homeworkAll, homeworkWaiting } from '../state/state.js';
 import {
   HALLS, ROOMS, UNIVERSITY, MAJORS, GEN_ED, CAMPUSES, RING, DOCTORAL, classById, classesOfHall, roomsOfHall, hallFor, hallOfClass, isGenEd,
   majorById, codeRange, degreeOf, minorOf, doctorateOf, careersOf, majorsOfCampus, hallsOfCampus, classesOfCampus, planOf,
@@ -10,10 +10,13 @@ import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
 import { paperStack } from './library.js';
 import { finishedClass, classProgress } from './progress.js'; // (finished = every lesson heard AND its final test passed)
+import { openHomework, heardLessonsHtml } from './homeworkSheet.js'; // (the in-game homework: a lesson's practice questions)
 
 // The notebook: what he has written in his own words, lesson by lesson; the
 // words he has met (a glossary from every lesson heard); the questions he
-// asked and what he was told; and the homework. It is his to carry out of the
+// asked and what he was told; and the homework — in the game (the practice
+// questions each lesson heard leaves: homeworkSheet.js does them) and in real
+// life (each lesson's deed for his journal). It is his to carry out of the
 // game — "Download my notes" writes the whole of it as a Markdown file he can
 // open anywhere, and "Copy" puts it on the clipboard.
 //
@@ -146,8 +149,8 @@ const lessonName = (id) => {
   return c && n >= 1 && n <= lessonCount(cid) ? `${c.code} · Lesson ${n}` : 'Loose notes';
 };
 
-// the classes the notebook reads from: of every lesson he has heard, written in or asked about
-const classesRead = () => [...new Set([...lessonsDone(), ...notes().map((n) => n.lesson), ...askedQuestions().map((q) => q.lesson)].filter(Boolean).map(classOfLesson))];
+// the classes the notebook reads from: of every lesson he has heard, written in, asked about or given practice on
+const classesRead = () => [...new Set([...lessonsDone(), ...notes().map((n) => n.lesson), ...askedQuestions().map((q) => q.lesson), ...Object.keys(homeworkAll())].filter(Boolean).map(classOfLesson))];
 // are any of them still to fetch?
 const lessonsOwed = () => classesRead().some((id) => lessonCount(id) && !lessonsOf(id).length);
 // all of them fetched: after it the notebook is whole (its words, its homework, every lesson's name)
@@ -197,15 +200,51 @@ function askedHtml() {
     .join('');
 }
 
-function homeworkHtml() {
-  const done = lessonsDone();
-  if (!done.length) return '<p class="sc-empty">Each lesson ends with homework you do on your own computer. It collects here.</p>';
-  return done
-    .map((id) => lessonById(id))
-    .filter(Boolean)
-    .map((l) => `<div class="sc-hw"><b>${esc(lessonName(l.id))} — ${esc(l.homework.deed)}</b>${rich(l.homework.how)}${l.homework.link ? `<p><a href="${esc(l.homework.link)}" target="_blank" rel="noopener">${esc(l.homework.link)}</a></p>` : ''}</div>`)
-    .join('');
+const dayWord = (ymd) => {
+  const [y, m, d] = String(ymd ?? '').split('-').map(Number);
+  const t = new Date(y, (m || 1) - 1, d || 1);
+  return Number.isNaN(t.getTime()) ? '' : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+
+// the in-game homework: the sets waiting (oldest first), the sets done (newest first), and any lesson heard to practice
+function homeworkGameHtml() {
+  const all = homeworkAll();
+  const waiting = homeworkWaiting();
+  const done = Object.entries(all)
+    .filter(([, h]) => h.done)
+    .sort((a, b) => String(b[1].last ?? b[1].done).localeCompare(String(a[1].last ?? a[1].done)))
+    .map(([id]) => id);
+  const heard = lessonsDone().length;
+  const rows = [
+    ...waiting.map((id) => `<div class="sc-hw-set" data-hw-waiting="${esc(id)}"><span><b>${esc(lessonName(id))}</b><span class="sc-hw-when">Waiting · given ${esc(dayWord(all[id].set))}</span></span><button class="sc-btn primary" data-hw-start="${esc(id)}">Start</button></div>`),
+    ...done.map((id) => `<div class="sc-hw-set done" data-hw-done="${esc(id)}"><span><b>${esc(lessonName(id))}</b><span class="sc-hw-when">Done · best ${all[id].best} of ${all[id].of}${all[id].tries > 1 ? ` · ${all[id].tries} times` : ''}</span></span><button class="sc-btn" data-hw-start="${esc(id)}">Again</button></div>`),
+  ];
+  return `<section class="sc-hw-sec sc-hw-game" data-hw-game>
+    <h3>In the game</h3>
+    <p class="sc-hw-lead">Every lesson you hear to the end leaves five practice questions on it here. Do them now and then — it’s how a lesson sticks. They pay nothing; you can also do them at a study carrel, a study room’s table, or with a tutor.</p>
+    ${rows.length ? rows.join('') : `<p class="sc-empty">${heard ? 'No practice sets yet: the next lesson you hear to the end leaves one.' : 'Nothing yet. Hear a lesson to the end and its practice questions land here.'}</p>`}
+    ${heard ? `<div class="hw-pick-row"><span>Practice any lesson you’ve heard:</span>${heardLessonsHtml('data-hw-choose')}<button class="sc-btn" data-hw-practice>Practice it</button></div>` : ''}
+  </section>`;
 }
+
+// the real-life homework: each heard lesson's deed, for his journal
+function homeworkLifeHtml() {
+  const done = lessonsDone();
+  const list = done.length
+    ? done
+        .map((id) => lessonById(id))
+        .filter(Boolean)
+        .map((l) => `<div class="sc-hw"><b>${esc(lessonName(l.id))} — ${esc(l.homework.deed)}</b>${rich(l.homework.how)}${l.homework.link ? `<p><a href="${esc(l.homework.link)}" target="_blank" rel="noopener">${esc(l.homework.link)}</a></p>` : ''}</div>`)
+        .join('')
+    : '<p class="sc-empty">Each lesson ends with homework to do in real life — on your own computer, or out in the world. It collects here.</p>';
+  return `<section class="sc-hw-sec sc-hw-life" data-hw-life>
+    <h3>In real life</h3>
+    ${done.length ? '<p class="sc-hw-lead">What each lesson asks you to do outside the game. Put it in your journal at the end of the lesson, and mark it done when it is.</p>' : ''}
+    ${list}
+  </section>`;
+}
+
+const homeworkHtml = () => homeworkGameHtml() + homeworkLifeHtml();
 
 // the whole notebook as Markdown, to take anywhere (from the lessons loaded: loadNotebook() first makes it whole)
 export function notebookMarkdown() {
@@ -238,9 +277,24 @@ export function notebookMarkdown() {
     for (const q of qs) out.push(`**Q (${lessonName(q.lesson)}):** ${q.q}`, '', q.a, '');
   }
   const done = lessonsDone().map(lessonById).filter(Boolean);
-  if (done.length) {
+  const sets = homeworkAll();
+  if (done.length || Object.keys(sets).length) {
     out.push('## Homework', '');
-    for (const l of done) out.push(`### ${lessonName(l.id)} — ${l.homework.deed}`, '', l.homework.how, ...(l.homework.link ? ['', l.homework.link] : []), '');
+    const ids = Object.keys(sets);
+    if (ids.length) {
+      // in the game: the practice sets, waiting first (oldest first), then those done
+      out.push('### In the game', '');
+      const order = [...homeworkWaiting(), ...ids.filter((id) => sets[id].done)];
+      for (const id of order) {
+        const h = sets[id];
+        out.push(h.done ? `- ${lessonName(id)} — done, best ${h.best} of ${h.of}${h.tries > 1 ? ` (${h.tries} times)` : ''}` : `- ${lessonName(id)} — waiting since ${h.set}`);
+      }
+      out.push('');
+    }
+    if (done.length) {
+      out.push('### In real life', '');
+      for (const l of done) out.push(`#### ${lessonName(l.id)} — ${l.homework.deed}`, '', l.homework.how, ...(l.homework.link ? ['', l.homework.link] : []), '');
+    }
   }
   return out.join('\n');
 }
@@ -295,9 +349,27 @@ export function openNotebook({ tab = 'notes' } = {}) {
       open = null;
       resolve();
     };
+    // a practice set done from here: the notebook out of sight while it is open, and its tab drawn again after
+    const doHomework = async (lessonId) => {
+      if (!lessonId) return;
+      root.hidden = true;
+      try {
+        await openHomework({ lessonId });
+      } finally {
+        root.hidden = false;
+        if (open?.root === root) {
+          show('homework');
+          document.body.classList.add('talk-held');
+          root.querySelector('[data-tab="homework"]')?.focus({ preventScroll: true });
+        }
+      }
+    };
     root.addEventListener('click', async (e) => {
       const t = e.target.closest('[data-tab]');
       if (t) return show(t.dataset.tab);
+      const hw = e.target.closest('[data-hw-start]');
+      if (hw) return doHomework(hw.dataset.hwStart);
+      if (e.target.closest('[data-hw-practice]')) return doHomework(root.querySelector('[data-hw-choose]')?.value);
       if (e.target.closest('[data-close]')) return close();
       const del = e.target.closest('[data-del]');
       if (del) {

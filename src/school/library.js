@@ -11,8 +11,9 @@ import { loadStudyCards, drawSession, grade, tally, suggestion, deckSummary, byP
 import { paperFile, KIND_NAME } from './papers.js';
 import {
   lessonsDone, school, notes, addNote, papers, removePaper, renamePaper,
-  studyProgress, keepCard, studySessionDone, studySessions,
+  studyProgress, keepCard, studySessionDone, studySessions, homeworkWaiting,
 } from '../state/state.js';
+import { openHomework } from './homeworkSheet.js'; // (the carrel offers the practice sets waiting)
 import { todayStr } from '../state/dates.js';
 
 // The Library under the Falls: what its places DO. main.js stands the
@@ -29,7 +30,8 @@ import { todayStr } from '../state/dates.js';
 //   openStudy() → Promise
 //       a carrel: a few quick cards from the lessons he has heard (study.js),
 //       spaced so what he missed comes back sooner; a tally and one thing to
-//       do next at the end
+//       do next at the end. With homework waiting (the practice sets a lesson
+//       heard leaves: homeworkSheet.js) it offers it too, and comes back after.
 //   openPapers({ id }) → Promise
 //       his papers: read, download (a real file), rename, throw away
 //   paperStack(el, { compact }) → { refresh }
@@ -45,7 +47,7 @@ import { todayStr } from '../state/dates.js';
 
 let sheets = 0; // how many of the library's sheets are open (the study can hand over to a book)
 
-function mountSheet(html, { cls = '', label = '' } = {}) {
+export function mountSheet(html, { cls = '', label = '' } = {}) {
   const root = document.createElement('div');
   root.className = 'sc-overlay lib-overlay';
   root.innerHTML = `<div class="sc-card sc-sheet lib-sheet ${cls}" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1">${html}</div>`;
@@ -63,7 +65,7 @@ function mountSheet(html, { cls = '', label = '' } = {}) {
   return root;
 }
 
-function unmountSheet(root, cleanup) {
+export function unmountSheet(root, cleanup) {
   cleanup?.();
   root.remove();
   sheets = Math.max(0, sheets - 1);
@@ -75,7 +77,7 @@ function unmountSheet(root, cleanup) {
 
 // Keys for a sheet: its own handler hears them while focus is inside it, and
 // a key that lands on the bare page (focus fell to the body) is its too.
-function holdKeys(root, onKey) {
+export function holdKeys(root, onKey) {
   root.addEventListener('keydown', onKey);
   const strays = (e) => {
     if (root.contains(e.target)) return;
@@ -687,6 +689,7 @@ export async function openStudy({ today = todayStr(), rand = Math.random } = {})
 
     function intro() {
       const sum = deckSummary(cards, studyProgress(), today);
+      const homework = homeworkWaiting();
       const n = studySessions();
       kicker.textContent = 'A study carrel';
       title.textContent = 'Quick study';
@@ -698,8 +701,9 @@ export async function openStudy({ today = todayStr(), rand = Math.random } = {})
           <span><b>${sum.learned}</b> learned well</span>
         </div>
         <p>${waiting ? 'Words: say the meaning to yourself, then check. Questions: pick an answer. Missed cards come back sooner — that’s how they stick.' : 'Cards come back when they’re due, a little further apart each time you know them. You can still look ahead.'}</p>
-        ${n ? `<p class="lib-hint">You’ve studied here ${n} time${n === 1 ? '' : 's'}.</p>` : ''}`;
-      foot.innerHTML = `<span class="sc-left">Enter to begin · Esc to leave</span><button class="sc-btn quiet" data-act="close">Not now</button><button class="sc-btn primary" data-act="begin">${waiting ? 'Begin' : 'Look ahead anyway'}</button>`;
+        ${n ? `<p class="lib-hint">You’ve studied here ${n} time${n === 1 ? '' : 's'}.</p>` : ''}
+        ${homework.length ? `<p class="lib-hint">${homework.length === 1 ? 'A set of practice questions is' : `${homework.length} sets of practice questions are`} waiting too: your homework from class.</p>` : ''}`;
+      foot.innerHTML = `<span class="sc-left">Enter to begin · Esc to leave</span><button class="sc-btn quiet" data-act="close">Not now</button>${homework.length ? `<button class="sc-btn" data-act="homework">Homework (${homework.length} waiting)</button>` : ''}<button class="sc-btn primary" data-act="begin">${waiting ? 'Begin' : 'Look ahead anyway'}</button>`;
       focusFirst('[data-act="begin"]');
     }
 
@@ -859,6 +863,12 @@ export async function openStudy({ today = todayStr(), rand = Math.random } = {})
       else if (act === 'read') {
         const lesson = a.dataset.lesson;
         after = () => openShelf(lesson.split('-')[0], { lesson });
+        close();
+      } else if (act === 'homework') {
+        // the oldest set waiting (homeworkSheet.js), and back to the carrel after it
+        const lesson = homeworkWaiting()[0];
+        if (!lesson) return;
+        after = () => openHomework({ lessonId: lesson }).then(() => openStudy({ today, rand }));
         close();
       }
     });
