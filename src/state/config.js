@@ -584,6 +584,65 @@ export const CONFIG = {
       outByNight: 0.35,
       pace: 0.7,
     },
+    // Two young women of the village, each at home with a parent who is never
+    // seen. Isabel, the weaver's daughter (src/scene/houses/weaver.js), stands at
+    // her door spinning for her father's loom; Beatrice, the chandler's daughter
+    // (houses/chandler.js), sits peeling rushes for his rushlights. Each is one
+    // of the folk (src/folk/maiden.js): a day by the clock, a door, words of her
+    // own. What else may come of knowing one is `bonds`, below — and is never
+    // told anywhere in the game.
+    weaver: {
+      name: 'Isabel',
+      father: 'Hamo', // the weaver, at his loom within (heard, never seen)
+      chore: 'spin', // what she does at her door, standing (chores.js)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6,
+      abed: 21.5,
+      dinner: [12, 12.67],
+      slot: 25,
+      outByDay: 0.7,
+      outByNight: 0.3,
+      pace: 0.74,
+    },
+    chandler: {
+      name: 'Beatrice',
+      father: 'Nicholas', // the chandler, dipping tallow within (never seen)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6.5,
+      abed: 21,
+      dinner: [12.25, 13],
+      slot: 20,
+      outByDay: 0.68,
+      outByNight: 0.35,
+      pace: 0.72,
+    },
+  },
+
+  // Bonds & Bloodline. Nothing here is told to the player, on any sheet: it is
+  // what a man finds out for himself by keeping company with one of the two
+  // young women above. Days are real local days. "Days kept" are days on which
+  // he did at least one daily deed — counted, never reset (no streak to lose).
+  // None of it pays anything: no XP, coin, streak or stamina.
+  bonds: {
+    fond: 3, // days he has talked with her before a kind word of his lands
+    walk: 3, // days kept since she grew fond, and…
+    walkVisits: 2, // …days he has come to her since, before she will walk out with him
+    walks: 3, // evenings walked out together before a question can be asked
+    kept: 7, // days kept since they first walked out, before she will say yes
+    banns: 3, // days from her yes to the wedding
+    expecting: 14, // days kept after the wedding before a child is on the way
+    born: 10, // days from then till it is born
+    toddles: 21, // days old: out of the cradle and on its feet
+    grown: 56, // days old: a child who follows him about out of doors
+    evening: 17, // from this hour his wife asks what tomorrow holds
+    tomorrowMax: 3, // deeds she will hold him to, a day
+    follow: 9, // the child keeps within this of him, out of doors near home
   },
 
   // The householders: the folk of the other twenty-one houses. Who each one

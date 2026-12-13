@@ -2361,3 +2361,33 @@ body.deed-locked #proving-console { z-index: 26; }
 .jr-plan { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; font-size: 18px; margin: 6px 0 8px; }
 .jr-times { gap: 18px; flex-wrap: wrap; margin: 8px 0; }
 .jr-times label { display: inline-flex; align-items: center; gap: 8px; }
+/* ---------- Bonds & Bloodline: the evening walk's dark, and the wedding told over black (src/ui/wedding.js) ---------- */
+.bond-sheet {
+  position: fixed;
+  inset: 0;
+  background: #0c0805;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bond-sheet.show { opacity: 1; }
+#bond-wedding.show { pointer-events: auto; }
+#bond-veil { background: rgba(12, 8, 5, 0.9); align-items: flex-start; padding-top: 18vh; }
+.bond-lines { max-width: 760px; padding: 0 24px; text-align: center; }
+.bond-lines p {
+  margin: 0.55em 0;
+  font-size: clamp(20px, 2.6vw, 30px);
+  font-style: italic;
+  color: #f6ecd2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+.bond-lines p.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bond-lines p { transition: opacity 0.4s ease; transform: none; }
+}

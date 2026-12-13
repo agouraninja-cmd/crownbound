@@ -17,6 +17,8 @@ import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
 import { createFarmer } from '../folk/farmer.js';
 import { createClerkwife } from '../folk/clerkwife.js';
+import { createWeaverMaid, createChandlerMaid } from '../folk/maiden.js';
+import { createWife, createChild } from '../folk/wife.js';
 import { createHouseholder } from '../folk/householder.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { createMillerNight } from './millerday.js';
@@ -42,6 +44,7 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 //         farmer: 'in' | 'out' | null — the farmer kept indoors or out at his work whatever the hour (?farmer=);
 //         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
 //         village: 'in' | 'out' | null — the householders of the other houses all kept indoors, or out (?village=);
+//         weaver, chandler: 'in' | 'out' | null — the two young women kept indoors or out (?weaver= / ?chandler=);
 //         today: { [house id]: … } how a house that changes from day to day stands today (none does since the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
@@ -392,6 +395,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // evening, within at night — where a knock brings him to the door (src/folk/farmer.js: a householder's body).
   const farmer = createFarmer({ scene, village, terrainHeight, colliders, statics, clock: skyClock ?? (() => new Date()), pinned: folk.farmer ?? null });
   interactables.push(farmer.spot);
+  // …and the two young women (src/folk/maiden.js): the weaver's daughter at her door, spinning; the chandler's
+  // daughter on her bench, peeling rushes. Once one of them is his wife (Bonds & Bloodline) she lives at the hovel
+  // instead (src/folk/wife.js), and main.js keeps the body at her father's door within for good.
+  const weaver = createWeaverMaid({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.weaver ?? null, stranger: () => !!folk.stranger?.('weaver') });
+  const chandler = createChandlerMaid({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.chandler ?? null, stranger: () => !!folk.stranger?.('chandler') });
+  interactables.push(weaver.spot, chandler.spot);
+  const wife = createWife({ scene, terrainHeight, colliders, clock: skyClock ?? (() => new Date()) });
+  const child = createChild({ scene, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), wife });
+  interactables.push(wife.spot, child.spot);
 
   // …and the householders: one to each of the other houses, at their work about the yard by day, at their ease
   // by the door of an evening, within at night (src/folk/householder.js; who they are: households.js)
@@ -424,8 +436,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // (the peddler's cart, the miller, the folk) is left alone, and so is the field's crop (drawn afresh as it grows).
   shadeContact([village.group, ...standing, scatter.meshes[0], roadside.group, hollin.root, masterwoods.group], landHeight); // (the land as drawn: past the walkable land the far trees stand on its hills)
   const crown = { oak: 2.1, pine: 1.45, birch: 1.2 }; // a tree's leaves reach this far out (× its size)
-  const crowns = [...scatter.trees, ...roadside.trees, ...masterwoods.trees]
-    .filter((t) => Math.hypot(t.x, t.z) < 90 || roadside.trees.includes(t) || masterwoods.trees.includes(t))
+  const crowns = [...scatter.trees.filter((t) => Math.hypot(t.x, t.z) < 90), ...roadside.trees, ...masterwoods.trees] // (the backdrop's far trees stand on no land that is shaded)
     .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
   shadeGround(terrain, [...statics, ...roadside.colliders, ...hollin.colliders, ...masterwoods.colliders, ...crowns]);
 
@@ -493,5 +504,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, farmer, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, weaver, chandler, wife, child, farmer, householders, field, village, hollin, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }
