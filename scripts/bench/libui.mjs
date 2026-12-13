@@ -90,9 +90,15 @@ const SCENES = {
   'hw-solve': (r) => [
     ['a problem, with a tutor’s hint offered', r.at >= 0 && r.kind === 'solve' && /^Ask Ines for a hint$/.test(r.askBtn)],
     ['a wrong answer: told, not shown, not settled', r.first.wrong && /Not quite/.test(r.first.said) && !r.first.how && r.first.next],
-    ['a hint at a time; the tutor’s hint', r.hints === 1 && /Ines:.*units beside each number/.test(r.help) && r.asked?.id?.startsWith('s:math101-2:') && r.asked.given === '0.0001'],
+    ['a hint at a time; the tutor’s hint', r.hints === 1 && /Ines:.*units beside each number/.test(r.help) && r.asked?.id?.startsWith('s:math101-2:') && r.asked.given === 1 && r.asked.typed === '0.0001'],
     ['two wrong: the worked solution, and it counts as missed', r.second.how && r.second.next && r.second.pip === 'miss'],
     ['the right answer after: told so', r.after.right && /You have it now/.test(r.after.said)],
+  ],
+  'hw-tutor-away': (r) => [
+    ['the tutor asked by a count of hints had, his words with the item', r.at >= 0 && r.asks[0]?.given === 0 && r.asks[0]?.typed === '2' && r.asks[1]?.given === 2],
+    ['written help short of the answer: a hint, the problem still his', !r.first.how && !r.first.settled && r.hints >= 2],
+    ['written help past its own hints is the answer: shown, and missed', r.second.how && r.second.settled && r.second.pip === 'miss' && /whole way through/.test(r.second.help)],
+    ['the set scores it missed', /^4 of 5 right/.test(r.score) && r.saved?.best === 4 && r.saved.missed?.includes(r.solveId)],
   ],
   'hw-practice': (r) => [
     ['a practice test of twelve, nine to pass', r.hasRoot && /^Twelve questions from the whole class — nine right to pass/.test(r.intro) && r.asked === 12],

@@ -23,6 +23,7 @@
 // The in-game homework (src/school/homeworkSheet.js, The Tutors and the Quiet Rooms):
 //   ?scene=hw-set                   a lesson's practice set answered through, right and wrong: its end
 //   ?scene=hw-solve                 …a problem: a wrong answer, a hint, a tutor's hint, the worked solution after two misses
+//   ?scene=hw-tutor-away            …the tutor's AI away: written help, its own hints and then the answer (shown: missed)
 //   ?scene=hw-practice              a practice test handed in (school.tests untouched, school.practice written)
 //   ?scene=hw-desk                  a study room's desk: what to work on (a set started over it, and back)
 //   ?scene=hw-notebook              the notebook's Homework tab: in the game, in real life
@@ -375,7 +376,7 @@ const SCENES = {
     const set = homeworkSet('math101-2', { lessons: lessonsOf('math101'), heard: Object.keys(getState().school.done), exam: examOf('math101'), tries: 0 });
     const at = set.items.findIndex((it) => it.kind === 'solve');
     report.at = at;
-    const helper = { name: 'Ines', hint: async (item, given) => ((report.asked = { id: item.id, given }), { text: 'Start with what the problem gives you, and write the units beside each number.' }) };
+    const helper = { name: 'Ines', hint: async (item, given) => ((report.asked = { id: item.id, given, typed: item.typed }), { text: 'Start with what the problem gives you, and write the units beside each number.' }) };
     openHomework({ lessonId: 'math101-2', helper }).then((r) => ((report.closed = true), (report.result = r)));
     await tick(150);
     $('[data-act="begin"]').click();
@@ -406,6 +407,55 @@ const SCENES = {
     report.after = { said: $('[data-said]').textContent, right: $('[data-said]').classList.contains('right') };
     $('[data-how]')?.scrollIntoView({ block: 'center' });
     await tick(150);
+  },
+  async 'hw-tutor-away'() {
+    // the tutor's AI away: written help climbs the problem's own hints, then its worked solution — which,
+    // handed over, shows the problem and counts it missed (a typed "2" is no count of hints had)
+    await loadAll(['math101']);
+    for (const id of ['math101-1', 'math101-2']) finishLesson(id);
+    const set = homeworkSet('math101-2', { lessons: lessonsOf('math101'), heard: Object.keys(getState().school.done), exam: examOf('math101'), tries: 0 });
+    const at = set.items.findIndex((it) => it.kind === 'solve');
+    const it = set.items[at];
+    report.at = at;
+    report.hints = it.hints.length;
+    report.asks = [];
+    // as the tutors' hintFor answers with no server: its ladder's rung `given` (own hints, then the solution)
+    const rungs = [...it.hints, `Here’s the whole way through: ${it.solution}`];
+    const helper = { name: 'Ines', hint: async (item, given) => (report.asks.push({ given, typed: item.typed }), { text: null, why: 'away', written: rungs[Math.min(given, rungs.length - 1)] }) };
+    openHomework({ lessonId: 'math101-2', helper }).then((r) => ((report.closed = true), (report.result = r)));
+    await tick(150);
+    $('[data-act="begin"]').click();
+    await tick(40);
+    for (let i = 0; i < at; i++) {
+      $(`[data-pick="${set.items[i].right}"]`).click();
+      $('[data-act="next"]').click();
+      await tick(30);
+    }
+    $('[data-answer]').value = '2';
+    $('[data-act="ask"]').click();
+    await tick(60);
+    report.first = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent };
+    $('[data-act="hint"]').click();
+    $('[data-act="ask"]').click();
+    await tick(60);
+    report.second = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent, pip: $$('.lib-pips i')[at]?.className };
+    $('[data-answer]').value = String(it.solve.answer);
+    $('[data-act="check"]').click();
+    $('[data-act="next"]').click();
+    await tick(30);
+    for (let i = at + 1; i < set.items.length; i++) {
+      const x = set.items[i];
+      if (x.kind === 'pick') $(`[data-pick="${x.right}"]`).click();
+      else {
+        $('[data-answer]').value = x.kind === 'solve' ? String(x.solve.answer) : x.solution;
+        $('[data-act="check"]').click();
+      }
+      $('[data-act="next"]').click();
+      await tick(30);
+    }
+    report.score = $('[data-hw-score]')?.textContent ?? '';
+    report.saved = homeworkOf('math101-2');
+    report.solveId = it.id;
   },
   async 'hw-practice'() {
     // every lesson of CS 101 heard: a practice test of twelve, handed in, some wrong

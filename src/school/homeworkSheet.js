@@ -37,6 +37,10 @@ import { todayStr } from '../state/dates.js';
 //   helper = { name, hint(item, given) → Promise<{ text } | { text: null, written }>, explain?(item) → Promise<…> }
 //       a tutor's: given, each question offers "Ask <name> for a hint" (and a practice test's misses
 //       "Ask <name> about it"); without one, the question's own hints and why alone.
+//       hint's `given` is a COUNT: the hints he has had on this question (its own shown + the tutor's
+//       asked). The item carries `typed`, his words in the box (a problem, a translation), or, in a
+//       practice test's review, `chose`, the reply he chose. Written help (`written`, no `text`) asked
+//       once the question's own hints are spent is its answer: the question is then shown, and missed.
 //
 // Hooks (the benches'): [data-hw] (the homework sheet), [data-practice], [data-desk] — and in each
 // [data-hw-item] (the question in hand, its id; data-kind pick | solve | translate), [data-pick],
@@ -218,7 +222,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
 
     function show() {
       const item = s.items[s.i];
-      Object.assign(s, { item, settled: false, tries: 0, hints: 0, shown: false });
+      Object.assign(s, { item, settled: false, tries: 0, hints: 0, asked: 0, shown: false });
       asking++;
       hush();
       kicker.textContent = `Question ${s.i + 1} of ${s.items.length}${item.from !== lessonId ? ' · from an earlier lesson' : ''}`;
@@ -316,24 +320,33 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       settle(false);
     }
 
-    // a tutor's hint (helper.hint): never the answer's place in the score — only a word in his ear
+    // a tutor's hint (helper.hint): a word in his ear, never the answer's place in the score. `given` is how
+    // many hints he has had on this question — its own shown and the tutor's asked (the tutors' hintFor reads
+    // it as that count, and its written help climbs a ladder: the question's own hints, then for a problem its
+    // worked solution, for a translation the answer). So written help past the question's own hints IS the
+    // answer: shown like "Show me how", it counts as missed. His words in the box go with the item (`typed`).
     async function ask() {
       if (!s || !canHelp) return;
       const box = body.querySelector('[data-help]');
       const item = s.item;
+      const at = s.i;
+      const given = s.hints + s.asked;
+      const typed = item.kind === 'pick' ? null : body.querySelector('[data-answer]')?.value ?? '';
       const mine = ++asking;
       box.hidden = false;
       box.innerHTML = `<b>${esc(helper.name)}</b> <span class="hw-thinking">is thinking…</span>`;
       let r = null;
       try {
-        r = await helper.hint(item, item.kind === 'pick' ? null : body.querySelector('[data-answer]')?.value ?? '');
+        r = await helper.hint(typed === null ? item : { ...item, typed }, given);
       } catch {
         r = null;
       }
-      if (mine !== asking || !root.isConnected) return;
+      if (mine !== asking || !root.isConnected || !s || s.i !== at) return;
+      if (r) s.asked++;
       const own = item.kind !== 'pick' ? item.hints?.[Math.min(s.hints, (item.hints?.length ?? 1) - 1)] : null;
       const text = r?.text ?? r?.written ?? own ?? 'Read the question again slowly, and ask yourself what the lesson said about it.';
       box.innerHTML = `<b>${esc(helper.name)}:</b> ${prose(text)}`;
+      if (item.kind !== 'pick' && !r?.text && r?.written && given >= (item.hints?.length ?? 0)) showHow();
     }
 
     function hear() {
@@ -605,7 +618,7 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       let out = null;
       const item = { ...r.item, kind: 'pick', from: r.lesson };
       try {
-        out = await (typeof helper.explain === 'function' ? helper.explain(item) : helper.hint(item, r.item.replies[r.chose]));
+        out = await (typeof helper.explain === 'function' ? helper.explain(item) : helper.hint({ ...item, chose: r.item.replies[r.chose] }, 0)); // (given: no hints had — a count, as in a set)
       } catch {
         out = null;
       }
