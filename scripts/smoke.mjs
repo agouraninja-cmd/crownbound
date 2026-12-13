@@ -102,7 +102,9 @@ try {
           const t = m.target;
           if (m.type === 'childList') {
             if (t.id === 'toasts') for (const n of m.addedNodes) seen.toasts.push(n.textContent);
-            else if (t.id === 'caption' && t.textContent) seen.captions.push(t.textContent);
+            // (each caption by the text node it put in: two set in one task — a fight stepped by hand inside the
+            // page — are both kept, where the box's text when the observer runs is only the last)
+            else if (t.id === 'caption') for (const n of m.addedNodes) if (n.textContent) seen.captions.push(n.textContent);
           } else if (t.classList) {
             if (t.classList.contains('intro-dream') && t.classList.contains('not')) seen.dreamNot = true;
             if (t.matches?.('.intro-caption p.on') && !seen.waking.includes(t.textContent)) seen.waking.push(t.textContent);

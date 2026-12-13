@@ -10,6 +10,9 @@
 // about to show him — not of the great bench nor the gallery, which are down there (the brief: never
 // named to a man not shown the stone). Nothing but the glade is ever tried at above: his squire is
 // sent down to the gallery to try an art (there are no targets in the glade).
+// He teaches devices and nothing else, to any squire (One Kind Each, 2026-12-12): every one is built at
+// the squire's MENTOR's bench — his own great bench for his own squire, another master's for another's
+// (`f.pupil`: he never names the workshop to one).
 // Every part here is read by src/ascent/mentorTalk.js (its head says what `f` holds).
 // A line is within 118 letters whatever the man's name (20 letters at most).
 import { masterWho } from '../../state/config.js';
@@ -41,21 +44,21 @@ export const VOICE = {
 
   // ---------- a man not yet a Squire ----------
   notYet: () => 'You’re no Squire yet. Eh. Nobody starts as one.',
-  teaches: () => ['Engines are mine. But I teach the lot — cuts, spells, the sorcerer’s tricks. A good master can.', 'Ask me how a thing works, and you’ll have a friend for life.'],
+  teaches: () => ['Engines. Devices. Things that work. That’s my trade, and the only one I teach.', 'Ask me how a thing works, and you’ll have a friend for life.'],
   mentorIs: () => [
     'A mentor? Your master. A Squire picks one, once, and that’s that. There are four of us out here.',
-    'Your master teaches you everything — blades, spells, engines, the lot. Sends you on work. Crowns you, if you last.',
+    'Each of us teaches our own trade, to any squire. Your master sends you on work. Crowns you, if you last.',
   ],
   becomeSquire: (f) => `Same way you build anything: one piece at a time. ${f.lv}`,
   meanwhile: () => 'Until then, keep out from under my feet. And come back when you are one.',
   peasantAgain: (f) => `Eh? Oh — you again. ${f.lv}`,
   peasantAsk: () => 'Anything else? Speak up.',
-  othersLead: () => 'Three others take squires in this wood. They teach what I teach. Worse, mostly.',
+  othersLead: () => 'Three others take squires in this wood. Each teaches a trade of their own. Less useful, mostly.',
   othersEnd: () => 'Go and look at them. Then come back. Ha!',
 
   // ---------- the offer: a Squire with no master ----------
   rankGreet: (f) => (f.squire ? 'A Squire, eh? Good. And nobody’s squire yet.' : `A ${f.rank}, and no master? Huh. Late, but there it is.`),
-  offerPlace: () => 'Here in my glade, my squires learn the lot — cuts, spells, engines. Not only my own trade.',
+  offerPlace: () => 'Here in my glade, my squires learn engines and devices. My own trade, and nothing else.',
   crownFirst: () => 'A crown waiting, eh? Your master puts it on. Pick one first.',
   offerAsk: () => 'Well? What do you want to know?',
   warnLead: () => 'Before you say yes — listen. How a thing works matters more than what it does.',
@@ -83,54 +86,36 @@ export const VOICE = {
   firstLesson: () => 'Right. Your first lesson.',
 
   // ---------- a lesson ----------
-  first: {
-    artificer: 'Good! Something worth making. Listen close — and if you can’t hear me, shout. I can’t hear me either.',
-    sword: 'I’m no swordsman. But a sword is a lever with an edge, and I know levers.',
-    wizard: 'Spells aren’t my trade. But a spell is like an engine: you aim it, you load it, you let it go.',
-    sorcerer: 'The power in you is nothing I built. Pity. I’d like to see the inside of it.',
-  },
-  frames: {
-    artificer: ['Ha! Now you’re asking how a thing works. That is the only question worth asking.', 'Another engine. Build it slow. Use it fast.'],
-    sword: ['Another cut. The knights think it’s a mystery. It’s weight and timing, nothing else.', 'Footwork. Same as a trebuchet: it’s all in what you plant first.'],
-    wizard: ['A spell. I can’t do it, but I can tell you why it works when it does.', 'More of the wizards’ work. Loud, I’m told. I wouldn’t know.'],
-    sorcerer: ['More of your own power. Not near my awning, if you please.', 'Sorcery. No gears in it at all. It annoys me.'],
-  },
+  // devices only (One Kind Each): the first he learns, the engines after it, and two with a story
+  first: 'Good! Something worth making. Listen close — and if you can’t hear me, shout. I can’t hear me either.',
+  frames: ['Ha! Now you’re asking how a thing works. That is the only question worth asking.', 'Another engine. Build it slow. Use it fast.'],
   arts: {
     springald: 'This one I built for the king at Kingsholt, ten times the size. The small ones work better.',
     arbalest: 'The great one. I built a dozen of these for the king. Mind your fingers on the crank.',
   },
-  firstSpell: (f) => [
-    'Here — a wand. Spells go through a wand, a spell book or a staff. X swaps which one you’re holding.',
-    'Hold one, and F throws a spark. Wand’s quick, book’s thrifty, staff hits hardest. Tools for jobs.',
-    f.handsNow
-      ? `You’re ${f.anRank} already: your bare hand can cast the lesser spells. The great ones want the proper tool.`
-      : `Once you’re ${f.anHandsFrom}, the lesser spells will come from your bare hand. The great ones never will.`,
-  ],
-  // where an art is tried: down in his gallery (his glade has nothing to try it on) — once his
-  // squire knows the way in
-  tryLine: (art, f) =>
-    !f.shown
-      ? 'You’ll try it where I work, once you know the way in.'
-      : art.path === 'sword'
-        ? 'Go down and try it in the gallery. The targets there have taken worse.'
-        : art.path === 'wizard'
-          ? 'Go down and try it on a target in the gallery. Not on my engines.'
-          : art.path === 'sorcerer'
-            ? 'Go down and try it in the gallery — and nowhere near my forge.'
-            : 'Go down and see it working.',
-  toBench: (art, f) => (f.shown ? `To the great bench, then. Build the ${art.name}, and bring it back working. I’ll know if it isn’t.` : `You’ll build the ${art.name} where I work. You don’t know the way there yet.`),
+  // where an art is tried: down in his gallery (his glade has nothing to try it on) — once his squire
+  // knows the way in. (Every art of his is a device, built first at a bench: toBench below is what he says.)
+  tryLine: (art, f) => (!f.shown ? 'You’ll try it where I work, once you know the way in.' : 'Go down and see it working.'),
+  // a device taught: built at his mentor's bench — the great bench, for his own squire; another's own master's
+  toBench: (art, f) =>
+    f.pupil
+      ? `${f.m.who}’s bench will do for building the ${art.name}. Build it right, mind. I’ll hear if you don’t.`
+      : f.shown
+        ? `To the great bench, then. Build the ${art.name}, and bring it back working. I’ll know if it isn’t.`
+        : `You’ll build the ${art.name} where I work. You don’t know the way there yet.`,
+  // another master's squire, with a device of his still to be built at that master's bench
+  pupilBuild: (art, f) => `Build the ${art.name} first, at ${f.m.who}’s bench. Then come back to me.`,
 
   // ---------- his squire's visit ----------
   greeting: (f) => (f.late ? 'Eh? Oh — you. Late, but I’m still at it. What is it?' : `Eh? Oh — ${f.friend}. What is it? Speak up.`),
   grown: () => 'Ha — you’ve been at it! I have something new for you.',
   unbuilt: (art, f) => (f.shown ? `You haven’t built the ${art.name} yet. The great bench is below. What is it?` : `You haven’t built the ${art.name} yet. What is it?`),
   whatElse: () => 'What else? Speak up.',
-  which: () => 'Which one? Pick.',
-  notNow: () => 'Suit yourself.',
   rule: (f) => [
     'Every art grows with its own virtue. An engine with Intelligence, a cut with Athleticism.',
     'A spell with Wisdom. A sorcerer’s power with Influence.',
-    'I teach an art when its virtue reaches its level. Every level after that, it hits harder. Simple.',
+    'I teach a device when your Intelligence reaches its level. Every level after that, it hits harder. Simple.',
+    'The other kinds, their own masters teach. Same rule: each when its own virtue is ready.',
     'And only real deeds raise a virtue. Done out there, logged in your journal.',
     f.title
       ? `You wear ${f.anTitle}’s colors because ${f.V} is your strongest virtue. Another passes it, you change coats.`
@@ -139,7 +124,7 @@ export const VOICE = {
   nextReady: (names) => `${names} — you’re ready now. Ask me.`,
   waitingFirst: (art, f) => (f.shown ? `Build the ${art.name} first. The great bench is waiting.` : `Build the ${art.name} first, once I’ve shown you the way in.`),
   onlyWay: () => 'Only one way to get there: the work. I checked.',
-  allDone: () => 'That’s everything. Every art there is. Keep your virtues climbing — the arts climb with them.',
+  allDone: () => 'That’s every engine I know. Keep your Intelligence climbing — the devices climb with it.',
   noWork: () => 'Nothing today. Go and do your deeds.',
   parting: (f) => (f.wounded ? 'You’re bleeding on my glade. Go home and mend.' : 'Off you go. Make something of the day.'),
 
@@ -148,7 +133,7 @@ export const VOICE = {
   whereMaster: (f) => `${f.m.He}’s in ${f.m.home}. Go and bother ${f.m.him}.`,
   crownElsewhere: (f) => `A crown for you, they say. ${f.m.who} will put it on you. Not me.`,
   placeLine: () => 'My glade. My table, my stool, my awning, and whatever I’m building this week. Mind the engine.',
-  notMine: (f) => [`Teach you? No. You have a master — ${f.m.who}. One to a squire.`],
+  anySquire: (f) => `Engines I teach to any squire with the wit to ask. Work and a crown — that’s ${f.m.who}’s business.`,
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}! ${f.kingAt} levels of virtue, and every one of them made by hand.`, 'Nobody gave you this. Nobody can take it apart. The village wants to see it done.'],

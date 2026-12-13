@@ -142,7 +142,7 @@ export function ascentCommands({ fail }) {
           delete t.building;
           delete t.focus; // (no spell known: no spellcaster)
           commit('training');
-          return 'He has forgotten every art. His mentor will teach them again.';
+          return 'He has forgotten every art. The masters will teach them again, each their own kind.';
         }
         let list;
         if (w === 'all') {

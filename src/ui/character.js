@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './character.css';
-import { CONFIG, rankProgress, MASTER_ORDER, masterWho } from '../state/config.js';
+import { CONFIG, rankProgress, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
 import { getState, onChange, heroName, heroLooks, totalLevels, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
 import { PATHS, PATH_ORDER, FOCI, ARTS, an, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
 import { homeOf, benchOf } from '../ascent/mentorTalk.js';
@@ -15,7 +15,7 @@ import { buildArmor } from '../player/armor.js';
 // mentor: the four masters of the Brackenwood and where each one trains.
 // One thing is set here, and only one: which arts he carries on the keys 1–6 (a click calls setKey;
 // the page draws itself again when the training changes). Nothing is bought here and nothing pays XP
-// (the Tome renames him; his mentor teaches him; his journal is where a virtue grows).
+// (the Tome renames him; each master teaches him his own kind; his journal is where a virtue grows).
 // Every number on it is read where the game reads it: config.js, paths.js, the save, and the same
 // reckoning arts.js does.
 
@@ -343,9 +343,11 @@ function keysSection(t) {
 
 // ---------- every art of the four paths ----------
 // Grouped by path, each with how it stands for him, in plain words. Each path's arts come in their
-// order, each once ITS OWN virtue reaches its level (paths.js teachable / upcoming; state.js learnArt).
+// order, each once ITS OWN virtue reaches its level, each taught by its own kind's master (One Kind Each:
+// paths.js teachable / upcoming; state.js learnArt).
 function artWords(a, f) {
   const V = STAT_NAMES[PATHS[a.path].virtue];
+  const by = masterWho(masterOfPath(a.path)); // (the one master who teaches it)
   // the F-arts: never taught, never on a key — they come with another
   if (a.slot === 'basic') {
     return artStatus(a, f.levels[PATHS[a.path].virtue], f.learned) === 'learned'
@@ -359,11 +361,11 @@ function artWords(a, f) {
     const key = f.onKey.indexOf(a.id) + 1;
     return ['learned', key ? `Learned · on key ${key}` : 'Learned · on no key', key ? String(key) : ''];
   }
-  if (!f.mentor) return ['mentor', `A mentor teaches this, from ${V} ${a.level}`, ''];
+  if (!f.mentor) return ['mentor', `${by} teaches this to a squire, from ${V} ${a.level}`, ''];
   if (f.building === a.id) return ['build', sentence(`Taught — build it at ${f.bench}`), ''];
-  if (f.ready.has(a.id)) return ['ready', `${f.who} can teach you this now`, ''];
+  if (f.ready.has(a.id)) return ['ready', `${by} can teach you this now`, ''];
   const reached = f.levels[PATHS[a.path].virtue] >= a.level;
-  if (reached && nextOf(a.path, f.learned) === a && f.building) return ['held', `First build the ${artById(f.building).name}; then ${f.who} can teach you this`, ''];
+  if (reached && nextOf(a.path, f.learned) === a && f.building) return ['held', `First build the ${artById(f.building).name}; then ${by} can teach you this`, ''];
   // (its path's arts come in their order: one whose virtue is reached waits on the art before it)
   const before = artsOf(a.path)[artsOf(a.path).indexOf(a) - 1];
   if (reached && before) return ['after', `After ${before.name}`, ''];
@@ -386,7 +388,8 @@ function kindNote(id, f) {
     }`;
   }
   // (the bench last: Master Gervase's, before the showing, ends in a sentence of its own)
-  if (id === 'artificer') return f.mentor ? `Each device is taught, and yours once built — at ${f.bench}.` : 'Each device is taught by your mentor, and yours once built at your mentor’s bench.';
+  const gervase = masterWho(masterOfPath('artificer'));
+  if (id === 'artificer') return f.mentor ? `${gervase} teaches each device, and it is yours once built — at ${f.bench}.` : `${gervase} teaches each device, and it is yours once built at your mentor’s bench.`;
   return 'Sorcery comes from your free hand, whatever the other holds.';
 }
 
@@ -401,7 +404,6 @@ function artsSection(t) {
     learned,
     levels,
     building,
-    who: mentor ? masterWho(mentor) : '',
     // his mentor's bench, as the narrator names it — Master Gervase's workshop only to a squire shown the stone
     bench: mentor ? benchOf(mentor, stoneShown()) : '',
     ready: new Set(mentor ? teachable(levels, learned, building).map((a) => a.id) : []),
@@ -423,13 +425,13 @@ function artsSection(t) {
       })
       .join('');
     return `<div class="ch-artgroup" data-ch-path="${id}">
-        <h3>The ${P.name}’s arts <span class="sub">${KIND[id]}, by ${V} — yours is ${levels[P.virtue]}</span></h3>
+        <h3>The ${P.name}’s arts <span class="sub">${KIND[id]}, by ${V}, taught by ${masterWho(masterOfPath(id))} — yours is ${levels[P.virtue]}</span></h3>
         ${rows}
         <p class="muted">${esc(kindNote(id, f))}</p>
       </div>`;
   }).join('');
   return `<div class="sheet-section" data-ch-arts>
-      <h2>The Arts <span class="sub">all four kinds, each by its own virtue</span></h2>
+      <h2>The Arts <span class="sub">all four kinds, each from its own master and by its own virtue</span></h2>
       ${groups}
     </div>`;
 }
@@ -454,7 +456,7 @@ function mastersSection() {
           : `When you are ${an(CONFIG.paths.minRank)} — ${toGo} more virtue level${toGo === 1 ? '' : 's'} — you choose one of the ${four} masters of the Brackenwood as your mentor, once and for good. Until then they will talk with you, but take no squire.`
       }</p>
       ${list}
-      <p class="muted">Any of them teaches you every kind of art — ${listOf(PATH_ORDER.map((id) => KIND[id]))} alike. Each art comes once its own virtue reaches its level (${listOf(levels.map(String), 'or')}), and every level of that virtue past the first makes it strike ${pct(CONFIG.paths.powerPerLevel)} harder. Your title — ${listOf(PATH_ORDER.map((id) => PATHS[id].name), 'or')} — and your outfit follow your strongest virtue, and change when another passes it.</p>
+      <p class="muted">Each teaches only their own kind of art — ${listOf(PATH_ORDER.map((id) => `${masterWho(masterOfPath(id))} the ${KIND[id]}`))} — and will teach it to any squire, theirs or another master’s, so you can still learn all four kinds. Your mentor gives you work and, one day, your crown. Each art comes once its own virtue reaches its level (${listOf(levels.map(String), 'or')}), and every level of that virtue past the first makes it strike ${pct(CONFIG.paths.powerPerLevel)} harder. Your title — ${listOf(PATH_ORDER.map((id) => PATHS[id].name), 'or')} — and your outfit follow your strongest virtue, and change when another passes it.</p>
     </div>`;
 }
 

@@ -2,7 +2,8 @@
 // browser, loads the game once on a blank save, and hands this what it needs. Each scenario seeds the saves
 // it wants (`load(seed)`) and reads the game through window.__game.ascent.
 //   node scripts/smoke.mjs paths        each master chosen in turn by a Squire: the warning, the title, the
-//                                       first lesson and a second of another kind on key 2, the keys swapped
+//                                       first lesson (his master's own kind) and a second of another kind
+//                                       asked of ITS master (One Kind Each), the keys swapped
 //                                       on the Character page, X, the title following his virtues — and every
 //                                       path's arts, the spellcasters, a device built at a bench
 //   node scripts/smoke.mjs character    the Character tab beside Settings on Esc, before and after a mentor:
@@ -21,7 +22,7 @@
 // do not hang on the software renderer's frame rate.
 
 import { CONFIG, MASTER_ORDER, masterWho } from '../src/state/config.js';
-import { PATHS, FOCI, artById, an } from '../src/state/paths.js';
+import { PATHS, FOCI, artById, artsOf, an } from '../src/state/paths.js';
 import { VOICE as WARIN } from '../src/ascent/voices/warin.js';
 import { VOICE as IDONEA } from '../src/ascent/voices/idonea.js';
 import { VOICE as GERVASE } from '../src/ascent/voices/gervase.js';
@@ -40,10 +41,11 @@ const KEYS_ASIDE = 'Keys 1 to 6. Set them on the Character page (Esc).';
 const EMPTY_KEY = 'Nothing on this key — set your keys on the Character page (Esc).';
 const WEAPON_BACK = 'Your weapon is back in your hand. (X takes up the wand again.)';
 const learnedLine = (art, key, done = 'learned') => `You have ${done} ${done === 'built' ? 'the ' : ''}${art.name}. ${key ? `Press ${key} to use it.` : 'Put it on a key on the Character page (Esc).'}${art.id === 'rising' ? ' In the air, F is the Falling Cut.' : ''}`;
-const noFocus = (id) => `You have no spellcaster yet. ${masterWho(id)} will hand you a wand with your first spell.`;
+// (the wand is Dame Idonea's to hand, whoever his mentor: she teaches the spells — One Kind Each)
+const noFocus = () => `You have no spellcaster yet. ${masterWho('idonea')} will hand you a wand with your first spell.`;
 const focusLine = (id) => `${FOCI[id].name} in hand. ${FOCI[id].tell}`;
 const titleChanged = (path) => `You are ${an(PATHS[path].name)} now: ${VIRTUE[PATHS[path].virtue]} is your strongest virtue, and your outfit follows it.`;
-// the first art of each kind, as a mentor teaches it
+// the first art of each kind, as its own master teaches it
 const FIRST = { sword: 'lunge', wizard: 'firebolt', artificer: 'crossbow', sorcerer: 'wild' };
 const RANKS = ['Peasant', 'Squire', 'Knight', 'Lord', 'King'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -85,14 +87,15 @@ function factsOf(id, { name = 'Wat', rank = 'Squire', levels = {}, title = null,
     tieWords: key ? VIRTUE[key] : '',
     tieMine: false,
     m: m ? { id: mentor, who: masterWho(mentor), he: m.he, He: cap(m.he), him: m.him, his: m.his, home: m.home } : null,
+    pupil: !!mentor && mentor !== id, // (another master's squire: a device of Master Gervase's built at his mentor's bench)
   };
 }
 // a lesson, as the master says it (mentorTalk.js lesson()): his frame for the art's kind, how it is done, and
 // the bench for a device — else, for a first spell, the spellcaster handed over — and "now show me"
 function lessonLines(id, f, art, firstOfKind) {
   const v = VOICES[id];
-  const frames = v.frames[art.path];
-  const frame = firstOfKind ? v.first[art.path] : v.arts?.[art.id] ?? frames[(Math.max(2, art.slot) - 2) % frames.length];
+  // (One Kind Each: a master's frames are his own kind's — one first frame, and a list for the rest)
+  const frame = firstOfKind ? v.first : v.arts?.[art.id] ?? v.frames[(Math.max(2, art.slot) - 2) % v.frames.length];
   const lines = [frame, ...art.lesson];
   if (art.path === 'artificer') return [...lines, v.toBench(art, f)];
   if (art.path === 'wizard' && firstOfKind) lines.push(...v.firstSpell(f));
@@ -495,18 +498,23 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
 
     // 2) Each master chosen in turn by a Squire (a save of his own each), his strongest virtue never the
     // master's own kind: the offer, the warning heard before the yes, the title given and the outfit with it,
-    // the first lesson on key 1 — and, in a visit after, a second art of ANOTHER kind on key 2. Sir Warin's
-    // man asks after the other masters and thinks again once; then each master's own turn:
-    //   Sir Warin's wizard:      his spells at the straw butt, through each spellcaster; his keys swapped on the
-    //                            Character page, the art bar following; an empty key refused, its tile blinking
-    //   Dame Idonea's swordsman: X refused before he knows a spell, and changing the spellcaster after
-    //   Master Gervase's sorcerer: the knocking stone shown to him, as the talk ends
-    //   Lady Basilia's artificer: the Crossbow built at her bench (kept across a reload), and shot
+    // the first lesson — of the master's OWN kind, the only kind he teaches (One Kind Each) — and then a second
+    // art of ANOTHER kind, asked of ITS master by its name. Sir Warin's man asks after the other masters and
+    // thinks again once; then each master's own turn:
+    //   Sir Warin's wizard:      the Lunge, then the Firebolt from Dame Idonea; his spells at the straw butt,
+    //                            through each spellcaster; his keys swapped on the Character page, the art bar
+    //                            following; an empty key refused, its tile blinking
+    //   Dame Idonea's swordsman: the Firebolt and the wand with it, then the Lunge from Sir Warin; X changing
+    //                            the spellcaster
+    //   Master Gervase's sorcerer: the Crossbow, waiting at his bench; the knocking stone shown to him, as the
+    //                            talk ends; X refused before he knows a spell; the Lunge from Sir Warin, on key 1
+    //   Lady Basilia's artificer: the Wild Bolt; the Crossbow from Master Gervase, built at HER bench (kept
+    //                            across a reload), and shot
     const SQUIRES = [
-      { id: 'warin', levels: [2, 2, 6, 2], title: 'wizard', second: 'lunge', others: true, thinkAgain: true },
-      { id: 'idonea', levels: [6, 2, 2, 2], title: 'sword', second: 'firebolt' },
-      { id: 'gervase', levels: [2, 2, 2, 6], title: 'sorcerer', second: 'lunge' },
-      { id: 'basilia', levels: [2, 6, 2, 2], title: 'artificer', second: 'wild' },
+      { id: 'warin', levels: [2, 2, 6, 2], title: 'wizard', second: 'firebolt', from: 'idonea', others: true, thinkAgain: true },
+      { id: 'idonea', levels: [6, 2, 2, 2], title: 'sword', second: 'lunge', from: 'warin' },
+      { id: 'gervase', levels: [2, 2, 2, 6], title: 'sorcerer', second: 'lunge', from: 'warin' },
+      { id: 'basilia', levels: [2, 6, 2, 2], title: 'artificer', second: 'crossbow', from: 'gervase' },
     ];
     for (const S of SQUIRES) {
       const { id } = S;
@@ -516,7 +524,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const levels = { ath, int, wis, inf };
       // (Master Gervase's squire is shown the way in only after his first lesson: until then it is not named)
       const F = factsOf(id, { rank: 'Squire', levels, title: S.title, shown: id !== 'gervase' });
-      const first = artById(FIRST[S.title]);
+      const first = artById(FIRST[CONFIG.masters[id].path]); // (his master's own kind's first: One Kind Each)
       const second = artById(S.second);
       await load(seed({ rank: 'Squire', levels: S.levels }));
       W = await where();
@@ -577,7 +585,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(asideOf(said, Wn.six) === KEYS_ASIDE, `the six keys' word is not told beside ${who}'s (“${asideOf(said, Wn.six)}”)`);
       want(asideOf(said, Cn.done) === `${who} is your mentor.`, `the choosing is not told as done (“${asideOf(said, Cn.done)}”)`);
       const lastLine = lessonLines(id, F, first, true).at(-1);
-      const told = first.path === 'artificer' ? `Build the ${first.name} at ${v.bench(true)}.` : learnedLine(first, 1);
+      const told = first.path === 'artificer' ? `Build the ${first.name} at ${v.bench(F.shown)}.` : learnedLine(first, 1);
       want(asideOf(said, lastLine) === told, `the first lesson's word beside ${who}'s: “${asideOf(said, lastLine)}”, not “${told}”`);
       if (S.thinkAgain) want(keptNothing === true, '“Let me think again” kept a mentor all the same');
       if (S.others) want(!said.some((l) => /workshop|underground|knock/i.test(l.text)), `${who}'s word of the other masters gives the workshop away`);
@@ -609,7 +617,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(s.met[id] === true, 'the meeting was not kept');
       want(s.armor === C.paths.armor[S.title][0], `his outfit turns aside ${s.armor}, not a Squire ${S.title}'s ${C.paths.armor[S.title][0]}`);
       want(s.worn.path === S.title && s.worn.tier === 0 && s.worn.pieces > 0 && !s.worn.crowned, `he is not dressed as a Squire ${S.title} (${JSON.stringify(s.worn)})`);
-      want(s.hand === (S.title === 'wizard' ? 'wand' : null), `in his hand: ${s.hand}`);
+      want(s.hand === (first.path === 'wizard' ? 'wand' : null), `in his hand: ${s.hand}`); // (the wand comes with a first spell)
       want(s.line === PATHS[S.title].name, `his title under his rank reads “${s.line}”`);
       want(s.again === false && s.can === false, 'a mentor could be chosen twice');
       samePay(before, await vitals(), `the choosing of ${who}`);
@@ -624,7 +632,54 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         console.log('the stone after the showing:', g2.stone);
       }
 
-      // Lady Basilia: the Crossbow waits at her bench — across a reload — and is built there, and shot
+      // Master Gervase's sorcerer: X before he knows a spell — no spellcaster yet, and who will hand him one
+      if (id === 'gervase') {
+        const n = (await g(() => (window.__seen?.toasts ?? []).length));
+        await page.keyboard.press('KeyX');
+        want(await until(([n, line]) => (window.__seen?.toasts ?? []).slice(n).includes(line), [n, noFocus(id)], 8000), `X before a spell is not refused with “${noFocus(id)}” (${await toasts()})`);
+        want((await g(() => window.__game.ascent.state().hand)) === null, 'X put something in his hand before he knew a spell');
+      }
+
+      // the second art, of another kind: asked of ITS master by its name (One Kind Each) — on the first free key,
+      // or (a device: the Crossbow, Master Gervase's) waiting at HIS MENTOR's bench
+      const from = S.from;
+      const v2 = VOICES[from];
+      const ask = `Teach me ${second.name}`;
+      const firstOnKey = first.path !== 'artificer'; // (a device of his first lesson is on no key until it is built)
+      const key2 = firstOnKey ? 2 : 1;
+      await toMaster(from, W);
+      // (asked whenever it is offered: a number pressed before the replies settle is not taken, talk.js SETTLE —
+      // and once it is taught the menu offers the kind's NEXT art, never this one again)
+      const visit = await talk((shown) => {
+        const r = shown.replies;
+        if (r.includes(ask)) return r.indexOf(ask);
+        return r.includes('Goodbye') ? r.indexOf('Goodbye') : r.length - 1;
+      });
+      want(await free(), `the keys never came back after ${masterWho(from)} taught ${who}'s squire`);
+      withinBox(visit, `${masterWho(from)}'s lesson to ${who}'s squire`);
+      const F2 = factsOf(from, { rank: 'Squire', levels, title: S.title, mentor: id, shown: false });
+      const menu = visit.find((l) => l.replies?.includes(ask));
+      want(menu?.text === v2.placeLine(F2), `${masterWho(from)} offers “${ask}” under “${menu?.text}” [${visit.find((l) => l.replies)?.replies}]`);
+      want(!visit.some((l) => l.replies?.includes('Is there work for me?') || l.replies?.includes('Raise the militia')), `${masterWho(from)} offers another master's squire work`);
+      want(visit.every((l) => !l.replies || l.replies.every((r) => !r.startsWith('Teach me ') || artsOf(second.path).some((a) => r === `Teach me ${a.name}`))), `${masterWho(from)} offers an art not of his kind: ${visit.filter((l) => l.replies).map((l) => l.replies.join('|')).join(' / ')}`);
+      const lesson2 = lessonLines(from, F2, second, true);
+      const gap2 = missing(visit, [v2.pupilGreet(F2), v2.anySquire(F2), ...lesson2, v2.parting(F2)]);
+      want(gap2 === null, `${masterWho(from)}'s lesson to ${who}'s squire: “${gap2}” was not heard in its place`);
+      const device2 = second.path === 'artificer';
+      const word2 = device2 ? `Build the ${second.name} at ${v.bench(false)}.` : learnedLine(second, key2); // (his MENTOR's bench, as mentorTalk.js benchOf names it)
+      want(asideOf(visit, lesson2.at(-1)) === word2, `the second lesson's word: “${asideOf(visit, lesson2.at(-1))}”, not “${word2}”`);
+      const t2 = await g(() => window.__game.getState().training);
+      const keysNow = [...(firstOnKey ? [first.id] : []), ...(device2 ? [] : [second.id])];
+      want(t2.keys.map((k) => k ?? '').join() === [...keysNow, ...Array(6 - keysNow.length).fill('')].join(), `his keys after the second lesson: ${t2.keys}`);
+      want(Object.keys(t2.learned).sort().join() === keysNow.slice().sort().join(), `learned: ${Object.keys(t2.learned)}`);
+      if (device2) want(t2.building === second.id, `the ${second.name} does not wait at ${who}'s bench (${t2.building})`);
+      if (second.path === 'wizard') want(t2.focus === 'wand', `his first spell did not put the wand in his hand (${t2.focus})`);
+      const bar2 = [...keysNow, ...Array(6 - keysNow.length).fill(null)].map((k, i) => `${i + 1}:${k ?? ''}:${k ? 'ready' : 'empty'}`).join(' ');
+      want(await until((t) => [...document.querySelectorAll('#hud-arts .art-tile')].map((x) => `${x.dataset.slot}:${x.dataset.art ?? ''}:${x.dataset.state}`).join(' ') === t, bar2, 8000), `after the second lesson the art bar reads ${await tiles()}`);
+      samePay(before, await vitals(), `${who}'s squire's lessons`);
+
+      // Lady Basilia: the Crossbow Master Gervase taught her squire waits at HER bench — across a reload — and is
+      // built there, and shot
       if (id === 'basilia') {
         await load();
         const kept = await g(() => ({ building: window.__game.ascent.state().building, saved: window.__game.getState().training.building ?? null }));
@@ -633,16 +688,16 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         await toMaster(id, W);
         const again = await talk(byWords('Goodbye'));
         want(await free(), 'the keys never came back after the visit before the bench');
-        want(again[0]?.text === v.unbuilt(first, F), `with the Crossbow waiting at the bench, Lady Basilia opens “${again[0]?.text}”`);
+        want(again[0]?.text === v.unbuilt(second, F), `with the Crossbow waiting at the bench, Lady Basilia opens “${again[0]?.text}”`);
         await toBench(W.basilia.bench);
         const at = await promptOffered();
-        want(at.includes(`build the ${first.name}`), `her bench offers “${at}”`);
+        want(at.includes(`build the ${second.name}`), `her bench offers “${at}”`);
         await page.keyboard.press('KeyE');
         want(await until(() => !!window.__game.getState().training.learned.crossbow, null, 20000), 'the Crossbow was never built');
         want(await until(() => window.__game.player.mode === 'normal', null, 10000), 'he never straightened from the bench');
-        want((await toasts()).includes(learnedLine(first, 1, 'built')), 'he is not told it is built, and on which key');
+        want((await toasts()).includes(learnedLine(second, 2, 'built')), 'he is not told it is built, and on which key');
         const b = await g(() => ({ keys: window.__game.getState().training.keys, building: window.__game.getState().training.building ?? null }));
-        want(b.keys[0] === 'crossbow' && b.building === null, `after the bench: ${JSON.stringify(b)}`);
+        want(b.keys[0] === first.id && b.keys[1] === 'crossbow' && b.building === null, `after the bench: ${JSON.stringify(b)}`);
         await toBench(W.basilia.bench);
         await wait(500);
         want(!/build the/.test(await promptNow()), 'the bench still offers the Crossbow once it is built');
@@ -657,7 +712,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           // them, and stops a quarrel loosed from outside it)
           V.put(t.x + 6, t.z, t.x, t.z, y);
           const s0 = V.stamina();
-          V.art(1);
+          V.art(2);
           V.run(0.3);
           const shown = A.state().hand;
           V.run(1.5);
@@ -667,47 +722,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         want(shot.shown === 'crossbow' && shot.after === null, `the crossbow is not in his hands for the shot and put away after (${shot.shown}, ${shot.after})`);
         want(shot.hits.length === 1 && shot.hits[0][0] === man.kind && near(shot.hits[0][1], shot.dmg) && shot.spent === shot.cost, `the quarrel: ${JSON.stringify(shot)}`);
         // tried before her, the art she has just seen built: a word from her, a moment after
-        want(await until((lines) => (window.__calls ?? []).some((c) => lines.includes(c)), v.praise(first), 10000), `Lady Basilia said nothing of the Crossbow tried before her (${(await calls()).join(' | ')})`);
+        want(await until((lines) => (window.__calls ?? []).some((c) => lines.includes(c)), v.praise(second), 10000), `Lady Basilia said nothing of the Crossbow tried before her (${(await calls()).join(' | ')})`);
       }
-
-      // Dame Idonea's swordsman: X before he knows a spell — no spellcaster yet, and who will hand him one
-      if (id === 'idonea') {
-        const n = (await g(() => (window.__seen?.toasts ?? []).length));
-        await page.keyboard.press('KeyX');
-        want(await until(([n, line]) => (window.__seen?.toasts ?? []).slice(n).includes(line), [n, noFocus(id)], 8000), `X before a spell is not refused with “${noFocus(id)}” (${await toasts()})`);
-        want((await g(() => window.__game.ascent.state().hand)) === null, 'X put something in his hand before he knew a spell');
-      }
-
-      // the second art, of another kind: asked for in a visit, and put on key 2
-      const label = `${second.name} (${VIRTUE[PATHS[second.path].virtue]})`;
-      await toMaster(id, W);
-      let taught = false;
-      const visit = await talk((shown) => {
-        const r = shown.replies;
-        if (r.includes(label)) {
-          taught = true;
-          return r.indexOf(label);
-        }
-        if (r.includes('Teach me something') && !taught) return r.indexOf('Teach me something');
-        return r.includes('Goodbye') ? r.indexOf('Goodbye') : r.length - 1;
-      });
-      want(await free(), `the keys never came back after ${who}'s second lesson`);
-      withinBox(visit, `${who}'s second lesson`);
-      const F2 = factsOf(id, { rank: 'Squire', levels, title: S.title });
-      want(visit[0]?.text === v.grown(F2) && visit[0]?.replies?.includes('Teach me something'), `the visit opens “${visit[0]?.text}” [${visit[0]?.replies}]`);
-      const which = visit.find((l) => l.text === v.which(F2));
-      want(which?.replies?.includes(label) && which.replies.at(-1) === 'Not now', `“Teach me something” offers [${which?.replies}]`);
-      want(which?.replies?.every((r) => r === 'Not now' || /^.+ \((Athleticism|Intelligence|Wisdom|Influence)\)$/.test(r)), 'an art offered without its virtue');
-      const lesson2 = lessonLines(id, F2, second, true);
-      const gap2 = missing(visit, [...lesson2, v.parting(F2)]);
-      want(gap2 === null, `${who}'s second lesson: “${gap2}” was not heard in its place`);
-      want(asideOf(visit, lesson2.at(-1)) === learnedLine(second, 2), `the second lesson's word: “${asideOf(visit, lesson2.at(-1))}”`);
-      const t2 = await g(() => window.__game.getState().training);
-      want(t2.keys[0] === first.id && t2.keys[1] === second.id && !t2.keys.slice(2).some(Boolean), `his keys after the second lesson: ${t2.keys}`);
-      want(Object.keys(t2.learned).sort().join() === [first.id, second.id].sort().join(), `learned: ${Object.keys(t2.learned)}`);
-      if (second.path === 'wizard') want(t2.focus === 'wand', `his first spell did not put the wand in his hand (${t2.focus})`);
-      want(await until((t) => [...document.querySelectorAll('#hud-arts .art-tile')].map((x) => `${x.dataset.slot}:${x.dataset.art ?? ''}:${x.dataset.state}`).join(' ') === t, `1:${first.id}:ready 2:${second.id}:ready 3::empty 4::empty 5::empty 6::empty`, 8000), `after the second lesson the art bar reads ${await tiles()}`);
-      samePay(before, await vitals(), `${who}'s lessons`);
 
       // Dame Idonea's swordsman, a spell his now: X changes the spellcaster — the book, the staff, his weapon, the wand
       if (id === 'idonea') {
@@ -740,12 +756,12 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           // the wand: a Firebolt, and at once another (it has not gathered again), and a Spark on F
           at();
           let s0 = V.stamina();
-          V.art(1);
+          V.art(2);
           out.mode = G.player.mode;
           V.run(1.2);
           out.wand = { hits: V.taken(), spent: s0 - V.stamina(), dmg: +(base(fire) * R.FOCI.wand.power).toFixed(3), cost: Math.max(1, Math.round(fire.cost * R.FOCI.wand.cost)), left: A.arts.state().cooling.firebolt ?? 0, wait: fire.cooldown * R.FOCI.wand.cooldown };
           s0 = V.stamina();
-          V.art(1);
+          V.art(2);
           V.run(0.2);
           out.again = { spent: s0 - V.stamina(), hits: V.hits.length };
           at();
@@ -759,7 +775,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
             at();
             V.X();
             s0 = V.stamina();
-            V.art(1);
+            V.art(2);
             V.run(1.2);
             out.focus.push({ item, hand: hand(), saved: G.getState().training.focus, hits: V.taken(), spent: s0 - V.stamina(), dmg: +(base(fire) * R.FOCI[item].power).toFixed(3), cost: Math.max(1, Math.round(fire.cost * R.FOCI[item].cost)) });
           }
@@ -767,7 +783,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           at();
           V.X();
           s0 = V.stamina();
-          V.art(1);
+          V.art(2);
           V.run(0.6);
           out.bare = { hand: hand(), saved: G.getState().training.focus ?? null, spent: s0 - V.stamina(), hits: V.hits.length, bolts: A.arts.state().bolts };
           s0 = V.stamina();
@@ -786,7 +802,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           return out;
         }, [butt]);
         console.log('spells:', JSON.stringify(spells));
-        want(spells.mode === 'art', 'key 1 did not begin the Firebolt');
+        want(spells.mode === 'art', 'key 2 did not begin the Firebolt');
         want(spells.wand.hits.length === 1 && spells.wand.hits[0][0] === 'butt' && near(spells.wand.hits[0][1], spells.wand.dmg), `the wand's Firebolt struck ${JSON.stringify(spells.wand.hits)}, wanted the butt for ${spells.wand.dmg}`);
         want(spells.wand.spent === spells.wand.cost, `the wand's Firebolt cost ${spells.wand.spent}, not ${spells.wand.cost}`);
         want(spells.wand.left > 0 && spells.wand.left < spells.wand.wait, `a Firebolt cast is not gathering again (${spells.wand.left} of ${spells.wand.wait})`);
@@ -808,19 +824,19 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         want(told.includes(EMPTY_KEY), 'a key with nothing on it is not refused in words');
         // seen: the staff in hand, a Firebolt on its way
         await putBy(butt, 0, 6);
-        await g(() => { const V = window.__v5; V.X(); V.X(); V.art(1); V.run(0.3); window.__game.orbitCam.setView(window.__game.player.facing + Math.PI - 0.9, 0.2, 4.2); });
+        await g(() => { const V = window.__v5; V.X(); V.X(); V.art(2); V.run(0.3); window.__game.orbitCam.setView(window.__game.player.facing + Math.PI - 0.9, 0.2, 4.2); });
         await frames(3);
         await page.screenshot({ path: 'scripts/smoke-paths-wizard.png' });
         await g(() => { window.__v5.X(); window.__v5.X(); }); // (the wand in hand again)
 
-        // his keys swapped on the Character page: the Lunge put on key 1, the Firebolt goes to key 2 — and the art
+        // his keys swapped on the Character page: the Firebolt put on key 1, the Lunge goes to key 2 — and the art
         // bar follows once the page is shut
         await openSheet();
-        await page.click('#settings-panel [data-put="lunge:1"]');
-        want(await until(() => window.__game.getState().training.keys.slice(0, 3).join() === 'lunge,firebolt,', null, 8000), `the Lunge put on key 1 did not swap with the Firebolt (${await g(() => window.__game.getState().training.keys)})`);
-        want(await until(() => document.querySelector('#settings-panel [data-key-slot="1"]')?.dataset.art === 'lunge' && document.querySelector('#settings-panel [data-key-slot="2"]')?.dataset.art === 'firebolt', null, 8000), 'the Character page does not show the keys swapped');
+        await page.click('#settings-panel [data-put="firebolt:1"]');
+        want(await until(() => window.__game.getState().training.keys.slice(0, 3).join() === 'firebolt,lunge,', null, 8000), `the Firebolt put on key 1 did not swap with the Lunge (${await g(() => window.__game.getState().training.keys)})`);
+        want(await until(() => document.querySelector('#settings-panel [data-key-slot="1"]')?.dataset.art === 'firebolt' && document.querySelector('#settings-panel [data-key-slot="2"]')?.dataset.art === 'lunge', null, 8000), 'the Character page does not show the keys swapped');
         await shutSheet();
-        want(await until((t) => [...document.querySelectorAll('#hud-arts .art-tile')].map((x) => `${x.dataset.slot}:${x.dataset.art ?? ''}:${x.dataset.state}`).join(' ') === t, '1:lunge:ready 2:firebolt:ready 3::empty 4::empty 5::empty 6::empty', 8000), `after the swap the art bar reads ${await tiles()}`);
+        want(await until((t) => [...document.querySelectorAll('#hud-arts .art-tile')].map((x) => `${x.dataset.slot}:${x.dataset.art ?? ''}:${x.dataset.state}`).join(' ') === t, '1:firebolt:ready 2:lunge:ready 3::empty 4::empty 5::empty 6::empty', 8000), `after the swap the art bar reads ${await tiles()}`);
         // an empty key, pressed: refused in words, and its tile blinks
         await putBy(butt, 0, 6);
         await wait(3800); // (a refusal said is not said again for 3.5 s of the world's clock: the spells' own was one)

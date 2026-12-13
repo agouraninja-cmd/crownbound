@@ -1,4 +1,4 @@
-import { CONFIG, rankForTotalLevels, masterWho } from './config.js';
+import { CONFIG, rankForTotalLevels, masterWho, masterOfPath, pathOfMaster } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { carriesOn } from './stock.js';
@@ -2958,20 +2958,22 @@ export function studySessions() {
 // state.training = { mentor, since, title, learned: { <art id>: 'YYYY-MM-DD' }, keys: [id | null] × 6,
 //                    focus?, building?, shown? }
 // At the rank of Squire he chooses ONE of the four masters of the Brackenwood as his mentor, for the whole
-// game (CONFIG.masters). His mentor teaches him the arts of ALL FOUR paths, each once its OWN virtue has
-// reached the art's level (src/state/paths.js), and every art strikes with its own virtue. His TITLE is the
+// game (CONFIG.masters): his mentor gives him the work and crowns him. Each master teaches ONLY his own
+// path's arts, to any squire (One Kind Each) — so he may learn all four paths, a master a path — each once
+// its OWN virtue has reached the art's level (src/state/paths.js), and every art strikes with its own
+// virtue. His TITLE is the
 // path of his strongest virtue (titleOf): it is kept here, and changes only when another virtue passes it
 // (settleTitle). His outfit and the share of a blow it turns aside are his title's. He carries six arts on
 // the keys 1–6 (any he has learned, set on the Character page); a new one goes on the first empty key.
 //   focus: the spellcaster in his hand ('wand' | 'book' | 'staff'; null or absent: his weapon) — for anyone
 //          who knows a wizard's spell. His first spell puts the wand in his hand.
-//   building: a device his mentor has taught and he has not yet built at his mentor's workbench (one at a
-//          time: it holds back only the next device, never another path's art)
+//   building: a device Master Gervase has taught and he has not yet built at his MENTOR's workbench (one at
+//          a time: it holds back only the next device, never another path's art)
 //   shown: the day Master Gervase showed his squire the knocking stone
 // Absent = no mentor yet — every older save but a v5 one (migrate turns v5's `path` into this): no version
 // bump. Nothing of it is for sale, and nothing of it pays XP.
 
-const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts a mentor teaches (never the F-arts)
+const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts the masters teach, six each (never the F-arts)
 const KEY_SLOTS = [0, 1, 2, 3, 4, 5]; // the keys 1–6, as indexes
 const STONE_KEEPER = 'gervase'; // the master whose squires are shown the knocking stone over his workshop
 // an art he has learned: one of the 24, learned on a day (and never a word every object has, like "__proto__")
@@ -3058,14 +3060,17 @@ export function armorShare() {
   return table ? table[armorTier(state.rank)] : 0;
 }
 
-// His mentor teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
-// OWN virtue has reached its level. A device is taught at the lesson and learned here only as it is BUILT at
-// the bench: while another waits there, no other device is learned. The art goes on the first empty key.
+// A master teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
+// OWN virtue has reached its level — to a squire (a man with a mentor, whoever that is). `from`, the master
+// teaching, must be that path's own: each teaches his own kind and no other (One Kind Each). A device is
+// taught at the lesson and learned here only as it is BUILT at his mentor's bench (no `from` then): while
+// another waits there, no other device is learned. The art goes on the first empty key.
 // → { key } (1–6, or null when all six keys are full: it is learned, not carried), or false.
-export function learnArt(id) {
+export function learnArt(id, from = null) {
   const t = state.training;
   if (!t || !NUMBERED.has(id) || t.learned[id]) return false;
   const art = artById(id);
+  if (from !== null && pathOfMaster(from) !== art.path) return false; // (a master teaches his own kind only)
   if (nextOf(art.path, t.learned) !== art) return false; // (a path's arts come in their order)
   if (virtueLevelOf(art.path) < art.level) return false;
   if (builtAtBench(art) && t.building && t.building !== id) return false;
@@ -3075,13 +3080,13 @@ export function learnArt(id) {
   const at = t.keys.indexOf(null);
   if (at >= 0) t.keys = t.keys.map((k, i) => (i === at ? id : k));
   if (firstSpell) t.focus = 'wand'; // (his first spell puts the wand in his hand, ready to cast)
-  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from ${masterWho(t.mentor)}`, statTrained: null, type: 'lesson' });
+  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from ${masterWho(masterOfPath(art.path))}`, statTrained: null, type: 'lesson' });
   save();
   emit('training');
   return { key: at >= 0 ? at + 1 : null };
 }
 
-// A device his mentor has taught and that waits to be BUILT at his mentor's workbench, or null. Kept in the
+// A device Master Gervase has taught and that waits to be BUILT at his mentor's workbench, or null. Kept in the
 // save, so a lesson heard is not lost with the tab; learnArt clears it.
 export function artToBuild() {
   const t = state.training;

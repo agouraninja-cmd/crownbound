@@ -472,9 +472,10 @@ export const CONFIG = {
 
   // The Four Masters (2026-12-07): four teachers in the Brackenwood, one for each kind of
   // fighting. A Squire chooses ONE of them as his mentor, for the whole game; his mentor
-  // teaches him the arts of every path, gives him the Ascension's work and crowns him.
+  // gives him the Ascension's work and crowns him. Since One Kind Each (2026-12-12) every
+  // master teaches ONLY his own kind — to any squire, his own or another's.
   //   honor: the word before the name ("Sir Warin", "Dame Idonea")
-  //   path:  the kind of fighting the master is known for (src/state/paths.js PATHS)
+  //   path:  the kind of fighting the master teaches, and the only one (src/state/paths.js PATHS)
   //   reach: E at the master from this far off · watch: the master turns to a man this near
   masters: {
     warin: { name: 'Warin', honor: 'Sir', path: 'sword', reach: 2.7, watch: 9 },
@@ -1380,6 +1381,10 @@ export const masterWho = (id) => {
   const m = Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id] : null;
   return m ? `${m.honor} ${m.name}` : '';
 };
+// The kind a master teaches (his path id), and the master who teaches a kind: each teaches his own and
+// no other (One Kind Each). null for anything that is not one of the four.
+export const pathOfMaster = (id) => (Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id].path : null);
+export const masterOfPath = (pathId) => MASTER_ORDER.find((id) => CONFIG.masters[id].path === pathId) ?? null;
 
 export function rankForTotalLevels(total) {
   let current = CONFIG.ranks[0].title;
