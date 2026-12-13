@@ -76,6 +76,7 @@ want(rules['claude-sonnet-5-5']?.maxTokens === Math.max(CONFIG.teacher.maxTokens
 // the library's tutors (src/ai/tutor.js) ask Sonnet within the professors' envelope: the rules are the same with them or without
 want(CONFIG.tutor.model === CONFIG.teacher.model && CONFIG.tutor.maxTokens <= CONFIG.teacher.maxTokens && JSON.stringify(CONFIG.tutor.price) === JSON.stringify(CONFIG.teacher.price), 'the tutors ask what the professors may: the same model and price, no more max_tokens');
 want(JSON.stringify(modelRules({ ...CONFIG, tutor: undefined })) === JSON.stringify(rules), 'the rules are the same with the tutors as without them');
+want(modelRules({ ...CONFIG, teacher: undefined })['claude-sonnet-5-5']?.maxTokens === CONFIG.tutor.maxTokens, 'the server reads the tutors’ own config (CONFIG.tutor is one of its uses)');
 
 // ---------- asked as the game asks: the SDK through the proxy ----------
 const game = new Anthropic({ baseURL: `${base}/api/ai`, apiKey: 'crownbound', maxRetries: 0, defaultHeaders: { origin: ORIGIN, 'x-forwarded-for': '1.1.1.1' } });

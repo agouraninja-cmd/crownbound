@@ -137,6 +137,7 @@ if (BASE !== 'none') {
   ok('the server’s modelRules() as at the base, with the tutors added to its uses', JSON.stringify(baseProxy.modelRules()) === JSON.stringify(modelRules()));
 } else console.log('skip the base comparisons (TUTOR_BASE=none)');
 ok('…and the same with the tutors as without them', JSON.stringify(modelRules({ ...CONFIG, tutor: undefined })) === JSON.stringify(modelRules()));
+ok('…and the server reads CONFIG.tutor itself (with the professors’ use taken away, the tutors still ask Sonnet)', modelRules({ ...CONFIG, teacher: undefined })['claude-sonnet-5-5']?.maxTokens === CONFIG.tutor.maxTokens);
 
 // ---------- 2. the lesson brief ----------
 {
@@ -463,7 +464,8 @@ for (const [label, make] of Object.entries(SAVES)) {
       if (m) {
         const c = cat.CLASSES.find((x) => x.code === m[1]);
         const right = tutorOfClass(c?.id);
-        sentRight.push(right && right.short === m[2] && TT.TABLES[right.table] === `the ${m[3]} table` && right.id !== T0.id);
+        // (tutors.js: `table` counts from the west — the building stands table 0 at the west end)
+        sentRight.push(right && right.short === m[2] && ['west', 'middle', 'east'][right.table] === m[3] && right.id !== T0.id);
       }
     }
     ok(`(${label}) ${T0.short}: walked (${w.runs} talks), met him in the first`, S.metProfessor(`tutor:${T0.id}`) && w.said.some((s) => s.who === 'A tutor' && s.text.includes(T0.name)));

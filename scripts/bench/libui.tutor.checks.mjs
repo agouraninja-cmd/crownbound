@@ -10,7 +10,7 @@ export const TUTOR_CHECKS = {
     ['his classes in her field to choose from', r.classes?.[0] === 'cs102' || r.classes?.includes('cs101')],
     ['the lesson gone over: goals, boards, words, recap', r.parts?.[0] === 'goals' && r.parts.includes('recap') && r.parts.includes('words') && r.boards >= 2],
     ['the AI away is said plainly', /lesson’s own words/.test(r.away || '')],
-    ['“say that another way” from the lesson’s own words', /own notes/.test(r.again ?? '') && /the way the professor put it/.test(r.again ?? '')],
+    ['“say that another way” from the lesson’s own words', /own notes/.test(r.again ?? '') && /(In one line|Step by step|The word to know|A question on it):/.test(r.again ?? '')],
     ['…and it goes into his notebook’s questions', r.kept === 1],
     ['the quiz: a pick shows the right one and its why', r.quizFirst?.why && r.quizFirst?.marked],
     ['…to its end, with a score', /^\d of \d right\.$/.test(r.quizScore ?? '') && r.quizN >= 3],
