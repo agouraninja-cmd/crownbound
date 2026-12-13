@@ -232,7 +232,9 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     { minX: QA.x0, maxX: 4, minY: -8, maxY: 40, minZ: QA.z1, maxZ: -48.3 },
     { minX: QA.x1, maxX: 14, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -49.3 },
     { minX: 4, maxX: QA.x1, minY: -8, maxY: 40, minZ: QA.z1, maxZ: -49.3 },
-    { minX: QA.x0, maxX: QA.x1, minY: QA.ceil + 0.6, maxY: 40, minZ: QA.z0, maxZ: QA.z1 }, // (over its ceiling)
+    // (over its ceiling — from just under the rough ceiling's lowest, ~3.87: an eye from the hall that came in at the open
+    // door above the wing's rooms' own ceilY (3.5) would else come to rest in the rock, and see through the ceiling)
+    { minX: QA.x0, maxX: QA.x1, minY: QA.ceil - 0.2, maxY: 40, minZ: QA.z0, maxZ: QA.z1 },
     { minX: -46, maxX: FALLS_TOP.x0 - 0.3, minY: -8, maxY: 40, minZ: -48.3, maxZ: -44.3 },
     { minX: FALLS_TOP.x0 - 0.3, maxX: FALLS_TOP.x1 + 0.3, minY: 4.9, maxY: FALLS_TOP.y - 0.3, minZ: -48.3, maxZ: -44.3 },
   );
