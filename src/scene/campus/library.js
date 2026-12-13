@@ -1596,9 +1596,14 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         colliders.push({ minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ, y0: b.minY, y1: b.maxY });
       }
     };
-    partition({ axis: 'x', at: (STUDY_Z1 + PASS.z0) / 2, from: AX0 - 0.1, to: AX1 + 0.1, openings: STUDIES.map((st) => ({ a0: st.door.x0, a1: st.door.x1, b0: F - 0.3, b1: ROOM_DOOR_TOP, arch: true })) });
-    partition({ axis: 'z', at: (MIDWALL.x0 + MIDWALL.x1) / 2, from: AZ0 - 0.1, to: (STUDY_Z1 + PASS.z0) / 2 });
-    partition({ axis: 'x', at: (PASS.z1 + TUTOR_Z0) / 2, from: AX0 - 0.1, to: AX1 + 0.1, openings: [{ a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, b0: F - 0.3, b1: TUTORS_ARCH.top, arch: true }] });
+    // (plain openings as high as their round heads, which are dressed by hand: roundHead)
+    const northAt = (STUDY_Z1 + PASS.z0) / 2;
+    const southAt = (PASS.z1 + TUTOR_Z0) / 2;
+    partition({ axis: 'x', at: northAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: STUDIES.map((st) => ({ a0: st.door.x0, a1: st.door.x1, b0: F - 0.3, b1: ROOM_DOOR_TOP })) });
+    for (const st of STUDIES) roundHead(shell, { at: northAt, a0: st.door.x0, a1: st.door.x1, top: ROOM_DOOR_TOP, t: PART, J: 0.2, rng: rngA });
+    partition({ axis: 'z', at: (MIDWALL.x0 + MIDWALL.x1) / 2, from: AZ0 - 0.1, to: northAt });
+    partition({ axis: 'x', at: southAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: [{ a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, b0: F - 0.3, b1: TUTORS_ARCH.top }] });
+    roundHead(shell, { at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART, J: 0.3, rng: rngA });
 
     // ---- the doors: an oak leaf on a pivot of its own each, a swing (src/scene/swing.js), and E's spot ----
     // Shut at every load. Each spot is offered from both sides (it has no room), and reaches past the leaf's
@@ -2065,6 +2070,41 @@ function arcade(g, boxes, colliders, { axis, at, from, to, y0, y1, t, top, bays,
 }
 
 // ---------- the Quiet Rooms' doors ----------
+
+// The round head of an opening in a wall along x (a partition of the Quiet Rooms, laid with a plain opening as
+// high as `top`): the stone between the arch's curve and the opening's top, in slices (as the arcades'
+// spandrels), and a ring of dressed voussoirs through the wall, standing a little proud of both its faces, its
+// keystone standing out. Scenery only: the wall's own lintel, from `top` up, is its collider and its box.
+function roundHead(g, { at, a0, a1, top, t, J = 0.25, proud = 0.04, rng }) {
+  const r = (a1 - a0) / 2;
+  const c = (a0 + a1) / 2;
+  const spring = top - r;
+  const at2 = (th, rr) => [c + Math.cos(th) * rr, spring + Math.sin(th) * rr];
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const pts = [];
+    for (const th of [Math.PI - (Math.PI * i) / n, Math.PI - (Math.PI * (i + 1)) / n]) {
+      const [u, y] = at2(th, r);
+      for (const s of [-t / 2, t / 2]) pts.push([u, y, at + s], [u, top, at + s]);
+    }
+    g.add(mesh(hull(pts), stoneTone(rng, SAND, 0.02)));
+  }
+  const m = r > 1 ? 11 : 9;
+  for (let i = 0; i < m; i++) {
+    const key = i === (m - 1) / 2;
+    const pts = [];
+    for (const th of [Math.PI - (Math.PI * i) / m, Math.PI - (Math.PI * (i + 1)) / m]) {
+      for (const rr of [r - 0.01, r + J + (key ? 0.08 : 0)]) {
+        const [u, y] = at2(th, rr);
+        const d = t / 2 + proud + (key ? 0.03 : 0);
+        pts.push([u, Math.min(y, top + (key ? 0.08 : 0)), at - d], [u, Math.min(y, top + (key ? 0.08 : 0)), at + d]);
+      }
+    }
+    g.add(mesh(hull(pts), key ? SAND_LIGHT : stoneTone(rng, i % 2 ? SAND_LIGHT : tone(SAND_LIGHT, 0.95), 0.02)));
+  }
+  // the imposts the arch springs from, on both faces of each jamb
+  for (const u of [a0 - 0.09, a1 + 0.09]) g.add(mesh(box(0.2, 0.12, t + proud * 2 + 0.04), SAND_DARK, { x: u, y: spring - 0.06, z: at }));
+}
 
 // A round-headed oak door that swings (the Quiet Rooms'): a pivot at its hinge, standing at (x, y, z) and
 // turned to rot0, with the leaf along the pivot's own +z from the hinge (0 … w) — as tall as `spring` and then

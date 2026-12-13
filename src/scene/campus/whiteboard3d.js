@@ -71,7 +71,7 @@ export function whiteboardFrame(width = 3.2, height = 1.6) {
   // the tray along its foot, and on it two markers and an eraser
   const ty = -height / 2 - LIP - 0.02;
   g.add(mesh(B(width * 0.9, 0.02, 0.1), METAL, { y: ty, z: 0.06 }));
-  g.add(mesh(B(width * 0.9, 0.05, 0.012), METAL_DARK, { y: ty + 0.02, z: 0.108 }));
+  g.add(mesh(B(width * 0.9, 0.028, 0.012), METAL_DARK, { y: ty + 0.012, z: 0.108 }));
   const marker = (x, cap) => {
     g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 6), 0xf2f2ee, { x, y: ty + 0.024, z: 0.06, rz: Math.PI / 2, shadow: false }));
     g.add(mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.04, 6), cap, { x: x + 0.075, y: ty + 0.024, z: 0.06, rz: Math.PI / 2, shadow: false }));
