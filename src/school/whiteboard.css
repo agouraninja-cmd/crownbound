@@ -175,8 +175,8 @@
   touch-action: none;
   cursor: crosshair;
 }
-.wbd-board[data-tool='text'] canvas.wbd-canvas { cursor: text; }
-.wbd-board[data-tool='eraser'] canvas.wbd-canvas { cursor: none; }
+.wbd-board[data-using='text'] canvas.wbd-canvas { cursor: text; }
+.wbd-board[data-using='eraser'] canvas.wbd-canvas { cursor: none; }
 .wbd-ring {
   position: absolute;
   border: 2px solid rgba(35, 35, 35, 0.65);

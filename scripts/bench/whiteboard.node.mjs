@@ -248,6 +248,10 @@ S.loadState();
   const cr = compact(run);
   ok('runs of one colour and width are joined (an eraser between them breaks the run)', cr.items.filter((x) => x.t !== 'text').length === 3);
   ok('…and it draws stroke for stroke as before', draws(cr) === draws(run));
+  // strokes of every color and size in turn: nothing joins across a change of color or width
+  let motley = blankBoard();
+  handwriting().slice(0, 40).forEach((pts, i) => (motley = addStroke(motley, { t: 'ink', c: INKS[Math.floor(i / 3) % 4].c, w: SIZES.ink[Math.floor(i / 5) % 3], points: pts })));
+  ok('…and with every color and size in turn, each stroke still drawn in its own color and width', draws(compact(motley)) === draws(motley) && compact(motley).items.length < motley.items.length);
   ok('…the typed words kept, in their order', cr.items.filter((x) => x.t === 'text').map((x) => x.text).join() === 'first,second');
   ok('compact is steady (compacting again changes nothing)', JSON.stringify(compact(cr).items) === JSON.stringify(cr.items));
   // a big board rubbed over a great deal is still quick

@@ -335,7 +335,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     finishText();
     st.tool = tool;
     for (const b of root.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === tool));
-    boardEl.dataset.tool = tool;
+    boardEl.dataset.using = tool; // (not data-tool: that is what the toolbar's buttons are found by)
     ring.hidden = true;
     refreshSwatches();
   }
@@ -424,7 +424,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     try {
       board.releasePointerCapture(s.id);
     } catch {}
-    let next = addStroke({ items: st.items }, s).items;
+    let next = addStroke({ items: st.items }, { t: s.t, c: s.c, w: s.w, points: s.pts }).items;
     if (s.t === 'erase') {
       // typed words the eraser was drawn across go with it (Undo brings them back)
       const crossed = new Set();

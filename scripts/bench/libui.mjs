@@ -79,6 +79,44 @@ const SCENES = {
   'papers-page': (r) => [['a page he wrote', r.open === 'A letter home']],
   'papers-chapter': (r) => [['a chapter’s summary', /^CS 101 · Chapter 2/.test(r.open ?? '')]],
   notebook: (r) => [['the notebook’s Papers tab', r.tabOn && r.items === 4]],
+  'wbd-draw': (r) => [
+    ['the board’s own canvas is on the editor’s stage, the root marked as a full-screen school screen', r.inEditor && r.whiteFirst],
+    ['three strokes in three colors and three sizes, drawn on the canvas', r.dark?.every((n) => n >= 20)],
+    ['kept through onSave: three strokes, each its color and width', r.kept?.join('|') === 'ink #1f5fbf 10|ink #c0392b 16|ink #2e7d32 28' && r.saved >= 1],
+    ['no pointer or mouse event reached the game', r.pointerLeak === 0],
+    ['SCHOOL.sheet and talk-held set while it is open, and taken back on focus after a sheet over it let go', r.heldOpen && r.heldAgain],
+    ['Download makes a .png of the board, from inside the editor', r.download?.name === 'highstrand-study-room-i.png' && r.download.blob && r.download.inRoot],
+  ],
+  'wbd-text': (r) => [
+    ['the Words tool opens a box where he clicks, with the keys in it', r.boxOpen],
+    ['a second line makes the box taller', r.boxGrew],
+    ['a click away sets the words on the board, both lines, at their size', r.boxGone && r.texts?.[0] === 'Plan the week\nStudy on Monday @88' && r.dark > 2000],
+    ['clicking words already there opens them again to change', r.reopened === 'Plan the week\nStudy on Monday'],
+    ['the board reads back in order', r.transcript2 === 'Plan the week\nStudy on Monday\nAsk Ines about MATH 201'],
+  ],
+  'wbd-undo': (r) => [
+    ['two strokes kept', r.two >= 1 && r.strokes?.[0] === 2],
+    ['Undo takes the last away (from the board and the save), Redo puts it back', r.strokes?.[1] === 1 && r.afterUndoDark === 0 && r.strokes?.[2] === 2],
+    ['Clear asks first, and wipes the board', /^Clear the whole board/.test(r.asked ?? '') && r.strokes?.[3] === 0 && r.clearDark === 0],
+    ['…and Undo brings it all back', r.strokes?.[4] === 2 && r.backDark > 0],
+  ],
+  'wbd-lesson': (r) => [
+    ['the classes heard offered, the latest first; its lessons heard, by title', r.classes?.join() === 'cs102,cs101' && r.lessons?.length === 3 && r.lessons.every((t) => / — /.test(t))],
+    ['a board with something on it is wiped first (and says so)', r.warned && r.oldGone],
+    ['the lesson written up: its class and number, title, recap', /^CS 101 · Lesson 2\nVariables: Giving Values Names\n• A variable is a name/.test(r.recapBoard ?? '') && /is on the board/.test(r.said ?? '')],
+    ['…every word within the board, none under 64 px', r.inside && r.recapSizes?.every((s) => s >= 64)],
+    ['its words, the other way, each with what it means', /\n• variable — /.test(r.wordsBoard ?? '') && /Variables: Giving Values Names/.test(r.wordsBoard ?? '')],
+    ['Undo goes back to the recap', r.backToRecap],
+  ],
+  'wbd-keys': () => [],
+  'wbd-full': (r) => [
+    ['a board within a few letters of the save’s cap, kept', r.startKept && Number(r.startKB) > 63.5],
+    ['a stroke past the cap: the board says it is full; the save keeps what it had; the stroke still shown', /board is full/.test(r.fullSaid ?? '') && r.keptStill && r.shownAnyway],
+    ['Leave asks first, and Stay keeps him at the board', r.leaveAsked === 'The board is full' && r.stayed],
+    ['Undo makes room again, and says so', /room on the board again/.test(r.roomSaid ?? '')],
+    ['left anyway: the board shows what was kept, and the canvas is given back', r.leftFull && r.reverted && r.canvasBack],
+    ['…another school screen still open keeps SCHOOL.sheet and talk-held set', r.othersKept],
+  ],
   'keys-book': () => [],
   'keys-study': () => [],
   'keys-wb': () => [],
@@ -95,7 +133,7 @@ const leaked = (page) => page.evaluate(() => window.__gameKeys.filter((k) => k.s
 const DRIVES = {
   async shelf(page) {
     const names = await page.evaluate(() => window.__uiNames());
-    const want = ['openShelf', 'openStudy', 'openWorkbench', 'openPapers', 'librarianTalk', 'talkWithLibrarian', 'paperStack', 'holdClass', 'openNotebook'];
+    const want = ['openShelf', 'openStudy', 'openWorkbench', 'openPapers', 'librarianTalk', 'talkWithLibrarian', 'paperStack', 'holdClass', 'openNotebook', 'openWhiteboard', 'paintBoard'];
     return [[`school/ui.js loads and exports the library (${names.length} names)`, want.every((n) => names.includes(n))]];
   },
   async 'keys-book'(page) {
@@ -207,6 +245,85 @@ const DRIVES = {
     await sleep(250);
     out.push(['Esc again leaves the computer', await page.evaluate(() => window.__bench.closed && window.__bench.result?.printed === 1)]);
     out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
+  },
+  async 'wbd-keys'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    const chord = async (mods, key) => {
+      for (const m of mods) await kb.down(m);
+      await kb.press(key);
+      for (const m of [...mods].reverse()) await kb.up(m);
+    };
+    const pressed = () => page.$eval('[data-tool][aria-pressed="true"]', (b) => b.dataset.tool).catch(() => null);
+    const kept = () => page.evaluate(() => {
+      const items = JSON.parse(localStorage.getItem('crownbound_save'))?.library?.boards?.['study:0']?.items ?? [];
+      return { strokes: items.filter((i) => i.t !== 'text').reduce((n, i) => n + i.p.split('.').length, 0), texts: items.filter((i) => i.t === 'text').map((i) => i.text) };
+    });
+    await page.evaluate(() => ((window.__gameKeys = []), (window.__gamePointer = [])));
+    out.push(['the editor has the focus', await page.evaluate(() => document.activeElement?.classList.contains('wbd-root'))]);
+    await kb.press('KeyE');
+    out.push(['E: the eraser', (await pressed()) === 'eraser']);
+    await kb.press('KeyT');
+    out.push(['T: words', (await pressed()) === 'text']);
+    await kb.press('KeyP');
+    out.push(['P: the marker', (await pressed()) === 'pen']);
+    // a real mouse draws
+    const r = await page.$eval('canvas.wbd-canvas', (c) => {
+      const b = c.getBoundingClientRect();
+      return { x: b.left, y: b.top, w: b.width, h: b.height };
+    });
+    const at = (u, v) => [r.x + u * r.w, r.y + v * r.h];
+    await page.mouse.move(...at(0.1, 0.3));
+    await page.mouse.down();
+    for (let i = 1; i <= 24; i++) await page.mouse.move(...at(0.1 + i * 0.02, 0.3 + Math.sin(i / 2) * 0.04));
+    await page.mouse.up();
+    await sleep(700);
+    out.push(['a real mouse draws a stroke, and it is kept', (await kept()).strokes === 1]);
+    await chord(['Control'], 'KeyZ');
+    await sleep(700);
+    out.push(['Ctrl+Z undoes it', (await kept()).strokes === 0]);
+    await chord(['Control', 'Shift'], 'KeyZ');
+    await sleep(700);
+    out.push(['Ctrl+Shift+Z redoes it', (await kept()).strokes === 1]);
+    await chord(['Control'], 'KeyZ');
+    await chord(['Control'], 'KeyY');
+    await sleep(700);
+    out.push(['Ctrl+Y redoes too', (await kept()).strokes === 1]);
+    // words typed with the keys: Enter for a new line, Esc sets them
+    await kb.press('KeyT');
+    await page.mouse.click(...at(0.15, 0.62));
+    await sleep(120);
+    out.push(['a click with Words opens a box with the keys in it', await page.evaluate(() => document.activeElement?.classList.contains('wbd-type'))]);
+    await kb.type('Exam Friday: prep the text');
+    await kb.press('Enter');
+    await kb.type('read ch. 4, eh?');
+    await kb.press('Escape');
+    await sleep(700);
+    out.push(['typed, Enter a new line (P, E and T only letters there), Esc sets them', JSON.stringify((await kept()).texts) === JSON.stringify(['Exam Friday: prep the text\nread ch. 4, eh?'])]);
+    out.push(['…and gives the keys back to the board', await page.evaluate(() => document.activeElement?.classList.contains('wbd-root'))]);
+    let inside = true;
+    for (let i = 0; i < 24; i++) {
+      await kb.press('Tab');
+      inside = inside && (await page.evaluate(() => !!document.activeElement?.closest('.wbd-root')));
+    }
+    out.push(['Tab goes round inside the board', inside]);
+    await page.evaluate(() => document.activeElement?.blur());
+    await kb.press('KeyW');
+    await kb.press('Delete');
+    await sleep(120);
+    out.push(['a key that falls to the page is caught by the board, and Delete asks to clear it', /^Clear the whole board/.test((await text(page, '.wbd-dialog h2')) ?? '')]);
+    await kb.press('Escape');
+    await sleep(100);
+    out.push(['Esc answers the dialog, and the board stays', await page.evaluate(() => !!document.querySelector('.wbd-root') && document.querySelector('.wbd-veil').hidden)]);
+    await page.mouse.move(...at(0.5, 0.5));
+    await page.mouse.wheel({ deltaY: 120 });
+    await kb.press('Escape');
+    await sleep(300);
+    out.push(['Esc leaves, what he wrote changed and kept', await page.evaluate(() => window.__bench.closed && window.__bench.result?.changed === true && !document.querySelector('.wbd-root'))]);
+    out.push(['SCHOOL.sheet and talk-held let go of once it is gone', await page.evaluate(() => !document.body.classList.contains('talk-held'))]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    out.push(['no pointer, mouse or wheel event reached the game', await page.evaluate(() => window.__gamePointer.length === 0)]);
     return out;
   },
   async 'keys-papers'(page) {

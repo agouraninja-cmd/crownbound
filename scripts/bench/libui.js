@@ -20,13 +20,22 @@
 //   ?scene=papers-page              …a page he wrote
 //   ?scene=papers-chapter           …a chapter's summary
 //   ?scene=notebook                 the notebook's Papers tab
+//   ?scene=wbd-draw                 a study room's whiteboard: strokes in three colors and three sizes, saved
+//   ?scene=wbd-text                 …words typed on it, a second line, set by a click away
+//   ?scene=wbd-undo                 …undo, redo, clear, and the clear undone
+//   ?scene=wbd-lesson               …a lesson written up on it (its recap, then its words)
+//   ?scene=wbd-keys                 …opened for libui.mjs to drive with real keys and a real mouse
+//   ?scene=wbd-full                 …a board at the save's cap: what does not fit is refused, and said
 // When it is done, window.__bench holds what happened (libui.mjs reads it).
 //
 // A class's lessons are fetched only when wanted (src/school/lessonLoader.js).
 // The two classes this bench's save has heard are fetched before any scene
 // opens, so that the scenes' short waits time the sheets and not the fetching.
 import '../../src/ui/ui.css';
-import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName } from '../../src/state/state.js';
+import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName, keepBoard, boardOf } from '../../src/state/state.js';
+import { openWhiteboard, paintBoard } from '../../src/school/whiteboard.js';
+import { SCHOOL } from '../../src/school/session.js';
+import { BOARD, BOARD_MAX, INKS, blankBoard, addStroke, compact, modelSize, transcript, textBox, fontAt } from '../../src/school/boardmodel.js';
 import { openShelf, openStudy, openPapers } from '../../src/school/library.js';
 import { openWorkbench } from '../../src/school/workbench.js';
 import { openNotebook } from '../../src/school/notebook.js';
@@ -43,6 +52,9 @@ const $$ = (sel) => [...document.querySelectorAll(sel)];
 // the game listens on window: while a sheet is open none of these may arrive
 window.__gameKeys = [];
 for (const type of ['keydown', 'keyup']) window.addEventListener(type, (e) => window.__gameKeys.push(`${type} ${e.key}`));
+// …nor these: the game's mouse-look and its click to swing listen on window too
+window.__gamePointer = [];
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'click', 'wheel', 'contextmenu']) window.addEventListener(type, () => window.__gamePointer.push(type));
 
 await loadAll(['cs101', 'cs102']);
 
@@ -98,6 +110,52 @@ async function chapterAt(find) {
   report.page = { want: k, sub: $('[data-sub]').textContent, title: $('[data-title]').textContent };
   return ch.pages[k];
 }
+
+// ---------- the whiteboard ----------
+
+// a board's canvas, as the room's 3D board hands it over: 2048 × 1024, painted clean
+function boardCanvas() {
+  const c = document.createElement('canvas');
+  c.width = BOARD.w;
+  c.height = BOARD.h;
+  paintBoard(c, null);
+  return c;
+}
+// a stroke drawn with synthetic pointer events, in board units
+function stroke(canvas, pts, pointerId = 7) {
+  const r = canvas.getBoundingClientRect();
+  const at = ([x, y]) => ({ clientX: r.left + (x * r.width) / BOARD.w, clientY: r.top + (y * r.height) / BOARD.h });
+  const ev = (type, p, buttons) => canvas.dispatchEvent(new PointerEvent(type, { ...at(p), pointerId, pointerType: 'mouse', isPrimary: true, button: 0, buttons, bubbles: true, cancelable: true }));
+  ev('pointerdown', pts[0], 1);
+  for (const p of pts.slice(1)) ev('pointermove', p, 1);
+  ev('pointerup', pts[pts.length - 1], 0);
+}
+const wave = (x0, y0, len = 900, n = 40) => Array.from({ length: n }, (_, i) => [x0 + (i * len) / (n - 1), y0 + Math.sin(i / 3) * 40]);
+// is the board dark (written on) at these points of it?
+const inkAt = (canvas, pts) =>
+  pts.filter(([x, y]) => {
+    const d = canvas.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data;
+    return d[0] + d[1] + d[2] < 600;
+  }).length;
+// how many pixels of a part of the board are dark (written on)
+function inkIn(canvas, x0, y0, x1, y1) {
+  const d = canvas.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+  let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) n++;
+  return n;
+}
+const measure = (() => {
+  const m = document.createElement('canvas').getContext('2d');
+  return (t, px) => ((m.font = fontAt(px)), m.measureText(String(t)).width);
+})();
+function openBoard(model = null, id = 'study:0') {
+  const canvas = boardCanvas();
+  report.saves = 0;
+  report.closed = false;
+  openWhiteboard({ id, name: id === 'study:0' ? 'Study Room I' : 'Study Room II', canvas, model, heard: Object.keys(getState().school?.done ?? {}), onSave: (m) => (report.saves++, keepBoard(id, m)) }).then((r) => ((report.closed = true), (report.result = r)));
+  return canvas;
+}
+const kept = (id = 'study:0') => boardOf(id)?.items ?? [];
 
 const SCENES = {
   async shelf() {
@@ -283,6 +341,222 @@ const SCENES = {
     await tick(250);
     report.items = $$('.lib-paper-item').length;
     report.tabOn = $('[data-tab="papers"]').classList.contains('on');
+  },
+  async 'wbd-draw'() {
+    const canvas = openBoard();
+    await tick(150);
+    report.inEditor = canvas.parentElement?.classList.contains('wbd-board') && !!$('.wbd-root[data-slate-root="whiteboard"][data-wbd="study:0"]');
+    report.whiteFirst = inkAt(canvas, wave(200, 250)) === 0;
+    window.__gamePointer = [];
+    const lines = [
+      ['#1f5fbf', '0', wave(200, 250)],
+      ['#c0392b', '1', wave(200, 500)],
+      ['#2e7d32', '2', wave(200, 750)],
+    ];
+    for (const [c, size, pts] of lines) {
+      $(`[data-color="${c}"]`).click();
+      $(`[data-size="${size}"]`).click();
+      stroke(canvas, pts);
+    }
+    await tick(150);
+    report.dark = lines.map(([, , pts]) => inkAt(canvas, pts));
+    await tick(650);
+    report.kept = kept().map((it) => `${it.t} ${it.c} ${it.w}`);
+    report.saved = report.saves;
+    report.pointerLeak = window.__gamePointer.length;
+    // a notebook opened over the board and shut again lets go of these: the board takes them back on focus
+    report.heldOpen = SCHOOL.sheet === true && document.body.classList.contains('talk-held');
+    SCHOOL.sheet = false;
+    document.body.classList.remove('talk-held');
+    $('[data-tool="pen"]').focus();
+    report.heldAgain = SCHOOL.sheet === true && document.body.classList.contains('talk-held');
+    // a picture of it downloaded
+    const clicked = [];
+    const real = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      clicked.push({ name: this.download, blob: this.href.startsWith('blob:'), inRoot: !!this.closest('.wbd-root') });
+    };
+    $('[data-act="download"]').click();
+    await tick(600);
+    HTMLAnchorElement.prototype.click = real;
+    report.download = clicked[0] ?? null;
+    report.said = $('[data-wbd-said]').textContent;
+  },
+  async 'wbd-text'() {
+    const canvas = openBoard();
+    await tick(150);
+    $('[data-tool="text"]').click();
+    stroke(canvas, [[260, 260]]);
+    await tick(80);
+    const ta = $('.wbd-type');
+    report.boxOpen = !!ta && document.activeElement === ta;
+    ta.value = 'Plan the week';
+    ta.dispatchEvent(new Event('input'));
+    ta.value += '\nStudy on Monday';
+    ta.dispatchEvent(new Event('input'));
+    report.boxGrew = parseFloat(ta.style.height) > parseFloat(ta.style.fontSize) * 2;
+    // a click away sets it
+    stroke(canvas, [[1500, 820]]);
+    await tick(700);
+    report.boxGone = !$('.wbd-type');
+    report.texts = kept().filter((it) => it.t === 'text').map((it) => `${it.text} @${it.s}`);
+    report.transcript = transcript({ items: kept() });
+    report.dark = inkIn(canvas, 250, 200, 900, 430);
+    // a second note, in red, then the first clicked again: its box opens with its words
+    $('[data-color="#c0392b"]').click();
+    stroke(canvas, [[260, 640]]);
+    await tick(60);
+    $('.wbd-type').value = 'Ask Ines about MATH 201';
+    $('.wbd-type').dispatchEvent(new Event('input'));
+    stroke(canvas, [[1500, 900]]);
+    await tick(60);
+    stroke(canvas, [[300, 290]]);
+    await tick(80);
+    report.reopened = $('.wbd-type')?.value ?? null;
+    $('.wbd-type').blur();
+    await tick(650);
+    report.transcript2 = transcript({ items: kept() });
+  },
+  async 'wbd-undo'() {
+    const canvas = openBoard();
+    await tick(150);
+    stroke(canvas, wave(200, 300));
+    stroke(canvas, wave(200, 600));
+    await tick(650);
+    report.two = kept().length;
+    const n = () => compact({ items: kept() }).items.reduce((sum, it) => sum + it.p.split('.').length, 0);
+    report.strokes = [n()];
+    $('[data-act="undo"]').click();
+    await tick(650);
+    report.strokes.push(n());
+    report.afterUndoDark = inkAt(canvas, wave(200, 600));
+    $('[data-act="redo"]').click();
+    await tick(650);
+    report.strokes.push(n());
+    $('[data-act="clear"]').click();
+    await tick(80);
+    report.asked = $('.wbd-dialog h2')?.textContent ?? null;
+    $('.wbd-dialog [data-dlg="yes"]').click();
+    await tick(650);
+    report.strokes.push(kept().length);
+    report.clearDark = inkAt(canvas, wave(200, 300)) + inkAt(canvas, wave(200, 600));
+    $('[data-act="undo"]').click();
+    await tick(650);
+    report.strokes.push(n());
+    report.backDark = inkAt(canvas, wave(200, 300));
+    report.redoOff = $('[data-act="redo"]').disabled === false;
+  },
+  async 'wbd-lesson'() {
+    const canvas = openBoard();
+    await tick(150);
+    stroke(canvas, wave(200, 900)); // something on the board first: the write-up wipes it (Undo brings it back)
+    await tick(50);
+    $('[data-act="lesson"]').click();
+    await tick(400);
+    const cls = $('.wbd-dialog [data-ref="cls"]');
+    report.classes = [...cls.options].map((o) => o.value);
+    cls.value = 'cs101';
+    cls.dispatchEvent(new Event('change'));
+    await tick(300);
+    const les = $('.wbd-dialog [data-ref="les"]');
+    report.lessons = [...les.options].map((o) => o.textContent);
+    report.warned = !!$('.wbd-dialog .wbd-note');
+    les.value = 'cs101-2';
+    $('.wbd-dialog [data-dlg="yes"]').click();
+    await tick(900);
+    report.recapBoard = transcript({ items: kept() });
+    report.recapSizes = [...new Set(kept().map((it) => it.s))];
+    report.inside = kept().every((it) => {
+      const b = textBox(it, measure);
+      return b.x >= 0 && b.y >= 0 && b.x + b.w <= BOARD.w && b.y + b.h <= BOARD.h;
+    });
+    report.oldGone = !kept().some((it) => it.t !== 'text');
+    report.said = $('[data-wbd-said]').textContent;
+    // the words, the second way (a picture of this one is taken: the words board)
+    const shotRecap = canvas.toDataURL('image/png').length;
+    report.recapPicture = shotRecap > 20000;
+    $('[data-act="lesson"]').click();
+    await tick(300);
+    $('.wbd-dialog [data-ref="cls"]').value = 'cs101';
+    $('.wbd-dialog [data-ref="cls"]').dispatchEvent(new Event('change'));
+    await tick(200);
+    $('.wbd-dialog [data-ref="les"]').value = 'cs101-2';
+    $('.wbd-dialog [data-ref="part"]').value = 'words';
+    $('.wbd-dialog [data-dlg="yes"]').click();
+    await tick(900);
+    report.wordsBoard = transcript({ items: kept() });
+    // and back to the recap for the picture
+    $('[data-act="undo"]').click();
+    await tick(650);
+    report.backToRecap = transcript({ items: kept() }) === report.recapBoard;
+  },
+  async 'wbd-keys'() {
+    openBoard();
+    await tick(200);
+    window.__gamePointer = [];
+  },
+  async 'wbd-full'() {
+    // a board filled to within a few letters of the save's cap: strokes no tolerance can thin, every one
+    // another color from the one before (so nothing joins)
+    let seed = 5;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // (small zigzags, each in a patch of its own: dense in letters, sparse on the board)
+    let m = blankBoard();
+    for (let i = 0; ; i++) {
+      const x0 = Math.floor(rnd() * 1980) + 30, y0 = Math.floor(rnd() * 960) + 30;
+      const pts = [];
+      for (let j = 0; j < (modelSize(m) < BOARD_MAX - 400 ? 30 : 2); j++) pts.push(x0 + (j % 2 ? 6 : -6) + Math.floor(rnd() * 5), y0 + Math.floor(rnd() * 13) - 6);
+      const next = addStroke(m, { t: 'ink', c: INKS[i % 4].c, w: 10 + (i % 3), points: pts });
+      if (modelSize(next) > BOARD_MAX) break; // (each another color and width from the last: compacting joins nothing)
+      m = next;
+    }
+    m = compact(m);
+    report.startKB = (modelSize(m) / 1024).toFixed(2);
+    report.startKept = keepBoard('study:1', m);
+    const startItems = kept('study:1').length;
+    const canvas = openBoard(m, 'study:1');
+    await tick(200);
+    $('[data-color="#1b1b1b"]').click();
+    $('[data-size="2"]').click();
+    const line = wave(300, 512, 1400, 60);
+    const before = inkAt(canvas, line); // (the strokes already there cross it here and there)
+    stroke(canvas, line);
+    await tick(700);
+    report.fullSaid = $('[data-wbd-said]').textContent;
+    report.keptStill = kept('study:1').length === startItems;
+    report.shownAnyway = inkAt(canvas, line) > before + 30;
+    // Leave: asked first — and Stay keeps him there
+    $('[data-act="leave"]').click();
+    await tick(100);
+    report.leaveAsked = $('.wbd-dialog h2')?.textContent ?? null;
+    $('.wbd-dialog [data-dlg="no"]').click();
+    await tick(100);
+    report.stayed = !report.closed && !!$('.wbd-root');
+    // Undo makes room again
+    $('[data-act="undo"]').click();
+    await tick(700);
+    report.roomSaid = $('[data-wbd-said]').textContent;
+    // full again, and he leaves anyway: the board shows what was kept
+    stroke(canvas, line);
+    await tick(700);
+    const other = document.createElement('div');
+    other.className = 'sc-overlay'; // (another school screen, still open: the board must not let go of SCHOOL.sheet)
+    document.body.append(other);
+    $('[data-act="leave"]').click();
+    await tick(100);
+    $('.wbd-dialog [data-dlg="yes"]').click();
+    const t0 = performance.now();
+    while (!report.closed && performance.now() - t0 < 4000) await tick(20);
+    report.closeMs = Math.round(performance.now() - t0);
+    for (let i = 0; i < 100 && document.querySelector('.wbd-root'); i++) await tick(20); // (its fade)
+    report.othersKept = SCHOOL.sheet === true && document.body.classList.contains('talk-held');
+    other.remove();
+    report.leftFull = report.closed && report.result?.full === true;
+    report.reverted = inkAt(canvas, line) <= before + 2;
+    report.canvasBack = !canvas.isConnected;
+    // the board opened again, to be seen as it was kept
+    openWhiteboard({ id: 'study:1', name: 'Study Room II', canvas, model: boardOf('study:1'), onSave: (x) => keepBoard('study:1', x) });
+    await tick(200);
   },
   // the keys scenes: opened here, driven with real key presses by libui.mjs
   async 'keys-book'() {
