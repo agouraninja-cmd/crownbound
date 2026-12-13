@@ -6771,7 +6771,8 @@ headlessly; everything else covered by the regression suite below.
   animation drives it. Details: "The Realistic Hero" under Noted decisions. Checked (owner's machine, headless Edge):
   standing, walking, the three swings, sitting by the fire, the hovel, the Character page and the Settings switch
   photographed with no page error (scripts/realhero/shots/); in Classic mode the render, body, walk, character, settings,
-  hearth, combat, house, paths, intro and coronation smoke scenarios and the character, rules and bodies benches pass.
+  hearth, combat, house, paths and coronation smoke scenarios and the character, rules and bodies benches pass; intro fails
+  on a harness screenshot timeout, the same on unchanged main (5005214).
   Not seen on the owner's screen or a real GPU.
 
 ### Session notes
