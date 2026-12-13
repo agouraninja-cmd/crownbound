@@ -565,7 +565,7 @@ export function hintLadder(task, lesson = null, { reveal = true } = {}) {
   const accept = task?.translate?.accept?.[0] ?? task?.accept?.[0];
   if (!reveal && !task?.replies?.length && (solution || accept)) {
     const button = task?.kind === 'translate' || (accept && !task?.solve) ? '“Show the answer”' : '“Show me how”';
-    return [...rungs, `That’s every hint I have for this one. To see it all the way through, use ${button} — then try the next one yourself.`];
+    return [...rungs, `That’s every hint I have for this one. The whole way through is under ${button} — look it over, then try the next one yourself.`];
   }
   if (solution) return [...rungs, `Here’s the whole way through: ${oneLine(solution)}`];
   if (accept && !task?.replies?.length) return [...rungs, `One right answer: ${accept}`];
@@ -761,11 +761,12 @@ export function partOfItem(item) {
 
 // The tutor at a homework set's or a practice test's side (homeworkSheet.js openHomework / openPractice
 // take it as `helper`):
-//   helper.hint(item, given)  the next hint on a question. `given` is what that sheet knows of it — his
-//       words in the answer box (a string), the reply he chose, or null before a pick; a NUMBER is taken as
-//       the hints he has had. The helper counts the hints it has given each question itself, so each press
-//       is the next rung (never his typed "2" read as two hints had), and in a set it never hands over the
-//       answer: the set's own button does that, and counts the question missed.
+//   helper.hint(item, given)  the next hint on a question. `given` is the hints he has had on it (a NUMBER:
+//       the set's own shown and the tutor's asked); his words in the answer box come as `item.typed`, the
+//       reply he chose as `item.chose`. A string given (an older sheet's way: his typed words) is read as
+//       his words and never as a count — the helper then counts the hints it has given that question
+//       itself, so each press is the next rung (never his typed "2" read as two hints had). In a set it
+//       never hands over the answer: the set's own button does that, and counts the question missed.
 //   helper.explain(item)       a question gone over another way (a practice test's review)
 //   each → { text, cents } | { text: null, why, written, said }
 // tutor: tutors.js's; prof / cls / lesson: getters (the sheet's class and lesson may change under it)
@@ -781,7 +782,7 @@ export function tutorHelper({ tutor, prof = () => null, cls = () => null, lesson
       const key = keyOf(item);
       const count = typeof given === 'number' && Number.isFinite(given) ? countOf(given) : had.get(key) ?? 0;
       had.set(key, count + 1); // (before the answer comes: a second press while she thinks is the rung after)
-      const answer = typeof given === 'string' ? given : null;
+      const answer = typeof given === 'string' ? given : typeof item?.typed === 'string' ? item.typed : typeof item?.chose === 'string' ? item.chose : null;
       const r = await hintFor({ tutor, prof: prof(), cls: cls(), lesson: lessonFor(item), task: item, given: count, answer, reveal: false });
       return out(r);
     },

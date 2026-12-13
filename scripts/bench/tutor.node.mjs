@@ -441,6 +441,13 @@ skew += CONFIG.ai.restMs * 3 + 1000;
   await H2.hint(solveItem, '25m ≤ 251');
   await H2.hint(solveItem, '25m ≤ 251');
   const [t1, t2] = reqs.map((r) => r.body.messages[0].content);
+  // (the homework sheet as its review left it: the count as a number, his words as item.typed / item.chose)
+  reqs.length = 0;
+  const H3 = T.tutorHelper({ tutor: ines, prof: () => T.profOf(cls), cls: () => cls, lesson: () => l });
+  await H3.hint({ ...solveItem, typed: '25m ≤ 251' }, 1);
+  await H3.hint({ ...pickItem, chose: ck.replies[(ck.right + 1) % ck.replies.length] }, 0);
+  const [t3, t4] = reqs.map((r) => r.body.messages[0].content);
+  ok('…the count as a number and his words as item.typed / item.chose: both reach the AI', /What he has written so far: "25m ≤ 251"/.test(t3) && /He has had 1 hint so far/.test(t3) && t4.includes(`He chose: "${ck.replies[(ck.right + 1) % ck.replies.length].replace(/\s+/g, ' ').trim()}"`) && /no hints yet/.test(t4));
   ok('…and the AI is told what he wrote, the hints truly had, and never to give the answer in a set', /What he has written so far: "25m ≤ 251"/.test(t1) && /no hints yet/.test(t1) && /He has had 1 hint so far: /.test(t2) && t2.includes(v.hints[0].replace(/\s+/g, ' ').trim()) && /Never give him the answer itself/.test(t1) && reqs.every((r) => refuseBody(r.body, rules) === null));
 
   // the body: a language class's long session, three bytes a character, kept under the server's own limit
