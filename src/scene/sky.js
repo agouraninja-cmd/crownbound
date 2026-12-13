@@ -3,6 +3,7 @@ import { makeRng, makeBatch, soup, roughen, smoothstep } from './meshUtils.js';
 import { radialTexture, softDotTexture } from './sprites.js';
 import { skyAt, skyPole, compass, daylight } from './daylight.js';
 import { CONFIG } from '../state/config.js';
+import { setFogSun } from './grade.js'; // (imported first by the sky: the grade is in the shaders before any is compiled)
 
 // The sky keeps the hour of the real day. daylight.js says where the sun and
 // moon stand by the player's own clock; this file paints it: the dome, the
@@ -54,19 +55,19 @@ const LOOKS = [
   {
     alt: 0, // sunset
     zenith: 0x3b5b96, mid: 0x9d92b6, horizon: 0xf4a56c, below: 0xa9805e, glow: 0xff7436, wash: 0.9,
-    haze: 0xc8a493, hemiSky: 0xb9acd0, hemiGround: 0x8a6650, hemi: 1.1, key: 0xff8f52, keyPower: 1.5,
+    haze: 0xc8a493, hemiSky: 0xb9acd0, hemiGround: 0x8a6650, hemi: 0.98, key: 0xff8f52, keyPower: 1.5,
     cloudLit: 0xff9c68, cloudTop: 0xd992a0, cloudShade: 0x75709e, veil: 0xe0b8a8,
   },
   {
     alt: 6, // the golden hour
     zenith: 0x4878b4, mid: 0x9fb4cf, horizon: 0xf7d29a, below: 0xd8b488, glow: 0xffa64d, wash: 0.8,
-    haze: 0xd6c4ac, hemiSky: 0xd4d3e6, hemiGround: 0xa58258, hemi: 1.35, key: 0xffbe78, keyPower: 2.7,
+    haze: 0xd6c4ac, hemiSky: 0xd4d3e6, hemiGround: 0xa58258, hemi: 1.24, key: 0xffbe78, keyPower: 3.0,
     cloudLit: 0xffd49a, cloudTop: 0xf0cdb8, cloudShade: 0xb0a6c4, veil: 0xffe8d0,
   },
   {
     alt: 20, // day, and everything above it
     zenith: 0x4e83c2, mid: 0x93bcdc, horizon: 0xf1e0bd, below: 0xdcc49c, glow: 0xffcf8a, wash: 0.6,
-    haze: 0xc4d2dc, hemiSky: 0xcfe3f6, hemiGround: 0xa98c60, hemi: 1.55, key: 0xffe0aa, keyPower: 3.0,
+    haze: 0xc4d2dc, hemiSky: 0xcfe3f6, hemiGround: 0xa98c60, hemi: 1.4, key: 0xffe0aa, keyPower: 3.35,
     cloudLit: 0xfff3dc, cloudTop: 0xf3e6d6, cloudShade: 0xcdc8dc, veil: 0xffffff,
   },
 ];
@@ -292,6 +293,7 @@ const LIGHT_REACH = 53; // how far up its own beam the light stands from what it
 const LOWEST_BEAM = 18; // degrees: the beam never lies flatter than this — a raking light
 //                         smears and speckles its shadows; the SEEN sun still sinks to the hills
 const STARLIGHT = compass(-0.25, -0.5, 0.83); // where night's light falls from when no moon is up
+const FOG_SUN = 0.9; // how far the haze toward the sun takes the sky's glow, of the share the dome's wash takes (grade.js)
 
 // `dir` lifted so it stands at least `minDeg` over the horizon
 function raise(dir, minDeg, out) {
@@ -397,6 +399,7 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
   const starlight = STARLIGHT.clone().applyQuaternion(turned);
   const look = lookFor(0, Object.fromEntries(COLOURS.map((name) => [name, new THREE.Color()])));
   const dir = new THREE.Vector3();
+  const fogSun = { way: new THREE.Vector3(0, 1, 0), strength: 0 }; // the haze's own sun (grade.js), handed over each slice
   const state = {};
   let pinned = null;
   let sinceRefresh = 0;
@@ -466,6 +469,9 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
     hemi.groundColor.copy(look.hemiGround);
     hemi.intensity = look.hemi * (1 + 0.12 * night * moonShine);
     scene.fog.color.copy(look.haze);
+    // the haze toward the sun takes its glow, as the dome does (the true sun: its afterglow stays where it sank)
+    fogSun.way.copy(now.sun);
+    fogSun.strength = look.wash * FOG_SUN;
 
     // clouds take the true sun even when it is low (lit from beneath at dusk)
     clouds.relight(look, moonlit ? dir : now.sun);
@@ -489,6 +495,7 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
     clouds.mesh.rotation.y += dt * 0.0035;
     group.position.copy(camera.position);
     followShadow(playerPos);
+    setFogSun(fogSun.way, look.glow, fogSun.strength); // this sky is the one drawn: the shaders' haze is its
   }
 
   refresh();

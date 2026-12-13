@@ -38,7 +38,10 @@ happens the moment the character reaches King** (70 total virtue levels).
   fields: no version bump. The test world (`?test=1`, The Proving Ground)
   keeps a save of its own under `crownbound_test_save` and never writes the true one.
 - Target 60fps on mid-range laptop: merged static geometry (props are baked — meshUtils.bake),
-  one shadow-casting directional light, cheap particles, no post-processing.
+  one shadow-casting directional light, cheap particles, no post-processing. The look's finishing
+  touches cost no pass and no light (The Lighting Pass): a colour grade laid into the tone mapping
+  and the fog's shader chunks (src/scene/grade.js), ambient occlusion painted into vertex colours
+  once at load (src/scene/occlusion.js), and additive glows for lit windows (src/scene/halos.js).
 
 ## File structure
 ```
@@ -80,6 +83,9 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
+src/scene/grade.js    the look laid over the whole picture, no pass of its own (The Lighting Pass): THE GRADE (vibrance, a mid-tone S-curve that leaves blacks and whites put, cool shade / warm light) laid into three's Neutral tone mapping — every renderer and bench draws with it — and the fog, mixed after it, graded the same; THE SUN IN THE HAZE (the fog toward the sun takes the sky's glow, setFogSun — two uniforms shared by typed array with every material three makes); patched into three's shader chunks when sky.js first imports it
+src/scene/occlusion.js  ambient occlusion painted once into vertex colours as the world is built (The Lighting Pass): shadeContact (what stands on the land darkened toward its foot) and shadeGround (the land's facets darkened by walls, trunks, stones and under trees' crowns); world.js calls both at the end of buildWorld; only colours change
+src/scene/halos.js    after dark, a soft additive glow before each lit window and doorway (the village's, the hovel's): one Points draw, hidden by day; createHalos / haloSpot
 src/scene/structures.js  hovel (+interior, the sleep board on the wall — it opens the journal's Sleep page —, the vow candle on the pot shelf, shop upgrades), tome pedestal, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
@@ -179,6 +185,7 @@ scripts/fixtures/lessons/  a fixture class in format v2 (sample101…) that less
 scripts/bench/roomway-node.mjs  every hall's door to every classroom of the ten peaks, the waymark followed in plain node as a man would walk it (`ROOMWAY OK (120 rooms)`)
 scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls; its crown, edge, settings and map scenarios moved onto the four masters: they read the masters and their places in the wood where they read Sir Warin and his yard
+scripts/bench/light.mjs  the lighting bench: the real game (a build) photographed from named views at named hours — the green, a lane, the golden hour, sunset, night, the hovel, Dame Idonea's house, the Commons, Coppercrown — before against after (see Session notes)
 scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (v5's training yard from nine views, its colliders marked — still stood at its old place in the meadow by default: the yard as the game now stands it is place.mjs's `yard`); The Four Masters': place.html + place.js + place.mjs (a master's place — yard, house, hall, workshop — built into the real village world as the glue builds it and photographed from named views: path, front, sunlit, door, open, inside, upstairs, post, bench, above, plan, night, night-inside; each view's report the PLACE, its draw calls and triangles, the room light, the sounds — see Session notes), chore.stations.js (a master's furniture from bodies.js STATIONS, stood as plain solids for the chore and folk benches), and in plain node, over ascent-dom.mjs (their DOM stand-in), the fourteen of `npm run ascent-check`, in its order: rules.node.mjs (the save's and the arts' rules: the title, the mentor, the migration, the keys, the lessons, each art by its own virtue, floors), masters.node.mjs (every script of every master over every state that changes a line, within the speech box), bodies.node.mjs (the four bodies: NaN-free, one draw call and one shadow, their hands on their stations, the knock), insides.node.mjs (the plumbing on a prototype two-storey house in the real world, and the village as it was), land.node.mjs (the land against the commit the masters were built on: never re-rolled, the hollow, the carves, the mouth, regionAt, the woods; `--mutants`), yard.node.mjs, hall.node.mjs, house.node.mjs and workshop.node.mjs (each place built, walked, seen and struck; the workshop's `--mutants`), character.node.mjs (the Character page, the crown's word and How to Play), glue.node.mjs (initAscent itself booted and stepped: which script each master runs, a lesson on its key, the bench, the knock and the showing, the waymark, the Coronation at each place on the world's clock, E mid-art, a load's word; `--mutants`), ascent.node.mjs (the whole world built: every art of every kind cast at every master's targets from their floors, each blow by its own virtue, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), saves.node.mjs (150 saves this build did not write, v5's among them, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts, talks, the Character tab and the Coronation's guard have come and gone)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
@@ -922,7 +929,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     mountains. Fog runs 45→560 (a pale blue haze by day); the far hills are just fogged
     terrain. Clouds are a hand-shaded unlit mesh turning slowly about the valley. (Colours
     and light now follow the hour — see The Turning Sky.)
-  - Tone mapping is Neutral (was ACES): the palette's hues survive as painted. Light is a cool
+  - Tone mapping is Neutral (was ACES): the palette's hues survive as painted (since The Lighting Pass a grade
+    is laid in after it — grade.js). Light is a cool
     sky / warm ground hemisphere plus the one shadow-casting sun; the shadow box (±40) follows
     the player in whole-texel steps (`followShadow`), so shadows exist wherever he walks and
     don't shimmer.
@@ -1274,8 +1282,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     is placed from the sun's (warped) hour angle and her true age — tonight's real phase.
   - sky.js paints it. `LOOKS` is the whole palette: six rows keyed by the sun's height
     (night −14°, late dusk −8°, dusk −4°, sunset 0°, golden 6°, day 20°+), every colour and
-    light strength blended between rows; dawn wears dusk's rows. The day row IS the old fixed
-    look. To re-tune a time of day, edit its row.
+    light strength blended between rows; dawn wears dusk's rows. The day row WAS the old fixed
+    look (until The Lighting Pass, which took fill from the day, golden and sunset rows and gave
+    the sun more). To re-tune a time of day, edit its row.
   - Repainted on a slow beat, not per frame: `CONFIG.sky.refresh` (5s) → dome vertex colours,
     cloud facets (~22k vertices relit by hand), sprites, lights, fog. Per frame only the dome
     riding the camera, the cloud drift and the shadow box.
@@ -4938,6 +4947,63 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
     a different plan for weekends, the plan on the Map or the HUD.
 
+- The Lighting Pass (2026-12-12), the owner asked whether to move the game to Unreal Engine and Blender "to make
+  this look like a more professional game". Claude advised against it (a rewrite of everything, no browser build,
+  much less a cloud session can do with it, and an engine does not make the art) and offered four smaller things;
+  the owner: "yes start with number 1" — lighting and atmosphere: softer shadows, darker corners and creases, a
+  gentle glow and a colour grade. No rule, reward or save changed. No light, no pass and no draw call added by
+  day; one at night (the window glows). What a future session must know:
+  - THE GRADE (src/scene/grade.js), patched into three's own shader chunks when sky.js first imports it (before
+    any material is compiled). Every renderer in the game and every bench draws with NeutralToneMapping, so the
+    grade is laid into Neutral itself: three's function is renamed `paintedNeutral` and the new
+    `NeutralToneMapping` is it followed by `gradeDisplay` (in gamma 2.2): vibrance (VIBRANCE 0.16: muted colours
+    gain more than vivid ones — wood, thatch and dirt, not the grass), an S-curve in the middle tones (CONTRAST
+    0.24, faded out below 0.08 and above 0.9 — a dark night stays exactly as dark), and the shade a breath
+    cooler, the light a breath warmer. Three mixes the fog in AFTER the tone mapping, so the fog colour is graded
+    by the same function (only where TONE_MAPPING is defined). Tune at the top of grade.js. If three changes how
+    it writes NeutralToneMapping or mixes its fog, grade.js throws at load instead of silently doing nothing.
+  - THE SUN IN THE HAZE: the fog was one colour every way. Now fog_vertex hands the fragment the world-space way
+    from the eye (`vFogWay`, from mvPosition and viewMatrix — every three material has both there) and the fog
+    mixes toward the sky's glow on the sun's side, as the dome is washed: toSun³ × the look's `wash` × FOG_SUN
+    (0.9, sky.js). Its two uniforms (`fogSunWay`, `fogSunGlow`) are added to every ShaderLib entry that has fog,
+    and their values are TYPED ARRAYS: three hands a typed array on by reference when it copies a material's
+    uniforms, so `setFogSun` reaches every material three makes. A ShaderMaterial with fog (none in the game)
+    reads zero and fogs as before. Each sky hands its sun over every slice (`update`), so whichever sky is drawn
+    owns the haze — the village's, or a peak's.
+  - THE LIGHT'S BALANCE (sky.js LOOKS): less fill and more sun, so the lit and shaded sides of a thing differ
+    more (the flat look): day hemi 1.55 → 1.4 and keyPower 3.0 → 3.35; golden hour hemi 1.35 → 1.24, keyPower
+    2.7 → 3.0; sunset hemi 1.1 → 0.98. Night, the blue hour and dusk untouched (the owner's dark night of
+    2026-12-09 stands). Interiors lit by the fill (insideMaterial) are a little darker with it; the hearth reads
+    the more for it.
+  - BAKED OCCLUSION (src/scene/occlusion.js), called once at the end of world.js `buildWorld`:
+    `shadeContact(roots, landHeight)` darkens each vertex of every vertex-coloured Lambert mesh by how near it
+    stands to the drawn land beneath it (reach 1.0, depth 0.5 at the ground) — the village's rows, the hovel and
+    its furniture, everything `placeAt` sets down (but the miller, who walks), the near woods
+    (`scatter.meshes[0]`), the roadside, Hollin Cross and the masters' woods; never grass, meadow, flowers,
+    undergrowth, the backdrop forest or the land (by name: `NOT_A_THING`), never a skinned mesh (the folk, the door
+    leaves), never the field (its crop is drawn afresh as it grows). It is baked into the mesh's own colours, so
+    it travels with it (a door, a pell). A coarse table of the highest ground (2-unit cells) lets crowns and roofs
+    skip the exact height. `shadeGround(terrain, shapes)` darkens each facet of the near land by how near it lies
+    to a collider (`statics`, the roadside's, Hollin's, the masters' woods'; a rect spreads 1.7 at depth 0.38, a
+    circle by its size; colliders with heights are skipped) or under a tree's crown (oak 2.1, pine 1.45, birch 1.2
+    × its size; depth 0.26), no facet darker than 0.55 of itself. Only colours change: `buildTerrain`'s own
+    colours are untouched (land.node.mjs holds them bit for bit), no stream of chance is drawn, no collider or
+    shape moves. A geometry is shaded once (a WeakSet). Cost at load: about 0.2 s in plain node (852,000 vertices,
+    32,000 facets); nothing a frame. roadside.js now returns its `trees` (each told its kind after the draws) for
+    the crowns.
+  - WINDOW GLOWS (src/scene/halos.js): after dark a soft additive glow hangs 0.3 before every lit doorway and
+    window of the village (a doorway's five lining planes gathered into one, as bright as the brightest) and before
+    the hovel's window — one Points draw, coloured where village.js's `lit` colours the openings (firelight × the
+    house's glow × night², HALO 0.7), so a house that goes dark (the clerk's) loses its glow too; hidden while
+    there is nothing to show (by day it is not drawn). It lights nothing.
+  - NOT changed: the shadow map (PCFSoft, 2048 over ±40 — already soft-filtered), the night's levels, the
+    one-light rule, every shape. NOT done (ask first): occlusion at the masters' places (built later by the glue;
+    their floors want insides.groundAt) and on Highstrand's peaks; window glows there and at Hollin Cross; a real
+    bloom or SSAO (a post-processing pass — against the perf rule).
+  - Seen only in the cloud container's software renderer (scripts/bench/light.mjs, twelve views before and
+    after), not on the owner's screen or a real GPU; draw calls and triangles counted the same before and after
+    (+1 at night).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -6407,8 +6473,35 @@ headlessly; everything else covered by the regression suite below.
   `spent`, `house`, `vow`, `farm`, `paths`, `lock` and the render pass; `intro` timed out loading with three
   browsers at once, then failed alone on its own check (it looked for "journal" in lower case in the cold fire's line,
   which now says "Journal") and passes since. Not yet seen on the owner's screen. Details: "The journal in the settings" under "The Journal" in Noted decisions.
+- [x] Post-v5 — "The Lighting Pass" (2026-12-12), the owner, of four ways offered to make the game look more
+  professional without leaving Three.js for Unreal: "yes start with number 1" — lighting and atmosphere. A colour
+  grade laid into the tone mapping (richer muted colours, deeper shade, clearer light, cool shade and warm light —
+  blacks and whites untouched, so the night is as dark as the owner made it); the haze toward a low sun takes its
+  glow, as the sky does; less flat fill and more sun by day, at the golden hour and at sunset; ambient occlusion
+  painted once into vertex colours — the feet of walls, trunks, stones, barrels and furniture darkened, and the
+  ground by walls and under trees' crowns; and after dark a soft glow before every lit window and doorway in the
+  village and the hovel. No rule, reward or save changed; nothing a frame (the grade is a few operations a
+  fragment), no light or pass added, the same draw calls and triangles by day (+1 at night). New:
+  src/scene/grade.js, occlusion.js, halos.js, scripts/bench/light.mjs (the lighting bench). Details: "The Lighting
+  Pass" under Noted decisions.
+  Checks (cloud container, headless Chromium in software, `SMOKE_WAIT=load`, one at a time): all fourteen of
+  `npm run ascent-check` good (land.node.mjs among them: the land's own colours bit for bit as they were); the
+  render, `sky`, `village`, `house`, `clerk`, `character`, `hearth`, `peaks`, `aerial` and `front` pass; the rest of
+  the browser suite was not run. The lighting bench photographed twelve views before and after with no page error
+  (so every shader compiles: the village, the hovel, Dame Idonea's house, the Commons, Coppercrown). The occlusion
+  pass measured about 0.2 s at load in plain node. NOT verified: anything on a real GPU or the owner's screen (the
+  frame cost of the grade is a few operations a fragment, not timed), how the night glows read at a real frame rate.
 
 ### Session notes
+- The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
+  `node scripts/bench/light.mjs <dir> <out-prefix> [view…] [scale=1] [port=5207]` serves that build, loads the real
+  game on a blank save (the opening skipped, every villager within) and photographs each named view to
+  `<out-prefix>-<view>.png` with its draw calls and triangles: green-noon, green-wide, lane-noon, golden,
+  golden-wide, sunset, night, night-lane, hovel (the village, at pinned hours), idonea and idonea-night (stood on
+  Dame Idonea's ceremony mark), commons and coppercrown (set down on the peak, the eye as it falls). Build the old
+  commit into one folder and the new into another and photograph both: a change to the light, the fog or the grade
+  is judged before against after. It exits non-zero on a page error (a shader that will not compile is one). The
+  browser is SMOKE_BROWSER, else /opt/pw-browsers/chromium.
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
   at frame 12 as well as frame 90. For a real-GPU look, build and open the `crownbound-preview`

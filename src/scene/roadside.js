@@ -76,6 +76,7 @@ export function buildRoadside({ scene }) {
     else if (kind === 'birch') birch(batch, rng, t, y, { detail: 0 });
     else pine(batch, rng, t, y, { boughs: 4, spokes: 6 });
     trees.push(t);
+    t.kind = kind; // (after the draws: what kind it is, for the shade under its crown — occlusion.js)
     if (reach) colliders.push({ x, z, r: 0.45 * s });
   };
   const kindIn = (woodK) => {
@@ -265,5 +266,5 @@ export function buildRoadside({ scene }) {
     group.add(flowers);
   }
 
-  return { group, colliders };
+  return { group, colliders, trees };
 }

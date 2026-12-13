@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LAYOUT } from './layout.js';
-import { buildTerrain, terrainHeight } from './terrain.js';
+import { buildTerrain, terrainHeight, landHeight } from './terrain.js';
 import { createSky } from './sky.js';
 import { daylight } from './daylight.js';
 import { buildScatter } from './scatter.js';
@@ -25,6 +25,8 @@ import { buildHollin } from './hollin.js';
 import { buildRoadside } from './roadside.js';
 import { buildMasterwoods } from './masterwoods.js';
 import { HOLLIN } from './realm.js';
+import { shadeContact, shadeGround } from './occlusion.js';
+import { createHalos } from './halos.js';
 
 export { terrainHeight };
 
@@ -43,7 +45,8 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 //         today: { [house id]: … } how a house that changes from day to day stands today (none does since the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
-  scene.add(buildTerrain());
+  const terrain = buildTerrain();
+  scene.add(terrain);
 
   const scatter = buildScatter();
   scene.add(...scatter.meshes);
@@ -52,10 +55,12 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   const colliders = [...scatter.colliders];
 
+  const standing = []; // what is set down on the land and stays there: its foot darkened as it meets the ground (occlusion.js, below)
   function placeAt(group, { x, z, rotY = 0 }, colliderR) {
     group.position.set(x, terrainHeight(x, z), z);
     group.rotation.y = rotY;
     scene.add(group);
+    standing.push(group);
     if (colliderR) colliders.push({ x, z, r: colliderR });
     return group;
   }
@@ -73,9 +78,14 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the window keeps the hour: from within it shows the sky's own colour, from
   // without the hearth shows through it once the light goes — in the hovel and
   // in every neighbour's doorway and window
+  // …and after dark the hovel's own hearth glows through it, as the neighbours' do (halos.js)
+  const H0 = LAYOUT.hovel;
+  const hovelHalo = createHalos([{ x: H0.x + 1.71 + 0.3, y: terrainHeight(H0.x, H0.z) + 1.35, z: H0.z + 0.74 }], { size: 1.3 });
+  scene.add(hovelHalo.points);
   sky.onLook = (look) => {
     hovel.windowLight.material.color.copy(look.horizon);
     hovel.windowGlow.material.color.lerpColors(WINDOW_BY_DAY, WINDOW_BY_NIGHT, daylight.night);
+    hovelHalo.paint((i, out) => out.copy(WINDOW_BY_NIGHT).multiplyScalar(0.45 * daylight.night * daylight.night));
     village.setNight(daylight.night);
   };
   sky.refresh();
@@ -109,6 +119,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the sack and fork stay planted at his post.
   const mill = buildMiller();
   placeAt(mill.group, LAYOUT.miller); // the stroll drives position from here on
+  standing.pop(); // (he walks his rounds: not a thing standing on the land)
   placeAt(mill.props, LAYOUT.miller);
   const millerCollider = { x: LAYOUT.miller.x, z: LAYOUT.miller.z, r: 0.4 };
   colliders.push(millerCollider);
@@ -406,6 +417,17 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // join after `statics` too.
   const masterwoods = buildMasterwoods({ scene, wood: scatter.wood, trees: scatter.trees });
   colliders.push(...masterwoods.colliders);
+
+  // The dark that gathers where things meet the ground (occlusion.js), painted once into the colours of what
+  // stands on the land — houses, the hovel and its furniture, the booths, trunks, stones, fences — and of the land
+  // by them: a wall's foot, the ground under a tree's crown. Only colours change. What moves about the world
+  // (the peddler's cart, the miller, the folk) is left alone, and so is the field's crop (drawn afresh as it grows).
+  shadeContact([village.group, ...standing, scatter.meshes[0], roadside.group, hollin.root, masterwoods.group], landHeight); // (the land as drawn: past the walkable land the far trees stand on its hills)
+  const crown = { oak: 2.1, pine: 1.45, birch: 1.2 }; // a tree's leaves reach this far out (× its size)
+  const crowns = [...scatter.trees, ...roadside.trees, ...masterwoods.trees]
+    .filter((t) => Math.hypot(t.x, t.z) < 90 || roadside.trees.includes(t) || masterwoods.trees.includes(t))
+    .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
+  shadeGround(terrain, [...statics, ...roadside.colliders, ...hollin.colliders, ...masterwoods.colliders, ...crowns]);
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
