@@ -705,17 +705,26 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     draw();
     const file = `highstrand-${slug(name)}.png`;
     if (!board.toBlob) return say('A picture of the board could not be made here.');
-    board.toBlob((blob) => {
-      if (!blob) return say('A picture of the board could not be made just now.');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = file;
-      root.appendChild(a); // inside the root: its click is stopped there, and never reaches the game
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      say(`A picture of the board is downloaded: ${file}`);
-    }, 'image/png');
+    const failed = () => say('A picture of the board could not be made just now.');
+    try {
+      board.toBlob((blob) => {
+        if (!blob) return failed();
+        try {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = file;
+          root.appendChild(a); // inside the root: its click is stopped there, and never reaches the game
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          say(`A picture of the board is downloaded: ${file}`);
+        } catch {
+          failed(); // (a browser that refuses downloads here)
+        }
+      }, 'image/png');
+    } catch {
+      failed();
+    }
   }
 
   async function leave() {
