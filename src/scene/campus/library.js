@@ -1787,8 +1787,10 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         facing: 0,
       };
       studyRooms.push({ id: st.id, name: st.name, box: box3, y: F, lamp: { x: cx, y: F + 2.7, z: cz + 0.4 }, door, seat, board });
-      const wbX = cx + 1.3 * inward;
-      spots.push({ id: `whiteboard:${i}`, kind: 'whiteboard', board: i, room: st.id, label: 'write on the whiteboard', x: wbX, y: F, z: boardFaceZ + 0.85, radius: 1.2 });
+      // (before the board, between it and the table, a little toward the room's door: offered from before its middle,
+      // and from its end by the door — never from the chair, which has a spot of its own)
+      const wbX = cx + 0.8 * inward;
+      spots.push({ id: `whiteboard:${i}`, kind: 'whiteboard', board: i, room: st.id, label: 'write on the whiteboard', x: wbX, y: F, z: boardFaceZ + 0.6, radius: 1.2 });
       spots.push({ id: `study-seat:${i}`, kind: 'study-seat', seat: i, room: st.id, label: 'sit at the table', x: seat.x, y: F, z: seat.z, radius: 0.9 });
       annexPlaces[`study-${i + 1}`] = { x: cx + 1.1 * inward, y: F, z: seatZ + 1.05, facing: Math.PI };
     });
