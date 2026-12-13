@@ -1610,9 +1610,11 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     const southAt = (PASS.z1 + TUTOR_Z0) / 2;
     partition({ axis: 'x', at: northAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: STUDIES.map((st) => ({ a0: st.door.x0, a1: st.door.x1, b0: F - 0.3, b1: ROOM_DOOR_TOP })) });
     for (const st of STUDIES) roundHead(shell, { at: northAt, a0: st.door.x0, a1: st.door.x1, top: ROOM_DOOR_TOP, t: PART, J: 0.2, rng: rngA });
+    for (const st of STUDIES) boxes.push(...spandrelBoxes({ at: northAt, a0: st.door.x0, a1: st.door.x1, top: ROOM_DOOR_TOP, t: PART }));
     partition({ axis: 'z', at: (MIDWALL.x0 + MIDWALL.x1) / 2, from: AZ0 - 0.1, to: northAt });
     partition({ axis: 'x', at: southAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: [{ a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, b0: F - 0.3, b1: TUTORS_ARCH.top }] });
     roundHead(shell, { at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART, J: 0.3, rng: rngA });
+    boxes.push(...spandrelBoxes({ at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART }));
 
     // ---- the doors: an oak leaf on a pivot of its own each, a swing (src/scene/swing.js), and E's spot ----
     // Shut at every load. Each spot is offered from both sides (it has no room: `sides`, the camera rooms either
@@ -2143,6 +2145,24 @@ function roundHead(g, { at, a0, a1, top, t, J = 0.25, proud = 0.04, rng }) {
   }
   // the imposts the arch springs from, on both faces of each jamb
   for (const u of [a0 - 0.09, a1 + 0.09]) g.add(mesh(box(0.2, 0.12, t + proud * 2 + 0.04), SAND_DARK, { x: u, y: spring - 0.06, z: at }));
+}
+
+// The camera's boxes for a round head's spandrels: the stone between the arch's curve and the opening's square top
+// (the wall's own boxes stop at that top), in steps that stand wholly in the stone — each from the curve's highest
+// point over its width up to the top — so that the eye is stopped there, and does not pass into the stone's corners.
+function spandrelBoxes({ at, a0, a1, top, t, steps = 4 }) {
+  const r = (a1 - a0) / 2;
+  const c = (a0 + a1) / 2;
+  const spring = top - r;
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    const w0 = (r * i) / steps; // from the jamb, inward
+    const w1 = (r * (i + 1)) / steps;
+    const y = spring + Math.sqrt(Math.max(0, r * r - (r - w1) * (r - w1))); // the curve's height at the step's inner edge
+    if (top - y < 0.02) break;
+    for (const [u0, u1] of [[a0 + w0, a0 + w1], [a1 - w1, a1 - w0]]) out.push({ minX: u0, maxX: u1, minY: y, maxY: top, minZ: at - t / 2, maxZ: at + t / 2 });
+  }
+  return out;
 }
 
 // A round-headed oak door that swings (the Quiet Rooms'): a pivot at its hinge, standing at (x, y, z) and
