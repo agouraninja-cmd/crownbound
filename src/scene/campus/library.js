@@ -1510,6 +1510,12 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   // campus's own live lists when it hands them over, so that a door's box comes and goes where the
   // player and the camera look for it)
   const booksA = makeSoup();
+  // what stands within the Quiet Rooms and is drawn apart from the hall's baked meshes (the tutors, the boards,
+  // the rooms' doors, their books): shown only while he is in the wing or its door stands open (update) — from
+  // the hall, the door shut, none of it can be seen, and it would cost the hall a dozen draw calls
+  const annex = new THREE.Group();
+  annex.name = 'library-quiet-rooms';
+  inside.add(annex);
   const liveC = liveColliders ?? colliders;
   const liveB = liveBoxes ?? boxes;
   const doorSounds = {
@@ -1611,7 +1617,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     const hang = ({ id, pivot: P, rot0, open, side, width, spring, doorTop, doorway, hinge, from, to, spot }) => {
       const pivot = swingingLeaf({ x: P.x, y: F, z: P.z, rot0, w: width, spring: spring - F, side, rng: rngA });
       pivot.name = id;
-      inside.add(pivot);
+      (id === 'quiet-door' ? inside : annex).add(pivot); // (the wing's own door is seen from the hall)
       const swing = createSwing({
         part: pivot,
         move: (k) => (pivot.rotation.y = rot0 + k * open),
@@ -1710,7 +1716,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       const face = createWhiteboardFace({ width: BOARD.w, height: BOARD.h, frame: false });
       face.group.position.set(cx, yC, BOARD_BACK);
       face.group.name = `whiteboard:${i}`;
-      inside.add(face.group);
+      annex.add(face.group);
       solid(cx - BOARD.w / 2 - 0.25, cx + BOARD.w / 2 + 0.25, AZ0, BOARD_BACK + 0.14, -1, F + 3.0); // (the marker tray stands out 0.11)
       // the table and its chair, facing the board
       const seatZ = boardFaceZ + SEAT_FROM_BOARD;
@@ -1799,7 +1805,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         // the student's chair before it, facing the tutor
         chair(furnish, tx, F, TUTOR_TABLE_Z - 0.82, 0, rngA);
         // the tutor, standing behind it (scholars.js LOOKS[id]), and their name on the wall behind
-        const scholar = createScholar({ scene: inside, kind: who.id, x: tx, y: F, z: TUTOR_AT_Z, facing: Math.PI, seed: 61 + who.table });
+        const scholar = createScholar({ scene: annex, kind: who.id, x: tx, y: F, z: TUTOR_AT_Z, facing: Math.PI, seed: 61 + who.table });
         colliders.push({ x: tx, z: TUTOR_AT_Z, r: 0.3, y0: -1, y1: F + 1.6 });
         tutors.push({ id: who.id, name: who.name, scholar, x: tx, y: F, z: TUTOR_AT_Z, facing: Math.PI, table: { x: tx, z: TUTOR_TABLE_Z } });
         signs.push({ cell: TUTOR_PLATE + who.table, m: frameM(tx, F + 2.0, AZ1 - 0.08, Math.PI), w: 1.0, h: 0.25 });
@@ -1812,7 +1818,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   }
   const booksAMesh = booksA.build(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { cast: false, receive: true });
   booksAMesh.name = 'library-quiet-books';
-  inside.add(booksAMesh);
+  annex.add(booksAMesh);
 
   // ---------- plaques: one canvas for every name in the library ----------
   const atlas = plaqueAtlas();
@@ -1908,6 +1914,11 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         lights.forEach((l, i) => (l.intensity = seen ? LAMPS[i] : 0));
       }
       if (!seen) return;
+      // the Quiet Rooms' things: while he is in the wing (or at its door), or its door is not shut
+      const quietDoor = doors.find((d) => d.id === 'quiet-door');
+      const inWing = playerPos.x > IX1 - 1.5 && playerPos.x < A.x1 && playerPos.z > A.z0 && playerPos.z < A.z1;
+      const wing = !quietDoor || inWing || quietDoor.swing.state !== 'shut';
+      if (wing !== annex.visible) annex.visible = wing;
     }
     // the screens: their pages scroll on, now and then; the glass shimmers
     screenT += dt;

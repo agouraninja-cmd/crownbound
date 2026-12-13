@@ -235,6 +235,18 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
     lib.update(2, far);
     say(d && !d.swing.isOpen() && d.swing.solid(), `door ${d?.id} is not shut again after E and the library's step`);
     say(look() < 4, `the eye sees through the Quiet Rooms' door shut again (${look().toFixed(2)} of 8)`);
+    // what stands in the wing is drawn from the hall only while its door is open (and always from within)
+    const wing = lib.group.getObjectByName('library-quiet-rooms');
+    lib.update(0.1, far);
+    say(wing && !wing.visible, `the Quiet Rooms' tutors and boards are drawn from the hall with the door shut`);
+    lib.update(0.1, { x: -2, y: 0.6, z: -62.2 });
+    say(wing?.visible, `the Quiet Rooms' tutors and boards are not drawn with him in the wing`);
+    spot?.act(far);
+    lib.update(0.1, far);
+    say(wing?.visible, `the Quiet Rooms' tutors and boards are not drawn from the hall through the open door`);
+    spot?.act(far);
+    lib.update(2, far);
+    say(d && d.swing.solid() && !wing?.visible, `door ${d?.id} shut, the Quiet Rooms' things are still drawn from the hall`);
     // within the annex the crag's own boxes stop no eye (a seam of them across a room would)
     for (const [x, z, dx, dz, len, what] of [[-5, -62.2, 1, 0, 9.5, 'the passage, east'], [4.6, -62.2, -1, 0, 9.5, 'the passage, west'], [-5.5, -66, 1, 0, 4.4, 'Study Room I'], [4.6, -66, -1, 0, 4.4, 'Study Room II'], [-5.5, -58.6, 1, 0, 10, 'the tutors\' room'], [-3, -67.5, 0, 1, 4, 'Study Room I, to its door']]) {
       const got = campus.sight(x, 1.6, z, dx, 0, dz, len);

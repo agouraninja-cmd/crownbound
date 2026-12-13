@@ -205,7 +205,9 @@ if (v[6]) {
 }
 
 // the printers at work: printer 0 mid-feed with one sheet already lying, printer 1 with three waiting
-const at = new THREE.Vector3(v[0], v[1], v[2]);
+// (where the library thinks he stands: the camera, but in the Quiet Rooms for the plan of the wing — what stands
+// in the wing is drawn only while he is there or its door is open)
+const at = view === 'wing' ? new THREE.Vector3(-0.4, 0.6, -62.2) : new THREE.Vector3(v[0], v[1], v[2]);
 lib.printers[1].feed({ title: 'a' });
 lib.printers[1].feed({ title: 'b' });
 lib.printers[1].feed({ title: 'c' });
