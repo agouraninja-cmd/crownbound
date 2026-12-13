@@ -100,6 +100,7 @@ export const TUTOR_DRIVES = {
     await sleep(600);
     out.push(['shut while V is held: the sheet goes, and the words heard are never asked', await page.evaluate(() => window.__bench.closed && !document.querySelector('[data-tutor]') && window.__aiReqs.length === 1)]);
     out.push(['…nor kept in his notebook', (await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_save'))?.school?.asked?.length ?? 0)) === kept]);
+    out.push(['…and SCHOOL.sheet and talk-held let go', await page.evaluate(async () => !(await import('/src/school/session.js')).SCHOOL.sheet && !document.body.classList.contains('talk-held'))]);
     out.push(['no key reached the game', (await leaked(page)) === 0]);
     return out;
   },
@@ -145,6 +146,8 @@ export const TUTOR_DRIVES = {
     await kb.press('Escape');
     await sleep(150);
     out.push(['Esc again closes the sheet', await page.evaluate(() => window.__bench.closed && !document.querySelector('[data-tutor]'))]);
+    // (the one flag every school screen raises, and the speech box's hold: both let go once nothing of the school is up)
+    out.push(['…and lets go of SCHOOL.sheet and talk-held', await page.evaluate(async () => !(await import('/src/school/session.js')).SCHOOL.sheet && !document.body.classList.contains('talk-held'))]);
     out.push(['no key reached the game', (await leaked(page)) === 0]);
     return out;
   },
