@@ -2023,7 +2023,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   //   catalogue          kind 'catalogue' — the card catalogue beside the counter
   // and in the Quiet Rooms (a spot with a `room` is for a man in that camera room alone — main.js asks):
   //   quiet-door         kind 'door' — the oak door from the hall; label 'open the door' | 'shut the door', act(man)
-  //                      toggles it → true | 'in-the-way' (then say `refused`). No room: offered from both sides
+  //                      toggles it → true | 'in-the-way' (then say `refused`). No room: offered from both sides — and
+  //                      `off` while the library last saw him in any other room (its reach would carry it through a
+  //                      partition: Study Room I's corner by its bookcase is 1.7 from it, through the stone)
   //   study-door:<i>     kind 'door' — a study room's, likewise
   //   whiteboard:<i>     kind 'whiteboard', board: i, room 'study:<i>' — before studyRooms[i].board
   //   study-seat:<i>     kind 'study-seat', seat: i, room 'study:<i>' — seats.studies[i], at the table facing the board
@@ -2151,8 +2153,9 @@ function roundHead(g, { at, a0, a1, top, t, J = 0.25, proud = 0.04, rng }) {
 // The camera's boxes for a round head's spandrels: the stone between the arch's curve and the opening's square top
 // (the wall's own boxes stop at that top), in steps that stand wholly in the stone — each from the curve's highest
 // point over its width up to the top — so that the eye is stopped there, and does not pass into the stone's corners.
-function spandrelBoxes({ at, a0, a1, top, t, steps = 4 }) {
+function spandrelBoxes({ at, a0, a1, top, t }) {
   const r = (a1 - a0) / 2;
+  const steps = Math.max(4, Math.ceil(r * 6)); // (a step a hand wide or less: the stone left over the curve beneath each is a sliver)
   const c = (a0 + a1) / 2;
   const spring = top - r;
   const out = [];
