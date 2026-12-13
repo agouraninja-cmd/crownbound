@@ -29,7 +29,7 @@ const ok = (name, cond, extra = '') => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ` — ${extra}` : ''}`);
 };
 const M = await import(process.env.WB_MODEL ? pathToFileURL(process.env.WB_MODEL).href : `${W}/school/boardmodel.js`);
-const { BOARD, BOARD_MAX, SIZES, LINE, INKS, GROUND, blankBoard, normalize, simplify, pack, unpack, addStroke, addText, compact, modelSize, fitsBoard, renderBoard, textBox, transcript, lessonNotes, estimateWidth, NOTE_SIZES } = M;
+const { BOARD, BOARD_MAX, REACH, SIZES, LINE, INKS, GROUND, blankBoard, normalize, simplify, pack, unpack, addStroke, addText, compact, modelSize, fitsBoard, renderBoard, textBox, transcript, lessonNotes, estimateWidth, NOTE_SIZES } = M;
 
 // ---------- a canvas context that only keeps a log of what it was asked ----------
 function recorder(name, log, canvas = { width: BOARD.w, height: BOARD.h, tag: name }) {
@@ -194,7 +194,8 @@ S.loadState();
   // a board scribbled over far past the cap: random wide strokes no tolerance can thin
   seed = 99;
   let full = blankBoard();
-  while (modelSize(full) <= BOARD_MAX + 4096) {
+  for (let guard = 0; modelSize(full) <= BOARD_MAX + 4096 && guard < 20000; guard++) {
+    // (a cap: a model that took nothing in would otherwise loop here for good)
     const pts = [];
     for (let i = 0; i < 40; i++) pts.push(Math.floor(rnd() * 2048), Math.floor(rnd() * 1024));
     full = addStroke(full, { t: 'ink', c: INKS[full.items.length % 4].c, w: 10 + (full.items.length % 3), points: pts });
@@ -287,7 +288,21 @@ S.loadState();
   ok('…and anything that is not a model is a clean board', ['nope', null, 7, { items: 'x' }, []].every((x) => normalize(x).items.length === 0));
   ok('addStroke of no points, and addText of no words, change nothing', addStroke(n, { points: [] }) === n && addText(n, { x: 1, y: 1, text: '  \n ' }) === n);
   const clamped = addStroke(blankBoard(), { t: 'ink', c: INKS[0].c, w: 10, points: [-9999, 5, 99999, 5.4] }).items[0];
-  ok('a stroke run off the board is held a little past its edge, in whole numbers', unpack(clamped.p)[0].join() === '-64,5,2112,5');
+  ok('a stroke run off the board is held a little past its edge, in whole numbers', unpack(clamped.p)[0].join() === `${-REACH},5,${BOARD.w + REACH},5`);
+  // …and held far enough out that the widest stroke the model keeps leaves nothing on the board along that line
+  const widest = Math.max(...['ink', 'erase'].map((t) => normalize({ items: [{ t, c: '#000000', w: 1e6, p: pack([0, 0, 9, 9]) }] }).items[0].w));
+  ok('…far enough out that the widest stroke held there leaves nothing on the board', REACH - widest / 2 >= 8, `REACH ${REACH}, widest ${widest}`);
+  // a save this build did not write: a stroke a billion units long beside an eraser (it froze compact for
+  // seconds, then threw, and the board would not open) — not read; the item's sound strokes kept
+  const far = { items: [{ t: 'ink', c: '#1b1b1b', w: 10, p: pack([[0, 0, 1e9, 0], [100, 100, 300, 120]]) }, { t: 'ink', c: '#1b1b1b', w: 10, p: pack([5, 5, 6, REACH + BOARD.h + 1]) }, { t: 'erase', w: 80, p: pack([10, 10, 20, 20]) }] };
+  const t0 = performance.now();
+  const nf = normalize(far);
+  let cf = null;
+  try {
+    cf = compact(far);
+  } catch {}
+  const msFar = performance.now() - t0;
+  ok('a stroke with a point far off the board is not read (an item’s sound strokes kept), and compacting it is quick', nf.items.length === 2 && unpack(nf.items[0].p).length === 1 && unpack(nf.items[0].p)[0].join() === '100,100,300,120' && cf && msFar < 200, `${msFar.toFixed(0)} ms`);
 }
 
 // ---------- a stroke is drawn as he drew it ----------

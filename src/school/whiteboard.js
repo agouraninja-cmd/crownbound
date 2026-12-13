@@ -44,6 +44,14 @@ import { loadLessons, lessonById, classOfLesson } from './lessonLoader.js';
 import { classById } from './catalogue.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// what is kept of a model: compacted — or, should compacting ever fail, as it is (a save is never lost to it)
+const keepable = (m) => {
+  try {
+    return compact(m);
+  } catch {
+    return normalize(m);
+  }
+};
 const calm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const isTextField = (t) => !!t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|range)$/i.test(t.type)) || t.isContentEditable);
 const slug = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'whiteboard';
@@ -136,7 +144,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
   };
 
   const given = normalize(model);
-  const firstJson = JSON.stringify(compact(given).items);
+  const firstJson = JSON.stringify(keepable(given).items);
   const st = {
     items: given.items,
     undo: [],
@@ -264,7 +272,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
   function flushSave() {
     clearTimeout(saveTimer);
     saveTimer = 0;
-    const m = compact({ v: 1, items: st.items, at: new Date().toISOString() });
+    const m = keepable({ v: 1, items: st.items, at: new Date().toISOString() });
     const json = JSON.stringify(m.items);
     if (json === st.keptJson) {
       if (st.full) {

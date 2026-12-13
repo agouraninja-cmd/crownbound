@@ -10,6 +10,8 @@
 //   BOARD_MAX                        64 KB: the most one board's model may take in the save, as JSON.
 //                                    ⚠ It MUST equal src/state/state.js's BOARD_MAX (state.js loads the
 //                                    whole world, so it is not imported here; the bench checks the two).
+//   REACH                            144: how far past the board's edge a stroke's points are held (and past
+//                                    which a saved one is not read) — wider than the widest stroke's half
 //
 //   MODEL = { v: 1, items: [ITEM], at }        at: when it was last changed (ISO), or null
 //   ITEM  = { t: 'ink',   c: '#1b1b1b', w: 16, p }    a marker stroke: its colour, its width (canvas px)
@@ -24,7 +26,9 @@
 //                                    tool: marker 10 / 16 / 28 px, eraser 40 / 80 / 140, words 64 / 88 / 120
 //   blankBoard()                     an empty model
 //   normalize(model)                 a clean model from anything (a save this build did not write): every
-//                                    item that is not one of the three, or is out of bounds, is dropped
+//                                    item that is not one of the three, or is out of bounds, is dropped — and
+//                                    a stroke with a point past REACH from the board's edge (addStroke never
+//                                    writes one: it holds every point within it)
 //   simplify(points, eps)            Ramer–Douglas–Peucker on a flat [x0, y0, x1, y1, …]; the ends are kept
 //   pack(points | [points…]) → p     unpack(p) → [points…] (flat integer arrays); a round trip is exact
 //   addStroke(model, { t, c, w, points })  → a new model with the stroke simplified, packed and appended
@@ -68,9 +72,13 @@ export const GROUND = '#fbfbf9';
 export const FONT = '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", "IM Fell English", cursive';
 export const LINE = 1.2; // a typed line's height, as a share of its size
 export const fontAt = (px) => `${Math.round(px * 10) / 10}px ${FONT}`;
+// How far past the board's edge a stroke's points are held (addStroke) — and past which a saved point is
+// not read (normalize). No narrower than the widest stroke's half (the eraser at its LIMIT, 256): a stroke
+// run off the board and back is held along a line this far out, and must leave nothing on the board there.
+export const REACH = 144;
 
 // what a saved item may be (anything else is dropped as the model is read)
-const LIMIT = { inkW: [2, 64], eraseW: [8, 256], textS: [24, 240], text: 2000, reach: 64 };
+const LIMIT = { inkW: [2, 64], eraseW: [8, 256], textS: [24, 240], text: 2000, reach: REACH };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const PACKED = /^[A-Za-z0-9_\-.]+$/;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -183,16 +191,33 @@ export function unpack(p) {
 
 // ---------- the model ----------
 
+// what is unpacked is kept beside the (unchanging) item, so a redraw does not read every stroke afresh
+const unpacked = new WeakMap();
+
+const inReach = (pts) => {
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    const x = pts[i], y = pts[i + 1];
+    if (!(x >= -REACH && x <= BOARD.w + REACH && y >= -REACH && y <= BOARD.h + REACH)) return false;
+  }
+  return true;
+};
+
 function cleanItem(it) {
   if (!it || typeof it !== 'object') return null;
   if (it.t === 'ink' || it.t === 'erase') {
     const [lo, hi] = it.t === 'ink' ? LIMIT.inkW : LIMIT.eraseW;
-    if (!finite(it.w) || typeof it.p !== 'string' || !PACKED.test(it.p) || !unpack(it.p).length) return null;
+    if (!finite(it.w) || typeof it.p !== 'string' || !PACKED.test(it.p)) return null;
     if (it.t === 'ink' && !HEX.test(it.c ?? '')) return null;
+    // a stroke with a point far off the board (a save this build did not write) is not read: drawn — or
+    // looked into by compact(), a sample every two units along it — it would hold the game up for seconds
+    const strokes = unpack(it.p);
+    const sound = strokes.filter(inReach);
+    if (!sound.length) return null;
     const out = { t: it.t };
     if (it.t === 'ink') out.c = it.c.toLowerCase();
     out.w = clamp(Math.round(it.w), lo, hi);
-    out.p = it.p;
+    out.p = sound.length === strokes.length ? it.p : pack(sound);
+    unpacked.set(out, sound); // (read once: strokesOf has it)
     return out;
   }
   if (it.t === 'text') {
@@ -269,8 +294,6 @@ export function strokeOn(ctx, pts, w, k = 1) {
   ctx.stroke();
 }
 
-// what is unpacked is kept beside the (unchanging) item, so a redraw does not read every stroke afresh
-const unpacked = new WeakMap();
 const strokesOf = (item) => {
   let s = unpacked.get(item);
   if (!s) unpacked.set(item, (s = unpack(item.p)));
