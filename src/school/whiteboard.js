@@ -924,6 +924,8 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     if (calm()) gone();
     else setTimeout(gone, 140);
     if (prevFocus && document.contains(prevFocus) && prevFocus !== document.body) prevFocus.focus?.({ preventScroll: true });
+    // (else let go of the focus: the root, fading out, must not keep the keys from the game for its last moment)
+    else if (root.contains(document.activeElement)) document.activeElement.blur?.();
     done({ changed: st.keptJson !== firstJson, full });
   }
 
