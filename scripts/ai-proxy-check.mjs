@@ -72,7 +72,10 @@ const haiku = (extra = {}) => ({ model: CONFIG.sage.model, max_tokens: 8, system
 // ---------- the rules come from the game's own config ----------
 const rules = modelRules();
 want(rules['claude-haiku-5-5']?.maxTokens === Math.max(CONFIG.sage.maxTokens, CONFIG.voices.maxTokens, CONFIG.chronicler.maxTokens), 'haiku may be asked for as much as the game asks of it, no more');
-want(rules['claude-sonnet-5-5']?.maxTokens === CONFIG.teacher.maxTokens && rules['claude-sonnet-5-5'].price.output === CONFIG.teacher.price.output, 'sonnet as the professors ask it, at their price');
+want(rules['claude-sonnet-5-5']?.maxTokens === Math.max(CONFIG.teacher.maxTokens, CONFIG.tutor.maxTokens) && rules['claude-sonnet-5-5'].price.output === CONFIG.teacher.price.output, 'sonnet as the professors ask it, at their price');
+// the library's tutors (src/ai/tutor.js) ask Sonnet within the professors' envelope: the rules are the same with them or without
+want(CONFIG.tutor.model === CONFIG.teacher.model && CONFIG.tutor.maxTokens <= CONFIG.teacher.maxTokens && JSON.stringify(CONFIG.tutor.price) === JSON.stringify(CONFIG.teacher.price), 'the tutors ask what the professors may: the same model and price, no more max_tokens');
+want(JSON.stringify(modelRules({ ...CONFIG, tutor: undefined })) === JSON.stringify(rules), 'the rules are the same with the tutors as without them');
 
 // ---------- asked as the game asks: the SDK through the proxy ----------
 const game = new Anthropic({ baseURL: `${base}/api/ai`, apiKey: 'crownbound', maxRetries: 0, defaultHeaders: { origin: ORIGIN, 'x-forwarded-for': '1.1.1.1' } });
@@ -89,6 +92,28 @@ const prof = new Anthropic({ baseURL: `${base}/api/ai`, apiKey: 'crownbound', ma
 await prof.beta.messages.create({ model: CONFIG.teacher.model, max_tokens: CONFIG.teacher.maxTokens, output_config: { effort: 'medium' }, system: 'Teach.', messages: [{ role: 'user', content: 'What is a loop?' }], betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
 const beta = seen.at(-1);
 want(beta.url === '/v1/messages?beta=true' && beta.headers['anthropic-beta'] === 'server-side-fallback-2026-07-01' && beta.body.fallbacks === 'default', 'the professors’ beta call passes, beta and all');
+
+// a tutor's call, as src/ai/tutor.js builds it: its charge, a real lesson's brief, a session's history at its longest
+{
+  const { requestBody, tutorCharge, lessonBrief, profOf } = await import('../src/ai/tutor.js');
+  const { loadLessons, lessonById } = await import('../src/school/lessons/index.js');
+  const { classById } = await import('../src/school/catalogue.js');
+  const { TUTORS } = await import('../src/school/tutors.js');
+  await loadLessons('math101');
+  const cls = classById('math101');
+  const prof = profOf(cls);
+  const system = `${tutorCharge({ tutor: TUTORS[0], prof, cls })}\n\n${lessonBrief(lessonById('math101-1'), cls, { prof })}`;
+  const history = Array.from({ length: CONFIG.tutor.turns }, (_, i) => [{ role: 'user', content: `Question ${i}?` }, { role: 'assistant', content: `Answer ${i}.` }]).flat();
+  const body = requestBody(system, [...history, { role: 'user', content: 'His question: how do I clear fractions?' }], { withFallbacks: true });
+  const { refuseBody } = await import('../server/aiproxy.js');
+  want(refuseBody(body, rules) === null && !('thinking' in body) && body.max_tokens === CONFIG.tutor.maxTokens && body.output_config?.effort === CONFIG.tutor.effort, `a tutor's body is one the game sends (${body.messages.length} messages, ${JSON.stringify(body).length} bytes)`);
+  const tutorCall = new Anthropic({ baseURL: `${base}/api/ai`, apiKey: 'crownbound', maxRetries: 0, defaultHeaders: { origin: ORIGIN, 'x-forwarded-for': '2.2.2.3' } });
+  const { fallbacks, ...rest } = body;
+  await tutorCall.beta.messages.create({ ...rest, fallbacks, betas: ['server-side-fallback-2026-07-01'] });
+  const sentT = seen.at(-1);
+  want(sentT.url === '/v1/messages?beta=true' && sentT.body.system === system && sentT.body.fallbacks === 'default' && sentT.body.messages.length === body.messages.length, 'a tutor’s call passes the proxy, as written');
+  want(refuseBody({ ...body, max_tokens: CONFIG.teacher.maxTokens + 1 }, rules) !== null, '…and one asking past Sonnet’s ceiling would not');
+}
 
 // ---------- CORS ----------
 const pre = await fetch(`${base}/api/ai/v1/messages`, { method: 'OPTIONS', headers: { origin: 'https://agouraninja-cmd.github.io', 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type,x-api-key,anthropic-version' } });

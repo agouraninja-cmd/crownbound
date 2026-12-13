@@ -21,6 +21,9 @@ import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
 import { spentToday } from '../ai/voices.js';
+import { spentToday as tutorSpentToday, lastTutorCost } from '../ai/tutorLedger.js';
+import { aiReady } from '../ai/line.js';
+import { TUTORS } from '../school/tutors.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
 import { renderCharacter, disposeCharacter } from './character.js';
@@ -61,6 +64,18 @@ function voicesLine() {
     whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
       sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
     }.</p>`;
+}
+
+// the library's tutors, through the same server (src/ai/tutor.js): the day's answers on this device and the last one's cost
+function tutorLine() {
+  const t = CONFIG.tutor;
+  const s = tutorSpentToday();
+  const last = lastTutorCost();
+  const names = TUTORS.map((x) => x.short).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  return `<p class="muted" data-tutor-line>The tutors in the library’s Quiet Rooms (${names}) answer questions about
+    your lessons too — about a cent an answer, at most ${t.perDay} a day on this device${
+      aiReady() || s.replies ? ` — ${s.replies} so far today (${s.cents.toFixed(2)}¢)` : ''
+    }${last ? `; the last cost ${last.cents.toFixed(2)}¢` : ''}. Without the server they answer from the lesson’s own words.</p>`;
 }
 
 function fold(key, title, sub, inner) {
@@ -168,6 +183,7 @@ function draw() {
       } Nothing to set up: the sage works for every player.</p>
       ${sageCostLine()}
       ${voicesLine()}
+      ${tutorLine()}
     </div>
     <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>

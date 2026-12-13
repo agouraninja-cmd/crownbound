@@ -13,7 +13,7 @@
 //   - POST /api/ai/v1/messages only (the SDK's own path under our base URL),
 //     from an allowed Origin (CORS), with a JSON body under MAX_BODY;
 //   - only the models the game's config names (CONFIG.sage / voices / motivator /
-//     chronicler / teacher), and never more max_tokens than the game asks of
+//     chronicler / teacher / tutor), and never more max_tokens than the game asks of
 //     that model; only the body's fields the game sends (no tools, no
 //     streaming, no images or documents — text only);
 //   - a day's spend across everyone (`budgetCents`), a day's spend for one
@@ -41,11 +41,11 @@ export const DEFAULT_ORIGINS = [
 ];
 
 // The fields of a request the game sends (sage.js, chronicler.js, voices.js, motivator.js,
-// teacher.js). Anything else — tools, stream, metadata, … — is refused.
+// teacher.js, tutor.js). Anything else — tools, stream, metadata, … — is refused.
 const FIELDS = new Set(['model', 'max_tokens', 'system', 'messages', 'thinking', 'output_config', 'fallbacks']);
 // The one beta the game uses (the professors' refusal fallback).
 const BETAS = new Set(['server-side-fallback-2026-07-01']);
-const USES = ['sage', 'voices', 'motivator', 'chronicler', 'teacher'];
+const USES = ['sage', 'voices', 'motivator', 'chronicler', 'teacher', 'tutor'];
 
 // What the game may ask of each model: { [model]: { maxTokens, price } },
 // read from the game's own config so the two never drift apart. A use with no
