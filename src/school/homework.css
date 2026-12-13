@@ -15,6 +15,8 @@
 .hw-hear { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
 .hw-hear .hw-context-head { grid-column: 1 / -1; }
 .hw-aloud { font-size: 19px; font-style: italic; }
+.hw-aloud[hidden] { display: none; }
+.hw-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .hw-hear .sc-btn { font-size: 15px; padding: 3px 12px; }
 
 /* a word: the term large, how it is said */

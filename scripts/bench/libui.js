@@ -20,13 +20,26 @@
 //   ?scene=papers-page              …a page he wrote
 //   ?scene=papers-chapter           …a chapter's summary
 //   ?scene=notebook                 the notebook's Papers tab
+// The in-game homework (src/school/homeworkSheet.js, The Tutors and the Quiet Rooms):
+//   ?scene=hw-set                   a lesson's practice set answered through, right and wrong: its end
+//   ?scene=hw-solve                 …a problem: a wrong answer, a hint, a tutor's hint, the worked solution after two misses
+//   ?scene=hw-practice              a practice test handed in (school.tests untouched, school.practice written)
+//   ?scene=hw-desk                  a study room's desk: what to work on (a set started over it, and back)
+//   ?scene=hw-notebook              the notebook's Homework tab: in the game, in real life
+//   ?scene=hw-listen                …a listening (what is said, "Hear it") answered
+//   ?scene=hw-reading               …a lab's reading, with the lab's steps before it
+//   ?scene=hw-word                  …a word: its term, how it is said, four meanings
+//   ?scene=keys-hw                  a set done by the keys alone (driven by libui.mjs)
 // When it is done, window.__bench holds what happened (libui.mjs reads it).
 //
 // A class's lessons are fetched only when wanted (src/school/lessonLoader.js).
 // The two classes this bench's save has heard are fetched before any scene
 // opens, so that the scenes' short waits time the sheets and not the fetching.
 import '../../src/ui/ui.css';
-import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName } from '../../src/state/state.js';
+import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName, assignHomework, homeworkOf, recordHomework, finishLesson } from '../../src/state/state.js';
+import { openHomework, openPractice, openDesk } from '../../src/school/homeworkSheet.js';
+import { homeworkSet } from '../../src/school/homework.js';
+import { lessonsOf, examOf } from '../../src/school/lessons/index.js';
 import { openShelf, openStudy, openPapers } from '../../src/school/library.js';
 import { openWorkbench } from '../../src/school/workbench.js';
 import { openNotebook } from '../../src/school/notebook.js';
@@ -97,6 +110,33 @@ async function chapterAt(find) {
   await tick(400);
   report.page = { want: k, sub: $('[data-sub]').textContent, title: $('[data-title]').textContent };
   return ch.pages[k];
+}
+
+// a set opened and played through to its first question of a kind (the ones before it answered right), that one answered
+async function showItem(classId, heardIds, lessonId, want) {
+  await loadAll([classId]);
+  for (const id of heardIds) finishLesson(id);
+  const set = homeworkSet(lessonId, { lessons: lessonsOf(classId), heard: Object.keys(getState().school.done), exam: examOf(classId), tries: 0 });
+  const at = set.items.findIndex(want);
+  report.at = at;
+  openHomework({ lessonId });
+  await tick(150);
+  $('[data-act="begin"]').click();
+  await tick(40);
+  for (let i = 0; i < at; i++) {
+    const it = set.items[i];
+    if (it.kind === 'pick') $(`[data-pick="${it.right}"]`).click();
+    else {
+      $('[data-answer]').value = it.kind === 'solve' ? String(it.solve.answer) : it.solution;
+      $('[data-act="check"]').click();
+    }
+    $('[data-act="next"]').click();
+    await tick(30);
+  }
+  const it = set.items[at];
+  report.item = { id: $('[data-hw-item]')?.dataset.hwItem, want: it?.id, context: !!$('.hw-context'), term: $('.hw-term')?.textContent ?? null, say: $('.hw-say')?.textContent ?? null, aloud: $('.hw-aloud')?.textContent ?? null, replies: $$('.lib-reply').length };
+  $(`[data-pick="${it.right}"]`)?.click();
+  report.item.right = !!$('.lib-reply.right') && !$('[data-said]').hidden;
 }
 
 const SCENES = {
@@ -283,6 +323,177 @@ const SCENES = {
     await tick(250);
     report.items = $$('.lib-paper-item').length;
     report.tabOn = $('[data-tab="papers"]').classList.contains('on');
+  },
+  // ---- the in-game homework ----
+  async 'hw-set'() {
+    // CS 101's second lesson: its set answered through — the first pick right, the second wrong, the rest right
+    report.closed = false;
+    const set = homeworkSet('cs101-2', { lessons: lessonsOf('cs101'), heard: Object.keys(getState().school.done), exam: examOf('cs101'), tries: 0 });
+    report.kinds = set.items.map((it) => it.source);
+    openHomework({ lessonId: 'cs101-2' }).then((r) => ((report.closed = true), (report.result = r)));
+    await tick(150);
+    report.intro = $('.lib-lead')?.textContent ?? '';
+    report.hasRoot = !!$('[data-hw="cs101-2"]');
+    const paid = () => ({ coins: getState().coins, history: getState().history.length, xp: JSON.stringify(getState().stats), streak: JSON.stringify(getState().streak) });
+    const before = paid();
+    $('[data-act="begin"]').click();
+    await tick(60);
+    report.noAsk = !$('[data-act="ask"]'); // (no tutor: no "Ask … for a hint")
+    report.steps = [];
+    for (let i = 0; i < set.items.length; i++) {
+      const it = set.items[i];
+      const el = $('[data-hw-item]');
+      const step = { id: el?.dataset.hwItem, want: it.id, kind: el?.dataset.kind };
+      if (it.kind === 'pick') {
+        const k = i === 1 ? (it.right + 1) % it.replies.length : it.right;
+        $(`[data-pick="${k}"]`).click();
+        step.right = $(`[data-pick="${it.right}"]`).classList.contains('right');
+        step.wrong = i === 1 ? $(`[data-pick="${k}"]`).classList.contains('wrong') : !$('.lib-reply.wrong');
+        step.why = !$('[data-said]').hidden && $('[data-said]').textContent.length > 10;
+      }
+      step.pip = $$('.lib-pips i')[i]?.className;
+      report.steps.push(step);
+      $('[data-act="next"]').click();
+      await tick(40);
+    }
+    report.score = $('[data-hw-score]')?.textContent ?? '';
+    report.next = $('.lib-next')?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+    report.missed = $$('.lib-missed li').length;
+    report.saved = homeworkOf('cs101-2');
+    report.deck = Object.keys(getState().library?.study?.cards ?? {});
+    report.missedId = set.items[1].id;
+    report.paidNothing = JSON.stringify(paid()) === JSON.stringify(before);
+  },
+  async 'hw-solve'() {
+    // MATH 101's second lesson, with a tutor's helper: through to its problem; a wrong answer, a hint,
+    // the tutor's hint, a second wrong answer — and the worked solution shown
+    await loadAll(['math101']);
+    for (const id of ['math101-1', 'math101-2']) finishLesson(id);
+    const set = homeworkSet('math101-2', { lessons: lessonsOf('math101'), heard: Object.keys(getState().school.done), exam: examOf('math101'), tries: 0 });
+    const at = set.items.findIndex((it) => it.kind === 'solve');
+    report.at = at;
+    const helper = { name: 'Ines', hint: async (item, given) => ((report.asked = { id: item.id, given }), { text: 'Start with what the problem gives you, and write the units beside each number.' }) };
+    openHomework({ lessonId: 'math101-2', helper }).then((r) => ((report.closed = true), (report.result = r)));
+    await tick(150);
+    $('[data-act="begin"]').click();
+    await tick(40);
+    for (let i = 0; i < at; i++) {
+      $(`[data-pick="${set.items[i].right}"]`).click();
+      $('[data-act="next"]').click();
+      await tick(30);
+    }
+    const it = set.items[at];
+    report.kind = $('[data-hw-item]')?.dataset.kind;
+    report.askBtn = $('[data-act="ask"]')?.textContent ?? '';
+    const box = $('[data-answer]');
+    box.value = '0.0001';
+    $('[data-act="check"]').click();
+    report.first = { said: $('[data-said]').textContent, wrong: $('[data-said]').classList.contains('wrong'), how: !$('[data-how]').hidden, next: $('[data-act="next"]').disabled };
+    $('[data-act="hint"]').click();
+    report.hints = $$('[data-hints] li').length;
+    $('[data-act="ask"]').click();
+    await tick(80);
+    report.help = $('[data-help]').textContent;
+    box.value = '0.0002';
+    $('[data-act="check"]').click();
+    report.second = { said: $('[data-said]').textContent, how: !$('[data-how]').hidden, next: !$('[data-act="next"]').disabled, pip: $$('.lib-pips i')[at]?.className };
+    // and the right answer typed after: told so, still counted missed
+    box.value = String(it.solve.answer);
+    $('[data-act="check"]').click();
+    report.after = { said: $('[data-said]').textContent, right: $('[data-said]').classList.contains('right') };
+    $('[data-how]')?.scrollIntoView({ block: 'center' });
+    await tick(150);
+  },
+  async 'hw-practice'() {
+    // every lesson of CS 101 heard: a practice test of twelve, handed in, some wrong
+    for (const l of lessonsOf('cs101')) finishLesson(l.id);
+    const before = JSON.stringify(getState().school.tests ?? null);
+    const paidBefore = JSON.stringify({ coins: getState().coins, history: getState().history.length, stats: getState().stats });
+    report.closed = false;
+    openPractice({ classId: 'cs101', rand }).then((r) => ((report.closed = true), (report.result = r)));
+    await tick(150);
+    report.hasRoot = !!$('[data-practice="cs101"]');
+    report.intro = $('.lib-lead')?.textContent ?? '';
+    $('[data-act="begin"]').click();
+    await tick(40);
+    report.told = [];
+    let n = 0;
+    while ($('[data-hw-item]') && n < 30) {
+      const count = $$('.lib-reply[data-pick]').length;
+      $(`[data-pick="${n % 3 === 0 ? 0 : count - 1}"]`).click();
+      // nothing told before it is handed in
+      report.told.push(!!$('.lib-reply.right, .lib-reply.wrong') || !$('[data-said]').hidden);
+      $('[data-act="next"]').click();
+      await tick(30);
+      n++;
+    }
+    report.asked = n;
+    report.score = $('[data-hw-score]')?.textContent ?? '';
+    report.weak = $$('.hw-weak [data-act="read"]').length;
+    report.review = $$('.hw-review li').length;
+    report.testsSame = JSON.stringify(getState().school.tests ?? null) === before;
+    report.practice = getState().school.practice?.cs101 ?? null;
+    report.paidNothing = JSON.stringify({ coins: getState().coins, history: getState().history.length, stats: getState().stats }) === paidBefore;
+  },
+  async 'hw-desk'() {
+    assignHomework('cs101-1');
+    assignHomework('cs102-1');
+    report.closed = false;
+    openDesk({ where: 'study' }).then(() => (report.closed = true));
+    await tick(200);
+    report.where = $('[data-desk]')?.dataset.desk;
+    report.waiting = $$('[data-desk-act="homework"]').length;
+    report.options = $$('[data-desk-lesson] option').length;
+    report.acts = $$('[data-desk-act]').map((b) => b.dataset.deskAct);
+    // a set started over it: the desk out of sight; Esc out of the set brings it back
+    $('[data-desk-act="homework"]').click();
+    await tick(250);
+    report.over = { hw: !!$('[data-hw]'), deskHidden: $('[data-desk]')?.closest('.sc-overlay').hidden };
+    key('Escape', $('[data-hw]'));
+    await tick(150);
+    report.back = { hw: !!$('[data-hw]'), deskShown: !$('[data-desk]')?.closest('.sc-overlay').hidden };
+  },
+  async 'hw-notebook'() {
+    assignHomework('cs101-1');
+    assignHomework('cs101-3');
+    recordHomework('cs101-2', { right: 4, of: 5, missed: [] });
+    openNotebook({ tab: 'homework' });
+    await tick(250);
+    report.tabOn = $('[data-tab="homework"]').classList.contains('on');
+    report.game = !!$('[data-hw-game]');
+    report.life = !!$('[data-hw-life]');
+    report.waiting = $$('[data-hw-waiting]').length;
+    report.done = $$('[data-hw-done]').map((el) => el.textContent.replace(/\s+/g, ' ').trim());
+    report.starts = $$('[data-hw-start]').length;
+    report.picker = $$('[data-hw-choose] option').length;
+    report.deeds = $$('[data-hw-life] .sc-hw').length;
+    report.order = $('[data-hw-game]').compareDocumentPosition($('[data-hw-life]')) & Node.DOCUMENT_POSITION_FOLLOWING ? 'game first' : 'life first';
+    // a set from the notebook, and back to its tab
+    $('[data-hw-start="cs101-1"]').click();
+    await tick(250);
+    report.over = { hw: !!$('[data-hw="cs101-1"]'), nbHidden: $('[data-hw-game]')?.closest('.sc-overlay').hidden };
+    key('Escape', $('[data-hw]'));
+    await tick(150);
+    report.back = { hw: !!$('[data-hw]'), nbShown: !$('[data-hw-game]')?.closest('.sc-overlay').hidden, tabOn: $('[data-tab="homework"]').classList.contains('on') };
+  },
+  async 'hw-listen'() {
+    await showItem('span101', ['span101-1', 'span101-2'], 'span101-2', (it) => it.source === 'listen');
+  },
+  async 'hw-reading'() {
+    await showItem('math101', ['math101-1', 'math101-2', 'math101-3', 'math101-4'], 'math101-4', (it) => it.source === 'reading');
+  },
+  async 'hw-word'() {
+    await showItem('span101', ['span101-1', 'span101-2', 'span101-3'], 'span101-3', (it) => it.source === 'word');
+  },
+  async 'keys-hw'() {
+    // a Spanish lesson (a translation, a listening) — its answers handed to libui.mjs, which plays it by the keys
+    await loadAll(['span101']);
+    for (const id of ['span101-1', 'span101-2', 'span101-3']) finishLesson(id);
+    const set = homeworkSet('span101-3', { lessons: lessonsOf('span101'), heard: Object.keys(getState().school.done), exam: examOf('span101'), tries: 0 });
+    report.plan = set.items.map((it) => (it.kind === 'pick' ? { pick: it.right } : { type: it.solution }));
+    report.closed = false;
+    openHomework({ lessonId: 'span101-3' }).then((r) => ((report.closed = true), (report.result = r)));
+    await tick(200);
   },
   // the keys scenes: opened here, driven with real key presses by libui.mjs
   async 'keys-book'() {

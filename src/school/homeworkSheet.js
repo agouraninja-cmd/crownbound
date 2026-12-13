@@ -75,7 +75,10 @@ function contextHtml(item) {
     return `<div class="hw-context"><span class="hw-context-head">In the lab · ${inline(item.context.title)}</span>${item.context.lines.map((l) => `<p>${inline(l)}</p>`).join('')}</div>`;
   }
   if (item.source === 'listen') {
-    return `<div class="hw-context hw-hear"><span class="hw-context-head">You hear</span><p class="hw-aloud"${item.lang ? ` lang="${esc(item.lang)}"` : ''}>“${inline(item.text)}”</p>${canSpeak() ? '<button class="sc-btn" data-act="hear">Hear it</button>' : ''}</div>`;
+    // (where the browser can speak: heard first, the words behind a button — it is a listening; where it
+    // cannot, read: the question still stands)
+    const voice = canSpeak();
+    return `<div class="hw-context hw-hear"><span class="hw-context-head">${voice ? 'Listen' : 'You hear'}</span><p class="hw-aloud"${item.lang ? ` lang="${esc(item.lang)}"` : ''}${voice ? ' hidden' : ''}>“${inline(item.text)}”</p>${voice ? '<span class="hw-btns"><button class="sc-btn" data-act="hear">Hear it</button><button class="sc-btn quiet" data-act="words">Show the words</button></span>' : ''}</div>`;
   }
   return '';
 }
@@ -107,6 +110,13 @@ function typedHtml(item) {
     <div class="hw-how" data-how hidden><b>${solve ? 'How it’s done:' : 'As it is written:'}</b> ${solve ? prose(item.solution) : `“${inline(item.solution)}”`}</div>
     <div class="hw-help" data-help hidden></div>
   </div>`;
+}
+
+// a listening's words, shown on asking
+function showWords(root) {
+  const p = root.querySelector('.hw-aloud');
+  if (p) p.hidden = false;
+  root.querySelector('[data-act="words"]')?.setAttribute('disabled', '');
 }
 
 const questionHtml = (item) => (item.kind === 'pick' ? pickHtml(item) : typedHtml(item));
@@ -180,7 +190,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       if (kinds.word) parts.push(kinds.word === 1 ? 'a word' : `${numberWord(kinds.word)} words`);
       const before = set.items.filter((it) => it.from !== lessonId).length;
       if (before) parts.push(before === 1 ? 'one from an earlier lesson' : `${numberWord(before)} from earlier lessons`);
-      const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '';
+      const list = parts.length > 2 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts.join(' and ');
       pips.hidden = true;
       kicker.textContent = `Homework · ${c?.code ?? ''}`;
       title.textContent = lesson?.title ?? '';
@@ -244,6 +254,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       const said = body.querySelector('[data-said]');
       said.hidden = false;
       said.innerHTML = `<b>${j.ok ? 'Right!' : 'Not quite.'}</b> ${inline(s.item.why)}`;
+      showWords(root); // (a listening: its words, now it is answered)
       s.tries = 1;
       settle(j.ok);
       focus('[data-act="next"]');
@@ -388,6 +399,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       else if (act === 'show') showHow();
       else if (act === 'ask') ask();
       else if (act === 'hear') hear();
+      else if (act === 'words') showWords(root);
       else if (act === 'read') {
         const id = a.dataset.lesson;
         after = () => openShelf(classOfLesson(id), { lesson: id });
@@ -611,7 +623,8 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       else if (act === 'hear') {
         const it = t?.items?.[t.i];
         if (it?.text) speak(it.text, { lang: it.lang, woman: true });
-      } else if (act === 'explain') explain(Number(a.dataset.k));
+      } else if (act === 'words') showWords(root);
+      else if (act === 'explain') explain(Number(a.dataset.k));
       else if (act === 'read') {
         const id = a.dataset.lesson;
         after = () => openShelf(classOfLesson(id), { lesson: id });

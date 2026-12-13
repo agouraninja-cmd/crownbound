@@ -186,12 +186,13 @@ function classWords(lessons) {
   return [...seen.values()];
 }
 
-// a word: the term, and four meanings to choose from (three of them the class's other words')
-function wordItem(word, from, pool, rng) {
+// a word: the term, and four meanings to choose from — the others the class's other words', its own
+// lesson's first (words met together are the ones worth telling apart)
+function wordItem(word, from, pool, rng, near = []) {
   const mine = plainAsk(word.means);
   const taken = new Set([mine]);
   const others = [];
-  for (const w of shuffle(pool, rng)) {
+  for (const w of [...shuffle(near, rng), ...shuffle(pool, rng)]) {
     const p = plainAsk(w.means);
     if (String(w.term).toLowerCase() === String(word.term).toLowerCase() || taken.has(p) || !p) continue;
     taken.add(p);
@@ -200,7 +201,7 @@ function wordItem(word, from, pool, rng) {
   }
   if (!others.length) return null;
   const replies = [word.means, ...others];
-  const it = { id: `w:${String(word.term).toLowerCase()}`, kind: 'pick', source: 'word', from, term: word.term, ...(word.say ? { say: word.say } : {}), ask: `What does “${word.term}” mean?`, replies, right: 0, why: `${word.term}: ${String(word.means).replace(/[.\s]+$/, '')}.` };
+  const it = { id: `w:${String(word.term).toLowerCase()}`, kind: 'pick', source: 'word', from, term: word.term, ...(word.say ? { say: word.say } : {}), ask: `What does “${word.term}” mean?`, replies, right: 0, why: `“${word.term}” means ${String(word.means).replace(/[.\s]+$/, '')}.` };
   return dealReplies(it, rng);
 }
 
@@ -239,7 +240,7 @@ export function homeworkSet(lessonId, { lessons = [], heard = [], exam = [], tri
       const w = list.shift();
       const id = `w:${String(w?.term ?? '').toLowerCase()}`;
       if (!w?.term || !w.means || used.has(id)) continue;
-      const it = wordItem(w, from, pool, rng);
+      const it = wordItem(w, from, pool, rng, (all.find((l) => l.id === from)?.words ?? []).filter((x) => x !== w && x?.means));
       if (!it) continue;
       used.add(id);
       items.push(it);
