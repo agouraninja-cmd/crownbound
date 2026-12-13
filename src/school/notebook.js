@@ -10,7 +10,8 @@ import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
 import { paperStack } from './library.js';
 import { finishedClass, classProgress } from './progress.js'; // (finished = every lesson heard AND its final test passed)
-import { openHomework, heardLessonsHtml } from './homeworkSheet.js'; // (the in-game homework: a lesson's practice questions)
+import { openHomework, heardLessonsHtml } from './homeworkSheet.js';
+import { numberWord, HOMEWORK_ITEMS } from './homework.js'; // (the in-game homework: a lesson's practice questions)
 
 // The notebook: what he has written in his own words, lesson by lesson; the
 // words he has met (a glossary from every lesson heard); the questions he
@@ -221,7 +222,7 @@ function homeworkGameHtml() {
   ];
   return `<section class="sc-hw-sec sc-hw-game" data-hw-game>
     <h3>In the game</h3>
-    <p class="sc-hw-lead">Every lesson you hear to the end leaves five practice questions on it here. Do them now and then — it’s how a lesson sticks. They pay nothing; you can also do them at a study carrel, a study room’s table, or with a tutor.</p>
+    <p class="sc-hw-lead">Every lesson you hear to the end leaves ${numberWord(HOMEWORK_ITEMS())} practice questions on it here. Do them now and then — it’s how a lesson sticks. They pay nothing; you can also do them at a study carrel, a study room’s table, or with a tutor.</p>
     ${rows.length ? rows.join('') : `<p class="sc-empty">${heard ? 'No practice sets yet: the next lesson you hear to the end leaves one.' : 'Nothing yet. Hear a lesson to the end and its practice questions land here.'}</p>`}
     ${heard ? `<div class="hw-pick-row"><span>Practice any lesson you’ve heard:</span>${heardLessonsHtml('data-hw-choose')}<button class="sc-btn" data-hw-practice>Practice it</button></div>` : ''}
   </section>`;

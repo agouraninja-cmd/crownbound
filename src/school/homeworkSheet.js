@@ -3,7 +3,7 @@ import './homework.css';
 import { esc, rich } from './rich.js';
 import { mountSheet, unmountSheet, holdKeys, openShelf, openStudy } from './library.js';
 import { openNotebook } from './notebook.js';
-import { homeworkSet, judgeItem, practicePool, drawPractice, weakLessons, numberWord, PRACTICE_QUESTIONS } from './homework.js';
+import { homeworkSet, judgeItem, practicePool, drawPractice, weakLessons, numberWord, HOMEWORK_ITEMS, PRACTICE_QUESTIONS } from './homework.js';
 import { classById } from './catalogue.js';
 import { loadLessons, loadAll, lessonsOf, lessonById, lessonCount, examOf, classOfLesson } from './lessons/index.js';
 import { grade } from './study.js';
@@ -696,7 +696,7 @@ export function heardLessonsHtml(attr = 'data-desk-lesson') {
 
 export async function openDesk({ where = 'carrel' } = {}) {
   const done = lessonsDone();
-  await loadAll(done.map(classOfLesson)); // (the lessons' names)
+  await loadAll([...done, ...homeworkWaiting()].map(classOfLesson)); // (the lessons' names: heard, and the sets waiting)
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
@@ -730,7 +730,7 @@ export async function openDesk({ where = 'carrel' } = {}) {
                   .slice(0, 6)
                   .map((id) => `<li><span class="hw-list-name">${esc(lessonName(id))}<i>given ${esc(day(homeworkOf(id)?.set))}</i></span><button class="sc-btn primary" data-desk-act="homework" data-lesson="${esc(id)}">Start</button></li>`)
                   .join('')}</ul>${waiting.length > 6 ? `<p class="lib-small">…and ${waiting.length - 6} more in your notebook.</p>` : ''}`
-              : `<p class="sc-empty">No homework waiting. Every lesson you hear to the end leaves five practice questions on it.</p>`
+              : `<p class="sc-empty">No homework waiting. Every lesson you hear to the end leaves ${numberWord(HOMEWORK_ITEMS())} practice questions on it.</p>`
           }
         </section>
         <section class="hw-desk-sec">
