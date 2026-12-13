@@ -1,0 +1,506 @@
+// The library's tutors in plain node (The Tutors and the Quiet Rooms): src/ai/tutor.js, src/school/tutorTalk.js
+// and the professors' charges they lean on, with NO network — fetch and localStorage are stubbed before anything
+// is imported, and the game's server is pointed at a host that cannot exist (.invalid), so nothing can reach the
+// real one (in plain node aiReady() is otherwise TRUE and a call would go to Render and spend).
+//   node scripts/bench/tutor.node.mjs            exits 1 on any failure
+//   TUTOR_BASE=<commit>  the commit whose teacher.js and aiproxy.js the professors' charges and the server's
+//                        rules are held to (default fc1608f, the tutors' foundation); TUTOR_BASE=none skips that
+// Run it after touching src/ai/tutor.js, tutorLedger.js, teacher.js's charges, src/school/tutorTalk.js,
+// src/school/tutors.js, CONFIG.tutor, or server/aiproxy.js's USES.
+//
+// What it holds:
+//   - every professor's charge (all 120 rooms, two kinds of call) byte-identical to the base; subjectRules
+//     the same pieces; the server's modelRules() the same with the tutors as without them, and as at the base
+//   - the lesson brief: every lesson of every class (≤ BRIEF_MAX), carrying its own words
+//   - every request a tutor makes passes the server's refuseBody(…, modelRules()); the model, its tokens,
+//     its effort, no `thinking`, the fallback (and its beta); the charge (the tutor, the subject's rules,
+//     the 988 line, no slang, never "an AI"); the lesson's words in the system; history kept to CONFIG.tutor.turns
+//   - each failure (refused, empty, long, garbled, 500, a 400 with the fallback, offline, a timeout, 429, 502,
+//     503) gives a NO_TUTOR line and written help; the professors' own fallback is untouched by the tutors'
+//   - the device's cap (perDay), the pre-price (maxCents) and the AI switched off refuse WITHOUT a request;
+//     a long session is trimmed to fit the price
+//   - the written help on real lessons of every peak: lookUp, every part said another way, the hint ladders
+//     (own hints in order, then the solution; a question's right reply never handed over), the real-life
+//     homework's steps, a plan from a record
+//   - the talk walked over every branch, for every tutor, over five saves: every line ≤ 118 letters with a
+//     20-letter name, every reply ≤ 60, American spelling, plain speech, no "for real", no hole; the choice a
+//     class of THIS tutor's; a class of another field sent to its own tutor and table
+//   - the sacred rule: nothing paid, nothing recorded as the test, no history line; the tutor's files call
+//     none of recordTest / finishLesson / keepPlace / logDeed / postDaily
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const W = new URL('../../src/', import.meta.url).href;
+const BASE = process.env.TUTOR_BASE ?? 'fc1608f';
+
+// ---------- no network, a storage of our own ----------
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+globalThis.location = { search: '', href: 'http://localhost/' };
+globalThis.window = { matchMedia: () => ({ matches: true }) };
+const STUB_HOST = 'tutor-bench.invalid';
+const reqs = []; // every request the AI made: { url, body, beta }
+let strays = 0; // requests for anywhere but the stub's host (must stay 0)
+let respond = null; // (req) → Response | Promise<Response>
+const msg = (text, { usage = { input_tokens: 1900, output_tokens: 300 }, stop = 'end_turn', model = 'claude-sonnet-5-5', thinkingFirst = true } = {}) =>
+  new Response(JSON.stringify({ id: 'msg_bench', type: 'message', role: 'assistant', model, content: [...(thinkingFirst ? [{ type: 'thinking', thinking: '', signature: 'bench' }] : []), ...(text === null ? [] : [{ type: 'text', text }])], stop_reason: stop, stop_sequence: null, usage }), { status: 200, headers: { 'content-type': 'application/json', 'request-id': 'req_bench' } });
+const fail = (status, type, message = 'no') => new Response(JSON.stringify({ type: 'error', error: { type, message } }), { status, headers: { 'content-type': 'application/json', 'x-should-retry': 'false' } });
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(String(url));
+  if (u.hostname !== STUB_HOST) {
+    strays++;
+    throw new TypeError(`the bench let no request leave for ${u.hostname}`);
+  }
+  const body = JSON.parse(init.body ?? '{}');
+  const req = { url: String(url), body, beta: new Headers(init.headers ?? {}).get('anthropic-beta'), signal: init.signal };
+  reqs.push(req);
+  return respond ? respond(req) : msg('A short, plain answer.');
+};
+
+const { CONFIG } = await import(`${W}state/config.js`);
+CONFIG.ai.server = `https://${STUB_HOST}`; // (read by line.js as it loads: imported after this)
+const realNow = Date.now;
+let skew = 0; // the AI's rest (noteTrouble) lifted by moving Date.now on
+Date.now = () => realNow() + skew;
+const warned = [];
+const realWarn = console.warn;
+console.warn = (...a) => warned.push(a.map(String).join(' ').slice(0, 200));
+
+let fails = 0;
+const ok = (name, cond, extra = '') => {
+  if (!cond) fails++;
+  console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ` — ${extra}` : ''}`);
+};
+
+const cat = await import(`${W}school/catalogue.js`);
+const L = await import(`${W}school/lessons/index.js`);
+const S = await import(`${W}state/state.js`);
+S.loadState();
+const teacher = await import(`${W}ai/teacher.js`);
+const T = await import(`${W}ai/tutor.js`);
+const ledger = await import(`${W}ai/tutorLedger.js`);
+const TT = await import(`${W}school/tutorTalk.js`);
+const { TUTORS, tutorById, tutorOfClass } = await import(`${W}school/tutors.js`);
+const { refuseBody, modelRules } = await import('../../server/aiproxy.js');
+await L.loadAll(cat.CLASSES.map((c) => c.id));
+const lesson = (id) => L.lessonById(id);
+const classOf = (lessonId) => cat.classById(L.classOfLesson(lessonId));
+
+// ---------- 1. the professors' charges, byte for byte ----------
+const sdk = import.meta.resolve('@anthropic-ai/sdk');
+const fromBase = (path, rewrites) => {
+  let src = execFileSync('git', ['-C', ROOT, 'show', `${BASE}:${path}`], { encoding: 'utf8' });
+  for (const [from, to] of rewrites) src = src.replace(from, to);
+  const dir = mkdtempSync(join(tmpdir(), 'tutor-base-'));
+  const file = join(dir, path.split('/').pop().replace(/\.js$/, '.base.mjs'));
+  writeFileSync(file, src);
+  return import(pathToFileURL(file).href);
+};
+const languageName = (lang) => new Intl.DisplayNames(['en'], { type: 'language' }).of(String(lang).split('-')[0]);
+const profOfRoom = (room) => {
+  const r = cat.ROOMS[room];
+  return { ...r.teacher, room, lang: r.lang ?? null, language: r.lang ? languageName(r.lang) : null };
+};
+if (BASE !== 'none') {
+  const baseTeacher = await fromBase('src/ai/teacher.js', [
+    ["'@anthropic-ai/sdk'", `'${sdk}'`],
+    ["'../state/config.js'", `'${W}state/config.js'`],
+    ["'./line.js'", `'${W}ai/line.js'`],
+  ]);
+  let same = 0;
+  const differ = [];
+  const kinds = {};
+  for (const room of Object.keys(cat.ROOMS)) {
+    const prof = profOfRoom(room);
+    const c = cat.CLASSES.find((x) => x.room === room);
+    const facts = { id: `${c.id}-1`, title: 'A lesson', goals: ['a goal'], classCode: c.code, classTitle: c.title };
+    reqs.length = 0;
+    await baseTeacher.askTeacher({ teacher: prof, lesson: facts, question: 'Why?' });
+    await teacher.askTeacher({ teacher: prof, lesson: facts, question: 'Why?' });
+    await baseTeacher.reviewWriting({ teacher: prof, lesson: facts, exercise: { title: 'x', prompt: 'p', solution: 's' }, text: 'mine' });
+    await teacher.reviewWriting({ teacher: prof, lesson: facts, exercise: { title: 'x', prompt: 'p', solution: 's' }, text: 'mine' });
+    const sameBodies = reqs.length === 4 && JSON.stringify(reqs[0].body) === JSON.stringify(reqs[1].body) && JSON.stringify(reqs[2].body) === JSON.stringify(reqs[3].body);
+    if (sameBodies) same++;
+    else differ.push(room);
+    const R = teacher.subjectRules(prof, facts);
+    kinds[R.kind] = (kinds[R.kind] ?? 0) + 1;
+    // the subject's pieces are the professor's own words
+    if (!R.rules.every((line) => reqs[1].body.system.includes(line.replace(/^- Accuracy first: never/, '- Accuracy matters more than anything: never').replace(/^- Teach the rule/, 'Teach the rule'))) || !reqs[1].body.system.includes(R.teaches)) differ.push(`${room} (subjectRules)`);
+  }
+  ok(`every professor's charge byte-identical to ${BASE}'s (${same} of ${Object.keys(cat.ROOMS).length} rooms, a question and a reading each)`, same === Object.keys(cat.ROOMS).length && !differ.length, differ.slice(0, 5).join(', '));
+  ok(`subjectRules finds each kind as the charge does (${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ')})`, ['computing', 'english', 'subject', 'language'].every((k) => kinds[k] > 0));
+  const baseProxy = await fromBase('server/aiproxy.js', [["'../src/state/config.js'", `'${W}state/config.js'`]]);
+  ok('the server’s modelRules() as at the base, with the tutors added to its uses', JSON.stringify(baseProxy.modelRules()) === JSON.stringify(modelRules()));
+} else console.log('skip the base comparisons (TUTOR_BASE=none)');
+ok('…and the same with the tutors as without them', JSON.stringify(modelRules({ ...CONFIG, tutor: undefined })) === JSON.stringify(modelRules()));
+
+// ---------- 2. the lesson brief ----------
+{
+  let n = 0;
+  const bad = [];
+  let longest = 0;
+  for (const c of cat.CLASSES) {
+    for (const l of L.lessonsOf(c.id)) {
+      n++;
+      const b = T.lessonBrief(l, c);
+      longest = Math.max(longest, b.length);
+      const has = (s) => b.includes(String(s).replace(/\s+/g, ' ').trim().slice(0, 60));
+      const want = [l.title, c.code, ...(l.goals ?? []), ...(b.length < T.BRIEF_MAX - 1 ? [...(l.recap ?? []), l.homework?.deed, ...(l.words ?? []).map((w) => w.term)] : [])].filter(Boolean);
+      const check = l.steps.find((s) => s.check)?.check;
+      if (check && b.length < T.BRIEF_MAX - 1) want.push(check.ask);
+      const missing = want.filter((s) => !has(s));
+      if (b.length > T.BRIEF_MAX || missing.length) bad.push(`${l.id}: ${missing[0] ?? 'too long'}`);
+    }
+  }
+  ok(`every lesson's brief carries its own words, within ${T.BRIEF_MAX} letters (${n} lessons, longest ${longest})`, !bad.length && n > 9000, bad.slice(0, 3).join(' | '));
+  const b = T.lessonBrief(lesson('math101-1'), cat.classById('math101'));
+  ok('the brief marks a problem’s solution for the tutor’s eyes only, and names the professor and the unit', /for your eyes only/.test(b) && /taught by Professor/.test(b) && /unit: Foundations/.test(b));
+}
+
+// ---------- 3. what a tutor sends ----------
+const ines = tutorById('ines');
+const theo = tutorById('theo');
+const hana = tutorById('hana');
+const rules = modelRules();
+const allPass = () => reqs.every((r) => refuseBody(r.body, rules) === null);
+const bodyFacts = (r) => ({ model: r.body.model, max: r.body.max_tokens, effort: r.body.output_config?.effort, thinking: 'thinking' in r.body, fallbacks: r.body.fallbacks, beta: r.beta, url: new URL(r.url).pathname + new URL(r.url).search });
+const sampleOf = { computing: 'cs101-2', english: 'eng101-1', subject: 'math101-1', language: 'span101-1' };
+for (const [kind, lid] of Object.entries(sampleOf)) {
+  reqs.length = 0;
+  respond = null;
+  const l = lesson(lid);
+  const cls = classOf(lid);
+  const prof = T.profOf(cls);
+  const tutor = tutorOfClass(cls.id);
+  const r = await T.askTutor({ tutor, cls, lesson: l, question: 'Can you explain the main idea again?', history: [{ q: 'First question?', a: 'First answer.' }], mine: { heard: '2026-12-01', checks: { right: 2, tries: 3 } } });
+  const q = reqs[0];
+  const sys = q?.body.system ?? '';
+  const R = teacher.subjectRules(prof, { classCode: cls.code });
+  ok(`${kind} (${cls.code}, ${tutor.short}): one request, an answer and its cost`, reqs.length === 1 && r.text === 'A short, plain answer.' && Math.abs(r.cents - ((1900 * 2 + 300 * 10) / 1e6) * 100) < 1e-9);
+  const f = bodyFacts(q);
+  ok(`${kind}: Sonnet at low effort, ${CONFIG.tutor.maxTokens} tokens, no thinking field, the fallback and its beta`, f.model === 'claude-sonnet-5-5' && f.max === CONFIG.tutor.maxTokens && f.effort === 'low' && !f.thinking && f.fallbacks === 'default' && f.beta === 'server-side-fallback-2026-07-01' && f.url === '/api/ai/v1/messages?beta=true', JSON.stringify(f));
+  ok(`${kind}: the charge — the tutor, the subject’s own rules, the 988 line, no slang, never “an AI”`, sys.startsWith(`You are ${tutor.name}`) && R.rules.every((x) => sys.includes(x)) && sys.includes(R.teaches) && /988/.test(sys) && /No slang \(never "for real"/.test(sys) && /Never mention that you are an AI model/.test(sys) && /Homework is his to do/.test(sys));
+  ok(`${kind}: the lesson’s own words in the system`, sys.includes(l.title) && l.goals.every((g) => sys.includes(g.replace(/\s+/g, ' ').trim())) && sys.includes(l.recap[0].replace(/\s+/g, ' ').trim()));
+  ok(`${kind}: the history, then his record and his question`, q.body.messages.length === 3 && q.body.messages[0].content === 'First question?' && /What he has done:[\s\S]*heard this lesson in class on 2026-12-01[\s\S]*His question: Can you explain/.test(q.body.messages[2].content));
+}
+ok('every body passes the server’s refuseBody', allPass());
+
+// explain another way, every kind of part; a hint for each kind of task; a plan
+{
+  reqs.length = 0;
+  const l = lesson('math101-1');
+  const cls = classOf('math101-1');
+  const parts = T.partsOf(l);
+  for (const part of parts) await T.explainAgain({ tutor: ines, cls, lesson: l, part });
+  ok(`explainAgain: a request for each of ${parts.length} parts, each naming the part`, reqs.length === parts.length && reqs.every((r, i) => r.body.messages[0].content.includes(parts[i].kind === 'board' ? parts[i].title : parts[i].kind === 'solve' ? parts[i].title : '')) && reqs.every((r) => /another way/.test(r.body.messages[0].content)));
+  reqs.length = 0;
+  const check = l.steps.find((s) => s.check).check;
+  const solve = l.steps.find((s) => s.solve).solve;
+  await T.hintFor({ tutor: ines, cls, lesson: l, task: { kind: 'pick', ...check }, given: 1 });
+  await T.hintFor({ tutor: ines, cls, lesson: l, task: { kind: 'solve', ask: solve.prompt, solve, hints: solve.hints, solution: solve.solution }, given: 0 });
+  await T.hintFor({ tutor: ines, cls, lesson: l, task: { kind: 'homework', ...l.homework }, given: 2 });
+  const [h1, h2, h3] = reqs.map((r) => r.body.messages[0].content);
+  ok('hintFor: a question’s right reply for the tutor’s eyes only, and the hint he had', /For your eyes only — do not tell him: the right reply/.test(h1) && /He has had 1 hint so far/.test(h1) && /never the answer/.test(h1));
+  ok('hintFor: a problem’s solution for the tutor’s eyes only', /For your eyes only — do not hand it to him: the worked solution/.test(h2) && /no hints yet/.test(h2));
+  ok('hintFor: the real-life homework — the next step, his to do', /real-life homework/.test(h3) && /never do it for him/.test(h3) && /He has had 2 hints so far: Step 1 of/.test(h3) && !/For your eyes only/.test(h3));
+  reqs.length = 0;
+  const record = { lessons: L.lessonsOf('math101').map((x, i) => ({ id: x.id, n: i + 1, title: x.title, heard: i < 3, checks: i === 1 ? { right: 1, tries: 4 } : null })), test: null, practice: { best: 7, of: 12, tries: 1 }, pass: 9 };
+  const p = await T.prepPlan({ tutor: ines, cls, record, lessons: L.lessonsOf('math101') });
+  const pr = reqs[0]?.body;
+  ok('prepPlan: the class’s lessons in the system, his record in the turn', p.text && pr.system.includes(L.lessonsOf('math101')[15].title) && /quick checks 1 of 4/.test(pr.messages[0].content) && /Practice tests here: best 7 of 12/.test(pr.messages[0].content) && /never pretend/.test(pr.messages[0].content));
+  // a session at its longest: the history kept to CONFIG.tutor.turns
+  reqs.length = 0;
+  const history = Array.from({ length: 30 }, (_, i) => ({ q: `Question ${i}?`, a: `Answer ${i}.` }));
+  await T.askTutor({ tutor: ines, cls, lesson: l, question: 'And now?', history });
+  ok(`a long session sends its last ${CONFIG.tutor.turns} exchanges (${reqs[0]?.body.messages.length} messages ≤ 40)`, reqs[0]?.body.messages.length === CONFIG.tutor.turns * 2 + 1 && reqs[0].body.messages[0].content === `Question ${30 - CONFIG.tutor.turns}?`);
+  ok('…and every one of these bodies passes refuseBody too', allPass());
+  ok('a blank question asks nothing', (await T.askTutor({ tutor: ines, cls, lesson: l, question: '   ' })).why === 'blank' && reqs.length === 1);
+}
+
+// ---------- 4. when there is no answer ----------
+const ask0 = async (why, setup, { expectReq = true, rests = false } = {}) => {
+  reqs.length = 0;
+  respond = setup;
+  const l = lesson('math101-1');
+  const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: l, question: 'How do I clear the fractions?' });
+  const hint = await T.hintFor({ tutor: ines, cls: classOf('math101-1'), lesson: l, task: { kind: 'solve', ...l.steps.find((s) => s.solve).solve }, given: 0 });
+  respond = null;
+  // (a failure that rests the AI — a 429, 502, 503 — leaves the hint after it unasked: 'away', its written help all the same)
+  const hintWhy = rests ? 'away' : why;
+  const wantReqs = !expectReq ? 0 : rests ? 1 : 2;
+  ok(`${why}: no answer, ${NO_TUTOR_LINE(r.why)} and written help (${expectReq ? 'asked' : 'not asked'}${rests ? ', then resting' : ''})`, r.text === null && r.why === why && !!T.NO_TUTOR[r.why] && r.written?.length > 20 && hint.text === null && hint.why === hintWhy && hint.written === l.steps.find((s) => s.solve).solve.hints[0] && reqs.length === wantReqs, `${r.why} ${reqs.length} requests`);
+  return r;
+};
+const NO_TUTOR_LINE = (why) => `“${String(T.NO_TUTOR[why] ?? '?').slice(0, 30)}…”`;
+await ask0('refused', () => msg('I won’t.', { stop: 'refusal' }));
+await ask0('empty', () => msg(null));
+await ask0('long', () => msg(null, { stop: 'max_tokens' }));
+await ask0('error', () => new Response('{not json', { status: 200, headers: { 'content-type': 'application/json' } }));
+await ask0('error', () => fail(500, 'api_error'));
+await ask0('offline', () => {
+  throw new TypeError('fetch failed');
+});
+{
+  const was = CONFIG.tutor.timeoutMs;
+  CONFIG.tutor.timeoutMs = 60;
+  await ask0('offline', (req) => new Promise((_, reject) => req.signal?.addEventListener('abort', () => reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })))));
+  CONFIG.tutor.timeoutMs = was;
+}
+// a 400 while asking with the fallback: asked again without it, and so for the rest of the sitting — the professors' own untouched
+{
+  reqs.length = 0;
+  let first = true;
+  respond = (req) => {
+    if (first && req.body.fallbacks) {
+      first = false;
+      return fail(400, 'invalid_request_error', 'fallbacks not allowed');
+    }
+    return msg('Answered without the fallback.');
+  };
+  const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'Once more?' });
+  ok('a 400 with the fallback: asked again without it, and answered', r.text === 'Answered without the fallback.' && reqs.length === 2 && reqs[0].body.fallbacks === 'default' && !('fallbacks' in reqs[1].body) && !reqs[1].url.includes('beta=true') && T.tutorFallbackRefused());
+  reqs.length = 0;
+  await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'And again?' });
+  ok('…not offered the fallback again this sitting', reqs.length === 1 && !('fallbacks' in reqs[0].body));
+  reqs.length = 0;
+  await teacher.askTeacher({ teacher: profOfRoom('tambunan'), lesson: { id: 'math101-1', title: 'x', goals: [], classCode: 'MATH 101', classTitle: 'College Algebra' }, question: 'q?' });
+  ok('…while the professors still ask with theirs (a flag of the tutors’ own)', reqs.length === 1 && reqs[0].body.fallbacks === 'default' && reqs[0].url.includes('beta=true'));
+  respond = null;
+}
+ok('every NO_TUTOR reason has its line', ['away', 'busy', 'offline', 'refused', 'long', 'empty', 'error', 'blank', 'spent', 'tooDear'].every((w) => typeof T.NO_TUTOR[w] === 'string' && T.NO_TUTOR[w].length > 20 && T.NO_TUTOR[w].length <= 140));
+
+// ---------- 5. refused before asking: the device's cap, the price, the switch ----------
+{
+  const before = { ...ledger.spentToday() };
+  ok(`each answer counted on the device (${before.replies} so far, ${before.cents.toFixed(2)}¢) and the last one’s cost kept`, before.replies > 10 && ledger.lastTutorCost()?.cents > 0 && ledger.lastTutorCost()?.model === 'claude-sonnet-5-5');
+  localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify({ date: before.date, replies: CONFIG.tutor.perDay, cents: 12 }));
+  ok(`the day’s ${CONFIG.tutor.perDay} answers spent: the tutors are not ready`, !T.tutorReady());
+  await ask0('spent', null, { expectReq: false });
+  localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify(before));
+  ok('…and ready again with answers left', T.tutorReady());
+  const was = CONFIG.tutor.maxCents;
+  CONFIG.tutor.maxCents = 3.05; // (the reply's ceiling alone is 3¢: any lesson tips it over)
+  await ask0('tooDear', null, { expectReq: false });
+  // a long session over the price: its oldest exchanges let go until it fits, and then asked
+  const l = lesson('math101-1');
+  const cls = classOf('math101-1');
+  const system = T.tutorCharge({ tutor: ines, prof: T.profOf(cls), cls }) + '\n\n' + T.lessonBrief(l, cls);
+  const alone = T.estimateCents(system, [{ role: 'user', content: 'His question: and now?' }]);
+  CONFIG.tutor.maxCents = alone + 0.05;
+  reqs.length = 0;
+  const longHistory = Array.from({ length: 8 }, (_, i) => ({ q: `Question ${i}? ${'and more '.repeat(60)}`, a: `Answer ${i}. ${'and more '.repeat(60)}` }));
+  const r = await T.askTutor({ tutor: ines, cls, lesson: l, question: 'and now?', history: longHistory });
+  ok(`a session over the price is trimmed to fit, then asked (${reqs[0]?.body.messages.length} of ${longHistory.length * 2 + 1} messages)`, r.text && reqs.length === 1 && reqs[0].body.messages.length < longHistory.length * 2 + 1 && reqs[0].body.messages.at(-1).content.includes('and now?'));
+  CONFIG.tutor.maxCents = was;
+  localStorage.setItem('crownbound_ai', 'off');
+  ok('the AI switched off on the device: not ready', !T.tutorReady());
+  await ask0('away', null, { expectReq: false });
+  localStorage.removeItem('crownbound_ai');
+}
+// the server's own refusals (each rests the AI: the clock moved on past the rest between them)
+await ask0('busy', () => fail(429, 'rate_limit_error'), { rests: true });
+{
+  reqs.length = 0;
+  const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'Straight after?' });
+  ok('…after a 429 the AI rests: the next answer is not asked', r.why === 'away' && reqs.length === 0 && r.written);
+}
+skew += CONFIG.ai.restMs + 1000;
+await ask0('away', () => fail(502, 'api_error'), { rests: true });
+skew += CONFIG.ai.restMs * 3 + 1000;
+await ask0('away', () => fail(503, 'api_error'), { rests: true });
+skew += CONFIG.ai.restMs * 3 + 1000;
+await ask0('away', () => fail(401, 'authentication_error'));
+skew += CONFIG.ai.restMs * 3 + 1000;
+
+// ---------- 6. the written help, on real lessons of every peak ----------
+{
+  const picked = [];
+  for (const c of cat.CLASSES) {
+    const ls = L.lessonsOf(c.id);
+    if (ls.length) picked.push(ls[0], ls[Math.floor(ls.length / 2)]);
+  }
+  const campuses = new Set(picked.map((l) => classOf(l.id).campus));
+  let looked = 0;
+  let parts = 0;
+  let ladders = 0;
+  let homework = 0;
+  const bad = [];
+  for (const l of picked) {
+    // a question made of a board's title: the lesson's lines about it
+    const board = l.steps.find((s) => s.board && T.wordsOf(s.board.title).length)?.board;
+    if (board) {
+      const q = `What does it mean: ${board.title}?`;
+      const r = T.lookUp(l, q);
+      const want = T.wordsOf(q);
+      looked++;
+      if (!r.found || !r.lines.length || !r.lines.some((x) => T.wordsOf(x).some((w) => want.includes(w)))) bad.push(`${l.id} lookUp`);
+    }
+    const none = T.lookUp(l, '');
+    if (none.found || !none.lines.length) bad.push(`${l.id} blank lookUp`);
+    if (!T.writtenAnswer(l, 'Why does this matter?')) bad.push(`${l.id} writtenAnswer`);
+    for (const part of T.partsOf(l)) {
+      parts++;
+      const w = T.writtenAgain(part, l);
+      if (!w || w.length < 10 || /undefined|\[object/.test(w)) bad.push(`${l.id} ${part.id} again`);
+    }
+    for (const s of l.steps) {
+      if (s.solve) {
+        ladders++;
+        const task = { kind: 'solve', ask: s.solve.prompt, solve: s.solve, hints: s.solve.hints, solution: s.solve.solution };
+        const got = [];
+        for (let g = 0; g < s.solve.hints.length + 2; g++) got.push(T.writtenHint(task, g, l));
+        const inOrder = s.solve.hints.every((h, i) => got[i].text === h.replace(/\s+/g, ' ').trim());
+        if (!inOrder || !got[s.solve.hints.length].text.includes(s.solve.solution.replace(/\s+/g, ' ').trim().slice(0, 40)) || !got[s.solve.hints.length].done) bad.push(`${l.id} solve ladder`);
+      }
+      const q = s.check ?? null;
+      if (q) {
+        ladders++;
+        const rungs = T.hintLadder({ kind: 'pick', ...q }, l);
+        const right = q.replies[q.right];
+        const whole = new RegExp(`(^|[^\\p{L}\\p{N}])${right.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu');
+        const handed = rungs.some((x) => x === `It isn’t “${right.replace(/\s+/g, ' ').trim()}”.`) || (right.trim().length >= 4 && !q.ask.includes(right) && rungs.some((x) => x.startsWith('Look back') && whole.test(x)));
+        const left = q.replies.length - rungs.filter((x) => x.startsWith('It isn’t')).length;
+        if (handed || left < 2) bad.push(`${l.id} pick ladder`);
+      }
+    }
+    if (l.homework?.how) {
+      homework++;
+      const { steps, answers } = T.stepsOf(l.homework.how);
+      const letters = (s) => String(s).replace(/[^a-z0-9]/gi, '').length;
+      const covered = letters(steps.join('')) + letters(answers ?? '');
+      if (!steps.length || covered < letters(l.homework.how) * 0.9) bad.push(`${l.id} steps ${covered}/${letters(l.homework.how)}`);
+      const task = { kind: 'homework', ...l.homework };
+      const all = [];
+      for (let g = 0; g < steps.length + 4; g++) all.push(T.writtenHint(task, g, l));
+      if (!all[0].text.startsWith(`Step 1 of ${steps.length}:`) || (l.homework.link && !all.some((x) => x.text.includes(l.homework.link))) || !all.at(-1).done) bad.push(`${l.id} homework ladder`);
+    }
+  }
+  ok(`the written help on ${picked.length} real lessons of all ${campuses.size} peaks: ${looked} lookups, ${parts} parts said another way, ${ladders} hint ladders, ${homework} homework walks`, !bad.length && campuses.size === 10, bad.slice(0, 4).join(' | '));
+  const rec = { lessons: [1, 2, 3, 4].map((n) => ({ id: `math101-${n}`, n, title: `Lesson ${n}`, heard: n < 4, homework: n === 2 ? { best: 2, of: 5 } : null })), practice: { best: 6, of: 12, tries: 2 }, pass: 9 };
+  const plan = T.planFrom(rec);
+  ok('a plan from his record: the rest to hear, the weak lesson, the practice to aim for', /lesson 4/.test(plan.text) && /lesson 2, “Lesson 2”/.test(plan.text) && /aim for 9/.test(plan.text) && plan.lessons.join() === 'math101-4,math101-2');
+  ok('…and for a class not begun, where to start', /haven’t heard a lesson/.test(T.planFrom({ lessons: [{ id: 'x-1', n: 1, title: 'First', heard: false }] }).text));
+}
+
+// ---------- 7. the talk, every branch, every tutor ----------
+const NAME = 'Bartholomew Ashgrove'; // (20 letters: as long as a name may be)
+S.setHeroName(NAME);
+const MAX = 118;
+const BRITISH = /\b(colour|honour|favour|behaviour|travell(ed|ing|er)|centre|theatre|realis(e|ed|ing)|organis(e|ed|ing)|practis(e|ed|ing)|grey|neighbour|cancell(ed|ing)|labour|analys(e|ed|ing)|catalogue[ds]?|programme|learnt|spelt|whilst)\b/i;
+const ARCHAIC = /\b(thee|thou|thy|thine|hast|dost|ere|morrow|abed|naught)\b/i;
+function stubT(prefix) {
+  const said = [];
+  const menus = [];
+  let k = 0;
+  return {
+    said,
+    menus,
+    say: async (who, text, opts = {}) => {
+      said.push({ who, text, replies: opts.replies ?? null });
+      if (opts.replies) {
+        menus.push(opts.replies.length);
+        const a = k < prefix.length ? prefix[k] : opts.replies.length - 1;
+        k++;
+        return Math.min(a, opts.replies.length - 1);
+      }
+      return undefined;
+    },
+    pause: async () => {},
+    wait: async (who, promise) => Promise.resolve(promise).catch(() => null),
+  };
+}
+async function walk(tutorId, { maxRuns = 260, maxDepth = 6 } = {}) {
+  const said = [];
+  const choices = [];
+  const queue = [[]];
+  let runs = 0;
+  while (queue.length && runs < maxRuns) {
+    const prefix = queue.shift();
+    runs++;
+    const t = stubT(prefix);
+    const choice = await TT.tutorTalk(t, { tutorId });
+    said.push(...t.said);
+    choices.push({ prefix, choice });
+    if (prefix.length < maxDepth && t.menus.length > prefix.length) for (let i = 0; i < t.menus[prefix.length]; i++) queue.push([...prefix, i]);
+  }
+  return { said, choices, runs };
+}
+const SAVES = {
+  newcomer: () => ({ enrolled: '2026-12-01', major: null, track: null }),
+  'a major, nothing heard': () => ({ enrolled: '2026-12-01', major: 'mechanical', track: 'major' }),
+  'lessons heard in three fields': () => ({ enrolled: '2026-12-01', major: 'mechanical', track: 'major', done: { 'math101-1': '2026-12-01', 'hist101-1': '2026-12-02', 'acct101-1': '2026-12-02', 'eng101-1': '2026-12-03', 'math101-2': '2026-12-03' }, homework: { 'math101-2': { set: '2026-12-03', best: 0, of: 0, tries: 0 } } }),
+  'many heard, one field': () => {
+    const ids = cat.CLASSES.filter((c) => tutorOfClass(c.id)?.id === 'ines' && L.lessonCount(c.id)).slice(0, 22).map((c) => `${c.id}-1`);
+    return { enrolled: '2026-12-01', major: 'cs', track: 'major', done: Object.fromEntries(ids.map((id) => [id, '2026-12-02'])) };
+  },
+  'only other fields': () => ({ enrolled: '2026-12-01', major: 'spanish', track: 'major', done: { 'span101-1': '2026-12-01', 'law101-1': '2026-12-01' } }),
+};
+const counts = { coins: S.getState().coins, history: S.getState().history.length, xp: JSON.stringify(S.getState().stats), streak: JSON.stringify(S.getState().streak) };
+const allSaid = [];
+let runs = 0;
+const badChoices = [];
+const sentRight = [];
+for (const [label, make] of Object.entries(SAVES)) {
+  for (const T0 of TUTORS) {
+    S.getState().school = make();
+    S.save();
+    ok(`(${label}) ${T0.short} has not met him yet`, !S.metProfessor(`tutor:${T0.id}`));
+    const w = await walk(T0.id);
+    runs += w.runs;
+    allSaid.push(...w.said);
+    for (const { prefix, choice } of w.choices) {
+      if (!choice) continue;
+      const okChoice = ['lesson', 'test', 'homework'].includes(choice.mode) && tutorOfClass(choice.classId)?.id === T0.id && (!choice.lessonId || L.classOfLesson(choice.lessonId) === choice.classId) && (choice.mode !== 'lesson' || choice.lessonId);
+      if (!okChoice) badChoices.push(`${T0.id} ${label} [${prefix}] ${JSON.stringify(choice)}`);
+    }
+    // a class of another field: sent to its own tutor, by name and table
+    for (const s of w.said) {
+      const m = s.text.match(/^For ([A-Z]+ \d+[A-Z]?), see (\w+) — the (\w+) table\.$/) || s.text.match(/For ([A-Z]+ \d+[A-Z]?), see (\w+) — the (\w+) table\./);
+      if (m) {
+        const c = cat.CLASSES.find((x) => x.code === m[1]);
+        const right = tutorOfClass(c?.id);
+        sentRight.push(right && right.short === m[2] && TT.TABLES[right.table] === `the ${m[3]} table` && right.id !== T0.id);
+      }
+    }
+    ok(`(${label}) ${T0.short}: walked (${w.runs} talks), met him in the first`, S.metProfessor(`tutor:${T0.id}`) && w.said.some((s) => s.who === 'A tutor' && s.text.includes(T0.name)));
+  }
+}
+const tooLong = allSaid.filter((s) => s.text.length > MAX || (s.replies ?? []).some((r) => r.length > 60));
+const longest = allSaid.reduce((m, s) => Math.max(m, s.text.length), 0);
+ok(`every line of ${runs} talks within ${MAX} letters with a 20-letter name (longest ${longest}), every reply within 60`, !tooLong.length, tooLong.slice(0, 3).map((s) => s.text).join(' | '));
+const words = [...allSaid.map((s) => s.text), ...allSaid.flatMap((s) => s.replies ?? [])].join('\n');
+ok('American spelling, plain speech, no “for real”, no hole', !BRITISH.test(words) && !ARCHAIC.test(words) && !/for real/i.test(words) && !/undefined|null|NaN|\[object/.test(words), (words.match(BRITISH) ?? words.match(ARCHAIC) ?? words.match(/for real/i) ?? words.match(/undefined|null|NaN|\[object/) ?? [''])[0]);
+ok(`every choice handed back is a class of that tutor's, with a lesson of it (${allSaid.length} lines)`, !badChoices.length, badChoices.slice(0, 3).join(' | '));
+ok(`a class of another field sent to its own tutor and table (${sentRight.length} times)`, sentRight.length > 0 && sentRight.every(Boolean));
+const reached = { lesson: 'Which class shall we go over?', test: 'Which class has a test coming up?', homework: 'Homework for which class?', other: 'Which one? I’ll tell you who takes it.' };
+for (const [k, a] of Object.entries(reached)) if (!allSaid.some((s) => s.text === a)) console.log('   (not reached:', k, ')');
+if (!allSaid.some((s) => s.replies?.some((r) => /^More… \(page 2 of/.test(r)))) console.log('   (no page 2)');
+if (!allSaid.some((s) => /two study rooms/.test(s.text))) console.log('   (no study rooms)');
+if (!allSaid.some((s) => /no homework yet/.test(s.text))) console.log('   (no "no homework yet")');
+if (!allSaid.some((s) => /None of your classes/.test(s.text))) console.log('   (no "none of yours")');
+ok('every menu reached: a lesson, a test, homework, private rooms, goodbye — and the picker’s pages', ['Which class shall we go over?', 'Which class has a test coming up?', 'Homework for which class?', 'Which one? I’ll tell you who takes it.'].every((a) => allSaid.some((s) => s.text === a)) && allSaid.some((s) => s.replies?.some((r) => /^More… \(page 2 of/.test(r))) && allSaid.some((s) => /two study rooms/.test(s.text)) && allSaid.some((s) => /no homework yet/.test(s.text)) && allSaid.some((s) => /None of your classes/.test(s.text)));
+const fixed = TT.tutorLines(NAME);
+ok(`the fixed lines fit (${fixed.length}, longest ${fixed.reduce((m, l) => Math.max(m, l.length), 0)})`, fixed.every((l) => l.length <= MAX) && !BRITISH.test(fixed.join(' ')) && !/for real/i.test(fixed.join(' ')));
+ok('the talk paid nothing: coins, XP, streak and the history as they were', S.getState().coins === counts.coins && JSON.stringify(S.getState().stats) === counts.xp && JSON.stringify(S.getState().streak) === counts.streak && S.getState().history.length === counts.history);
+ok('…and nothing recorded as a test', !S.getState().school.tests);
+
+// ---------- 8. the sacred rule, in the files themselves ----------
+{
+  const files = ['src/ai/tutor.js', 'src/ai/tutorLedger.js', 'src/school/tutorTalk.js', 'src/school/tutorSheet.js'];
+  const calls = files.flatMap((f) => [...readFileSync(join(ROOT, f), 'utf8').matchAll(/\b(recordTest|finishLesson|keepPlace|logDeed|postDaily|completeDaily|addXp|addCoins|spendCoins|tallyCheck|assignHomework|recordHomework|recordPractice)\s*\(/g)].map((m) => `${f}: ${m[1]}`));
+  ok('the tutor’s files call nothing that pays, records a test, moves his place or writes a deed', !calls.length, calls.join(', '));
+  const sheet = readFileSync(join(ROOT, 'src/school/tutorSheet.js'), 'utf8');
+  ok('the sheet hands practice and homework to homeworkSheet.js, by a dynamic import, with the tutor as helper', /import\('\.\/homeworkSheet\.js'\)/.test(sheet) && /openPractice\(\{ classId: c\.id, helper \}\)/.test(sheet) && /openHomework\(\{ lessonId, helper \}\)/.test(sheet) && !/examOf\(classId\)\.map[\s\S]{0,80}push/.test('') /* (the quiz's exam filter: below) */);
+  ok('the sheet’s quiz keeps out every question the final test asks', /hasOwnExam\(classId\) \? examOf\(classId\)/.test(sheet));
+}
+
+// ---------- 9. nothing left the machine ----------
+ok(`no request left for any host but the stub’s (${strays} strays)`, strays === 0);
+console.warn = realWarn;
+Date.now = realNow;
+console.log(fails ? `\n${fails} FAILED` : '\nall good');
+process.exit(fails ? 1 : 0);
