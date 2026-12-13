@@ -379,6 +379,18 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
         }
       }
       say(!worst, `from the hall through the wing's open door the eye comes to rest in the rock over its ceiling — ${worst}`);
+      // and the other way: from the passage, the door open, the eye behind him goes back out through the doorway into the
+      // hall (it is not stopped at the wing's side of the doorway, putting it in the back of his head as he comes in)
+      for (const [x, z] of [[-5.9, -62.2], [-5.5, -62.2], [-5.0, -62.0], [-4.6, -62.4]]) {
+        const got = campus.sight(x, 2.2, z, -1, 0.15, 0, 2.0);
+        say(got > 1.9, `from the passage at (${x}, ${z}) the eye is stopped going back out through the open door after ${got.toFixed(2)} of 2.0`);
+      }
+      // (the door shut, its leaf stops it)
+      d.swing.close(away);
+      d.swing.update(3, away);
+      say(campus.sight(-5.0, 2.2, -62.2, -1, 0.15, 0, 2.0) < 1.2, 'from the passage the eye goes out through the shut door');
+      d.swing.open();
+      d.swing.update(3, away);
     }
     // the one room light does not falter as he walks from room to room of the wing (no dark moment between two)
     {
