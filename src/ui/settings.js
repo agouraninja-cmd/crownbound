@@ -15,7 +15,7 @@
 // itself (panels.js), shown in the settings' place with the same row of tabs.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
-import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
+import { mouseFeelId, setMouseFeel, lightingId, setLighting } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
@@ -135,6 +135,14 @@ function draw() {
           .join('')}
       </div>
     </div>
+    <div class="sheet-section">
+      <h2>Lighting <span class="sub">looks or speed</span></h2>
+      <p class="muted">Rich is the newer lighting: a warmer color grade, the sun glowing in the haze, soft shade where things meet the ground, and windows that glow at night. Classic is the older, simpler lighting, a little easier on a slow computer. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
+      <div class="stat-pick">
+        <button data-lighting="rich"${lightingId() === 'rich' ? ' class="chosen"' : ''}>Rich</button>
+        <button data-lighting="classic"${lightingId() === 'classic' ? ' class="chosen"' : ''}>Classic (faster)</button>
+      </div>
+    </div>
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
@@ -208,6 +216,14 @@ function bind() {
       setMouseFeel(btn.dataset.feel);
       toast(`Camera speed set to ${btn.textContent.toLowerCase()}.`, '');
       draw();
+    });
+  }
+
+  for (const btn of body.querySelectorAll('[data-lighting]')) {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.lighting === lightingId()) return;
+      setLighting(btn.dataset.lighting);
+      location.reload(); // the lighting is laid into the shaders and the world as they are built
     });
   }
 

@@ -27,6 +27,7 @@ import { buildRoadside } from './roadside.js';
 import { buildMasterwoods } from './masterwoods.js';
 import { HOLLIN } from './realm.js';
 import { shadeContact, shadeGround } from './occlusion.js';
+import { classicLighting } from '../state/prefs.js';
 import { createHalos } from './halos.js';
 
 export { terrainHeight };
@@ -419,11 +420,11 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   // stands on the land — houses, the hovel and its furniture, the booths, trunks, stones, fences — and of the land
   // by them: a wall's foot, the ground under a tree's crown. Only colours change. What moves about the world
   // (the peddler's cart, the miller, the folk) is left alone, and so is the field's crop (drawn afresh as it grows).
-  shadeContact([village.group, ...standing, scatter.meshes[0], roadside.group, hollin.root, masterwoods.group], landHeight); // (the land as drawn: past the walkable land the far trees stand on its hills)
+  if (!classicLighting()) shadeContact([village.group, ...standing, scatter.meshes[0], roadside.group, hollin.root, masterwoods.group], landHeight); // (the land as drawn: past the walkable land the far trees stand on its hills)
   const crown = { oak: 2.1, pine: 1.45, birch: 1.2 }; // a tree's leaves reach this far out (× its size)
   const crowns = [...scatter.trees.filter((t) => Math.hypot(t.x, t.z) < 90), ...roadside.trees, ...masterwoods.trees] // (the backdrop's far trees stand on no land that is shaded)
     .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
-  shadeGround(terrain, [...statics, ...roadside.colliders, ...hollin.colliders, ...masterwoods.colliders, ...crowns]);
+  if (!classicLighting()) shadeGround(terrain, [...statics, ...roadside.colliders, ...hollin.colliders, ...masterwoods.colliders, ...crowns]);
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({

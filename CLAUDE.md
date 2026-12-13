@@ -58,7 +58,7 @@ src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farme
 src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
-src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
+src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load), own localStorage slots outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
 src/scene/layout.js   where everything stands: LAYOUT positions, NORTH (the compass), the path's centreline, dirt patches, the field's own frame (fieldToWorld / worldToField / fieldGap / trackGap), the neighbours' plots and the lanes between them (houseToWorld / worldToHouse / doorstep / houseGap / yardGap / doorGap / laneGap); `masters`, the four masters' places out in the Brackenwood (The Four Masters: each a few walkable `pieces`, a `path` in from its `mouth`, its own rects and its `ceremony` mark — v5's `drill` and drillGap are gone)
@@ -5155,6 +5155,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Nothing in the game now sells or grants the wares; a player who owns none can get them only from
     the test world's `give`. Smoke: the `cart` scenario is gone, `market` checks the rack, the chest
     and that no cart or shop panel exists. CROWNBOUND-Guide.docx rebuilt.
+
+- The Classic Lighting (2026-12-13), the owner: "Add in settings to revert the lighting back to the old version if
+  they want a better frame rate." The settings (Esc) have a Lighting section: **Rich** (the default — The Lighting
+  Pass: the grade, the sun in the haze, the baked shade, the window glows) or **Classic (faster)** — the look before
+  it. Kept in localStorage `crownbound_lighting` (prefs.js `lightingId` / `classicLighting` / `setLighting`),
+  outside the save, and READ ONCE AT LOAD: choosing reloads the page. Classic leaves grade.js's shader patch and
+  fog-sun uniforms out, puts the sky's sunset / golden / day rows' hemi and keyPower back as they were (sky.js
+  `CLASSIC_ROWS`), paints no occlusion (world.js) and shows no halos (halos.js). The darker nights (2026-12-09) are
+  NOT part of it — they stay in both. No rule or save change. How much faster classic is on a real GPU is not measured
+  (the grade is a few operations a fragment, the halos one draw at night; the occlusion is load time, not frames).
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with

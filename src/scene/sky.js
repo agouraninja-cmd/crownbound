@@ -3,7 +3,8 @@ import { makeRng, makeBatch, soup, roughen, smoothstep } from './meshUtils.js';
 import { radialTexture, softDotTexture } from './sprites.js';
 import { skyAt, skyPole, compass, daylight } from './daylight.js';
 import { CONFIG } from '../state/config.js';
-import { setFogSun } from './grade.js'; // (imported first by the sky: the grade is in the shaders before any is compiled)
+import { setFogSun } from './grade.js';
+import { classicLighting } from '../state/prefs.js'; // (imported first by the sky: the grade is in the shaders before any is compiled)
 
 // The sky keeps the hour of the real day. daylight.js says where the sun and
 // moon stand by the player's own clock; this file paints it: the dome, the
@@ -71,6 +72,9 @@ const LOOKS = [
     cloudLit: 0xfff3dc, cloudTop: 0xf3e6d6, cloudShade: 0xcdc8dc, veil: 0xffffff,
   },
 ];
+// The classic lighting (Settings): the sunset, golden and day rows' fill and sun as they were before The Lighting Pass
+const CLASSIC_ROWS = { 0: { hemi: 1.1, keyPower: 1.5 }, 6: { hemi: 1.35, keyPower: 2.7 }, 20: { hemi: 1.55, keyPower: 3.0 } };
+if (classicLighting()) for (const row of LOOKS) Object.assign(row, CLASSIC_ROWS[row.alt] ?? {});
 const COLOURS = ['zenith', 'mid', 'horizon', 'below', 'glow', 'haze', 'hemiSky', 'hemiGround', 'key', 'cloudLit', 'cloudTop', 'cloudShade', 'veil'];
 const NUMBERS = ['wash', 'hemi', 'keyPower'];
 for (const row of LOOKS) for (const name of COLOURS) row[name] = new THREE.Color(row[name]);

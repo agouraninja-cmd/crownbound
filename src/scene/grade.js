@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { classicLighting } from '../state/prefs.js';
 
 // The look laid over the whole picture, with no pass of its own: what every
 // fragment does on its way to the screen. Two things, both patched into
@@ -51,7 +52,7 @@ vec3 gradeDisplay( vec3 c ) {
 
 const NEUTRAL = 'vec3 NeutralToneMapping( vec3 color ) {';
 const chunks = THREE.ShaderChunk;
-if (!chunks.tonemapping_pars_fragment.includes('gradeDisplay')) {
+if (!classicLighting() && !chunks.tonemapping_pars_fragment.includes('gradeDisplay')) { // (the classic lighting, Settings: none of it)
   if (!chunks.tonemapping_pars_fragment.includes(NEUTRAL)) throw new Error('grade.js: three no longer writes NeutralToneMapping as expected');
   chunks.tonemapping_pars_fragment =
     chunks.tonemapping_pars_fragment.replace(NEUTRAL, `${GRADE}vec3 paintedNeutral( vec3 color ) {`) +
@@ -87,7 +88,7 @@ vec3 NeutralToneMapping( vec3 color ) {
 const SUN_WAY = new Float32Array(3);
 const SUN_GLOW = new Float32Array(4); // the glow's colour (in the screen's colours, as the fog's is) and its strength
 for (const lib of Object.values(THREE.ShaderLib)) {
-  if (!lib.uniforms?.fogColor) continue;
+  if (classicLighting() || !lib.uniforms?.fogColor) continue;
   lib.uniforms.fogSunWay = { value: SUN_WAY };
   lib.uniforms.fogSunGlow = { value: SUN_GLOW };
 }

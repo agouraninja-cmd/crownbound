@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { softDotTexture } from './sprites.js';
+import { classicLighting } from '../state/prefs.js';
 
 // Firelight seen through a window after dark: a soft glow hung a hand before
 // each lit opening, so a lit house reads from across the green and not only as
@@ -44,7 +45,7 @@ export function createHalos(spots, { size = 1.6 } = {}) {
       any ||= c.r + c.g + c.b > 0.002;
     }
     geo.attributes.color.needsUpdate = true;
-    points.visible = any;
+    points.visible = any && !classicLighting(); // (the classic lighting, Settings: no glows)
   }
   return { points, paint };
 }
