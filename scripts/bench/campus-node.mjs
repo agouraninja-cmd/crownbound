@@ -282,7 +282,8 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
   // is 1.7 off through the stone) ----
   {
     const THREE = await import('three');
-    const near = campus.colliders.filter((c) => (c.r !== undefined ? c.x > -11 && c.x < 7 && c.z > -70 && c.z < -55 : c.maxX > -11 && c.minX < 7 && c.maxZ > -70 && c.minZ < -55));
+    let near = [];
+    const nearHere = () => (near = campus.colliders.filter((c) => (c.r !== undefined ? c.x > -11 && c.x < 7 && c.z > -70 && c.z < -55 : c.maxX > -11 && c.minX < 7 && c.maxZ > -70 && c.minZ < -55))); // (a door's box, parked far off while it is open, is left out)
     const standsAt = (x, z) => {
       const q = { x, z, y: 0.6 };
       for (let i = 0; i < 2; i++) push(q, near);
@@ -309,6 +310,7 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
         else d.swing.close(away);
         d.swing.update(3, away);
       }
+      nearHere();
       const wrong = new Map();
       let seen = 0;
       for (let x = -9.5; x <= 5.2; x += 0.1) {
@@ -339,6 +341,7 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
       say(s?.id === `whiteboard:${r.id.slice(-1)}`, `before the middle of ${r.id}'s whiteboard E offers ${s?.id ?? 'nothing'}`);
     }
     // an open door's leaf is solid: no man stands in it (it stands a hand off the wall it folds back along)
+    nearHere();
     for (const d of lib.doors) {
       d.swing.part.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(d.swing.part, true);

@@ -1530,6 +1530,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   const annexPlaces = {};
   let tutorsRoom = null;
   let passage = null;
+  // the camera room he was last seen in (update): a door's spot is offered only from its own two sides, never
+  // through a partition from the room beside it (main.js skips a spot that is `off`)
+  let roomHere = null;
   const boardFaceZ = BOARD_BACK + 0.034; // (whiteboard3d.js: the face stands so far off its back)
   const PZ = (PASS.z0 + PASS.z1) / 2; // the passage's middle line (the door's middle too)
   {
@@ -1612,9 +1615,13 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     roundHead(shell, { at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART, J: 0.3, rng: rngA });
 
     // ---- the doors: an oak leaf on a pivot of its own each, a swing (src/scene/swing.js), and E's spot ----
-    // Shut at every load. Each spot is offered from both sides (it has no room), and reaches past the leaf's
-    // sweep, so that a man backing out of it may still shut the door behind him.
-    const hang = ({ id, pivot: P, rot0, open, side, width, spring, doorTop, doorway, hinge, from, to, spot }) => {
+    // Shut at every load. Each spot is offered from both sides (it has no room: `sides`, the camera rooms either
+    // side of it, and from no other — its reach would carry it through a partition), and reaches past the leaf's
+    // sweep, so that a man backing out of it may still shut the door behind him. Open, the leaf stands a hand off
+    // the wall it folds back along: `strip`, the floor from that wall to the leaf's far face, is solid always (a
+    // man walking by the wall would have gone through the open leaf; shut, the strip is only a hand of floor
+    // against the wall).
+    const hang = ({ id, pivot: P, rot0, open, side, width, spring, doorTop, doorway, hinge, from, to, spot, sides, strip }) => {
       const pivot = swingingLeaf({ x: P.x, y: F, z: P.z, rot0, w: width, spring: spring - F, side, rng: rngA });
       pivot.name = id;
       (id === 'quiet-door' ? inside : annex).add(pivot); // (the wing's own door is seen from the hall)
@@ -1632,11 +1639,15 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         sounds: doorSounds,
       });
       doors.push({ id, swing });
+      solid(strip.minX, strip.maxX, strip.minZ, strip.maxZ, -1, doorTop);
       spots.push({
         id,
         kind: 'door',
         get label() {
           return swing.isOpen() ? 'shut the door' : 'open the door';
+        },
+        get off() {
+          return roomHere !== null && !sides.includes(roomHere);
         },
         x: spot.x,
         y: F,
@@ -1664,6 +1675,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       from: 0,
       to: Math.PI / 2,
       spot: { x: AX0, z: PZ },
+      sides: ['library', 'quiet'],
+      strip: { minX: QIN, maxX: QIN + QW + 0.02, minZ: PASS.z0, maxZ: QD.z0 + 0.075 }, // (open, the leaf lies along z QD.z0 … +0.07)
     });
     // a study room's: it swings into the room, folding back along the wall between the two
     const roomDoor = (st, i) => {
@@ -1684,6 +1697,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         from: west ? -Math.PI / 2 : Math.PI / 2,
         to: west ? -Math.PI : Math.PI,
         spot: { x: (d.x0 + d.x1) / 2, z: (STUDY_Z1 + PASS.z0) / 2 },
+        sides: ['quiet', st.id],
+        // (open, the leaf lies along x hinge … ∓0.07, from the doorway into the room; the wall between the rooms beyond it)
+        strip: west ? { minX: d.hinge - 0.075, maxX: MIDWALL.x0, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 } : { minX: MIDWALL.x1, maxX: d.hinge + 0.075, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 },
       });
     };
 
@@ -1877,6 +1893,11 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   // (the Quiet Rooms' first: the first room that holds him is his — they meet at their partitions' middles and the
   // hall's east face, so there is no gap between two where he would be in none)
   const rooms = [...annexRooms, { id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
+  // (the campus's roomAt over these: none of them overlaps any other room of the campus's)
+  const roomOf = (p) => {
+    const y = p.y ?? F;
+    return rooms.find((r) => p.x > r.minX && p.x < r.maxX && p.z > r.minZ && p.z < r.maxZ && y >= r.minY && y < r.maxY)?.id ?? null;
+  };
 
   // ---------- what moves ----------
   let t = 0;
@@ -1906,6 +1927,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     t += dt;
     for (const p of printers) p.update(dt); // a page goes on printing whoever is looking
     for (const d of doors) d.swing.update(dt, playerPos ?? undefined); // (seen or not: a door's box is the world's)
+    if (playerPos) roomHere = roomOf(playerPos);
     if (playerPos) {
       const away = Math.hypot(Math.max(L.x0 - playerPos.x, playerPos.x - L.x1, 0), Math.max(L.z0 - playerPos.z, playerPos.z - L.z1, 0));
       const seen = away < SEEN_WITHIN;
