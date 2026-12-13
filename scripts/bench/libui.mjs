@@ -122,7 +122,10 @@ const SCENES = {
     ['a carrel with homework waiting offers it', r.offer === 'Homework (2 waiting)' && /Two sets of practice questions are waiting too/.test(r.hint)],
     ['…the oldest set, and back to the carrel after', r.opened === 'cs101-1' && r.carrelGone && r.backAtCarrel === 'Quick study'],
   ],
-  'hw-listen': (r) => [['a listening: what is said shown, answered right', r.at >= 0 && r.item.id === r.item.want && /“/.test(r.item.aloud ?? '') && r.item.right]],
+  'hw-listen': (r) => [
+    ['a listening: what is said shown, answered right', r.at >= 0 && r.item.id === r.item.want && /“/.test(r.item.aloud ?? '') && r.item.right],
+    ['“Hear it” with no voice of its language here: its words shown instead', !r.hear || r.hear.voice || (r.hear.hidden && r.hear.after)],
+  ],
   'hw-reading': (r) => [['a lab’s reading, its lab beside it', r.at >= 0 && r.item.id === r.item.want && r.item.context && r.item.right]],
   'hw-word': (r) => [['a word: its term, how it is said, four meanings', r.at >= 0 && r.item.id === r.item.want && !!r.item.term && !!r.item.say && r.item.replies === 4 && r.item.right]],
   'keys-hw': () => [],

@@ -351,7 +351,8 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
     }
 
     function hear() {
-      if (s?.item?.source === 'listen') speak(s.item.text, { lang: s.item.lang, woman: true });
+      // (no voice of its language on this device: speak says so, and the words are shown instead)
+      if (s?.item?.source === 'listen' && !speak(s.item.text, { lang: s.item.lang, woman: true })) showWords(root);
     }
 
     function next() {
@@ -642,7 +643,7 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       else if (act === 'next') next();
       else if (act === 'hear') {
         const it = t?.items?.[t.i];
-        if (it?.text) speak(it.text, { lang: it.lang, woman: true });
+        if (it?.text && !speak(it.text, { lang: it.lang, woman: true })) showWords(root); // (no voice for it here: read it)
       } else if (act === 'words') showWords(root);
       else if (act === 'explain') explain(Number(a.dataset.k));
       else if (act === 'read') {

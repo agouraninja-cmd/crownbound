@@ -137,6 +137,13 @@ async function showItem(classId, heardIds, lessonId, want) {
     await tick(30);
   }
   const it = set.items[at];
+  // a listening, where the browser can speak: "Hear it" — with no voice of its language here, its words are shown instead
+  const hear = $('[data-act="hear"]');
+  if (hear) {
+    report.hear = { hidden: !!$('.hw-aloud')?.hidden, voice: (speechSynthesis.getVoices() ?? []).some((v) => String(v.lang).toLowerCase().startsWith(String(it.lang ?? '').slice(0, 2).toLowerCase())) };
+    hear.click();
+    report.hear.after = !$('.hw-aloud')?.hidden;
+  }
   report.item = { id: $('[data-hw-item]')?.dataset.hwItem, want: it?.id, context: !!$('.hw-context'), term: $('.hw-term')?.textContent ?? null, say: $('.hw-say')?.textContent ?? null, aloud: $('.hw-aloud')?.textContent ?? null, replies: $$('.lib-reply').length };
   $(`[data-pick="${it.right}"]`)?.click();
   report.item.right = !!$('.lib-reply.right') && !$('[data-said]').hidden;
