@@ -42,6 +42,7 @@ export const TUTOR_CHECKS = {
   ],
   'tutor-keys': () => [],
   'tutor-voice': (r) => [['the fake recognizer makes the browser one that can hear (the mic is there)', r.mic === true]],
+  'tutor-homework-start': (r) => [['opened on a set waiting (as the talk said “let’s start”): the set opened at once', r.tabOn === 'homework' && r.handed === 'homework:cs101-2']],
   'tutor-handoff': (r) => [
     ['a practice test handed on', r.handed === 'practice:cs101'],
     ['the sheet out of sight while it is laid over, and back after', r.hiddenWhileHanded === true && r.shownAfter === true],

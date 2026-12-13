@@ -822,6 +822,12 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     setTimeout(() => {
       if (!st.closed) sheet.focus({ preventScroll: true });
     }, 60);
+    // the talk said "Let's start with lesson N's" (tutorTalk.js): its practice set is opened at once
+    if (st.tab === 'homework' && lessonId && lessonById(lessonId) && homeworkWaiting().includes(lessonId)) {
+      setTimeout(() => {
+        if (!st.closed) homework(lessonId);
+      }, 120);
+    }
   });
 }
 

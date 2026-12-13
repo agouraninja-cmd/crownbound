@@ -13,6 +13,7 @@
 //                                     before the page loads) and the AI stubbed: a question said is asked and
 //                                     answered; the sheet shut while V is held asks nothing after it
 //   ?scene=tutor-handoff              the sheet put out of sight while a practice test is laid over it
+//   ?scene=tutor-homework-start       opened as the talk hands on a set waiting: the set opened at once
 // Nothing here can reach a real server: the AI is switched off on the device (crownbound_ai = 'off')
 // unless a scene stubs window.fetch for /api/ai/ itself, and the stub answers everything it is asked.
 import { openTutor } from '../../src/school/tutorSheet.js';
@@ -188,6 +189,16 @@ export function tutorScenes({ report, tick, $, $$ }) {
       openTutor({ tutorId: 'ines', mode: 'lesson', classId: 'cs101', lessonId: 'cs101-2' }).then(() => (report.closed = true));
       await settle();
       report.mic = !!$('[data-tutor-mic]');
+    },
+    async 'tutor-homework-start'() {
+      aiOff();
+      seedTutorSave();
+      // as the talk hands it on: "You have a practice set waiting for CS 101. Let's start with lesson 2's."
+      openTutor({ tutorId: 'ines', mode: 'homework', classId: 'cs101', lessonId: 'cs101-2' });
+      await settle();
+      await until(() => !!$('[data-tutor]')?.dataset.handed, 3000);
+      report.handed = $('[data-tutor]')?.dataset.handed ?? null;
+      report.tabOn = $('[data-tutor-tab].on')?.dataset.tutorTab;
     },
     async 'tutor-handoff'() {
       aiOff();
