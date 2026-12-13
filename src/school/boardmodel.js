@@ -347,19 +347,30 @@ export function textLines(item) {
   return String(item?.text ?? '').split('\n');
 }
 
-// the typed words, over everything else
+// the typed words, over everything else. Each line stands in a line box LINE × its size tall, its glyphs
+// placed in it as a page lays out a line of that height (the font's own ascent and descent, centred in the
+// box) — so words typed in the editor's box are drawn just where they stood as he typed them. (A canvas that
+// cannot say the font's ascent — plain node — centres each line on the box's middle instead.)
 export function paintTexts(ctx, items, { k = 1, hide = null } = {}) {
   ctx.save();
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
   for (const it of items) {
     if (it.t !== 'text' || hidden(it, hide)) continue;
     ctx.font = fontAt(it.s * k);
     ctx.fillStyle = it.c;
+    const box = it.s * LINE * k;
+    const m = typeof ctx.measureText === 'function' ? ctx.measureText('Hg') : null;
+    const up = m?.fontBoundingBoxAscent, down = m?.fontBoundingBoxDescent;
+    const laid = finite(up) && finite(down) && up + down > 0;
+    ctx.textBaseline = laid ? 'alphabetic' : 'middle';
     const lines = textLines(it);
-    for (let i = 0; i < lines.length; i++) if (lines[i]) ctx.fillText(lines[i], it.x * k, (it.y + (i + 0.5) * it.s * LINE) * k);
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i]) continue;
+      const top = it.y * k + i * box;
+      ctx.fillText(lines[i], it.x * k, laid ? top + (box - (up + down)) / 2 + up : top + box / 2);
+    }
   }
   ctx.restore();
 }

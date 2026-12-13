@@ -522,6 +522,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
       left: `${e.x * scale}px`,
       top: `${e.y * scale}px`,
       fontSize: `${e.s * scale}px`,
+      lineHeight: String(LINE), // the board's own (paintTexts): the lines stand where they will be drawn
       color: e.c,
       width: `${Math.min(wide, BOARD.w * 2) * scale}px`,
       height: `${lines.length * e.s * LINE * scale + 2}px`,
