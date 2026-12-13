@@ -40,6 +40,10 @@ import * as flaxwifeWords from './folk/flaxwifeTalk.js';
 import * as farmerWords from './folk/farmerTalk.js';
 import { clerkwifeOut, clerkwifeAsleep } from './folk/clerkwife.js';
 import * as agnesTalk from './folk/clerkwifeTalk.js';
+import * as maidenWords from './folk/maidenTalk.js';
+import * as wifeWords from './folk/wifeTalk.js';
+import { veil, playWedding, bondSheet } from './ui/wedding.js';
+import { BRIDES, wifeId, wed, courtOf, weddingDue, family as familyOf, child as childOf, childStage, setBondStage, setFamilyStage, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save as saveState } from './state/state.js';
 import * as millerWords from './folk/millerTalk.js';
 import { HOUSEHOLDS, householderDay } from './folk/households.js';
 import { householdWords, facts as householdFacts } from './folk/householdTalk.js';
@@ -116,6 +120,8 @@ const folkParam = (id, may = ['in', 'out']) => {
 const world = buildWorld(scene, market, skyClock, cartClock, {
   flaxwife: folkParam('flaxwife'),
   clerkwife: folkParam('clerkwife'),
+  weaver: folkParam('weaver'),
+  chandler: folkParam('chandler'),
   stranger: (id) => !folkMet(id),
   farmer: folkParam('farmer'),
   miller: folkParam('miller'),
@@ -230,6 +236,7 @@ function sleepAtCot() {
   setTimeout(() => {
     sfx.page();
     fadeEl.classList.add('show');
+    wife.settle(); // (his wife, if he has one, is where the hour has her when he wakes)
   }, 1500);
   setTimeout(() => {
     player.respawn(world.wakeSpot.x, world.wakeSpot.z); // full HP, standing by the cot
@@ -595,6 +602,8 @@ const opening = !staminaSpent() && (introParam === '1' || (introParam !== '0' &&
 // the opening has said them in its own way
 function greet() {
   for (const m of bootMessages) if (!(opening && m.greeting)) toast(m.text, m.style);
+  const promised = BRIDES.find((b) => weddingDue(b));
+  if (promised && !opening) toast(`Today is your wedding day. ${CONFIG.folk[promised].name} is waiting at her father’s door.`, 'gold');
   if (opening) toast(KEYS_LINE, '');
   // a neighbour he has yet to meet, sat where he can find her (not on his very first morning: the cold fire has that)
   // (one of them, the first unmet who is where he can be found)
@@ -1136,6 +1145,55 @@ const FOLK = CONFIG.folk.flaxwife;
 const her = world.flaxwife;
 const farmer = world.farmer;
 const agnes = world.clerkwife;
+// Bonds & Bloodline (v4; never told in the game before it happens): the two young women at their fathers' doors
+// (src/folk/maiden.js), and — once one is his wife — her at his hovel (src/folk/wife.js) and their child. The body at
+// her father's door is then kept within for good.
+const isabel = world.weaver;
+const beatrice = world.chandler;
+const wife = world.wife;
+const kid = world.child;
+function homeWife() {
+  const id = wifeId();
+  if (wife.who() !== id) wife.wed(id);
+  for (const b of BRIDES) world[b].pin(b === id ? 'in' : folkParam(b), { atOnce: b === id });
+}
+homeWife();
+// the evening walk: the scene darkens under the speech box while they walk, and lifts as they come back
+async function bondFade(on, words) {
+  await veil(on, on ? words : '');
+  if (!on && words) toast(words, '');
+}
+// The wedding, told over black (src/ui/wedding.js); while it is dark she comes home with him, and he is set down
+// before his own door.
+async function bondWedding(id) {
+  const F = CONFIG.folk[id];
+  const him = heroName();
+  await playWedding(
+    [
+      'The whole of Brackenley turned out on the green.',
+      `Alice brought a barrel. ${CONFIG.folk.flaxwife.name} cried, and said she wasn’t crying.`,
+      `${F.father} gave ${F.name} away, and a priest from Whitwold Abbey joined your hands.`,
+      `${F.name} is your wife${him ? `, ${him}` : ''}.`,
+      'That evening, she came home with you.',
+    ],
+    {
+      onDark: () => {
+        wed(id);
+        homeWife();
+        const hx = LAYOUT.hovel.x;
+        const hz = LAYOUT.hovel.z;
+        if (wife.inside()) player.respawn(world.wakeSpot.x, world.wakeSpot.z);
+        else player.respawn(hx + 3.0, hz + 0.35);
+        player.facing = -Math.PI / 2;
+        player.mesh.group.rotation.y = player.facing;
+      },
+    }
+  );
+  setTimeout(() => {
+    toast(`You are married. ${F.name} lives with you now.`, 'gold');
+    callOut(F.name, id === 'weaver' ? 'So this is home. It’ll do — it’ll more than do.' : 'Home. I like the sound of that.', { seconds: 3.2 });
+  }, 900);
+}
 // When she goes to her bed the wayside house goes dark (world.js): told to a
 // player near enough to see it — never on a load, when it was dark already.
 let agnesAsleep = null;
@@ -1216,6 +1274,52 @@ const NEIGHBOURS = [
     },
     parting: (hour) => agnesTalk.parting(hour),
   },
+  // The two young women (src/folk/maiden.js, maidenTalk.js): Mabel's day and door at their own, but they call to
+  // no one and never ask his name. What else a talk with one may come to is maidenTalk.js's, and told nowhere.
+  ...BRIDES.map((id) => ({
+    id,
+    body: world[id],
+    cfg: CONFIG.folk[id],
+    words: {
+      introduce: maidenWords.introduceFor(id),
+      visit: maidenWords.visitFor(id),
+      befriended: maidenWords.befriendedFor(id),
+      turnsBack: maidenWords.turnsBackFor(id),
+      gone: maidenWords.goneFor(id),
+    },
+    pronoun: 'her',
+    calls: false,
+    stranger: id === 'weaver' ? 'greet the weaver’s daughter' : 'greet the chandler’s daughter',
+    talksAt: ['bench', 'afoot', 'door'],
+    seated: (at) => at === 'bench' && id === 'chandler',
+    seen: () => false,
+    gone: () => wifeId() === id, // she lives at the hovel now: a knock here is answered by her father
+    looks: () => maidenWords.looksUpFor(id)(skyClock().getHours(), world[id].lit()),
+    strangerNod: maidenWords.strangerNodFor(id),
+    now: () => ({ lit: world[id].lit(), fade: bondFade, wedding: bondWedding }),
+    parting: (hour) => (wifeId() === id ? null : maidenWords.partingFor(id)(hour)),
+  })),
+  {
+    // his wife, at home (src/folk/wife.js, wifeTalk.js): met long since — `known` stands in for the meeting
+    id: 'wife',
+    body: wife,
+    cfg: {
+      get name() {
+        return wifeId() ? CONFIG.folk[wifeId()].name : 'your wife';
+      },
+    },
+    words: wifeWords,
+    known: () => !!wifeId(),
+    pronoun: 'her',
+    calls: false,
+    stranger: 'talk with your wife',
+    talksAt: ['bench', 'hearth'],
+    seated: () => true,
+    seen: () => false,
+    looks: () => wifeWords.looksUp(),
+    now: () => ({ lit: wife.lit() }),
+    parting: (hour) => wifeWords.parting(hour),
+  },
 ];
 for (const b of world.householders) {
   const spec = b.spec;
@@ -1253,7 +1357,7 @@ for (const n of NEIGHBOURS) {
       if (!folkMet(n.id) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
       lastNod = t;
       toast(n.looks(), '');
-    } else if (folkMet(n.id)) toast(n.looks(), '');
+    } else if (n.known?.() ?? folkMet(n.id)) toast(n.looks(), '');
     else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
   // (the householders' work is not heard over the opening: a hoe at every other breath of the dream)
@@ -1360,7 +1464,7 @@ async function visit(n, how) {
     m.body.called(false);
   }
   const view = orbitCam.getView();
-  const knew = folkMet(n.id);
+  const knew = n.known?.() ?? folkMet(n.id);
   const nameBefore = heroName();
   player.setEnabled(false);
   player.invulnerable = true; // nothing bites a man mid-sentence
@@ -1415,9 +1519,10 @@ async function visit(n, how) {
       you: () => heroName() || 'You',
     });
     b.nod();
-    if (folkMet(n.id)) {
+    if (n.known?.() ?? folkMet(n.id)) {
       // their word after him as he goes — and, the first time, what has come of it
-      callOut(n.cfg.name, n.parting(now.hour, at), { seconds: 2.6 });
+      const goodbye = n.parting(now.hour, at);
+      if (goodbye) callOut(n.cfg.name, goodbye, { seconds: 2.6 });
       if (!knew) {
         if (heroName() !== nameBefore) setTimeout(() => toast((n.words.named ?? flaxwifeWords.named)(), ''), 500);
         setTimeout(() => toast(n.words.befriended(), n.light ? '' : 'gold'), 1300);
@@ -3206,9 +3311,14 @@ window.addEventListener('keydown', (e) => {
     openPanel('rack');
   } else if (a.id === 'miller') {
     millerGreeting();
+  } else if (a.id === 'child') {
+    const w = wifeWords.childWord();
+    if (w?.line) callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    else if (w) toast(w.aside, '');
   } else if (neighbour(a.id)) {
     const n = neighbour(a.id);
-    if (a.kind === 'knock' && n.light) knockAt(n);
+    if (n.gone?.()) toast(n.words.gone(), '');
+    else if (a.kind === 'knock' && n.light) knockAt(n);
     else visit(n, a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
     workTheField();
@@ -3316,7 +3426,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -3399,6 +3509,10 @@ function step(dt) {
   her.update(dt, player.pos);
   farmer.update(dt, player.pos);
   agnes.update(dt, player.pos);
+  isabel.update(dt, player.pos);
+  beatrice.update(dt, player.pos);
+  wife.update(dt, player.pos);
+  stepChild(dt);
   for (const h of world.householders) h.update(dt, player.pos);
   stepSteed(dt);
   stepWaits(dt);
@@ -3406,6 +3520,18 @@ function step(dt) {
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
   world.update(dt, player.pos, camera);
+}
+
+// the child (Bonds & Bloodline): built and grown by its days old, after him out of doors near home
+const inHovel = () => {
+  const r = world.hovelInterior;
+  return player.pos.x > r.minX && player.pos.x < r.maxX && player.pos.z > r.minZ && player.pos.z < r.maxZ;
+};
+function stepChild(dt) {
+  const k = childOf();
+  const stage = k && wifeId() ? childStage() : null;
+  kid.update(dt, { x: player.pos.x, y: player.pos.y, z: player.pos.z, facing: player.facing }, { set: { sex: k?.sex ?? null, stage }, playerInside: inHovel() });
+  if (k) kid.spot.label = stage === 'babe' ? 'look in the cradle' : `talk to ${k.name || (k.sex === 'son' ? 'your son' : 'your daughter')}`;
 }
 
 // The vow candle burns by the wall clock, panel open or not, game in hand or

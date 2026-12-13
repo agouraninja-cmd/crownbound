@@ -384,6 +384,12 @@ function rollover() {
     }
   }
 
+  // a child born in the night (Bonds & Bloodline): told as he wakes
+  if (childDue()) {
+    const sex = bearChild();
+    messages.push({ text: `In the night, ${CONFIG.folk[state.family.wife].name} gave birth to a ${sex}. Mother and child are well.`, style: 'gold' });
+  }
+
   const ws = weekStartStr();
   if (state.quests.weekly.weekStart !== ws) {
     state.quests.weekly = { text: '', completed: false, weekStart: ws };
@@ -2242,6 +2248,208 @@ export function rememberTalk(id, you, them) {
   const talk = [...talkMemory(id), { date: todayStr(), you, them }].slice(-CONFIG.voices.memory);
   state.folk[id] = { ...state.folk[id], talk };
   save();
+}
+
+// ---------- bonds & bloodline (v4) ----------
+//
+// Two young women of the village (CONFIG.folk.weaver, .chandler) may come to be
+// more than friends — if he keeps coming by, and keeps his own days. NOTHING in
+// the game says so: no sheet, no prompt, no toast tells the way. It is found by
+// talking with one of them as a man would (src/folk/maidenTalk.js).
+//
+// state.folk[id].court = { visits, last, stage, fondOn?, sinceFond?, walks?,
+//   lastWalk?, walkingOn?, yesOn?, weddingOn? } — stage 'friend' → 'fond' →
+//   'walking' → 'betrothed' → 'wed'. One courtship at a time.
+// state.family = { wife, wedOn, expectingOn?, child?: { born, sex, name },
+//   asked?, told? } — once wed. Absent = none (no saveVersion bump).
+// None of it pays or takes anything: no XP, coin, streak or stamina.
+
+export const BRIDES = ['weaver', 'chandler'];
+
+// a steady small number from words (a child's sex is settled by its birthday, the same on any load)
+const hashStr = (text) => [...text].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+// days kept since a day (inclusive): days on which at least one daily deed was done
+export function daysKeptSince(since) {
+  const days = new Set();
+  for (const h of state.history) if (h.type === 'daily' && h.date >= since) days.add(h.date);
+  return days.size;
+}
+
+export function courtOf(id) {
+  return { visits: 0, last: null, stage: 'friend', ...state.folk?.[id]?.court };
+}
+function setCourt(id, patch) {
+  state.folk[id] = { ...state.folk[id], court: { ...courtOf(id), ...patch } };
+  save();
+  emit('bonds');
+}
+
+export const family = () => state.family ?? null;
+export const wifeId = () => state.family?.wife ?? null;
+// the one he walks out with or is promised to (one at a time), else null
+export function sweetheart() {
+  return BRIDES.find((id) => ['walking', 'betrothed'].includes(courtOf(id).stage)) ?? null;
+}
+// is his heart given elsewhere than to her? (another sweetheart, or a wife)
+export const spokenFor = (id) => !!(wifeId() ? wifeId() !== id : sweetheart() && sweetheart() !== id);
+
+// a talk with her today: counted once a day
+export function noteCourtVisit(id) {
+  if (!folkMet(id) || !BRIDES.includes(id)) return;
+  const c = courtOf(id);
+  const today = todayStr();
+  if (c.last === today) return;
+  setCourt(id, { visits: c.visits + 1, last: today, ...(c.stage === 'fond' ? { sinceFond: (c.sinceFond ?? 0) + 1 } : {}) });
+}
+
+// A kind word of his: 'took' (it lands: she is fond of him now) · 'early' (too
+// soon: she laughs it off) · 'again' (fond already, or more) · 'other' (his
+// heart is given elsewhere).
+export function courtKindWord(id) {
+  if (spokenFor(id)) return 'other';
+  const c = courtOf(id);
+  if (c.stage !== 'friend') return 'again';
+  if (c.visits < CONFIG.bonds.fond) return 'early';
+  setCourt(id, { stage: 'fond', fondOn: todayStr(), sinceFond: 0 });
+  return 'took';
+}
+
+// Will she walk out with him this evening? 'yes' · 'soon' (not yet) · 'today' (they have walked today) · 'other'
+export function courtWalkReady(id) {
+  if (spokenFor(id)) return 'other';
+  const c = courtOf(id);
+  const B = CONFIG.bonds;
+  if (c.stage === 'walking') return c.lastWalk === todayStr() ? 'today' : 'yes';
+  if (c.stage !== 'fond') return 'soon';
+  return daysKeptSince(c.fondOn) >= B.walk && (c.sinceFond ?? 0) >= B.walkVisits ? 'yes' : 'soon';
+}
+export function walkOut(id) {
+  const c = courtOf(id);
+  const today = todayStr();
+  setCourt(id, { stage: 'walking', walks: (c.walks ?? 0) + 1, lastWalk: today, walkingOn: c.walkingOn ?? today });
+}
+
+// Will she say yes, if he asks her today? 'yes' · 'soon'
+export function courtAskReady(id) {
+  const c = courtOf(id);
+  const B = CONFIG.bonds;
+  return c.stage === 'walking' && (c.walks ?? 0) >= B.walks && daysKeptSince(c.walkingOn) >= B.kept ? 'yes' : 'soon';
+}
+export function betroth(id) {
+  const today = todayStr();
+  setCourt(id, { stage: 'betrothed', yesOn: today, weddingOn: dayAfter(today, CONFIG.bonds.banns) });
+}
+// their wedding day has come (or gone by: it waits for him)
+export const weddingDue = (id) => courtOf(id).stage === 'betrothed' && todayStr() >= courtOf(id).weddingOn;
+
+export function wed(id) {
+  const today = todayStr();
+  const name = CONFIG.folk[id].name;
+  state.family = { wife: id, wedOn: today };
+  state.history.push({ date: today, questText: `Married ${name}`, statTrained: null, type: 'wedding' });
+  setCourt(id, { stage: 'wed' }); // (saves, emits)
+  emit('family');
+}
+
+// the child: on the way once he has kept enough days since the wedding (his
+// wife tells him, at a talk); born `born` days after she told him, in the night
+const famSave = (patch) => {
+  state.family = { ...state.family, ...patch };
+  save();
+  emit('family');
+};
+export const childNews = () => !!state.family && !state.family.expectingOn && daysKeptSince(state.family.wedOn) >= CONFIG.bonds.expecting;
+export const announceChild = () => famSave({ expectingOn: todayStr() });
+export const expecting = () => !!state.family?.expectingOn && !state.family.child;
+export const childDue = (now = new Date()) => expecting() && todayStr(now) >= dayAfter(state.family.expectingOn, CONFIG.bonds.born);
+export function bearChild(now = new Date()) {
+  const born = todayStr(now);
+  const sex = hashStr(born + state.family.wedOn) % 2 ? 'son' : 'daughter';
+  state.history.push({ date: born, questText: `A ${sex} born to ${CONFIG.folk[state.family.wife].name}`, statTrained: null, type: 'birth' });
+  famSave({ child: { born, sex, name: '' } });
+  return sex;
+}
+export const child = () => state.family?.child ?? null;
+export function nameChild(text) {
+  const name = cleanName(text);
+  if (!name || !state.family?.child) return '';
+  famSave({ child: { ...state.family.child, name } });
+  state.history.push({ date: todayStr(), questText: `Named the ${state.family.child.sex} ${name}`, statTrained: null, type: 'birth' });
+  save();
+  return name;
+}
+// days old
+export function childAge(now = new Date()) {
+  const c = child();
+  if (!c) return -1;
+  const [y, m, d] = c.born.split('-').map(Number);
+  return Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+}
+// 'babe' (in the cradle) · 'toddler' (on its feet, by its mother) · 'child' (follows him about) · null
+export function childStage(now = new Date()) {
+  const age = childAge(now);
+  if (age < 0) return null;
+  return age < CONFIG.bonds.toddles ? 'babe' : age < CONFIG.bonds.grown ? 'toddler' : 'child';
+}
+
+// His wife's part: of an evening she asks what tomorrow holds and sets it on
+// tomorrow's board (a deed she set wears `wife: true`); the next day she asks
+// how it went. Nothing is paid for it beyond what a deed pays when it is done.
+export const tomorrowStr = () => dayAfter(todayStr(), 1);
+export const wifeDeeds = (date = todayStr()) => deedsOn(date).filter((q) => q.wife);
+export function wifeSets(text) {
+  if (wifeDeeds(tomorrowStr()).length >= CONFIG.bonds.tomorrowMax) return null;
+  const q = postDaily(text, { date: tomorrowStr() });
+  if (!q) return null;
+  q.wife = true;
+  save();
+  return q;
+}
+// what she has already asked today: 'tomorrow' (what tomorrow holds) · 'today' (how today's went)
+export const wifeAsked = (what) => state.family?.asked?.[what] === todayStr();
+export function markWifeAsked(what) {
+  if (!state.family) return;
+  famSave({ asked: { ...state.family.asked, [what]: todayStr() } });
+}
+
+// The Proving Ground's `bond`: set a courtship (or a family) to a stage, ready
+// for the next step at once. Test world only.
+export function setBondStage(id, stage) {
+  if (!PROVING || !BRIDES.includes(id)) return false;
+  const back = (n) => dayAfter(todayStr(), -n);
+  state.folk = { ...state.folk, [id]: { ...state.folk?.[id], met: state.folk?.[id]?.met ?? back(30) } };
+  if (stage === 'wed') {
+    state.folk[id].court = { ...courtOf(id), stage: 'wed', visits: 20 };
+    state.family = { wife: id, wedOn: back(1) };
+  } else {
+    const c = { visits: 0, stage: 'friend', last: null };
+    if (stage !== 'stranger') c.visits = CONFIG.bonds.fond;
+    if (['fond', 'walking', 'betrothed'].includes(stage)) Object.assign(c, { stage: 'fond', fondOn: back(20), sinceFond: CONFIG.bonds.walkVisits });
+    if (['walking', 'betrothed'].includes(stage)) Object.assign(c, { stage: 'walking', walks: CONFIG.bonds.walks, walkingOn: back(20), lastWalk: back(1) });
+    if (stage === 'betrothed') Object.assign(c, { stage: 'betrothed', yesOn: back(CONFIG.bonds.banns), weddingOn: todayStr() });
+    if (stage === 'stranger') delete state.folk[id];
+    else state.folk[id].court = c;
+    if (state.family?.wife === id) delete state.family;
+  }
+  save();
+  emit('bonds');
+  emit('family');
+  return true;
+}
+// …and the family's own steps: 'expecting' (told today) · 'born' (a child born today) · a number (the child that many days old)
+export function setFamilyStage(step) {
+  if (!PROVING || !state.family) return false;
+  if (step === 'expecting') state.family = { ...state.family, expectingOn: todayStr(), child: undefined };
+  else if (step === 'born') {
+    state.family = { ...state.family, expectingOn: dayAfter(todayStr(), -CONFIG.bonds.born) };
+    delete state.family.child;
+    bearChild();
+  } else if (Number.isFinite(step) && state.family.child) state.family.child = { ...state.family.child, born: dayAfter(todayStr(), -step) };
+  else return false;
+  save();
+  emit('family');
+  return true;
 }
 
 // ---------- combat-day counters (blows on the dummy, rat respawns) ----------

@@ -34,7 +34,7 @@ const PORT = Number(process.env.SMOKE_PORT) || 5199;
 // on her bench to call out to a man a scenario walks past: she would follow
 // the clock otherwise. The `neighbour` scenario brings her out itself. The
 // farmer likewise (?farmer=in): only the `farmer` scenario has him out.
-const NOON = '&hour=13&flaxwife=in&clerkwife=in&farmer=in&village=in'; // (the folk all kept indoors — the householders too: nobody greets a man the suite walks past, stands in his way or takes his E)
+const NOON = '&hour=13&flaxwife=in&clerkwife=in&weaver=in&chandler=in&farmer=in&village=in'; // (the folk all kept indoors — the householders too: nobody greets a man the suite walks past, stands in his way or takes his E)
 const DAY = `${NOON}&intro=0`;
 // SMOKE_WAIT=load waits for the page's load event instead of a quiet network.
 // Where the software renderer keeps the page busy without a pause (a cloud
@@ -102,7 +102,9 @@ try {
           const t = m.target;
           if (m.type === 'childList') {
             if (t.id === 'toasts') for (const n of m.addedNodes) seen.toasts.push(n.textContent);
-            else if (t.id === 'caption' && t.textContent) seen.captions.push(t.textContent);
+            // (each caption by the text node it put in: two set in one task — a fight stepped by hand inside the
+            // page — are both kept, where the box's text when the observer runs is only the last)
+            else if (t.id === 'caption') for (const n of m.addedNodes) if (n.textContent) seen.captions.push(n.textContent);
           } else if (t.classList) {
             if (t.classList.contains('intro-dream') && t.classList.contains('not')) seen.dreamNot = true;
             if (t.matches?.('.intro-caption p.on') && !seen.waking.includes(t.textContent)) seen.waking.push(t.textContent);
@@ -3915,7 +3917,7 @@ try {
     // (cart.hurry) where the walk itself is not what is being checked.
     // 0) opened at seven in the morning: her pitch empty — no cart, no prompt,
     //    and no nod to him from nobody
-    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&clerkwife=in&village=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&clerkwife=in&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
     await new Promise((r) => setTimeout(r, 1200));
@@ -5854,7 +5856,7 @@ try {
     console.log('back:', JSON.stringify(home));
     want(home.coins === 77 && !home.banner && !home.url.includes('test=') && !home.url.includes('market='), `leave: ${JSON.stringify(home)}`);
   } else if (scenario === 'village') {
-    // The neighbours' houses: 24 stand where the layout says, each one solid;
+    // The neighbours' houses: 26 stand where the layout says, each one solid;
     // none on another, on anything that was here before, on the road, the
     // strip or its track; a man can stand on every doorstep and walk home from
     // it; the windows light after dark and the hearths smoke; the whole
@@ -5993,13 +5995,13 @@ try {
     });
     console.log('village:', JSON.stringify({ ...v, problems: v.problems.length }));
     for (const problem of v.problems) errors.push(`village: ${problem}`);
-    if (v.count !== 24 || v.stood !== 24 || v.ids !== 24) errors.push(`village: ${v.count} plots, ${v.stood} houses stood, ${v.ids} names — wanted 24 of each`);
+    if (v.count !== 26 || v.stood !== 26 || v.ids !== 26) errors.push(`village: ${v.count} plots, ${v.stood} houses stood, ${v.ids} names — wanted 26 of each`);
     if (v.smokes < 12) errors.push(`village: only ${v.smokes} hearths smoke`);
     if (v.windows < 30) errors.push(`village: only ${v.windows} doorways and windows`);
     if (!(v.day < 0.25)) errors.push(`village: the windows glow by day (${v.day.toFixed(2)})`);
     if (!(v.night > 0.6)) errors.push(`village: the windows stay dark at night (${v.night.toFixed(2)})`);
     if (v.meshes > 14) errors.push(`village: ${v.meshes} meshes — the rows are not being baked`); // two a row at most, the windows, the embers
-    if (v.triangles > 24 * 6000) errors.push(`village: ${v.triangles} triangles for 24 houses`);
+    if (v.triangles > 26 * 6000) errors.push(`village: ${v.triangles} triangles for 26 houses`);
 
     // the map: The Village shows all 24, each with a line of its own
     await page.evaluate(() => window.__game.openPanel('map'));
@@ -6018,7 +6020,7 @@ try {
     });
     console.log('on the map:', onMap.lines.length, 'houses;', JSON.stringify(onMap.lines.slice(0, 2)));
     if (onMap.view !== 'village') errors.push('village: The Village button did not change the plan');
-    if (onMap.lines.length !== 24) errors.push(`village: the map shows ${onMap.lines.length} houses`);
+    if (onMap.lines.length !== 26) errors.push(`village: the map shows ${onMap.lines.length} houses`);
     if (new Set(onMap.lines.map((l) => l.note)).size !== onMap.lines.length) errors.push('village: two houses read the same line on the map');
     for (const l of onMap.lines) {
       if (l.note === onMap.idle || !/^The .+ — ./.test(l.note)) errors.push(`village: ${l.id} reads "${l.note}" on the map`);
@@ -6424,7 +6426,7 @@ try {
     // 12) left to the clock: to a stranger she is out at midday, and abed at night
     for (const [hour, where] of [[13, 'bench'], [23, 'within']]) {
       await page.evaluate(() => localStorage.clear());
-      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
       await wait(2200);
       const byClock = await see();
       want(byClock.where === where && byClock.shown === (where === 'bench'), `at ${hour} o'clock a stranger finds her ${byClock.where}`);
@@ -6468,7 +6470,7 @@ try {
       if (!ok) errors.push(`miller: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0&village=in&weaver=in&chandler=in${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game, 30000);
       await page.evaluate(() => {
         window.__toastLog = [];
@@ -6653,7 +6655,7 @@ try {
       if (!ok) errors.push(`shed: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&village=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&village=in&weaver=in&chandler=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game);
       await wait(1500);
       // the rats are put out of the yard, and the player well away from it: nobody keeps the miller company
@@ -6940,7 +6942,7 @@ try {
     want(s.leaf > 0.3 && s.leaf < 1, `his door not left ajar behind him (${s.leaf.toFixed(2)})`);
 
     // 6) a load at night finds him home and abed, with no word said of it
-    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT });
     await wait(2500);
     s = await st();
     console.log('loaded at 23:00:', JSON.stringify(s));
@@ -6963,7 +6965,7 @@ try {
   if (scenario === 'clerkwife') {
     // The clerk's wife, Agnes: her day by the clock; on her bench shelling
     // peas; a stranger nodded to (not called); E begins the introduction, which
-    // asks his name if no one has; then her tally — what he tells her lands in
+    // never asks his name — he tells it her (only Mabel asks); then her tally — what he tells her lands in
     // the Treasury's day book, and pays nothing; a friend's visit counts what
     // is cut today; a knock brings her to the door the clerk shares; the test
     // world's `wife` commands, the true save untouched.
@@ -7053,7 +7055,7 @@ try {
     // 2) kept within by the suite's own address (as every other scenario has her); then out on her bench
     let s = await see();
     want(s.where === 'within' && !s.shown && !s.solid, `?clerkwife=in did not keep her within ${JSON.stringify({ where: s.where, shown: s.shown })}`);
-    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
     await until(() => !!window.__game, null, 30000);
     await wait(2500);
     await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000);
@@ -7085,7 +7087,9 @@ try {
     want(s.enabled && !s.visiting && s.talk === null, 'she called to him, or took his keys, of herself');
     await page.screenshot({ path: 'scripts/smoke-clerkwife-bench.png' });
 
-    // 4) the introduction: her first words, her name and her husband's, his name asked (no one has it yet)
+    // 4) the introduction: her first words, her name and her husband's — and HE tells her his name (as given
+    //    to Mabel: set here), she never asks it
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
     await page.keyboard.press('KeyE');
     const hello = await line('hovel', 20000);
     want(hello && hello.who === 'A woman' && hello.replies?.length === 1, `her first words ${JSON.stringify(hello)}`);
@@ -7094,10 +7098,13 @@ try {
     await wait(900);
     await page.screenshot({ path: 'scripts/smoke-clerkwife-talk.png' });
     await page.keyboard.press('KeyE');
-    const asks = await line('call you');
-    want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
-    await answer('wat');
-    want(await line('Good to meet you, Wat'), 'she did not take his name');
+    const names = await line(HUSBAND);
+    want(names && names.who === HER && !names.asking && names.replies?.length === 1 && names.replies[0].includes('My name is Wat'), `she did not name herself and her husband, leaving him to tell his name (${JSON.stringify(names)})`);
+    await page.keyboard.press('KeyE');
+    want(await line('Good to meet you, Wat'), 'she did not take the name he told her');
+    want(!(await see()).talk?.asking, 'she asked for his name');
+    await page.keyboard.press('KeyE');
+    await line('big ledger');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');
@@ -7346,7 +7353,7 @@ try {
           for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
         }).observe(document.getElementById('toasts'), { childList: true });
       });
-    const address = (q) => `http://localhost:${PORT}/?smoke=farmer&flaxwife=in&clerkwife=in&village=in&intro=0&farm=1${q}`;
+    const address = (q) => `http://localhost:${PORT}/?smoke=farmer&flaxwife=in&clerkwife=in&weaver=in&chandler=in&village=in&intro=0&farm=1${q}`;
 
     // 0) his day by the clock (pure), and what the config says of the work
     const day = await page.evaluate(() => {
@@ -7752,7 +7759,7 @@ try {
       if (!ok) errors.push(`households: ${what}`);
     };
     const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
-    const address = (query) => `http://localhost:${PORT}/?smoke=households&flaxwife=in&clerkwife=in&farmer=in&intro=0${query}`;
+    const address = (query) => `http://localhost:${PORT}/?smoke=households&flaxwife=in&clerkwife=in&weaver=in&chandler=in&farmer=in&intro=0${query}`;
     const watchToasts = () =>
       page.evaluate(() => {
         window.__toastLog = [];
@@ -7811,7 +7818,7 @@ try {
       const { HOUSEHOLDS, householderDay, WORDS, ANSWERS, facts } = g.households;
       const bad = [];
       const houses = g.layout.LAYOUT.houses.map((h) => h.id);
-      const elders = ['flaxwife', 'wayside', 'farmer'];
+      const elders = ['flaxwife', 'wayside', 'farmer', 'weaver', 'chandler'] // (the folk's houses, and the two young women's);
       const ids = HOUSEHOLDS.map((h) => h.id);
       if (houses.filter((id) => !elders.includes(id)).sort().join() !== [...ids].sort().join()) bad.push('the householders are not the houses that stood empty');
       if (new Set(HOUSEHOLDS.map((h) => h.name)).size !== ids.length) bad.push('two of them share a name');
@@ -8889,6 +8896,396 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'bonds') {
+    // Bonds & Bloodline (v4): the weaver's and the chandler's daughters at their doors — Isabel standing at her
+    // spindle, Beatrice seated at her rushes; nothing of what may come of it told in How to Play. Meeting Isabel
+    // (she never asks his name: he tells it); a kind word laughed off too soon, and landing once he has come by on
+    // enough days; the walk refused before his day's work, taken once days are kept (the scene darkened under the
+    // box); the question put and answered; another girl's kindness refused; the wedding told over black, and she
+    // at home; her evening question about tomorrow, its deed on tomorrow's board, and how today's went; a knock at
+    // her father's door; the child told of, born in the night, named, in the cradle, on its feet, at his heels;
+    // abed at night; nothing paid; every line of theirs fits the box.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`bonds: ${what}`);
+    };
+    const open = async (q) => {
+      await page.goto(`http://localhost:${PORT}/?smoke=bonds&flaxwife=in&clerkwife=in&farmer=in&village=in&market=0&intro=0${q}`, { waitUntil: WAIT, timeout: 40000 });
+      await until(() => !!window.__game, null, 30000);
+      await wait(2500);
+    };
+    const talk = () => page.evaluate(() => window.__game.folk.talkShown());
+    const line = async (has = '', ms = 20000) => {
+      const ok = await until((w) => {
+        const t = window.__game.folk.talkShown();
+        return !!t && !t.call && t.written && t.text.includes(w);
+      }, has, ms);
+      await wait(420);
+      return ok ? talk() : null;
+    };
+    // press on (E) through the talk until a line with `has` is written (or give up)
+    const onTo = async (has, presses = 8) => {
+      for (let i = 0; i < presses; i++) {
+        const t = await talk();
+        if (t?.written && t.text.includes(has)) {
+          await wait(450); // (a line is deaf to keys for 300 ms after it is written)
+          return t;
+        }
+        if (t?.written && !t.asking) await page.keyboard.press('KeyE');
+        await wait(900);
+      }
+      return line(has, 6000);
+    };
+    const choose = async (re) => {
+      const t = await talk();
+      const i = t?.replies?.findIndex((r) => new RegExp(re).test(r)) ?? -1;
+      if (i < 0) return false;
+      await page.keyboard.press(`Digit${i + 1}`);
+      await wait(500);
+      return true;
+    };
+    const answer = async (text) => {
+      await page.waitForSelector('[data-talk-input]', { timeout: 6000 }).catch(() => {});
+      await wait(450);
+      if (text) await page.type('[data-talk-input]', text);
+      await page.keyboard.press('Enter');
+    };
+    const ended = () => until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
+    const purse = () => page.evaluate(() => {
+      const s = window.__game.getState();
+      return JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]);
+    });
+    const state = (fn, arg) => page.evaluate(fn, arg);
+    // days back from today, as the save writes them
+    const back = (n) => state((n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }, n);
+    // days kept, written into the history as done dailies (no XP: only the record the gates read)
+    const keep = (days) => state((days) => {
+      const g = window.__game;
+      const s = g.getState();
+      for (const d of days) if (!s.history.some((h) => h.type === 'daily' && h.date === d)) s.history.push({ date: d, questText: 'A deed', statTrained: 'ath', type: 'daily' });
+      g.bonds.save();
+    }, days);
+    const court = (patch) => state((patch) => {
+      const g = window.__game;
+      const s = g.getState();
+      s.folk.weaver.court = { ...s.folk.weaver.court, ...patch };
+      g.bonds.save();
+      return s.folk.weaver.court;
+    }, patch);
+    const before = (who, out = 2.0) => state(([who, out]) => {
+      const g = window.__game;
+      const P = g.bonds[who].places;
+      const f = P.seat.facing;
+      g.player.respawn(P.SEAT.x + Math.sin(f) * out, P.SEAT.z + Math.cos(f) * out);
+      g.player.faceToward(P.SEAT.x, P.SEAT.z);
+      g.orbitCam.setView(f + 0.4, 0.2, 4.5);
+    }, [who, out]);
+    const prompt = (has) => until((w) => {
+      const tag = document.getElementById('interact-prompt');
+      return !tag.classList.contains('hidden') && tag.textContent.includes(w);
+    }, has, 15000);
+    const visitIsabel = async (label) => {
+      await before('isabel');
+      want(await prompt(label), `E does not offer "${label}" before Isabel`);
+      await page.keyboard.press('KeyE');
+    };
+
+    // 1) both at their doors
+    await open('&hour=13&weaver=out&chandler=out');
+    const startPurse = await purse();
+    const at = await state(() => {
+      const g = window.__game;
+      return { i: g.bonds.isabel.state(), b: g.bonds.beatrice.state(), craft: g.bonds.beatrice.rig.craft, houses: g.village.houses.length };
+    });
+    console.log('at their doors:', JSON.stringify({ isabel: [at.i.where, at.i.stands, at.i.chore, at.i.seat], beatrice: [at.b.where, at.b.seat, at.craft], houses: at.houses }));
+    want(at.i.where === 'bench' && at.i.shown && at.i.stands && at.i.chore === 'spin' && at.i.seat < 0.05 && at.i.solid, `Isabel is not standing at her door spinning ${JSON.stringify(at.i)}`);
+    want(at.b.where === 'bench' && at.b.shown && at.b.seat > 0.95 && at.b.sewing && at.craft === 'rush' && at.b.solid, `Beatrice is not sitting at her rushes ${JSON.stringify(at.b)}`);
+    // nothing of it told: How to Play (every fold, open or shut) says nothing of courting
+    const rules = await state(() => {
+      window.__game.openPanel('settings');
+      return document.getElementById('settings-panel').textContent;
+    });
+    await state(() => window.__game.closePanel());
+    want(rules.length > 2000, `the settings were not read (${rules.length} letters)`);
+    want(!/marr|wedding|courting|courtship|sweetheart|romanc|bride|pursue|flirt/i.test(rules), 'How to Play tells of courting or marriage');
+    const lines = await state(() => ['weaver', 'chandler'].flatMap((id) => window.__game.bonds.lines(id)));
+    const long = lines.filter((l) => l.length > 118 || /colour|neighbour|\bgrey\b|undefined|NaN/.test(l));
+    want(!long.length, `lines too long or misspelled: ${long.join(' | ')}`);
+    await before('isabel', 2.4);
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-bonds-isabel.png' });
+
+    // 2) meeting Isabel: she never asks his name — he tells it
+    await state(() => (window.__game.getState().name = 'Wat'));
+    await visitIsabel('greet the weaver');
+    const first = await line('hovel by the fire');
+    want(first?.who === 'A young woman' && first.replies?.length === 1, `her first words ${JSON.stringify(first)}`);
+    await page.keyboard.press('KeyE');
+    const named = await line('I’m Isabel');
+    want(named && !named.asking && named.replies?.[0]?.includes('I’m Wat'), `he does not tell her his name, or she asks it ${JSON.stringify(named)}`);
+    const menu1 = await onTo('watch me spin', 10);
+    console.log('her menu:', JSON.stringify(menu1?.replies));
+    const KIND = await state(() => window.__game.bonds.words.MAIDENS.weaver.kind);
+    const EARLY = await state(() => window.__game.bonds.words.MAIDENS.weaver.early);
+    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
+    let c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.visits === 1 && c.stage === 'friend' && (await state(() => window.__game.folk.folkMet('weaver'))), `not met, or the day not counted ${JSON.stringify(c)}`);
+    // 3) a kind word too soon: laughed off
+    await choose(KIND.map((k) => k.replace(/[.?]/g, '\\$&')).join('|'));
+    const early = await until((E) => { const t = window.__game.folk.talkShown(); return !!t?.written && E.includes(t.text); }, EARLY, 15000);
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(early && c.stage === 'friend', `a kind word on the first day was not laughed off ${JSON.stringify(c)}`);
+    await wait(600);
+    await choose('Goodbye');
+    await ended();
+
+    // 4) three days of talk, and it lands
+    await court({ visits: 3, last: await back(1) });
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('Wat');
+    await choose(KIND.map((k) => k.replace(/[.?]/g, '\\$&')).join('|'));
+    const took = await line('Did you, now');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(took && c.stage === 'fond' && c.visits === 4, `the kind word did not land after three days ${JSON.stringify(c)}`);
+    const menu2 = await onTo('keep coming this way', 4);
+    want(menu2?.replies?.includes('Walk with me a while?'), `no walk offered once she is fond ${JSON.stringify(menu2?.replies)}`);
+    // 5) the walk, before his day's work: not yet
+    await choose('Walk with me');
+    want(await line('done what you set out to do'), 'the walk was not put off till his day’s work is done');
+    want((await state(() => window.__game.bonds.courtOf('weaver'))).stage === 'fond', 'she walked out before he had kept any days');
+    await choose('Goodbye');
+    await ended();
+    // 6) days kept since: she walks out with him, the scene dark under the box
+    await court({ fondOn: await back(5), sinceFond: 2 });
+    await keep([await back(1), await back(2), await back(3)]);
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('');
+    await choose('Walk with me');
+    await line('Father! I’m going out');
+    await page.keyboard.press('KeyE');
+    const dark = await until(() => window.__game.bonds.sheet().veil, null, 10000);
+    want(dark, 'the scene did not darken for the walk');
+    const asked = await line('what does a man do all day');
+    want(asked, 'she did not ask about his day on the walk');
+    await wait(500);
+    await page.screenshot({ path: 'scripts/smoke-bonds-walk.png' });
+    await onTo('Walk me back', 8);
+    await page.keyboard.press('KeyE');
+    want(await until(() => !window.__game.bonds.sheet().veil, null, 10000), 'the dark did not lift after the walk');
+    await line('Same time tomorrow');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.stage === 'walking' && c.walks === 1, `the walk was not counted ${JSON.stringify(c)}`);
+    want((await seenToasts()).includes('doesn’t quite manage to stop smiling'), 'no word as they came back');
+    await choose('Goodbye');
+    await ended();
+
+    // 7) the question: after enough walks and days kept
+    await court({ walks: 3, walkingOn: await back(10), lastWalk: await back(1) });
+    await keep(await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((n) => back(n))));
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('');
+    want(await choose('something I want to ask'), 'no question to ask after three walks');
+    const go = await line('Go on, then');
+    want(go?.replies?.[0] === 'Will you marry me, Isabel?', `the question ${JSON.stringify(go?.replies)}`);
+    await page.keyboard.press('KeyE');
+    want(await line('of course, yes'), 'she did not say yes');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.stage === 'betrothed' && c.weddingOn === (await back(-3)), `not promised, the wedding not in three days ${JSON.stringify(c)}`);
+    await onTo('Three days, Wat', 4);
+    await choose('Goodbye');
+    await ended();
+    // another girl's kindness, with a sweetheart: she will have none of it
+    const other = await state(() => {
+      const g = window.__game;
+      g.getState().folk.chandler = { met: g.bonds.tomorrowStr() };
+      return g.bonds.courtKindWord('chandler');
+    });
+    want(other === 'other', `Beatrice took a kind word from a promised man (${other})`);
+
+    // 8) the wedding day: told over black, and she comes home with him
+    await court({ weddingOn: await back(0) });
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    const day = await line('It’s today');
+    want(day?.replies?.[0] === 'I’m ready.', `no wedding-day question ${JSON.stringify(day)}`);
+    await page.keyboard.press('Digit1');
+    want(await until(() => window.__game.bonds.sheet().wedding, null, 10000), 'the wedding was not told over black');
+    await wait(4000);
+    await page.screenshot({ path: 'scripts/smoke-bonds-wedding.png' });
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Enter');
+      await wait(700);
+    }
+    want(await until(() => !window.__game.bonds.sheet().wedding, null, 20000), 'the wedding sheet did not lift');
+    await ended();
+    await wait(1500);
+    const home = await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const h = g.layout.LAYOUT.hovel;
+      return { fam: s.family, deed: s.history.find((x) => x.type === 'wedding'), wife: g.bonds.wife.state(), isabel: g.bonds.isabel.state(), far: Math.hypot(g.player.pos.x - h.x, g.player.pos.z - h.z) };
+    });
+    console.log('married:', JSON.stringify({ fam: home.fam, wife: [home.wife.who, home.wife.where, home.wife.shown], far: home.far.toFixed(1) }));
+    want(home.fam?.wife === 'weaver' && home.deed?.questText.includes('Isabel'), `not married ${JSON.stringify(home.fam)}`);
+    want(home.wife.who === 'weaver' && home.wife.where === 'bench' && home.wife.shown && home.wife.things, `she is not at home on her bench ${JSON.stringify(home.wife)}`);
+    want(home.isabel.where === 'within' && !home.isabel.shown && home.isabel.pin === 'in', 'she is still at her father’s door');
+    want(home.far < 5, `he is not set down at home (${home.far})`);
+    want((await seenToasts()).includes('You are married'), 'no word of the marriage');
+    await page.screenshot({ path: 'scripts/smoke-bonds-home.png' });
+
+    // 9) his wife by day: talk, and "tomorrow" waits for the evening
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    want(await line('spun half a fleece'), 'his wife does not greet him at her bench');
+    await onTo('Anything else', 3);
+    await choose('plan tomorrow');
+    want(await line('Tonight, when today’s done'), 'she planned tomorrow before the evening');
+    await choose('see you later');
+    await ended();
+    // a knock at her father's door: he answers it
+    await state(() => {
+      const g = window.__game;
+      const d = g.bonds.isabel.doorFront(1.0);
+      g.player.respawn(d.x, d.z);
+    });
+    want(await prompt('knock'), 'her father’s door offers no knock');
+    await page.keyboard.press('KeyE');
+    await wait(1500);
+    want((await seenToasts()).includes('She lives at your house now'), 'her father did not answer through the door');
+
+    // 10) of an evening, by the hearth: what tomorrow holds, set on tomorrow's board
+    await open('&hour=18&weaver=out&chandler=out');
+    let w = await state(() => window.__game.bonds.wife.state());
+    want(w.where === 'hearth' && w.shown, `she is not by the hearth of an evening ${JSON.stringify(w)}`);
+    await state(() => {
+      const g = window.__game;
+      g.player.respawn(g.wakeSpot.x + 0.9, g.wakeSpot.z + 0.4);
+      g.bonds.visit('wife');
+    });
+    await line('Come in out of the dark');
+    await page.keyboard.press('KeyE');
+    await line('What does tomorrow hold');
+    await answer('Go to the gym');
+    await line('Anything else');
+    await answer('');
+    const read = await line('Tomorrow, then');
+    const set = await state(() => window.__game.bonds.wifeDeeds(window.__game.bonds.tomorrowStr()));
+    want(read && set.length === 1 && set[0].text === 'Go to the gym' && set[0].wife, `tomorrow's deed was not set on the board ${JSON.stringify(set)}`);
+    await onTo('Anything else', 3);
+    await choose('see you later');
+    await ended();
+    // …and how today's went, the next day
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      s.quests.daily.deeds.push({ text: 'Read a chapter', completed: true, wife: true });
+      delete s.family.asked.today; // (tomorrow was asked already this evening)
+      g.bonds.save();
+      g.bonds.visit('wife');
+    });
+    await line('');
+    want(await onTo('you’d read a chapter — and you did', 4), 'she did not ask how today’s deed went');
+    await onTo('Anything else', 6);
+    await choose('see you later');
+    await ended();
+
+    // 11) the child: told of, after days kept since the wedding
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 20);
+      s.family.wedOn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await keep(await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((n) => back(n))));
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    want(await line('Sit down a moment'), 'she did not have news');
+    await page.keyboard.press('KeyE');
+    want(await line('three of us'), 'she did not tell of the child');
+    want(!!(await state(() => window.__game.getState().family.expectingOn)), 'the news was not kept');
+    await onTo('Anything else', 4);
+    await choose('see you later');
+    await ended();
+    // born in the night: told as he wakes, then named
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 11);
+      s.family.expectingOn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    let kid = await state(() => ({ c: window.__game.getState().family.child, things: window.__game.bonds.wife.things.cradle.visible, babe: window.__game.bonds.wife.things.cradle.userData.babe.visible, st: window.__game.bonds.kid.state() }));
+    want((await seenToasts()).includes('gave birth to a'), 'no word of the birth');
+    want(kid.c && !kid.c.name && kid.things && kid.babe && kid.st.stage === 'babe', `no babe in the cradle ${JSON.stringify(kid)}`);
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    await line('needs a name');
+    await answer('alys');
+    want(await line('Alys'), 'she did not take the name');
+    want((await state(() => window.__game.getState().family.child.name)) === 'Alys', 'the child was not named');
+    await onTo('Anything else', 4);
+    await choose('see you later');
+    await ended();
+    // on its feet, at her side
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 30);
+      s.family.child.born = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    await wait(1500);
+    kid = await state(() => {
+      const g = window.__game;
+      const k = g.bonds.kid.state();
+      const w = g.bonds.wife.at();
+      return { ...k, near: Math.hypot(k.x - w.x, k.z - w.z) };
+    });
+    want(kid.stage === 'toddler' && kid.shown && kid.near < 2.5, `no toddler at her side ${JSON.stringify(kid)}`);
+    // a child at his heels, near home
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 70);
+      s.family.child.born = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    await state(() => {
+      const g = window.__game;
+      const h = g.layout.LAYOUT.hovel;
+      g.player.respawn(h.x + 7, h.z + 4);
+      g.orbitCam.setView(2.2, 0.25, 7);
+    });
+    await wait(5000);
+    kid = await state(() => {
+      const g = window.__game;
+      const k = g.bonds.kid.state();
+      return { ...k, far: Math.hypot(k.x - g.player.pos.x, k.z - g.player.pos.z) };
+    });
+    want(kid.stage === 'child' && kid.shown && kid.far < 3.5, `the child does not follow him ${JSON.stringify(kid)}`);
+    await page.screenshot({ path: 'scripts/smoke-bonds-child.png' });
+    // 12) at night: she is asleep on her side of the cot, the child too
+    await open('&hour=23&weaver=out&chandler=out');
+    w = await state(() => ({ w: window.__game.bonds.wife.state(), k: window.__game.bonds.kid.state() }));
+    want(w.w.where === 'abed' && w.w.sleeper && !w.w.shown && !w.k.shown, `not abed at night ${JSON.stringify(w)}`);
+
+    // nothing of it paid
+    want((await purse()) === startPurse, `love paid or took something ${startPurse} → ${await purse()}`);
   }
 
   if (scenario === 'lock') {

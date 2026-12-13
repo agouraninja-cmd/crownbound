@@ -60,8 +60,13 @@ const VARIANTS = {
 //   · The Farmer's Hand (2026-12-12): the thatcher's cottage became the farmhouse on the same plot, with a wider
 //     and deeper yard (a barn, a rick and a dung heap behind) — the meadow weeded from it and its turf painted
 //     worn, AFTER the draws, as every yard's is. So the meadow check below also proves it re-rolled nothing.
+//   · Bonds & Bloodline (v4, 2026-12-03; carried onto main 2026-12-12): two more houses — the weaver's on the rise
+//     east of the reeve's and the chandler's past the shepherd's — each with its yard, its doorstep and a lane to
+//     the nearest way: the meadow weeded from them and their ground painted worn, AFTER the draws, as every yard's.
 const SINCE = [
   ['src/scene/layout.js', "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] }", "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -5.1, 3.1, 2.6] }"],
+  ['src/scene/layout.js', "{ id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },", "{ id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },\n    { id: 'weaver', row: 'hill', seed: 10145, x: 25.0, z: -14.5, rotY: -1.037, length: 5.2, width: 3.4, door: ['front', 0.5], yard: [-3.8, -3.2, 3.8, 3.8] },\n    { id: 'chandler', row: 'east', seed: 10276, x: -30.0, z: 24.5, rotY: 2.182, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-3.8, -3.2, 3.8, 3.8] },"],
+  ['src/scene/layout.js', "[[9.5, 40], [4.9, 39.8]], // hayward", "[[9.5, 40], [4.9, 39.8]], // hayward\n    [[22.9, -12.7], [21.5, -12], [18.5, -12], [15.5, -10.5], [12.5, -7.5], [9.6, -5.0]], // weaver: round the reeve's and onto his lane\n    [[-27.5, 23.4], [-23.5, 25.8], [-17, 26.2], [-12.4, 25.8], [-9.1, 25.5]], // chandler: past the shepherd's to the east lane"],
 ];
 
 // Each guard taken out (or broken) in turn, and the sections that must then fail.
