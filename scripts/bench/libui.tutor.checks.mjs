@@ -137,6 +137,15 @@ export const TUTOR_DRIVES = {
       await sleep(200);
       out.push(['…and nothing is typed', await page.evaluate(() => document.querySelector('[data-tutor-q]').value === '')]);
     }
+    // an input method's Enter (Japanese, Chinese, Korean) accepts a word: it does not send the question
+    out.push(['an input method’s Enter does not ask', await page.evaluate(() => {
+      const q = document.querySelector('[data-tutor-q]');
+      q.value = 'へんすう';
+      q.focus();
+      const before = document.querySelectorAll('.tut-log .sc-q').length;
+      q.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, isComposing: true, bubbles: true, cancelable: true }));
+      return document.querySelectorAll('.tut-log .sc-q').length === before && q.value === 'へんすう';
+    })]);
     await page.evaluate(() => (document.querySelector('[data-tutor-q]').value = 'variables'));
     await page.focus('[data-tutor-q]');
     await kb.press('Escape');

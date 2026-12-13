@@ -217,7 +217,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     quiz: null, // { items, at, right, picked }
     steps: {}, // the real-life homework's steps shown: { lessonId: n }
     helped: {}, // its hints given: { lessonId: n }
-    helping: new Set(), // the lessons whose homework help is being asked now
+    helping: new Set(), // what is being asked now (a lesson's homework, a part said again, the plan): one ask each
     last: null, // the practice test just handed in
     plan: null, // the plan said: { html }
     asked: [], // this sitting's questions: [{ lesson, q, a, ai }]
@@ -276,6 +276,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     const logEl = $('[data-tutor-log]');
     const input = $('[data-tutor-q]');
     const heardEl = $('[data-tutor-heard]');
+    const askPanel = $('[data-tutor-askpanel]');
     let saidTimer = 0;
     const tell = (text) => {
       const el = $('[data-tutor-said]');
@@ -505,10 +506,13 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       const part = partsOf(l).find((p) => p.id === partId);
       const out = root.querySelector(`[data-again-out="${CSS.escape(partId)}"]`);
       const btn = root.querySelector(`[data-again="${CSS.escape(partId)}"]`);
-      if (!part || !out || out.classList.contains('thinking')) return;
+      const key = `${l?.id}:${partId}`;
+      if (!part || !out || st.helping.has(key)) return; // (asked already: a pane drawn again is no second ask)
+      st.helping.add(key);
       if (btn) btn.disabled = true;
       thinking(out);
       const r = await explainAgain({ tutor: T, prof: prof(), cls: cls(), lesson: l, part });
+      st.helping.delete(key);
       if (st.closed) return;
       answered(out, r);
       if (btn) btn.disabled = false;
@@ -519,13 +523,19 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     async function plan() {
       const c = cls();
       const box = $('[data-tutor-plan]');
-      if (!box || box.classList.contains('thinking')) return;
+      if (!box || st.helping.has('plan')) return;
+      st.helping.add('plan');
       thinking(box);
       const record = recordOf(c.id, st.last);
       const r = await prepPlan({ tutor: T, prof: prof(), cls: c, record, lessons: lessonsHere() });
+      st.helping.delete('plan');
       if (st.closed) return;
       answered(box, r);
-      st.plan = box.innerHTML;
+      if (st.cid === c.id) {
+        st.plan = box.innerHTML; // (a plan for the class he has since left is not shown on another's)
+        const live = $('[data-tutor-plan]');
+        if (live && live !== box) live.innerHTML = st.plan; // (the pane drawn again while she thought)
+      }
       const a = r.text ?? r.written;
       if (a) keepQuestion({ lesson: null, q: `What should I go over before the ${c.code} final test?`, a });
     }
@@ -635,7 +645,8 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
         keepQuestion({ lesson: l?.id ?? null, q, a });
       }
       head();
-      input.focus({ preventScroll: true });
+      const at = document.activeElement;
+      if (!at || at === document.body || at === sheet || askPanel.contains(at)) input.focus({ preventScroll: true });
     }
 
     // holding to talk (the askbox's rules)
@@ -758,6 +769,8 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
         e.preventDefault(); // (V held: its repeats are not written into the box)
         return;
       }
+      // a key that belongs to an input method (its Enter accepts a word — Japanese, Chinese, Korean — it does not ask)
+      if (e.isComposing || e.keyCode === 229) return;
       const inBox = e.target === input;
       const empty = inBox && !input.value && !e.shiftKey;
       if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && voiceSupported() && (!typing(e.target) || empty)) {
