@@ -6531,6 +6531,23 @@ headlessly; everything else covered by the regression suite below.
   played through by the owner; what the women say in free talk (the AI) has not been read against the real
   server. Details: "Bonds & Bloodline" under Noted decisions.
 
+- [x] Merge — "Bonds & Bloodline, carried onto main" (2026-12-12). v4 (and "Only Mabel Asks") had been committed
+  only on the owner's LOCAL `main` on 2026-12-03 and never pushed; `origin/main` went 333 commits on without it
+  (The Ten Peaks, v5's Four Paths and Four Masters, The Week Ahead, The Farmer's Hand, The Journal…). Both commits
+  were cherry-picked onto `origin/main` in a worktree and their conflicts settled against everything since. What
+  changed in v4 on the way: the thatcher is Roger the FARMER now, so v4's thatcher pieces (createThatcher in
+  world.js, his voices persona and chat lines, `&thatcher=in`) gave way to main's farmer, and the `bonds` address
+  carries `&farmer=in`; the Quest Board is the journal, so his wife says "It’s in your journal"; figure.js keeps the
+  masters' barbette and palm light beside v4's maiden, chaplet, fillet, child and babe; the households and farmer
+  scenarios' own addresses now pin the two women in; land.node.mjs's `SINCE` names the two new plots and lanes
+  (the meadow check then passes, proving nothing else re-rolled). The courtship is still told nowhere. `npm run
+  build` clean; `bonds`, the render, `village`, `households`, `neighbour`, `clerkwife`, `farmer` (main's in place
+  of `thatcher`), `house` (on a re-run alone: its 300 ms closed-door wait read before a frame, as noted before),
+  `spent`, `proving`, `settings`, `voices`, `map` and `intro` pass (owner's machine, headless Edge, one at a time).
+  `npm run ascent-check`, run from an LF worktree (see Session notes): every bench passes but land.node.mjs's three
+  `backdrop` checks, which fail identically on plain `origin/main`; farming and farmhand pass. The owner's main
+  checkout (its local `main`, a merge of PR #55 stalled there, an untracked src/paths/paths.js) was not touched.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -7173,6 +7190,13 @@ headlessly; everything else covered by the regression suite below.
   alias) and runs build-guide.py with it. python-docx is installed for the owner's Python
   (`py -m pip install --user python-docx`, 2026-11-17).
 - Git identity is passed per-commit via `-c` flags (no global git config on this machine).
+- `npm run ascent-check` on the owner's machine (2026-12-12): the repo keeps LF, but `core.autocrlf` is true there,
+  so a checkout is CRLF — and insides, yard, hall, house, workshop, glue and masters cut main.js out of its own
+  text by `\n};\n` and fail (a TypeError reading `index`, or "not found"), on plain `main` as much as on any branch.
+  Run them from an LF worktree: `git -c core.autocrlf=false worktree add --detach <dir> HEAD`, a node_modules
+  junction into it (PowerShell `New-Item -ItemType Junction`), and the benches from there. On LF all pass, but
+  land.node.mjs's three `backdrop` checks fail on plain `main` too (its loader records 0 trees for the current
+  build's scatter; the base's 1280) — found while carrying v4 over, not looked into.
 - The Ten Peaks' own checks (2026-12-04), besides the `peaks` and `university` scenarios. Plain node, seconds each:
   `node scripts/catalogue-check.mjs` (after any catalogue file), `node scripts/lessons-sync.mjs` then
   `node scripts/lessons-check.mjs [class…]` (after any lesson file; all 589 classes take about twelve seconds),
