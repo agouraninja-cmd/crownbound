@@ -362,6 +362,24 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
       const got = campus.sight(x, y, z, 0, 0, dz, 1.2);
       say(got < 0.7, `the eye passes the stone of ${what} (clear ${got.toFixed(2)} of 1.2)`);
     }
+    // from the hall, the wing's door open, the eye pitched down behind him does not come to rest above the wing's
+    // ceiling (in the rock over it, whose single-sided ceiling it would see through)
+    {
+      const d = lib.doors.find((q) => q.id === 'quiet-door');
+      d.swing.open();
+      d.swing.update(3, away);
+      let worst = null;
+      for (let deg = 10; deg <= 70; deg += 5) {
+        for (const z of [-62.6, -62.2, -61.8]) {
+          const a = (deg * Math.PI) / 180;
+          const got = campus.sight(-7.3, 2.2, z, Math.cos(a), Math.sin(a), 0, 4.5);
+          const ex = -7.3 + Math.cos(a) * Math.max(0, got - 0.3);
+          const ey = 2.2 + Math.sin(a) * Math.max(0, got - 0.3);
+          if (ex > AN.x0 && ey > AN.ceil - 0.15 && !worst) worst = `pitched ${deg}° at z ${z}: the eye at (${ex.toFixed(2)}, ${ey.toFixed(2)})`;
+        }
+      }
+      say(!worst, `from the hall through the wing's open door the eye comes to rest in the rock over its ceiling — ${worst}`);
+    }
     // the one room light does not falter as he walks from room to room of the wing (no dark moment between two)
     {
       const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000);
