@@ -19,17 +19,19 @@ import { todayStr } from '../state/dates.js';
 // chooser — each a sheet in the library's parchment (library.js mountSheet: the keys are its while it
 // is open, and none reaches the game), each answering when it is closed. Nothing here pays anything.
 //
-//   openHomework({ lessonId, helper }) → Promise<{ done: true, right, of, first } | null>
+//   openHomework({ lessonId, helper }) → Promise<{ done: true, right, of, first, missed, weak } | null>
 //       the lesson's set, one question at a time (pips above; 1–4 pick, Enter checks a typed answer
 //       or goes on, Esc leaves — a set left half done keeps no score). After each, the why; a problem's
 //       hints one at a time and its worked solution after two wrong tries (a translation's answer the
 //       same). At the end: how many right, recordHomework, the misses of the carrel's own cards (a check,
 //       a word) back into its deck, and one thing to do next. null: left before the end.
-//   openPractice({ classId, helper }) → Promise<{ right, of, passed } | null>
+//   openPractice({ classId, helper }) → Promise<{ right, of, passed, pass, weak, missed } | null>
 //       a practice test, CONFIG.school.practice.questions of the class's heard lessons' questions
 //       (never the final test's: homework.js), one try each and nothing told till it is handed in —
 //       then the score, the real test's share to pass, the questions missed with their whys, and the
 //       lessons to go over. recordPractice — NEVER the real test's record. null: left before the end.
+//       (missed: the ids of the questions missed; weak: homework.js weakLessons, the lessons most missed —
+//       for a tutor to make a plan from)
 //   openDesk({ where }) → Promise<void>      where: 'carrel' | 'study' (a study room's table)
 //       a chooser: the homework waiting · practice any lesson heard · study cards (openStudy) · the notebook
 //   helper = { name, hint(item, given) → Promise<{ text } | { text: null, written }>, explain?(item) → Promise<…> }
@@ -354,7 +356,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       const rec = recordHomework(lessonId, { right, of, missed: missed.map((r) => r.item.id) });
       // what he missed of the carrel's own cards (a quick check, a word) comes back there soonest
       for (const r of missed) if (/^[cw]:/.test(r.item.id)) keepCard(r.item.id, grade(studyProgress()[r.item.id], false, today));
-      last = { done: true, right, of, first: !!rec?.first };
+      last = { done: true, right, of, first: !!rec?.first, missed: missed.map((r) => r.item.id), weak: weakLessons(results.map((r) => ({ ok: r.ok, lesson: r.item.from }))) };
       pips.innerHTML = pipsHtml(of, results, -1);
       kicker.textContent = `Homework · ${c?.code ?? ''}`;
       title.textContent = right === of ? 'A clean sweep!' : right * 5 >= of * 4 ? 'Well done' : 'Finished';
@@ -560,11 +562,11 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       const right = results.filter((r) => r.ok).length;
       const rec = recordPractice(classId, { right, of: t.of });
       const passed = right >= t.pass;
-      last = { right, of: t.of, passed };
+      const weak = weakLessons(results);
+      last = { right, of: t.of, passed, pass: t.pass, weak, missed: results.filter((r) => !r.ok).map((r) => r.item.id) };
       pips.innerHTML = pipsHtml(t.of, results, -1);
       kicker.textContent = `A practice test · ${c.code}`;
       title.textContent = right === t.of ? 'Every one right!' : passed ? 'You would have passed' : 'Not yet';
-      const weak = weakLessons(results);
       const missed = results.filter((r) => !r.ok);
       const goOver = weak.length
         ? `<div class="lib-next"><b>Go over these first:</b><div class="hw-weak">${weak
