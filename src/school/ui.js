@@ -32,3 +32,7 @@ export { makePaper, paperFile, PAPER_KINDS } from './papers.js';
 // for the tutors: a set dealt, a question judged, a practice pool and its draw, the lessons most missed)
 export { openHomework, openPractice, openDesk } from './homeworkSheet.js';
 export { homeworkSet, lessonItems, judgeItem, practicePool, drawPractice, weakLessons } from './homework.js';
+// the Quiet Rooms' whiteboards (The Tutors and the Quiet Rooms): openWhiteboard({ id, name, canvas, model,
+// onSave, heard }) → Promise<{ changed, full }> — the board's own canvas written on full screen; paintBoard(canvas,
+// model) paints a saved board (or a clean one) into a board's canvas
+export { openWhiteboard, paintBoard } from './whiteboard.js';
