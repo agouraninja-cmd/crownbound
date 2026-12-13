@@ -10384,6 +10384,23 @@ try {
     want(await escUntilGone('[data-desk]'), 'the desk would not close');
     want(/homework and study/.test(await promptOffered()), `seated, E again does not offer the desk ("${await promptOffered()}")`);
     await wait(900);
+    // read from the chair, the board is not covered by the E prompt (it stands over his shoulders, not on the board)
+    const seatView = await g(() => {
+      const G = window.__game;
+      const b = G.places.library.studyRooms()[0].board;
+      const proj = (x, y, z) => {
+        const v = new G.camera.position.constructor(x, y, z).project(G.camera);
+        return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
+      };
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => proj(b.x + (sx * b.width) / 2, b.y + (sy * b.height) / 2, b.z));
+      const xs = corners.map((p) => p[0]), ys = corners.map((p) => p[1]);
+      const board = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+      const r = document.getElementById('interact-prompt').getBoundingClientRect();
+      return { board, prompt: { left: r.left, right: r.right, top: r.top, bottom: r.bottom } };
+    });
+    const onBoard = (a, b) => !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right);
+    console.log('from the chair:', JSON.stringify(seatView));
+    want(seatView.board.bottom - seatView.board.top > 150 && !onBoard(seatView.prompt, seatView.board), `seated at the table, the E prompt stands on the whiteboard (${JSON.stringify(seatView)})`);
     await page.screenshot({ path: 'scripts/smoke-tutors-board.png' });
     await walkUntil(1200, () => false);
     want(await g(() => window.__game.player.mode !== 'desk' && window.__game.places.seatedAt() === null), 'W did not stand him up from the table');

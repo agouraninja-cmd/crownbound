@@ -2710,6 +2710,9 @@ const SCHOLARS_NEAR = 45;
 
 // E again, seated in the library: what the seat opens ('study' at a carrel; at a study room's table, the desk's chooser)
 const SEAT_AGAIN = { carrel: 'study', computer: 'use the computer', study: 'homework and study' };
+// How high over him the seated E prompt stands. At a study room's table he faces the whiteboard, and the usual 1.6
+// would set the prompt across the middle of it; 0.9 keeps it over his shoulders, under the board's bottom edge.
+const SEAT_RAISE = { study: 0.9 };
 // The kinds of spot held to the camera room they name (library.js: `room` is a camera room's id for these). A
 // classroom's desks, professor, exhibits and people name their CLASSROOM, which is not always a camera room (the
 // English hall's are 'en-<id>', the seminar table has none): they are not held to it.
@@ -2727,7 +2730,7 @@ function nearestAway() {
   if (cls && player.mode === 'desk') return null; // seated in class: E is the speech box's
   if (player.mode === 'desk' && seatedRoom) return { id: 'desk-again', label: 'another lesson <span class="muted">(W A S D — stand up)</span>', x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
   if (player.mode === 'desk' && seatedAt?.kind === 'sit') return null; // in a seat: a movement key stands him up
-  if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${SEAT_AGAIN[seatedAt.kind] ?? 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
+  if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${SEAT_AGAIN[seatedAt.kind] ?? 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: SEAT_RAISE[seatedAt.kind] ?? 1.6 };
   // the camera room he stands in, for a spot held to its room (asked once, and only when there is such a spot)
   let roomHere;
   let best = null;
