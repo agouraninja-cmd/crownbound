@@ -29,6 +29,7 @@
 //   ?scene=hw-listen                …a listening (what is said, "Hear it") answered
 //   ?scene=hw-reading               …a lab's reading, with the lab's steps before it
 //   ?scene=hw-word                  …a word: its term, how it is said, four meanings
+//   ?scene=study-homework           a carrel with homework waiting: its offer, the set, and back to the carrel
 //   ?scene=keys-hw                  a set done by the keys alone (driven by libui.mjs)
 // When it is done, window.__bench holds what happened (libui.mjs reads it).
 //
@@ -144,6 +145,7 @@ const SCENES = {
     openShelf('cs101');
     await tick(150);
     report.toc = $$('.lib-ch').length;
+    report.lessons = lessonsOf('cs101').length; // (the count the class has now: 18 since The Four Units)
     report.heardTags = $$('.lib-tag.heard').length;
     report.upNext = $('.lib-tag.next')?.closest('.lib-ch')?.querySelector('.lib-ch-t')?.textContent ?? null;
   },
@@ -289,6 +291,7 @@ const SCENES = {
     report.classes = $$('.wb-root [data-ref="chapterClass"] option').length;
     report.selectedClass = $('.wb-root [data-ref="chapterClass"]').value;
     report.options = $$('.wb-root [data-ref="chapter"] option').length;
+    report.lessons102 = lessonsOf('cs102').length;
     report.selected = $('.wb-root [data-ref="chapter"]').value;
     report.titled = $$('.wb-root [data-ref="chapter"] option').every((o) => / — /.test(o.textContent));
   },
@@ -480,6 +483,21 @@ const SCENES = {
     key('Escape', $('[data-hw]'));
     await tick(150);
     report.back = { hw: !!$('[data-hw]'), nbShown: !$('[data-hw-game]')?.closest('.sc-overlay').hidden, tabOn: $('[data-tab="homework"]').classList.contains('on') };
+  },
+  async 'study-homework'() {
+    assignHomework('cs101-1');
+    assignHomework('cs101-2');
+    openStudy({ rand, today: '2026-12-02' });
+    await tick(150);
+    report.offer = $('[data-act="homework"]')?.textContent ?? '';
+    report.hint = $$('.lib-hint').map((p) => p.textContent).join(' | ');
+    $('[data-act="homework"]').click();
+    await tick(300);
+    report.opened = $('[data-hw]')?.dataset.hw ?? null; // (the oldest waiting)
+    report.carrelGone = !$('[data-kicker]') || $('[data-kicker]').textContent.startsWith('Homework');
+    key('Escape', $('[data-hw]'));
+    await tick(300);
+    report.backAtCarrel = $('[data-title]')?.textContent ?? '';
   },
   async 'hw-listen'() {
     await showItem('span101', ['span101-1', 'span101-2'], 'span101-2', (it) => it.source === 'listen');

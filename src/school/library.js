@@ -14,6 +14,7 @@ import {
   studyProgress, keepCard, studySessionDone, studySessions, homeworkWaiting,
 } from '../state/state.js';
 import { openHomework } from './homeworkSheet.js'; // (the carrel offers the practice sets waiting)
+import { numberWord } from './homework.js';
 import { todayStr } from '../state/dates.js';
 
 // The Library under the Falls: what its places DO. main.js stands the
@@ -702,7 +703,7 @@ export async function openStudy({ today = todayStr(), rand = Math.random } = {})
         </div>
         <p>${waiting ? 'Words: say the meaning to yourself, then check. Questions: pick an answer. Missed cards come back sooner — that’s how they stick.' : 'Cards come back when they’re due, a little further apart each time you know them. You can still look ahead.'}</p>
         ${n ? `<p class="lib-hint">You’ve studied here ${n} time${n === 1 ? '' : 's'}.</p>` : ''}
-        ${homework.length ? `<p class="lib-hint">${homework.length === 1 ? 'A set of practice questions is' : `${homework.length} sets of practice questions are`} waiting too: your homework from class.</p>` : ''}`;
+        ${homework.length ? `<p class="lib-hint">${homework.length === 1 ? 'A set of practice questions is' : `${numberWord(homework.length).replace(/^./, (c) => c.toUpperCase())} sets of practice questions are`} waiting too: your homework from class.</p>` : ''}`;
       foot.innerHTML = `<span class="sc-left">Enter to begin · Esc to leave</span><button class="sc-btn quiet" data-act="close">Not now</button>${homework.length ? `<button class="sc-btn" data-act="homework">Homework (${homework.length} waiting)</button>` : ''}<button class="sc-btn primary" data-act="begin">${waiting ? 'Begin' : 'Look ahead anyway'}</button>`;
       focusFirst('[data-act="begin"]');
     }

@@ -21,7 +21,7 @@ const base = `http://localhost:${port}/scripts/bench/libui.html`;
 // scene → checks(report)
 const SCENES = {
   shelf: (r) => [
-    ['the contents list every chapter', r.toc === 6],
+    ['the contents list every chapter', r.toc === r.lessons && r.toc > 0],
     ['the three heard are marked', r.heardTags === 3],
     ['the next unheard is marked up next', r.upNext === 'Repeating Work: Loops and Lists'],
   ],
@@ -66,7 +66,7 @@ const SCENES = {
   'wb-page': () => [],
   'wb-chapter': (r) => [
     ['every class with lessons offered, on the class he heard last', r.classes >= 26 && r.selectedClass === 'cs102'],
-    ['its chapters offered by title, on the lesson he heard last', r.options === 5 && r.selected === 'cs102-1' && r.titled === true],
+    ['its chapters offered by title, on the lesson he heard last', r.options === r.lessons102 && r.options > 0 && r.selected === 'cs102-1' && r.titled === true],
   ],
   'wb-sent': (r) => [
     ['the paper sent to onPrint', r.printed?.kind === 'code' && r.printed.title === 'Rent math' && r.printed.author === 'Wat' && r.printed.where === 'Highstrand Library'],
@@ -110,6 +110,10 @@ const SCENES = {
     ['the Homework tab: in the game first, then in real life', r.tabOn && r.game && r.life && r.order === 'game first'],
     ['the sets waiting, the sets done with their best, any lesson heard to practice', r.waiting === 2 && r.done.length === 1 && /best 4 of 5/.test(r.done[0]) && r.starts === 3 && r.picker === 4 && r.deeds === 4],
     ['a set from the notebook, and back to its tab', r.over.hw && r.over.nbHidden && !r.back.hw && r.back.nbShown && r.back.tabOn],
+  ],
+  'study-homework': (r) => [
+    ['a carrel with homework waiting offers it', r.offer === 'Homework (2 waiting)' && /Two sets of practice questions are waiting too/.test(r.hint)],
+    ['…the oldest set, and back to the carrel after', r.opened === 'cs101-1' && r.carrelGone && r.backAtCarrel === 'Quick study'],
   ],
   'hw-listen': (r) => [['a listening: what is said shown, answered right', r.at >= 0 && r.item.id === r.item.want && /“/.test(r.item.aloud ?? '') && r.item.right]],
   'hw-reading': (r) => [['a lab’s reading, its lab beside it', r.at >= 0 && r.item.id === r.item.want && r.item.context && r.item.right]],
