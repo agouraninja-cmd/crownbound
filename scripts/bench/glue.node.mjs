@@ -78,12 +78,12 @@ const MUTANTS = [
   ['busy-showing', 'src/ascent/ascent.js', 'busy: () => crowning || showing,', 'busy: () => crowning,', 'showing', "deed's lock"],
   ['bench-anyones', 'src/ascent/ascent.js', "if (id !== mentorId() || !art || player.mode !== 'normal' || player.airborne) return false;", "if (!art || player.mode !== 'normal' || player.airborne) return false;", 'bench', "another master's bench"],
   ['bench-offered', 'src/ascent/ascent.js', 'const art = id === m ? waiting : null;', 'const art = waiting;', 'bench', 'offered at'],
-  ['key-untold', 'src/ascent/ascent.js', '        toShow = art.id;\n        sfx.learned();\n        return got;\n', '        toShow = art.id;\n        sfx.learned();\n        return { key: null };\n', 'lessons', 'the narrator names'],
+  ['key-untold', 'src/ascent/ascent.js', '        toShow = { id: art.id, by: id };\n        sfx.learned();\n        return got;\n', '        toShow = { id: art.id, by: id };\n        sfx.learned();\n        return { key: null };\n', 'lessons', 'the narrator names'],
   ['title-undressed', 'src/ascent/ascent.js', "if (reason === 'stats' || reason === 'training' || reason === 'title' || reason === 'arc') dress();", "if (reason === 'stats' || reason === 'training' || reason === 'arc') dress();", 'title', 're-dressed'],
   ['x-silent', 'src/ascent/ascent.js', "      say('nofocus', noFocus(mentorId()));\n", '', 'keys', 'X before a spell'],
   ['empty-silent', 'src/ascent/ascent.js', "if (artsKnown().length) say(why, EMPTY_KEY);", "if (artsKnown().length) void 0;", 'keys', 'an empty key'],
   ['peace-own-words', 'src/ascent/ascent.js', "else if (why === 'peace') say(why, line ?? AT_PEACE);", "else if (why === 'peace') say(why, AT_PEACE);", 'house', "Dame Idonea's study"],
-  ['lesson-told', 'src/ascent/ascent.js', '    if (talkingWith && talkingWith === mentorId()) return;\n', '', 'narrator', 'being taught'],
+  ['lesson-told', 'src/ascent/ascent.js', '    if (talkingWith) return;\n', '', 'narrator', 'being taught'],
   ['due-dropped', 'src/ascent/ascent.js', '    fell() {\n      dropWaits();\n', '    fell() {\n      dropWaits();\n      due.length = 0;\n', 'narrator', 'over a fall'],
   ['mark-kept', 'src/ascent/ascent.js', "if (coronationOwed() && m && !seen[m]) return toMaster(m, 'Your coronation');", "if (coronationOwed() && m) return toMaster(m, 'Your coronation');", 'waymark', 'coronation mark'],
   ['crown-not-home', 'src/ascent/coronation.js', '    master.home();\n', '', 'crown', 'not put back'],
@@ -474,8 +474,8 @@ function scriptOf(h) {
   const menu = h.find((x) => x.replies)?.replies ?? [];
   if (menu.includes('I am ready')) return 'ceremonyAsk';
   if (menu.includes(T.REPLY.want)) return 'offer';
-  if (menu.includes('What comes next?')) return 'visit';
-  if (menu.includes('Will you teach me?')) return 'pupilOf';
+  if (menu.includes('Is there work for me?')) return 'visit'; // (his mentor's alone: work)
+  if (menu.includes('What comes next?')) return 'pupilOf'; // (another master's squire: taught his kind, no work)
   if (menu.includes(T.REPLY.teach) || menu.includes(T.REPLY.others)) return 'peasant';
   return `none (${menu.join(' | ')})`;
 }
@@ -768,13 +768,7 @@ section('places', async () => {
     fresh({ rank: 'Squire', mentor: 'warin', levels: lvFor('sword', 8) });
     put(G.places().warin);
     await step(0.3);
-    let stage = 0;
-    await talk('warin', (text, replies) => {
-      if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
-      const i = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
-      if (i >= 0) stage = 2;
-      return i;
-    });
+    await talk('warin', once(`Teach me ${sword1.name}`));
     const lx = -(Y.halfX + 1.5 + 2.5); // (4 past the rails' own pad, out of the open side)
     const out = { x: Y.x + lx * Math.cos(Y.turn), z: Y.z - lx * Math.sin(Y.turn) };
     const ground = terrainHeight(out.x, out.z);
@@ -1219,23 +1213,27 @@ section('praise', async () => {
   const hp = G.masters.idonea.place.post;
   // where a blow at each is struck from (strikeTargets' own ways): a pace before it, on its floor
   const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }) };
-  const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(sword1).includes(c.text));
+  // each master's own kind's first art (One Kind Each) — Master Gervase's a device, built at his bench
+  const FIRST = Object.fromEntries(MASTER_ORDER.map((q) => [q, P.artsOf(CONFIG.masters[q].path)[0]]));
+  const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(FIRST[id]).includes(c.text));
   let tried = 0;
   for (const id of MASTER_ORDER) {
+    const art = FIRST[id];
     const m = G.masters[id];
     for (let i = 0; i < m.targets.length; i++) {
       const t = m.targets[i];
       const what = `${id}'s ${t.kind} ${i + 1}`;
-      fresh({ rank: 'Squire', mentor: id, levels: lvFor('sword', 8), training: id === 'gervase' ? { shown: '2026-06-01' } : {} });
+      fresh({ rank: 'Squire', mentor: id, levels: lvFor(CONFIG.masters[id].path, 8), training: id === 'gervase' ? { shown: '2026-06-01' } : {} });
       put(G.places()[id]);
       await step(0.3);
-      let stage = 0;
-      await talk(id, (text, replies) => {
-        if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
-        const k = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
-        if (k >= 0) stage = 2;
-        return k;
-      });
+      await talk(id, once(`Teach me ${art.name}`));
+      if (P.builtAtBench(art)) {
+        put(G.places()[`${id}-bench`]);
+        await step(0.2);
+        G.interact(m.bench);
+        await step(2.8);
+      }
+      want(!!S.getTraining().learned[art.id], `${id}: the ${art.name}, his own kind's first, was not taught${P.builtAtBench(art) ? ' and built at his bench' : ''}`);
       const way = WAYS[id](t);
       const n = Math.hypot(way.x, way.z);
       put({ x: t.x + (way.x / n) * (t.r + 0.9), z: t.z + (way.z / n) * (t.r + 0.9), y: t.y });
@@ -1245,11 +1243,11 @@ section('praise', async () => {
       const below = r2(m.where().y - player.pos.y);
       calls.length = 0;
       G.arts.readyAll();
-      const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+      const cast = G.arts.use(S.keysOf().indexOf(art.id) + 1);
       await step(1.2);
       tried += 1;
-      if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${sword1.name}, just taught, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
-      else want(cast && praised(id), `the ${sword1.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+      if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${art.name}, just built, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
+      else want(cast && praised(id), `the ${art.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
     }
     if (id !== 'gervase') continue;
     // …and up in the glade, before him: the art the gallery saw is praised there
@@ -1257,11 +1255,11 @@ section('praise', async () => {
     await step(0.3);
     calls.length = 0;
     G.arts.readyAll();
-    const cast = G.arts.use(S.keysOf().indexOf(sword1.id) + 1);
+    const cast = G.arts.use(S.keysOf().indexOf(FIRST.gervase.id) + 1);
     await step(1.2);
-    want(cast && praised(id), `the ${sword1.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
+    want(cast && praised(id), `the ${FIRST.gervase.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
   }
-  console.log(`the praise: an art just taught, tried at each of the ${tried} targets of the four places, praised by a master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
+  console.log(`the praise: each master's own first art just taught (Master Gervase's built at his bench), tried at each of the ${tried} targets of the four places, praised by that master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
 });
 
 // ---------- which script each master runs ----------
@@ -1307,15 +1305,9 @@ section('lessons', async () => {
     const ids = full ? [...two('sword'), ...two('wizard'), ...two('sorcerer')] : [two('sword')[0], two('sorcerer')[0]];
     fresh({ rank: 'Squire', levels: [30, 30, 30, 30], mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
     put(G.places().idonea);
-    const art = P.teachable(P.levelsOf(st.stats), st.training.learned, null).find((a) => !P.builtAtBench(a));
+    const art = P.teachable(P.levelsOf(st.stats), st.training.learned, null, 'wizard')[0]; // (her own kind's next: One Kind Each)
     const firstEmpty = S.firstEmptyKey();
-    let stage = 0;
-    const h = await talk('idonea', (text, replies) => {
-      if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
-      const i = stage === 1 ? replies.findIndex((r) => r.startsWith(`${art.name} (`)) : -1;
-      if (i >= 0) stage = 2;
-      return i;
-    });
+    const h = await talk('idonea', once(`Teach me ${art.name}`));
     const aside = h.find((x) => x.aside?.startsWith(`You have learned ${art.name}.`))?.aside ?? '';
     const key = Number(/Press (\d) to use it/.exec(aside)?.[1] ?? 0) || null;
     const onKey = S.keysOf().indexOf(art.id) + 1 || null;
@@ -1336,9 +1328,11 @@ section('narrator', async () => {
   const taught = Object.keys(S.getTraining()?.learned ?? {}).map(P.artById);
   const behind = P.teachable(P.levelsOf(st.stats), S.getTraining().learned, S.artToBuild());
   await step(2.2);
-  const news = toasts.filter((x) => /has new arts? for you/.test(x));
-  want(taught.length === 1 && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught: ${news.join(' / ')}`);
-  want(news.length === 1 && behind.every((a) => news[0].includes(a.name)), `the arts behind the first lesson (${behind.map((a) => a.name).join(', ')}) are not told: ${JSON.stringify(news)}`);
+  const news = toasts.filter((x) => /[Nn]ew arts? (?:for you|wait for you)/.test(x));
+  const teacherOf = (a) => masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === a.path));
+  want(taught.length === 1 && taught[0].path === 'wizard' && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught (${taught.map((a) => a.id)}): ${news.join(' / ')}`);
+  // (two or fewer: each art beside its master; more: the masters who have them)
+  want(news.length === 1 && behind.every((a) => news[0].includes(behind.length > 2 ? teacherOf(a) : `${a.name} from ${teacherOf(a)}`)), `the arts behind the first lesson (${behind.map((a) => a.name).join(', ')}) are not told, each by its master: ${JSON.stringify(news)}`);
 
   // a rank's word waits on the world's clock (not the wall's), and outlasts a fall and a journey
   fresh({ rank: PEASANT, levels: [2, 2, 2, 2] });
@@ -1738,7 +1732,7 @@ section('tp', async () => {
   const RETUNE = `export async function load(url, context, next) {
   const out = await next(url, context);
   if (!url.endsWith('/src/state/paths.js')) return out;
-  const text = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
+  const text = (typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source)).replace(/\\r\\n/g, '\\n'); // (a Windows checkout's line ends)
   const end = text.indexOf('\\n];\\n', text.indexOf('export const ARTS = ['));
   if (end < 0) throw new Error('the end of ARTS is not found in paths.js');
   const seventh = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'seventh-' + p, name: 'Seventh ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
@@ -1819,7 +1813,7 @@ section('home', async () => {
     want(G.inside(p.x, p.z, y) === inside, `${where} (${r2(p.x)}, ${r2(y)}, ${r2(p.z)}): within a master's walls ${G.inside(p.x, p.z, y)}, ${inside} wanted${where.includes('over the workshop') ? ' — a man on the ground over the workshop is not in it' : ''}`);
   }
   // main.js asks it: a spent man within those walls is hurried home in a fade
-  const src = source('src/main.js');
+  const src = source('src/main.js').replace(/\r\n/g, '\n'); // (a Windows checkout's line ends)
   const body = /function beginHomeward\(\) \{([^]*?)\n\}/.exec(src)?.[1] ?? '';
   const hurried = /\n {2}if \(([^\n]*)\) \{\n {4}\/\/ far from home/.exec(body)?.[1] ?? '';
   want(hurried.includes('ascent.inside(player.pos.x, player.pos.z, player.pos.y)'), `main.js beginHomeward: a spent man within a master's walls is not hurried home (its test: ${hurried || 'not found'})`);
@@ -2014,13 +2008,7 @@ section('v5', async () => {
   fresh({ rank: 'Squire', mentor: 'warin', levels: lvFor('sword', 8) });
   put(G.places().warin);
   await step(0.3);
-  let stage = 0;
-  await talk('warin', (text, replies) => {
-    if (stage === 0 && replies.includes('Teach me something')) return (stage = 1), replies.indexOf('Teach me something');
-    const i = stage === 1 ? replies.findIndex((r) => r.startsWith(`${sword1.name} (`)) : -1;
-    if (i >= 0) stage = 2;
-    return i;
-  });
+  await talk('warin', once(`Teach me ${sword1.name}`));
   calls.length = 0;
   G.arts.readyAll();
   want(G.arts.use(S.keysOf().indexOf(sword1.id) + 1), `the ${sword1.name}, just taught, was not cast`);
@@ -2103,15 +2091,31 @@ section('waymark', async () => {
     want(m?.id === 'basilia' && m.label === 'Your coronation', `a crown owed: the mark ${m?.id} “${m?.label}”`);
     await talk('basilia', pick('Not yet', 'Goodbye'));
     m = mark('a crown put off');
-    want(m === null, `the coronation mark is still shown after he has been to his mentor (${m?.id} “${m?.label}”)`);
-    // a lesson his mentor has for him
+    // (a lesson's mark may follow it — another master with an art for him — but never the crown's again, nor her)
+    want(!m || (m.label !== 'Your coronation' && m.id !== 'basilia'), `the coronation mark is still shown after he has been to his mentor (${m?.id} “${m?.label}”)`);
+    // a lesson waiting (One Kind Each): his mentor first, then the nearest other master with an art of his own
+    // kind for him, then the next — each put away once he has been to him (in a glue of its own: a sitting's
+    // "been to" is never forgotten, and the choosing below wants two masters he has not been to)
+    G = makeGlue({ introductions: true, own: true }).glue;
     fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
     put(sp);
     await step(0.1);
-    m = mark('a lesson waiting');
-    want(m?.id === 'idonea' && m.label === masterWho('idonea'), `a lesson waiting: the mark ${m?.id} “${m?.label}”`);
+    const from = (id) => Math.hypot(player.pos.x - G.masters[id].spot.x, player.pos.z - G.masters[id].spot.z);
+    const teachers = new Set(MASTER_ORDER.filter((q) => P.teachable(P.levelsOf(st.stats), st.training?.learned ?? {}, null, CONFIG.masters[q].path).length));
+    want(teachers.size === 4, `a Squire of 10 in every virtue has an art waiting with ${teachers.size} masters (four wanted)`);
+    for (let i = 0; teachers.size && i < 4; i++) {
+      m = mark(`a lesson waiting (${i + 1})`);
+      const nearestOne = teachers.has('idonea') ? 'idonea' : [...teachers].sort((a, b) => from(a) - from(b))[0];
+      want(m?.id === nearestOne && m.label === masterWho(nearestOne), `a lesson waiting: the mark ${m?.id} “${m?.label}” (${nearestOne}, ${nearestOne === 'idonea' ? 'his mentor' : 'the nearest other master with an art for him not yet been to'}, wanted)`);
+      await talk(m?.id ?? nearestOne, pick('Goodbye'));
+      teachers.delete(m?.id ?? nearestOne);
+    }
+    want(mark('after the visits') === null, 'a lesson\'s mark is still shown after he has been to every master with an art for him');
+    G = W.glue;
+    // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is between the other two)
+    fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
+    put(sp);
     await talk('idonea', pick('Goodbye'));
-    want(mark('after the visit') === null, 'the lesson\'s mark is still shown after he has been to his mentor');
     // a choosing owed: the nearest master he has not been to this sitting, then the next
     fresh({ rank: 'Squire' });
     put(sp);

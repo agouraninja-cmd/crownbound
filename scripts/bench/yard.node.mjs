@@ -486,7 +486,7 @@ const yardTris = worldTriangles(place.group, { visibleOnly: false });
 // ---------- him, and the eye: the real player and camera, wired as main.js wires the village ----------
 // (main.js cannot be loaded in node — it opens the renderer at its top — so its own lines are lifted out of its
 // text and run here, as insides.node.mjs does)
-const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // (a Windows checkout's line ends)
 function piece(text, from) {
   const found = text.indexOf(from);
   if (found < 0) throw new Error(`main.js has no line beginning "${from}" — this check must be taught its new shape`);

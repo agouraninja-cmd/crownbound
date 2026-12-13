@@ -13,13 +13,16 @@
 //   · the warning comes whole before any yes — what a mentor is, each art by its own virtue, real deeds,
 //     the neglected virtue's weak arts, the title his levels give him beside THIS master, six arts at the
 //     ready (and the keys' aside), one master for good, and the line of war; "Let me think again" keeps
-//     nothing; the first lesson is his title's kind if he is ready for it; Master Gervase shows the way in,
+//     nothing; the first lesson is this master's own kind's first art; Master Gervase shows the way in,
 //     last;
 //   · a lesson's art is his (w.teach) or waits at the bench (w.build) as its LAST line begins — the
 //     talk is left at every line of every lesson, and of the offer, to prove it; the key it landed on is
-//     told, or the Character page when all six are full; the bench named is his mentor's own;
-//   · his mentor's visit offers at most four arts, one of a kind, never a device while one waits at the
-//     bench, and goes on after a lesson; another master's squire is taught nothing and given nothing;
+//     told, or the Character page when all six are full; the bench named is his MENTOR's own;
+//   · One Kind Each (2026-12-12): a master teaches ONLY his own kind, to his own squire and to any other
+//     master's alike — an art of another kind is refused with nothing said or done; his visit offers his
+//     own kind's next art by name (never a device while one waits at the bench), tells what the OTHER
+//     masters could teach him now, and goes on after a lesson; another master's squire is taught his kind
+//     and given nothing more (no work, no militia, no showing, no crown);
 //   · nothing of the workshop under Master Gervase's glade is said to a man he has not shown the stone,
 //     by any master — nor by the narrator, nor at the Coronation, where the whole village hears it;
 //   · the work's REAL words (src/ascent/arc.js) said by every master over every state of the save;
@@ -177,8 +180,10 @@ function world(master, over = {}) {
       log.push(['choose']);
       return P.titleOf(st, null, CONFIG.masters[master].path);
     },
-    teachable: () => P.teachable(levels, learned, building),
-    upcoming: () => P.upcoming(levels, learned),
+    // (One Kind Each: what THIS master can teach is his own kind's; what the other three could, `elsewhere`)
+    teachable: () => P.teachable(levels, learned, building, CONFIG.masters[master].path),
+    upcoming: () => P.upcoming(levels, learned, CONFIG.masters[master].path),
+    elsewhere: () => P.teachable(levels, learned, building).filter((a) => a.path !== CONFIG.masters[master].path),
     teach: (art) => {
       log.push(['teach', art.id]);
       learned[art.id] = '2026-12-07';
@@ -330,11 +335,11 @@ for (const master of MASTER_ORDER)
           const tied = lv.filter((x) => x === lvTop).length > 1;
           if (tied === /strongest virtue/.test(outfit)) fault(`${master}: the outfit line ${tied ? 'calls one of the virtues that stand level his strongest' : 'does not say which virtue is his strongest'} (${lv}): ${outfit}`);
           if (rank === 'King' && !all.slice(sure).some((x) => /crown/i.test(x))) fault(`${master}: a King owed a crown is not told, once chosen, that his mentor will crown him`);
-          // the first lesson: his title's kind if he is ready for it, else the first he is ready for
-          const ready = P.teachable(P.levelsOf(w.stats), {}, null);
-          const first = ready.find((a) => a.path === r.out) ?? ready[0];
+          // the first lesson: the first art of THIS master's own kind (the only kind he teaches), whatever his title
+          const first = P.teachable(P.levelsOf(w.stats), {}, null, CONFIG.masters[master].path)[0] ?? null;
           const did = w.log.find((c) => c[0] === 'teach' || c[0] === 'build');
-          if (first && did?.[1] !== first.id) fault(`${master}: a ${P.PATHS[r.out].name} (${lv}) is first taught ${did?.[1]}, not ${first.id}`);
+          if (!first) fault(`${master}: no first art of his own kind to teach (${lv})`);
+          else if (did?.[1] !== first.id) fault(`${master}: a ${P.PATHS[r.out].name} (${lv}) is first taught ${did?.[1]}, not ${first.id}, his own kind's first`);
           if (!all.slice(sure).includes(w.voice.firstLesson({}))) fault(`${master}: the first lesson is not begun as such`);
           // Master Gervase shows the way in, last: show() asked for before its line
           const shows = w.log.filter((c) => c[0] === 'show').length;
@@ -382,68 +387,87 @@ for (const master of MASTER_ORDER)
   console.log(`the warning: whole before the yes, in its order, for ${saw} choosings (four masters, ${RANKS.length} ranks, ${SPREADS.length} spreads of virtue); the offer left at every line`);
 }
 
-// ---------- every lesson, from every master ----------
-// each numbered art × first of its kind or not × a key free or all six full × his rank (a wizard's
-// bare hand) × (Master Gervase) the way in shown or not; and the talk left under every line
+// ---------- every lesson, from its own master (One Kind Each) ----------
+// each numbered art, taught by the one master of its kind — to his own squire and to each other master's —
+// × first of its kind or not × a key free or all six full × his rank (a wizard's bare hand) × (Master
+// Gervase's own squire) the way in shown or not; the talk left under every line; and every art REFUSED by
+// the three masters of other kinds, with nothing said and nothing done
 const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted ring/, gervase: /gallery|where I work/, basilia: /\bposts?\b/ };
 {
   let lessons = 0;
+  let refused = 0;
   for (const art of P.allNumbered()) {
     const kind = P.artsOf(art.path);
     const before = Object.fromEntries(kind.filter((a) => a.slot < art.slot).map((a) => [a.id, 'x']));
     const lv = [1, 1, 1, 1].map((n, i) => (['ath', 'int', 'wis', 'inf'][i] === P.PATHS[art.path].virtue ? Math.max(art.level, 1) : 3));
-    for (const master of MASTER_ORDER) {
+    const master = MASTER_ORDER.find((m) => CONFIG.masters[m].path === art.path);
+    // the three others refuse it: to their own squire, to his, to a third's — nothing said, nothing done
+    for (const other of others(master))
+      for (const mentor of MASTER_ORDER) {
+        const w = world(other, { mentor, stats: stats(lv), learned: before, shown: mentor === 'gervase' });
+        const r = await walk((t) => T.lesson(t, w, art), w, { where: `${other} asked to teach ${art.name}` });
+        refused += 1;
+        if (r.heard.length || w.log.length || r.out !== null) fault(`${other} teaches ${art.name}, not his kind (${mentor}'s squire): ${say(r.heard)} ${JSON.stringify(w.log)} → ${r.out?.id ?? r.out}`);
+      }
+    for (const mentor of [master, ...others(master)]) {
+      const pupil = mentor !== master;
       for (const keysFull of [false, true]) {
         for (const rank of art.path === 'wizard' && art.slot === 1 ? ['Squire', 'Knight', 'Lord'] : ['Knight']) {
-          for (const shown of master === 'gervase' ? [false, true] : [false]) {
+          for (const shown of master === 'gervase' && !pupil ? [false, true] : [false]) {
             for (const name of [NAME, '']) {
-              const w = world(master, { mentor: master, rank, keysFull, shown, name, stats: stats(lv), learned: before });
-              const r = await walk((t) => T.lesson(t, w, art), w, { where: `${master} teaches ${art.name}`, secret: mentorSecret(master, shown) });
+              const w = world(master, { mentor, rank, keysFull, shown, name, stats: stats(lv), learned: before });
+              const secret = pupil ? secretOf(master) : mentorSecret(master, shown);
+              const r = await walk((t) => T.lesson(t, w, art), w, { where: `${master} teaches ${art.name}${pupil ? ` to ${mentor}'s squire` : ''}`, secret });
               lessons += 1;
               const all = r.heard.map((h) => h.text);
               const last = r.heard.at(-1);
-              for (const line of art.lesson) if (!all.includes(line)) fault(`${master} teaching ${art.name} leaves out its line “${line}”`);
-              // his own frame first: the first of a kind he learns, or a line of the kind's (or the art's own)
-              const frame = art.slot === 1 ? w.voice.first[art.path] : w.voice.arts?.[art.id] ?? null;
-              if (frame ? all[0] !== frame : !w.voice.frames[art.path].includes(all[0])) fault(`${master} teaching ${art.name} does not begin with his own frame for it: ${all[0]}`);
+              const who = `${master} teaching ${art.name}${pupil ? ` to ${mentor}'s squire` : ''}`;
+              for (const line of art.lesson) if (!all.includes(line)) fault(`${who} leaves out its line “${line}”`);
+              // his own frame first: the first of his kind a man learns, a story of the art's own, or one of his frames
+              const frame = art.slot === 1 ? w.voice.first : w.voice.arts?.[art.id] ?? null;
+              if (typeof w.voice.first !== 'string' || !Array.isArray(w.voice.frames)) fault(`${master}: his voice's first frame is not one line, or his frames not a list (One Kind Each)`);
+              if (frame ? all[0] !== frame : !w.voice.frames.includes(all[0])) fault(`${who} does not begin with his own frame for it: ${all[0]}`);
               const device = P.builtAtBench(art);
               const did = w.log.map((c) => c[0]).join(',');
-              if (device ? did !== 'build' : did !== 'teach') fault(`${master} teaching ${art.name}: ${did || 'nothing'} done (${device ? 'build' : 'teach'} wanted)`);
+              if (device ? did !== 'build' : did !== 'teach') fault(`${who}: ${did || 'nothing'} done (${device ? 'build' : 'teach'} wanted)`);
               // done as the last line begins, and not before
-              if (last.calls !== 1 || r.heard.slice(0, -1).some((h) => h.calls)) fault(`${master} teaching ${art.name}: not ${device ? 'set to wait' : 'his'} exactly as the last line begins`);
-              if (r.out !== art) fault(`${master} teaching ${art.name} returns ${r.out?.id ?? r.out}`);
+              if (last?.calls !== 1 || r.heard.slice(0, -1).some((h) => h.calls)) fault(`${who}: not ${device ? 'set to wait' : 'his'} exactly as the last line begins`);
+              if (r.out !== art) fault(`${who} returns ${r.out?.id ?? r.out}`);
               if (device) {
-                if (last.aside !== `Build the ${art.name} at ${T.benchOf(master, shown)}.`) fault(`${master}: the bench's aside for ${art.name} names another bench: ${last.aside}`);
+                // built at his MENTOR's bench: Master Gervase's own (named as he has been shown it), or his own master's
+                const bench = pupil ? T.benchOf(mentor) : T.benchOf(master, shown);
+                if (last.aside !== `Build the ${art.name} at ${bench}.`) fault(`${who}: the bench's aside names another bench than ${bench}: ${last.aside}`);
+                if (pupil && !last.text.includes(masterWho(mentor))) fault(`${who}: the device is not sent to ${masterWho(mentor)}'s bench: ${last.text}`);
               } else {
                 const keyed = keysFull ? /Put it on a key on the Character page \(Esc\)\./ : /Press [1-6] to use it\./;
-                if (!last.aside.startsWith(`You have learned ${art.name}.`) || !keyed.test(last.aside)) fault(`${master}: the aside on learning ${art.name} (${keysFull ? 'all keys full' : 'a key free'}): ${last.aside}`);
-                if ((art.id === 'rising') !== /Falling Cut/.test(last.aside)) fault(`${master}: the Falling Cut told ${art.id === 'rising' ? 'not ' : ''}with ${art.name}: ${last.aside}`);
-                if (!TARGETS[master].test(last.text)) fault(`${master}: ${art.name} is tried on nothing of his place: ${last.text}`);
+                if (!last.aside.startsWith(`You have learned ${art.name}.`) || !keyed.test(last.aside)) fault(`${who}: the aside on learning (${keysFull ? 'all keys full' : 'a key free'}): ${last.aside}`);
+                if ((art.id === 'rising') !== /Falling Cut/.test(last.aside)) fault(`${who}: the Falling Cut told ${art.id === 'rising' ? 'not ' : ''}with it: ${last.aside}`);
+                if (!TARGETS[master].test(last.text)) fault(`${who}: tried on nothing of his place: ${last.text}`);
               }
-              // the first spell: the wand, X, the Spark, and the bare hand's rank (said before it is his)
+              // the first spell (Dame Idonea's alone): the wand, X, the Spark, and the bare hand's rank (said before it is his)
               if (art.path === 'wizard' && art.slot === 1) {
                 const told = all.join(' / ');
                 const hands = P.rankStep(rank) >= P.rankStep(CONFIG.paths.handsFrom) ? /already/ : new RegExp(`Once you(?: are|’re) ${P.an(CONFIG.paths.handsFrom)},`);
-                if (!/wand/.test(told) || !/\bX\b/.test(told) || !/\bF\b/.test(told) || !hands.test(told)) fault(`${master}: a ${rank}'s first spell does not tell the wand, X, F and the bare hand: ${told}`);
+                if (!/wand/.test(told) || !/\bX\b/.test(told) || !/\bF\b/.test(told) || !hands.test(told)) fault(`${who}: a ${rank}'s first spell does not tell the wand, X, F and the bare hand: ${told}`);
               }
             }
           }
         }
       }
       // left under every line: nothing his before the last line, and his under it
-      for (const shown of master === 'gervase' ? [false, true] : [true]) {
-        const w0 = world(master, { mentor: master, stats: stats(lv), learned: before, shown, rank: 'Squire' });
+      for (const shown of master === 'gervase' && !pupil ? [false, true] : [false]) {
+        const w0 = world(master, { mentor, stats: stats(lv), learned: before, shown, rank: 'Squire' });
         const whole = await walk((t) => T.lesson(t, w0, art), w0, { where: `${master} teaches ${art.name}` });
         for (let at = 0; at < whole.heard.length; at++) {
-          const w = world(master, { mentor: master, stats: stats(lv), learned: before, shown, rank: 'Squire' });
+          const w = world(master, { mentor, stats: stats(lv), learned: before, shown, rank: 'Squire' });
           await walk((t) => T.lesson(t, w, art), w, { where: `${master} teaches ${art.name}, left`, leaveAt: (i) => i === at });
           const done = w.log.length > 0;
-          if (done !== (at === whole.heard.length - 1)) fault(`${master} teaching ${art.name}, left under line ${at} of ${whole.heard.length}: the art ${done ? 'was' : 'was not'} kept`);
+          if (done !== (at === whole.heard.length - 1)) fault(`${master} teaching ${art.name} (${mentor}'s squire), left under line ${at} of ${whole.heard.length}: the art ${done ? 'was' : 'was not'} kept`);
         }
       }
     }
   }
-  console.log(`every lesson: ${lessons} taught (${P.allNumbered().length} arts × four masters × names, keys, ranks, the way in), the art his exactly as the last line begins`);
+  console.log(`every lesson: ${lessons} taught (${P.allNumbered().length} arts, each by its own master, to his own squire and to the other three's × names, keys, ranks, the way in), the art his exactly as the last line begins; ${refused} times refused by a master of another kind`);
 }
 
 // ---------- his mentor's visit, over many states of all four kinds ----------
@@ -484,24 +508,25 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
         work: () => someWork(rnd() < 0.5),
         militia: militiaOn ? { offered: true, raise: () => (raised.push(1), { lines: ['Then I will have the horn blown. 4 of them will stand with you — the ones who know you best.', 'They are farmers with bills and old spears. But they will come when it matters.'], aside: 'The Brackenley militia is raised.' }) } : null,
       });
-      const ready0 = P.teachable(levels, learned, building);
+      const kindOf = CONFIG.masters[master].path;
+      const ready0 = P.teachable(levels, learned, building, kindOf);
       const r = await walk((t) => T.visit(t, w), w, { where: `${master}'s visit`, secret: mentorSecret(master, shown) });
       visits += 1;
       const menu0 = r.heard[0]?.replies ?? [];
-      if (menu0.includes('Teach me something') !== ready0.length > 0) fault(`${master}: “Teach me something” ${ready0.length ? 'not offered, with arts ready' : 'offered with nothing ready'}`);
-      // what he was offered to learn: his mentor's teachable(), one of each kind, and "Not now"
+      const teach0 = menu0.find((x) => x.startsWith('Teach me ')) ?? null;
+      if ((teach0 ?? null) !== (ready0.length ? `Teach me ${ready0[0].name}` : null)) fault(`${master}: the first menu offers “${teach0}”, not his own kind's next (${ready0[0]?.name ?? 'none ready'})`);
+      // what he was offered to learn: one art at a time, of THIS master's kind, never a device while one waits
       for (const h of r.heard) {
-        if (h.replies?.at(-1) === 'Not now') {
-          const offered = h.replies.slice(0, -1);
-          if (offered.length > 4 || new Set(offered.map((x) => P.ARTS.find((q) => x.startsWith(`${q.name} (`))?.path)).size !== offered.length) fault(`${master}: arts offered ${offered.join(' | ')}`);
-          for (const x of offered) {
-            const a = P.ARTS.find((q) => x === `${q.name} (${S.STAT_NAMES[P.PATHS[q.path].virtue]})`);
-            if (!a) fault(`${master}: an art offered that is no art: ${x}`);
-            else if (building && P.builtAtBench(a)) fault(`${master}: a device (${a.name}) offered while the ${P.artById(building).name} waits at the bench`);
-          }
+        for (const x of (h.replies ?? []).filter((y) => y.startsWith('Teach me '))) {
+          const a = P.ARTS.find((q) => x === `Teach me ${q.name}`);
+          if (!a) fault(`${master}: an art offered that is no art: ${x}`);
+          else if (a.path !== kindOf) fault(`${master}: offers ${a.name}, an art of another kind`);
+          else if (building && P.builtAtBench(a)) fault(`${master}: a device (${a.name}) offered while the ${P.artById(building).name} waits at the bench`);
         }
+        if ((h.replies ?? []).filter((y) => y.startsWith('Teach me ')).length > 1) fault(`${master}: more than one art offered at once: ${h.replies.join(' | ')}`);
         if (h.replies && h.replies.includes('Raise the militia') && !militiaOn) fault(`${master}: the militia offered when it is not`);
       }
+      for (const c of w.log) if ((c[0] === 'teach' || c[0] === 'build') && P.artById(c[1])?.path !== kindOf) fault(`${master}: taught ${c[1]}, an art of another kind`);
       if (raised.length > 1) fault(`${master}: the militia raised twice in one visit`);
       if (master === 'gervase' && !shown && !menu0.includes('Show me the way in')) fault(`gervase: a squire not shown the way in is not offered it: ${r.heard[0]?.text}`);
       if ((master !== 'gervase' || shown) && r.heard.some((h) => h.replies?.includes('Show me the way in'))) fault(`${master} offers to show the way in to a man who ${master === 'gervase' ? 'knows it' : 'is not his to show'}`);
@@ -524,17 +549,30 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
       const next = P.nextOf('artificer', learned);
       const building = next && next.level <= levels.int && rnd() < 0.3 ? next.id : null;
       const shown = master === 'gervase';
-      const w = world(master, { mentor: master, stats: st, learned, building, shown });
-      const r = await walk((t) => T.comesNext(t, w), w, { where: `${master}: what comes next`, secret: mentorSecret(master, shown) });
-      const told = say(r.heard);
-      for (const u of P.upcoming(levels, learned)) {
-        if (!told.includes(`${u.art.name}, at ${S.STAT_NAMES[u.virtue]} ${u.level}. Yours is ${levels[u.virtue]}:`)) fault(`${master}: what comes next leaves out ${u.art.name}: ${told}`);
+      // his own squire, and (the same state) another master's — the device at the bench is his mentor's to speak of
+      for (const mentor of [master, pickOf(others(master))]) {
+        const pupil = mentor !== master;
+        const kindOf = CONFIG.masters[master].path;
+        const w = world(master, { mentor, stats: st, learned, building, shown: shown && !pupil });
+        const r = await walk((t) => T.comesNext(t, w), w, { where: `${master}: what comes next${pupil ? ` (${mentor}'s squire)` : ''}`, secret: pupil ? secretOf(master) : mentorSecret(master, shown) });
+        const told = say(r.heard);
+        const up = P.upcoming(levels, learned, kindOf);
+        for (const u of up) {
+          if (!told.includes(`${u.art.name}, at ${S.STAT_NAMES[u.virtue]} ${u.level}. Yours is ${levels[u.virtue]}:`)) fault(`${master}: what comes next leaves out ${u.art.name}: ${told}`);
+        }
+        // another kind's next, not yet in reach, is its own master's to tell
+        for (const u of P.upcoming(levels, learned)) if (u.path !== kindOf && told.includes(`${u.art.name}, at `)) fault(`${master}: what comes next tells ${u.art.name}, another kind's: ${told}`);
+        const ready = P.teachable(levels, learned, building, kindOf);
+        for (const a of ready) if (!told.includes(a.name)) fault(`${master}: what comes next leaves out ${a.name}, ready now: ${told}`);
+        // each other master's art ready for him now, in a line of its own that names that master
+        const elsewhere = P.teachable(levels, learned, building).filter((a) => a.path !== kindOf);
+        for (const a of elsewhere) if (!told.includes(T.elseLine(a))) fault(`${master}: what comes next does not send him to ${masterWho(MASTER_ORDER.find((m) => CONFIG.masters[m].path === a.path))} for ${a.name}: ${told}`);
+        const waits = building && (!pupil || P.artById(building).path === kindOf);
+        if (waits && !told.includes(P.artById(building).name)) fault(`${master}: what comes next forgets the ${P.artById(building).name} waiting at the bench: ${told}`);
+        if (building && pupil && P.artById(building).path === kindOf && !told.includes(masterWho(mentor))) fault(`${master}: the ${P.artById(building).name} is not sent to ${masterWho(mentor)}'s bench: ${told}`);
+        if (!waits && !ready.length && !up.length && r.heard.length !== 1 + elsewhere.length) fault(`${master}: nothing left of his kind is not said in a line: ${told}`);
+        if (w.log.length) fault(`${master}: what comes next did something: ${JSON.stringify(w.log)}`);
       }
-      const ready = P.teachable(levels, learned, building);
-      for (const a of ready) if (!told.includes(a.name)) fault(`${master}: what comes next leaves out ${a.name}, ready now: ${told}`);
-      if (building && !told.includes(P.artById(building).name)) fault(`${master}: what comes next forgets the ${P.artById(building).name} waiting at the bench: ${told}`);
-      if (!building && !ready.length && !P.upcoming(levels, learned).length && r.heard.length !== 1) fault(`${master}: nothing left to teach is not said in a line: ${told}`);
-      if (w.log.length) fault(`${master}: what comes next did something: ${JSON.stringify(w.log)}`);
     }
   }
   console.log(`his mentor's visit: ${visits} visits over the four kinds' learned arts, levels, a device waiting, the militia, the work, a crown owed, the hour, a wound and the way in`);
@@ -550,20 +588,36 @@ const TARGETS = { warin: /\bpell\b|straw butt/, idonea: /scorched post|painted r
           for (const owed of [false, true])
             for (const wounded of [false, true])
               for (let i = 0; i < 6; i++) {
-                const w = world(master, { mentor, met, name, wounded, rank: owed ? 'King' : 'Knight', coronation: owed ? owedCrown() : null, shown: false });
-                const r = await walk((t) => T.pupilOf(t, w), w, { where: `${master} to ${masterWho(mentor)}'s squire`, secret: secretOf(master) });
+                // half of them ready for his kind's next art, half with it learned already (the next out of reach)
+                const kindOf = CONFIG.masters[master].path;
+                const learned = i % 2 ? Object.fromEntries(P.artsOf(kindOf).filter((a) => a.level <= 3).map((a) => [a.id, 'x'])) : {};
+                const w = world(master, { mentor, met, name, wounded, learned, rank: owed ? 'King' : 'Knight', coronation: owed ? owedCrown() : null, shown: false });
+                const ready = P.teachable(P.levelsOf(w.stats), learned, null, kindOf);
+                let picks = 0;
+                const pick = (text, replies) => (++picks > 5 ? replies.length - 1 : Math.floor(rnd() * replies.length)); // (Goodbye is last)
+                const r = await walk((t) => T.pupilOf(t, w), w, { where: `${master} to ${masterWho(mentor)}'s squire`, pick, secret: secretOf(master) });
                 n += 1;
                 const told = say(r.heard);
+                if (!told.includes(w.voice.anySquire({ m: { who: masterWho(mentor) } }))) fault(`${master} does not say he teaches his kind to any squire: ${told}`);
                 if (!told.includes(masterWho(mentor))) fault(`${master} does not say whose squire he is: ${told}`);
                 if (!told.includes(T.homeOf(mentor))) fault(`${master} does not say where ${masterWho(mentor)} is: ${told}`);
                 if (!told.includes(w.voice.placeLine({}))) fault(`${master} says no word of his own place to another's squire: ${told}`);
                 if (r.heard.at(-1)?.text !== w.voice.parting({ wounded })) fault(`${master} does not say goodbye to another's squire: ${told}`);
                 if (met === told.includes(masterWho(master))) fault(`${master}, ${met ? 'met before, says who he is again' : 'not met, does not say who he is'} to another's squire: ${told}`);
-                if (owed !== /crown/i.test(told)) fault(`${master}: a King ${owed ? 'owed a crown is not told who will set it on his head' : 'owed none is told of a crown'}: ${told}`);
-                if (w.log.length) fault(`${master} did something for another master's squire: ${JSON.stringify(w.log)}`);
-                for (const h of r.heard) if (h.replies && h.replies.join('|') !== 'Will you teach me?|Goodbye') fault(`${master} offers another master's squire more than a question: ${h.replies.join(' | ')}`);
+                if (owed !== /\bcrown (?:waiting for|waits for|for) you\b/i.test(told)) fault(`${master}: a King ${owed ? 'owed a crown is not told who will set it on his head' : 'owed none is told of a crown'}: ${told}`);
+                // taught his kind, and nothing more: no work, no militia, no showing, nothing chosen
+                for (const c of w.log) {
+                  if (c[0] !== 'teach' && c[0] !== 'build') fault(`${master} did something for another master's squire: ${JSON.stringify(c)}`);
+                  else if (P.artById(c[1])?.path !== kindOf) fault(`${master} taught another master's squire ${c[1]}, not his kind`);
+                }
+                for (const h of r.heard) {
+                  if (!h.replies) continue;
+                  for (const x of ['Is there work for me?', 'Raise the militia', 'Show me the way in']) if (h.replies.includes(x)) fault(`${master} offers another master's squire “${x}”`);
+                  for (const x of h.replies.filter((y) => y.startsWith('Teach me '))) if (!P.artsOf(kindOf).some((a) => x === `Teach me ${a.name}`)) fault(`${master} offers another master's squire ${x}, not his kind`);
+                  if (h === r.heard.find((q) => q.replies) && h.replies.includes(`Teach me ${ready[0]?.name}`) !== !!ready.length) fault(`${master}: his kind's next ${ready.length ? 'not offered' : 'offered'} to another master's squire: ${h.replies.join(' | ')}`);
+                }
               }
-  console.log(`another master's squire: ${n} talks (each master, each other mentor, met or not, a crown owed or not), taught nothing and given nothing`);
+  console.log(`another master's squire: ${n} talks (each master, each other mentor, met or not, a crown owed or not), taught his kind and given nothing more`);
 }
 
 // ---------- the Coronation's asking, and its call-outs ----------
@@ -677,7 +731,9 @@ for (const master of MASTER_ORDER) {
   toast(T.owes(), 'owes');
   toast(T.crownWaits(null), 'crownWaits, no mentor');
   toast(T.noFocus(null), 'noFocus, no mentor');
-  for (const s of [T.became(), T.owes(), T.crownWaits(null), T.noFocus(null)]) {
+  // the wand is handed by the master who teaches the spells, mentor or not
+  for (const m of [null, ...MASTER_ORDER]) if (!T.noFocus(m).includes(masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === 'wizard')))) fault(`noFocus (${m}) does not name the master who hands the wand: ${T.noFocus(m)}`);
+  for (const s of [T.became(), T.owes(), T.crownWaits(null)]) {
     if (SECRET.test(s)) fault(`the narrator speaks of the workshop: ${s}`);
     if (!/mentor/.test(s)) fault(`the narrator, to a man with no mentor, does not say he has none: ${s}`);
   }
@@ -692,19 +748,31 @@ for (const master of MASTER_ORDER) {
     if (SECRET.test(T.homeOf(m)) || SECRET.test(T.promptOf(m, false)) || SECRET.test(T.crownWaits(m)) || SECRET.test(T.placeOf(m))) fault(`${m}: where he is, told with the workshop`);
     if (PLACE.test(T.benchOf('gervase', false))) fault(`gervase: his bench, to a squire not shown the way, names the workshop: ${T.benchOf('gervase', false)}`);
     for (const art of numbered) {
-      toast(T.hasLesson(art, m), `hasLesson ${m}`);
-      toast(T.canTeach(art, m), `canTeach ${m}`);
-      if (SECRET.test(T.canTeach(art, m))) fault(`canTeach names the workshop: ${T.canTeach(art, m)}`);
       for (let i = 0; i < 4; i++) weigh(T.praise(art, m, i / 4 + 0.01), `praise ${m}`);
       if (P.builtAtBench(art)) for (const shown of [false, true]) toast(T.toBuild(art, m, shown), `toBuild ${m}`);
     }
-    // the longest four a visit could name at once (one of each kind)
-    const longestOf = P.PATH_ORDER.map((id) => P.artsOf(id).reduce((a, b) => (b.name.length > a.name.length ? b : a)));
-    toast(T.hasLesson(longestOf, m), `hasLesson ${m}, four`);
     for (const rank of ['Knight', 'Lord'])
       for (const title of P.PATH_ORDER) for (const knowsSpell of [false, true]) toast(T.risen(rank, { mentor: m, title, knowsSpell }), `risen ${rank}`);
   }
   for (const rank of ['Knight', 'Lord']) toast(T.risen(rank, {}), `risen ${rank}, no mentor`);
+  // a new art, each from its own kind's master (One Kind Each): one, and the longest four a load could name at once
+  const teacherOf = (art) => masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === art.path));
+  for (const art of numbered) {
+    toast(T.hasLesson(art), 'hasLesson');
+    toast(T.canTeach(art), 'canTeach');
+    if (!T.hasLesson(art).includes(teacherOf(art)) || !T.canTeach(art).includes(teacherOf(art))) fault(`${art.name}'s new-art lines do not name ${teacherOf(art)}, its master: ${T.hasLesson(art)} / ${T.canTeach(art)}`);
+    if (SECRET.test(T.canTeach(art))) fault(`canTeach names the workshop: ${T.canTeach(art)}`);
+  }
+  const longestOf = P.PATH_ORDER.map((id) => P.artsOf(id).reduce((a, b) => (b.name.length > a.name.length ? b : a)));
+  toast(T.hasLesson(longestOf), 'hasLesson, four');
+  for (const a of longestOf) if (!T.hasLesson(longestOf).includes(teacherOf(a))) fault(`hasLesson, four: ${teacherOf(a)} not named: ${T.hasLesson(longestOf)}`);
+  // two at once: each art beside its master — every pair of kinds, at their longest names
+  for (let i = 0; i < longestOf.length; i++)
+    for (let j = i + 1; j < longestOf.length; j++) {
+      const two = [longestOf[i], longestOf[j]];
+      toast(T.hasLesson(two), 'hasLesson, two');
+      for (const a of two) if (!T.hasLesson(two).includes(`${a.name} from ${teacherOf(a)}`)) fault(`hasLesson, two: ${a.name} not set beside its master: ${T.hasLesson(two)}`);
+    }
   for (const id of P.PATH_ORDER) toast(T.titleChanged(id), 'titleChanged');
   for (const f of P.FOCUS_ORDER) toast(T.focusLine(f), 'focusLine');
   for (const art of numbered) {
@@ -730,7 +798,7 @@ for (const master of MASTER_ORDER) {
     const text = typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source);
     const source = text
       .replace(/(kind: 'trap',[^}]*\bmax: )(\d+)/, (all, head, n) => head + (Number(n) + 1))
-      .replace(/(id: 'tempest',[^]*?does: \[\n)([^\n]*kind: 'burst'[^\n]*\n)/, '$1$2$2')
+      .replace(/(id: 'tempest',[^]*?does: \[\r?\n)([^\n]*kind: 'burst'[^\n]*\n)/, '$1$2$2')
       .replace(/(kind: 'ward', dur: )(\d+)/, (all, head, n) => head + (Number(n) + 1))
       .replace(/(kind: 'rain',[^}]*\bcount: )(\d+)/, (all, head, n) => head + (Number(n) + 1));
     return { ...out, source };
@@ -780,9 +848,14 @@ for (const master of MASTER_ORDER) {
     const dur = ward.does.find((piece) => piece.kind === 'ward').dur;
     const count = starfall.does.find((piece) => piece.kind === 'rain').count;
     for (const id of MASTER_ORDER) {
-      if (!new RegExp(`Once you(?: are|’re) ${P.an(handsFrom)},`).test(out[id + 'Squire'])) fault(`${how}, bare hands from the rank of ${handsFrom}: ${id}'s first spell to a Squire says “${out[id + 'Squire']}”`);
-      const lordHas = P.rankStep('Lord') >= P.rankStep(handsFrom);
-      if (/already/.test(out[id + 'Lord']) !== lordHas) fault(`${how}, bare hands from the rank of ${handsFrom}: ${id}'s first spell to a Lord says “${out[id + 'Lord']}”`);
+      // (the first spell is Dame Idonea's to teach alone: the other three say nothing of it)
+      if (id !== 'idonea') {
+        if (out[id + 'Squire'] || out[id + 'Lord']) fault(`${how}: ${id} teaches the first spell, not his kind: ${out[id + 'Squire']}`);
+      } else {
+        if (!new RegExp(`Once you(?: are|’re) ${P.an(handsFrom)},`).test(out[id + 'Squire'])) fault(`${how}, bare hands from the rank of ${handsFrom}: ${id}'s first spell to a Squire says “${out[id + 'Squire']}”`);
+        const lordHas = P.rankStep('Lord') >= P.rankStep(handsFrom);
+        if (/already/.test(out[id + 'Lord']) !== lordHas) fault(`${how}, bare hands from the rank of ${handsFrom}: ${id}'s first spell to a Lord says “${out[id + 'Lord']}”`);
+      }
       if (!out[id + 'rise'].endsWith(`King Wat of ${kingdom}.`)) fault(`${how}: ${id}'s rise is “${out[id + 'rise']}”, not of ${kingdom}`);
       if (!out[id + 'crown'].includes(`${kingAt} levels of virtue`)) fault(`${how}: ${id}'s asking counts no ${kingAt} levels: ${out[id + 'crown']}`);
     }

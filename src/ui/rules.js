@@ -4,7 +4,7 @@
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
 import { hmLabel } from '../state/sleep.js';
-import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
@@ -50,10 +50,12 @@ function fireRows() {
     .join('');
 }
 
-// The Four Masters and the Ascension: whom a Squire chooses, what his mentor teaches, how the arts
-// and the title grow, and what his mentor has for him. Where each master trains is told as the
+// The Four Masters and the Ascension: whom a Squire chooses, what each master teaches (his own kind only:
+// One Kind Each), how the arts and the title grow, and what his mentor has for him. Where each master trains is told as the
 // masters' own words tell it (mentorTalk.js homeOf) — never the workshop under Master Gervase's
 // glade: that is shown only to his own squire, at the stone (src/ascent/voices/gervase.js).
+// what each master teaches, in a word (One Kind Each)
+const KIND_WORD = { sword: 'swordplay', wizard: 'spells', artificer: 'devices', sorcerer: 'sorcery' };
 function pathsSection() {
   const P = CONFIG.paths;
   const A = CONFIG.arc;
@@ -62,7 +64,7 @@ function pathsSection() {
   const art = (id) => artById(id).name;
   const masterRows = MASTER_ORDER.map((id) => {
     const path = CONFIG.masters[id].path;
-    return `<div class="kv" data-rules-master="${id}"><span>${masterWho(id)} <i>(${an(FOUR_PATHS[path].name)}, of ${virtue(path)})</i></span><span class="v">${cap(homeOf(id))}</span></div>`;
+    return `<div class="kv" data-rules-master="${id}"><span>${masterWho(id)} <i>(${an(FOUR_PATHS[path].name)}, of ${virtue(path)})</i></span><span class="v">${cap(homeOf(id))} · teaches ${KIND_WORD[path]} only</span></div>`;
   }).join('');
   const outfitRows = PATH_ORDER.map(
     (id) =>
@@ -90,10 +92,12 @@ function pathsSection() {
       them as your mentor: once, and for good — your mentor is yours for the whole game. Before then they will talk
       with you, but take no squire. (A man past ${P.minRank} with no mentor yet may choose too.)</p>
       ${masterRows}
-      <p class="muted" style="margin-top:8px">Whichever you choose teaches you EVERY kind of art: the swordsman’s cuts,
-      the wizard’s spells, the artificer’s devices and the sorcerer’s sorcery — ${inWords(six)} of each,
-      ${allNumbered().length} in all. Each art is taught once its OWN virtue reaches its level (${levelWords}), and each
-      kind’s arts come in their order. Every level of an art’s virtue past the first makes that art strike
+      <p class="muted" style="margin-top:8px">Each master teaches ONLY their own kind of art — ${masterWho(masterOfPath('sword'))} the
+      swordsman’s cuts, ${masterWho(masterOfPath('wizard'))} the wizard’s spells, ${masterWho(masterOfPath('artificer'))} the
+      artificer’s devices and ${masterWho(masterOfPath('sorcerer'))} the sorcerer’s sorcery, ${inWords(six)} of each,
+      ${allNumbered().length} in all — and each will teach it to any squire, theirs or another master’s. So you can still
+      mix the kinds: go to each master for theirs. Each art is taught once its OWN virtue reaches its level
+      (${levelWords}), and each kind’s arts come in their order. Every level of an art’s virtue past the first makes that art strike
       ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so every art you learn is
       one you have earned.</p>
       <p class="muted">Your title — ${titles.slice(0, -1).join(', ')} or ${titles.at(-1)} — follows your strongest
@@ -109,11 +113,11 @@ function pathsSection() {
       <p class="muted">Cuts are the weapon in your hand plus your training (+${P.edge.Squire} as a Squire,
       +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so better steel always tells — and once you have a
       mentor, your plain swing carries that training too. Spells, devices and sorcery grow with your rank instead. Spells are
-      cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): your mentor puts the
+      cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): ${masterWho(masterOfPath('wizard'))} puts the
       ${foci[0]} in your hand with your first spell, and from then on X takes up your spellcaster. From the rank of
       ${P.handsFrom} the lesser spells come from your bare hands too, at ${Math.round(P.handsPower * 100)}% power, though
       the greater spells still want the spellcaster. Sorcery comes from your free hand, whatever the other one holds. A device is
-      taught, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
+      taught by ${masterWho(masterOfPath('artificer'))}, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
       none is ever for sale.</p>
       <h2 style="margin-top:14px">The Ascension</h2>
       <p class="muted">Your mentor also has work for those who rise — out along the east road, where the mark leads.

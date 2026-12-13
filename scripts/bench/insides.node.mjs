@@ -123,7 +123,7 @@ function method(text, head) {
   return text.slice(at, close + indent.length + 2);
 }
 const lifted = (text, scope, name) => new Function(...Object.keys(scope), `'use strict';\n${text}\nreturn ${name ?? 'undefined'};`)(...Object.values(scope));
-const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // (a Windows checkout's line ends)
 const MAIN_BEFORE = atBefore('src/main.js');
 
 // ---------- the world, as main.js puts the village together ----------

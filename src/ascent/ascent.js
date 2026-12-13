@@ -1,5 +1,5 @@
 import './ascent.css';
-import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } from '../state/config.js';
 import {
   getState,
   onChange,
@@ -266,7 +266,9 @@ export function initAscent(game) {
   // ---------- the arts ----------
   let shown = null; // what he holds for the length of a cast: 'weapon' (borrowed for a cut) or a device (the crossbow)
   let shownLeft = 0;
-  let toShow = null; // the art just taught (or built): his mentor wants to see it done
+  // the art just taught (or built) and the master who wants to see it done: { id, by } — the master who
+  // taught it, or, for a device built at his mentor's bench, his mentor (who is there to watch)
+  let toShow = null;
   const told = {}; // a refusal's line, not said over and over: reason → when
   const say = (key, text, style = '') => {
     if (clock - (told[key] ?? -99) < 3.5) return;
@@ -285,13 +287,13 @@ export function initAscent(game) {
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),
-      // an art just taught, tried at his mentor's place: a word from him, a moment after — if it was tried where he
-      // saw it, on his floor or within a storey of it (2, as an art reaches a target: arts.js). Master Gervase's
-      // gallery lies a storey and more under his glade: what is tried there he praises when it is next tried
-      // before him.
+      // an art just taught, tried at the place of the master who wants to see it: a word from him, a moment
+      // after — if it was tried where he saw it, on his floor or within a storey of it (2, as an art reaches a
+      // target: arts.js). Master Gervase's gallery lies a storey and more under his glade: what is tried there
+      // he praises when it is next tried before him.
       used(art) {
-        const m = mentorId();
-        if (art.id !== toShow || !m || !masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)) return;
+        const m = toShow?.by;
+        if (art.id !== toShow?.id || !masters[m] || !masters[m].within(player.pos.x, player.pos.z, player.pos.y, 7)) return;
         if (Math.abs(groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5) - masters[m].where().y) > 2) return;
         toShow = null;
         later(0.9, () => {
@@ -308,7 +310,7 @@ export function initAscent(game) {
           const waiting = artById(artToBuild());
           if (artsKnown().length) say(why, EMPTY_KEY);
           else if (waiting) say(why, `Nothing on your keys yet. ${toBuild(waiting, mentorId(), stoneShown())}`);
-          else say(why, `Nothing on your keys yet. ${masterWho(mentorId())} will teach you your first art.`);
+          else say(why, `Nothing on your keys yet. ${masterWho(mentorId())} will teach you your first art. The other masters teach their own kinds.`);
         }
         // (the keys never ask for an art at Highstrand — see the key handler — so the refusal without a
         // room's own line is said only to a call made past them: the test world's, a check's)
@@ -403,17 +405,18 @@ export function initAscent(game) {
   const quiet = !game.introductions; // (?intro=0: the smoke suite's other scenarios stand on saves of every rank)
   let rank = getState().rank;
   let talkingWith = null; // the master he is in talk with
-  // What his mentor could teach him, as he was last told. An art is told once, as it comes within his reach —
-  // never in the middle of the talk in which his mentor is teaching: it is looked at again as that talk ends
-  // (an art taught there is his, not news; one that came within reach behind it is told).
+  // What the masters could teach him, as he was last told — each art by its own kind's master (One Kind Each),
+  // and only to a squire. An art is told once, as it comes within his reach — never in the middle of a talk
+  // with a master: it is looked at again as that talk ends (an art taught there is his, not news; one that
+  // came within reach behind it is told).
   const lessonIds = () => (mentorId() ? teachable(levelsOf(getState().stats), getTraining().learned, artToBuild()).map((a) => a.id) : []);
   let known = new Set(lessonIds());
   function lookForLessons() {
-    if (talkingWith && talkingWith === mentorId()) return;
+    if (talkingWith) return;
     const now = lessonIds();
     const fresh = now.filter((id) => !known.has(id));
     known = new Set(now);
-    if (fresh.length && !quiet) tell(1.8, hasLesson(fresh.map(artById), mentorId()), 'gold');
+    if (fresh.length && !quiet) tell(1.8, hasLesson(fresh.map(artById)), 'gold');
   }
   onChange((reason) => {
     if (reason === 'stats' || reason === 'training' || reason === 'title' || reason === 'arc') dress();
@@ -449,7 +452,7 @@ export function initAscent(game) {
     if (coronationOwed()) toast(crownWaits(m), 'gold');
     else if (canChooseMentor()) toast(owes(), 'gold');
     else if (waiting) toast(toBuild(waiting, m, stoneShown()), '');
-    else if (known.size) toast(hasLesson([...known].map(artById), m), '');
+    else if (known.size) toast(hasLesson([...known].map(artById)), '');
   }
   if (wordOwed) soon(5.2, sayWhatWaits);
 
@@ -481,7 +484,9 @@ export function initAscent(game) {
     const s = getState();
     const levels = levelsOf(s.stats);
     const total = Object.values(levels).reduce((n, v) => n + v, 0);
-    const lessons = () => (mentorId() ? teachable(levelsOf(getState().stats), getTraining().learned, artToBuild()) : []);
+    // This master teaches his own kind and no other (One Kind Each) — to any squire, his own or another's.
+    const kind = pathOfMaster(id);
+    const lessons = (only = kind) => (mentorId() ? teachable(levelsOf(getState().stats), getTraining().learned, artToBuild(), only) : []);
     return {
       ...contextWords(id, mentorId()),
       met: hasMet(id),
@@ -502,12 +507,14 @@ export function initAscent(game) {
         dress();
         return titlePath();
       },
-      teachable: lessons,
-      upcoming: () => (mentorId() ? upcoming(levelsOf(getState().stats), getTraining().learned) : []),
+      teachable: () => lessons(),
+      upcoming: () => (mentorId() ? upcoming(levelsOf(getState().stats), getTraining().learned, kind) : []),
+      // what the OTHER three masters could teach him now, each his own kind's next
+      elsewhere: () => lessons(null).filter((a) => a.path !== kind),
       teach(art) {
-        const got = learnArt(art.id);
+        const got = learnArt(art.id, id);
         if (!got) return false;
-        toShow = art.id;
+        toShow = { id: art.id, by: id };
         sfx.learned();
         return got;
       },
@@ -546,7 +553,7 @@ export function initAscent(game) {
             return visit(t, { ...w, met: true, opening: afterCrown(id) });
           }
           if (mentor === id) return visit(t, w);
-          if (mentor) return pupilOf(t, w); // (another master's squire: one master to a squire)
+          if (mentor) return pupilOf(t, w); // (another master's squire: he teaches him his own kind, and no more)
           if (canChooseMentor()) return offer(t, w);
           return peasant(t, w);
         },
@@ -714,7 +721,7 @@ export function initAscent(game) {
       if (artToBuild() !== art.id) return;
       const got = learnArt(art.id);
       if (!got) return;
-      toShow = art.id;
+      toShow = { id: art.id, by: id }; // (built at his mentor's bench: his mentor is there to see it)
       sfx.learned();
       toast(builtLine(art, got.key), 'gold');
     });
@@ -770,6 +777,8 @@ export function initAscent(game) {
     }
     return best;
   };
+  // the masters who have an art for him now, each his own kind's (as he was last told: `known`)
+  const teachers = () => [...new Set([...known].map((a) => masterOfPath(artById(a)?.path)))].filter(Boolean);
   const sill = stone ? groundAt(stone.knockAt.x, stone.knockAt.z, stone.face.y + 1) : 0;
   const below = () => !!stone && player.pos.y < sill - 1.5; // (down the stair, or in the workshop)
   function waymark() {
@@ -785,14 +794,21 @@ export function initAscent(game) {
         const id = nearest(MASTER_ORDER.filter((q) => !seen[q]));
         if (id) return toMaster(id, masterWho(id));
       }
-      if (m && known.size && !seen[m]) return toMaster(m, masterWho(m)); // (a lesson his mentor has for him)
+      // a lesson waiting with his mentor (an art of his own kind), not yet been to this sitting
+      if (m && !seen[m] && teachers().includes(m)) return toMaster(m, masterWho(m));
     }
     // The work in hand leads out on the road, and anywhere once he has been sent to it this sitting ("Follow
     // the mark"); else, near the masters, a device waiting at his mentor's bench.
     const site = arc.waymark();
     if (site && (!near || takenNow)) return { id: site.id, label: site.label, at: () => ({ x: site.x, y: groundAt(site.x, site.z), z: site.z }), raise: site.raise, where: 'village' };
     const waiting = artById(artToBuild());
-    if (!m || !waiting || !near) return null;
+    if (!m || !near) return null;
+    if (!waiting) {
+      // nothing else in hand: the nearest OTHER master with an art of his own kind for him (One Kind Each),
+      // not yet been to this sitting
+      const id = nearest(teachers().filter((q) => !seen[q]));
+      return id ? toMaster(id, masterWho(id)) : null;
+    }
     if (m === 'gervase' && stone && !below()) {
       // (his bench is under the ground: the man not yet shown the way in is led to the master who will
       // show him; the man shown it, to the stone)

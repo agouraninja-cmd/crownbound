@@ -401,7 +401,11 @@ function checkPage(name, man) {
       want(row && flat(row).includes(masterWho(id)) && flat(row).includes(`${an(PATHS[path].name)}, of ${STAT_NAMES[VIRTUE(path)]}`) && flat(row).includes(cap(T.homeOf(id))), `${where}: ${masterWho(id)} is not told with his kind and where he trains (${row ? flat(row) : 'missing'})`);
     }
     want(/once,? and for good/.test(text), `${where}: the four masters are not told as chosen once and for good`);
-    want(/every kind of art/.test(text), `${where}: it is not told that any master teaches every kind of art`);
+    want(/only their own kind of art/.test(text) && /to any squire/.test(text), `${where}: it is not told that each master teaches only their own kind, to any squire`);
+    for (const id of PATH_ORDER) {
+      const by = masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === id));
+      if (!text.includes(by)) want(false, `${where}: the masters' paragraph does not name ${by} for the ${PATHS[id].name.toLowerCase()}'s arts`);
+    }
     want(/its own virtue/.test(text) && text.includes(`${pct(CONFIG.paths.powerPerLevel)} harder`), `${where}: each art by its own virtue (${pct(CONFIG.paths.powerPerLevel)} a level) is not told`);
     const lvls = [...new Set(PATH_ORDER.flatMap((id) => numbered(id).map((a) => a.level)))].sort((a, b) => a - b);
     want(text.includes(`(${lvls.slice(0, -1).join(', ')} or ${lvls.at(-1)})`), `${where}: the levels an art comes at are not told as (${lvls.join(', ')})`);
@@ -418,12 +422,14 @@ function checkPage(name, man) {
     const g = block(html, `data-ch-path="${id}"`) ?? '';
     const mine = ARTS.filter((a) => a.path === id);
     want(mine.every((a) => g.includes(`data-art="${a.id}"`)), `${where}: the ${PATHS[id].name}'s arts are not all in its group`);
-    want(flat(g).includes(`by ${STAT_NAMES[VIRTUE(id)]} — yours is ${levels[VIRTUE(id)]}`), `${where}: the ${PATHS[id].name}'s group does not tell its virtue and his level`);
+    const teacher = masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === id)); // (One Kind Each: its one master)
+    want(flat(g).includes(`by ${STAT_NAMES[VIRTUE(id)]}, taught by ${teacher} — yours is ${levels[VIRTUE(id)]}`), `${where}: the ${PATHS[id].name}'s group does not tell its virtue, its master (${teacher}) and his level`);
   }
   // a device is taught, and his once built at his MENTOR's bench, named as the narrator names it
   const bench = man.mentor ? T.benchOf(man.mentor, shown) : null;
   const note = flat(/<p class="muted">([\s\S]*?)<\/p>\s*<\/div>\s*$/.exec(block(html, 'data-ch-path="artificer"') ?? '')?.[1] ?? '');
-  want(note === (bench ? `Each device is taught, and yours once built — at ${bench}.` : 'Each device is taught by your mentor, and yours once built at your mentor’s bench.'), `${where}: the devices' note reads “${note}”${bench ? ` — not at ${bench}` : ''}`);
+  const gervase = masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === 'artificer'));
+  want(note === (bench ? `${gervase} teaches each device, and it is yours once built — at ${bench}.` : `${gervase} teaches each device, and it is yours once built at your mentor’s bench.`), `${where}: the devices' note reads “${note}”${bench ? ` — not at ${bench}` : ''}`);
   const learned = t?.learned ?? {};
   const building = man.mentor ? S.artToBuild() : null;
   const keysNow = S.keysOf();
@@ -507,8 +513,9 @@ function expectedArt(a, f) {
     const k = f.keys.indexOf(a.id) + 1;
     return { state: 'learned', word: k ? `Learned · on key ${k}` : 'Learned · on no key', key: k ? String(k) : '' };
   }
-  if (!f.mentor) return { state: 'mentor', word: `A mentor teaches this, from ${V} ${a.level}`, key: '' };
-  const who = masterWho(f.mentor);
+  // (One Kind Each: an art is taught by its own kind's master, to any squire)
+  const who = masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === a.path));
+  if (!f.mentor) return { state: 'mentor', word: `${who} teaches this to a squire, from ${V} ${a.level}`, key: '' };
   if (f.building === a.id) {
     const bench = T.benchOf(f.mentor, f.shown);
     return { state: 'build', word: `Taught — build it at ${bench}${/\.\s/.test(bench) ? '.' : ''}`, key: '' };
@@ -788,7 +795,8 @@ function checkRules(where) {
   // the rules as a player reads them (DESIGN §1)
   const said = [
     [`At the rank of ${C.minRank} you choose ONE of them as your mentor: once, and for good`, 'a mentor chosen once, for good, at Squire'],
-    ['teaches you EVERY kind of art', 'any master teaches every kind'],
+    ['Each master teaches ONLY their own kind of art', 'each master teaches only his own kind'],
+    ['each will teach it to any squire', 'to any squire, his own or another’s'],
     [`${P.inWords(numbered('sword').length)} of each, ${PATH_ORDER.flatMap((id) => numbered(id)).length} in all`, 'six arts a kind, 24 in all'],
     ['taught once its OWN virtue reaches its level', 'each art by its own virtue'],
     [`strike ${pct(C.powerPerLevel)} harder`, `${pct(C.powerPerLevel)} a level`],

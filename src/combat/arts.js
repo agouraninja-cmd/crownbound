@@ -9,7 +9,7 @@ import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 // says what each art is; this is what happens in the world when he does one: the
 // blow struck, the bolt flown, the fire left burning, the trap that waits.
 //
-// His mentor teaches him the arts of every path, and he carries any six he has
+// Each master teaches him his own path's arts (One Kind Each), and he carries any six he has
 // learned on the keys 1–6 (state.js keysOf, set on the Character page). Each art
 // strikes with ITS OWN path's virtue (pathPower(art.path)): a sword art grows with
 // Athleticism whoever casts it, a spell with Wisdom.

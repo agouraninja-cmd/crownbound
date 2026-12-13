@@ -296,9 +296,12 @@ section('learnArt: what is refused, what is kept');
   for (const bad of ['spark', 'falling', 'nothing', '__proto__', 'constructor', 'toString', '', null, 7]) want(S.learnArt(bad) === false, `learnArt(${String(bad)}) was not refused`);
   want(S.learnArt('whirl') === false, 'Whirlwind was learned before the Lunge (a path’s arts come in their order)');
   want(S.learnArt('rising') === false, 'the Rising Cut was learned out of order and at Athleticism 3');
-  let r = S.learnArt('lunge');
+  // One Kind Each: a master teaches his own kind and no other — Lady Basilia, his mentor, no cut
+  for (const id of MASTER_ORDER.filter((q) => CONFIG.masters[q].path !== 'sword')) want(S.learnArt('lunge', id) === false, `${masterWho(id)} taught the Lunge (each master teaches his own kind only)`);
+  let r = S.learnArt('lunge', 'warin');
   want(r && r.key === 1 && st.training.keys[0] === 'lunge', `the first art did not go on key 1 (${JSON.stringify(r)})`);
-  want(st.history.at(-1)?.questText === 'Learned Lunge from Lady Basilia' && st.history.at(-1)?.type === 'lesson', `the lesson's line: ${st.history.at(-1)?.questText}`);
+  // (the lesson is Sir Warin's, the sword's master, though Lady Basilia is his mentor)
+  want(st.history.at(-1)?.questText === 'Learned Lunge from Sir Warin' && st.history.at(-1)?.type === 'lesson', `the lesson's line: ${st.history.at(-1)?.questText}`);
   want(emitted.includes('training'), 'a lesson told nothing');
   want(S.learnArt('lunge') === false, 'an art was learned twice');
   r = S.learnArt('whirl');
@@ -338,12 +341,17 @@ section('learnArt: what is refused, what is kept');
   for (const id of ['flash', 'ward', 'caltrops', 'push']) want(S.learnArt(id) === false, `${id}: taught before its own virtue reached its level (by his title's virtue?)`);
   st.stats.int = { level: 3, xp: 0 };
   want(S.learnArt('caltrops') && S.learnArt('ward') === false, 'Intelligence 3 did not open the Caltrops alone');
-  // every mentor names himself in the lesson
+  // whoever his mentor is, a lesson is named by the master of its own kind — and taught by him alone
   for (const id of MASTER_ORDER) {
     st = seedSave(SQUIRE);
     S.chooseMentor(id);
-    S.learnArt('firebolt');
-    want(st.history.at(-1)?.questText === `Learned Firebolt from ${masterWho(id)}`, `${id}'s lesson line: ${st.history.at(-1)?.questText}`);
+    for (const other of MASTER_ORDER) {
+      const first = P.artsOf(CONFIG.masters[other].path)[0];
+      for (const not of MASTER_ORDER.filter((q) => q !== other)) want(S.learnArt(first.id, not) === false, `${id}'s squire was taught the ${first.name} by ${masterWho(not)}`);
+      want(S.learnArt(first.id, other), `${id}'s squire could not be taught the ${first.name} by ${masterWho(other)}`);
+      const by = `Learned ${first.name} from ${masterWho(other)}`; // (a device too: built at the bench, taught by him)
+      want(st.history.at(-1)?.questText === by, `${id}'s squire, taught by ${other}: the lesson line is “${st.history.at(-1)?.questText}”`);
+    }
   }
 }
 
@@ -1205,7 +1213,7 @@ section('How to Play: every kind of art whose blows carry no weapon is told that
     return out;
   };
   // each kind's word, as the same page names the four: "the swordsman’s cuts, the wizard’s spells, …"
-  const kinds = /EVERY kind of art: ([^—]*)—/.exec(text)?.[1] ?? '';
+  const kinds = /ONLY their own kind of art — ([^—]*)—/.exec(text)?.[1] ?? '';
   const grows = text.match(/[^.]*grow with your rank[^.]*\./g) ?? [];
   want(grows.length === 1, `How to Play tells ${grows.length} times what grows with his rank: ${JSON.stringify(grows)}`);
   for (const id of PATH_ORDER) {

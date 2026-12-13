@@ -208,7 +208,7 @@ function load(what, rank, fields, { lv = LEVELS[rank], introductions = false } =
       if (k > 0) {
         const waiting = P.artById(S.artToBuild());
         const knows = S.artsKnown().length > 0;
-        const word = knows ? null : `Nothing on your keys yet. ${waiting ? T.toBuild(waiting, mentor, S.stoneShown()) : `${masterWho(mentor)} will teach you your first art.`}`;
+        const word = knows ? null : `Nothing on your keys yet. ${waiting ? T.toBuild(waiting, mentor, S.stoneShown()) : `${masterWho(mentor)} will teach you your first art. The other masters teach their own kinds.`}`;
         const told = ascent.arts.use(k) === false && (knows ? toasts.some((x) => /^Nothing on this key — set your keys on the Character page/.test(x)) : toasts.includes(word) && !toasts.some((x) => /set your keys/.test(x)));
         want(told, `${what}: key ${k}, empty, ${knows ? 'knowing an art' : `knowing none (“${word}” wanted)`}, said ${JSON.stringify(toasts)}`);
       }
@@ -257,8 +257,8 @@ function scriptOf() {
   const menu = heard.find((x) => x.replies)?.replies ?? [];
   if (menu.includes('I am ready')) return 'ceremonyAsk';
   if (menu.includes(T.REPLY.want)) return 'offer';
-  if (menu.includes('What comes next?')) return 'visit';
-  if (menu.includes('Will you teach me?')) return 'pupilOf';
+  if (menu.includes('Is there work for me?')) return 'visit'; // (his mentor's alone: work)
+  if (menu.includes('What comes next?')) return 'pupilOf'; // (another master's squire: taught his kind, no work)
   if (menu.includes(T.REPLY.teach) || menu.includes(T.REPLY.others)) return 'peasant';
   return `none (${menu.join(' | ')})`;
 }
@@ -396,8 +396,9 @@ for (const [what, t] of [
   }
   // a device waiting out of its path's order: learnArt builds only a path's next, and while one waits no other
   // device is taught — kept, it would wait at the bench for good, and no device come again. It is dropped at the
-  // load, and his mentor teaches the path again in its order ("Teach me something" offers its next device, which
-  // is then built); a device that IS its path's next is kept, and built. Master Gervase's squire, and another's.
+  // load, and Master Gervase teaches the path again in its order (his visit, or another's squire's talk, offers
+  // "Teach me <its next device>", which then waits at the MENTOR's bench and is built — One Kind Each: the devices
+  // are his alone to teach); a device that IS its path's next is kept, and built. Master Gervase's squire, and another's.
   for (const mentor of ['gervase', 'warin']) {
     for (const [building, had, keep] of [
       ['caltrops', [], false],
@@ -421,12 +422,12 @@ for (const [what, t] of [
       want(!('building' in out.st.training) && S.artToBuild() === null && !/build the /.test(out.page), `${what}: a device out of its path's order is kept waiting (${JSON.stringify(out.st.training.building)}; to build ${S.artToBuild()})`);
       const next = P.nextOf('artificer', out.st.training.learned);
       heard.length = 0;
-      choose.push('Teach me something');
-      await out.ascent.talkWithMaster(mentor);
+      choose.push(`Teach me ${next.name}`);
+      await out.ascent.talkWithMaster('gervase');
       choose.length = 0;
-      const offered = heard.find((x) => x.replies?.includes('Not now'))?.replies ?? [];
-      want(offered.some((r) => r.startsWith(`${next.name} (`)), `${what}: his mentor does not teach the ${next.name}, the next of the path (“Teach me something” offers ${JSON.stringify(offered)})`);
-      want(S.setArtToBuild(next.id) && !!S.learnArt(next.id), `${what}: the ${next.name}, taught, is not built`);
+      const offered = heard.find((x) => x.replies)?.replies ?? [];
+      want(offered.includes(`Teach me ${next.name}`) && S.artToBuild() === next.id, `${what}: Master Gervase does not teach the ${next.name}, the next of the path (he offers ${JSON.stringify(offered)}; to build ${S.artToBuild()})`);
+      want(!!S.learnArt(next.id), `${what}: the ${next.name}, taught, is not built`);
     }
   }
   // the knocking stone: shown on a day, to Master Gervase's squire only

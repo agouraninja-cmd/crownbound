@@ -47,7 +47,7 @@ server.js             the game's one server (npm start): a .env loader and Node'
 server/aiproxy.js     the Sage's House: POST /api/ai/v1/messages passed to Anthropic under the server's key, only as the game asks (CORS origins, the config's models and max_tokens, text only, no tools/stream), within a day's budget, a visitor's day and a visitor's minute; /healthz; / → the game
 render.yaml           the Render Blueprint for server.js (the service crownbound-sage; the key entered in Render)
 src/main.js           boot: state load, world build, systems, game loop
-src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers; v5's `paths`, `arc` and `foes`; the four masters, `masters`, with MASTER_ORDER and masterWho — The Four Masters)
+src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers; v5's `paths`, `arc` and `foes`; the four masters, `masters`, with MASTER_ORDER and masterWho — The Four Masters; pathOfMaster / masterOfPath — the one kind each master teaches, and the one master of each kind: One Kind Each)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events; "the training" (The Four Masters: his mentor, his title, the arts he has learned, his six keys, his spellcaster, the stone shown — getTraining … showStone) and the Ascension's `arc`
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
@@ -55,7 +55,7 @@ src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / span
 src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farmer's Hand; pure, loads in plain node): FARMING_JOBS, RULES — twelve rules, three a job (till: wet, across, deep · sow: rate, cover, seed · tend: root, thistle, damp · reap: ripe, dew, stook), each { id, job, name, mistake, lesson[], fix[2], cases[{ id, signs[], options[{ say, ok?, rest?, bad? }], right[], meh? }] } —, ruleById / rulesOf / caseOf, lessonDue(job, taught, crops) (one new rule each time a job comes round), drawCall(job, { taught, date, crops, rested }) (the day's case, seeded by the date; a rule taught today is the one asked), judgeCall(rule, kase, pick) → right | meh | bad (+ rest: the field is left today), JOB_WORDS
 src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
-src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
+src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
@@ -238,8 +238,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                  //   a deed named more than one (deedVirtues(h) reads both)
                                                  //   v5's types, all with statTrained null (they pay no XP): 'path'
                                                  //   ("Chose the path of the Wizard" — no longer written; a v5
-                                                 //   save keeps its own), 'lesson' ("Learned Firebolt from Sir
-                                                 //   Warin": since The Four Masters from his MENTOR, by name),
+                                                 //   save keeps its own), 'lesson' ("Learned Firebolt from Dame
+                                                 //   Idonea": since One Kind Each from the master of its kind, by name),
                                                  //   'chapter' (the Ascension's work ended, the militia raised);
                                                  //   The Four Masters', statTrained null too: 'mentor' ("Became
                                                  //   the squire of Dame Idonea"), 'title' ("Became a Wizard:
@@ -577,10 +577,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Gervase** the **Artificer**'s (Intelligence), in his glade to the south-east (and the workshop under it, shown only
   to his own squires); **Lady Basilia** the **Sorcerer**'s (Influence), in her hall and walled court to the
   south-west. They are at their posts at every hour. At the rank of Squire (`CONFIG.paths.minRank`) he chooses ONE of
-  them as his MENTOR — once, for the whole game, after being told how the arts grow. His mentor teaches him the arts
-  of ALL FOUR kinds, six a kind, each once ITS OWN virtue reaches the art's level (1, 3, 5, 8, 12, 18: `ARTS` in
-  src/state/paths.js), a kind's arts in their order; the other three teach him nothing, give him no work and crown no
-  one. Each art costs stamina, then rests a cooldown, and strikes with its own virtue: every level of it past the
+  them as his MENTOR — once, for the whole game, after being told how the arts grow. EACH MASTER TEACHES ONLY HIS
+  OWN KIND (since One Kind Each, 2026-12-12) — Sir Warin the swordsman's cuts, Dame Idonea the spells, Master Gervase
+  the devices, Lady Basilia the sorcery — and teaches it to ANY squire, his own or another master's: so a squire may
+  still learn all four kinds, a master a kind. Six arts a kind, each taught once ITS OWN virtue reaches the art's
+  level (1, 3, 5, 8, 12, 18: `ARTS` in src/state/paths.js), a kind's arts in their order. Only his mentor gives him
+  the Ascension's work, raises the militia and crowns him (and, Master Gervase, shows the way into the workshop); the
+  other three teach him their kinds and nothing more. Each art costs stamina, then rests a cooldown, and strikes with its own virtue: every level of it past the
   first makes the art 5% harder (`CONFIG.paths.powerPerLevel`) — an art is only as strong as the real deeds behind ITS
   virtue, and none of it changes which deeds count. His TITLE — Swordsman, Wizard, Artificer or Sorcerer — is the kind
   of his strongest virtue (the highest level), and his outfit is his title's; it changes only when another virtue's
@@ -590,9 +593,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   in his hand plus his training (`edge`: +1 / +2 / +3 / +4 from Squire to King) — with a spellcaster in hand a cut
   borrows the weapon —; spells and devices have a damage of their own, scaled by rank (`rankPower`). Spells are cast
   through a wand (quick), a spell book (thrifty) or a staff (strongest) — X changes which is in his hand; the wand
-  comes with his first spell — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
+  comes with his first spell, from Dame Idonea — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
   the three greater spells always want the spellcaster. Sorcery is from the hand from the first day. A device, once
-  taught, is built at his MENTOR's workbench, one at a time (one he cannot make yet — out of its path's order, or
+  taught (by Master Gervase), is built at his MENTOR's workbench, one at a time (one he cannot make yet — out of its path's order, or
   under its virtue's level — is not begun there, and he is told why). His title's outfit turns aside a share of every
   blow (`CONFIG.paths.armor`: the swordsman's 30 / 45 / 60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40,
   the sorcerer's 12 / 20 / 28, the wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT
@@ -4938,6 +4941,55 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
     a different plan for weekends, the plan on the Map or the HUD.
 
+- One Kind Each (2026-12-12), the owner: "Change the Combat system so the diffrent mentors only teach what their skill
+  is so if they are a wizard they only teach wizidry." Asked whether a squire may still learn the other kinds from the
+  other masters, he chose "Each teaches their own kind": any of the four teaches ONLY his own kind, to ANY squire —
+  his own or another master's — so styles can still be mixed, a master a kind. His one mentor still gives the
+  Ascension's work, raises the militia and crowns him. No save change. What a future session must know:
+  - The rule: config.js `pathOfMaster(id)` / `masterOfPath(path)`; paths.js `teachable(levels, learned, building,
+    only)` and `upcoming(levels, learned, only)` — `only`, a path, is what ONE master can teach; state.js
+    `learnArt(id, from)` returns false for an art not of `from`'s kind (`from` null — the test world's commands, a
+    device built at the bench — as before). The history line names the art's own master ("Learned Lunge from Sir
+    Warin"), whoever the mentor.
+  - The talk (mentorTalk.js): the offer's first lesson is the master's OWN kind's first art (no longer his title's
+    kind); `lesson(t, w, art)` refuses an art of another kind with nothing said or done; a visit offers "Teach me
+    <art>" — his kind's next, by its name, one at a time (the old "Teach me something" → one art a kind → "Not now"
+    is gone); "What comes next?" tells his own kind, then a line for each other master with an art ready ("Sir Warin
+    can teach you Lunge now." — `elseLine`, `w.elsewhere`); `pupilOf` (another master's squire) now TEACHES: the
+    greeting, whose squire and where, a crown owed told as the mentor's, `anySquire` ("I teach the sword to any squire
+    who asks…"), then the visit's menu less work, militia and the way in (`talkOn`, own: false).
+  - The voices: `first` is one line and `frames` a list, of his own kind only; `arts` keeps only his kind's stories;
+    `firstSpell` is Dame Idonea's alone; `which`, `notNow`, `notMine` and the others' `toBench` are gone; `anySquire`
+    is new, and Master Gervase has a pupil's `toBench` and `pupilBuild`; the warning, `teaches`, `mentorIs`,
+    `othersLead`, `offerPlace`, `rule` and `allDone` say the one kind.
+  - Devices: Master Gervase teaches every device, to any squire; it is built at the squire's MENTOR's bench, as
+    before — so another master's squire never goes below and the workshop stays his own squires' secret. A device
+    waiting is spoken of by the mentor, and by Master Gervase ("Build it first, at <mentor>'s bench").
+  - The narrator (ascent.js): a new art is told with its master ("Dame Idonea has a new art for you: Frost Shard." ·
+    two: "… Lunge from Sir Warin and Frost Shard from Dame Idonea." · three or four: "New arts wait for you with Sir
+    Warin, Dame Idonea and Lady Basilia. The Character page (Esc) names them."), and never while he talks with ANY
+    master; X before a spell names Dame Idonea; an empty key with nothing learned adds "The other masters teach
+    their own kinds."; the praise after an art is tried comes from the master who taught it (`toShow = { id, by }`;
+    a device built: his mentor, at whose bench it was made).
+  - The waymark: a crown owed, a choosing owed, a lesson with his MENTOR (not been to this sitting), the work, a
+    device at the bench — as before — and only then the nearest OTHER master with an art for him, not been to this
+    sitting (Claude's choice: so the gold mark shows where the other kinds are taught).
+  - The Character page names each kind's master (its group's line; "Lady Basilia teaches this to a squire, from
+    Influence 3"; "Dame Idonea can teach you this now"), and its masters' paragraph; How to Play's rows end
+    "· teaches spells only" and its paragraph is rewritten; CROWNBOUND-Guide.docx rebuilt.
+  - The checks moved to the rule: masters.node.mjs (each art refused by the other three masters, 288 ways; taught
+    to the other three's squires; pupilOf teaching; the narrator's new lines), rules, character, glue (the praise
+    by each master's own first art — Master Gervase's built at his bench —, the lesson waymark in a glue of its
+    own), saves, held and ascent; the browser `paths` scenario reworked (each squire's first lesson his master's
+    kind, the second asked of its own master — Sir Warin's wizard the Firebolt from Dame Idonea, Lady Basilia's
+    artificer the Crossbow from Master Gervase, built at HER bench; X refused for Master Gervase's sorcerer).
+  - Found on the way (Windows): eight node checks read source text expecting `\n` and failed on this checkout's
+    CRLF line ends, on `main` too — glue's re-tuned test world and beginHomeward, masters' re-tuned Tempest, and
+    insides / yard / hall / house / workshop reading main.js. They now take either. land.node.mjs's three
+    "backdrop" checks (the woods against its base commit) still fail on this checkout, on `main` too: not looked into.
+  - Not done (ask first): a master refusing or charging another's squire, any reward for learning from all four,
+    the masters remarking on whom else he trains with.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4962,7 +5014,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   merged — that entry says what to look for.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
   word: the styles combined, the title and outfit by the strongest virtue, and ONE mentor chosen at Squire for
   good among four masters at four places in the Brackenwood, who teaches every kind of art, gives the work and
-  holds the Coronation. See "The Four Masters" under Noted decisions. Built on the integration branch
+  holds the Coronation. See "The Four Masters" under Noted decisions. (Since "One Kind Each", 2026-12-12, each master
+  teaches only his own kind, to any squire; the mentor still gives the work and the crown.) Built on the integration branch
   `mentors/int` from the session branch's b835971; reviewed by area (27 findings, all mended) and finished on 2026-12-12. The squire riding with his master to
   war, and three more kingdoms, are the owner's for later (IDEAS.md, The Squire Rides Out).
 

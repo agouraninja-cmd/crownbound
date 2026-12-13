@@ -1,8 +1,9 @@
 // Sir Warin's own words (The Four Masters): the old knight who keeps the training yard in the
 // wood south of the village. v5's Sir Warin (his talk was trainerTalk.js, retired by this
 // change), re-cut for the new rules: he no longer hands a squire ONE path — he is one of four
-// masters, any of whom teaches every art — and his yard has moved out of the village into the
-// Brackenwood, turned to its path.
+// masters, each of whom teaches his own kind and no other (One Kind Each, 2026-12-12: Sir Warin the
+// sword, to any squire) — and his yard has moved out of the village into the Brackenwood, turned to
+// its path.
 //
 // Plain, dry, kind under it. He rode eleven years beside a wizard, sat out sieges, and drills.
 // His yard: the pells, the straw butt at its end, the workbench, his tent.
@@ -38,29 +39,29 @@ export const VOICE = {
   // ---------- a man not yet a Squire ----------
   notYet: () => 'You are not one yet. But you could be.',
   teaches: () => [
-    'Every kind of fighting there is. The sword is mine. But I teach the spells and the engines too, and the rest.',
-    'I rode eleven years beside a wizard. You learn a great deal that way, and you never forget it.',
+    'The sword, and only the sword. Every cut there is, and the footwork under it.',
+    'I rode eleven years beside a wizard. I watched every spell he cast, and I teach none of them. Steel is mine.',
   ],
   mentorIs: () => [
     'A Squire chooses one master to train him. Once, for good. Four of us take squires in this wood.',
-    'Your master teaches you every art there is, sends you where there is work, and crowns you if you get that far.',
+    'Each of us teaches his own kind, to any squire. Your master sends you where there is work, and crowns you.',
   ],
   becomeSquire: (f) => `The same way anyone becomes anything: do the work. ${f.lv}`,
   meanwhile: () => 'Until then the pells are free. Hit them all you like. They never complain.',
   peasantAgain: (f) => `Back again, ${f.friend}. ${f.lv}`,
   peasantAsk: () => 'Anything else?',
-  othersLead: () => 'Three others take squires in this wood. Each teaches what I teach, in a way of their own.',
+  othersLead: () => 'Three others take squires in this wood. Each teaches a kind of fighting that I do not.',
   othersEnd: () => 'Go and see them all, if you like. A good choice is worth a walk.',
 
   // ---------- the offer: a Squire with no master ----------
   rankGreet: (f) => (f.squire ? `A Squire. Good. Then it is time you chose a master, ${f.friend}.` : `A ${f.rank}, and no master yet. Then it is past time you chose one, ${f.friend}.`),
-  offerPlace: () => 'My squires drill here, at the pells and the straw butt. Every kind of fighting there is, not only mine.',
+  offerPlace: () => 'My squires drill here, at the pells and the straw butt. I teach the sword, and only the sword.',
   crownFirst: () => 'There is a crown owed you, I hear. A master sets it on a king’s head — so choose one first.',
   offerAsk: () => 'What would you know?',
   warnLead: () => 'Before you say yes, hear how this works. I will not have you blaming me in a year.',
   // the warning, in parts (mentorTalk.js says them in order, and the line of war after `one`)
   warning: (f) => ({
-    grows: 'Every art I teach grows with its own virtue. A cut grows with Athleticism, a spell with Wisdom, and so on.',
+    grows: 'Every art grows with its own virtue. A cut grows with Athleticism, a spell with Wisdom, and so on.',
     deeds: 'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     neglect: 'Neglect a virtue, and the arts that grow from it stay weak. Level one hits like a boy. Level twenty, like a siege.',
     title: !f.tie.length
@@ -83,57 +84,24 @@ export const VOICE = {
   firstLesson: () => 'Now. Your first lesson.',
 
   // ---------- a lesson ----------
-  // the first art of a kind he learns from me, the arts after it, and a few with a story of their own
-  first: {
-    sword: 'Steel, then. Every cut I teach strikes with what is in your hand. A trained arm makes a stick dangerous.',
-    wizard: 'I am no wizard. But I rode eleven years beside one, and I know how every one of these is done.',
-    artificer: 'I have no head for engines. But I have sat outside enough castles to know how they are built.',
-    sorcerer: 'What a sorcerer has, no one can teach. It is in you or it is not. But I can aim it.',
-  },
-  frames: {
-    sword: ['The sword’s own art, and mine. Watch my feet, not my blade.', 'Another cut. Drill it every day for a week and it is yours for life.'],
-    wizard: ['Another of my wizard’s. He showed me this one by a campfire, to pass the time.', 'A spell. I can’t cast it, but I watched it cast for eleven years. Listen.'],
-    artificer: ['Siege work. Dull for months, and then it wins the war in an afternoon.', 'An engineer’s trick. I have seen it save more men than any sword.'],
-    sorcerer: ['I have stood beside sorcerers in a fight. Stand farther back than they tell you.', 'More of what is in you. I only aim it.'],
-  },
+  // the sword's arts only (One Kind Each): the first he learns, the cuts after it, and one with a story
+  first: 'Steel, then. Every cut I teach strikes with what is in your hand. A trained arm makes a stick dangerous.',
+  frames: ['The sword’s own art, and mine. Watch my feet, not my blade.', 'Another cut. Drill it every day for a week and it is yours for life.'],
   arts: {
     storm: 'I have taught this to four people in my life. Two of them could do it. Let us see about you.',
-    ward: 'My wizard wore cloth, and I wore forty pounds of mail. He needed a better plan for being hit.',
-    starfall: 'My wizard did this once, at a river crossing. Nobody on either bank spoke for some time after.',
-    springald: 'A siege engineer showed me this, the winter we sat outside a castle doing nothing.',
-    shout: 'I have seen a captain stop a rout with one word. He was no sorcerer. Say yours louder.',
-    stormstep: 'This I cannot show you, and I would not if I could.',
-    tempest: 'Warn me first, when you try this one. I am an old man, and I startle.',
   },
-  // his first spell: the wand, what X does, the Spark, and when a bare hand will do
-  firstSpell: (f) => [
-    'Take this wand. A spell wants something to go through: a wand, a spell book or a staff. X changes which one you hold.',
-    'With one of them in your hand, F throws a spark. The wand is quick, the book thrifty, the staff the hardest hitter.',
-    f.handsNow
-      ? `You are ${f.anRank} already: your bare hand can cast the lesser spells. The great ones still want the staff or its like.`
-      : `Once you are ${f.anHandsFrom}, the lesser spells will come from your bare hand. The great ones always want your spellcaster.`,
-  ],
-  tryLine: (art) =>
-    art.path === 'sword'
-      ? 'Now show me. On the pell — it has taken worse than you.'
-      : art.path === 'wizard'
-        ? 'Now show me. The straw butt at the end of the yard. It has been set on fire before.'
-        : art.path === 'sorcerer'
-          ? 'Now show me. A pell will do. Stand a little farther back than you think.'
-          : 'Now show me it working.',
-  toBench: (art) => `To the bench, then, and build the ${art.name}. Come back and show me what you have made.`,
+  tryLine: () => 'Now show me. On the pell — it has taken worse than you.',
 
   // ---------- his squire's visit ----------
   greeting: (f) => (f.late ? `Late for drill, ${f.friend}. But I am awake. What is it?` : `Back again, ${f.friend}. Good. What is it?`),
   grown: () => 'You have grown. I have something new for you.',
   unbuilt: (art) => `You have not built the ${art.name} yet. The bench is in the yard. What is it?`,
   whatElse: () => 'What else?',
-  which: () => 'Which one?',
-  notNow: () => 'Then later. It will keep.',
   rule: (f) => [
     'Every art grows with its own virtue: a cut with Athleticism, a spell with Wisdom.',
     'An engine grows with Intelligence. A sorcerer’s power with Influence.',
-    'I teach each one when its virtue reaches the art’s level. And every level makes those arts strike harder.',
+    'I teach a cut when your Athleticism reaches its level. And every level after makes it strike harder.',
+    'The other kinds, their own masters teach. The same way: each when its own virtue is ready.',
     'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     f.title
       ? `You wear ${f.anTitle}’s colors: ${f.V} is your strongest virtue. Let another pass it, and you change coats.`
@@ -142,7 +110,7 @@ export const VOICE = {
   nextReady: (names) => `Ready now: ${names}. Ask me to teach you.`,
   waitingFirst: (art) => `The ${art.name} first: build it at the bench. Then we will see.`,
   onlyWay: () => 'And you know the only way to get them. Real deeds — out there, not in here.',
-  allDone: () => 'You have every art I can teach. From here it is only your virtues: each level still makes them stronger.',
+  allDone: () => 'You have every cut I can teach. From here it is your Athleticism: each level still makes them stronger.',
   noWork: () => 'Nothing for you today. Your journal is your work.',
   parting: (f) => (f.wounded ? 'You are bleeding. Bread and your bed — and then back to work.' : 'Go on, then. Do the work. It is the only thing that has ever worked.'),
 
@@ -151,7 +119,7 @@ export const VOICE = {
   whereMaster: (f) => `${f.m.He} is in ${f.m.home}, if you are looking.`,
   crownElsewhere: (f) => `There is a crown waiting for you, I hear. ${f.m.who} will set it on your head, not I.`,
   placeLine: () => 'This is my yard. Anyone may hit the pells, squire or not. They never complain.',
-  notMine: (f) => [`No. ${f.m.who} is your master, and a squire has one. That is how it is done.`],
+  anySquire: (f) => `I teach the sword to any squire who asks. The work and the crown are ${f.m.who}’s to give.`,
 
   // ---------- the Coronation ----------
   crownLines: (f) => [`${f.Name}. ${f.kingAt} levels of virtue — and every one of them a real day’s work.`, 'Nobody gave you this, and nobody can take it back. The village is ready to see it done.'],

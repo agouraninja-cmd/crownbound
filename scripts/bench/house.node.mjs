@@ -88,7 +88,7 @@ const H = M.house;
 const RADIUS = 0.35; // (player.js: his girth)
 
 // ---------- main.js's own pieces, lifted out of its text (main.js cannot be loaded in node) ----------
-const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // (a Windows checkout's line ends)
 function piece(text, from) {
   const found = text.indexOf(from);
   if (found < 0) throw new Error(`main.js has no line beginning "${from}" — this check must be taught its new shape`);
