@@ -20,6 +20,8 @@
 //        an item may hold several strokes of the same colour and width ('.' between them — compact() joins
 //        a run of them, and they draw exactly as they did apart).
 //
+//   INKS, SIZES                      the four colors (black, blue, red, green) and the three sizes of each
+//                                    tool: marker 10 / 16 / 28 px, eraser 40 / 80 / 140, words 64 / 88 / 120
 //   blankBoard()                     an empty model
 //   normalize(model)                 a clean model from anything (a save this build did not write): every
 //                                    item that is not one of the three, or is out of bounds, is dropped
@@ -44,6 +46,7 @@
 //   lessonNotes(lesson, { heading, measure, part })  a lesson written up as typed words that fit the board:
 //                                    its title and recap (part 'recap'), or its words and their meanings
 //                                    ('words') → { items, left, size, part }
+//   wrap(text, width, px, measure)   a line broken to a width (by words; an over-long word by its letters)
 //   estimateWidth(text, px)          a generous guess at a line's width, where no canvas can measure it
 //
 // Legible from the room (the schoolui map's measurements: a 3.2 m board on 2048 px is 640 px a metre):
@@ -145,7 +148,7 @@ export function unpack(p) {
   const strokes = [];
   for (const part of p.split('.')) {
     const nums = [];
-    let z = 0, mul = 1, open = false, bad = false;
+    let z = 0, mul = 1, bad = false; // (a number cut short at the end is simply not read)
     for (const ch of part) {
       const v = VAL[ch];
       if (v === undefined) {
@@ -155,7 +158,6 @@ export function unpack(p) {
       z += (v % 32) * mul;
       if (v >= 32) {
         mul *= 32;
-        open = true;
         if (mul > 2 ** 35) {
           bad = true;
           break;
@@ -164,11 +166,9 @@ export function unpack(p) {
         nums.push(z % 2 ? -(z + 1) / 2 : z / 2);
         z = 0;
         mul = 1;
-        open = false;
       }
     }
     if (bad) continue;
-    void open; // a varint cut short at the end is simply not read
     const pts = [];
     let x = 0, y = 0;
     for (let i = 0; i + 1 < nums.length; i += 2) {
