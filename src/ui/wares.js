@@ -1,5 +1,6 @@
-// The chapwoman's wares, pictured and explained. Two things live here, both
-// shown in the shop and again in the Chest (its weapons and its larder):
+// The wares, pictured and explained. Two things live here, both shown at the
+// weapon rack and in the Chest (its larder). (They were the peddler's wares
+// until she was taken out of the game, 2026-12-12; they have no seller now.)
 //
 // - Pictures, drawn in ink and wash like the Map — one small SVG per item in
 //   CONFIG.shop.items, plus the trusty stick. No image files: each picture is
@@ -7,7 +8,7 @@
 //   wear in the 3D world (structures.js, playerMesh.js, player.js
 //   setWeaponTier), so what the panel shows is what turns up in the hand or
 //   the hovel. Every picture is drawn on a 64×64 sheet, with no ids or
-//   gradients inside — the shop shows a dozen at once and SVG ids are shared
+//   gradients inside — a panel may show several at once and SVG ids are shared
 //   across the whole page.
 // - The "read more" for each ware: what it is, how to use it, and what it
 //   does for the player. Like the Village Charter, every number in it is read
@@ -310,8 +311,8 @@ export function warePicture(id, label = '') {
 
 // the comforts' law, said once: home goods and trinkets are for looking at
 const COMFORT_ONLY =
-  'Comfort, not virtue: like everything at the cart it earns no XP, no streak and no stamina. ' +
-  'What it gives is a home that looks lived in, and the purchase is recorded among your deeds in the Tome.';
+  'Comfort, not virtue: it earns no XP, no streak and no stamina. ' +
+  'What it gives is a home that looks lived in.';
 
 // a weapon's numbers, as the swing actually uses them (main.js applyPurchases)
 function weaponFacts(w) {
@@ -333,22 +334,12 @@ const RACK_SWAP =
   'When you carry another weapon, this one hangs on the rack by your door: go into your hovel, stand ' +
   'at the rack, press E, and choose &#8220;Take up&#8221;.';
 
-// how a weapon reaches the hand — said at the cart, needless at home (rack or chest)
-const BOUGHT = (inChest) => (inChest ? '' : 'Once bought, it goes straight to your hand. ');
-
 const SWING =
   'Swing with the left mouse button or the F key (or a plain click where the mouse cannot be captured). ' +
   'Swings in quick succession chain chop, backhand and sweep.';
 
-// a weapon sold only from a rank up: who may buy it, then how it is carried
-function gatedUse(item, inChest) {
-  const rank = CONFIG.ranks.find((r) => r.title === item.minRank);
-  const gate =
-    rank && !inChest
-      ? `The peddler sells it only to a ${rank.title} or higher: ${rank.totalLevels} virtue levels in all, won by real deeds logged in your journal. `
-      : '';
-  return `${gate}${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`;
-}
+// how a weapon is carried (a rank-gated one too: once it is his, it swings)
+const gatedUse = () => `${SWING} ${RACK_SWAP}`;
 
 const LORE = {
   stick: {
@@ -365,7 +356,7 @@ const LORE = {
     about:
       'A club of seasoned oak, knotted at the head and bound in leather at the grip. ' +
       'Heavier than a stick, and it lands like it.',
-    use: (item, inChest) => `${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`,
+    use: () => `${SWING} ${RACK_SWAP}`,
     boon: (item) => {
       const f = weaponFacts(item);
       const stick = weaponFacts(CONFIG.chest.stick);
@@ -382,7 +373,7 @@ const LORE = {
     about:
       'Six feet of pale ash, capped with iron at both ends and wrapped for the hands in the middle. ' +
       'A weapon for someone who has trained for it.',
-    use: (item, inChest) => gatedUse(item, inChest),
+    use: () => gatedUse(),
     boon: (item) => {
       const f = weaponFacts(item);
       const stick = weaponFacts(CONFIG.chest.stick);
@@ -397,8 +388,8 @@ const LORE = {
   sword: {
     about:
       'A straight, double-edged blade with a cross and a wheel pommel: the sword a knight wears. The smith ' +
-      'in town forged it, and the peddler carries it here wrapped in sacking.',
-    use: (item, inChest) => gatedUse(item, inChest),
+      'in town forged it.',
+    use: () => gatedUse(),
     boon: (item) => {
       const f = weaponFacts(item);
       const stick = weaponFacts(CONFIG.chest.stick);
@@ -414,11 +405,11 @@ const LORE = {
     about:
       'An iron head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
       'of his authority as much as a weapon.',
-    use: (item, inChest) => gatedUse(item, inChest),
+    use: () => gatedUse(),
     boon: (item) => {
       const f = weaponFacts(item);
       return (
-        `${f.damage} damage a blow, the heaviest at the cart, at a reach of ${f.reach}. ${ratLine(f.blows)}. ` +
+        `${f.damage} damage a blow, the heaviest of all, at a reach of ${f.reach}. ${ratLine(f.blows)}. ` +
         `A swing still costs ${CONFIG.stamina.attackCost} stamina. Like every weapon, it adds nothing to a virtue.`
       );
     },
@@ -426,16 +417,16 @@ const LORE = {
 
   bolster: {
     about: 'A long bolster stuffed with goose down, in striped linen ticking, and a coverlet of woad-blue wool.',
-    use: () => 'As soon as you buy it, it is made up on the cot in your hovel: the bolster at the head, the coverlet over the blanket.',
+    use: () => 'Once it is yours, it is made up on the cot in your hovel: the bolster at the head, the coverlet over the blanket.',
     boon: () =>
       'Comfort, not virtue: it gives no more rest than the straw did. Sleep still heals you, and the Well-Rested ' +
       'bonus still comes only from a real night&#8217;s sleep. ' + COMFORT_ONLY.replace('Comfort, not virtue: like', 'Like'),
   },
 
   hens: {
-    about: 'Two brown hens, bought live from the peddler&#8217;s basket. They scratch, they peck, they keep their own counsel.',
+    about: 'Two brown hens. They scratch, they peck, they keep their own counsel.',
     use: () =>
-      'As soon as you buy them, they are let loose by the garden side of your hovel, where they peck about all day. ' +
+      'Once they are yours, they are let loose by the garden side of your hovel, where they peck about all day. ' +
       'They lay no eggs worth counting and need no feeding: they are there to make the place look lived in.',
     boon: () => COMFORT_ONLY,
   },
@@ -444,20 +435,20 @@ const LORE = {
     about:
       'Linen painted in tempera with a hunt in the greenwood: trees, a hart, a huntsman with his bow, and a red border. ' +
       'Painted cloths were how ordinary folk hung pictures on their walls.',
-    use: () => 'As soon as you buy it, it hangs on the wall over the foot of your cot, on a rod of its own.',
+    use: () => 'Once it is yours, it hangs on the wall over the foot of your cot, on a rod of its own.',
     boon: () => COMFORT_ONLY,
   },
 
   rug: {
     about: 'Wool dyed deep red with madder root, with dark bands at both ends and a gold diamond in the middle.',
     use: () =>
-      'Nothing to do but buy it: it is laid right away on the floor of your hovel, between the cot and the hearth. Step inside to see it.',
+      'Once it is yours, it lies on the floor of your hovel, between the cot and the hearth. Step inside to see it.',
     boon: () => COMFORT_ONLY,
   },
 
   door: {
     about: 'A pot of oxblood paint and a good brush, for a door that has only ever been bare boards.',
-    use: () => 'As soon as you buy it, the paint goes on: your hovel&#8217;s door turns oxblood red.',
+    use: () => 'Once it is yours, the paint goes on: your hovel&#8217;s door turns oxblood red.',
     boon: () => COMFORT_ONLY,
   },
 
@@ -465,39 +456,38 @@ const LORE = {
     about:
       'A real pane of glass in an oak frame, split into four by a wooden cross, carried from the city without a crack. ' +
       'Glass is a luxury few peasants ever own.',
-    use: () => 'As soon as you buy it, it is fitted into the little window beside your hovel&#8217;s door.',
+    use: () => 'Once it is yours, it is fitted into the little window beside your hovel&#8217;s door.',
     boon: () => COMFORT_ONLY,
   },
 
   garden: {
     about: 'Seed, string and a spade&#8217;s worth of work: a little kitchen plot of cabbages and seedlings.',
     use: () =>
-      'As soon as you buy it, it is dug along the side wall of your hovel. It is there to look at: you don&#8217;t ' +
+      'Once it is yours, it is dug along the side wall of your hovel. It is there to look at: you don&#8217;t ' +
       'work it like the farmer&#8217;s wheat field, and it grows no crop. (For a wage, ask Roger the farmer for work.)',
     boon: () => COMFORT_ONLY,
   },
 
   loaf: {
-    about: 'A round loaf of brown bread from the peddler&#8217;s basket, scored and dusted with flour. Bread keeps.',
+    about: 'A round loaf of brown bread, scored and dusted with flour. Bread keeps.',
     use: () =>
-      `Each loaf goes into the larder of the chest by your cot, which holds ${CONFIG.chest.larderCap}; ` +
-      'the peddler won&#8217;t sell bread to a full larder. When you are hurt, go into your hovel, ' +
+      `Each loaf goes into the larder of the chest by your cot, which holds ${CONFIG.chest.larderCap}. ` +
+      'When you are hurt, go into your hovel, ' +
       'stand at the chest, press E to open it, and choose &#8220;Eat a loaf&#8221;.',
     boon: () =>
       `A loaf heals every wound at once, back to the full ${CONFIG.player.maxHp} HP. It restores health ` +
-      'and nothing else (no XP, no stamina), and it can&#8217;t be eaten while you are unhurt. Unlike everything ' +
-      'else at the cart, loaves can be bought again and again.',
+      'and nothing else (no XP, no stamina), and it can&#8217;t be eaten while you are unhurt.',
   },
 
   trophy: {
     about: 'A granary rat, stuffed and mounted on a wooden shield. It stares.',
-    use: () => 'As soon as you buy it, it hangs on the wall of your hovel, above the pot shelf.',
+    use: () => 'Once it is yours, it hangs on the wall of your hovel, above the pot shelf.',
     boon: () => COMFORT_ONLY,
   },
 
   lantern: {
     about: 'A candle burning in an iron lantern with panes of thin horn, hung from a bracket.',
-    use: () => 'As soon as you buy it, it hangs beside your hovel&#8217;s door, lit and glowing warm.',
+    use: () => 'Once it is yours, it hangs beside your hovel&#8217;s door, lit and glowing warm.',
     boon: () => COMFORT_ONLY,
   },
 };
@@ -505,9 +495,9 @@ const LORE = {
 // does this ware have a "read more"? (a new item in config.js simply has none yet)
 export const hasWareLore = (id) => id in LORE;
 
-// The "read more" for one ware (a shop item, or the chest's stick): a larger
-// picture, what it is, how to use it, what it does for the player. In the
-// chest the ware is already owned, so what only matters at the cart is left out.
+// The "read more" for one ware (a weapon, a home good, a loaf): a larger
+// picture, what it is, how to use it, what it does for the player. The ware
+// shown is always one already owned.
 export function wareLore(item, inChest = false) {
   const lore = LORE[item.id];
   if (!lore) return '';

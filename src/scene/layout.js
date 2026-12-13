@@ -18,7 +18,6 @@ export const LAYOUT = {
   campfire: { x: -4.6, z: 6.2 },
   tome: { x: -3.2, z: -5.5, rotY: Math.PI / 4 },
   exchequer: { x: 6.5, z: 3, rotY: Math.PI + 0.15 }, // money-changer's booth, counter toward the path
-  cart: { x: 3.2, z: 8.5, rotY: Math.PI / 2 + 0.15 }, // the chapwoman's pitch, 8 to 5 every day, mule toward the village (she came up the east road)
   dummy: { x: -8.5, z: 9.5 },
   granary: { x: 11, z: 11, rotY: -Math.PI / 5 },
   miller: { x: 9.0, z: 9.3, rotY: 2.44 }, // minding his granary, facing the village
@@ -118,7 +117,7 @@ export const LAYOUT = {
     { x: -9, z: 2, r: 2.6 }, // under the hovel — the packed-earth floor indoors
     { x: -8.5, z: 9.5, r: 2.2 }, // under the dummy
     { x: 6.2, z: 3, r: 2.6 }, // trampled ground at the exchequer's counter
-    { x: 2.9, z: 8.6, r: 2.6 }, // wheel ruts — the chapwoman's pitch, worn even when she's away
+    { x: 2.9, z: 8.6, r: 2.6 }, // wheel ruts where the peddler's pitch was (gone 2026-12-12): kept, flora reads dirtPatches mid-draw
     { x: 11, z: 11, r: 4.2 }, // granary yard
   ],
   // THE FOUR MASTERS' PLACES, out in the Brackenwood beyond the clearing's rim

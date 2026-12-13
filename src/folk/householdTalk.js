@@ -32,7 +32,7 @@ const dayCount = () => {
 
 // How he stands, for a villager's answer (householdWords.js ANSWERS says what
 // each field is). now: { hour, wounded } and what main.js adds of the world —
-// { night, moonLit, waxing, cartOpen }.
+// { night, moonLit, waxing }.
 export function facts(spec, now = {}) {
   const s = getState();
   const deeds = dailyDeeds();
@@ -69,7 +69,6 @@ export function facts(spec, now = {}) {
     moonLit: now.moonLit ?? 0.5,
     waxing: now.waxing ?? true,
     slept: night?.night && night.night === shiftDate(todayStr(), -1) ? (night.verdict === 'kept' ? 'dawn' : 'late') : null,
-    cart: now.cartOpen ? 'open' : hour < (CONFIG.shop?.opens ?? 8) ? 'early' : 'gone',
     sleepHours: CONFIG.sleep.hours,
   };
 }

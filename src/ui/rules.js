@@ -5,7 +5,7 @@
 // game can never leave the rules lying. Only the prose is fixed.
 import { hmLabel } from '../state/sleep.js';
 import { CONFIG, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { hourWords } from '../state/dates.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES, keysOf } from '../state/state.js';
@@ -213,30 +213,14 @@ export function rulesHtml() {
       </div>`
     : '';
 
-  // the chapwoman's section draws itself only while a shop exists in the config
-  const marketSection = CONFIG.shop
+  // what he owns: the peg rack and the chest (the peddler's cart that sold them is gone, 2026-12-12)
+  const marketSection = CONFIG.chest
     ? `<div class="sheet-section">
-        <h2>The Peddler&#8217;s Cart</h2>
-        <p class="muted">Every day a peddler keeps her cart by the path from
-        ${hourWords(CONFIG.shop.opens)} until ${hourWords(CONFIG.shop.closes)}. She leads her mule up the east
-        road a little before she opens, and away down the west road when she closes. She sells comfort
-        and swagger for coins — but virtue is not for sale, at any price. No XP, no streak and no stamina
-        can be bought at her cart.</p>
-        <p class="muted">Her wares change from day to day. Bread she brings every day; everything
-        else comes round at least once in every ${CONFIG.shop.rotation} days, and her cart says what
-        is coming another day. The finest arms are kept for those who have earned the rank:
-        ${CONFIG.shop.items
-          .filter((i) => i.minRank)
-          .map((i) => `${i.name} for a ${i.minRank}`)
-          .join(', ')}.</p>
-        ${
-          CONFIG.chest
-            ? `<p class="muted">Her bread keeps in the chest by your cot — it holds up to
-              ${CONFIG.chest.larderCap} loaves — and a loaf eaten there heals every wound. Your weapons
-              hang on the peg rack by your door (E): carry one and choose which, or hang them all up
-              and walk around empty-handed.</p>`
-            : ''
-        }
+        <h2>Your Things</h2>
+        <p class="muted">Your weapons hang on the peg rack by your door (E): carry one and choose which,
+        or hang them all up and walk around empty-handed. The chest by your cot is your larder — it holds
+        up to ${CONFIG.chest.larderCap} loaves, and a loaf eaten there heals every wound. Virtue is never
+        for sale, at any price: no XP, no streak and no stamina can be bought.</p>
       </div>`
     : '';
 
@@ -432,7 +416,7 @@ export function rulesHtml() {
     ${folkSection}
     <div class="sheet-section">
       <h2>The Roads &amp; Highstrand University</h2>
-      <p class="muted">The east road leaves ${CONFIG.realm.village} past the peddler's pitch and runs through the
+      <p class="muted">The east road leaves ${CONFIG.realm.village} past the green and runs through the
       Brackenwood and over open country to Hollin Cross, the market town — walk it, or ride it, the whole way. At
       Hollin Cross, Hugh the horse dealer sells a horse for ${CONFIG.travel.horse.price} coins: she is led out to the
       rail, saddled, and stands by your hovel after that. Press E beside her to ride. W A S D send her where you

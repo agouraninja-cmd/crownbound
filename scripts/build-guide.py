@@ -46,11 +46,10 @@ outfit = lambda id: ' / '.join(pct(k) for k in PATHS['armor'][id])
 ART_LEVELS = words_list(str(a['level']) for a in PATH['sword']['arts'])
 for p_ in C['pathList']:  # the prose says every path's arts come at the same six levels
     assert [a['level'] for a in p_['arts']] == [a['level'] for a in PATH['sword']['arts']], f"{p_['name']}: its arts are taught at levels of their own"
-def hour_words(h):  # 8 -> "8 AM", 17 -> "5 PM", 8.5 -> "8:30 AM" (as cartday.js hourWords)
+def hour_words(h):  # 8 -> "8 AM", 17 -> "5 PM", 8.5 -> "8:30 AM" (as dates.js hourWords)
     whole = int(h)
     mins = round((h - whole) * 60)
     return f"{(whole + 11) % 12 + 1}{f':{mins:02d}' if mins else ''} {'AM' if whole < 12 else 'PM'}"
-OPENS, CLOSES = hour_words(C['shop']['opens']), hour_words(C['shop']['closes'])
 hm = lambda t: hour_words(int(t[:2]) + int(t[3:]) / 60)  # '22:30' -> "10:30 PM" (as sleep.js hmLabel)
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
 # the prose below speaks of "two dozen" neighbors' houses: stop here if the village has changed
@@ -160,7 +159,6 @@ fill(tour, [
     ["The granary and the miller", f"{WORDS[C['rats']['count']].capitalize()} rats prowl the yard, and the miller walks his rounds there. The first time you come near him he stops you for a talk (choose your replies with E or the number keys) — who he is, the bounty he pays per tail, and whose wheat it is he grinds (the farmer’s, who has work for a pair of hands). After that, E beside him tells the day’s tally. At night — from {hour_words(C['miller']['abed'])} till {hour_words(C['miller']['up'])} — he sleeps in his shed behind the granary, his door shut; E there finds him asleep, and his introduction waits for the morning."],
     ["The wheat field", f"A fenced wheat field out past the granary to the north-east, at the end of a cart track, with the farmhouse at its gate. It is {FARMER['name']} the farmer’s: ask him for work. One job a day — see The Wheat Field."],
     ["The Exchequer", f"A money-changer’s booth by the path — checkered counting cloth, scales, and a clerk. E at the counter opens the Treasury, where your real savings are tracked — at any hour, the clerk there or not. He keeps the day’s hours: at {hour_words(C['clerk']['comes'])} he walks down from his house, the wayside house on the north knoll, to his counter; at dusk ({hour_words(C['clerk']['leaves'])}) he shuts his ledger and walks home, and by {hour_words(C['clerk']['abed'])} his windows are dark — he is in bed. He will not leave while you are at his ledger."],
-    ["The peddler’s cart", f"A mule cart by the path every day from {OPENS} to {CLOSES}. E opens the shop."],
 ])
 
 # ---- quests ----
@@ -204,7 +202,7 @@ s1 = para_after(h, BODY, "The moment stamina reaches zero, the day’s play is o
 s2 = para_after(s1, BODY, "From bed you can still open your journal, the Tome and the Exchequer, and Esc opens the settings. If no daily deed is done yet today, completing one from bed **refills the pool and gets him up**. Once a daily deed is done, a second emptying is final until tomorrow. Nothing on the card or the cot marks your real bedtime: that is your journal’s Sleep page (see Sleep).")
 
 # ---- combat ----
-c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); the peddler sells a cudgel (damage {ITEM['cudgel']['damage']}), to a {ITEM['quarterstaff']['minRank']} a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach), to a {ITEM['sword']['minRank']} an arming sword (damage {ITEM['sword']['damage']}) and to a {ITEM['mace']['minRank']} a flanged mace (damage {ITEM['mace']['damage']}).")
+c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); heavier weapons — a cudgel (damage {ITEM['cudgel']['damage']}), for a {ITEM['quarterstaff']['minRank']} a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach), for a {ITEM['sword']['minRank']} an arming sword (damage {ITEM['sword']['damage']}) and for a {ITEM['mace']['minRank']} a flanged mace (damage {ITEM['mace']['damage']}) — are to be won from where they are made; for now nothing in the village sells them.")
 
 set_text(P[22], "A straw dummy stands by the campfire. Hit it and it rocks; the number over its head is how hard the blow landed. It pays no XP and trains no virtue — Athleticism, like the other virtues, comes only from real deeds.")
 set_text(P[24], f"{WORDS[C['rats']['count']].capitalize()} rats haunt the granary yard. They wander, chase, and bite for chip damage. Each has {C['rats']['hp']} HP and pays **+{R['ratCoins']} coins** — the miller’s bounty per tail. Slain rats respawn the next day.")
@@ -222,7 +220,7 @@ f2 = para_after(f1, BODY, "The crop grows only across the days you turn up: shoo
 # ---- wealth ----
 fill(purses, [
     ["", "What it is", "Where"],
-    ["Coins", "Quest spoils, rat bounties and field wages. Spent at the peddler’s cart on gear, home comforts and bread.", "Shown on the HUD and in the Tome"],
+    ["Coins", "Quest spoils, rat bounties and field wages. Spent on a horse at Hollin Cross and the blimp at Highstrand.", "Shown on the HUD and in the Tome"],
     ["The Treasury", "Your real-world savings, tracked by hand against a goal. Game coins never convert into it and it pays no coins; a savings goal won earns Intelligence XP, its one reward.", "The Exchequer’s counting table"],
 ])
 set_text(P[29], "The Treasury is real money, on your honor. A coffer fills with coin as your savings near the goal, beside your savings in large numerals and a track to the goal that shows how far you are and when your monthly pledge gets you there.")
@@ -236,28 +234,28 @@ for kind, line in [
 ]:
     w = para_after(w, kind, line)
 
-# ---- the peddler's cart ----
-ch = para_after(w, H2, "The Peddler’s Cart")
-c1 = para_after(ch, BODY, f"The peddler keeps her cart by the path **every day from {OPENS} to {CLOSES}**, by your own clock. A little before she opens you can watch her lead her mule and cart up the east road from Hollin Cross into the village (she sets out from the town about four minutes before), and at closing she packs up and leads them on down the west road. If you are at her wares when she shuts, she waits for you to finish. **Her stock changes from day to day:** bread every day, and everything else at least once in every {C['shop']['rotation']} days — the cart lists what is coming another day, and when. Each ware has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule:** coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
+# ---- your things (the peddler's cart is gone, 2026-12-12) ----
+ch = para_after(w, H2, "Your Things")
+c1 = para_after(ch, BODY, "There is no shop in the village. Weapons, comforts for the hovel and bread are to come from the source — fought for, earned, or bought where they are made — and that is still to be built. Whatever you already own stays yours: your weapons on the peg rack, your comforts in and about the hovel, your loaves in the chest. Each has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule** still holds: coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
 wares = table_after(c1, quests, [
-    ["Ware", "Price", "What it does"],
-    ["An oaken cudgel", coins(ITEM['cudgel']['price']), f"A weapon: damage {ITEM['cudgel']['damage']}"],
-    ["A quarterstaff", coins(ITEM['quarterstaff']['price']), f"A weapon: damage {ITEM['quarterstaff']['damage']} and a longer reach. {ITEM['quarterstaff']['minRank']}s and above only"],
-    ["An arming sword", coins(ITEM['sword']['price']), f"A weapon: damage {ITEM['sword']['damage']} and a long reach. {ITEM['sword']['minRank']}s and above only"],
-    ["A flanged mace", coins(ITEM['mace']['price']), f"A weapon: damage {ITEM['mace']['damage']}, the heaviest. {ITEM['mace']['minRank']}s and above only"],
-    ["A wool rug", coins(ITEM['rug']['price']), "Laid on the hovel floor"],
-    ["Door paint", coins(ITEM['door']['price']), "An oxblood door for the hovel"],
-    ["A glass pane", coins(ITEM['window']['price']), "A real window for the hovel"],
-    ["A garden plot", coins(ITEM['garden']['price']), "A garden beside the hovel"],
-    ["A feather bolster", coins(ITEM['bolster']['price']), "A bolster and a blue coverlet on the cot"],
-    ["A pair of hens", coins(ITEM['hens']['price']), "Two hens pecking about the hovel"],
-    ["A painted cloth", coins(ITEM['cloth']['price']), "A painted hunting scene for the hovel wall"],
-    ["A hearty loaf", coins(ITEM['loaf']['price']), "Goes to the chest’s larder; eaten there for a full heal"],
-    ["A mounted rat", coins(ITEM['trophy']['price']), "A trophy for the wall"],
-    ["A candle lantern", coins(ITEM['lantern']['price']), "A light for the doorpost"],
+    ["Thing", "What it does"],
+    ["An oaken cudgel", f"A weapon: damage {ITEM['cudgel']['damage']}"],
+    ["A quarterstaff", f"A weapon: damage {ITEM['quarterstaff']['damage']} and a longer reach. {ITEM['quarterstaff']['minRank']}s and above only"],
+    ["An arming sword", f"A weapon: damage {ITEM['sword']['damage']} and a long reach. {ITEM['sword']['minRank']}s and above only"],
+    ["A flanged mace", f"A weapon: damage {ITEM['mace']['damage']}, the heaviest. {ITEM['mace']['minRank']}s and above only"],
+    ["A wool rug", "Laid on the hovel floor"],
+    ["Door paint", "An oxblood door for the hovel"],
+    ["A glass pane", "A real window for the hovel"],
+    ["A garden plot", "A garden beside the hovel"],
+    ["A feather bolster", "A bolster and a blue coverlet on the cot"],
+    ["A pair of hens", "Two hens pecking about the hovel"],
+    ["A painted cloth", "A painted hunting scene for the hovel wall"],
+    ["A hearty loaf", "Goes to the chest’s larder; eaten there for a full heal"],
+    ["A mounted rat", "A trophy for the wall"],
+    ["A candle lantern", "A light for the doorpost"],
 ])
 c2h = para_after(wares, H3, "The chest")
-c2 = para_after(c2h, BODY, f"Your weapons hang on the peg rack by the hovel door (E, inside). You hold **one weapon** — the stick, the cudgel, the quarterstaff, the sword or the mace — and “Take up” swaps it; “Hang up” puts it on the rack too, so you walk about empty-handed (no swinging). A newly bought weapon goes straight to your hand. The chest beside your cot (E) is the larder: loaves wait there (**{C['chest']['larderCap']} at most**) and are eaten, when wounded, for a full heal. Bread mends HP and nothing else.")
+c2 = para_after(c2h, BODY, f"Your weapons hang on the peg rack by the hovel door (E, inside). You hold **one weapon** — the stick, the cudgel, the quarterstaff, the sword or the mace — and “Take up” swaps it; “Hang up” puts it on the rack too, so you walk about empty-handed (no swinging). The chest beside your cot (E) is the larder: loaves wait there (**{C['chest']['larderCap']} at most**) and are eaten, when wounded, for a full heal. Bread mends HP and nothing else.")
 
 # ---- sleep ----
 set_text(P[30], "Sleep")
@@ -291,7 +289,7 @@ m1 = para_after(mh, BODY, f"**M** unrolls the Map of the Kingdom of {C['realm'][
 m2 = para_after(m1, BODY, "The sky keeps the hour of your own clock. The sun rises at six in the morning and sets at six in the evening by your clock, wherever you play, riding high in summer and low in winter; night brings stars, the moon in her true phase, firelight in the hovel’s window and in the neighbors’ doorways and windows, and the campfire the brightest thing in the village.")
 
 rh = para_after(m2, H2, "The East Road & Your Horse")
-r1 = para_after(rh, BODY, f"{C['realm']['village']} is not the whole world. The **east road** leaves the village past the peddler’s pitch and runs through the Brackenwood and over open country to **Hollin Cross**, the market town — one world, walked the whole way: about a minute on foot, the town’s street and the horse dealer’s yard at its end. Off the road the wood is thick and holds you; the road north to **Highstrand University** leaves Hollin Cross past the signpost (or walk off the village’s north edge), and that long road is a journey told on the Map.")
+r1 = para_after(rh, BODY, f"{C['realm']['village']} is not the whole world. The **east road** leaves the village past the green and runs through the Brackenwood and over open country to **Hollin Cross**, the market town — one world, walked the whole way: about a minute on foot, the town’s street and the horse dealer’s yard at its end. Off the road the wood is thick and holds you; the road north to **Highstrand University** leaves Hollin Cross past the signpost (or walk off the village’s north edge), and that long road is a journey told on the Map.")
 r2 = para_after(r1, BODY, f"At Hollin Cross, **Hugh the horse dealer** sells the bay mare in his end stall for **{C['travel']['horse']['price']} coins**. His lad leads her out to the rail, saddled, and from then on she stands by your hovel. **E beside her** puts you in the saddle. **W A S D** send her where you look — a canter; **Shift** for a gallop, more than three times a man’s walk; **C** held for a walk — and **E** gets you down. She buys time, never strength: **every pace ridden costs the same stamina as a pace walked**. Coins buy the horse; they never buy virtue.")
 
 # ---- the Four Masters, and the Ascension (after the East Road) — as How to Play tells it (src/ui/rules.js) ----
@@ -360,14 +358,14 @@ set_text(P[39], "Your save lives only in this browser, and separately for each a
 # ---- the proving ground (after Saving) ----
 ph = para_after(P[39], H2, "The Proving Ground (the Test World)")
 t1 = para_after(ph, BODY, "A second world for trying things out, kept wholly apart from your real one. Open it from **The Proving Ground** in the settings (Esc), or add **?test=1** to the game’s address (**https://agouraninja-cmd.github.io/crownbound/?test=1**). It has a save of its own: nothing done there changes your real chronicle, and the browser tab’s title says which world you are in. Type **leave** at the command line, or use the Proving Ground section of the settings, to go back.")
-t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command — or press **P** anywhere in the test world to open the line with the whole list already shown. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **tp hollin** (or **tp dealer**, **tp road**, **tp horse**), **horse give Bess** (a horse without buying her), **market on**, **give cudgel**, **neighbor out** (the woman of the flax garth sat on her bench; **neighbor in**, **neighbor forget** to meet her afresh; **wife out** does the same for the clerk’s wife; **villagers out** keeps everyone in the other houses at their work whatever the hour, **villagers in** sends them indoors, and **tp potter** stands you before the potter’s door — or any house’s; **farmer out** puts the farmer at his fence, **farmer rest** on his bench, **farmer in** indoors), **farm** (how you stand as his hand; **farm hire**, **farm teach**, **farm call** to see today’s call and **farm call 2** to answer it, **farm warn wet**, **farm fire**, **farm back** to serve the days, **farm fresh** to be a stranger to the field again; **farm sow** sets the next job, **farm finish** works every ridge, **farm grow** lets a night pass on the field), **name wat**, **vow swear the old habit** (then **vow kept 5**, **vow slip**, **vow burn** to put out a lit candle, **vow forget**; **tp candle**), **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop and the dawn can all be tried in one sitting (and **time 7:58** shows the peddler coming up the road). For the Four Masters and the Ascension: **rank squire**, then **mentor idonea** (or **warin**, **gervase**, **basilia**; **mentor none** to have none, so the masters offer themselves again), **title** (your title, and the virtue it follows), **art all** (every art of the four kinds taught; **art all wizard** one kind’s {SIX}; **art none** to forget them), **keys** (what is on 1 to 6; **keys 3 lunge** puts an art on a key, **keys clear** empties them), **cool** (every art ready at once), **focus staff**, **task wolves take** (then **tp wolves**; likewise **boar** and **bandits**), **militia raise**, **foes wolf 3** (foes set down in front of you; **foes clear**), **crown** (the Coronation, after **rank king**) and **tp warin** (or **idonea**, **gervase**, **basilia**: to a master’s place). **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
+t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command — or press **P** anywhere in the test world to open the line with the whole list already shown. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **tp hollin** (or **tp dealer**, **tp road**, **tp horse**), **horse give Bess** (a horse without buying her), **give cudgel**, **neighbor out** (the woman of the flax garth sat on her bench; **neighbor in**, **neighbor forget** to meet her afresh; **wife out** does the same for the clerk’s wife; **villagers out** keeps everyone in the other houses at their work whatever the hour, **villagers in** sends them indoors, and **tp potter** stands you before the potter’s door — or any house’s; **farmer out** puts the farmer at his fence, **farmer rest** on his bench, **farmer in** indoors), **farm** (how you stand as his hand; **farm hire**, **farm teach**, **farm call** to see today’s call and **farm call 2** to answer it, **farm warn wet**, **farm fire**, **farm back** to serve the days, **farm fresh** to be a stranger to the field again; **farm sow** sets the next job, **farm finish** works every ridge, **farm grow** lets a night pass on the field), **name wat**, **vow swear the old habit** (then **vow kept 5**, **vow slip**, **vow burn** to put out a lit candle, **vow forget**; **tp candle**), **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop and the dawn can all be tried in one sitting. For the Four Masters and the Ascension: **rank squire**, then **mentor idonea** (or **warin**, **gervase**, **basilia**; **mentor none** to have none, so the masters offer themselves again), **title** (your title, and the virtue it follows), **art all** (every art of the four kinds taught; **art all wizard** one kind’s {SIX}; **art none** to forget them), **keys** (what is on 1 to 6; **keys 3 lunge** puts an art on a key, **keys clear** empties them), **cool** (every art ready at once), **focus staff**, **task wolves take** (then **tp wolves**; likewise **boar** and **bandits**), **militia raise**, **foes wolf 3** (foes set down in front of you; **foes clear**), **crown** (the Coronation, after **rank king**) and **tp warin** (or **idonea**, **gervase**, **basilia**: to a master’s place). **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
 t3 = para_after(t2, BODY, "You can make commands of your own. Type **make fresh = stamina full; heal; coins 1000** and from then on **fresh** runs all three; **forget fresh** unmakes it. Your own commands stay in the browser even when the test world is begun again.")
 
 # ---- the road ahead ----
 fill(road, [
     ["Version", "What comes"],
     ["v2 — The Living Village", "**Complete.** The Sage, the Chronicler’s weekly entries, someone at home in every house, and three friends — the woman of the flax garth, the clerk’s wife and the farmer — who talk freely, with the AI, about anything you like"],
-    ["v3 — Coin & Commerce", "**Begun.** Here now: the peddler’s cart, her stock turning over day by day, a sword for a Knight and a mace for a Lord, and more for the hovel (a bolster, hens, a painted cloth). Still to come: festival mini-games"],
+    ["v3 — Coin & Commerce", "**Begun.** Here now: a sword for a Knight and a mace for a Lord, and more for the hovel (a bolster, hens, a painted cloth). The peddler’s cart was taken out (items are to come from fighting, earning, or the source). Still to come: festival mini-games"],
     ["v4 — Bonds & Bloodline", "Relationships, courtship, marriage, family — gated by sustained streaks"],
     ["v5 — The Ascension Arc", "**Here.** The four masters of the Brackenwood — one chosen at Squire as your mentor for good, and each teaching their own kind of art to any squire, each art growing with its own virtue; a title and an outfit that follow your strongest virtue; six keys you set yourself; real enemies — wolves, a great boar, bandits — each with a wise way round the fight; the village militia, the Character page, and the Coronation, held by your mentor"],
     ["After — Other Kingdoms", "One day there may be war beyond the borders, and a squire rides with his master: three more kingdoms beyond this one"],
