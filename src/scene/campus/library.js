@@ -3,13 +3,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mesh, hull, bake, bakeDeep, makeRng, tone, fbm2, smoothstep } from '../meshUtils.js';
 import { softDotTexture } from '../sprites.js';
 import {
-  balustrade, banner, flowerPot, course,
+  balustrade, banner, flowerPot, course, wall,
   SAND, SAND_LIGHT, SAND_DARK, SAND_DEEP, PAVING, PAVING_DARK, OAK, OAK_DARK, BRASS, CLOTH_TEAL, CLOTH_GOLD, stoneTone,
 } from './stone.js';
 import { drape } from './vines.js';
 import { createScholar } from './scholars.js';
 import { CLASSES } from '../../school/catalogue.js';
 import { englishClasses } from './enghall.js';
+import { LIBRARY_ANNEX } from './terrain.js';
+import { createSwing, leafSweep } from '../swing.js';
+import { createWhiteboardFace, whiteboardFrame } from './whiteboard3d.js';
+import { TUTORS } from '../../school/tutors.js';
 
 // The Library under the Falls: Highstrand's library, carved into the mountain
 // behind the waterfall. A great reading hall hewn out of the rock, dressed in
@@ -51,8 +55,14 @@ import { englishClasses } from './enghall.js';
 //     librarian    the figure: { x, y, z, facing, update(dt, { gaze, speak }), turnTo, turnBack, nod, group }
 //     vines        ivy strands for buildVines() (vines.js) — the campus folds them into its one vine mesh
 //     lights       the PointLights within, already in the group
-//     update(dt, playerPos)   the printers, the screens, the falls' light, the light-well, the librarian
+//     update(dt, playerPos)   the printers, the screens, the falls' light, the light-well, the librarian, the
+//                  Quiet Rooms' doors and tutors
+//     studyRooms, tutors, tutorsRoom, passage, doors, places   the Quiet Rooms (below, and the end of this file)
 //   }
+// Since the Quiet Rooms (2026-12-13) it may be handed the campus's own live `colliders` and `boxes`: their doors'
+// swings (swing.js) keep their shut boxes in the first and their sight boxes in the second, so these must be the
+// lists the player and the camera read (the library's own are copied into the campus's). Not handed them, the
+// swings use the library's own. `sound(name, vol)` (optional) plays the doors' creak and shut.
 // `floors` (floors.js) is given the library's floors, its stair, its gallery and the
 // steps up at the two doors: the whole floor inside is the library's own (y 0.6), so
 // the land under the box should lie at or below the doors' sills (0.05) — land above a
@@ -99,6 +109,49 @@ const DW = L.west + AT; // the gallery decks reach to the arcades' inner faces
 const DE = L.east - AT;
 const DN = L.north + AT;
 const STEPS_IN = 1.4; // how far into the hall the steps up from each door reach (past the rock's face)
+
+// ---------- the Quiet Rooms: the closed-off wing east of the hall (The Tutors and the Quiet Rooms) ----------
+// Carved into the rock east of the hall (terrain.js LIBRARY_ANNEX, its box, and its carve), reached by one
+// oak door through the hall's east rock on the ground floor, in its north-east corner under the gallery
+// (between the paper store and the northmost computer). Inside, on the hall's own floor (y 0.6):
+//   the passage        z −63.1 … −61.3, east from the door the length of the wing
+//   the study rooms    north of it, two private rooms (I to the west, II to the east), each behind its own
+//                      door: a whiteboard 3.2 × 1.6 on the north wall, a table and a chair facing it, a case
+//                      of books, a lamp
+//   the tutors' room   south of it, through an open archway: three tables in a row, a tutor at each
+//                      (school/tutors.js TUTORS, table 0 the westmost), a chair before each for the student
+// Its rock closes round it (it is single-sided, like the hall's, and it is what keeps the sun out).
+const A = LIBRARY_ANNEX;
+const AX0 = A.x0; // −6.0: its west wall is the hall's own east rock (x −6.8 … −6.0)
+const AX1 = A.x1 - A.t; // 5.2
+const AZ0 = A.z0 + A.t; // −68.2
+const AZ1 = A.z1 - A.t; // −56.8
+const QD = { ...A.door, r: (A.door.z1 - A.door.z0) / 2 }; // the door through the hall's east rock: z0 … z1, its spring and top
+const QD_HOLE = { a0: QD.z0, a1: QD.z1, r: QD.r, spring: QD.spring }; // …as a hole in a face along z
+const QJ = 0.35; // its dressed jambs, each side of it (narrow: the northmost computer's desk ends at z −61.1)
+const QPROUD = 0.15; // how far they stand proud of the hall's rock face
+const QIN = AX0 + 0.06; // and of the wing's west face, in the passage: the door's leaf hangs at this face
+const PART = 0.4; // the partitions' thickness (sandstone)
+const PASS = { z0: -63.1, z1: -61.3 }; // the passage
+const STUDY_Z1 = PASS.z0 - PART; // −63.5: the study rooms' south face (the passage's north partition)
+const TUTOR_Z0 = PASS.z1 + PART; // −60.9: the tutors' room's north face
+const MIDWALL = { x0: -0.6, x1: -0.2 }; // the partition between the two study rooms
+// the two study rooms, west and east, and the door each has off the passage (off its board's axis, by the
+// wall between them, so its leaf folds back against that wall); `hinge` the jamb its leaf hangs from
+const STUDIES = [
+  { id: 'study:0', name: 'Study Room I', x0: AX0, x1: MIDWALL.x0, door: { x0: -1.9, x1: -0.8, hinge: -0.8 } },
+  { id: 'study:1', name: 'Study Room II', x0: MIDWALL.x1, x1: AX1, door: { x0: 0.0, x1: 1.1, hinge: 0.0 } },
+];
+const ROOM_DOOR_TOP = 2.65; // the study rooms' round-headed doors
+const TUTORS_ARCH = { x0: -1.9, x1: 1.1, top: 3.4 }; // the open archway into the tutors' room
+const TUTOR_X = [-3.9, -0.4, 3.1]; // the tutors' tables, from the west (TUTORS[i].table)
+const TUTOR_TABLE_Z = -58.6; // their middles
+const TUTOR_AT_Z = -57.75; // where each tutor stands, behind the table, facing north (toward the archway)
+const BOARD = { w: 3.2, h: 1.6, bottom: 0.85 }; // the whiteboards: the face's size, and its foot above the floor
+const BOARD_BACK = AZ0 + 0.06; // the board's back, on its oak backboard on the north rock
+const SEAT_FROM_BOARD = 2.3; // the study chair, this far from the board
+// the wing's ceiling: rock a little rough, about 3.4 over the floor
+const H_A = (x, z) => A.ceil + (fbm2(x * 0.5 + 41.3, z * 0.5 - 17.9) - 0.45) * 0.3;
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
@@ -186,6 +239,14 @@ const ENG_CELL = 14;
 const ENG_SIGN = 24;
 const SE_CELL = 25;
 const SE_SIGN = 31;
+// …and since the Quiet Rooms: the sign over their door (32, wide), the study rooms' plates (33, 34), the
+// tutors' room's (35) and each tutor's name over their table (36–38, TUTORS[i].table)
+const QUIET_SIGN = 32;
+const STUDY_PLATE = 33;
+const TUTORS_PLATE = 35;
+const TUTOR_PLATE = 36;
+// (each the whole of their field, as school/tutors.js has it — a plate that left a field out would send a man to the wrong table)
+const TUTOR_PLATE_LINE = { ines: 'Math, science, engineering, tech, health, farming', theo: 'Writing, languages, history, media, the arts', hana: 'Psychology, society, law, business, building, sports' };
 
 // ---------- the rock: the vault and its ceilings ----------
 
@@ -290,7 +351,10 @@ const shade = (hex, k) => _c.setHex(hex).multiplyScalar(k).clone();
 //   as     the samples along it · bottom(a), top(a): its foot and its head
 //   holes  doorways cut through it: [{ a0, a1, spring, r }] (round-headed); the
 //          grid's points inside one are moved out onto its edge
-function rockFace(rock, { axis, at, n, as, bottom, top, holes = [], rows = 0.42, seed = 0, rng }) {
+//   burn   true: a quad left out for a hole still draws the two numbers its two triangles would have
+//          (rockTint draws one each), so a doorway cut in a face that was built without one leaves every
+//          draw of the stream after it as it was (the Quiet Rooms' door, cut in the hall's east rock)
+function rockFace(rock, { axis, at, n, as, bottom, top, holes = [], rows = 0.42, seed = 0, rng, burn = false }) {
   const E = 0.08; // the hole's edge stands this far out from the opening (under its dressed frame)
   const maxH = Math.max(...as.map((a) => top(a) - bottom(a)));
   const nv = Math.max(2, Math.round(maxH / rows));
@@ -340,9 +404,14 @@ function rockFace(rock, { axis, at, n, as, bottom, top, holes = [], rows = 0.42,
     for (let j = 0; j < nv; j++) {
       const q = [pts[i][j], pts[i + 1][j], pts[i + 1][j + 1], pts[i][j + 1]];
       const ins = q.filter((v) => v.inside);
-      if (ins.length === 4) continue;
       const sides = new Set(ins.map((v) => v.side));
-      if (sides.has('L') && sides.has('R')) continue;
+      if (ins.length === 4 || (sides.has('L') && sides.has('R'))) {
+        if (burn) {
+          rng();
+          rng();
+        }
+        continue;
+      }
       for (const [x0, x1, x2] of [[0, 1, 2], [0, 2, 3]]) {
         const ay = (q[x0].y + q[x1].y + q[x2].y) / 3;
         const aa = (q[x0].a + q[x1].a + q[x2].a) / 3;
@@ -478,8 +547,11 @@ function fillShelf(soup, caseM, { a0, a1, y, room, depth, rng }) {
 
 // ---------- the library ----------
 
-export function buildLibrary({ floors } = {}) {
+export function buildLibrary({ floors, colliders: liveColliders = null, boxes: liveBoxes = null, sound = null } = {}) {
   const rng = makeRng(1838);
+  // Everything new since the Quiet Rooms draws from a stream of its own: the old one is the whole hall's
+  // look, every book's colour and every stone's shade, and must draw exactly what it always drew.
+  const rngA = makeRng(1839);
   const group = new THREE.Group();
   group.name = 'library';
   // everything seen, in one Group the library hides while the player is far off (update); the lamps stay
@@ -573,7 +645,8 @@ export function buildLibrary({ floors } = {}) {
   // ---------- the rock ----------
   const southTop = (x) => H_AT(x, IZ1);
   rockFace(rock, { axis: 'z', at: IX0, n: 1, as: SAMPLES_Z, bottom: () => F - 0.15, top: (z) => H_GAL(IX0, z), seed: 1, rng });
-  rockFace(rock, { axis: 'z', at: IX1, n: -1, as: SAMPLES_Z, bottom: () => F - 0.15, top: (z) => H_GAL(IX1, z), seed: 2, rng });
+  // (the east face has the Quiet Rooms' door cut in it: `burn` keeps the stream as it was without one)
+  rockFace(rock, { axis: 'z', at: IX1, n: -1, as: SAMPLES_Z, bottom: () => F - 0.15, top: (z) => H_GAL(IX1, z), holes: [QD_HOLE], burn: true, seed: 2, rng });
   rockFace(rock, { axis: 'x', at: IZ0, n: 1, as: SAMPLES_X, bottom: () => F - 0.15, top: (x) => H_GAL(x, IZ0), seed: 3, rng });
   const DOORS = [L.water, L.dry].map((d) => ({ a0: d.x0, a1: d.x1, r: (d.x1 - d.x0) / 2, spring: d.top - (d.x1 - d.x0) / 2 }));
   rockFace(rock, { axis: 'x', at: IZ1, n: -1, as: SAMPLES_X, bottom: () => F - 0.15, top: southTop, holes: DOORS, seed: 4, rng });
@@ -607,12 +680,28 @@ export function buildLibrary({ floors } = {}) {
       }
     }
   }
+  // the Quiet Rooms' rock: their four walls (the west one the far face of the hall's east rock, the door cut
+  // through it) and their ceiling, sharing samples so that wall meets ceiling vertex for vertex — in the
+  // same soup as the hall's, which throws the sun's shadow (it is what keeps the sun out), from their own stream
+  {
+    const xs = evenly(AX0, AX1, 0.42);
+    const zs = evenly(AZ0, AZ1, 0.42);
+    const foot = () => F - 0.15;
+    rockFace(rock, { axis: 'x', at: AZ0, n: 1, as: xs, bottom: foot, top: (x) => H_A(x, AZ0), seed: 21, rng: rngA });
+    rockFace(rock, { axis: 'x', at: AZ1, n: -1, as: xs, bottom: foot, top: (x) => H_A(x, AZ1), seed: 22, rng: rngA });
+    rockFace(rock, { axis: 'z', at: AX1, n: -1, as: zs, bottom: foot, top: (z) => H_A(AX1, z), seed: 23, rng: rngA });
+    rockFace(rock, { axis: 'z', at: AX0, n: 1, as: zs, bottom: foot, top: (z) => H_A(AX0, z), holes: [QD_HOLE], seed: 24, rng: rngA });
+    rockCeiling(rock, { xs, zs, H: H_A, rng: rngA });
+  }
   const rockMesh = rock.build(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { cast: true, receive: true });
   rockMesh.name = 'library-rock';
   inside.add(rockMesh);
   // the rock as walls: to the box's edges, the doors left open
   solid(L.x0, IX0, L.z0, L.z1, -2, 14);
-  solid(IX1, L.x1, L.z0, L.z1, -2, 14);
+  // the east rock, either side of the Quiet Rooms' door, and over it
+  solid(IX1, L.x1, L.z0, QD.z0, -2, 14);
+  solid(IX1, L.x1, QD.z1, L.z1, -2, 14);
+  solid(IX1, L.x1, QD.z0, QD.z1, QD.top, 14);
   solid(L.x0, L.x1, L.z0, IZ0, -2, 14);
   {
     let x = L.x0;
@@ -626,7 +715,9 @@ export function buildLibrary({ floors } = {}) {
     boxes.push({ minX: x, maxX: L.x1, minY: -1, maxY: 14, minZ: IZ1, maxZ: L.z1 });
   }
   boxes.push({ minX: L.x0, maxX: IX0, minY: -1, maxY: 14, minZ: L.z0, maxZ: L.z1 });
-  boxes.push({ minX: IX1, maxX: L.x1, minY: -1, maxY: 14, minZ: L.z0, maxZ: L.z1 });
+  boxes.push({ minX: IX1, maxX: L.x1, minY: -1, maxY: 14, minZ: L.z0, maxZ: QD.z0 });
+  boxes.push({ minX: IX1, maxX: L.x1, minY: -1, maxY: 14, minZ: QD.z1, maxZ: L.z1 });
+  boxes.push({ minX: IX1, maxX: L.x1, minY: QD.top + 0.6, maxY: 14, minZ: QD.z0, maxZ: QD.z1 }); // (over the door: the south doors' rule)
   boxes.push({ minX: L.x0, maxX: L.x1, minY: -1, maxY: 14, minZ: L.z0, maxZ: IZ0 });
 
   // ---------- the doorways: dressed sandstone arches in the rock ----------
@@ -881,7 +972,8 @@ export function buildLibrary({ floors } = {}) {
   // A bookcase against a wall, in its own frame: its back at z 0, facing +z,
   // w wide, from y0 up h. Returns its frame's matrix (for whatever else is set on it).
   const SHELF_GAP = 0.44;
-  function bookcase(x, y0, z, facing, { w, h, depth = 0.46, crown = true, rngB = rng } = {}) {
+  // (`soup`: the books' mesh they go into — the Quiet Rooms' have one of their own, so the hall's is drawn as it was)
+  function bookcase(x, y0, z, facing, { w, h, depth = 0.46, crown = true, rngB = rng, soup = books } = {}) {
     const m = frameM(x, y0, z, facing);
     const C = placed(furnish, x, y0, z, facing);
     const wood = stoneTone(rngB, OAK, 0.05);
@@ -898,7 +990,7 @@ export function buildLibrary({ floors } = {}) {
     for (let i = 0; i < n; i++) {
       const sy = 0.14 + gap * i;
       if (i > 0) C.add(mesh(box(w - 0.12, 0.035, depth - 0.02), wood, { y: sy, z: depth / 2 }));
-      fillShelf(books, m, { a0: -w / 2 + 0.09, a1: w / 2 - 0.09, y: sy + 0.018, room: gap - 0.04, depth, rng: rngB });
+      fillShelf(soup, m, { a0: -w / 2 + 0.09, a1: w / 2 - 0.09, y: sy + 0.018, room: gap - 0.04, depth, rng: rngB });
     }
     return m;
   }
@@ -1414,6 +1506,345 @@ export function buildLibrary({ floors } = {}) {
   lights.push(hallLight, eastLight, fallsLight);
   for (const l of lights) group.add(l);
 
+  // ---------- the Quiet Rooms: the passage, the two study rooms, the tutors' room ----------
+  // (all from rngA; their books in a mesh of their own; their doors swing — the campus's first — on the
+  // campus's own live lists when it hands them over, so that a door's box comes and goes where the
+  // player and the camera look for it)
+  const booksA = makeSoup();
+  // what stands within the Quiet Rooms and is drawn apart from the hall's baked meshes (the tutors, the boards,
+  // the rooms' doors, their books): shown only while he is in the wing or its door stands open (update) — from
+  // the hall, the door shut, none of it can be seen, and it would cost the hall a dozen draw calls
+  const annex = new THREE.Group();
+  annex.name = 'library-quiet-rooms';
+  inside.add(annex);
+  const liveC = liveColliders ?? colliders;
+  const liveB = liveBoxes ?? boxes;
+  const doorSounds = {
+    start: (dir, vol) => dir === 'open' && sound?.('creak', vol),
+    end: (dir, vol) => dir === 'close' && sound?.('shut', vol),
+  };
+  const annexRooms = []; // the camera's rooms here: before the hall's (the first that holds him wins)
+  const doors = []; // { id, swing }
+  const studyRooms = [];
+  const tutors = [];
+  const studySeats = [];
+  const annexPlaces = {};
+  let tutorsRoom = null;
+  let passage = null;
+  // where update last saw him (the game hands it the player's own position, the same object every frame, so this is
+  // where he stands now): a door's spot is offered only from the camera rooms either side of it, never through a
+  // partition from the room beside it (main.js skips a spot that is `off`)
+  let seenAt = null;
+  const boardFaceZ = BOARD_BACK + 0.034; // (whiteboard3d.js: the face stands so far off its back)
+  const PZ = (PASS.z0 + PASS.z1) / 2; // the passage's middle line (the door's middle too)
+  {
+    // ---- the floor: sandstone flags, as the hall's; a threshold through the rock ----
+    floors.slab({ minX: IX1, maxX: AX1, minZ: AZ0, maxZ: AZ1, y: F });
+    const FW = 1.2;
+    const FD = 0.8;
+    let k = 0;
+    for (let z = AZ0; z < AZ1 - 0.01; z += FD, k++) {
+      const z1 = Math.min(z + FD, AZ1);
+      for (let x = AX0 - (k % 2 ? FW / 2 : 0); x < AX1 - 0.01; x += FW) {
+        const a = Math.max(AX0, x);
+        const b = Math.min(AX1, x + FW);
+        if (b - a < 0.05) continue;
+        shell.add(mesh(box(b - a - 0.03, 0.3, z1 - z - 0.03), stoneTone(rngA, rngA() < 0.18 ? PAVING_DARK : PAVING, 0.045), { x: (a + b) / 2, y: F - 0.15, z: (z + z1) / 2 }));
+      }
+    }
+    shell.add(mesh(box(QIN - (IX1 - QPROUD), 0.3, QD.z1 - QD.z0 + 0.02), stoneTone(rngA, SAND_LIGHT, 0.03), { x: (QIN + IX1 - QPROUD) / 2, y: F - 0.138, z: PZ }));
+
+    // ---- the door through the hall's east rock: dressed jambs and an arch of voussoirs, as the hall's own doors ----
+    for (const [z0, z1] of [[QD.z0 - QJ, QD.z0], [QD.z1, QD.z1 + QJ]]) {
+      const x0 = IX1 - QPROUD;
+      shell.add(mesh(box(QIN - x0, QD.spring - F + 0.3, z1 - z0), stoneTone(rngA, SAND_LIGHT, 0.03), { x: (x0 + QIN) / 2, y: (QD.spring + F - 0.3) / 2, z: (z0 + z1) / 2 }));
+      shell.add(mesh(box(QIN - x0 + 0.1, 0.2, z1 - z0 + 0.1), SAND_DARK, { x: (x0 + QIN) / 2, y: QD.spring, z: (z0 + z1) / 2 })); // the impost
+      solid(x0, QIN, z0, z1, -1, QD.spring + 0.2);
+      boxes.push({ minX: x0, maxX: QIN, minY: F - 0.2, maxY: QD.spring, minZ: z0, maxZ: z1 });
+    }
+    {
+      const n = 9;
+      const mid = PZ;
+      const R = QD.r;
+      for (let i = 0; i < n; i++) {
+        const a0 = (Math.PI * i) / n;
+        const a1 = (Math.PI * (i + 1)) / n;
+        const pts = [];
+        for (const a of [a0, a1]) {
+          for (const rr of [R, R + QJ]) {
+            const z = mid - Math.cos(a) * rr;
+            const y = QD.spring + Math.sin(a) * rr;
+            pts.push([QIN, y, z], [IX1 - QPROUD, y, z]);
+          }
+        }
+        const key = i === (n - 1) / 2;
+        if (key) {
+          const am = (a0 + a1) / 2;
+          for (const x of [QIN + 0.02, IX1 - QPROUD - 0.06]) pts.push([x, QD.spring + Math.sin(am) * (R + QJ + 0.1), mid - 0.1], [x, QD.spring + Math.sin(am) * (R + QJ + 0.1), mid + 0.1]);
+        }
+        shell.add(mesh(hull(pts), key ? SAND_LIGHT : stoneTone(rngA, i % 2 ? SAND_LIGHT : SAND, 0.03)));
+      }
+    }
+    // over it, on the hall's side, its name (the plaque atlas), and an oak board behind it
+    signs.push({ cell: QUIET_SIGN, m: frameM(IX1 - 0.075, 3.72, PZ, -Math.PI / 2), w: 1.92, h: 0.24 });
+
+    // ---- the rock as walls: the wing's four (the west one doubles the hall's east rock, the door left open) ----
+    const rockBox = (minX, maxX, minZ, maxZ, y0 = -2) => {
+      solid(minX, maxX, minZ, maxZ, y0, 14);
+      boxes.push({ minX, maxX, minY: Math.max(-1, y0), maxY: 14, minZ, maxZ });
+    };
+    rockBox(IX1, A.x1, A.z0, AZ0); // north
+    rockBox(IX1, A.x1, AZ1, A.z1); // south
+    rockBox(AX1, A.x1, A.z0, A.z1); // east
+    rockBox(IX1, AX0, A.z0, QD.z0); // west, north of the door
+    rockBox(IX1, AX0, QD.z1, A.z1); // …and south of it
+
+    // ---- the partitions: sandstone, up into the rock of the ceiling ----
+    const top = A.ceil + 0.45;
+    const partition = (o) => {
+      for (const b of wall(shell, { y0: F - 0.3, y1: top, t: PART, rng: rngA, ...o })) {
+        boxes.push(b);
+        colliders.push({ minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ, y0: b.minY, y1: b.maxY });
+      }
+    };
+    // (plain openings as high as their round heads, which are dressed by hand: roundHead)
+    const northAt = (STUDY_Z1 + PASS.z0) / 2;
+    const southAt = (PASS.z1 + TUTOR_Z0) / 2;
+    partition({ axis: 'x', at: northAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: STUDIES.map((st) => ({ a0: st.door.x0, a1: st.door.x1, b0: F - 0.3, b1: ROOM_DOOR_TOP })) });
+    for (const st of STUDIES) roundHead(shell, { at: northAt, a0: st.door.x0, a1: st.door.x1, top: ROOM_DOOR_TOP, t: PART, J: 0.2, rng: rngA });
+    for (const st of STUDIES) boxes.push(...spandrelBoxes({ at: northAt, a0: st.door.x0, a1: st.door.x1, top: ROOM_DOOR_TOP, t: PART }));
+    partition({ axis: 'z', at: (MIDWALL.x0 + MIDWALL.x1) / 2, from: AZ0 - 0.1, to: northAt });
+    partition({ axis: 'x', at: southAt, from: AX0 - 0.1, to: AX1 + 0.1, openings: [{ a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, b0: F - 0.3, b1: TUTORS_ARCH.top }] });
+    roundHead(shell, { at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART, J: 0.3, rng: rngA });
+    boxes.push(...spandrelBoxes({ at: southAt, a0: TUTORS_ARCH.x0, a1: TUTORS_ARCH.x1, top: TUTORS_ARCH.top, t: PART }));
+
+    // ---- the doors: an oak leaf on a pivot of its own each, a swing (src/scene/swing.js), and E's spot ----
+    // Shut at every load. Each spot is offered from both sides (it has no room: `sides`, the camera rooms either
+    // side of it, and from no other — its reach would carry it through a partition), and reaches past the leaf's
+    // sweep, so that a man backing out of it may still shut the door behind him. Open, the leaf stands a hand off
+    // the wall it folds back along: `strip`, the floor from that wall to the leaf's far face, is solid always (a
+    // man walking by the wall would have gone through the open leaf; shut, the strip is only a hand of floor
+    // against the wall).
+    const hang = ({ id, pivot: P, rot0, open, side, width, spring, doorTop, doorway, hinge, from, to, spot, sides, strip }) => {
+      const pivot = swingingLeaf({ x: P.x, y: F, z: P.z, rot0, w: width, spring: spring - F, side, rng: rngA });
+      pivot.name = id;
+      (id === 'quiet-door' ? inside : annex).add(pivot); // (the wing's own door is seen from the hall)
+      const swing = createSwing({
+        part: pivot,
+        move: (k) => (pivot.rotation.y = rot0 + k * open),
+        seconds: 1.2,
+        shutBox: { ...doorway, y0: F - 1, y1: doorTop },
+        passAt: 0.5,
+        sweep: leafSweep({ doorway, hinge, width, from, to }),
+        floorY: F,
+        sightBox: { minX: doorway.minX, maxX: doorway.maxX, minY: F - 0.2, maxY: doorTop, minZ: doorway.minZ, maxZ: doorway.maxZ },
+        colliders: liveC,
+        boxes: liveB,
+        sounds: doorSounds,
+      });
+      doors.push({ id, swing });
+      solid(strip.minX, strip.maxX, strip.minZ, strip.maxZ, -1, doorTop);
+      spots.push({
+        id,
+        kind: 'door',
+        get label() {
+          return swing.isOpen() ? 'shut the door' : 'open the door';
+        },
+        get off() {
+          const room = seenAt ? roomOf(seenAt) : null;
+          return room !== null && !sides.includes(room);
+        },
+        x: spot.x,
+        y: F,
+        z: spot.z,
+        radius: 2.0,
+        raise: 2.4,
+        refused: 'Step clear of the door first.',
+        act: (man) => swing.toggle(man), // → true, or 'in-the-way' (nothing is ever shut on a man)
+      });
+      return swing;
+    };
+    // the way in, from the hall: it swings into the passage (never over the hall's aisle), folding back along its north side
+    const QW = QD.z1 - QD.z0 + 0.05; // (a hair wider than the opening: its free edge stands behind the rock's)
+    hang({
+      id: 'quiet-door',
+      pivot: { x: QIN, z: QD.z0 },
+      rot0: 0,
+      open: Math.PI / 2,
+      side: -1,
+      width: QW,
+      spring: QD.spring,
+      doorTop: QD.top,
+      doorway: { minX: IX1, maxX: QIN, minZ: QD.z0, maxZ: QD.z1 },
+      hinge: { x: QIN, z: QD.z0 },
+      from: 0,
+      to: Math.PI / 2,
+      spot: { x: AX0, z: PZ },
+      sides: ['library', 'quiet'],
+      strip: { minX: QIN, maxX: QIN + QW + 0.02, minZ: PASS.z0, maxZ: QD.z0 + 0.075 }, // (open, the leaf lies along z QD.z0 … +0.07)
+    });
+    // a study room's: it swings into the room, folding back along the wall between the two
+    const roomDoor = (st, i) => {
+      const d = st.door;
+      const w = d.x1 - d.x0 - 0.01;
+      const west = d.hinge === d.x1; // hung from its east jamb: its free edge to the west
+      return hang({
+        id: `study-door:${i}`,
+        pivot: { x: d.hinge, z: STUDY_Z1 },
+        rot0: west ? -Math.PI / 2 : Math.PI / 2,
+        open: west ? -Math.PI / 2 : Math.PI / 2,
+        side: west ? 1 : -1,
+        width: w,
+        spring: ROOM_DOOR_TOP - (d.x1 - d.x0) / 2,
+        doorTop: ROOM_DOOR_TOP,
+        doorway: { minX: d.x0, maxX: d.x1, minZ: STUDY_Z1, maxZ: PASS.z0 },
+        hinge: { x: d.hinge, z: STUDY_Z1 },
+        from: west ? -Math.PI / 2 : Math.PI / 2,
+        to: west ? -Math.PI : Math.PI,
+        spot: { x: (d.x0 + d.x1) / 2, z: (STUDY_Z1 + PASS.z0) / 2 },
+        sides: ['quiet', st.id],
+        // (open, the leaf lies along x hinge … ∓0.07, from the doorway into the room; the wall between the rooms beyond it)
+        strip: west ? { minX: d.hinge - 0.075, maxX: MIDWALL.x0, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 } : { minX: MIDWALL.x1, maxX: d.hinge + 0.075, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 },
+      });
+    };
+
+    // ---- the passage ----
+    // (its box, for the campus's one room light, takes in the partitions either side of it, so that he is always in
+    // one room or the next as he goes through a doorway or the archway: never a moment in none, the light dipping)
+    passage = { id: 'quiet', name: 'The Quiet Rooms', box: { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: STUDY_Z1, maxZ: PASS.z1 }, lamp: { x: (AX0 + AX1) / 2 - 1.2, y: F + 2.75, z: PZ }, y: F };
+    annexRooms.push({ id: 'quiet', minX: IX1, maxX: AX1, minZ: (STUDY_Z1 + PASS.z0) / 2, maxZ: (PASS.z1 + TUTOR_Z0) / 2, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.0 });
+    furnish.add(mesh(box(AX1 - AX0 - 0.5, 0.02, 1.08), CLOTH_GOLD, { x: (AX0 + AX1) / 2 + 0.1, y: F + 0.01, z: PZ, shadow: false }));
+    furnish.add(mesh(box(AX1 - AX0 - 0.7, 0.025, 0.9), CLOTH_TEAL, { x: (AX0 + AX1) / 2 + 0.1, y: F + 0.015, z: PZ, shadow: false }));
+    // at its east end, a case of books; along it, lamps on the walls
+    bookcase(AX1 - 0.08, F, PZ, -Math.PI / 2, { w: 1.5, h: 2.4, rngB: rngA, soup: booksA });
+    solid(AX1 - 0.6, AX1, PZ - 0.8, PZ + 0.8, -1, F + 2.5);
+    for (const x of [-4.2, 3.3]) sconce(x, F + 2.15, PASS.z0 + 0.06, 0);
+    for (const x of [-4.4, 2.6]) sconce(x, F + 2.15, PASS.z1 - 0.06, Math.PI);
+    // what is through each doorway, on the passage's walls
+    STUDIES.forEach((st, i) => signs.push({ cell: STUDY_PLATE + i, m: frameM((st.door.x0 + st.door.x1) / 2, ROOM_DOOR_TOP + 0.42, PASS.z0 + 0.04, 0), w: 1.0, h: 0.25 }));
+    signs.push({ cell: TUTORS_PLATE, m: frameM(TUTORS_ARCH.x0 - 1.0, F + 1.95, PASS.z1 - 0.04, Math.PI), w: 1.0, h: 0.25 });
+
+    // ---- the study rooms ----
+    STUDIES.forEach((st, i) => {
+      const cx = (st.x0 + st.x1) / 2;
+      const cz = (AZ0 + STUDY_Z1) / 2;
+      const outer = i === 0 ? st.x0 : st.x1; // the wall away from the other room
+      const inward = i === 0 ? 1 : -1; // from that wall into the room
+      const door = roomDoor(st, i);
+      // the whiteboard on its north wall, on an oak backboard on the rock: its face a canvas (whiteboard3d.js)
+      const yC = F + BOARD.bottom + BOARD.h / 2;
+      furnish.add(mesh(box(BOARD.w + 0.36, BOARD.h + 0.36, 0.12), OAK_DARK, { x: cx, y: yC, z: BOARD_BACK - 0.06 }));
+      furnish.add(mesh(box(BOARD.w + 0.44, 0.08, 0.16), OAK, { x: cx, y: yC + BOARD.h / 2 + 0.2, z: BOARD_BACK - 0.04 })); // a moulding over it
+      placed(furnish, cx, yC, BOARD_BACK, 0).add(whiteboardFrame(BOARD.w, BOARD.h));
+      const face = createWhiteboardFace({ width: BOARD.w, height: BOARD.h, frame: false });
+      face.group.position.set(cx, yC, BOARD_BACK);
+      face.group.name = `whiteboard:${i}`;
+      annex.add(face.group);
+      solid(cx - BOARD.w / 2 - 0.25, cx + BOARD.w / 2 + 0.25, AZ0, BOARD_BACK + 0.14, -1, F + 3.0); // (the marker tray stands out 0.11)
+      // the table and its chair, facing the board
+      const seatZ = boardFaceZ + SEAT_FROM_BOARD;
+      const tz = seatZ - 0.29 - 0.4;
+      const T = placed(furnish, cx, F, tz, 0);
+      const wood = stoneTone(rngA, OAK, 0.05);
+      T.add(mesh(box(1.5, 0.06, 0.8), wood, { y: 0.555 }));
+      T.add(mesh(box(1.52, 0.02, 0.82), BRASS, { y: 0.522 }));
+      T.add(mesh(box(1.36, 0.12, 0.66), tone(wood, 0.82), { y: 0.47 }));
+      for (const [dx, dz] of [[-0.68, -0.33], [0.68, -0.33], [-0.68, 0.33], [0.68, 0.33]]) T.add(mesh(box(0.06, 0.52, 0.06), tone(wood, 0.78), { x: dx, y: 0.26, z: dz }));
+      colliders.push({ minX: cx - 0.78, maxX: cx + 0.78, minZ: tz - 0.42, maxZ: tz + 0.42, y0: -1, y1: F + 0.8 });
+      chair(furnish, cx, F, seatZ, Math.PI, rngA);
+      const seat = { x: cx, z: seatZ, y: F, facing: Math.PI };
+      studySeats.push(seat);
+      // on it: a lamp, a notebook and a pen, a book left open, a few in a pile
+      tableLamp(furnish, glow, cx + 0.56 * inward, F + 0.585, tz - 0.2);
+      openBook(furnish, cx - 0.32 * inward, F + 0.585, tz + 0.05, Math.PI, BOOK_COLOURS[(i * 5 + 2) % BOOK_COLOURS.length]);
+      furnish.add(mesh(box(0.2, 0.012, 0.27), 0xf3eee2, { x: cx + 0.18 * inward, y: F + 0.592, z: tz + 0.12, ry: 0.12 * inward }));
+      furnish.add(mesh(box(0.012, 0.012, 0.15), 0x1f5fbf, { x: cx + 0.33 * inward, y: F + 0.6, z: tz + 0.1, ry: 0.4 }));
+      bookPile(booksA, cx - 0.6 * inward, F + 0.585, tz - 0.22, rngA);
+      // a rug under them
+      furnish.add(mesh(box(2.5, 0.02, 2.3), CLOTH_GOLD, { x: cx, y: F + 0.01, z: (tz + seatZ) / 2 - 0.1, shadow: false }));
+      furnish.add(mesh(box(2.3, 0.025, 2.1), i ? 0x7a2f3a : CLOTH_TEAL, { x: cx, y: F + 0.015, z: (tz + seatZ) / 2 - 0.1, shadow: false }));
+      // a case of books on the outer wall, a fern in the corner by the board, lamps either side of it
+      const caseZ = -65.55;
+      bookcase(outer + 0.08 * inward, F, caseZ, inward > 0 ? Math.PI / 2 : -Math.PI / 2, { w: 1.8, h: 2.2, rngB: rngA, soup: booksA });
+      solid(Math.min(outer, outer + 0.6 * inward), Math.max(outer, outer + 0.6 * inward), caseZ - 0.95, caseZ + 0.95, -1, F + 2.3);
+      const fern = { x: outer + 0.5 * inward, z: AZ0 + 0.5 };
+      flowerPot(furnish, { x: fern.x, y: F, z: fern.z, r: 0.3, bloom: 0x4f8a3c, rng: rngA });
+      colliders.push({ x: fern.x, z: fern.z, r: 0.34, y0: -1, y1: F + 1.2 });
+      for (const s of [-1, 1]) sconce(cx + s * 2.05, F + 2.2, AZ0 + 0.06, 0);
+      // the rooms, the lamp, the spots
+      const box3 = { minX: st.x0, maxX: st.x1, minY: F - 0.6, maxY: F + 3.4, minZ: AZ0, maxZ: STUDY_Z1 };
+      annexRooms.push({ id: st.id, minX: st.x0, maxX: st.x1, minZ: AZ0, maxZ: (STUDY_Z1 + PASS.z0) / 2, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.3 });
+      if (i === 0) annexRooms[annexRooms.length - 1].maxX = (MIDWALL.x0 + MIDWALL.x1) / 2;
+      else annexRooms[annexRooms.length - 1].minX = (MIDWALL.x0 + MIDWALL.x1) / 2;
+      const board = {
+        group: face.group,
+        face: face.face,
+        canvas: face.canvas,
+        texture: face.texture,
+        refresh: face.refresh,
+        blank: face.blank,
+        dispose: face.dispose,
+        width: BOARD.w,
+        height: BOARD.h,
+        x: cx,
+        y: yC,
+        z: boardFaceZ,
+        facing: 0,
+      };
+      studyRooms.push({ id: st.id, name: st.name, box: box3, y: F, lamp: { x: cx, y: F + 2.7, z: cz + 0.4 }, door, seat, board });
+      // (before the board, between it and the table, a little toward the room's door: offered from before its middle,
+      // and from its end by the door — never from the chair, which has a spot of its own)
+      const wbX = cx + 0.8 * inward;
+      spots.push({ id: `whiteboard:${i}`, kind: 'whiteboard', board: i, room: st.id, label: 'write on the whiteboard', x: wbX, y: F, z: boardFaceZ + 0.6, radius: 1.2 });
+      spots.push({ id: `study-seat:${i}`, kind: 'study-seat', seat: i, room: st.id, label: 'sit at the table', x: seat.x, y: F, z: seat.z, radius: 0.9 });
+      annexPlaces[`study-${i + 1}`] = { x: cx + 1.1 * inward, y: F, z: seatZ + 1.05, facing: Math.PI };
+    });
+
+    // ---- the tutors' room ----
+    {
+      const box3 = { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: PASS.z1, maxZ: AZ1 }; // (from the passage's: its archway's depth too)
+      tutorsRoom = { id: 'tutors', name: 'The Tutors’ Room', box: box3, y: F, lamp: { x: (AX0 + AX1) / 2, y: F + 2.75, z: (TUTOR_Z0 + AZ1) / 2 } };
+      annexRooms.push({ id: 'tutors', minX: AX0, maxX: AX1, minZ: (PASS.z1 + TUTOR_Z0) / 2, maxZ: AZ1, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.4 });
+      // cases of books on its two end walls, lamps on the south wall between the tutors, a long rug
+      for (const [x, f] of [[AX0 + 0.08, Math.PI / 2], [AX1 - 0.08, -Math.PI / 2]]) {
+        bookcase(x, F, -58.85, f, { w: 2.6, h: 2.4, rngB: rngA, soup: booksA });
+        const x0 = f > 0 ? AX0 : AX1 - 0.6;
+        solid(x0, x0 + 0.6, -58.85 - 1.35, -58.85 + 1.35, -1, F + 2.5);
+      }
+      for (const x of [(TUTOR_X[0] + TUTOR_X[1]) / 2, (TUTOR_X[1] + TUTOR_X[2]) / 2]) sconce(x, F + 2.2, AZ1 - 0.06, Math.PI);
+      furnish.add(mesh(box(AX1 - AX0 - 1.6, 0.02, 2.7), CLOTH_GOLD, { x: (AX0 + AX1) / 2, y: F + 0.01, z: TUTOR_TABLE_Z - 0.35, shadow: false }));
+      furnish.add(mesh(box(AX1 - AX0 - 1.8, 0.025, 2.5), 0x2f4a6a, { x: (AX0 + AX1) / 2, y: F + 0.015, z: TUTOR_TABLE_Z - 0.35, shadow: false }));
+      TUTORS.forEach((who) => {
+        const tx = TUTOR_X[who.table];
+        const T = placed(furnish, tx, F, TUTOR_TABLE_Z, 0);
+        const wood = stoneTone(rngA, OAK, 0.05);
+        T.add(mesh(box(1.5, 0.06, 0.8), wood, { y: 0.555 }));
+        T.add(mesh(box(1.36, 0.12, 0.66), tone(wood, 0.82), { y: 0.47 }));
+        for (const [dx, dz] of [[-0.68, -0.33], [0.68, -0.33], [-0.68, 0.33], [0.68, 0.33]]) T.add(mesh(box(0.06, 0.52, 0.06), tone(wood, 0.78), { x: dx, y: 0.26, z: dz }));
+        colliders.push({ minX: tx - 0.78, maxX: tx + 0.78, minZ: TUTOR_TABLE_Z - 0.42, maxZ: TUTOR_TABLE_Z + 0.42, y0: -1, y1: F + 0.8 });
+        // on it: a lamp, papers, a book open toward the student, a pile of the tutor's own
+        tableLamp(furnish, glow, tx + 0.58, F + 0.585, TUTOR_TABLE_Z + 0.22);
+        openBook(furnish, tx - 0.15, F + 0.585, TUTOR_TABLE_Z - 0.1, 0, BOOK_COLOURS[(who.table * 4 + 1) % BOOK_COLOURS.length]);
+        furnish.add(mesh(box(0.22, 0.014, 0.3), 0xf3eee2, { x: tx + 0.25, y: F + 0.592, z: TUTOR_TABLE_Z - 0.05, ry: -0.15 }));
+        bookPile(booksA, tx - 0.55, F + 0.585, TUTOR_TABLE_Z + 0.2, rngA);
+        // the student's chair before it, facing the tutor
+        chair(furnish, tx, F, TUTOR_TABLE_Z - 0.82, 0, rngA);
+        // the tutor, standing behind it (scholars.js LOOKS[id]), and their name on the wall behind
+        const scholar = createScholar({ scene: annex, kind: who.id, x: tx, y: F, z: TUTOR_AT_Z, facing: Math.PI, seed: 61 + who.table });
+        colliders.push({ x: tx, z: TUTOR_AT_Z, r: 0.3, y0: -1, y1: F + 1.6 });
+        tutors.push({ id: who.id, name: who.name, scholar, x: tx, y: F, z: TUTOR_AT_Z, facing: Math.PI, table: { x: tx, z: TUTOR_TABLE_Z } });
+        signs.push({ cell: TUTOR_PLATE + who.table, m: frameM(tx, F + 2.0, AZ1 - 0.08, Math.PI), w: 1.0, h: 0.25 });
+        spots.push({ id: `tutor:${who.id}`, kind: 'tutor', tutor: who.id, room: 'tutors', label: 'talk with a tutor', x: tx, y: F, z: TUTOR_TABLE_Z - 1.15, radius: 1.4 });
+      });
+    }
+    annexPlaces.library = { x: -20, y: F, z: -52, facing: Math.PI };
+    annexPlaces.quiet = { x: -3.2, y: F, z: PZ, facing: Math.PI / 2 };
+    annexPlaces.tutors = { x: (TUTORS_ARCH.x0 + TUTORS_ARCH.x1) / 2, y: F, z: TUTOR_Z0 + 0.55, facing: 0 };
+  }
+  const booksAMesh = booksA.build(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { cast: false, receive: true });
+  booksAMesh.name = 'library-quiet-books';
+  annex.add(booksAMesh);
+
   // ---------- plaques: one canvas for every name in the library ----------
   const atlas = plaqueAtlas();
   {
@@ -1468,7 +1899,14 @@ export function buildLibrary({ floors } = {}) {
   inside.add(astro);
 
   // ---------- the camera's room ----------
-  const rooms = [{ id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
+  // (the Quiet Rooms' first: the first room that holds him is his — they meet at their partitions' middles and the
+  // hall's east face, so there is no gap between two where he would be in none)
+  const rooms = [...annexRooms, { id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
+  // (the campus's roomAt over these: none of them overlaps any other room of the campus's)
+  const roomOf = (p) => {
+    const y = p.y ?? F;
+    return rooms.find((r) => p.x > r.minX && p.x < r.maxX && p.z > r.minZ && p.z < r.maxZ && y >= r.minY && y < r.maxY)?.id ?? null;
+  };
 
   // ---------- what moves ----------
   let t = 0;
@@ -1479,6 +1917,16 @@ export function buildLibrary({ floors } = {}) {
     driven = 0;
     ownUpdate(dt, opts);
   };
+  // the tutors likewise: the campus (main.js) may step them itself, with who they talk to; else update() does
+  const tutorOwn = tutors.map((T) => {
+    const own = T.scholar.update;
+    const t = { own, driven: 99 };
+    T.scholar.update = (dt, opts) => {
+      t.driven = 0;
+      own(dt, opts);
+    };
+    return t;
+  });
   const head = new THREE.Vector3();
   const haze = new THREE.Color();
   let day = 1; // how much daylight there is outside, 0..1
@@ -1487,6 +1935,8 @@ export function buildLibrary({ floors } = {}) {
   function update(dt, playerPos = null) {
     t += dt;
     for (const p of printers) p.update(dt); // a page goes on printing whoever is looking
+    for (const d of doors) d.swing.update(dt, playerPos ?? undefined); // (seen or not: a door's box is the world's)
+    if (playerPos) seenAt = playerPos;
     if (playerPos) {
       const away = Math.hypot(Math.max(L.x0 - playerPos.x, playerPos.x - L.x1, 0), Math.max(L.z0 - playerPos.z, playerPos.z - L.z1, 0));
       const seen = away < SEEN_WITHIN;
@@ -1495,6 +1945,13 @@ export function buildLibrary({ floors } = {}) {
         lights.forEach((l, i) => (l.intensity = seen ? LAMPS[i] : 0));
       }
       if (!seen) return;
+      // the Quiet Rooms' things: while he is in the wing (or at its door), or its door is not shut
+      const quietDoor = doors.find((d) => d.id === 'quiet-door');
+      // (in the wing is past the hall's east face: with its door shut nothing of it can be seen from the hall, however near
+      // — the computers and a printer stand by that door)
+      const inWing = playerPos.x > IX1 && playerPos.x < A.x1 && playerPos.z > A.z0 && playerPos.z < A.z1;
+      const wing = !quietDoor || inWing || quietDoor.swing.state !== 'shut';
+      if (wing !== annex.visible) annex.visible = wing;
     }
     // the screens: their pages scroll on, now and then; the glass shimmers
     screenT += dt;
@@ -1544,6 +2001,15 @@ export function buildLibrary({ floors } = {}) {
       if (playerPos && Math.hypot(playerPos.x - libAt.x, playerPos.z - libAt.z) < 6) gaze = head.set(playerPos.x, (playerPos.y ?? F) + 1.3, playerPos.z);
       ownUpdate(dt, { gaze });
     }
+    tutors.forEach((T, i) => {
+      const o = tutorOwn[i];
+      o.driven += dt;
+      if (o.driven <= 0.25) return;
+      let gaze = null;
+      // (only from within their own room: through the partition they see nobody)
+      if (playerPos && playerPos.z > TUTOR_Z0 - 0.4 && Math.hypot(playerPos.x - T.x, playerPos.z - T.z) < 6) gaze = head.set(playerPos.x, (playerPos.y ?? F) + 1.3, playerPos.z);
+      o.own(dt, { gaze });
+    });
   }
   update(0, null);
 
@@ -1557,18 +2023,34 @@ export function buildLibrary({ floors } = {}) {
   //   printer:<i>        kind 'printer', index: i — printers[i], where a man stands at its tray
   //   librarian          kind 'person' — before his counter
   //   catalogue          kind 'catalogue' — the card catalogue beside the counter
+  // and in the Quiet Rooms (a spot with a `room` is for a man in that camera room alone — main.js asks):
+  //   quiet-door         kind 'door' — the oak door from the hall; label 'open the door' | 'shut the door', act(man)
+  //                      toggles it → true | 'in-the-way' (then say `refused`). No room: offered from both sides — and
+  //                      `off` while he stands in any other room, as update last saw where he stands (its reach
+  //                      would carry it through a partition: Study Room I's corner by its bookcase is 1.7 from it)
+  //   study-door:<i>     kind 'door' — a study room's, likewise
+  //   whiteboard:<i>     kind 'whiteboard', board: i, room 'study:<i>' — before studyRooms[i].board
+  //   study-seat:<i>     kind 'study-seat', seat: i, room 'study:<i>' — seats.studies[i], at the table facing the board
+  //   tutor:<id>         kind 'tutor', tutor: id, room 'tutors' — before that tutor's table (school/tutors.js)
   return {
     group,
     colliders,
     boxes,
     rooms,
     spots,
-    seats: { carrels, computers },
+    seats: { carrels, computers, studies: studySeats },
     printers,
     librarian,
     vines,
     lights,
     update,
+    // the Quiet Rooms (The Tutors and the Quiet Rooms, 2026-12-13)
+    studyRooms, // [{ id, name, box, y, lamp, door: swing, seat, board: { group, canvas, texture, refresh(), blank(), width, height, x, y, z, facing } }]
+    tutors, // [{ id, name, scholar, x, y, z, facing, table: { x, z } }]
+    tutorsRoom, // { id: 'tutors', name, box, y, lamp } — for the campus's one room light
+    passage, // { id: 'quiet', name, box, y, lamp } — likewise
+    doors, // [{ id: 'quiet-door' | 'study-door:<i>', swing }] — every load finds them shut
+    places: annexPlaces, // { library, quiet, 'study-1', 'study-2', tutors }: { x, y, z, facing }
   };
 }
 
@@ -1631,6 +2113,103 @@ function arcade(g, boxes, colliders, { axis, at, from, to, y0, y1, t, top, bays,
     boxes.push(h);
     colliders.push({ minX: h.minX, maxX: h.maxX, minZ: h.minZ, maxZ: h.maxZ, y0: spring, y1 });
   }
+}
+
+// ---------- the Quiet Rooms' doors ----------
+
+// The round head of an opening in a wall along x (a partition of the Quiet Rooms, laid with a plain opening as
+// high as `top`): the stone between the arch's curve and the opening's top, in slices (as the arcades'
+// spandrels), and a ring of dressed voussoirs through the wall, standing a little proud of both its faces, its
+// keystone standing out. Scenery only: the wall's own lintel, from `top` up, is its collider and its box.
+function roundHead(g, { at, a0, a1, top, t, J = 0.25, proud = 0.04, rng }) {
+  const r = (a1 - a0) / 2;
+  const c = (a0 + a1) / 2;
+  const spring = top - r;
+  const at2 = (th, rr) => [c + Math.cos(th) * rr, spring + Math.sin(th) * rr];
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const pts = [];
+    for (const th of [Math.PI - (Math.PI * i) / n, Math.PI - (Math.PI * (i + 1)) / n]) {
+      const [u, y] = at2(th, r);
+      for (const s of [-t / 2, t / 2]) pts.push([u, y, at + s], [u, top, at + s]);
+    }
+    g.add(mesh(hull(pts), stoneTone(rng, SAND, 0.02)));
+  }
+  const m = r > 1 ? 11 : 9;
+  for (let i = 0; i < m; i++) {
+    const key = i === (m - 1) / 2;
+    const pts = [];
+    for (const th of [Math.PI - (Math.PI * i) / m, Math.PI - (Math.PI * (i + 1)) / m]) {
+      for (const rr of [r - 0.01, r + J + (key ? 0.08 : 0)]) {
+        const [u, y] = at2(th, rr);
+        const d = t / 2 + proud + (key ? 0.03 : 0);
+        pts.push([u, Math.min(y, top + (key ? 0.08 : 0)), at - d], [u, Math.min(y, top + (key ? 0.08 : 0)), at + d]);
+      }
+    }
+    g.add(mesh(hull(pts), key ? SAND_LIGHT : stoneTone(rng, i % 2 ? SAND_LIGHT : tone(SAND_LIGHT, 0.95), 0.02)));
+  }
+  // the imposts the arch springs from, on both faces of each jamb
+  for (const u of [a0 - 0.09, a1 + 0.09]) g.add(mesh(box(0.2, 0.12, t + proud * 2 + 0.04), SAND_DARK, { x: u, y: spring - 0.06, z: at }));
+}
+
+// The camera's boxes for a round head's spandrels: the stone between the arch's curve and the opening's square top
+// (the wall's own boxes stop at that top), in steps that stand wholly in the stone — each from the curve's highest
+// point over its width up to the top — so that the eye is stopped there, and does not pass into the stone's corners.
+function spandrelBoxes({ at, a0, a1, top, t }) {
+  const r = (a1 - a0) / 2;
+  const steps = Math.max(4, Math.ceil(r * 6)); // (a step a hand wide or less: the stone left over the curve beneath each is a sliver)
+  const c = (a0 + a1) / 2;
+  const spring = top - r;
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    const w0 = (r * i) / steps; // from the jamb, inward
+    const w1 = (r * (i + 1)) / steps;
+    const y = spring + Math.sqrt(Math.max(0, r * r - (r - w1) * (r - w1))); // the curve's height at the step's inner edge
+    if (top - y < 0.02) break;
+    for (const [u0, u1] of [[a0 + w0, a0 + w1], [a1 - w1, a1 - w0]]) out.push({ minX: u0, maxX: u1, minY: y, maxY: top, minZ: at - t / 2, maxZ: at + t / 2 });
+  }
+  return out;
+}
+
+// A round-headed oak door that swings (the Quiet Rooms'): a pivot at its hinge, standing at (x, y, z) and
+// turned to rot0, with the leaf along the pivot's own +z from the hinge (0 … w) — as tall as `spring` and then
+// round over the top — its thickness to the pivot's −x (side −1) or +x (side +1). Boards edged by dark seams,
+// iron straps and a ring on both faces. The leaf is baked onto the pivot, which is the swing's part: nothing
+// else may bake it (the caller adds the pivot outside every bakeDeep root).
+function swingingLeaf({ x, y, z, rot0 = 0, w, spring, side = -1, rng }) {
+  const pivot = new THREE.Group();
+  pivot.position.set(x, y, z);
+  pivot.rotation.y = rot0;
+  const T = 0.07;
+  const r = w / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(w, 0);
+  shape.lineTo(w, spring);
+  shape.absarc(r, spring, r, 0, Math.PI, false);
+  shape.lineTo(0, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false, curveSegments: 10 });
+  geo.rotateY(-Math.PI / 2); // the shape's x → the pivot's +z (along the leaf); its depth → the pivot's −x
+  if (side > 0) geo.translate(T, 0, 0);
+  const leaf = new THREE.Group();
+  const wood = stoneTone(rng, 0x6a4a30, 0.05);
+  leaf.add(mesh(geo, wood, { shadow: false }));
+  const faces = side > 0 ? [T + 0.003, -0.003] : [0.003, -T - 0.003];
+  const heightAt = (a) => spring + Math.sqrt(Math.max(0, r * r - (a - r) * (a - r)));
+  for (const fx of faces) {
+    // the seams between its boards
+    for (let k = 1; k < 5; k++) {
+      const a = (w * k) / 5;
+      const h = heightAt(a) - 0.05;
+      leaf.add(mesh(box(0.004, h, 0.014), tone(wood, 0.62), { x: fx, y: h / 2 + 0.02, z: a, shadow: false }));
+    }
+    // iron straps, and a ring near the free edge
+    for (const sy of [0.42, spring * 0.62, spring - 0.12]) leaf.add(mesh(box(0.012, 0.06, w - 0.12), 0x3a3836, { x: fx, y: sy, z: w / 2, shadow: false }));
+    leaf.add(mesh(new THREE.TorusGeometry(0.055, 0.011, 4, 10), 0x4a4644, { x: fx + Math.sign(fx) * 0.01, y: 1.0, z: w - 0.17, ry: Math.PI / 2, shadow: false }));
+  }
+  bake(leaf);
+  pivot.add(leaf);
+  return pivot;
 }
 
 // ---------- furniture, each in its own frame (+z its front) ----------
@@ -2007,7 +2586,8 @@ function canvas(w, h) {
 // 0–9, in the catalogue's order), Further Reading (10), two wide signs (12: the
 // computers, 13: the library's name), the English shelves (14–23, ENG 101 … ENG 303),
 // the English bay's sign (24, wide), the Software Engineering shelves (25–30, SE 201 …
-// SE 303) and their bay's sign (31, wide). One texture, one draw call.
+// SE 303) and their bay's sign (31, wide), and the Quiet Rooms' signs and plates (32–38). One texture, one
+// draw call.
 function plaqueAtlas() {
   const PX = 1024;
   const ROW = 128;
@@ -2022,9 +2602,17 @@ function plaqueAtlas() {
     ['English', 'The Scriptorium’s shelves · English and Gen Ed'],
     ...Array.from({ length: 6 }, (_, i) => name(SE_CLASSES[i])),
     ['History & the Arts', 'The Atheneum and the Great Theater'],
+    ['The Quiet Rooms', 'Study rooms and tutors · quiet, please'],
+    ['Study Room I', 'A whiteboard, a table, quiet'],
+    ['Study Room II', 'A whiteboard, a table, quiet'],
+    ['The Tutors’ Room', 'Help with a class, a test or homework'],
+    ...[0, 1, 2].map((k) => {
+      const t = TUTORS.find((who) => who.table === k);
+      return t ? [t.name, TUTOR_PLATE_LINE[t.id] ?? t.field] : ['', ''];
+    }),
   ];
   // two cells a row, but a wide sign takes a row of its own
-  const WIDE = new Set([12, 13, ENG_SIGN, SE_SIGN]);
+  const WIDE = new Set([12, 13, ENG_SIGN, SE_SIGN, QUIET_SIGN]);
   const cells = [];
   let row = 0;
   let col = 0;

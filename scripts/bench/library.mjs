@@ -1,9 +1,9 @@
 // Photograph the library bench from its views:
-//   node scripts/bench/library.mjs [view …] [hour=21] [cut=1]   (all of them when none are named)
+//   node scripts/bench/library.mjs [view …] [hour=21] [cut=1] [doors=open|shut] [base=1]   (all of them when none are named)
 // Needs the dev server on BENCH_PORT (default 5195): npx vite --port 5195 --strictPort
 // Pictures: scripts/bench/library-<view>.png
 import puppeteer from 'puppeteer-core';
-const ALL = ['gate', 'inside', 'dry', 'hall', 'west', 'bay', 'north', 'carrel', 'gallery', 'computers', 'printer', 'stair', 'librarian', 'well', 'nook', 'plan', 'sebay', 'sealong'];
+const ALL = ['gate', 'inside', 'dry', 'hall', 'west', 'bay', 'north', 'carrel', 'gallery', 'computers', 'printer', 'stair', 'librarian', 'well', 'nook', 'plan', 'sebay', 'sealong', 'quiet', 'study', 'board', 'tutors', 'passage', 'wing'];
 const args = process.argv.slice(2);
 const named = args.filter((a) => !a.includes('='));
 const views = named.length ? named : ALL;
