@@ -89,7 +89,7 @@ function handWords() {
 }
 
 const neighbours = () =>
-  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail, and grinds the farmer's wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer; the peddler who brings her cart by the path every day from morning till late afternoon. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the peddler's loaves; the smith lives away in the town.`;
+  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail, and grinds the farmer's wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the village's bread; the smith lives away in the town.`;
 
 // ---------- how his day stands ----------
 

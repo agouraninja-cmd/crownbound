@@ -10,7 +10,7 @@
 // The realm is a picture only — the walkable world is the village, as ever.
 // Names live in CONFIG.realm; everything else here is fixed art.
 import { CONFIG } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { hourWords } from '../state/dates.js';
 import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
@@ -147,7 +147,7 @@ function realmPlaces() {
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'hollin', name: 'Hollin Cross', kind: 'town', x: 470, y: 402, lx: 0, ly: 19,
-      note: 'Hollin Cross — the nearest market town, named for its old cross and the holly beside it. The peddler stocks her cart here, and a horse dealer keeps his yard at the north edge of town.' },
+      note: 'Hollin Cross — the nearest market town, named for its old cross and the holly beside it. A horse dealer keeps his yard at the north edge of town.' },
     { id: 'highstrand', name: 'Highstrand', kind: 'university', x: 452, y: 116, lx: 0, ly: 18,
       note: 'Highstrand University — sandstone halls on the summit of the Grimfells. The road north from Hollin Cross runs up the west shore of the lake and climbs to its gate. A horse is the fastest way.' },
     { id: 'saltmouth', name: 'Saltmouth', kind: 'port', x: 818, y: 455, lx: -6, ly: 19,
@@ -453,7 +453,6 @@ function siteNotes() {
     'stone-house': `${honored(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
     hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
-    cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
     field: `The wheat field — ${CONFIG.folk.farmer.name} the farmer’s: ${CONFIG.farm.rows} ridges, one job a day. He teaches his hand, and pays in coin.`,
     bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
     you: 'You — and the way you are facing.',
@@ -644,7 +643,6 @@ function drawPlan(view, info) {
   marks.push(site('glade', `${way(MP.gervase, true)}${ground({ pieces: [MP.gervase.glade] })}`));
   // the neighbours' houses, each turned as it stands
   for (const h of L.houses) marks.push(site(`house-${h.id}`, `<path d="${rect(h.x, h.z, h.length / 2, h.width / 2, h.rotY)}" class="m-roof"/>`));
-  if (info.market) marks.push(site('cart', `<path d="${rect(L.cart.x, L.cart.z, 1.1, 0.7, L.cart.rotY)}" fill="#a0703c" stroke="${INK}" stroke-width="0.8"/>`));
   out.push(marks.join(''));
 
   // names
@@ -660,8 +658,7 @@ function drawPlan(view, info) {
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
-      label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22) +
-      label('cart', L.cart.x, L.cart.z, info.market ? 'Peddler' : 'peddler’s spot', 10, info.market ? -14 : -4, info.market ? 'm-name m-small' : 'm-name m-small m-faint')
+      label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22)
     );
   } else if (view === 'road') {
     // Brackenley's clearing, and the town at the road's end with its yard and its road north
@@ -767,7 +764,7 @@ export function notesById() {
   return notes;
 }
 
-// info: { x, z, facing, trees, rocks, market, looks, travel: { at, peak, horse, horseName, destinations, note, go } } — from main.js
+// info: { x, z, facing, trees, rocks, looks, travel: { at, peak, horse, horseName, destinations, note, go } } — from main.js
 export function renderMap(body, info) {
   if (!realmCache) realmCache = drawRealm();
   if (!planView) {

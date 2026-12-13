@@ -15,7 +15,7 @@ const col = (hex) => new THREE.Color(hex);
 // Bare ground under and around the things people use. Circles {x, z, r}.
 function keepClear(scatter) {
   const L = LAYOUT;
-  const th = L.cart.rotY;
+  const th = Math.PI / 2 + 0.15; // the turn the peddler's cart stood at
   const zones = [
     { x: L.campfire.x, z: L.campfire.z, r: 1.3 },
     // where the Quest Board stood until 2026-12-12 (the journal took its place):
@@ -29,8 +29,10 @@ function keepClear(scatter) {
     { x: L.exchequer.x, z: L.exchequer.z, r: 2.0 },
     { x: L.dummy.x, z: L.dummy.z, r: 0.75 },
     { x: L.miller.x, z: L.miller.z, r: 0.8 },
-    { x: L.cart.x, z: L.cart.z, r: 2.0 },
-    { x: L.cart.x + 1.9 * Math.cos(th), z: L.cart.z - 1.9 * Math.sin(th), r: 1.0 }, // the mule
+    // where the peddler's cart and mule stood until 2026-12-12: kept bare for the
+    // same reason as the Charter's post above (one stream of chance)
+    { x: 3.2, z: 8.5, r: 2.0 },
+    { x: 3.2 + 1.9 * Math.cos(th), z: 8.5 - 1.9 * Math.sin(th), r: 1.0 },
   ];
   for (const t of scatter.trees) zones.push({ x: t.x, z: t.z, r: 0.45 * t.s + 0.12 });
   for (const r of scatter.rocks) zones.push({ x: r.x, z: r.z, r: r.s * 0.95 });

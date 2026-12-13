@@ -40,3 +40,11 @@ export function nextMonthKey(key) {
   const [y, m] = key.split('-').map(Number);
   return monthKey(new Date(y, m, 1)); // m is 1-based, so as a 0-based index it IS next month
 }
+
+// "8 AM", "5 PM", "8:30 AM" — an hour of the day (a fraction for minutes) in words
+export function hourWords(h) {
+  const whole = Math.floor(h);
+  const mins = Math.round((h - whole) * 60);
+  const h12 = ((whole + 11) % 12) + 1;
+  return `${h12}${mins ? `:${String(mins).padStart(2, '0')}` : ''} ${whole < 12 ? 'AM' : 'PM'}`;
+}

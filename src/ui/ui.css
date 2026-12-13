@@ -969,13 +969,11 @@ a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
 .deed-tag.tag-gold { color: #8a6d1c; }
 .deed-tag.tag-grim { color: #7a2e1f; }
 
-/* the chapwoman's price buttons sit at the end of a deed row */
+/* buttons (Take up, Eat a loaf…) sit at the end of a deed row */
 .deed button { flex-shrink: 0; padding: 3px 12px; font-size: 14px; align-self: center; }
 
-/* the chapwoman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
+/* the rack's weapons and the chest's larder, each with its picture (ink and wash, drawn in wares.js) */
 .deed.ware { align-items: center; padding: 5px 0; flex-wrap: wrap; }
-.stock-later { margin: 4px 0 0; padding-left: 18px; }
-.stock-later li { margin: 2px 0; }
 .deed.ware .deed-tag { align-self: center; }
 .ware-pic,
 .deed .ware-pic {
@@ -1043,8 +1041,7 @@ button.ware-pic:active { transform: translateY(1px); }
   letter-spacing: 1px;
   color: var(--ink-faded);
 }
-/* a ware above thy rank is shown, but faded, like a thing behind the chapwoman's counter;
-   an empty larder fades its loaf the same way */
+/* an empty larder fades its loaf */
 .deed.ware.locked .ware-pic { opacity: 0.55; filter: grayscale(0.6) sepia(0.25); }
 
 /* ---------- the Weekly Chronicle (the Chronicler's journal) ---------- */

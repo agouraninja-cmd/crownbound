@@ -51,9 +51,8 @@ server/aiproxy.js     the Sage's House: POST /api/ai/v1/messages passed to Anthr
 render.yaml           the Render Blueprint for server.js (the service crownbound-sage; the key entered in Render)
 src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers; v5's `paths`, `arc` and `foes`; the four masters, `masters`, with MASTER_ORDER and masterWho — The Four Masters; pathOfMaster / masterOfPath — the one kind each master teaches, and the one master of each kind: One Kind Each)
-src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
+src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start); hourWords (an hour as words)
 src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events; "the training" (The Four Masters: his mentor, his title, the arts he has learned, his six keys, his spellcaster, the stone shown — getTraining … showStone) and the Ascension's `arc`
-src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farmer's Hand; pure, loads in plain node): FARMING_JOBS, RULES — twelve rules, three a job (till: wet, across, deep · sow: rate, cover, seed · tend: root, thistle, damp · reap: ripe, dew, stook), each { id, job, name, mistake, lesson[], fix[2], cases[{ id, signs[], options[{ say, ok?, rest?, bad? }], right[], meh? }] } —, ruleById / rulesOf / caseOf, lessonDue(job, taught, crops) (one new rule each time a job comes round), drawCall(job, { taught, date, crops, rested }) (the day's case, seeded by the date; a rule taught today is the one asked), judgeCall(rule, kase, pick) → right | meh | bad (+ rest: the field is left today), JOB_WORDS
 src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
@@ -87,9 +86,7 @@ src/scene/grade.js    the look laid over the whole picture, no pass of its own (
 src/scene/occlusion.js  ambient occlusion painted once into vertex colours as the world is built (The Lighting Pass): shadeContact (what stands on the land darkened toward its foot) and shadeGround (the land's facets darkened by walls, trunks, stones and under trees' crowns); world.js calls both at the end of buildWorld; only colours change
 src/scene/halos.js    after dark, a soft additive glow before each lit window and doorway (the village's, the hovel's): one Points draw, hidden by day; createHalos / haloSpot
 src/scene/structures.js  hovel (+interior, the sleep board on the wall — it opens the journal's Sleep page —, the vow candle on the pot shelf, shop upgrades), tome pedestal, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
-src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
-src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the wheat field (Roger the farmer's; "the miller's strip" until The Farmer's Hand): the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
@@ -508,23 +505,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   down), and E at a ridge ploughs it at a steady walk (`ploughPace`, ~6s a ridge) — the same job, the same pay.
   COINS ONLY — field work pays no XP, costs no stamina and feeds no streak; virtue is still earned only by real
   deeds. See "The Farmer's Hand" under Noted decisions.
-- The shop (the chapwoman's cart): by the path every day from `CONFIG.shop.opens` (8 AM) to
-  `closes` (5 PM) by the player's own clock. She walks her mule and cart up the east road a
-  little before opening and down the west road at closing — see "The Chapwoman's Hours" under
-  Noted decisions (`?market=1` keeps her there at every hour, `?market=0` away, for testing).
-  E at the cart opens the shop panel while the stall is open. THE SACRED RULE: coins buy comfort and swagger, never virtue — no XP,
-  no streak repair, no stamina is ever for sale. Catalogue (config `shop.items`): gear
-  (cudgel 300c → damage 2; quarterstaff 1000c → damage 3 + reach, Squire-gated), home upgrades
-  (rug 250c, door paint 300c, glass window 400c, garden 600c — pre-built hidden meshes in the
-  hovel, shown when owned), comforts (loaf 10c → the chest's larder; rat trophy 60c;
-  lantern 120c). One-time items live in shop.owned; the loaf repeats. Since The Turning Stock
-  (v3, 2026-12-02): an arming sword (2500c → damage 4 + reach, Knight-gated) and a flanged mace
-  (5000c → damage 5, Lord-gated); a feather bolster (350c), a pair of hens (400c) and a painted
-  cloth (500c) for the home; and she carries only a day's share — see "The Turning Stock".
+- No shop (since The Cart Lady Gone, 2026-12-12): the peddler and her cart are gone, and nothing in
+  the village sells anything. Items are to come from their SOURCE — fought for, earned, or bought
+  from whoever makes them — in a system still to be built (/channel_private/items-plan.md in project
+  memory). `CONFIG.shop.items` stays as the table of the things there are (weapons, home goods,
+  loaves, the trophy, the lantern: their tiers, damage and the hovel meshes they show), and
+  `shop.owned` stays in the save, so what a player already owns is kept. THE SACRED RULE stands for
+  whatever comes next: coins buy comfort and swagger, never virtue — no XP, no streak repair, no
+  stamina is ever for sale. Coins are spent today on the horse at Hollin Cross and the blimp.
 - The chest by the cot (E inside the hovel → lid up + Chest panel; closing the panel lowers it)
   is the larder (since The Full Rack, 2026-11-28, the weapons hang on the rack — next bullet).
-  Loaves bought at the cart land in the larder (cap
-  `CONFIG.chest.larderCap` = 6; the cart refuses bread when it's full) and are eaten from the
+  Loaves land in the larder (cap `CONFIG.chest.larderCap` = 6 — none come in the game now that
+  the cart is gone; the test world's `give loaf` still adds one) and are eaten from the
   chest for a full heal, wounded only. Bread mends HP and nothing else — the sacred rule holds.
 - The peg rack by the door (inside, on the +x wall between the door and the window, `HOVEL.rack`)
   holds every owned weapon not in hand, each on its own pair of pegs (one slot per tier:
@@ -5144,6 +5136,25 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Seen only in the cloud container's software renderer (scripts/bench/light.mjs, twelve views before and
     after), not on the owner's screen or a real GPU; draw calls and triangles counted the same before and after
     (+1 at night).
+- The Cart Lady Gone (2026-12-12), the owner (from the project chat): remove the cart lady — "players
+  should fight, earn, or buy items from the source", the replacement economy NOT to be built yet.
+  What a future session must know:
+  - Gone: src/scene/cart.js, src/scene/cartday.js, src/state/stock.js; the shop panel (`#shop-panel`,
+    panels.js renderShop / buyItem), `LAYOUT.cart`, the cart's colliders, E-spot and map mark, her
+    toasts and the clerk's/Mabel's/householders' lines about her, How to Play's "The Peddler's Cart"
+    (now "Your Things"), the test world's `market`, `stock` and `tp cart`, `?market=` and `?stock=`,
+    `CONFIG.shop.opens / closes / rotation / always`. `cartClock` in main.js is `worldClock` (the
+    clerk's day still runs on it, held under `?hour=` as before). `hourWords` moved to dates.js.
+  - Kept: `CONFIG.shop.items` (read by the rack, the chest, wares.js, applyPurchases — their prices
+    left in for whatever comes next), `shop.owned` in the save (no saveVersion bump: an older save
+    keeps what it bought), the wares' pictures and read-mores (the shop's buying talk taken out).
+    Every older note above that speaks of the peddler, her hours or her stock is HISTORY.
+  - The meadow was not re-rolled: the cart's old pitch is still in flora.js `keepClear()` and the
+    ruts' dirt patch kept as literal numbers (the stream-of-chance rule), so the bare ground where she
+    stood remains (the `village` scenario calls it "the old cart pitch").
+  - Nothing in the game now sells or grants the wares; a player who owns none can get them only from
+    the test world's `give`. Smoke: the `cart` scenario is gone, `market` checks the rack, the chest
+    and that no cart or shop panel exists. CROWNBOUND-Guide.docx rebuilt.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -6703,6 +6714,8 @@ headlessly; everything else covered by the regression suite below.
   checkout: every bench of `npm run ascent-check` passes but land.node.mjs's three `backdrop` checks (the same
   on `main`), and farming and farmhand pass. Not yet seen on the owner's screen. Details: "One
   Kind Each" under Noted decisions.
+- [x] Post-v2 — "The Cart Lady Gone" (2026-12-12): the peddler, her cart, mule, hours, rotating stock and shop
+  panel removed; owned items kept. Details: "The Cart Lady Gone" under Noted decisions.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
@@ -6802,14 +6815,7 @@ headlessly; everything else covered by the regression suite below.
   + the cot heals and marks no night (no bedtime, nothing in the log) + an older save's cot nights kept and its
   bedtime bookkeeping dropped at the load, read on the journal's Sleep page (openPanel('ledger')) +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
-  `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (her clock pinned near her pitch before her feet are quickened — she waits out anything over three minutes ahead of it; screenshot of her on the road → scripts/smoke-cart.png) ·
-  `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
-  (the cudgel's unfolds with its config damage and folds again; the chest's three pictures and
-  a chest read-more without the buying talk checked later; shop panel →
-  scripts/smoke-shop.png) + buy flow (coins, ownership, hovel
-  mesh shown, rank gate, cudgel damage, loaves fill the larder to its cap) + the chest (stick ⇄ cudgel
-  damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot
-  + the stock turning (bread every day, every other ware once in each of forty rounds, a ware not carried today refused, the day's stock the same on asking again, the shop's rows today's unowned share and "Coming Another Day" the rest, "tomorrow" said → scripts/smoke-shop-today.png) ·
+  `market` (since The Cart Lady Gone) no cart in the world, no shop panel, no cart in the layout; owned wares seeded and shown in the hovel; the rack (stick ⇄ cudgel), the chest's pictures and read-mores, a loaf from the larder heals (panel → scripts/smoke-chest.png) ·
   `crown` v5→current migration (incl. best owned weapon → chest.wielded, str's level
   landing on ath, and int reset to level 1 with the rank recounted)
   + last-level daily completion → King + coronation once-only · `farm` v10→current migration

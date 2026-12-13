@@ -13,7 +13,7 @@
 // counts, whatever its height: everything is as it always was.
 import { reaches } from '../scene/floors.js';
 
-const FAR = 1e4; // a collider parked off the map (the cart away, the plough in hand)
+const FAR = 1e4; // a collider parked off the map (the plough in hand, a door open)
 
 // is the point (x, z), grown by `pad`, inside anything solid?
 export function solidAt(colliders, x, z, pad = 0, floorY) {

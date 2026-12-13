@@ -235,7 +235,7 @@ export function createPlayer(scene, spawn) {
     route: null,
     onAttackSwing: null, // called once at the active frame of a swing
     onActionBlocked: () => {},
-    // gear from the chapwoman (main.js applies ownership on load + purchase)
+    // gear he owns (main.js applies ownership on load and when it changes)
     attackDamage: CONFIG.player.attackDamage,
     attackReach: CONFIG.player.attackRange,
     setWeaponTier(t) {

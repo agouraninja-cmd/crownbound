@@ -207,7 +207,6 @@ function places(world) {
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
     tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
-    cart: { x: 1.3, z: 9.1 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the wheat field
@@ -546,7 +545,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, cart, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run(words, game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
@@ -562,20 +561,6 @@ export const COMMANDS = [
       if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
       game.moveTo(spot.x, spot.z, spot.y); // (y: the floor he is set down on, where the place has floors)
       return `He stands ${tpWhere(place, said)}.`;
-    },
-  },
-  {
-    name: 'market',
-    group: 'The village',
-    usage: 'market on | off | auto',
-    about: 'Keep the peddler’s cart by the path at every hour, keep her away, or let her keep her own hours (auto). Reloads. To watch her come or go: time 7:58 or time 16:59.',
-    run([word]) {
-      if (!['on', 'off', 'auto'].includes(word)) fail('market on, market off, or market auto.');
-      const url = new URL(location.href);
-      if (word === 'auto') url.searchParams.delete('market');
-      else url.searchParams.set('market', word === 'on' ? '1' : '0');
-      reloadWith({ on: 'The peddler stays by the path at every hour.', off: 'The peddler is sent on her way.', auto: 'The peddler keeps her own hours again.' }[word], url.toString());
-      return 'Sending word to the peddler…';
     },
   },
   {
@@ -608,38 +593,24 @@ export const COMMANDS = [
     },
   },
   {
-    name: 'stock',
-    group: 'The village',
-    usage: 'stock all | auto',
-    about: 'Have the peddler carry every ware today (all), or only her day’s share (auto). Reloads.',
-    run([word]) {
-      if (!['all', 'auto'].includes(word)) fail('stock all, or stock auto.');
-      const url = new URL(location.href);
-      if (word === 'auto') url.searchParams.delete('stock');
-      else url.searchParams.set('stock', 'all');
-      reloadWith({ all: 'The peddler has brought every ware she owns.', auto: 'The peddler carries her day’s share again.' }[word], url.toString());
-      return 'Sending word to the peddler…';
-    },
-  },
-  {
     name: 'give',
     group: 'The village',
     usage: `give <ware> | all`,
-    about: `Own one of the peddler’s wares without paying: ${itemIds().join(', ')}.`,
+    about: `Own one of the wares (weapons, home goods, a loaf) without a source in the game: ${itemIds().join(', ')}.`,
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
       ids.forEach(giveItem);
       commit('shop', 'chest');
       game.applyPurchases();
-      return word === 'all' ? 'Every ware on the cart is yours.' : `You have ${item(word).name}.`;
+      return word === 'all' ? 'Every ware is yours.' : `You have ${item(word).name}.`;
     },
   },
   {
     name: 'take',
     group: 'The village',
     usage: 'take <ware> | all',
-    about: 'Take a ware back, so it can be bought again.',
+    about: 'Take a ware away again.',
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
@@ -647,7 +618,7 @@ export const COMMANDS = [
       if (word === 'all') getState().chest.loaves = 0;
       commit('shop', 'chest');
       game.applyPurchases();
-      return word === 'all' ? 'The wares are back on the cart.' : `${item(word).name} is back on the cart.`;
+      return word === 'all' ? 'You own none of the wares now.' : `${item(word).name} is gone.`;
     },
   },
   {
