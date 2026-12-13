@@ -206,12 +206,38 @@ export const CONFIG = {
     timeoutMs: 45000,
   },
 
+  // The library's tutors (src/ai/tutor.js, The Tutors and the Quiet Rooms, 2026-12-13): the same model
+  // as the professors, through the game's server — so the server's rules (keyed by model and the most
+  // max_tokens any use of it asks) need no change — but at LOW effort: a tutor's turn is a short one.
+  // Unlike the professors, every answer is priced high before it is asked and never asked at `maxCents`
+  // or more, and at most `perDay` are asked a day on the device (counted outside the save, as the folk's
+  // are): one visitor's day on the server is shared by every AI use. `turns` exchanges of one sitting are
+  // sent back with each question (the server takes 40 messages at most). Keep `price` the teacher's.
+  tutor: {
+    model: 'claude-sonnet-5-5',
+    effort: 'low',
+    fallbacks: true,
+    price: { input: 2, output: 10 },
+    maxTokens: 3000,
+    maxCents: 5,
+    perDay: 40,
+    turns: 10,
+    timeoutMs: 45000,
+  },
+
   // A class's final test at Highstrand, taken seated at a desk: `questions` of
   // them drawn from the class’s EXAM (twenty written for each class — their shape
   // is at the top of src/school/lessons/index.js), `pass` of those right to
   // pass, and any number of tries.
+  // `homework`: the set of practice questions a lesson heard leaves in his notebook (src/school/homework.js:
+  // built from that lesson's own checks, problems, translations and words, and one from an earlier lesson —
+  // never from the final test's pool). `practice`: a tutor's practice test, drawn from the lessons heard,
+  // as many questions as the real one and the same share to pass — never recorded as the test.
+  // Neither pays anything (only a lesson's first hearing is logged as a deed).
   school: {
     test: { questions: 12, pass: 9 },
+    homework: { items: 5 },
+    practice: { questions: 12 },
   },
 
   // The roads of the kingdom (src/ui/journey.js): the places he can go now —

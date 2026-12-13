@@ -2774,6 +2774,102 @@ export function askedQuestions() {
   return state.school?.asked ?? [];
 }
 
+// ---------- the homework sets and the tutors' practice tests (The Tutors and the Quiet Rooms) ----------
+//
+// IN-GAME homework, not the real-life homework of a lesson (lesson.homework — a deed for the journal):
+// a set of practice questions on a lesson heard, built afresh from the lesson each time it is done
+// (src/school/homework.js) — the questions themselves are never saved, only how it went:
+//   school.homework = { <lesson id>: { set: 'YYYY-MM-DD', done?: 'YYYY-MM-DD', best, of, tries, last?, missed? } }
+//     set     the day it was given (at the lesson's end, or by a tutor) · done  the first day it was finished
+//     best/of the most right of how many · tries  times finished · last  the day last finished
+//     missed  the ids of the items missed the last time (src/school/homework.js item ids)
+//   school.practice = { <class id>: { best, of, tries, last } } — a tutor's practice test, NEVER school.tests
+// Optional, read defensively (migrate() vets nothing of the school): no saveVersion bump. Pays nothing.
+
+const okHomework = (h) => h && typeof h === 'object' && typeof h.set === 'string';
+
+export function homeworkOf(lessonId) {
+  const h = state.school?.homework?.[lessonId];
+  return okHomework(h) ? h : null;
+}
+
+// every set given, { lessonId: entry } (only the well-formed)
+export function homeworkAll() {
+  const all = state.school?.homework;
+  if (!all || typeof all !== 'object') return {};
+  return Object.fromEntries(Object.entries(all).filter(([, h]) => okHomework(h)));
+}
+
+// a set given (at a lesson's end, or by a tutor): true the first time, false if it was given already
+export function assignHomework(lessonId) {
+  if (!lessonId || homeworkOf(lessonId)) return false;
+  const book = schoolBook();
+  if (!book.homework || typeof book.homework !== 'object') book.homework = {};
+  book.homework[lessonId] = { set: todayStr(), best: 0, of: 0, tries: 0 };
+  save();
+  emit('school');
+  return true;
+}
+
+// the sets waiting: given and not yet finished, the oldest first
+export function homeworkWaiting() {
+  return Object.entries(homeworkAll())
+    .filter(([, h]) => !h.done)
+    .sort((a, b) => (a[1].set < b[1].set ? -1 : a[1].set > b[1].set ? 1 : 0))
+    .map(([id]) => id);
+}
+
+// a set finished: { right, of, missed: [item ids] } → { first, best } (given now if it never was)
+export function recordHomework(lessonId, { right = 0, of = 0, missed = [] } = {}) {
+  if (!lessonId) return null;
+  assignHomework(lessonId);
+  const h = schoolBook().homework[lessonId];
+  const today = todayStr();
+  const first = !h.done;
+  h.tries = (h.tries ?? 0) + 1;
+  if (right > (h.best ?? 0) || !h.of) {
+    h.best = Math.max(h.best ?? 0, right);
+    h.of = of;
+  }
+  h.last = today;
+  h.done ??= today;
+  h.missed = Array.isArray(missed) ? missed.slice(0, 20).map(String) : [];
+  save();
+  emit('school');
+  return { first, best: h.best, of: h.of };
+}
+
+export function dropHomework(lessonId) {
+  if (!homeworkOf(lessonId)) return false;
+  delete state.school.homework[lessonId];
+  save();
+  emit('school');
+  return true;
+}
+
+export function practiceOf(classId) {
+  const p = state.school?.practice?.[classId];
+  return p && typeof p === 'object' && Number.isFinite(p.tries) ? p : null;
+}
+
+// a practice test handed in: { right, of } → { best, of, tries, pass, passed } (passed: by the real test's share)
+export function recordPractice(classId, { right = 0, of = 0 } = {}) {
+  if (!classId || !of) return null;
+  const book = schoolBook();
+  if (!book.practice || typeof book.practice !== 'object') book.practice = {};
+  const p = (book.practice[classId] = practiceOf(classId) ? book.practice[classId] : { best: 0, of, tries: 0 });
+  p.tries += 1;
+  if (right >= p.best) {
+    p.best = right;
+    p.of = of;
+  }
+  p.last = todayStr();
+  save();
+  emit('school');
+  const pass = passMarkFor(of);
+  return { best: p.best, of: p.of, tries: p.tries, pass, passed: right >= pass };
+}
+
 // ---------- the library (papers, the computers' drafts, the study carrels) ----------
 //
 // The Library under the Falls at Highstrand (src/school/library.js). All of it
@@ -2922,6 +3018,42 @@ export function studySessionDone() {
 
 export function studySessions() {
   return state.library?.study?.sessions ?? 0;
+}
+
+// the whiteboards of the Quiet Rooms' study rooms (The Tutors and the Quiet Rooms), what he wrote on
+// each: library.boards = { <room id>: model } — the model is src/school/boardmodel.js's (its strokes and
+// its typed words, never a picture), kept as he left it and painted back on the board at every load.
+// A model whose JSON is longer than BOARD_MAX is refused (keepBoard → false: the editor says so).
+export const BOARD_MAX = 64 * 1024;
+
+export function boardOf(id) {
+  const b = state.library?.boards?.[id];
+  return b && typeof b === 'object' && Array.isArray(b.items) ? b : null;
+}
+
+export function keepBoard(id, model) {
+  if (!id || !model || !Array.isArray(model.items)) return false;
+  let text;
+  try {
+    text = JSON.stringify(model);
+  } catch {
+    return false;
+  }
+  if (text.length > BOARD_MAX) return false;
+  const book = libraryBook();
+  if (!book.boards || typeof book.boards !== 'object') book.boards = {};
+  book.boards[id] = JSON.parse(text);
+  save();
+  emit('library');
+  return true;
+}
+
+export function clearBoard(id) {
+  if (!state.library?.boards?.[id]) return false;
+  delete state.library.boards[id];
+  save();
+  emit('library');
+  return true;
 }
 
 // ---------- the training: his mentor, his title, his arts and his keys (The Four Masters) ----------
