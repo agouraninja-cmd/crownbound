@@ -186,11 +186,29 @@ export function centsFor(inputTokens, outputTokens) {
   return ((inputTokens * p.input + outputTokens * p.output) / 1e6) * 100;
 }
 const textOf = (c) => (typeof c === 'string' ? c : Array.isArray(c) ? c.map((b) => b?.text ?? '').join('') : '');
-// reckoned HIGH: three letters a token (English runs about four), framing, and the reply at its ceiling
-export function estimateCents(system, messages) {
-  const chars = textOf(system).length + messages.reduce((n, m) => n + textOf(m.content).length, 0);
-  return centsFor(Math.ceil(chars / 3) + 16 + messages.length * 8, T().maxTokens);
+// a text's tokens reckoned HIGH: three plain letters a token (English runs about four), and every
+// other character a token of its own — Japanese, Chinese, Hindi or Arabic run near a token a
+// character, so three to a token would price a language class's session at half what it costs
+export function tokensIn(text) {
+  let plain = 0;
+  let other = 0;
+  for (const ch of String(text ?? '')) ch.charCodeAt(0) < 128 ? plain++ : other++;
+  return Math.ceil(plain / 3) + other;
 }
+// reckoned HIGH: the tokens as above, framing, and the reply at its ceiling
+export function estimateCents(system, messages) {
+  const tokens = tokensIn(textOf(system)) + messages.reduce((n, m) => n + tokensIn(textOf(m.content)), 0);
+  return centsFor(tokens + 16 + messages.length * 8, T().maxTokens);
+}
+// The body as the server will measure it, in bytes. The server refuses a body over its MAX_BODY
+// (server/aiproxy.js: 64 KB) with a 413, and a language class's session — three bytes a character
+// of Japanese — could pass it under the price: kept under BODY_MAX, a margin below.
+export const BODY_MAX = 56 * 1024;
+const utf8 = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+export const bodyBytes = (system, messages) => {
+  const json = JSON.stringify(requestBody(system, messages, { withFallbacks: true }));
+  return utf8 ? utf8.encode(json).length : json.length * 3;
+};
 
 // ---------- the request ----------
 
@@ -226,9 +244,10 @@ async function ask(system, messages) {
   if (!aiReady()) return { text: null, why: 'away' };
   if (spentToday().replies >= T().perDay) return { text: null, why: 'spent' };
   let msgs = messages;
-  // a long session: its oldest exchanges let go until the answer is priced under the limit
-  while (msgs.length > 1 && estimateCents(system, msgs) >= T().maxCents) msgs = msgs.slice(2);
-  if (estimateCents(system, msgs) >= T().maxCents) return { text: null, why: 'tooDear' };
+  // a long session: its oldest exchanges let go until the answer is priced under the limit, and its
+  // body fits the server's (a body over it would be refused, and every question after it too)
+  while (msgs.length > 1 && (estimateCents(system, msgs) >= T().maxCents || bodyBytes(system, msgs) > BODY_MAX)) msgs = msgs.slice(2);
+  if (estimateCents(system, msgs) >= T().maxCents || bodyBytes(system, msgs) > BODY_MAX) return { text: null, why: 'tooDear' };
   try {
     let response;
     const fallback = withFallbacksAllowed() && !fallbackRefused;
