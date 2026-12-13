@@ -216,6 +216,20 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
   const lf = createFloors((x, z) => (z > -44 && z < -36 && x > -27 && x < -13 ? -0.4 : 0.05)); // the bench's land: the pool under the falls
   const lib = buildLibrary({ floors: lf });
   console.log(`\nthe library built in ${Date.now() - t2} ms: ${lib.colliders.length} colliders, ${lib.spots.length} spots; ${count(lib.group)}`);
+  // the library's stream of chance (makeRng(1838)) draws what it always drew: every book of the hall is the book it
+  // was (its count, places and colours, as weighed sums — the Quiet Rooms' door was cut in the hall's east rock with
+  // its skipped draws burned, and the wing draws from a stream of its own). Change this only for a change of the
+  // hall's books meant as one.
+  {
+    const books = lib.group.getObjectByName('library-books');
+    const p = books?.geometry.attributes.position.array ?? [];
+    const c = books?.geometry.attributes.color?.array ?? [];
+    let sp = 0;
+    let sc = 0;
+    for (let i = 0; i < p.length; i++) sp += p[i] * ((i % 7) + 1);
+    for (let i = 0; i < c.length; i++) sc += c[i] * ((i % 5) + 1);
+    say(p.length / 3 === 191058 && Math.abs(sp + 58887424.367) < 1 && Math.abs(sc - 473587.9401) < 0.05, `the hall's books are not the books they were (${p.length / 3} vertices, weighed ${sp.toFixed(3)} / ${sc.toFixed(4)}): the library's stream of chance has been re-rolled`);
+  }
   const shelves = lib.spots.filter((s) => s.kind === 'shelf');
   // (Highstrand Commons, 2026-12-03: a shelf is a hall's — `hall:<hall id>`, its spot shelf:<hall id>:<k> — the old
   // CS bay holds Mathematics & Physics, the Graduate College, the Alembic, the Agora and the Herald House, the old SE bay
