@@ -175,7 +175,7 @@ for (const d of lib.doors ?? []) if (doorsOpen) d.swing.open();
     c.fillStyle = '#1b1b1b';
     c.font = hand(70);
     c.fillText('2 kg pushed with 10 N  →  a = 5 m/s²', 120, 620);
-    c.fillText('double the mass, half the push you get', 120, 730);
+    c.fillText('double the mass: half the acceleration', 120, 730);
     c.strokeStyle = '#1b1b1b';
     c.lineWidth = 14;
     c.strokeRect(1380, 330, 260, 200);
