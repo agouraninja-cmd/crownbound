@@ -217,6 +217,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     quiz: null, // { items, at, right, picked }
     steps: {}, // the real-life homework's steps shown: { lessonId: n }
     helped: {}, // its hints given: { lessonId: n }
+    helping: new Set(), // the lessons whose homework help is being asked now
     last: null, // the practice test just handed in
     plan: null, // the plan said: { html }
     asked: [], // this sitting's questions: [{ lesson, q, a, ai }]
@@ -531,11 +532,13 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
 
     async function hwHelp(lessonId) {
       const l = lessonById(lessonId);
-      if (!l?.homework) return;
+      if (!l?.homework || st.helping.has(lessonId)) return; // (one ask at a time: a second press is not a second answer paid for)
+      st.helping.add(lessonId);
       const given = st.steps[lessonId] ?? 0;
       st.helped[lessonId] = `<p class="tut-notes">${esc(T.short)} thinks for a moment…</p>`;
       draw();
       const r = await hintFor({ tutor: T, prof: prof(), cls: cls(), lesson: l, task: { kind: 'homework', deed: l.homework.deed, how: l.homework.how, link: l.homework.link }, given });
+      st.helping.delete(lessonId);
       if (st.closed) return;
       st.helped[lessonId] = r.text ? `${rich(r.text)}${r.cents ? `<span class="sc-cost">${centsWords(r.cents)}</span>` : ''}` : `<p class="tut-notes">${esc(NO_TUTOR[r.why] ?? NO_TUTOR.error)}</p>${rich(r.written || '')}`;
       if (!r.text) st.steps[lessonId] = Math.min(stepCount(l), given + 1); // (the written help is the next step: shown in the list too)
@@ -601,7 +604,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     }
     async function send(text) {
       const q = String(text ?? input.value).trim();
-      if (!q || st.asking) return;
+      if (!q || st.asking || st.closed) return;
       st.asking = true;
       input.value = '';
       const aEl = addPair(q);
@@ -794,7 +797,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     function close() {
       if (st.closed) return;
       st.closed = true;
-      listenStop();
+      listenCancel();
       clearTimeout(saidTimer);
       unmountSheet(root, cleanup);
       open = null;
