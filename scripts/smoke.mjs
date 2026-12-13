@@ -564,6 +564,27 @@ try {
     });
   }
 
+  if (scenario === 'tutors') {
+    // the Quiet Rooms' tutors ask the AI (src/ai/tutor.js): switched on, and answered here for the game's
+    // server — every body it is sent kept (window.__aiBodies), to be put to the server's own refuseBody
+    await page.evaluateOnNewDocument(() => {
+      localStorage.removeItem('crownbound_ai'); // the AI on, and answered here for its server
+      window.__aiBodies = [];
+      const realFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (!url.includes('/api/ai/v1/messages')) return realFetch(input, init);
+        const req = JSON.parse(init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '{}'));
+        window.__aiBodies.push(req);
+        const text = 'A historian asks of every source who made it, when, and why. Then she checks it against another one.';
+        return new Response(
+          JSON.stringify({ id: 'msg_smoke', type: 'message', role: 'assistant', model: req.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 60 } }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      };
+    });
+  }
+
   await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
@@ -5445,6 +5466,44 @@ try {
     want((await cmd('age 5')).bad && (await cmd('age old')).bad && (await st()).looks?.age === 80, 'an age past 13–99 was taken');
     want(Math.abs((await page.evaluate(() => window.__game.player.bodyScale)) - 30 / 67) < 1e-6, 'the height command did not change him');
 
+    // the Quiet Rooms' commands (The Tutors and the Quiet Rooms, 2026-12-13): a lesson's homework given, done
+    // (through the game's own record) and cleared; the tutors met and forgotten; a study room's board wiped;
+    // a lesson that is none, and a room that is none, refused — and nothing of it pays
+    const paidQ = async () => {
+      const s = await st();
+      return JSON.stringify({ stats: s.stats, coins: s.coins, stamina: s.stamina.current, streak: s.streak, daily: s.quests.daily.deeds, history: s.history.length });
+    };
+    const paidQBefore = await paidQ();
+    await cmd('homework clear');
+    want((await cmd('homework')).text === 'Waiting: none. Done: none.', 'homework: not empty at the start');
+    const hwSet = await cmd('homework set hist101-2');
+    want(!hwSet.bad && typeof (await st()).school?.homework?.['hist101-2']?.set === 'string', `homework set: ${JSON.stringify(hwSet)}`);
+    want(/given already/.test((await cmd('homework set hist101-2')).text), 'homework set twice did not say so');
+    const hwDone = await cmd('homework done hist101-2');
+    const hwRec = (await st()).school.homework['hist101-2'];
+    want(!hwDone.bad && !!hwRec.done && hwRec.best === 5 && hwRec.of === 5, `homework done: ${JSON.stringify({ hwDone, hwRec })}`);
+    want((await cmd('homework')).text === 'Waiting: none. Done: hist101-2 5/5.', 'homework does not list the set done');
+    want((await cmd('homework set hist101-99')).bad && (await cmd('homework set nonsense')).bad && (await cmd('homework done')).bad && (await cmd('homework sing')).bad, 'homework took a lesson that is none');
+    want(!(await cmd('homework clear')).bad && !(await st()).school?.homework, 'homework clear left a set');
+    await page.evaluate(() => {
+      const s = window.__game.getState();
+      s.school ??= {};
+      s.school.met = { ...(s.school.met ?? {}), 'tutor:ines': '2026-12-13' };
+    });
+    const tutorsSaid = await cmd('tutor');
+    want(/Ines Duarte \(math…\) met/.test(tutorsSaid.text) && /Theo Lindqvist \(writing…\) not met/.test(tutorsSaid.text) && /of 40/.test(tutorsSaid.text), `tutor: ${tutorsSaid.text}`);
+    want(/\(1\)/.test((await cmd('tutor forget')).text) && !(await st()).school.met['tutor:ines'], 'tutor forget did not forget Ines');
+    want((await cmd('tutor sing')).bad, 'tutor took a word it does not know');
+    await page.evaluate(() => {
+      const s = window.__game.getState();
+      s.library ??= {};
+      s.library.boards = { 'study:0': { items: [{ t: 'ink', c: '#1c2b4a', w: 6, points: [10, 10, 200, 200] }] } };
+    });
+    want((await cmd('board clear 1')).text === 'Study Room I: wiped clean.' && !(await st()).library.boards['study:0'], 'board clear 1 did not wipe Study Room I');
+    want((await cmd('board clear')).text === 'Study Room I and Study Room II: already clean.', 'board clear did not say both were clean');
+    want((await cmd('board clear 3')).bad && (await cmd('board wipe')).bad, 'board took a room that is none');
+    want((await paidQ()) === paidQBefore, 'the Quiet Rooms’ commands paid something');
+
     // 17) through all of it the true save has not changed by a letter
     const after = await page.evaluate(() => localStorage.getItem('crownbound_save'));
     want(after === TRUE, 'THE TRUE SAVE CHANGED in the test world');
@@ -9926,6 +9985,430 @@ try {
     want(await until(() => window.__game.places.place() === 'village' && !window.__game.places.travelling(), null, 120000), 'never got home');
     const home = await g(() => ({ z: window.__game.player.pos.z, where: window.__game.school.whereAmI() }));
     want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
+  }
+
+  if (scenario === 'tutors') {
+    // The Tutors and the Quiet Rooms (2026-12-13), in the real built game: a save at the Commons with three
+    // lessons of HIST 101 heard and two of their sets of homework waiting; the wing's door opened by E (and
+    // never shut on a man in its sweep); a tutor offered only in the tutors' own room; Theo met and talked
+    // with, and his sheet — a question, "say that another way", a practice test (school.tests untouched,
+    // school.practice written), the plan, a homework set done — with the AI stubbed and every body it was sent
+    // put to the server's own refuseBody, and the keys not his from E until the sheet is shut; a study room's
+    // door, its whiteboard drawn on (synthetic pointer events) and typed on (real keys), the save written and
+    // the board on the wall no longer blank; the table's desk; a reload that keeps the board; and NOTHING
+    // PAID through all of it (no XP, coins, stamina, streak, daily deed or history line).
+    const want = (ok, what) => {
+      if (!ok) errors.push(`tutors: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    const until = async (test, arg, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await g(test, arg)) return true;
+        await wait(300);
+      }
+      return false;
+    };
+    const F = 0.6; // the library's floor, and the Quiet Rooms'
+    const stand = async (x, z) => {
+      await g(([x, z, y]) => window.__game.player.respawn(x, z, y), [x, z, F + 0.2]);
+      await wait(500);
+    };
+    const toSpot = async (id) => {
+      const s = await g((id) => {
+        const s = window.__game.places.away().spots.find((t) => t.id === id);
+        if (s) window.__game.player.respawn(s.x, s.z, (s.y ?? 0) + 0.2);
+        return s ? { x: s.x, z: s.z } : null;
+      }, id);
+      await wait(500);
+      return s;
+    };
+    const roomHere = () => g(() => { const p = window.__game.player.pos; return window.__game.places.away().rooms?.(p.x, p.y, p.z)?.id ?? null; });
+    const headTo = (x, z) => g(([x, z]) => {
+      const p = window.__game.player;
+      p.faceToward(x, z);
+      window.__game.orbitCam.setView(Math.atan2(x - p.pos.x, z - p.pos.z) + Math.PI, 0.25, 4.5);
+    }, [x, z]);
+    // W held until `done(position)` (or ms run out): where he got to
+    const walkUntil = async (ms, done) => {
+      await page.keyboard.down('KeyW');
+      const t0 = Date.now();
+      let at = null;
+      while (Date.now() - t0 < ms) {
+        at = await g(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+        if (done(at)) break;
+        await wait(120);
+      }
+      await page.keyboard.up('KeyW');
+      await wait(300);
+      return at;
+    };
+    const escUntilGone = async (sel) => {
+      for (let i = 0; i < 4 && (await g((s) => !!document.querySelector(s), sel)); i++) {
+        await page.keyboard.press('Escape');
+        await wait(700);
+      }
+      return !(await g((s) => !!document.querySelector(s), sel));
+    };
+    // a click inside the page (as the benches do): at ~3 frames a second a pointer's own click can land on a
+    // button the sheet has just drawn over
+    const tap = (sel) => g((s) => { const b = document.querySelector(s); if (b && !b.disabled) b.click(); return !!b && !b.disabled; }, sel);
+    // a talk pressed through (the university scenario's way): replies chosen by `pick(shown)`, lines moved on with Enter
+    const talkThrough = async (pick, max = 300) => {
+      const said = [];
+      for (let i = 0; i < max; i++) {
+        const shown = await g(() => window.__game.folk.talkShown());
+        if (!(await g(() => window.__game.folk.talking()))) return said;
+        if (!shown || !shown.written) {
+          await wait(200); // (never Enter to hurry it: an Enter as it finishes would choose the first reply)
+          continue;
+        }
+        if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
+        if (shown.replies) await page.keyboard.press(String(pick(shown) + 1));
+        else await page.keyboard.press('Enter');
+        await wait(380);
+      }
+      return said;
+    };
+    // the board's ink: the canvas's pixels darker than the board's white, every 97th looked at (read only: the
+    // board's own blank() PAINTS it clean — whiteboard3d.js — and is never called here)
+    const inkOn = () => g(() => {
+      const b = window.__game.places.library.studyRooms()[0]?.board;
+      if (!b?.canvas) return null;
+      const d = b.canvas.getContext('2d').getImageData(0, 0, b.canvas.width, b.canvas.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] < 600) n++;
+      return { ink: n, version: b.texture.version };
+    });
+
+    // ---- a save at the Commons: enrolled, three lessons of HIST 101 heard, two of their sets waiting ----
+    await g(() => {
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const set = { set: today, best: 0, of: 0, tries: 0 };
+      window.__game.getState().school = {
+        enrolled: today,
+        major: 'english',
+        track: 'major',
+        done: { 'hist101-1': today, 'hist101-2': today, 'hist101-3': today },
+        homework: { 'hist101-2': { ...set }, 'hist101-3': { ...set } },
+      };
+      window.__game.bonds.save();
+      window.__game.places.enter('commons');
+    });
+    want(await until(() => window.__game.places.peak() === 'commons' && !window.__game.places.travelling(), null, 150000), 'never set down on the Commons');
+    await wait(1500);
+    // what could pay, as it stands now: it must stand so at the end
+    const paid = () => g(() => {
+      const s = window.__game.getState();
+      return JSON.stringify({ stats: s.stats, coins: s.coins, stamina: s.stamina.current, streak: s.streak, daily: s.quests.daily.deeds, history: s.history.length, rank: s.rank });
+    });
+    const paidBefore = await paid();
+
+    // ---- the places of the wing ("at" in the test world reads these), each in its own camera room ----
+    const placed = await g(() => {
+      const A = window.__game.places.away();
+      const out = {};
+      for (const n of ['library', 'quiet', 'study-1', 'study-2', 'tutors']) {
+        const p = A.places[n];
+        out[n] = p ? A.rooms?.(p.x, p.y + 0.1, p.z)?.id ?? 'no room' : 'missing';
+      }
+      return out;
+    });
+    console.log('the wing’s places:', JSON.stringify(placed));
+    want(placed.library === 'library' && placed.quiet === 'quiet' && placed['study-1'] === 'study:0' && placed['study-2'] === 'study:1' && placed.tutors === 'tutors', `the wing's places do not stand in their rooms (${JSON.stringify(placed)})`);
+    const wing = await g(() => ({
+      tutors: window.__game.places.library.tutors().map((t) => t.id),
+      doors: window.__game.places.library.doors().map((d) => d.id),
+      rooms: window.__game.places.library.studyRooms().map((r) => r.id),
+    }));
+    want(wing.tutors.join() === 'ines,theo,hana' && wing.doors.length === 3 && wing.rooms.join() === 'study:0,study:1', `the wing (${JSON.stringify(wing)})`);
+
+    // ---- the wing's door, from the hall: E opens it; E stood in its sweep is refused, and it stays open ----
+    const quietDoor = () => g(() => window.__game.places.library.doors().find((d) => d.id === 'quiet-door')?.swing.isOpen() ?? null);
+    await stand(-7.6, -62.2);
+    want((await roomHere()) === 'library', `not in the library's hall before the wing's door (${await roomHere()})`);
+    want(/open the door/.test(await promptOffered()), `the wing's door was not offered ("${await promptOffered()}")`);
+    want((await quietDoor()) === false, 'the wing’s door was not shut at the start');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.places.library.doors().find((d) => d.id === 'quiet-door').swing.isOpen(), null, 10000), 'E did not open the wing’s door');
+    await wait(1800); // (its leaf swung back)
+    await headTo(-3, -62.2);
+    await page.screenshot({ path: 'scripts/smoke-tutors-door.png' });
+    await stand(-5.4, -62.2);
+    want((await roomHere()) === 'quiet', `not in the passage, in the door's sweep (${await roomHere()})`);
+    want(/shut the door/.test(await promptOffered()), `the open door did not offer to shut ("${await promptOffered()}")`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => /Step clear of the door first/.test((window.__seen?.toasts ?? []).join(' | ')), null, 6000), 'E in the door’s sweep was not refused in its words');
+    await wait(1500);
+    want((await quietDoor()) === true, 'the wing’s door shut on a man standing in its sweep');
+    // the passage, east: the study rooms' doors on the left, the tutors' archway on the right
+    await stand(-4.6, -62.2);
+    await headTo(5, -62.2);
+    await wait(900);
+    await page.screenshot({ path: 'scripts/smoke-tutors-wing.png' });
+
+    // ---- a tutor is offered only in the tutors' own room: not from the passage, in the archway's mouth ----
+    await stand(-0.4, -61.13);
+    const archway = await g(() => { const p = window.__game.player.pos; return { room: window.__game.places.away().rooms(p.x, p.y, p.z)?.id ?? null, z: +p.z.toFixed(2), nearest: window.__game.places.nearest()?.id ?? null }; });
+    await stand(-0.4, -60.5);
+    const inRoom = await g(() => { const p = window.__game.player.pos; return { room: window.__game.places.away().rooms(p.x, p.y, p.z)?.id ?? null, nearest: window.__game.places.nearest()?.id ?? null }; });
+    console.log('the tutor offered:', JSON.stringify({ archway, inRoom }));
+    want(archway.room === 'quiet' && archway.nearest !== 'tutor:theo', `a tutor was offered from the passage, through the archway (${JSON.stringify(archway)})`);
+    want(inRoom.room === 'tutors' && inRoom.nearest === 'tutor:theo', `Theo was not offered in the tutors' room (${JSON.stringify(inRoom)})`);
+    want(/talk with a tutor/.test(await promptOffered()), `the tutor's prompt before they have met ("${await promptOffered()}")`);
+
+    // ---- Theo: E, the talk (met; a lesson of HIST 101), then his sheet ----
+    // (every time the keys are handed back is logged: from E until the sheet is shut, never — tutorHeld)
+    await g(() => {
+      const p = window.__game.player;
+      const real = p.setEnabled.bind(p);
+      window.__keysBack = [];
+      p.setEnabled = (on) => {
+        if (on) window.__keysBack.push({ held: window.__game.places.library.tutorHeld(), sheet: !!document.querySelector('[data-tutor]'), talking: !!window.__game.folk.talking(), t: Math.round(performance.now()) });
+        return real(on);
+      };
+      window.__spoke = [];
+      window.__spokeTimer = setInterval(() => {
+        const t = window.__game.places.library.tutorSpeaking();
+        if (t && !window.__spoke.includes(t)) window.__spoke.push(t);
+      }, 60);
+    });
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    let chose = false;
+    const talked = await talkThrough((s) => {
+      const lesson = s.replies.indexOf('A lesson');
+      if (lesson >= 0 && !chose) return (chose = true), lesson;
+      const hist = s.replies.findIndex((r) => /^HIST 101\b/.test(r));
+      if (hist >= 0) return hist;
+      const more = s.replies.findIndex((r) => /^More…/.test(r));
+      return more >= 0 ? more : s.replies.length - 1;
+    });
+    console.log('Theo said:', talked.map((l) => `${l.who}: ${l.text}`).join(' / ').slice(0, 900));
+    want(talked.some((l) => /Theo Lindqvist/.test(l.text)) && talked.some((l) => l.replies?.includes('Where can I work in private?')), 'Theo did not introduce himself and ask what to work on');
+    want(talked.some((l) => /HIST 101, lesson \d/.test(l.text)), 'the talk did not settle on a lesson of HIST 101');
+    want(talked.every((l) => l.text.length <= 118 && (l.replies ?? []).every((r) => r.length <= 60)), 'a line or a reply too long for the box');
+    want(await g(() => !!window.__game.getState().school?.met?.['tutor:theo']), 'Theo was not met');
+    want(await until(() => !!document.querySelector('[data-tutor]') && !document.querySelector('[data-tutor]').hidden, null, 20000), 'Theo’s sheet never opened after the talk');
+    const sheet = await g(() => ({
+      id: document.querySelector('[data-tutor]')?.dataset.tutorId,
+      tab: document.querySelector('[data-tutor-tab].on')?.dataset.tutorTab,
+      cls: document.querySelector('[data-tutor-class]')?.value,
+      lesson: document.querySelector('[data-tutor-lesson]')?.value,
+      enabled: window.__game.player.isEnabled(),
+      held: window.__game.places.library.tutorHeld(),
+      spoke: window.__spoke,
+    }));
+    console.log('Theo’s sheet:', JSON.stringify(sheet));
+    want(sheet.id === 'theo' && sheet.tab === 'lesson' && sheet.cls === 'hist101' && /^hist101-\d$/.test(sheet.lesson ?? ''), `the sheet did not open on the lesson chosen (${JSON.stringify(sheet)})`);
+    want(!sheet.enabled && sheet.held, 'the keys were his under the tutor’s sheet');
+    want(sheet.spoke.includes('theo'), 'Theo’s lips never moved in the talk');
+
+    // a question asked (the AI, stubbed), and a part of the lesson said another way
+    const STUB = /who made it, when, and why/;
+    await g(() => {
+      const q = document.querySelector('[data-tutor-q]');
+      q.value = 'Why does a historian care who wrote a source?';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await tap('[data-tutor-send]');
+    want(await until((re) => new RegExp(re).test(document.querySelector('.tut-log .sc-a:not(.thinking)')?.textContent ?? ''), STUB.source, 20000), 'the question was not answered (the AI stubbed)');
+    const part = await g(() => document.querySelector('[data-again]')?.dataset.again ?? null);
+    want(!!part, 'no part of the lesson to say another way');
+    if (part) {
+      await tap(`[data-again="${part}"]`);
+      want(await until(([p, re]) => { const o = document.querySelector(`[data-again-out="${p}"]`); return !!o && !o.hidden && !o.classList.contains('thinking') && new RegExp(re).test(o.textContent); }, [part, STUB.source], 20000), '“Say that another way” was not answered');
+    }
+
+    // the test tab: a practice test, laid over the sheet; the real test's record untouched
+    const testsBefore = await g(() => JSON.stringify(window.__game.getState().school.tests ?? null));
+    await tap('[data-tutor-tab="test"]');
+    await wait(400);
+    want(await tap('[data-act="practice"]'), 'no practice test offered on the test tab');
+    want(await until(() => !!document.querySelector('[data-practice="hist101"]'), null, 15000), 'the practice test did not open');
+    want(await g(() => document.querySelector('[data-tutor]').hidden && document.querySelector('[data-tutor]').dataset.handed === 'practice:hist101'), 'the tutor’s sheet was not put out of sight under the practice test');
+    await tap('[data-practice="hist101"] [data-act="begin"]');
+    await wait(300);
+    let asked = 0;
+    while (asked < 30 && (await g(() => !!document.querySelector('[data-practice="hist101"] [data-pick]') && !document.querySelector('[data-practice="hist101"] [data-hw-score]')))) {
+      await tap(`[data-practice="hist101"] [data-pick="${asked % 2}"]`);
+      await tap('[data-practice="hist101"] [data-act="next"]');
+      await wait(120);
+      asked++;
+    }
+    const practiced = await g(() => ({ score: document.querySelector('[data-practice="hist101"] [data-hw-score]')?.textContent.trim() ?? '', explain: document.querySelectorAll('[data-practice="hist101"] [data-act="explain"]').length }));
+    console.log('the practice test:', JSON.stringify({ asked, ...practiced }));
+    want(asked === 12 && /^\d+ of 12 right/.test(practiced.score), `the practice test was not twelve questions handed in (${asked}, "${practiced.score}")`);
+    // a question missed, asked about (the tutor's helper: the AI)
+    if (practiced.explain) {
+      await tap('[data-practice="hist101"] [data-act="explain"]');
+      want(await until((re) => new RegExp(re).test(document.querySelector('[data-practice="hist101"] [data-help]:not([hidden])')?.textContent ?? ''), STUB.source, 20000), 'Theo was not asked about a question missed');
+    }
+    await tap('[data-practice="hist101"] [data-act="close"]');
+    want(await until(() => !document.querySelector('[data-practice]') && !document.querySelector('[data-tutor]').hidden, null, 10000), 'the tutor’s sheet did not come back after the practice test');
+    want(await until((re) => new RegExp(re).test(document.querySelector('[data-tutor-plan]')?.textContent ?? ''), STUB.source, 20000), 'no plan after the practice test');
+    const afterPractice = await g(() => ({ tests: JSON.stringify(window.__game.getState().school.tests ?? null), practice: window.__game.getState().school.practice?.hist101 ?? null, said: document.querySelector('[data-tutor-said]')?.textContent ?? '' }));
+    console.log('after the practice test:', JSON.stringify(afterPractice));
+    want(afterPractice.tests === testsBefore, `the practice test touched the real test's record (${testsBefore} → ${afterPractice.tests})`);
+    want(afterPractice.practice?.tries === 1 && afterPractice.practice.of === 12, `the practice test was not kept (${JSON.stringify(afterPractice.practice)})`);
+    want(/Practice test: \d+ of 12/.test(afterPractice.said), `the sheet did not say how the practice went ("${afterPractice.said}")`);
+
+    // the homework tab: lesson 2's set, laid over the sheet, answered through (a hint asked of Theo on the first)
+    await tap('[data-tutor-tab="homework"]');
+    await wait(400);
+    want(await tap('[data-tutor-hw="hist101-2"]'), 'lesson 2’s set was not offered on the homework tab');
+    want(await until(() => !!document.querySelector('[data-hw="hist101-2"]'), null, 15000), 'lesson 2’s set did not open');
+    await tap('[data-hw="hist101-2"] [data-act="begin"]');
+    await wait(300);
+    const kinds = [];
+    for (let i = 0; i < 12 && (await g(() => !!document.querySelector('[data-hw="hist101-2"] [data-hw-item]'))); i++) {
+      const kind = await g(() => document.querySelector('[data-hw="hist101-2"] [data-hw-item]').dataset.kind);
+      kinds.push(kind);
+      if (i === 0) {
+        await tap('[data-hw="hist101-2"] [data-act="ask"]');
+        want(await until((re) => new RegExp(re).test(document.querySelector('[data-hw="hist101-2"] [data-help]')?.textContent ?? ''), STUB.source, 20000), 'Theo’s hint did not come in the set');
+      }
+      if (await g(() => !!document.querySelector('[data-hw="hist101-2"] [data-pick]'))) await tap('[data-hw="hist101-2"] [data-pick="0"]');
+      else await tap('[data-hw="hist101-2"] [data-act="show"]'); // (a typed one: shown, and counted missed)
+      await tap('[data-hw="hist101-2"] [data-act="next"]');
+      await wait(150);
+    }
+    const hwDone = await g(() => ({ score: document.querySelector('[data-hw="hist101-2"] [data-hw-score]')?.textContent.trim() ?? '', h: window.__game.getState().school.homework?.['hist101-2'] ?? null }));
+    console.log('lesson 2’s set:', JSON.stringify({ kinds, ...hwDone }));
+    want(kinds.length === 5 && /^\d of 5 right/.test(hwDone.score), `the set was not five questions answered (${kinds.join()}, "${hwDone.score}")`);
+    want(!!hwDone.h?.done && hwDone.h.tries === 1 && hwDone.h.of === 5, `the set was not kept as done (${JSON.stringify(hwDone.h)})`);
+    await tap('[data-hw="hist101-2"] [data-act="close"]');
+    want(await until(() => !document.querySelector('[data-hw]') && !document.querySelector('[data-tutor]').hidden, null, 10000), 'the tutor’s sheet did not come back after the set');
+    const stillHeld = await g(() => ({ enabled: window.__game.player.isEnabled(), held: window.__game.places.library.tutorHeld() }));
+    want(!stillHeld.enabled && stillHeld.held, `the keys were handed back while the tutor's sheet was up (${JSON.stringify(stillHeld)})`);
+
+    // shut: the keys come back — and were never handed back from E until now
+    await tap('[data-tutor] [data-act="close"]');
+    want(await until(() => !document.querySelector('[data-tutor]') && window.__game.player.isEnabled(), null, 10000), 'the keys did not come back when the tutor’s sheet was shut');
+    const keysBack = await g(() => {
+      clearInterval(window.__spokeTimer);
+      return window.__keysBack;
+    });
+    console.log('the keys handed back:', JSON.stringify(keysBack));
+    want(keysBack.length >= 1 && keysBack.every((k) => !k.held && !k.sheet && !k.talking), `the keys were handed back between E at the tutor and the sheet shut (${JSON.stringify(keysBack)})`);
+    want(await g(() => !window.__game.places.library.tutorHeld() && window.__game.places.library.tutorSpeaking() === null), 'the tutor still holds the keys, or still speaks');
+    want(/talk with Theo/.test(await promptOffered()), `the tutor's prompt once they have met ("${await promptOffered()}")`);
+    // the room, from its south-east corner by the archway: Theo at the middle table, Ines beyond him at the west one
+    await stand(1.7, -60.6);
+    await g(() => {
+      const p = window.__game.player;
+      const T = window.__game.places.library.tutors().find((t) => t.id === 'theo');
+      p.faceToward(T.x, T.z);
+      window.__game.orbitCam.setView(Math.atan2(T.x - p.pos.x, T.z - p.pos.z) + Math.PI, 0.18, 3.4);
+    });
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-tutors-room.png' });
+
+    // ---- Study Room I: its door from the passage, in through it ----
+    const studyDoor = () => g(() => window.__game.places.library.doors().find((d) => d.id === 'study-door:0')?.swing.isOpen() ?? null);
+    await stand(-1.35, -62.5);
+    want(/open the door/.test(await promptOffered()), `Study Room I's door was not offered ("${await promptOffered()}")`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.places.library.doors().find((d) => d.id === 'study-door:0').swing.isOpen(), null, 10000), 'E did not open Study Room I’s door');
+    await wait(1800);
+    await headTo(-1.35, -65.2);
+    const walkedIn = await walkUntil(6000, (p) => p.z < -64.2);
+    console.log('into Study Room I:', JSON.stringify(walkedIn), await roomHere());
+    want((await roomHere()) === 'study:0', `did not walk in through Study Room I's door (${JSON.stringify(walkedIn)})`);
+    want((await studyDoor()) === true, 'Study Room I’s door is not open');
+
+    // ---- its whiteboard: a clean board; drawn on, typed on; kept; on the wall when he leaves it ----
+    await toSpot('whiteboard:0');
+    want((await roomHere()) === 'study:0', `the whiteboard's spot is not in Study Room I (${await roomHere()})`);
+    want(/board/.test(await promptOffered()), `the whiteboard was not offered ("${await promptOffered()}")`);
+    const clean = await inkOn();
+    want(clean?.ink === 0, `the board was not clean at the start (${JSON.stringify(clean)})`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => !!document.querySelector('.wbd-root[data-wbd="study:0"]'), null, 15000), 'the whiteboard did not open full screen');
+    want(await g(() => document.querySelector('.wbd-board canvas') === window.__game.places.library.studyRooms()[0].board.canvas), 'the editor is not drawing on the board’s own canvas');
+    want(await g(() => !window.__game.player.isEnabled()), 'the keys were his under the whiteboard');
+    await wait(600);
+    // two strokes of the marker: a box, and an arrow out of it (board units: 2048 × 1024)
+    await g(() => {
+      const cv = document.querySelector('.wbd-board canvas');
+      const r = cv.getBoundingClientRect();
+      const at = (bx, by) => ({ clientX: r.left + (bx / 2048) * r.width, clientY: r.top + (by / 1024) * r.height });
+      const fire = (type, p, buttons) => cv.dispatchEvent(new PointerEvent(type, { ...p, pointerId: 7, pointerType: 'mouse', isPrimary: true, button: 0, buttons, bubbles: true, cancelable: true }));
+      const stroke = (pts) => {
+        fire('pointerdown', at(...pts[0]), 1);
+        for (const p of pts.slice(1)) fire('pointermove', at(...p), 1);
+        fire('pointerup', at(...pts.at(-1)), 0);
+      };
+      stroke([[260, 240], [860, 240], [860, 560], [260, 560], [260, 240]]);
+      stroke([[900, 400], [1300, 400], [1230, 340], [1300, 400], [1230, 460]]);
+    });
+    await wait(400);
+    // words: the text tool, a click on the board, typed with the keys, Esc to set them
+    await tap('.wbd-root [data-tool="text"]');
+    await g(() => {
+      const cv = document.querySelector('.wbd-board canvas');
+      const r = cv.getBoundingClientRect();
+      cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + (300 / 2048) * r.width, clientY: r.top + (720 / 1024) * r.height, pointerId: 8, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, bubbles: true, cancelable: true }));
+    });
+    want(await until(() => document.activeElement?.classList?.contains('wbd-type'), null, 6000), 'the words’ box did not open where the board was clicked');
+    await page.keyboard.type('Causes of the war: trade, faith, a crown');
+    await page.keyboard.press('Escape');
+    await wait(1200); // (kept a moment after each change)
+    const kept = await g(() => window.__game.getState().library?.boards?.['study:0'] ?? null);
+    const kinds2 = (kept?.items ?? []).map((it) => it.t);
+    // (two strokes of one colour and width are kept as one item, '.' between them: boardmodel.js compact)
+    const strokes = (kept?.items ?? []).filter((it) => it.t === 'ink').reduce((n, it) => n + String(it.p).split('.').length, 0);
+    console.log('the board kept:', JSON.stringify({ items: kinds2, strokes, text: kept?.items?.find((it) => it.t === 'text')?.text }));
+    want(strokes === 2 && kept.items.some((it) => it.t === 'text' && it.text === 'Causes of the war: trade, faith, a crown'), `the board's strokes and words were not kept (${JSON.stringify({ kinds2, strokes })})`);
+    await page.screenshot({ path: 'scripts/smoke-tutors-editor.png' });
+    want(await escUntilGone('.wbd-root'), 'Esc did not leave the whiteboard');
+    want(await until(() => window.__game.player.isEnabled(), null, 6000), 'the keys did not come back after the whiteboard');
+    const inked = await inkOn();
+    const saved = await g(() => JSON.parse(localStorage.getItem('crownbound_save'))?.library?.boards?.['study:0']?.items?.length ?? 0);
+    console.log('the board on the wall:', JSON.stringify({ clean, inked, saved }));
+    want(inked && inked.ink > clean.ink + 40, `the board on the wall is still blank (${JSON.stringify({ clean, inked })})`);
+    want(inked && inked.version > clean.version, `the board's texture was not told it changed (${clean?.version} → ${inked?.version})`);
+    want(saved === kinds2.length && saved >= 2, `the save does not hold the board (${saved} items)`);
+    want(await g(() => !document.querySelector('.wbd-board canvas') && !window.__game.places.library.studyRooms()[0].board.canvas.isConnected), 'the board’s canvas was not given back by the editor');
+
+    // ---- the room's table: he sits, the desk's chooser (homework, practice, study, the notebook) ----
+    await toSpot('study-seat:0');
+    want(/homework|study|sit/.test(await promptOffered()), `the study room's table was not offered ("${await promptOffered()}")`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'desk' && !!document.querySelector('[data-desk="study"]'), null, 15000), 'he did not sit at the study room’s table to the desk');
+    const desk = await g(() => ({ seated: window.__game.places.seatedAt()?.kind ?? null, waiting: document.querySelectorAll('[data-desk-act="homework"]').length, acts: [...document.querySelectorAll('[data-desk-act]')].map((b) => b.dataset.deskAct) }));
+    console.log('the desk:', JSON.stringify(desk));
+    want(desk.seated === 'study' && desk.waiting === 1 && ['homework', 'practice', 'study', 'notebook'].every((a) => desk.acts.includes(a)), `the study room's desk (${JSON.stringify(desk)})`);
+    want(await escUntilGone('[data-desk]'), 'the desk would not close');
+    want(/homework and study/.test(await promptOffered()), `seated, E again does not offer the desk ("${await promptOffered()}")`);
+    await wait(900);
+    await page.screenshot({ path: 'scripts/smoke-tutors-board.png' });
+    await walkUntil(1200, () => false);
+    want(await g(() => window.__game.player.mode !== 'desk' && window.__game.places.seatedAt() === null), 'W did not stand him up from the table');
+
+    // ---- the AI's bodies: each passes the server's own refuseBody (taken before the reload clears them) ----
+    const bodies = await g(() => window.__aiBodies);
+    const { refuseBody, modelRules } = await import('../server/aiproxy.js');
+    const refused = bodies.map((b) => refuseBody(b, modelRules())).filter(Boolean);
+    const theirs = bodies.filter((b) => /Theo Lindqvist/.test(typeof b.system === 'string' ? b.system : JSON.stringify(b.system ?? '')));
+    console.log('the AI was asked:', JSON.stringify({ requests: bodies.length, theo: theirs.length, models: [...new Set(bodies.map((b) => `${b.model}/${b.max_tokens}`))], refused }));
+    // (a question, another way, the plan, a hint in the set — and a missed question asked about, if one was missed)
+    want(theirs.length >= 4 + (practiced.explain ? 1 : 0), `fewer of Theo's requests than were asked of him (${theirs.length})`);
+    want(refused.length === 0, `the server would refuse a body the game sent (${refused.join(' | ')})`);
+
+    // ---- a reload: begun on the Commons, the board still painted from the save ----
+    await page.reload({ waitUntil: WAIT });
+    want(await until(() => window.__game?.places?.peak?.() === 'commons' && !window.__game.places.travelling(), null, 90000), 'a reload did not begin him on the Commons');
+    let reInk = null;
+    for (let t0 = Date.now(); Date.now() - t0 < 30000 && !(reInk?.ink > 40); await wait(500)) reInk = await inkOn();
+    console.log('the board after a reload:', JSON.stringify(reInk));
+    want(reInk && reInk.ink > clean.ink + 40, `after a reload the board shows less than he wrote (${JSON.stringify(reInk)})`);
+
+    // ---- and through all of it, nothing paid ----
+    const paidAfter = await paid();
+    want(paidAfter === paidBefore, `SOMETHING PAID in the Quiet Rooms:\n  before ${paidBefore}\n  after  ${paidAfter}`);
   }
 
   if (scenario === 'peaks') {

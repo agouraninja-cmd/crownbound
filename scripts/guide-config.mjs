@@ -5,6 +5,7 @@ import { LAYOUT } from '../src/scene/layout.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
 import { RULES, FARMING_JOBS, rulesOf } from '../src/state/farming.js';
 import { CAMPUSES, RING, MAJORS, CLASSES, ROOMS, HALLS, PATHS, GEN_ED, genEdCodes } from '../src/school/catalogue.js';
+import { TUTORS } from '../src/school/tutors.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, inWords } from '../src/state/paths.js';
 // the masters' own words for where each one trains (src/ascent/mentorTalk.js homeOf reads the same): the
@@ -46,6 +47,11 @@ const university = {
   genEd: genEdCodes(),
   genEdWhere: GEN_ED.where,
   test: CONFIG.school.test,
+  // the library's Quiet Rooms (The Tutors and the Quiet Rooms): a lesson's set of homework, the practice test, the tutors
+  homework: CONFIG.school.homework.items,
+  practice: CONFIG.school.practice.questions,
+  tutors: TUTORS.map((t) => ({ name: t.name, short: t.short, field: t.field })),
+  tutorPerDay: CONFIG.tutor.perDay,
   // the Great Theater's programme: each show's title and what it is
   shows: CONFIG.theater.shows.map((s) => ({ title: s.title, what: s.what })),
   sitting: CONFIG.theater.sitting,

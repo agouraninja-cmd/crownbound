@@ -30,6 +30,7 @@ import {
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   sleepPlan, setSleepPlan, sleepAsks,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
+  metProfessor, homeworkAll, homeworkWaiting, assignHomework, recordHomework, boardOf, clearBoard,
   BRIDES, courtOf, setBondStage, setFamilyStage, family, child, childStage,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
@@ -43,6 +44,8 @@ import { HOUSEHOLDS } from '../folk/households.js';
 import { CLASSES, classById, lessonCount, majorById, minorOf, pathById, PATHS } from '../school/catalogue.js';
 import { passMarkFor } from '../school/progress.js';
 import { CAMPUSES } from '../school/catalogue.js';
+import { TUTORS } from '../school/tutors.js';
+import { spentToday } from '../ai/tutorLedger.js';
 import { ascentCommands } from './ascentCommands.js';
 
 // a peak by its id or its name, whole or in part ("tech", "coppercrown", "commons", "highstrand commons") → its id, or null
@@ -1156,6 +1159,75 @@ export const COMMANDS = [
         return `${p.title ?? p.id}: ${ticks.size} of ${p.steps.length} steps done. ${p.steps.map((st, i) => `${ticks.has(i) ? '✓' : '·'} ${i + 1}`).join(' ')}`;
       }
       fail('school, school forget, school pass/test <class>, school lab, school major|minor|phd|path …');
+    },
+  },
+  // the Quiet Rooms of the Library under the Falls (The Tutors and the Quiet Rooms): its tutors, the in-game
+  // homework, the study rooms' whiteboards. None of it pays anything, here or in the game.
+  {
+    name: 'tutor',
+    group: 'The roads & Highstrand',
+    usage: 'tutor | tutor forget',
+    about: 'The three tutors of the Quiet Rooms (the library’s east wing, on the Commons): which he has met, and what they have answered on this device today; or forget the meetings, so each tutor says who they are again.',
+    run([word]) {
+      const s = getState();
+      if (word === 'forget') {
+        const met = s.school?.met ?? {};
+        const gone = Object.keys(met).filter((k) => k.startsWith('tutor:'));
+        for (const k of gone) delete met[k];
+        commit('school');
+        return gone.length ? `The tutors have forgotten him (${gone.length}): each will say who they are again.` : 'He had met none of the tutors.';
+      }
+      if (word) fail('tutor, or tutor forget.');
+      const spent = spentToday();
+      const who = TUTORS.map((t) => `${t.name} (${t.field.split(',')[0]}…) ${metProfessor(`tutor:${t.id}`) ? 'met' : 'not met'}`).join('; ');
+      return `${who}. Answers on this device today: ${spent.replies} of ${CONFIG.tutor.perDay}, ${spent.cents.toFixed(2)}¢. “at tutors” sets him down in their room.`;
+    },
+  },
+  {
+    name: 'homework',
+    group: 'The roads & Highstrand',
+    usage: 'homework | homework set <lesson> | homework done <lesson> | homework clear',
+    about: `The in-game homework: the sets of practice questions waiting and done (a lesson heard to the end gives one, ${CONFIG.school.homework.items} questions); give a lesson's set by hand (homework set cs101-2), mark it done with every question right (homework done cs101-2 — through the game's own record), or clear them all. Nothing of it pays.`,
+    run([word, lesson]) {
+      const s = getState();
+      const all = homeworkAll();
+      if (!word) {
+        const waiting = homeworkWaiting();
+        const done = Object.entries(all).filter(([, h]) => h.done).map(([id, h]) => `${id} ${h.best}/${h.of}`);
+        return `Waiting: ${waiting.length ? waiting.join(', ') : 'none'}. Done: ${done.length ? done.join(', ') : 'none'}.`;
+      }
+      if (word === 'clear') {
+        const n = Object.keys(all).length;
+        if (s.school) delete s.school.homework;
+        commit('school');
+        return n ? `Every set of homework (${n}) is cleared.` : 'He had no homework.';
+      }
+      const id = (lesson ?? '').trim().toLowerCase();
+      const m = /^([a-z]+\d+)-(\d+)$/.exec(id);
+      if (!m || !classById(m[1]) || Number(m[2]) < 1 || Number(m[2]) > lessonCount(m[1])) fail(`homework ${word} <lesson>: a lesson's id, as cs101-2 (a class of the catalogue, then the lesson's number).`);
+      if (word === 'set') return assignHomework(id) ? `The set on ${id} is waiting in his notebook (Homework).` : `The set on ${id} was given already.`;
+      if (word === 'done') {
+        const of = CONFIG.school.homework.items;
+        const r = recordHomework(id, { right: of, of, missed: [] });
+        return `The set on ${id} is done: ${r.best} of ${r.of}.`;
+      }
+      fail('homework, homework set <lesson>, homework done <lesson>, or homework clear.');
+    },
+  },
+  {
+    name: 'board',
+    group: 'The roads & Highstrand',
+    usage: 'board clear [1|2]',
+    about: 'Wipe a study room’s whiteboard in the Quiet Rooms (1: Study Room I, 2: Study Room II; both if neither is named) — the save, and the board on the wall.',
+    run([word, which], game) {
+      if (word !== 'clear') fail('board clear, board clear 1, or board clear 2.');
+      if (which !== undefined && which !== '1' && which !== '2') fail('Study Room 1 or 2 (board clear 1).');
+      const ids = which ? [`study:${Number(which) - 1}`] : ['study:0', 'study:1'];
+      const had = ids.filter((id) => boardOf(id));
+      for (const id of ids) clearBoard(id);
+      game.boards?.(); // (the boards on the wall, where the Commons is built and he is on it)
+      const named = ids.map((id) => `Study Room ${id.endsWith('0') ? 'I' : 'II'}`).join(' and ');
+      return had.length ? `${named}: wiped clean.` : `${named}: already clean.`;
     },
   },
 

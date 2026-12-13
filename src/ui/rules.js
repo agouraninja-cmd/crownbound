@@ -8,6 +8,7 @@ import { CONFIG, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.j
 import { hourWords } from '../state/dates.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
+import { TUTORS } from '../school/tutors.js';
 import { STAT_NAMES, keysOf } from '../state/state.js';
 import { RULES } from '../state/farming.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
@@ -458,6 +459,18 @@ export function rulesHtml() {
       ${CONFIG.school.test.questions} questions, ${CONFIG.school.test.pass} right to pass. It is taken at your desk
       and you stay seated until it is handed in — no walking about, no notebook, no questions. Fall short and you
       may take it again at once. A class is finished when its lessons are heard and its test is passed.</p>
+      <p class="muted"><b>Homework.</b> Every lesson you hear to the end leaves a set of
+      ${CONFIG.school.homework.items} practice questions on it in your notebook (N, anywhere at Highstrand): its own
+      checks, problems and words, and (after the first lesson) one from an earlier lesson. Do them from the notebook, at a carrel in the
+      library, at a study room's table, or with a tutor.</p>
+      <p class="muted"><b>The Quiet Rooms.</b> The Library under the Falls, on the Commons, has an oak door in its
+      hall's east wall (E opens and shuts it). Behind it are two private <b>study rooms</b>, each with its own door, a
+      table and a big whiteboard — press E at the board to write on it full screen with a marker, an eraser and typed
+      words, and what you write stays on the board in the room — and the <b>tutors' room</b>. ${TUTORS.map((t) => `${t.name} takes ${t.field}`).join('; ')}.
+      A tutor goes over a lesson with you and answers your questions, gets you ready for a test with a practice test
+      of ${CONFIG.school.practice.questions} questions from the lessons you've heard (it never counts as the real
+      one), and helps with your homework. Their answers come from the game's server, or from the lesson's own words
+      when it's away. None of it pays — no XP, no coins, no stamina, no streak. It is there to make the lessons stick.</p>
       <p class="muted"><b>The Great Theater</b> stands on the Commons. Every evening on the hour from 6 to 10 PM by
       your own clock, and on Saturday and Sunday afternoons, there is a show — a play, a concert, a talent night,
       poems, a dance or a debate. The playbill by the door says what is on and what is next. Take any seat (E) and
