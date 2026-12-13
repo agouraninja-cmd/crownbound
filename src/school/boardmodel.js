@@ -39,7 +39,7 @@
 //                                    laid over the ground, then the typed words over all. `layer` is a 2D
 //                                    context the size of the canvas (without one the eraser paints the ground).
 //   paintGround / paintInk / paintTexts   its three parts, for the editor (which keeps the ink layer)
-//   strokeOn(ctx, pts, w, k)          one stroke drawn as renderBoard draws it (curves through the midpoints)
+//   strokeOn(ctx, pts, w, k)          one stroke drawn as renderBoard draws it (straight through its points)
 //   FONT, fontAt(px), LINE           the typed words' face: a marker-like hand, IM Fell English after it
 //   textLines(item), textBox(item, measure)   a text's lines, and its box in board units
 //   transcript(model)                the typed words, in reading order (top to bottom, left to right)
@@ -245,8 +245,11 @@ export const fitsBoard = (model) => modelSize(model) <= BOARD_MAX;
 
 // ---------- drawing ----------
 
-// one stroke, as every stroke is drawn: through its points' midpoints in quadratic curves (round caps
-// and joins; a stroke of one point, or of one place, is a dot). k: canvas px a board unit.
+// one stroke, as every stroke is drawn: straight from point to point, with round caps and joins (a stroke
+// of one point, or of one place, is a dot). k: canvas px a board unit. STRAIGHT, not curved through the
+// midpoints: RDP's tolerance (SIMPLIFY) is a promise about the line through the points it keeps — drawn
+// so, a stroke is within it of what he drew, as the editor drew it under his hand. (Curves through the
+// midpoints of so few points cut a box's corners by up to 120 px the moment he let go.)
 export function strokeOn(ctx, pts, w, k = 1) {
   const n = Math.floor(pts.length / 2);
   if (!n) return;
@@ -262,14 +265,7 @@ export function strokeOn(ctx, pts, w, k = 1) {
   ctx.lineWidth = w * k;
   ctx.beginPath();
   ctx.moveTo(x0, y0);
-  if (n === 2) ctx.lineTo(pts[2] * k, pts[3] * k);
-  else {
-    for (let i = 1; i < n - 1; i++) {
-      const mx = ((pts[i * 2] + pts[i * 2 + 2]) / 2) * k, my = ((pts[i * 2 + 1] + pts[i * 2 + 3]) / 2) * k;
-      ctx.quadraticCurveTo(pts[i * 2] * k, pts[i * 2 + 1] * k, mx, my);
-    }
-    ctx.lineTo(pts[(n - 1) * 2] * k, pts[(n - 1) * 2 + 1] * k);
-  }
+  for (let i = 1; i < n; i++) ctx.lineTo(pts[i * 2] * k, pts[i * 2 + 1] * k);
   ctx.stroke();
 }
 
@@ -516,31 +512,14 @@ export function lessonNotes(lesson, { heading = '', measure = estimateWidth, par
 
 // ---------- compact: what is saved ----------
 
-// A stroke's points along the curve it is DRAWN on (strokeOn's curves), every `step` units or less.
+// A stroke's points along the path it is DRAWN on (strokeOn's straight lines), every `step` units or less.
 function sampleCurve(pts, step = 2) {
   const n = Math.floor(pts.length / 2);
   const out = [pts[0], pts[1]];
-  const line = (ax, ay, bx, by) => {
+  for (let s = 1; s < n; s++) {
+    const ax = pts[s * 2 - 2], ay = pts[s * 2 - 1], bx = pts[s * 2], by = pts[s * 2 + 1];
     const k = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
     for (let i = 1; i <= k; i++) out.push(ax + ((bx - ax) * i) / k, ay + ((by - ay) * i) / k);
-  };
-  const quad = (ax, ay, cx, cy, bx, by) => {
-    const k = Math.max(1, Math.ceil((Math.hypot(cx - ax, cy - ay) + Math.hypot(bx - cx, by - cy)) / step));
-    for (let i = 1; i <= k; i++) {
-      const t = i / k, u = 1 - t;
-      out.push(u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by);
-    }
-  };
-  if (n === 2) line(pts[0], pts[1], pts[2], pts[3]);
-  else if (n > 2) {
-    let ax = pts[0], ay = pts[1];
-    for (let i = 1; i < n - 1; i++) {
-      const mx = (pts[i * 2] + pts[i * 2 + 2]) / 2, my = (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2;
-      quad(ax, ay, pts[i * 2], pts[i * 2 + 1], mx, my);
-      ax = mx;
-      ay = my;
-    }
-    line(ax, ay, pts[(n - 1) * 2], pts[(n - 1) * 2 + 1]);
   }
   return out;
 }

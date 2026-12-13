@@ -290,6 +290,51 @@ S.loadState();
   ok('a stroke run off the board is held a little past its edge, in whole numbers', unpack(clamped.p)[0].join() === '-64,5,2112,5');
 }
 
+// ---------- a stroke is drawn as he drew it ----------
+{
+  // smooth shapes (a steady hand, a pen, a trackpad drag): RDP keeps only their corners — drawn as curves through
+  // the midpoints of so few points, a box's corners were cut by 86 px and an L's by 120 the moment he let go
+  const path = (corners, every = 6) => {
+    const out = [];
+    for (let c = 0; c + 1 < corners.length; c++) {
+      const [ax, ay] = corners[c], [bx, by] = corners[c + 1];
+      const k = Math.ceil(Math.hypot(bx - ax, by - ay) / every);
+      for (let i = c ? 1 : 0; i <= k; i++) out.push(ax + ((bx - ax) * i) / k, ay + ((by - ay) * i) / k);
+    }
+    return out;
+  };
+  const segDist = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  };
+  const shapes = [
+    path([[200, 200], [700, 200], [700, 500], [200, 500], [200, 200]]),
+    path([[200, 200], [700, 200], [700, 700]]),
+    path([[200, 400], [260, 470], [420, 250]], 4),
+    path([[600, 300], [700, 350], [600, 400]], 3),
+    ...handwriting().slice(0, 60), // (a hand's jitter, and its points between whole numbers)
+  ];
+  let worst = 0, onlyLines = true, throughPoints = true;
+  for (const raw of shapes) {
+    const m = addStroke(blankBoard(), { t: 'ink', c: INKS[0].c, w: 16, points: raw });
+    const log = [];
+    renderBoard(recorder('main', log), m, { layer: recorder('layer', log) });
+    const ops = log.filter((e) => e[0] === 'layer' && /^(moveTo|lineTo|quadraticCurveTo|bezierCurveTo|arc)$/.test(e[1]));
+    if (ops.some((e) => e[1] !== 'moveTo' && e[1] !== 'lineTo')) onlyLines = false;
+    const drawn = ops.flatMap((e) => e[2]);
+    const kept = unpack(m.items[0].p)[0];
+    if (drawn.join() !== kept.join()) throughPoints = false;
+    for (let i = 0; i + 1 < raw.length; i += 2) {
+      let best = Infinity;
+      for (let j = 0; j + 3 < drawn.length; j += 2) best = Math.min(best, segDist(raw[i], raw[i + 1], drawn[j], drawn[j + 1], drawn[j + 2], drawn[j + 3]));
+      worst = Math.max(worst, best);
+    }
+  }
+  ok('a stroke is drawn straight through the points kept (no curve cuts its corners)', onlyLines && throughPoints);
+  ok('…so what is drawn as he lets go lies within RDP’s tolerance of what he drew (a box, an L, a check, an arrowhead)', worst <= M.SIMPLIFY + 0.71, `${worst.toFixed(2)} px at worst`);
+}
+
 // ---------- transcript ----------
 {
   const items = [
