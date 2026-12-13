@@ -6689,8 +6689,10 @@ headlessly; everything else covered by the regression suite below.
   Pass" under Noted decisions.
   Checks (cloud container, headless Chromium in software, `SMOKE_WAIT=load`, one at a time): all fourteen of
   `npm run ascent-check` good (land.node.mjs among them: the land's own colours bit for bit as they were); the
-  render, `sky`, `village`, `house`, `clerk`, `character`, `hearth`, `peaks`, `aerial` and `front` pass; the rest of
-  the browser suite was not run. The lighting bench photographed twelve views before and after with no page error
+  render, `sky`, `village`, `house`, `clerk`, `character`, `hearth`, `peaks`, `aerial` and `front` pass; then the whole
+  browser suite was run on the merge with `main` (One Kind Each): all 51 runs pass; after merging
+  The Cart Lady Gone, the render, `village`, `market`, `house`, `sky` and `clerk` pass again. Merged into `main` and
+  deployed to Pages (2026-12-13). The lighting bench photographed twelve views before and after with no page error
   (so every shader compiles: the village, the hovel, Dame Idonea's house, the Commons, Coppercrown). The occlusion
   pass measured about 0.2 s at load in plain node. NOT verified: anything on a real GPU or the owner's screen (the
   frame cost of the grade is a few operations a fragment, not timed), how the night glows read at a real frame rate.
