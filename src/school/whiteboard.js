@@ -103,6 +103,11 @@ export function closeWhiteboard() {
   current?.close();
 }
 
+// a canvas lent to an editor → where it came from (its place, its class and style), until it is given back:
+// opened again while the last editor is still fading out, the canvas is still on that editor's stage — the
+// new one must give it back to where it FIRST came from, not to the stage of an editor that is gone
+const lends = new WeakMap();
+
 export function openWhiteboard(opts = {}) {
   current?.close();
   return new Promise((resolve) => {
@@ -161,8 +166,13 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
   };
   const prevFocus = document.activeElement;
   const cleanups = [];
-  // the canvas is borrowed: where it was, and how it looked, to be given back as it was
-  const lent = { parent: board.parentNode, next: board.nextSibling, style: board.getAttribute('style'), cls: board.getAttribute('class') };
+  // the canvas is borrowed: where it was, and how it looked, to be given back as it was (if an editor before
+  // this one has it still, fading out, where IT had it from)
+  let lent = lends.get(board);
+  if (!lent) {
+    lent = { parent: board.parentNode, next: board.nextSibling, style: board.getAttribute('style'), cls: board.getAttribute('class') };
+    lends.set(board, lent);
+  }
 
   const root = document.createElement('div');
   root.className = 'wbd-root';
@@ -832,6 +842,24 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
 
   // ----- open and close -----
 
+  // the canvas given back as it was lent (unless another editor has borrowed it since: that one gives it back)
+  function giveBack() {
+    if (board.parentNode !== boardEl) return;
+    lends.delete(board);
+    board.classList.remove('wbd-canvas');
+    if (lent.cls === null) board.removeAttribute('class');
+    else board.setAttribute('class', lent.cls);
+    if (lent.style === null) board.removeAttribute('style');
+    else board.setAttribute('style', lent.style);
+    if (lent.parent && lent.parent.isConnected !== false) lent.parent.insertBefore(board, lent.next && lent.next.parentNode === lent.parent ? lent.next : null);
+    else board.remove();
+  }
+  // SCHOOL.sheet and talk-held let go of — only if no other school screen still wants them
+  function letGo() {
+    if (!document.querySelector('.sc-overlay, .slate-root, [data-slate-root]')) SCHOOL.sheet = false;
+    if (!document.querySelector('.sc-overlay, .slate-root, [data-slate-root], #sc-ask')) document.body.classList.remove('talk-held');
+  }
+
   function close() {
     if (st.closed) return;
     finishText();
@@ -854,20 +882,10 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     }
     root.classList.add('closing');
     const gone = () => {
-      // the canvas given back as it was lent (unless another board has borrowed it since)
-      if (board.parentNode === boardEl) {
-        board.classList.remove('wbd-canvas');
-        if (lent.cls === null) board.removeAttribute('class');
-        else board.setAttribute('class', lent.cls);
-        if (lent.style === null) board.removeAttribute('style');
-        else board.setAttribute('style', lent.style);
-        if (lent.parent && lent.parent.isConnected !== false) lent.parent.insertBefore(board, lent.next && lent.next.parentNode === lent.parent ? lent.next : null);
-        else board.remove();
-      }
+      giveBack();
       inkCanvas.width = inkCanvas.height = 0;
       root.remove();
-      if (!document.querySelector('.sc-overlay, .slate-root, [data-slate-root]')) SCHOOL.sheet = false;
-      if (!document.querySelector('.sc-overlay, .slate-root, [data-slate-root], #sc-ask')) document.body.classList.remove('talk-held');
+      letGo();
     };
     if (calm()) gone();
     else setTimeout(gone, 140);
