@@ -7,7 +7,7 @@ export function pathX(z) {
 }
 
 // Which way north lies: the world's +x axis, turned this far toward +z. It
-// puts the miller's strip to the north-east, as the rules say. The map is
+// puts the wheat field to the north-east, as the rules say. The map is
 // drawn by it, and the sun rises and sets by it.
 export const NORTH = 0.45;
 
@@ -16,7 +16,6 @@ export const LAYOUT = {
   hovel: { x: -9, z: 2, rotY: 0 }, // door on local +x faces the path
   hovelFloor: { halfX: 1.9, halfZ: 1.65 }, // the hovel's footprint plus a margin: bare earth, no grass grows
   campfire: { x: -4.6, z: 6.2 },
-  questBoard: { x: 4, z: -2, rotY: -Math.PI / 2 },
   tome: { x: -3.2, z: -5.5, rotY: Math.PI / 4 },
   exchequer: { x: 6.5, z: 3, rotY: Math.PI + 0.15 }, // money-changer's booth, counter toward the path
   dummy: { x: -8.5, z: 9.5 },
@@ -25,8 +24,8 @@ export const LAYOUT = {
   // where the miller sleeps: a plank shed in the grass behind his granary,
   // its door (on its own +x) toward the yard. halfX/halfZ: its walls' half-size.
   millerShed: { x: 15.8, z: 7.0, rotY: 3.67, halfX: 1.0, halfZ: 1.15 },
-  // The miller's strip: out past his granary to the north-east, fenced, its
-  // gate toward the village. Its ridges run `length` along the field's own x,
+  // The wheat field (Roger the farmer's; "the miller's strip" until 2026-12-12):
+  // out past the granary to the north-east, fenced, its gate toward the village. Its ridges run `length` along the field's own x,
   // side by side `spacing` apart along its z (how many: CONFIG.farm.rows);
   // `margin` is the grassy headland between the ploughland and the fence.
   field: { x: 27, z: 33, rotY: 0.6, length: 18.4, spacing: 1.4, margin: 1.3 },
@@ -68,11 +67,17 @@ export const LAYOUT = {
     { id: 'ovenwife', row: 'east', seed: 9359, x: -4.8, z: 33.6, rotY: 1.536, length: 5.2, width: 3.4, door: ['front', -0.6], yard: [-3.6, -3.4, 3.6, 3.0] },
     { id: 'swineherd', row: 'east', seed: 9490, x: -5.8, z: 42.0, rotY: 1.484, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-4.0, -4.2, 4.0, 3.0] },
     // by the field lane and the east road
-    { id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] },
+    // (the farmhouse: six paces from the wheat field's fence, its door looking at the gate — the thatcher's cottage until 2026-12-12)
+    { id: 'farmer', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -5.1, 3.1, 2.6] },
     { id: 'hayward', row: 'lane', seed: 9752, x: 11.8, z: 39.4, rotY: -1.466, length: 4.2, width: 3.0, door: ['front', 0.4], yard: [-2.8, -2.2, 7.0, 3.0] },
     // up on the hill, at the wood's edge
     { id: 'collier', row: 'hill', seed: 9883, x: 39.0, z: -12.0, rotY: -1.309, length: 4.2, width: 3.0, door: ['front', -0.3], yard: [-5.6, -3.4, 3.0, 3.2] },
     { id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },
+    // two more, raised after the rest (2026-12-03): one on the rise east of the
+    // reeve's, its door toward the green; one past the shepherd's, at the end of
+    // a lane of its own. Each found by a survey of free ground, as the rest were.
+    { id: 'weaver', row: 'hill', seed: 10145, x: 25.0, z: -14.5, rotY: -1.037, length: 5.2, width: 3.4, door: ['front', 0.5], yard: [-3.8, -3.2, 3.8, 3.8] },
+    { id: 'chandler', row: 'east', seed: 10276, x: -30.0, z: 24.5, rotY: 2.182, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-3.8, -3.2, 3.8, 3.8] },
   ],
   // The lanes between the houses, worn by feet: each a line of [x, z] points.
   // Paint only (terrain.js) — nothing collides, and the grass is thinned off
@@ -100,8 +105,10 @@ export const LAYOUT = {
     [[-39, -7.1], [-38.9, -6.2]], // cottar
     [[-2.2, 34.3], [-1.7, 27.8]], // ovenwife
     [[-3.3, 42.7], [4.6, 43.4]], // swineherd
-    [[15.4, 26.8], [20.2, 23.3]], // thatcher
+    [[15.4, 26.8], [20.2, 23.3]], // the farmhouse
     [[9.5, 40], [4.9, 39.8]], // hayward
+    [[22.9, -12.7], [21.5, -12], [18.5, -12], [15.5, -10.5], [12.5, -7.5], [9.6, -5.0]], // weaver: round the reeve's and onto his lane
+    [[-27.5, 23.4], [-23.5, 25.8], [-17, 26.2], [-12.4, 25.8], [-9.1, 25.5]], // chandler: past the shepherd's to the east lane
   ],
   // dirt wear circles painted onto the terrain: {x, z, radius}
   dirtPatches: [

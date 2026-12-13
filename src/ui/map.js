@@ -143,7 +143,7 @@ function realmPlaces() {
   const R = CONFIG.realm;
   return [
     { id: 'home', name: R.village, kind: 'village', x: 330, y: 442, lx: 0, ly: 22, home: true,
-      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip.` },
+      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, a field of wheat.` },
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'hollin', name: 'Hollin Cross', kind: 'town', x: 470, y: 402, lx: 0, ly: 19,
@@ -441,9 +441,8 @@ function siteNotes() {
   const houses = Object.fromEntries(LAYOUT.houses.map((h) => [`house-${h.id}`, HOUSES[h.id].note]));
   return {
     ...houses,
-    hovel: 'Your hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and your own.',
+    hovel: 'Your hovel — cot, hearth, chest and weapon rack. The smallest roof in the village, and your own.',
     campfire: 'The campfire — it burns as long as your streak does.',
-    board: 'The Quest Board — where deeds are posted and claimed.',
     tome: 'The Tome — your deeds, your virtues and the pattern of your days.',
     exchequer: 'The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
@@ -454,7 +453,7 @@ function siteNotes() {
     'stone-house': `${honored(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
     hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
-    field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
+    field: `The wheat field — ${CONFIG.folk.farmer.name} the farmer’s: ${CONFIG.farm.rows} ridges, one job a day. He teaches his hand, and pays in coin.`,
     bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
     you: 'You — and the way you are facing.',
     road: 'The east road — out of the clearing, through the Brackenwood and over open country to Hollin Cross. Walk it, or ride it.',
@@ -600,7 +599,6 @@ function drawPlan(view, info) {
     site('granary', `<path d="${rect(L.granary.x, L.granary.z, 1.7, 1.3, L.granary.rotY)}" class="m-roof"/>`),
     site('shed', `<path d="${rect(L.millerShed.x, L.millerShed.z, L.millerShed.halfX, L.millerShed.halfZ, L.millerShed.rotY)}" class="m-roof"/>`),
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
-    site('board', `<path d="${rect(L.questBoard.x, L.questBoard.z, 0.9, 0.18, L.questBoard.rotY)}" fill="#7a5a34" stroke="${INK}" stroke-width="0.8"/>`),
     site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),
     site('campfire', dot(L.campfire.x, L.campfire.z, Math.max(0.6 * k, 2.4), '#d9822b')),
     site('dummy', (() => {
@@ -657,7 +655,6 @@ function drawPlan(view, info) {
     out.push(
       label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 34) +
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
-      label('board', L.questBoard.x, L.questBoard.z, 'Quest Board', -6, -12) +
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
@@ -699,7 +696,7 @@ function drawPlan(view, info) {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
       out.push(label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
     }
-    out.push(label('field', fc.x, fc.z, 'the miller’s strip', 0, 4 + fw * k + 10));
+    out.push(label('field', fc.x, fc.z, 'the wheat field', 0, 4 + fw * k + 10));
     // where the road leaves: east toward Hollin Cross, west toward the Marches
     const far = wide ? 92 : 46;
     const east = P(pathX(far), far);

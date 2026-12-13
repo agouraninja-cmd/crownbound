@@ -706,7 +706,14 @@ body:has(#sc-bar) #talk .talk-answer { max-height: 42vh; overflow-y: auto; }
 
 /* a peak's bookcase (library.js openCampusShelf): its classes' books, hall by hall */
 .lib-case + .lib-case { margin-top: 18px; }
-.lib-case .lib-ch-n { min-width: 5.5em; }
+/* its rows lead with a class's code ("MATH 101", "QECON 301"), not a chapter's number: the first column
+   is made wide enough for the longest code, so the code never runs on under the title */
+.lib-sheet .lib-case .lib-ch { grid-template-columns: 6.2em minmax(0, 1fr) auto auto; }
+.lib-case .lib-ch-n { font-size: 17px; text-align: left; white-space: nowrap; letter-spacing: 0.3px; }
+.lib-case .lib-ch-t { min-width: 0; }
+@media (max-width: 760px) {
+  .lib-sheet .lib-case .lib-ch { grid-template-columns: 6.2em minmax(0, 1fr) auto; }
+}
 
 /* a book's pages from the ten peaks' lessons (books.js / library.js): a lab written up, a problem,
    a language class's phrasebook, a translation, a listening */

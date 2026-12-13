@@ -6,6 +6,7 @@ import {
 } from './stone.js';
 import { drape } from './vines.js';
 import { createBoard } from '../../school/board.js';
+import { createSign } from './signs.js';
 import { ROOMS, roomsOfHall } from '../../school/catalogue.js';
 
 // The Hall of Computer Science: the first hall of Highstrand University to
@@ -103,8 +104,8 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   floors.slab({ minX: H.x0, maxX: H.x1, minZ: H.z0, maxZ: H.south + H.part / 2, y: H.floor1 }); // the south wing, upstairs
   floors.slab({ minX: H.x0, maxX: H.x1, minZ: H.north - H.part / 2, maxZ: H.z1, y: H.floor1 }); // the north wing, upstairs
   floors.slab({ minX: H.gallery, maxX: H.x1, minZ: H.south, maxZ: H.north, y: H.floor1 }); // the gallery
-  floors.ramp({ minX: H.stair.x0, maxX: H.stair.x1, minZ: H.stair.z0, maxZ: H.stair.z1, axis: 'x', y0: H.floor0, y1: H.floor1 });
-  floors.ramp({ minX: H.x0 - 2.4, maxX: H.x0, minZ: H.door.z0 - 0.3, maxZ: H.door.z1 + 0.3, axis: 'x', y0: 0, y1: H.floor0 }); // the steps up to the door
+  floors.ramp({ minX: H.stair.x0, maxX: H.stair.x1, minZ: H.stair.z0, maxZ: H.stair.z1, axis: 'x', y0: H.floor0, y1: H.floor1, steps: 16 });
+  floors.ramp({ minX: H.x0 - 2.4, maxX: H.x0, minZ: H.door.z0 - 0.3, maxZ: H.door.z1 + 0.3, axis: 'x', y0: 0, y1: H.floor0, steps: 2 }); // the steps up to the door
 
   // the ground floor: sandstone flags, light and dark on the diagonal
   {
@@ -268,7 +269,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   g.add(mesh(box(0.4, 0.32, H.north - H.south), SAND_LIGHT, { x: H.gallery, y: H.ceil0 + 0.14, z: (H.south + H.north) / 2 }));
 
   // ---------- the course catalogue, on the back wall under the gallery ----------
-  const catalogue = createBoard({ width: 3.2, height: 1.9, frame: 0x8a6a3a });
+  const catalogue = createSign({ width: 3.2, height: 1.9, frame: 0x8a6a3a });
   catalogue.group.position.set(inX1 - 0.05, H.floor0 + 1.75, -1);
   catalogue.group.rotation.y = -Math.PI / 2;
   catalogue.write({ title: 'Course Catalogue', lines: ['Basic — downstairs', 'Intermediate & Advanced — upstairs', 'Press E to read it'] }, { atOnce: true });
@@ -436,7 +437,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
       g.add(mesh(box(K.x1 - K.x0 - 1.2, 0.04, (K.z1 - K.z0 - 1.2) / 20 - 0.02), stoneTone(rng, OAK, 0.05), { x: (K.x0 + K.x1) / 2, y: H.floor1 - 0.01, z }));
     }
     // the stair up the inside of the west wall, from the reading room to the roof, and its landing
-    floors.ramp({ minX: R.stair.x0, maxX: R.stair.x1, minZ: R.stair.z0, maxZ: R.stair.z1, axis: 'z', y0: H.floor1, y1: R.roof });
+    floors.ramp({ minX: R.stair.x0, maxX: R.stair.x1, minZ: R.stair.z0, maxZ: R.stair.z1, axis: 'z', y0: H.floor1, y1: R.roof, steps: 14 });
     floors.slab({ minX: R.stair.x0, maxX: R.stair.x1, minZ: R.stair.z1, maxZ: K.z1 - 0.6, y: R.roof });
     {
       const n = 14;

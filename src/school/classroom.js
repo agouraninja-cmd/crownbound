@@ -31,7 +31,7 @@ import {
 // his writing desk (writer.js, opened through the same openSlate, where the
 // professor reads his draft: teacher.js reviewWriting) — and pauses for his
 // questions. At the end:
-// what to remember, the homework — onto the Quest Board if he likes — and,
+// what to remember, the homework — into his journal if he likes — and,
 // the first time through, the lesson itself logged as a deed of Wisdom.
 //
 // He may ask at any moment: Q opens the question box, and holding V asks
@@ -564,19 +564,19 @@ async function finish(say, lesson, c, n) {
   // (code is done on his own computer; everything else — an essay, a lab at the sink, a word in Spanish, a talk with
   // a banker — is done in real life, out in the world)
   const where = /^CS\b/.test(c.code) ? 'on your own computer' : /english/i.test(teacherOf(live.room).subject ?? '') ? 'outside the game' : 'in real life';
-  const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
+  const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it in my journal for tomorrow', 'Put it in my journal for today', 'Not now'] });
   if (hr < 2) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
     const q = postDaily(hw.deed, { date, virtues: ['wis'] });
-    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { today: hr !== 0, name: 'Tomorrow' }));
+    await say(q ? `It’s in your journal for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { today: hr !== 0, name: 'Tomorrow' }));
   }
   if (first) {
-    const lr = await say('You studied today. Shall I sign your Quest Board for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
+    const lr = await say('You studied today. Shall I sign your journal for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
     finishLesson(lesson.id);
     if (lr === 0) {
       const done = live.logDeed(`Studied ${c.code}: ${lesson.title}`);
-      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'The board would not take it just now.');
+      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your journal would not take it just now.');
     }
   }
   const all = lessonsOf(c.id);

@@ -3,8 +3,11 @@
 //   Athleticism → the Swordsman · Wisdom → the Wizard
 //   Intelligence → the Artificer · Influence → the Sorcerer
 // At the rank of Squire he chooses one of the four masters as his MENTOR, for the
-// whole game (CONFIG.masters), and his mentor teaches him the arts of ALL FOUR paths:
-// each art once ITS OWN virtue has reached the art's level, and each strikes harder
+// whole game (CONFIG.masters). Each master teaches ONLY his own kind — Sir Warin the
+// swordsman's arts, Dame Idonea the wizard's, Master Gervase the artificer's, Lady
+// Basilia the sorcerer's — to any squire, his own or another's (One Kind Each), so a
+// squire may still learn all four kinds, a master a kind: each art once ITS OWN virtue
+// has reached the art's level, and each strikes harder
 // with every level of that virtue — so an art is only as strong as the real work
 // behind it, and the arts of a virtue he neglects stay weak. His TITLE (and the
 // outfit he wears) is the path of his strongest virtue (titleOf). None of it ever
@@ -71,14 +74,14 @@ const R = 'sorcerer';
 //   slot    1–6: its place in its path's order (the arts of a path are taught in it); or 'basic' (F,
 //           with a spellcaster in hand) or 'air' (F in the air) — those two are never on a key. Which
 //           arts he carries on the keys 1–6 is his own choice, kept in the save (state.js keysOf).
-//   level   the level of its path's virtue at which his mentor will teach it
+//   level   the level of its path's virtue at which its path's master will teach it
 //   cost    stamina · cooldown seconds
 //   cast    how it is done: anim (a pose set in playerAnim.js ARTS), time (seconds he is at it),
 //           air (may be begun in the air), hands (a spell a bare hand can cast), show (an implement drawn for it)
 //   does    what happens, each piece at its moment t (seconds into the cast) — carried out by arts.js
 //   weapon: true on a piece → its dmg multiplies the weapon in his hand; otherwise dmg is the art's own
 //   tell    one line for the Character page · lesson: the lines that teach it (how it is done) — said by
-//           his mentor, who frames it in his own voice (src/ascent/voices/)
+//           its path's master, who frames it in his own voice (src/ascent/voices/)
 export const ARTS = [
   // ───────────────────────── the swordsman ─────────────────────────
   {
@@ -404,7 +407,7 @@ for (const art of ARTS) {
   if (art.lesson) art.lesson = art.lesson.map((line) => told(art, line));
 }
 
-// an artificer's device: taught by his mentor, and his only once it is built at his mentor's workbench
+// an artificer's device: taught by Master Gervase, and his only once it is built at his MENTOR's workbench
 export const builtAtBench = (art) => !!art && art.path === 'artificer' && typeof art.slot === 'number';
 
 // "a Swordsman", "an Artificer": a path's name with its article, for a sentence
@@ -418,7 +421,7 @@ export const artsOf = (pathId) => ARTS.filter((a) => a.path === pathId && typeof
 // the arts that come with another (the Falling Cut is taught with the Rising Cut)
 export const artsWith = (id) => ARTS.filter((a) => a.with === id);
 
-// How an art stands for him: 'learned', 'ready' (his mentor will teach it now) or
+// How an art stands for him: 'learned', 'ready' (its master will teach it now) or
 // 'locked' (its virtue is not yet high enough). `learned` is the save's map of ids;
 // `virtueLevel` is the level of the ART'S OWN path's virtue.
 export function artStatus(art, virtueLevel, learned = {}) {
@@ -430,8 +433,9 @@ export function artStatus(art, virtueLevel, learned = {}) {
 
 
 // ───────────── The Four Masters: every path's arts, each by its own virtue ─────────────
-// A squire's mentor teaches him the arts of all four paths. Within a path they come in
-// their order (`slot`); each is taught once ITS OWN virtue reaches the art's level.
+// Each master teaches his own path's arts and no other's (CONFIG.masters[id].path), to any
+// squire. Within a path they come in their order (`slot`); each is taught once ITS OWN virtue
+// reaches the art's level.
 
 // The four virtues' levels from the save's stats: { ath, int, wis, inf }.
 export const levelsOf = (stats) => Object.fromEntries(Object.keys(stats).map((k) => [k, stats[k].level]));
@@ -444,12 +448,14 @@ export function nextOf(pathId, learned = {}) {
   return artsOf(pathId).find((a) => !learned[a.id]) ?? null;
 }
 
-// What his mentor can teach him now: up to four arts, one a path, in PATH_ORDER — each
-// path's next, if its virtue has reached it. While a device waits to be built at the
-// bench (`building`), no other device is taught; the other paths' arts still are.
-export function teachable(levels, learned = {}, building = null) {
+// What the masters can teach him now: up to four arts, one a path, in PATH_ORDER — each
+// path's next, if its virtue has reached it, and each from that path's own master. `only`,
+// a path id, keeps that path's alone: what ONE master can teach him. While a device waits to
+// be built at the bench (`building`), no other device is taught; the other paths' arts still are.
+export function teachable(levels, learned = {}, building = null, only = null) {
   const out = [];
   for (const id of PATH_ORDER) {
+    if (only && id !== only) continue;
     const art = nextOf(id, learned);
     if (!art) continue;
     if ((levels[PATHS[id].virtue] ?? 0) < art.level) continue;
@@ -460,10 +466,11 @@ export function teachable(levels, learned = {}, building = null) {
 }
 
 // What comes after: for each path whose next art is not yet within his reach, that art,
-// its virtue and the level it wants — in PATH_ORDER.
-export function upcoming(levels, learned = {}) {
+// its virtue and the level it wants — in PATH_ORDER (`only`, a path id: that path's alone).
+export function upcoming(levels, learned = {}, only = null) {
   const out = [];
   for (const id of PATH_ORDER) {
+    if (only && id !== only) continue;
     const art = nextOf(id, learned);
     if (!art) continue;
     const virtue = PATHS[id].virtue;

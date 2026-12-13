@@ -3,11 +3,11 @@
 ## Vision
 A third-person, low-poly 3D medieval life RPG — set in **England, around 1250** — that is also the owner's personal goal tracker.
 The player lives in **Brackenley**, a village in a clearing of the Brackenwood — his hovel and
-twenty-four neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
+twenty-six neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
 **Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
-(lifting, tennis, business, learning, saving), logs them as quests at the in-game Quest Board, and
+(lifting, tennis, business, learning, saving), writes them as deeds in his journal (Esc → Journal), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
 The Epic Quest is the year's great work, and **the Coronation is earned, not scheduled: it
 happens the moment the character reaches King** (70 total virtue levels).
@@ -47,12 +47,14 @@ server.js             the game's one server (npm start): a .env loader and Node'
 server/aiproxy.js     the Sage's House: POST /api/ai/v1/messages passed to Anthropic under the server's key, only as the game asks (CORS origins, the config's models and max_tokens, text only, no tools/stream), within a day's budget, a visitor's day and a visitor's minute; /healthz; / → the game
 render.yaml           the Render Blueprint for server.js (the service crownbound-sage; the key entered in Render)
 src/main.js           boot: state load, world build, systems, game loop
-src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers; v5's `paths`, `arc` and `foes`; the four masters, `masters`, with MASTER_ORDER and masterWho — The Four Masters)
+src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers; v5's `paths`, `arc` and `foes`; the four masters, `masters`, with MASTER_ORDER and masterWho — The Four Masters; pathOfMaster / masterOfPath — the one kind each master teaches, and the one master of each kind: One Kind Each)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start); hourWords (an hour as words)
 src/state/state.js    save/load/migrate, rollover (on a load, and turnTheDay while the game stays open past midnight), XP/coins/streak/stamina mutations, pub/sub events; "the training" (The Four Masters: his mentor, his title, the arts he has learned, his six keys, his spellcaster, the stone shown — getTraining … showStone) and the Ascension's `arc`
 src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
+src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farmer's Hand; pure, loads in plain node): FARMING_JOBS, RULES — twelve rules, three a job (till: wet, across, deep · sow: rate, cover, seed · tend: root, thistle, damp · reap: ripe, dew, stook), each { id, job, name, mistake, lesson[], fix[2], cases[{ id, signs[], options[{ say, ok?, rest?, bad? }], right[], meh? }] } —, ruleById / rulesOf / caseOf, lessonDue(job, taught, crops) (one new rule each time a job comes round), drawCall(job, { taught, date, crops, rested }) (the day's case, seeded by the date; a rule taught today is the one asked), judgeCall(rule, kase, pick) → right | meh | bad (+ rest: the field is left today), JOB_WORDS
+src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
-src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
+src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
@@ -61,8 +63,8 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own; `live: 'flat'`: no doorway cut — the leaf or hurdle hung on the wall's face, for walls that cannot be cut), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
-src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
+src/scene/houses/     the neighbours' houses, one file each (26; weaver.js and chandler.js, the two young women's, since Bonds & Bloodline — a live door each, and `seat` / `light` marks: the weaver's `seat` is marked { stands: true }): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and farmer.js — the farmhouse at the wheat field's gate, the thatcher's cottage until The Farmer's Hand: a live door, his bench, a little barn, a rick and a dung heap behind)
+src/scene/village.js  the 26 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Hollin Cross (the village's heights exactly as they were within 92; Hollin's from hollinLand.js; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain); about the four masters' places (The Four Masters) the HOLLOW (the drawn hills let down onto the walked land within 14 of a place), their glades' earth and their paths' dirt, the CARVES (the WALKED land only, lowered under the workshop's room and stair) and the MOUTH (no drawn land over the stair's open part)
 src/scene/realm.js    the land between (pure): HOLLIN (where Hollin Cross's own map lies in the world, turned) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d)), nearestOnRoad / roadGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the round about Hollin's yard — as player.js's `bound`, with clamp()), masterGap / underGap / MASTERS_REACH (the masters' places and paths, and the workshop's under pieces: REALM_BOUND and regionAt ask them beside walkGap, which is unchanged), regionAt ('village' | 'road' | 'hollin' | 'wood' — at a master's place or on the way there)
 src/scene/hollinLand.js  Hollin Cross's map (pure): roadX (its street and the road north), where its things stand (STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN), hMap (its ground), dirtAt / hollinColour
@@ -77,9 +79,9 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on the pot shelf, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
+src/scene/structures.js  hovel (+interior, the sleep board on the wall — it opens the journal's Sleep page —, the vow candle on the pot shelf, shop upgrades), tome pedestal, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
-src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
+src/scene/field.js    the wheat field (Roger the farmer's; "the miller's strip" until The Farmer's Hand): the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
 src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
@@ -100,18 +102,23 @@ src/combat/artFx.js   what the arts look like (v5; createArtFx): two puff pools 
 src/combat/foes.js    the foes of the Ascension, and the militia (v5; createFoes): one machine for all — at ease about their ground → someone noticed → the chase → a WARNING held → the blow → a breath; the boar's straight charge; sides 'foe' and 'ally'; knock, stun, slow, burn, fear, root as each kind takes them (WEIGHT); a blow of his remembered a few seconds by the foe and its band (`roused`, CONFIG.arc.grudge: not lost for distance, not turned home at the leash, until it fades or they are frightened — and never past CONFIG.arc.reach, where it gives him up and goes home whole; a militiaman's blow is the militiaman's — `fx.by`); one of a band that sees him brings the rest (`rally`); a foe on its way home steps round him, and one that lost him out past its leash goes home and is whole there; a house or a wall in its way it goes round by a corner (`wayTo`), and one held fast, getting nowhere, tries the other way and then gives him up (`stall`); a rider let be, and a man who mounts amid a fight left (they go home and are whole); an ally, and a foe drawn out past its leash, held out of EVERY collider in the world; spawn / remove / hit / clear / truce / truced / send / flee / showBars; ready / forget / waiting (bodies made ahead of a muster, one a step); their HP bars (#foe-bars), placed each frame; each foe a target for the arts
 src/combat/foeMesh.js buildFoe(kind, { seed, look }) (v5): the wolf, the pack's leader ('alpha'), the great boar, a bandit, their chief, a militiaman — jointed low-poly bodies with their own gaits, each { group, radius, height, update(dt, { speed, alert, windup, … }) }; disposeFoe(body) (a body removed gives back its merged skin and its skeleton); FOE_KINDS
 src/combat/bump.js    solidAt / pushOut / angleBetween / rectOnLine / firstRect / rectCorner (v5): the world's colliders (circles, upright rects, turned rects) asked by things that are not the player — a foe's body, a foe's way round a house (firstRect: the first rect on its line; rectCorner: a corner of it, grown by a girth), a bolt in flight (rectOnLine: a line against the rects, worked out and not sampled — how far along it the first wall stands), a spot to stand a militiaman; since The Four Masters an optional last argument `floorY` on solidAt, rectOnLine, firstRect and pushOut (given, a collider with heights, y0/y1, that would not stop a man on that floor is passed by — floors.js reaches; not given, every answer as before)
-src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js); for the masters (The Four Masters) a lady's white barbette and light 'palm' (a flame upright in her open hand: Lady Basilia)
-src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
+src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait; for the two young women a maiden's bare head, a fillet or a chaplet, a slim gown, peeling rushes; `child`: a girl, head scaled by CHILD_HEAD) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js); for the masters (The Four Masters) a lady's white barbette and light 'palm' (a flame upright in her open hand: Lady Basilia)
+src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one; a `seat` mark { stands: true } has her STAND at her work there (`F.chore`, chores.js — the weaver's daughter spins)
+src/folk/maiden.js    the two young women (Bonds & Bloodline): Isabel, the weaver's daughter (WEAVER_LOOK: a maiden's bare head and fillet, a plait down her back, a slim woad gown — she stands spinning) and Beatrice, the chandler's daughter (CHANDLER_LOOK: two plaits, a chaplet, rose madder — she sits peeling rushes); their hours and createWeaverMaid / createChandlerMaid, housewife.js told who they are
+src/folk/maidenTalk.js  their words, and the courtship told nowhere else: the introduction (he tells his name, never asked), a friend's visit (her work, her own story, a kind word worded afresh each day, the walk, the question), the walks (darkened under the box: ui/wedding.js veil), the proposal, the wedding day; ALL_LINES for the suite
+src/folk/wife.js      his wife at home (createWife): her bench outside the hovel's window by day, her stool by the hearth of an evening, asleep on her side of the cot at night — moved only while he is away from home, or as he lies down; her things (bench, stool, cradle); createChild — the babe in the cradle, the toddler at her side, the child at his heels near home
+src/folk/wifeTalk.js  her words: her news (a child on the way), the child's name asked, how today's deeds she set went, and of an evening what tomorrow holds (set on tomorrow's board, `wife: true`); childWord(), the child's
+src/ui/wedding.js     the walk's darkness under the speech box (veil) and the wedding told over black, bells and lines of ink (playWedding); bondSheet() for the suite
 src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth — her hours (flaxwifeOut) and createFlaxwife, housewife.js told who she is
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
 src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (CLERKWIFE_LOOK), her hours (clerkwifeOut) and createClerkwife
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
-src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js)
-src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
-src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, the strip's wage, numbers from config.js
-src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks; `child`: a boy) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js) — the ladder, the thatching and the spars were the thatcher's, and nobody uses them since The Farmer's Hand
+src/folk/farmer.js    the third of the folk: Roger the farmer (the thatcher until The Farmer's Hand) — FARMER, a householder's spec (his look, his hours, his stations: the wheat field's fence, his dung heap, his leek bed; his bench of an evening; `answers`: he comes to a knock), farmerWants(date) (pure), createFarmer — householder.js told who he is
+src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, whose wheat he grinds (the farmer's) and what a hand is paid there, numbers from config.js
+src/folk/farmerTalk.js  his words: the introduction (never asks a name), the work offered and its terms told before the yes (takeOn), a lesson (teach: the rule his BEFORE its last line), a visit's menu (work today · teach me again · how do I stand · about my pay · advice · take me back), theCall(t, call) — the signs he finds at the ridge, his choice, Roger's word on it (answerFarmCall at once) —, and the narrator's lines (notHired, turnedOff, lessonFirst, fieldWaits, paid)
 src/folk/households.js  the householders — the folk of the other 21 houses: HOUSEHOLDS, one entry a house (name, trade, look, hours, the stations of their work, their ease by the door), and their day by the clock, householderDay / householderStation (pure; loads in plain node)
-src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin()
+src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin(); one whose spec says `answers` comes to a knock at his shut door and talks in the doorway (answer / withdraw, stance 'door' — Roger the farmer), `spec.reach` his own E-reach
 src/folk/chores.js    the work a figure's hands do: a layer over either animator — rounds of keyed hand places with lean, crouch and twist, and the tool in hand (hoe, spade, rake, fork, besom, churn dash, axe, mallet, pail, distaff…); `hit`, for a blow's sound; for the masters (The Four Masters) `read`, `staffLean` (the `lanternStaff`), `peg` and `knock` (three raps of the fist on a face before him)
 src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh with rigid weights, its bones the rig's own Groups — one draw call a villager (and one for all the village's door leaves: village.js)
 src/folk/yardpath.js  makeYard(): one yard's static colliders drawn once onto a fine grid; a way across it found by A*, pulled taut, and kept
@@ -131,12 +138,13 @@ src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak fla
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
-src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
-src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
+src/ui/panels.js      the journal (#journal-panel, the Esc panel's third tab, drawn full screen in the settings' place under the same row of tabs — #journal-top, showEscTab: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
+src/ui/journal.js     the journal's Sleep page (The Journal): last night's question (in bed by? up by? — for a no, roughly when — or "I don't remember"), the sleep plan written, changed or taken away, the last seven nights; renderSleep / resetSleep
+src/ui/vow.js         the journal's Vow page (the Esc panel's Journal tab, or E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
-src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has two tabs, Settings and Character (ui/character.js): showSettingsTab / settingsTab, always opened on Settings
+src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door; since v5 the panel has tabs — Settings and Character (ui/character.js), and since The Journal in the Settings (2026-12-12) Journal, which is the journal panel shown in their place (ESC_TABS / escTabsHtml; showSettingsTab('journal') hands over to it): showSettingsTab / settingsTab, always opened on Settings
 src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js; pathsSection() — The Four Masters (a row a master, `data-rules-master`: his kind, its virtue, where he trains) and The Ascension
-src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
+src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", buttons for the journal, the Tome and the Exchequer (it marks no bedtime)
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
@@ -146,15 +154,15 @@ src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + 
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap); v5: sfx.art(name) — a cast, a whoosh, a twang, a thud… —, a growl, yelp, howl, grunt, squeal, clash, the horn, an art learned, the fanfare; The Four Masters: sfx.knock(vol) and sfx.grind(vol, seconds) (the stone: a low rumble under short gritty bursts, never even)
-src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand); in the village's world made through insides.js
+src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; stepAt(x, z, fromY) the drawn tread's lift over a stepped ramp (a ramp's `steps`: his feet laid on the treads — The University's Five Bugs); reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand); in the village's world made through insides.js
 src/scene/insides.js  the masters' insides in the village's one world (The Four Masters; createInsides(land), made once by main.js and handed to whoever builds a place): slab / ramp (floors.js), groundAt(x, z, fromY) (off every slab and ramp the land, bit for bit), addRoom / roomAt(x, y, z) (by the height of his FEET; a room's `peace` and `light`), boxes / addBoxes (the camera's guard, a live list), sight, peaceAt
 src/scene/swing.js    createSwing: one machine for what swings in a place — a door, a gate of two leaves, a stone that sinks: its shut box kept in the world's list for good, PARKED off the map while open (back only once the part is home); a close refused on a man where the part sweeps, a closing part giving way to one who steps in; its eye box in the guard only while shut; `riderBar`; its sounds at the frame
 src/scene/interior.js  what is seen from within: insideMaterial(fill) (the sky's fill scaled under a roof), caveMaterial(color) (a constant fill: the workshop), dress(group, material) (only what is seen from WITHIN), and createRoomLight(scene) — the ONE point light the masters' rooms share, made at load at intensity 0 and eased up at the `light` of the room he stands in
 src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (Hollin Cross's yard, his own horse in the world, his horse at Highstrand's rail); its bench scripts/bench/gait.* and gait-node.mjs
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: built into the village's own scene out along the east road (buildHollin({ scene }): root, colliders, spots — the dealer, the signpost north —, dealer, horses, sight, marks, setSold, update)
-src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost; createSign — every sign's painted board, one mesh, two-sided where it stands free — and signBody, its oak board baked with the scenery), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown)
 src/scene/peaks/      the nine other peaks of Highstrand, each a scene of its own, all built with ONE kit: index.js (PEAKS[id]() — a lazy import a peak, by Vite's glob), kit.js (createPeak — a peak's own file declares its summit and what stands on it, and the kit makes it a PLACE main.js can enter: scene, groundAt, bound, colliders with heights, rooms, sight, spots, classrooms (box, seats, stations), teachers, counselor, people, halls' doors, the dock, the bridges' gates, arrivals, places, update, dispose, stats; its head comment is the contract), land.js (the mountain top cut into level PADS joined by STAIRS; every pad's edge walled, so nothing can be fallen off), hallkit.js (the generic teaching hall: classrooms off an arcade, a gallery and an outside stair when the catalogue gives it an upstairs, each room's desks, board, stations, exhibits and people read from the catalogue's ROOMS), people.js (every professor, counselor, assistant, student and passer-by: the village's two figures in each campus's dress, one skin each), props.js (the shared apparatus and furniture, a factory each: benches, microscopes, lathes, looms, hospital beds, a wind tunnel…), skyways.js (the blimp moored at its dock, the bridge heads and their long spans, the sky gates), palettes.js (a palette a peak: its stone, roofs, trim, banners), and a file a peak, with `<id>-parts.js` for its furnishing where it is large — tech.js (Coppercrown), languages.js (Manytongues), law.js (Gavelrock), business.js (Goldmark), construction.js (Keystone), engineering.js (Ironhold), health.js (Heartsease), sports.js (Laurelcrest), farming.js (Greenmantle); each begins with its DESIGN in a head comment — read it before changing the peak
-src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), roomway.js (the way from a hall's door to a classroom, pure: routeTo(room, place, hallDoor) — a walking map of the floors flooded from the room — and inRoom; the counselor's waymark to a class's ROOM), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
@@ -162,12 +170,15 @@ src/ascent/           the Ascension Arc (v5) and the four masters (The Four Mast
 src/ui/character.js   the Character page (v5; The Four Masters; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his title and rank; his name, rank, title and whose squire he is (since the day he chose), health, stamina and the weapon in hand, the four virtues, the four masters and where each trains (before he has a mentor) or what his outfit turns aside and what he strikes for ("Your blow", and "Arts strike" a row a kind he knows: every part of the sum, read where arts.js reads it), THE KEYS (six boxes with a × each, and a row of buttons 1–6 for every art he has learned — onto a key that holds another art, the two change places: state.js setKey), every art of the four paths and how it stands, and the Ascension's work in its order. Read-only but for the keys; it draws itself again, whole, on 'training' and 'title' while it is open. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
 src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
+scripts/bench/farming.node.mjs  the farmer's twelve rules read in plain node: every rule's shape (three a job, one right answer a case, a broken rule only where a rule can be broken), every line within the speech box and every reply within its row, the game's spelling, and the dice (the same call all day, the rule taught today the one asked, no two "leave it" days running) (`node scripts/bench/farming.node.mjs` — run it after touching farming.js)
+scripts/bench/farmhand.node.mjs  the farmer's hand in plain node: the save's rules (hired once, a lesson a job crop by crop, the call right / harmless / warned / fired, the days served and taken back with his warnings standing, wage and share, NO XP), saves this build did not write (the thatcher's meeting carried to the farmer, the roof dropped, every farm field vetted), the test world's `farm` and `farmer` commands, and every script of Roger's talk and of the call over every state that changes a line (`node scripts/bench/farmhand.node.mjs` — run it after touching state.js's farm, farming.js, farmerTalk.js or those commands)
 scripts/smoke-ascent.mjs  the smoke suite's four v5 scenarios — paths, character, ascension, coronation — kept in a file of their own (smoke.mjs calls runAscent): every save is SEEDED before the game's own code runs, and the arts and the fights are stepped by hand, sixty steps a second, inside the page (see Session notes); moved onto the Four Masters: five scenarios now, each seeding the save's `training` in place of v5's `path` and reading the masters' own voices (paths — every master chosen in turn —, character, ascension, coronation at each master's mark, and the new `masters`, walking the four places, their doors, the gate, the stair and the knocking stone); its head comment says what each checks
 scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/catalogue-check.mjs  checks the course catalogue (its spec in its head comment): every id and reference, rooms and halls and their campuses, degrees, minors, needs, a shared class written once at its home campus, lengths the speech box and the signs can hold, the paths' steps; warnings for what is odd but allowed (`node scripts/catalogue-check.mjs` — run it after touching any catalogue file)
 scripts/lessons-sync.mjs  writes src/school/lessons/manifest.js from the lesson files that are there (`--check` only says whether it is in step); run it, then lessons-check, after adding or removing a lesson file
 scripts/fixtures/lessons/  a fixture class in format v2 (sample101…) that lessons-check's `--fixtures` and the classroom benches prove themselves on
+scripts/bench/roomway-node.mjs  every hall's door to every classroom of the ten peaks, the waymark followed in plain node as a man would walk it (`ROOMWAY OK (120 rooms)`)
 scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls; its crown, edge, settings and map scenarios moved onto the four masters: they read the masters and their places in the wood where they read Sir Warin and his yard
 scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (v5's training yard from nine views, its colliders marked — still stood at its old place in the meadow by default: the yard as the game now stands it is place.mjs's `yard`); The Four Masters': place.html + place.js + place.mjs (a master's place — yard, house, hall, workshop — built into the real village world as the glue builds it and photographed from named views: path, front, sunlit, door, open, inside, upstairs, post, bench, above, plan, night, night-inside; each view's report the PLACE, its draw calls and triangles, the room light, the sounds — see Session notes), chore.stations.js (a master's furniture from bodies.js STATIONS, stood as plain solids for the chore and folk benches), and in plain node, over ascent-dom.mjs (their DOM stand-in), the fourteen of `npm run ascent-check`, in its order: rules.node.mjs (the save's and the arts' rules: the title, the mentor, the migration, the keys, the lessons, each art by its own virtue, floors), masters.node.mjs (every script of every master over every state that changes a line, within the speech box), bodies.node.mjs (the four bodies: NaN-free, one draw call and one shadow, their hands on their stations, the knock), insides.node.mjs (the plumbing on a prototype two-storey house in the real world, and the village as it was), land.node.mjs (the land against the commit the masters were built on: never re-rolled, the hollow, the carves, the mouth, regionAt, the woods; `--mutants`), yard.node.mjs, hall.node.mjs, house.node.mjs and workshop.node.mjs (each place built, walked, seen and struck; the workshop's `--mutants`), character.node.mjs (the Character page, the crown's word and How to Play), glue.node.mjs (initAscent itself booted and stepped: which script each master runs, a lesson on its key, the bench, the knock and the showing, the waymark, the Coronation at each place on the world's clock, E mid-art, a load's word; `--mutants`), ascent.node.mjs (the whole world built: every art of every kind cast at every master's targets from their floors, each blow by its own virtue, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), saves.node.mjs (150 saves this build did not write, v5's among them, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts, talks, the Character tab and the Coronation's guard have come and gone)
@@ -209,6 +220,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                  //   absent all three: not yet given a time;
                                                  //   reminded = 'soon' | 'now', the reminders already given;
                                                  //   quote = the line the AI wrote for its lock screen;
+                                                 //   wife = true: his wife set it of an evening (Bonds & Bloodline);
                                                  //   where = the place, shown under it; plan = the two as words
                                                  //   ("at 3 PM, at the library" — older saves: free text);
                                                  //   virtues = named when it is SET (the Sage or the player:
@@ -229,8 +241,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                  //   a deed named more than one (deedVirtues(h) reads both)
                                                  //   v5's types, all with statTrained null (they pay no XP): 'path'
                                                  //   ("Chose the path of the Wizard" — no longer written; a v5
-                                                 //   save keeps its own), 'lesson' ("Learned Firebolt from Sir
-                                                 //   Warin": since The Four Masters from his MENTOR, by name),
+                                                 //   save keeps its own), 'lesson' ("Learned Firebolt from Dame
+                                                 //   Idonea": since One Kind Each from the master of its kind, by name),
                                                  //   'chapter' (the Ascension's work ended, the militia raised);
                                                  //   The Four Masters', statTrained null too: 'mentor' ("Became
                                                  //   the squire of Dame Idonea"), 'title' ("Became a Wizard:
@@ -244,9 +256,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   counters: { date, dummyHits, ratsKilled },     // per-day scratch: blows on the dummy (the swineherd
                                                  //   notices; a hit pays no XP), rat respawn.
                                                  //   An older save's dummyHits still loads.
-  sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
-           log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
-                                                        //   for the v2 Chronicler; ledger shows last 7)
+  sleep: { plan?: { bed, wake, set },                   // the journal's sleep plan ('HH:MM' each; set = when it was
+                                                        //   written — a night before it is never asked about); absent = none
+           asked?,                                      // the last night (its evening, YYYY-MM-DD) asked about
+           log: [ { night, plan: { bed, wake }, bedOk, wakeOk,   // every night answered, append-only, kept in full;
+                    verdict: kept|partly|missed, bed?, wake? } ] }, //   bed / wake ISO times when known (the plan's for
+                                                        //   a yes, his rough time for a no). Older saves keep the cot's
+                                                        //   nights as they were ({ bed, wake, verdict: dawn|late|
+                                                        //   unwitnessed }); retiredAt, lastRewardDate and wellRestedDate
+                                                        //   are dropped at the load (The Journal, 2026-12-12; no version bump)
   shop: { owned: [] },                                  // ids of one-time chapman purchases; purchases
                                                         //   also land in history as type "purchase"
   chest: { wielded, loaves, hungUp },                   // weapon in hand ('stick' or an owned hand item; the
@@ -254,7 +272,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   the chest's larder; hungUp: true while the one in
                                                         //   hand hangs on the rack too (empty hands; absent =
                                                         //   in hand, no version bump)
-  farm: { stage, done, workedOn, part },                // the miller's strip: the job owed (0 till · 1 sow ·
+  farm: { stage, done, workedOn, part,                 // the wheat field: the job owed (0 till · 1 sow ·
                                                         //   2 tend · 3 reap), the ridges done of it, the local
                                                         //   day the last job was finished (one job a day);
                                                         //   part: { [row]: { end: ±1, k } } the ridges begun —
@@ -262,20 +280,41 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   emptied when the job is done (absent = {}, no
                                                         //   version bump); a harvest also lands in history
                                                         //   as type "harvest"
+          hired?, taught?: { <rule id>: 'YYYY-MM-DD' }, //   The Farmer's Hand (all optional, absent = a stranger to
+          warned?: { <rule id>: 'YYYY-MM-DD' },         //   the field; no version bump): the day Roger took him on;
+          fired?: { on, rule },                         //   the rules taught (farming.js RULES) and the day of each;
+          call?: { date, rule, kase, pick, result },    //   the rules he has broken ONCE (a warning each); turned off
+          rested?, crops?, slips?, terms?: 'share' },   //   the field — the day and the rule broken twice; today's
+                                                        //   call as answered (right | meh | warned | fired); rested:
+                                                        //   the field was left today on his call; crops: harvests
+                                                        //   brought in (a new rule a job each crop); slips: rules
+                                                        //   broken on THIS crop (they cut a share); terms: 'share'
+                                                        //   of the crop, absent = the day wage. Hiring, a firing and
+                                                        //   a taking-back land in history as type "farm" (statTrained
+                                                        //   null). VETTED at every load (migrate → vetFarm): a rule
+                                                        //   that is none, a day that is none, a firing with no hiring
+                                                        //   are dropped
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
   looks: { height, age },                               // his height (inches, 24–84) and age (13–99), set in the opening's
                                                         //   "Who Are You?" or the Tome; absent = 5′7″ and 25, as he always
                                                         //   looked (CONFIG.hero.looks; no version bump). Looks only
-  folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife|clerkwife|farmer|weaver|chandler|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
                                                         //   noticed: the day Mabel last remarked on his deeds;
                                                         //   talk: [ { date, you, them } ] — a friend's free talks
-                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none
-  thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
-                                                        //   save's first day, an older save's first load after he came
-                                                        //   (set by migrate — no version bump); thatchLaid() counts from it
+                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none.
+                                                        //   An older save's `folk.thatcher` is carried to `folk.farmer` by
+                                                        //   migrate() (the meeting kept, his talk about the roof dropped),
+                                                        //   and its `thatch` (the roof's first day) is deleted
+                                                        //   court (weaver | chandler only — Bonds & Bloodline): { visits, last,
+                                                        //   stage: friend|fond|walking|betrothed|wed, fondOn, sinceFond, walks,
+                                                        //   lastWalk, walkingOn, yesOn, weddingOn }; absent = a friend, no more
+  family: { wife: 'weaver'|'chandler', wedOn,           // his household, once wed (Bonds & Bloodline); absent = unwed (no version
+            expectingOn?, child?: { born, sex: son|daughter, name? },   //   bump). The wedding and the birth also land in history as types
+            asked?: { today, tomorrow } },              //   "wedding" and "birth" (statTrained null); asked: the days she last
+                                                        //   asked how today went and what tomorrow holds
   met: { miller, warin, idonea, gervase, basilia },     // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown), and the four masters he has
                                                         //   talked with (The Four Masters; v5 had Sir Warin's alone);
@@ -383,13 +422,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 ## Core rules (tuned in config.js)
 - The four virtues (keys in `STAT_NAMES`, state.js): Athleticism `ath` (lifting, sport,
   labour), Intelligence `int` (planning, strategy, discipline, judgment, money), Wisdom `wis`
-  (learning, study, coursework, reading, coding — and the sleep boon), Influence `inf`
+  (learning, study, coursework, reading, coding), Influence `inf`
   (business, people).
 - Stats start level 1. Next level = 100 × level XP. Rank by total stat levels:
   Peasant (4+) → Squire (12) → Knight (25) → Lord (45) → King (70). v1 renders only Peasant visuals.
 - The Coronation fires in `addXp()` the moment rank first reaches King: `coronationAt` is set,
   a history entry (type "coronation") is appended, and `emit('coronation')` rings the bells
-  (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
+  (toasts in main.js). Once only — the timestamp guards re-triggering. The journal and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The
   ceremony itself is HELD since v5 — since The Four Masters by his MENTOR, at his mentor's own place —
   whenever he says he is ready (The Ascension, below): `coronationAt` is still the day it was earned.
@@ -397,8 +436,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
-  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
-  calendar — at an hour of today or one of the next six days, with a place — and each wears the
+  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the journal's
+  calendar (its Deeds page — the Quest Board until The Journal) — at an hour of today or one of the next six days, with a place — and each wears the
   colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
   purple), named as it is set by the Sage (when he can be reached, and only under 0.005¢ a judgment) or the
   player. See "The Calendar" under Noted decisions. While a deed's time runs and it is not done the
@@ -421,11 +460,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Spent for the day: the moment stamina hits 0, `stamina.spent` is set and he walks himself
   home — the keys let go, a path is found round everything (out through the field gate if need
   be), the door opens, he lies down on the cot — and the rest card says play resumes tomorrow,
-  with a motivational line he says to himself. E hurries the walk (fade, abed). The Quest Board,
+  with a motivational line he says to himself. E hurries the walk (fade, abed). The journal,
   Tome and Exchequer open from the card; today's daily posted from bed refills the pool (960),
   clears `spent` and gets him up beside the cot (`rouse`, main.js) — once the daily is
-  done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
-  (the walk home never does). Opening the game again that day finds him abed; the next day's
+  done, a second emptying is final till tomorrow. Nothing marks a real bedtime (the sleep plan in the
+  journal does that work since The Journal). Opening the game again that day finds him abed; the next day's
   rollover clears it.
 - Dummy: a straw target by the campfire, kept for the swing — it rocks, thuds, and throws up
   its damage (the weapon in hand: stick 1, cudgel 2, quarterstaff 3). Looks only; the dummy has
@@ -434,21 +473,31 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   older save that still carries the counter loads unchanged (no saveVersion bump).
 - Rats: 3 at the granary, chase + bite chip damage, 3 HP, +2 coins each ("the miller pays a bounty per tail"),
   dead rats respawn next day. Player death (0 HP): wake on the cot inside the hovel, full HP, flavor text, no penalty.
-- The miller's strip (the farming job): a fenced wheat field of 10 ridges (`CONFIG.farm.rows`),
-  each 18.4 long and 1.4 wide, out past the granary to the north-east at (27, 33), reached by a cart track
-  from the granary yard. One job per real local day, each in its
-  turn — till, sow, tend (weed), reap — and a job is every ridge: E at a ridge → he walks to
-  its head and works his way along it (hoe, sowing hand or sickle in place of the stick), the
-  ridge changing its look only as far as each blow has reached (~12s a ridge at
-  `CONFIG.farm.workPace`). A movement key calls him off; the stretch worked is kept. The last
-  ridge finishes the job and the miller pays: +4 coins for a day's tilling, sowing or weeding,
-  +20 for the harvest (`wage` / `harvestPay`). The crop grows only across the days worked
-  (shoots the night after sowing, ripe wheat the night after weeding). Nothing spoils: a missed
-  day costs only the day, and a half-done job keeps its ridges. The plough laid by outside the
-  gate is the quicker way to till: E at its handles takes them, it is wheeled in at the gate
-  (W on, A/D round, S back; C sets it down), and E at a ridge ploughs it at a steady walk
-  (`ploughPace`, ~6s a ridge) — the same job, the same pay. COINS ONLY — field work pays no
-  XP, costs no stamina and feeds no streak; virtue is still earned only by real deeds.
+- The wheat field (the farming job; "the miller's strip" until The Farmer's Hand, 2026-12-12): a fenced
+  wheat field of 10 ridges (`CONFIG.farm.rows`), each 18.4 long and 1.4 wide, out past the granary to the
+  north-east at (27, 33), reached by a cart track from the granary yard — **Roger the farmer's**, whose farmhouse
+  stands at its gate. It is worked AS HIS HAND: ask him for work (E at him; a knock at night) and he takes the
+  player on. One job per real local day, each in its turn — till, sow, tend (weed), reap — and a job is every
+  ridge: E at a ridge → he walks to its head and works his way along it (hoe, sowing hand or sickle in place of
+  the stick), the ridge changing its look only as far as each blow has reached (~12s a ridge at
+  `CONFIG.farm.workPace`). A movement key calls him off; the stretch worked is kept. Before a job is begun:
+  **a lesson** — each time a job comes round Roger teaches ONE new rule of it (twelve in all, three a job:
+  src/state/farming.js `RULES`, each how wheat is really farmed), and the field is barred until it is heard —
+  and then **the call**: at the ridge he reads the day's signs (the soil a hand deep, the sky, the weeds, the
+  grain between his teeth) and chooses what to do. Right, and the work goes on — or, where the right call is to
+  leave the field today, the day is used and paid a wage. Wrong but harmless, and Roger only corrects him.
+  **A rule broken: Roger puts it right and warns him, once** (`farm.warned[rule]`); **the same rule broken
+  again and he is turned off the field** (`farm.fired`) — after `CONFIG.farm.firedDays` (3) days Roger takes him
+  back if asked, his warnings standing. He is never held to a rule he has not been taught. The last ridge
+  finishes the job and Roger pays: +4 coins for a day's tilling, sowing or weeding, +20 for the harvest (`wage` /
+  `harvestPay`) — or, on **a share** struck before a crop's first furrow, nothing by the day and at harvest
+  `share.full` (60) less `share.perSlip` (15) for every rule broken on that crop. The crop grows only across the
+  days worked (shoots the night after sowing, ripe wheat the night after weeding). Nothing spoils: a missed day
+  costs only the day, and a half-done job keeps its ridges. The plough laid by outside the gate is the quicker
+  way to till: E at its handles takes them, it is wheeled in at the gate (W on, A/D round, S back; C sets it
+  down), and E at a ridge ploughs it at a steady walk (`ploughPace`, ~6s a ridge) — the same job, the same pay.
+  COINS ONLY — field work pays no XP, costs no stamina and feeds no streak; virtue is still earned only by real
+  deeds. See "The Farmer's Hand" under Noted decisions.
 - No shop (since The Cart Lady Gone, 2026-12-12): the peddler and her cart are gone, and nothing in
   the village sells anything. Items are to come from their SOURCE — fought for, earned, or bought
   from whoever makes them — in a system still to be built (/channel_private/items-plan.md in project
@@ -490,10 +539,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   gets a nod; E greets her). Her part is the household purse: a visit asks coin came in / went
   out / put some by, how much and (optionally) for what, and `logMoney` enters it in the
   Treasury's day book — no panel opened. Still pays nothing. See "The Clerk's Wife".
-  The third is the thatcher, **Roger** (`CONFIG.folk.thatcher`): up his own roof by day,
-  new-laying it a course a real day; on his stool of an evening; within at night. He calls to no
-  one (E at his ladder's foot brings him down), turns to face him, never asks his name (he is told
-  the one Mabel had), and pays nothing either. See "The Thatcher".
+  The third is the farmer, **Roger** (`CONFIG.folk.farmer`; the thatcher until The Farmer's Hand, 2026-12-12),
+  of the farmhouse at the wheat field's gate: by day leaning on his fence or at work about his yard; on the bench
+  by his door of an evening, whittling; within at night, when a knock brings him to his door. He calls to no one,
+  turns to face the man he talks with, never asks his name (he is told the one Mabel had). He is the one who gives
+  work on the field, teaches it and pays for it (the wheat field, above); a talk in itself pays nothing. See "The
+  Farmer's Hand" (and, for the man he was, "The Thatcher").
   The householders (2026-12-01): the other twenty-one houses have their people too — one named
   villager a house, each with a trade (`HOUSEHOLDS`, src/folk/households.js: Gilbert the reeve,
   Alice the alewife, Osbert the potter, …). By the clock each is out at work about the yard by
@@ -504,16 +555,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   from how his real day stands (the reeve reads the weekly bounty, the collier whether the
   day's fire has caught, …). Pays nothing. See "The Householders".
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
-  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
-  and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
-  8:00 AM local or earlier → Well-Rested boon: +10 WIS XP, +10 coins, +80 stamina cap for the day,
-  history entry type "sleep". Once per day; after 8:00 a grim flavor line and no boon. Honor system —
-  "wake time" is when the game is next opened, which doubles as the morning check-in habit.
-- The Sleep Ledger (plank board on the hovel's -z interior wall, E to read): every judged night is
-  appended to sleep.log (bed/wake/verdict: dawn|late|unwitnessed); the panel shows the last 7 nights
-  with times, hours slept, and a weekly well-rested count. Log is kept in full — storage is
-  negligible (~20 KB/year) and the v2 Chronicler will narrate from it.
-- The Vow (the candle at the pot shelf's end in the hovel; E, or "The Vow" on the rest card): a thing
+  one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal —
+  and nothing more since The Journal (2026-12-12): it marks no bedtime, and there is no Well-Rested
+  bonus (it paid XP, coins and stamina; gone at the owner's word).
+- The journal (the Esc panel's third tab, Journal — beside Settings and Character; The Journal, 2026-12-12): three pages — Deeds (all the
+  old Quest Board was: the calendar, Left Undone, the bounty, the campaign, the Epic), Sleep and The Vow.
+  On the Sleep page he writes a sleep plan (in bed by, up by); once a night's planned waking has passed,
+  the next time the game is open the journal opens itself there and asks — in bed on time? up on time?
+  (for a no, roughly when) — or "I don't remember". Each night is asked once and appended to sleep.log
+  (kept / half kept / not kept); the page shows the last 7 nights. IT PAYS NOTHING AND TAKES NOTHING —
+  no XP, coin, stamina or streak — and writes nothing into the history (the owner: "for right now you
+  dont get any xp for it but it just is used as a tool"). The plank board on the hovel's -z wall (the
+  old Sleep Ledger) opens the Sleep page. The Chronicler still reads the log. See "The Journal".
+- The Vow (the journal's last page — Esc → Journal, or E at the candle at the pot shelf's end in the hovel): a thing
   he has sworn off, or cut down to N times a week (`limit`, 0 = not at all). Days are marked kept or
   slipped (or, cut down, a count); days kept are counted up and NEVER back down — there is no streak.
   A day of none is always kept; a day with uses is kept while the week (Monday on) is within the
@@ -528,10 +582,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Gervase** the **Artificer**'s (Intelligence), in his glade to the south-east (and the workshop under it, shown only
   to his own squires); **Lady Basilia** the **Sorcerer**'s (Influence), in her hall and walled court to the
   south-west. They are at their posts at every hour. At the rank of Squire (`CONFIG.paths.minRank`) he chooses ONE of
-  them as his MENTOR — once, for the whole game, after being told how the arts grow. His mentor teaches him the arts
-  of ALL FOUR kinds, six a kind, each once ITS OWN virtue reaches the art's level (1, 3, 5, 8, 12, 18: `ARTS` in
-  src/state/paths.js), a kind's arts in their order; the other three teach him nothing, give him no work and crown no
-  one. Each art costs stamina, then rests a cooldown, and strikes with its own virtue: every level of it past the
+  them as his MENTOR — once, for the whole game, after being told how the arts grow. EACH MASTER TEACHES ONLY HIS
+  OWN KIND (since One Kind Each, 2026-12-12) — Sir Warin the swordsman's cuts, Dame Idonea the spells, Master Gervase
+  the devices, Lady Basilia the sorcery — and teaches it to ANY squire, his own or another master's: so a squire may
+  still learn all four kinds, a master a kind. Six arts a kind, each taught once ITS OWN virtue reaches the art's
+  level (1, 3, 5, 8, 12, 18: `ARTS` in src/state/paths.js), a kind's arts in their order. Only his mentor gives him
+  the Ascension's work, raises the militia and crowns him (and, Master Gervase, shows the way into the workshop); the
+  other three teach him their kinds and nothing more. Each art costs stamina, then rests a cooldown, and strikes with its own virtue: every level of it past the
   first makes the art 5% harder (`CONFIG.paths.powerPerLevel`) — an art is only as strong as the real deeds behind ITS
   virtue, and none of it changes which deeds count. His TITLE — Swordsman, Wizard, Artificer or Sorcerer — is the kind
   of his strongest virtue (the highest level), and his outfit is his title's; it changes only when another virtue's
@@ -541,9 +598,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   in his hand plus his training (`edge`: +1 / +2 / +3 / +4 from Squire to King) — with a spellcaster in hand a cut
   borrows the weapon —; spells and devices have a damage of their own, scaled by rank (`rankPower`). Spells are cast
   through a wand (quick), a spell book (thrifty) or a staff (strongest) — X changes which is in his hand; the wand
-  comes with his first spell — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
+  comes with his first spell, from Dame Idonea — and from Knight (`handsFrom`) the lesser spells from a bare hand at 70% (`handsPower`);
   the three greater spells always want the spellcaster. Sorcery is from the hand from the first day. A device, once
-  taught, is built at his MENTOR's workbench, one at a time (one he cannot make yet — out of its path's order, or
+  taught (by Master Gervase), is built at his MENTOR's workbench, one at a time (one he cannot make yet — out of its path's order, or
   under its virtue's level — is not begun there, and he is told why). His title's outfit turns aside a share of every
   blow (`CONFIG.paths.armor`: the swordsman's 30 / 45 / 60% at Squire / Knight / Lord, the artificer's 20 / 30 / 40,
   the sorcerer's 12 / 20 / 28, the wizard's 10 / 18 / 25 — the swordsman's the best, having no magic). NOTHING OF IT
@@ -596,8 +653,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Controls: Space jumps (grounded gravity arc, no double-jump, free — stamina blocks combat only);
   dodge-roll is double-tap of a movement key, rolling in that key's camera-relative direction;
   hold C to crouch (visual stance + slower walk, no stealth effect — Ctrl was rejected because
-  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — quest board, tome, cot, and the hovel
-  door all use it, nearest target wins (a separate F-for-doors binding was tried and consolidated
+  Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — tome, cot, the hovel
+  door all use it, nearest target wins, and with nothing near it does nothing (for an afternoon, 2026-12-12, it opened the journal, as J did; the journal is the Esc panel's Journal tab now) (a separate F-for-doors binding was tried and consolidated
   away). None work while a UI panel is open. Esc opens the settings (see "The Settings").
 - No mouse needed (2026-11-16, the owner: "Make it easier to play crowbound on a labtop if you
   dont have a mouse"). The keys do everything the mouse does: ← → turn the camera, ↑ ↓ tilt it
@@ -621,9 +678,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   patch painted under the footprint. The hearth adds the scene's one extra light (PointLight,
   no shadows, tight falloff) — still within the perf budget. Indoor camera: orbit distance clamps
   to ~1.8 and stays under ceilY while the player is inside the room bounds.
-- Sleep reward clock rules live in `evaluateSleep()` (pure, exported) so the smoke suite can test
-  fixed dates; `applySleepReward()` is likewise exported for the suite. Sleeping always heals fully
-  and re-records the bedtime (last bed-use of the night wins).
+- (Gone since The Journal, 2026-12-12: the cot's bedtime and its Well-Rested rules — `evaluateSleep`,
+  `applySleepReward`. The sleep plan's rules are src/state/sleep.js, pure, for the same reason.)
+  Sleeping always heals fully.
 - Sleeping plays a tuck-in animation (player mode 'sleep': glide to the cot, lie back on the
   pillow, breathe; the stick is hidden while lying) before the 0.7s fade — full timeline ~2.6s,
   timed in main.js `sleepAtCot()`. `respawn()` is the universal way out of the sleep pose.
@@ -2057,7 +2114,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     alone and the noticing carries the menu; her advice skips its own Left Undone line that
     visit. Pays nothing. `__game.folk.notice` for the suite.
 
-- The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
+- The Thatcher (2026-11-30) — **SUPERSEDED by The Farmer's Hand (2026-12-12): Roger is the farmer now, his roof
+  whole, and thatcher.js, thatcherTalk.js, houses/thatcher.js, `thatch` in the save, `thatchLaid`, `c.today` in use,
+  the `thatcher` scenario and the `thatcher` / `roof` commands are gone. Kept as it was written, for the man he was
+  and for man.js's ladder and thatching poses, which still stand unused.** The owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
   (not a mute villager); up on his own roof, coming down to talk; and both roles offered — a neighbor
   with sayings AND a roof that gets finished over the real days. What a future session must know:
@@ -4657,6 +4717,360 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
     the Week view, more than seven days ahead.
 
+- The Farmer's Hand (2026-12-12), the owner: "I want the farming to involve critical thinking and strategy while
+  also being a fun learning experience that teaches you how farming really works in the real world. if you mess up
+  something he fixes it for you and then warns you not to make that mistake again if you make that same mistake
+  again you get fired. the farm in brekenridge is a weat farm and move the roofer next to the farm and change him
+  to a farmer that trains you and pays you." Roger the thatcher is **Roger the farmer**; the wheat field is his;
+  the player works it as his hand, is taught it a rule at a time, must THINK before each job, and is warned once
+  and then turned off for the same mistake twice. Everything he did not say was left to Claude. The sacred rule
+  holds: the field pays COINS ONLY. `farm.hired / taught / warned / fired / call / rested / crops / slips / terms`
+  are new optional save fields (no saveVersion bump). What a future session must know:
+  - **"Move the roofer next to the farm."** The thatcher's cottage ALREADY stood beside the field — six paces from
+    its fence, its door looking at the gate, the plough laid by between them — so the plot was kept (same place,
+    turn, size and seed: `LAYOUT.houses` id `farmer`) and the HOUSE was changed: src/scene/houses/farmer.js, "The
+    farmhouse" — the same daub-and-oak shell under a whole roof (two patches of new straw), a bench by the door
+    (he sits it: `rest.seat` 0.36), corn sacks and a seed basket, a flail and a winnowing basket, seed sheaves
+    hung at the gable, and behind it a little barn (the threshing floor), a rick, a dung heap with a fork in it, a
+    leek bed, an onion bed and two hens. Its yard was run out wider and deeper for them (`yard` [-4.0, -5.1, 3.1,
+    2.6], was [-3.0, -2.4, 2.4, 2.4]): the meadow is weeded from it and its turf painted worn AFTER the draws, as
+    every yard's is — land.node.mjs proves the meadow bit for bit what it was everywhere else (its `SINCE` list
+    names this one deliberate change to the land since the masters' base commit). The roof no longer goes on by
+    the day: `thatch` is deleted from a save at load, and `thatchLaid`, `c.today` in use, the ladders and the
+    `roof` command are gone. If the owner meant the house itself to stand somewhere else, it is one row of
+    `LAYOUT.houses` — and then the `village` scenario says whether the new ground is free.
+  - **Who Roger is now** (keep to it): the farmer of Brackenley, as his father and his father's father were; older,
+    gruff, short with words, fair, says a thing once. The wheat is his and the miller only grinds it (the miller
+    still pays the rat bounty, and now says whose field it is and what a hand is paid there). `CONFIG.folk.farmer`
+    { name, reach 2.6, knock, up 5.5, rest 19, abed 22 }. A save that had met the thatcher knows the farmer
+    (migrate(): `folk.thatcher.met` → `folk.farmer`; what he remembered of free talk — about a roof — is dropped).
+    The village's gossip follows: Alice's jug stands on his bench of an evening; the straw on Tom's new roof came
+    off Roger's own rick; the hayward counts Roger's ridges and the ploughman points a man to Roger for a field to
+    practice on. His free talk (voices.js) knows how the player stands as his hand, and is told to give no work,
+    lesson, warning or pay there — for those, his own questions.
+  - **His body is a householder's** (src/folk/farmer.js `FARMER`, a spec for householder.js — no file of his own
+    like the thatcher's): by the clock at work — leaning on the field's fence by the gate (weight 4), forking his
+    dung heap, hoeing his leeks —, on his bench whittling from seven (and over a nooning), within from ten. One
+    skinned mesh, a straw hat. Two things householder.js learned for him: `spec.answers` — a knock at his shut
+    door brings him to stand in his doorway (`answer()` / `withdraw()`, stance 'door'; 'busy' on his way to it or
+    back), where the talk is had and after which he goes in and shuts it; and `spec.reach`, his own E-reach. The
+    other twenty-one are untouched (they still answer a knock through the door). main.js's NEIGHBOURS entry
+    `farmer` (`calls: false`, `talksAt` work / rest / afoot / door); his prompt reads "greet the farmer", then
+    "talk with Roger", or "ask Roger about the day's work" while he is his hand and the field wants a job.
+    `?farmer=in|out` pins him; the suite's addresses carry `&farmer=in`.
+  - **The twelve rules** (src/state/farming.js `RULES`, pure data — the lessons' lines, the call's signs and
+    choices, Roger's word on a right answer, his two lines of mending): TILL — `wet` Never plough wet ground
+    (squeeze a handful from a hand deep: crumbles = fit, holds like clay = leave it) · `across` Along the ridge,
+    never across (the furrows are the field's drains) · `deep` Turn the dark earth, and no deeper (yellow clay is
+    dead ground). SOW — `rate` Sow even: a handful to two steps · `cover` Seed is not sown till it is covered
+    (harrow it in the same day: rooks, and drying) · `seed` Sow your best grain (musty or floating seed is dead).
+    TEND — `root` Know the weed, and take its root (a dock cut at the top comes back double) · `thistle` Thistles:
+    cut them in bud (too early they shoot again, too late they seed) · `damp` The hoe only kills on a dry day.
+    REAP — `ripe` The tooth decides, not the eye (milky = wait, firm = cut, hard = cut today or it sheds) · `dew`
+    Cut dry, bind dry · `stook` Stand the sheaves the same day. Each is real husbandry of ridge-and-furrow wheat,
+    said in his voice with no year or country; each was written from memory (no network here) and none was checked
+    against a source — an agronomist or a farming historian would find things to sharpen. A thirteenth rule, or a
+    new case of an old one, is a row there: farming.node.mjs holds its shape (one right answer a case; `bad` only
+    where the rule is truly broken; `rest` where the right call is to leave the field).
+  - **Lessons** (state.js `farmLessonDue`, `teachFarmRule`; farmerTalk.js `teach`): each time a job comes round
+    while he still has a rule of it to learn — the first crop its first rule, the second crop its second, the third
+    its third (`lessonDue`: taught rules of the job ≤ `farm.crops`) — the field is BARRED for that job until Roger
+    has shown him the rule (a toast at the ridge says so and where Roger is). Four lessons a crop, twelve over three
+    crops (about two real weeks of days each), and after that only the calls. A rule is his as the lesson's LAST
+    line begins (the talk's law: settle before the line that tells it). "Teach me again…" on a visit says any of
+    them over, as often as he likes.
+  - **The call** (state.js `farmCall` / `answerFarmCall`; farming.js `drawCall` / `judgeCall`; main.js
+    `makeTheCall`; farmerTalk.js `theCall`): owed once a job, before its first ridge — E at a ridge reads "look at
+    what the field needs today". The narrator tells what he finds (two or three signs), the last carrying two or
+    three choices; his pick is settled in the save AT ONCE (`farm.call`), and then Roger is heard — from his fence,
+    or from his door if he is within. The day's case is drawn by a hash of the date, the job and the crop's count
+    from the rules he has been TAUGHT of that job (the rule taught today is the one asked; the same case all day,
+    reload or not; never two "leave it" days running — `farm.rested`). RIGHT: the work begins at that ridge — or,
+    where the right call is to leave the field (wet ground, milky grain, dew), the day is used, the field stands as
+    it stood, and on the wage he is paid a day's wage for it (Roger: "the wage all the same"). HARMLESS (`meh`):
+    corrected, and the work goes on. A RULE BROKEN (`bad`): `farm.slips` + 1; the first time for that rule Roger
+    puts it right and warns him (`farm.warned[rule]`: "That's your one warning for …") and, on a working day, sets
+    him to work the right way (a day that should have been left is lost, unpaid); the SECOND time for that same
+    rule he is turned off (`farm.fired` { on, rule }, a 'farm' line in the history). A different rule broken is a
+    warning of its own. Warnings never fade.
+  - **Turned off** (`farmStanding()` 'fired'): `farmJob()` is null — no ridge can be worked, by E or by the plough
+    — and the ridge's toast says why and for how long. After `CONFIG.farm.firedDays` (3) real days "Will you take me
+    back?" is granted (`farmAskBack`; before that, "Not yet" and the days left), with every warning standing — the
+    same rule again and he is off again. The crop waits as it stood (nothing spoils).
+  - **Wage or share — the strategy** (`farmTerms` / `setFarmTerms` / `farmShare`; "About my pay…" on a visit, only
+    before a crop's first furrow): the WAGE is safe (4 a working or rightly-rested day, 20 at harvest: 32 a crop
+    and more); a SHARE pays nothing by the day and `share.full` (60) at harvest less `share.perSlip` (15) for every
+    rule broken on that crop — better than the wage with none or one, worse with two. The terms and the slips are
+    cleared at each harvest.
+  - **The gate in main.js** (`farmSchooling`, `fieldBarred`, `workTheField`): E at a ridge → barred (a toast: not
+    his hand / turned off / a lesson first) → else the call, if owed → else the work, as it always was. The plough
+    obeys the same gate. `farmSchooling` is OFF under `?intro=0` unless `?farm=1` (and off with `?farm=0`): then
+    the field is worked as before the farmer, which is what the suite's older scenarios stand on.
+  - **An older save** is a stranger to the field (`farm.hired` absent): its crop stands where it stood, and the
+    field is barred until he asks Roger for work — who then teaches the rule of whatever job is owed.
+  - The Proving Ground: `farm` (how he stands), `farm hire | teach [rule | all] | call [n] | warn <rule> | fire
+    [rule] | back | fresh`, with `farm <job> | grow | finish` as before; `farmer out | rest | in | free | forget`
+    (also `roger`); `tp farmer`. `thatcher` and `roof` are gone.
+  - How to Play ("The Wheat Field", and Roger under "Your Neighbors"), the Map (the field's and the village's
+    notes), the wares' read-mores, Mabel's, the miller's and the householders' lines and CROWNBOUND-Guide.docx
+    (rebuilt) say so; nothing the player reads says "the miller's strip" any more. In older entries of this file,
+    "the miller's strip" is the wheat field and "the miller pays" is Roger.
+  - Checks: farming.node.mjs and farmhand.node.mjs (plain node; six guards of the rules each taken out and seen
+    caught by its own check: never fired, no warning kept, a rested day unpaid, a rested day not used, taken back
+    at once, a line too long for the box); the `farmer` smoke scenario in place of `thatcher`; the house bench
+    (`node scripts/bench/shot.mjs farmer out.png`: nothing outside its yard); `households` reads the villagers'
+    answers over how he stands with the farmer too.
+  - Claude's choices (the owner may revisit any): the plot kept and the house rebuilt; twelve rules, three a job,
+    and which they are; one new rule each time a job comes round rather than all at once; that the thinking is a
+    choice read off the day's signs before a job, not a puzzle on every ridge; that some days the right call is to
+    leave the field, and that such a day is paid; that "fixes it for you" costs the mistake nothing in coin on the
+    wage (only the warning) but 15 off a share; that a firing lasts three days and the warnings stand for good; the
+    share and its numbers; that he is never held to a rule he has not been taught; that Roger comes to a knock;
+    his hours; that an older save must ask him for work before touching the field again.
+  - Not done (ask first): the field's look changing with a mistake (wet ground smeared, a crop thinner for a
+    slip — the harm is told, not drawn); a yield that varies with how well the year was farmed; weather drawn in
+    the sky to match the day's signs (the signs are words); more crops than wheat, fallow years, the three-field
+    round; threshing and winnowing in his barn as jobs; oxen at the plough; Roger walking out to the ridge to
+    mend it (he calls from where he stands); a second warning tier or forgiveness of old warnings; the miller
+    buying the grain; XP of any kind for the field (the sacred rule says no).
+- The University's Five Bugs (2026-12-12), the owner: "for the univercity fix all of these bugs. The press V to speak to
+  the teacher doesnt work. Make it so you walk on the stairs and not in them. When your looking at the text book, the
+  blue text overlaps the black one. The counsiler still doesnt show you where a certain class is. The signs are all
+  weird." No rule, reward or save change. What a future session must know:
+  - **Hold V.** The first V of a class worked; every one after it did not. The question box (askbox.js) stays open after
+    a question, its focus in its text box, and its own V only listened when the key was NOT typed into that box — so
+    each later V went into the box as the letter v (the classroom's handler ignores a key typed in a text field). Now
+    V held in the box talks whenever the box is EMPTY (and from anywhere in it but the text box, as before); a V tapped
+    and let go within `TAP_MS` (260 ms) is still the letter, so a typed question may begin with v (`listenCancel`: the
+    listening it began is called off unheard). Only where the browser can hear (`voiceSupported()`); late words from a
+    listening already over are not shown. And V in a classroom with no class in session (before he sits) is no longer
+    nothing: a toast says to sit at a desk, then hold V or press Q (main.js, once in 15 s). Tried with the browser's
+    speech recognition stubbed (three holds, three questions; a tap typed "v"); never with a real microphone.
+  - **The stairs.** A stair is still a RAMP to everything that walks (floors.js groundAt, colliders, the benches, the
+    foes): only his feet and hips are laid on the drawn treads. A ramp may carry `steps` (how many treads it is drawn
+    with); `floors.stepAt(x, z, fromY)` says how far the tread under a point stands above the ramp's line there (null
+    where no stepped ramp is the surface). main.js sets `player.stepAt` from the place's floors (null in the village);
+    playerAnim.js samples each planted foot's heel and toe, lifts the foot onto the tread (`treadUp`, eased fast) and
+    lays it flat on it (`treadFlat`), and the body rises by the LESSER lift so the hips ride the treads. Stepped: the
+    campus's grand stairs (walls.js, from their own `steps`), the Hall of Mathematics & Physics' stair, door steps and
+    the Belvedere's roof stair, the Scriptorium's stair and door step, the library's grand stair, the hall kit's front
+    steps (2) and outside stair (20), and every peak stair (land.js `stairSteps`: its own `steps`, else a tread each
+    0.2 of rise — the same count it is drawn with). Left as ramps: the village's, the theater's raked floors, the crag's
+    and the footbridges'. A new stair drawn with treads should carry `steps` to match.
+  - **The textbook.** A book's chapter rows put the class code (MATH 101, teal) in a 34 px column, over the title. The
+    first grid column is 6.2em now, the code left-set on one line (school.css `.lib-case .lib-ch`). Checked on every
+    shelf of the ten bookcases (589 rows) and a full page of five books: no overlap.
+  - **Where a class meets, to the room.** "Where do I find… → A particular class" marked only the hall's DOOR, and he
+    was left to find the room inside. Now the counselor's point carries the room and the class (`{ point: 'hall',
+    campus, hall, room, cls }`) and the waymark goes all the way to the room: src/school/roomway.js `routeTo(room,
+    place, hallDoor)` (pure) floods a walking map of the peak's floors (a 0.5 grid, a man's girth, colliders with
+    heights, the steps a man may climb, the drops he may not) out from the room's box, and `from(pos)` gives the
+    point a man can walk to in a straight line from where he stands (up to 14 ahead on the route) and the paces left.
+    main.js `roomMark()` (four times a second) feeds WAYMARKS.hall's `at` and `paces`; the label is the class and
+    the room ("MATH 201 · The Lantern Room"; on another peak, the dock as before). Inside the room the mark is put
+    away and a toast says the class meets here. A route that cannot be found falls back to the hall's door.
+    scripts/bench/roomway-node.mjs follows the mark, step by step, from each hall's door to all 120 classrooms of the
+    ten peaks; the `university` scenario checks ENG 101's mark, its paces and the toast in the Quill Room.
+  - **The signs.** They were a classroom's chalk slate on posts (ledge and chalk stick and all), the words bunched in
+    its top-left corner and shrunk on a small board, and from afar or from behind an empty frame. signs.js
+    `createSign({ width, height, frame, twoSided, body })`: a green-painted board in an oak frame, a gilt title and
+    cream lines (bulleted when more than one, wrapped with a hanging indent, class codes never split), the whole block
+    centred and set as large as fits up to 0.12 m a letter. Its painted face — and its back, for a sign that stands
+    free, reading rightly from behind — is ONE mesh. A signpost's board is baked with its posts and roof
+    (`signBody`), so from afar the board is there and only its words (a canvas each) are hidden, beyond 40 of the
+    player (campus.js, peaks kit.js `SIGNS_SEEN`). Every sign that was a slate is one now: the campus's gate name and
+    map, the library's name, the halls' catalogues, the Scriptorium's door and stair signs, the theater's foyer
+    boards, name and playbill, the hall kit's catalogue. The classroom boards are still chalk slates (they are
+    written up as a lesson goes). Worst view on the peaks 109 draw calls (budget 120).
+  - Found on the way: scripts/bench/counselor.node.mjs could not load on Windows (a bare C:\ path handed to import());
+    it imports by URL now.
+- The Journal (2026-12-12), the owner: "Instead of the task board in settings and in the game make it a journal
+  that you open pressing e you have the sleep tracker in there also along with the addiction thing and remove the
+  feature that going to bed in the game sets up what time you actually go to bed in real life. you write down what
+  time you want to go to bed and the next time your on the game it asks you did you go to bed and wake up at the same
+  time for right now you dont get any xp for it but it just is used as a tool". What a future session must know:
+  - The Quest Board is gone, from the village and from the settings (its post, `buildQuestBoard`,
+    `LAYOUT.questBoard`, its collider and E-spot; the settings' "Open the Quest Board" button and its Back to
+    settings; the map's mark; `tp board`). Everything it held is the journal's **Deeds** page, unchanged (the
+    calendar, Left Undone, the bounty, the campaign, the Epic): renderBoard now writes #journal-body. Wherever an
+    older entry here says the Quest Board or "the board", read the journal's Deeds page; what the player reads
+    says "your journal". The bare ground where the post stood is still in flora.js `keepClear()` as a literal
+    circle at (4, -2) — the meadow's stream of chance, as with the Charter's.
+  - Opening it: since the same evening, the Esc panel's **Journal** tab (below, "The journal in the settings"). For
+    its first afternoon it was J anywhere and E with nothing in reach (`journalByE`); both are gone. The rest card's "Your Journal"; the plank board on the hovel's wall (the old Sleep
+    Ledger) opens the Sleep page; the vow candle the Vow page. `openPanel('board' | 'ledger' | 'vow')` still works
+    and opens the journal on that page; `openPanelId()` says 'journal'; `openJournalPage()` which page. Tabs
+    `[data-journal-page]`; it always opens on Deeds unless a page is asked for (or a night is to be asked about).
+    Changing page lets go of the page left (the calendar's open box, the vow's ticker, the sleep page's answers).
+  - The cot only heals. `recordBedtime`, `evaluateSleep`, `applySleepReward`, rollover's judging of the night,
+    the Well-Rested bonus (+10 Wisdom XP, +10 coins, +80 stamina) and the rest card's "Retire for the night" are
+    gone; `CONFIG.sleep` is now { bed: '22:30', wake: '06:30' } (the plan's starting times) and `hours` (7 — the
+    herb-wife's "enough sleep"). Taking away the bonus was the owner's ("you dont get any xp for it").
+  - The sleep plan (state.js "the sleep plan"; src/state/sleep.js, pure): `setSleepPlan(bed, wake)` — a standing
+    plan, 'HH:MM' each, `set` the time it was written; `clearSleepPlan`; `sleepAsks(now)` — the night to ask about,
+    the latest of the last three whose planned waking has passed, never one whose bedtime came before the plan was
+    written, nor one already answered or passed over (`sleep.asked`); `answerSleep(night, { bedOk, wakeOk, bedAt?,
+    wakeAt? })` → a log entry (kept / partly / missed, with ISO bed and wake times where known); `passSleep(night)`
+    ("I don't remember": asked no more, nothing written). A night is named by its evening; a planned bedtime
+    before noon is after midnight.
+  - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
+    once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
+    class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load, on the Journal tab's Sleep page.
+  - NOTHING IS PAID OR TAKEN and nothing goes into the history. Old saves keep the cot's nights in the log (shown
+    as before: well rested / up too late / morning not logged); the Chronicler reads both kinds; the vow's "sleep
+    side by side" and the herb-wife's answer read the new entries (her "dawn" / "late" now mean last night's plan
+    kept / not kept).
+  - Claude's choices (the owner may revisit): the plan standing until changed rather than written
+    afresh each night; asked once the planned waking has passed (so a morning check-in, as the old dawn rule was);
+    the rough time asked only for a "no", and optional; "I don't remember"; the post removed outright rather than
+    left as scenery; How to Play and CROWNBOUND-Guide.docx rewritten to match.
+  - The suite, learned on the way: an E pressed a frame too soon after a teleport (the prompt still last frame's)
+    does nothing (for the afternoon E opened the journal it paused the game and stalled what followed). `farm` still
+    waits for the field's spot to be in reach from where he stands (not only aimed at the ridge). A new scenario that
+    presses E should wait for the prompt first (`promptOffered`).
+  - The journal in the settings (the same evening, the owner: "Never mind just move that to settings with the escape
+    button it will be labeled in one of the tabs as journal"). The Esc panel has three tabs — Settings · Character ·
+    Journal (settings.js `ESC_TABS`). Journal is the journal panel itself, not a copy: it is drawn full screen in the
+    settings' place (#settings-panel and #journal-panel share the rule in ui.css), titled "Journal", with the same
+    row of tabs over its own three pages (#journal-top, drawn once by panels.js from `escTabsHtml('journal')`, with
+    "Return to the game" at its end). Going from tab to tab is going from panel to panel (panels.js `showEscTab`):
+    openPanel lets go of the panel left (resetPages / resetSettings, as close() would) and neither panel eases in
+    (`.tab-switch`), so it reads as one sheet. The Journal tab opens on Deeds, or on Sleep while last night's
+    question waits. Esc shuts it as it shuts the settings; Esc opens the settings on their Settings tab, as before.
+    J and E with nothing near open nothing now (`journalByE` and the J handler removed). Still opening it straight
+    on a page: the hovel's board (Sleep), the candle (The Vow), the rest card (Deeds) and the sleep question at a load. `openPanelId()` still says 'journal' while it shows. What the player reads says "Esc, then
+    Journal" where it said J (the cold fire's line, the opening's oath, the first toasts, How to Play and its keys,
+    CROWNBOUND-Guide.docx, rebuilt). Claude's choices: the tab's place (last), its name on the panel ("Journal"),
+    the Esc panel still opening on Settings, and J taken away rather than kept beside it (the owner's "just move
+    that to settings").
+  - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
+    a different plan for weekends, the plan on the Map or the HUD.
+- Bonds & Bloodline (2026-12-03), the owner: "Finish V4". His answers to the questions put to him:
+  "Add a couple of houses with hot single women around my age in brackenly"; "their shouldent be
+  anything indicating that in the game this is possible if the player likes the girl then they can
+  try and persue her. It should be like a suprise to the player that this is possible."; a wife and
+  then a child ("Wife + a child"); and love pays "Nothing" — instead his wife asks each evening what
+  tomorrow holds and holds him to it. What a future session must know:
+  - **IT IS NEVER TOLD.** No sheet, prompt, toast, map note, How to Play line, guide line or test-world
+    `help` entry says that courting is possible. The two women are, to anyone who has not tried, two
+    more neighbours who chat. Keep it so: the `bonds` scenario fails if How to Play says marry,
+    wedding, courting, sweetheart, romance, bride, pursue or flirt, and CROWNBOUND-Guide.docx says
+    nothing of the two women (its "some two dozen houses" covers the two new ones). A new line about it belongs in maidenTalk.js or
+    wifeTalk.js, said in a talk the player chose to have — nowhere else. The test world's two
+    commands are `hidden: true` (commands.js; `help` and P skip them).
+  - **Two new houses** (26 now): `weaver` — Hamo the weaver's: new linen pegged out to whiten on the
+    grass, skeins under the eave, a loom heard through the door — and `chandler` — Nicholas the
+    chandler's: green rushes heaped and peeled ones drying, tallow dips under the eaves, fat melting
+    over a fire in the yard. Plots in layout.js (seeds of their own; the meadow not re-rolled),
+    each a live front door, a `seat` and a `light` mark. Their map notes name no person.
+  - **The two women** (maiden.js on housewife.js; CONFIG.folk.weaver / .chandler): **Isabel**, the
+    weaver's daughter — quick and teasing; stands spinning at her door (a `seat` mark { stands: true }
+    has housewife.js keep her on her feet at a chore, `F.chore` 'spin', through chores.js); a maiden's
+    bare head with a fillet, a plait, a woad gown. **Beatrice**, the chandler's daughter — quieter,
+    wry; sits peeling rushes for rushlights (figure.js craft 'rush'); two plaits, a chaplet, rose
+    madder. Mabel's day and door (`outByClock`, their own salts), but they call to no one and never ask
+    his name — he tells it them, as with Agnes and Roger the farmer. `?weaver=` / `?chandler=` in | out pin them.
+  - **The courtship** (state.js "bonds & bloodline"; maidenTalk.js; CONFIG.bonds): `folk[id].court`.
+    Each day he talks with her counts once (`noteCourtVisit`). A kind word — one of her `kind` replies,
+    reworded each day — is laughed off until he has come by on `fond` (3) days; then it lands
+    (stage 'fond'). She will walk out with him once he has kept `walk` (3) days since and come by
+    `walkVisits` (2) more — and only on a day he has done a deed ("do that first"): the walk is a talk
+    with the scene darkened UNDER the speech box (ui/wedding.js `veil`), out past the houses and back
+    to her door (stage 'walking'). After `walks` (3) evenings out and `kept` (7) days kept since the
+    first, "There's something I want to ask you" offers the question, and she says yes ('betrothed');
+    the wedding is `banns` (3) days on. On the day (or any day after: it waits for him), her greeting
+    asks whether he is ready, and the wedding is told over black with bells (`playWedding`): the green,
+    Alice's barrel, Mabel crying, her father giving her away, a priest from Whitwold Abbey. While it is
+    dark she moves into the hovel. One courtship at a time: walking out with or promised to one, or wed,
+    the other answers a kind word with "Shouldn't you be saying that to …?" (`spokenFor`). "Days kept"
+    are DAYS ON WHICH A DAILY DEED WAS DONE (`daysKeptSince`, read from the history) — not the streak:
+    the roadmap said "gated by sustained streaks", and the owner had said streaks are not healthy
+    (Many Deeds), so a missed day slows it and never undoes it. Nothing ever goes backward.
+  - **His wife** (wife.js, wifeTalk.js; the NEIGHBOURS entry `wife`, `known()` standing in for a
+    meeting): by day on a bench outside the hovel's window at her work, from sunset on a stool by the
+    hearth, at night asleep on her side of the cot. She moves only while he is more than 9 from home,
+    or as he lies down (`wife.settle()`), so she is never seen to blink from place to place. Her father's
+    house keeps its door: a knock there is answered by him ("She lives at your house now, son. Go
+    home!" — NEIGHBOURS `gone()`). What she does, as the owner asked: of an evening (from `evening`,
+    17) she asks what tomorrow holds — up to `tomorrowMax` (3) deeds, each set on TOMORROW's board in
+    his words (`wifeSets` → `postDaily(…, { date: tomorrow })`, `wife: true` on the deed, kept when
+    `ahead` moves onto the board); the next day she asks how they went, glad of what was done, never
+    scolding what was not (`reviewToday`). Asked once a day each (`family.asked`). "Let's plan
+    tomorrow" asks it again. She talks freely too (voices.js persona `weaver` / `chandler` with
+    `bond(id)` — the charge knows she is his wife, or his sweetheart).
+  - **The child**: once he has kept `expecting` (14) days since the wedding she tells him, at a talk, that
+    a child is on the way; `born` (10) days later it is born in the night (rollover's gold message; its
+    sex by a hash of its birthday — the same on every load; history type 'birth'); she asks him to name
+    it. A babe in the cradle by the cot till `toddles` (21) days old, then a toddler at her side, from
+    `grown` (56) a child who follows him about out of doors near home (within `follow`, 9). E at it: a
+    word (`childWord`). The child's figure is figure.js / man.js scaled small (the agent's `child`
+    options); the babe is a swaddled bundle.
+  - **It pays nothing and takes nothing.** No XP, coin, stamina or streak for a kind word, a walk, the
+    wedding or the child — the owner's "Nothing". A deed his wife set pays exactly what any deed pays,
+    when he does it. The wedding and the birth go into the history (the Chronicler may tell of them).
+  - The Proving Ground, unlisted: `bond <weaver|chandler> <stranger|friend|fond|walking|betrothed|wed>`
+    (also `court`) and `family expecting | born | <days old>`; both reload. `tp weaver`,
+    `tp chandler`.
+  - The smoke suite keeps both women indoors on every address (`&weaver=in&chandler=in` beside the
+    other pins); only `bonds` brings them out. New scenario `bonds`.
+  - Claude's choices (the owner may revisit): their names, fathers, trades, looks and voices; the
+    numbers in CONFIG.bonds (about four weeks of play from meeting to wedding, two more to a child); days
+    kept rather than a streak; one courtship at a time and no way to undo a marriage; the walk needing
+    the day's deed done; the wedding told over black rather than staged in the world; the wife's places
+    in and about the hovel; a priest from the abbey; one child (not more).
+  - Not done (ask first): a second child, the child growing past a little one, the child's own talk
+    beyond a word, the wife walking about the village or visiting, a wedding staged on the green with the
+    villagers there, rings or gifts bought at the cart, jealousy or a falling-out, the householders
+    remarking on it, any reward.
+
+- One Kind Each (2026-12-12), the owner: "Change the Combat system so the diffrent mentors only teach what their skill
+  is so if they are a wizard they only teach wizidry." Asked whether a squire may still learn the other kinds from the
+  other masters, he chose "Each teaches their own kind": any of the four teaches ONLY his own kind, to ANY squire —
+  his own or another master's — so styles can still be mixed, a master a kind. His one mentor still gives the
+  Ascension's work, raises the militia and crowns him. No save change. What a future session must know:
+  - The rule: config.js `pathOfMaster(id)` / `masterOfPath(path)`; paths.js `teachable(levels, learned, building,
+    only)` and `upcoming(levels, learned, only)` — `only`, a path, is what ONE master can teach; state.js
+    `learnArt(id, from)` returns false for an art not of `from`'s kind (`from` null — the test world's commands, a
+    device built at the bench — as before). The history line names the art's own master ("Learned Lunge from Sir
+    Warin"), whoever the mentor.
+  - The talk (mentorTalk.js): the offer's first lesson is the master's OWN kind's first art (no longer his title's
+    kind); `lesson(t, w, art)` refuses an art of another kind with nothing said or done; a visit offers "Teach me
+    <art>" — his kind's next, by its name, one at a time (the old "Teach me something" → one art a kind → "Not now"
+    is gone); "What comes next?" tells his own kind, then a line for each other master with an art ready ("Sir Warin
+    can teach you Lunge now." — `elseLine`, `w.elsewhere`); `pupilOf` (another master's squire) now TEACHES: the
+    greeting, whose squire and where, a crown owed told as the mentor's, `anySquire` ("I teach the sword to any squire
+    who asks…"), then the visit's menu less work, militia and the way in (`talkOn`, own: false).
+  - The voices: `first` is one line and `frames` a list, of his own kind only; `arts` keeps only his kind's stories;
+    `firstSpell` is Dame Idonea's alone; `which`, `notNow`, `notMine` and the others' `toBench` are gone; `anySquire`
+    is new, and Master Gervase has a pupil's `toBench` and `pupilBuild`; the warning, `teaches`, `mentorIs`,
+    `othersLead`, `offerPlace`, `rule` and `allDone` say the one kind.
+  - Devices: Master Gervase teaches every device, to any squire; it is built at the squire's MENTOR's bench, as
+    before — so another master's squire never goes below and the workshop stays his own squires' secret. A device
+    waiting is spoken of by the mentor, and by Master Gervase ("Build it first, at <mentor>'s bench").
+  - The narrator (ascent.js): a new art is told with its master ("Dame Idonea has a new art for you: Frost Shard." ·
+    two: "… Lunge from Sir Warin and Frost Shard from Dame Idonea." · three or four: "New arts wait for you with Sir
+    Warin, Dame Idonea and Lady Basilia. The Character page (Esc) names them."), and never while he talks with ANY
+    master; X before a spell names Dame Idonea; an empty key with nothing learned adds "The other masters teach
+    their own kinds."; the praise after an art is tried comes from the master who taught it (`toShow = { id, by }`;
+    a device built: his mentor, at whose bench it was made).
+  - The waymark: a crown owed, a choosing owed, a lesson with his MENTOR (not been to this sitting), the work, a
+    device at the bench — as before — and only then the nearest OTHER master with an art for him, not been to this
+    sitting (Claude's choice: so the gold mark shows where the other kinds are taught).
+  - The Character page names each kind's master (its group's line; "Lady Basilia teaches this to a squire, from
+    Influence 3"; "Dame Idonea can teach you this now"), and its masters' paragraph; How to Play's rows end
+    "· teaches spells only" and its paragraph is rewritten; CROWNBOUND-Guide.docx rebuilt.
+  - The checks moved to the rule: masters.node.mjs (each art refused by the other three masters, 288 ways; taught
+    to the other three's squires; pupilOf teaching; the narrator's new lines), rules, character, glue (the praise
+    by each master's own first art — Master Gervase's built at his bench —, the lesson waymark in a glue of its
+    own), saves, held and ascent; the browser `paths` scenario reworked (each squire's first lesson his master's
+    kind, the second asked of its own master — Sir Warin's wizard the Firebolt from Dame Idonea, Lady Basilia's
+    artificer the Crossbow from Master Gervase, built at HER bench; X refused for Master Gervase's sorcerer).
+  - Found on the way (Windows): eight node checks read source text expecting `\n` and failed on this checkout's
+    CRLF line ends, on `main` too — glue's re-tuned test world and beginHomeward, masters' re-tuned Tempest, and
+    insides / yard / hall / house / workshop reading main.js. They now take either. land.node.mjs's three
+    "backdrop" checks (the woods against its base commit) still fail on this checkout, on `main` too: not looked into.
+  - Not done (ask first): a master refusing or charging another's squire, any reward for learning from all four,
+    the masters remarking on whom else he trains with.
 - The Cart Lady Gone (2026-12-12), the owner (from the project chat): remove the cart lady — "players
   should fight, earn, or buy items from the source", the replacement economy NOT to be built yet.
   What a future session must know:
@@ -4690,18 +5104,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - **v3 — Coin & Commerce** — **BEGUN (2026-12-02, "The Turning Stock")**: festival mini-games,
   rotating cart stock, more gear tiers and home upgrades. (Done: the stock turns, a sword and a
   mace, three more home goods — see "The Turning Stock" under Noted decisions. To come: festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
-- **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
+- **v4 — Bonds & Bloodline** — **COMPLETE (2026-12-03; carried onto `main` and deployed 2026-12-12)**: relationships, courtship, marriage, family — gated by
+  sustained streaks (built as days kept, not the streak — see "Bonds & Bloodline" under Noted decisions:
+  two young women, a courtship never told of, a wedding, a wife who holds him to tomorrow, a child).
 - **v5 — The Ascension Arc** — **BUILT (2026-12-06, "The Four Paths and the Ascension")**: Squire /
   Knight / Lord chapters, real enemies (wolves, boar, bandits), Wisdom-based alternate solutions,
   militia, the Coronation ceremony — and, at the owner's word, the Four Paths chosen at Squire, their
   outfits, Sir Warin who teaches them, and the Character page. See "The Four Paths and the Ascension"
   under Noted decisions. Merged with `main` as of 2026-12-06 (The Ten Peaks, The Four Units), reviewed and
   mended — on the branch `claude/wizardly-johnson-gz4czd`; merged into `main` and deployed on 2026-12-12 with The Four Masters. (Built on
-  a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two are still to be
-  merged — that entry says what to look for.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
+  a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two were merged
+  on 2026-12-12 — see "Bonds & Bloodline, carried onto main" in Build status.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
   word: the styles combined, the title and outfit by the strongest virtue, and ONE mentor chosen at Squire for
   good among four masters at four places in the Brackenwood, who teaches every kind of art, gives the work and
-  holds the Coronation. See "The Four Masters" under Noted decisions. Built on the integration branch
+  holds the Coronation. See "The Four Masters" under Noted decisions. (Since "One Kind Each", 2026-12-12, each master
+  teaches only his own kind, to any squire; the mentor still gives the work and the crown.) Built on the integration branch
   `mentors/int` from the session branch's b835971; reviewed by area (27 findings, all mended) and finished on 2026-12-12. The squire riding with his master to
   war, and three more kingdoms, are the owner's for later (IDEAS.md, The Squire Rides Out).
 
@@ -5576,6 +5993,16 @@ headlessly; everything else covered by the regression suite below.
   Seen in the smoke suite's still of the talk, not yet on the owner's screen. Details under "The
   Thatcher".
 
+- [x] Fix — "Only Mabel Asks" (2026-11-30, carried onto main 2026-12-02), the owner: "From now on
+  the only charecter that asks your name in the villege is malbel ... i would tell agnes my name is
+  jacob." Agnes no longer asks a name or shows a name box: after she names herself and Walter, his
+  reply tells his own ("Good to meet you, Agnes. My name is Jacob."), and she greets him by it
+  (as Mabel's new neighbor, if Mabel has met him); with no name yet he only says "Good to meet you"
+  and is met without one. (Roger's half of the same request landed separately as "Face to Face".)
+  The commit was made on Nov 30 but never pushed; it was re-applied to the current code. Charter
+  (rules.js), build-guide.py and the `clerkwife` scenario say so. A neighbor added later should do
+  the same: ask no name, let the reply tell it. No rule or save change.
+
 - [x] Post-v1 — "Quick Plans" (2026-12-01): the when & where box made quick, in place of a
   Google Maps the owner had asked about (Claude advised against it; he chose the three
   alternatives offered). One tap for a time and one for a place — his own, learned from the
@@ -6050,6 +6477,160 @@ headlessly; everything else covered by the regression suite below.
   Play and CROWNBOUND-Guide.docx (rebuilt) say so. `quests` extended (screenshot → scripts/smoke-week.png). Details:
   "The Week Ahead" under Noted decisions.
 
+- [x] Post-v2 — "The Farmer's Hand" (2026-12-12), the owner: "I want the farming to involve critical thinking and
+  strategy while also being a fun learning experience that teaches you how farming really works in the real world.
+  if you mess up something he fixes it for you and then warns you not to make that mistake again if you make that
+  same mistake again you get fired. the farm in brekenridge is a weat farm and move the roofer next to the farm and
+  change him to a farmer that trains you and pays you." Roger the thatcher is Roger the farmer, and the wheat field
+  is his. Ask him for work and he takes the player on as his hand. Before each job he teaches one rule of real
+  wheat farming — twelve in all, three a job: never plough wet ground, plough along the ridge, turn only the dark
+  earth; sow even, cover the seed the same day, sow the best grain; take a weed by the root, cut thistles in bud,
+  hoe on a dry day; bite a grain to judge it, cut dry, stand the sheaves the same day. Then, before a job is begun,
+  the player reads the day's signs at the ridge and chooses what to do — some days the right call is to leave the
+  field alone, and that day is paid. A rule broken: Roger puts it right and warns him, once. The same rule broken
+  again: turned off the field (taken back after three days if he asks, the warnings standing). Wage or a share of
+  the crop is struck before a crop's first furrow. His cottage, already at the field's gate, was rebuilt as a
+  farmhouse (a barn, a rick, a dung heap, leeks, a bench he whittles on of an evening; a knock at night brings him
+  to his door). Coins only, as ever. New: src/state/farming.js, src/folk/farmer.js, farmerTalk.js,
+  src/scene/houses/farmer.js, `spec.answers` in householder.js, `CONFIG.folk.farmer`, `CONFIG.farm.share` /
+  `firedDays`, the `farm.*` fields above (no saveVersion bump), the test world's `farm …` and `farmer …`, two
+  plain-node benches; gone: thatcher.js, thatcherTalk.js, houses/thatcher.js, `thatch` in the save, the roof that
+  went on by the day. How to Play, the Map and CROWNBOUND-Guide.docx (rebuilt) say so.
+  Checked (cloud container, headless Chromium in software, `SMOKE_WAIT=load`, one scenario at a time):
+  farming.node.mjs and farmhand.node.mjs all good (12 rules, 27 cases; 211,076 checks, 52,232 lines of Roger's
+  read), six guards each seen caught with the rule taken out; `npm run ascent-check` all fourteen good — the land
+  bench only once it was told of the farmhouse's wider yard (its `meadow` section then proves nothing else in the
+  meadow moved). The browser suite, all 50 runs: the first pass was stopped by the two-hour limit of its background
+  job after 45 runs, of which 44 passed and one failed truly (`households`: the ploughman's new line about Roger
+  was 121 letters — shortened; the scenario now also reads every villager's answer for a stranger, a hand and a man
+  turned off, 810 ways); `households`, the last five (`ascension`, `coronation`, `masters`, `aerial`, `front`) and
+  the render then passed on the rebuilt game. After that the house bench found the barn's eave and the hens a
+  hand's width outside the farmhouse's yard (the yard deepened a quarter pace, the hens moved in), and `farmer`,
+  `village`, `households` and the render were run once more on that last build: all four pass. So 40 of the
+  scenarios last ran on a build three small edits older than the last (four of Roger's lines, two unused names in
+  main.js, that yard) — none of which they read.
+  NOT verified: anything on a real GPU or the owner's screen (Roger at his fence, his walk, the door's swing at a
+  knock — judged from stills); any sound; how the call reads at a real frame rate; the farming itself against a
+  source (the rules were written from memory; no network here) — a farmer would find things to sharpen; the AI's
+  free talk as the farmer (never tried against the real API).
+  Merged with `main` (The Journal, The University's Five Bugs: Roger's advice speaks of the journal; the guide
+  rebuilt), then merged into `main` and deployed to Pages on 2026-12-12 at the owner's word. On that merge: all
+  fourteen of `npm run ascent-check`, the two farming benches, and the render, `farmer`, `farm`, `households`,
+  `proving` and `settings` scenarios pass (the rest of the browser suite was not run again on the merge).
+  Details: "The Farmer's Hand" under Noted decisions.
+- [x] Fix — "The University's Five Bugs" (2026-12-12), the owner: "for the univercity fix all of these bugs". Holding V
+  asks the professor every time (after the first question the box kept the focus and every later V was typed into it as
+  a letter), and V before a class begins says how; he walks ON the stairs (his feet and hips laid on the drawn treads; the
+  stair is still a ramp to everything else); a book's class codes no longer run over its chapter titles; the counselor's
+  "A particular class" marks the way to the class's ROOM, not the hall's door (src/school/roomway.js); the signs are
+  painted boards, their words centred and sized to fit, readable from behind, the board there from afar. No rule or save
+  change. Checks (owner's machine, headless Edge): roomway-node (120 rooms), peaks-node (worst view 109 draw calls),
+  campus-node, enghall-node, counselor.node (now loads on Windows), libui.node all good; `walk`, `body`, `keys` pass;
+  `university` passes (the mark from the Scriptorium's door "ENG 101 · The Quill Room · 8 paces", put away in the room
+  with its word). Two fixes to the scenario on the way: the slate's choice pressed only past the speech box's deaf
+  300 ms (a race that lost the key on a fast machine), and the room's way asked from the hall's door. NOT verified: a real microphone (speech recognition stubbed), anything
+  on a real GPU. Details: "The University's Five Bugs" under Noted decisions.
+- [x] Post-v2 — "The Journal" (2026-12-12), the owner: the task board (in the village and in the settings) becomes a
+  journal opened with E, holding the sleep tracker and the vow too; going to bed in the game no longer marks a real
+  bedtime — instead he writes when he means to sleep and wake, and the next time he plays the journal asks whether he
+  did; no XP for it, "just used as a tool". The Quest Board's post, its settings button and its waymark are gone; J
+  opens the journal anywhere and E opens it when nothing is in reach; three pages: Deeds (the board as it was),
+  Sleep (the plan, last night's question, the last seven nights) and The Vow. The cot only heals; the Well-Rested
+  bonus and "Retire for the night" are gone. The board on the hovel wall and the candle open their pages. No
+  saveVersion bump (the old sleep bookkeeping dropped at the load, the old nights kept). New: src/state/sleep.js,
+  src/ui/journal.js; How to Play, every villager's and master's line that sent him to the board, the lessons'
+  homework lines, the Chronicler's and the folk's charges, and CROWNBOUND-Guide.docx (rebuilt) say "journal". New
+  smoke scenario `journal` (screenshot → scripts/smoke-journal-sleep.png); `house`, `settings`, `spent`, `intro`,
+  `proving`, `village` and `vow` rewritten where they read the board, the cot's bedtime or the vow's old panel.
+  Checks (owner's machine, headless Edge, `SMOKE_WAIT=load`, three or four at a time): `journal` passes first time,
+  and so do `house`, `settings`, `spent`, `intro`, `proving`, `village`, `vow`, `quests`, `undone`, `crown`,
+  `rollover`, `sage`, `lock`, `fire`, `tome`, `chronicle`, `map`, `households`, `paths`, `combat`, `plough`,
+  `keys`, `walk`, `hearth`, `body`, `market`, `exchequer`, `cart`, `alive`, `miller`, `shed`, `clerk`,
+  `clerkwife`, `reckoning`, `sky`, `ride`, `character`, `coronation`, `voices` and the render. `farm` failed (an E
+  pressed while the field's spot was still aimed from where he had stood opened the journal and stalled every ridge
+  after): E now opens the journal only to a man simply on his feet (`journalByE`) and the scenario waits for the
+  spot to be in reach — it passes. `masters` failed the same way at Master Gervase's stone: it shuts the journal
+  now, and passes. `edge`, `neighbour` and `thatcher` failed under the load and pass alone. `ascension` fails
+  one check ("no warning as the pack sees him") — the same on unchanged `main` (58fdbdb), so not this change's.
+  `university` failed once on the slate's key (the race The University's Five Bugs fixed in the scenario); merged
+  with `main`, `university`, `journal`, `house`, `intro`, `settings`, `aerial` and `front` pass; `peaks` fails on
+  "no welcome from Manytongues' counselor" — the same on unchanged `main` (58fdbdb). Plain node: counselor.node (352
+  ways), roomway-node (120 rooms), lessons-check and catalogue-check all good; of `npm run ascent-check`, rules,
+  bodies, insides, yard, hall, house, character, ascent, saves and held good — land (3, the backdrop), masters (1,
+  "rows were not re-tuned") and glue (1, "a seventh art in every path") fail on Windows' CRLF line endings, land
+  the same on unchanged `main`: not this change's. Not yet seen on the owner's screen. Details: "The Journal"
+  under Noted decisions.
+
+- [x] Post-v5 — "The Journal in the Settings" (2026-12-12, the same evening), the owner: "Never mind just move that to
+  settings with the escape button it will be labeled in one of the tabs as journal." The journal is the Esc panel's
+  third tab — Settings · Character · Journal — drawn full screen in the settings' place under the same row of tabs
+  (with "Return to the game" at its end); J and E with nothing near open nothing any more. The hovel's board, the
+  candle, the rest card and the sleep question still open it straight on their page. No rule,
+  reward or save change. How to Play (its keys too), the opening's oath, the first toasts, the cold fire's line and
+  CROWNBOUND-Guide.docx (rebuilt) say "Esc, then Journal". `settings`, `journal`, `intro` and `character`
+  rewritten where they pressed J or counted two tabs; `masters`' check at the stone is tightened (E opens nothing).
+  Checks (owner's machine, headless Edge, `SMOKE_WAIT=load`): `settings`, `journal`, `character`, `masters`,
+  `spent`, `house`, `vow`, `farm`, `paths`, `lock` and the render pass; `intro` timed out loading with three
+  browsers at once, then failed alone on its own check (it looked for "journal" in lower case in the cold fire's line,
+  which now says "Journal") and passes since. Not yet seen on the owner's screen. Details: "The journal in the settings" under "The Journal" in Noted decisions.
+- [x] **v4 COMPLETE** — "Bonds & Bloodline" (2026-12-03), the owner: "Finish V4". Two more houses in Brackenley
+  (26 now): the weaver's and the chandler's, and their daughters at their doors — Isabel, standing at her
+  spindle, and Beatrice, peeling rushes on her bench — two more neighbours to chat with. What else a talk
+  with one of them may come to is NEVER told (the owner: "It should be like a suprise to the player that
+  this is possible"): kind words that land once he has come by on a few days, evening walks once he keeps
+  his days, a question asked, a wedding told over black with the bells, his wife at home (on a bench by
+  the hovel by day, by the hearth of an evening, asleep at night) who asks each evening what tomorrow holds,
+  sets it on tomorrow's board, and asks the next day how it went — and a child, born in the night, named
+  by him, in the cradle, then on its feet, then at his heels. Gated by days kept, not the streak. Love pays
+  nothing (the owner's choice). New: src/folk/maiden.js, maidenTalk.js, wife.js, wifeTalk.js, src/ui/wedding.js,
+  houses weaver.js and chandler.js, a standing housewife (a chore at her door), maiden and child looks in
+  figure.js and man.js, `CONFIG.bonds`, `folk[id].court` and `family` in the save (no saveVersion bump),
+  unlisted test-world commands `bond` and `family`. How to Play says "twenty-six houses" and nothing of it;
+  CROWNBOUND-Guide.docx is unchanged (its prose already says "some two dozen houses"). New smoke scenario
+  `bonds`; it and the render, `village`, `households`, `neighbour`, `clerkwife`, `thatcher`, `house`, `spent`,
+  `proving`, `settings`, `voices`, `map`, `clerk`, `cart`, `intro`, `alive`, `walk`, `sage` and `lock` pass
+  (owner's machine, headless Edge, one at a time). The two houses were built by agents on the house bench and
+  the maidens', child's and babe's looks by an agent on the folk bench. Seen in the suite's stills (Isabel
+  spinning, the walk's dark, the wedding's first line, his wife on her bench) and in the dev pane, not yet
+  played through by the owner; what the women say in free talk (the AI) has not been read against the real
+  server. Details: "Bonds & Bloodline" under Noted decisions.
+
+- [x] Merge — "Bonds & Bloodline, carried onto main" (2026-12-12). v4 (and "Only Mabel Asks") had been committed
+  only on the owner's LOCAL `main` on 2026-12-03 and never pushed; `origin/main` went 333 commits on without it
+  (The Ten Peaks, v5's Four Paths and Four Masters, The Week Ahead, The Farmer's Hand, The Journal…). Both commits
+  were cherry-picked onto `origin/main` in a worktree and their conflicts settled against everything since. What
+  changed in v4 on the way: the thatcher is Roger the FARMER now, so v4's thatcher pieces (createThatcher in
+  world.js, his voices persona and chat lines, `&thatcher=in`) gave way to main's farmer, and the `bonds` address
+  carries `&farmer=in`; the Quest Board is the journal, so his wife says "It’s in your journal"; figure.js keeps the
+  masters' barbette and palm light beside v4's maiden, chaplet, fillet, child and babe; the households and farmer
+  scenarios' own addresses now pin the two women in; land.node.mjs's `SINCE` names the two new plots and lanes
+  (the meadow check then passes, proving nothing else re-rolled). The courtship is still told nowhere. `npm run
+  build` clean; `bonds`, the render, `village`, `households`, `neighbour`, `clerkwife`, `farmer` (main's in place
+  of `thatcher`), `house` (on a re-run alone: its 300 ms closed-door wait read before a frame, as noted before),
+  `spent`, `proving`, `settings`, `voices`, `map` and `intro` pass (owner's machine, headless Edge, one at a time).
+  `npm run ascent-check`, run from an LF worktree (see Session notes): every bench passes but land.node.mjs's three
+  `backdrop` checks, which fail identically on plain `origin/main`; farming and farmhand pass. The owner's main
+  checkout (its local `main`, a merge of PR #55 stalled there, an untracked src/paths/paths.js) was not touched.
+
+- [x] Post-v5 — "One Kind Each" (2026-12-12), the owner: "Change the Combat system so the diffrent mentors only teach
+  what their skill is so if they are a wizard they only teach wizidry" — and, asked, "Each teaches their own kind".
+  Each of the four masters teaches ONLY his own kind — Sir Warin the swordsman's cuts, Dame Idonea the spells, Master
+  Gervase the devices, Lady Basilia the sorcery — and teaches it to any squire, his own or another master's, so the
+  kinds can still be mixed by going to each master; the mentor still gives the work, raises the militia and crowns.
+  The first lesson at the choosing is the master's own kind; a visit offers "Teach me <art>" by name; "What comes
+  next?" sends him to the other masters for theirs; another master's squire is taught; a device from Master Gervase
+  is built at the squire's own mentor's bench; the narrator and the waymark name each art's master. No save change.
+  How to Play, the Character page and CROWNBOUND-Guide.docx (rebuilt) say so. Also fixed: the suite's caption
+  recorder (smoke.mjs `__seen`) read the caption box's text when its observer ran, so two captions set in one task
+  — the wolves' warning and their end, in a fight stepped by hand inside the page — kept only the last, and
+  `ascension` failed "no warning as the pack sees him" on `main` every time; each caption is now recorded by the
+  text node it put in, and `ascension` passes. Checks (owner's machine, headless Edge, one at a
+  time): on the branch `paths` (reworked), `character`, `coronation`, `masters`, `settings` and `crown` pass;
+  merged with `main` (Bonds & Bloodline), `npm run build` clean and `ascension`, `paths`, `bonds`, `settings` and
+  `character` pass. Plain node, on the merge and a CRLF
+  checkout: every bench of `npm run ascent-check` passes but land.node.mjs's three `backdrop` checks (the same
+  on `main`), and farming and farmhand pass. Not yet seen on the owner's screen. Details: "One
+  Kind Each" under Noted decisions.
 - [x] Post-v2 — "The Cart Lady Gone" (2026-12-12): the peddler, her cart, mule, hours, rotating stock and shop
   panel removed; owned items kept. Details: "The Cart Lady Gone" under Noted decisions.
 
@@ -6093,11 +6674,18 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
-- And with `&thatcher=in` (`NOON` again): the thatcher kept within, so no scenario is called down
-  to from his roof (the walk home from the strip passes his yard). Only the `thatcher` scenario
-  loads without it.
+- And with `&farmer=in` (`NOON` again; `&thatcher=in` until The Farmer's Hand): the farmer kept within, so
+  that nobody stands at the field's fence or in his yard in a walk the suite takes (the walk home from the
+  field passes his door) or takes its E. Only the `farmer` scenario brings him out. And because `&intro=0`
+  switches the field's schooling off (main.js `farmSchooling`: no hiring, lesson or call — the field worked
+  as it was before the farmer), `farm`, `plough`, `spent` and `proving` work the field as they always did;
+  `farmer` loads with `&farm=1` to have it.
+- And with `&weaver=in&chandler=in` (`NOON`, and on every load that builds its own address, 2026-12-03):
+  the weaver's and the chandler's daughters kept within, so no scenario meets them, takes their E or
+  photographs them by the hour. Only `bonds` brings them out. A new scenario with its own address must
+  carry it too.
 - And with `&village=in` (`NOON` again, and written onto the eight loads that build their own
-  address — `cart`, `neighbour`, `miller`, `shed`, `clerk`, `clerkwife`, `thatcher` ×2): the
+  address — `cart`, `neighbour`, `miller`, `shed`, `clerk`, `clerkwife`, `farmer`): the
   householders kept indoors, so that nobody stands in a walk the suite takes, takes its E (nearest
   wins) or is in a screenshot by the hour. Only `households` loads without it. A new scenario that
   builds its own address must carry it too.
@@ -6132,7 +6720,8 @@ headlessly; everything else covered by the regression suite below.
   (screenshot → scripts/smoke-hearth.png) ·
   `tome` save export/import round-trip + chronicle deed list + screenshot ·
   `house` door collider open/close + the peg rack (E opens its panel, all three weapons listed, Hang up empties the hands — no swing, no stamina, saved — and Take up the cudgel puts it in hand) + chest E opens lid + panel, Esc lowers it + cot sleep/heal (mid-nap pose screenshot → scripts/smoke-sleep.png)
-  + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
+  + the cot heals and marks no night (no bedtime, nothing in the log) + an older save's cot nights kept and its
+  bedtime bookkeeping dropped at the load, read on the journal's Sleep page (openPanel('ledger')) +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
   `market` (since The Cart Lady Gone) no cart in the world, no shop panel, no cart in the layout; owned wares seeded and shown in the hovel; the rack (stick ⇄ cudgel), the chest's pictures and read-mores, a loaf from the larder heals (panel → scripts/smoke-chest.png) ·
   `crown` v5→current migration (incl. best owned weapon → chest.wielded, str's level
@@ -6148,8 +6737,22 @@ headlessly; everything else covered by the regression suite below.
   (Esc named), How to Play's rules drawn from config (daily reward, stamina caps, the King's levels,
   the chapwoman's hours) and no word of the Charter, a fold kept open across a redraw, Esc shuts them
   (keys back) and a second Esc opens them again with the folds shut, "Return to the game" shuts them,
-  Esc over the board shuts only the board, the Tome without them and saying where they went
-  (screenshot → scripts/smoke-settings.png) ·
+  no Quest Board in them, three tabs (Settings · Character · Journal); the Journal tab opens the journal where he
+  stands, in the settings' place (titled Journal, the same row of tabs with Journal chosen and Return to the game,
+  full screen, not easing in; Deeds, Sleep, The Vow tabs; the board's deeds, bounty and campaign posted, done and
+  taken down with their pay and save — screenshot → scripts/smoke-settings-board.png), its Character tab back to
+  the settings' Character page and Journal back again, Esc shuts it, J opens nothing, its Return to the game shuts
+  it; nothing where the board's post stood, and E there opens nothing; Esc over the
+  board shuts only the board, the Tome without them and saying where they went (screenshot → scripts/smoke-settings.png) ·
+  `journal` the journal (The Journal, 2026-12-12): no post and a blank save's empty sleep; Esc and the Journal tab open it on Deeds
+  ("Journal", the tabs Deeds · Sleep · The Vow, the calendar and the bounty; a deed set there kept); the Sleep
+  page with no plan (the config's times, "8 hours of sleep", no question, "earns no XP"); a plan written (10:30 PM,
+  6:30 AM), no question about a night before it, nothing paid; The Vow page; Esc and the Journal tab again, J and E with nothing near opening nothing; the
+  ledger and the candle opening their pages; the plan backdated three days and a reload: the journal opens itself on
+  the Sleep page asking about last night (Save held until both are answered — screenshot →
+  scripts/smoke-journal-sleep.png); in bed yes, up no at 7:15 → half kept, its times, nothing paid, told, not asked
+  again after Esc or a reload; "I don't remember" passes it over with nothing written; the plan changed and taken
+  away; no night in the history ·
   `reckoning` v6→current migration (no month closed on an empty ledger) + verdict rules (with and without income/spending) + a day's money through the panel (blank refused, in/out/save with notes, a mistake struck out, the month's sums) + the month closed on a pinned clock (fat from in/out/saved, conquest, 300 Intelligence XP, no coin, log cleared, no second close) & next summit + a v12 save's `laid` migrated and its owed months closed on load (two unreckoned, one held) + a recount and a later month's entry counted apart (bled, then held) + the climb's bars and the seals (months past unfolded → scripts/smoke-reckoning.png) ·
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
@@ -6161,7 +6764,7 @@ headlessly; everything else covered by the regression suite below.
   `spent` stamina to 0 inside the field fence → he walks home through the gate (not hurried),
   door opened, abed, keys dead, rest card says tomorrow + the owed deed; daily posted from bed
   counts, refills to 480 and gets him up; emptied again (daily done) he goes back abed and the
-  card offers no refill; retire marks the bedtime; reload finds him abed; a new day
+  card offers no refill; the card marks no bedtime (no "Retire for the night"); reload finds him abed; a new day
   frees him with a full pool; E hurries a second walk; midnight with the game open (the save's day marks set
   back on the live state, then the deed clock's `lock.check()` turns the day) gets him up with his keys
   abed, on the walk home (stopped where he stands), waiting to set off under a panel and in a hurry's fade,
@@ -6192,8 +6795,8 @@ headlessly; everything else covered by the regression suite below.
   wake spot, the oath (an empty answer refused, the Epic inscribed, the daily's config numbers,
   the Daily posted), the keys handed over (owed no more, the keys told, no "humble clearing"),
   his door offered first though the cot is nearer and E opens it, outside the line said and
-  the waymark on the board with its paces — at the screen's side when the board is behind —
-  put away when the board is read, the first deed lighting the fire with its one toast, an
+  the waymark put away (no board since The Journal) with the line sending him to his journal ("press Esc, open your Journal"), Esc and the Journal tab opening it
+  on its Deeds page with the oath's words, the first deed lighting the fire with its one toast, an
   ordinary load after, `?intro=1` once (the word taken off the address; Esc skips, nothing
   lost; played through, the oath shows what is sworn), a newcomer back with no deed shown the
   way again, skipped at the title, `?intro=0` the old first load, the test world owing none
@@ -6229,16 +6832,25 @@ headlessly; everything else covered by the regression suite below.
   next load has only the wave, a save without `met` is introduced once it is free (not under
   the Charter) and Esc part-way still keeps the meeting, the test world meets him on its own
   save and `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
-  `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
-  eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
-  rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
-  the lane NOT called to (no call, no box, the keys his); at the ladder's foot "call up to the
-  thatcher"; E: "come down", the talk at the ladder's foot a guest's distance off, turned to face
-  him (within 0.35 rad), his name, the man's reply telling his own ("I'm Wat") and no name asked,
-  met, the meeting deed, nothing paid, the friend's toast, back up his ladders after; a friend's prompt
-  ("call up to Roger") and the roof report by the courses down; his stool and spars; within behind
-  a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
-  "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
+  `farmer` Roger the farmer and his hand (`&farm=1`; it replaced `thatcher`): his day by the clock (pure);
+  on a blank save at ten he leans on the fence of his wheat (one skinned mesh, 0.3–1.6 outside the fence, his
+  door ajar, the farmhouse on the layout where the thatcher's cottage was); a stranger's E at a ridge is "look
+  over the field" and sends him to Roger (no work, no call); E at him — "greet the farmer", the introduction a
+  guest's distance off with Roger turned to him, his name, the man telling his own, met with its deed, the work
+  offered, the terms and the warning said BEFORE the yes, taken on (its 'farm' deed), the first lesson (the rule
+  his only as its last line begins), nothing paid, the friend's toast, "ask Roger about the day's work"; at the
+  ridge "look at what the field needs today" → the call put by the narrator with its choices; a day the wet
+  ground must be left answered right (Roger's word, the wage paid, the day used, the field not worked, E after
+  says it was left); a fit day answered right (set to work at once, no pay for the call; the ridges done pay the
+  wage on wage terms); a rule broken (the second ploughing rule, made the fresh one) — Roger's two lines of
+  mending, "That's your one warning for filling the furrows", then set to work; the same rule broken again —
+  "I warned you…", "off my field", `fired`, no job, the ridge back to "look over the field" with its word, the
+  firing in the history, and NO XP, rank or streak moved by any of it; asked back too soon ("Not yet", the days
+  named) and, the days served, taken back with his warning standing (its deed); pinned to his bench — seated,
+  whittling; sent in — within, his door shut, "knock at Roger's door", the knock bringing him to stand in his
+  doorway (stance 'door', the leaf wide) with a hand's menu, Esc sending him back in; How to Play's "The Wheat
+  Field" and the Map's "the wheat field" (no "Miller's Strip") (screenshots → scripts/smoke-farmer-house.png,
+  -talk.png, -call.png, -warned.png, -bench.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
@@ -6322,6 +6934,7 @@ headlessly; everything else covered by the regression suite below.
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
+  `bonds` Bonds & Bloodline (never told in the game — How to Play is checked for it): both women at their doors (Isabel standing at her spindle, Beatrice seated at her rushes, 26 houses), every line of theirs within the box and spelled the game's way; meeting Isabel (she never asks his name: his reply tells it), met and the day counted; a kind word too soon laughed off; after three days it lands (fond); the walk put off till his day's deed is done, then taken (the scene darkened under the box, lifted after); the question put after enough walks and days kept, and yes; Beatrice answering a kind word with "Shouldn't you be saying that to Isabel?"; the wedding day (her greeting, the wedding told over black, wed, she at home); his wife on her bench by day, her father answering a knock at her old door; of an evening tomorrow's deed set on tomorrow's board (`wife: true`) and the next day how it went; the child — her news, born in the night with the gold word, named, in the cradle, on its feet, at his heels; she abed at night; nothing paid (coins, streak, levels, XP unchanged) (screenshot → scripts/smoke-bonds-isabel.png) ·
   `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
   `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
   `paths` the Four Paths (every save seeded; every art stepped by hand, sixty steps a second, in the page): the tables (four paths and their virtues, six arts a path on the keys 1–6 taught in turn at rising levels, every lesson line within 118 letters, the outfits' shares rising by rank and the swordsman's the best, his long-range art and his air art, a wizard's lesser and great spells, every sorcerer's art a bare hand's); a peasant ("talk with the knight", the number keys doing nothing, his talk, `met.warin`, a stick's swing at a pell 1 for 5 stamina); a Squire's choosing of the Wizard (how a path grows heard first, "Let me think again" keeping nothing, the warning's lines said before the yes, then the path, the wand in hand, Firebolt learned, the two history deeds, the outfit worn, his path under his rank and the art bar, nothing paid, no second choosing), key 2 answered "Sir Warin can teach you Frost Shard now", a visit (what comes next, how the path grows, the wolves offered and left, Frost Shard taught), Firebolt through wand, book and staff with each one's own damage and stamina, a Spark on F, an art still cooling refused, a Squire's bare hand refused, the plain swing, X's toasts, a locked art's line; a Knight wizard (a bare-handed Firebolt at 70%, Fireball refused to bare hands, the Ward turning aside 60% of a blow of 10, Fireball through the wand bursting); a Lord swordsman with the arming sword (the swing 17.15, Lunge 27.44 and carried 2.65, Whirlwind's four blows on two pells, Rising Cut and then F in the air — the Falling Cut, 36.015 —, Wind's Edge from ten paces and begun in the air, Flash Step's 6.5 paces untouchable, Storm of Blades' seven blows, the outfit's 60%, each art's stamina); an artificer (the lesson, the Crossbow's tile reading "build at bench", Sir Warin visited again before it is built — "The Crossbow is not built yet. The bench is by the east rail.", and no second lesson —, the bench's "build the Crossbow", built, a shot of 6.875 with the crossbow shown and put away); a sorcerer (Wild Bolt, Force Push and Burning Hands from a Squire's bare hands, the plain swing); and Highstrand, a place of peace — set down on a real peak, the keys of his path cast nothing, spend nothing and SAY nothing, the art bar is put away, his outfit kept, F is turned away by the game's own "No fighting at Highstrand", and home again the Wild Bolt strikes (screenshots → scripts/smoke-paths-chosen.png, -wizard.png, -sword.png) ·
@@ -6430,6 +7043,25 @@ headlessly; everything else covered by the regression suite below.
   with its fix taken out, and say what else it found; their copies were merged back with `git merge-file` against the
   benches they began from. Three faults came of it. A check meant to hold a fix in a fight with dice in it was run
   from fixed seeds hundreds of times (the trunk: 0 of 600) before it was trusted.
+- The Farmer's Hand's own checks (2026-12-12), besides the `farmer` scenario. Plain node, under a minute together:
+  `node scripts/bench/farming.node.mjs` (the twelve rules' shape, every line's length and spelling, the dice — after
+  touching farming.js) and `node scripts/bench/farmhand.node.mjs` (the save's rules, odd saves, the test world's
+  `farm` / `farmer` commands, and every script of Roger's talk and of the call over every state that changes a line
+  — after touching state.js's farm, farmerTalk.js or those commands; its talk walker branches only the first three
+  menus deep and then takes the last reply, or a looping menu runs it out of memory). Its faults are told even if a
+  later check throws (`report()` on an uncaught exception): a broken rule used to crash it before it said which.
+  Six guards were each taken out and seen caught by their OWN check (never fired · no warning kept · a rested day
+  unpaid · a rested day not used · taken back at once · a line too long); a new guard wants the same by hand.
+- The land bench and a yard (2026-12-12): scripts/bench/land.node.mjs holds the meadow and the ground's paint bit
+  for bit to the commit the masters were built on, so ANY change to a house's `yard` in `LAYOUT.houses` (the meadow
+  is weeded from a yard, its turf painted worn) fails its `meadow` section. A deliberate one goes in that bench's
+  `SINCE` list (the base's own files are given it as they load): the check then still proves the change re-rolled
+  nothing anywhere else. The farmhouse's wider yard is its first entry.
+- In the `farmer` scenario the day's CALL is a hash of the date, the job and `farm.crops`, so the scenario turns
+  `farm.crops` until the case it wants comes up (`caseWhere`), and makes the rule it wants the "fresh" one by
+  dating it today in `farm.taught` (a rule taught today is the one asked). The wet ground's working case has no
+  wrong answer, so a rule is BROKEN with the second ploughing rule (`across`). And a householder sent in while the
+  man stands between him and his door waits for him: move the man off first.
 - The Four Masters' own checks (2026-12-07), besides the browser suite's five scenarios (paths, character, ascension, coronation, masters — scripts/smoke-ascent.mjs). `npm run ascent-check`
   runs FOURTEEN benches in plain node, one after another, stopping at the first that fails; every one runs over
   scripts/bench/ascent-dom.mjs (three register a loader hook before it: rules.node.mjs to log bump.js's calls, land
@@ -6588,7 +7220,9 @@ headlessly; everything else covered by the regression suite below.
 - Two sessions sharing this folder (no worktree) both serve the suite on port 5199 by default,
   and whichever binds second silently tests the other's server — an old build ("getView is
   not a function"). Give one `SMOKE_PORT=5198` (2026-11-16). They still share dist/: a build
-  in one lands under the other's run.
+  in one lands under the other's run. Worktrees are no cure (2026-12-12): another session's worktree took the very
+  port this one had picked (5194) between two of its runs, and the second run tested that worktree's build ("roomMark
+  is not a function"). Before a run, `netstat -ano | grep :<port>` — nothing listening — and pick another if not.
 - If headless Edge quits at once ("Failed to launch the browser process: Code: 0" — seen
   2026-11-13 with Edge already open), point the suite at Chrome:
   `SMOKE_BROWSER="C:\Program Files\Google\Chrome\Application\chrome.exe" node scripts/smoke.mjs <scenario>`.
@@ -6635,6 +7269,15 @@ headlessly; everything else covered by the regression suite below.
   alias) and runs build-guide.py with it. python-docx is installed for the owner's Python
   (`py -m pip install --user python-docx`, 2026-11-17).
 - Git identity is passed per-commit via `-c` flags (no global git config on this machine).
+- `npm run ascent-check` on the owner's machine (2026-12-12): the repo keeps LF, but `core.autocrlf` is true there,
+  so a checkout is CRLF — and insides, yard, hall, house, workshop, glue and masters cut main.js out of its own
+  text by `\n};\n` and fail (a TypeError reading `index`, or "not found"), on plain `main` as much as on any branch.
+  Run them from an LF worktree: `git -c core.autocrlf=false worktree add --detach <dir> HEAD`, a node_modules
+  junction into it (PowerShell `New-Item -ItemType Junction`), and the benches from there. On LF all pass, but
+  land.node.mjs's three `backdrop` checks fail on plain `main` too (its loader records 0 trees for the current
+  build's scatter; the base's 1280) — found while carrying v4 over, not looked into. (Since One Kind Each,
+  2026-12-12, those seven benches and glue's and masters' other source reads take CRLF or LF alike, so a
+  CRLF checkout passes them too; land's three `backdrop` checks still fail either way.)
 - The Ten Peaks' own checks (2026-12-04), besides the `peaks` and `university` scenarios. Plain node, seconds each:
   `node scripts/catalogue-check.mjs` (after any catalogue file), `node scripts/lessons-sync.mjs` then
   `node scripts/lessons-check.mjs [class…]` (after any lesson file; all 589 classes take about twelve seconds),

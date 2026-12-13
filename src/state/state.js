@@ -1,4 +1,4 @@
-import { CONFIG, rankForTotalLevels, masterWho } from './config.js';
+import { CONFIG, rankForTotalLevels, masterWho, masterOfPath, pathOfMaster } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { passMarkFor } from '../school/progress.js';
@@ -8,7 +8,9 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
+import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -113,12 +115,11 @@ function defaultState(now = new Date()) {
     daysPlayed: 1,
     stamina: { current: CONFIG.stamina.baseCap, date: today },
     counters: { date: today, dummyHits: 0, ratsKilled: 0 },
-    sleep: { retiredAt: null, lastRewardDate: null, wellRestedDate: null, log: [] },
+    sleep: { log: [] }, // the sleep plan and the nights asked about (sleep.js); no plan until he writes one
     shop: { owned: [] }, // ids of the one-time goods he owns (weapons, home comforts) — none sold in the village since the peddler left
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
-    farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
+    farm: { stage: 0, done: [], workedOn: null, part: {} }, // Roger's wheat field: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
     coronationAt: null, // set the moment the rank reaches King — the Coronation
-    thatch: { begun: today }, // the day the thatcher's roof began to go on in this save (thatchLaid)
     // a save begun from nothing owes its player the opening (never in the test world)
     ...(PROVING ? {} : { introOwed: true }),
   };
@@ -193,8 +194,14 @@ function migrate(s) {
   if (!Array.isArray(s.quests.daily?.deeds)) s.quests.daily = { date: todayStr(), deeds: [] };
   if (!s.farm) s.farm = { stage: 0, done: [], workedOn: null };
   if (!s.farm.part) s.farm.part = {}; // ridges begun, not finished (absent before ridges were worked along their length — no version bump)
-  if (!s.sleep) s.sleep = { retiredAt: null, lastRewardDate: null, wellRestedDate: null };
-  if (!s.sleep.log) s.sleep.log = [];
+  if (!s.sleep) s.sleep = { log: [] };
+  if (!Array.isArray(s.sleep.log)) s.sleep.log = [];
+  // the cot's bedtime and the Well-Rested bonus are gone (2026-12-12, the journal): their
+  // bookkeeping is dropped, the nights they wrote kept (no version bump)
+  delete s.sleep.retiredAt;
+  delete s.sleep.lastRewardDate;
+  delete s.sleep.wellRestedDate;
+  if (s.sleep.plan && (parseHm(s.sleep.plan.bed) === null || parseHm(s.sleep.plan.wake) === null)) delete s.sleep.plan;
   if (!s.chronicle) s.chronicle = [];
   if (!s.shop) s.shop = { owned: [] };
   if (!s.chest) s.chest = { wielded: bestOwnedWeapon(s.shop.owned), loaves: 0 };
@@ -272,8 +279,15 @@ function migrate(s) {
     }
   }
   if ('met' in s && !plain(s.met)) delete s.met;
-  // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
-  if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
+  // The Farmer's Hand (2026-12-12): Roger the thatcher is Roger the farmer. A save that met the thatcher knows
+  // the farmer (what they said to one another of his roof is dropped: he has no roof to lay); the roof's own
+  // day goes. No version bump.
+  delete s.thatch;
+  if (plain(s.folk) && Object.hasOwn(s.folk, 'thatcher')) {
+    if (!Object.hasOwn(s.folk, 'farmer') && plain(s.folk.thatcher) && s.folk.thatcher.met) s.folk.farmer = { met: s.folk.thatcher.met };
+    delete s.folk.thatcher;
+  }
+  vetFarm(s.farm);
   // the vow: optional (absent = none sworn) — but never a broken one
   if ('vow' in s) {
     const v = s.vow;
@@ -289,52 +303,57 @@ function migrate(s) {
   return s;
 }
 
-// ---------- sleep (the cot) ----------
+// ---------- sleep (the journal's Sleep page; read in sleep.js) ----------
+// The cot heals and nothing more: he writes in his journal when he means to be
+// in bed and up, and the game asks, after the night, whether he was. A tool
+// only — no XP, coin, stamina or streak, and nothing in the history.
 
-// Pure verdict on a recorded bedtime, exported so the smoke suite can test the
-// clock rules against fixed dates instead of the real wall clock:
-//   'reward'  slept ≥ minHours and back by wakeByHour — grant Well-Rested
-//   'late'    slept enough but the morning is gone — clear it, no reward
-//   'pending' not enough hours yet (an evening session) — keep it
-//   'stale'   too old to be last night — clear it silently
-//   'none'    no bedtime recorded
-export function evaluateSleep(retiredAtIso, now = new Date()) {
-  if (!retiredAtIso) return 'none';
-  const S = CONFIG.sleep;
-  const hours = (now.getTime() - new Date(retiredAtIso).getTime()) / 3600e3;
-  if (hours < S.minHours) return 'pending';
-  if (hours > S.maxHours) return 'stale';
-  const byTheBell =
-    now.getHours() < S.wakeByHour || (now.getHours() === S.wakeByHour && now.getMinutes() === 0);
-  return byTheBell ? 'reward' : 'late';
+export function sleepPlan() {
+  return state.sleep.plan ?? null;
 }
 
-// the cot marks the night; the next load judges it (see evaluateSleep)
-export function recordBedtime() {
-  state.sleep.retiredAt = new Date().toISOString();
+// bed / wake: 'HH:MM'. False if either is not a time (or they are the same).
+export function setSleepPlan(bed, wake) {
+  const b = parseHm(bed);
+  const w = parseHm(wake);
+  if (b === null || w === null || b === w) return false;
+  const was = state.sleep.plan;
+  if (was && parseHm(was.bed) === b && parseHm(was.wake) === w) return true;
+  state.sleep.plan = { bed: hmOf(b), wake: hmOf(w), set: new Date().toISOString() };
   save();
-}
-
-// Grants the Well-Rested boon, once per day. Called by the load path; exported
-// so the smoke suite can exercise the grant without faking the wall clock.
-export function applySleepReward() {
-  const today = todayStr();
-  if (state.sleep.lastRewardDate === today) return false;
-  const S = CONFIG.sleep;
-  state.sleep.lastRewardDate = today;
-  state.sleep.wellRestedDate = today; // staminaCap() reads this for the rest of the day
-  state.coins += S.coins;
-  // a body spent for the day stays abed — the boon raises the cap, not the pool
-  if (!state.stamina.spent) state.stamina.current = Math.min(state.stamina.current + S.staminaBonus, staminaCap());
-  state.history.push({
-    date: today,
-    questText: 'Rose with the dawn, well-rested',
-    statTrained: 'wis',
-    type: 'sleep',
-  });
-  addXp('wis', S.wisXp); // saves + emits
   emit('sleep');
   return true;
+}
+
+export function clearSleepPlan() {
+  delete state.sleep.plan;
+  save();
+  emit('sleep');
+}
+
+// the night the journal should ask about now ({ night, bed, wake }), or null
+export function sleepAsks(now = new Date()) {
+  return sleepQuestion(state.sleep, now);
+}
+
+// his answer about a night: in bed by the plan's time? up by it? (and, for a no,
+// roughly when — 'HH:MM', optional). Written into the sleep log.
+export function answerSleep(night, answers) {
+  const plan = state.sleep.plan;
+  if (!plan || state.sleep.log.some((n) => n.night === night)) return null;
+  const entry = nightEntry(night, plan, answers);
+  state.sleep.log.push(entry);
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
+  return entry;
+}
+
+// "I don't remember": the night is not asked about again, and nothing is written
+export function passSleep(night) {
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
 }
 
 // Detect date changes since last play. Returns flavor messages for the player.
@@ -348,7 +367,7 @@ function rollover() {
     // the vow: a slip of a day gone by waits to be looked at (said once a day,
     // and never in its own words — it may be read over his shoulder)
     if (state.vow && slipsToLookAt(state.vow).length) {
-      messages.push({ text: 'A slip is waiting by the candle on your shelf. The vow still stands.', style: '' });
+      messages.push({ text: 'A slip is waiting in your journal, on the Vow page. The vow still stands.', style: '' });
     }
   }
   // a candle lit for the pull, and the game shut before it burned down
@@ -358,10 +377,16 @@ function rollover() {
     const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
     if (left) {
       messages.push({
-        text: left === 1 ? 'A deed left undone yesterday waits at the Quest Board.' : `${left} deeds left undone yesterday wait at the Quest Board.`,
+        text: left === 1 ? 'A deed left undone yesterday waits in your journal.' : `${left} deeds left undone yesterday wait in your journal.`,
         style: '',
       });
     }
+  }
+
+  // a child born in the night (Bonds & Bloodline): told as he wakes
+  if (childDue()) {
+    const sex = bearChild();
+    messages.push({ text: `In the night, ${CONFIG.folk[state.family.wife].name} gave birth to a ${sex}. Mother and child are well.`, style: 'gold' });
   }
 
   const ws = weekStartStr();
@@ -389,19 +414,6 @@ function rollover() {
     state.stamina.spent = true; // emptied today before the walk home existed — abed all the same
   }
 
-  // judge last night's bedtime against the dawn (after the stamina reset,
-  // so the Well-Rested bonus lands in today's pool)
-  const verdict = evaluateSleep(state.sleep.retiredAt);
-  if (verdict !== 'none' && verdict !== 'pending') {
-    // every judged night lands in the ledger — the full log is kept (a year
-    // is ~20 KB; the v2 Chronicler will want it), the board shows the last 7
-    state.sleep.log.push({
-      bed: state.sleep.retiredAt,
-      wake: verdict === 'stale' ? null : new Date().toISOString(),
-      verdict: verdict === 'reward' ? 'dawn' : verdict === 'late' ? 'late' : 'unwitnessed',
-    });
-    state.sleep.retiredAt = null;
-  }
   // the clerk closes every finished month from the day book — nothing to remember, nothing to file
   for (const res of closeMonths()) {
     const v = { fat: 'a strong month', held: 'a steady month', bled: 'a losing month' }[res.roll.verdict];
@@ -412,21 +424,11 @@ function rollover() {
     }
   }
 
-  if (verdict === 'reward' && applySleepReward()) {
-    const S = CONFIG.sleep;
-    messages.push({
-      text: `Well-Rested — a full night, up with the dawn. (+${S.wisXp} Wisdom XP, +${S.coins}c, +${S.staminaBonus} stamina)`,
-      style: 'gold',
-    });
-  } else if (verdict === 'late') {
-    messages.push({ text: 'You slept long past dawn. No Well-Rested bonus today.', style: 'grim' });
-  }
-
   return messages;
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings';
+export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
 
 export function loadState() {
   const raw = localStorage.getItem(SAVE_KEY);
@@ -435,7 +437,7 @@ export function loadState() {
     state = defaultState();
     // a newcomer's greeting — the opening says both in its own way, so main.js
     // leaves these out when it plays
-    messages.push({ text: 'You wake in a humble clearing. The board awaits.', style: '', greeting: true });
+    messages.push({ text: 'You wake in a humble clearing. Your journal awaits (Esc, then Journal).', style: '', greeting: true });
     messages.push({ text: KEYS_LINE, style: '', greeting: true });
   } else {
     try {
@@ -576,9 +578,7 @@ export function dailyDoneToday() {
 }
 
 export function staminaCap() {
-  const base = dailyDoneToday() ? CONFIG.stamina.questCap : CONFIG.stamina.baseCap;
-  const rested = state.sleep.wellRestedDate === todayStr() ? CONFIG.sleep.staminaBonus : 0;
-  return base + rested;
+  return dailyDoneToday() ? CONFIG.stamina.questCap : CONFIG.stamina.baseCap;
 }
 
 // Spent for the day: the pool ran dry, he walked home to his cot, and play
@@ -656,7 +656,7 @@ function rewardQuest(type, text, keys, reward, extra = {}) {
 //
 // The owner: "create a calendar system … have the user create the tasks in the
 // hour of the calendar instead of just saying it in general". A daily deed is
-// set on the Quest Board's calendar, at an hour of a day:
+// set on the journal's calendar (its Deeds page), at an hour of a day:
 //   { text, completed, hour?, where?, plan?, virtues?, missed? }
 //   hour    0–23, its hour on the calendar. Absent: not yet given one (the
 //           opening's oath, a deed carried over, one posted before the calendar)
@@ -1003,7 +1003,7 @@ export const MISS_REASONS = {
   want: 'Didn’t want to',
 };
 
-// the day turns over today's list: the undone go to wait at the board (once
+// the day turns over today's list: the undone go to wait in the journal (once
 // each — the same words are not listed twice), and the list starts with what
 // was set ahead for the new day. A day set ahead that went by unopened was
 // never done either: its deeds wait too. Returns how many were newly left waiting.
@@ -1317,13 +1317,33 @@ export function eatLoaf() {
   return true;
 }
 
-// ---------- the farm (the miller's strip) ----------
+// ---------- the farm (Roger's wheat field) ----------
 // One job per real day, each in its turn: till, sow, tend, reap. A job is
-// every ridge in the strip, worked along its length from one end to the
+// every ridge in the field, worked along its length from one end to the
 // other; a job left half-done keeps its ridges — and a ridge left half-done
 // keeps the stretch already worked — and is finished another day. Nothing
 // spoils — a missed day costs only the day.
 // Field work pays coins and nothing else: no virtue is earned in the field.
+//
+// Since The Farmer's Hand (2026-12-12) the field is Roger the farmer's, and
+// working it is a job he gives: he takes a man on (hireFarmHand), teaches him
+// a job's rules before he is let loose on it (farmLessonDue / teachFarmRule —
+// what the rules are: src/state/farming.js), and before each job is begun the
+// hand makes THE CALL (farmCall / answerFarmCall): shown the day's signs, he
+// says what he will do. A rule broken once is put right and warned of
+// (`warned`); the same rule broken again and he is turned off the field
+// (`fired`) until Roger takes him back (farmAskBack, after CONFIG.farm.
+// firedDays). All of it is optional in the save (no version bump):
+//   farm.hired   'YYYY-MM-DD' the day Roger took him on (absent: not his hand)
+//   farm.taught  { rule id: day } the rules Roger has taught him
+//   farm.warned  { rule id: day } the rules he has broken once
+//   farm.fired   { on: day, rule } turned off the field (absent: not)
+//   farm.call    { date, rule, kase, pick, result } the last call he made
+//   farm.rested  true while the field waits on a call of his to leave it (so the next is not another)
+//   farm.crops   harvests brought in · farm.slips: rules broken on this crop
+//   farm.terms   'share' while he works this crop for a share (absent: a day wage)
+// main.js is what asks for the hiring, the lesson and the call before a ridge
+// is worked; the functions that work a ridge refuse only a man turned off.
 
 export const FARM_JOBS = ['till', 'sow', 'tend', 'reap'];
 
@@ -1337,17 +1357,192 @@ const FARM_LOOKS = [
   { done: 'stook', grown: 'ripe', fresh: 'tended' }, // to be reaped
 ];
 
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+const isDay = (d) => typeof d === 'string' && YMD.test(d);
+
+// The farm's fields put right at a load (migrate): each is kept only if it is what this build wrote.
+function vetFarm(f) {
+  const table = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+  if (!Number.isInteger(f.stage) || f.stage < 0 || f.stage >= FARM_JOBS.length) f.stage = 0;
+  if (!Array.isArray(f.done)) f.done = [];
+  if (!table(f.part)) f.part = {};
+  if ('hired' in f && !isDay(f.hired)) delete f.hired;
+  for (const key of ['taught', 'warned']) {
+    if (!(key in f)) continue;
+    const kept = {};
+    if (table(f[key])) for (const id of Object.keys(f[key])) if (ruleById(id) && isDay(f[key][id])) kept[id] = f[key][id];
+    f[key] = kept;
+  }
+  if ('fired' in f && !(table(f.fired) && isDay(f.fired.on) && ruleById(f.fired.rule))) delete f.fired;
+  if ('call' in f && !(table(f.call) && isDay(f.call.date) && ruleById(f.call.rule))) delete f.call;
+  if ('rested' in f && f.rested !== true) delete f.rested;
+  if ('terms' in f && f.terms !== 'share') delete f.terms;
+  for (const key of ['crops', 'slips']) if (key in f && !(Number.isInteger(f[key]) && f[key] >= 0)) delete f[key];
+  if (!f.hired) for (const key of ['fired', 'call', 'rested', 'terms']) delete f[key]; // only a hand can be turned off, or have terms
+}
+
+// How he stands with the farmer: 'stranger' (never taken on) · 'hand' · 'fired'.
+export function farmStanding() {
+  const f = state.farm;
+  return !f.hired ? 'stranger' : f.fired ? 'fired' : 'hand';
+}
+
+// Roger takes him on. False if he is his hand already (or turned off: that is farmAskBack's).
+export function hireFarmHand(now = new Date()) {
+  const f = state.farm;
+  if (f.hired) return false;
+  f.hired = todayStr(now);
+  state.history.push({ date: todayStr(now), questText: `Taken on as a field hand by ${CONFIG.folk.farmer.name} the farmer`, statTrained: null, type: 'farm' });
+  save();
+  emit('farm');
+  return true;
+}
+
 // The job waiting to be worked today, or null once today's is finished (the
-// field needs the night). Takes `now` so the smoke suite can pin the clock.
+// field needs the night) — and null for a man turned off it. Takes `now` so
+// the smoke suite can pin the clock.
 export function farmJob(now = new Date()) {
+  if (state.farm.fired) return null;
   return state.farm.workedOn === todayStr(now) ? null : FARM_JOBS[state.farm.stage];
 }
+
+// the job the field is waiting on, whoever may work it, and whatever the day
+export const farmStage = () => FARM_JOBS[state.farm.stage];
+
+// today's job has not been begun: no ridge of it done, none part-worked
+const jobUnbegun = () => state.farm.done.length === 0 && Object.keys(state.farm.part).length === 0;
+
+// The rule Roger must teach before today's job is begun (a rule of farming.js), or null: none owed — he has
+// taught what this crop's turn of the job holds, the job is under way, there is no job today, or he is no hand.
+export function farmLessonDue(now = new Date()) {
+  const f = state.farm;
+  const job = farmJob(now);
+  if (!job || farmStanding() !== 'hand' || !jobUnbegun()) return null;
+  return lessonDue(job, f.taught, f.crops ?? 0);
+}
+
+// The rules he has been taught, in the order of the year (farming.js RULES).
+export const farmTaught = () => RULES.filter((r) => state.farm.taught?.[r.id]);
+// …and the rules he has been warned about, once each
+export const farmWarnings = () => RULES.filter((r) => state.farm.warned?.[r.id]);
+
+// A lesson heard: the rule is his to keep from now on. (Any rule may be taught again; it is taught once.)
+export function teachFarmRule(id, now = new Date()) {
+  const f = state.farm;
+  if (!ruleById(id) || farmStanding() !== 'hand') return false;
+  if (f.taught?.[id]) return false;
+  f.taught = { ...f.taught, [id]: todayStr(now) };
+  save();
+  emit('farm');
+  return true;
+}
+
+// The call he must make before today's job is begun: { rule, kase } (farming.js), or null — none owed: made
+// already today, the job under way (its call was made the day it was begun), a lesson owed first, no job, no hand.
+export function farmCall(now = new Date()) {
+  const f = state.farm;
+  const job = farmJob(now);
+  const today = todayStr(now);
+  if (!job || farmStanding() !== 'hand' || !jobUnbegun() || f.call?.date === today) return null;
+  if (farmLessonDue(now)) return null;
+  return drawCall(job, { taught: f.taught, date: today, crops: f.crops ?? 0, rested: !!f.rested });
+}
+
+// His answer to the call: option `pick` of today's case. Returns null if no call is owed, else
+//   { result: 'right' | 'meh' | 'warned' | 'fired', rest, coins, rule, kase }
+// right: the call was good · meh: wrong, harmless (corrected, nothing more) · warned: the rule broken for the
+// first time (put right, and warned of) · fired: broken again — turned off the field.
+// rest: the field is left alone today (the right call was to leave it; a wrong one is stopped) — the day is
+// used, and a RIGHT call to leave it is paid the day's wage (`coins`; nothing on a share).
+export function answerFarmCall(pick, now = new Date()) {
+  const call = farmCall(now);
+  if (!call) return null;
+  const judged = judgeCall(call.rule, call.kase, pick);
+  if (!judged) return null;
+  const f = state.farm;
+  const today = todayStr(now);
+  const id = call.rule.id;
+  let result = judged.result;
+  let coins = 0;
+  if (result === 'bad') {
+    f.slips = (f.slips ?? 0) + 1;
+    if (f.warned?.[id]) {
+      result = 'fired';
+      f.fired = { on: today, rule: id };
+      state.history.push({ date: today, questText: `Turned off ${CONFIG.folk.farmer.name}’s wheat field for ${call.rule.mistake}`, statTrained: null, type: 'farm' });
+    } else {
+      result = 'warned';
+      f.warned = { ...f.warned, [id]: today };
+    }
+  }
+  f.call = { date: today, rule: id, kase: call.kase.id, pick, result };
+  if (judged.rest) {
+    f.workedOn = today; // the field is left: nothing more is done on it today
+    f.rested = true;
+    if (result === 'right' && f.terms !== 'share') {
+      coins = CONFIG.farm.wage;
+      state.coins += coins;
+    }
+  } else {
+    delete f.rested;
+  }
+  save();
+  if (coins) emit('coins');
+  emit('farm');
+  return { result, rest: judged.rest, coins, rule: call.rule, kase: call.kase };
+}
+
+// Turned off the field: { on, rule (farming.js), daysLeft } — daysLeft 0 once Roger will hear of taking him
+// back — or null.
+export function farmFired(now = new Date()) {
+  const fired = state.farm.fired;
+  if (!fired) return null;
+  const [y, m, d] = fired.on.split('-').map(Number);
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+  return { on: fired.on, rule: ruleById(fired.rule), daysLeft: Math.max(0, CONFIG.farm.firedDays - Math.max(0, days)) };
+}
+
+// He asks for his place back: given, once the days are served. His warnings stand.
+export function farmAskBack(now = new Date()) {
+  const fired = farmFired(now);
+  if (!fired || fired.daysLeft > 0) return false;
+  delete state.farm.fired;
+  state.history.push({ date: todayStr(now), questText: `Taken back onto ${CONFIG.folk.farmer.name}’s wheat field`, statTrained: null, type: 'farm' });
+  save();
+  emit('farm');
+  return true;
+}
+
+// What he works for: 'wage' (by the day, and the harvest's pay) or 'share' (nothing by the day; a share of
+// the crop at harvest, less for every rule broken on it).
+export const farmTerms = () => (state.farm.terms === 'share' ? 'share' : 'wage');
+// The terms may be changed only before a crop's first furrow: the field in stubble, nothing begun, no call made.
+export function canSetFarmTerms(now = new Date()) {
+  const f = state.farm;
+  return farmStanding() === 'hand' && f.stage === 0 && jobUnbegun() && f.workedOn !== todayStr(now) && f.call?.date !== todayStr(now);
+}
+export function setFarmTerms(terms, now = new Date()) {
+  if (!canSetFarmTerms(now) || (terms !== 'wage' && terms !== 'share')) return false;
+  if (terms === 'share') state.farm.terms = 'share';
+  else delete state.farm.terms;
+  save();
+  emit('farm');
+  return true;
+}
+// what a share of this crop would come to, as it stands
+export function farmShare() {
+  const S = CONFIG.farm.share;
+  return Math.max(0, S.full - S.perSlip * (state.farm.slips ?? 0));
+}
+// what a finished day of `job` pays him on his terms
+const farmPay = (job) => (farmTerms() === 'share' ? (job === 'reap' ? farmShare() : 0) : job === 'reap' ? CONFIG.farm.harvestPay : CONFIG.farm.wage);
 
 // What each ridge looks like, first to last — the field draws itself from this.
 export function farmRowLooks(now = new Date()) {
   const f = state.farm;
   const look = FARM_LOOKS[f.stage];
-  const waiting = f.workedOn === todayStr(now) ? look.fresh : look.grown;
+  // (a day the field was left alone on his call: it stands as it stood — nothing was done to it)
+  const waiting = f.workedOn === todayStr(now) && !f.rested ? look.fresh : look.grown;
   return Array.from({ length: CONFIG.farm.rows }, (_, i) => (f.done.includes(i) ? look.done : waiting));
 }
 
@@ -1386,9 +1581,10 @@ export function workFarmStretch(row, end, k, now = new Date()) {
 }
 
 // Work one ridge of today's job. Returns null if there is nothing to do
-// (no job today, or that ridge is already done), else { job, done, coins }:
-// `done` once the last ridge finishes the job, `coins` what the miller pays
-// for it. A harvest also lands in history (type 'harvest').
+// (no job today, or that ridge is already done), else { job, done, coins, terms }:
+// `done` once the last ridge finishes the job, `coins` what Roger pays for it on
+// his terms (a day's wage, the harvest's pay — or, on a share, nothing by the
+// day and the share at harvest). A harvest also lands in history (type 'harvest').
 export function workFarmRow(row, now = new Date()) {
   const job = farmJob(now);
   const f = state.farm;
@@ -1397,27 +1593,33 @@ export function workFarmRow(row, now = new Date()) {
   delete f.part[row];
 
   let coins = 0;
+  const terms = farmTerms();
   const done = f.done.length >= CONFIG.farm.rows;
   if (done) {
-    coins = job === 'reap' ? CONFIG.farm.harvestPay : CONFIG.farm.wage;
+    coins = farmPay(job);
     f.done = [];
     f.part = {};
     f.stage = (f.stage + 1) % FARM_JOBS.length;
     f.workedOn = todayStr(now);
+    delete f.rested;
     state.coins += coins;
     if (job === 'reap') {
+      // the crop is in: the next is a new one — its slips counted afresh, its terms to be struck again
+      f.crops = (f.crops ?? 0) + 1;
+      delete f.slips;
+      delete f.terms;
       state.history.push({
         date: todayStr(now),
-        questText: 'Brought in the wheat from the miller’s strip',
+        questText: `Brought in the wheat from ${CONFIG.folk.farmer.name}’s field`,
         statTrained: null,
         type: 'harvest',
       });
     }
   }
   save();
-  if (done) emit('coins');
+  if (done && coins) emit('coins');
   emit('farm');
-  return { job, done, coins };
+  return { job, done, coins, terms };
 }
 
 // ---------- treasury (the day book and the monthly rolls) ----------
@@ -2018,26 +2220,206 @@ export function rememberTalk(id, you, them) {
   save();
 }
 
-// ---------- the thatcher's roof ----------
+// ---------- bonds & bloodline (v4) ----------
+//
+// Two young women of the village (CONFIG.folk.weaver, .chandler) may come to be
+// more than friends — if he keeps coming by, and keeps his own days. NOTHING in
+// the game says so: no sheet, no prompt, no toast tells the way. It is found by
+// talking with one of them as a man would (src/folk/maidenTalk.js).
+//
+// state.folk[id].court = { visits, last, stage, fondOn?, sinceFond?, walks?,
+//   lastWalk?, walkingOn?, yesOn?, weddingOn? } — stage 'friend' → 'fond' →
+//   'walking' → 'betrothed' → 'wed'. One courtship at a time.
+// state.family = { wife, wedOn, expectingOn?, child?: { born, sex, name },
+//   asked?, told? } — once wed. Absent = none (no saveVersion bump).
+// None of it pays or takes anything: no XP, coin, streak or stamina.
 
-// He new-lays the front slope of his own roof a course a day (CONFIG.folk.
-// thatcher.roof): how many courses of it are down on the day of `now`, from
-// the day this save first saw it (`thatch.begun`). Real days, played or not —
-// it is the village's time passing, not a reward. The house is built from it
-// at each load (src/scene/houses/thatcher.js).
-export function thatchLaid(now = new Date()) {
-  const R = CONFIG.folk.thatcher.roof;
-  const [y, m, d] = (state.thatch?.begun ?? todayStr(now)).split('-').map(Number);
-  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
-  return Math.min(R.courses, R.first + Math.max(0, days) * R.perDay);
+export const BRIDES = ['weaver', 'chandler'];
+
+// a steady small number from words (a child's sex is settled by its birthday, the same on any load)
+const hashStr = (text) => [...text].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+// days kept since a day (inclusive): days on which at least one daily deed was done
+export function daysKeptSince(since) {
+  const days = new Set();
+  for (const h of state.history) if (h.type === 'daily' && h.date >= since) days.add(h.date);
+  return days.size;
 }
 
-// The test world's `roof` command: the roof as if `laid` courses were down today.
-export function setThatchLaid(laid, now = new Date()) {
-  const R = CONFIG.folk.thatcher.roof;
-  const days = Math.max(0, Math.ceil((Math.max(R.first, Math.min(R.courses, laid)) - R.first) / R.perDay));
-  state.thatch = { begun: todayStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)) };
+export function courtOf(id) {
+  return { visits: 0, last: null, stage: 'friend', ...state.folk?.[id]?.court };
+}
+function setCourt(id, patch) {
+  state.folk[id] = { ...state.folk[id], court: { ...courtOf(id), ...patch } };
   save();
+  emit('bonds');
+}
+
+export const family = () => state.family ?? null;
+export const wifeId = () => state.family?.wife ?? null;
+// the one he walks out with or is promised to (one at a time), else null
+export function sweetheart() {
+  return BRIDES.find((id) => ['walking', 'betrothed'].includes(courtOf(id).stage)) ?? null;
+}
+// is his heart given elsewhere than to her? (another sweetheart, or a wife)
+export const spokenFor = (id) => !!(wifeId() ? wifeId() !== id : sweetheart() && sweetheart() !== id);
+
+// a talk with her today: counted once a day
+export function noteCourtVisit(id) {
+  if (!folkMet(id) || !BRIDES.includes(id)) return;
+  const c = courtOf(id);
+  const today = todayStr();
+  if (c.last === today) return;
+  setCourt(id, { visits: c.visits + 1, last: today, ...(c.stage === 'fond' ? { sinceFond: (c.sinceFond ?? 0) + 1 } : {}) });
+}
+
+// A kind word of his: 'took' (it lands: she is fond of him now) · 'early' (too
+// soon: she laughs it off) · 'again' (fond already, or more) · 'other' (his
+// heart is given elsewhere).
+export function courtKindWord(id) {
+  if (spokenFor(id)) return 'other';
+  const c = courtOf(id);
+  if (c.stage !== 'friend') return 'again';
+  if (c.visits < CONFIG.bonds.fond) return 'early';
+  setCourt(id, { stage: 'fond', fondOn: todayStr(), sinceFond: 0 });
+  return 'took';
+}
+
+// Will she walk out with him this evening? 'yes' · 'soon' (not yet) · 'today' (they have walked today) · 'other'
+export function courtWalkReady(id) {
+  if (spokenFor(id)) return 'other';
+  const c = courtOf(id);
+  const B = CONFIG.bonds;
+  if (c.stage === 'walking') return c.lastWalk === todayStr() ? 'today' : 'yes';
+  if (c.stage !== 'fond') return 'soon';
+  return daysKeptSince(c.fondOn) >= B.walk && (c.sinceFond ?? 0) >= B.walkVisits ? 'yes' : 'soon';
+}
+export function walkOut(id) {
+  const c = courtOf(id);
+  const today = todayStr();
+  setCourt(id, { stage: 'walking', walks: (c.walks ?? 0) + 1, lastWalk: today, walkingOn: c.walkingOn ?? today });
+}
+
+// Will she say yes, if he asks her today? 'yes' · 'soon'
+export function courtAskReady(id) {
+  const c = courtOf(id);
+  const B = CONFIG.bonds;
+  return c.stage === 'walking' && (c.walks ?? 0) >= B.walks && daysKeptSince(c.walkingOn) >= B.kept ? 'yes' : 'soon';
+}
+export function betroth(id) {
+  const today = todayStr();
+  setCourt(id, { stage: 'betrothed', yesOn: today, weddingOn: dayAfter(today, CONFIG.bonds.banns) });
+}
+// their wedding day has come (or gone by: it waits for him)
+export const weddingDue = (id) => courtOf(id).stage === 'betrothed' && todayStr() >= courtOf(id).weddingOn;
+
+export function wed(id) {
+  const today = todayStr();
+  const name = CONFIG.folk[id].name;
+  state.family = { wife: id, wedOn: today };
+  state.history.push({ date: today, questText: `Married ${name}`, statTrained: null, type: 'wedding' });
+  setCourt(id, { stage: 'wed' }); // (saves, emits)
+  emit('family');
+}
+
+// the child: on the way once he has kept enough days since the wedding (his
+// wife tells him, at a talk); born `born` days after she told him, in the night
+const famSave = (patch) => {
+  state.family = { ...state.family, ...patch };
+  save();
+  emit('family');
+};
+export const childNews = () => !!state.family && !state.family.expectingOn && daysKeptSince(state.family.wedOn) >= CONFIG.bonds.expecting;
+export const announceChild = () => famSave({ expectingOn: todayStr() });
+export const expecting = () => !!state.family?.expectingOn && !state.family.child;
+export const childDue = (now = new Date()) => expecting() && todayStr(now) >= dayAfter(state.family.expectingOn, CONFIG.bonds.born);
+export function bearChild(now = new Date()) {
+  const born = todayStr(now);
+  const sex = hashStr(born + state.family.wedOn) % 2 ? 'son' : 'daughter';
+  state.history.push({ date: born, questText: `A ${sex} born to ${CONFIG.folk[state.family.wife].name}`, statTrained: null, type: 'birth' });
+  famSave({ child: { born, sex, name: '' } });
+  return sex;
+}
+export const child = () => state.family?.child ?? null;
+export function nameChild(text) {
+  const name = cleanName(text);
+  if (!name || !state.family?.child) return '';
+  famSave({ child: { ...state.family.child, name } });
+  state.history.push({ date: todayStr(), questText: `Named the ${state.family.child.sex} ${name}`, statTrained: null, type: 'birth' });
+  save();
+  return name;
+}
+// days old
+export function childAge(now = new Date()) {
+  const c = child();
+  if (!c) return -1;
+  const [y, m, d] = c.born.split('-').map(Number);
+  return Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+}
+// 'babe' (in the cradle) · 'toddler' (on its feet, by its mother) · 'child' (follows him about) · null
+export function childStage(now = new Date()) {
+  const age = childAge(now);
+  if (age < 0) return null;
+  return age < CONFIG.bonds.toddles ? 'babe' : age < CONFIG.bonds.grown ? 'toddler' : 'child';
+}
+
+// His wife's part: of an evening she asks what tomorrow holds and sets it on
+// tomorrow's board (a deed she set wears `wife: true`); the next day she asks
+// how it went. Nothing is paid for it beyond what a deed pays when it is done.
+export const tomorrowStr = () => dayAfter(todayStr(), 1);
+export const wifeDeeds = (date = todayStr()) => deedsOn(date).filter((q) => q.wife);
+export function wifeSets(text) {
+  if (wifeDeeds(tomorrowStr()).length >= CONFIG.bonds.tomorrowMax) return null;
+  const q = postDaily(text, { date: tomorrowStr() });
+  if (!q) return null;
+  q.wife = true;
+  save();
+  return q;
+}
+// what she has already asked today: 'tomorrow' (what tomorrow holds) · 'today' (how today's went)
+export const wifeAsked = (what) => state.family?.asked?.[what] === todayStr();
+export function markWifeAsked(what) {
+  if (!state.family) return;
+  famSave({ asked: { ...state.family.asked, [what]: todayStr() } });
+}
+
+// The Proving Ground's `bond`: set a courtship (or a family) to a stage, ready
+// for the next step at once. Test world only.
+export function setBondStage(id, stage) {
+  if (!PROVING || !BRIDES.includes(id)) return false;
+  const back = (n) => dayAfter(todayStr(), -n);
+  state.folk = { ...state.folk, [id]: { ...state.folk?.[id], met: state.folk?.[id]?.met ?? back(30) } };
+  if (stage === 'wed') {
+    state.folk[id].court = { ...courtOf(id), stage: 'wed', visits: 20 };
+    state.family = { wife: id, wedOn: back(1) };
+  } else {
+    const c = { visits: 0, stage: 'friend', last: null };
+    if (stage !== 'stranger') c.visits = CONFIG.bonds.fond;
+    if (['fond', 'walking', 'betrothed'].includes(stage)) Object.assign(c, { stage: 'fond', fondOn: back(20), sinceFond: CONFIG.bonds.walkVisits });
+    if (['walking', 'betrothed'].includes(stage)) Object.assign(c, { stage: 'walking', walks: CONFIG.bonds.walks, walkingOn: back(20), lastWalk: back(1) });
+    if (stage === 'betrothed') Object.assign(c, { stage: 'betrothed', yesOn: back(CONFIG.bonds.banns), weddingOn: todayStr() });
+    if (stage === 'stranger') delete state.folk[id];
+    else state.folk[id].court = c;
+    if (state.family?.wife === id) delete state.family;
+  }
+  save();
+  emit('bonds');
+  emit('family');
+  return true;
+}
+// …and the family's own steps: 'expecting' (told today) · 'born' (a child born today) · a number (the child that many days old)
+export function setFamilyStage(step) {
+  if (!PROVING || !state.family) return false;
+  if (step === 'expecting') state.family = { ...state.family, expectingOn: todayStr(), child: undefined };
+  else if (step === 'born') {
+    state.family = { ...state.family, expectingOn: dayAfter(todayStr(), -CONFIG.bonds.born) };
+    delete state.family.child;
+    bearChild();
+  } else if (Number.isFinite(step) && state.family.child) state.family.child = { ...state.family.child, born: dayAfter(todayStr(), -step) };
+  else return false;
+  save();
+  emit('family');
+  return true;
 }
 
 // ---------- combat-day counters (blows on the dummy, rat respawns) ----------
@@ -2546,20 +2928,22 @@ export function studySessions() {
 // state.training = { mentor, since, title, learned: { <art id>: 'YYYY-MM-DD' }, keys: [id | null] × 6,
 //                    focus?, building?, shown? }
 // At the rank of Squire he chooses ONE of the four masters of the Brackenwood as his mentor, for the whole
-// game (CONFIG.masters). His mentor teaches him the arts of ALL FOUR paths, each once its OWN virtue has
-// reached the art's level (src/state/paths.js), and every art strikes with its own virtue. His TITLE is the
+// game (CONFIG.masters): his mentor gives him the work and crowns him. Each master teaches ONLY his own
+// path's arts, to any squire (One Kind Each) — so he may learn all four paths, a master a path — each once
+// its OWN virtue has reached the art's level (src/state/paths.js), and every art strikes with its own
+// virtue. His TITLE is the
 // path of his strongest virtue (titleOf): it is kept here, and changes only when another virtue passes it
 // (settleTitle). His outfit and the share of a blow it turns aside are his title's. He carries six arts on
 // the keys 1–6 (any he has learned, set on the Character page); a new one goes on the first empty key.
 //   focus: the spellcaster in his hand ('wand' | 'book' | 'staff'; null or absent: his weapon) — for anyone
 //          who knows a wizard's spell. His first spell puts the wand in his hand.
-//   building: a device his mentor has taught and he has not yet built at his mentor's workbench (one at a
-//          time: it holds back only the next device, never another path's art)
+//   building: a device Master Gervase has taught and he has not yet built at his MENTOR's workbench (one at
+//          a time: it holds back only the next device, never another path's art)
 //   shown: the day Master Gervase showed his squire the knocking stone
 // Absent = no mentor yet — every older save but a v5 one (migrate turns v5's `path` into this): no version
 // bump. Nothing of it is for sale, and nothing of it pays XP.
 
-const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts a mentor teaches (never the F-arts)
+const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts the masters teach, six each (never the F-arts)
 const KEY_SLOTS = [0, 1, 2, 3, 4, 5]; // the keys 1–6, as indexes
 const STONE_KEEPER = 'gervase'; // the master whose squires are shown the knocking stone over his workshop
 // an art he has learned: one of the 24, learned on a day (and never a word every object has, like "__proto__")
@@ -2646,14 +3030,17 @@ export function armorShare() {
   return table ? table[armorTier(state.rank)] : 0;
 }
 
-// His mentor teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
-// OWN virtue has reached its level. A device is taught at the lesson and learned here only as it is BUILT at
-// the bench: while another waits there, no other device is learned. The art goes on the first empty key.
+// A master teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
+// OWN virtue has reached its level — to a squire (a man with a mentor, whoever that is). `from`, the master
+// teaching, must be that path's own: each teaches his own kind and no other (One Kind Each). A device is
+// taught at the lesson and learned here only as it is BUILT at his mentor's bench (no `from` then): while
+// another waits there, no other device is learned. The art goes on the first empty key.
 // → { key } (1–6, or null when all six keys are full: it is learned, not carried), or false.
-export function learnArt(id) {
+export function learnArt(id, from = null) {
   const t = state.training;
   if (!t || !NUMBERED.has(id) || t.learned[id]) return false;
   const art = artById(id);
+  if (from !== null && pathOfMaster(from) !== art.path) return false; // (a master teaches his own kind only)
   if (nextOf(art.path, t.learned) !== art) return false; // (a path's arts come in their order)
   if (virtueLevelOf(art.path) < art.level) return false;
   if (builtAtBench(art) && t.building && t.building !== id) return false;
@@ -2663,13 +3050,13 @@ export function learnArt(id) {
   const at = t.keys.indexOf(null);
   if (at >= 0) t.keys = t.keys.map((k, i) => (i === at ? id : k));
   if (firstSpell) t.focus = 'wand'; // (his first spell puts the wand in his hand, ready to cast)
-  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from ${masterWho(t.mentor)}`, statTrained: null, type: 'lesson' });
+  state.history.push({ date: todayStr(), questText: `Learned ${art.name} from ${masterWho(masterOfPath(art.path))}`, statTrained: null, type: 'lesson' });
   save();
   emit('training');
   return { key: at >= 0 ? at + 1 : null };
 }
 
-// A device his mentor has taught and that waits to be BUILT at his mentor's workbench, or null. Kept in the
+// A device Master Gervase has taught and that waits to be BUILT at his mentor's workbench, or null. Kept in the
 // save, so a lesson heard is not lost with the tab; learnArt clears it.
 export function artToBuild() {
   const t = state.training;

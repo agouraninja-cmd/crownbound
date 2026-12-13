@@ -932,7 +932,7 @@ console.log(planSprint(backlog, lastSprints));
     ],
     homework: {
       deed: 'Size my project’s tasks in points and plan a one-week sprint',
-      how: '1. List every task for your project (your Kanban board’s To Do column is perfect).\n2. Pick one small task you understand well and call it a 2. Size every other task against it: 1, 2, 3, 5, 8 or 13.\n3. Anything over 8? Split it until it isn’t.\n4. This is your first week, so guess a small velocity: about 10 points.\n5. Take tasks from the top until the next one would go over. That’s your sprint. Put the first task on your Quest Board.\n6. At the end of the week, add up the points you really finished. That’s your first real velocity.',
+      how: '1. List every task for your project (your Kanban board’s To Do column is perfect).\n2. Pick one small task you understand well and call it a 2. Size every other task against it: 1, 2, 3, 5, 8 or 13.\n3. Anything over 8? Split it until it isn’t.\n4. This is your first week, so guess a small velocity: about 10 points.\n5. Take tasks from the top until the next one would go over. That’s your sprint. Put the first task in your journal.\n6. At the end of the week, add up the points you really finished. That’s your first real velocity.',
     },
   },
 
@@ -1177,7 +1177,7 @@ console.log(topTopics(dots, 2));
     ],
     homework: {
       deed: 'Hold a 15-minute retro on my week and pick one real change',
-      how: '1. Set a timer for 15 minutes. Alone, or with a friend or a study partner.\n2. Write notes in silence for five minutes, under three headings: Went well, Didn’t go well, Try next.\n3. Group the notes that say the same thing. Pick the top one or two.\n4. For each, ask “What let this happen?” — about your setup, not your character.\n5. Write one action with an owner (you) and a day: “By Wednesday, I’ll…” Put it on your Quest Board.\n6. Next week, start your retro by checking whether you did it.',
+      how: '1. Set a timer for 15 minutes. Alone, or with a friend or a study partner.\n2. Write notes in silence for five minutes, under three headings: Went well, Didn’t go well, Try next.\n3. Group the notes that say the same thing. Pick the top one or two.\n4. For each, ask “What let this happen?” — about your setup, not your character.\n5. Write one action with an owner (you) and a day: “By Wednesday, I’ll…” Put it in your journal.\n6. Next week, start your retro by checking whether you did it.',
     },
   },
   // ═══════════════════════ UNIT 2 · PRACTICE ═══════════════════════

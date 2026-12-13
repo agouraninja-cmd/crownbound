@@ -17,9 +17,9 @@ import { terrainHeight } from './scene/terrain.js';
 import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
 import { RAIL } from './scene/hollinLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
-import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, sleepAsks, sleepPlan, setSleepPlan, answerSleep, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farmStanding, farmLessonDue, farmCall, farmFired, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
-import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
+import { initPanels, openPanel, closePanel, openPanelId, openJournalPage, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
@@ -33,11 +33,15 @@ import { spanLabel } from './state/plans.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
-import { thatcherWants } from './folk/thatcher.js';
+import { farmerWants, FARMER } from './folk/farmer.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
-import * as thatcherWords from './folk/thatcherTalk.js';
+import * as farmerWords from './folk/farmerTalk.js';
 import { clerkwifeOut, clerkwifeAsleep } from './folk/clerkwife.js';
 import * as agnesTalk from './folk/clerkwifeTalk.js';
+import * as maidenWords from './folk/maidenTalk.js';
+import * as wifeWords from './folk/wifeTalk.js';
+import { veil, playWedding, bondSheet } from './ui/wedding.js';
+import { BRIDES, wifeId, wed, courtOf, weddingDue, family as familyOf, child as childOf, childStage, setBondStage, setFamilyStage, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save as saveState } from './state/state.js';
 import * as millerWords from './folk/millerTalk.js';
 import { HOUSEHOLDS, householderDay } from './folk/households.js';
 import { householdWords, facts as householdFacts } from './folk/householdTalk.js';
@@ -53,6 +57,7 @@ import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
 import * as CATALOGUE from './school/catalogue.js';
+import { routeTo, inRoom } from './school/roomway.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
 import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
@@ -91,8 +96,8 @@ const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerH
 
 // The woman of the flax garth keeps her own hours, and so does the clerk's
 // wife; ?flaxwife=in|out (?clerkwife=in|out) keeps one indoors or on her bench
-// whatever the hour (the smoke suite, and a look) — and ?thatcher=roof|stool|in
-// keeps the thatcher up his roof, at his spars or within. The miller sleeps in his
+// whatever the hour (the smoke suite, and a look) — and ?farmer=in|out keeps
+// Roger the farmer within, or out at his work. The miller sleeps in his
 // shed at night (src/scene/millerday.js); ?miller=in|out keeps him abed or out.
 // The householders — the folk of the other twenty-one houses — keep their own
 // days too; ?village=in keeps them all indoors, ?village=out all at their work.
@@ -104,11 +109,12 @@ const folkParam = (id, may = ['in', 'out']) => {
 const world = buildWorld(scene, skyClock, worldClock, {
   flaxwife: folkParam('flaxwife'),
   clerkwife: folkParam('clerkwife'),
+  weaver: folkParam('weaver'),
+  chandler: folkParam('chandler'),
   stranger: (id) => !folkMet(id),
-  thatcher: folkParam('thatcher', ['roof', 'stool', 'in']),
+  farmer: folkParam('farmer'),
   miller: folkParam('miller'),
   village: folkParam('village'),
-  today: { thatcher: { laid: thatchLaid() } }, // his roof, as far as it has got today
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.bound = REALM_BOUND; // the village's clearing, the east road and Hollin Cross: one walkable land (realm.js)
@@ -157,7 +163,7 @@ const PEACE_LINE = 'No fighting at Highstrand — your stick stays on your back.
 player.onUnarmed = (why) =>
   toast(why === 'peace' ? PEACE_LINE : `Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, why === 'peace' ? '' : 'grim');
 player.onActionBlocked = (why) =>
-  toast(why === 'peace' ? PEACE_LINE : 'Your arms are worn out. Earn your strength back — the Quest Board is waiting.', why === 'peace' ? '' : 'grim');
+  toast(why === 'peace' ? PEACE_LINE : 'Your arms are worn out. Earn your strength back — your journal is waiting.', why === 'peace' ? '' : 'grim');
 
 initAudio();
 const dummy = createDummy(world.dummy);
@@ -206,8 +212,8 @@ player.onDeath = () => {
   }, 1100);
 };
 
-// E on the cot: tuck in (glide + lie back, ~1.5s), fade out, mend fully,
-// mark the night for the dawn judgment
+// E on the cot: tuck in (glide + lie back, ~1.5s), fade out, mend fully. (It marked
+// a real bedtime until 2026-12-12: the journal's sleep plan does that now, in his words.)
 let sleeping = false;
 function sleepAtCot() {
   if (sleeping) return;
@@ -219,17 +225,12 @@ function sleepAtCot() {
   setTimeout(() => {
     sfx.page();
     fadeEl.classList.add('show');
+    wife.settle(); // (his wife, if he has one, is where the hour has her when he wakes)
   }, 1500);
   setTimeout(() => {
     player.respawn(world.wakeSpot.x, world.wakeSpot.z); // full HP, standing by the cot
-    recordBedtime();
     fadeEl.classList.remove('show');
-    toast(
-      wounded
-        ? 'Sleep heals your wounds. Your bedtime is noted.'
-        : 'You rest your eyes for a while. Your bedtime is noted.',
-      ''
-    );
+    toast(wounded ? 'Sleep heals your wounds.' : 'You rest your eyes for a while.', '');
     if (!isPanelOpen() && !keysWithheld()) player.setEnabled(true);
     sleeping = false;
   }, 2600);
@@ -244,7 +245,6 @@ function sleepAtCot() {
 let resting = false; // abed, the rest card up
 let homeward = false; // on the walk home
 let spentPending = false; // spent, waiting for a swing or a leap to finish first
-let bedtimeIso = null; // a bedtime marked from the rest card since he lay down
 let restTimer = null; // the last moments before the rest card: the tuck-in, or the hurry's fade
 let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
 let travelling = false; // on the road between places (see "beyond the village", below)
@@ -332,7 +332,7 @@ function hurryHome() {
 }
 
 function drawRest() {
-  showRest({ dailyDone: dailyDoneToday(), bedtimeIso });
+  showRest({ dailyDone: dailyDoneToday() });
 }
 
 function goToRest() {
@@ -349,14 +349,6 @@ function goToRest() {
   document.body.classList.add('abed');
   if (isPanelOpen()) setRestVisible(false);
   else drawRest();
-}
-
-function retireForTheNight() {
-  recordBedtime();
-  bedtimeIso = getState().sleep.retiredAt;
-  sfx.page();
-  toast('Your bedtime is noted. Sleep well.', '');
-  drawRest();
 }
 
 // Strength handed back: on his feet again, from whatever stage of going to bed
@@ -526,6 +518,14 @@ window.addEventListener('keydown', (e) => {
   else if (!isPanelOpen() && player.isEnabled() && !inClass()) openPanel('map');
 });
 
+// His journal (deeds, sleep, the vow) is the Esc panel's third tab (panels.js), since
+// 2026-12-12: J, and E with nothing in reach, opened it for an afternoon and no longer do.
+// The journal opened on a page of its own (the sleep question, below):
+function openJournal(page) {
+  orbitCam.unlock();
+  openPanel('journal', { page: page ?? (sleepAsks() ? 'sleep' : 'deeds') });
+}
+
 // N, at the university, opens his notebook (his notes, words, questions, homework
 // and the papers he has printed) anywhere on the campus; in class the classroom
 // has its own N
@@ -538,11 +538,9 @@ window.addEventListener('keydown', (e) => {
 });
 
 initRest({
-  board: () => openPanel('board'),
+  journal: () => openPanel('journal'),
   tome: () => openPanel('tome'),
   treasury: () => openPanel('treasury'),
-  vow: () => openPanel('vow'),
-  retire: retireForTheNight,
 });
 // opened again on a day already spent: he is found abed
 if (staminaSpent()) {
@@ -592,6 +590,8 @@ const opening = !staminaSpent() && (introParam === '1' || (introParam !== '0' &&
 // the opening has said them in its own way
 function greet() {
   for (const m of bootMessages) if (!(opening && m.greeting)) toast(m.text, m.style);
+  const promised = BRIDES.find((b) => weddingDue(b));
+  if (promised && !opening) toast(`Today is your wedding day. ${CONFIG.folk[promised].name} is waiting at her father’s door.`, 'gold');
   if (opening) toast(KEYS_LINE, '');
   // a neighbour he has yet to meet, sat where he can find her (not on his very first morning: the cold fire has that)
   // (one of them, the first unmet who is where he can be found)
@@ -600,24 +600,28 @@ function greet() {
 }
 
 // The cold fire: until a first daily deed has ever been logged the fire has
-// never been lit, and a newcomer is shown the way — a waymark hangs on the
-// Quest Board (and, straight out of the opening, on his own door first), and
-// the one line is said as he comes out under the sky. Looking at the board
-// puts the waymark away for the sitting; the first deed logged ends it for good.
-const COLD_FIRE = 'The fire is cold. Only a finished deed will light it.';
+// never been lit, and a newcomer is shown the way — straight out of the
+// opening a waymark hangs on his own door, and the one line is said as he
+// comes out under the sky, with where to set a deed: his journal, the Esc panel's
+// last tab. (The waymark went on to the Quest Board until the journal took its
+// place, 2026-12-12.) The first deed logged ends it for good.
+const COLD_FIRE = 'The fire is cold. Only a finished deed will light it — press Esc, open your Journal and set one.';
 const WAYMARKS = {
   door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
-  board: { label: 'The Quest Board', at: () => LAYOUT.questBoard, raise: 3.1, where: 'village' },
   // at Highstrand: the way to a hall (his major's, or one the counselor pointed out) — on the
   // peak he is on, to its door (the place's `halls`); on another peak, to this peak's dock, with
-  // the far peak's name ("Coppercrown · by blimp or bridge")
+  // the far peak's name ("Coppercrown · by blimp or bridge"). A CLASS she named (hallWay.room) is
+  // led to on foot, into its very room ("MATH 201 · The Lantern Room"): roomMark, below
   hall: {
     get label() {
-      if (hallWay.campus && hallWay.campus !== peak) return `${peakName(hallWay.campus)} · by blimp or bridge`;
-      const name = CATALOGUE.HALLS?.[hallWay.hall]?.name ?? 'your hall';
+      const C = hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
+      if (hallWay.campus && hallWay.campus !== peak) return `${C ? `${C.code} on ` : ''}${peakName(hallWay.campus)} · by blimp or bridge`;
+      const room = C && hallWay.room ? CATALOGUE.ROOMS?.[hallWay.room] : null;
+      const name = room ? `${C.code} · ${room.name.charAt(0).toUpperCase()}${room.name.slice(1)}` : CATALOGUE.HALLS?.[hallWay.hall]?.name ?? 'your hall';
       return name.charAt(0).toUpperCase() + name.slice(1);
     },
-    at: () => (hallWay.campus && hallWay.campus !== peak ? away?.dock ?? null : away?.halls?.[hallWay.hall]?.door ?? null),
+    at: () => (hallWay.campus && hallWay.campus !== peak ? away?.dock ?? null : roomMark()?.at ?? away?.halls?.[hallWay.hall]?.door ?? null),
+    paces: () => (hallWay.campus && hallWay.campus !== peak ? null : roomMark()?.paces ?? null),
     raise: 3.2,
     where: 'campus',
   },
@@ -634,21 +638,41 @@ const WAYMARKS = {
 };
 // where the waymark leads at the university: { campus, hall } — a hall (HALLS' key) on a peak (CAMPUSES'
 // key), his major's or one the counselor pointed out; hall null: the peak itself (she pointed him there)
-let hallWay = { campus: 'commons', hall: 'en' };
+let hallWay = { campus: 'commons', hall: 'en' }; // (+ room, cls: a class she named — its room is led to)
+
+// The way on foot into the room of the class the counselor named (school/roomway.js): a few paces on from where he
+// stands, and how far the whole way is — asked four times a second, not every frame. Null with no room named, on
+// another peak, or off the walking map about the hall (then the mark is the hall's door, as before).
+let roomMarkKept = null; // { t, room, mark }
+function roomMark() {
+  if (place !== 'campus' || !hallWay.room || hallWay.campus !== (peak ?? 'commons')) return null;
+  const room = away?.classrooms?.[hallWay.room];
+  const door = away?.halls?.[hallWay.hall]?.door;
+  if (!room?.box || !door) return null;
+  const now = performance.now();
+  if (roomMarkKept?.room === room && now - roomMarkKept.t < 250) return roomMarkKept.mark;
+  let mark = null;
+  try {
+    mark = routeTo(room, away, door).from(player.pos);
+  } catch {
+    mark = null; // (a way that cannot be worked out is the hall's door, never a broken frame)
+  }
+  roomMarkKept = { t: now, room, mark };
+  return mark;
+}
 let toldWhereMajor = false; // (enterPlace: his major's peak named on the Commons, once a sitting)
 const hallOfMajor = () => {
   const hall = schoolUi?.hallFor?.(school()) ?? CATALOGUE.hallFor(school() ?? {});
   return { campus: CATALOGUE.campusOfHall(hall) ?? 'commons', hall };
 };
 let fireCold = introParam !== '0' && noDeedYet(); // still waiting on its first deed
-let waymark = null; // 'door' | 'board' | null — what the waymark hangs on
+let waymark = null; // 'door' | 'hall' | 'station' | null — what the waymark hangs on
 
 function stepColdFire() {
   if (waymark === 'door' && !insideHovel()) {
-    waymark = 'board';
+    waymark = null;
     caption(COLD_FIRE);
   }
-  if (waymark === 'board' && openPanelId() === 'board') waymark = null;
 }
 
 onChange((reason) => {
@@ -701,7 +725,10 @@ initIntro({
     introDone();
     player.setEnabled(!isPanelOpen());
     greet();
-    if (fireCold) waymark = insideHovel() ? 'door' : 'board';
+    if (fireCold) {
+      if (insideHovel()) waymark = 'door';
+      else setTimeout(() => caption(COLD_FIRE), 1200);
+    }
   },
 });
 if (opening) {
@@ -709,11 +736,28 @@ if (opening) {
 } else {
   setTimeout(greet, 700);
   // a newcomer back again with no deed yet logged: the fire is as cold as he left it
-  if (fireCold && !staminaSpent()) {
-    waymark = 'board';
-    setTimeout(() => caption(COLD_FIRE), 1800);
-  }
+  if (fireCold && !staminaSpent()) setTimeout(() => caption(COLD_FIRE), 1800);
 }
+
+// The sleep plan's question (2026-12-12): once a night's planned waking time has
+// passed, the next time the game is open his journal opens on its Sleep page and
+// asks whether he kept it (journal.js). Asked once a night a sitting — shut
+// without an answer, it waits in the journal and is asked again at the next load.
+// Not over the opening, a talk, the road, a class, a deed's sheet or a nap;
+// abed under the rest card it is asked all the same.
+const bootAt = performance.now();
+let sleepAskedFor = null; // the night it last opened the journal for, this sitting
+function stepSleepAsk(force = false) {
+  const q = sleepAsks();
+  if (!q || (!force && q.night === sleepAskedFor)) return false;
+  if (!force && performance.now() - bootAt < 3000) return false; // the greetings first
+  if (isPanelOpen() || introPlaying() || visiting || travelling || inClass() || deedLock || sleeping || homeward || restTimer) return false;
+  if (!player.isEnabled() && !resting) return false;
+  sleepAskedFor = q.night;
+  openJournal('sleep');
+  return true;
+}
+setInterval(() => stepSleepAsk(), 1500);
 
 // the chronicler catches up on finished weeks, quietly and off the critical
 // path — he swallows his own failures, and a later load is the retry
@@ -817,7 +861,6 @@ function folkPrompt(a) {
   const name = n.cfg.name;
   if (a.kind === 'knock') return met ? `knock at ${name}’s door` : 'knock at the door';
   if (n.callLeft > 0) return `answer ${n.pronoun}`;
-  if (n.body.stance() === 'roof') return met ? `call up to ${name}` : 'call up to the thatcher'; // (he is up his ladders)
   return met ? (n.metLabel?.(name) ?? `talk with ${name}`) : n.stranger;
 }
 
@@ -866,7 +909,7 @@ function waymarkPlace() {
   const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
   promptV.set(at.x, y, at.z).project(camera);
-  const paces = Math.round(Math.hypot(at.x - player.pos.x, at.z - player.pos.z));
+  const paces = w.paces?.() ?? Math.round(Math.hypot(at.x - player.pos.x, at.z - player.pos.z)); // (the way on foot, where it is known)
   const text = paces > 3 ? `${w.label} · ${paces} paces` : w.label;
   if (promptV.z < 1 && Math.abs(promptV.x) < 0.88 && Math.abs(promptV.y) < 0.88) {
     const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
@@ -1046,14 +1089,14 @@ function millerGreeting() {
 
 // ---------- the folk ----------
 // The neighbours who are at home (src/folk/): the woman of the flax garth, on
-// the bench at her door or within, and the thatcher, up his roof by day, on
-// his stool at the door of an evening and within at night — where a knock
-// brings either to the doorway. A stranger who comes near Mabel is called to
+// the bench at her door or within, and Roger the farmer, about his yard and
+// at the wheat field's fence by day, on the bench at his door of an evening
+// and within at night — where a knock brings either to the doorway. A stranger who comes near Mabel is called to
 // (the keys still his); if he answers, or walks up, they talk, and that first
-// talk is an introduction (hers asks his name). The thatcher calls to no one: he
+// talk is an introduction (hers asks his name). The farmer calls to no one: he
 // talks when a man comes up to him and presses E, and is told the name. From then each
 // is a friend: E at them, or a knock at their door, is a visit. Each is one
-// entry in NEIGHBOURS: the body in the world (flaxwife.js, thatcher.js), the
+// entry in NEIGHBOURS: the body in the world (flaxwife.js, farmer.js), the
 // words (…Talk.js), and the little the two differ in.
 //
 // The other twenty-one houses have their people too — the householders
@@ -1065,8 +1108,57 @@ function millerGreeting() {
 // and a talk with one is staged by the same visit().
 const FOLK = CONFIG.folk.flaxwife;
 const her = world.flaxwife;
-const thatcher = world.thatcher;
+const farmer = world.farmer;
 const agnes = world.clerkwife;
+// Bonds & Bloodline (v4; never told in the game before it happens): the two young women at their fathers' doors
+// (src/folk/maiden.js), and — once one is his wife — her at his hovel (src/folk/wife.js) and their child. The body at
+// her father's door is then kept within for good.
+const isabel = world.weaver;
+const beatrice = world.chandler;
+const wife = world.wife;
+const kid = world.child;
+function homeWife() {
+  const id = wifeId();
+  if (wife.who() !== id) wife.wed(id);
+  for (const b of BRIDES) world[b].pin(b === id ? 'in' : folkParam(b), { atOnce: b === id });
+}
+homeWife();
+// the evening walk: the scene darkens under the speech box while they walk, and lifts as they come back
+async function bondFade(on, words) {
+  await veil(on, on ? words : '');
+  if (!on && words) toast(words, '');
+}
+// The wedding, told over black (src/ui/wedding.js); while it is dark she comes home with him, and he is set down
+// before his own door.
+async function bondWedding(id) {
+  const F = CONFIG.folk[id];
+  const him = heroName();
+  await playWedding(
+    [
+      'The whole of Brackenley turned out on the green.',
+      `Alice brought a barrel. ${CONFIG.folk.flaxwife.name} cried, and said she wasn’t crying.`,
+      `${F.father} gave ${F.name} away, and a priest from Whitwold Abbey joined your hands.`,
+      `${F.name} is your wife${him ? `, ${him}` : ''}.`,
+      'That evening, she came home with you.',
+    ],
+    {
+      onDark: () => {
+        wed(id);
+        homeWife();
+        const hx = LAYOUT.hovel.x;
+        const hz = LAYOUT.hovel.z;
+        if (wife.inside()) player.respawn(world.wakeSpot.x, world.wakeSpot.z);
+        else player.respawn(hx + 3.0, hz + 0.35);
+        player.facing = -Math.PI / 2;
+        player.mesh.group.rotation.y = player.facing;
+      },
+    }
+  );
+  setTimeout(() => {
+    toast(`You are married. ${F.name} lives with you now.`, 'gold');
+    callOut(F.name, id === 'weaver' ? 'So this is home. It’ll do — it’ll more than do.' : 'Home. I like the sound of that.', { seconds: 3.2 });
+  }, 900);
+}
 // When she goes to her bed the wayside house goes dark (world.js): told to a
 // player near enough to see it — never on a load, when it was dark already.
 let agnesAsleep = null;
@@ -1097,19 +1189,23 @@ const NEIGHBOURS = [
     parting: (hour) => flaxwifeWords.parting(hour),
   },
   {
-    id: 'thatcher',
-    body: thatcher,
-    cfg: CONFIG.folk.thatcher,
-    words: thatcherWords,
+    // Roger the farmer (src/folk/farmer.js: a householder's body that comes to a knock): the wheat field is
+    // his, and he takes a man on as his hand, teaches him and pays him (farmerTalk.js; the field's own part
+    // of it is below: "the wheat field").
+    id: 'farmer',
+    body: farmer,
+    cfg: CONFIG.folk.farmer,
+    words: farmerWords,
     pronoun: 'him',
-    calls: false, // he calls down to no one: he talks when a man comes up to him (E at the ladder's foot, his stool, his door)
-    stranger: 'greet the thatcher',
-    talksAt: ['ground', 'stool', 'afoot', 'door'],
-    seated: (at) => at === 'stool',
-    seen: () => thatcher.stance() === 'roof',
-    looks: () => thatcherWords.looksDown(thatcher.where()),
+    calls: false, // he calls to no one: he talks when a man comes up to him (E at him, or a knock at his door)
+    stranger: 'greet the farmer',
+    metLabel: (name) => (farmStanding() === 'hand' && farmJob() ? `ask ${name} about the day’s work` : `talk with ${name}`),
+    talksAt: ['work', 'rest', 'afoot', 'door'],
+    seated: () => farmer.seated(),
+    seen: () => farmer.stance() === 'work' || farmer.stance() === 'rest',
+    looks: () => farmerWords.looks(farmer.stance()),
     now: () => ({}),
-    parting: (hour, at) => thatcherWords.parting(hour, at === 'ground'),
+    parting: (hour, at) => farmerWords.parting(hour, at),
   },
   {
     // The clerk's wife (src/folk/clerkwife.js): Mabel's day and door at her own
@@ -1139,6 +1235,52 @@ const NEIGHBOURS = [
       };
     },
     parting: (hour) => agnesTalk.parting(hour),
+  },
+  // The two young women (src/folk/maiden.js, maidenTalk.js): Mabel's day and door at their own, but they call to
+  // no one and never ask his name. What else a talk with one may come to is maidenTalk.js's, and told nowhere.
+  ...BRIDES.map((id) => ({
+    id,
+    body: world[id],
+    cfg: CONFIG.folk[id],
+    words: {
+      introduce: maidenWords.introduceFor(id),
+      visit: maidenWords.visitFor(id),
+      befriended: maidenWords.befriendedFor(id),
+      turnsBack: maidenWords.turnsBackFor(id),
+      gone: maidenWords.goneFor(id),
+    },
+    pronoun: 'her',
+    calls: false,
+    stranger: id === 'weaver' ? 'greet the weaver’s daughter' : 'greet the chandler’s daughter',
+    talksAt: ['bench', 'afoot', 'door'],
+    seated: (at) => at === 'bench' && id === 'chandler',
+    seen: () => false,
+    gone: () => wifeId() === id, // she lives at the hovel now: a knock here is answered by her father
+    looks: () => maidenWords.looksUpFor(id)(skyClock().getHours(), world[id].lit()),
+    strangerNod: maidenWords.strangerNodFor(id),
+    now: () => ({ lit: world[id].lit(), fade: bondFade, wedding: bondWedding }),
+    parting: (hour) => (wifeId() === id ? null : maidenWords.partingFor(id)(hour)),
+  })),
+  {
+    // his wife, at home (src/folk/wife.js, wifeTalk.js): met long since — `known` stands in for the meeting
+    id: 'wife',
+    body: wife,
+    cfg: {
+      get name() {
+        return wifeId() ? CONFIG.folk[wifeId()].name : 'your wife';
+      },
+    },
+    words: wifeWords,
+    known: () => !!wifeId(),
+    pronoun: 'her',
+    calls: false,
+    stranger: 'talk with your wife',
+    talksAt: ['bench', 'hearth'],
+    seated: () => true,
+    seen: () => false,
+    looks: () => wifeWords.looksUp(),
+    now: () => ({ lit: wife.lit() }),
+    parting: (hour) => wifeWords.parting(hour),
   },
 ];
 for (const b of world.householders) {
@@ -1177,7 +1319,7 @@ for (const n of NEIGHBOURS) {
       if (!folkMet(n.id) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
       lastNod = t;
       toast(n.looks(), '');
-    } else if (folkMet(n.id)) toast(n.looks(), '');
+    } else if (n.known?.() ?? folkMet(n.id)) toast(n.looks(), '');
     else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
   // (the householders' work is not heard over the opening: a hoe at every other breath of the dream)
@@ -1284,10 +1426,8 @@ async function visit(n, how) {
     m.body.called(false);
   }
   const view = orbitCam.getView();
-  const knew = folkMet(n.id);
+  const knew = n.known?.() ?? folkMet(n.id);
   const nameBefore = heroName();
-  let talked = false; // the box was given to the talk…
-  let calledDown = false; // …after he called down from his roof that he was coming (taken back, if it never was)
   player.setEnabled(false);
   player.invulnerable = true; // nothing bites a man mid-sentence
   showPrompt(null);
@@ -1317,12 +1457,6 @@ async function visit(n, how) {
       player.knock();
       setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
       await until(() => false, 0.75);
-    } else if (at === 'roof') {
-      // called up to on his roof: he answers from up there, and comes down to the foot of his ladders
-      if (!b.comeDown()) return;
-      callOut(knew ? n.cfg.name : n.words.firstWords('roof').who, 'Wait there — I’ll come down to you.', { aside: 'He sets down his leggett, the wooden paddle he beats the straw with.', seconds: 0 });
-      calledDown = true;
-      at = 'ground';
     } else if (!n.talksAt.includes(at)) {
       return; // they have got up and gone the moment he spoke
     }
@@ -1336,22 +1470,21 @@ async function visit(n, how) {
     mine = player.route;
     frameTalk(stage, n.seated(at));
     if (how === 'knock') await until(() => b.where() === 'door' && b.settled(), 9);
-    else if (at === 'ground') await until(() => b.settled(), 12); // (he is coming down his ladders: the man has long arrived)
     if (mine) await until(() => player.route !== mine, 2.3);
     if (player.route === mine) player.route = null;
-    if (abed() || (how === 'knock' && (b.where() !== 'door' || !b.settled())) || (at === 'ground' && b.stance() !== 'ground')) return;
+    if (abed() || (how === 'knock' && (b.where() !== 'door' || !b.settled()))) return;
     player.invulnerable = true; // (set again: a roll he was in as he spoke has ended since, and took it back with it)
     b.engage();
-    talked = true;
     const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, ...n.now() };
     await runTalk((t) => (knew ? n.words.visit(t, { at, now }) : n.words.introduce(t, { at, now })), {
       onVoice: (who, on) => b.speaking(on),
       you: () => heroName() || 'You',
     });
     b.nod();
-    if (folkMet(n.id)) {
+    if (n.known?.() ?? folkMet(n.id)) {
       // their word after him as he goes — and, the first time, what has come of it
-      callOut(n.cfg.name, n.parting(now.hour, at), { seconds: 2.6 });
+      const goodbye = n.parting(now.hour, at);
+      if (goodbye) callOut(n.cfg.name, goodbye, { seconds: 2.6 });
       if (!knew) {
         if (heroName() !== nameBefore) setTimeout(() => toast((n.words.named ?? flaxwifeWords.named)(), ''), 500);
         setTimeout(() => toast(n.words.befriended(), n.light ? '' : 'gold'), 1300);
@@ -1361,7 +1494,6 @@ async function visit(n, how) {
       toast(n.words.turnsBack(at), ''); // he turned away before he had named himself
     }
   } finally {
-    if (!talked && calledDown) hush(); // (his "Hold there", called from a roof he never came down off)
     b.release();
     if (mine && player.route === mine) player.route = null;
     player.attend = null;
@@ -1413,38 +1545,88 @@ async function knockAt(n) {
   }
 }
 
-// ---------- the miller's strip ----------
+// ---------- the wheat field ----------
 // E at a ridge works it: he goes to its head and works his way along it with
 // the tool for the day's job, the ridge changing under each blow. When every
-// ridge has had it, the miller pays. One job a day.
+// ridge has had it, Roger pays. One job a day.
+//
+// The field is Roger the farmer's (The Farmer's Hand, 2026-12-12), and a man
+// works it as his hand: taken on by him (a talk: farmerTalk.js), shown each
+// job before he touches it (a lesson — one new rule each time a job comes
+// round), and, before a job is begun, made to say what the field needs today
+// (THE CALL: the day's signs and his answer, in the speech box at the ridge —
+// makeTheCall). A rule broken is put right and warned of once; the same rule
+// broken again turns him off the field. What the rules are: src/state/farming.js;
+// how he stands: state.js ("the farm").
+//
+// `farmSchooling` is all of that. It is off under ?intro=0 (the smoke suite's
+// other scenarios work the field on blank saves, as they did before Roger
+// farmed it) unless ?farm=1 asks for it.
+const farmSchooling = new URLSearchParams(location.search).get('farm') === '1' || (introductions && new URLSearchParams(location.search).get('farm') !== '0');
 const field = world.field;
 field.draw(farmRowLooks(), farmRowParts());
 onChange((reason) => {
   if (reason === 'farm') field.draw(farmRowLooks(), farmRowParts());
 });
-// he walks on the strip's ridges and furrows, not on the ground under them — and on the floors
+// he walks on the field's ridges and furrows, not on the ground under them — and on the floors
 // of the masters' insides (the highest no higher than his feet and a step: the land, off them)
 player.groundAt = (x, z, fromY) => insides.groundAt(x, z, fromY) + field.riseAt(x, z);
 
 const FIELD_PROMPTS = { till: 'till this ridge', sow: 'sow this ridge', tend: 'weed this ridge', reap: 'reap this ridge' };
 const PLOUGH_PROMPT = 'plough this ridge <span class="muted">(<b>C</b> sets the plough down)</span>'; // tilling, with the plough in his hands
-const FIELD_PAID = {
-  till: (c) => `The strip is tilled. The miller pays a day’s wage. (+${c}c)`,
-  sow: (c) => `The seed is in the ground. The miller pays a day’s wage. (+${c}c)`,
-  tend: (c) => `The shoots are clear of weeds. The miller pays a day’s wage. (+${c}c)`,
-  reap: (c) => `The wheat is in. The miller pays for the harvest. (+${c}c)`,
-};
-// once today's job is done: what the strip is waiting on, by the job that comes next
-const FIELD_WAITS = {
-  till: 'The sheaves are drying. The strip rests until tomorrow.',
-  sow: 'The turned earth needs to settle. Sow it tomorrow.',
-  tend: 'The seed is resting in the ground. Come back tomorrow.',
-  reap: 'The shoots are clean of weeds. Wheat can’t be hurried — come back tomorrow.',
-};
 
-// The strip's prompt hangs on the nearest ridge that still wants today's job
+// how Roger is to be found just now: out of doors, or within (a knock at the farmhouse)
+const farmerWhere = () => (farmer.stance() === 'within' ? 'in' : 'out');
+
+// May the field be worked? What stands in the way of a man who presses E at a ridge, said in a toast:
+// he is no hand of Roger's, he is turned off, or Roger has a lesson for him first. Null: nothing does.
+function fieldBarred() {
+  if (!farmSchooling) return null;
+  const stand = farmStanding();
+  if (stand === 'stranger') return farmerWords.notHired(farmerWhere());
+  if (stand === 'fired') return farmerWords.turnedOff();
+  if (farmLessonDue()) return farmerWords.lessonFirst(farmJob(), farmerWhere());
+  return null;
+}
+
+// THE CALL, at the ridge: what he finds today, his answer, and Roger's word on it (farmerWords.theCall —
+// the answer is settled in the save as it is given). Then, if the work is to go on, `then()`.
+// The keys are withheld as for any talk; Roger stays where he is, and is heard from there.
+let calling = false;
+async function makeTheCall(then) {
+  const call = farmCall();
+  if (!call || visiting || calling || abed() || sleeping) return;
+  calling = true;
+  visiting = true;
+  let out = null;
+  dropCall();
+  player.setEnabled(false);
+  player.invulnerable = true;
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    await runTalk(
+      async (t) => {
+        out = await farmerWords.theCall(t, call, { from: farmer.stance() === 'within' || farmer.stance() === 'door' ? 'house' : 'near' });
+      },
+      { onVoice: (who, on) => farmer.speaking(on), you: () => heroName() || 'You' }
+    );
+  } finally {
+    farmer.speaking(false);
+    if (!abed()) player.invulnerable = false;
+    // the keys come back a beat late: the press that ended the talk is not also a swing
+    setTimeout(() => {
+      visiting = false;
+      calling = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+      if (out?.go && farmJob() && !isPanelOpen() && !keysWithheld()) then();
+    }, 280);
+  }
+}
+
+// The field's prompt hangs on the nearest ridge that still wants today's job
 // (any ridge, once the job is done). Called every step; beyond FIELD_REACH of
-// the strip's middle (its far corner, and a little) no ridge is in reach, so
+// the field's middle (its far corner, and a little) no ridge is in reach, so
 // the spot is left where it lies.
 const FIELD_REACH = Math.hypot(LAYOUT.field.length / 2, (CONFIG.farm.rows * LAYOUT.field.spacing) / 2) + 3;
 function aimFieldSpot() {
@@ -1464,7 +1646,8 @@ function aimFieldSpot() {
   spot.x = best.x;
   spot.z = best.z;
   spot.row = best.row;
-  spot.label = !job ? 'look over the strip' : job === 'till' && player.haul ? PLOUGH_PROMPT : FIELD_PROMPTS[job];
+  const barred = farmSchooling && (farmStanding() !== 'hand' || !!farmLessonDue());
+  spot.label = !job || barred ? 'look over the field' : farmSchooling && farmCall() ? 'look at what the field needs today' : job === 'till' && player.haul ? PLOUGH_PROMPT : FIELD_PROMPTS[job];
 }
 
 // The ridge under the hoe, and the end of it the work began from (-1 or +1
@@ -1479,12 +1662,27 @@ const FURROW_SIDE = 0.5; // he walks this far off the crown, in the furrow besid
 // other end. He walks the furrow on the side he stood, turned in toward the
 // crown, so each blow lands on it a little ahead (and the tool shows).
 function workTheField() {
+  const barred = fieldBarred();
+  if (barred) {
+    toast(barred, '');
+    return;
+  }
   const job = farmJob();
   if (!job) {
-    toast(FIELD_WAITS[FARM_JOBS[getState().farm.stage]], '');
+    toast(farmerWords.fieldWaits(), '');
     return;
   }
   if (player.mode !== 'normal') return;
+  // before a job is begun he looks the field over and says what it needs today: the call
+  if (farmSchooling && farmCall()) {
+    const row = field.spot.row;
+    makeTheCall(() => {
+      // (his answer was good, or put right: on with it, at the ridge he stood by)
+      field.spot.row = row;
+      workTheField();
+    });
+    return;
+  }
   if (player.haul) {
     if (job === 'till') ploughTheRidge(field.spot.row);
     return;
@@ -1542,8 +1740,8 @@ function takeThePlough() {
     if (ploughTold) return;
     ploughTold = true;
     toast('The plough is in your hands: W pushes it forward, A and D turn it, S pulls it back. C sets it down.', '');
-    if (farmJob() === 'till') toast('The strip needs tilling — press E at a ridge to plough it.', 'gold');
-    else toast('The strip doesn’t need ploughing today.', '');
+    if (farmJob() === 'till') toast('The field needs tilling — press E at a ridge to plough it.', 'gold');
+    else toast('The field doesn’t need ploughing today.', '');
   };
   // round behind the handles, turned the way it points
   player.walkRoute([{ x: st.x, z: st.z }], take, { yields: true, facing: st.facing });
@@ -1618,8 +1816,8 @@ player.onWorkDone = () => finishRidge(workingRow, workingEnd);
 function finishRidge(row, end) {
   const worked = workFarmStretch(row, end, 1); // the whole length: the ridge is done
   if (worked?.done) {
-    toast(FIELD_PAID[worked.job](worked.coins), 'gold');
-    sfx.coin();
+    toast(farmerWords.paid(worked.job, worked.coins, worked.terms), 'gold');
+    if (worked.coins) sfx.coin();
   }
 }
 
@@ -1907,6 +2105,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   (p ? p.scene : scene).add(player.mesh.group);
   if (p) {
     player.groundAt = p.groundAt;
+    player.stepAt = p.floors?.stepAt ?? null; // (a stair's treads, for his feet: playerAnim.js)
     player.waterAt = p.waterAt ?? noWater; // the pond and the stream at Highstrand: he wades, swims, dives (player.js)
     orbitCam.setWater(p.waterAt ?? null);
     player.bound = p.bound;
@@ -1944,6 +2143,7 @@ function enterPlace(id, p, from = null, setDown = null) {
     }
   } else {
     player.groundAt = villageGround;
+    player.stepAt = null;
     player.waterAt = noWater;
     orbitCam.setWater(null);
     player.bound = VILLAGE_BOUND;
@@ -2194,10 +2394,21 @@ function stepAway(dt) {
   if (seatedAt && player.mode !== 'desk') seatedAt = null;
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
   if (waymark === 'hall' && hallWay.campus === (peak ?? 'commons')) {
-    // at its door, or in one of its classrooms: found (on another peak the mark is the dock's, and stays)
-    const d = WAYMARKS.hall.at();
-    const atDoor = d && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
-    if (atDoor || inHall(hallWay.hall) || !hallWay.hall) waymark = null; // (no hall: the peak itself was the goal)
+    const room = hallWay.room ? away?.classrooms?.[hallWay.room] : null;
+    if (room?.box) {
+      // a class's room: found once he is in it (the mark leads on past the hall's door, up any stair)
+      if (inRoom(room, player.pos)) {
+        waymark = null;
+        const C = CATALOGUE.classById(hallWay.cls);
+        const name = CATALOGUE.ROOMS?.[hallWay.room]?.name;
+        if (C && name) toast(`This is ${name}: ${C.code}, ${C.title}, meets here.`, '');
+      }
+    } else {
+      // at its door, or in one of its classrooms: found (on another peak the mark is the dock's, and stays)
+      const d = WAYMARKS.hall.at();
+      const atDoor = d && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
+      if (atDoor || inHall(hallWay.hall) || !hallWay.hall) waymark = null; // (no hall: the peak itself was the goal)
+    }
   }
   stepClass();
   if (!isUiOpen()) {
@@ -2746,7 +2957,7 @@ async function talkWithCounselor() {
   const here = peak ?? 'commons';
   let toHall = null;
   const point = await talkTo(away.counselor, () =>
-    schoolUi.counsel({ campus: here, onVoice: (who, on) => (counselorSpeaking = on), onHall: (hall, campus) => (toHall = { campus: campus ?? CATALOGUE.campusOfHall(hall) ?? here, hall }) })
+    schoolUi.counsel({ campus: here, onVoice: (who, on) => (counselorSpeaking = on), onHall: (hall, campus, pt) => (toHall = { campus: campus ?? CATALOGUE.campusOfHall(hall) ?? here, hall, room: pt?.room ?? null, cls: pt?.cls ?? null }) })
   );
   counselorSpeaking = false;
   // she points the way: to a hall ({ point: 'hall', campus, hall }; 'hall', older) or to another peak ({ point: 'peak', campus })
@@ -2757,12 +2968,15 @@ async function talkWithCounselor() {
   } else return;
   waymark = 'hall';
   const H = CATALOGUE.HALLS?.[hallWay.hall];
+  const C = hallWay.room && hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
   const line =
     hallWay.campus !== here
       ? `${peakName(hallWay.campus)}${H ? ` (${H.name})` : ''}: by blimp from the dock, or on foot over the bridges.`
-      : H
-        ? `${WAYMARKS.hall.label}: ${H.where}.`
-        : 'Your hall is marked on the way.';
+      : C
+        ? `${C.code} meets ${schoolUi.placeOf(C.id, here)}. Follow the mark.`
+        : H
+          ? `${WAYMARKS.hall.label}: ${H.where}.`
+          : 'Your hall is marked on the way.';
   setTimeout(() => toast(line, 'gold'), 400);
 }
 
@@ -2898,12 +3112,12 @@ async function openSlate(exercise, opts) {
 }
 
 // A lesson heard through is real study: logged, if he likes, as today's deed of
-// Wisdom on the Quest Board — posted at this hour and done, paid as any deed is.
+// Wisdom in his journal — set at this hour and done, paid as any deed is.
 function logLessonDeed(text) {
   const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'] });
   if (!q) return { ok: false, why: dayFullWords(dayRoom(dailyDeeds()).left, { today: true }) };
   const res = completeDaily(['wis'], dailyDeeds().indexOf(q));
-  if (!res) return { ok: false, why: 'The board would not take it just now.' };
+  if (!res) return { ok: false, why: 'Your journal would not take it just now.' };
   const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
   toast(`${xp} · +${res.coins} coins`, 'gold');
   sfx.questDone();
@@ -3059,9 +3273,14 @@ window.addEventListener('keydown', (e) => {
     openPanel('rack');
   } else if (a.id === 'miller') {
     millerGreeting();
+  } else if (a.id === 'child') {
+    const w = wifeWords.childWord();
+    if (w?.line) callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    else if (w) toast(w.aside, '');
   } else if (neighbour(a.id)) {
     const n = neighbour(a.id);
-    if (a.kind === 'knock' && n.light) knockAt(n);
+    if (n.gone?.()) toast(n.words.gone(), '');
+    else if (a.kind === 'knock' && n.light) knockAt(n);
     else visit(n, a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
     workTheField();
@@ -3092,6 +3311,20 @@ window.addEventListener('keydown', (e) => {
   if (player.mode === 'normal') player.dropHaul();
 });
 
+// V in a classroom with no class in session: holding V asks the professor only once the class has begun
+// (school/classroom.js) — before that he is told how, not met with nothing (the owner, 2026-12-12: "the
+// press V to speak to the teacher doesnt work")
+let vToldAt = -Infinity;
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyV' || e.repeat || place !== 'campus' || inClass() || isPanelOpen() || !player.isEnabled() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return;
+  if (!Object.values(away?.classrooms ?? {}).some((c) => c?.box && inRoom(c, player.pos))) return;
+  if (performance.now() - vToldAt < 15000) return;
+  vToldAt = performance.now();
+  toast('Sit at any desk and the class begins — then hold V to ask the professor out loud, or press Q to type.', '');
+});
+
 // The Proving Ground (?test=1): the test world's command line, and what its
 // commands may lay hands on. Nothing here exists in the true world.
 if (PROVING) {
@@ -3099,6 +3332,7 @@ if (PROVING) {
     player,
     world,
     rouse,
+    askSleep: () => { sleepAskedFor = null; return stepSleepAsk(true); }, // the journal opened on last night's question (the "sleep ask" command; or as soon as the line is shut)
     lock: { check: () => checkDeedTime(), state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode) },
     applyPurchases,
     abed,
@@ -3154,7 +3388,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -3178,6 +3412,7 @@ if (window.__game) {
     failNext: (id) => (failNextPeak = id),
     roads: roadsFromHere,
     hallWay: () => hallWay,
+    roomMark: () => roomMark(),
   };
   window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI, classInSession: () => schoolUi?.classInSession?.() ?? null, classLab, classRoaming, testing, pauseClass: () => schoolUi?.pauseClass?.(), jumpToLab: () => schoolUi?.jumpToLab?.(), walkToStation, seatInRoom, goAtOnce };
 }
@@ -3233,8 +3468,12 @@ function step(dt) {
   world.miller.update(dt, player.pos);
   stepAgnesAsleep();
   her.update(dt, player.pos);
-  thatcher.update(dt, player.pos);
+  farmer.update(dt, player.pos);
   agnes.update(dt, player.pos);
+  isabel.update(dt, player.pos);
+  beatrice.update(dt, player.pos);
+  wife.update(dt, player.pos);
+  stepChild(dt);
   for (const h of world.householders) h.update(dt, player.pos);
   stepSteed(dt);
   stepWaits(dt);
@@ -3242,6 +3481,18 @@ function step(dt) {
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
   world.update(dt, player.pos, camera);
+}
+
+// the child (Bonds & Bloodline): built and grown by its days old, after him out of doors near home
+const inHovel = () => {
+  const r = world.hovelInterior;
+  return player.pos.x > r.minX && player.pos.x < r.maxX && player.pos.z > r.minZ && player.pos.z < r.maxZ;
+};
+function stepChild(dt) {
+  const k = childOf();
+  const stage = k && wifeId() ? childStage() : null;
+  kid.update(dt, { x: player.pos.x, y: player.pos.y, z: player.pos.z, facing: player.facing }, { set: { sex: k?.sex ?? null, stage }, playerInside: inHovel() });
+  if (k) kid.spot.label = stage === 'babe' ? 'look in the cradle' : `talk to ${k.name || (k.sex === 'son' ? 'your son' : 'your daughter')}`;
 }
 
 // The vow candle burns by the wall clock, panel open or not, game in hand or
@@ -3330,7 +3581,7 @@ function liftLock(why) {
   deedLock = null;
   hideLock();
   if (!was) return;
-  if (why === 'over') toast(`The time for “${clipDeed(was.deed.text)}” is over. If you did it, mark it done at the Quest Board.`, '');
+  if (why === 'over') toast(`The time for “${clipDeed(was.deed.text)}” is over. If you did it, mark it done in your journal.`, '');
   player.setEnabled(!isPanelOpen() && !keysWithheld());
 }
 

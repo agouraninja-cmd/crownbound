@@ -57,7 +57,7 @@ const settled = () => new Promise((resolve) => setImmediate(resolve));
 S.loadState();
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.bound = REALM_BOUND;
 player.trySpend = () => true;
@@ -449,9 +449,12 @@ function standBefore(t, toward, d = 6) {
       put(at.x, at.z, post.x, post.z, at.y + 0.5);
       await talk(pick(T.REPLY.want, T.REPLY.sure));
       const chosen = S.mentorId() === id;
-      await talk(inTurn('Teach me something', / \((Athleticism|Intelligence|Wisdom|Influence)\)$/, 'Is there work for me?', 'I’ll see to it'));
+      await talk(inTurn(/^Teach me /, 'Is there work for me?', 'I’ll see to it'));
       const home = m.where();
-      return chosen && Object.keys(S.getTraining()?.learned ?? {}).length + (S.artToBuild() ? 1 : 0) >= 2 && S.taskState('wolves') === 'taken' && Math.hypot(home.x - post.x, home.z - post.z) < 1e-6 && (id !== 'gervase' || S.stoneShown());
+      // (One Kind Each: each teaches his own kind's next — but Master Gervase's first device still waits at the
+      // bench, and while it does he teaches no other: one art, not two)
+      const arts = Object.keys(S.getTraining()?.learned ?? {}).length + (S.artToBuild() ? 1 : 0);
+      return chosen && arts >= (id === 'gervase' ? 1 : 2) && S.taskState('wolves') === 'taken' && Math.hypot(home.x - post.x, home.z - post.z) < 1e-6 && (id !== 'gervase' || S.stoneShown());
     };
     const settle = () => {
       step(1.5);

@@ -34,6 +34,8 @@ import { makeRng, hash2, fbm2, tone, mesh } from '../meshUtils.js';
 // groundAt returns), so a cliff is only a cliff because one of these says so —
 // scripts/bench/peaks-node.mjs walks every peak to prove none is missing.
 
+// how many treads a stair is drawn with (its own `steps`, else one to every fifth of a pace it climbs)
+export const stairSteps = (s) => s.steps ?? Math.max(2, Math.round(Math.abs(s.y1 - s.y0) / 0.2));
 export const STEP_OK = 0.4; // two levels this close are joined, not walled: a man simply steps up
 const RAIL_TOP = 1.7; // how far above the upper ground an edge's collider stands: past a leap's 0.83 (player.js passes over a collider whose top is within 0.3 of his feet)
 const FREEBOARD = 0.22; // a pool's surface below its rim
@@ -767,7 +769,7 @@ export function createLand({ palette, seed = 1 }) {
       const wide = s.axis === 'x' ? s.z1 - s.z0 : s.x1 - s.x0;
       const cross = s.axis === 'x' ? (s.z0 + s.z1) / 2 : (s.x0 + s.x1) / 2;
       const from = s.axis === 'x' ? s.x0 : s.z0;
-      const n = s.steps ?? Math.max(2, Math.round(Math.abs(s.y1 - s.y0) / 0.2));
+      const n = stairSteps(s);
       const run = span / n;
       const stone = s.color ?? pal.wallLight;
       const mine = cheeks.filter((c) => c.hi === s && c.axis === s.axis);

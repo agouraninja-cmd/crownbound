@@ -3,11 +3,13 @@
 // until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
-import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { hmLabel } from '../state/sleep.js';
+import { CONFIG, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
 import { hourWords } from '../state/dates.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES, keysOf } from '../state/state.js';
+import { RULES } from '../state/farming.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the four paths of the arts are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, artsOf, artById, allNumbered, an, inWords } from '../state/paths.js';
 import { homeOf } from '../ascent/mentorTalk.js';
@@ -48,10 +50,12 @@ function fireRows() {
     .join('');
 }
 
-// The Four Masters and the Ascension: whom a Squire chooses, what his mentor teaches, how the arts
-// and the title grow, and what his mentor has for him. Where each master trains is told as the
+// The Four Masters and the Ascension: whom a Squire chooses, what each master teaches (his own kind only:
+// One Kind Each), how the arts and the title grow, and what his mentor has for him. Where each master trains is told as the
 // masters' own words tell it (mentorTalk.js homeOf) — never the workshop under Master Gervase's
 // glade: that is shown only to his own squire, at the stone (src/ascent/voices/gervase.js).
+// what each master teaches, in a word (One Kind Each)
+const KIND_WORD = { sword: 'swordplay', wizard: 'spells', artificer: 'devices', sorcerer: 'sorcery' };
 function pathsSection() {
   const P = CONFIG.paths;
   const A = CONFIG.arc;
@@ -60,7 +64,7 @@ function pathsSection() {
   const art = (id) => artById(id).name;
   const masterRows = MASTER_ORDER.map((id) => {
     const path = CONFIG.masters[id].path;
-    return `<div class="kv" data-rules-master="${id}"><span>${masterWho(id)} <i>(${an(FOUR_PATHS[path].name)}, of ${virtue(path)})</i></span><span class="v">${cap(homeOf(id))}</span></div>`;
+    return `<div class="kv" data-rules-master="${id}"><span>${masterWho(id)} <i>(${an(FOUR_PATHS[path].name)}, of ${virtue(path)})</i></span><span class="v">${cap(homeOf(id))} · teaches ${KIND_WORD[path]} only</span></div>`;
   }).join('');
   const outfitRows = PATH_ORDER.map(
     (id) =>
@@ -88,10 +92,12 @@ function pathsSection() {
       them as your mentor: once, and for good — your mentor is yours for the whole game. Before then they will talk
       with you, but take no squire. (A man past ${P.minRank} with no mentor yet may choose too.)</p>
       ${masterRows}
-      <p class="muted" style="margin-top:8px">Whichever you choose teaches you EVERY kind of art: the swordsman’s cuts,
-      the wizard’s spells, the artificer’s devices and the sorcerer’s sorcery — ${inWords(six)} of each,
-      ${allNumbered().length} in all. Each art is taught once its OWN virtue reaches its level (${levelWords}), and each
-      kind’s arts come in their order. Every level of an art’s virtue past the first makes that art strike
+      <p class="muted" style="margin-top:8px">Each master teaches ONLY their own kind of art — ${masterWho(masterOfPath('sword'))} the
+      swordsman’s cuts, ${masterWho(masterOfPath('wizard'))} the wizard’s spells, ${masterWho(masterOfPath('artificer'))} the
+      artificer’s devices and ${masterWho(masterOfPath('sorcerer'))} the sorcerer’s sorcery, ${inWords(six)} of each,
+      ${allNumbered().length} in all — and each will teach it to any squire, theirs or another master’s. So you can still
+      mix the kinds: go to each master for theirs. Each art is taught once its OWN virtue reaches its level
+      (${levelWords}), and each kind’s arts come in their order. Every level of an art’s virtue past the first makes that art strike
       ${Math.round(P.powerPerLevel * 100)}% harder. Nothing raises a virtue but real deeds, so every art you learn is
       one you have earned.</p>
       <p class="muted">Your title — ${titles.slice(0, -1).join(', ')} or ${titles.at(-1)} — follows your strongest
@@ -107,11 +113,11 @@ function pathsSection() {
       <p class="muted">Cuts are the weapon in your hand plus your training (+${P.edge.Squire} as a Squire,
       +${P.edge.Knight} as a Knight, +${P.edge.Lord} as a Lord), so better steel always tells — and once you have a
       mentor, your plain swing carries that training too. Spells, devices and sorcery grow with your rank instead. Spells are
-      cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): your mentor puts the
+      cast through a ${foci[0]} (quick), a ${foci[1]} (thrifty) or a ${foci[2]} (strongest): ${masterWho(masterOfPath('wizard'))} puts the
       ${foci[0]} in your hand with your first spell, and from then on X takes up your spellcaster. From the rank of
       ${P.handsFrom} the lesser spells come from your bare hands too, at ${Math.round(P.handsPower * 100)}% power, though
       the greater spells still want the spellcaster. Sorcery comes from your free hand, whatever the other one holds. A device is
-      taught, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
+      taught by ${masterWho(masterOfPath('artificer'))}, then built at your mentor’s bench before it is yours — one at a time. Arts cost stamina, like any blow;
       none is ever for sale.</p>
       <h2 style="margin-top:14px">The Ascension</h2>
       <p class="muted">Your mentor also has work for those who rise — out along the east road, where the mark leads.
@@ -145,7 +151,7 @@ export function keysHtml() {
     ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
-    ['Esc', 'these settings — or close whatever is open'],
+    ['Esc', 'these settings, your Character page and your Journal (your deeds, your sleep plan, your vow) — or close whatever is open'],
   ]
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
@@ -168,35 +174,35 @@ export function rulesHtml() {
     .join('');
 
 
-  // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
+  // the neighbours: twenty-six houses, and the folk who are at home in them (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Your Neighbors</h2>
-        <p class="muted">Twenty-four houses stand around the green and along the lanes, and someone lives
+        <p class="muted">Twenty-six houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
-        door. Come near and she will talk to you and ask your name (you can change it later, in the Tome —
-        where you can also change how tall and how old your character is).
+        door. Come near and she will talk to you and ask your name — the only one in the village who will
+        (you can change it later, in the Tome, where you can also change how tall and how old your character
+        is; to everyone else, you tell it yourself).
         At the clerk&#8217;s house on the north hill his wife,
         ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose. She keeps the
         household&#8217;s money, and will notch what came in, went out or was put into savings today on her
         tally stick — which goes straight into the clerk&#8217;s day book. When either woman is inside, knock —
         E at her door — and she will come (though once the clerk&#8217;s wife is asleep, from
         ${hourWords(CONFIG.folk.clerkwife?.sleeps ?? 22)} until ${hourWords(CONFIG.folk.clerkwife?.up ?? 6.5)}, no knock wakes her). They are friends, not quests: talking earns no XP and no coins.</p>
-        <p class="muted">The woman of the flax garth sees the Quest Board as she walks past. Visit her and she
+        <p class="muted">The woman of the flax garth asks after the deeds in your journal. Visit her and she
         may mention a deed of yours that slipped — gently, once a day — and she is glad when one that slipped
         finally gets done.</p>
-        ${CONFIG.folk.thatcher ? `<p class="muted">By the field lane the thatcher is putting a new roof on his own
-        house, one row of straw a day: watch it fill with gold straw as the days go by. Call up to him and he
-        climbs down his ladders. In the evening he sits at his door sharpening spars (the wooden pins that hold
-        thatch down), and at night a knock brings him to the door. He has sayings, not rewards — talking with him
-        earns nothing either.</p>` : ''}
+        ${CONFIG.folk.farmer ? `<p class="muted">By the wheat field&#8217;s gate stands the farmhouse, and the field is
+        ${CONFIG.folk.farmer.name} the farmer&#8217;s. By day he leans on his fence or works about his yard; in the
+        evening he sits on the bench by his door; at night a knock brings him to it. He is the one who gives work on the
+        field, teaches it and pays for it — see The Wheat Field below. Talking with him earns nothing in itself.</p>` : ''}
         ${CONFIG.voices ? `<p class="muted">These three friends —
         ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'} and
-        ${CONFIG.folk.thatcher?.name ?? 'the thatcher'} — will talk about anything: on a visit, choose
+        ${CONFIG.folk.farmer?.name ?? 'the farmer'} — will talk about anything: on a visit, choose
         &#8220;Talk about something else&#8230;&#8221; and type what you like. They know how your day is going,
         and they remember what you told them before. Leave the box empty to stop. At most
         ${CONFIG.voices.perDay} replies a day, all three together, and still no XP or coins.</p>` : ''}
-        <p class="muted">The rest of the village lives in the other houses, twenty-one of them: the reeve and
+        <p class="muted">Most of the rest of the village lives in the other houses: the reeve and
         the alewife, the potter and the wright (a woodworker), a ploughman, a dairymaid, a baker, a shepherd, a
         collier (a charcoal burner) up at the edge of the woods, and more. By day each is out working around
         their yard; in the evening they relax by the door; at night they are inside, and a knock only gets an
@@ -222,20 +228,37 @@ export function rulesHtml() {
   const FM = CONFIG.farm;
   const farmSection = FM
     ? `<div class="sheet-section">
-        <h2>The Miller&#8217;s Strip</h2>
+        <h2>The Wheat Field</h2>
         <p class="muted">Past the granary to the north-east, at the end of a cart track and behind a
-        rail fence, lies the miller&#8217;s wheat field, and honest work on it is paid in coins. One job a day, each in
-        its turn — till, sow, weed, reap — and a job means all ${FM.rows} ridges (the raised rows of the field). Press E
-        at a ridge and you walk to one end of it and work your way along to the other; step away to stop, and what is
-        done stays done. The crop only grows on the days you show up; a missed day costs nothing but the day.</p>
+        rail fence, lies ${CONFIG.folk.farmer?.name ?? 'the farmer'}&#8217;s wheat field, with his farmhouse at its gate.
+        Honest work on it is paid in coins — but it is his field, and you work it as his hand. Ask him for work
+        (E at him; at night, knock at the farmhouse) and he takes you on.</p>
+        <p class="muted" style="margin-top:8px">One job a day, each in its turn — till, sow, weed, reap — and a job
+        means all ${FM.rows} ridges (the raised rows of the field). Press E at a ridge and you walk to one end of it and
+        work your way along to the other; step away to stop, and what is done stays done. The crop only grows on the
+        days you show up; a missed day costs nothing but the day.</p>
+        <p class="muted" style="margin-top:8px"><b>He teaches you first.</b> Before you touch a job he shows you one
+        rule of it — why it is so, and how to tell: never plough wet ground, cover the seed the day it is sown, bite a
+        grain to know if it is ripe. One new rule each time a job comes round, ${RULES.length} in all, and every one
+        of them is how wheat is really farmed. Ask him to teach any of them again, as often as you like.</p>
+        <p class="muted" style="margin-top:8px"><b>Then the thinking is yours.</b> Before each job is begun you look
+        the field over — the feel of the soil, the sky, the weeds, the grain between your teeth — and say what you will
+        do. The signs change from day to day, so the answer has to be read off them: some days the right call is to
+        leave the field alone (and that day is paid like any other).</p>
+        <p class="muted" style="margin-top:8px"><b>Mistakes.</b> Break a rule he has taught you and he puts it right
+        and warns you — once. Break the <i>same</i> rule again and you are turned off his field; after
+        ${FM.firedDays} days he will take you back if you ask, but his warnings stand. He never holds you to a thing
+        he has not taught you.</p>
         <p class="muted" style="margin-top:8px">The plough left outside the gate tills faster than the hoe.
         Press E at its handles to take hold, and you push it ahead of you: W pushes it forward, A and D turn it, S pulls
         it back. Wheel it in through the gate, and E at a ridge ploughs it from end to end. C sets the plough down where it
         stands. The same job and the same pay — it just takes less of your day.</p>
-        <div class="kv"><span>a day&#8217;s tilling, sowing or weeding</span><span class="v">${FM.wage} coins</span></div>
+        <div class="kv"><span>a day&#8217;s tilling, sowing or weeding (or a day rightly left alone)</span><span class="v">${FM.wage} coins</span></div>
         <div class="kv"><span>bringing in the wheat</span><span class="v">${FM.harvestPay} coins</span></div>
-        <p class="muted" style="margin-top:8px">The field fills your purse but never trains a virtue:
-        those are earned only out in the real world.</p>
+        <div class="kv"><span>or, for a share of the crop: nothing by the day, and at harvest</span><span class="v">${FM.share.full} coins, less ${FM.share.perSlip} a mistake</span></div>
+        <p class="muted" style="margin-top:8px">Wage or share is struck with him before a crop&#8217;s first furrow
+        (&#8220;About my pay&#8230;&#8221;): the wage is safe; the share pays the hand who knows his work. Either way
+        the field fills your purse but never trains a virtue: those are earned only out in the real world.</p>
       </div>`
     : '';
 
@@ -244,19 +267,19 @@ export function rulesHtml() {
       <p class="quest-text" style="text-align:center">Real life levels you up;
       the game is where you feel it.</p>
       <p class="muted">Deeds are done out in the real world — lifting, learning, building, saving —
-      and logged at the Quest Board in your own words. Nothing is checked. The realm trusts
+      and logged in your journal in your own words. Nothing is checked. The realm trusts
       your word, and is worth exactly what your word is worth.</p>
     </div>
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
-      <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky, then mark it complete, and the reward goes to the virtue it trained.
-      The board stands in the village, and the same one opens from these settings
-      (The Quest Board) — so a deed can be posted, completed or taken down from the
-      road, from Hollin Cross or from the university, without walking back.
+      <p class="muted">You keep a journal: press <b>Esc</b> and open the <i>Journal</i> tab, beside Settings and
+      Character. It has three pages: <i>Deeds</i>, <i>Sleep</i> and <i>The Vow</i>. Write a quest on the Deeds page
+      in your own words. Do the real deed under the
+      real sky, then mark it complete, and the reward goes to the virtue it trained — from the village, the
+      road, Hollin Cross or the university alike.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
-      <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
+      <p class="muted">The daily deeds live on the journal&#8217;s <i>calendar</i>: today and the
       ${CONFIG.quests.calendarDays - 1} days after it, laid out like Google Calendar. Click a time (or
       drag down over the time it takes), write the deed and where you will do it — the place is written
       under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
@@ -270,10 +293,10 @@ export function rulesHtml() {
       Sage names the virtue as the deed is set (he is asked only while a judgment costs
       under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to change its time or length,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
-      A deed set for a later day comes onto the board when that day arrives.</p>
+      A deed set for a later day comes onto today&#8217;s page when that day arrives.</p>
       <p class="muted"><b>A deed&#8217;s time.</b> ${CONFIG.lock.ahead} minutes before a deed starts, and
       again as it starts, the game reminds you (and so does your phone or computer, if you allow
-      reminders on the board — while the game is open in a tab). While its time runs and it isn&#8217;t done,
+      reminders in your journal — while the game is open in a tab). While its time runs and it isn&#8217;t done,
       the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
       by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
@@ -282,12 +305,12 @@ export function rulesHtml() {
       <p class="muted">A day’s deeds may take up to ${CONFIG.quests.dayMinutes / 60} hours altogether.
       A deed with no length counts as an hour. Each is done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
-      stamina; the rest pay their XP and coins and nothing more. The board says how much of the
+      stamina; the rest pay their XP and coins and nothing more. The journal says how much of the
       ${CONFIG.quests.dayMinutes / 60} hours is left, and refuses a deed that would run past it.</p>
       <p class="muted">A deed left undone doesn&#8217;t vanish overnight: the next morning it waits
-      at the top of the board under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
+      at the top of the Deeds page under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
       step you could start in two minutes), or let it go — none of these costs anything. Say why it
-      didn&#8217;t happen, if you like, and the board shows what most often stops you.</p>
+      didn&#8217;t happen, if you like, and the journal shows what most often stops you.</p>
       <p class="muted">A deed carried over, or made smaller, comes back without an hour and asks for one
       right away: a set hour and place make a deed far more likely to get done.</p>
       <p class="muted">The Tome keeps <i>The Pattern</i> of your last thirty days: how many deeds
@@ -326,8 +349,8 @@ export function rulesHtml() {
       more; only a jump is free. The cap is ${ST.baseCap}; complete the day&#8217;s first daily deed and the
       pool refills, with the cap raised to ${ST.questCap} for the rest of the day. Use it all up and your day
       is done: your legs carry you home to your cot, and you can play again tomorrow. From your
-      bed the Quest Board, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
-      yet, post it there: the pool refills and you&#8217;re up again.</p>
+      bed your journal, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
+      yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${ST.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${ST.dodgeCost} stamina</span></div>
       <div class="kv"><span>walking</span><span class="v">${ST.walkDrain} stamina a second</span></div>
@@ -337,7 +360,7 @@ export function rulesHtml() {
       <h2>Arms &amp; the Yard</h2>
       <p class="muted">The training dummy stands by the campfire: straw on a post, for practicing a swing.
       Hit it and it rocks, and a number shows how hard the blow landed. It pays no XP — Athleticism,
-      like every virtue, is earned only by real deeds at the Quest Board.</p>
+      like every virtue, is earned only by real deeds logged in your journal.</p>
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
       the miller pays ${R.ratCoins} coins a tail, and the dead ones come back tomorrow. From
       ${hourWords(CONFIG.miller.abed)} until ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. If you
@@ -345,17 +368,18 @@ export function rulesHtml() {
     </div>
     ${pathsSection()}
     <div class="sheet-section">
-      <h2>Sleep &amp; the Dawn</h2>
-      <p class="muted">E at your cot heals you fully and marks the night; opening the game again
-      marks the morning. ${SL.minHours} hours in bed and back by ${SL.wakeByHour} o&#8217;clock earns
-      the Well-Rested bonus — +${SL.wisXp} Wisdom XP, +${SL.coins} coins, +${SL.staminaBonus} stamina
-      cap for the day, once a day. The Sleep Ledger on the hovel wall keeps a record of every night it judged.</p>
+      <h2>Sleep</h2>
+      <p class="muted">On your journal&#8217;s <i>Sleep</i> page, write down when you mean to be in bed and when you mean
+      to be up (say ${hmLabel(SL.bed)} and ${hmLabel(SL.wake)}). After each night, the next time you open the game,
+      the journal asks whether you kept it — in bed on time? up on time? (and, if not, roughly when) — and keeps
+      the last seven nights. It earns nothing and costs nothing: it is a tool to help you sleep. E at your cot in
+      the game heals you fully; it doesn&#8217;t count as a night.</p>
     </div>
     ${
       CONFIG.vow
         ? `<div class="sheet-section">
         <h2>The Vow</h2>
-        <p class="muted">On the shelf in your hovel stands a candle. Press E there to swear a vow: something you
+        <p class="muted">The last page of your journal is the Vow (the candle on the shelf in your hovel opens it too). Swear a vow there: something you
         will stay away from, or cut down to so many times a week — named however you like, in code if you&#8217;d
         rather. Mark each day as it goes, kept or slipped: the days kept are counted up, and never back down. A slip
         is one day, not a fall. The next morning it asks what came before it (one tap: tired, lonely, bored, stressed,
@@ -363,7 +387,7 @@ export function rulesHtml() {
         <p class="muted">When the pull comes, light the candle. It burns for ${CONFIG.vow.candleMinutes} minutes wherever
         you go (the minutes show under your streak): breathe with its flame, do one of your things instead, and
         ride the pull out. Make if-then plans ahead of time — &#8220;If late at night, in my room — a walk outside
-        instead.&#8221; Over time the candle&#8217;s panel shows your pattern (when the pull comes, and why), your sleep
+        instead.&#8221; Over time the Vow page shows your pattern (when the pull comes, and why), your sleep
         after a day kept next to your sleep after a slip, and the money the vow kept you from spending, which you can
         put into savings there or with the clerk&#8217;s wife.</p>
         <p class="muted">The vow pays nothing and takes nothing — no XP, no coins, no streak, no stamina, kept or
@@ -428,8 +452,8 @@ export function rulesHtml() {
       the room pauses the lesson and keeps your place. A <b>lab</b> is done at its station: follow the mark, press E
       to go to it, and work through its steps with the people there. Problems are worked on a sheet, code on the
       slate, writing at the writing desk, and a language is spoken aloud (or typed, if you have no microphone).
-      Write notes in your notebook; ask anything, any time. A lesson heard through can be logged on the Quest
-      Board as a deed of Wisdom, the same as any other.</p>
+      Write notes in your notebook; ask anything, any time. A lesson heard through can be logged in your
+      journal as a deed of Wisdom, the same as any other.</p>
       <p class="muted"><b>The final test.</b> When every lesson of a class is heard, its test is offered:
       ${CONFIG.school.test.questions} questions, ${CONFIG.school.test.pass} right to pass. It is taken at your desk
       and you stay seated until it is handed in — no walking about, no notebook, no questions. Fall short and you
@@ -441,9 +465,9 @@ export function rulesHtml() {
     </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>
-      <p class="muted">Get up before ${SL.wakeByHour} and collect the dawn bonus. Post the daily. Go live —
+      <p class="muted">In the morning, tell your journal how the night went. Set the day&#8217;s deeds. Go live —
       the deed happens out there, not in here. In the evening, mark it done and name its virtue.
-      Then shut the door, press E at the cot, and let the night be marked. The crown is not given;
+      Then go to bed when your sleep plan says. The crown is not given;
       it is earned, one honest day at a time.</p>
     </div>`;
 }

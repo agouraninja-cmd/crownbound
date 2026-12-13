@@ -9,7 +9,7 @@ import { softDotTexture, glowSprite } from '../sprites.js';
 import { signpost, hallLines } from '../campus/signs.js';
 import * as CAT from '../../school/catalogue.js';
 import { paletteFor } from './palettes.js';
-import { createLand } from './land.js';
+import { createLand, stairSteps } from './land.js';
 import { raiseHall, hallSize, makeFrame } from './hallkit.js';
 import { createPerson } from './people.js';
 import { swayPieces, shelf as shelfProp } from './props.js';
@@ -44,7 +44,7 @@ const CHUNK = 44; // the static scenery is baked in squares this wide, so the ca
 const PEOPLE_SEEN = 45; // a person out of doors is drawn within this many paces
 const PEOPLE_INDOORS = 16; // …and a person indoors within this
 const PEOPLE_NEAR = 22; // …and their joints turned every frame within this (further off, one frame in four)
-const SIGNS_SEEN = 40; // a sign's board is drawn within this (it cannot be read from further)
+const SIGNS_SEEN = 40; // a sign's painted words are drawn within this (they cannot be read from further)
 const ROOM_LIGHT = 14;
 
 function hashString(s) {
@@ -192,7 +192,7 @@ export function createPeak(def) {
     stair(stairId, rect, axis, yLow, yHigh, opts = {}) {
       open('P.stair');
       const s = land.stair(stairId, rect, axis, yLow, yHigh, opts);
-      floors.ramp({ minX: rect[0], maxX: rect[1], minZ: rect[2], maxZ: rect[3], axis, y0: yLow, y1: yHigh });
+      floors.ramp({ minX: rect[0], maxX: rect[1], minZ: rect[2], maxZ: rect[3], axis, y0: yLow, y1: yHigh, steps: stairSteps(s) });
       return s;
     },
 
@@ -607,7 +607,7 @@ export function createPeak(def) {
         e.person.update(dt, { gaze: told ? e.gaze : attends ? head : null, speak: told ? e.speak : false, far: d > PEOPLE_NEAR });
       }
 
-      for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < SIGNS_SEEN;
+      for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < SIGNS_SEEN; // (a signpost's board is baked with the scenery: it stays)
       if (glow.halos) glow.halos.material.uniforms.uDim.value = 0.3 + 0.7 * daylight.night;
       blimp?.update(dt, t);
       for (const fn of animators) fn(dt, t, playerPos);

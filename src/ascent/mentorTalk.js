@@ -8,21 +8,26 @@
 //   peasant(t, w)        a man not yet a Squire: who this master is, what a mentor is, how far off Squire
 //   offer(t, w)          a Squire (or more) with no mentor: who this master is and his place, then what a
 //                        mentor is and THE WARNING before any yes; "Are you sure?"; w.choose(); his first
-//                        lesson; and, for Master Gervase only, w.show() and "Come. I'll show you how to
-//                        get in." → the title w.choose() gave, or null (he did not choose)
-//   lesson(t, w, art)    one art taught: the master's frame for its kind, the art's own lines (paths.js),
-//                        then the art his (w.teach) or set to wait at the bench (w.build) AS THE LAST
-//                        LINE BEGINS — code after an awaited line does not run if the talk is left there
-//                        → the art, or null (w.teach refused it)
-//   visit(t, w)          his mentor: Teach me something · What comes next? · Is there work for me? ·
-//                        Raise the militia · How do the arts grow? · Goodbye (and, for a squire of Master
+//                        lesson (the first art of this master's own kind); and, for Master Gervase only,
+//                        w.show() and "Come. I'll show you how to get in." → the title w.choose() gave, or
+//                        null (he did not choose)
+//   lesson(t, w, art)    one art of this master's OWN kind taught (One Kind Each: a master teaches his own
+//                        kind and no other — an art of another kind is refused, null, and nothing said):
+//                        his frame for it, the art's own lines (paths.js), then the art his (w.teach) or set
+//                        to wait at his MENTOR's bench (w.build) AS THE LAST LINE BEGINS — code after an
+//                        awaited line does not run if the talk is left there → the art, or null
+//   visit(t, w)          his mentor: Teach me <the art> · What comes next? · Is there work for me? · Raise
+//                        the militia · How do the arts grow? · Goodbye (and, for a squire of Master
 //                        Gervase's not yet shown the way in, Show me the way in) — after a lesson the visit
 //                        goes on → 'show' when w.show() was called, else null
-//   comesNext(t, w)      what each kind of fighting has next for him, one short line a kind
+//   comesNext(t, w)      what this master's kind has next for him (ready now, or the level it waits for, or
+//                        all learned), then a short line for each other master with an art ready for him
 //   work(t, w)           the Ascension's work (src/ascent/arc.js work()), said in this master's voice
 //                        → 'leave' when the work taken sends him off, else null
 //   pupilOf(t, w)        a master who is not his mentor: a greeting, whose squire he is and where that
-//                        master is, a line of this master's own place, goodbye → null
+//                        master is, that he teaches his own kind to any squire, then Teach me <the art> ·
+//                        What comes next? · How do the arts grow? · Goodbye — no work, no militia, no crown:
+//                        those are his mentor's → null
 //   ceremonyAsk(t, w, first)   his mentor asks whether he is ready to be crowned → true: hold it now
 //   ceremonyWords(id, name)    what his mentor says over him at the Coronation (coronation.js's beats)
 //   and for the narrator: became, owes, hasLesson, toBuild, praise, focusLine, titleChanged, risen,
@@ -48,11 +53,13 @@
 //   title       his title's path id, or null (no mentor yet)
 //   learned     { <art id>: date } · keys: the six (art id | null) · firstEmptyKey: 1..6 | null
 //               (keys and firstEmptyKey are read by no script: the key an art lands on is teach()'s answer)
-//   building    a device taught and waiting at his mentor's bench (an art id), or null
+//   building    a device taught (by Master Gervase) and waiting at his mentor's bench (an art id), or null
 //   canChoose   canChooseMentor() (read by no script: the glue chooses the script — offer when it is true)
 //   choose()    → the title (a path id): this master becomes his mentor (state.js chooseMentor)
-//   teachable() → [art]: what his mentor can teach now (paths.js teachable — live, read each time)
-//   upcoming()  → [{ art, path, virtue, level }] (paths.js upcoming — live)
+//   teachable() → [art]: what THIS master can teach him now — his own kind's next, or nothing (paths.js
+//               teachable with `only` — live, read each time)
+//   upcoming()  → [{ art, path, virtue, level }]: his own kind's next, not yet in reach (paths.js upcoming)
+//   elsewhere() → [art]: what the OTHER three masters could teach him now, one each at most (live)
 //   teach(art)  → { key: 1..6 | null } | false: the art learned (state.js learnArt) — null: all six keys full
 //   atBench(art) → bool (paths.js builtAtBench) · build(art): set to wait at the bench (state.js setArtToBuild)
 //   work(t)     → arc.js's work: { lines: [...], replies: [{ label, run }] } | null
@@ -76,7 +83,7 @@
 // (f.tie, the virtues level with the title's, is filled only in the warning and in the outfit after
 // the yes; and, in the warning, f.tieMine: the tie is decided by this master's own kind of fighting),
 // and f.m — the man's mentor as another master speaks of him: { id, who, he, He, him, his, home }.
-import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
 import { PATHS, PATH_ORDER, FOCI, artById, artsOf, an, armorTier, rankStep, levelsOf, titleOf, inWords } from '../state/paths.js';
 import { VOICE as warin } from './voices/warin.js';
@@ -186,6 +193,8 @@ function facts(w, v) {
     village: CONFIG.realm.village,
     kingdom: CONFIG.realm.kingdom,
     shown: w.master !== 'gervase' || mem(w).shown,
+    // another master's squire: this master teaches him his own kind, and gives him nothing more
+    pupil: !!w.mentor && w.mentor !== w.master,
     ...titleFacts(w.title, w),
     m: mentorFacts(w),
   };
@@ -239,7 +248,7 @@ export async function offer(t, w) {
   const m = mem(w);
   if (!w.met) await sayAll(t, who, v.introduce(f, 'offer'));
   await t.say(who, v.rankGreet(f)); // (only a Squire is called one: a Knight with no mentor is greeted as a Knight)
-  await t.say(who, v.offerPlace(f)); // (his place, and that he teaches every kind of fighting there)
+  await t.say(who, v.offerPlace(f)); // (his place, and the one kind he teaches there)
   if (w.coronation?.owed) await t.say(who, v.crownFirst(f));
   for (;;) {
     const pick = await t.say(who, v.offerAsk(f), { replies: [REPLY.mentor, REPLY.others, REPLY.want, 'Not today'] });
@@ -280,9 +289,8 @@ export async function offer(t, w) {
     await t.say(who, C.done, { aside: `${who} is your mentor.` });
     await t.say(who, C.outfit);
     if (w.coronation?.owed) await t.say(who, C.crown);
-    // his first lesson: the next art of his title's kind if he is ready for it, else the first he is ready for
-    const ready = w.teachable?.() ?? [];
-    const first = ready.find((a) => a.path === title) ?? ready[0] ?? null;
+    // his first lesson: the first art of this master's own kind (the only kind he teaches)
+    const first = (w.teachable?.() ?? [])[0] ?? null;
     if (first) {
       await t.say(who, v.firstLesson(f));
       await lesson(t, w, first);
@@ -298,10 +306,12 @@ export async function offer(t, w) {
 }
 
 // ---------- a lesson ----------
-// The master's frame for the art's kind — his own, or another's in his words — then how it is done.
-// The art is the man's as the last line BEGINS (w.teach before t.say), or waits at the bench
-// (w.build before t.say): a talk left under that line loses nothing.
+// One art of this master's own kind (One Kind Each: an art of another kind is not his to teach — refused,
+// with nothing said). His frame for it, then how it is done. The art is the man's as the last line BEGINS
+// (w.teach before t.say), or waits at his MENTOR's bench (w.build before t.say): a talk left under that
+// line loses nothing.
 export async function lesson(t, w, art) {
+  if (!art || art.path !== pathOfMaster(w.master)) return null;
   const { v, who, f } = begin(w);
   const m = mem(w);
   const firstOfKind = !artsOf(art.path).some((a) => knows(w, a.id));
@@ -310,7 +320,7 @@ export async function lesson(t, w, art) {
   if (w.atBench?.(art)) {
     w.build(art);
     m.building = art.id;
-    await t.say(who, v.toBench(art, f), { aside: `Build the ${art.name} at ${v.bench(f.shown)}.` });
+    await t.say(who, v.toBench(art, f), { aside: `Build the ${art.name} at ${benchFor(w, v, f)}.` });
     return art;
   }
   // his first spell: the wand is handed with it (state.js learnArt) — what it is for, said before it is his
@@ -321,32 +331,44 @@ export async function lesson(t, w, art) {
   await t.say(who, v.tryLine(art, f), { aside: learnedLine(art, got.key ?? null) });
   return art;
 }
-// the first art of a kind he learns from this master, a story of its own, or a frame of the kind's
+// the first art of his kind the man learns, a story of its own, or one of the kind's frames
 function frameOf(v, art, firstOfKind) {
-  if (firstOfKind) return v.first[art.path];
-  const lines = v.frames[art.path];
-  return v.arts?.[art.id] ?? lines[(Math.max(2, art.slot) - 2) % lines.length];
+  if (firstOfKind) return v.first;
+  return v.arts?.[art.id] ?? v.frames[(Math.max(2, art.slot) - 2) % v.frames.length];
 }
+// where a device is built: at his MENTOR's bench (Master Gervase's workshop named only once he is shown it)
+const benchFor = (w, v, f) => (f.pupil ? benchOf(w.mentor) : v.bench(f.shown));
 
-// ---------- his mentor, visited ----------
+// ---------- a master, visited: his mentor (visit) or another master's squire (pupilOf) ----------
+// What THIS master can teach him is his own kind's next art, if he is ready for it (w.teachable): one at a
+// time, offered by its name. His mentor also gives the work, raises the militia and (Master Gervase) shows
+// the way in; another master teaches his kind and nothing more.
 export async function visit(t, w) {
   const { v, who, f } = begin(w);
   const m = mem(w);
-  const needsShow = () => w.master === 'gervase' && !m.shown;
-  const waiting = () => (m.building ? artById(m.building) : null);
-  const ready = () => w.teachable?.() ?? [];
-  let first = w.opening ?? (needsShow() ? v.showFirst(f) : waiting() ? v.unbuilt(waiting(), f) : ready().length ? v.grown(f) : v.greeting(f));
+  const needsShow = w.master === 'gervase' && !m.shown;
+  const waiting = m.building ? artById(m.building) : null;
+  const ready = w.teachable?.() ?? [];
+  const first = w.opening ?? (needsShow ? v.showFirst(f) : waiting ? v.unbuilt(waiting, f) : ready.length ? v.grown(f) : v.greeting(f));
+  return talkOn(t, w, { v, who, f, first, own: true });
+}
+async function talkOn(t, w, { v, who, f, first, own }) {
+  const m = mem(w);
+  const needsShow = () => own && w.master === 'gervase' && !m.shown;
+  const next = () => (w.teachable?.() ?? [])[0] ?? null;
+  let line = first;
   for (;;) {
+    const art = next();
     const menu = [];
     if (needsShow()) menu.push({ label: 'Show me the way in', id: 'show' });
-    if (ready().length) menu.push({ label: 'Teach me something', id: 'teach' });
+    if (art) menu.push({ label: `Teach me ${art.name}`, id: 'teach' });
     menu.push({ label: 'What comes next?', id: 'next' });
-    menu.push({ label: 'Is there work for me?', id: 'work' });
-    if (w.militia?.offered && !m.militia) menu.push({ label: 'Raise the militia', id: 'militia' });
+    if (own) menu.push({ label: 'Is there work for me?', id: 'work' });
+    if (own && w.militia?.offered && !m.militia) menu.push({ label: 'Raise the militia', id: 'militia' });
     menu.push({ label: 'How do the arts grow?', id: 'rule' });
     menu.push({ label: 'Goodbye', id: 'bye' });
-    const pick = menu[await t.say(who, first, { replies: menu.map((x) => x.label) })].id;
-    first = v.whatElse(f);
+    const pick = menu[await t.say(who, line, { replies: menu.map((x) => x.label) })].id;
+    line = v.whatElse(f);
     if (pick === 'bye') {
       await t.say(who, v.parting(f));
       return null;
@@ -358,8 +380,7 @@ export async function visit(t, w) {
       return 'show';
     }
     if (pick === 'teach') {
-      const art = await whichArt(t, w, v, f, who);
-      if (art) await lesson(t, w, art); // (and the visit goes on)
+      await lesson(t, w, art); // (and the talk goes on)
     } else if (pick === 'next') {
       await comesNext(t, w);
     } else if (pick === 'work') {
@@ -374,37 +395,32 @@ export async function visit(t, w) {
     }
   }
 }
-// "Teach me something": up to four arts, one of each kind he is ready for, and "Not now"
-async function whichArt(t, w, v, f, who) {
-  const ready = w.teachable?.() ?? [];
-  const i = await t.say(who, v.which(f), { replies: [...ready.map((a) => `${a.name} (${virtueOf(a.path)})`), 'Not now'] });
-  if (i < ready.length) return ready[i];
-  await t.say(who, v.notNow(f));
-  return null;
-}
 
 // ---------- what comes next ----------
-// What he is ready for now, a device still to be built, and for each kind whose next art is not yet
-// within reach, that art and the level it wants — one short line a kind, its numbers from paths.js.
+// This master's own kind: a device still to be built (said by his mentor, at whose bench it waits, and by
+// Master Gervase, whose next it holds back), the art he is ready for now, or the next and the level it
+// wants, or that the kind is all learned — its numbers from paths.js. Then a short line for each of the
+// other masters who has an art ready for him.
 export async function comesNext(t, w) {
   const { v, who, f } = begin(w);
   const levels = w.levels ?? levelsOf(w.stats);
-  const waiting = mem(w).building ? artById(mem(w).building) : null;
+  const building = mem(w).building ? artById(mem(w).building) : null;
+  const waiting = building && (!f.pupil || building.path === pathOfMaster(w.master)) ? building : null;
   const ready = w.teachable?.() ?? [];
   const up = w.upcoming?.() ?? [];
-  if (!waiting && !ready.length && !up.length) {
-    await t.say(who, v.allDone(f));
-    return;
-  }
-  if (waiting) await t.say(who, v.waitingFirst(waiting, f));
+  if (waiting) await t.say(who, f.pupil ? (v.pupilBuild ?? v.waitingFirst)(waiting, f) : v.waitingFirst(waiting, f));
   if (ready.length) await t.say(who, v.nextReady(listOf(ready.map((a) => a.name)), f));
   for (const u of up) await t.say(who, upLine(u, levels[u.virtue] ?? 1));
   if (up.length) await t.say(who, v.onlyWay(f));
+  if (!waiting && !ready.length && !up.length) await t.say(who, v.allDone(f));
+  for (const a of w.elsewhere?.() ?? []) await t.say(who, elseLine(a));
 }
 export const upLine = (u, now) => {
   const short = Math.max(1, u.level - now);
   return `${u.art.name}, at ${STAT_NAMES[u.virtue]} ${u.level}. Yours is ${now}: ${short === 1 ? 'one level to go' : `${inWords(short)} levels to go`}.`;
 };
+// another master's art, ready for him now: "Sir Warin can teach you Lunge now."
+export const elseLine = (art) => `${masterWho(masterOfPath(art.path))} can teach you ${art.name} now.`;
 
 // ---------- the Ascension's work (arc.js writes it; any master may say it) ----------
 export async function work(t, w) {
@@ -428,9 +444,10 @@ export async function work(t, w) {
 }
 
 // ---------- another master's squire ----------
-// He teaches him nothing, gives him no work and does not crown him: one master to a squire. A greeting,
-// whose squire he is and where that master is, a line of this place (anyone may use its targets), and
-// goodbye — after "Will you teach me?", if he asks it.
+// He teaches him his own kind, as he would any squire — and nothing more: no work, no militia, no crown
+// (his mentor's). A greeting, whose squire he is and where that master is, a crown owed told as his
+// mentor's, that this master teaches his kind to any squire; then the talk (talkOn), opened on a line of
+// this master's own place.
 export async function pupilOf(t, w) {
   const { v, who, f } = begin(w);
   if (!f.m) return peasant(t, w); // (no mentor after all: the glue asked the wrong script)
@@ -438,8 +455,8 @@ export async function pupilOf(t, w) {
   await t.say(who, v.pupilGreet(f));
   await t.say(who, v.whereMaster(f));
   if (w.coronation?.owed) await t.say(who, v.crownElsewhere(f));
-  if ((await t.say(who, v.placeLine(f), { replies: ['Will you teach me?', 'Goodbye'] })) === 0) await sayAll(t, who, v.notMine(f));
-  await t.say(who, v.parting(f));
+  await t.say(who, v.anySquire(f));
+  await talkOn(t, w, { v, who, f, first: v.placeLine(f), own: false });
   return null;
 }
 
@@ -465,23 +482,33 @@ export function ceremonyWords(masterId, name = '') {
 // ---------- what the narrator says (toasts) ----------
 export const became = () => `You are a ${SQUIRE}. Four masters in the Brackenwood take squires: choose one as your mentor, for good. The Map (M) shows where.`;
 export const owes = () => 'You have no mentor yet. Four masters in the Brackenwood take squires: it is time you chose one. The Map (M) shows where.';
-// one art or several: "Dame Idonea has a new art for you: Frost Shard." / "…new arts for you: A, B and C."
-export function hasLesson(arts, mentorId) {
+// one art or several, each from its own kind's master (One Kind Each): "Dame Idonea has a new art for you:
+// Frost Shard." / "New arts wait for you: Lunge from Sir Warin and Frost Shard from Dame Idonea." — three
+// or four at once name the masters only (the Character page names the arts)
+const teacherOf = (art) => masterWho(masterOfPath(art.path));
+export function hasLesson(arts) {
   const list = [].concat(arts).filter(Boolean);
-  const who = masterWho(mentorId);
-  return list.length === 1 ? `${who} has a new art for you: ${list[0].name}.` : `${who} has new arts for you: ${listOf(list.map((a) => a.name))}.`;
+  if (list.length === 1) return `${teacherOf(list[0])} has a new art for you: ${list[0].name}.`;
+  if (list.length === 2) return `New arts wait for you: ${listOf(list.map((a) => `${a.name} from ${teacherOf(a)}`))}.`;
+  return `New arts wait for you with ${listOf(list.map(teacherOf))}. The Character page (Esc) names them.`;
 }
 export const toBuild = (art, mentorId, shown = false) => `Yours to build: the ${art.name}, at ${benchOf(mentorId, shown)}.`;
-export const canTeach = (art, mentorId) => `${masterWho(mentorId)} can teach you ${art.name} now. Find ${voiceOf(mentorId).him} in ${homeOf(mentorId)}.`;
+export function canTeach(art) {
+  const id = masterOfPath(art.path);
+  return `${masterWho(id)} can teach you ${art.name} now. Find ${voiceOf(id).him} in ${homeOf(id)}.`;
+}
 // an art tried before the master who taught it (the glue says it in his voice, a moment after)
 export function praise(art, masterId, r = Math.random()) {
   const lines = voiceOf(masterId).praise(art);
   return lines[Math.min(lines.length - 1, Math.floor(r * lines.length))];
 }
 export const focusLine = (id) => (id ? `${FOCI[id].name} in hand. ${FOCI[id].tell}` : null);
-// X before he knows any spell: no spellcaster yet (his mentor hands him a wand with his first)
+// X before he knows any spell: no spellcaster yet (Dame Idonea, who teaches the spells, hands a squire a wand
+// with his first — to a man with no mentor, a squire's)
 export const noFocus = (mentorId = null) =>
-  mentorId ? `You have no spellcaster yet. ${masterWho(mentorId)} will hand you a wand with your first spell.` : 'You have no spellcaster yet. A mentor hands his squire a wand with his first spell.';
+  mentorId
+    ? `You have no spellcaster yet. ${masterWho(masterOfPath('wizard'))} will hand you a wand with your first spell.`
+    : `You have no spellcaster yet. ${masterWho(masterOfPath('wizard'))} hands a squire a wand with his first spell.`;
 // his title changed: another virtue has passed the one it was named for
 export function titleChanged(pathId) {
   const P = PATHS[pathId];

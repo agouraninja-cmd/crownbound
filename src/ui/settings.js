@@ -1,7 +1,6 @@
 // The settings (Esc): the game's own options, kept apart from the Tome, which
 // is thy character. The realm waits while they are open, as under any panel.
-//   Return to the game · The Quest Board (the same panel as the post in the
-//   village, so it can be used from anywhere) · The Reins (how the camera answers)
+//   Return to the game · The Reins (how the camera answers)
 //   · The Keys (a fold) · How to Play (a fold: the rules of the realm, once the
 //   Village Charter) · The Sage (what he costs; nothing to set up) · The Scribe
 //   (a copy of the save) · The Proving Ground
@@ -9,8 +8,11 @@
 // in his path's outfit, his virtues, his arts and the Ascension's work.
 // The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
-// The Quest Board button calls panels.js (openBoard): it opens the existing
-// board, and closing that board returns here.
+// The Quest Board was opened from here from 2026-12-09 until 2026-12-12, when it
+// became the journal's Deeds page. Since the same day's evening the journal is the
+// panel's third tab, Journal (the owner: "just move that to settings with the escape
+// button it will be labeled in one of the tabs as journal"): it is the journal panel
+// itself (panels.js), shown in the settings' place with the same row of tabs.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
@@ -24,17 +26,20 @@ import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
-let openBoard = () => {}; // panels.js: the village's Quest Board, and closing it comes back here
+let toJournal = () => {}; // panels.js: the Journal tab — the journal panel shown in the settings' place
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
 let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 // The panel has two tabs (v5, the owner: "In a separate tab from Settings, when you press Escape,
 // you should have a character page"): Settings, which Esc opens on, and Character (ui/character.js).
 let tab = 'settings';
-const TABS = [
+// the Esc panel's tabs, in their order — the journal panel draws the same row (escTabsHtml)
+export const ESC_TABS = [
   ['settings', 'Settings'],
   ['character', 'Character'],
+  ['journal', 'Journal'],
 ];
+const TABS = ESC_TABS.filter(([id]) => id !== 'journal'); // the two drawn here
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -51,7 +56,7 @@ function voicesLine() {
   const v = CONFIG.voices;
   const s = spentToday();
   return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
+    ${CONFIG.folk.farmer.name} can also talk freely: visit one and choose “Talk about something else…”, then type
     whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
       sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
     }.</p>`;
@@ -74,27 +79,31 @@ export function resetSettings() {
 }
 
 // which tab is shown ('settings' | 'character') — and, for main.js and the suite, a way to show one
+// ('journal' hands over to the journal panel)
 export const settingsTab = () => tab;
 export function showSettingsTab(id) {
+  if (id === 'journal') return toJournal();
   if (!body || !TABS.some(([t]) => t === id)) return;
   tab = id;
   draw();
 }
 
-const tabsHtml = () => `
+// the row of tabs, with `chosen` marked — drawn here and over the journal
+export const escTabsHtml = (chosen) => `
     <div class="set-tabs" role="tablist">
-      ${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}"${id === tab ? ' class="chosen" aria-selected="true"' : ''}>${name}</button>`).join('')}
+      ${ESC_TABS.map(([id, name]) => `<button role="tab" data-tab="${id}"${id === chosen ? ' class="chosen" aria-selected="true"' : ' aria-selected="false"'}>${name}</button>`).join('')}
     </div>`;
+const tabsHtml = () => escTabsHtml(tab);
 function bindTabs() {
   for (const b of body.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== tab && showSettingsTab(b.dataset.tab));
   const title = body.closest('.panel')?.querySelector('h1');
   if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
-export function renderSettings(el, onResume, onQuestBoard) {
+export function renderSettings(el, onResume, onJournal) {
   body = el;
   if (onResume) resume = onResume;
-  if (onQuestBoard) openBoard = onQuestBoard;
+  if (onJournal) toJournal = onJournal;
   draw();
 }
 
@@ -116,14 +125,6 @@ function draw() {
     <div class="sheet-section set-top">
       <p class="muted">The game is paused while this is open.</p>
       <button class="primary" data-resume>Return to the game</button>
-    </div>
-    <div class="sheet-section">
-      <h2>The Quest Board <span class="sub">from anywhere</span></h2>
-      <p class="muted">The same board that stands in the village. Post, complete and take down
-        deeds, the week&#8217;s bounty and the month&#8217;s campaign — here, without walking back to it.</p>
-      <div class="row right">
-        <button class="primary" data-board>Open the Quest Board</button>
-      </div>
     </div>
     <div class="sheet-section">
       <h2>The Reins <span class="sub">camera speed</span></h2>
@@ -192,7 +193,6 @@ function draw() {
 function bind() {
   bindTabs();
   body.querySelector('[data-resume]').addEventListener('click', () => resume());
-  body.querySelector('[data-board]').addEventListener('click', () => openBoard());
 
   // a fold stays as he left it while the settings are open, whatever is redrawn
   for (const d of body.querySelectorAll('[data-fold]')) {

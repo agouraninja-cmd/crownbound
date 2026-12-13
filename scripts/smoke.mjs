@@ -33,8 +33,8 @@ const PORT = Number(process.env.SMOKE_PORT) || 5199;
 // …and keeps the woman of the flax garth indoors (?flaxwife=in), so nobody is
 // on her bench to call out to a man a scenario walks past: she would follow
 // the clock otherwise. The `neighbour` scenario brings her out itself. The
-// thatcher likewise (?thatcher=in): only the `thatcher` scenario has him out.
-const NOON = '&hour=13&flaxwife=in&clerkwife=in&thatcher=in&village=in'; // (the folk all kept indoors — the householders too: nobody greets a man the suite walks past, stands in his way or takes his E)
+// farmer likewise (?farmer=in): only the `farmer` scenario has him out.
+const NOON = '&hour=13&flaxwife=in&clerkwife=in&weaver=in&chandler=in&farmer=in&village=in'; // (the folk all kept indoors — the householders too: nobody greets a man the suite walks past, stands in his way or takes his E)
 const DAY = `${NOON}&intro=0`;
 // SMOKE_WAIT=load waits for the page's load event instead of a quiet network.
 // Where the software renderer keeps the page busy without a pause (a cloud
@@ -102,7 +102,9 @@ try {
           const t = m.target;
           if (m.type === 'childList') {
             if (t.id === 'toasts') for (const n of m.addedNodes) seen.toasts.push(n.textContent);
-            else if (t.id === 'caption' && t.textContent) seen.captions.push(t.textContent);
+            // (each caption by the text node it put in: two set in one task — a fight stepped by hand inside the
+            // page — are both kept, where the box's text when the observer runs is only the last)
+            else if (t.id === 'caption') for (const n of m.addedNodes) if (n.textContent) seen.captions.push(n.textContent);
           } else if (t.classList) {
             if (t.classList.contains('intro-dream') && t.classList.contains('not')) seen.dreamNot = true;
             if (t.matches?.('.intro-caption p.on') && !seen.waking.includes(t.textContent)) seen.waking.push(t.textContent);
@@ -1035,7 +1037,7 @@ try {
           nudges: block ? [...block.querySelectorAll('[data-undone]')].map((r) => !!r.querySelector('.undone-nudge')) : [],
           pattern: document.querySelector('[data-undone-pattern]')?.textContent ?? '',
           toasts: window.__toastLog ?? '',
-          first: document.querySelector('#quest-panel .quest-block')?.dataset.kind,
+          first: document.querySelector('#journal-panel .quest-block')?.dataset.kind,
         };
       });
     // every toast the page raises, kept (they leave the screen on their own)
@@ -1223,7 +1225,7 @@ try {
     await page.keyboard.press('Enter');
     const seen = await talkLine('Stretch');
     console.log('mabel notices:', JSON.stringify(seen));
-    if (!seen || !seen.text.includes('was left on the board') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
+    if (!seen || !seen.text.includes('was left undone') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
     await page.keyboard.press('Digit4'); // goodbye
     await new Promise((r) => setTimeout(r, 1200));
     const noticedSaved = await page.evaluate(() => window.__game.getState().folk.flaxwife.noticed);
@@ -1241,7 +1243,7 @@ try {
     for (const [i, text] of 'ABCDEFGHIJ'.split('').entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
-    const fullCopy = await page.evaluate(() => document.querySelector('#quest-panel')?.textContent ?? '');
+    const fullCopy = await page.evaluate(() => document.querySelector('#journal-panel')?.textContent ?? '');
     const undoneScroll = await page.evaluate(() => {
       const el = document.querySelector('.undone-list');
       return el ? getComputedStyle(el).overflowY : '';
@@ -2286,91 +2288,53 @@ try {
     await new Promise((r) => setTimeout(r, 2300));
     const slept = await page.evaluate(() => ({
       hp: window.__game.player.hp,
-      retired: window.__game.getState().sleep.retiredAt,
+      sleep: window.__game.getState().sleep,
       x: window.__game.player.pos.x,
       z: window.__game.player.pos.z,
     }));
     console.log('after sleep:', JSON.stringify(slept));
     if (slept.hp !== 20) errors.push(`house: sleep left hp at ${slept.hp}`);
-    if (!slept.retired) errors.push('house: bedtime not recorded');
+    // since the journal (2026-12-12) the cot marks no real bedtime: it heals, and nothing more
+    if (slept.sleep.retiredAt !== undefined || slept.sleep.log.length) errors.push(`house: the cot marked a night (${JSON.stringify(slept.sleep)})`);
+    if ((await seenToasts()).includes('bedtime')) errors.push('house: the cot still speaks of a bedtime noted');
     if (Math.hypot(slept.x + 9.3, slept.z - 1.4) > 1.0)
       errors.push(`house: woke at ${slept.x.toFixed(1)},${slept.z.toFixed(1)} not by the cot`);
 
-    // 4) the dawn rules, judged against fixed clocks (pure function)
-    const verdicts = await page.evaluate(() => {
-      const ev = window.__game.evaluateSleep;
-      const bed = new Date(2026, 5, 11, 23, 0).toISOString(); // 11pm
-      return {
-        goodDawn: ev(bed, new Date(2026, 5, 12, 7, 30)), // 8.5h, up at 7:30
-        lateRise: ev(bed, new Date(2026, 5, 12, 9, 0)), // 10h, but 9:00
-        shortNight: ev(bed, new Date(2026, 5, 12, 3, 0)), // only 4h so far
-        forgotten: ev(bed, new Date(2026, 5, 13, 7, 0)), // 32h ago
-        noBed: ev(null, new Date()),
-      };
-    });
-    console.log('verdicts:', JSON.stringify(verdicts));
-    if (verdicts.goodDawn !== 'reward') errors.push(`house: good dawn -> ${verdicts.goodDawn}`);
-    if (verdicts.lateRise !== 'late') errors.push(`house: late rise -> ${verdicts.lateRise}`);
-    if (verdicts.shortNight !== 'pending') errors.push(`house: short night -> ${verdicts.shortNight}`);
-    if (verdicts.forgotten !== 'stale') errors.push(`house: forgotten bedtime -> ${verdicts.forgotten}`);
-    if (verdicts.noBed !== 'none') errors.push(`house: no bedtime -> ${verdicts.noBed}`);
-
-    // 5) the Well-Rested boon: once per day, +coins +wis xp +stamina headroom
-    const boon = await page.evaluate(() => {
-      const g = window.__game;
-      const before = g.getState();
-      const b = { coins: before.coins, wisXp: before.stats.wis.xp, stamina: before.stamina.current };
-      const granted = g.applySleepReward();
-      const again = g.applySleepReward();
-      const st = g.getState();
-      return {
-        granted,
-        again,
-        dCoins: st.coins - b.coins,
-        dWis: st.stats.wis.xp - b.wisXp,
-        stamina: st.stamina.current,
-        histType: st.history[st.history.length - 1].type,
-        rested: st.sleep.wellRestedDate,
-      };
-    });
-    console.log('boon:', JSON.stringify(boon));
-    if (!boon.granted) errors.push('house: boon refused on first grant');
-    if (boon.again) errors.push('house: boon granted twice in one day');
-    if (boon.dCoins !== 10) errors.push(`house: boon coins ${boon.dCoins} != 10`);
-    if (boon.dWis !== 10) errors.push(`house: boon wis xp ${boon.dWis} != 10`);
-    if (boon.stamina !== 560) errors.push(`house: stamina ${boon.stamina} != 560 (480 + rested cap)`);
-    if (boon.histType !== 'sleep') errors.push(`house: history type ${boon.histType} != sleep`);
-    if (!boon.rested) errors.push('house: wellRestedDate not set');
-
-    // 6) the ledger: a bedtime from 8h ago gets judged on load and lands in
-    //    the log (verdict depends on the wall clock, but it always lands)
+    // 4) the sleep ledger on the wall opens the journal's Sleep page, and an older save's
+    //    nights (the cot's, from before the journal) are read there beside a planned one;
+    //    the old bookkeeping (a marked bedtime, the Well-Rested day) is dropped at the load
     const imported = await page.evaluate(() => {
       const g = window.__game;
       const copy = JSON.parse(g.exportSave());
-      copy.sleep.retiredAt = new Date(Date.now() - 8 * 3600e3).toISOString();
-      copy.sleep.lastRewardDate = null;
-      copy.sleep.log = [];
+      const day = (n, h) => new Date(Date.now() - n * 86400e3).toISOString().slice(0, 10) + `T${h}:00:00.000Z`;
+      copy.sleep = {
+        retiredAt: new Date(Date.now() - 8 * 3600e3).toISOString(),
+        lastRewardDate: '2026-01-01',
+        wellRestedDate: '2026-01-01',
+        log: [{ bed: day(3, '04'), wake: day(3, '12'), verdict: 'dawn' }],
+      };
       return g.importSave(JSON.stringify(copy));
     });
     if (!imported) errors.push('house: ledger save import refused');
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
-    const log = await page.evaluate(() => window.__game.getState().sleep.log);
-    console.log('ledger log:', JSON.stringify(log));
-    if (log.length !== 1) errors.push(`house: ledger log ${log.length} entries != 1`);
-    else {
-      if (!log[0].bed || !log[0].wake) errors.push('house: ledger entry missing times');
-      if (!['dawn', 'late'].includes(log[0].verdict))
-        errors.push(`house: ledger verdict "${log[0].verdict}" not dawn/late`);
-    }
-    await page.evaluate(() => window.__game.openPanel('ledger'));
+    const vetted = await page.evaluate(() => window.__game.getState().sleep);
+    console.log('vetted sleep:', JSON.stringify(vetted));
+    if ('retiredAt' in vetted || 'lastRewardDate' in vetted || 'wellRestedDate' in vetted) errors.push('house: the old bedtime bookkeeping was kept');
+    if (vetted.log.length !== 1) errors.push(`house: the old night was not kept (${vetted.log.length})`);
+    const ledgerSpot = 'openPanel(ledger)';
+    await page.evaluate(() => window.__game.openPanel('ledger')); // what E at the board on the wall calls
+    await page.waitForFunction(() => window.__game.openJournalPage() === 'sleep', { timeout: 6000 }).catch(() => {});
     const ledgerRows = await page.evaluate(() => ({
-      rows: document.querySelectorAll('#ledger-body .deed').length,
-      summary: document.querySelector('#ledger-body .kv .v')?.textContent ?? '',
+      page: window.__game.openJournalPage(),
+      rows: document.querySelectorAll('#journal-body [data-sleep-nights] .deed').length,
+      text: document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? '',
+      plan: !!document.querySelector('#journal-body [data-sleep-plan]'),
     }));
-    console.log('ledger panel:', JSON.stringify(ledgerRows));
-    if (ledgerRows.rows !== 1) errors.push(`house: ledger panel rows ${ledgerRows.rows} != 1`);
-    if (!ledgerRows.summary.includes('of 1 night')) errors.push(`house: ledger summary "${ledgerRows.summary}"`);
+    console.log('ledger:', ledgerSpot, JSON.stringify(ledgerRows));
+    if (ledgerRows.page !== 'sleep') errors.push(`house: the ledger (${ledgerSpot}) opened ${ledgerRows.page}, not the journal's Sleep page`);
+    if (ledgerRows.rows !== 1 || !ledgerRows.text.includes('well rested')) errors.push(`house: the old night not shown on the Sleep page (${ledgerRows.rows})`);
+    if (!ledgerRows.plan) errors.push('house: the Sleep page offers no plan to write');
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
 
@@ -2511,9 +2475,10 @@ try {
     // tried here); what is in them, How to Play's rules drawn live from config;
     // a fold kept open across a redraw; Esc and "Return to the game" shut them;
     // Esc with another panel open shuts only that; the Tome no longer carries them.
-    // The Quest Board button opens the village's board from here (deeds post,
-    // complete and come down), and closing it returns to the settings; E at the
-    // post still opens it, and that one closes straight back to the game.
+    // Since the journal (2026-12-12) there is no Quest Board in the settings or the
+    // village: J opens the journal where he stands (deeds post, complete and come
+    // down there, as on the board), Esc and J shut it, and E where the post stood
+    // offers nothing and opens the journal.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
       if (!ok) errors.push(`settings: ${what}`);
@@ -2557,8 +2522,9 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
-        board: body.querySelector('[data-board]')?.textContent.includes('Quest Board') ?? false,
-        anywhere: /without walking back/.test(rules),
+        board: !body.querySelector('[data-board]') && !/Quest Board/.test(text),
+        // How to Play sends him to the Journal tab, and no key of its own is named for it
+        anywhere: /You keep a journal: press Esc and open the Journal tab/.test(rules) && !/\bJ\b/.test(text) && !/with nothing near/.test(text),
         sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
@@ -2584,7 +2550,7 @@ try {
       };
     });
     console.log('settings:', JSON.stringify(st));
-    want(st.tabs === 'settings:Settings*,character:Character', `the tabs stand ${st.tabs}`);
+    want(st.tabs === 'settings:Settings*,character:Character,journal:Journal', `the tabs stand ${st.tabs}`);
     want(st.mastersHead === 'The Four Masters', `How to Play's masters are headed "${st.mastersHead}"`);
     want(st.masters === 'warin:true,idonea:true,gervase:true,basilia:true', `How to Play's masters' rows: ${st.masters}`);
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
@@ -2653,24 +2619,28 @@ try {
     await wait(300);
     want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
 
-    // 5b) the Quest Board from the settings: the same panel, used where he stands
-    // (not at the post), and closing it comes back here. Deeds post, complete and
-    // come down with the same pay and the same save as at the post.
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === 'settings', 'the settings did not reopen for the board');
+    // 5b) the Journal tab of the Esc panel: the journal, where he stands, on its Deeds page — the board
+    // as it was (deeds post, complete and come down with the same pay and the same save)
     const stood = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
-    await page.click('#settings-body [data-board]');
-    await wait(400);
-    const fromSettings = await page.evaluate(() => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 6000 }).catch(() => {});
+    await page.click('#settings-body [data-tab="journal"]');
+    await page.waitForFunction(() => window.__game.openPanelId() === 'journal', { timeout: 6000 }).catch(() => {});
+    const fromJ = await page.evaluate(() => {
       const g = window.__game;
-      const body = document.getElementById('quest-body');
+      const body = document.getElementById('journal-body');
       return {
         which: g.openPanelId(),
-        board: !document.getElementById('quest-panel').classList.contains('hidden'),
+        page: g.openJournalPage(),
+        shown: !document.getElementById('journal-panel').classList.contains('hidden'),
         settingsHidden: document.getElementById('settings-panel').classList.contains('hidden'),
-        hint: document.querySelector('#quest-panel .panel-hint').textContent,
-        back: !!body.querySelector('[data-board-back]'),
+        title: document.querySelector('#journal-panel h1').textContent,
+        top: [...document.querySelectorAll('#journal-top [data-tab]')].map((t) => `${t.dataset.tab}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+        resume: !!document.querySelector('#journal-top [data-resume]'),
+        still: document.getElementById('journal-panel').classList.contains('tab-switch'),
+        full: document.getElementById('journal-panel').getBoundingClientRect().width >= window.innerWidth - 2,
+        tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}:${t.textContent}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+        hint: document.querySelector('#journal-panel .panel-hint').textContent,
         weekly: body.textContent.includes('Weekly Bounty'),
         monthly: body.textContent.includes('Monthly Campaign'),
         calendar: !!body.querySelector('[data-cal]'),
@@ -2679,31 +2649,31 @@ try {
         z: g.player.pos.z,
       };
     });
-    console.log('board from settings:', JSON.stringify(fromSettings));
-    want(
-      fromSettings.which === 'board' && fromSettings.board && fromSettings.settingsHidden && !fromSettings.enabled,
-      `opening it ${JSON.stringify(fromSettings)}`
-    );
-    want(fromSettings.weekly && fromSettings.monthly && fromSettings.calendar, 'the board from settings is not the full board');
-    want(fromSettings.back && /return to settings/.test(fromSettings.hint), `closing it is not offered (${fromSettings.hint})`);
-    want(Math.hypot(fromSettings.x - stood.x, fromSettings.z - stood.z) < 0.05, 'opening the board from settings moved him');
+    console.log('the journal by its tab:', JSON.stringify(fromJ));
+    want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && fromJ.settingsHidden && !fromJ.enabled, `the Journal tab opened ${JSON.stringify(fromJ)}`);
+    want(fromJ.title === 'Journal' && fromJ.top === 'settings:Settings,character:Character,journal:Journal*' && fromJ.resume, `the journal's row of tabs ${JSON.stringify(fromJ)}`);
+    want(fromJ.still && fromJ.full, `the journal is not drawn in the settings' place (still ${fromJ.still}, full ${fromJ.full})`);
+    want(fromJ.tabs === 'deeds:Deeds*,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
+    want(fromJ.weekly && fromJ.monthly && fromJ.calendar, 'the journal\'s Deeds page is not the full board');
+    want(/Esc to return to the game/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
+    want(Math.hypot(fromJ.x - stood.x, fromJ.z - stood.z) < 0.05, 'opening the journal moved him');
     await page.screenshot({ path: 'scripts/smoke-settings-board.png' });
 
     await setDeed('Settings lift', { hour: 8, where: 'the gym' });
     await completeDeed(0);
-    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
-    await page.click('#quest-body [data-kind="weekly"] [data-post]');
-    await page.click('#quest-body [data-kind="weekly"] [data-strike]');
+    await fill('#journal-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#journal-body [data-kind="weekly"] [data-post]');
+    await page.click('#journal-body [data-kind="weekly"] [data-strike]');
     const weeklyDown = await page.evaluate(() => window.__game.getState().quests.weekly.text);
     want(weeklyDown === '', `taking the bounty down left "${weeklyDown}"`);
-    await fill('#quest-body [data-kind="weekly"] [data-input]', 'Stack the wood');
-    await page.click('#quest-body [data-kind="weekly"] [data-post]');
-    await page.click('#quest-body [data-kind="weekly"] [data-complete]');
-    await page.click('#quest-body [data-kind="weekly"] [data-pick="int"]');
-    await page.click('#quest-body [data-kind="weekly"] [data-pick-done]');
-    await fill('#quest-body [data-kind="monthly"] [data-input]', 'A long campaign');
-    await page.click('#quest-body [data-kind="monthly"] [data-post]');
-    await page.click('#quest-body [data-kind="monthly"] [data-strike]');
+    await fill('#journal-body [data-kind="weekly"] [data-input]', 'Stack the wood');
+    await page.click('#journal-body [data-kind="weekly"] [data-post]');
+    await page.click('#journal-body [data-kind="weekly"] [data-complete]');
+    await page.click('#journal-body [data-kind="weekly"] [data-pick="int"]');
+    await page.click('#journal-body [data-kind="weekly"] [data-pick-done]');
+    await fill('#journal-body [data-kind="monthly"] [data-input]', 'A long campaign');
+    await page.click('#journal-body [data-kind="monthly"] [data-post]');
+    await page.click('#journal-body [data-kind="monthly"] [data-strike]');
     await setDeed('A spare deed', { hour: 10 });
     await page.click('[data-deed="1"]');
     await page.click('[data-deed-detail="1"] [data-strike]');
@@ -2754,42 +2724,49 @@ try {
     const told = await seenToasts();
     want(/Athleticism XP/.test(told) && /Intelligence XP/.test(told), `no reward toasts (${told})`);
 
-    await page.click('#quest-body [data-board-back]');
+    // its Settings and Character tabs go back to the settings' own; Journal comes back to it
+    await page.click('#journal-top [data-tab="character"]');
     await wait(300);
-    want((await which()) === 'settings' && (await page.evaluate(() => document.getElementById('quest-panel').classList.contains('hidden'))), 'Back to settings did not return');
-    want(!(await page.evaluate(() => window.__game.player.isEnabled())), 'Back to settings handed the keys back');
-    await page.click('#settings-body [data-board]');
+    const backTo = await page.evaluate(() => ({ which: window.__game.openPanelId(), chosen: document.querySelector('#settings-body [data-tab].chosen')?.dataset.tab, journalHidden: document.getElementById('journal-panel').classList.contains('hidden') }));
+    want(backTo.which === 'settings' && backTo.chosen === 'character' && backTo.journalHidden, `the Character tab from the journal ${JSON.stringify(backTo)}`);
+    await page.click('#settings-body [data-tab="journal"]');
     await wait(300);
+    want((await which()) === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `back to the Journal tab: "${await which()}"`);
+    // Esc shuts it, and the keys are his; J is no key of its own any more
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
+    await page.keyboard.press('KeyJ');
+    await wait(400);
+    want((await which()) === null, `J opened "${await which()}"`);
+    // "Return to the game" on the journal's row
     await page.keyboard.press('Escape');
     await wait(300);
-    want((await which()) === 'settings', `Esc over the board from settings left "${await which()}"`);
-    await page.click('#settings-body [data-board]');
+    await page.click('#settings-body [data-tab="journal"]');
     await wait(300);
-    await page.mouse.click(8, 8);
+    await page.click('#journal-top [data-resume]');
     await wait(300);
-    want((await which()) === 'settings', `a click outside the board left "${await which()}"`);
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc from the settings after the board left "${await which()}"`);
+    want((await which()) === null, `"Return to the game" on the journal left "${await which()}"`);
 
-    // 5c) the post in the village still opens the board, and Esc returns to the game
-    await page.evaluate(() => {
-      const b = window.__game.layout.LAYOUT.questBoard;
-      window.__game.player.respawn(b.x, b.z + 1.5);
-    });
+    // 5c) the Quest Board's post is gone: nothing where it stood, off the layout,
+    // and E there (nothing near) opens nothing — the journal is the Esc panel's
+    await page.evaluate(() => window.__game.player.respawn(4, -0.5));
     await frames();
+    await wait(600);
+    const atPost = await page.evaluate(() => {
+      const g = window.__game;
+      const p = document.getElementById('interact-prompt');
+      return {
+        prompt: p.classList.contains('hidden') ? '' : p.textContent,
+        solid: g.colliders.some((c) => Math.hypot(c.x - 4, c.z + 2) < 0.05),
+        layout: 'questBoard' in g.layout.LAYOUT,
+      };
+    });
+    console.log('where the board stood:', JSON.stringify(atPost));
+    want(!atPost.prompt && !atPost.solid && !atPost.layout, `the Quest Board's post is still there ${JSON.stringify(atPost)}`);
     await page.keyboard.press('KeyE');
     await wait(400);
-    const atPost = await page.evaluate(() => ({
-      which: window.__game.openPanelId(),
-      hint: document.querySelector('#quest-panel .panel-hint').textContent,
-      back: !!document.querySelector('#quest-body [data-board-back]'),
-    }));
-    console.log('board at the post:', JSON.stringify(atPost));
-    want(atPost.which === 'board' && atPost.hint === 'Esc to close' && !atPost.back, `the post ${JSON.stringify(atPost)}`);
-    await page.keyboard.press('Escape');
-    await wait(300);
-    want((await which()) === null, `Esc at the post's board left "${await which()}"`);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
 
     // 6) Esc with another panel open shuts only that one
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -3889,7 +3866,11 @@ try {
 
     // 2d) E again takes up where he left off, from the same end
     await standAt(2);
-    await until(() => window.__game.field.spot.row === 2, undefined, 5000);
+    await until(() => {
+      const g = window.__game;
+      const s = g.field.spot;
+      return s.row === 2 && Math.hypot(g.player.pos.x - s.x, g.player.pos.z - s.z) < s.radius; // aimed from here, not last frame
+    }, undefined, 5000);
     await page.keyboard.press('KeyE');
     // where he stands the first frame he is back at work (read in that frame: they are slow here)
     const resumed = await page
@@ -3940,13 +3921,22 @@ try {
     await page.evaluate(() => { window.__game.CONFIG.farm.workPace = 9; });
     for (const row of Array.from({ length: rows }, (_, r) => r).filter((r) => r !== 2)) {
       await standAt(row);
-      await until((r) => window.__game.field.spot.row === r, row, 5000);
+      // the spot aimed at this ridge FROM HERE: its row alone can be last frame's, aimed from where he stood
+      // (an E with nothing in reach is lost — for an afternoon it opened the journal, and stalled every ridge after)
+      await until((r) => {
+        const g = window.__game;
+        const s = g.field.spot;
+        return s.row === r && Math.hypot(g.player.pos.x - s.x, g.player.pos.z - s.z) < s.radius;
+      }, row, 5000);
       await page.keyboard.press('KeyE');
       const worked = await until((r) => {
         const f = window.__game.getState().farm;
         return f.done.includes(r) || f.stage === 1;
       }, row, 30000);
-      if (!worked) errors.push(`farm: ridge ${row} was never finished`);
+      if (!worked) {
+        const why = await page.evaluate(() => { const g = window.__game; const p = document.getElementById('interact-prompt'); return { panel: g.openPanelId(), mode: g.player.mode, enabled: g.player.isEnabled(), spot: g.field.spot.row, prompt: p.classList.contains('hidden') ? '' : p.textContent, x: +g.player.pos.x.toFixed(2), z: +g.player.pos.z.toFixed(2) }; });
+        errors.push(`farm: ridge ${row} was never finished (${JSON.stringify(why)})`);
+      }
     }
     await page.evaluate((p) => { window.__game.CONFIG.farm.workPace = p; }, pace);
     await new Promise((r) => setTimeout(r, 300));
@@ -3956,11 +3946,11 @@ try {
       errors.push(`farm: after tilling the field is ${JSON.stringify(tilled.farm)}`);
     if (tilled.coins !== 30 + wage) errors.push(`farm: coins ${tilled.coins} != ${30 + wage} after the day's wage`);
     if (!all(tilled.looks, 'furrow')) errors.push(`farm: tilled strip drawn as ${tilled.looks}`);
-    if (!tilled.toasts.includes('The strip is tilled')) errors.push(`farm: no wage toast ("${tilled.toasts}")`);
+    if (!tilled.toasts.includes('The field is tilled')) errors.push(`farm: no wage toast ("${tilled.toasts}")`);
 
     // 5) one job a day: nothing more to do, E only looks the strip over
     if (tilled.job !== null) errors.push(`farm: a second job (${tilled.job}) offered the same day`);
-    if (!(await until(() => document.getElementById('interact-prompt').textContent.includes('look over the strip'), undefined, 5000)))
+    if (!(await until(() => document.getElementById('interact-prompt').textContent.includes('look over the field'), undefined, 5000)))
       errors.push(`farm: prompt "${(await read()).prompt}" after the day's job`);
     await page.keyboard.press('KeyE');
     await new Promise((r) => setTimeout(r, 500));
@@ -4074,7 +4064,7 @@ try {
     const rulesKnow = await page.evaluate(() => {
       const C = window.__game.CONFIG;
       const text = document.getElementById('settings-body').textContent;
-      return text.includes('Miller’s Strip') && text.includes(`${C.farm.wage} coins`) && text.includes(`${C.farm.harvestPay} coins`);
+      return text.includes('The Wheat Field') && text.includes(`${C.farm.wage} coins`) && text.includes(`${C.farm.harvestPay} coins`);
     });
     if (!rulesKnow) errors.push('farm: How to Play is silent on the strip or its pay');
     await page.keyboard.press('Escape');
@@ -4427,7 +4417,7 @@ try {
     console.log('the job done:', JSON.stringify({ t: paid.t, coins: paid.coins, farm: paid.farm, job: paid.job, haul: paid.haul }));
     if (paid.coins !== F.C.wage) errors.push(`plough: the job finished behind the plough paid ${paid.coins}, expected the wage ${F.C.wage}`);
     if (paid.job !== null || paid.farm.stage !== 1) errors.push(`plough: after the last ridge the job is ${paid.job}, stage ${paid.farm.stage}`);
-    if (!paid.toasts.includes('The strip is tilled')) errors.push('plough: no word of the wage');
+    if (!paid.toasts.includes('The field is tilled')) errors.push('plough: no word of the wage');
     if (!(await promptSays('leave the plough'))) errors.push(`plough: with the job done the prompt is "${(await read()).prompt}"`);
     await page.keyboard.press('KeyE');
     await page.evaluate(() => window.__pl.run(0.2));
@@ -4500,7 +4490,7 @@ try {
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
         // (the crown is EARNED here and set on his head by his mentor, where the mentor trains: the Board says so)
-        board: document.getElementById('quest-body').textContent,
+        board: document.getElementById('journal-body').textContent,
         toasts: document.getElementById('toasts').textContent,
       };
     });
@@ -4520,7 +4510,7 @@ try {
       const g = window.__game;
       const ok = g.ascent.rules.chooseMentor('basilia');
       g.openPanel('board');
-      const board = document.getElementById('quest-body').textContent;
+      const board = document.getElementById('journal-body').textContent;
       g.openPanel('tome');
       return { ok, board, tome: document.getElementById('tome-body').textContent };
     });
@@ -4600,8 +4590,8 @@ try {
     const still = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, mode: window.__game.player.mode }));
     if (Math.hypot(still.x - before.x, still.z - before.z) > 0.05 || still.mode !== 'sleep') errors.push('spent: W moved him out of bed');
 
-    // 4) the Quest Board from bed: the deed counts, refills the pool, and gets him up
-    await page.click('[data-rest="board"]');
+    // 4) the journal from bed: the deed counts, refills the pool, and gets him up
+    await page.click('[data-rest="journal"]');
     await setDeed('Evening lift', { hour: 20 });
     await completeDeed(0);
     await page.keyboard.press('Escape');
@@ -4625,10 +4615,10 @@ try {
     if (!again || !card2b.shown) errors.push('spent: a second emptying did not put him back to bed');
     if (card2b.text.includes('your strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
 
-    // 5) retire for the night marks a real bedtime
-    await page.click('[data-rest="retire"]');
-    const retired = await page.evaluate(() => Date.now() - new Date(window.__game.getState().sleep.retiredAt).getTime());
-    if (!(retired >= 0 && retired < 60000)) errors.push(`spent: retiring did not mark the bedtime (${retired}ms ago)`);
+    // 5) the card marks no bedtime any more (2026-12-12, the journal): no "Retire for
+    //    the night", and the night is not written down
+    const marks = await page.evaluate(() => ({ retire: !!document.querySelector('[data-rest="retire"]'), log: window.__game.getState().sleep.log.length, retiredAt: window.__game.getState().sleep.retiredAt }));
+    if (marks.retire || marks.log || marks.retiredAt !== undefined) errors.push(`spent: the rest card still marks a bedtime (${JSON.stringify(marks)})`);
 
     // 6) opened again the same day: found abed at once
     await page.reload({ waitUntil: WAIT });
@@ -4939,32 +4929,33 @@ try {
     await wait(600);
     want(await page.evaluate(() => window.__game.door.isOpen), 'E did not open his door');
 
-    // 7) out under the sky: the line is said, and the waymark moves to the Quest Board
+    // 7) out under the sky: the line is said, sending him to his journal (since the
+    // journal, 2026-12-12, there is no board for the waymark to move to: it is put away)
     await page.evaluate(() => {
       const g = window.__game;
       g.player.respawn(-6.3, 1.6);
-      g.orbitCam.setView(-2.2, 0.3, 7); // the board ahead
+      g.orbitCam.setView(-2.2, 0.3, 7);
     });
-    await until(() => window.__game.intro.waymark() === 'board', null, 6000);
-    await until(() => !document.getElementById('waymark').classList.contains('hidden') && document.getElementById('waymark').dataset.edge === '', null, 6000);
+    await until(() => window.__game.intro.waymark() === null, null, 6000);
+    await until(() => window.__seen.captions.some((c) => c.includes('The fire is cold')), null, 8000);
     v = await look();
-    console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, edge: v.edge, caption: v.caption }));
-    want(v.waymark === 'board' && v.mark.includes('The Quest Board') && v.mark.includes('paces') && v.edge === '', `outside, the waymark reads "${v.mark}" (edge "${v.edge}")`);
-    want(v.caption === 'The fire is cold. Only a finished deed will light it.', `the line said was "${v.caption}"`);
+    v.caption = await seenCaptions();
+    console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, caption: v.caption }));
+    want(v.waymark === null && v.mark === '', `outside, the waymark still hangs on ${v.waymark} ("${v.mark}")`);
+    want(v.caption.includes('The fire is cold. Only a finished deed will light it') && v.caption.includes('press Esc, open your Journal'), `the line said was "${v.caption}"`);
     await wait(1200);
     await page.screenshot({ path: 'scripts/smoke-intro-fire.png' });
-    // the board behind him: the waymark waits at the side to turn toward
-    await page.evaluate(() => window.__game.orbitCam.setView(-2.2 + Math.PI, 0.3, 7));
-    await until(() => ['left', 'right'].includes(document.getElementById('waymark').dataset.edge), null, 6000);
-    want(['left', 'right'].includes((await look()).edge), 'with the board behind him the waymark is not at the side of the screen');
 
-    // 8) the board, read: the waymark is put away, and the oath's words are on it
-    await page.evaluate(() => window.__game.openPanel('board'));
-    await wait(700);
+    // 8) the journal, opened by Esc and its Journal tab: the oath's words are on its Deeds page
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings', null, 6000);
+    await page.click('#settings-body [data-tab="journal"]');
+    await until(() => window.__game.openPanelId() === 'journal', null, 6000);
+    await wait(500);
     v = await look();
-    const board = await page.evaluate(() => document.getElementById('quest-body').textContent);
-    want(v.waymark === null && v.mark === '', `the waymark stayed up over the board (${v.waymark})`);
-    want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the board does not hold what was sworn');
+    const board = await page.evaluate(() => document.getElementById('journal-body').textContent);
+    want(v.panel === 'journal' && (await page.evaluate(() => window.__game.openJournalPage())) === 'deeds', `the Journal tab opened "${v.panel}", not the journal's deeds`);
+    want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the journal does not hold what was sworn');
 
     // 9) the first deed lights the fire (the oath's deed has no hour: it waits in the
     // calendar's tray, and is named and done from there)
@@ -5028,7 +5019,7 @@ try {
     v.caption = await seenCaptions();
     console.log('back again:', JSON.stringify({ beat: v.beat, waymark: v.waymark, caption: v.caption, enabled: v.enabled }));
     want(v.beat === null && v.enabled && !inHovel(v), 'a returning newcomer was shown the opening again');
-    want(v.waymark === 'board' && v.caption.includes('The fire is cold'), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
+    want(v.waymark === null && v.caption.includes('The fire is cold') && /journal/i.test(v.caption), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
 
     // 13) skipped at the title on a blank save: on his feet, owed no more, the door shown
     await page.evaluate(() => localStorage.clear());
@@ -5336,12 +5327,13 @@ try {
     want((await st()).farm.stage === 3, 'farm reap did not set the job');
 
     // 10) tp sets him down where E offers the thing
-    await cmd('tp board');
+    await cmd('tp tome');
+    want((await cmd('tp board')).bad, 'tp board was not refused (the board is gone: the journal took its place)');
     want((await cmd('tp moon')).bad, 'tp to nowhere was not refused');
     await page.keyboard.press('Escape');
     want(!(await consoleOpen()), 'Esc did not close the command line');
     const offered = await promptOffered();
-    want(offered.includes('Quest Board') && (await page.evaluate(() => window.__game.player.isEnabled())), `tp board: prompt "${offered}"`);
+    want(offered.includes('Tome') && (await page.evaluate(() => window.__game.player.isEnabled())), `tp tome: prompt "${offered}"`);
 
     // 11) spent, then stamina handed back: stopped on the road home...
     await page.keyboard.press('/');
@@ -5358,7 +5350,7 @@ try {
     want(await until(() => window.__game.spent().resting), 'he never reached his bed');
     await page.keyboard.press('/'); // the line opens abed
     want(await consoleOpen(), 'the command line did not open abed');
-    want((await cmd('tp board')).bad, 'tp moved a man abed');
+    want((await cmd('tp tome')).bad, 'tp moved a man abed');
     await cmd('stamina full');
     await page.keyboard.press('Escape');
     up = await page.evaluate(() => ({
@@ -5464,7 +5456,7 @@ try {
     console.log('back:', JSON.stringify(home));
     want(home.coins === 77 && !home.banner && !home.url.includes('test=') && !home.url.includes('market='), `leave: ${JSON.stringify(home)}`);
   } else if (scenario === 'village') {
-    // The neighbours' houses: 24 stand where the layout says, each one solid;
+    // The neighbours' houses: 26 stand where the layout says, each one solid;
     // none on another, on anything that was here before, on the road, the
     // strip or its track; a man can stand on every doorstep and walk home from
     // it; the windows light after dark and the hearths smoke; the whole
@@ -5519,7 +5511,7 @@ try {
 
       // 2) each on ground of its own
       const things = [
-        ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9], ['the Quest Board', L.questBoard, 1.2],
+        ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9],
         ['the Tome', L.tome, 0.6], ['the campfire', L.campfire, 0.7], ['the dummy', L.dummy, 0.5],
         ['the old cart pitch', { x: 3.2, z: 8.5 }, 2.6], ['the spawn', L.playerSpawn, 0.5],
       ];
@@ -5567,7 +5559,7 @@ try {
         if (len > straight * 1.5 + 8) problems.push(`${h.id}: the way home from its door is ${len.toFixed(0)} long for ${straight.toFixed(0)} as the crow flies`);
       }
       // ...and from the strip, and from places a spent man is often found
-      for (const [name, x, z] of [['the strip', 27, 33], ['the Quest Board', 4, -0.5], ['the far lane', -36, 2], ['the east road', 4, 44], ['the hill', 36, -8]]) {
+      for (const [name, x, z] of [['the strip', 27, 33], ['the green by the fire', 4, -0.5], ['the far lane', -36, 2], ['the east road', 4, 44], ['the hill', 36, -8]]) {
         if (!g.planPath(g.colliders, { x, z }, home)) problems.push(`no way home from ${name}`);
       }
       p.respawn(L.playerSpawn.x, L.playerSpawn.z);
@@ -5603,13 +5595,13 @@ try {
     });
     console.log('village:', JSON.stringify({ ...v, problems: v.problems.length }));
     for (const problem of v.problems) errors.push(`village: ${problem}`);
-    if (v.count !== 24 || v.stood !== 24 || v.ids !== 24) errors.push(`village: ${v.count} plots, ${v.stood} houses stood, ${v.ids} names — wanted 24 of each`);
+    if (v.count !== 26 || v.stood !== 26 || v.ids !== 26) errors.push(`village: ${v.count} plots, ${v.stood} houses stood, ${v.ids} names — wanted 26 of each`);
     if (v.smokes < 12) errors.push(`village: only ${v.smokes} hearths smoke`);
     if (v.windows < 30) errors.push(`village: only ${v.windows} doorways and windows`);
     if (!(v.day < 0.25)) errors.push(`village: the windows glow by day (${v.day.toFixed(2)})`);
     if (!(v.night > 0.6)) errors.push(`village: the windows stay dark at night (${v.night.toFixed(2)})`);
     if (v.meshes > 14) errors.push(`village: ${v.meshes} meshes — the rows are not being baked`); // two a row at most, the windows, the embers
-    if (v.triangles > 24 * 6000) errors.push(`village: ${v.triangles} triangles for 24 houses`);
+    if (v.triangles > 26 * 6000) errors.push(`village: ${v.triangles} triangles for 26 houses`);
 
     // the map: The Village shows all 24, each with a line of its own
     await page.evaluate(() => window.__game.openPanel('map'));
@@ -5628,7 +5620,7 @@ try {
     });
     console.log('on the map:', onMap.lines.length, 'houses;', JSON.stringify(onMap.lines.slice(0, 2)));
     if (onMap.view !== 'village') errors.push('village: The Village button did not change the plan');
-    if (onMap.lines.length !== 24) errors.push(`village: the map shows ${onMap.lines.length} houses`);
+    if (onMap.lines.length !== 26) errors.push(`village: the map shows ${onMap.lines.length} houses`);
     if (new Set(onMap.lines.map((l) => l.note)).size !== onMap.lines.length) errors.push('village: two houses read the same line on the map');
     for (const l of onMap.lines) {
       if (l.note === onMap.idle || !/^The .+ — ./.test(l.note)) errors.push(`village: ${l.id} reads "${l.note}" on the map`);
@@ -6034,7 +6026,7 @@ try {
     // 12) left to the clock: to a stranger she is out at midday, and abed at night
     for (const [hour, where] of [[13, 'bench'], [23, 'within']]) {
       await page.evaluate(() => localStorage.clear());
-      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
       await wait(2200);
       const byClock = await see();
       want(byClock.where === where && byClock.shown === (where === 'bench'), `at ${hour} o'clock a stranger finds her ${byClock.where}`);
@@ -6078,7 +6070,7 @@ try {
       if (!ok) errors.push(`miller: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=miller&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=miller&village=in&weaver=in&chandler=in${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game, 30000);
       await page.evaluate(() => {
         window.__toastLog = [];
@@ -6263,7 +6255,7 @@ try {
       if (!ok) errors.push(`shed: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=shed&flaxwife=in&village=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=shed&flaxwife=in&village=in&weaver=in&chandler=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game);
       await wait(1500);
       // the rats are put out of the yard, and the player well away from it: nobody keeps the miller company
@@ -6550,7 +6542,7 @@ try {
     want(s.leaf > 0.3 && s.leaf < 1, `his door not left ajar behind him (${s.leaf.toFixed(2)})`);
 
     // 6) a load at night finds him home and abed, with no word said of it
-    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT });
     await wait(2500);
     s = await st();
     console.log('loaded at 23:00:', JSON.stringify(s));
@@ -6573,7 +6565,7 @@ try {
   if (scenario === 'clerkwife') {
     // The clerk's wife, Agnes: her day by the clock; on her bench shelling
     // peas; a stranger nodded to (not called); E begins the introduction, which
-    // asks his name if no one has; then her tally — what he tells her lands in
+    // never asks his name — he tells it her (only Mabel asks); then her tally — what he tells her lands in
     // the Treasury's day book, and pays nothing; a friend's visit counts what
     // is cut today; a knock brings her to the door the clerk shares; the test
     // world's `wife` commands, the true save untouched.
@@ -6663,7 +6655,7 @@ try {
     // 2) kept within by the suite's own address (as every other scenario has her); then out on her bench
     let s = await see();
     want(s.where === 'within' && !s.shown && !s.solid, `?clerkwife=in did not keep her within ${JSON.stringify({ where: s.where, shown: s.shown })}`);
-    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&weaver=in&chandler=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
     await until(() => !!window.__game, null, 30000);
     await wait(2500);
     await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000);
@@ -6695,7 +6687,9 @@ try {
     want(s.enabled && !s.visiting && s.talk === null, 'she called to him, or took his keys, of herself');
     await page.screenshot({ path: 'scripts/smoke-clerkwife-bench.png' });
 
-    // 4) the introduction: her first words, her name and her husband's, his name asked (no one has it yet)
+    // 4) the introduction: her first words, her name and her husband's — and HE tells her his name (as given
+    //    to Mabel: set here), she never asks it
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
     await page.keyboard.press('KeyE');
     const hello = await line('hovel', 20000);
     want(hello && hello.who === 'A woman' && hello.replies?.length === 1, `her first words ${JSON.stringify(hello)}`);
@@ -6704,10 +6698,13 @@ try {
     await wait(900);
     await page.screenshot({ path: 'scripts/smoke-clerkwife-talk.png' });
     await page.keyboard.press('KeyE');
-    const asks = await line('call you');
-    want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
-    await answer('wat');
-    want(await line('Good to meet you, Wat'), 'she did not take his name');
+    const names = await line(HUSBAND);
+    want(names && names.who === HER && !names.asking && names.replies?.length === 1 && names.replies[0].includes('My name is Wat'), `she did not name herself and her husband, leaving him to tell his name (${JSON.stringify(names)})`);
+    await page.keyboard.press('KeyE');
+    want(await line('Good to meet you, Wat'), 'she did not take the name he told her');
+    want(!(await see()).talk?.asking, 'she asked for his name');
+    await page.keyboard.press('KeyE');
+    await line('big ledger');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');
@@ -6882,18 +6879,18 @@ try {
     await page.keyboard.press('Escape');
   }
 
-  if (scenario === 'thatcher') {
-    // The thatcher, the second of the folk: his day by the clock; his roof a
-    // course a day (built from the save at each load, the ladders where he is at
-    // work); up his ladders he works, and comes down for a yealm and goes back
-    // up with it; he calls to no stranger, and E at the ladder's foot brings the
-    // thatcher down to talk, turned to face him — the introduction (he asks no
-    // name: the man tells the one he has); a friend's visit
-    // tells the roof; his stool of an evening; his door and a knock at night.
-    // A talk pays nothing.
+  if (scenario === 'farmer') {
+    // Roger the farmer and his hand (The Farmer's Hand): his day by the clock; out at
+    // the wheat field's fence by day; the field barred to a stranger; E at him —
+    // the introduction, the work offered and taken, the first lesson; at the
+    // ridge, THE CALL (what the field needs today), answered right — the work
+    // goes on and he is paid, or the field is rightly left and he is paid for
+    // that; a rule broken — put right, and warned once; the same rule broken
+    // again — turned off the field; asked back too soon, and after the days are
+    // served; his bench of an evening; a knock at night. Nothing of it pays XP.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
-      if (!ok) errors.push(`thatcher: ${what}`);
+      if (!ok) errors.push(`farmer: ${what}`);
     };
     const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
     const st = () =>
@@ -6903,226 +6900,447 @@ try {
         const box = document.getElementById('talk');
         const tag = document.getElementById('interact-prompt');
         return {
-          ...g.thatcher.state(),
-          spot: g.thatcher.spot.kind, visiting: g.folk.visiting(), call: g.folk.thatcherCall(), enabled: g.player.isEnabled(),
+          ...g.farmer.state(),
+          spot: g.farmer.spot.kind, visiting: g.folk.visiting(), enabled: g.player.isEnabled(), mode: g.player.mode,
           prompt: tag.classList.contains('hidden') ? '' : tag.textContent,
-          box: { shown: !box.classList.contains('hidden'), form: box.dataset.talk ?? null, who: box.querySelector('[data-talk-who]')?.textContent ?? '', line: box.querySelector('[data-talk-line]')?.textContent ?? '' },
-          drawnLeaf: Math.abs(g.village.doors.thatcher.pivot.rotation.y),
-          name: s.name, met: !!s.folk?.thatcher, deed: s.history.at(-1) ?? null,
-          purse: JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]),
-          laid: g.folk.thatchLaid(), ladders: !!g.village.places.thatcher.lowFoot,
-          far: Math.hypot(g.player.pos.x - g.thatcher.at().x, g.player.pos.z - g.thatcher.at().z),
+          box: { shown: !box.classList.contains('hidden'), who: box.querySelector('[data-talk-who]')?.textContent ?? '', line: box.querySelector('[data-talk-line]')?.textContent ?? '' },
+          drawnLeaf: Math.abs(g.village.doors.farmer.pivot.rotation.y),
+          name: s.name, met: !!s.folk?.farmer?.met, deeds: s.history.map((h) => `${h.type}:${h.questText}`),
+          farm: JSON.parse(JSON.stringify(s.farm)), standing: g.farm.standing(), job: g.farmJob(), coins: s.coins,
+          purse: JSON.stringify([s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp]), s.rank]),
+          far: Math.hypot(g.player.pos.x - g.farmer.at().x, g.player.pos.z - g.farmer.at().z),
         };
       });
-    // stand him `along` the house front from the door and `out` before it, turned to it, the eye behind him
-    const stand = (along, out) =>
-      page.evaluate(({ along, out }) => {
+    // stand him `off` from Roger, toward the village, turned to him, the eye behind
+    const beside = (off = 1.9) =>
+      page.evaluate((off) => {
         const g = window.__game;
-        const d = g.thatcher.places.door;
-        const f = d.facing;
-        g.player.respawn(d.x + Math.sin(f) * out + Math.cos(f) * along, d.z + Math.cos(f) * out - Math.sin(f) * along);
-        g.player.faceToward(d.x, d.z);
-        g.orbitCam.setView(f + 0.3, 0.2, 6);
-      }, { along, out });
+        const at = g.farmer.at();
+        const d = g.farmer.places.door;
+        // (on the side away from the field's fence: back toward his own door)
+        const dx = d.x - at.x;
+        const dz = d.z - at.z;
+        const len = Math.hypot(dx, dz) || 1;
+        g.player.respawn(at.x + (dx / len) * off, at.z + (dz / len) * off);
+        g.player.faceToward(at.x, at.z);
+        g.orbitCam.setView(Math.atan2(at.x - g.player.pos.x, at.z - g.player.pos.z) + Math.PI + 0.3, 0.2, 6);
+      }, off);
+    // …or at a ridge of the field (row), a pace along it from its village-ward end
+    const atRidge = (row = 4) =>
+      page.evaluate((row) => {
+        const g = window.__game;
+        const p = g.field.ridgePoint(row, g.field.halfLength - 2.5, 0.5);
+        g.player.respawn(p.x, p.z);
+        g.orbitCam.setView(0.6, 0.35, 7);
+      }, row);
     // a line of the talk written out and ready for its answer
-    const line = async (has = '') => {
+    const line = async (has = '', ms = 20000) => {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 20000);
+      }, has, ms);
       await wait(420);
       return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
     };
     const reply = (n) => page.keyboard.press(`Digit${n}`);
-    const toastsSeen = () => page.evaluate(() => window.__toastLog.join(' | '));
-    const WAL = await page.evaluate(() => window.__game.CONFIG.folk.thatcher.name);
+    const on = () => page.keyboard.press('Enter');
+    const ended = () => until(() => !window.__game.folk.visiting(), null, 8000);
+    const toasts = () => page.evaluate(() => (window.__toastLog || []).join(' | '));
+    const logToasts = () =>
+      page.evaluate(() => {
+        window.__toastLog = [];
+        new MutationObserver((ms) => {
+          for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+        }).observe(document.getElementById('toasts'), { childList: true });
+      });
+    const address = (q) => `http://localhost:${PORT}/?smoke=farmer&flaxwife=in&clerkwife=in&weaver=in&chandler=in&village=in&intro=0&farm=1${q}`;
 
-    // 0) the pure day, and the roof's count
+    // 0) his day by the clock (pure), and what the config says of the work
     const day = await page.evaluate(() => {
-      const { thatcherWants } = window.__game.folk;
+      const { farmerWants } = window.__game.folk;
       const at = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
-      return [thatcherWants(at(6, 59)), thatcherWants(at(7)), thatcherWants(at(17, 59)), thatcherWants(at(18)), thatcherWants(at(20, 59)), thatcherWants(at(21)), thatcherWants(at(12), true)];
+      return [farmerWants(at(5, 29)), farmerWants(at(5, 30)), farmerWants(at(12, 15)), farmerWants(at(18, 59)), farmerWants(at(19)), farmerWants(at(21, 59)), farmerWants(at(22)), farmerWants(at(3))];
     });
     console.log('his day:', JSON.stringify(day));
-    want(JSON.stringify(day) === JSON.stringify(['within', 'roof', 'roof', 'stool', 'stool', 'within', 'stool']), `thatcherWants wrong ${JSON.stringify(day)}`);
-    const R = await page.evaluate(() => window.__game.CONFIG.folk.thatcher.roof);
-    want(R.courses === 24 && R.first === 12, `the roof's config disagrees with the house's eight strakes (${JSON.stringify(R)})`);
+    want(JSON.stringify(day) === JSON.stringify(['within', 'work', 'rest', 'work', 'rest', 'rest', 'within', 'within']), `farmerWants wrong ${JSON.stringify(day)}`);
+    const C = await page.evaluate(() => ({ farm: window.__game.CONFIG.farm, name: window.__game.CONFIG.folk.farmer.name }));
+    const ROGER = C.name;
 
-    // 1) a blank save: twelve courses down, and he is up his ladders at his work (pinned there, at ten in the morning)
-    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&thatcher=roof&hour=10&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
+    // 1) a blank save, ten in the morning: out at the fence of his wheat, leaning on it
+    await page.goto(address('&farmer=out&hour=10'), { waitUntil: WAIT });
     await wait(2500);
-    await page.evaluate(() => {
-      window.__toastLog = [];
-      new MutationObserver((ms) => {
-        for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
-      }).observe(document.getElementById('toasts'), { childList: true });
-    });
+    await logToasts();
+    await page.evaluate(() => window.__game.farmer.pin('out', { at: 0, atOnce: true }));
+    await wait(1500);
     let s = await st();
-    console.log('up at his work:', JSON.stringify({ where: s.where, up: s.up, working: s.working, laid: s.laid, ladders: s.ladders, leaf: s.drawnLeaf }));
-    want(s.laid === R.first && s.ladders, `a blank save's roof: ${s.laid} courses, ladders ${s.ladders}`);
-    want(s.where === 'roof' && s.up && s.working && s.climb > 0.9, `not up his ladders at work ${JSON.stringify(s)}`);
-    want(s.drawnLeaf > 0.3 && s.drawnLeaf < 1, `his door not left ajar while he works (${s.drawnLeaf.toFixed(2)})`);
-    const rungs = await page.evaluate(() => window.__game.thatcher.places.rungs.map((r) => r.y));
-    want(rungs.length >= 10 && rungs.every((y, i) => !i || y > rungs[i - 1]), `the ladders' rungs: ${rungs.length}`);
-    // his hands and feet are on the rungs: each foot within a hand's breadth of one
-    const onRungs = await page.evaluate(() => {
+    const fence = await page.evaluate(() => {
       const g = window.__game;
-      const rig = g.thatcher.rig;
-      const v = new g.thatcher.places.rungs[0].constructor();
-      return rig.legs.map((l) => {
-        l.foot.updateWorldMatrix(true, false);
-        v.setFromMatrixPosition(l.foot.matrixWorld);
-        return Math.min(...g.thatcher.places.rungs.map((r) => Math.hypot(v.x - r.x, v.z - r.z) + Math.abs(v.y - r.y - 0.05)));
-      });
+      const at = g.farmer.at();
+      const f = g.field.toField(at.x, at.z);
+      let meshes = 0;
+      g.farmer.rig.group.traverse((o) => { if (o.isMesh && o.visible) meshes++; });
+      let skins = 0;
+      g.farmer.rig.group.traverse((o) => { if (o.isSkinnedMesh && o.visible) skins++; });
+      return { out: Math.abs(f.v) - (g.field.rows * g.layout.LAYOUT.field.spacing) / 2 - g.layout.LAYOUT.field.margin, meshes, skins, skinned: !!g.farmer.rig.group.getObjectByProperty('isSkinnedMesh', true), houses: g.layout.LAYOUT.houses.some((h) => h.id === 'farmer') && !g.layout.LAYOUT.houses.some((h) => h.id === 'thatcher') };
     });
-    console.log('feet from the rungs:', onRungs.map((d) => d.toFixed(2)).join(' '));
-    want(onRungs.every((d) => d < 0.22), `his feet are not on the rungs (${onRungs.map((d) => d.toFixed(2))})`);
+    console.log('at his fence:', JSON.stringify({ where: s.where, station: s.station, doing: s.doing, shown: s.shown, solid: s.solid, leaf: s.drawnLeaf.toFixed(2), ...fence }));
+    want(s.where === 'work' && s.station === 0 && s.shown && s.solid && s.settled, `not at his fence ${JSON.stringify({ where: s.where, station: s.station, shown: s.shown })}`);
+    want(s.doing === 'lean', `at the fence he is at ${s.doing}`);
+    want(fence.out > 0.3 && fence.out < 1.6, `he stands ${fence.out.toFixed(2)} outside the field's fence`);
+    want(fence.skinned && fence.skins === 1, `he is ${fence.skins} skinned meshes (${fence.meshes} meshes with what he holds)`);
+    want(fence.houses, 'the farmhouse is not on the layout in the thatcher’s place');
+    want(s.drawnLeaf > 0.3, `his door is shut while he is out (${s.drawnLeaf})`);
+    want(s.standing === 'stranger' && !s.met, 'a blank save is his hand, or knows him');
     await page.evaluate(() => {
       const g = window.__game;
-      const B = g.thatcher.places.BASE;
-      const f = g.thatcher.places.door.facing;
-      // (out along the lane, beyond his call: a stranger nearer is called to, and walking up begins the talk)
-      g.player.respawn(B.x + Math.sin(f) * 1.2 + Math.cos(f) * 6.0, B.z + Math.cos(f) * 1.2 - Math.sin(f) * 6.0);
-      g.orbitCam.setView(f + 1.1, 0.2, 3.0);
+      const d = g.farmer.places.door;
+      g.player.respawn(d.x + Math.sin(d.facing) * 5 - Math.cos(d.facing) * 4, d.z + Math.cos(d.facing) * 5 + Math.sin(d.facing) * 4);
+      g.orbitCam.setView(d.facing + Math.PI + 0.9, 0.3, 9);
     });
     await wait(1200);
-    await page.screenshot({ path: 'scripts/smoke-thatcher-roof.png' });
+    await page.screenshot({ path: 'scripts/smoke-farmer-house.png' });
 
-    // 2) down for a yealm, and back up with it on his shoulder
-    want(await page.evaluate(() => window.__game.thatcher.fetch()), 'he would not go down for a yealm');
-    const down = await until(() => !window.__game.thatcher.state().up, null, 20000);
-    const carried = await until(() => window.__game.thatcher.state().carrying, null, 30000);
-    const upAgain = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working && !t.carrying; }, null, 40000);
-    want(down && carried && upAgain, `the trip for a yealm (down ${down}, carried ${carried}, back at work ${upAgain})`);
-
-    // 3) a stranger along the lane before his house: he calls to no one — he talks only when a man comes up to him
-    await stand(3.0, 1.5);
-    await wait(4000);
+    // 2) a stranger at a ridge: the field is not his to work
+    await atRidge(4);
+    await wait(700);
     s = await st();
-    console.log('passing by:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
-    want(!(s.call > 0) && !s.box.shown && !s.visiting && s.enabled, `he called out to a man passing by ${JSON.stringify(s.box)}`);
-    await stand(0.6, 1.4); // up to the foot of his ladders
-    await wait(600);
-    s = await st();
-    want(s.prompt.includes('call up to the thatcher'), `the prompt at his ladder's foot: "${s.prompt}"`);
-    const before = s.purse;
-    // the name Mabel would have had of him: told, not asked
-    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
-
-    // 4) E: he calls that he is coming, comes down his ladders, turns to face him, and the introduction begins
+    want(s.prompt.includes('look over the field'), `a stranger's prompt at a ridge: "${s.prompt}"`);
     await page.keyboard.press('KeyE');
-    const holdThere = await until(() => (document.querySelector('[data-talk-line]')?.textContent ?? '').includes('come down'), null, 8000);
-    want(holdThere, 'no word from the roof that he is coming down');
+    await wait(900);
+    s = await st();
+    let said = await toasts();
+    console.log('a stranger at the ridge:', JSON.stringify({ mode: s.mode, said: said.slice(-110) }));
+    want(said.includes(`${ROGER} the farmer’s wheat`) && said.includes('Ask him for work'), `a stranger was not sent to him ("${said}")`);
+    want(s.mode === 'normal' && !Object.keys(s.farm.part).length && !s.farm.done.length && !s.box.shown, 'a stranger worked the field, or was asked the call');
+
+    // 3) E at him: the introduction, the work offered and taken, the first lesson
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
+    await beside();
+    await wait(700);
+    s = await st();
+    const before = s.purse;
+    const coins0 = s.coins;
+    want(s.prompt.includes('greet the farmer'), `a stranger's prompt at him: "${s.prompt}"`);
+    await page.keyboard.press('KeyE');
     let t = await line('hovel');
     s = await st();
-    console.log('come down:', JSON.stringify({ stance: s.stance, up: s.up, engaged: s.engaged, far: s.far.toFixed(2) }));
-    want(t && s.stance === 'ground' && !s.up && s.engaged, `he did not come down to talk ${JSON.stringify({ t, stance: s.stance })}`);
+    want(!!t && s.engaged && !s.enabled, `no introduction ${JSON.stringify({ t, engaged: s.engaged })}`);
     want(s.far > 0.9 && s.far < 2.6, `not a guest's distance off (${s.far.toFixed(2)})`);
     await wait(1200);
     const faces = await page.evaluate(() => {
       const g = window.__game;
-      const t = g.thatcher.state();
-      const toHim = Math.atan2(g.player.pos.x - t.x, g.player.pos.z - t.z);
-      return Math.abs(Math.atan2(Math.sin(toHim - t.facing), Math.cos(toHim - t.facing)));
+      const f = g.farmer.state();
+      const toHim = Math.atan2(g.player.pos.x - f.x, g.player.pos.z - f.z);
+      return Math.abs(Math.atan2(Math.sin(toHim - f.facing), Math.cos(toHim - f.facing)));
     });
-    want(faces < 0.35, `he does not face the man he talks to (${faces.toFixed(2)} rad off)`);
-    await page.screenshot({ path: 'scripts/smoke-thatcher-talk.png' });
+    want(faces < 0.4, `he does not face the man he talks to (${faces.toFixed(2)} rad off)`);
+    await page.screenshot({ path: 'scripts/smoke-farmer-talk.png' });
     await reply(1);
-    t = await line(WAL);
-    want(t?.who === WAL, `he never gave his name (${t?.who})`);
+    t = await line(ROGER);
+    want(t?.who === ROGER, `he never gave his name (${t?.who})`);
     const told = await page.evaluate(() => document.querySelector('[data-reply="0"]')?.textContent ?? '');
     want(told.includes('I’m Wat'), `the man did not tell his name: "${told}"`);
     await reply(1);
     t = await line('Wat.');
-    want(!!t && !t.asking, 'no word on the name he was told, or a name asked');
-    await page.keyboard.press('Enter');
-    t = await line('roof over him');
+    await on();
+    t = await line('doesn’t care what you meant');
     s = await st();
-    want(s.name === 'Wat' && s.met, `named and met (${s.name}, ${s.met})`);
-    want(s.deed?.type === 'meeting' && s.deed.questText.includes(WAL), `the meeting deed: ${JSON.stringify(s.deed)}`);
-    await page.keyboard.press('Enter');
-    t = await line('doesn’t go on in a day');
+    want(s.met && s.deeds.some((d) => d.startsWith('meeting:') && d.includes(ROGER) && d.includes('farmer')), `not met ${JSON.stringify(s.deeds)}`);
+    await on();
+    t = await line('pair of hands');
+    want(t?.replies?.length === 2, `the work was not offered ${JSON.stringify(t?.replies)}`);
     await reply(1);
-    t = await line('first light');
+    t = await line('hear the terms');
+    await on();
+    t = await line(`when the wheat comes in`);
+    await on();
+    t = await line('thinking is yours');
+    await on();
+    t = await line('same mistake twice');
+    s = await st();
+    want(s.standing === 'stranger', 'he was his hand before he said yes');
     await reply(1);
-    await until(() => !window.__game.folk.visiting(), null, 6000);
+    t = await line('my hand');
+    s = await st();
+    want(s.standing === 'hand' && !!s.farm.hired && s.deeds.some((d) => d.startsWith('farm:Taken on')), `not taken on ${JSON.stringify({ standing: s.standing, deeds: s.deeds })}`);
+    await on();
+    t = await line('wants ploughing');
+    want(!!t, 'no lesson before his first job');
+    await on();
+    t = await line('never work wet ground');
+    await on();
+    t = await line('potter’s clay');
+    await on();
+    t = await line('hearthstone');
+    s = await st();
+    want(!s.farm.taught?.wet, 'the rule was his before the lesson was heard');
+    await on();
+    t = await line('feel the ground first');
+    s = await st();
+    want(!!s.farm.taught?.wet && Object.keys(s.farm.taught).length === 1, `the first rule not taught ${JSON.stringify(s.farm.taught)}`);
+    await on();
+    t = await line('That’s the rule');
+    await reply(1);
+    await ended();
     await wait(1800);
     s = await st();
-    const toasts = await toastsSeen();
-    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, toasts }));
-    want(s.purse === before, 'a talk paid something');
-    want(toasts.includes(`a friend in`) && toasts.includes(WAL), `the meeting not told (${toasts})`);
-    const backUp = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working; }, null, 30000);
-    want(backUp, 'he did not go back up his ladders after the talk');
-
-    // 5) a friend's visit: the roof told by the courses down
-    await stand(0.6, 1.4); // (by his door, on the lane: the foot of his ladders within reach)
+    said = await toasts();
+    console.log('taken on and taught:', JSON.stringify({ standing: s.standing, taught: s.farm.taught, said: said.slice(-120) }));
+    want(s.purse === before && s.coins === coins0, 'the talk paid something');
+    want(said.includes('a friend in') && said.includes(ROGER), `the friendship not told ("${said}")`);
+    await beside();
     await wait(600);
     s = await st();
-    want(s.prompt.includes(`call up to ${WAL}`), `a friend's prompt at the ladder: "${s.prompt}"`);
-    await page.keyboard.press('KeyE');
-    t = await line('worth the climb');
-    want(!!t, 'no friend\'s greeting once he was down');
-    await reply(1); // how goes the roof
-    t = await line('courses down');
-    want(t?.text.includes(`${R.first} courses down, ${R.courses - R.first} to go`), `the roof report: "${t?.text}"`);
-    await page.keyboard.press('Enter');
-    t = await line('another');
-    await reply(3); // goodbye (the roof asked, three are left: advice, the straw, goodbye)
-    await until(() => !window.__game.folk.visiting(), null, 6000);
-    s = await st();
-    want(!s.visiting && s.deed?.type === 'meeting', 'a visit wrote a deed, or never ended');
+    want(s.prompt.includes(`ask ${ROGER} about the day’s work`), `a hand's prompt at him: "${s.prompt}"`);
 
-    // 6) evening: his stool and his spars
-    await page.evaluate(() => window.__game.thatcher.pin('stool'));
-    const sat = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'stool' && t.settled && t.seat > 0.98 && t.spars; }, null, 40000);
-    want(sat, 'he never sat down to his spars');
+    // 4) at the ridge: the call. The right answer — and the work goes on, or the field is rightly left.
+    // (he knows the ploughing's other rules too, from here on: only today's — wet — is asked, being fresh)
     await page.evaluate(() => {
-      const g = window.__game;
-      const S = g.thatcher.places.SEAT;
-      const f = g.thatcher.places.door.facing;
-      g.player.respawn(S.x + Math.sin(f) * 2.2 + Math.cos(f) * 1.2, S.z + Math.cos(f) * 2.2 - Math.sin(f) * 1.2);
-      g.player.faceToward(S.x, S.z);
-      g.orbitCam.setView(f + 0.6, 0.15, 2.4);
+      const f = window.__game.getState().farm;
+      f.taught = { ...f.taught, across: '2026-01-01', deep: '2026-01-01' };
     });
-    await wait(1200);
-    s = await st();
-    want(s.prompt.includes(`talk with ${WAL}`), `the prompt at his stool: "${s.prompt}"`);
-    await page.screenshot({ path: 'scripts/smoke-thatcher-stool.png' });
-
-    // 7) night: in at his door, which he shuts; a knock brings him to it
-    await page.evaluate(() => window.__game.thatcher.pin('in'));
-    const within = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'within' && t.settled && !t.shown; }, null, 40000);
-    s = await st();
-    want(within && s.drawnLeaf < 0.02 && !s.solid, `not within behind a shut door ${JSON.stringify({ where: s.where, leaf: s.drawnLeaf })}`);
-    await stand(0, 1.1);
+    const theCall = () =>
+      page.evaluate(() => {
+        const c = window.__game.farm.call();
+        return c ? { rule: c.rule.id, kase: c.kase.id, signs: c.kase.signs, right: c.kase.options.findIndex((o) => o.ok), bad: c.kase.options.findIndex((o) => o.bad), rest: c.kase.options.some((o) => o.ok && o.rest), n: c.kase.options.length, says: c.kase.right[0] } : null;
+      });
+    // E at the ridge, and the signs read through to the one that carries his choices
+    const toTheChoice = async (call) => {
+      await page.keyboard.press('KeyE');
+      for (const sign of call.signs.slice(0, -1)) {
+        await line(sign.slice(0, 30));
+        await on();
+      }
+      return line(call.signs.at(-1).slice(0, 30));
+    };
+    // turn the crop's count until the day's case is one that fits (the dice are the date's and the crop's)
+    const caseWhere = (want) =>
+      page.evaluate((want) => {
+        const g = window.__game;
+        const f = g.getState().farm;
+        for (let crops = 0; crops < 300; crops++) {
+          f.crops = crops;
+          const c = g.farm.call();
+          if (!c) continue;
+          const rest = c.kase.options.some((o) => o.ok && o.rest);
+          const bad = c.kase.options.some((o) => o.bad);
+          if ((want === 'work' && !rest) || (want === 'rest' && rest) || (want === 'bad-work' && bad && !rest) || (want === 'bad' && bad)) return true;
+        }
+        return false;
+      }, want);
+    // a new day on the stubble, for the next call (the suite's own doing: the day does not turn in a sitting)
+    const stubble = () =>
+      page.evaluate(() => {
+        const f = window.__game.getState().farm;
+        Object.assign(f, { stage: 0, done: [], part: {}, workedOn: null });
+        delete f.call;
+        delete f.rested;
+      });
+    want(await caseWhere('rest'), 'no day on which the wet ground must be left');
+    let call = await theCall();
+    await atRidge(4);
     await wait(700);
     s = await st();
-    want(s.spot === 'knock' && s.prompt.includes(`knock at ${WAL}`), `no knock offered at his door: "${s.prompt}"`);
-    await page.keyboard.press('KeyE');
-    t = await line('my door');
+    want(s.prompt.includes('look at what the field needs today'), `the call's prompt: "${s.prompt}"`);
+    t = await toTheChoice(call);
+    console.log('the call:', JSON.stringify({ rule: call.rule, kase: call.kase, who: t?.who, replies: t?.replies?.length }));
+    want(!!t && t.replies?.length === call.n && !t.who, `the call was not put to him ${JSON.stringify(t)}`);
+    await page.screenshot({ path: 'scripts/smoke-farmer-call.png' });
+    await reply(call.right + 1);
+    t = await line(call.says.slice(0, 24), 8000);
+    want(t?.who === ROGER, `no word from Roger on a field rightly left (${t?.who})`);
+    await on();
+    t = await line('wage all the same');
     s = await st();
-    want(t && s.where === 'door' && s.drawnLeaf > 1, `the knock did not bring him to his door ${JSON.stringify({ t, where: s.where })}`);
-    await reply(4);
-    await until(() => !window.__game.folk.visiting(), null, 6000);
-    const shut = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'within' && t.settled && t.leaf === 0; }, null, 15000);
-    want(shut, 'he did not go back in and shut his door');
+    want(!!t && t.who === ROGER, `no word from Roger on a field rightly left (${JSON.stringify(t)})`);
+    want(s.coins === coins0 + C.farm.wage && s.job === null && s.farm.rested === true && s.farm.call?.result === 'right', `a field rightly left: ${JSON.stringify({ coins: s.coins - coins0, job: s.job, call: s.farm.call })}`);
+    await on();
+    await ended();
+    await wait(600);
+    s = await st();
+    want(s.mode === 'normal' && !s.farm.done.length, 'he worked a field he had rightly left');
+    await atRidge(4);
+    await wait(700);
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    said = await toasts();
+    want(said.includes('left the field alone today'), `no word that the field was left ("${said.slice(-140)}")`);
 
-    // 8) the roof done (twelve days on): no ladders, and by day he sits at his spars
+    // …the next day the ground is fit: the right call, and the work begins at the ridge he stood by
+    await stubble();
+    want(await caseWhere('work'), 'no day on which the ground is fit');
+    call = await theCall();
+    await atRidge(4);
+    await wait(700);
+    t = await toTheChoice(call);
+    await reply(call.right + 1);
+    t = await line(call.says.slice(0, 24), 8000);
+    want(t?.who === ROGER, `no word from Roger on a good call (${t?.who})`);
+    await on();
+    const working = await until(() => window.__game.player.mode === 'work', null, 15000);
+    s = await st();
+    console.log('after a good call:', JSON.stringify({ working, mode: s.mode, call: s.farm.call }));
+    want(working, 'a good call did not set him to work');
+    want(s.farm.call?.result === 'right' && s.coins === coins0 + C.farm.wage, 'a call to work paid, or was not kept');
+    // the rest of the ridges by the rule itself; the last one pays, and Roger is the one who pays
+    await page.keyboard.press('KeyW'); // (called off the ridge)
+    await wait(500);
+    const paid = await page.evaluate(() => {
+      const g = window.__game;
+      let last = null;
+      for (let row = 0; row < g.CONFIG.farm.rows; row++) last = g.workFarmRow(row) ?? last;
+      return last;
+    });
+    want(paid?.done && paid.coins === C.farm.wage && paid.terms === 'wage', `the day's tilling paid ${JSON.stringify(paid)}`);
+
+    // 5) a rule broken: put right, and warned — once
+    // (the rule fresh in his head is now the second of the ploughing's — along the ridge, never
+    // across — which can be broken on any day: the wet ground's working day has no wrong answer)
+    await stubble();
+    await page.evaluate(() => {
+      const f = window.__game.getState().farm;
+      f.taught = { wet: '2026-01-01', across: f.taught.wet, deep: '2026-01-01' };
+    });
+    want(await caseWhere('bad-work'), 'no working day on which the rule can be broken');
+    call = await theCall();
+    await atRidge(5);
+    await wait(700);
+    t = await toTheChoice(call);
+    await reply(call.bad + 1);
+    t = await line('No, no.', 10000);
+    want(t?.who === ROGER, 'Roger did not stop him');
+    s = await st();
+    want(s.standing === 'hand' && !!s.farm.warned?.across && !s.farm.warned?.wet && s.farm.call?.result === 'warned', `not warned ${JSON.stringify({ standing: s.standing, warned: s.farm.warned, call: s.farm.call })}`);
+    await on();
+    t = await line('open them again');
+    await on();
+    t = await line('one warning');
+    want(!!t && t.text.includes('filling the furrows'), `the warning does not name the mistake: "${t?.text}"`);
+    await page.screenshot({ path: 'scripts/smoke-farmer-warned.png' });
+    await on();
+    t = await line('the right way', 8000);
+    await on();
+    await ended();
+    const set = await until(() => window.__game.player.mode === 'work', null, 15000);
+    want(set, 'warned and put right, he was not set to work');
+    await page.keyboard.press('KeyW');
+    await wait(500);
+
+    // 6) the same rule broken again: turned off the field
+    await stubble();
+    want(await caseWhere('bad'), 'no day on which the rule can be broken again');
+    call = await theCall();
+    await atRidge(5);
+    await wait(700);
+    t = await toTheChoice(call);
+    await reply(call.bad + 1);
+    t = await line('No, no.', 10000);
+    s = await st();
+    want(s.standing === 'fired' && s.farm.fired?.rule === 'across' && s.job === null, `not turned off ${JSON.stringify({ standing: s.standing, fired: s.farm.fired })}`);
+    await on();
+    await line('open them again');
+    await on();
+    t = await line('I warned you about filling the furrows');
+    want(!!t, 'he was not told why he is turned off');
+    await on();
+    t = await line('off my field');
+    await on();
+    await ended();
+    await wait(600);
+    await atRidge(5);
+    await wait(700);
+    s = await st();
+    want(s.prompt.includes('look over the field') && s.mode === 'normal', `turned off, the ridge offers "${s.prompt}"`);
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    said = await toasts();
+    want(said.includes('turned you off his field'), `turned off, the field says "${said.slice(-140)}"`);
+    s = await st();
+    want(s.deeds.some((d) => d.startsWith('farm:Turned off')), 'the firing is not in the history');
+    want(s.purse === before, 'the field paid XP, a rank or a streak');
+
+    // 7) he asks for his place back: too soon — and then, the days served, taken back with his warnings standing
+    await beside();
+    await wait(600);
+    await page.keyboard.press('KeyE');
+    t = await line('no work for you');
+    want(t?.replies?.[0] === 'Will you take me back?', `a man turned off is offered ${JSON.stringify(t?.replies)}`);
+    await reply(1);
+    t = await line('Not yet');
+    want(t?.text.includes(`${C.farm.firedDays} days`), `the days left: "${t?.text}"`);
+    await page.keyboard.press('Escape');
+    await ended();
+    await page.evaluate(() => (window.__game.getState().farm.fired.on = '2020-01-01'));
+    await wait(1200);
+    await beside();
+    await wait(600);
+    await page.keyboard.press('KeyE');
+    t = await line('no work for you');
+    await reply(1);
+    t = await line('done your work and my own');
+    s = await st();
+    want(s.standing === 'hand' && !s.farm.fired && !!s.farm.warned?.across, `not taken back with his warning standing ${JSON.stringify({ standing: s.standing, warned: s.farm.warned })}`);
+    await page.keyboard.press('Escape');
+    await ended();
+    s = await st();
+    want(s.deeds.some((d) => d.startsWith('farm:Taken back')), 'the taking back is not in the history');
+
+    // 8) evening: the bench by his door, whittling
+    await page.evaluate(() => window.__game.farmer.pin('out', { at: 'rest' }));
+    const sat = await until(() => { const f = window.__game.farmer.state(); return f.where === 'rest' && f.settled && f.seat > 0.98; }, null, 60000);
+    s = await st();
+    console.log('on his bench:', JSON.stringify({ sat, where: s.where, seat: s.seat, doing: s.doing }));
+    want(sat && s.doing === 'whittle', `not on his bench whittling ${JSON.stringify({ where: s.where, seat: s.seat, doing: s.doing })}`);
+    await page.evaluate(() => {
+      // (out before his bench, the eye further out still: the trees stand at the house's end)
+      const g = window.__game;
+      const at = g.farmer.at();
+      const d = g.farmer.places.door;
+      g.player.respawn(at.x + Math.sin(d.facing) * 2.1, at.z + Math.cos(d.facing) * 2.1);
+      g.player.faceToward(at.x, at.z);
+      g.orbitCam.setView(d.facing + 0.4, 0.2, 4.6);
+    });
+    await wait(900);
+    await page.screenshot({ path: 'scripts/smoke-farmer-bench.png' });
+
+    // 9) night: within, and a knock brings him to his door
+    // (the man stood between him and his door for the picture: out of his way first)
+    await atRidge(4);
+    await wait(400);
+    await page.evaluate(() => window.__game.farmer.pin('in'));
+    const within = await until(() => { const f = window.__game.farmer.state(); return f.where === 'within' && f.settled && !f.shown && f.leaf === 0; }, null, 60000);
+    want(within, 'he did not go in and shut his door');
     await page.evaluate(() => {
       const g = window.__game;
-      const d = new Date();
-      d.setDate(d.getDate() - 30);
-      g.getState().thatch = { begun: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
-      localStorage.setItem('crownbound_save', JSON.stringify(g.getState()));
+      const p = g.farmer.doorFront(1.2);
+      g.player.respawn(p.x, p.z);
+      g.player.faceToward(g.farmer.places.door.x, g.farmer.places.door.z);
     });
-    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&hour=10&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
-    await wait(2500);
+    await wait(700);
     s = await st();
-    console.log('the roof done:', JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where, done: s.done }));
-    want(s.laid === R.courses && !s.ladders && s.done && s.where === 'stool', `the roof done ${JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where })}`);
-    t = await page.evaluate(() => window.__game.folk.roofReport().join(' '));
-    want(t.startsWith('Done.'), `the finished roof's report: "${t}"`);
+    want(s.prompt.includes(`knock at ${ROGER}’s door`), `the prompt at his shut door: "${s.prompt}"`);
+    await page.keyboard.press('KeyE');
+    t = await line('door', 25000);
+    s = await st();
+    console.log('at his door:', JSON.stringify({ stance: s.stance, shown: s.shown, leaf: s.leaf, line: t?.text }));
+    want(!!t && s.stance === 'door' && s.shown && s.leaf > 1, `he did not come to the knock ${JSON.stringify({ stance: s.stance, shown: s.shown, leaf: s.leaf })}`);
+    want(t?.replies?.includes('What’s the work today?'), `a hand's menu at the door ${JSON.stringify(t?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
+    const shut = await until(() => { const f = window.__game.farmer.state(); return f.where === 'within' && f.settled && !f.shown && f.leaf === 0; }, null, 20000);
+    want(shut, 'he did not go back in and shut his door');
+
+    // 10) How to Play and the Map know the field as his
+    const sheets = await page.evaluate(() => {
+      const g = window.__game;
+      g.openPanel('settings');
+      const rules = document.querySelector('#settings-panel')?.textContent ?? '';
+      g.openPanel('map');
+      const map = document.querySelector('#map-panel, .panel:not(.hidden)')?.textContent ?? '';
+      return { rules: rules.includes('The Wheat Field') && rules.includes('turned off his field') && !rules.includes('Miller’s Strip'), map: map.includes('the wheat field') && !map.includes('miller’s strip') };
+    });
+    want(sheets.rules, 'How to Play does not tell of the wheat field and its master');
+    want(sheets.map, 'the Map still calls the field the miller’s');
   }
 
   if (scenario === 'households') {
@@ -7141,7 +7359,7 @@ try {
       if (!ok) errors.push(`households: ${what}`);
     };
     const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
-    const address = (query) => `http://localhost:${PORT}/?smoke=households&flaxwife=in&clerkwife=in&thatcher=in&intro=0${query}`;
+    const address = (query) => `http://localhost:${PORT}/?smoke=households&flaxwife=in&clerkwife=in&weaver=in&chandler=in&farmer=in&intro=0${query}`;
     const watchToasts = () =>
       page.evaluate(() => {
         window.__toastLog = [];
@@ -7200,20 +7418,21 @@ try {
       const { HOUSEHOLDS, householderDay, WORDS, ANSWERS, facts } = g.households;
       const bad = [];
       const houses = g.layout.LAYOUT.houses.map((h) => h.id);
-      const elders = ['flaxwife', 'wayside', 'thatcher'];
+      const elders = ['flaxwife', 'wayside', 'farmer', 'weaver', 'chandler'] // (the folk's houses, and the two young women's);
       const ids = HOUSEHOLDS.map((h) => h.id);
       if (houses.filter((id) => !elders.includes(id)).sort().join() !== [...ids].sort().join()) bad.push('the householders are not the houses that stood empty');
       if (new Set(HOUSEHOLDS.map((h) => h.name)).size !== ids.length) bad.push('two of them share a name');
-      const taken = [g.CONFIG.folk.flaxwife.name, g.CONFIG.folk.clerkwife.name, g.CONFIG.folk.clerkwife.husband, g.CONFIG.folk.thatcher.name];
+      const taken = [g.CONFIG.folk.flaxwife.name, g.CONFIG.folk.clerkwife.name, g.CONFIG.folk.clerkwife.husband, g.CONFIG.folk.farmer.name];
       for (const h of HOUSEHOLDS) if (taken.includes(h.name)) bad.push(`${h.id} has an elder's name`);
       const at = (h, m = 0, sec = 0) => new Date(2026, 5, 10, h, m, sec);
       const NAME = 'Bartholomew Longname'; // twenty letters: as long as a name may be
       let lines = 0;
       // the ways a day can stand, for their answers: every branch of every one of them is said at least once
       const LONG = 'Write the whole of the business plan for the company and send it to everyone at once';
-      const everyone = ['flaxwife', 'clerkwife', 'thatcher', ...ids];
+      const everyone = ['flaxwife', 'clerkwife', 'farmer', ...ids];
       const ways = [];
-      for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
+      // (and how he stands with the farmer: a stranger to the field, his hand, or turned off it)
+      for (const hand of ['stranger', 'hand', 'fired']) for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
         for (const done of [0, 1, 5]) {
           for (const job of [null, 'till', 'sow', 'tend', 'reap']) {
             for (const night of [false, true]) {
@@ -7226,7 +7445,7 @@ try {
                   stats: done === 0 ? { ath: 1, int: 1, wis: 1, inf: 1 } : { ath: 12.4, int: 1.2, wis: 7, inf: 3.3 },
                   met: done === 0 ? 1 : 23, unmet: done === 5 ? [] : done === 1 ? ['potter'] : everyone.filter((id) => id !== 'wellhouse'), day: ways.length,
                   days: done === 0 ? 1 : 364, rats: done === 0 ? 0 : done === 1 ? 1 : 3,
-                  job, ridges: done === 0 ? 0 : 7, rows: 10,
+                  job, ridges: done === 0 ? 0 : 7, rows: 10, hand,
                   coins: done * 400, cudgel: 300, saved: done * 10, loaves: done === 0 ? 0 : done === 1 ? 1 : 6,
                   dummy: done > 0, wounded: done === 1 && night, hour: night ? 22 : 13, night, moonLit, waxing: job !== 'sow',
                   slept: job === 'till' ? 'dawn' : job === 'sow' ? 'late' : null, cart: job === 'till' ? 'open' : job === 'sow' ? 'early' : 'gone', sleepHours: 7,
@@ -7647,7 +7866,7 @@ try {
     await page.evaluate((ymd) => {
       const s = JSON.parse(localStorage.getItem('crownbound_save'));
       s.name = 'Wat';
-      s.folk = { flaxwife: { met: ymd, noticed: ymd }, clerkwife: { met: ymd, noticed: ymd }, thatcher: { met: ymd } };
+      s.folk = { flaxwife: { met: ymd, noticed: ymd }, clerkwife: { met: ymd, noticed: ymd }, farmer: { met: ymd } };
       s.quests.daily = { date: ymd, deeds: [{ text: 'Study for the econ test', completed: false, virtues: ['wis'], plan: 'after class, at the library' }] };
       localStorage.setItem('crownbound_save', JSON.stringify(s));
     }, ymd);
@@ -7743,11 +7962,11 @@ try {
     want(String((await reqs()).at(-1)?.system).startsWith('You are Agnes') && String((await reqs()).at(-1)?.system).includes('notch nothing'), 'Agnes was not charged as herself');
     await page.keyboard.press('Escape');
     await ended();
-    await page.evaluate(() => window.__game.thatcher.pin('stool', { atOnce: true }));
+    await page.evaluate(() => window.__game.farmer.pin('out', { at: 'rest', atOnce: true }));
     await wait(1500);
-    const roger = await page.evaluate(() => window.__game.voices.charge('thatcher', { at: 'stool', now: { hour: 19 } }));
-    want(roger.startsWith('You are Roger') && /courses/.test(roger) && roger.includes('never ask a man his name'), 'Roger is not charged as himself');
-    await page.evaluate(() => { window.__game.folk.visitThatcher(); });
+    const roger = await page.evaluate(() => window.__game.voices.charge('farmer', { at: 'rest', now: { hour: 19 } }));
+    want(roger.startsWith('You are Roger') && /wheat field/.test(roger) && roger.includes('never plough wet ground') && roger.includes('never ask a man his name'), 'Roger is not charged as himself');
+    await page.evaluate(() => { window.__game.folk.visitFarmer(); });
     const his = await line('Wat');
     want(his?.replies?.includes('Talk about something else…'), `Roger's menu ${JSON.stringify(his?.replies)}`);
     await page.keyboard.press('Escape');
@@ -7778,6 +7997,211 @@ try {
     want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
+  } else if (scenario === 'journal') {
+    // The journal (2026-12-12): the Quest Board's post and the settings' button are
+    // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of
+    // it, since the same evening); three pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
+    // and the candle open its Sleep and Vow pages. On the Sleep page a plan is written
+    // (in bed by, up by); once a night's planned waking has passed, the next time the
+    // game is open the journal opens itself there and asks whether it was kept — in
+    // bed on time? up on time? (for a no, roughly when) — or "I don't remember". It is
+    // asked once, written into the sleep log, and pays nothing: no XP, coins, stamina,
+    // streak or history. The cot marks no night (the house scenario checks that).
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`journal: ${what}`);
+    };
+    const which = () => page.evaluate(() => window.__game.openPanelId());
+    const pageOf = () => page.evaluate(() => window.__game.openJournalPage());
+    const ledger = () =>
+      page.evaluate(() => {
+        const s = window.__game.getState();
+        return { coins: s.coins, xp: Object.values(s.stats).map((v) => `${v.level}:${v.xp}`).join(), history: s.history.length, streak: s.streak.current, stamina: s.stamina.current };
+      });
+
+    // 1) no post, no button: Esc and the Journal tab open the journal on its Deeds page, where he stands
+    await page.evaluate(() => window.__game.player.respawn(4, -0.5)); // where the Quest Board stood
+    await wait(800);
+    const bare = await page.evaluate(() => ({
+      layout: 'questBoard' in window.__game.layout.LAYOUT,
+      prompt: document.getElementById('interact-prompt').classList.contains('hidden') ? '' : document.getElementById('interact-prompt').textContent,
+      sleep: window.__game.getState().sleep,
+    }));
+    want(!bare.layout && !bare.prompt, `the Quest Board's post still stands (${JSON.stringify(bare)})`);
+    want(!bare.sleep.plan && !bare.sleep.retiredAt && bare.sleep.log.length === 0, `a blank save's sleep ${JSON.stringify(bare.sleep)}`);
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    want(await until(() => window.__game.openPanelId() === 'journal'), `the Journal tab opened "${await which()}", not the journal`);
+    const first = await page.evaluate(() => ({
+      title: document.querySelector('#journal-panel h1').textContent,
+      tabs: [...document.querySelectorAll('#journal-tabs [data-journal-page]')].map((t) => `${t.dataset.journalPage}${t.classList.contains('chosen') ? '*' : ''}`).join(),
+      calendar: !!document.querySelector('#journal-body [data-cal]'),
+      weekly: document.getElementById('journal-body').textContent.includes('Weekly Bounty'),
+      enabled: window.__game.player.isEnabled(),
+    }));
+    console.log('the journal:', JSON.stringify(first));
+    want(first.title === 'Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
+    want(first.calendar && first.weekly && !first.enabled, 'the Deeds page is not the board (or the keys were left his)');
+    await setDeed('Journal run', { hour: 7, where: 'the park' });
+    want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]?.text)) === 'Journal run', 'a deed set in the journal was not kept');
+
+    // 2) the Sleep page with no plan: the form, filled with the config's times
+    await page.click('#journal-tabs [data-journal-page="sleep"]');
+    await wait(300);
+    const form = await page.evaluate(() => ({
+      page: window.__game.openJournalPage(),
+      ask: !!document.querySelector('#journal-body [data-sleep-ask]'),
+      bed: document.querySelector('#journal-body [data-sleep-bed-input]')?.value,
+      wake: document.querySelector('#journal-body [data-sleep-wake-input]')?.value,
+      hours: document.querySelector('#journal-body [data-sleep-hours]')?.textContent,
+      none: /No nights written yet/.test(document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? ''),
+      xp: /earns no XP/.test(document.getElementById('journal-body').textContent),
+      C: window.__game.CONFIG.sleep,
+    }));
+    console.log('the Sleep page:', JSON.stringify(form));
+    want(form.page === 'sleep' && !form.ask && form.none, `the Sleep page with no plan ${JSON.stringify(form)}`);
+    want(form.bed === form.C.bed && form.wake === form.C.wake && /8 hours of sleep/.test(form.hours), `the plan's form ${JSON.stringify(form)}`);
+    want(form.xp, 'the Sleep page does not say it earns no XP');
+    // the plan written: 22:30 → 06:30, nothing paid, and no question tonight about last night
+    const before = await ledger();
+    await fill('#journal-body [data-sleep-bed-input]', '22:30');
+    await fill('#journal-body [data-sleep-wake-input]', '06:30');
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    const planned = await page.evaluate(() => ({ plan: window.__game.getState().sleep.plan, asks: window.__game.sleep.asks(), text: document.querySelector('#journal-body [data-sleep-plan]')?.textContent ?? '' }));
+    console.log('the plan:', JSON.stringify(planned));
+    want(planned.plan?.bed === '22:30' && planned.plan?.wake === '06:30' && !!planned.plan?.set, `the plan was not written ${JSON.stringify(planned.plan)}`);
+    want(!planned.asks, 'a plan written today asked about a night before it');
+    want(/10:30 PM/.test(planned.text) && /6:30 AM/.test(planned.text) && /Change it/.test(planned.text), `the plan reads "${planned.text}"`);
+    want(JSON.stringify(await ledger()) === JSON.stringify(before), 'writing a sleep plan paid or took something');
+
+    // 3) The Vow page, then Esc shuts the journal and the Journal tab opens it again on Deeds
+    await page.click('#journal-tabs [data-journal-page="vow"]');
+    await wait(300);
+    want((await pageOf()) === 'vow' && (await page.evaluate(() => !!document.querySelector('#journal-body [data-vow-setup]'))), 'The Vow page does not offer a vow to swear');
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc over the journal left "${await which()}"`);
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === 'settings');
+    await page.click('#settings-body [data-tab="journal"]');
+    await until(() => window.__game.openPanelId() === 'journal');
+    want((await pageOf()) === 'deeds', `the Journal tab opened the journal on "${await pageOf()}", not Deeds`);
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null, `Esc over the journal left "${await which()}"`);
+    // J and E with nothing near open nothing; the ledger and the candle open their pages
+    await page.keyboard.press('KeyJ');
+    await wait(500);
+    want((await which()) === null, `J opened "${await which()}"`);
+    await page.keyboard.press('KeyE');
+    await wait(500);
+    want((await which()) === null, `E with nothing near opened "${await which()}"`);
+    await page.evaluate(() => window.__game.openPanel('ledger'));
+    want((await which()) === 'journal' && (await pageOf()) === 'sleep', `the ledger opened "${await which()}/${await pageOf()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    want((await which()) === 'journal' && (await pageOf()) === 'vow', `the candle opened "${await which()}/${await pageOf()}"`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+
+    // 4) the plan as if written three days ago: the next load, the journal opens itself
+    //    on the Sleep page and asks about the last night whose waking has passed
+    await page.evaluate(() => {
+      const g = window.__game;
+      const copy = JSON.parse(g.exportSave());
+      copy.sleep.plan.set = new Date(Date.now() - 3 * 864e5).toISOString();
+      g.importSave(JSON.stringify(copy));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    const opened = await until(() => window.__game.openPanelId() === 'journal' && window.__game.openJournalPage() === 'sleep' && !!document.querySelector('#journal-body [data-sleep-ask]'), null, 20000);
+    const q = await page.evaluate(() => ({
+      asks: window.__game.sleep.asks(),
+      night: document.querySelector('#journal-body [data-sleep-ask]')?.dataset.sleepAsk,
+      text: document.querySelector('#journal-body [data-sleep-ask]')?.textContent.replace(/\s+/g, ' ') ?? '',
+      save: document.querySelector('#journal-body [data-sleep-save]')?.disabled,
+    }));
+    console.log('the question:', JSON.stringify(q));
+    want(opened, 'the journal did not open itself on the Sleep page to ask about the night');
+    want(q.asks && q.night === q.asks.night && /In bed by 10:30 PM\?/.test(q.text) && /Up by 6:30 AM\?/.test(q.text), `the question reads "${q.text}"`);
+    want(q.save === true, 'Save was offered before both questions were answered');
+    await page.screenshot({ path: 'scripts/smoke-journal-sleep.png' });
+
+    // 5) in bed on time, up late (about 7:15): written as half kept, and nothing paid
+    const before2 = await ledger();
+    await page.click('#journal-body [data-sleep-bed="yes"]');
+    await page.click('#journal-body [data-sleep-wake="no"]');
+    await wait(200);
+    want(await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-wake-at]') && !document.querySelector('#journal-body [data-sleep-bed-at]')), 'a "no" did not ask roughly when (or a "yes" did)');
+    await fill('#journal-body [data-sleep-wake-at]', '07:15');
+    await page.click('#journal-body [data-sleep-save]');
+    await wait(400);
+    const told = await page.evaluate(() => {
+      const s = window.__game.getState().sleep;
+      const n = s.log[s.log.length - 1];
+      return {
+        n,
+        asked: s.asked,
+        wakeAt: n?.wake ? [new Date(n.wake).getHours(), new Date(n.wake).getMinutes()].join(':') : null,
+        bedAt: n?.bed ? [new Date(n.bed).getHours(), new Date(n.bed).getMinutes()].join(':') : null,
+        asks: window.__game.sleep.asks(),
+        ask: !!document.querySelector('#journal-body [data-sleep-ask]'),
+        kept: document.querySelector('#journal-body [data-sleep-kept]')?.textContent,
+        row: document.querySelector('#journal-body [data-sleep-nights] .deed')?.textContent.replace(/\s+/g, ' ') ?? '',
+      };
+    });
+    console.log('answered:', JSON.stringify(told));
+    want(told.n?.night === q.night && told.n.bedOk === true && told.n.wakeOk === false && told.n.verdict === 'partly', `the night written ${JSON.stringify(told.n)}`);
+    want(told.bedAt === '22:30' && told.wakeAt === '7:15', `the night's times ${told.bedAt} → ${told.wakeAt}`);
+    want(told.asked === q.night && !told.asks && !told.ask, 'the night was asked again after it was answered');
+    want(told.kept === '0 of 1 night' && /half kept/.test(told.row) && /up 7:15/.test(told.row), `the nights read "${told.kept}" / "${told.row}"`);
+    want(JSON.stringify(await ledger()) === JSON.stringify(before2), 'answering about a night paid or took something');
+    want(/half the plan kept/.test(await seenToasts()), 'answering was not told');
+    // shut, then the next look and a reload: not asked again
+    await page.keyboard.press('Escape');
+    await wait(3500);
+    want((await which()) === null, `the journal opened itself again (${await which()}/${await pageOf()})`);
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    await wait(5000);
+    want((await which()) === null, 'a reload asked about the same night again');
+
+    // 6) "I don't remember": the night passed over, nothing written
+    await page.evaluate(() => {
+      const g = window.__game;
+      const copy = JSON.parse(g.exportSave());
+      copy.sleep.log = [];
+      delete copy.sleep.asked;
+      g.importSave(JSON.stringify(copy));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await until(() => window.__game && window.__game.sleep, null, 20000);
+    want(await until(() => !!document.querySelector('#journal-body [data-sleep-pass]'), null, 20000), 'the question was not asked afresh');
+    await page.click('#journal-body [data-sleep-pass]');
+    await wait(300);
+    const passed = await page.evaluate(() => ({ s: window.__game.getState().sleep, asks: window.__game.sleep.asks(), ask: !!document.querySelector('#journal-body [data-sleep-ask]') }));
+    want(passed.s.log.length === 0 && !!passed.s.asked && !passed.asks && !passed.ask, `"I don't remember" ${JSON.stringify(passed)}`);
+
+    // 7) the plan changed (23:00 → 07:00) and taken away
+    await page.click('#journal-body [data-sleep-edit]');
+    await wait(200);
+    await fill('#journal-body [data-sleep-bed-input]', '23:00');
+    await fill('#journal-body [data-sleep-wake-input]', '07:00');
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    const changed = await page.evaluate(() => window.__game.getState().sleep.plan);
+    want(changed?.bed === '23:00' && changed?.wake === '07:00', `the plan was not changed ${JSON.stringify(changed)}`);
+    await page.click('#journal-body [data-sleep-clear]');
+    await wait(300);
+    want(!(await page.evaluate(() => window.__game.getState().sleep.plan)) && (await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-set]'))), 'the plan was not taken away');
+    await page.keyboard.press('Escape');
+    await wait(300);
+    // nothing of the sleep tool in the history, ever
+    want(!(await page.evaluate(() => window.__game.getState().history.some((h) => h.type === 'sleep'))), 'a night was written into the history');
   } else if (scenario === 'vow') {
     // The Vow (the candle on the hovel's shelf): offered at the candle, sworn
     // (no words refused; days already kept counted), the days marked, a slip
@@ -7836,7 +8260,7 @@ try {
     want(offered.includes('the vow candle'), `the candle was not offered ("${offered}")`);
     await page.keyboard.press('KeyE');
     await wait(500);
-    want(await shown('#vow-panel:not(.hidden) [data-vow-setup]'), 'E at the candle did not open the vow, to be sworn');
+    want(await shown('#journal-panel:not(.hidden) [data-vow-setup]'), 'E at the candle did not open the vow, to be sworn');
     want((await text('[data-vow-caution]')).includes('doctor'), 'no word of caution about drink or pills');
 
     // 2) sworn: no words refused; then words, three days already kept, a cost
@@ -8072,6 +8496,396 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'bonds') {
+    // Bonds & Bloodline (v4): the weaver's and the chandler's daughters at their doors — Isabel standing at her
+    // spindle, Beatrice seated at her rushes; nothing of what may come of it told in How to Play. Meeting Isabel
+    // (she never asks his name: he tells it); a kind word laughed off too soon, and landing once he has come by on
+    // enough days; the walk refused before his day's work, taken once days are kept (the scene darkened under the
+    // box); the question put and answered; another girl's kindness refused; the wedding told over black, and she
+    // at home; her evening question about tomorrow, its deed on tomorrow's board, and how today's went; a knock at
+    // her father's door; the child told of, born in the night, named, in the cradle, on its feet, at his heels;
+    // abed at night; nothing paid; every line of theirs fits the box.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`bonds: ${what}`);
+    };
+    const open = async (q) => {
+      await page.goto(`http://localhost:${PORT}/?smoke=bonds&flaxwife=in&clerkwife=in&farmer=in&village=in&intro=0${q}`, { waitUntil: WAIT, timeout: 40000 });
+      await until(() => !!window.__game, null, 30000);
+      await wait(2500);
+    };
+    const talk = () => page.evaluate(() => window.__game.folk.talkShown());
+    const line = async (has = '', ms = 20000) => {
+      const ok = await until((w) => {
+        const t = window.__game.folk.talkShown();
+        return !!t && !t.call && t.written && t.text.includes(w);
+      }, has, ms);
+      await wait(420);
+      return ok ? talk() : null;
+    };
+    // press on (E) through the talk until a line with `has` is written (or give up)
+    const onTo = async (has, presses = 8) => {
+      for (let i = 0; i < presses; i++) {
+        const t = await talk();
+        if (t?.written && t.text.includes(has)) {
+          await wait(450); // (a line is deaf to keys for 300 ms after it is written)
+          return t;
+        }
+        if (t?.written && !t.asking) await page.keyboard.press('KeyE');
+        await wait(900);
+      }
+      return line(has, 6000);
+    };
+    const choose = async (re) => {
+      const t = await talk();
+      const i = t?.replies?.findIndex((r) => new RegExp(re).test(r)) ?? -1;
+      if (i < 0) return false;
+      await page.keyboard.press(`Digit${i + 1}`);
+      await wait(500);
+      return true;
+    };
+    const answer = async (text) => {
+      await page.waitForSelector('[data-talk-input]', { timeout: 6000 }).catch(() => {});
+      await wait(450);
+      if (text) await page.type('[data-talk-input]', text);
+      await page.keyboard.press('Enter');
+    };
+    const ended = () => until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
+    const purse = () => page.evaluate(() => {
+      const s = window.__game.getState();
+      return JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]);
+    });
+    const state = (fn, arg) => page.evaluate(fn, arg);
+    // days back from today, as the save writes them
+    const back = (n) => state((n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }, n);
+    // days kept, written into the history as done dailies (no XP: only the record the gates read)
+    const keep = (days) => state((days) => {
+      const g = window.__game;
+      const s = g.getState();
+      for (const d of days) if (!s.history.some((h) => h.type === 'daily' && h.date === d)) s.history.push({ date: d, questText: 'A deed', statTrained: 'ath', type: 'daily' });
+      g.bonds.save();
+    }, days);
+    const court = (patch) => state((patch) => {
+      const g = window.__game;
+      const s = g.getState();
+      s.folk.weaver.court = { ...s.folk.weaver.court, ...patch };
+      g.bonds.save();
+      return s.folk.weaver.court;
+    }, patch);
+    const before = (who, out = 2.0) => state(([who, out]) => {
+      const g = window.__game;
+      const P = g.bonds[who].places;
+      const f = P.seat.facing;
+      g.player.respawn(P.SEAT.x + Math.sin(f) * out, P.SEAT.z + Math.cos(f) * out);
+      g.player.faceToward(P.SEAT.x, P.SEAT.z);
+      g.orbitCam.setView(f + 0.4, 0.2, 4.5);
+    }, [who, out]);
+    const prompt = (has) => until((w) => {
+      const tag = document.getElementById('interact-prompt');
+      return !tag.classList.contains('hidden') && tag.textContent.includes(w);
+    }, has, 15000);
+    const visitIsabel = async (label) => {
+      await before('isabel');
+      want(await prompt(label), `E does not offer "${label}" before Isabel`);
+      await page.keyboard.press('KeyE');
+    };
+
+    // 1) both at their doors
+    await open('&hour=13&weaver=out&chandler=out');
+    const startPurse = await purse();
+    const at = await state(() => {
+      const g = window.__game;
+      return { i: g.bonds.isabel.state(), b: g.bonds.beatrice.state(), craft: g.bonds.beatrice.rig.craft, houses: g.village.houses.length };
+    });
+    console.log('at their doors:', JSON.stringify({ isabel: [at.i.where, at.i.stands, at.i.chore, at.i.seat], beatrice: [at.b.where, at.b.seat, at.craft], houses: at.houses }));
+    want(at.i.where === 'bench' && at.i.shown && at.i.stands && at.i.chore === 'spin' && at.i.seat < 0.05 && at.i.solid, `Isabel is not standing at her door spinning ${JSON.stringify(at.i)}`);
+    want(at.b.where === 'bench' && at.b.shown && at.b.seat > 0.95 && at.b.sewing && at.craft === 'rush' && at.b.solid, `Beatrice is not sitting at her rushes ${JSON.stringify(at.b)}`);
+    // nothing of it told: How to Play (every fold, open or shut) says nothing of courting
+    const rules = await state(() => {
+      window.__game.openPanel('settings');
+      return document.getElementById('settings-panel').textContent;
+    });
+    await state(() => window.__game.closePanel());
+    want(rules.length > 2000, `the settings were not read (${rules.length} letters)`);
+    want(!/marr|wedding|courting|courtship|sweetheart|romanc|bride|pursue|flirt/i.test(rules), 'How to Play tells of courting or marriage');
+    const lines = await state(() => ['weaver', 'chandler'].flatMap((id) => window.__game.bonds.lines(id)));
+    const long = lines.filter((l) => l.length > 118 || /colour|neighbour|\bgrey\b|undefined|NaN/.test(l));
+    want(!long.length, `lines too long or misspelled: ${long.join(' | ')}`);
+    await before('isabel', 2.4);
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-bonds-isabel.png' });
+
+    // 2) meeting Isabel: she never asks his name — he tells it
+    await state(() => (window.__game.getState().name = 'Wat'));
+    await visitIsabel('greet the weaver');
+    const first = await line('hovel by the fire');
+    want(first?.who === 'A young woman' && first.replies?.length === 1, `her first words ${JSON.stringify(first)}`);
+    await page.keyboard.press('KeyE');
+    const named = await line('I’m Isabel');
+    want(named && !named.asking && named.replies?.[0]?.includes('I’m Wat'), `he does not tell her his name, or she asks it ${JSON.stringify(named)}`);
+    const menu1 = await onTo('watch me spin', 10);
+    console.log('her menu:', JSON.stringify(menu1?.replies));
+    const KIND = await state(() => window.__game.bonds.words.MAIDENS.weaver.kind);
+    const EARLY = await state(() => window.__game.bonds.words.MAIDENS.weaver.early);
+    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
+    let c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.visits === 1 && c.stage === 'friend' && (await state(() => window.__game.folk.folkMet('weaver'))), `not met, or the day not counted ${JSON.stringify(c)}`);
+    // 3) a kind word too soon: laughed off
+    await choose(KIND.map((k) => k.replace(/[.?]/g, '\\$&')).join('|'));
+    const early = await until((E) => { const t = window.__game.folk.talkShown(); return !!t?.written && E.includes(t.text); }, EARLY, 15000);
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(early && c.stage === 'friend', `a kind word on the first day was not laughed off ${JSON.stringify(c)}`);
+    await wait(600);
+    await choose('Goodbye');
+    await ended();
+
+    // 4) three days of talk, and it lands
+    await court({ visits: 3, last: await back(1) });
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('Wat');
+    await choose(KIND.map((k) => k.replace(/[.?]/g, '\\$&')).join('|'));
+    const took = await line('Did you, now');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(took && c.stage === 'fond' && c.visits === 4, `the kind word did not land after three days ${JSON.stringify(c)}`);
+    const menu2 = await onTo('keep coming this way', 4);
+    want(menu2?.replies?.includes('Walk with me a while?'), `no walk offered once she is fond ${JSON.stringify(menu2?.replies)}`);
+    // 5) the walk, before his day's work: not yet
+    await choose('Walk with me');
+    want(await line('done what you set out to do'), 'the walk was not put off till his day’s work is done');
+    want((await state(() => window.__game.bonds.courtOf('weaver'))).stage === 'fond', 'she walked out before he had kept any days');
+    await choose('Goodbye');
+    await ended();
+    // 6) days kept since: she walks out with him, the scene dark under the box
+    await court({ fondOn: await back(5), sinceFond: 2 });
+    await keep([await back(1), await back(2), await back(3)]);
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('');
+    await choose('Walk with me');
+    await line('Father! I’m going out');
+    await page.keyboard.press('KeyE');
+    const dark = await until(() => window.__game.bonds.sheet().veil, null, 10000);
+    want(dark, 'the scene did not darken for the walk');
+    const asked = await line('what does a man do all day');
+    want(asked, 'she did not ask about his day on the walk');
+    await wait(500);
+    await page.screenshot({ path: 'scripts/smoke-bonds-walk.png' });
+    await onTo('Walk me back', 8);
+    await page.keyboard.press('KeyE');
+    want(await until(() => !window.__game.bonds.sheet().veil, null, 10000), 'the dark did not lift after the walk');
+    await line('Same time tomorrow');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.stage === 'walking' && c.walks === 1, `the walk was not counted ${JSON.stringify(c)}`);
+    want((await seenToasts()).includes('doesn’t quite manage to stop smiling'), 'no word as they came back');
+    await choose('Goodbye');
+    await ended();
+
+    // 7) the question: after enough walks and days kept
+    await court({ walks: 3, walkingOn: await back(10), lastWalk: await back(1) });
+    await keep(await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((n) => back(n))));
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    await line('');
+    want(await choose('something I want to ask'), 'no question to ask after three walks');
+    const go = await line('Go on, then');
+    want(go?.replies?.[0] === 'Will you marry me, Isabel?', `the question ${JSON.stringify(go?.replies)}`);
+    await page.keyboard.press('KeyE');
+    want(await line('of course, yes'), 'she did not say yes');
+    c = await state(() => window.__game.bonds.courtOf('weaver'));
+    want(c.stage === 'betrothed' && c.weddingOn === (await back(-3)), `not promised, the wedding not in three days ${JSON.stringify(c)}`);
+    await onTo('Three days, Wat', 4);
+    await choose('Goodbye');
+    await ended();
+    // another girl's kindness, with a sweetheart: she will have none of it
+    const other = await state(() => {
+      const g = window.__game;
+      g.getState().folk.chandler = { met: g.bonds.tomorrowStr() };
+      return g.bonds.courtKindWord('chandler');
+    });
+    want(other === 'other', `Beatrice took a kind word from a promised man (${other})`);
+
+    // 8) the wedding day: told over black, and she comes home with him
+    await court({ weddingOn: await back(0) });
+    await wait(1200);
+    await visitIsabel('talk with Isabel');
+    const day = await line('It’s today');
+    want(day?.replies?.[0] === 'I’m ready.', `no wedding-day question ${JSON.stringify(day)}`);
+    await page.keyboard.press('Digit1');
+    want(await until(() => window.__game.bonds.sheet().wedding, null, 10000), 'the wedding was not told over black');
+    await wait(4000);
+    await page.screenshot({ path: 'scripts/smoke-bonds-wedding.png' });
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Enter');
+      await wait(700);
+    }
+    want(await until(() => !window.__game.bonds.sheet().wedding, null, 20000), 'the wedding sheet did not lift');
+    await ended();
+    await wait(1500);
+    const home = await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const h = g.layout.LAYOUT.hovel;
+      return { fam: s.family, deed: s.history.find((x) => x.type === 'wedding'), wife: g.bonds.wife.state(), isabel: g.bonds.isabel.state(), far: Math.hypot(g.player.pos.x - h.x, g.player.pos.z - h.z) };
+    });
+    console.log('married:', JSON.stringify({ fam: home.fam, wife: [home.wife.who, home.wife.where, home.wife.shown], far: home.far.toFixed(1) }));
+    want(home.fam?.wife === 'weaver' && home.deed?.questText.includes('Isabel'), `not married ${JSON.stringify(home.fam)}`);
+    want(home.wife.who === 'weaver' && home.wife.where === 'bench' && home.wife.shown && home.wife.things, `she is not at home on her bench ${JSON.stringify(home.wife)}`);
+    want(home.isabel.where === 'within' && !home.isabel.shown && home.isabel.pin === 'in', 'she is still at her father’s door');
+    want(home.far < 5, `he is not set down at home (${home.far})`);
+    want((await seenToasts()).includes('You are married'), 'no word of the marriage');
+    await page.screenshot({ path: 'scripts/smoke-bonds-home.png' });
+
+    // 9) his wife by day: talk, and "tomorrow" waits for the evening
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    want(await line('spun half a fleece'), 'his wife does not greet him at her bench');
+    await onTo('Anything else', 3);
+    await choose('plan tomorrow');
+    want(await line('Tonight, when today’s done'), 'she planned tomorrow before the evening');
+    await choose('see you later');
+    await ended();
+    // a knock at her father's door: he answers it
+    await state(() => {
+      const g = window.__game;
+      const d = g.bonds.isabel.doorFront(1.0);
+      g.player.respawn(d.x, d.z);
+    });
+    want(await prompt('knock'), 'her father’s door offers no knock');
+    await page.keyboard.press('KeyE');
+    await wait(1500);
+    want((await seenToasts()).includes('She lives at your house now'), 'her father did not answer through the door');
+
+    // 10) of an evening, by the hearth: what tomorrow holds, set on tomorrow's board
+    await open('&hour=18&weaver=out&chandler=out');
+    let w = await state(() => window.__game.bonds.wife.state());
+    want(w.where === 'hearth' && w.shown, `she is not by the hearth of an evening ${JSON.stringify(w)}`);
+    await state(() => {
+      const g = window.__game;
+      g.player.respawn(g.wakeSpot.x + 0.9, g.wakeSpot.z + 0.4);
+      g.bonds.visit('wife');
+    });
+    await line('Come in out of the dark');
+    await page.keyboard.press('KeyE');
+    await line('What does tomorrow hold');
+    await answer('Go to the gym');
+    await line('Anything else');
+    await answer('');
+    const read = await line('Tomorrow, then');
+    const set = await state(() => window.__game.bonds.wifeDeeds(window.__game.bonds.tomorrowStr()));
+    want(read && set.length === 1 && set[0].text === 'Go to the gym' && set[0].wife, `tomorrow's deed was not set on the board ${JSON.stringify(set)}`);
+    await onTo('Anything else', 3);
+    await choose('see you later');
+    await ended();
+    // …and how today's went, the next day
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      s.quests.daily.deeds.push({ text: 'Read a chapter', completed: true, wife: true });
+      delete s.family.asked.today; // (tomorrow was asked already this evening)
+      g.bonds.save();
+      g.bonds.visit('wife');
+    });
+    await line('');
+    want(await onTo('you’d read a chapter — and you did', 4), 'she did not ask how today’s deed went');
+    await onTo('Anything else', 6);
+    await choose('see you later');
+    await ended();
+
+    // 11) the child: told of, after days kept since the wedding
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 20);
+      s.family.wedOn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await keep(await Promise.all([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((n) => back(n))));
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    want(await line('Sit down a moment'), 'she did not have news');
+    await page.keyboard.press('KeyE');
+    want(await line('three of us'), 'she did not tell of the child');
+    want(!!(await state(() => window.__game.getState().family.expectingOn)), 'the news was not kept');
+    await onTo('Anything else', 4);
+    await choose('see you later');
+    await ended();
+    // born in the night: told as he wakes, then named
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 11);
+      s.family.expectingOn = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    let kid = await state(() => ({ c: window.__game.getState().family.child, things: window.__game.bonds.wife.things.cradle.visible, babe: window.__game.bonds.wife.things.cradle.userData.babe.visible, st: window.__game.bonds.kid.state() }));
+    want((await seenToasts()).includes('gave birth to a'), 'no word of the birth');
+    want(kid.c && !kid.c.name && kid.things && kid.babe && kid.st.stage === 'babe', `no babe in the cradle ${JSON.stringify(kid)}`);
+    await state(() => void window.__game.bonds.visit('wife')); // (not awaited in the page: the talk ends by keys)
+    await line('needs a name');
+    await answer('alys');
+    want(await line('Alys'), 'she did not take the name');
+    want((await state(() => window.__game.getState().family.child.name)) === 'Alys', 'the child was not named');
+    await onTo('Anything else', 4);
+    await choose('see you later');
+    await ended();
+    // on its feet, at her side
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 30);
+      s.family.child.born = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    await wait(1500);
+    kid = await state(() => {
+      const g = window.__game;
+      const k = g.bonds.kid.state();
+      const w = g.bonds.wife.at();
+      return { ...k, near: Math.hypot(k.x - w.x, k.z - w.z) };
+    });
+    want(kid.stage === 'toddler' && kid.shown && kid.near < 2.5, `no toddler at her side ${JSON.stringify(kid)}`);
+    // a child at his heels, near home
+    await state(() => {
+      const g = window.__game;
+      const s = g.getState();
+      const d = new Date();
+      d.setDate(d.getDate() - 70);
+      s.family.child.born = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.bonds.save();
+    });
+    await open('&hour=13&weaver=out&chandler=out');
+    await state(() => {
+      const g = window.__game;
+      const h = g.layout.LAYOUT.hovel;
+      g.player.respawn(h.x + 7, h.z + 4);
+      g.orbitCam.setView(2.2, 0.25, 7);
+    });
+    await wait(5000);
+    kid = await state(() => {
+      const g = window.__game;
+      const k = g.bonds.kid.state();
+      return { ...k, far: Math.hypot(k.x - g.player.pos.x, k.z - g.player.pos.z) };
+    });
+    want(kid.stage === 'child' && kid.shown && kid.far < 3.5, `the child does not follow him ${JSON.stringify(kid)}`);
+    await page.screenshot({ path: 'scripts/smoke-bonds-child.png' });
+    // 12) at night: she is asleep on her side of the cot, the child too
+    await open('&hour=23&weaver=out&chandler=out');
+    w = await state(() => ({ w: window.__game.bonds.wife.state(), k: window.__game.bonds.kid.state() }));
+    want(w.w.where === 'abed' && w.w.sleeper && !w.w.shown && !w.k.shown, `not abed at night ${JSON.stringify(w)}`);
+
+    // nothing of it paid
+    want((await purse()) === startPurse, `love paid or took something ${startPurse} → ${await purse()}`);
   }
 
   if (scenario === 'lock') {
@@ -8682,6 +9496,40 @@ try {
     want(found.some((l) => /ENG 101, .*in the Scriptorium/.test(l.text)), 'the counselor did not say where ENG 101 meets');
     const toEng = await g(() => ({ waymark: window.__game.places.waymark(), hallWay: window.__game.places.hallWay() }));
     want(toEng.waymark === 'hall' && toEng.hallWay?.hall === 'en' && toEng.hallWay?.campus === 'commons', `no waymark to ENG 101's hall (${JSON.stringify(toEng)})`);
+    // (2026-12-12) …and on into its very room: the mark is a way on foot (school/roomway.js), not the hall's front door,
+    // and goes out only once he is in the room
+    want(toEng.hallWay?.cls === 'eng101' && !!toEng.hallWay?.room, `the mark does not name ENG 101's room (${JSON.stringify(toEng.hallWay)})`);
+    // (far off, at the gate, the mark hangs at the hall's door: the way on foot is worked out about the hall — so he is
+    // stood at the Scriptorium's door, and the mark asked once a frame or two has drawn it)
+    const was = await g(() => {
+      const P = window.__game.places;
+      const d = P.away().halls?.[P.hallWay().hall]?.door;
+      const at = { ...window.__game.player.pos };
+      if (d) window.__game.player.respawn(d.x, d.z, (d.y ?? 0) + 0.5);
+      return at;
+    });
+    await wait(1200);
+    await g(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toRoom = await g(() => {
+      const P = window.__game.places;
+      const m = P.roomMark();
+      const room = P.away().classrooms[P.hallWay().room];
+      return { paces: m?.paces ?? null, label: document.getElementById('waymark')?.textContent ?? '', room: room && { box: room.box, y: room.y } };
+    });
+    toRoom.was = was;
+    console.log('the way to ENG 101:', JSON.stringify({ paces: toRoom.paces, label: toRoom.label }));
+    want(toRoom.paces > 5, `no way on foot to ENG 101's room (${toRoom.paces})`);
+    want(!toRoom.label || /ENG 101/.test(toRoom.label), `the waymark does not name ENG 101 (${toRoom.label})`);
+    if (toRoom.room) {
+      await g((r) => {
+        const b = r.box;
+        window.__game.player.respawn((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (r.y ?? b.minY ?? 0) + 0.3);
+      }, toRoom.room);
+      want(await until(() => window.__game.places.waymark() === null, null, 10000), 'stood in ENG 101\'s room, the mark is still up');
+      want(await until(() => window.__seen?.toasts?.some?.((t) => /ENG 101, .* meets here/.test(t)) ?? true, null, 6000), 'nothing said on finding ENG 101\'s room');
+      await g((p) => window.__game.player.respawn(p.x, p.z, p.y + 0.3), toRoom.was);
+      await wait(600);
+    }
     // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
     // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
     // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102
@@ -8760,7 +9608,7 @@ try {
       if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
       if (r.some((x) => /Explain it/.test(x))) return 1;
       if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
-      if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+      if (r.some((x) => /journal for tomorrow/.test(x))) return 0;
       if (r.some((x) => /log this lesson/i.test(x))) return 0;
       if (r.some((x) => /Start it now/.test(x))) return 1;
       checks++;
@@ -8768,6 +9616,7 @@ try {
     }, 900);
     // the slate: it opens full screen over the class, runs, and lets him go back
     if (await g(() => window.__game.folk.talking())) {
+      await wait(450); // (a line is deaf for 300 ms once it is written: a key pressed sooner is lost — talk.js)
       await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
       want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
       await wait(800);
@@ -8786,7 +9635,7 @@ try {
         if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
         if (r.some((x) => /Explain it/.test(x))) return 1;
         if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
-        if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+        if (r.some((x) => /journal for tomorrow/.test(x))) return 0;
         if (r.some((x) => /log this lesson/i.test(x))) return 0;
         if (r.some((x) => /Start it now/.test(x))) return 1;
         checks++;

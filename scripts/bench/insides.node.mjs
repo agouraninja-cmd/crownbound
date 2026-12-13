@@ -123,14 +123,14 @@ function method(text, head) {
   return text.slice(at, close + indent.length + 2);
 }
 const lifted = (text, scope, name) => new Function(...Object.keys(scope), `'use strict';\n${text}\nreturn ${name ?? 'undefined'};`)(...Object.values(scope));
-const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // (a Windows checkout's line ends)
 const MAIN_BEFORE = atBefore('src/main.js');
 
 // ---------- the world, as main.js puts the village together ----------
 S.loadState();
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const field = world.field;
 const countPointLights = () => {
   let n = 0;

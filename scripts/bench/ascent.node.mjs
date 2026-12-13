@@ -5,7 +5,7 @@
 // the arts, the foes and the three pieces of work, and then stepped by hand at thirty frames a second.
 // His training is written into the save as state.js reads it (`training`: his mentor, his title, what
 // he has learned, his six keys, his spellcaster), and every art is cast through the key it is on:
-//   · every art of all four kinds (each master teaches them all) is cast at every target of every
+//   · every art of all four kinds (each learned from its own master) is cast at every target of every
 //     master's place, from that target's own floor (its `y`): it must be cast, land on that place's
 //     targets — on the one aimed at, for an art aimed at one — and leave him on his feet on a floor;
 //   · each art strikes with its own virtue: for a man who knows a cut, a spell, a device and sorcery,
@@ -80,7 +80,7 @@ const want = (ok, what) => {
 S.loadState();
 const now = new Date(2026, 5, 15, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 // the floors of the masters' places, as main.js keeps them (`insides`: the land wherever nothing is built over it)
 const insides = createInsides(terrainHeight);
 const groundAt = (x, z, fromY) => insides.groundAt(x, z, fromY);
@@ -305,8 +305,8 @@ function spotFor(t, d, m) {
 }
 
 // ---------- every art, at every target of each master's place ----------
-// Every master teaches all four kinds (DESIGN §1 rule 2), so a man who knows all 24 arts — every virtue at 20, a
-// combined style — is each master's squire in turn and tries every art at every target of that master's place,
+// A man may learn all four kinds, each from its own master (One Kind Each), so a man who knows all 24 arts — every
+// virtue at 20, a combined style — is each master's squire in turn and tries every art at every target of that master's place,
 // each kind's six on his keys in turn and his staff in hand (a cut borrows his weapon from it). He stands on the
 // target's own floor (standBefore), his eye behind him. Every blow must land on that place's targets, and an art
 // aimed at one on that one; and he is left on his feet on a floor.

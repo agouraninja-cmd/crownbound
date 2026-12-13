@@ -34,7 +34,7 @@ export const CONFIG = {
   },
 
   quests: {
-    calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
+    calendarDays: 7, // days the journal's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)
     dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
@@ -77,13 +77,13 @@ export const CONFIG = {
   },
 
   // The cot marks a bedtime; the next game load judges it against the dawn.
+  // The journal's Sleep page (2026-12-12): he writes when he means to be in bed and
+  // up, and the game asks after the night whether he was. A tool — it pays nothing.
+  // (The cot's bedtime and the Well-Rested bonus, which paid Wisdom, are gone.)
   sleep: {
-    minHours: 7, // a real night's rest
-    maxHours: 13, // the bedtime must be from last night, not days ago
-    wakeByHour: 8, // back at the game by 08:00 local to count as rising with the dawn
-    wisXp: 10,
-    coins: 10,
-    staminaBonus: 80, // extra cap (and pool) for the rest of the day (doubled with the caps, 2026-12-03)
+    bed: '22:30', // what the plan's two boxes offer before he has written his own
+    wake: '06:30',
+    hours: 7, // a night's rest, as the herb-wife speaks of it
   },
 
   // The goods he may own: weapons for the hand, comforts for the hovel, bread for
@@ -422,13 +422,21 @@ export const CONFIG = {
     abed: 21,
   },
 
-  // The miller's strip: a wheat field worked one job per real day — till,
+  // The wheat field: Roger the farmer's, worked one job per real day — till,
   // sow, tend, reap — so the crop grows only across the days you turn up.
   // It pays the purse and never a virtue: no XP is earned in the field.
+  // Since The Farmer's Hand (2026-12-12) Roger takes him on, teaches him each
+  // job's rules (src/state/farming.js), and holds him to them: a rule broken
+  // once is put right and warned of; the same rule broken again, he is turned
+  // off the field for `firedDays`.
   farm: {
-    rows: 10, // ridges in the strip; a day's job is every one of them
-    wage: 4, // coins for a finished day of tilling, sowing or weeding
-    harvestPay: 20, // coins when the wheat is brought in
+    rows: 10, // ridges in the field; a day's job is every one of them
+    wage: 4, // coins for a finished day of tilling, sowing or weeding — and for a day the field was rightly left alone
+    harvestPay: 20, // coins when the wheat is brought in (on a day wage)
+    // …or he works for a SHARE of the crop instead of a wage (chosen before a crop's first furrow): nothing
+    // by the day, and at harvest `full`, less `perSlip` for every rule he broke on that crop (never under 0)
+    share: { full: 60, perSlip: 15 },
+    firedDays: 3, // days turned off the field before Roger will hear of taking him back
     strokeTime: 0.5, // seconds each blow of the hoe (cast of seed, cut of the sickle) takes
     workPace: 1.6, // how fast he works his way along a ridge, a step between blows (units a second; a ridge is ~18)
     workReach: 0.75, // how far ahead of him each blow lands
@@ -455,9 +463,10 @@ export const CONFIG = {
 
   // The Four Masters (2026-12-07): four teachers in the Brackenwood, one for each kind of
   // fighting. A Squire chooses ONE of them as his mentor, for the whole game; his mentor
-  // teaches him the arts of every path, gives him the Ascension's work and crowns him.
+  // gives him the Ascension's work and crowns him. Since One Kind Each (2026-12-12) every
+  // master teaches ONLY his own kind — to any squire, his own or another's.
   //   honor: the word before the name ("Sir Warin", "Dame Idonea")
-  //   path:  the kind of fighting the master is known for (src/state/paths.js PATHS)
+  //   path:  the kind of fighting the master teaches, and the only one (src/state/paths.js PATHS)
   //   reach: E at the master from this far off · watch: the master turns to a man this near
   masters: {
     warin: { name: 'Warin', honor: 'Sir', path: 'sword', reach: 2.7, watch: 9 },
@@ -523,30 +532,20 @@ export const CONFIG = {
       outByNight: 0.4,
       pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
     },
-    // The thatcher, by the field lane: up on his own roof from first light,
-    // new-laying the front slope a course a day, down his ladders for another
-    // yealm now and then. Gruff, and full of sayings about getting a job done
-    // a piece at a time. Of an evening he sits on his stool at the door
-    // pointing spars; at night he is within, and comes to a knock.
-    thatcher: {
+    // The farmer, at the farmhouse by the wheat field's gate (he was the
+    // thatcher until The Farmer's Hand, 2026-12-12): Roger. The field is his.
+    // By day he is about his yard and at the field's fence; of an evening on
+    // the bench by his door; at night within, and a knock brings him to the
+    // door. He takes a man on as his hand, teaches him how wheat is farmed and
+    // pays him (src/folk/farmer.js his body, farmerTalk.js his words,
+    // src/state/farming.js what he teaches). Gruff, and says a thing once.
+    farmer: {
       name: 'Roger',
-      hail: 5.5, // from up there he sees a stranger coming further off than she does
-      callFor: 9,
-      callGone: 8,
-      reach: 2.6, // how near him (or the foot of his ladder, while he is up it) E is offered
-      knock: 1.7,
-      notice: 7,
-      company: 6.5, // he does not go up, come down or go in while he is this near (not for the clock, anyway)
-      up: 7, // out of his door and up his ladder
-      down: 18, // down off the roof when the sun is: to his stool by the door
-      abed: 21, // in at his door
-      pace: 0.8, // his walk, units a second
-      climb: 0.5, // up or down a ladder, units a second (his hips' rise)
-      trip: [55, 95], // seconds of work on the roof between trips down for another yealm
-      // His front slope: `first` courses down as the house was built, `courses`
-      // in all (eight strakes of three — the house's own file counts them too),
-      // and `perDay` more each real day from the day a save first sees it.
-      roof: { first: 12, courses: 24, perDay: 1 },
+      reach: 2.6, // how near him E is offered
+      knock: 1.7, // how near the middle of his doorstep, to knock
+      up: 5.5, // out at his door, and to work
+      rest: 19, // the day's work put by: to the bench at his door
+      abed: 22, // in at his door
     },
     // The clerk's wife, of the wayside house: she keeps the household's purse
     // as he keeps the Exchequer's, and she will cut what came and went today
@@ -577,6 +576,65 @@ export const CONFIG = {
       outByNight: 0.35,
       pace: 0.7,
     },
+    // Two young women of the village, each at home with a parent who is never
+    // seen. Isabel, the weaver's daughter (src/scene/houses/weaver.js), stands at
+    // her door spinning for her father's loom; Beatrice, the chandler's daughter
+    // (houses/chandler.js), sits peeling rushes for his rushlights. Each is one
+    // of the folk (src/folk/maiden.js): a day by the clock, a door, words of her
+    // own. What else may come of knowing one is `bonds`, below — and is never
+    // told anywhere in the game.
+    weaver: {
+      name: 'Isabel',
+      father: 'Hamo', // the weaver, at his loom within (heard, never seen)
+      chore: 'spin', // what she does at her door, standing (chores.js)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6,
+      abed: 21.5,
+      dinner: [12, 12.67],
+      slot: 25,
+      outByDay: 0.7,
+      outByNight: 0.3,
+      pace: 0.74,
+    },
+    chandler: {
+      name: 'Beatrice',
+      father: 'Nicholas', // the chandler, dipping tallow within (never seen)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6.5,
+      abed: 21,
+      dinner: [12.25, 13],
+      slot: 20,
+      outByDay: 0.68,
+      outByNight: 0.35,
+      pace: 0.72,
+    },
+  },
+
+  // Bonds & Bloodline. Nothing here is told to the player, on any sheet: it is
+  // what a man finds out for himself by keeping company with one of the two
+  // young women above. Days are real local days. "Days kept" are days on which
+  // he did at least one daily deed — counted, never reset (no streak to lose).
+  // None of it pays anything: no XP, coin, streak or stamina.
+  bonds: {
+    fond: 3, // days he has talked with her before a kind word of his lands
+    walk: 3, // days kept since she grew fond, and…
+    walkVisits: 2, // …days he has come to her since, before she will walk out with him
+    walks: 3, // evenings walked out together before a question can be asked
+    kept: 7, // days kept since they first walked out, before she will say yes
+    banns: 3, // days from her yes to the wedding
+    expecting: 14, // days kept after the wedding before a child is on the way
+    born: 10, // days from then till it is born
+    toddles: 21, // days old: out of the cradle and on its feet
+    grown: 56, // days old: a child who follows him about out of doors
+    evening: 17, // from this hour his wife asks what tomorrow holds
+    tomorrowMax: 3, // deeds she will hold him to, a day
+    follow: 9, // the child keeps within this of him, out of doors near home
   },
 
   // The householders: the folk of the other twenty-one houses. Who each one
@@ -1314,6 +1372,10 @@ export const masterWho = (id) => {
   const m = Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id] : null;
   return m ? `${m.honor} ${m.name}` : '';
 };
+// The kind a master teaches (his path id), and the master who teaches a kind: each teaches his own and
+// no other (One Kind Each). null for anything that is not one of the four.
+export const pathOfMaster = (id) => (Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id].path : null);
+export const masterOfPath = (pathId) => MASTER_ORDER.find((id) => CONFIG.masters[id].path === pathId) ?? null;
 
 export function rankForTotalLevels(total) {
   let current = CONFIG.ranks[0].title;

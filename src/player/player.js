@@ -184,6 +184,9 @@ export function createPlayer(scene, spawn) {
     // where there are floors one above another (floors.js — the university's
     // halls and bridges), fromY is the height he is felt for from — his feet
     groundAt: terrainHeight,
+    // the drawn steps of a stair (floors.js stepAt: how far the tread at x, z stands above the slope he walks; null
+    // off a stair): the animator sets each foot on its tread. The village has none (null)
+    stepAt: null,
     // the walkable land: a circle he is kept inside (the village's, unless
     // main.js has taken him somewhere else)
     bound: { x: 0, z: 0, r: WORLD_RADIUS },

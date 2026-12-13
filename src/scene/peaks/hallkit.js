@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mesh, hull, tone, makeRng, bakeDeep } from '../meshUtils.js';
 import { wall, lantern } from '../campus/stone.js';
 import { createBoard } from '../../school/board.js';
-import { signpost } from '../campus/signs.js';
+import { signpost, createSign } from '../campus/signs.js';
 
 // The generic teaching hall of a peak: a row of classrooms entered from an
 // arcade along its front, and — when the catalogue gives it an upstairs — a
@@ -475,7 +475,7 @@ export function raiseHall(P, hall, placement, style = {}) {
 
   // ---------- the floors ----------
   slab(xl, xr, zb, -S, F0);
-  P.floors.ramp(F.ramp(xl, xr, -S, 0, 'z', Y + F0, Y)); // the two steps along the front
+  P.floors.ramp({ ...F.ramp(xl, xr, -S, 0, 'z', Y + F0, Y), steps: 2 }); // the two steps along the front
   shell.add(mesh(box(xr - xl, F0, -S - zb), tone(pal.pavingDark, 0.96), { x: 0, y: F0 / 2, z: (zb - S) / 2 }));
   shell.add(mesh(box(xr - xl + 0.1, F0 / 2, S), pal.wallLight, { x: 0, y: F0 / 4, z: -S / 2, shadow: false }));
   shell.add(mesh(box(xr - xl + 0.06, F0 / 2, S / 2), tone(pal.wallLight, 0.95), { x: 0, y: F0 * 0.75, z: -S * 0.75, shadow: false }));
@@ -661,8 +661,8 @@ export function raiseHall(P, hall, placement, style = {}) {
     const a0 = Math.min(st.top, st.foot);
     const a1 = Math.max(st.top, st.foot);
     // up toward the hall: at the frame's low-x end it is high if the stair is on the right, low if on the left
-    P.floors.ramp(F.ramp(a0, a1, st.z0, st.z1, 'x', sx > 0 ? Y + F1 : Y, sx > 0 ? Y : Y + F1));
     const n = 20;
+    P.floors.ramp({ ...F.ramp(a0, a1, st.z0, st.z1, 'x', sx > 0 ? Y + F1 : Y, sx > 0 ? Y : Y + F1), steps: n });
     const run = HALL.stairRun / n;
     for (let i = 0; i < n; i++) {
       const topY = (F1 * (i + 1)) / n;
@@ -924,7 +924,7 @@ export function raiseHall(P, hall, placement, style = {}) {
   let catalogueBoard = null;
   const ensureCatalogue = () => {
     if (catalogueBoard) return catalogueBoard;
-    catalogueBoard = createBoard({ width: 3.0, height: 1.8, frame: 0x8a6a3a });
+    catalogueBoard = createSign({ width: 3.0, height: 1.8, frame: 0x8a6a3a });
     const p = F.pt(cat.lx, cat.lz);
     catalogueBoard.group.position.set(p.x, Y + cat.y, p.z);
     catalogueBoard.group.rotation.y = F.facing(0);
