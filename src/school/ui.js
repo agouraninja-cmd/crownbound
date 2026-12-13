@@ -27,3 +27,7 @@ export { librarianTalk, talkWithLibrarian, readNext, onOurShelves, LIBRARIAN, LI
 export { loadBook, compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
 export { loadStudyCards, studyCards, drawSession, byPlan } from './study.js';
 export { makePaper, paperFile, PAPER_KINDS } from './papers.js';
+// the Quiet Rooms' whiteboards (The Tutors and the Quiet Rooms): openWhiteboard({ id, name, canvas, model,
+// onSave, heard }) → Promise<{ changed, full }> — the board's own canvas written on full screen; paintBoard(canvas,
+// model) paints a saved board (or a clean one) into a board's canvas
+export { openWhiteboard, paintBoard } from './whiteboard.js';
