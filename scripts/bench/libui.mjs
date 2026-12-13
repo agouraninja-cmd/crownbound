@@ -104,6 +104,7 @@ const SCENES = {
   'hw-desk': (r) => [
     ['a study room’s desk: homework waiting, practice a lesson, study cards, the notebook', r.where === 'study' && r.waiting === 2 && r.options === 4 && ['homework', 'practice', 'study', 'notebook'].every((a) => r.acts.includes(a))],
     ['a set over it: the desk out of sight, and back after', r.over.hw && r.over.deskHidden && !r.back.hw && r.back.deskShown],
+    ['a set left half done keeps no score (still waiting)', !!r.halfDone && !r.halfDone.done && r.halfDone.tries === 0],
   ],
   'hw-notebook': (r) => [
     ['the Homework tab: in the game first, then in real life', r.tabOn && r.game && r.life && r.order === 'game first'],

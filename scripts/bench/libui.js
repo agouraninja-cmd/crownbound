@@ -449,9 +449,14 @@ const SCENES = {
     $('[data-desk-act="homework"]').click();
     await tick(250);
     report.over = { hw: !!$('[data-hw]'), deskHidden: $('[data-desk]')?.closest('.sc-overlay').hidden };
+    // begun, one question answered, and left: a set half done keeps no score
+    $('[data-act="begin"]').click();
+    await tick(40);
+    $('[data-pick="0"]')?.click();
     key('Escape', $('[data-hw]'));
     await tick(150);
     report.back = { hw: !!$('[data-hw]'), deskShown: !$('[data-desk]')?.closest('.sc-overlay').hidden };
+    report.halfDone = homeworkOf('cs101-1');
   },
   async 'hw-notebook'() {
     assignHomework('cs101-1');
