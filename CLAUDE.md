@@ -6796,6 +6796,11 @@ headlessly; everything else covered by the regression suite below.
   hearth, combat, house, paths and coronation smoke scenarios and the character, rules and bodies benches pass; intro fails
   on a harness screenshot timeout, the same on unchanged main (5005214).
   Not seen on the owner's screen or a real GPU.
+  The clothes polished the same day (the owner: "make his cloths fit him and look realistic"): folds, hems, a bloused
+  tunic, a gathered hood, a buckle and purse, boot cuffs, a wool weave and sheen, the hairline softened — photographed
+  standing, walking, swinging, by the fire, close up and on the Character page (scripts/realhero/shots/clothes-*.png); in
+  Classic mode the render, character, settings, body and walk scenarios pass again. Draw calls unchanged (278 in the
+  quarter view against classic's 318), ~22k more triangles a frame with the shadow pass.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
