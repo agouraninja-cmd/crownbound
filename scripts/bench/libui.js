@@ -306,6 +306,8 @@ const SCENES = {
     await tick(200);
   },
 };
+// the tutors' scenes (tutor-*), in a module of their own
+Object.assign(SCENES, (await import('./libui.tutor.js')).tutorScenes({ report, tick, $, $$ }));
 // what main.js loads (school/ui.js): its names, for the bench to check they are all there
 window.__uiNames = async () => Object.keys(await import('../../src/school/ui.js')).sort();
 window.__state = () => ({ papers: papers().map((p) => p.title), drafts: drafts().map((d) => `${d.lang}:${d.name}`), study: Object.keys(getState().library?.study?.cards ?? {}).length });

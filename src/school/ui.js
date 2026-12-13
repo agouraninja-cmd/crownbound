@@ -27,3 +27,9 @@ export { librarianTalk, talkWithLibrarian, readNext, onOurShelves, LIBRARIAN, LI
 export { loadBook, compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
 export { loadStudyCards, studyCards, drawSession, byPlan } from './study.js';
 export { makePaper, paperFile, PAPER_KINDS } from './papers.js';
+// The tutors of the Quiet Rooms (The Tutors and the Quiet Rooms): the talk at a tutor's table
+// (tutorTalk.js: talkWithTutor({ tutorId, onVoice }) → { mode, classId, lessonId? } | null) and the
+// tutor's sheet it opens (tutorSheet.js: openTutor({ tutorId, mode, classId, lessonId }) → Promise)
+export { talkWithTutor, tutorTalk, tutorLines } from './tutorTalk.js';
+export { openTutor } from './tutorSheet.js';
+export { TUTORS } from './tutors.js';

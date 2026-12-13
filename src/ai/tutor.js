@@ -293,6 +293,21 @@ function stem(w) {
 }
 export const wordsOf = (s) => [...new Set((fold(s).replace(/['’]s\b/g, '').match(/[a-z0-9]+/g) ?? []).filter((w) => w.length > 1 && !STOP.has(w)).map(stem))];
 
+// of some texts, the one sharing most words with these (its index, or -1 when none shares any)
+function bestIndex(texts, its) {
+  let best = -1;
+  let most = 0;
+  texts.forEach((t, i) => {
+    const n = wordsOf(t).filter((w) => its.includes(w)).length;
+    if (n > most) [best, most] = [i, n];
+  });
+  return best;
+}
+const bestOverlap = (texts, its) => {
+  const i = bestIndex(texts, its);
+  return i < 0 ? null : oneLine(texts[i]);
+};
+
 // every line of a lesson that could answer something, with the board it stands under
 function candidates(lesson) {
   const out = [];
@@ -382,16 +397,17 @@ export function partsOf(lesson) {
   let v = 0;
   let e = 0;
   let l = 0;
-  for (const s of lesson.steps ?? []) {
+  (lesson.steps ?? []).forEach((s, at) => {
     if (s.board) {
-      cur = { id: `b:${b++}`, kind: 'board', title: oneLine(s.board.title), lines: (s.board.lines ?? []).map(oneLine), code: s.board.code ?? '', said: [] };
+      if (cur) cur.to = at;
+      cur = { id: `b:${b++}`, kind: 'board', title: oneLine(s.board.title), lines: (s.board.lines ?? []).map(oneLine), code: s.board.code ?? '', said: [], at, to: (lesson.steps ?? []).length };
       parts.push(cur);
     }
     if (s.say && cur) cur.said.push(oneLine(s.say));
     if (s.solve) parts.push({ id: `s:${v++}`, kind: 'solve', ...s.solve, title: oneLine(s.solve.title) });
     if (s.explain) parts.push({ id: `e:${e++}`, kind: 'explain', ask: s.explain.ask, model: s.explain.model, title: 'Explain it' });
     if (s.lab) parts.push({ id: `l:${l++}`, kind: 'lab', ...s.lab, title: oneLine(s.lab.title) });
-  }
+  });
   if (lesson.words?.length) parts.push({ id: 'words', kind: 'words', title: 'The words', words: lesson.words });
   parts.push({ id: 'recap', kind: 'recap', title: 'What to remember', lines: (lesson.recap ?? []).map(oneLine) });
   return parts;
@@ -428,22 +444,42 @@ export function writtenAgain(part, lesson = null) {
     case 'goals':
       return `In short, this is what the lesson comes to:\n\n${(lesson?.recap ?? part.lines).map(oneLine).join('\n\n')}`;
     case 'board': {
-      const said = part.said?.length ? part.said.join(' ') : part.lines.join('. ');
-      const its = wordsOf(`${part.title} ${part.lines.join(' ')}`);
-      const recap = (lesson?.recap ?? [])
-        .map((r) => ({ r: oneLine(r), n: wordsOf(r).filter((w) => its.includes(w)).length }))
-        .filter((x) => x.n > 0)
-        .sort((a, b) => b.n - a.n)[0]?.r;
-      return `Here it is the way the professor put it:\n\n${said}${recap ? `\n\nAnd the one thing to keep from it: ${recap}` : ''}`;
+      // another way, from the lesson's own words: its gist in a line, its lines as steps, the word to know, a question on it
+      const text = `${part.title} ${part.lines.join(' ')} ${(part.said ?? []).join(' ')}`;
+      const its = wordsOf(text);
+      const out = [];
+      const recap = bestOverlap(lesson?.recap ?? [], its);
+      if (recap) out.push(`In one line: ${recap}`);
+      if (part.lines.length > 1) out.push(`Step by step:\n${part.lines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`);
+      const word = (lesson?.words ?? []).find((w) => fold(text).includes(fold(w.term)));
+      if (word) out.push(`The word to know: ${word.term} — ${oneLine(word.means)}`);
+      // (the check asked under this board in class, else the one most like it)
+      const steps = lesson?.steps ?? [];
+      const under = Number.isInteger(part.at) ? steps.slice(part.at, part.to).find((x) => x.check)?.check : null;
+      const checks = steps.filter((x) => x.check).map((x) => x.check);
+      const check = under ?? checks[bestIndex(checks.map((c) => `${c.ask} ${c.why}`), its)];
+      if (check) out.push(`A question on it: ${oneLine(check.ask)} The answer is “${oneLine(check.replies?.[check.right])}”: ${oneLine(check.why)}`);
+      if (!out.length) out.push(part.said?.length ? part.said.join(' ') : part.lines.join('. '));
+      return out.join('\n\n');
     }
     case 'solve':
       return `Here’s how it goes, a step at a time:\n\n${(part.hints ?? []).map((h, i) => `${i + 1}. ${oneLine(h)}`).join('\n')}\n\n${oneLine(part.solution)}`;
-    case 'explain':
-      return `One good way to put it: ${oneLine(part.model)}`;
-    case 'lab':
-      return `What happened, step by step:\n\n${(part.steps ?? []).map((st, i) => `${i + 1}. ${oneLine(st.do)} ${st.see ? `— ${oneLine(st.see)}` : ''}`.trim()).join('\n')}${part.after ? `\n\n${oneLine(part.after)}` : ''}`;
+    case 'explain': {
+      const recap = bestOverlap(lesson?.recap ?? [], wordsOf(`${part.ask} ${part.model}`));
+      return `One good way to put it: ${oneLine(part.model)}${recap ? `\n\nAnd the lesson’s own summary: ${recap}` : ''}`;
+    }
+    case 'lab': {
+      const recap = bestOverlap(lesson?.recap ?? [], wordsOf(`${part.title} ${part.intro ?? ''} ${part.after ?? ''}`));
+      const seen = (part.steps ?? []).filter((st) => st.see).map((st) => oneLine(st.see));
+      return `What it showed: ${seen.length ? seen.join(' ') : oneLine(part.after ?? part.intro ?? '')}${part.after && seen.length ? `\n\n${oneLine(part.after)}` : ''}${recap ? `\n\nThe point of it: ${recap}` : ''}`;
+    }
     case 'words':
-      return part.words.map((w) => `${w.term} — ${oneLine(w.means)}`).join('\n\n');
+      return part.words
+        .map((w) => {
+          const used = (lesson?.steps ?? []).find((x) => x.say && fold(x.say).includes(fold(w.term)));
+          return `${w.term} — ${oneLine(w.means)}${used ? `\nAs the lesson used it: “${oneLine(used.say)}”` : ''}`;
+        })
+        .join('\n\n');
     case 'recap':
       return `What it all adds up to — by now you can:\n\n${(lesson?.goals ?? part.lines).map(oneLine).join('\n\n')}`;
     case 'check':
