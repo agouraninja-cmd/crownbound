@@ -588,7 +588,9 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
   // ----- its own small dialog (Esc goes back) -----
 
   let dialogBack = null;
+  let dialogGen = 0; // which dialog is up: a fetch that ends after it was shut (or another opened) does nothing
   function openDialog(html, back) {
+    dialogGen++;
     dialog.onclick = null;
     dialog.innerHTML = html;
     veil.hidden = false;
@@ -596,6 +598,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     setTimeout(() => (dialog.querySelector('[data-first]') ?? dialog.querySelector('button'))?.focus({ preventScroll: true }), 20);
   }
   function shutDialog() {
+    dialogGen++;
     veil.hidden = true;
     dialog.onclick = null;
     dialog.innerHTML = '';
@@ -680,10 +683,12 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
       const lessonId = les.value;
       const part = dialog.querySelector('[data-ref="part"]')?.value === 'words' ? 'words' : 'recap';
       b.disabled = true;
+      const gen = dialogGen;
       await loadLessons(classOfLesson(lessonId));
+      // shut while the lesson was fetched (Esc, Cancel, Leave): he changed his mind — nothing is written
+      if (gen !== dialogGen || st.closed) return;
       const lesson = lessonById(lessonId);
       shutDialog();
-      if (st.closed) return;
       if (!lesson) return say('That lesson could not be fetched just now — try again in a moment.');
       const heading = `${codeOf(classOfLesson(lessonId))} · Lesson ${lessonId.split('-').pop()}`;
       const notes = lessonNotes(lesson, { heading, measure, part });
