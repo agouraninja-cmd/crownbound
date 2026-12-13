@@ -10,7 +10,7 @@
 // and the save are checked without a browser by libui.node.mjs.
 import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
-import { TUTOR_CHECKS, TUTOR_DRIVES } from './libui.tutor.checks.mjs';
+import { TUTOR_CHECKS, TUTOR_DRIVES, TUTOR_BEFORE } from './libui.tutor.checks.mjs';
 
 const executablePath = process.env.SMOKE_BROWSER || '/opt/pw-browsers/chromium';
 if (!existsSync(executablePath)) {
@@ -258,6 +258,7 @@ try {
       page.on('console', (m) => m.type() === 'error' && !quiet(m.text()) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.setViewport({ width: w, height: h });
+      if (TUTOR_BEFORE[name]) await page.evaluateOnNewDocument(TUTOR_BEFORE[name]);
       await page.goto(`${base}?scene=${name}`, { waitUntil: 'load', timeout: 40000 });
       await page.waitForFunction(() => window.__bench?.ready, { timeout: 20000 });
       await new Promise((r) => setTimeout(r, 350));

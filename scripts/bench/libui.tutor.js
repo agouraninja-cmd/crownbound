@@ -9,6 +9,10 @@
 //                                     stubbed at the fetch layer (its answer and cost; every body checked
 //                                     against the server's own refuseBody)
 //   ?scene=tutor-keys                 opened for libui.mjs to drive with real keys
+//   ?scene=tutor-voice                V held with a fake speech recognizer (libui.tutor.checks.mjs puts it in
+//                                     before the page loads) and the AI stubbed: a question said is asked and
+//                                     answered; the sheet shut while V is held asks nothing after it
+//   ?scene=tutor-handoff              the sheet put out of sight while a practice test is laid over it
 // Nothing here can reach a real server: the AI is switched off on the device (crownbound_ai = 'off')
 // unless a scene stubs window.fetch for /api/ai/ itself, and the stub answers everything it is asked.
 import { openTutor } from '../../src/school/tutorSheet.js';
@@ -176,6 +180,29 @@ export function tutorScenes({ report, tick, $, $$ }) {
       report.kept = (school().asked ?? []).length;
       report.spend = JSON.parse(localStorage.getItem('crownbound_tutor_spend') ?? 'null');
       $('.tut-log').scrollTop = 1e6;
+    },
+    async 'tutor-voice'() {
+      seedTutorSave();
+      stubAi('A variable is a named box for a value.');
+      report.closed = false;
+      openTutor({ tutorId: 'ines', mode: 'lesson', classId: 'cs101', lessonId: 'cs101-2' }).then(() => (report.closed = true));
+      await settle();
+      report.mic = !!$('[data-tutor-mic]');
+    },
+    async 'tutor-handoff'() {
+      aiOff();
+      seedTutorSave();
+      openTutor({ tutorId: 'ines', mode: 'test', classId: 'cs101' });
+      await settle();
+      const root = $('[data-tutor]');
+      const seen = [];
+      new MutationObserver(() => seen.push(root.hidden)).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+      $('[data-act="practice"]').click();
+      await until(() => /left before the end/.test($('[data-tutor-said]')?.textContent ?? ''));
+      await tick(30);
+      report.hiddenWhileHanded = seen.includes(true);
+      report.shownAfter = !root.hidden && getComputedStyle(root).display !== 'none';
+      report.handed = root.dataset.handed;
     },
     async 'tutor-keys'() {
       aiOff();

@@ -41,12 +41,67 @@ export const TUTOR_CHECKS = {
     ['both answers kept in his notebook, the device’s count', r.kept === 2 && r.spend?.replies === 1],
   ],
   'tutor-keys': () => [],
+  'tutor-voice': (r) => [['the fake recognizer makes the browser one that can hear (the mic is there)', r.mic === true]],
+  'tutor-handoff': (r) => [
+    ['a practice test handed on', r.handed === 'practice:cs101'],
+    ['the sheet out of sight while it is laid over, and back after', r.hiddenWhileHanded === true && r.shownAfter === true],
+  ],
+};
+
+// put in before a scene's page loads (libui.mjs: page.evaluateOnNewDocument)
+export const TUTOR_BEFORE = {
+  // a speech recognizer that hears "what is a variable" a moment after it starts, and ends a moment after it is stopped
+  'tutor-voice': () => {
+    class FakeRecognition {
+      start() {
+        window.__recStarts = (window.__recStarts ?? 0) + 1;
+        this.timer = setTimeout(() => {
+          const result = Object.assign([{ transcript: 'what is a variable' }], { isFinal: true });
+          this.onresult?.({ resultIndex: 0, results: [result] });
+        }, 60);
+      }
+      stop() {
+        setTimeout(() => this.onend?.(), 40);
+      }
+      abort() {
+        this.stop();
+      }
+    }
+    window.SpeechRecognition = FakeRecognition;
+    window.webkitSpeechRecognition = FakeRecognition;
+  },
 };
 
 export const TUTOR_DRIVES = {
   async 'tutor-lesson'(page) {
     const names = await page.evaluate(() => window.__uiNames());
     return [[`school/ui.js exports the tutors (${names.length} names)`, ['openTutor', 'talkWithTutor', 'tutorTalk', 'tutorLines', 'TUTORS'].every((n) => names.includes(n))]];
+  },
+  async 'tutor-voice'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    await page.evaluate(() => (window.__gameKeys = []));
+    // V held on the sheet (not in a text box): heard, let go, asked and answered
+    await page.focus('.tut-sheet');
+    await kb.down('KeyV');
+    await sleep(400);
+    out.push(['V held listens', await page.evaluate(() => (window.__recStarts ?? 0) === 1 && /what is a variable|Listening/.test(document.querySelector('[data-tutor-heard]').textContent))]);
+    await kb.up('KeyV');
+    await page.waitForFunction(() => (window.__aiReqs ?? []).length === 1 && document.querySelectorAll('.tut-log .sc-a:not(.thinking)').length === 1, { timeout: 6000 }).catch(() => {});
+    out.push(['…let go, the words heard are asked and answered', await page.evaluate(() => window.__aiReqs.length === 1 && /His question: what is a variable/.test(window.__aiReqs[0].body.messages.at(-1).content) && /named box/.test(document.querySelector('.tut-log .sc-a')?.textContent ?? ''))]);
+    // V held again, and the sheet shut before it is let go: nothing asked after
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_save'))?.school?.asked?.length ?? 0);
+    await page.focus('.tut-sheet');
+    await kb.down('KeyV');
+    await sleep(300);
+    await kb.press('Escape');
+    await sleep(900);
+    await kb.up('KeyV');
+    await sleep(600);
+    out.push(['shut while V is held: the sheet goes, and the words heard are never asked', await page.evaluate(() => window.__bench.closed && !document.querySelector('[data-tutor]') && window.__aiReqs.length === 1)]);
+    out.push(['…nor kept in his notebook', (await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_save'))?.school?.asked?.length ?? 0)) === kept]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
   },
   async 'tutor-keys'(page) {
     const kb = page.keyboard;

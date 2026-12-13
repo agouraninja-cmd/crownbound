@@ -85,7 +85,8 @@ const T = await import(`${W}ai/tutor.js`);
 const ledger = await import(`${W}ai/tutorLedger.js`);
 const TT = await import(`${W}school/tutorTalk.js`);
 const { TUTORS, tutorById, tutorOfClass } = await import(`${W}school/tutors.js`);
-const { refuseBody, modelRules } = await import('../../server/aiproxy.js');
+const { refuseBody, modelRules, MAX_BODY } = await import('../../server/aiproxy.js');
+const { passMarkFor } = await import(`${W}school/progress.js`);
 await L.loadAll(cat.CLASSES.map((c) => c.id));
 const lesson = (id) => L.lessonById(id);
 const classOf = (lessonId) => cat.classById(L.classOfLesson(lessonId));
@@ -387,6 +388,93 @@ skew += CONFIG.ai.restMs * 3 + 1000;
   ok('…and for a class not begun, where to start', /haven’t heard a lesson/.test(T.planFrom({ lessons: [{ id: 'x-1', n: 1, title: 'First', heard: false }] }).text));
 }
 
+// ---------- 6b. the review's mends (2026-12-13): the quiz, the helper's hints, the body's size, the plan ----------
+{
+  // "Quiz me", over every lesson: never a question the final test asks; every reply's right one in range
+  let lessons = 0;
+  let quizzed = 0;
+  let items = 0;
+  const bad = [];
+  for (const c of cat.CLASSES) {
+    const exam = new Set(T.hasOwnExam(c.id) ? L.examOf(c.id).map((q) => q.ask.toLowerCase().replace(/\s+/g, ' ').trim()) : []);
+    // (a class with an EXAM of its own has a question its lessons never ask; the 26 first classes' "exam" is their checks)
+    const checks = new Set(L.lessonsOf(c.id).flatMap((l) => l.steps.filter((s) => s.check).map((s) => s.check.ask)));
+    if (T.hasOwnExam(c.id) !== !L.examOf(c.id).every((q) => checks.has(q.ask))) bad.push(`${c.id} own exam?`);
+    for (const l of L.lessonsOf(c.id)) {
+      lessons++;
+      const pool = T.quizPool(l, c.id);
+      if (pool.length >= 3) quizzed++;
+      items += pool.length;
+      for (const q of pool) {
+        if (exam.has(q.ask.toLowerCase().replace(/\s+/g, ' ').trim())) bad.push(`${l.id} asks the test: ${q.ask.slice(0, 40)}`);
+        if (!(q.right >= 0 && q.right < q.replies.length) || q.replies.length < 2) bad.push(`${l.id} reply`);
+      }
+    }
+  }
+  ok(`“Quiz me” over every lesson: no question the final test asks (${lessons} lessons, ${quizzed} with three or more, ${items} questions)`, !bad.length && lessons > 9000 && quizzed > lessons * 0.95, bad.slice(0, 3).join(' | '));
+
+  // the helper a homework set is handed: his typed words are no count, each press the next rung, never the answer
+  const l = lesson('math101-1');
+  const cls = classOf('math101-1');
+  const v = l.steps.find((s) => s.solve).solve;
+  const solveItem = { id: `s:${l.id}:x`, kind: 'solve', source: 'solve', from: l.id, title: v.title, ask: v.prompt, solve: { answer: v.answer }, unit: v.unit ?? '', hints: [...v.hints], solution: v.solution };
+  const ck = l.steps.find((s) => s.check).check;
+  const pickItem = { id: `c:${l.id}:y`, kind: 'pick', source: 'check', from: l.id, ask: ck.ask, replies: [...ck.replies], right: ck.right, why: ck.why };
+  localStorage.setItem('crownbound_ai', 'off');
+  const H = T.tutorHelper({ tutor: ines, prof: () => T.profOf(cls), cls: () => cls, lesson: () => l });
+  const typed = [];
+  for (let i = 0; i < v.hints.length + 2; i++) typed.push((await H.hint(solveItem, '2')).written);
+  const sol = v.solution.replace(/\s+/g, ' ').trim().slice(0, 40);
+  ok(`a set's hint: his typed “2” is no count — the hints in order, then the set's own button, never the worked solution (${typed.length} presses)`, v.hints.every((h, i) => typed[i] === h.replace(/\s+/g, ' ').trim()) && /“Show me how”/.test(typed[v.hints.length]) && !typed.some((x) => x.includes(sol)), typed.map((x) => x.slice(0, 30)).join(' | '));
+  const picks = [];
+  for (let i = 0; i < ck.replies.length + 1; i++) picks.push((await H.hint(pickItem, null)).written);
+  const rightReply = ck.replies[ck.right].replace(/\s+/g, ' ').trim();
+  ok('a set’s pick: each press the next rung (a look back, then a wrong reply ruled out), the right reply never handed over', (picks[0].startsWith('Look back') || picks[0].startsWith('Read the question')) && picks[1].startsWith('It isn’t') && new Set(picks).size >= Math.min(picks.length, ck.replies.length - 1) && !picks.includes(`It isn’t “${rightReply}”.`), picks.map((x) => x.slice(0, 30)).join(' | '));
+  const tr = { id: 't:x', kind: 'translate', from: l.id, ask: 'Say “good morning”.', translate: { accept: ['Buenos días'] }, hints: ['It starts with “Buenos”.'], solution: 'Buenos días' };
+  const trs = [(await H.hint(tr, 'buenos')).written, (await H.hint(tr, 'buenos')).written];
+  ok('a set’s translation: its hint, then “Show the answer” — never the answer as a hint', trs[0] === 'It starts with “Buenos”.' && /“Show the answer”/.test(trs[1]) && !trs.some((x) => x.includes('Buenos días')));
+  ok('…while a NUMBER given is still taken as the hints he has had', (await H.hint({ ...solveItem, id: 'other' }, 1)).written === v.hints[1].replace(/\s+/g, ' ').trim());
+  localStorage.removeItem('crownbound_ai');
+  reqs.length = 0;
+  respond = null;
+  const H2 = T.tutorHelper({ tutor: ines, prof: () => T.profOf(cls), cls: () => cls, lesson: () => l });
+  await H2.hint(solveItem, '25m ≤ 251');
+  await H2.hint(solveItem, '25m ≤ 251');
+  const [t1, t2] = reqs.map((r) => r.body.messages[0].content);
+  ok('…and the AI is told what he wrote, the hints truly had, and never to give the answer in a set', /What he has written so far: "25m ≤ 251"/.test(t1) && /no hints yet/.test(t1) && /He has had 1 hint so far: /.test(t2) && t2.includes(v.hints[0].replace(/\s+/g, ' ').trim()) && /Never give him the answer itself/.test(t1) && reqs.every((r) => refuseBody(r.body, rules) === null));
+
+  // the body: a language class's long session, three bytes a character, kept under the server's own limit
+  const jl = lesson('jpn201-4');
+  const jc = classOf('jpn201-4');
+  const script = [...T.lessonBrief(jl, jc)].filter((ch) => ch.codePointAt(0) > 0x2e7f).join('');
+  const longA = `${script.repeat(40).slice(0, 2500)} (the English, in parentheses)`;
+  reqs.length = 0;
+  const history = Array.from({ length: CONFIG.tutor.turns }, () => ({ q: script.repeat(10).slice(0, 600), a: longA }));
+  const r = await T.askTutor({ tutor: theo, cls: jc, lesson: jl, question: script.repeat(10).slice(0, 600), history });
+  const sent = reqs[0];
+  const bytes = sent ? Buffer.byteLength(JSON.stringify(sent.body), 'utf8') : 0;
+  ok(`a Japanese session at its longest: trimmed to ${sent?.body.messages.length} messages, ${bytes} bytes ≤ ${T.BODY_MAX} < the server’s ${MAX_BODY}, and asked`, r.text && sent && bytes <= T.BODY_MAX && T.BODY_MAX < MAX_BODY && refuseBody(sent.body, rules) === null);
+  const all = sent.body.system + sent.body.messages.map((m) => m.content).join('');
+  const cjk = [...all].filter((ch) => ch.codePointAt(0) > 0x7f).length;
+  ok('…priced high for its script too (a character not plain ASCII a token of its own): under the limit', T.estimateCents(sent.body.system, sent.body.messages) < CONFIG.tutor.maxCents && T.estimateCents(sent.body.system, sent.body.messages) >= T.centsFor(cjk + Math.ceil((all.length - cjk) / 3), CONFIG.tutor.maxTokens));
+  // …and the body's own guard, alone: with the price let go, the session is still trimmed to the server's size
+  {
+    const was = CONFIG.tutor.maxCents;
+    CONFIG.tutor.maxCents = 1000;
+    reqs.length = 0;
+    const big = Array.from({ length: CONFIG.tutor.turns }, () => ({ q: script.repeat(10).slice(0, 600), a: script.repeat(60).slice(0, 6000) }));
+    const r2 = await T.askTutor({ tutor: theo, cls: jc, lesson: jl, question: 'and this?', history: big });
+    const b2 = reqs[0] ? Buffer.byteLength(JSON.stringify(reqs[0].body), 'utf8') : 0;
+    CONFIG.tutor.maxCents = was;
+    ok(`…and with the price let go, the body's own guard: ${reqs[0]?.body.messages.length} messages, ${b2} bytes ≤ ${T.BODY_MAX}`, r2.text && b2 > 0 && b2 <= T.BODY_MAX && reqs[0].body.messages.length < big.length * 2 + 1);
+  }
+
+  // the plan after a practice test: its lessons most missed named, its pass mark its own size's
+  const rec = { lessons: [1, 2, 3, 4].map((n) => ({ id: `math101-${n}`, n, title: `Lesson ${n}`, heard: true, practice: n === 3 ? 1 : 0 })), practice: { best: 5, of: 6, tries: 1 }, last: { right: 4, of: 6, passed: false, weak: ['math101-3'] }, pass: 9 };
+  const P2 = T.planFrom(rec);
+  ok(`a plan after a practice test names the lesson it missed most and passes at its own size (${passMarkFor(6)} of 6, not 9)`, /lesson 3, “Lesson 3”/.test(P2.text) && P2.lessons.includes('math101-3') && new RegExp(`4 of 6; ${passMarkFor(6)} passes`).test(P2.text) && !/; 9 passes/.test(P2.text), P2.text.replace(/\s+/g, ' ').slice(0, 160));
+}
+
 // ---------- 7. the talk, every branch, every tutor ----------
 const NAME = 'Bartholomew Ashgrove'; // (20 letters: as long as a name may be)
 S.setHeroName(NAME);
@@ -497,7 +585,8 @@ ok('…and nothing recorded as a test', !S.getState().school.tests);
   ok('the tutor’s files call nothing that pays, records a test, moves his place or writes a deed', !calls.length, calls.join(', '));
   const sheet = readFileSync(join(ROOT, 'src/school/tutorSheet.js'), 'utf8');
   ok('the sheet hands practice and homework to homeworkSheet.js, by a dynamic import, with the tutor as helper', /import\('\.\/homeworkSheet\.js'\)/.test(sheet) && /openPractice\(\{ classId: c\.id, helper \}\)/.test(sheet) && /openHomework\(\{ lessonId, helper \}\)/.test(sheet) && !/examOf\(classId\)\.map[\s\S]{0,80}push/.test('') /* (the quiz's exam filter: below) */);
-  ok('the sheet’s quiz keeps out every question the final test asks', /hasOwnExam\(classId\) \? examOf\(classId\)/.test(sheet));
+  ok('the sheet’s quiz is tutor.js’s quizPool (checked over every lesson above), and its helper tutor.js’s tutorHelper', /quizPool\(lesson\(\), st\.cid\)/.test(sheet) && /tutorHelper\(\{ tutor: T, prof, cls, lesson \}\)/.test(sheet) && !/function quizPool|function partOfItem/.test(sheet));
+  ok('the sheet lets the words heard fall when it shuts (never asked after), and asks nothing once shut', /st\.closed = true;\s*listenCancel\(\);/.test(sheet) && /if \(!q \|\| st\.asking \|\| st\.closed\) return;/.test(sheet));
 }
 
 // ---------- 9. nothing left the machine ----------
