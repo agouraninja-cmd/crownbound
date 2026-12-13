@@ -404,7 +404,13 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     return null;
   };
   function down(e) {
-    if (st.closed || (e.pointerType === 'mouse' && e.button !== 0) || st.stroke) return;
+    if (st.closed || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (st.stroke) {
+      // a second finger draws nothing; the same pointer down again means its last pointerup never came
+      // (let go outside the window with no capture to bring it): that stroke ends here
+      if (e.pointerId !== st.stroke.id) return;
+      endStroke();
+    }
     e.preventDefault();
     if (st.editing) {
       // a click away sets the words
@@ -431,6 +437,10 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
     hover(e);
     const s = st.stroke;
     if (!s || e.pointerId !== s.id) return;
+    // no button down: he let go where the board could not hear it — the stroke ended there, and the
+    // pointer only passes over the board now (it must not go on drawing). Real input only: a page's own
+    // synthetic events (the benches) may leave `buttons` out.
+    if (e.isTrusted && e.buttons === 0) return endStroke();
     const list = e.getCoalescedEvents?.();
     for (const ev of list && list.length ? list : [e]) {
       const p = toBoard(ev);
