@@ -25,6 +25,7 @@
 //   ?scene=hw-solve                 …a problem: a wrong answer, a hint, a tutor's hint, the worked solution after two misses
 //   ?scene=hw-tutor-away            …the tutor's AI away: written help, its own hints and then the answer (shown: missed)
 //   ?scene=hw-practice              a practice test handed in (school.tests untouched, school.practice written)
+//   ?scene=hw-review-ask            …its misses, a tutor asked about two at once: each answer in its own box
 //   ?scene=hw-desk                  a study room's desk: what to work on (a set started over it, and back)
 //   ?scene=hw-notebook              the notebook's Homework tab: in the game, in real life
 //   ?scene=hw-listen                …a listening (what is said, "Hear it") answered
@@ -487,6 +488,29 @@ const SCENES = {
     report.testsSame = JSON.stringify(getState().school.tests ?? null) === before;
     report.practice = getState().school.practice?.cs101 ?? null;
     report.paidNothing = JSON.stringify({ coins: getState().coins, history: getState().history.length, stats: getState().stats }) === paidBefore;
+  },
+  async 'hw-review-ask'() {
+    // a practice test handed in with misses, and a tutor asked about two of them at once: each answer lands in its own box
+    for (const l of lessonsOf('cs101')) finishLesson(l.id);
+    const helper = { name: 'Ines', explain: (item) => new Promise((ok) => setTimeout(() => ok({ text: `About ${item.id}.` }), 120)) };
+    openPractice({ classId: 'cs101', rand, helper });
+    await tick(150);
+    $('[data-act="begin"]').click();
+    await tick(40);
+    let n = 0;
+    while ($('[data-hw-item]') && n < 30) {
+      const count = $$('.lib-reply[data-pick]').length;
+      $(`[data-pick="${n % 3 === 0 ? 0 : count - 1}"]`).click();
+      $('[data-act="next"]').click();
+      await tick(30);
+      n++;
+    }
+    const asks = $$('[data-act="explain"]');
+    report.asks = asks.length;
+    asks[0]?.click();
+    asks[1]?.click();
+    await tick(500);
+    report.boxes = $$('.hw-review [data-help]').filter((b) => !b.hidden).map((b) => b.textContent.replace(/[ \n\t]+/g, ' ').trim());
   },
   async 'hw-desk'() {
     assignHomework('cs101-1');

@@ -614,7 +614,10 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       const r = t?.results?.[k];
       if (!r || !canExplain) return;
       const box = body.querySelector(`[data-help="${k}"]`);
-      const mine = ++asking;
+      // (each question's box its own: a second question asked about meanwhile leaves the first's answer to come;
+      // only the same box asked again drops the older answer)
+      const mine = String(++asking);
+      box.dataset.ask = mine;
       box.hidden = false;
       box.innerHTML = `<b>${esc(helper.name)}</b> <span class="hw-thinking">is thinking…</span>`;
       let out = null;
@@ -624,7 +627,7 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
       } catch {
         out = null;
       }
-      if (mine !== asking || !root.isConnected) return;
+      if (box.dataset.ask !== mine || !box.isConnected) return;
       box.innerHTML = `<b>${esc(helper.name)}:</b> ${prose(out?.text ?? out?.written ?? r.item.why)}`;
     }
 
