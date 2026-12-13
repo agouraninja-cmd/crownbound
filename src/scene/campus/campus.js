@@ -560,6 +560,11 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   const lampOf = (c) => c.lamp ?? { x: (c.box.minX + c.box.maxX) / 2, y: c.box.minY + 3.0, z: (c.box.minZ + c.box.maxZ) / 2 };
   const classroomAt = (p) => classroomList.find((c) => p.x > c.box.minX && p.x < c.box.maxX && p.z > c.box.minZ && p.z < c.box.maxZ && p.y + 1 > c.box.minY && p.y + 1 < c.box.maxY) ?? null;
   let litRoom = null;
+  // between two rooms of the library's Quiet Rooms (a door or an archway apart, a few paces) the lamp glides to the
+  // room he has gone into, as he goes: set there at once, the light on the floor about him would jump
+  const wingRooms = new Set([...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter(Boolean));
+  const lampTo = new THREE.Vector3();
+  let gliding = false;
 
   // his horse, tethered at the rail while he is here (horse.js) — shown only once he owns one (setHorse)
   let steed = null;
@@ -659,7 +664,13 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     const c = classroomAt(playerPos);
     if (c && c !== litRoom) {
       const l = lampOf(c);
-      roomLight.position.set(l.x, l.y, l.z);
+      lampTo.set(l.x, l.y, l.z);
+      gliding = wingRooms.has(c) && wingRooms.has(litRoom) && roomLight.intensity > 0.5;
+      if (!gliding) roomLight.position.copy(lampTo);
+    }
+    if (gliding) {
+      roomLight.position.lerp(lampTo, 1 - Math.exp(-dt * 4));
+      if (roomLight.position.distanceTo(lampTo) < 0.01) gliding = false;
     }
     if (c) litRoom = c;
     roomLight.intensity += ((c ? 14 : 0) - roomLight.intensity) * Math.min(1, dt * 6);

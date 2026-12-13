@@ -1704,7 +1704,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     };
 
     // ---- the passage ----
-    passage = { id: 'quiet', name: 'The Quiet Rooms', box: { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: PASS.z0, maxZ: PASS.z1 }, lamp: { x: (AX0 + AX1) / 2 - 1.2, y: F + 2.75, z: PZ }, y: F };
+    // (its box, for the campus's one room light, takes in the partitions either side of it, so that he is always in
+    // one room or the next as he goes through a doorway or the archway: never a moment in none, the light dipping)
+    passage = { id: 'quiet', name: 'The Quiet Rooms', box: { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: STUDY_Z1, maxZ: PASS.z1 }, lamp: { x: (AX0 + AX1) / 2 - 1.2, y: F + 2.75, z: PZ }, y: F };
     annexRooms.push({ id: 'quiet', minX: IX1, maxX: AX1, minZ: (STUDY_Z1 + PASS.z0) / 2, maxZ: (PASS.z1 + TUTOR_Z0) / 2, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.0 });
     furnish.add(mesh(box(AX1 - AX0 - 0.5, 0.02, 1.08), CLOTH_GOLD, { x: (AX0 + AX1) / 2 + 0.1, y: F + 0.01, z: PZ, shadow: false }));
     furnish.add(mesh(box(AX1 - AX0 - 0.7, 0.025, 0.9), CLOTH_TEAL, { x: (AX0 + AX1) / 2 + 0.1, y: F + 0.015, z: PZ, shadow: false }));
@@ -1793,7 +1795,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
 
     // ---- the tutors' room ----
     {
-      const box3 = { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: TUTOR_Z0, maxZ: AZ1 };
+      const box3 = { minX: AX0, maxX: AX1, minY: F - 0.6, maxY: F + 3.4, minZ: PASS.z1, maxZ: AZ1 }; // (from the passage's: its archway's depth too)
       tutorsRoom = { id: 'tutors', name: 'The Tutors’ Room', box: box3, y: F, lamp: { x: (AX0 + AX1) / 2, y: F + 2.75, z: (TUTOR_Z0 + AZ1) / 2 } };
       annexRooms.push({ id: 'tutors', minX: AX0, maxX: AX1, minZ: (PASS.z1 + TUTOR_Z0) / 2, maxZ: AZ1, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.4 });
       // cases of books on its two end walls, lamps on the south wall between the tutors, a long rug
