@@ -41,7 +41,8 @@ import { aiClient, aiReady, noteTrouble } from './line.js';
 import { subjectRules } from './teacher.js';
 import { spentToday, keepSpend, lastTutorCost, keepCost } from './tutorLedger.js';
 import { ROOMS } from '../school/catalogue.js';
-import { unitOf, UNITS } from '../school/lessonLoader.js';
+import { unitOf, UNITS, lessonById, lessonsOf, examOf, firstUnitLength } from '../school/lessonLoader.js';
+import { passMarkFor } from '../school/progress.js';
 
 export { spentToday, lastTutorCost };
 
@@ -551,15 +552,22 @@ const hintsOfTask = (task) => task?.hints ?? task?.solve?.hints ?? (task?.transl
 // replies, the lesson's line most like it and then wrong replies ruled out one at a time (two are
 // always left: the right one is never handed over); for the real-life homework, its steps one at
 // a time, then the page that helps, then its answers to check by.
-export function hintLadder(task, lesson = null) {
+//   reveal: false — a question of a homework set or a practice test (homeworkSheet.js): the answer is
+//   never a hint there. The set's own "Show me how" / "Show the answer" works it through, and counts
+//   the question missed; a hint is only a word in his ear. So the last rung points to that button.
+export function hintLadder(task, lesson = null, { reveal = true } = {}) {
   if (task?.kind === 'homework' || (task?.deed && task?.how)) {
     const { steps, answers } = stepsOf(task.how);
     return [...steps.map((st, i) => `Step ${i + 1} of ${steps.length}: ${st}`), ...(task.link ? [`This page helps with it: ${task.link}`] : []), ...(answers ? [`To check yourself — ${answers}`] : [])];
   }
   const rungs = hintsOfTask(task).map(oneLine);
   const solution = task?.solution ?? task?.solve?.solution;
-  if (solution) return [...rungs, `Here’s the whole way through: ${oneLine(solution)}`];
   const accept = task?.translate?.accept?.[0] ?? task?.accept?.[0];
+  if (!reveal && !task?.replies?.length && (solution || accept)) {
+    const button = task?.kind === 'translate' || (accept && !task?.solve) ? '“Show the answer”' : '“Show me how”';
+    return [...rungs, `That’s every hint I have for this one. To see it all the way through, use ${button} — then try the next one yourself.`];
+  }
+  if (solution) return [...rungs, `Here’s the whole way through: ${oneLine(solution)}`];
   if (accept && !task?.replies?.length) return [...rungs, `One right answer: ${accept}`];
   if (task?.replies?.length) {
     const right = task.replies[task.right];
@@ -574,23 +582,28 @@ const LAST_RUNG = 'That’s all the help I have for this one. Go with your best 
 
 //   writtenHint(task, given, lesson) → { text, given, done }   given: the hints given after this one;
 //   done: nothing more to give after it
-export function writtenHint(task, given = 0, lesson = null) {
-  const g = Math.max(0, given | 0);
-  const rungs = hintLadder(task, lesson);
+// (a count only: his typed words are no count — "2" typed is not two hints had)
+const countOf = (given) => (typeof given === 'number' && Number.isFinite(given) ? Math.max(0, Math.floor(given)) : 0);
+export function writtenHint(task, given = 0, lesson = null, { reveal = true } = {}) {
+  const g = countOf(given);
+  const rungs = hintLadder(task, lesson, { reveal });
   if (g < rungs.length) return { text: rungs[g], given: g + 1, done: g + 1 >= rungs.length };
   return { text: task?.deed && task?.how ? 'That’s the whole of it. Do it once, and write down what happened.' : LAST_RUNG, given: g, done: true };
 }
 
 // ---------- a plan before the final test (no server) ----------
 
-// record: { lessons: [{ id, n, title, heard, checks?: { right, tries }, homework?: { best, of }, misses? }],
-//           test?: { passed, best, of, tries }, practice?: { best, of, tries }, last?: { right, of, passed }, pass? }
+// record: { lessons: [{ id, n, title, heard, checks?: { right, tries }, homework?: { best, of }, misses?, practice? }],
+//           test?: { passed, best, of, tries }, practice?: { best, of, tries }, last?: { right, of, passed, weak? }, pass? }
+//   a lesson's `practice`: its place among the lessons most missed in the practice test just handed in
+//   (1 = the most; homeworkSheet.js openPractice's `weak`); a practice's pass mark is its own size's (passMarkFor)
 // → { text, lessons: [ids worth going over, worst first] }
 export function weakOf(l) {
   let w = 0;
   if (l.checks?.tries >= 2 && l.checks.right / l.checks.tries < 0.75) w += 1 - l.checks.right / l.checks.tries;
   if (l.homework?.of > 0 && l.homework.best / l.homework.of < 0.8) w += 1 - l.homework.best / l.homework.of;
   if (l.misses > 0) w += Math.min(1, l.misses * 0.25);
+  if (l.practice > 0) w += Math.max(0.3, 0.8 - 0.15 * (l.practice - 1));
   return w;
 }
 export function planFrom(record, cls = null) {
@@ -613,7 +626,8 @@ export function planFrom(record, cls = null) {
   if (weak.length) lines.push(`Go over ${weak.length === 1 ? 'this one' : 'these'} again: ${weak.map(name).join('; ')}. ${weak.length === 1 ? 'It’s' : 'They’re'} where your answers slipped most.`);
   else lines.push('Nothing you’ve done stands out as weak. Read each lesson’s recap once more — that’s the heart of the test.');
   const p = record?.last ?? record?.practice;
-  const pass = record?.pass ?? null;
+  // (a practice test drawn from few lessons heard is shorter than the real one: its pass mark is its own)
+  const pass = p?.of > 0 ? passMarkFor(p.of) : record?.pass ?? null;
   if (!record?.practice?.tries && !record?.last) lines.push('Then take a practice test here: it’s drawn from the lessons you’ve heard, and it never counts as the real one.');
   else if (p && pass && p.best !== undefined && p.best < pass) lines.push(`Your best practice so far is ${p.best} of ${p.of}; ${pass} passes. Go over the lessons above and try another — aim for ${pass}.`);
   else if (p && pass && (p.right ?? p.best) < pass) lines.push(`That practice was ${p.right} of ${p.of}; ${pass} passes. Go over the lessons above and try another.`);
@@ -628,6 +642,7 @@ function recordText(record) {
     if (l.checks?.tries) bits.push(`quick checks ${l.checks.right} of ${l.checks.tries} right the first time`);
     if (l.homework?.of) bits.push(`homework best ${l.homework.best} of ${l.homework.of}`);
     if (l.misses) bits.push(`${l.misses} study cards missed`);
+    if (l.practice) bits.push('missed questions on it in the practice test just handed in');
     return `${l.n}. "${l.title}": ${bits.join(', ')}`;
   });
   const t = record?.test;
@@ -637,7 +652,8 @@ function recordText(record) {
     t?.tries ? `The real final test: ${t.passed ? 'passed' : 'not passed yet'}, best ${t.best} of ${t.of}, ${t.tries} ${t.tries === 1 ? 'try' : 'tries'}.` : 'The real final test: not taken yet.',
     p?.tries ? `Practice tests here: best ${p.best} of ${p.of}, ${p.tries} ${p.tries === 1 ? 'try' : 'tries'}.` : 'Practice tests here: none yet.',
     record?.last ? `The practice test he just handed in: ${record.last.right} of ${record.last.of} (${record.last.passed ? 'a passing mark' : 'short of a pass'}).` : '',
-    record?.pass ? `${record.pass} right of ${CONFIG.school?.test?.questions ?? 12} passes.` : '',
+    record?.last?.of ? `That practice test passes at ${passMarkFor(record.last.of)} right of ${record.last.of}.` : '',
+    `The real final test is ${CONFIG.school?.test?.questions ?? 12} questions, ${CONFIG.school?.test?.pass ?? passMarkFor(CONFIG.school?.test?.questions ?? 12)} right to pass, taken in the professor's room.`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -682,12 +698,15 @@ export async function explainAgain({ tutor, prof = null, cls, lesson = null, par
 
 // task: a homework or practice item ({ kind: 'pick' | 'solve' | 'translate', ask, replies?, right?, why?, hints?,
 // solution?, solve?, translate?, term? }), or the real-life homework ({ kind: 'homework', deed, how, link? });
-// given: the hints he has had so far
-export async function hintFor({ tutor, prof = null, cls, lesson = null, task, given = 0 }) {
+// given: the hints he has had so far (a count); answer: what he has written so far, or the reply he chose;
+// reveal: false in a homework set or a practice test (the answer is never a hint there — hintLadder)
+export async function hintFor({ tutor, prof = null, cls, lesson = null, task, given = 0, answer = null, reveal = true }) {
   const P = prof ?? profOf(cls);
-  const w = writtenHint(task, given, lesson);
+  const g = countOf(given);
+  const w = writtenHint(task, g, lesson, { reveal });
   const real = task?.kind === 'homework' || (task?.deed && task?.how);
-  const had = hintLadder(task, lesson).slice(0, Math.max(0, given | 0));
+  const had = hintLadder(task, lesson, { reveal }).slice(0, g);
+  const his = oneLine(answer ?? '').slice(0, QUESTION_MAX);
   const secret = real
     ? ''
     : task?.solution || task?.solve?.solution
@@ -702,11 +721,14 @@ export async function hintFor({ tutor, prof = null, cls, lesson = null, task, gi
     : `He is working on this practice question: ${describeTask(task)}`;
   const content = [
     what,
+    his ? (task?.replies?.length ? `He chose: "${his}".` : `What he has written so far: "${his}"`) : '',
     had.length ? `He has had ${had.length} ${had.length === 1 ? 'hint' : 'hints'} so far: ${had.map(oneLine).join(' | ')}` : 'He has had no hints yet.',
     secret,
     real
       ? 'Give him the next small step only — the one thing to do now — in one to three sentences. It is his to do: never do it for him.'
-      : 'Give him the next hint only — one small step, never the answer — in one to three sentences.',
+      : `Give him the next hint only — one small step, never the answer — in one to three sentences.${
+          reveal ? '' : ' Never give him the answer itself, even if he asks for it: the set’s own button works it through, and counts it missed.'
+        }`,
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -716,6 +738,91 @@ export async function hintFor({ tutor, prof = null, cls, lesson = null, task, gi
 function describeTask(task) {
   if (task?.replies?.length) return `"${oneLine(task.ask)}" — its replies: ${task.replies.map((x, i) => `${String.fromCharCode(65 + i)}. ${x}`).join('; ')}`;
   return `"${oneLine(task?.ask ?? task?.solve?.prompt ?? task?.translate?.ask ?? '')}"`;
+}
+
+// ---------- the helper handed to the homework builder's sheets ----------
+
+// a homework or practice item's lesson: its `from` (a lesson id), its `lesson`, its id ('c:<lesson>:<hash>'), or none
+export function lessonOfItem(item) {
+  for (const k of [item?.from, item?.lessonId, item?.lesson]) if (typeof k === 'string' && lessonById(k)) return lessonById(k);
+  const m = String(item?.id ?? '').match(/^[a-z]:([a-z0-9]+-\d+):/);
+  return m ? lessonById(m[1]) : null;
+}
+
+// a homework or practice item as a part to say another way
+export function partOfItem(item) {
+  if (item?.kind === 'solve' || item?.solve) {
+    const v = item.solve ?? item;
+    return { kind: 'solve', title: v.title ?? item.title ?? item.ask ?? 'The problem', prompt: v.prompt ?? item.ask ?? '', answer: v.answer, unit: v.unit ?? item.unit, hints: v.hints ?? item.hints ?? [], solution: v.solution ?? item.solution ?? '' };
+  }
+  if (item?.replies?.length) return { kind: 'pick', ask: item.ask, replies: item.replies, right: item.right, why: item.why };
+  return { ...item, kind: item?.kind ?? 'item' };
+}
+
+// The tutor at a homework set's or a practice test's side (homeworkSheet.js openHomework / openPractice
+// take it as `helper`):
+//   helper.hint(item, given)  the next hint on a question. `given` is what that sheet knows of it — his
+//       words in the answer box (a string), the reply he chose, or null before a pick; a NUMBER is taken as
+//       the hints he has had. The helper counts the hints it has given each question itself, so each press
+//       is the next rung (never his typed "2" read as two hints had), and in a set it never hands over the
+//       answer: the set's own button does that, and counts the question missed.
+//   helper.explain(item)       a question gone over another way (a practice test's review)
+//   each → { text, cents } | { text: null, why, written, said }
+// tutor: tutors.js's; prof / cls / lesson: getters (the sheet's class and lesson may change under it)
+export function tutorHelper({ tutor, prof = () => null, cls = () => null, lesson = () => null } = {}) {
+  const had = new Map(); // a question's key → the hints given it this sitting
+  const keyOf = (item) => String(item?.id ?? item?.ask ?? item?.solve?.prompt ?? '');
+  const out = (r) => (r.text ? { text: r.text, cents: r.cents } : { text: null, why: r.why, written: r.written, said: NO_TUTOR[r.why] ?? NO_TUTOR.error });
+  const lessonFor = (item) => lessonOfItem(item) ?? lesson();
+  return {
+    name: tutor.short,
+    hintsGiven: (item) => had.get(keyOf(item)) ?? 0,
+    async hint(item, given = null) {
+      const key = keyOf(item);
+      const count = typeof given === 'number' && Number.isFinite(given) ? countOf(given) : had.get(key) ?? 0;
+      had.set(key, count + 1); // (before the answer comes: a second press while she thinks is the rung after)
+      const answer = typeof given === 'string' ? given : null;
+      const r = await hintFor({ tutor, prof: prof(), cls: cls(), lesson: lessonFor(item), task: item, given: count, answer, reveal: false });
+      return out(r);
+    },
+    async explain(item) {
+      const r = await explainAgain({ tutor, prof: prof(), cls: cls(), lesson: lessonFor(item), part: partOfItem(item) });
+      return out(r);
+    },
+  };
+}
+
+// ---------- "Quiz me": the lesson's own quick questions ----------
+
+const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const QUIZ = 5;
+// the first 26 classes have no EXAM: their test is drawn from their checks (lessonLoader.js examFromChecks),
+// which the carrels already deal — so for them nothing is kept back
+export const hasOwnExam = (classId) => firstUnitLength(classId) === 4;
+
+// Five quick questions from the lesson's own checks (then its lab readings, its listenings, its words) —
+// never one the final test asks. Pure, once the class's lessons are loaded. → [{ ask, replies, right, why }]
+export function quizPool(lesson, classId) {
+  if (!lesson) return [];
+  const exam = new Set(hasOwnExam(classId) ? examOf(classId).map((q) => norm(q.ask)) : []);
+  const items = [];
+  const push = (q) => q.replies?.length >= 2 && Number.isInteger(q.right) && q.right >= 0 && q.right < q.replies.length && !exam.has(norm(q.ask)) && !items.some((x) => norm(x.ask) === norm(q.ask)) && items.push(q);
+  for (const s of lesson.steps ?? []) if (s.check) push({ ask: s.check.ask, replies: [...s.check.replies], right: s.check.right, why: s.check.why });
+  if (items.length < QUIZ) for (const s of lesson.steps ?? []) for (const st of s.lab?.steps ?? []) if (st.ask) push({ ask: st.ask, replies: [...st.replies], right: st.right, why: st.why ?? '' });
+  if (items.length < QUIZ) for (const s of lesson.steps ?? []) if (s.listen) push({ ask: `“${s.listen.text}” — ${s.listen.ask}`, replies: [...s.listen.replies], right: s.listen.right, why: s.listen.why ?? '' });
+  if (items.length < QUIZ) {
+    // a word: its meaning among the others' (this lesson's words, then the class's)
+    const own = lesson.words ?? [];
+    const more = lessonsOf(classId).flatMap((l) => l.words ?? []);
+    for (const w of own) {
+      if (items.length >= QUIZ) break;
+      const others = [...own, ...more].filter((x) => norm(x.means) !== norm(w.means) && norm(x.term) !== norm(w.term));
+      const wrong = [...new Map(others.map((x) => [norm(x.means), x.means])).values()].slice(0, 3);
+      if (wrong.length < 2) continue;
+      push({ ask: `What does “${w.term}” mean?`, replies: [w.means, ...wrong], right: 0, why: `${w.term}: ${w.means}` });
+    }
+  }
+  return items;
 }
 
 // record: as planFrom's; lessons (loaded) give the class brief

@@ -130,3 +130,7 @@
 @media (max-width: 760px) {
   .tut-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 240px; }
 }
+
+/* put out of sight while a homework set or a practice test (homeworkSheet.js) is laid over it:
+   .sc-overlay's own display would otherwise outrank the hidden attribute */
+.tut-overlay[hidden] { display: none !important; }

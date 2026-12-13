@@ -5,11 +5,11 @@ import { highlightCode } from './computer.js';
 import { SCHOOL } from './session.js';
 import { classById } from './catalogue.js';
 import { classProgress, drawTest, passMarkFor } from './progress.js';
-import { lessonsOf, lessonById, loadLessons, examOf, lessonIds, classOfLesson, firstUnitLength, unitOf, UNITS } from './lessons/index.js';
+import { lessonsOf, lessonById, loadLessons, lessonIds, classOfLesson, unitOf, UNITS } from './lessons/index.js';
 import { TUTORS, tutorById, tutorOfClass } from './tutors.js';
 import { hisClasses, sendTo } from './tutorTalk.js';
 import { voiceSupported, listen } from './voice.js';
-import { askTutor, explainAgain, hintFor, prepPlan, NO_TUTOR, tutorReady, profOf, partsOf, planFrom, stepsOf } from '../ai/tutor.js';
+import { askTutor, explainAgain, hintFor, prepPlan, NO_TUTOR, tutorReady, profOf, partsOf, planFrom, stepsOf, tutorHelper, quizPool, QUIZ } from '../ai/tutor.js';
 import { aiReady } from '../ai/line.js';
 import { CONFIG } from '../state/config.js';
 import {
@@ -56,7 +56,6 @@ import { todayStr } from '../state/dates.js';
 // and the sheet's data-handed="practice:<class>" | "homework:<lesson>" (what was last handed on).
 
 const TAP_MS = 260; // V let go sooner than this, in the empty box: a letter typed, not a question said
-const QUIZ = 5;
 const sheetGate = () => import('./homeworkSheet.js'); // the homework builder's sheets, fetched when first wanted
 
 const typing = (t) => !!t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(button|submit|checkbox|radio)$/i.test(t.type)) || t.isContentEditable);
@@ -141,37 +140,13 @@ function classesFor(T, classId) {
   return list;
 }
 
-// the first 26 classes have no EXAM: their test is drawn from their checks (lessonLoader.js examFromChecks)
-const hasOwnExam = (classId) => firstUnitLength(classId) === 4;
-
-// five quick questions from the lesson's own checks (then its lab readings, its listenings, its words) —
-// never one the final test asks
-export function quizPool(lesson, classId) {
-  if (!lesson) return [];
-  const exam = new Set(hasOwnExam(classId) ? examOf(classId).map((q) => norm(q.ask)) : []);
-  const items = [];
-  const push = (q) => q.replies?.length >= 2 && Number.isInteger(q.right) && !exam.has(norm(q.ask)) && !items.some((x) => norm(x.ask) === norm(q.ask)) && items.push(q);
-  for (const s of lesson.steps ?? []) if (s.check) push({ ask: s.check.ask, replies: [...s.check.replies], right: s.check.right, why: s.check.why });
-  if (items.length < QUIZ) for (const s of lesson.steps ?? []) for (const st of s.lab?.steps ?? []) if (st.ask) push({ ask: st.ask, replies: [...st.replies], right: st.right, why: st.why ?? '' });
-  if (items.length < QUIZ) for (const s of lesson.steps ?? []) if (s.listen) push({ ask: `“${s.listen.text}” — ${s.listen.ask}`, replies: [...s.listen.replies], right: s.listen.right, why: s.listen.why ?? '' });
-  if (items.length < QUIZ) {
-    // a word: its meaning among the others' (this lesson's words, then the class's)
-    const own = lesson.words ?? [];
-    const more = lessonsOf(classId).flatMap((l) => l.words ?? []);
-    for (const w of own) {
-      if (items.length >= QUIZ) break;
-      const others = [...own, ...more].filter((x) => norm(x.means) !== norm(w.means) && norm(x.term) !== norm(w.term));
-      const wrong = [...new Map(others.map((x) => [norm(x.means), x.means])).values()].slice(0, 3);
-      if (wrong.length < 2) continue;
-      push({ ask: `What does “${w.term}” mean?`, replies: [w.means, ...wrong], right: 0, why: `${w.term}: ${w.means}` });
-    }
-  }
-  return items;
-}
+// "Quiz me": the lesson's own quick questions, never the final test's (tutor.js quizPool, pure)
+export { quizPool };
 
 // his record for a class, as tutor.js planFrom / prepPlan want it
 function recordOf(classId, last = null) {
   const book = school();
+  const weak = Array.isArray(last?.weak) ? last.weak : []; // (the practice test just handed in: its lessons most missed)
   const cards = studyProgress();
   const lessons = lessonsOf(classId).map((l) => {
     const misses = Object.entries(cards)
@@ -187,6 +162,7 @@ function recordOf(classId, last = null) {
       checks: book?.checks?.[l.id] ?? null,
       homework: hw?.of ? { best: hw.best, of: hw.of } : null,
       misses,
+      practice: weak.indexOf(l.id) + 1,
     };
   });
   const t = testOf(classId);
@@ -198,23 +174,6 @@ function recordOf(classId, last = null) {
     last,
     pass: passMarkFor(CONFIG.school.practice?.questions ?? CONFIG.school.test.questions),
   };
-}
-
-// a homework or practice item's lesson: its `from` (a lesson id), its id ('c:<lesson>:<hash>'), or none
-function lessonOfItem(item) {
-  for (const k of [item?.from, item?.lessonId, item?.lesson]) if (typeof k === 'string' && lessonById(k)) return lessonById(k);
-  const m = String(item?.id ?? '').match(/^[a-z]:([a-z0-9]+-\d+):/);
-  return m ? lessonById(m[1]) : null;
-}
-
-// a homework or practice item as a part to say another way
-function partOfItem(item) {
-  if (item?.kind === 'solve' || item?.solve) {
-    const v = item.solve ?? item;
-    return { kind: 'solve', title: v.title ?? item.ask ?? 'The problem', prompt: v.prompt ?? item.ask ?? '', answer: v.answer, unit: v.unit, hints: v.hints ?? item.hints ?? [], solution: v.solution ?? item.solution ?? '' };
-  }
-  if (item?.replies?.length) return { kind: 'pick', ask: item.ask, replies: item.replies, right: item.right, why: item.why };
-  return { ...item, kind: item?.kind ?? 'item' };
 }
 
 // the real-life homework of a lesson, matched against a deed's words on his journal
@@ -584,37 +543,34 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       if (r.text) keepQuestion({ lesson: lessonId, q: `Help me with the homework: ${l.homework.deed}`, a: r.text });
     }
 
-    // the helper handed to the homework builder's sheets: the tutor's hints and explanations
-    const helper = {
-      name: T.short,
-      hint: async (item, given = 0) => {
-        const l = lessonOfItem(item) ?? lesson();
-        const r = await hintFor({ tutor: T, prof: prof(), cls: cls(), lesson: l, task: item, given });
-        return r.text ? { text: r.text, cents: r.cents } : { text: null, why: r.why, written: r.written, said: NO_TUTOR[r.why] ?? NO_TUTOR.error };
-      },
-      explain: async (item) => {
-        const l = lessonOfItem(item) ?? lesson();
-        const r = await explainAgain({ tutor: T, prof: prof(), cls: cls(), lesson: l, part: partOfItem(item) });
-        return r.text ? { text: r.text, cents: r.cents } : { text: null, why: r.why, written: r.written, said: NO_TUTOR[r.why] ?? NO_TUTOR.error };
-      },
-    };
+    // the helper handed to the homework builder's sheets: the tutor's hints and explanations (tutor.js
+    // tutorHelper: it counts each question's hints itself, and in a set never hands over the answer)
+    const helper = tutorHelper({ tutor: T, prof, cls, lesson });
+
+    // while a set or a practice test is laid over this sheet, this one is put out of sight (and out of
+    // the keys' way: the sheet on top is the topmost), and comes back when it shuts
+    async function handOff(what, open) {
+      st.busy = true;
+      root.dataset.handed = what;
+      root.hidden = true;
+      let res = null;
+      try {
+        res = await open(await sheetGate());
+      } catch (e) {
+        console.warn(`[tutor] ${what} would not open:`, e);
+      }
+      st.busy = false;
+      root.hidden = false;
+      return res;
+    }
 
     async function practice() {
       const c = cls();
       if (!c || st.busy) return;
-      st.busy = true;
-      root.dataset.handed = `practice:${c.id}`;
-      let res = null;
-      try {
-        const { openPractice } = await sheetGate();
-        res = await openPractice({ classId: c.id, helper });
-      } catch (e) {
-        console.warn('[tutor] the practice test would not open:', e);
-      }
-      st.busy = false;
+      const res = await handOff(`practice:${c.id}`, ({ openPractice }) => openPractice({ classId: c.id, helper }));
       if (st.closed) return;
       if (res && res.of) {
-        st.last = { right: res.right, of: res.of, passed: !!res.passed };
+        st.last = { right: res.right, of: res.of, passed: !!res.passed, weak: Array.isArray(res.weak) ? res.weak.filter((id) => typeof id === 'string') : [] };
         tell(`Practice test: ${res.right} of ${res.of}.`);
       } else tell('The practice test was left before the end. Nothing was kept of it.');
       st.plan = null;
@@ -625,16 +581,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
 
     async function homework(lessonId) {
       if (st.busy || !lessonById(lessonId)) return;
-      st.busy = true;
-      root.dataset.handed = `homework:${lessonId}`;
-      let res = null;
-      try {
-        const { openHomework } = await sheetGate();
-        res = await openHomework({ lessonId, helper });
-      } catch (e) {
-        console.warn('[tutor] the homework set would not open:', e);
-      }
-      st.busy = false;
+      const res = await handOff(`homework:${lessonId}`, ({ openHomework }) => openHomework({ lessonId, helper }));
       if (st.closed) return;
       if (res && res.of) tell(`Lesson ${lessonN(lessonId)}’s practice set: ${res.right} of ${res.of}.`);
       else tell('The set was left before the end. It waits for you in your notebook.');
