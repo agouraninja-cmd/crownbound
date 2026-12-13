@@ -10,7 +10,8 @@ const hero = opt.hero || 'real';
 const views = (opt.views || 'front,quarter,side,back,face').split(',');
 const port = +(opt.port || 5243);
 const BROWSERS = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
-const server = spawn(process.execPath, [new URL('../../../../node_modules/vite/bin/vite.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+const viteBin = existsSync('node_modules/vite/bin/vite.js') ? 'node_modules/vite/bin/vite.js' : new URL('../../../../node_modules/vite/bin/vite.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const server = spawn(process.execPath, [viteBin, 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await puppeteer.launch({
   executablePath: process.env.SMOKE_BROWSER || BROWSERS.find(existsSync), headless: true,
@@ -29,7 +30,7 @@ await page.evaluateOnNewDocument((slow) => {
   }
 }, opt.slow ? +opt.slow : 0);
 try {
-  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}`, { waitUntil: 'load', timeout: 90000 });
+  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}${opt.outfit ? "&outfit=" + opt.outfit : ""}`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => window.__game?.player, { timeout: 90000 });
   if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real || window.__heroReady, { timeout: 60000 }).catch(() => {});
   await new Promise((r) => setTimeout(r, 1500));

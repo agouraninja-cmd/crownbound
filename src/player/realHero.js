@@ -11,6 +11,7 @@
 // wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
 import * as THREE from 'three';
 import { buildPlayerMesh } from './playerMesh.js';
+import { heroOutfitFile } from './heroLook.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
 const url = (f) => `${BASE}hero/${f}`;
@@ -45,8 +46,8 @@ function load() {
       }, undefined, () => res(null))
     );
   loaded = Promise.all([
-    fetch(url('hero.json')).then((r) => r.json()),
-    fetch(url('hero.bin')).then((r) => r.arrayBuffer()),
+    fetch(url(heroOutfitFile() + '.json')).then((r) => r.json()), // the outfit chosen (heroLook.js): each its own body and clothes
+    fetch(url(heroOutfitFile() + '.bin')).then((r) => r.arrayBuffer()),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
   ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures() } }));
   return loaded;
@@ -162,7 +163,8 @@ export async function wearRealBody(m) {
     const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.name = 'real-' + p.name;
-    const shadowy = !['brows', 'lashes', 'eyes'].includes(p.name);
+    // (the hair throws none: at the sun's shadow-map texel, a few centimetres, its shadow on the brow is a smudge)
+    const shadowy = !['brows', 'lashes', 'eyes', 'hair'].includes(p.name);
     mesh.castShadow = shadowy;
     mesh.receiveShadow = true;
     mesh.customDepthMaterial = DEPTH;

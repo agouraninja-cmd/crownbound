@@ -1,68 +1,151 @@
-// The hero's clothes, grown off his own body (the body as posed and shrunk to
-// the game's scale by build.mjs). A peasant of the time, in the old figure's
-// colours (playerMesh.js): a wool tunic, its skirt to the knee, belted at the
-// waist; hose (and the braies under them) to the boot tops; turned-down
-// boots; a woad hood worn down about the shoulders.
+// The hero's clothes, grown off his own body (the body as posed and shrunk to the game's scale by build.mjs),
+// one OUTFIT at a time. Every outfit is a peasant's of the time (England, about 1250 — the setting, never named
+// in the game), in wool and linen and leather, dyed as a village could dye them: madder's russet, weld's
+// yellow-green, woad's blue, or the wool's own cream and brown. They are mock-ups to choose between (the owner's
+// "a couple of more mocks of the peasant outfit"): the first is the outfit the test began with, made clean.
 //
-// Most of it is the body's own surface pushed out along its normals, so it is
-// skinned with the body's own weights and moves exactly as he does. The
-// skirt, the belt and the hood's rolled cowl are lofted rings round him. The
-// body's faces under the clothes are hidden (returned as `hidden`), so no
-// skin pokes through and the triangles are not drawn twice.
+//   hood      — the woad hood: a brown tunic to the knee, a woad-blue hood and capelet worn down, boots
+//   ploughman — a straw hat, a faded-blue tunic to mid-thigh over a linen shirt (it shows at the neck and in the
+//               slit at the throat), a knife at the belt, brown hose, ankle shoes with a toggle strap
+//   harvester — a linen coif tied under the chin, a russet tunic to mid-thigh with its sleeves rolled to the
+//               elbow, a hemp cord for a belt, cream hose bound with brown leg wraps, ankle shoes
+//   shepherd  — a weld-green tunic to the knee, an undyed cream hood with a short capelet, boots
+//
+// Most of each garment is the body's own surface pushed out along its normals, so it is skinned with the body's
+// own weights and moves exactly as he does. The skirt, the belt, the hood's gathered roll, the hat, the leg
+// wraps, the rolled cuffs and the shoes are lofted rings round him. The body's faces under the clothes are
+// hidden (returned as `hidden`), so no skin pokes through and the triangles are not drawn twice.
+//
+// Clean: no dirt is laid on any of it (the owner: being a peasant does not mean being dirty) — only the folds'
+// shadows, the hems' turned edges and a little unevenness in the dye.
 import * as THREE from 'three';
 
-const TUNIC = 0x8f7659; // humble, patched wool (a shade under the old figure's, for the light of the standard shader)
-const HOSE = 0x584a3a;
-const BOOT = 0x3a2d23;
-const LEATHER = 0x5e3322;
-const COWL = 0x45596a; // woad-blue
+export const DEFAULT_OUTFIT = 'hood';
+const LINEN = 0xe2dccd;
+const SOLE = 0x2c2119;
+export const OUTFITS = {
+  hood: {
+    name: 'The Woad Hood',
+    tunic: { color: 0x8f7659, hem: 'knee', sleeves: 'full', neck: 'scoop' },
+    hood: { color: 0x45596a },
+    belt: { kind: 'leather', color: 0x5e3322, buckle: true, pouch: true },
+    hose: { color: 0x4d4843 },
+    shoes: { kind: 'boot', color: 0x6e4a2c, sole: SOLE },
+  },
+  ploughman: {
+    name: 'The Ploughman',
+    hat: { kind: 'straw', color: 0xcdb06c, band: 0x6a4a30 },
+    shirt: { color: LINEN },
+    tunic: { color: 0x60778a, hem: 'thigh', sleeves: 'full', neck: 'keyhole' },
+    belt: { kind: 'leather', color: 0x4f2d1d, buckle: true, pouch: true, knife: true },
+    hose: { color: 0x6a5340 },
+    shoes: { kind: 'ankle', color: 0x8c5a33, sole: SOLE, strap: true },
+  },
+  harvester: {
+    name: 'The Harvester',
+    coif: { color: 0xe6dbc2 },
+    tunic: { color: 0x8e4a30, hem: 'thigh', sleeves: 'rolled', neck: 'scoop' },
+    belt: { kind: 'cord', color: 0xb69c6c },
+    hose: { color: 0xbdb093 },
+    wraps: { color: 0x6c5741 },
+    shoes: { kind: 'ankle', color: 0x7b4e2d, sole: SOLE, strap: true },
+  },
+  shepherd: {
+    name: 'The Shepherd',
+    tunic: { color: 0x6a7240, hem: 'knee', sleeves: 'full', neck: 'scoop' },
+    hood: { color: 0xd3c8ad, small: true },
+    belt: { kind: 'leather', color: 0x5a3523, buckle: true, pouch: true },
+    hose: { color: 0x5d4636 },
+    shoes: { kind: 'boot', color: 0x5f3e26, sole: SOLE },
+  },
+};
 
-export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf, makePart, UV }) {
+export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf, makePart, UV, outfit = OUTFITS[DEFAULT_OUTFIT] }) {
+  const O = outfit;
   const P = (i) => [G[i * 3], G[i * 3 + 1], G[i * 3 + 2]];
   const onBody = new Uint8Array(NV);
   for (const f of faces) for (const i of f.v) onBody[i] = 1;
   const N = normalsOf(G, faces, NV);
   const J = jointIndex;
-  const top = (i) => VJ[i][0][0]; // the joint a vertex rides most
   const share = (i, joints) => VJ[i].reduce((t, [j, w]) => t + (joints.includes(j) ? w : 0), 0);
   const ARM = [J.upper0, J.fore0, J.upper1, J.fore1, J.grip];
   const LEG = [J.thigh0, J.shin0, J.foot0, J.thigh1, J.shin1, J.foot1];
   const isArm = (i) => share(i, ARM) > 0.5;
+  const isHead = (i) => share(i, [J.head]) > 0.5;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const smooth01 = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 
   // landmarks
   const neckY = H + rig.spine + rig.neck; // the base of the neck
   const shoulderY = H + rig.spine + rig.shoulderY;
   const beltY = H + rig.spine + 0.035; // the belt sits a little above the spine's pivot
   const kneeY = H - rig.thigh;
-  const hemY = kneeY + 0.03; // the skirt to just above the knee
-  const bootTop = rig.ankle + 0.15;
+  const hemY = O.tunic.hem === 'thigh' ? kneeY + 0.13 : kneeY + 0.03; // the skirt to mid-thigh, or to just above the knee
   const wristY = GJ['wrist.L'].head.y;
-  const sleeveEnd = wristY + 0.025;
+  const elbowY = shoulderY - rig.upperArm;
+  const sleeveEnd = O.tunic.sleeves === 'rolled' ? elbowY - 0.045 : wristY + 0.025;
+  const boots = O.shoes.kind === 'boot';
+  const shoeTop = rig.ankle + (boots ? 0.03 : 0.05); // the shoe proper (a loft, below): a boot's shaft is a shell above it
+  const bootTop = rig.ankle + 0.15;
+  const hoseLow = boots ? bootTop - 0.012 : shoeTop - 0.02; // the hose run down into the boot, or the shoe
+  // the head
+  const eyeY = GJ['eye.L'].head.y;
+  let headTop = -Infinity;
+  let hz0 = Infinity, hz1 = -Infinity;
+  for (let i = 0; i < NV; i++) if (onBody[i] && isHead(i)) {
+    headTop = Math.max(headTop, G[i * 3 + 1]);
+    if (Math.abs(G[i * 3 + 1] - (eyeY + 0.04)) < 0.02) { hz0 = Math.min(hz0, G[i * 3 + 2]); hz1 = Math.max(hz1, G[i * 3 + 2]); }
+  }
+  const hcz = (hz0 + hz1) / 2; // the head's middle, front to back, over the brow
+  const jawY = GJ.jaw.head.y; // the jaw's hinge, by the ear
+  const chin = GJ.jaw.tail; // the point of the chin
 
-  const cz = (() => { let s = 0, n = 0; for (let i = 0; i < NV; i++) { const [x, y, z] = P(i); if (onBody[i] && !isArm(i) && Math.abs(y - beltY) < 0.03) { s += z; n++; } } return s / n; })();
+  const cz = (() => { let s = 0, n = 0; for (let i = 0; i < NV; i++) { const [, y, z] = P(i); if (onBody[i] && !isArm(i) && Math.abs(y - beltY) < 0.03) { s += z; n++; } } return s / n; })();
+
   // ---- each garment as a value on the body's vertices: positive inside, the edge where it is 0 ----
   // (the faces across an edge are cut along it, so every hem is a clean line, not the mesh's stair)
   const NO = -1;
   const fTunic = (i) => {
-    const [, y, z] = P(i);
-    const scoop = 0.028 + 0.027 * Math.max(0, Math.min(1, (z - cz) / 0.06)); // round at the back, scooped a little at the front
-    const neck = neckY - scoop - y;
+    const [x, y, z] = P(i);
+    const scoop = 0.028 + 0.027 * clamp01((z - cz) / 0.06); // round at the back, scooped a little at the front
+    let neck = neckY - scoop - y;
+    if (O.tunic.neck === 'keyhole' && !isArm(i)) {
+      // a slit down the front of the throat, laced loose: it narrows to its foot
+      const depth = 0.12, foot = neckY - scoop - depth;
+      const w = 0.004 + 0.014 * clamp01((y - foot) / depth);
+      const slit = Math.max(Math.abs(x) - w, foot - y, cz + 0.02 - z);
+      neck = Math.min(neck, slit);
+    }
     if (isArm(i)) return Math.min(neck, y - sleeveEnd);
     return Math.min(neck, y - (beltY - 0.012)); // its hem tucked out of sight under the belt
   };
-  const fHose = (i) => (isArm(i) ? NO : Math.min(beltY + 0.01 - P(i)[1], P(i)[1] - (bootTop - 0.012)));
-  const shoeTop = rig.ankle + 0.03; // the shoe proper (a loft, below) to a little over the ankle; the boot's shaft is a shell above
-  const fBoot = (i) => (isArm(i) || share(i, LEG) < 0.5 ? NO : Math.min(bootTop + 0.004 - P(i)[1], P(i)[1] - (shoeTop - 0.035)));
+  const fShirt = (i) => (isArm(i) || !O.shirt ? NO : Math.min(neckY - 0.014 - P(i)[1], P(i)[1] - (neckY - 0.2)));
+  const fHose = (i) => (isArm(i) ? NO : Math.min(beltY + 0.01 - P(i)[1], P(i)[1] - hoseLow));
+  const fBoot = (i) => (!boots || isArm(i) || share(i, LEG) < 0.5 ? NO : Math.min(bootTop + 0.004 - P(i)[1], P(i)[1] - (shoeTop - 0.035)));
   const fFoot = (i) => (isArm(i) || share(i, LEG) < 0.5 ? NO : shoeTop - P(i)[1]);
+  // the coif's edge about the head, by the angle round it (0 the face): along the hairline over the brow, down in
+  // front of the ears to below the jaw's hinge, round the back of the head to the nape
+  const coifEdge = (a) => {
+    const s = Math.abs(a);
+    const brow = eyeY + 0.05, ear = jawY - 0.03, nape = neckY + 0.045;
+    const down = smooth01((s - 0.62) / 0.3); // from the temple down in front of the ear
+    const back = smooth01((s - 2.0) / 0.9); // and up a little round the back
+    return brow + (ear - brow) * down + (nape - ear) * back;
+  };
+  const fCoif = (i) => {
+    if (!O.coif || !isHead(i)) return NO;
+    const [x, y, z] = P(i);
+    return y - coifEdge(Math.atan2(x, z - hcz));
+  };
   const inTunic = (i, m = 0) => fTunic(i) > m;
   const inHose = (i, m = 0) => fHose(i) > m;
   const inBoot = (i, m = 0) => fBoot(i) > m || fFoot(i) > m;
 
-  // a shell: the body's surface where f > 0, pushed out by off(i); faces across the edge are clipped at f = 0
   // the body's neighbours, for smoothing a garment's surface (cloth does not follow every muscle and toe)
   const nbr = Array.from({ length: NV }, () => new Set());
   for (const face of faces) for (let k = 0; k < face.v.length; k++) { const a = face.v[k], b = face.v[(k + 1) % face.v.length]; nbr[a].add(b); nbr[b].add(a); }
-  const shell = (name, color, rough, f, off, { smooth = 0, sole = false, taubin = 0, extra = null, after = null, shading = {} } = {}) => {
+  // a shell: the body's surface where f > 0, pushed out by off(i); faces across the edge are clipped at f = 0
+  const shell = (name, color, rough, f, off, { smooth = 0, taubin = 0, extra = null, after = null, shape = null, shading = {}, toneAt = null } = {}) => {
     const S = [], NN = [], UVs = [], W = [];
     const vmap = new Map(); // body vertex → shell vertex
     const F = new Float64Array(NV);
@@ -71,30 +154,20 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
     const B = new Float64Array(NV * 3);
     for (let i = 0; i < NV; i++) { const o = off(i); for (let c = 0; c < 3; c++) B[i * 3 + c] = G[i * 3 + c] + N[i * 3 + c] * o; }
     const near = (i) => F[i] > -0.03;
-    for (let it = 0; it < smooth; it++) {
+    const relax = (where) => {
       const B2 = B.slice();
       for (let i = 0; i < NV; i++) {
-        if (!near(i) || !nbr[i].size) continue;
+        if (!near(i) || !nbr[i].size || (where && !where(i))) continue;
         let x = 0, y = 0, z = 0;
         for (const j of nbr[i]) { x += B[j * 3]; y += B[j * 3 + 1]; z += B[j * 3 + 2]; }
         const n = nbr[i].size;
         B2[i * 3] = B[i * 3] * 0.4 + (x / n) * 0.6; B2[i * 3 + 1] = B[i * 3 + 1] * 0.4 + (y / n) * 0.6; B2[i * 3 + 2] = B[i * 3 + 2] * 0.4 + (z / n) * 0.6;
       }
       B.set(B2);
-    }
-    // more smoothing where it is asked for (where: a test of the body vertex; iters)
-    if (extra) for (let it = 0; it < extra.iters; it++) {
-      const B2 = B.slice();
-      for (let i = 0; i < NV; i++) {
-        if (!near(i) || !nbr[i].size || !extra.where(i)) continue;
-        let x = 0, y = 0, z = 0;
-        for (const j of nbr[i]) { x += B[j * 3]; y += B[j * 3 + 1]; z += B[j * 3 + 2]; }
-        const n = nbr[i].size;
-        B2[i * 3] = B[i * 3] * 0.4 + (x / n) * 0.6; B2[i * 3 + 1] = B[i * 3 + 1] * 0.4 + (y / n) * 0.6; B2[i * 3 + 2] = B[i * 3 + 2] * 0.4 + (z / n) * 0.6;
-      }
-      B.set(B2);
-    }
-    // Taubin's smoothing (a step in, a step out): takes away the small shapes — the toes — and keeps the volume
+    };
+    for (let it = 0; it < smooth; it++) relax(null);
+    if (extra) for (let it = 0; it < extra.iters; it++) relax(extra.where); // more smoothing where it is asked for
+    // Taubin's smoothing (a step in, a step out): takes away the small shapes — an ear, the toes — and keeps the volume
     for (let it = 0; it < taubin * 2; it++) {
       const lam = it % 2 ? -0.53 : 0.5;
       const B2 = B.slice();
@@ -107,10 +180,14 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
       }
       B.set(B2);
     }
-    // a boot's sole stays flat on the ground, under the foot
-    if (sole) for (let i = 0; i < NV; i++) if (near(i) && G[i * 3 + 1] < 0.03) B[i * 3 + 1] = Math.min(B[i * 3 + 1], G[i * 3 + 1] - 0.004, 0.006 + G[i * 3 + 1] * 0.5);
+    // a shape laid over it (a coif's smooth form over the ears): each point moved where shape(i, x, y, z) says
+    if (shape) for (let i = 0; i < NV; i++) {
+      if (!near(i)) continue;
+      const q = shape(i, B[i * 3], B[i * 3 + 1], B[i * 3 + 2]);
+      if (q) { B[i * 3] = q[0]; B[i * 3 + 1] = q[1]; B[i * 3 + 2] = q[2]; }
+    }
     // the garment shaded by its own (smoothed) surface, not the body's
-    let SN = smooth || taubin || extra ? normalsOf(B, faces, NV) : N;
+    let SN = smooth || taubin || extra || shape ? normalsOf(B, faces, NV) : N;
     // creases and folds, laid on the smoothed cloth along its own normals (and then shaded by them)
     if (after) {
       for (let i = 0; i < NV; i++) { if (!near(i)) continue; const o = after(i); if (o) for (let c = 0; c < 3; c++) B[i * 3 + c] += SN[i * 3 + c] * o; }
@@ -163,12 +240,11 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
       if (poly.length >= 3) out.push({ v: poly, t: poly });
     }
     const part = makePart(name, 'cloth', new Float64Array(S), new Float64Array(UVs), out, (k) => W[k], new Float64Array(NN));
-    part.color = color; part.rough = rough; part.shading = shading;
+    part.color = color; part.rough = rough; part.shading = shading; part.toneAt = toneAt;
     return part;
   };
-  // the tunic hangs loose on the trunk, closer on the arms
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const elbowY = shoulderY - rig.upperArm;
+
+  // ---- the tunic: loose on the trunk, closer on the arms; bloused over the belt ----
   const trunkOff = (y) => {
     let o = 0.015 + 0.006 * clamp01((shoulderY - y) / 0.3);
     const u = (y - (beltY + 0.02)) / 0.075; // the cloth gathered by the belt hangs out over it, from the belt's top up
@@ -181,7 +257,6 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
     const c = Math.exp(-(((y - (sleeveEnd + 0.035)) / 0.03) ** 2));
     return e * 0.0032 * Math.sin(((y - elbowY) * 2 * Math.PI) / 0.03) + c * 0.0024 * Math.sin(((y - sleeveEnd) * 2 * Math.PI) / 0.02);
   };
-  // the gathers of the blouse above the belt: shallow upright folds round him
   const gathers = (i) => {
     const [x, y, z] = P(i);
     const u = (y - (beltY + 0.02)) / 0.085;
@@ -189,16 +264,359 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
     const a = Math.atan2(x, z - cz);
     return 0.0028 * Math.sin(Math.PI * u) * (Math.sin(a * 14 + 0.6) + 0.5 * Math.sin(a * 23 + 2.1));
   };
-  shell('tunic', TUNIC, 0.95, fTunic, (i) => (isArm(i) ? sleeveOff(P(i)[1]) : trunkOff(P(i)[1])), {
+  shell('tunic', O.tunic.color, 0.95, fTunic, (i) => (isArm(i) ? sleeveOff(P(i)[1]) : trunkOff(P(i)[1])), {
     smooth: 5, extra: { where: isArm, iters: 10 },
     after: (i) => (isArm(i) ? sleeveCreases(P(i)[1]) : gathers(i)),
-    shading: { hem: 0.012, seed: 2 },
+    shading: { hem: 0.012, seed: 2, mottle: 0.035 },
   });
-  shell('hose', HOSE, 0.92, fHose, () => 0.0035, { smooth: 2, shading: { hem: 0.006, dirt: true, mottle: 0.04, seed: 3 } });
-  // boots: the sole a little thicker than the upper
-  shell('boots', BOOT, 0.7, fBoot, () => 0.012, { smooth: 4, shading: { hem: 0.004, hemShade: 0.75, dirt: true, seed: 4, mottle: 0.08 } });
-  // the shoe itself, lofted heel to toe round the foot (a foot's toes are not a shoe's): each slice across the
-  // foot the girth of the foot there, filled out between the toes, the sole flat
+  // the linen shirt under it: at the neck above the tunic's, and in the slit at the throat
+  if (O.shirt) shell('shirt', O.shirt.color, 0.9, fShirt, (i) => trunkOff(P(i)[1]) - 0.007, { smooth: 5, shading: { hem: 0.006, hemShade: 0.88, seed: 12, mottle: 0.02 } });
+  shell('hose', O.hose.color, 0.92, fHose, () => 0.0035, { smooth: 2, shading: { hem: 0.006, mottle: 0.03, seed: 3 } });
+  if (boots) shell('boots', O.shoes.color, 0.7, fBoot, () => 0.012, { smooth: 4, shading: { hem: 0.004, hemShade: 0.78, seed: 4, mottle: 0.05 } });
+
+  // ---- lofted rings: the skirt, the belt and its gear, the hood, the cuffs, the wraps, the hat ----
+  const BINS = 96;
+  // the body's girth at a height, in angle bins about a middle (the trunk's, a leg's, an arm's, the head's)
+  const girth = (y0, y1, { cx = 0, cz: cz0 = cz, only = null, arms = false } = {}) => {
+    const r = new Float64Array(BINS);
+    for (let i = 0; i < NV; i++) {
+      if (!onBody[i]) continue;
+      if (!arms && isArm(i)) continue;
+      if (only && !only(i)) continue;
+      const [x, y, z] = P(i);
+      if (y < y0 || y > y1) continue;
+      const a = Math.atan2(x - cx, z - cz0);
+      const b = ((Math.round((a / (Math.PI * 2)) * BINS) % BINS) + BINS) % BINS;
+      r[b] = Math.max(r[b], Math.hypot(x - cx, z - cz0));
+    }
+    // fill empty bins from their neighbours, then smooth round the ring
+    for (let pass = 0; pass < 8; pass++) for (let b = 0; b < BINS; b++) if (!r[b]) r[b] = Math.max(r[(b + 1) % BINS], r[(b + BINS - 1) % BINS]);
+    const out = new Float64Array(BINS);
+    for (let b = 0; b < BINS; b++) { let s = 0; for (let k = -4; k <= 4; k++) s += r[(b + k + BINS) % BINS]; out[b] = s / 9; }
+    return out;
+  };
+  // the middle of a limb's slice at a height
+  // (the band widened until it holds the limb: the body's rings of vertices stand a few centimetres apart)
+  const middleOf = (y, only, band = 0.015) => {
+    for (let tries = 0; tries < 6; tries++, band *= 1.6) {
+      let x = 0, z = 0, n = 0;
+      for (let i = 0; i < NV; i++) if (onBody[i] && only(i) && Math.abs(G[i * 3 + 1] - y) < band) { x += G[i * 3]; z += G[i * 3 + 2]; n++; }
+      if (n >= 6) return [x / n, z / n];
+    }
+    return [0, cz];
+  };
+  // a limb's girth about its middle at a height, the band widened until it holds the limb
+  const limbGirth = (y, only, mx, mz, band = 0.015, arms = false) => {
+    for (let tries = 0; tries < 6; tries++, band *= 1.6) {
+      let n = 0;
+      for (let i = 0; i < NV; i++) if (onBody[i] && only(i) && Math.abs(G[i * 3 + 1] - y) < band) n++;
+      if (n >= 12) return girth(y - band, y + band, { cx: mx, cz: mz, only, arms });
+    }
+    return girth(y - band, y + band, { cx: mx, cz: mz, only, arms });
+  };
+  const angleOf = (b) => (b / BINS) * Math.PI * 2; // a = 0 faces +z (his front), +x at a = π/2
+  // a loft: rings ({ y, r: [BINS], cx?, cz?, dy?: (a) => lift }) joined into a tube; weights by ring and angle
+  const loft = (name, color, rough, rings, weightOf, shading = {}, toneAt = null) => {
+    const Pv = [], UVv = [], fs = [];
+    const W = [];
+    rings.forEach((ring, k) => {
+      const cx = ring.cx ?? 0, cz0 = ring.cz ?? cz;
+      for (let b = 0; b <= BINS; b++) {
+        const a = angleOf(b);
+        const rr = ring.r[b % BINS];
+        Pv.push(cx + Math.sin(a) * rr, ring.y + (ring.dy ? ring.dy(a) : 0), cz0 + Math.cos(a) * rr);
+        UVv.push((b / BINS) * 3, ring.y * 4);
+        W.push(weightOf(k / (rings.length - 1), Math.sin(a), Math.cos(a), ring));
+      }
+    });
+    for (let k = 0; k + 1 < rings.length; k++) for (let b = 0; b < BINS; b++) {
+      const a0 = k * (BINS + 1) + b, a1 = a0 + 1, c0 = a0 + BINS + 1, c1 = c0 + 1;
+      fs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
+    }
+    const part = makePart(name, 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, (i) => W[i]);
+    part.color = color; part.rough = rough; part.double = true; part.shading = shading; part.toneAt = toneAt;
+    return part;
+  };
+  // a small solid (a buckle's bar, the strap's end, the pouch, a toggle): an ellipsoid or a box, at a place,
+  // tilted about x, then turned about y
+  const solid = (name, color, { kind = 'box', at, size, turn = 0, tilt = 0, weights, shading = {} }) => {
+    const Pv = [], UVv = [], fs = [];
+    const put = (lx, ly, lz) => {
+      const ty = ly * Math.cos(tilt) - lz * Math.sin(tilt), tz = ly * Math.sin(tilt) + lz * Math.cos(tilt);
+      Pv.push(at[0] + lx * Math.cos(turn) + tz * Math.sin(turn), at[1] + ty, at[2] - lx * Math.sin(turn) + tz * Math.cos(turn));
+    };
+    if (kind === 'ellipsoid') {
+      const U = 14, V = 10;
+      for (let v = 0; v <= V; v++) for (let u = 0; u <= U; u++) {
+        const th = (v / V) * Math.PI, ph = (u / U) * Math.PI * 2;
+        const sq = v < V / 2 ? 0.8 : 1; // a pouch is flatter on top (the drawstring's gathers) and fuller at the bottom
+        put(Math.sin(th) * Math.cos(ph) * size[0] * sq, Math.cos(th) * size[1], Math.sin(th) * Math.sin(ph) * size[2] * sq);
+        UVv.push(u / U, v / V);
+      }
+      for (let v = 0; v < V; v++) for (let u = 0; u < U; u++) {
+        const a0 = v * (U + 1) + u, a1 = a0 + 1, c0 = a0 + U + 1, c1 = c0 + 1;
+        fs.push({ v: [a0, a1, c1, c0], t: [a0, a1, c1, c0] });
+      }
+    } else {
+      const [sx, sy, sz] = size.map((v) => v / 2);
+      const C = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+      for (const [x, y, z] of C) { put(x * sx, y * sy, z * sz); UVv.push((x + 1) / 2, (y + 1) / 2); }
+      for (const q of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]]) fs.push({ v: q, t: q });
+    }
+    const part = makePart(name, 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, () => weights);
+    part.color = color; part.rough = 0.6; part.shading = { hem: 0, crease: 0.4, mottle: 0.04, ...shading };
+    return part;
+  };
+  // a tube along a path of points (a coif's tie, a knife's hilt, a rope's end)
+  const tube = (name, color, pts, radius, weights, shading = {}) => {
+    const A = 8;
+    const Pv = [], UVv = [], fs = [];
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    const C = Math.max(6, pts.length * 5);
+    const frames = curve.computeFrenetFrames(C, false);
+    for (let k = 0; k <= C; k++) {
+      const c = curve.getPointAt(k / C), nn = frames.normals[k], bb = frames.binormals[k];
+      const r = radius * (k === 0 || k === C ? 0.6 : 1);
+      for (let q = 0; q <= A; q++) {
+        const ph = (q / A) * Math.PI * 2;
+        Pv.push(c.x + (nn.x * Math.cos(ph) + bb.x * Math.sin(ph)) * r, c.y + (nn.y * Math.cos(ph) + bb.y * Math.sin(ph)) * r, c.z + (nn.z * Math.cos(ph) + bb.z * Math.sin(ph)) * r);
+        UVv.push(q / A, k / C);
+      }
+    }
+    for (let k = 0; k < C; k++) for (let q = 0; q < A; q++) {
+      const a0 = k * (A + 1) + q, a1 = a0 + 1, c0 = a0 + A + 1, c1 = c0 + 1;
+      fs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
+    }
+    const part = makePart(name, 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, () => weights);
+    part.color = color; part.rough = 0.9; part.shading = { hem: 0, crease: 0.3, mottle: 0.03, ...shading };
+    return part;
+  };
+
+  // ---- the skirt: from under the belt — close over the hips, then hanging in folds that deepen toward the hem,
+  // the hem itself a little uneven, as wool hangs ----
+  const RINGS = O.tunic.hem === 'thigh' ? 12 : 16;
+  const skirtTop = beltY + 0.005;
+  let widest = girth(skirtTop - 0.03, skirtTop + 0.01);
+  const skirtRings = [];
+  const folds = (a) => 0.55 * Math.sin(a * 11 + 1.3) + 0.3 * Math.sin(a * 7 + 0.4) + 0.25 * Math.sin(a * 17 + 2.1) + 0.2 * Math.sin(a * 4 + 0.9);
+  const flareTo = O.tunic.hem === 'thigh' ? 0.04 : 0.048;
+  for (let k = 0; k < RINGS; k++) {
+    const t = k / (RINGS - 1);
+    const y = skirtTop + (hemY - skirtTop) * t;
+    const here = girth(y - 0.03, y + 0.03);
+    widest = widest.map((w, b) => Math.max(w, here[b]));
+    const flare = 0.024 + flareTo * Math.pow(t, 1.5); // (its top just outside the tunic's hem, under the belt)
+    const amp = 0.0012 + 0.016 * Math.pow(t, 1.25);
+    skirtRings.push({ y, r: Array.from(widest, (w, b) => w + flare + amp * folds(angleOf(b))) });
+  }
+  skirtRings[RINGS - 1].dy = (a) => 0.009 * Math.sin(a * 3 + 0.7) + 0.006 * Math.sin(a * 7) + 0.004 * folds(a);
+  loft('skirt', O.tunic.color, 0.95, skirtRings, (t, sx) => {
+    // the top rides the hips; lower down each side follows its own thigh, so the skirt swings with the stride
+    const leg = 0.95 * Math.pow(t, 1.3);
+    const wl = leg * (0.5 + 0.5 * Math.max(-1, Math.min(1, sx * 2.2)));
+    const wr = leg - wl;
+    return [[J.hips, 1 - leg], [J.thigh1, wl], [J.thigh0, wr]].filter(([, w]) => w > 1e-4); // side 1 (+x) is the left thigh
+  }, { hem: 0.016, seed: 6, mottle: 0.035 });
+
+  // ---- the rolled sleeves: a soft roll of the sleeve's own cloth round each forearm, just below the elbow ----
+  if (O.tunic.sleeves === 'rolled') for (const side of [0, 1]) {
+    const sign = side ? 1 : -1;
+    const thisArm = (i) => isArm(i) && Math.sign(G[i * 3]) === sign;
+    const [mx, mz] = middleOf(sleeveEnd, thisArm, 0.02);
+    const armR = girth(sleeveEnd - 0.02, sleeveEnd + 0.03, { cx: mx, cz: mz, only: thisArm, arms: true });
+    const roll = [];
+    const CR = 7;
+    for (let k = 0; k < CR; k++) {
+      const t = k / (CR - 1);
+      roll.push({ y: sleeveEnd + 0.03 - 0.042 * t, cx: mx, cz: mz, r: Array.from(armR, (w, b) => w + 0.008 + 0.009 * Math.sin(t * Math.PI) + 0.0015 * Math.sin(angleOf(b) * 4 + side)) });
+    }
+    loft(side ? 'roll1' : 'roll0', O.tunic.color, 0.95, roll, (t) => [[side ? J.upper1 : J.upper0, 0.35 * (1 - t)], [side ? J.fore1 : J.fore0, 0.65 + 0.35 * t]], { hem: 0.006, seed: 13 + side, crease: 0.6 });
+  }
+
+  // ---- the belt ----
+  const beltG = girth(beltY - 0.03, beltY + 0.03);
+  const beltR = Array.from(beltG, (w) => w + 0.03); // over the tunic and the skirt's top, cinching them
+  const BELTW = [[J.hips, 0.55], [J.chest, 0.45]];
+  const front = cz + beltR[0] + 0.003;
+  if (O.belt.kind === 'leather') {
+    loft('belt', O.belt.color, 0.6, [{ y: beltY + 0.019, r: beltR.map((w) => w - 0.004) }, { y: beltY + 0.017, r: beltR }, { y: beltY - 0.017, r: beltR }, { y: beltY - 0.019, r: beltR.map((w) => w - 0.004) }],
+      () => BELTW, { hem: 0.004, hemShade: 0.75, mottle: 0.07, seed: 7 });
+    if (O.belt.buckle) {
+      for (const [x, y, w, h] of [[-0.017, 0, 0.006, 0.042], [0.017, 0, 0.006, 0.042], [0, 0.018, 0.04, 0.006], [0, -0.018, 0.04, 0.006], [0.004, 0, 0.026, 0.004]]) {
+        solid('buckle', 0x6a655e, { at: [x, beltY + y, front + 0.002], size: [w, h, 0.005], weights: BELTW, shading: { mottle: 0.08 } });
+      }
+      solid('strap', O.belt.color, { at: [0.03, beltY - 0.045, front - 0.001], size: [0.024, 0.085, 0.004], tilt: 0.12, weights: [[J.hips, 1]], shading: { mottle: 0.07 } });
+    }
+  } else {
+    // a hemp cord, twice round, knotted at the left front with its two ends hanging
+    const R = 0.0055;
+    const rope = [];
+    for (let k = 0; k <= 6; k++) {
+      const th = -Math.PI / 2 + (k / 6) * Math.PI;
+      rope.push({ y: beltY + R * Math.sin(th), r: beltR.map((w) => w - 0.008 + R * Math.cos(th)) });
+    }
+    loft('cord', O.belt.color, 0.9, rope, () => BELTW, { hem: 0, crease: 0.5, mottle: 0.04, seed: 7 },
+      (x, y, z) => 0.82 + 0.18 * (0.5 + 0.5 * Math.cos(2 * Math.PI * (Math.atan2(x, z - cz) * 9 + y / 0.004))));
+    const ka = 0.55, kb = Math.round((ka / (Math.PI * 2)) * BINS);
+    const kr = beltR[kb] - 0.002;
+    const kx = Math.sin(ka) * kr, kz = cz + Math.cos(ka) * kr;
+    solid('knot', O.belt.color, { kind: 'ellipsoid', at: [kx, beltY, kz + 0.004], size: [0.011, 0.01, 0.008], turn: ka, weights: [[J.hips, 1]], shading: { crease: 0.7 } });
+    tube('cord-end0', O.belt.color, [[kx - 0.004, beltY - 0.006, kz + 0.008], [kx - 0.008, beltY - 0.06, kz + 0.012], [kx - 0.006, beltY - 0.12, kz + 0.01]], 0.0045, [[J.hips, 1]]);
+    tube('cord-end1', O.belt.color, [[kx + 0.004, beltY - 0.006, kz + 0.008], [kx + 0.01, beltY - 0.05, kz + 0.011], [kx + 0.012, beltY - 0.095, kz + 0.008]], 0.0045, [[J.hips, 1]]);
+  }
+  if (O.belt.pouch) {
+    const a = 1.05, bb = Math.round((a / (Math.PI * 2)) * BINS);
+    const r = beltR[bb] + 0.024;
+    solid('pouch', 0x6e4129, { kind: 'ellipsoid', at: [Math.sin(a) * r, beltY - 0.07, cz + Math.cos(a) * r], size: [0.042, 0.052, 0.022], turn: a, weights: [[J.hips, 1]], shading: { mottle: 0.08, crease: 0.8 } });
+    solid('pouch-loop', O.belt.color, { at: [Math.sin(a) * (r - 0.012), beltY - 0.012, cz + Math.cos(a) * (r - 0.012)], size: [0.014, 0.04, 0.006], turn: a, weights: [[J.hips, 1]] });
+  }
+  if (O.belt.knife) {
+    // a knife in a leather sheath on his right hip (side 0, −x), its wooden hilt up
+    const a = -1.15, bb = (Math.round((a / (Math.PI * 2)) * BINS) % BINS + BINS) % BINS;
+    const r = beltR[bb] + 0.012;
+    const at = (dy, out = 0) => [Math.sin(a) * (r + out), beltY + dy, cz + Math.cos(a) * (r + out)];
+    solid('sheath', 0x3e2418, { at: at(-0.095), size: [0.032, 0.15, 0.014], turn: a, tilt: 0.1, weights: [[J.hips, 1]], shading: { mottle: 0.06 } });
+    solid('hilt', 0x7a5634, { kind: 'ellipsoid', at: at(0.012, 0.003), size: [0.011, 0.04, 0.009], turn: a, weights: [[J.hips, 1]], shading: { mottle: 0.05 } });
+  }
+
+  // ---- the hood, worn down: a capelet over the shoulders, its round hem hanging in soft folds, and the hood
+  // itself lying gathered about the neck, heavier at the back, its short point hanging between the shoulders ----
+  if (O.hood) {
+    const small = O.hood.small ? 0.72 : 1;
+    const capeTop = neckY - 0.012;
+    const fCape = (i) => {
+      const [x, y, z] = P(i);
+      const ang = Math.atan2(x, z - cz);
+      const drop = (0.165 + 0.012 * Math.sin(ang * 5 + 0.5) + 0.007 * Math.sin(ang * 9 + 2)) * small;
+      const lower = isArm(i) ? y - (shoulderY - 0.11 * small) : y - (shoulderY - drop);
+      return Math.min(capeTop - y, lower);
+    };
+    shell('cape', O.hood.color, 0.95, fCape, (i) => (isArm(i) ? sleeveOff(P(i)[1]) : trunkOff(P(i)[1])) + 0.016, {
+      smooth: 8, extra: { where: isArm, iters: 10 },
+      after: (i) => {
+        const [x, y, z] = P(i);
+        const ang = Math.atan2(x, z - cz);
+        const down = clamp01((capeTop - y) / 0.15); // the folds open out toward the hem
+        return down * (0.004 * Math.sin(ang * 12 + 0.3) + 0.002 * Math.sin(ang * 19 + 1.1)) + down * down * 0.004;
+      },
+      shading: { hem: 0.012, seed: 8, mottle: 0.035 },
+    });
+    const neckG = girth(capeTop - 0.02, capeTop + 0.02);
+    const hoodRings = [];
+    const ROLL = 10;
+    for (let k = 0; k < ROLL; k++) {
+      const t = k / (ROLL - 1);
+      const s = Math.pow(Math.sin(t * Math.PI), 0.8);
+      hoodRings.push({
+        y: capeTop - 0.03 + 0.085 * t * (0.75 + 0.25 * small),
+        r: Array.from(neckG, (w, b) => {
+          const a = angleOf(b);
+          const back = Math.max(0, -Math.cos(a)); // the back of the neck (z < 0)
+          const crumple = 0.005 * (Math.sin(a * 6 + t * 4) + 0.6 * Math.sin(a * 11 - t * 7)) * (0.4 + back);
+          return w + 0.026 + s * (0.014 + 0.055 * small * Math.pow(back, 1.5)) + crumple * s;
+        }),
+        dy: (a) => -0.03 * Math.pow(Math.max(0, -Math.cos(a)), 2) * (1 - 0.5 * t),
+      });
+    }
+    loft('hood', O.hood.color, 0.95, hoodRings, (t) => [[J.chest, 0.8 - 0.35 * t], [J.head, 0.2 + 0.35 * t]], { hem: 0.01, seed: 9, crease: 0.5, mottle: 0.035 });
+    {
+      const backR = neckG[BINS / 2] + 0.026 + 0.014 + 0.055 * small;
+      const C = 9, A = 12;
+      const Pv = [], UVv = [], fs = [], W = [];
+      for (let k = 0; k <= C; k++) {
+        const t = k / C;
+        const y = capeTop + 0.01 - 0.17 * small * t;
+        const zc = cz - backR + 0.03 - 0.035 * Math.sin(t * Math.PI * 0.6) - 0.01 * t;
+        const rad = 0.032 * small * (1 - t) + 0.004;
+        for (let q = 0; q <= A; q++) {
+          const ph = (q / A) * Math.PI * 2;
+          Pv.push(Math.cos(ph) * rad * 1.3, y, zc + Math.sin(ph) * rad * 0.7);
+          UVv.push(q / A, t);
+          W.push([[J.chest, 1]]);
+        }
+      }
+      for (let k = 0; k < C; k++) for (let q = 0; q < A; q++) {
+        const a0 = k * (A + 1) + q, a1 = a0 + 1, c0 = a0 + A + 1, c1 = c0 + 1;
+        fs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
+      }
+      const part = makePart('hood-point', 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, (i) => W[i]);
+      part.color = O.hood.color; part.rough = 0.95; part.double = true; part.shading = { hem: 0.006, seed: 10, mottle: 0.035 };
+    }
+  }
+
+  // ---- a straw hat: a rounded crown and a broad, slightly drooping brim, plaited in rows ----
+  if (O.hat?.kind === 'straw') {
+    const headOnly = (i) => isHead(i);
+    const y0 = eyeY + 0.07; // where the brim sits: across the forehead, above the brows
+    const headR = girth(y0 - 0.012, y0 + 0.012, { cz: hcz, only: headOnly });
+    const base = Array.from(headR, (w) => w + 0.024); // over the hair
+    const top = headTop + 0.045;
+    const crown = [];
+    const CK = 11;
+    for (let k = 0; k < CK; k++) {
+      const t = k / (CK - 1);
+      const th = t * (Math.PI / 2);
+      crown.push({ y: y0 + (top - y0) * Math.pow(Math.sin(th), 0.7), cz: hcz, r: base.map((w) => Math.max(0.0005, w * Math.pow(Math.cos(th), 0.45) * (1 - 0.06 * t))) });
+    }
+    const plaitY = (x, y, z) => 0.84 + 0.16 * (0.5 + 0.5 * Math.cos((2 * Math.PI * y) / 0.0075)) * (0.9 + 0.1 * Math.sin(Math.atan2(x, z - hcz) * 40));
+    loft('hat-crown', O.hat.color, 0.85, crown, () => [[J.head, 1]], { hem: 0, crease: 0.3, mottle: 0.05, seed: 14 }, plaitY);
+    // the band round the crown's foot
+    loft('hat-band', O.hat.band, 0.8, [0, 1, 2, 3].map((k) => ({ y: y0 + 0.004 + 0.008 * k, cz: hcz, r: base.map((w) => w + 0.0025 - (k === 0 || k === 3 ? 0.0012 : 0)) })), () => [[J.head, 1]], { hem: 0, mottle: 0.04, seed: 15 });
+    // the brim: from the crown's foot out, drooping a little to its edge, the edge rolled
+    const brim = [];
+    const BK = 9, wide = 0.105;
+    for (let k = 0; k < BK; k++) {
+      const t = k / (BK - 1);
+      brim.push({ y: y0 - 0.002 - 0.018 * Math.pow(t, 1.6), cz: hcz, r: base.map((w, b) => w - 0.002 + wide * t * (1 + 0.04 * Math.sin(angleOf(b) * 3 + 1))) });
+    }
+    const edge = brim[BK - 1];
+    brim.push({ y: edge.y - 0.005, cz: hcz, r: edge.r.map((w) => w + 0.002) });
+    brim.push({ y: edge.y - 0.008, cz: hcz, r: edge.r.map((w) => w - 0.004) });
+    const plaitR = (x, y, z) => 0.84 + 0.16 * (0.5 + 0.5 * Math.cos((2 * Math.PI * Math.hypot(x, z - hcz)) / 0.0085));
+    loft('hat-brim', O.hat.color, 0.85, brim, () => [[J.head, 1]], { hem: 0, crease: 0.3, mottle: 0.05, seed: 16 }, plaitR);
+  }
+
+  // ---- a linen coif: a close cap over the hair and the ears, tied under the chin ----
+  let noHair = false;
+  // the egg a coif stands out to at the sides: wide enough to hold the ears, centred on the head over them
+  let earX = 0;
+  for (let i = 0; i < NV; i++) if (onBody[i] && isHead(i) && Math.abs(G[i * 3 + 1] - (jawY + 0.03)) < 0.03) earX = Math.max(earX, Math.abs(G[i * 3]));
+  const coifEgg = { rx: earX + 0.008, cy: jawY + 0.03, ry: headTop + 0.02 - (jawY + 0.03), cz: hcz - 0.01, rz: (hz1 - hz0) / 2 + 0.012 };
+  if (O.coif) {
+    noHair = true; // the hair is under it
+    shell('coif', O.coif.color, 0.9, fCoif, (i) => {
+      const y = P(i)[1];
+      return 0.009 + 0.009 * clamp01((y - eyeY) / 0.07); // full over the crown (the hair under it), easy over the ears
+    }, {
+      smooth: 10, taubin: 8,
+      // linen does not follow an ear: at the sides of the head it stands out to a smooth egg round the head that
+      // holds the ears (blended in from the temples), as a coif bells out over them
+      shape: (i, x, y, z) => {
+        const w = smooth01((Math.abs(x) - 0.035) / 0.03) * smooth01((headTop - 0.02 - y) / 0.04 + 1) ;
+        if (w <= 0) return null;
+        const dx = x / coifEgg.rx, dy = (y - coifEgg.cy) / coifEgg.ry, dz = (z - coifEgg.cz) / coifEgg.rz;
+        const k = Math.hypot(dx, dy, dz);
+        if (k >= 1) return null;
+        const t = w * (1 / k - 1); // out to the egg's surface, by w
+        return [x * (1 + t), coifEgg.cy + (y - coifEgg.cy) * (1 + t), coifEgg.cz + (z - coifEgg.cz) * (1 + t)];
+      },
+      // a seam along the crown, front to back, and a row of stitching along the face
+      toneAt: (x, y) => (Math.abs(x) < 0.0022 && y > eyeY + 0.06 ? 0.8 : 1),
+      shading: { hem: 0.01, hemShade: 0.82, seed: 17, mottle: 0.02, crease: 0.6 },
+    });
+    // its ties: from the coif's foot below each ear, down under the jaw, knotted under the chin to one side
+    let hw = 0;
+    const tieY = jawY - 0.035;
+    for (let i = 0; i < NV; i++) if (onBody[i] && isHead(i) && Math.abs(G[i * 3 + 1] - tieY) < 0.01 && Math.abs(G[i * 3 + 2] - (hcz - 0.005)) < 0.02) hw = Math.max(hw, Math.abs(G[i * 3]));
+    const knot = [0.012, chin.y - 0.03, chin.z - 0.03];
+    for (const side of [-1, 1]) {
+      tube(side < 0 ? 'tie0' : 'tie1', O.coif.color, [[side * (hw + 0.004), tieY + 0.004, hcz - 0.004], [side * (hw - 0.006), tieY - 0.03, hcz + 0.012], [side * 0.025 + 0.006, chin.y - 0.028, chin.z - 0.045], knot], 0.0032, [[J.head, 1]]);
+    }
+    tube('tie-end', O.coif.color, [knot, [knot[0] + 0.006, knot[1] - 0.025, knot[2] + 0.002], [knot[0] + 0.004, knot[1] - 0.045, knot[2] - 0.002]], 0.003, [[J.head, 0.6], [J.chest, 0.4]]);
+  }
+
+  // ---- the shoes: each lofted heel to toe round the foot (a foot's toes are not a shoe's), with a sole of its
+  // own under it — darker, standing out a few millimetres all round, so the foot reads as shod ----
   const shoe = (side) => {
     const footJ = side ? J.foot1 : J.foot0, shinJ = side ? J.shin1 : J.shin0;
     const sign = side ? 1 : -1;
@@ -217,36 +635,36 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
     for (const i of vs) { smin = Math.min(smin, S(i)); smax = Math.max(smax, S(i)); }
     const K = 18, A = 32;
     const rings = [];
+    const hullOf = (pts) => {
+      pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const crossZ = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+      const lo = [], hi = [];
+      for (const p of pts) { while (lo.length >= 2 && crossZ(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      for (let k2 = pts.length - 1; k2 >= 0; k2--) { const p = pts[k2]; while (hi.length >= 2 && crossZ(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+      return lo.slice(0, -1).concat(hi.slice(0, -1));
+    };
+    const rayHull = (hull, dx, dy) => {
+      let best = 0;
+      for (let e = 0; e < hull.length; e++) {
+        const p = hull[e], q = hull[(e + 1) % hull.length];
+        const ex = q[0] - p[0], ey = q[1] - p[1];
+        const den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-12) continue;
+        const t = (p[0] * ey - p[1] * ex) / den, u = (p[0] * dy - p[1] * dx) / den;
+        if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.max(best, t);
+      }
+      return best;
+    };
     for (let k = 0; k < K; k++) {
       const sk = smin + 0.004 + (smax - smin - 0.008) * (k / (K - 1));
       const band = vs.filter((i) => Math.abs(S(i) - sk) < (smax - smin) / (K - 1) * 0.9 + 0.004);
       let u0 = Infinity, u1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const i of band) { u0 = Math.min(u0, U(i)); u1 = Math.max(u1, U(i)); y0 = Math.min(y0, G[i * 3 + 1]); y1 = Math.max(y1, G[i * 3 + 1]); }
       const uc = (u0 + u1) / 2, yc = Math.max(0.025, (y0 + Math.min(y1, shoeTop)) / 2);
-      // the slice's outline: the convex hull of the foot's points there (it closes over the gaps between the toes),
-      // read along each angle from the slice's middle
-      const pts = band.map((i) => [U(i) - uc, G[i * 3 + 1] - yc]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-      const crossZ = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
-      const lo = [], hi = [];
-      for (const p of pts) { while (lo.length >= 2 && crossZ(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-      for (let k2 = pts.length - 1; k2 >= 0; k2--) { const p = pts[k2]; while (hi.length >= 2 && crossZ(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
-      const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
+      // the slice's outline: the convex hull of the foot's points there (it closes over the gaps between the toes)
+      const hull = hullOf(band.map((i) => [U(i) - uc, Math.min(G[i * 3 + 1], shoeTop) - yc]));
       const rr = [];
-      for (let bb = 0; bb < A; bb++) {
-        const ang = (bb / A) * Math.PI * 2, dx = Math.cos(ang), dy = Math.sin(ang);
-        let best = 0;
-        for (let e = 0; e < hull.length; e++) {
-          const p = hull[e], q = hull[(e + 1) % hull.length];
-          const ex = q[0] - p[0], ey = q[1] - p[1];
-          const den = dx * ey - dy * ex;
-          if (Math.abs(den) < 1e-12) continue;
-          const t = (p[0] * ey - p[1] * ex) / den; // along the ray
-          const u = (p[0] * dy - p[1] * dx) / den; // along the edge
-          if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.max(best, t);
-        }
-        rr.push(best + 0.005);
-      }
-      // a slice with too few points (the very heel, the very toe) has no honest outline: it borrows its neighbour's
+      for (let bb = 0; bb < A; bb++) { const ang = (bb / A) * Math.PI * 2; rr.push(rayHull(hull, Math.cos(ang), Math.sin(ang)) + 0.006); }
       const med = [...rr].sort((p, q) => p - q)[A >> 1];
       for (let bb = 0; bb < A; bb++) rr[bb] = Math.min(rr[bb], med * 1.35);
       rings.push({ sk, uc, yc, rr, few: band.length < 24 });
@@ -256,6 +674,16 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
       const donor = k < K / 2 ? near[0] : near[near.length - 1];
       if (donor) Object.assign(rings[k], { uc: donor.uc, yc: donor.yc, rr: donor.rr.map((r) => r * 0.92) });
     }
+    // leather is smooth: each outline smoothed round itself and along the foot, and the toe made a rounded box
+    // (no toes show through a shoe)
+    for (let pass = 0; pass < 3; pass++) for (const ring of rings) ring.rr = ring.rr.map((r, b) => (ring.rr[(b + A - 1) % A] + 2 * r + ring.rr[(b + 1) % A]) / 4);
+    for (let pass = 0; pass < 2; pass++) {
+      const was = rings.map((r) => ({ rr: r.rr.slice(), uc: r.uc, yc: r.yc }));
+      for (let k = 1; k + 1 < K; k++) {
+        rings[k].rr = rings[k].rr.map((r, b) => (was[k - 1].rr[b] + 2 * r + was[k + 1].rr[b]) / 4);
+        rings[k].uc = (was[k - 1].uc + 2 * was[k].uc + was[k + 1].uc) / 4;
+      }
+    }
     const Pv = [], UVv = [], W = [], fs2 = [];
     const ringPts = (ring, scale = 1, ds = 0) => {
       const base = Pv.length / 3;
@@ -264,7 +692,7 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
         const rr = ring.rr[b % A] * scale;
         const u = ring.uc + Math.cos(a) * rr;
         let y = ring.yc + Math.sin(a) * rr;
-        y = Math.max(y, -0.003); // the sole, flat
+        y = Math.max(y, 0.004); // the upper stops on the sole
         const sk = ring.sk + ds;
         Pv.push(heel[0] + fx * sk + lx * u, y, heel[1] + fz * sk + lz * u);
         UVv.push(b / A, sk * 6);
@@ -274,241 +702,144 @@ export function dressBody({ G, faces, NV, VJ, jointIndex, GJ, rig, H, normalsOf,
       return base;
     };
     const starts = [];
-    // a rounded heel and toe: a smaller ring a little beyond each end, then a point
-    starts.push(ringPts(rings[0], 0.7, -0.006));
+    starts.push(ringPts(rings[0], 0.7, -0.006)); // a rounded heel and toe: a smaller ring a little beyond each end
     for (const ring of rings) starts.push(ringPts(ring));
-    starts.push(ringPts(rings[K - 1], 0.65, 0.01));
+    starts.push(ringPts(rings[K - 1], 0.72, 0.012));
     for (let k = 0; k + 1 < starts.length; k++) for (let b = 0; b < A; b++) {
       const a0 = starts[k] + b, a1 = a0 + 1, c0 = starts[k + 1] + b, c1 = c0 + 1;
       fs2.push({ v: [a0, a1, c1, c0], t: [a0, a1, c1, c0] });
     }
-    // the caps
-    for (const [k, ds] of [[0, -0.01], [starts.length - 1, 0.016]]) {
+    for (const [k, ds] of [[0, -0.01], [starts.length - 1, 0.019]]) {
       const ring = k === 0 ? rings[0] : rings[K - 1];
       const c = Pv.length / 3;
       const sk = ring.sk + ds;
-      Pv.push(heel[0] + fx * sk + lx * ring.uc, Math.max(0.01, ring.yc - 0.005), heel[1] + fz * sk + lz * ring.uc);
+      Pv.push(heel[0] + fx * sk + lx * ring.uc, Math.max(0.012, ring.yc - 0.004), heel[1] + fz * sk + lz * ring.uc);
       UVv.push(0.5, sk * 6);
       W.push([[footJ, 1]]);
       for (let b = 0; b < A; b++) {
         const a0 = starts[k] + b, a1 = a0 + 1;
-        fs2.push(k === 0 ? { v: [a1, a0, c], t: [a1, a0, c] } : { v: [a0, a1, c], t: [a0, a1, c] });
+        fs2.push(k === 0 ? { v: [a1, a0, c] , t: [a1, a0, c] } : { v: [a0, a1, c], t: [a0, a1, c] });
       }
     }
     const part = makePart(side ? 'shoe1' : 'shoe0', 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs2, (i) => W[i]);
-    part.color = BOOT; part.rough = 0.7; part.double = true;
-    part.shading = { hem: 0.003, dirt: true, sole: true, crease: 0.6, seed: 5 + side, mottle: 0.08 };
+    part.color = O.shoes.color; part.rough = 0.65; part.double = true;
+    part.shading = { hem: 0.004, hemShade: 0.8, crease: 0.6, seed: 5 + side, mottle: 0.05 };
+    // a seam over the toe and round the vamp, a shade darker (a turnshoe's stitching)
+    const toeS = smin + (smax - smin) * 0.55;
+    part.toneAt = (x, y, z) => {
+      const s = (x - heel[0]) * fx + (z - heel[1]) * fz, u = (x - heel[0]) * lx + (z - heel[1]) * lz;
+      const vamp = Math.abs(s - toeS) < 0.004 && y > 0.03 ? 0.78 : 1;
+      const crest = 1 + 0.06 * clamp01((y - 0.03) / 0.04) * clamp01((s - toeS) / 0.05); // the toe cap catches a little light
+      return vamp * crest * (Math.abs(u - (rings[K >> 1].uc)) < 0.003 && s > toeS && y > 0.04 ? 0.85 : 1);
+    };
+
+    // the sole: the footprint (the convex hull of the foot's underside), let out a few millimetres and stood
+    // under the upper, its edge rounded
+    const under = vs.filter((i) => G[i * 3 + 1] < 0.035).map((i) => [S(i), U(i)]);
+    const fp = hullOf(under);
+    // resampled evenly round its edge
+    const per = [];
+    let L = 0;
+    for (let e = 0; e < fp.length; e++) { const p = fp[e], q = fp[(e + 1) % fp.length]; per.push(L); L += Math.hypot(q[0] - p[0], q[1] - p[1]); }
+    const M = 48, out = [];
+    for (let m = 0; m < M; m++) {
+      const d = (m / M) * L;
+      let e = 0; while (e + 1 < fp.length && per[e + 1] <= d) e++;
+      const p = fp[e], q = fp[(e + 1) % fp.length];
+      const seg = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = (d - per[e]) / seg;
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+    let cs = 0, cu = 0; for (const [s, u] of out) { cs += s / M; cu += u / M; }
+    // smoothed round (the hull's corners are a toe's knuckles, not a sole's)
+    for (let pass = 0; pass < 4; pass++) {
+      const was = out.map((p) => p.slice());
+      for (let m = 0; m < M; m++) for (let c = 0; c < 2; c++) out[m][c] = (was[(m + M - 1) % M][c] + 2 * was[m][c] + was[(m + 1) % M][c]) / 4;
+    }
+    const at = (s, u, y, grow) => {
+      const ds = s - cs, du = u - cu, l = Math.hypot(ds, du) || 1;
+      const S2 = s + (ds / l) * grow, U2 = u + (du / l) * grow;
+      return [heel[0] + fx * S2 + lx * U2, y, heel[1] + fz * S2 + lz * U2];
+    };
+    const layers = [[-0.003, 0.006], [0.0, 0.009], [0.012, 0.009], [0.016, 0.004]]; // [y, how far it stands out]
+    const sv = [], suv = [], sfs = [], sw = [];
+    layers.forEach(([y, grow], k) => { for (let m = 0; m <= M; m++) { sv.push(...at(...out[m % M], y, grow)); suv.push(m / M, k / 3); sw.push([[footJ, 1]]); } });
+    for (let k = 0; k + 1 < layers.length; k++) for (let m = 0; m < M; m++) {
+      const a0 = k * (M + 1) + m, a1 = a0 + 1, c0 = a0 + M + 1, c1 = c0 + 1;
+      sfs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
+    }
+    const c = sv.length / 3;
+    sv.push(heel[0] + fx * cs + lx * cu, -0.003, heel[1] + fz * cs + lz * cu); suv.push(0.5, 0.5); sw.push([[footJ, 1]]);
+    for (let m = 0; m < M; m++) sfs.push({ v: [m + 1, m, c], t: [m + 1, m, c] });
+    const sole = makePart(side ? 'sole1' : 'sole0', 'cloth', new Float64Array(sv), new Float64Array(suv), sfs, (i) => sw[i]);
+    sole.color = O.shoes.sole; sole.rough = 0.8; sole.double = true;
+    sole.shading = { hem: 0, crease: 0.2, seed: 18 + side, mottle: 0.03 };
+    sole.toneAt = (x, y) => (y > 0.0135 ? 1.25 : 1); // the welt's top edge catches the light: a line between sole and upper
   };
   shoe(0);
   shoe(1);
 
-  // ---- lofted rings: the skirt, the belt and its gear, the hood, the boots' cuffs ----
-  // the body's girth at a height, in angle bins about a middle (the trunk's, or a leg's), arms left out
-  const BINS = 96;
-  const girth = (y0, y1, { cx = 0, cz: cz0 = cz, only = null } = {}) => {
-    const r = new Float64Array(BINS);
-    for (let i = 0; i < NV; i++) {
-      if (!onBody[i]) continue;
-      if (isArm(i)) continue;
-      if (only && !only(i)) continue;
-      const [x, y, z] = P(i);
-      if (y < y0 || y > y1) continue;
-      const a = Math.atan2(x - cx, z - cz0);
-      const b = ((Math.round((a / (Math.PI * 2)) * BINS) % BINS) + BINS) % BINS;
-      r[b] = Math.max(r[b], Math.hypot(x - cx, z - cz0));
-    }
-    // fill empty bins from their neighbours, then smooth round the ring
-    for (let pass = 0; pass < 6; pass++) for (let b = 0; b < BINS; b++) if (!r[b]) r[b] = Math.max(r[(b + 1) % BINS], r[(b + BINS - 1) % BINS]);
-    const out = new Float64Array(BINS);
-    for (let b = 0; b < BINS; b++) { let s = 0; for (let k = -4; k <= 4; k++) s += r[(b + k + BINS) % BINS]; out[b] = s / 9; }
-    return out;
-  };
-  const angleOf = (b) => (b / BINS) * Math.PI * 2; // a = 0 faces +z (his front), +x at a = π/2
-  // a loft: rings ({ y, r: [BINS], cx?, cz?, dy?: (a) => lift }) joined into a tube; weights by ring and angle
-  const loft = (name, color, rough, rings, weightOf, shading = {}) => {
-    const Pv = [], UVv = [], fs = [];
-    const W = [];
-    rings.forEach((ring, k) => {
-      const cx = ring.cx ?? 0, cz0 = ring.cz ?? cz;
-      for (let b = 0; b <= BINS; b++) {
-        const a = angleOf(b);
-        const rr = ring.r[b % BINS];
-        const x = cx + Math.sin(a) * rr, z = cz0 + Math.cos(a) * rr;
-        Pv.push(x, ring.y + (ring.dy ? ring.dy(a) : 0), z);
-        UVv.push((b / BINS) * 3, ring.y * 4);
-        W.push(weightOf(k / (rings.length - 1), Math.sin(a), Math.cos(a), ring));
-      }
-    });
-    for (let k = 0; k + 1 < rings.length; k++) for (let b = 0; b < BINS; b++) {
-      const a0 = k * (BINS + 1) + b, a1 = a0 + 1, c0 = a0 + BINS + 1, c1 = c0 + 1;
-      fs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
-    }
-    const part = makePart(name, 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, (i) => W[i]);
-    part.color = color; part.rough = rough; part.double = true; part.shading = shading;
-    return part;
-  };
-  // a small solid (a buckle's bar, the strap's end, the pouch): an ellipsoid or a box, at a place, turned about y
-  const solid = (name, color, { kind = 'box', at, size, turn = 0, tilt = 0, weights, shading = {} }) => {
-    const Pv = [], UVv = [], fs = [];
-    const put = (lx, ly, lz) => {
-      // tilt about x (forward), then turn about y
-      const ty = ly * Math.cos(tilt) - lz * Math.sin(tilt), tz = ly * Math.sin(tilt) + lz * Math.cos(tilt);
-      Pv.push(at[0] + lx * Math.cos(turn) + tz * Math.sin(turn), at[1] + ty, at[2] - lx * Math.sin(turn) + tz * Math.cos(turn));
-    };
-    if (kind === 'ellipsoid') {
-      const U = 14, V = 10;
-      for (let v = 0; v <= V; v++) for (let u = 0; u <= U; u++) {
-        const th = (v / V) * Math.PI, ph = (u / U) * Math.PI * 2;
-        // a pouch is flatter on top (the drawstring's gathers) and fuller at the bottom
-        const sq = v < V / 2 ? 0.8 : 1;
-        put(Math.sin(th) * Math.cos(ph) * size[0] * sq, Math.cos(th) * size[1], Math.sin(th) * Math.sin(ph) * size[2] * sq);
-        UVv.push(u / U, v / V);
-      }
-      for (let v = 0; v < V; v++) for (let u = 0; u < U; u++) {
-        const a0 = v * (U + 1) + u, a1 = a0 + 1, c0 = a0 + U + 1, c1 = c0 + 1;
-        fs.push({ v: [a0, a1, c1, c0], t: [a0, a1, c1, c0] });
-      }
-    } else {
-      const [sx, sy, sz] = size.map((v) => v / 2);
-      const C = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
-      for (const [x, y, z] of C) { put(x * sx, y * sy, z * sz); UVv.push((x + 1) / 2, (y + 1) / 2); }
-      for (const q of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [0, 4, 7, 3]]) fs.push({ v: q, t: q });
-    }
-    const part = makePart(name, 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, () => weights);
-    part.color = color; part.rough = 0.6; part.shading = { hem: 0, crease: 0.4, mottle: 0.05, ...shading };
-    return part;
-  };
-
-  // the skirt: from under the belt to just above the knee — close over the hips, then hanging in folds that
-  // deepen toward the hem, the hem itself a little uneven, as wool hangs
-  const RINGS = 16;
-  const skirtTop = beltY + 0.005;
-  let widest = girth(skirtTop - 0.03, skirtTop + 0.01);
-  const skirtRings = [];
-  const folds = (a) => 0.55 * Math.sin(a * 11 + 1.3) + 0.3 * Math.sin(a * 7 + 0.4) + 0.25 * Math.sin(a * 17 + 2.1) + 0.2 * Math.sin(a * 4 + 0.9);
-  for (let k = 0; k < RINGS; k++) {
-    const t = k / (RINGS - 1);
-    const y = skirtTop + (hemY - skirtTop) * t;
-    const here = girth(y - 0.03, y + 0.03);
-    widest = widest.map((w, b) => Math.max(w, here[b]));
-    const flare = 0.024 + 0.048 * Math.pow(t, 1.5); // (its top just outside the tunic's hem, under the belt)
-    const amp = 0.0012 + 0.016 * Math.pow(t, 1.25);
-    skirtRings.push({ y, r: Array.from(widest, (w, b) => w + flare + amp * folds(angleOf(b))) });
-  }
-  skirtRings[RINGS - 1].dy = (a) => 0.009 * Math.sin(a * 3 + 0.7) + 0.006 * Math.sin(a * 7) + 0.004 * folds(a);
-  loft('skirt', TUNIC, 0.95, skirtRings, (t, sx) => {
-    // the top rides the hips; lower down each side follows its own thigh, so the skirt swings with the stride
-    const leg = 0.95 * Math.pow(t, 1.3);
-    const wl = leg * (0.5 + 0.5 * Math.max(-1, Math.min(1, sx * 2.2)));
-    const wr = leg - wl;
-    return [[J.hips, 1 - leg], [J.thigh1, wl], [J.thigh0, wr]].filter(([, w]) => w > 1e-4); // side 1 (+x) is the left thigh
-  }, { hem: 0.016, dirt: true, seed: 6 });
-
-  // the belt: a band of leather round the waist, over the bloused tunic and the skirt's top; an iron buckle at the
-  // front with the strap's end hanging from it, and a leather purse on the left hip
-  const beltG = girth(beltY - 0.03, beltY + 0.03);
-  const beltR = Array.from(beltG, (w) => w + 0.03); // over the tunic and the skirt's top, cinching them
-  loft('belt', LEATHER, 0.6, [{ y: beltY + 0.019, r: beltR.map((w) => w - 0.004) }, { y: beltY + 0.017, r: beltR }, { y: beltY - 0.017, r: beltR }, { y: beltY - 0.019, r: beltR.map((w) => w - 0.004) }],
-    () => [[J.hips, 0.55], [J.chest, 0.45]], { hem: 0.004, hemShade: 0.7, mottle: 0.1, seed: 7 });
-  const front = cz + beltR[0] + 0.003;
-  const BELTW = [[J.hips, 0.55], [J.chest, 0.45]];
-  for (const [x, y, w, h] of [[-0.017, 0, 0.006, 0.042], [0.017, 0, 0.006, 0.042], [0, 0.018, 0.04, 0.006], [0, -0.018, 0.04, 0.006], [0.004, 0, 0.026, 0.004]]) {
-    solid('buckle', 0x5a5550, { at: [x, beltY + y, front + 0.002], size: [w, h, 0.005], weights: BELTW, shading: { mottle: 0.12 } });
-  }
-  solid('strap', LEATHER, { at: [0.03, beltY - 0.045, front - 0.001], size: [0.024, 0.085, 0.004], tilt: 0.12, weights: [[J.hips, 1]], shading: { mottle: 0.1 } });
-  {
-    const a = 1.05, bb = Math.round((a / (Math.PI * 2)) * BINS);
-    const r = beltR[bb] + 0.024;
-    solid('pouch', 0x6e4129, { kind: 'ellipsoid', at: [Math.sin(a) * r, beltY - 0.07, cz + Math.cos(a) * r], size: [0.042, 0.052, 0.022], turn: a, weights: [[J.hips, 1]], shading: { mottle: 0.12, crease: 0.8 } });
-    solid('pouch-loop', LEATHER, { at: [Math.sin(a) * (r - 0.012), beltY - 0.012, cz + Math.cos(a) * (r - 0.012)], size: [0.014, 0.04, 0.006], turn: a, weights: [[J.hips, 1]] });
-  }
-
-  // ---- the hood, worn down: a capelet over the shoulders, its round hem hanging in soft folds, and the hood
-  // itself lying gathered about the neck, heavier at the back, its short point hanging down between the shoulders ----
-  const capeTop = neckY - 0.012;
-  const fCape = (i) => {
-    const [x, y, z] = P(i);
-    const ang = Math.atan2(x, z - cz);
-    const drop = 0.165 + 0.012 * Math.sin(ang * 5 + 0.5) + 0.007 * Math.sin(ang * 9 + 2);
-    const lower = isArm(i) ? y - (shoulderY - 0.11) : y - (shoulderY - drop);
-    return Math.min(capeTop - y, lower);
-  };
-  shell('cape', COWL, 0.95, fCape, (i) => (isArm(i) ? sleeveOff(P(i)[1]) : trunkOff(P(i)[1])) + 0.016, {
-    smooth: 8, extra: { where: isArm, iters: 10 },
-    after: (i) => {
-      const [x, y, z] = P(i);
-      const ang = Math.atan2(x, z - cz);
-      const down = clamp01((capeTop - y) / 0.15); // the folds open out toward the hem
-      return down * (0.004 * Math.sin(ang * 12 + 0.3) + 0.002 * Math.sin(ang * 19 + 1.1)) + down * down * 0.004;
-    },
-    shading: { hem: 0.012, seed: 8 },
-  });
-  // the hood gathered at the neck: rings round the neck, lifted and full at the back, a crumpled roll at the front
-  const neckG = girth(capeTop - 0.02, capeTop + 0.02);
-  const hoodRings = [];
-  const ROLL = 10;
-  for (let k = 0; k < ROLL; k++) {
-    const t = k / (ROLL - 1);
-    const s = Math.pow(Math.sin(t * Math.PI), 0.8);
-    hoodRings.push({
-      y: capeTop - 0.03 + 0.085 * t,
-      r: Array.from(neckG, (w, b) => {
-        const a = angleOf(b);
-        const back = Math.max(0, -Math.cos(a)); // the back of the neck (z < 0)
-        const crumple = 0.005 * (Math.sin(a * 6 + t * 4) + 0.6 * Math.sin(a * 11 - t * 7)) * (0.4 + back);
-        return w + 0.026 + s * (0.014 + 0.055 * Math.pow(back, 1.5)) + crumple * s;
-      }),
-      // the back lies lower on the shoulders than the roll at the throat stands
-      dy: (a) => -0.03 * Math.pow(Math.max(0, -Math.cos(a)), 2) * (1 - 0.5 * t),
-    });
-  }
-  loft('hood', COWL, 0.95, hoodRings, (t) => [[J.chest, 0.8 - 0.35 * t], [J.head, 0.2 + 0.35 * t]], { hem: 0.01, seed: 9, crease: 0.5 });
-  // the hood's point: a short tail from the back of the gathered hood down between the shoulders
-  {
-    const backR = neckG[BINS / 2] + 0.026 + 0.069;
-    const C = 9, A = 12;
-    const Pv = [], UVv = [], fs = [], W = [];
-    for (let k = 0; k <= C; k++) {
-      const t = k / C;
-      const y = capeTop + 0.01 - 0.17 * t;
-      const zc = cz - backR + 0.03 - 0.035 * Math.sin(t * Math.PI * 0.6) - 0.01 * t;
-      const rad = 0.032 * (1 - t) + 0.004;
-      for (let q = 0; q <= A; q++) {
-        const ph = (q / A) * Math.PI * 2;
-        Pv.push(Math.cos(ph) * rad * 1.3, y, zc + Math.sin(ph) * rad * 0.7);
-        UVv.push(q / A, t);
-        W.push([[J.chest, 1]]);
-      }
-    }
-    for (let k = 0; k < C; k++) for (let q = 0; q < A; q++) {
-      const a0 = k * (A + 1) + q, a1 = a0 + 1, c0 = a0 + A + 1, c1 = c0 + 1;
-      fs.push({ v: [a0, c0, c1, a1], t: [a0, c0, c1, a1] });
-    }
-    const part = makePart('hood-point', 'cloth', new Float64Array(Pv), new Float64Array(UVv), fs, (i) => W[i]);
-    part.color = COWL; part.rough = 0.95; part.double = true; part.shading = { hem: 0.006, seed: 10 };
-  }
-
-  // ---- the boots' turned-down cuffs: a soft roll of leather round each leg at the boot's top ----
+  // ---- about each leg: the boots' turned-down cuffs, the shoes' toggle straps, the leg wraps ----
   for (const side of [0, 1]) {
     const sign = side ? 1 : -1;
+    const shinJ = side ? J.shin1 : J.shin0, footJ = side ? J.foot1 : J.foot0;
     const isThisLeg = (i) => share(i, LEG) > 0.5 && Math.sign(G[i * 3]) === sign;
-    let mx = 0, mz = 0, nn = 0;
-    for (let i = 0; i < NV; i++) if (onBody[i] && isThisLeg(i) && Math.abs(G[i * 3 + 1] - bootTop) < 0.02) { mx += G[i * 3]; mz += G[i * 3 + 2]; nn++; }
-    mx /= nn; mz /= nn;
-    const legR = girth(bootTop - 0.04, bootTop + 0.01, { cx: mx, cz: mz, only: isThisLeg });
-    const cuff = [];
-    const CR = 6;
-    for (let k = 0; k < CR; k++) {
-      const t = k / (CR - 1);
-      cuff.push({ y: bootTop + 0.008 - 0.045 * t, cx: mx, cz: mz, r: Array.from(legR, (w, b) => w + 0.013 + 0.007 * Math.sin(t * Math.PI * 0.9) + 0.004 * t + 0.0015 * Math.sin(angleOf(b) * 5 + side)) });
+    if (boots) {
+      const [mx, mz] = middleOf(bootTop, isThisLeg, 0.02);
+      const legR = girth(bootTop - 0.04, bootTop + 0.01, { cx: mx, cz: mz, only: isThisLeg });
+      const cuff = [];
+      for (let k = 0; k < 6; k++) {
+        const t = k / 5;
+        cuff.push({ y: bootTop + 0.008 - 0.045 * t, cx: mx, cz: mz, r: Array.from(legR, (w, b) => w + 0.013 + 0.007 * Math.sin(t * Math.PI * 0.9) + 0.004 * t + 0.0015 * Math.sin(angleOf(b) * 5 + side)) });
+      }
+      loft(side ? 'cuff1' : 'cuff0', O.shoes.color, 0.7, cuff, () => [[shinJ, 1]], { hem: 0.005, hemShade: 0.75, seed: 11 + side, mottle: 0.05 });
     }
-    loft(side ? 'cuff1' : 'cuff0', BOOT, 0.7, cuff, () => [[side ? J.shin1 : J.shin0, 1]], { hem: 0.005, hemShade: 0.7, dirt: true, seed: 11 + side, mottle: 0.08 });
+    if (O.shoes.strap) {
+      // a leather strap round the ankle, closed with a wooden toggle on the outside
+      const y = rig.ankle + 0.028;
+      const [mx, mz] = middleOf(y, isThisLeg, 0.012);
+      const ring = limbGirth(y, isThisLeg, mx, mz, 0.012);
+      const rr = (d) => Array.from(ring, (w) => w + 0.0105 + d);
+      loft(side ? 'strap1' : 'strap0', O.shoes.color, 0.6, [{ y: y + 0.008, cx: mx, cz: mz, r: rr(-0.002) }, { y: y + 0.007, cx: mx, cz: mz, r: rr(0) }, { y: y - 0.007, cx: mx, cz: mz, r: rr(0) }, { y: y - 0.008, cx: mx, cz: mz, r: rr(-0.002) }],
+        () => [[footJ, 0.6], [shinJ, 0.4]], { hem: 0.003, hemShade: 0.7, seed: 21 + side, mottle: 0.05 }, () => 0.82);
+      const a = side ? Math.PI / 2 : -Math.PI / 2, bb = (Math.round((a / (Math.PI * 2)) * BINS) % BINS + BINS) % BINS;
+      const r = ring[bb] + 0.0145;
+      solid(side ? 'toggle1' : 'toggle0', 0x8a6a42, { kind: 'ellipsoid', at: [mx + Math.sin(a) * r, y, mz + Math.cos(a) * r], size: [0.004, 0.012, 0.004], turn: a, weights: [[footJ, 0.6], [shinJ, 0.4]], shading: { mottle: 0.04 } });
+    }
+    if (O.wraps) {
+      // wool bands wound spirally from the shoe to below the knee, over the hose
+      const y0 = shoeTop - 0.004, y1 = kneeY - 0.045;
+      const WK = 26, pitch = 0.034;
+      const wraps = [];
+      for (let k = 0; k < WK; k++) {
+        const t = k / (WK - 1);
+        const y = y0 + (y1 - y0) * t;
+        const [mx, mz] = middleOf(y, isThisLeg, 0.015);
+        const legR = limbGirth(y, isThisLeg, mx, mz);
+        const taper = k === 0 || k === WK - 1 ? -0.003 : 0;
+        wraps.push({ y, cx: mx, cz: mz, r: Array.from(legR, (w, b) => {
+          const turn = ((y - y0) / pitch + (sign * angleOf(b)) / (Math.PI * 2)) % 1;
+          return w + 0.0072 + taper + 0.0018 * Math.sin(Math.PI * turn); // each turn of the band a soft ridge
+        }) });
+      }
+      const mids = new Map(); // the leg's middle by height, worked out once a couple of millimetres
+      const groove = (x, y, z) => {
+        const key = Math.round(y * 500);
+        if (!mids.has(key)) mids.set(key, middleOf(key / 500, isThisLeg, 0.03));
+        const [mx, mz] = mids.get(key);
+        const a = Math.atan2(x - mx, z - mz);
+        const turn = (((y - y0) / pitch + (sign * a) / (Math.PI * 2)) % 1 + 1) % 1;
+        return 0.74 + 0.26 * Math.sin(Math.PI * turn); // darker where one turn laps over the next
+      };
+      loft(side ? 'wrap1' : 'wrap0', O.wraps.color, 0.95, wraps, () => [[shinJ, 1]], { hem: 0.006, seed: 23 + side, mottle: 0.04, crease: 0.4 }, groove);
+    }
   }
 
   // ---- the body's faces hidden under it all (pulled in a little from each garment's edge) ----
+  const inShirt = (i, m = 0) => fShirt(i) > m;
+  const inCoif = (i, m = 0) => fCoif(i) > m;
   const hidden = new Set();
   faces.forEach((f, k) => {
-    if (f.v.every((i) => inTunic(i, 0.012) || inHose(i, 0.008) || inBoot(i, 0.006))) hidden.add(k);
+    if (f.v.every((i) => inTunic(i, 0.012) || inShirt(i, 0.01) || inHose(i, 0.008) || inBoot(i, 0.006) || inCoif(i, 0.012))) hidden.add(k);
   });
-  return { hidden };
+  return { hidden, noHair };
 }

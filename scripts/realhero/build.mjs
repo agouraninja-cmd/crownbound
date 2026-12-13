@@ -7,24 +7,55 @@
 // body; the clothes (a woad tunic and its skirt, hose, boots, a belt and a
 // hood) are shells grown off the body itself (clothes.mjs).
 //
-//   node scripts/realhero/build.mjs [MH_DIR]
+//   node scripts/realhero/build.mjs [MH_DIR] [outfit=<id>|all]
 //
-// MH_DIR holds mh/ (base.obj, targets, rigs — from the makehuman repository)
-// and sys/ (the system assets pack: skins, eyes, hair …), both CC0. Writes
-// public/hero/hero.bin + hero.json and src/player/realHeroRig.js (the joint
-// measures, read synchronously by playerMesh.js at load).
+// MH_DIR holds mh/ (base.obj, targets, rigs — makehuman/data in the
+// makehuman repository on GitHub) and sys/ (the system assets pack: skins,
+// eyes, hair …), both CC0. Where sys/ is not there (a cloud session cannot
+// reach the asset server), the eyes, brows, lashes and hair are taken as they
+// are from the last build in public/hero/ (they do not depend on the clothes).
+// outfit= names one of clothes.mjs OUTFITS (default: every outfit, `all`).
+// Writes public/hero/hero.bin + hero.json (the default outfit, 'hood') and
+// hero-<id>.bin + .json for each other, and src/player/realHeroRig.js (the
+// joint measures, read synchronously by playerMesh.js at load).
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { readObj, applyTarget, readJson, centroid, fitProxy } from './mh.mjs';
-import { dressBody } from './clothes.mjs';
+import { dressBody, OUTFITS, DEFAULT_OUTFIT } from './clothes.mjs';
 import { shadeOf } from './shade.mjs';
 
-const MH = (process.argv[2] || 'C:/Users/agour/mhdata').replace(/\\/g, '/');
+const ARGS = process.argv.slice(2);
+const MH = (ARGS.find((a) => !a.includes('=')) || 'C:/Users/agour/mhdata').replace(/\\/g, '/');
+const WANT = (ARGS.find((a) => a.startsWith('outfit=')) || 'outfit=all').slice(7);
 const D = MH + '/mh/';
 const S = MH + '/sys/';
 const OUT = 'public/hero/';
 fs.mkdirSync(OUT, { recursive: true });
+const fileOf = (id) => (id === DEFAULT_OUTFIT ? 'hero' : 'hero-' + id);
+
+// the last build's proxies (eyes, brows, lashes, hair), for a machine without the system assets: read once,
+// before anything is written over them
+const PREV = (() => {
+  try {
+    const header = JSON.parse(fs.readFileSync(OUT + 'hero.json', 'utf8'));
+    const buf = fs.readFileSync(OUT + 'hero.bin');
+    const bin = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const out = { frame: header.frame || null };
+    for (const p of header.parts) {
+      const arr = (a, T) => Array.from(new T(bin, a.offset, a.length));
+      out[p.name] = {
+        name: p.name, material: p.material,
+        position: arr(p.position, Float32Array), normal: arr(p.normal, Float32Array), uv: arr(p.uv, Float32Array),
+        skinIndex: arr(p.skinIndex, Uint16Array), skinWeight: arr(p.skinWeight, Float32Array),
+        index: arr(p.index, p.big ? Uint32Array : Uint16Array),
+      };
+    }
+    return out;
+  } catch {
+    return null;
+  }
+})();
 
 // ---------- 1. the body, shaped ----------
 const base = readObj(D + '3dobjs/base.obj');
@@ -86,6 +117,7 @@ const sides = [['R', 0], ['L', 1]]; // MakeHuman .R is the figure's -x: the rig'
 for (const [s, side] of sides) {
   // the arm hangs straight down from the shoulder, the elbow straight
   aim(`upperarm01.${s}`, DOWN);
+  aim(`upperarm02.${s}`, DOWN); // (the arm's second bone too: left as MakeHuman holds it, the elbow stood off the rig's)
   aim(`lowerarm01.${s}`, DOWN);
   // the hand straight on down from the wrist
   aim(`wrist.${s}`, DOWN);
@@ -109,12 +141,35 @@ for (const [s] of sides) {
   err(best);
   console.log('forearm twist', s, (best * 180 / Math.PI).toFixed(0), 'deg');
 }
-// the legs plumb from the hips
-for (const [s] of sides) {
-  aim(`upperleg01.${s}`, DOWN);
-  aim(`lowerleg01.${s}`, DOWN);
-}
-solve();
+// the legs plumb from the hips. EVERY bone of the leg: the thigh is two (upperleg01, a short twist bone, and
+// upperleg02, the thigh proper) and the shin two. The first builds aimed only the first of each, which left the
+// thigh splayed as MakeHuman holds it — the knee 8 cm outside the hip and 7 cm behind it — while the rig bends
+// the knee about a point plumb under the hip: every stride swung the shin about the wrong place.
+const legs = (all) => {
+  for (const [s] of sides) {
+    aim(`upperleg01.${s}`, DOWN);
+    if (all) aim(`upperleg02.${s}`, DOWN);
+    aim(`lowerleg01.${s}`, DOWN);
+    if (all) aim(`lowerleg02.${s}`, DOWN);
+  }
+  solve();
+};
+// The first builds' frame (their soles, their scale), kept for the parts taken from such a build (the eyes, brows,
+// lashes and hair, where the system assets are not on this machine): the legs as they posed them, the body's
+// lowest point, then the legs made plumb.
+legs(false);
+const legacyMinY = (() => {
+  let lo = Infinity;
+  const used = new Set(); base.faces.forEach((f) => f.group === 'body' && f.v.forEach((i) => used.add(i)));
+  const q = new THREE.Vector3(), a = new THREE.Vector3();
+  for (const i of used) {
+    let sum = 0; a.set(0, 0, 0);
+    for (const [b, w] of vw[i]) { a.addScaledVector(q.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]).applyMatrix4(bone[b].M), w); sum += w; }
+    if (sum) lo = Math.min(lo, a.y / sum);
+  }
+  return lo;
+})();
+legs(true);
 
 // fingers: the stick hand (side 1) closed round a handle; the off hand easy
 function curlHand(s, amount, thumb) {
@@ -184,6 +239,8 @@ let minY = Infinity, maxY = -Infinity;
 for (const i of bodyVerts) { minY = Math.min(minY, posed[i * 3 + 1]); maxY = Math.max(maxY, posed[i * 3 + 1]); }
 const HEIGHT = 1.58; // the crown of his head, bare, on the game's scale (the old figure stood 1.53 with its hair)
 const K = HEIGHT / (maxY - minY);
+// this build's frame, written into hero.json: a part taken from an earlier build is carried from its frame to this
+// one (FRAME.k the scale, FRAME.h the hips' height above the soles before scaling)
 const hipMid = J['upperleg01.L'].head.clone().add(J['upperleg01.R'].head).multiplyScalar(0.5);
 const shoulderMid = J['upperarm01.L'].head.clone().add(J['upperarm01.R'].head).multiplyScalar(0.5);
 // the rig stands the hips, the chest and the shoulders on one upright line (z 0): split the difference,
@@ -196,6 +253,19 @@ const toGame = (v) => {
   const ry = y * c + z * s, rz = -y * s + z * c;
   return new THREE.Vector3((v.x - hipMid.x) * K, (ry + hipMid.y - minY) * K, rz * K);
 };
+const FRAME = { k: K, h: hipMid.y - minY };
+const LEGACY_FRAME = { k: HEIGHT / (maxY - legacyMinY), h: hipMid.y - legacyMinY };
+// a point of another build's game frame, in this one's: out = k (q + (0, h, 0)), q the same in both
+const reframe = (P, from) => {
+  const out = P.slice();
+  for (let i = 0; i < P.length; i += 3) {
+    out[i] = (P[i] / from.k) * K;
+    out[i + 1] = (P[i + 1] / from.k - from.h + FRAME.h) * K;
+    out[i + 2] = (P[i + 2] / from.k) * K;
+  }
+  return out;
+};
+console.log('soles', ((legacyMinY - minY) * K).toFixed(4), 'lower than the first builds\' (legs now plumb)');
 // the lean is applied to the whole body: fine for a few degrees, and told
 console.log('lean upright', (lean * 180 / Math.PI).toFixed(1), 'deg; scale', K.toFixed(4));
 
@@ -278,8 +348,8 @@ function jointWeights(list) {
 }
 const VJ = vw.map((ws) => (ws.length ? jointWeights(ws) : [[jointIndex.hips, 1]]));
 
-// ---------- 6. the parts ----------
-const parts = [];
+// ---------- 6. the parts (once an outfit) ----------
+let parts = [];
 // smooth normals over the base's own vertex indices (seams don't show)
 function normalsOf(P, faces, n) {
   const N = new Float64Array(n * 3);
@@ -321,14 +391,30 @@ function makePart(name, material, P, UV, faces, weightsOf, N) {
   return parts[parts.length - 1];
 }
 
-// the clothes first: they decide which of the body's faces are hidden under them
-const dress = dressBody({ G, faces: bodyFaces, NV, VJ, jointIndex, GJ, rig, H, normalsOf, makePart, UV: base.vt });
-const bodyShown = bodyFaces.filter((f, k) => !dress.hidden.has(k));
 const bodyN = normalsOf(G, bodyFaces, NV);
+const ids = WANT === 'all' ? Object.keys(OUTFITS) : WANT.split(',');
+for (const id of ids) if (!OUTFITS[id]) throw new Error('no outfit ' + id + ' (clothes.mjs OUTFITS: ' + Object.keys(OUTFITS).join(', ') + ')');
+for (const id of ids) buildOutfit(id);
+
+function buildOutfit(id) {
+parts = [];
+const outfit = OUTFITS[id];
+console.log('— outfit', id, '(' + outfit.name + ')');
+// the clothes first: they decide which of the body's faces are hidden under them
+const dress = dressBody({ G, faces: bodyFaces, NV, VJ, jointIndex, GJ, rig, H, normalsOf, makePart, UV: base.vt, outfit });
+const bodyShown = bodyFaces.filter((f, k) => !dress.hidden.has(k));
 makePart('body', 'skin', G, base.vt, bodyShown, (vi) => VJ[vi], bodyN);
 
 // proxies fitted to the body (fitted on the REST shape, then posed with the body's weights)
 function proxyPart(name, material, file, { push = 0 } = {}) {
+  if (!fs.existsSync(file)) {
+    // no system assets on this machine: the last build's part, as it was (it rides the same body and joints)
+    const was = name === 'hairUnder' ? 'hair' : name;
+    if (!PREV?.[was]) throw new Error(`${file} is missing and there is no earlier build of the ${was} to reuse`);
+    const from = PREV.frame || LEGACY_FRAME; // a build before frames were written: the legs splayed
+    parts.push({ ...PREV[was], name, material, position: reframe(PREV[was].position, from) });
+    return parts[parts.length - 1];
+  }
   const fit = fitProxy(file, pos); // on the rest-shaped (unposed) mesh
   const n = fit.pos.length / 3;
   // each proxy vertex posed as its reference vertices are: the posed offset of each ref, blended
@@ -355,39 +441,66 @@ function proxyPart(name, material, file, { push = 0 } = {}) {
 proxyPart('eyes', 'eye', S + 'eyes/high-poly/high-poly.mhclo');
 proxyPart('brows', 'brow', S + 'eyebrows/eyebrow001/eyebrow001.mhclo', { push: 0.0006 });
 proxyPart('lashes', 'lash', S + 'eyelashes/eyelashes01/eyelashes01.mhclo');
-proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
+if (!dress.noHair) proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
+else proxyPart('hairUnder', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 }); // read for the scalp below, not kept
 
 // ---------- 6b. the skin's own shading, in its vertices (multiplied over its texture) ----------
-// the creases a little darker — the eyes' sockets, behind the ears, between the fingers, the nostrils — and the
-// scalp under the hair taken toward the hair's colour, so the hairline is hair thinning into skin, not a card's
-// edge on a bare forehead
+// Clean skin. The creases a touch darker only below the head — between the fingers, at the knuckles — never on
+// the face, where a crease's shadow in the eye sockets and about the nose read as dirt. The scalp is taken toward
+// the hair's colour only where the hair truly covers it (the distance to the hair's own SURFACE, its cards'
+// triangles, not to their few corners), so the forehead under the fringe is skin, not a brown smudge.
 {
   const body = parts.find((p) => p.name === 'body');
-  const hair = parts.find((p) => p.name === 'hair');
-  const ao = shadeOf(body, { hem: 0, mottle: 0, crease: 0.55, seed: 21 });
-  const HP = hair.position;
-  // the hair's points in a coarse grid, for the nearest one to each scalp point
-  const cell = 0.01, grid = new Map();
+  const hair = parts.find((p) => p.name === 'hair' || p.name === 'hairUnder');
+  const ao = shadeOf(body, { hem: 0, mottle: 0, crease: 0.45, seed: 21 });
+  const HP = hair.position, HI = hair.index;
+  // the hair's triangles in a coarse grid by their bounding boxes
+  const cell = 0.02, grid = new Map();
   const keyOf = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
-  for (let i = 0; i < HP.length; i += 3) { const k = keyOf(HP[i], HP[i + 1], HP[i + 2]); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i); }
+  for (let t = 0; t < HI.length; t += 3) {
+    const a = HI[t] * 3, b = HI[t + 1] * 3, c = HI[t + 2] * 3;
+    const lo = [0, 1, 2].map((q) => Math.floor(Math.min(HP[a + q], HP[b + q], HP[c + q]) / cell));
+    const hi = [0, 1, 2].map((q) => Math.floor(Math.max(HP[a + q], HP[b + q], HP[c + q]) / cell));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const k = x + ',' + y + ',' + z;
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(t);
+    }
+  }
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), Q = new THREE.Vector3(), O = new THREE.Vector3();
+  const tri = new THREE.Triangle();
   const nearHair = (x, y, z) => {
     let best = Infinity;
+    Q.set(x, y, z);
+    const seen = new Set();
     const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
-    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) for (let dz = -3; dz <= 3; dz++) {
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
       const list = grid.get((cx + dx) + ',' + (cy + dy) + ',' + (cz + dz));
-      if (list) for (const i of list) best = Math.min(best, Math.hypot(HP[i] - x, HP[i + 1] - y, HP[i + 2] - z));
+      if (list) for (const t of list) {
+        if (seen.has(t)) continue;
+        seen.add(t);
+        A.fromArray(HP, HI[t] * 3); B.fromArray(HP, HI[t + 1] * 3); C.fromArray(HP, HI[t + 2] * 3);
+        tri.set(A, B, C).closestPointToPoint(Q, O);
+        best = Math.min(best, O.distanceTo(Q));
+      }
     }
     return best;
   };
-  const tint = [0.36, 0.29, 0.25]; // the skin's texture times this reads as the dark brown of the hair
+  const tint = [0.55, 0.47, 0.42]; // the skin's texture times this: the scalp under the hair, a shade toward its brown
+  const headY = rig.waist + rig.spine + rig.neck;
   const BP = body.position;
   body.color = [];
   for (let k = 0; k < BP.length / 3; k++) {
-    const d = BP[k * 3 + 1] > rig.waist + rig.spine + rig.neck ? nearHair(BP[k * 3], BP[k * 3 + 1], BP[k * 3 + 2]) : Infinity;
-    const h = d < 0.006 ? 1 : d < 0.02 ? 1 - (d - 0.006) / 0.014 : 0; // under the hair, fading out over a finger's width
-    const a = 0.82 + 0.18 * ao[k]; // the creases only half as deep as cloth's: skin scatters light
+    const y = BP[k * 3 + 1];
+    const d = y > headY ? nearHair(BP[k * 3], y, BP[k * 3 + 2]) : Infinity;
+    // only where the hair lies over it (and no hair at all under a coif: its fringe would only darken the brow)
+    const h = hair.name === 'hairUnder' ? 0 : d < 0.004 ? 1 : d < 0.007 ? 1 - (d - 0.004) / 0.003 : 0;
+    const onHead = y > headY - 0.06 ? 1 : 0;
+    const a = onHead ? 1 : 0.9 + 0.1 * Math.min(1, ao[k]); // no creases on the face and neck
     body.color.push(a * (1 + (tint[0] - 1) * h), a * (1 + (tint[1] - 1) * h), a * (1 + (tint[2] - 1) * h));
   }
+  const under = parts.findIndex((p) => p.name === 'hairUnder');
+  if (under >= 0) parts.splice(under, 1); // a coif hides the hair: it was read for the scalp only
 }
 
 // ---------- 7. the clothes folded into one mesh (one draw call): each garment's colour in its vertices ----------
@@ -401,7 +514,13 @@ proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
     merged.position.push(...p.position); merged.normal.push(...p.normal); merged.uv.push(...p.uv);
     merged.skinIndex.push(...p.skinIndex); merged.skinWeight.push(...p.skinWeight);
     for (const i of p.index) merged.index.push(base + i);
-    for (let k = 0; k < p.position.length / 3; k++) merged.color.push(c.r * shade[k], c.g * shade[k], c.b * shade[k]);
+    const P = p.position;
+    for (let k = 0; k < P.length / 3; k++) {
+      // a part may vary along it (straw's plait, a binding's turns, a sole against its upper): toneAt, by place
+      const t = p.toneAt ? p.toneAt(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]) : 1;
+      const tc = Array.isArray(t) ? t : [t, t, t];
+      merged.color.push(c.r * shade[k] * tc[0], c.g * shade[k] * tc[1], c.b * shade[k] * tc[2]);
+    }
   }
   for (const p of cloth) parts.splice(parts.indexOf(p), 1);
   parts.unshift(merged);
@@ -410,7 +529,7 @@ proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
 // ---------- 8. written out ----------
 let bin = [];
 let offset = 0;
-const header = { joints: JOINTS, rig, at, parts: [] };
+const header = { joints: JOINTS, rig, at, frame: FRAME, parts: [] };
 const put = (arr, Type) => {
   const t = new Type(arr);
   const pad = (4 - (offset % 4)) % 4;
@@ -433,10 +552,12 @@ for (const p of parts) {
   tris += p.index.length / 3;
   console.log(p.name.padEnd(8), 'verts', p.position.length / 3, 'tris', p.index.length / 3);
 }
-fs.writeFileSync(OUT + 'hero.bin', Buffer.concat(bin));
-fs.writeFileSync(OUT + 'hero.json', JSON.stringify(header));
+fs.writeFileSync(OUT + fileOf(id) + '.bin', Buffer.concat(bin));
+fs.writeFileSync(OUT + fileOf(id) + '.json', JSON.stringify(header));
+console.log('total tris', tris, 'bin', (offset / 1024).toFixed(0), 'KB', '→', OUT + fileOf(id) + '.bin');
+} // buildOutfit
+
 fs.writeFileSync('src/player/realHeroRig.js',
   `// GENERATED by scripts/realhero/build.mjs — the realistic hero's joint measures (MakeHuman's body, posed and\n` +
   `// shrunk to the game's scale). playerMesh.js lays them over RIG when the realistic hero is chosen. Do not edit.\n` +
   `export const REAL_RIG = ${JSON.stringify(rig, null, 2)};\n`);
-console.log('total tris', tris, 'bin', (offset / 1024).toFixed(0), 'KB');
