@@ -1531,9 +1531,10 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   const annexPlaces = {};
   let tutorsRoom = null;
   let passage = null;
-  // the camera room he was last seen in (update): a door's spot is offered only from its own two sides, never
-  // through a partition from the room beside it (main.js skips a spot that is `off`)
-  let roomHere = null;
+  // where update last saw him (the game hands it the player's own position, the same object every frame, so this is
+  // where he stands now): a door's spot is offered only from the camera rooms either side of it, never through a
+  // partition from the room beside it (main.js skips a spot that is `off`)
+  let seenAt = null;
   const boardFaceZ = BOARD_BACK + 0.034; // (whiteboard3d.js: the face stands so far off its back)
   const PZ = (PASS.z0 + PASS.z1) / 2; // the passage's middle line (the door's middle too)
   {
@@ -1650,7 +1651,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
           return swing.isOpen() ? 'shut the door' : 'open the door';
         },
         get off() {
-          return roomHere !== null && !sides.includes(roomHere);
+          const room = seenAt ? roomOf(seenAt) : null;
+          return room !== null && !sides.includes(room);
         },
         x: spot.x,
         y: F,
@@ -1934,7 +1936,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     t += dt;
     for (const p of printers) p.update(dt); // a page goes on printing whoever is looking
     for (const d of doors) d.swing.update(dt, playerPos ?? undefined); // (seen or not: a door's box is the world's)
-    if (playerPos) roomHere = roomOf(playerPos);
+    if (playerPos) seenAt = playerPos;
     if (playerPos) {
       const away = Math.hypot(Math.max(L.x0 - playerPos.x, playerPos.x - L.x1, 0), Math.max(L.z0 - playerPos.z, playerPos.z - L.z1, 0));
       const seen = away < SEEN_WITHIN;
@@ -2024,8 +2026,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   // and in the Quiet Rooms (a spot with a `room` is for a man in that camera room alone — main.js asks):
   //   quiet-door         kind 'door' — the oak door from the hall; label 'open the door' | 'shut the door', act(man)
   //                      toggles it → true | 'in-the-way' (then say `refused`). No room: offered from both sides — and
-  //                      `off` while the library last saw him in any other room (its reach would carry it through a
-  //                      partition: Study Room I's corner by its bookcase is 1.7 from it, through the stone)
+  //                      `off` while he stands in any other room, as update last saw where he stands (its reach
+  //                      would carry it through a partition: Study Room I's corner by its bookcase is 1.7 from it)
   //   study-door:<i>     kind 'door' — a study room's, likewise
   //   whiteboard:<i>     kind 'whiteboard', board: i, room 'study:<i>' — before studyRooms[i].board
   //   study-seat:<i>     kind 'study-seat', seat: i, room 'study:<i>' — seats.studies[i], at the table facing the board
