@@ -356,7 +356,24 @@ proxyPart('brows', 'brow', S + 'eyebrows/eyebrow001/eyebrow001.mhclo', { push: 0
 proxyPart('lashes', 'lash', S + 'eyelashes/eyelashes01/eyelashes01.mhclo');
 proxyPart('hair', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.001 });
 
-// ---------- 7. written out ----------
+// ---------- 7. the clothes folded into one mesh (one draw call): each garment's colour in its vertices ----------
+{
+  const cloth = parts.filter((p) => p.material === 'cloth');
+  const merged = { name: 'clothes', material: 'cloth', position: [], normal: [], uv: [], skinIndex: [], skinWeight: [], index: [], color: [] };
+  for (const p of cloth) {
+    const base = merged.position.length / 3;
+    const c = new THREE.Color(p.color); // to the linear working colour space, as three reads vertex colours
+    const shade = p.rough < 0.8 ? 0.9 : 1; // leather a shade darker than its cloth neighbours
+    merged.position.push(...p.position); merged.normal.push(...p.normal); merged.uv.push(...p.uv);
+    merged.skinIndex.push(...p.skinIndex); merged.skinWeight.push(...p.skinWeight);
+    for (const i of p.index) merged.index.push(base + i);
+    for (let k = 0; k < p.position.length / 3; k++) merged.color.push(c.r * shade, c.g * shade, c.b * shade);
+  }
+  for (const p of cloth) parts.splice(parts.indexOf(p), 1);
+  parts.unshift(merged);
+}
+
+// ---------- 8. written out ----------
 let bin = [];
 let offset = 0;
 const header = { joints: JOINTS, rig, at, parts: [] };
@@ -377,7 +394,7 @@ for (const p of parts) {
     skinIndex: put(p.skinIndex, Uint16Array), skinWeight: put(p.skinWeight, Float32Array),
     index: put(p.index, p.position.length / 3 > 65535 ? Uint32Array : Uint16Array),
     big: p.position.length / 3 > 65535,
-    color: p.color, rough: p.rough, double: !!p.double,
+    color: Array.isArray(p.color) ? put(p.color, Float32Array) : undefined,
   });
   tris += p.index.length / 3;
   console.log(p.name.padEnd(8), 'verts', p.position.length / 3, 'tris', p.index.length / 3);

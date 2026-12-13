@@ -60,8 +60,8 @@ function materials(tx) {
     brow: std({ map: tx.brow, transparent: true, alphaTest: 0.35, depthWrite: false, roughness: 0.9 }),
     lash: std({ map: tx.lash, transparent: true, alphaTest: 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 }),
     hair: std({ map: tx.hair, normalMap: tx.hairn, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.55 }),
-    // the clothes: wool and leather in the old figure's colours, a weave laid over them
-    cloth: (hex, rough = 0.95) => std({ color: hex, roughness: rough, map: tx.wool, side: THREE.DoubleSide }),
+    // the clothes: wool and leather in the old figure's colours (in the vertices), a weave laid over them
+    cloth: std({ vertexColors: true, roughness: 0.9, map: tx.wool, side: THREE.DoubleSide }),
   };
 }
 
@@ -129,7 +129,8 @@ export async function wearRealBody(m) {
     geo.setAttribute('skinIndex', new THREE.BufferAttribute(u16(p.skinIndex), 4));
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(f32(p.skinWeight), 4));
     geo.setIndex(new THREE.BufferAttribute(p.big ? u32(p.index) : u16(p.index), 1));
-    const mat = p.color != null ? mats.cloth(p.color, p.rough) : mats[p.material];
+    if (p.color) geo.setAttribute('color', new THREE.BufferAttribute(f32(p.color), 3));
+    const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.name = 'real-' + p.name;
     const shadowy = !['brows', 'lashes', 'eyes'].includes(p.name);

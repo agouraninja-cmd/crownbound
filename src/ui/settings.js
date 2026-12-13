@@ -16,6 +16,7 @@
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel, lightingId, setLighting } from '../state/prefs.js';
+import { heroLookId, setHeroLook } from '../player/heroLook.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
@@ -143,6 +144,14 @@ function draw() {
         <button data-lighting="classic"${lightingId() === 'classic' ? ' class="chosen"' : ''}>Classic (faster)</button>
       </div>
     </div>
+    <div class="sheet-section">
+      <h2>Your Character's Look <span class="sub">a test</span></h2>
+      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in a wool tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
+      <div class="stat-pick">
+        <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>
+        <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic (test)</button>
+      </div>
+    </div>
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
@@ -224,6 +233,17 @@ function bind() {
       if (btn.dataset.lighting === lightingId()) return;
       setLighting(btn.dataset.lighting);
       location.reload(); // the lighting is laid into the shaders and the world as they are built
+    });
+  }
+
+  for (const btn of body.querySelectorAll('[data-hero-look]')) {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.heroLook === heroLookId()) return;
+      setHeroLook(btn.dataset.heroLook);
+      // the choice is read at load (the rig's measures are laid as it is built); an address that names one would win
+      const url = new URL(location.href);
+      url.searchParams.delete('hero');
+      location.replace(url.toString());
     });
   }
 

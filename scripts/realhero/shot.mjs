@@ -46,6 +46,22 @@ try {
     return { real: !!r, parts: r ? r.meshes.map((m) => m.name + ':' + m.geometry.index.count / 3) : null, facing: p.facing, pos: [p.pos.x, p.pos.y, p.pos.z] };
   });
   console.log(JSON.stringify(info));
+  if (opt.cost) {
+    const cost = await page.evaluate(async () => {
+      const g = window.__game; g.orbitCam.setView(g.player.facing + Math.PI, 0.3, 4.6); g.orbitCam.snap?.();
+      await new Promise((r) => setTimeout(r, 1500));
+      const r = g.renderer; const o = r.info.autoReset; r.info.autoReset = false; r.info.reset();
+      await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const out = { calls: r.info.render.calls, triangles: r.info.render.triangles, programs: r.info.programs?.length };
+      r.info.autoReset = o;
+      // frame time over 30 frames (software rendering: only a comparison)
+      const t0 = performance.now(); let n = 0;
+      await new Promise((res) => { const f = () => (++n < 30 ? requestAnimationFrame(f) : res()); requestAnimationFrame(f); });
+      out.msPerFrame = +((performance.now() - t0) / 30).toFixed(1);
+      return out;
+    });
+    console.log('COST', JSON.stringify(cost));
+  }
   if (opt.hide) await page.evaluate((names) => { for (const m of window.__game.player.mesh.real.meshes) if (names.includes(m.name.replace('real-', ''))) m.visible = false; }, opt.hide.split(','));
   const VIEW = { front: [0, 0.05, 2.1], quarter: [0.75, 0.12, 2.1], side: [Math.PI / 2, 0.05, 2.1], back: [Math.PI, 0.1, 2.3], face: [0.35, 0.02, 1.2], far: [0.6, 0.2, 5], hand: [1.3, -0.1, 0.9] };
   for (const v of views) {
@@ -86,10 +102,29 @@ try {
       await page.evaluate(() => { const p = window.__game.player; p.teleport(-4.6 + 1.6, 6.2); });
       await new Promise((r) => setTimeout(r, 4500));
       await burst('sit', 1, 300);
+    } else if (act === 'sleep') {
+      await page.evaluate(() => { const g = window.__game; const w = g.wakeSpot; g.player.teleport(w.x, w.z); });
+      await new Promise((r) => setTimeout(r, 600));
+      await page.evaluate(() => window.__game.sleepAtCot());
+      await new Promise((r) => setTimeout(r, 2200));
+      await page.evaluate(() => { window.__close = null; });
+      await page.screenshot({ path: `${prefix}-sleep.png` });
     } else if (act === 'jump') {
       await page.keyboard.press('Space');
       await burst('jump', 4, 150);
     }
+  }
+  if (opt.panel) {
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    await new Promise((r) => setTimeout(r, 800));
+    if (opt.panel === 'character') {
+      await page.evaluate(() => document.querySelector('#settings-panel [data-tab="character"]')?.click());
+      await new Promise((r) => setTimeout(r, 4000));
+    } else {
+      await page.evaluate(() => document.querySelector('[data-hero-look]')?.scrollIntoView());
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    await page.screenshot({ path: `${prefix}-panel-${opt.panel}.png` });
   }
   // close-ups: the camera put by hand just before each render (at a point on him, from a bearing about him)
   if (opt.close) {
@@ -110,7 +145,7 @@ try {
     const CLOSE = { head: [0, 1.48, 0.55, 0.02], head34: [0.7, 1.48, 0.55, 0.03], headside: [1.5, 1.48, 0.55, 0.02], hand1: [1.2, 0.8, 0.45, 0.05], hand0: [-1.2, 0.8, 0.45, 0.05], feet: [0.5, 0.15, 0.9, 0.25], feetside: [1.9, 0.1, 0.8, 0.1], feetback: [3.1, 0.1, 0.8, 0.15], torso: [0.3, 1.1, 1.1, 0.1] };
     for (const name of opt.close.split(',')) {
       const [bearing, y, dist, up] = CLOSE[name];
-      await page.evaluate((c) => { window.__close = c; }, { bearing, y, dist, up });
+      await page.evaluate((c) => { window.__close = c; }, { bearing, y: hero === 'classic' ? y * 0.84 : y, dist: hero === 'classic' ? dist * 1.5 : dist, up });
       await new Promise((r) => setTimeout(r, 900));
       await page.screenshot({ path: `${prefix}-c-${name}.png` });
     }

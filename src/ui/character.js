@@ -5,6 +5,8 @@ import { getState, onChange, heroName, heroLooks, totalLevels, STAT_NAMES, stami
 import { PATHS, PATH_ORDER, FOCI, ARTS, an, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
 import { homeOf, benchOf } from '../ascent/mentorTalk.js';
 import { buildPlayerMesh, applyLooks } from '../player/playerMesh.js';
+import { REAL_HERO } from '../player/heroLook.js';
+import { hideClassic, wearRealBody } from '../player/realHero.js';
 import { buildArmor } from '../player/armor.js';
 
 // The Character page (v5; The Four Masters): the second tab of the Esc panel, beside Settings.
@@ -71,6 +73,8 @@ function buildStage(canvas) {
   scene.add(ground);
 
   const rig = buildPlayerMesh();
+  // the realistic hero (a test): the figure built in code hidden before the armour takes note of its meshes
+  if (REAL_HERO) hideClassic(rig);
   // at his ease: arms a little out from his sides, the weapon hand a touch forward
   rig.arms[0].upper.rotation.set(0.06, 0, -0.1);
   rig.arms[1].upper.rotation.set(-0.12, 0, 0.1);
@@ -91,6 +95,23 @@ function buildStage(canvas) {
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
   const s = { renderer, scene, camera, rig, armor, ground, fit: 1, own, copy, materials: [...own.values()], raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
+  // ...and the real body put on once it has loaded, in materials of the stage's own
+  if (REAL_HERO) {
+    wearRealBody(rig)
+      .then((real) => {
+        if (stage !== s) {
+          for (const m of real.meshes) { m.geometry.dispose(); m.material.dispose(); }
+          return;
+        }
+        for (const m of real.meshes) {
+          const shared = m.material;
+          m.material = copy(shared);
+          shared.dispose();
+        }
+        s.materials = [...own.values()];
+      })
+      .catch(() => {});
+  }
 
   const size = () => {
     const w = canvas.clientWidth || 300;

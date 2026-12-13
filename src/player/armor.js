@@ -1,3 +1,4 @@
+import { REAL_HERO } from './heroLook.js';
 import * as THREE from 'three';
 import { mesh, bake, hull, tone } from '../scene/meshUtils.js';
 import { box, cyl, LEATHER, WOOD, WOOD_DARK, WOOD_PALE, PAGE, INK, ROPE } from '../scene/kit.js';
@@ -906,6 +907,8 @@ export function buildArmor(rig) {
   crown(crownOn);
   bake(crownOn);
   crownOn.visible = false;
+  // on the realistic hero's real-sized head (a test): smaller, and lower on the head's pivot
+  if (REAL_HERO) { crownOn.scale.setScalar(0.52); crownOn.position.set(0, 0.035, 0.012); }
   rig.head.add(crownOn);
 
   // path: one of OUTFITS, or null — nothing worn, the plain peasant as he was built.
@@ -916,7 +919,8 @@ export function buildArmor(rig) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
     for (const p of pieces) {
-      p.on = p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      // (the realistic hero — a test — wears no outfit yet: these are cut for the figure built in code)
+      p.on = !REAL_HERO && p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
       p.g.visible = p.on && !(p.headgear && doffed);
       if (p.g.visible && p.hides) covered.add(p.joint);
     }
