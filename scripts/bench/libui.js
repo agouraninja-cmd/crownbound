@@ -26,6 +26,10 @@
 //   ?scene=wbd-lesson               …a lesson written up on it (its recap, then its words)
 //   ?scene=wbd-keys                 …opened for libui.mjs to drive with real keys and a real mouse
 //   ?scene=wbd-full                 …a board at the save's cap: what does not fit is refused, and said
+//   ?scene=wbd-erase                …the eraser: ink rubbed out to the board's own white, words it crosses gone
+//   ?scene=wbd-odd                  …opened twice at once, a canvas with no 2D drawing, a save it did not write,
+//                                    a write-up cancelled while its lesson is fetched, a download refused
+//   ?scene=wbd-stray                …opened for libui.mjs: a real mouse let go off the board (no capture)
 // When it is done, window.__bench holds what happened (libui.mjs reads it).
 //
 // A class's lessons are fetched only when wanted (src/school/lessonLoader.js).
@@ -35,7 +39,7 @@ import '../../src/ui/ui.css';
 import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName, keepBoard, boardOf } from '../../src/state/state.js';
 import { openWhiteboard, paintBoard } from '../../src/school/whiteboard.js';
 import { SCHOOL } from '../../src/school/session.js';
-import { BOARD, BOARD_MAX, INKS, blankBoard, addStroke, compact, modelSize, transcript, textBox, fontAt } from '../../src/school/boardmodel.js';
+import { BOARD, BOARD_MAX, INKS, LINE, blankBoard, addStroke, compact, modelSize, transcript, textBox, fontAt, pack, unpack } from '../../src/school/boardmodel.js';
 import { openShelf, openStudy, openPapers } from '../../src/school/library.js';
 import { openWorkbench } from '../../src/school/workbench.js';
 import { openNotebook } from '../../src/school/notebook.js';
@@ -395,6 +399,9 @@ const SCENES = {
     ta.value += '\nStudy on Monday';
     ta.dispatchEvent(new Event('input'));
     report.boxGrew = parseFloat(ta.style.height) > parseFloat(ta.style.fontSize) * 2;
+    // the box's lines stand where the board will draw them (its line height the board's), none clipped
+    const tcs = getComputedStyle(ta);
+    report.lineBox = Math.abs(parseFloat(tcs.lineHeight) / parseFloat(tcs.fontSize) - LINE) < 0.01 && ta.scrollHeight <= ta.clientHeight + 1;
     // a click away sets it
     stroke(canvas, [[1500, 820]]);
     await tick(700);
@@ -553,10 +560,140 @@ const SCENES = {
     other.remove();
     report.leftFull = report.closed && report.result?.full === true;
     report.reverted = inkAt(canvas, line) <= before + 2;
-    report.canvasBack = !canvas.isConnected;
+    report.canvasBack = canvas.parentNode === null && !canvas.hasAttribute('class') && !canvas.hasAttribute('style');
     // the board opened again, to be seen as it was kept
     openWhiteboard({ id: 'study:1', name: 'Study Room II', canvas, model: boardOf('study:1'), onSave: (x) => keepBoard('study:1', x) });
     await tick(200);
+  },
+  async 'wbd-erase'() {
+    // (the reviewer's: the eraser was never drawn with in a scene)
+    const canvas = openBoard();
+    const blank = boardCanvas();
+    await tick(150);
+    $('[data-color="#1f5fbf"]').click();
+    stroke(canvas, wave(200, 300, 1200));
+    $('[data-tool="text"]').click();
+    stroke(canvas, [[300, 700]]);
+    await tick(60);
+    const ta = $('.wbd-type');
+    ta.value = 'Rub me out';
+    ta.dispatchEvent(new Event('input'));
+    ta.blur();
+    await tick(60);
+    const word = () => inkIn(canvas, 280, 640, 760, 760);
+    report.wordBefore = word();
+    $('[data-tool="eraser"]').click();
+    $('[data-size="2"]').click();
+    stroke(canvas, wave(900, 300, 600, 30)); // across the line's right half
+    stroke(canvas, [[1600, 600], [1700, 660], [1840, 760]]); // over the bare board only
+    stroke(canvas, [[280, 700], [400, 700], [520, 700]]); // across the words
+    await tick(700);
+    report.said = $('[data-wbd-said]').textContent;
+    report.wordAfter = word();
+    // rubbed-out ink is the board's own white again — opaque, as a clean board is there — and the bare board
+    // under the eraser is as it was (the eraser cuts only the ink's layer, never the board)
+    const px = (c, x, y) => [...c.getContext('2d').getImageData(x, y, 1, 1).data];
+    report.groundDiff = [[1000, 300], [1300, 300], [1700, 650], [1800, 730]].map(([x, y]) => Math.max(...px(canvas, x, y).map((v, i) => Math.abs(v - px(blank, x, y)[i]))));
+    report.leftHalf = inkAt(canvas, wave(200, 300, 600, 20));
+    report.keptKinds = kept().map((it) => it.t).join();
+    // what is kept, painted afresh (as the room's board is at a load), is what the editor shows, pixel for pixel
+    const again = document.createElement('canvas');
+    again.width = BOARD.w;
+    again.height = BOARD.h;
+    paintBoard(again, boardOf('study:0'));
+    const A = canvas.getContext('2d').getImageData(0, 0, BOARD.w, BOARD.h).data, B = again.getContext('2d').getImageData(0, 0, BOARD.w, BOARD.h).data;
+    let differ = 0;
+    for (let i = 0; i < A.length; i += 4) if (Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2]), Math.abs(A[i + 3] - B[i + 3])) > 8) differ++;
+    report.paintedDiffer = differ;
+    $('[data-act="undo"]').click();
+    await tick(80);
+    report.wordBack = word();
+  },
+  async 'wbd-odd'() {
+    // (the reviewer's) 1. opened twice on one canvas — E pressed again while the first editor still fades out:
+    // the canvas goes back to where it FIRST came from, as it was
+    const host = document.createElement('div');
+    const c = boardCanvas();
+    c.className = 'lent';
+    c.setAttribute('style', 'width: 10px');
+    const mark = document.createElement('i');
+    host.append(c, mark);
+    document.body.append(host);
+    const leave = () => $('.wbd-root:not(.closing) [data-act="leave"]').click();
+    const first = openWhiteboard({ id: 'study:0', canvas: c, onSave: () => true });
+    await tick(120);
+    leave();
+    await first;
+    const second = openWhiteboard({ id: 'study:0', canvas: c, onSave: () => true });
+    await tick(300);
+    report.twiceOneRoot = document.querySelectorAll('.wbd-root').length === 1 && c.parentElement?.classList.contains('wbd-board');
+    leave();
+    await second;
+    await tick(300);
+    report.twiceBack = c.parentNode === host && c.nextSibling === mark && c.getAttribute('class') === 'lent' && c.getAttribute('style') === 'width: 10px';
+    report.twiceLetGo = !document.querySelector('.wbd-root') && SCHOOL.sheet === false && !document.body.classList.contains('talk-held');
+    host.remove();
+    // 2. a canvas with no 2D drawing to give (a WebGL canvas): it opens all the same, on a canvas of its own
+    const g = document.createElement('canvas');
+    g.width = BOARD.w;
+    g.height = BOARD.h;
+    report.glMade = !!g.getContext('webgl');
+    let glDone = null;
+    openWhiteboard({ id: 'study:0', canvas: g, onSave: () => true }).then((r) => (glDone = r));
+    await tick(150);
+    const own = $('.wbd-root canvas.wbd-canvas');
+    report.glOpened = !!own && own !== g;
+    if (own) stroke(own, wave(200, 300));
+    await tick(60);
+    report.glDraws = !!own && inkAt(own, wave(200, 300)) > 10;
+    leave();
+    await tick(250);
+    report.glClosed = !!glDone && !document.querySelector('.wbd-root') && SCHOOL.sheet === false;
+    // 3. a save this build did not write: a stroke a billion units long beside an eraser (it froze the page for
+    // seconds and the board would not open) — opened at once, the far stroke not read, the near one drawn
+    const far = { v: 1, items: [{ t: 'ink', c: '#1b1b1b', w: 10, p: pack([0, 0, 1e9, 0]) }, { t: 'ink', c: '#1b1b1b', w: 10, p: pack([200, 500, 800, 500]) }, { t: 'erase', w: 80, p: pack([10, 10, 20, 20]) }], at: null };
+    const fc = boardCanvas();
+    const t0 = performance.now();
+    let farThrew = false;
+    try {
+      openWhiteboard({ id: 'study:1', canvas: fc, model: far, onSave: () => true });
+    } catch {
+      farThrew = true;
+    }
+    report.farMs = Math.round(performance.now() - t0);
+    await tick(100);
+    report.farOpened = !farThrew && !!document.querySelector('.wbd-root') && inkAt(fc, [[400, 500], [600, 500]]) === 2;
+    leave();
+    await tick(250);
+    // 4. "Write up a lesson" cancelled while its lesson is still being fetched: nothing is written
+    const wc = boardCanvas();
+    let wSaves = 0;
+    openWhiteboard({ id: 'study:1', canvas: wc, heard: ['eng101-1', 'eng101-2'], onSave: () => (wSaves++, true) });
+    await tick(150);
+    $('[data-act="lesson"]').click();
+    await tick(500);
+    report.lateClass = $('.wbd-dialog [data-ref="cls"]')?.value ?? null;
+    $('.wbd-dialog [data-dlg="yes"]').click();
+    $('.wbd-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); // at once
+    await tick(1500);
+    report.lateNothing = wSaves === 0 && inkIn(wc, 0, 0, BOARD.w, BOARD.h) === 0 && !!document.querySelector('.wbd-root');
+    // 5. a browser that will not make the picture: said, and nothing thrown
+    const real = URL.createObjectURL;
+    URL.createObjectURL = () => {
+      throw new Error('downloads are not allowed here');
+    };
+    $('[data-act="download"]').click();
+    await tick(600);
+    URL.createObjectURL = real;
+    report.refusedSaid = $('[data-wbd-said]').textContent;
+    // (left open: the bench's last key must find a board to keep it from the game)
+  },
+  async 'wbd-stray'() {
+    // (the reviewer's) as if the browser could not capture the pointer: let go off the board, it cannot hear it
+    HTMLCanvasElement.prototype.setPointerCapture = function () {};
+    openBoard();
+    await tick(200);
+    window.__gamePointer = [];
   },
   // the keys scenes: opened here, driven with real key presses by libui.mjs
   async 'keys-book'() {

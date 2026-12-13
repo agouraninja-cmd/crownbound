@@ -90,6 +90,7 @@ const SCENES = {
   'wbd-text': (r) => [
     ['the Words tool opens a box where he clicks, with the keys in it', r.boxOpen],
     ['a second line makes the box taller', r.boxGrew],
+    ['…its lines as tall as the board draws them, none clipped (the words do not jump as they are set)', r.lineBox],
     ['a click away sets the words on the board, both lines, at their size', r.boxGone && r.texts?.[0] === 'Plan the week\nStudy on Monday @88' && r.dark > 2000],
     ['clicking words already there opens them again to change', r.reopened === 'Plan the week\nStudy on Monday'],
     ['the board reads back in order', r.transcript2 === 'Plan the week\nStudy on Monday\nAsk Ines about MATH 201'],
@@ -109,12 +110,25 @@ const SCENES = {
     ['Undo goes back to the recap', r.backToRecap],
   ],
   'wbd-keys': () => [],
+  'wbd-erase': (r) => [
+    ['the eraser rubs out the ink it crosses, and leaves the board’s own white (opaque, as a clean board)', r.groundDiff?.every((d) => d <= 2) && r.leftHalf >= 15],
+    ['words it is drawn across go, and say so; Undo brings them back', r.wordBefore > 500 && r.wordAfter === 0 && /^Rubbed out “Rub me out”/.test(r.said ?? '') && r.wordBack === r.wordBefore],
+    ['what is kept, painted afresh as at a load, is what the editor showed — pixel for pixel', r.keptKinds === 'ink,erase' && r.paintedDiffer === 0],
+  ],
+  'wbd-odd': (r) => [
+    ['opened again on the same canvas while the last fades: one board, and the canvas back where it first came from', r.twiceOneRoot && r.twiceBack && r.twiceLetGo],
+    ['a canvas with no 2D drawing to give: it opens on one of its own, draws, and lets go', !r.glMade || (r.glOpened && r.glDraws && r.glClosed)],
+    ['a save with a stroke far off the board opens at once, the far stroke not read', r.farOpened && r.farMs < 400],
+    ['a lesson’s write-up cancelled while it is fetched writes nothing', r.lateClass === 'eng101' && r.lateNothing],
+    ['a download the browser refuses is said, nothing thrown', /could not be made/.test(r.refusedSaid ?? '')],
+  ],
+  'wbd-stray': () => [],
   'wbd-full': (r) => [
     ['a board within a few letters of the save’s cap, kept', r.startKept && Number(r.startKB) > 63.5],
     ['a stroke past the cap: the board says it is full; the save keeps what it had; the stroke still shown', /board is full/.test(r.fullSaid ?? '') && r.keptStill && r.shownAnyway],
     ['Leave asks first, and Stay keeps him at the board', r.leaveAsked === 'The board is full' && r.stayed],
     ['Undo makes room again, and says so', /room on the board again/.test(r.roomSaid ?? '')],
-    ['left anyway: the board shows what was kept, and the canvas is given back', r.leftFull && r.reverted && r.canvasBack],
+    ['left anyway: the board shows what was kept, and the canvas is given back (out of the editor, as it was lent)', r.leftFull && r.reverted && r.canvasBack],
     ['…another school screen still open keeps SCHOOL.sheet and talk-held set', r.othersKept],
   ],
   'keys-book': () => [],
@@ -324,6 +338,38 @@ const DRIVES = {
     out.push(['SCHOOL.sheet and talk-held let go of once it is gone', await page.evaluate(() => !document.body.classList.contains('talk-held'))]);
     out.push(['no key reached the game', (await leaked(page)) === 0]);
     out.push(['no pointer, mouse or wheel event reached the game', await page.evaluate(() => window.__gamePointer.length === 0)]);
+    return out;
+  },
+  async 'wbd-stray'(page) {
+    // let go over the toolbar (the board hears no pointerup), then passing back over the board, no button down
+    const out = [];
+    const r = await page.$eval('canvas.wbd-canvas', (c) => {
+      const b = c.getBoundingClientRect();
+      return { x: b.left, y: b.top, w: b.width, h: b.height };
+    });
+    const at = (u, v) => [r.x + u * r.w, r.y + v * r.h];
+    await page.mouse.move(...at(0.1, 0.2));
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(...at(0.1 + i * 0.02, 0.2));
+    const bar = await page.$eval('.wbd-bar', (b) => {
+      const x = b.getBoundingClientRect();
+      return [x.left + 30, x.top + 10];
+    });
+    await page.mouse.move(...bar, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.move(...at(0.2, 0.7), { steps: 4 });
+    for (let i = 1; i <= 10; i++) await page.mouse.move(...at(0.2 + i * 0.03, 0.7));
+    await sleep(800);
+    const got = await page.evaluate(() => {
+      const c = document.querySelector('canvas.wbd-canvas');
+      const d = c.getContext('2d').getImageData(400, 680, 700, 80).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 600) n++;
+      const items = JSON.parse(localStorage.getItem('crownbound_save'))?.library?.boards?.['study:0']?.items ?? [];
+      return { passing: n, strokes: items.filter((i) => i.t !== 'text').reduce((k, i) => k + i.p.split('.').length, 0) };
+    });
+    out.push(['a mouse let go off the board ends the stroke there: passing back over it draws nothing', got.passing === 0 && got.strokes === 1]);
+    out.push(['no pointer event reached the game', await page.evaluate(() => window.__gamePointer.length === 0)]);
     return out;
   },
   async 'keys-papers'(page) {
