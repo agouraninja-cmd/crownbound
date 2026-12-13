@@ -1,3 +1,5 @@
+import { REAL_HERO } from './heroLook.js';
+import { hideClassic, wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
@@ -46,6 +48,11 @@ function lerpAngle(a, b, t) {
 
 export function createPlayer(scene, spawn) {
   const m = buildPlayerMesh();
+  // the realistic hero (a test): the figure built in code hidden at once, the real body put on once it has loaded
+  if (REAL_HERO) {
+    hideClassic(m);
+    wearRealBody(m).catch((e) => console.error('the realistic hero did not load', e));
+  }
   const anim = createPlayerAnimator(m); // every joint is his to turn
   m.group.position.set(spawn.x, terrainHeight(spawn.x, spawn.z), spawn.z);
   m.group.rotation.y = Math.PI / 3;

@@ -1,3 +1,5 @@
+import { REAL_HERO } from './heroLook.js';
+import { REAL_RIG } from './realHeroRig.js';
 import * as THREE from 'three';
 import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
 import { CONFIG } from '../state/config.js';
@@ -130,6 +132,11 @@ export const RIG = {
 // The wrist's reach either side of a straight hold (rad, the grip pivot's
 // turn): cocked back toward the thumb, or snapped through toward the little
 // finger. Every stick pose keeps inside it.
+// The realistic hero (heroLook.js — a test): a real man's measures, laid over
+// RIG before anything reads it (playerAnim.js and armor.js take some of RIG
+// into constants as they load, after this module).
+if (REAL_HERO) Object.assign(RIG, REAL_RIG);
+
 export const WRIST = { back: -0.35, snap: 0.6 };
 
 // a round piece pressed flat front-to-back, the way a body is
