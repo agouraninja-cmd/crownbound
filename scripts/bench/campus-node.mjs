@@ -180,7 +180,8 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
   // the camera's rooms: each room's own at its middle, and the hall's still the hall's
   const roomHere = (x, z) => campus.rooms(x, 0.6, z)?.id ?? null;
   for (const [id, x, z] of [['library', -20, -57], ['library', -7.2, -62.2], ['quiet', -6.4, -62.2], ['quiet', 2, -62.2], ['study:0', -3.3, -66], ['study:1', 2.5, -66], ['tutors', -0.4, -58.6], ['tutors', 4.5, -58]]) say(roomHere(x, z) === id, `the camera's room at (${x}, ${z}) is ${roomHere(x, z)}, not ${id}`);
-  for (const s of campus.spots.filter((s) => s.room && /^(whiteboard|study-seat|tutor):/.test(s.id))) say(roomHere(s.x, s.z) === s.room, `spot ${s.id} stands in ${roomHere(s.x, s.z)}, not its room ${s.room}`);
+  // (a room's spots carry their room, or E would offer them through the partition: main.js asks it)
+  for (const s of campus.spots.filter((s) => /^(whiteboard|study-seat|tutor):/.test(s.id))) say(s.room && roomHere(s.x, s.z) === s.room, `spot ${s.id} stands in ${roomHere(s.x, s.z)}, not its room ${s.room}`);
   for (const r of lib.studyRooms ?? []) {
     say(r.board?.canvas?.width === 2048 && r.board?.canvas?.height === 1024 && typeof r.board?.refresh === 'function' && r.board?.texture, `${r.id}'s board wants a 2048 × 1024 canvas, a texture and refresh()`);
     say(roomHere(r.seat.x, r.seat.z) === r.id && Math.abs(G(r.seat.x, r.seat.z, 0.9) - 0.6) < 1e-6, `${r.id}'s seat is not on its floor in its room`);
@@ -199,6 +200,47 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
   blocked('the passage → the shut door of Study Room I', pt(-1.35, -62.2, 0.6), [pt(-1.35, -64.4)]);
   blocked('the passage → the shut door of Study Room II', pt(0.55, -62.2, 0.6), [pt(0.55, -64.4)]);
   blocked('Study Room I → its shut door → the passage', pt(-1.35, -64.4, 0.6), [pt(-1.35, -62.2)]);
+  // the test world's `at` names them (the campus's places; each on the floor of the room it names)
+  for (const [k, room] of [['library', 'library'], ['quiet', 'quiet'], ['study-1', 'study:0'], ['study-2', 'study:1'], ['tutors', 'tutors']]) {
+    const p = campus.places[k];
+    say(p && Math.abs(p.y - 0.6) < 1e-6 && roomHere(p.x, p.z) === room, `the campus has no place "${k}" in ${room} (${JSON.stringify(p)})`);
+  }
+  // the one room light lights the study rooms, the tutors' room and the passage, at each one's own lamp
+  {
+    const THREE = await import('three');
+    const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000);
+    const light = campus.scene.getObjectByName('room-light');
+    for (const r of [...(lib.studyRooms ?? []), lib.tutorsRoom, lib.passage]) {
+      const p = new THREE.Vector3((r.box.minX + r.box.maxX) / 2, 0.6, (r.box.minZ + r.box.maxZ) / 2);
+      cam.position.set(p.x, 2, p.z + 1);
+      for (let i = 0; i < 4; i++) campus.update(0.5, p, cam);
+      say(light && light.intensity > 10 && Math.hypot(light.position.x - r.lamp.x, light.position.z - r.lamp.z) < 0.01, `the room light is not lit at ${r.id}'s lamp (${light?.intensity.toFixed(1)})`);
+    }
+    const out = new THREE.Vector3(-20, 0.6, -57);
+    for (let i = 0; i < 6; i++) campus.update(0.5, out, cam);
+  }
+  // E at a door, and the library's own step, swing it (the step is what turns it: its box is the world's)
+  {
+    const d = lib.doors?.[0];
+    const spot = d && campus.spots.find((s) => s.id === d.id);
+    const far = { x: -20, y: 0.6, z: -57 };
+    // the eye's line from the hall through the Quiet Rooms' doorway, along the passage (the campus's guard)
+    const look = () => campus.sight(-9, 1.6, -62.2, 1, 0, 0, 8);
+    say(look() < 4, `the eye sees through the Quiet Rooms' shut door (${look().toFixed(2)} of 8)`);
+    say(spot?.act(far) === true, `E at door ${d?.id} did not take`);
+    lib.update(2, far);
+    say(d?.swing.isOpen() && !d.swing.solid(), `door ${d?.id} is not open after E and the library's step`);
+    say(look() > 7.9, `the eye is still stopped at the Quiet Rooms' open door (${look().toFixed(2)} of 8)`);
+    spot?.act(far);
+    lib.update(2, far);
+    say(d && !d.swing.isOpen() && d.swing.solid(), `door ${d?.id} is not shut again after E and the library's step`);
+    say(look() < 4, `the eye sees through the Quiet Rooms' door shut again (${look().toFixed(2)} of 8)`);
+    // within the annex the crag's own boxes stop no eye (a seam of them across a room would)
+    for (const [x, z, dx, dz, len, what] of [[-5, -62.2, 1, 0, 9.5, 'the passage, east'], [4.6, -62.2, -1, 0, 9.5, 'the passage, west'], [-5.5, -66, 1, 0, 4.4, 'Study Room I'], [4.6, -66, -1, 0, 4.4, 'Study Room II'], [-5.5, -58.6, 1, 0, 10, 'the tutors\' room'], [-3, -67.5, 0, 1, 4, 'Study Room I, to its door']]) {
+      const got = campus.sight(x, 1.6, z, dx, 0, dz, len);
+      say(got > len - 0.01, `the eye is stopped in ${what} after ${got.toFixed(2)} of ${len}`);
+    }
+  }
   // a door is not shut on a man who stands where it sweeps, and E's spot is offered from both sides of it
   for (const d of lib.doors ?? []) {
     const spot = campus.spots.find((s) => s.id === d.id);
