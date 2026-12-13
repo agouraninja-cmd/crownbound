@@ -1649,7 +1649,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       return swing;
     };
     // the way in, from the hall: it swings into the passage (never over the hall's aisle), folding back along its north side
-    const QW = QD.z1 - QD.z0 - 0.01;
+    const QW = QD.z1 - QD.z0 + 0.05; // (a hair wider than the opening: its free edge stands behind the rock's)
     hang({
       id: 'quiet-door',
       pivot: { x: QIN, z: QD.z0 },

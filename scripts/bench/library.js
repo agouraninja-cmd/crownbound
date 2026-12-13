@@ -7,8 +7,9 @@
 //   &cut=1                       leave the rock out (to see in from above)
 //   &doors=open|shut             the Quiet Rooms' three doors (each view has its own way: see DOORS)
 //   &base=1                      the library as it was at the commit the Quiet Rooms were built on
-//                                (src/scene/campus/_base_library.js, if it has been written there — for a cost's
-//                                before and after; never committed)
+//                                (for a cost's before and after: write it there first, and delete it after —
+//                                `git show fc1608f:src/scene/campus/library.js > src/scene/campus/_base_library.js`;
+//                                never committed)
 // window.__bench: draw calls, triangles, spots — and errors, if any.
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
