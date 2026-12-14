@@ -20,11 +20,12 @@ import sys
 import numpy as np
 from PIL import Image
 
-MARK = b'crownbound: face washed v2'
+MARK = b'crownbound: face washed v3'
 FINE = 0.3          # how much of the speckle is kept
 TONE = 0.85         # how far the head's colour is brought to the body's
 WIDE, NARROW = 48, 3
-LIFT = 0.6          # how far what is darker than the body's skin is lifted
+MIDDLE = 0.6        # how much of what lies between (the patch's own steps among it) is kept
+LIFT = 0.85         # how far what is darker or paler than the body's skin is brought to it
 
 path = sys.argv[1] if len(sys.argv) > 1 else 'public/hero/skin.jpg'
 im = Image.open(path)
@@ -78,11 +79,13 @@ broad = wide * ratio
 # is lifted toward it; what is redder (the lips, the nostrils' rims) is left
 target = a[body].mean(0)
 lum = lambda x: x @ np.array([0.3, 0.59, 0.11])
-dark = np.clip((lum(target) - lum(broad)) / 25, 0, 1)
+# lighter too: the texture paints a pale stepped patch about the eyes and up the forehead, which read as a smear
+dark = np.clip(np.abs(lum(target) - lum(broad)) / 25, 0, 1)
 red = (broad[..., 0] - broad[..., 1]) - (target[0] - target[1])
 keep = np.clip(1 - (red - 8) / 20, 0, 1)
 broad = broad + (target - broad) * (LIFT * dark * keep)[..., None]
-clean = broad + (narrow - wide) + FINE * (a - narrow)
+mid = (MIDDLE + (1 - MIDDLE) * (1 - keep))[..., None]   # the lips and nostrils keep theirs whole
+clean = broad + mid * (narrow - wide) + FINE * (a - narrow)
 
 # the change fades in over a few pixels from the island's edge, so the seams
 # (where the head's island meets the body's at the neck) keep their colour
