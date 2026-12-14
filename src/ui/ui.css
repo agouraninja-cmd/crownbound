@@ -2056,6 +2056,9 @@ body.talking #stage-caption { display: none; }
 /* the count, and the one big button for when the pull comes */
 .vow-head { text-align: center; margin: 10px 0 14px; }
 .vow-words { font-size: 22px; font-style: italic; }
+button.vow-words { background: none; border: 1px dashed transparent; border-radius: 4px; padding: 2px 8px; color: inherit; font-family: inherit; cursor: inherit; }
+button.vow-words:hover, button.vow-words:focus-visible { border-color: currentColor; }
+.vow-rename input { font-size: 18px; font-style: italic; }
 .vow-kindline { font-variant: small-caps; letter-spacing: 1.2px; color: var(--ink-faded); font-size: 14px; margin-bottom: 8px; }
 .vow-count { font-size: 17px; }
 .vow-count .big {

@@ -8334,6 +8334,28 @@ try {
     want((await text('[data-vow-total]')).startsWith('3 days kept in all'), `the count reads "${await text('[data-vow-total]')}"`);
     want((await text('[data-vow-words]')).includes('the old habit'), 'the panel does not say its words');
 
+    // 2b) a click on its words renames it: an empty name refused, the days kept unchanged
+    await click('[data-vow-words]');
+    want(!!(await page.$('[data-vow-rename-input]')), 'a click on the vow offers no rename');
+    await page.$eval('[data-vow-rename-input]', (el) => { el.value = ''; el.dispatchEvent(new Event('input')); });
+    await click('[data-vow-rename-save]');
+    want((await vow()).text === 'the old habit', 'an empty name renamed the vow');
+    await page.$eval('[data-vow-rename-input]', (el) => { el.value = 'late-night scrolling'; el.dispatchEvent(new Event('input')); });
+    await click('[data-vow-rename-save]');
+    v = await vow();
+    want(v.text === 'late-night scrolling' && v.begun === ymd(-3) && [-3, -2, -1].every((n) => v.days[ymd(n)] === 0), `the vow renamed ${JSON.stringify(v)}`);
+    want((await text('[data-vow-words]')).includes('late-night scrolling') && !(await page.$('[data-vow-rename-input]')), 'the new name is not shown');
+    await click('[data-vow-words]');
+    await click('[data-vow-rename-cancel]');
+    want((await vow()).text === 'late-night scrolling', 'Cancel changed the name');
+    await page.evaluate(() => window.__game.editVow?.({ text: 'the old habit' }));
+    if ((await vow()).text !== 'the old habit') {
+      await click('[data-vow-words]');
+      await page.$eval('[data-vow-rename-input]', (el) => { el.value = 'the old habit'; el.dispatchEvent(new Event('input')); });
+      await click('[data-vow-rename-save]');
+    }
+    want((await vow()).text === 'the old habit', 'the vow could not be renamed back');
+
     // 3) the last seven days: three before it began, three kept, today in hand
     const seals = await page.evaluate(() => [...document.querySelectorAll('[data-vow-day]')].map((b) => ({ d: b.dataset.vowDay, off: b.disabled, cls: b.className })));
     want(seals.length === 7 && seals.filter((x) => x.off).length === 3 && seals.filter((x) => x.cls.includes(' kept')).length === 3, `the seven days ${JSON.stringify(seals)}`);

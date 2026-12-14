@@ -2505,6 +2505,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Fell's old-style 1 reads as I — the damage numbers' reason).
   - The Proving Ground: `vow` (how it stands), `vow swear <words>`, `vow kept <days>`, `vow slip`
     (yesterday), `vow burn` (the lit candle out now), `vow forget`; `tp candle`. Smoke scenario `vow`.
+  - Renamed (2026-12-14, the owner: "when you left click on the vow add a way to rename it"): a click on the vow's words at the top of its page opens a box in their place — Enter or Rename keeps the new name (`editVow({ text })`: only the words change, every day kept stays), Cancel keeps the old; an empty name is refused. Hooks `[data-vow-words]` (a button now), `[data-vow-rename-input]`, `-save`, `-cancel`; the `vow` scenario checks it.
   - Not done (ask first): rewards or tokens for days kept (idea 6), a villager who asks after it (7 —
     Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
     once, notifications or reminders outside the game, the vow on the Map.
