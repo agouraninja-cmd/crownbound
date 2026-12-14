@@ -1,18 +1,23 @@
 // Sir Warin's own words (The Four Masters): the old knight who keeps the training yard in the
 // wood south of the village. v5's Sir Warin (his talk was trainerTalk.js, retired by this
-// change), re-cut for the new rules: he no longer hands a squire ONE path — he is one of four
-// masters, each of whom teaches his own kind and no other (One Kind Each, 2026-12-12: Sir Warin the
-// sword, to any squire) — and his yard has moved out of the village into the Brackenwood, turned to
-// its path.
+// change), re-cut for the new rules: he no longer hands a squire ONE path — he is one of five
+// masters (five since The Five Virtues, 2026-12-14: Elder Oswin, the meric's, is the fifth, and Lady
+// Basilia's kind is the dragic's dark magic), each of whom teaches his own kind and no other (One Kind
+// Each, 2026-12-12: Sir Warin the sword, to any squire) — and his yard has moved out of the village
+// into the Brackenwood, turned to its path. How many masters there are is read from MASTER_ORDER.
 //
 // Plain, dry, kind under it. He rode eleven years beside a wizard, sat out sieges, and drills.
 // His yard: the pells, the straw butt at its end, the workbench, his tent.
 // Every part here is read by src/ascent/mentorTalk.js, which puts them in order, adds what the
 // narrator says (the asides) and fills `f`, the facts of the moment (see the head of mentorTalk.js).
 // A line is within 118 letters whatever the man's name (20 letters at most).
-import { masterWho } from '../../state/config.js';
+import { MASTER_ORDER, masterWho } from '../../state/config.js';
+import { inWords } from '../../state/paths.js';
 
 const WHO = masterWho('warin');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ALL = inWords(MASTER_ORDER.length); // "five": the masters who take squires in the wood
+const REST = inWords(MASTER_ORDER.length - 1); // "four": the others
 
 export const VOICE = {
   id: 'warin',
@@ -43,14 +48,14 @@ export const VOICE = {
     'I rode eleven years beside a wizard. I watched every spell he cast, and I teach none of them. Steel is mine.',
   ],
   mentorIs: () => [
-    'A Squire chooses one master to train him. Once, for good. Four of us take squires in this wood.',
+    `A Squire chooses one master to train him. Once, for good. ${cap(ALL)} of us take squires in this wood.`,
     'Each of us teaches his own kind, to any squire. Your master sends you where there is work, and crowns you.',
   ],
   becomeSquire: (f) => `The same way anyone becomes anything: do the work. ${f.lv}`,
   meanwhile: () => 'Until then the pells are free. Hit them all you like. They never complain.',
   peasantAgain: (f) => `Back again, ${f.friend}. ${f.lv}`,
   peasantAsk: () => 'Anything else?',
-  othersLead: () => 'Three others take squires in this wood. Each teaches a kind of fighting that I do not.',
+  othersLead: () => `${cap(REST)} others take squires in this wood. Each teaches a kind of fighting that I do not.`,
   othersEnd: () => 'Go and see them all, if you like. A good choice is worth a walk.',
 
   // ---------- the offer: a Squire with no master ----------
@@ -64,11 +69,10 @@ export const VOICE = {
     grows: 'Every art grows with its own virtue. A cut grows with Athleticism, a spell with Wisdom, and so on.',
     deeds: 'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',
     neglect: 'Neglect a virtue, and the arts that grow from it stay weak. Level one hits like a boy. Level twenty, like a siege.',
+    // (over a tie, two lines: five virtues' names leave no room for the title beside them)
     title: !f.tie.length
       ? `Your strongest virtue is ${f.V}, at ${f.level}. That makes you ${f.anTitle} — and you would dress like one.`
-      : f.tieMine
-        ? `Your ${f.tieWords} stand level, at ${f.level}. Beside me you would be called ${f.anTitle}.`
-        : `Your ${f.tieWords} stand level, at ${f.level}. For now you would be called ${f.anTitle}.`,
+      : [`Your ${f.tieWords} stand level, at ${f.level}.`, f.tieMine ? `Beside me you would be called ${f.anTitle}.` : `For now you would be called ${f.anTitle}.`],
     follows: 'Let another virtue pass it, and your title and your coat change with it.',
     six: 'You carry six arts at the ready, whatever you know. Which six is up to you.',
     one: 'One master, for good. There is no changing it later. Choose the one you want beside you.',
@@ -99,7 +103,7 @@ export const VOICE = {
   whatElse: () => 'What else?',
   rule: (f) => [
     'Every art grows with its own virtue: a cut with Athleticism, a spell with Wisdom.',
-    'An engine grows with Intelligence. A sorcerer’s power with Influence.',
+    'An engine grows with Intelligence. Dark magic with Influence. A Meric’s healing with Mindfulness.',
     'I teach a cut when your Athleticism reaches its level. And every level after makes it strike harder.',
     'The other kinds, their own masters teach. The same way: each when its own virtue is ready.',
     'Nothing raises a virtue but real deeds of that kind, done out there and logged in your journal.',

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
-import { getState, getTraining, mentorId, pathPower, focusInHand, knowsWizardArt, keysOf } from '../state/state.js';
-import { ARTS, FOCI, artById, rankStep } from '../state/paths.js';
+import { getState, getTraining, mentorId, pathPower, focusInHand, knowsWizardArt, keysOf, totalXp, virtueLevelOf } from '../state/state.js';
+import { ARTS, FOCI, artById } from '../state/paths.js';
 import { RIG } from '../player/playerMesh.js';
 import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 
-// The arts of the Four Paths, carried out (v5; The Four Masters). src/state/paths.js
+// The arts of the Five Paths, carried out (v5; The Four Masters; five since The Five Virtues). src/state/paths.js
 // says what each art is; this is what happens in the world when he does one: the
 // blow struck, the bolt flown, the fire left burning, the trap that waits.
 //
@@ -28,6 +28,15 @@ import { solidAt, angleBetween, rectOnLine, pushOut } from './bump.js';
 // Nothing here is paid for with coin and nothing here pays XP: an art costs
 // stamina, waits out its cooldown, and is only as strong as the real deeds
 // behind its own virtue.
+//
+// The Five Virtues (2026-12-14). A wizard's spell (sorcery is the wizard's now) goes through the
+// spellcaster in his hand at its full strength, or from his bare hand — softer, and ready again sooner
+// (CONFIG.paths.hands). The DRAGIC's arts work on minds and on his own shape: a MIND is a target with an
+// XP of its own (a foe's, a rat's: CONFIG.minds) or a person's (hooks.minds: a neighbor, a master — heard
+// and spoken to, never taken); what an art may take is weighed against HIS XP (state.js totalXp). The
+// MERIC's arts heal, bind and pierce with vines, and take an element near him into his body. Some arts
+// LAST (a shape, a flight, another's body, an element held): pressed again, the same key ends them
+// (`cast.again`).
 
 const P = CONFIG.player;
 const TAU = Math.PI * 2;
@@ -38,9 +47,28 @@ const STOREY = 2;
 // the Falling Cut (F in the air) and the Spark (F with a spellcaster): never on a key
 const FALLING = ARTS.find((a) => a.slot === 'air');
 const SPARK = ARTS.find((a) => a.slot === 'basic');
+// a mind is looked at, not aimed at: a wider cone than a blow's, and no wall stops it
+const MIND_CONE = 0.6;
+// the shapes he can put on (Shape Shift): the creature he looks at lends its own — a great one its kind's.
+//   kin: whose own take him for one of theirs · swift: his pace in it, against his own
+const SHAPE_OF = { wolf: 'wolf', alpha: 'wolf', boar: 'boar', bandit: 'bandit', chief: 'bandit' };
+const SHAPES = { wolf: { kin: 'wolf', swift: 1.5 }, boar: { kin: 'boar', swift: 0.85 }, bandit: { kin: 'bandit', swift: 1.05 } };
+const BITE = { time: 0.36, lands: 0.5, wait: 0.7 }; // F in another shape: its blow, and how soon the next
+const CHARGED = 6; // seconds the air holds lightning he has loosed (the meric may take it in)
 
-export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, camYaw, hooks }) {
+export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, camYaw, hooks, foes = null }) {
+  // foes: src/combat/foes.js's handle, for what the dragic's and the meric's arts ask of it (lure, wear,
+  //   unwear, turnOn, mend) — left out (a bench), those arts do what they can without it
   // hooks: struck(target, damage, art) · used(art) · sound(name, k) · shake(k)
+  //        say(what, …) — something an art found out or could not do, for the narrator to tell (optional):
+  //          'nomind' · 'resists' (mind) · 'taken' (mind, seconds) · 'aura' (felled, stood) · 'heard' ·
+  //          'unmasked' · 'nothing' · 'took' (element) · 'faded' (element) · 'thrown' · 'back'
+  //        minds() → the people whose minds can be heard: [{ x, z, name, … }] (optional)
+  //        mind(how, mind, art) — a mind read ('read') or spoken into ('speak'): the glue says what comes of it
+  //        elements(x, z, y, range) → what of the world stands near enough to take in: [{ kind, x, z }]
+  //        choosePlace(reach, go) — the dragic's last reach: he is asked where, and go({ x, z, y, facing? }) takes
+  //          him there (go(null): nowhere); → false if there is nowhere to ask about (optional)
+  //        walkable(x, z) → false where no man may stand (the land's edge): a shadow step ends short of it
   //        blocked(why, art, { key, line }) — art null for an empty key ('empty'); line: a place's own
   //          word for its peace ('peace' from peaceAt — none for Highstrand's, which is player.peaceful)
   //        tip(out) → the shown implement's end, or null
@@ -67,6 +95,21 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   let showItem = null; // what a cast wants in his hand while it lasts (see hooks.show), and for how long
   let showLeft = 0;
   let peaceLine = null; // the place's word, when its peace refused the last art
+  // ----- The Five Virtues: what lasts on him -----
+  let wardGuard = 0; // the share a standing ward turns aside (his guard is the better of it and of wood held)
+  let hushLeft = 0; // seconds he goes unheard
+  let shape = null; // another shape worn (Shape Shift): { art, kind, form, left, power }
+  let flight = null; // in the air (Flight): { art, left }
+  let swap = null; // in another's body (Body Switch): { art, foe, left, home: { x, y, z, facing }, husk }
+  let held = null; // an element taken into his body (Absorb): { art, kind, spec, power, left, tick }
+  const doubles = []; // False Selves: { fig, lure, x, y, z, yaw, walk, left }
+  const lingers = []; // what an art leaves lying a while (vines): { laid, left }
+  const rising = []; // stones lifted for a throw (Unseen Hand): { mesh, x, z, y0, y1, t, dur }
+  let charged = null; // lightning lately loosed: { x, z, until } — the air there still holds it
+  let biteT = -1; // a bite in hand, in another shape: seconds into it (-1: none)
+  let bit = false;
+  let biteWait = 0;
+  let castWas = { crouched: false }; // how he stood as the art in hand was begun (a piece asks, a moment later)
 
   const rank = () => getState().rank;
   const px = () => player.pos.x;
@@ -112,14 +155,70 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   // (Every weapon piece is a sword art's, or the plain swing's — and edge comes with a mentor.)
   const edge = () => (mentorId() ? CONFIG.paths.edge[rank()] ?? 0 : 0);
   const damageOf = (piece, power) => (piece.dmg ?? 0) * (piece.weapon ? player.attackDamage + edge() : CONFIG.paths.rankPower[rank()] ?? 1) * power;
-  const fxOf = (piece) => ({ knock: piece.knock, stun: piece.stun, slow: piece.slow, burn: piece.burn, fear: piece.fear, root: piece.root });
+  const fxOf = (piece) => ({ knock: piece.knock, stun: piece.stun, slow: piece.slow, burn: piece.burn, fear: piece.fear, root: piece.root, sleep: piece.sleep });
 
   function land(target, damage, fromX, fromZ, effects, art) {
     if (!target.alive) return false;
     const dealt = target.hit(damage, fromX, fromZ, effects);
     if (dealt === false) return false;
     hooks.struck(target, damage, art);
+    if (damage > 0) {
+      // a blow tells them where he is, and what he is: the hush is over, and no shape passes for kin
+      if (hushLeft > 0) endHush(true);
+      if (shape && player.kin) {
+        player.kin = null;
+        hooks.say?.('unmasked');
+      }
+    }
     return true;
+  }
+
+  // ---------- minds ----------
+  // The mind he looks at: a creature's (a target with an XP of its own) or a person's (hooks.minds) — the
+  // nearest to where the camera looks, walls or no walls. only 'beast': one an art can take hold of — a
+  // foe's (never a person's, nor a thing with no wits to take).
+  function mindAt(range, only = null) {
+    const base = camYaw() + Math.PI;
+    const all = only === 'beast'
+      ? targets().filter((t) => t.alive && typeof t.xp === 'number' && t.foe)
+      : [...targets().filter((t) => t.alive && typeof t.xp === 'number'), ...(hooks.minds?.() ?? [])];
+    let best = null;
+    let score = Infinity;
+    for (const m of all) {
+      const dx = m.x - px();
+      const dz = m.z - pz();
+      const d = Math.hypot(dx, dz);
+      if (d > range + (m.r ?? 0) || d < 0.2) continue;
+      const off = angleBetween(Math.atan2(dx, dz), base);
+      if (off > MIND_CONE) continue;
+      const sc = off * 9 + d * 0.12;
+      if (sc < score) {
+        score = sc;
+        best = m;
+      }
+    }
+    return best;
+  }
+  // is this mind weak enough beside his own? (`under`: the share of HIS XP it must be below)
+  const weaker = (mind, under) => typeof mind.xp === 'number' && mind.xp < totalXp() * under;
+  const mindY = (m) => (m.y ?? here(m.x, m.z)) + Math.min(m.top ?? 1.5, 1.6) * 0.85;
+
+  // his health mended by so much (never past what he can hold)
+  function mend(n) {
+    if (player.hp <= 0 || n <= 0) return;
+    player.hp = Math.min(player.maxHp, player.hp + n);
+    player.onHpChange(player.hp, player.maxHp);
+  }
+  // what lasts on him, laid on him anew: his pace (a shape's, lightning held), his guard (a ward, wood held)
+  // and the glow about him (an element held, or the hush)
+  function wear() {
+    player.swift = (shape ? SHAPES[shape.kind].swift : swap ? swap.swift : 1) * (held?.spec.held.swift ?? 1);
+    player.guard = Math.max(wardLeft > 0 ? wardGuard : 0, held?.spec.held.guard ?? 0);
+    fx.setAura?.(held ? held.spec.look ?? held.kind : hushLeft > 0 ? 'shadow' : null);
+  }
+  // an art that lasts is over: its wait begins now
+  function rest(art) {
+    if (art.cooldown > 0) cooling[art.id] = { left: art.cooldown, total: art.cooldown };
   }
 
   // ---------- where a bolt leaves from ----------
@@ -205,6 +304,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       b.mesh.rotation.y = a;
     } else if (spec.look === 'pot') {
       b.mesh = fx.pot();
+    } else if (spec.look === 'stone' && fx.stone) {
+      b.mesh = fx.stone();
     } else {
       b.glow = fx.takeGlow(L.core, spec.radius * 3.4, 0.95);
     }
@@ -238,6 +339,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     if (b.mesh) fx.release(b.mesh);
     bolts.splice(i, 1);
     if (burstHere && b.spec.burst) burst({ ...b.spec.burst, at: 'point' }, b.power, b.art, b.x, b.z, b.floor);
+    else if (b.spec.look === 'stone') fx.dust(b.x, b.y - 0.2, b.z, 4, 1.2, 0.5);
     else if (b.spec.look !== 'quarrel' && b.spec.look !== 'heavy' && b.spec.look !== 'crescent') fx.sparks(b.x, b.y, b.z, b.spec.look, 6, 2.2, 0.26, 0.35);
   }
 
@@ -313,7 +415,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       b.trailT -= dt;
       if (b.trailT <= 0) {
         b.trailT = s.look === 'quarrel' || s.look === 'heavy' ? 0.05 : 0.025;
-        if (s.look === 'pot') fx.smoke(b.x, b.y, b.z, 1, 0.3);
+        if (s.look === 'stone') b.mesh.rotation.x += 0.6;
+        else if (s.look === 'pot') fx.smoke(b.x, b.y, b.z, 1, 0.3);
         else fx.trail(b.x, b.y, b.z, s.look, s.radius * (s.look === 'crescent' ? 0.6 : 1.3));
       }
     }
@@ -325,17 +428,51 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   function burst(piece, power, art, cx = px(), cz = pz(), floorY = feet(), fromX = cx, fromZ = cz) {
     const half = ((piece.arc ?? 360) * Math.PI) / 360;
     const g = groundAt(cx, cz, floorY + 0.5);
+    let felled = 0;
+    let stood = 0;
     for (const t of live(floorY)) {
       const dx = t.x - cx;
       const dz = t.z - cz;
       if (Math.hypot(dx, dz) > piece.radius + t.r) continue;
       if (half < Math.PI && angleBetween(Math.atan2(dx, dz), player.facing) > half) continue;
       if (!clear(fromX, fromZ, t, floorY)) continue;
+      // (the Aura Blast: only a mind weak enough beside his own goes down — a thing with no mind is not struck)
+      if (piece.under !== undefined) {
+        if (typeof t.xp !== 'number') continue;
+        if (!weaker(t, piece.under)) {
+          stood++;
+          continue;
+        }
+        felled++;
+      }
       land(t, damageOf(piece, power), cx, cz, fxOf(piece), art);
     }
+    if (piece.under !== undefined) hooks.say?.('aura', felled, stood);
     const look = piece.look ?? 'spark';
     const L = fx.lookOf(look);
-    if (look === 'fire' || look === 'fireball') {
+    if (look === 'lightning' || look === 'tempest') charged = { x: cx, z: cz, until: clock + CHARGED };
+    if (look === 'vines') {
+      // vines up out of the ground: they lie there for as long as they hold
+      fx.ring(cx, g, cz, 0.3, piece.radius, 0.4, L.core, 0.7);
+      fx.sparks(cx, g + 0.2, cz, 'vines', 14, 3.2, 0.3, 0.6);
+      fx.dust(cx, g, cz, 8, piece.radius * 0.6, 0.7);
+      lingers.push({ laid: fx.laid('vines', cx, g, cz, piece.radius), left: Math.max(1.5, piece.root ?? 3) });
+      hooks.sound('snap', 0.9);
+      hooks.shake(0.15);
+    } else if (look === 'aura') {
+      fx.flashAt(cx, g + 0.9, cz, L.core, piece.radius * 1.6, 0.4);
+      fx.ring(cx, g + 0.5, cz, 0.4, piece.radius, 0.55, L.core, 0.85);
+      fx.ring(cx, g + 0.5, cz, 0.2, piece.radius * 0.6, 0.7, L.core, 0.6);
+      fx.sparks(cx, g + 0.9, cz, 'aura', 20, 6, 0.4, 0.6);
+      hooks.sound('shout', 1);
+      hooks.shake(0.3);
+    } else if (look === 'wave') {
+      const [sx, sz] = fwd();
+      fx.ring(cx + sx * 0.8, g + 0.3, cz + sz * 0.8, 0.4, piece.radius, 0.4, L.core, 0.8);
+      fx.sparks(cx + sx, g + 0.5, cz + sz, 'wave', 22, 6, 0.4, 0.6);
+      hooks.sound('splash', 1);
+      hooks.shake(0.2);
+    } else if (look === 'fire' || look === 'fireball') {
       fx.flashAt(cx, g + 0.7, cz, L.core, piece.radius * 2.6, 0.3);
       fx.ring(cx, g, cz, 0.4, piece.radius, 0.35, L.core, 0.8);
       fx.sparks(cx, g + 0.4, cz, 'fire', 26, 5.5, 0.6, 0.7);
@@ -394,7 +531,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   // ground that goes on hurting: caltrops, fire (laid on his floor, or where a pot came down)
-  function zone(piece, power, art, cx, cz, floorY = feet()) {
+  function zone(piece, power, art, cx = px(), cz = pz(), floorY = feet()) {
     if (!piece.here) {
       const [sx, sz] = fwd();
       cx = px() + sx * piece.dist;
@@ -405,6 +542,10 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     if (piece.look === 'caltrops') {
       fx.dust(cx, g, cz, 6, 1.4, 0.5);
       hooks.sound('clink', 1);
+    } else if (piece.look === 'grove') {
+      fx.ring(cx, g, cz, 0.4, piece.radius, 0.6, fx.lookOf('grove').core, 0.8);
+      fx.sparks(cx, g + 0.2, cz, 'grove', 18, 3.4, 0.3, 0.8);
+      hooks.sound('ward', 0.9);
     }
   }
 
@@ -462,34 +603,408 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   function ward(piece) {
-    player.guard = piece.guard;
+    wardGuard = piece.guard;
     wardLeft = piece.dur;
+    wear();
     fx.setDome(true);
     fx.ring(px(), player.pos.y, pz(), 0.3, 1.6, 0.4, fx.lookOf('ward').core, 0.8);
     hooks.sound('ward', 1);
   }
 
   // gone from here and stood there: as far along his way as the world lets him
-  function blink(piece) {
+  // (bounded: a long step also ends short of where no man may stand — the land's edge)
+  function stepAhead(dist, look, bounded = false) {
     const [sx, sz] = fwd();
     const solid = colliders();
     let x = px();
     let z = pz();
     let y = feet(); // (the floor carried along its steps, as his feet would go: up a stair, tread by tread)
     // (felt for in short steps, the last of them cut to end at his whole reach: he is told that number)
-    const steps = Math.ceil(piece.dist / 0.4 - 1e-6);
+    const steps = Math.ceil(dist / 0.4 - 1e-6);
     for (let i = 1; i <= steps; i++) {
-      const d = Math.min(piece.dist, i * 0.4);
+      const d = Math.min(dist, i * 0.4);
       const nx = px() + sx * d;
       const nz = pz() + sz * d;
       if (solidAt(solid, nx, nz, 0.42, y)) break;
+      if (bounded && hooks.walkable?.(nx, nz) === false) break;
       x = nx;
       z = nz;
       y = groundAt(nx, nz, y);
     }
-    fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
+    fx.sparks(px(), player.pos.y + 0.7, pz(), look, 10, 3, 0.3, 0.35);
     player.teleport(x, z, y); // (set down on the floor it came to — not the one under a stair's treads)
-    fx.sparks(px(), player.pos.y + 0.7, pz(), 'lightning', 10, 3, 0.3, 0.35);
+    fx.sparks(px(), player.pos.y + 0.7, pz(), look, 10, 3, 0.3, 0.35);
+  }
+  function blink(piece) {
+    stepAhead(piece.dist, 'lightning');
+  }
+  // The Shadow Step's own way of going. Under open sky nothing that stands between stops him — a tree, a
+  // fence, a house, a stretch of wood no man walks: he comes back into the world at the FARTHEST spot within
+  // his reach where a man may stand out of doors (never into a room). Within walls, or under the ground,
+  // there is no such way round: he goes as far as they let him, as the Storm Step does.
+  function stepThrough(dist, look) {
+    if (roomAt(px(), feet(), pz()) || Math.abs(groundAt(px(), pz()) - feet()) > 0.05) return void stepAhead(dist, look, true);
+    const [sx, sz] = fwd();
+    const solid = colliders();
+    let to = null;
+    const steps = Math.ceil(dist / 0.4 - 1e-6);
+    for (let i = 1; i <= steps; i++) {
+      const d = Math.min(dist, i * 0.4);
+      const x = px() + sx * d;
+      const z = pz() + sz * d;
+      const y = groundAt(x, z); // (the topmost ground there: he lands under the sky)
+      if (solidAt(solid, x, z, 0.42, y) || hooks.walkable?.(x, z) === false || roomAt(x, y, z)) continue;
+      to = { x, z, y };
+    }
+    fx.sparks(px(), player.pos.y + 0.7, pz(), look, 10, 3, 0.3, 0.35);
+    if (to) player.teleport(to.x, to.z, to.y);
+    fx.sparks(px(), player.pos.y + 0.7, pz(), look, 10, 3, 0.3, 0.35);
+  }
+
+  // ---------- the dragic's ----------
+
+  // The Shadow Step: so many paces by his Influence — and, at its last reach, to any place he has stood
+  // before (crouched as he steps, he is asked which: hooks.choosePlace).
+  const portReach = (piece, art) => {
+    const level = virtueLevelOf(art.path);
+    return level < piece.from ? 0 : piece.dist + piece.more * (level - piece.from);
+  };
+  function port(piece, power, art) {
+    const reach = portReach(piece, art);
+    // (the glue asks him where — and answers false if there is nowhere to ask about: then he steps ahead)
+    const asked = virtueLevelOf(art.path) >= piece.anywhere && castWas.crouched && !!hooks.choosePlace
+      && hooks.choosePlace(reach, (to) => {
+        if (!to || player.hp <= 0) return;
+        if (to === 'ahead') return void stepThrough(reach, 'shadow');
+        fx.sparks(px(), player.pos.y + 0.7, pz(), 'shadow', 14, 3, 0.34, 0.5);
+        player.teleport(to.x, to.z, to.y);
+        if (Number.isFinite(to.facing)) player.faceYaw(to.facing);
+        fx.sparks(px(), player.pos.y + 0.7, pz(), 'shadow', 14, 3, 0.34, 0.5);
+        hooks.sound('whoosh', 0.8);
+      }) !== false;
+    if (asked) return;
+    stepThrough(reach, 'shadow');
+  }
+
+  // a mind spoken into, or read: the glue says what comes of it
+  function speak(piece, power, art) {
+    const m = mindAt(piece.range);
+    if (!m) return void hooks.say?.('nomind');
+    fx.sparks(m.x, mindY(m), m.z, 'mind', 8, 1.2, 0.26, 0.6);
+    hooks.mind?.('speak', m, art);
+  }
+  function read(piece, power, art) {
+    const m = mindAt(piece.range);
+    if (!m) return void hooks.say?.('nomind');
+    fx.sparks(m.x, mindY(m), m.z, 'mind', 8, 1.2, 0.26, 0.6);
+    hooks.mind?.('read', m, art);
+  }
+
+  // every ear about him dulled: he is noticed only from very near, and his feet make no sound
+  function hush(piece) {
+    hushLeft = piece.dur;
+    player.hushed = piece.hear;
+    player.silent = true;
+    fx.ring(px(), feet(), pz(), 5, 0.5, 0.8, fx.lookOf('shadow').core, 0.55);
+    wear();
+    hooks.sound('ward', 0.5);
+  }
+  function endHush(told = false) {
+    if (hushLeft <= 0) return;
+    hushLeft = 0;
+    player.hushed = 0;
+    player.silent = false;
+    wear();
+    if (told) hooks.say?.('heard');
+  }
+
+  // the Unseen Hand: stones lifted from the ground about him, and thrown at what he looks at, one after another
+  function hurl(piece, power, art) {
+    for (let i = 0; i < piece.count; i++) {
+      const a = player.facing + Math.PI / 2 + (i - (piece.count - 1) / 2) * 1.1 + Math.PI * (i % 2);
+      const x = px() + Math.sin(a) * piece.ring;
+      const z = pz() + Math.cos(a) * piece.ring;
+      const g = here(x, z);
+      const wait = 0.26 + i * piece.every;
+      fx.dust(x, g, z, 4, 0.8, 0.5);
+      const stone = { x, z, y: g + 1.15 + i * 0.12 };
+      if (fx.stone) rising.push({ mesh: fx.stone(), x, z, y0: g, y1: stone.y, t: 0, dur: wait });
+      queue.push({ at: clock + wait, piece: { kind: 'stone', bolt: piece.bolt, ...stone }, power, art });
+    }
+    hooks.sound('force', 0.6);
+  }
+  function stone(piece, power, art) {
+    const mark = aim(piece.bolt.range + 4);
+    const yaw = mark.target ? Math.atan2(mark.target.x - piece.x, mark.target.z - piece.z) : player.facing;
+    launchBolt(piece.bolt, power, art, { x: piece.x, y: piece.y, z: piece.z, yaw, target: mark.target, ox: px(), oz: pz(), floor: feet() });
+    hooks.sound('whoosh', 0.5);
+  }
+
+  // False Selves: illusions of him step out and walk off — hunted as he is, gone at a touch
+  function decoy(piece) {
+    for (let i = 0; i < piece.count; i++) {
+      const yaw = player.facing + (i % 2 ? -1 : 1) * (0.8 + 0.55 * Math.floor(i / 2));
+      doubles.push({
+        fig: fx.double?.(player.mesh.group, true) ?? null,
+        lure: foes?.lure(px(), pz()) ?? null,
+        x: px(), y: feet(), z: pz(), yaw, walk: 1.5, left: piece.dur,
+      });
+    }
+    fx.sparks(px(), player.pos.y + 0.8, pz(), 'shadow', 14, 2.6, 0.34, 0.5);
+    hooks.sound('cast', 0.8);
+  }
+  function endDouble(d, i, popped) {
+    if (d.lure) d.lure.hp = 0;
+    d.fig?.remove();
+    fx.sparks(d.x, d.y + 0.8, d.z, 'shadow', popped ? 16 : 8, 2.4, 0.3, 0.45);
+    doubles.splice(i, 1);
+  }
+
+  // Dominion: a weaker mind taken — for a while it fights for him
+  function thrall(piece, power, art) {
+    const m = mindAt(piece.range, 'beast');
+    if (!m) return void hooks.say?.('nomind');
+    const o = handAt(0, v3);
+    fx.lightning(o.x, o.y, o.z, m.x, mindY(m), m.z, 0.28, fx.lookOf('shadow').core);
+    hooks.sound('cast', 1);
+    if (!weaker(m, piece.under)) {
+      m.hit(0, px(), pz(), { knock: 0 }); // (it felt that, and knows who tried)
+      hooks.say?.('resists', m);
+      return;
+    }
+    m.hit(0, px(), pz(), { knock: 0, charm: piece.dur });
+    hooks.say?.('taken', m, piece.dur);
+  }
+
+  // Shape Shift: the shape of the creature he looks at (a wolf's, if he looks at none) put on for a while
+  function shift(piece, power, art) {
+    const seen = mindAt(piece.range ?? 22, 'beast');
+    const kind = SHAPE_OF[seen?.kind] ?? piece.form;
+    const form = fx.form?.(kind) ?? null;
+    if (!form) return void rest(art);
+    shape = { art, kind, form, left: piece.dur, power };
+    player.shaped = true;
+    player.kin = SHAPES[kind].kin;
+    fx.sparks(px(), player.pos.y + 0.6, pz(), 'shadow', 18, 3, 0.4, 0.6);
+    fx.dust(px(), feet(), pz(), 8, 1.4, 0.8);
+    wear();
+    hooks.say?.('shape', kind);
+  }
+  function endShape() {
+    if (!shape) return;
+    const was = shape;
+    shape = null;
+    was.form.remove();
+    player.shaped = false;
+    player.kin = null;
+    biteT = -1;
+    fx.sparks(px(), player.pos.y + 0.6, pz(), 'shadow', 14, 3, 0.4, 0.5);
+    wear();
+    rest(was.art);
+  }
+
+  // Flight: off the ground and held there, out of every reach. Only under open sky: it is not begun in a
+  // room, and a man who flies in at a door is set down on its floor (stepLasting).
+  const underRoof = () => !!roomAt(px(), groundAt(px(), pz(), feet() + 0.5), pz());
+  function fly(piece, power, art) {
+    flight = { art, left: piece.dur };
+    player.aloft = { height: piece.height, swift: piece.swift ?? 1 };
+    player.launch(0.01);
+    fx.ring(px(), feet(), pz(), 0.4, 2.2, 0.5, fx.lookOf('shadow').core, 0.7);
+    fx.dust(px(), feet(), pz(), 10, 1.8, 0.8);
+    hooks.sound('whoosh', 0.8);
+  }
+  function endFlight() {
+    if (!flight) return;
+    const was = flight;
+    flight = null;
+    player.aloft = null;
+    rest(was.art);
+  }
+
+  // The Body Switch: his wits in a weaker creature's body, its own asleep in his (which stands where he
+  // left it, and is let be). Its legs and its teeth are his; when it is over, each is back in its own.
+  function swapWith(piece, power, art) {
+    const m = mindAt(piece.range, 'beast');
+    if (!m || !foes) {
+      hooks.say?.('nomind');
+      return void rest(art);
+    }
+    const o = handAt(0, v3);
+    fx.lightning(o.x, o.y, o.z, m.x, mindY(m), m.z, 0.28, fx.lookOf('shadow').core);
+    if (!weaker(m, piece.under)) {
+      m.hit(0, px(), pz(), { knock: 0 });
+      hooks.say?.('resists', m);
+      return void rest(art);
+    }
+    const f = m.foe;
+    if (!foes.wear(f)) return void rest(art);
+    const home = { x: px(), y: feet(), z: pz(), facing: player.facing };
+    const husk = fx.double?.(player.mesh.group, false) ?? null;
+    husk?.place(home.x, home.y, home.z, home.facing);
+    swap = { art, foe: f, left: piece.dur, home, husk, swift: Math.max(0.6, Math.min(1.6, f.C.speed / (P.walkSpeed * 1.25))) };
+    player.shaped = true;
+    player.unseen = true;
+    player.teleport(f.x, f.z, f.y);
+    player.faceYaw(f.facing);
+    fx.sparks(home.x, home.y + 0.9, home.z, 'shadow', 14, 2.6, 0.34, 0.5);
+    wear();
+    hooks.sound('cast', 1);
+    hooks.say?.('taken', m, piece.dur, true);
+  }
+  function endSwap(why = 'back') {
+    if (!swap) return;
+    const was = swap;
+    swap = null;
+    foes?.unwear(was.foe);
+    was.husk?.remove();
+    player.shaped = false;
+    player.unseen = false;
+    biteT = -1;
+    player.teleport(was.home.x, was.home.z, was.home.y);
+    player.faceYaw(was.home.facing);
+    fx.sparks(px(), player.pos.y + 0.9, pz(), 'shadow', 14, 2.6, 0.34, 0.5);
+    wear();
+    rest(was.art);
+    if (why) hooks.say?.(why);
+  }
+
+  // F in another shape, or another's body: its bite, its tusks, its blade
+  function bite() {
+    if (biteWait > 0 || biteT >= 0 || !player.isEnabled() || player.mode !== 'normal') return;
+    if (!player.trySpend(CONFIG.stamina.attackCost)) {
+      hooks.blocked('stamina', null, {});
+      return;
+    }
+    biteT = 0;
+    bit = false;
+    biteWait = BITE.wait;
+  }
+  function biteLands() {
+    const kind = shape ? shape.kind : swap.foe.kind;
+    const C = CONFIG.foes[kind];
+    const body = shape ? shape.form.body : swap.foe.body;
+    // in a shape of his own making it is as strong as he is; in a body that is not his, as strong as it is
+    const damage = shape ? C.damage * (CONFIG.paths.rankPower[rank()] ?? 1) * shape.power : C.damage;
+    const reach = (body.reach ?? 1.1) + 0.45;
+    for (const t of live(feet())) {
+      const dx = t.x - px();
+      const dz = t.z - pz();
+      if (Math.hypot(dx, dz) > reach + t.r || angleBetween(Math.atan2(dx, dz), player.facing) > 1.05 || !clear(px(), pz(), t)) continue;
+      const worn = swap?.foe ?? null;
+      if (!land(t, damage, px(), pz(), { knock: 2.5, by: worn ?? undefined }, shape?.art ?? swap.art)) continue;
+      if (worn && t.foe) foes?.turnOn(worn, t.foe); // (its fellows know which of them did that)
+    }
+    hooks.sound(kind === 'bandit' ? 'whoosh' : 'growl', 0.7);
+  }
+
+  // ---------- the meric's ----------
+
+  // wounds closed: his own, and those of every friend near him
+  function heal(piece, power, art) {
+    const n = damageOf({ dmg: piece.amount }, power);
+    mend(n);
+    foes?.mend(px(), pz(), piece.radius, n);
+    fx.ring(px(), feet(), pz(), 0.3, piece.radius, 0.6, fx.lookOf('heal').core, 0.6);
+    fx.sparks(px(), player.pos.y + 0.5, pz(), 'heal', 16, 2, 0.3, 0.9);
+    hooks.sound('ward', 0.8);
+  }
+
+  // What of the world stands near enough to take in: the glue's (a tree, water, a fire, a storm-struck
+  // oak), and his own doing — ground he has set burning, air he has just filled with lightning.
+  function elementsNear(range) {
+    const near = (hooks.elements?.(px(), pz(), feet(), range) ?? []).map((e) => ({ ...e }));
+    for (const zn of zones) {
+      if (zn.piece.look === 'fire' && Math.abs(zn.y - feet()) < STOREY && Math.hypot(zn.x - px(), zn.z - pz()) <= range + zn.piece.radius) near.push({ kind: 'fire', x: zn.x, z: zn.z, zone: zn });
+    }
+    if (charged && charged.until > clock && Math.hypot(charged.x - px(), charged.z - pz()) <= range + 2) near.push({ kind: 'lightning', x: charged.x, z: charged.z, air: true });
+    return near;
+  }
+  // …and the one he means: the one he looks toward, the nearer of two
+  function elementAt(piece) {
+    const base = camYaw() + Math.PI;
+    let best = null;
+    let score = Infinity;
+    for (const e of elementsNear(piece.range)) {
+      if (!piece.elements[e.kind]) continue;
+      const d = Math.hypot(e.x - px(), e.z - pz());
+      const off = d < 0.6 ? 0 : angleBetween(Math.atan2(e.x - px(), e.z - pz()), base);
+      const sc = off * 2 + d * 0.3;
+      if (sc < score) {
+        score = sc;
+        best = e;
+      }
+    }
+    return best;
+  }
+  // Absorb: it goes into the ground and through the ground into him, and is part of his body until he
+  // lets it out (the same key) — or it slips away of itself, in time
+  function absorb(piece, power, art) {
+    const e = elementAt(piece);
+    if (!e) {
+      hooks.say?.('nothing');
+      return void rest(art);
+    }
+    const spec = piece.elements[e.kind];
+    if (e.zone) {
+      // fire of his own laying: taken up off the ground
+      const i = zones.indexOf(e.zone);
+      if (i >= 0) {
+        e.zone.laid.remove();
+        zones.splice(i, 1);
+      }
+    }
+    if (e.air) charged = null;
+    held = { art, kind: e.kind, spec, power, left: piece.dur, tick: 0 };
+    const look = spec.look ?? e.kind;
+    const g = here(e.x, e.z);
+    fx.ring(e.x, g, e.z, 2.2, 0.3, 0.6, fx.lookOf(look).core, 0.8);
+    for (let i = 0; i < 3; i++) fx.lightning(e.x + (Math.random() - 0.5), g + 0.1 + i * 0.5, e.z + (Math.random() - 0.5), px(), player.pos.y + 0.3 + i * 0.3, pz(), 0.3, fx.lookOf(look).core);
+    fx.sparks(px(), player.pos.y + 0.7, pz(), look, 16, 2.4, 0.34, 0.7);
+    wear();
+    hooks.sound('ward', 1);
+    hooks.say?.('took', e.kind, e);
+  }
+  // let out: it strikes as its own kind does
+  function letOut() {
+    if (!held) return;
+    const was = held;
+    held = null;
+    wear();
+    const out = was.spec.out;
+    DO[out.kind](out, was.power, was.art);
+    rest(was.art);
+  }
+
+  // a vine as sharp as a spear, up out of the ground under one foe: held fast or senseless, it is run through
+  function thrust(t, piece, power, art) {
+    const clean = !!piece.kill && t.held === true && !t.great;
+    const g = t.y ?? here(t.x, t.z);
+    fx.spike?.(t.x, g, t.z, Math.max(1.2, (t.top ?? 1) * 1.25));
+    fx.sparks(t.x, g + 0.4, t.z, 'vines', 8, 2.6, 0.26, 0.4);
+    const damage = clean ? Math.max(damageOf(piece, power), t.hp ?? 0) : damageOf(piece, power);
+    land(t, damage, t.x, t.z, { knock: 0, kill: clean }, art);
+    hooks.sound(clean ? 'thud' : 'whoosh', 1);
+  }
+  function spike(piece, power, art) {
+    const t = aim(piece.range).target;
+    if (t && Math.hypot(t.x - px(), t.z - pz()) <= piece.range + t.r) return void thrust(t, piece, power, art);
+    // nothing to pierce: it stabs up a little way ahead (short of a wall)
+    const [sx, sz] = fwd();
+    const wall = rectOnLine(colliders(), px(), pz(), px() + sx * 4, pz() + sz * 4, feet());
+    const off = wall < 0 ? 4 : Math.max(0, wall * 4 - 0.3);
+    const x = px() + sx * off;
+    const z = pz() + sz * off;
+    fx.spike?.(x, here(x, z), z, 1.5);
+    hooks.sound('whoosh', 0.8);
+  }
+  // …and under every foe within a round of him, at once
+  function spikes(piece, power, art) {
+    for (const t of live(feet())) {
+      if (!t.hostile || Math.hypot(t.x - px(), t.z - pz()) > piece.radius + t.r || !clear(px(), pz(), t)) continue;
+      thrust(t, piece, power, art);
+    }
+    hooks.shake(0.3);
   }
 
   // lightning that will not stop at one: the nearest foe before him, then on to its fellows
@@ -537,6 +1052,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       const z = pz() + sz * off;
       fx.lightning(o.x, o.y, o.z, x, here(x, z) + 0.1, z, 0.2);
     }
+    charged = { x: centre.x, z: centre.z, until: clock + CHARGED };
     hooks.sound('zap', 1);
     hooks.shake(0.2);
   }
@@ -566,7 +1082,38 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     plunge = { burst: piece.burst, power, art };
   }
 
-  const DO = { strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge: plungeDown };
+  const DO = {
+    strike, dash, bolt, burst, cone, zone, trap, turret, ward, blink, chain, rain, plunge: plungeDown,
+    // The Five Virtues — the dragic's: a step through shadow, minds heard and spoken to and taken, the hush, stones
+    // thrown by thought, false selves, another shape, flight, another's body · the meric's: healing, an element
+    // taken in and let out, the thorn
+    port, speak, read, hush, hurl, stone, decoy, thrall, shift, fly, swap: swapWith, heal, absorb, letout: letOut, spike, spikes,
+  };
+
+  // an art that LASTS, and is on him now (pressed again, its key ends it)
+  const lasting = (art) => (art.id === shape?.art.id ? 'shape' : art.id === flight?.art.id ? 'flight' : art.id === swap?.art.id ? 'swap' : art.id === held?.art.id ? 'held' : null);
+  // …ended by its own key: at once — but an element held is LET OUT, which is a cast of its own
+  function endLasting(art, key) {
+    const what = lasting(art);
+    if (!player.isEnabled() || player.hp <= 0) return false;
+    if (what === 'shape') endShape();
+    else if (what === 'flight') endFlight();
+    else if (what === 'swap') endSwap();
+    else if (what === 'held') {
+      if (player.mode !== 'normal' || player.riding || player.haul || shape || swap) return false;
+      const line = !player.peaceful && peaceAt(player.pos.x, player.pos.y, player.pos.z);
+      if (player.peaceful || line) {
+        hooks.blocked('peace', art, { key, line: line || undefined });
+        return false;
+      }
+      player.faceYaw(aim().yaw);
+      player.startArt({ anim: 'shove', time: 0.5, turn: false });
+      queue.push({ at: clock + 0.2, piece: { kind: 'letout' }, power: held.power, art });
+      hooks.used(art);
+      hooks.sound('cast', 1);
+    }
+    return true;
+  }
 
   // ---------- the cast ----------
 
@@ -583,39 +1130,56 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     }
     if (player.riding || player.haul || player.sit01 > 0) return 'busy';
     if (player.mode !== 'normal') return 'busy';
+    // in another shape, or another's body, there are no arts (its own key turns him back: cast, below)
+    if (shape || swap) return 'shape';
+    // flying: only what may be begun in the air (the Shadow Step — and F, the Falling Cut, which ends the flight)
+    if (flight && !art.cast.air) return 'aloft';
     if (player.airborne && !art.cast.air) return 'air';
     if (!player.airborne && art.slot === 'air') return 'busy';
     if ((cooling[art.id]?.left ?? 0) > 0) return 'cooling';
     if (art.path === 'sword' && player.unarmed) return 'unarmed';
-    if (art.path === 'wizard' && !focusInHand()) {
-      // no spellcaster in hand: a Knight's bare hand will do for the lesser spells
-      if (!art.cast.hands) return 'great';
-      if (rankStep(rank()) < rankStep(CONFIG.paths.handsFrom)) return 'focus';
+    // (a spell wants nothing in his hand: through his spellcaster it is stronger, from his bare hand quicker)
+    for (const piece of art.does) {
+      if (piece.kind === 'port' && portReach(piece, art) <= 0) return 'weak';
+      if ((piece.kind === 'speak' || piece.kind === 'read') && !mindAt(piece.range)) return 'nomind';
+      if ((piece.kind === 'thrall' || piece.kind === 'swap') && !mindAt(piece.range, 'beast')) return 'nomind';
+      if (piece.kind === 'absorb' && !elementAt(piece)) return 'nothing';
+      // (flight wants open sky: under a roof there is nowhere to rise to)
+      if (piece.kind === 'fly' && underRoof()) return 'roof';
     }
     return '';
   }
 
   // (key: the number key it was asked from, if any — for the HUD to nudge that tile)
   function cast(art, key = null) {
+    // an art that lasts, and is on him: its own key ends it (whatever else would refuse a cast)
+    if (art.cast.again && lasting(art)) return endLasting(art, key);
     const why = refusal(art);
     if (why) {
       if (why !== 'busy' && why !== 'air') hooks.blocked(why, art, { key, line: why === 'peace' ? peaceLine ?? undefined : undefined });
       return false;
     }
-    // a spell goes through the spellcaster in his hand (or a Knight's bare hand); nothing else does
-    const focus = art.path === 'wizard' ? FOCI[focusInHand()] ?? null : null;
-    const bare = art.path === 'wizard' && !focus;
+    // A spell goes through the spellcaster in his hand — or from his bare hand: softer, and ready again
+    // sooner (CONFIG.paths.hands). Nothing else does.
+    const spell = art.path === 'wizard';
+    const focus = spell ? FOCI[focusInHand()] ?? null : null;
+    const bare = spell && !focus;
     const cost = Math.max(1, Math.round(art.cost * (focus?.cost ?? 1)));
     if (!player.trySpend(cost)) {
       hooks.blocked('stamina', art, { key });
       return false;
     }
     // each art strikes with its own virtue: a cut with Athleticism, a spell with Wisdom …
-    const power = pathPower(art.path) * (focus ? focus.power : bare ? CONFIG.paths.handsPower : 1);
-    const mark = aim();
+    const power = pathPower(art.path) * (focus ? focus.power : bare ? CONFIG.paths.hands.power : 1);
+    castWas = { crouched: !!player.crouching };
+    // (he turns to what he aims at — but a step through shadow goes the way he looks, drawn to nothing: cast.straight)
+    const mark = art.cast.straight ? { yaw: camYaw() + Math.PI, target: null } : aim();
     player.faceYaw(mark.yaw);
-    player.startArt({ anim: bare && art.cast.anim !== 'raise' ? 'palm' : art.cast.anim, time: art.cast.time, turn: !!art.cast.turn });
-    const wait = art.cooldown * (focus?.cooldown ?? 1);
+    // (a spell learned for a wand, thrown from an open hand: the hand's own cast)
+    const wand = art.cast.anim === 'cast' || art.cast.anim === 'flick';
+    player.startArt({ anim: bare && wand ? 'palm' : art.cast.anim, time: art.cast.time, turn: !!art.cast.turn });
+    // (an art that lasts begins its wait when it ends: rest())
+    const wait = art.cast.again ? 0 : art.cooldown * (focus ? focus.cooldown : bare ? CONFIG.paths.hands.cooldown : 1);
     if (wait > 0) cooling[art.id] = { left: wait, total: wait };
     for (const piece of art.does) queue.push({ at: clock + (piece.t ?? 0), piece, power, art });
     // A cut wants steel: with a spellcaster in hand, the cast borrows his weapon (the spellcaster back after).
@@ -670,6 +1234,11 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   function attack() {
     const t = getTraining();
     if (!t) return false;
+    // in another shape, or another's body: its bite (never his own swing)
+    if (shape || swap) {
+      bite();
+      return true;
+    }
     if (player.airborne && t.learned[FALLING.with] && !player.unarmed) return cast(FALLING) || true; // (in the air there is no plain swing to fall back on)
     if (focusInHand() && knowsWizardArt()) return cast(SPARK) || true;
     return false;
@@ -746,12 +1315,27 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
           fx.flame(z.x + Math.cos(a) * r, z.y + 0.15, z.z + Math.sin(a) * r, 0, 0, 0.3, 'fire');
         }
       }
+      if (p.look === 'grove') {
+        z.puff -= dt;
+        while (z.puff <= 0) {
+          z.puff += 0.09;
+          const a = Math.random() * TAU;
+          const r = Math.sqrt(Math.random()) * p.radius;
+          fx.trail(z.x + Math.cos(a) * r, z.y + 0.2 + Math.random() * 0.5, z.z + Math.sin(a) * r, 'grove', 0.24);
+        }
+      }
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick += p.tick;
         for (const t of live(z.y)) {
           if (!t.hostile || Math.hypot(t.x - z.x, t.z - z.z) > p.radius + t.r) continue;
           land(t, damageOf(p, z.power), z.x, z.z, { slow: p.slow, burn: p.burn, knock: 0 }, z.art);
+        }
+        // (the meric's grove: he and his friends are mended while they stand in it)
+        if (p.mend) {
+          const n = damageOf({ dmg: p.mend }, z.power) * p.tick;
+          if (Math.abs(feet() - z.y) < STOREY && Math.hypot(px() - z.x, pz() - z.z) <= p.radius) mend(n);
+          foes?.mend(z.x, z.z, p.radius, n);
         }
       }
       if ((z.left -= dt) <= 0) {
@@ -843,9 +1427,12 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     }
 
     if (wardLeft > 0 && (wardLeft -= dt) <= 0) {
-      player.guard = 0;
+      wardLeft = 0;
+      wear();
       fx.setDome(false);
     }
+
+    stepLasting(dt);
 
     // the Falling Cut lands with him
     if (plunge && !player.airborne) {
@@ -858,8 +1445,120 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     fx.update(dt, player);
   }
 
+  // ---------- what lasts on him, each step (The Five Virtues) ----------
+  function stepLasting(dt) {
+    // he is being taken somewhere (the walk home spent, the saddle, his bed), or is down: nothing of it goes with him
+    const taken = player.hp <= 0 || player.riding || player.mode === 'sleep' || !!player.route;
+    if (hushLeft > 0 && ((hushLeft -= dt) <= 0 || player.hp <= 0)) {
+      hushLeft = 0.001;
+      endHush(false);
+    }
+    biteWait = Math.max(0, biteWait - dt);
+    if (biteT >= 0 && (shape || swap)) {
+      biteT += dt;
+      if (!bit && biteT >= BITE.time * BITE.lands) {
+        bit = true;
+        biteLands();
+      }
+      if (biteT >= BITE.time) biteT = -1;
+    }
+    if (shape) {
+      const b = shape.form.body;
+      b.group.position.set(px(), player.pos.y, pz());
+      b.group.rotation.y = player.facing;
+      b.update(dt, { speed: Math.hypot(player.vel.x, player.vel.y), windup: 0, attack: biteT >= 0 ? Math.min(1, biteT / BITE.time) : -1, hurt: 0, dead: 0, alert: true });
+      if ((shape.left -= dt) <= 0 || taken) endShape();
+    }
+    if (flight && ((flight.left -= dt) <= 0 || taken || player.dropping || !player.airborne || player.mode === 'swim' || underRoof())) endFlight();
+    if (swap) {
+      const f = swap.foe;
+      f.x = px();
+      f.z = pz();
+      f.facing = player.facing;
+      f.pace = Math.hypot(player.vel.x, player.vel.y);
+      f.attack = biteT >= 0 ? Math.min(1, biteT / BITE.time) : -1;
+      if (f.hp <= 0) endSwap('thrown'); // (the body he wore is dead: he is thrown back into his own)
+      else if ((swap.left -= dt) <= 0 || taken) endSwap();
+    }
+    if (held) {
+      const h = held.spec.held;
+      held.tick -= dt;
+      if (held.tick <= 0) {
+        held.tick += 0.5;
+        if (h.regen) mend(h.regen * 0.5); // (water in him: his wounds close)
+        if (h.sear) {
+          // (fire in him: what comes too near is burned)
+          for (const t of live(feet())) {
+            if (!t.hostile || Math.hypot(t.x - px(), t.z - pz()) > 2.2 + t.r || !clear(px(), pz(), t)) continue;
+            land(t, damageOf({ dmg: h.sear * 0.5 }, held.power), px(), pz(), { knock: 0 }, held.art);
+          }
+        }
+      }
+      if (held && ((held.left -= dt) <= 0 || player.hp <= 0)) {
+        const was = held;
+        held = null;
+        wear();
+        rest(was.art);
+        if (player.hp > 0) hooks.say?.('faded', was.kind);
+      }
+    }
+    for (let i = doubles.length - 1; i >= 0; i--) {
+      const d = doubles[i];
+      if (d.walk > 0) {
+        d.walk -= dt;
+        const nx = d.x + Math.sin(d.yaw) * 2.4 * dt;
+        const nz = d.z + Math.cos(d.yaw) * 2.4 * dt;
+        if (solidAt(colliders(), nx, nz, 0.4, d.y)) d.walk = 0;
+        else {
+          d.x = nx;
+          d.z = nz;
+          d.y = groundAt(nx, nz, d.y + 0.5);
+        }
+      }
+      d.fig?.place(d.x, d.y, d.z, d.yaw, 0.45 + 0.15 * Math.sin(clock * 9 + i * 2));
+      if (d.lure) {
+        d.lure.x = d.x;
+        d.lure.z = d.z;
+      }
+      if (d.lure && d.lure.hp <= 0) endDouble(d, i, true);
+      else if ((d.left -= dt) <= 0) endDouble(d, i, false);
+    }
+    for (let i = lingers.length - 1; i >= 0; i--) {
+      if ((lingers[i].left -= dt) > 0) continue;
+      lingers[i].laid.remove();
+      lingers.splice(i, 1);
+    }
+    for (let i = rising.length - 1; i >= 0; i--) {
+      const r = rising[i];
+      r.t += dt;
+      const k = Math.min(1, r.t / r.dur);
+      r.mesh.position.set(r.x, r.y0 + (r.y1 - r.y0) * k * (2 - k), r.z);
+      r.mesh.rotation.y += dt * 3;
+      if (k >= 1) {
+        fx.release(r.mesh);
+        rising.splice(i, 1);
+      }
+    }
+    if (charged && charged.until <= clock) charged = null;
+  }
+
   // everything in the air and on the ground taken away (a death, a journey, the day's end)
   function reset() {
+    // (what lasted on him is over, with no wait and no word: a body worn is given back, and he is in his own)
+    const lasted = [shape?.art, flight?.art, swap?.art, held?.art].filter(Boolean);
+    endShape();
+    endFlight();
+    endSwap(null);
+    held = null;
+    hushLeft = hushLeft > 0 ? 0.001 : 0;
+    endHush(false);
+    for (const a of lasted) delete cooling[a.id];
+    while (doubles.length) endDouble(doubles[0], 0, false);
+    while (lingers.length) lingers.pop().laid.remove();
+    while (rising.length) fx.release(rising.pop().mesh);
+    charged = null;
+    biteT = -1;
+    wardGuard = 0;
     queue.length = 0;
     while (bolts.length) endBolt(bolts[0], 0, false);
     for (const list of [zones, traps, turrets]) while (list.length) list.pop().laid.remove();
@@ -871,13 +1570,14 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     player.guard = 0;
     player.ghost = false;
     player.dropping = false;
+    wear();
     fx.setDome(false);
     showDone(); // (a device drawn for a cast, or his borrowed weapon, put back as the cast is cut short)
   }
 
   // the six keys as the HUD draws them: [{ slot: the key 1–6, art | null, state, wait }] (none with no mentor)
-  //   state: 'ready' · 'wait' (wait = 0..1 of its cooldown left) · 'nofocus' (a spell that wants the
-  //   spellcaster in his hand) · 'empty' (nothing on the key)
+  //   state: 'ready' · 'wait' (wait = 0..1 of its cooldown left) · 'on' (an art that lasts, and is on him now:
+  //   its key ends it; left = seconds of it left) · 'empty' (nothing on the key)
   function bar() {
     if (!getTraining()) return [];
     return [1, 2, 3, 4, 5, 6].map((k) => {
@@ -885,7 +1585,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       if (!art) return { slot: k, art: null, state: 'empty', wait: 0 };
       const c = cooling[art.id];
       if (c && c.left > 0) return { slot: k, art, state: 'wait', wait: c.left / c.total };
-      if (art.path === 'wizard' && !focusInHand() && (!art.cast.hands || rankStep(rank()) < rankStep(CONFIG.paths.handsFrom))) return { slot: k, art, state: 'nofocus', wait: 0 };
+      const on = lasting(art);
+      if (on) return { slot: k, art, state: 'on', wait: 0, left: on === 'shape' ? shape.left : on === 'flight' ? flight.left : on === 'swap' ? swap.left : held.left, holds: on === 'held' ? held.kind : null };
       return { slot: k, art, state: 'ready', wait: 0 };
     });
   }
@@ -910,6 +1611,13 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
     readyAll() {
       for (const id in cooling) delete cooling[id];
     },
-    state: () => ({ bolts: bolts.length, zones: zones.length, traps: traps.length, turrets: turrets.length, ward: wardLeft > 0, queue: queue.length, stars: stars.length + rains.length, showing: showLeft > 0 ? showItem : null, cooling: Object.fromEntries(Object.entries(cooling).filter(([, c]) => c.left > 0).map(([k, c]) => [k, +c.left.toFixed(2)])) }),
+    // what an art has laid on him that lasts (the glue's, the Character page's and the benches' window on it)
+    lasts: () => ({ hush: hushLeft > 0 ? hushLeft : 0, shape: shape ? { kind: shape.kind, left: shape.left } : null, flight: flight ? { left: flight.left } : null, swap: swap ? { kind: swap.foe.kind, left: swap.left } : null, held: held ? { kind: held.kind, left: held.left } : null, doubles: doubles.length }),
+    // how far the Shadow Step carries him now (0: not yet), by his Influence
+    portReach: (art) => {
+      const piece = art.does.find((d) => d.kind === 'port');
+      return piece ? portReach(piece, art) : 0;
+    },
+    state: () => ({ bolts: bolts.length, zones: zones.length, traps: traps.length, turrets: turrets.length, ward: wardLeft > 0, queue: queue.length, stars: stars.length + rains.length, lingers: lingers.length, doubles: doubles.length, showing: showLeft > 0 ? showItem : null, cooling: Object.fromEntries(Object.entries(cooling).filter(([, c]) => c.left > 0).map(([k, c]) => [k, +c.left.toFixed(2)])) }),
   };
 }

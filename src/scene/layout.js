@@ -120,8 +120,8 @@ export const LAYOUT = {
     { x: 2.9, z: 8.6, r: 2.6 }, // wheel ruts where the peddler's pitch was (gone 2026-12-12): kept, flora reads dirtPatches mid-draw
     { x: 11, z: 11, r: 4.2 }, // granary yard
   ],
-  // THE FOUR MASTERS' PLACES, out in the Brackenwood beyond the clearing's rim
-  // (2026-12-07; Sir Warin's yard stood in the meadow past the reeve's knoll
+  // THE MASTERS' PLACES (four; five since The Five Virtues, 2026-12-14), out in the
+  // Brackenwood beyond the clearing's rim (2026-12-07; Sir Warin's yard stood in the meadow past the reeve's knoll
   // until then). Each is a few walkable pieces and a path in from a mouth a pace
   // inside the rim. A piece is a rect { x, z, hx, hz, yaw }: its middle, its
   // half-sizes along its own x and z, turned like a house's plot (houseToWorld:
@@ -231,6 +231,22 @@ export const LAYOUT = {
       mouth: { x: -71.3, z: 29.1 },
       ceremony: { x: -116.3, z: 41.4, facing: 1.571, side: -1, free: { x: -111.87, z: 42.35, hx: 3.45, hz: 4.775, yaw: 1.571 } },
     },
+    // Elder Oswin (The Five Virtues, 2026-12-14): his GROVE, an open glade 22 x 22 on a slope in the wood
+    // NORTH-WEST of the village, its front toward the village and the path coming in at its middle. Out of
+    // doors and on one level, as Sir Warin's yard is: a round wattle hut, a spring, a fire ring, a great oak
+    // and a storm-struck one, a split-log table, three straw figures (src/scene/masters/grove.js builds it
+    // in the glade's own frame: `turn`, its rotation.y — local +z looks back down the path).
+    oswin: {
+      place: 'grove',
+      x: 105.7,
+      z: -42.7,
+      pieces: [{ x: 105.7, z: -42.7, hx: 11, hz: 11, yaw: -1.186 }],
+      grove: { x: 105.7, z: -42.7, turn: -1.186, half: 11 },
+      path: [[71.4, -28.8], [97.4, -39.3]],
+      half: 2,
+      mouth: { x: 71.4, z: -28.8 },
+      ceremony: { x: 108.67, z: -43.90, facing: -1.186, side: -1, free: { x: 104.21, z: -43.12, hx: 3.45, hz: 4.775, yaw: -1.186 } },
+    },
   },
 };
 
@@ -239,6 +255,7 @@ LAYOUT.masters.warin.glade = LAYOUT.masters.warin.pieces[0];
 LAYOUT.masters.idonea.clearing = LAYOUT.masters.idonea.pieces[0];
 LAYOUT.masters.basilia.ground = LAYOUT.masters.basilia.pieces[0];
 LAYOUT.masters.gervase.glade = LAYOUT.masters.gervase.pieces[0];
+LAYOUT.masters.oswin.glade = LAYOUT.masters.oswin.pieces[0];
 
 // The workshop's ring: a line 0.8 outside the walls of its stair and its room —
 // down the stair's one side from the outcrop's face, round the room, and back

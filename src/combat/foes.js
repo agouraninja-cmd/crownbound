@@ -23,6 +23,15 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 // the foes, and keeps near the player when there is no one to fight.
 // Every foe is also a TARGET for the arts (src/combat/arts.js): hit(damage,
 // fromX, fromZ, fx) with fx = { knock, stun, slow: { k, t }, burn: { dps, t }, fear, root }.
+//
+// The Five Virtues (2026-12-14) — what the dragic's and the meric's arts ask of them:
+//   a MIND: every foe has an XP of its own (CONFIG.minds), which the arts weigh against the man's;
+//   fx.sleep (seconds senseless: it drops where it stands, and nothing wakes it sooner), fx.charm
+//   (seconds it fights for him: its side is 'ally' meanwhile, `own` what it truly is — and it remembers),
+//   fx.kill (run through: it dies of it); `worn` — he wears its body (the Body Switch: its wits are his,
+//   and the glue moves it); a LURE (an illusion of him: gone at a touch) is hunted as he is; a man who is
+//   `hushed` is noticed only from very near, one who wears a kind's shape (`kin`) not at all by that kind,
+//   and one who is `unseen` (in another's body) by nobody.
 
 const TAU = Math.PI * 2;
 const v = new THREE.Vector3();
@@ -94,6 +103,8 @@ const WEIGHT = {
   militia: { knock: 0.8, stun: 1, fear: 0 },
 };
 const GREAT = { alpha: true, boar: true, chief: true }; // a wider bar over these
+// whose shape is whose: a man in a wolf's shape is one of the pack to a wolf and to its leader alike
+export const KIN = { wolf: 'wolf', alpha: 'wolf', boar: 'boar', bandit: 'bandit', chief: 'bandit' };
 const CRY = { wolf: 'yelp', alpha: 'yelp', boar: 'squeal', bandit: 'oof', chief: 'oof', militia: 'oof' };
 const SNARL = { wolf: 'growl', alpha: 'growl', boar: 'grunt', bandit: null, chief: null, militia: null };
 
@@ -101,12 +112,15 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
   // hooks: hurt(amount, x, z, foe) the player struck · sound(name, vol) · struck(foe, amount) a number to show
   //        died(foe) · noticed(foe) the first of a band to see him · fx: the arts' effects kit (dust, sparks)
   const list = [];
+  const lures = []; // illusions of him (the dragic's False Selves): { x, z, hp, lure: true, body: { radius } }
   let peace = false; // a truce (the parley at the bandits' camp): nobody looks for a fight while it holds
   const layer = document.createElement('div');
   layer.id = 'foe-bars';
   document.getElementById('hud')?.appendChild(layer);
 
-  const playerFair = () => player.hp > 0 && !player.riding && player.mode !== 'sleep';
+  const playerFair = () => player.hp > 0 && !player.riding && player.mode !== 'sleep' && !player.unseen;
+  // …and to this one's eyes: a man in its own kind's shape is one of its own
+  const fairTo = (f) => playerFair() && !(player.kin && KIN[f.kind] === player.kin);
 
   // Bodies made ahead of a muster (src/ascent/arc.js): one is a few milliseconds' work, and a whole
   // band made in the single step he crosses their line would be a frame or two lost just there.
@@ -128,6 +142,11 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     waiting.delete(key);
     const f = {
       kind, side, band, name, body, C,
+      own: side, // what it truly is (a foe charmed fights on the other side for a while: `side` says which, now)
+      xp: CONFIG.minds[kind] ?? 0, // how strong its mind is (weighed against the man's own XP)
+      sleep: 0, down: 0, // seconds left senseless, and how far it has gone down (0 on its feet … 1 laid out)
+      charm: 0, // seconds left of fighting for him
+      worn: false, // he wears this body: nothing here moves it
       x, z, y: groundAt(x, z), facing: Math.random() * TAU,
       hp: C.hp, max: C.hp,
       home: home ?? { x, z, r: 4 },
@@ -163,6 +182,18 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       top: body.height,
       hostile: true,
       foe: f,
+      kind,
+      great: !!GREAT[kind], // (the pack's leader, the boar, the chief: no thrust kills these outright)
+      get xp() {
+        return f.xp;
+      },
+      get hp() {
+        return f.hp;
+      },
+      // held fast or senseless: it cannot step out of a thrust
+      get held() {
+        return f.root > 0 || f.sleep > 0;
+      },
       get alive() {
         return f.hp > 0;
       },
@@ -189,13 +220,39 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       hooks.truceBroken?.(f);
     }
     const W = WEIGHT[f.kind];
+    if (fx.kill) damage = Math.max(damage, f.hp); // (run through, held fast: it dies of it)
     f.hp -= damage;
-    f.hurt = 1;
-    f.body.flash();
+    if (damage > 0) {
+      f.hurt = 1;
+      f.body.flash();
+    }
     const dx = f.x - fromX;
     const dz = f.z - fromZ;
     const d = Math.hypot(dx, dz) || 1;
-    const kb = (fx.knock ?? 3) * W.knock;
+    const kb = (fx.knock ?? (damage > 0 ? 3 : 0)) * W.knock;
+    // senseless: it drops where it stands, whatever it was about
+    if (fx.sleep) {
+      f.sleep = Math.max(f.sleep, fx.sleep);
+      quiet(f);
+      f.roused = 0;
+      f.rally = 0;
+      f.fear = 0;
+    }
+    // its mind taken: for a while it fights for him (and its fellows, and the militia, see it so)
+    if (fx.charm && f.own === 'foe' && f.hp > 0) {
+      f.charm = Math.max(f.charm, fx.charm);
+      if (f.side !== 'ally') {
+        f.side = 'ally';
+        quiet(f);
+        f.roused = 0;
+        f.rally = 0;
+        f.fear = 0;
+        f.sleep = 0;
+        forgotten(f);
+        if (f.bar) f.bar.classList.add('friend');
+        hooks.charmed?.(f, true);
+      }
+    }
     f.kbX += (dx / d) * kb;
     f.kbZ += (dz / d) * kb;
     if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
@@ -220,7 +277,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       f.burnDps = Math.max(f.burnDps, fx.burn.dps);
       f.burnT = Math.max(f.burnT, fx.burn.t);
     }
-    if (fx.fear && W.fear > 0) {
+    if (fx.fear && W.fear > 0 && f.sleep === 0) {
       f.fear = Math.max(f.fear, fx.fear * W.fear);
       f.fearFrom = { x: fromX, z: fromZ };
       f.roused = 0; // (fright drives the last blow from its mind: one that runs far enough has lost him, as ever)
@@ -231,14 +288,14 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     }
     // struck from out of the blue, it knows who did it (fx.by: the militiaman whose blow it was; else him)
     const by = fx.by ?? 'player';
-    if (f.side === 'foe' && !f.mark && markAlive(by)) notice(f, by);
+    if (f.side === 'foe' && !f.mark && f.sleep === 0 && markAlive(by)) notice(f, by);
     // ...and a blow of HIS that drew blood is not forgotten in a breath, by it or by its band: for a
     // while they will not lose him for being far off, and no leash turns them home (update, below)
     if (f.side === 'foe' && damage > 0 && by === 'player' && playerFair()) {
       for (const g of list) {
         if (g.side !== 'foe' || (g !== f && g.hp <= 0) || !(g === f || (f.band && g.band === f.band))) continue;
         g.roused = CONFIG.arc.grudge;
-        if (!g.mark && g.hp > 0) notice(g, 'player');
+        if (!g.mark && g.hp > 0 && g.sleep === 0) notice(g, 'player');
       }
     }
     if (damage > 0) hooks.sound(CRY[f.kind], 0.8);
@@ -246,7 +303,38 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     return true;
   }
 
+  // whatever it was about, it lets it be (senseless, or its mind taken)
+  function quiet(f) {
+    f.mark = null;
+    f.windup = 0;
+    f.attack = -1;
+    f.charge = null;
+    if (f.state !== 'dead') f.state = 'ease';
+  }
+  // …and nobody goes on hunting it for what it was a moment ago
+  function forgotten(f) {
+    for (const g of list) if (g.mark === f) g.mark = null;
+  }
+  // its mind is its own again: a dazed moment, and then it remembers who took it
+  function uncharm(f) {
+    f.charm = 0;
+    if (f.side === f.own) return;
+    f.side = f.own;
+    quiet(f);
+    forgotten(f);
+    if (f.bar) f.bar.classList.remove('friend');
+    if (f.hp > 0) {
+      f.stun = Math.max(f.stun, 1);
+      f.roused = CONFIG.arc.grudge;
+      hooks.charmed?.(f, false);
+    }
+  }
+
   function die(f) {
+    if (f.side !== f.own) {
+      f.side = f.own; // (it dies as what it was: its band's own, and counted so)
+      f.charm = 0;
+    }
     f.hp = 0;
     f.state = 'dead';
     f.dead = 0.001;
@@ -285,11 +373,21 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     let best = null;
     let near = f.C.notice;
     if (f.side === 'foe') {
-      if (playerFair()) {
+      if (fairTo(f)) {
         const d = Math.hypot(player.pos.x - f.x, player.pos.z - f.z);
-        if (d < near) {
+        // (unheard — the dragic's Hush — he is noticed only from a share of that distance)
+        if (d < near * (player.hushed > 0 ? player.hushed : 1)) {
           near = d;
           best = 'player';
+        }
+      }
+      // an illusion of him is as good a quarry as he is
+      for (const l of lures) {
+        if (l.hp <= 0) continue;
+        const d = Math.hypot(l.x - f.x, l.z - f.z);
+        if (d < near) {
+          near = d;
+          best = l;
         }
       }
       for (const g of list) {
@@ -302,7 +400,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       }
     } else {
       for (const g of list) {
-        if (g.side !== 'foe' || g.hp <= 0) continue;
+        if (g.side !== 'foe' || g.hp <= 0 || g.worn) continue; // (not the body he wears)
         const d = Math.hypot(g.x - f.x, g.z - f.z);
         if (d < near) {
           near = d;
@@ -323,16 +421,35 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
     if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
     if (m === 'player') hooks.hurt(f.C.damage, f.x, f.z, f);
+    else if (m.lure) pop(m);
     else hit(m, f.C.damage, f.x, f.z, { knock: 2.5, by: f });
     if (f.kind === 'bandit' || f.kind === 'chief' || f.kind === 'militia') hooks.sound('clash', 0.6);
   }
 
+  // an illusion touched: it was never there
+  function pop(l) {
+    if (l.hp <= 0) return;
+    l.hp = 0;
+    hooks.lureGone?.(l);
+  }
+
   // ---------- each step ----------
   function update(dt) {
+    for (let i = lures.length - 1; i >= 0; i--) if (lures[i].hp <= 0) lures.splice(i, 1);
     for (let i = list.length - 1; i >= 0; i--) {
       const f = list[i];
       const C = f.C;
       f.hurt = Math.max(0, f.hurt - dt * 3.2);
+
+      if (f.worn && f.state !== 'dead') {
+        // he wears this body (the Body Switch): where it goes and what it does are his (wear(), below)
+        f.stun = f.root = f.fear = f.sleep = 0;
+        f.y = groundAt(f.x, f.z);
+        f.body.group.position.set(f.x, f.y, f.z);
+        f.body.group.rotation.y = f.facing;
+        f.body.update(dt, { speed: f.pace, windup: 0, attack: f.attack, hurt: f.hurt, dead: 0, alert: true });
+        continue;
+      }
 
       if (f.state === 'dead') {
         f.dead = Math.min(1, f.dead + dt / 0.8);
@@ -367,6 +484,11 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
       f.roused = Math.max(0, f.roused - dt);
       f.rally = Math.max(0, f.rally - dt);
       f.t += dt;
+      f.sleep = Math.max(0, f.sleep - dt);
+      f.down += ((f.sleep > 0 ? 1 : 0) - f.down) * Math.min(1, dt * (f.sleep > 0 ? 6 : 3));
+      if (f.charm > 0 && (f.charm -= dt) <= 0) uncharm(f);
+      // one of his own kind's shape is no quarry (unless his blow is fresh in its mind)
+      if (f.mark === 'player' && f.roused === 0 && playerFair() && !fairTo(f)) f.mark = null;
 
       let dirX = 0;
       let dirZ = 0;
@@ -397,7 +519,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         f.charge = null;
         f.state = 'ease';
       }
-      if (f.state !== 'home' && f.state !== 'charge' && f.state !== 'windup' && f.state !== 'strike') {
+      if (f.sleep === 0 && f.state !== 'home' && f.state !== 'charge' && f.state !== 'windup' && f.state !== 'strike') {
         // (who it is after is looked at again each step: the nearest of the other side)
         const m = seek(f);
         if (m && m !== f.mark) notice(f, m);
@@ -405,7 +527,10 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         else if (!m && f.mark && f.side === 'foe' && f.roused === 0 && f.rally === 0 && Math.hypot(markPos(f.mark).x - f.x, markPos(f.mark).z - f.z) > C.notice * 1.7) f.mark = null;
       }
 
-      if (f.stun > 0) {
+      if (f.sleep > 0) {
+        // senseless: laid out where it stood, and nothing of it stirs
+        quiet(f);
+      } else if (f.stun > 0) {
         // reeling: it does nothing — and a blow it was winding up is lost
         f.windup = 0;
         f.attack = -1;
@@ -490,13 +615,14 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         dirZ = ch.dz;
         speed = C.charge;
         ch.left -= speed * dt;
-        const everyone = [...(playerFair() ? ['player'] : []), ...list.filter((g) => g.side !== f.side && g.hp > 0)];
+        const everyone = [...(playerFair() ? ['player'] : []), ...lures.filter((l) => l.hp > 0), ...list.filter((g) => g.side !== f.side && g.hp > 0)];
         for (const m of everyone) {
           if (ch.hit.has(m)) continue;
           const p = markPos(m);
           if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
           ch.hit.add(m);
           if (m === 'player') hooks.hurt(C.damage, f.x - ch.dx, f.z - ch.dz, f);
+          else if (m.lure) pop(m);
           else hit(m, C.damage, f.x, f.z, { knock: 6, by: f });
         }
         const ahead = solidAt(solids, f.x + ch.dx * (f.body.radius + 0.25), f.z + ch.dz * (f.body.radius + 0.25), 0);
@@ -545,6 +671,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
           // waiting on its next blow it does not stand in his face: it comes on slower
           speed = C.speed * (f.cool > 0 && d < reach * 2.2 ? 0.35 : 1);
         }
+      } else if (f.sleep > 0) {
+        f.state = 'ease';
       } else if (f.side === 'ally') {
         // no one to fight: the militia keep near the man they came with
         const dx = player.pos.x - f.x;
@@ -678,7 +806,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
         windup: f.windup,
         attack: f.attack,
         hurt: f.hurt,
-        dead: 0,
+        dead: f.down * 0.94, // (senseless: down as the dead go down, and up again when it wakes)
         alert: !!f.mark || f.side === 'ally',
       });
     }
@@ -687,7 +815,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
   // ---------- the bars over them: drawn each frame, after the camera has settled ----------
   function frame(camera) {
     for (const f of list) {
-      const show = f.hp > 0 && (f.hp < f.max || f.mark);
+      const show = f.hp > 0 && (f.hp < f.max || f.mark || f.charm > 0);
       if (!show) {
         if (f.bar) f.bar.style.display = 'none';
         continue;
@@ -716,9 +844,61 @@ export function createFoes({ scene, player, colliders, groundAt, hooks }) {
     hit,
     update,
     frame,
-    // every living foe (not the militia) as a target for the arts
-    targets: () => list.filter((f) => f.side === 'foe' && f.hp > 0).map((f) => f.target),
-    alive: (band, side = 'foe') => list.filter((f) => f.side === side && f.hp > 0 && (!band || f.band === band)),
+    // every living foe (not the militia, nor one that fights for him just now, nor the body he wears) as a
+    // target for the arts
+    targets: () => list.filter((f) => f.side === 'foe' && f.hp > 0 && !f.worn).map((f) => f.target),
+    // (by what each truly is: a foe whose mind he holds is still one of its band, and no militiaman)
+    alive: (band, side = 'foe') => list.filter((f) => f.own === side && f.hp > 0 && (!band || f.band === band)),
+    // ----- The Five Virtues: what the dragic's and the meric's arts ask -----
+    // an illusion of him set down (the dragic's False Selves): hunted as he is, gone at a touch. Its owner
+    // moves it (x, z) and ends it (hp = 0).
+    lure(x, z) {
+      const l = { x, z, hp: 1, lure: true, body: { radius: 0.35 } };
+      lures.push(l);
+      return l;
+    },
+    lures: () => lures.filter((l) => l.hp > 0),
+    // those who fight beside him (the militia, a mind he holds) within a round are mended by so much
+    mend(x, z, radius, amount) {
+      let n = 0;
+      for (const f of list) {
+        if (f.side !== 'ally' || f.hp <= 0 || f.hp >= f.max || Math.hypot(f.x - x, f.z - z) > radius + f.body.radius) continue;
+        f.hp = Math.min(f.max, f.hp + amount);
+        n++;
+      }
+      return n;
+    },
+    // He wears this one's body (the Body Switch): its wits stop, nothing takes it for a target of his, and
+    // its owner (src/combat/arts.js) moves it — x, z, facing, pace, attack. unwear() gives it back: where
+    // he left it, a dazed moment, and it remembers.
+    wear(f) {
+      if (f.hp <= 0) return false;
+      uncharm(f);
+      quiet(f);
+      f.worn = true;
+      f.roused = f.rally = f.fear = f.sleep = f.stun = f.root = 0;
+      f.pace = 0;
+      return true;
+    },
+    unwear(f) {
+      if (!f.worn) return;
+      f.worn = false;
+      f.attack = -1;
+      forgotten(f);
+      if (f.hp > 0) {
+        f.state = 'ease';
+        f.stun = Math.max(f.stun, 1.5);
+        f.roused = CONFIG.arc.grudge;
+      }
+    },
+    // a blow struck BY the body he wears, on one of its fellows: they know which of them did it
+    turnOn(f, victim) {
+      for (const g of list) {
+        if (g === f || g.hp <= 0 || g.side !== 'foe' || g.sleep > 0) continue;
+        if (g === victim || (victim.band && g.band === victim.band)) notice(g, f);
+      }
+    },
+    byTarget: (t) => t?.foe ?? null,
     clear(band = null) {
       for (const f of [...list]) if (!band || f.band === band) remove(f);
     },

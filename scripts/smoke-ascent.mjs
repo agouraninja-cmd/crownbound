@@ -1,18 +1,22 @@
-// The Ascension's scenarios (The Four Masters), in a file of their own beside smoke.mjs — which opens the
-// browser, loads the game once on a blank save, and hands this what it needs. Each scenario seeds the saves
-// it wants (`load(seed)`) and reads the game through window.__game.ascent.
-//   node scripts/smoke.mjs paths        each master chosen in turn by a Squire: the warning, the title, the
-//                                       first lesson (his master's own kind) and a second of another kind
-//                                       asked of ITS master (One Kind Each), the keys swapped
-//                                       on the Character page, X, the title following his virtues — and every
-//                                       path's arts, the spellcasters, a device built at a bench
+// The Ascension's scenarios (The Four Masters; five masters and five virtues since The Five Virtues), in a
+// file of their own beside smoke.mjs — which opens the browser, loads the game once on a blank save, and hands
+// this what it needs. Each scenario seeds the saves it wants (`load(seed)`) and reads the game through
+// window.__game.ascent.
+//   node scripts/smoke.mjs paths        each of the five masters chosen in turn by a Squire: the warning, the
+//                                       title, the first lesson (his master's own kind) and a second of another
+//                                       kind asked of ITS master (One Kind Each), the keys swapped on the
+//                                       Character page, X, the title following his virtues — and every path's
+//                                       arts: the spellcasters and the bare hand, a device built at a bench,
+//                                       the dragic's minds, shadow and shapes, the meric's mending, vines and
+//                                       the four elements
 //   node scripts/smoke.mjs character    the Character tab beside Settings on Esc, before and after a mentor:
 //                                       a key put, swapped and cleared by clicks
 //   node scripts/smoke.mjs ascension    the work his mentor gives: wolves, the boar, the bandits, the militia
 //                                       — by arms and by wits — and what a fall costs
 //   node scripts/smoke.mjs coronation   the ceremony at each master's mark: put off, cut short, held
-//   node scripts/smoke.mjs masters      the four places: the paths to them, the doors, the gate, the stair,
-//                                       the knocking stone and the workshop under it, an art in each
+//   node scripts/smoke.mjs masters      the five places: the paths to them, the doors, the gate, the stair,
+//                                       the knocking stone and the workshop under it, the grove and its four
+//                                       elements, an art in each
 //
 // Wherever a number is checked it is worked out from the game's own tables (window.__game.CONFIG,
 // ascent.rules), and wherever a master's words are checked they are read from his own voice
@@ -22,19 +26,21 @@
 // do not hang on the software renderer's frame rate.
 
 import { CONFIG, MASTER_ORDER, masterWho } from '../src/state/config.js';
-import { PATHS, FOCI, artById, artsOf, an } from '../src/state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, artById, artsOf, an, inWords, teachable, upcoming } from '../src/state/paths.js';
 import { VOICE as WARIN } from '../src/ascent/voices/warin.js';
 import { VOICE as IDONEA } from '../src/ascent/voices/idonea.js';
 import { VOICE as GERVASE } from '../src/ascent/voices/gervase.js';
 import { VOICE as BASILIA } from '../src/ascent/voices/basilia.js';
+import { VOICE as OSWIN } from '../src/ascent/voices/oswin.js';
 import { KNOCK_RAPS } from '../src/player/playerAnim.js'; // (the knock's three raps of the fist)
 
 export const ASCENT_SCENARIOS = ['paths', 'character', 'ascension', 'coronation', 'masters'];
 
-const VOICES = { warin: WARIN, idonea: IDONEA, gervase: GERVASE, basilia: BASILIA };
+const VOICES = { warin: WARIN, idonea: IDONEA, gervase: GERVASE, basilia: BASILIA, oswin: OSWIN };
 // The words of src/ascent/mentorTalk.js and src/ascent/ascent.js that a check reads, typed as they say them:
-// those two load state.js, which wants a browser. (The virtues' names are state.js's STAT_NAMES.)
-const VIRTUE = { ath: 'Athleticism', int: 'Intelligence', wis: 'Wisdom', inf: 'Influence' };
+// those two load state.js, which wants a browser. (The virtues' names are state.js's STAT_NAMES, in its order.)
+const VIRTUE = { ath: 'Athleticism', int: 'Intelligence', wis: 'Wisdom', inf: 'Influence', mnd: 'Mindfulness' };
+const VIRTUES = Object.keys(VIRTUE);
 const REPLY = { teach: 'What do you teach?', mentor: 'What is a mentor?', others: 'Where are the other masters?', want: 'Will you be my mentor?', sure: 'I am sure. Be my mentor.', again: 'Let me think again' };
 const WAR = 'One day there may be war beyond our borders, and a squire rides with his master.';
 const KEYS_ASIDE = 'Keys 1 to 6. Set them on the Character page (Esc).';
@@ -46,13 +52,103 @@ const noFocus = () => `You have no spellcaster yet. ${masterWho('idonea')} will 
 const focusLine = (id) => `${FOCI[id].name} in hand. ${FOCI[id].tell}`;
 const titleChanged = (path) => `You are ${an(PATHS[path].name)} now: ${VIRTUE[PATHS[path].virtue]} is your strongest virtue, and your outfit follows it.`;
 // the first art of each kind, as its own master teaches it
-const FIRST = { sword: 'lunge', wizard: 'firebolt', artificer: 'crossbow', sorcerer: 'wild' };
+const FIRST = { sword: 'lunge', wizard: 'firebolt', artificer: 'crossbow', dragic: 'mindspeech', meric: 'mend' };
 const RANKS = ['Peasant', 'Squire', 'Knight', 'Lord', 'King'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// "A", "A and B", "A, B and C" (mentorTalk.js listOf)
+const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+// a share of one, as a master says it (mentorTalk.js shareWords): "half", "seven tenths", "three quarters"
+const shareWords = (x) => {
+  const h = Math.round(x * 100);
+  const round = { 25: 'a quarter', 50: 'half', 75: 'three quarters' }[h];
+  if (round) return round;
+  if (h % 10 === 0) return h === 10 ? 'one tenth' : `${inWords(h / 10)} tenths`;
+  return `${inWords(h)} parts in a hundred`;
+};
+// every point of XP he has ever earned, all five virtues together (state.js totalXp): what a mind is weighed
+// against. `levels` and `xp`: [Athleticism, Intelligence, Wisdom, Influence, Mindfulness]
+const totalXp = (levels, xp = []) => levels.reduce((sum, level, i) => sum + (CONFIG.xpPerLevel * level * (level - 1)) / 2 + (xp[i] ?? 0), 0);
+const xpWords = (n) => Math.round(n).toLocaleString('en-US');
 
-// What mentorTalk.js's facts() hands a voice, for the lines checked here. `levels`: { ath, int, wis, inf };
-// `title`: the title the line names (the warning's, the choosing's), with no virtue standing level with it.
-function factsOf(id, { name = 'Wat', rank = 'Squire', levels = {}, title = null, mentor = null, toSquire = 1, shown = true } = {}) {
+// ---------- the narrator's words for the dragic's and the meric's arts (src/ascent/ascent.js), typed ----------
+// a creature, as he is told of it ("the wolf"), and whether it is a "he"
+const KIND_NAME = { rat: 'rat', wolf: 'wolf', alpha: 'great gray wolf', boar: 'great boar', bandit: 'bandit', chief: 'bandits’ chief' };
+const MAN = { bandit: true, chief: true };
+const SAYS = {
+  // a refusal (blocked)
+  weak: (art) => `${art.name} carries you nowhere yet: it wants ${VIRTUE[PATHS[art.path].virtue]} ${art.does.find((d) => d.kind === 'port').from}.`,
+  nomind: 'There is no mind there to reach. Look at the one you mean.',
+  nothing: 'Nothing here to take in. Stand by a tree, by water, or by a fire.',
+  shape: 'Not in this shape. The same key turns you back.',
+  aloft: 'Not from the air. The same key sets you down.',
+  // what an art found out (artSays)
+  taken: (kind, seconds) => `${cap(`the ${KIND_NAME[kind]}`)} is yours, for ${inWords(seconds)} seconds.`,
+  worn: (kind, seconds) => `You are in the ${KIND_NAME[kind]}’s body, for ${inWords(seconds)} seconds. Your own stands where you left it. (The same key brings you back.)`,
+  resists: (kind, mine) => `${cap(`the ${KIND_NAME[kind]}`)} throws you out: ${MAN[kind] ? 'his' : 'its'} mind is too strong for you. (${xpWords(CONFIG.minds[kind])} XP to your ${xpWords(mine)}.)`,
+  aura: (felled, stood) => `${felled === 1 ? 'One drops' : `${cap(inWords(felled))} drop`} senseless.${stood ? ` ${stood === 1 ? 'One is' : `${cap(inWords(stood))} are`} too strong for you.` : ''}`,
+  heard: 'Your blow is heard: the hush is over.',
+  shaped: (kind) => `You wear a ${kind}’s shape. (The same key turns you back.)`,
+  back: 'You are back in your own body.',
+  took: {
+    wood: 'The tree sinks into the ground and rises in you: your skin is bark. (The same key lets it out.)',
+    water: 'The water runs up through the ground into you: your wounds close as you go. (The same key lets it out.)',
+    fire: 'The fire goes into the ground and burns in you instead: what comes near is scorched. (The same key lets it out.)',
+    lightning: 'The storm goes to ground and into your limbs: you are as quick as it is. (The same key lets it out.)',
+  },
+};
+// a mind beside his own, in words (weigh): what Read Mind tells him under a creature's thought
+const weigh = (kind, mine) => {
+  const xp = CONFIG.minds[kind];
+  const tail = `(${xpWords(xp)} XP to your ${xpWords(mine)}.)`;
+  const its = MAN[kind] ? 'His' : 'Its';
+  const take = artById('dominate').does.find((d) => d.kind === 'thrall').under;
+  const fell = artById('aura').does.find((d) => d.under !== undefined).under;
+  if (xp < mine * take) return `${its} mind would bend to you. ${tail}`;
+  if (xp < mine * fell) return `Too strong to command — but your Aura Blast would drop ${MAN[kind] ? 'him' : 'it'}. ${tail}`;
+  return `${its} mind is stronger than yours. ${tail}`;
+};
+const SENSELESS = (kind) => `Nothing at all: ${MAN[kind] ? 'he' : 'it'} is senseless.`;
+// a master's mind, heard (never taken) — and what he answers, mind to mind: what he has for this man now, or
+// what comes next (masterAnswer; `levels`: { ath, … }, `learned`: { art id: … })
+const MASTER_MIND = {
+  warin: 'The pells want new rope. And whether you will come back tomorrow.',
+  idonea: 'A page she has read forty times — and, under it, your Wisdom, weighed.',
+  gervase: 'A gear, a ratio, a very long sum. He has forgotten his dinner again.',
+  basilia: 'A closed door, and someone amused behind it. She knew you were there.',
+  oswin: 'Rain by evening: the roots say so. He is glad you came, and will not say it.',
+};
+const MIND_HEARD = 'Heard in a mind. A master’s mind can be heard, never taken.';
+const MIND_SPOKEN = 'Spoken mind to mind.';
+const masterAnswer = (id, levels, learned, building = null) => {
+  const kind = CONFIG.masters[id].path;
+  const ready = teachable(levels, learned, building, kind)[0];
+  if (ready) return `I hear you. Come to me: ${ready.name} is yours to learn.`;
+  const next = upcoming(levels, learned, kind)[0];
+  if (next) return `I hear you. Nothing new yet: ${next.art.name} comes at ${VIRTUE[next.virtue]} ${next.level}.`;
+  return 'I hear you. You have learned everything I teach.';
+};
+// the named places a Shadow Step at its last reach may go to, once he has stood in them (namedPlaces)
+const PLACE_NAME = {
+  home: 'Your hovel',
+  green: 'The village green',
+  hollin: 'Hollin Cross',
+  warin: 'Sir Warin’s training yard',
+  idonea: 'Dame Idonea’s stone house',
+  gervase: 'Master Gervase’s glade',
+  basilia: 'Lady Basilia’s hall',
+  oswin: 'Elder Oswin’s grove',
+  wolves: 'The wolves’ wood',
+  boar: 'The boar’s ground',
+  bandits: 'The bandits’ road',
+};
+const SHADOW_ASK = 'You stand in the shadow between places. Where will you step out?';
+const SHADOW_AHEAD = (reach) => `Just ahead, ${inWords(reach)} paces`;
+const SHADOW_STAY = 'Nowhere. Stay here.';
+
+// What mentorTalk.js's facts() hands a voice, for the lines checked here. `levels`: { ath, int, wis, inf, mnd };
+// `title`: the title the line names (the warning's, the choosing's); `tie`: the virtues that stand level with
+// the title's own (their keys) — said only in the warning and in the outfit after the yes.
+function factsOf(id, { name = 'Wat', rank = 'Squire', levels = {}, title = null, tie = [], mentor = null, toSquire = 1, shown = true } = {}) {
   const v = VOICES[id];
   const friend = name || v.friend;
   const step = (r) => RANKS.indexOf(r);
@@ -70,9 +166,9 @@ function factsOf(id, { name = 'Wat', rank = 'Squire', levels = {}, title = null,
     lv: toSquire === 1 ? 'One more virtue level and you are a Squire.' : `${toSquire} more virtue levels and you are a Squire.`,
     late: false,
     wounded: false,
-    handsFrom: CONFIG.paths.handsFrom,
-    anHandsFrom: an(CONFIG.paths.handsFrom),
-    handsNow: step(rank) >= step(CONFIG.paths.handsFrom),
+    // (a wizard's bare hand: the share of a spell's strength it throws, and of its wait — CONFIG.paths.hands)
+    handPower: shareWords(CONFIG.paths.hands.power),
+    handWait: shareWords(CONFIG.paths.hands.cooldown),
     finer: tier(rank) < tier('King'),
     kingAt: CONFIG.ranks.find((r) => r.title === 'King').totalLevels,
     village: CONFIG.realm.village,
@@ -83,9 +179,9 @@ function factsOf(id, { name = 'Wat', rank = 'Squire', levels = {}, title = null,
     anTitle: title ? an(PATHS[title].name) : '',
     V: key ? VIRTUE[key] : '',
     level: key ? levels[key] : 0,
-    tie: [],
-    tieWords: key ? VIRTUE[key] : '',
-    tieMine: false,
+    tie: tie.map((k) => VIRTUE[k]),
+    tieWords: key ? listOf([VIRTUE[key], ...tie.map((k) => VIRTUE[k])]) : '',
+    tieMine: tie.length > 0 && title === CONFIG.masters[id].path, // (the tie is decided by this master's own kind)
     m: m ? { id: mentor, who: masterWho(mentor), he: m.he, He: cap(m.he), him: m.him, his: m.his, home: m.home } : null,
     pupil: !!mentor && mentor !== id, // (another master's squire: a device of Master Gervase's built at his mentor's bench)
   };
@@ -142,23 +238,23 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
   const promptNow = () => g(() => { const p = document.getElementById('interact-prompt'); return p.classList.contains('hidden') ? '' : p.textContent; });
 
   // ---------- a save to begin from ----------
-  // levels: [Athleticism, Intelligence, Wisdom, Influence] — they must add up to the rank given; xp the same
-  // four, toward each one's next level.
-  const FLOOR = { Peasant: 4, Squire: 12, Knight: 25, Lord: 45, King: 70 };
-  const CEIL = { Peasant: 11, Squire: 24, Knight: 44, Lord: 69, King: 999 };
+  // levels: [Athleticism, Intelligence, Wisdom, Influence, Mindfulness] — they must add up to the rank given
+  // (the ranks are counted over the five virtues: CONFIG.ranks); xp the same five, toward each one's next level.
+  const FLOOR = Object.fromEntries(CONFIG.ranks.map((r) => [r.title, r.totalLevels]));
+  const CEIL = Object.fromEntries(CONFIG.ranks.map((r, i) => [r.title, (CONFIG.ranks[i + 1]?.totalLevels ?? 1000) - 1]));
   const learned = (...ids) => Object.fromEntries(ids.map((id) => [id, dstr(-3)]));
-  function seed({ rank = 'Peasant', levels = [1, 1, 1, 1], xp = [0, 0, 0, 0], name = 'Wat', coins = 0, owned = [], wielded = 'stick', training = null, arc = null, met = null, folk = null, coronationAt = null, history = [] } = {}) {
+  function seed({ rank = 'Peasant', levels = [1, 1, 1, 1, 1], xp = [0, 0, 0, 0, 0], name = 'Wat', coins = 0, owned = [], wielded = 'stick', training = null, arc = null, met = null, folk = null, coronationAt = null, history = [] } = {}) {
+    if (levels.length !== VIRTUES.length) throw new Error(`five virtues: ${levels.length} levels given`);
     const total = levels.reduce((a, b) => a + b, 0);
     if (total < FLOOR[rank] || total > CEIL[rank]) throw new Error(`a ${rank} has ${FLOOR[rank]}–${CEIL[rank]} levels: ${total} given`);
     const iso = new Date().toISOString();
-    const [ath, int, wis, inf] = levels.map((level, i) => ({ level, xp: xp[i] }));
     return {
-      saveVersion: 14,
+      saveVersion: CONFIG.saveVersion,
       createdAt: iso,
       lastPlayedAt: iso,
       lastQuestDate: dstr(-1),
       rank,
-      stats: { ath, int, wis, inf },
+      stats: Object.fromEntries(VIRTUES.map((k, i) => [k, { level: levels[i], xp: xp[i] ?? 0 }])),
       coins,
       treasury: { name: '', current: 0, goal: 10000, pledge: 0, log: [], rolls: [], conquered: [] },
       streak: { current: 1, best: 3 },
@@ -233,8 +329,55 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         world: (lx, lz) => ({ x: Y.x + lx * cos + lz * sin, z: Y.z - lx * sin + lz * cos }),
         local: (x, z) => ({ x: (x - Y.x) * cos - (z - Y.z) * sin, z: (x - Y.x) * sin + (z - Y.z) * cos }),
       };
+      // Elder Oswin's glade is turned in the world too (grove.js: its own frame has +z looking back down the
+      // path), and its middle is open ground: where the dragic's and the meric's arts are tried on a foe. A spot
+      // in it is given in the glade's own frame.
+      const Gv = G.layout.LAYOUT.masters.oswin.grove;
+      const gcos = Math.cos(Gv.turn);
+      const gsin = Math.sin(Gv.turn);
+      const glade = (lx, lz) => ({ x: Gv.x + lx * gcos + lz * gsin, z: Gv.z - lx * gsin + lz * gcos });
       window.__v5 = {
         hits,
+        glade,
+        // set down in the glade at one spot of its frame, turned to another (his arts put away and ready, as put)
+        stand(a, b) {
+          const from = glade(...a);
+          const to = glade(...b);
+          window.__v5.put(from.x, from.z, to.x, to.z);
+        },
+        // walked to a spot and turned (the eye behind him) with what he has on him LEFT on him — a shape, an
+        // element held, the hush: put() takes those away
+        set(x, z, fx, fz) {
+          p.teleport(x, z, p.pos.y + 2);
+          const yaw = Math.atan2(fx - x, fz - z);
+          p.faceYaw(yaw);
+          G.orbitCam.setView(yaw + Math.PI, 0.22, 5.2);
+        },
+        // One of the Ascension's foes set down in the glade by the game's own hand (foes.spawn) — of a band that
+        // is no task's, so nothing is paid or told for it — standing still unless told otherwise (`still: false`:
+        // it prowls and hunts as its kind does); senseless, held fast or dazed for so many seconds if asked.
+        foe(kind, lx, lz, { band = 'pack', side = 'foe', still = true, sleep = 0, root = 0, stun = 0 } = {}) {
+          const at = glade(lx, lz);
+          const f = A.foes.spawn(kind, at.x, at.z, { side, home: { x: at.x, z: at.z, r: 1 }, band, seed: 3 });
+          if (still) f.wait = 999;
+          f.sleep = sleep;
+          f.root = root;
+          f.stun = stun;
+          return f;
+        },
+        // …and every one of them taken away again, with whatever he had laid down or on him
+        tidy() {
+          A.foes.clear();
+          A.arts.reset();
+          A.arts.readyAll();
+          p.hp = p.maxHp;
+          p.onHpChange(p.hp, p.maxHp);
+        },
+        // what the speech box shows of a word called out (a mind's answer, a master's praise): read as it is put up
+        called() {
+          const s = G.folk.talkShown();
+          return s?.call ? { who: s.who, text: s.text, aside: document.querySelector('#talk [data-talk-aside]')?.textContent ?? '' } : null;
+        },
         run(seconds) {
           const yaw = G.orbitCam.getYaw();
           for (let i = 0; i < Math.round(seconds / DT); i++) {
@@ -359,7 +502,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       const A = window.__game.ascent;
       const P = A.places();
       const out = { places: P };
-      for (const id of ['warin', 'idonea', 'gervase', 'basilia']) {
+      for (const id of Object.keys(window.__game.CONFIG.masters)) {
         const m = A.masters[id];
         out[id] = {
           at: P[id],
@@ -367,6 +510,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           bench: { x: m.bench.x, y: m.bench.y, z: m.bench.z, facing: m.bench.facing },
           targets: m.targets.map(({ x, y, z, r, top, kind }) => ({ x, y, z, r, top, kind })),
           ceremony: m.place.ceremony ? { ...m.place.ceremony } : null,
+          // (what of his place a meric may take into his body: Elder Oswin's grove has all four)
+          elements: (m.place.elements ?? []).map(({ kind, x, z, r }) => ({ kind, x, z, r })),
         };
       }
       return out;

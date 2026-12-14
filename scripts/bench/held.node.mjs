@@ -4,20 +4,27 @@
 // only keeps books (scripts/bench/gl-book.mjs), so "what the renderer still holds" —
 // geometries, GL buffers, vertex arrays, programs — is three's own count, and nothing
 // here needs a browser. The Ascension is the game's own: the glue booted as main.js
-// boots it (src/ascent/ascent.js initAscent — the four masters at their places, the
+// boots it (src/ascent/ascent.js initAscent — the five masters at their places, the
 // arts, the foes and their work), and stepped by hand:
 //   · a band mustered, seen and sent home, time after time, leaves nothing behind
 //     (foeMesh.js disposeFoe);
-//   · every art of every path, cast at its master's place and seen time after time,
-//     leaves nothing behind (artFx.js: an artificer's quarrels, pots, snares and
-//     springalds are copies of one pattern each, and a scatter of caltrops gives its
-//     geometry back);
-//   · a talk held with each of the four masters — the choosing, his first lesson (and
+//   · every art of every path — all five kinds, each art on a key of its own in its turn
+//     — cast at its master's place and seen time after time, leaves nothing behind
+//     (artFx.js: an artificer's quarrels, pots, snares and springalds are copies of one
+//     pattern each, and a scatter of caltrops gives its geometry back). The dragic's and
+//     the meric's are given what they work on, so that each is really done and seen: a
+//     wolf stood before him for the arts that reach a mind (it is spoken to, read, taken,
+//     its body worn — and its own body given back with it), the open sky for a flight,
+//     and each of the four things of Elder Oswin's grove for Absorb (taken in, and let
+//     out again) — false selves, a shape put on, a husk left standing, stones lifted,
+//     vines and thorns: none of it is left with the renderer;
+//   · a talk held with each of the five masters — the choosing, his first lesson (and
 //     Master Gervase's showing of his stone), a visit, a lesson and the work — seen line
 //     by line, time after time, leaves nothing behind, and the master at his post;
-//   · the Character tab, opened and shut, leaves no GL buffer, vertex array or program
-//     of its own behind, and no listener of its dead renderer on the materials the whole
-//     game shares (ui/character.js buildStage);
+//   · the Character tab, opened and shut in each title's outfit (the dragic's and the
+//     meric's among them), leaves no GL buffer, vertex array or program of its own
+//     behind, and no listener of its dead renderer on the materials the whole game
+//     shares (ui/character.js buildStage);
 //   · the militia, who go wherever he leads, never stand inside a solid thing of the
 //     bandits' camp (foes.js: an ally is held out of every collider in the world);
 //   · a band is not made all in the one step he crosses its line: its bodies are made
@@ -25,8 +32,8 @@
 //   · the Coronation's guard, drawn up at each master's ceremony mark and seen, is given
 //     back when the ceremony is over, whether it is held to its end or cut short
 //     (coronation.js).
-// Exits 1 on any fault. Run it after touching artFx.js, foeMesh.js, foes.js,
-// coronation.js, the masters' bodies or places, or ui/character.js.
+// Exits 1 on any fault. Run it after touching artFx.js, arts.js, foeMesh.js, foes.js,
+// coronation.js, the masters' bodies or places, player/armor.js, or ui/character.js.
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { bookGL } = await import('./gl-book.mjs');
@@ -36,7 +43,7 @@ const { createInsides } = await import('../../src/scene/insides.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
 const { REALM_BOUND, ROAD } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
-const { CONFIG, MASTER_ORDER, masterWho } = await import('../../src/state/config.js');
+const { CONFIG, MASTER_ORDER, masterWho, masterOfPath } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const T = await import('../../src/ascent/mentorTalk.js');
 const { createPlayer } = await import('../../src/player/player.js');
@@ -177,15 +184,21 @@ const held = () => `${renderer.info.memory.geometries} geometries, ${books.buffe
 
 // ---------- the save, set as each part wants it ----------
 const st = S.getState();
-const VIRTUES = ['ath', 'int', 'wis', 'inf'];
+const VIRTUES = Object.keys(S.STAT_NAMES); // (the five virtues, as the save names them)
 const NULL6 = () => [null, null, null, null, null, null];
+// every virtue at `rest`, but those given their own level: { wis: 1 }
+const lv = (own = {}, rest = 3) => Object.fromEntries(VIRTUES.map((k) => [k, own[k] ?? rest]));
+// …and one path's own virtue at n, the rest at 3
+const lvFor = (pathId, n) => lv({ [P.PATHS[pathId].virtue]: n });
+// six keys, with these arts on the first of them
+const keysWith = (...ids) => [...ids, ...NULL6()].slice(0, 6);
 // his mentor's training as this build writes it (the title by the rule, from the levels the save has)
 const trainingOf = (mentor, more = {}) => ({ mentor, since: '2026-06-01', title: P.titleOf(st.stats, null, CONFIG.masters[mentor].path), learned: {}, keys: NULL6(), ...more });
 // the save changed by hand and told (the test world's commit: the glue dresses him, the bar is drawn anew)
 function fresh({ rank = 'Lord', levels = null, mentor = null, training = {}, arc = {}, crownOwed = false } = {}) {
   for (const k of ['training', 'met']) delete st[k];
   st.rank = rank;
-  if (levels) st.stats = Object.fromEntries(VIRTUES.map((k, i) => [k, { level: levels[i], xp: 0 }]));
+  if (levels) st.stats = Object.fromEntries(VIRTUES.map((k) => [k, { level: levels[k], xp: 0 }]));
   st.coronationAt = crownOwed ? '2026-06-01T12:00:00.000Z' : null;
   st.arc = arc;
   if (mentor) st.training = trainingOf(mentor, training);
@@ -195,7 +208,7 @@ function fresh({ rank = 'Lord', levels = null, mentor = null, training = {}, arc
   G.arts.readyAll();
 }
 
-fresh({ rank: 'Lord', levels: [3, 3, 1, 3], mentor: 'warin' });
+fresh({ rank: 'Lord', levels: lv({ wis: 1 }), mentor: 'warin' });
 st.folk = Object.fromEntries(Array.from({ length: CONFIG.arc.militia.friends + 12 }, (_, i) => [`neighbor${i}`, { met: 'x' }]));
 put(LAYOUT.playerSpawn.x, LAYOUT.playerSpawn.z, 0, 0);
 look({ x: player.pos.x - 6, z: player.pos.z - 6 }, player.pos);
@@ -338,54 +351,134 @@ function standBefore(t, toward, d = 6) {
   }
   return null;
 }
+// …and where he stands by a thing of a place to take it into his body (the meric's Absorb): a step and a
+// half clear of it, on the side of `toward`, facing it
+function standBy(e, toward) {
+  const base = Math.atan2(toward.x - e.x, toward.z - e.z);
+  const r = (e.r ?? 0) + 1.5;
+  for (let i = 0; i < 72; i++) {
+    const a = base + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 36);
+    const x = e.x + Math.sin(a) * r;
+    const z = e.z + Math.cos(a) * r;
+    const y = insides.groundAt(x, z, Infinity);
+    if (!solidAt(world.colliders, x, z, 0.5, y)) return { x, y, z };
+  }
+  return null;
+}
 {
   const casts = 5;
   const long = { springald: 3, starfall: 3 }; // seconds an art is watched for (1.6 otherwise)
+  const has = (art, ...kinds) => art.does.some((d) => kinds.includes(d.kind));
   let all = 0;
+  let wanted = 0;
   for (const id of P.PATH_ORDER) {
     // the master known for this kind of fighting is his mentor; the arts are tried on a target of his place
-    const mentor = MASTER_ORDER.find((m) => CONFIG.masters[m].path === id);
+    const mentor = masterOfPath(id);
     const arts = P.artsOf(id);
-    const levels = VIRTUES.map((k) => (k === P.PATHS[id].virtue ? 20 : 3));
-    fresh({ rank: 'Lord', levels, mentor, training: { learned: Object.fromEntries(arts.map((a) => [a.id, 'x'])), keys: arts.map((a) => a.id), ...(id === 'wizard' ? { focus: 'staff' } : {}) } });
-    const t = G.masters[mentor].targets[1];
-    const post = G.masters[mentor].place.post;
+    const m = G.masters[mentor];
+    const t = m.targets[1];
+    const post = m.place.post;
     const at = standBefore(t, post);
     if (!want(!!at, `${masterWho(mentor)}'s place: nowhere to stand to cast at his target (${t.x.toFixed(1)}, ${t.z.toFixed(1)})`)) continue;
     // the eye behind him, a little to the side, on the target
     const back = { x: at.x + ((at.x - t.x) / 6) * 5 + ((at.z - t.z) / 6) * 2, z: at.z + ((at.z - t.z) / 6) * 5 - ((at.x - t.x) / 6) * 2 };
-    for (const art of arts) {
-      const k = S.keysOf().indexOf(art.id) + 1;
-      const cast = () => {
-        G.arts.reset();
-        G.arts.readyAll();
-        put(at.x, at.z, t.x, t.z, at.y + 0.5);
-        look(back, t, 3, at.y);
-        step(0.1);
-        const done = G.arts.use(k);
-        for (let f = 0; f < (long[art.id] ?? 1.6) * 30; f++) {
-          step(1 / 30);
-          if (f % 3 === 0) draw();
-        }
-        return done ? 1 : 0;
-      };
-      const settle = () => {
-        G.arts.reset();
-        step(1.5);
-        draw();
-        return held();
-      };
-      cast(); // (what an art is made of once and kept — a pattern, a pool — is the renderer's from its first cast)
-      const before = settle();
-      let done = 0;
-      for (let i = 0; i < casts; i++) done += cast();
-      const after = settle();
-      all += done;
-      want(done === casts, `${art.name}, at ${masterWho(mentor)}'s place: cast ${done} times of ${casts}`);
-      want(after === before, `${art.name}, cast and seen ${casts} times: the renderer held ${before}, and now ${after}`);
+    // (…and behind him the same way, wherever else he is stood: by a thing of the place)
+    const eyeBehind = (from, to) => {
+      const d = Math.hypot(from.x - to.x, from.z - to.z) || 1;
+      return { x: from.x + ((from.x - to.x) / d) * 5 + ((from.z - to.z) / d) * 2, z: from.z + ((from.z - to.z) / d) * 5 - ((from.x - to.x) / d) * 2 };
+    };
+    // The dragic's and the meric's arts are given what they work on: a wolf stood between him and the target,
+    // senseless (so that it stays where it is put) — a mind to speak into, to read, to take and to wear, a
+    // body for the vines to hold and to run through. It is the game's own (foes.js), and goes home with each cast.
+    const living = id === 'dragic' || id === 'meric';
+    const beast = { x: at.x + (t.x - at.x) * 0.6, z: at.z + (t.z - at.z) * 0.6 };
+    const wolf = () => {
+      const f = G.foes.spawn('wolf', beast.x, beast.z, { home: { x: beast.x, z: beast.z, r: 1 }, band: 'bench', seed: 3 });
+      f.wait = 999;
+      f.sleep = 30;
+      return f;
+    };
+    // (a flight wants open sky: the bench must not have set him under a roof for it)
+    const sky = !insides.roomAt(at.x, at.y, at.z);
+    // the six keys hold six arts: a kind with more is carried six at a time, each art on a key in its turn
+    for (let from = 0; from < arts.length; from += 6) {
+      const six = arts.slice(from, from + 6);
+      fresh({ rank: 'Lord', levels: lvFor(id, 20), mentor, training: { learned: Object.fromEntries(arts.map((a) => [a.id, 'x'])), keys: keysWith(...six.map((a) => a.id)), ...(id === 'wizard' ? { focus: 'staff' } : {}) } });
+      for (const art of six) {
+        const k = S.keysOf().indexOf(art.id) + 1;
+        const again = !!art.cast.again; // (an art that lasts: the same key ends it)
+        // Absorb is cast by each thing of the place that can be taken in, one after another; every other art
+        // from the one spot, at the target
+        const stands = has(art, 'absorb')
+          ? (m.place.elements ?? []).map((e) => ({ from: standBy(e, post), to: e, holds: e.kind }))
+          : [{ from: at, to: t, holds: null }];
+        if (has(art, 'absorb')) want(stands.length >= 4 && stands.every((s) => s.from), `${art.name}: ${masterWho(mentor)}'s place has ${stands.length} things to take in, and a place to stand by ${stands.filter((s) => s.from).length} of them`);
+        if (has(art, 'fly')) want(sky, `${art.name}: the bench stood him under a roof at ${masterWho(mentor)}'s place`);
+        // what the art leaves ON HIM, asked of the arts a moment after the cast: an art that lasts is really begun
+        const begun = (holds) => {
+          const on = G.arts.lasts();
+          if (has(art, 'shift')) return !!on.shape;
+          if (has(art, 'fly')) return !!on.flight;
+          if (has(art, 'swap')) return !!on.swap;
+          if (has(art, 'absorb')) return on.held?.kind === holds;
+          if (has(art, 'decoy')) return on.doubles > 0;
+          if (has(art, 'hush')) return on.hush > 0;
+          return true;
+        };
+        const cast = () => {
+          let done = 0;
+          for (const s of stands) {
+            if (!s.from) continue;
+            G.arts.reset();
+            G.foes.clear();
+            G.arts.readyAll();
+            player.hp = player.maxHp;
+            put(s.from.x, s.from.z, s.to.x, s.to.z, s.from.y + 0.5);
+            if (living) wolf();
+            look(s.from === at ? back : eyeBehind(s.from, s.to), s.to, 3, s.from.y);
+            step(0.1);
+            let ok = G.arts.use(k);
+            for (let f = 0; f < (long[art.id] ?? 1.6) * 30; f++) {
+              step(1 / 30);
+              if (f % 3 === 0) draw();
+            }
+            ok = ok && begun(s.holds);
+            if (again) {
+              // …and ended by its own key (an element held is let out: a cast of its own), and that seen too
+              ok = G.arts.use(k) && ok;
+              for (let f = 0; f < 36; f++) {
+                step(1 / 30);
+                if (f % 3 === 0) draw();
+              }
+              const on = G.arts.lasts();
+              ok = ok && !on.shape && !on.flight && !on.swap && !on.held;
+            }
+            done += ok ? 1 : 0;
+          }
+          return done;
+        };
+        const settle = () => {
+          G.arts.reset();
+          G.foes.clear();
+          step(1.5);
+          draw();
+          return held();
+        };
+        cast(); // (what an art is made of once and kept — a pattern, a pool — is the renderer's from its first cast)
+        const before = settle();
+        let done = 0;
+        for (let i = 0; i < casts; i++) done += cast();
+        const after = settle();
+        all += done;
+        wanted += casts * stands.length;
+        want(done === casts * stands.length, `${art.name}, at ${masterWho(mentor)}'s place: cast${again ? ' (begun, and ended by its own key)' : ''} ${done} times of ${casts * stands.length}`);
+        want(after === before, `${art.name}, cast and seen ${casts * stands.length} times: the renderer held ${before}, and now ${after}`);
+      }
     }
   }
-  console.log(`the arts: ${all} casts of ${P.PATH_ORDER.length * 6} arts seen, each kind at its master's place — the renderer holds what it held (${held()})`);
+  player.hp = player.maxHp;
+  want(G.foes.list.length === 0 && G.foes.waiting() === 0, `after the arts ${G.foes.list.length} of the bench's wolves are still abroad, and ${G.foes.waiting()} bodies kept`);
+  console.log(`the arts: ${all} casts of ${wanted} seen, of ${P.allNumbered().length} arts — each kind at its master's place, the dragic's and the meric's with a wolf to work on — the renderer holds what it held (${held()})`);
 }
 
 // ---------- a talk held with each master ----------
@@ -440,7 +533,7 @@ function standBefore(t, toward, d = 6) {
       await hold(G.talkWithMaster(id), 40, seen);
     };
     const round = async () => {
-      fresh({ rank: 'Squire', levels: [10, 10, 10, 10] });
+      fresh({ rank: 'Squire', levels: lv({}, 10) });
       if (stone && stone.state() !== 'shut') {
         stone.close();
         step(3);
@@ -477,35 +570,46 @@ function standBefore(t, toward, d = 6) {
 }
 
 // ---------- the Character tab, opened and shut ----------
+// In each title's outfit in its turn (his title is the path of his strongest virtue: the glue dresses him
+// in it, and the tab's own figure wears what he wears).
 {
-  fresh({ rank: 'Lord', levels: [20, 3, 3, 3], mentor: 'warin' });
-  // the materials the whole game shares, found on his own figure (meshUtils' BAKED and its mat() cache)
-  const shared = new Set();
-  player.mesh.group.traverse((o) => o.isMesh && shared.add(o.material));
-  const listening = () => [...shared].reduce((n, m) => n + (m._listeners?.dispose?.length ?? 0), 0);
-  put(LAYOUT.playerSpawn.x, LAYOUT.playerSpawn.z, 0, 0);
-  look({ x: player.pos.x - 4, z: player.pos.z - 4 }, player.pos);
-  draw(); // (the game's own renderer has drawn him: whatever it hangs on them is there already)
-  const before = listening();
-  const opens = 6;
+  const opens = 3; // (in each outfit)
   let drawn = 0;
+  let dressed = 0;
+  let most = 0;
   const left = [];
-  for (let i = 0; i < opens; i++) {
-    const tab = bookGL();
-    tab.canvas.clientWidth = 300;
-    tab.canvas.clientHeight = 420;
-    renderCharacter({
-      set innerHTML(v) {},
-      querySelector: (sel) => (sel === '[data-ch-canvas]' ? tab.canvas : null),
-    });
-    if (characterStage()?.triangles > 400) drawn += 1;
-    disposeCharacter();
-    left.push(tab.books);
+  for (const id of P.PATH_ORDER) {
+    fresh({ rank: 'Lord', levels: lvFor(id, 20), mentor: masterOfPath(id) });
+    want(G.armor.worn().path === id, `a man whose strongest virtue is ${S.STAT_NAMES[P.PATHS[id].virtue]} is dressed as “${G.armor.worn().path}” (the ${P.PATHS[id].name.toLowerCase()}'s outfit wanted)`);
+    // the materials the whole game shares, found on his own figure (meshUtils' BAKED and its mat() cache)
+    const shared = new Set();
+    player.mesh.group.traverse((o) => o.isMesh && shared.add(o.material));
+    const listening = () => [...shared].reduce((n, m) => n + (m._listeners?.dispose?.length ?? 0), 0);
+    put(LAYOUT.playerSpawn.x, LAYOUT.playerSpawn.z, 0, 0);
+    look({ x: player.pos.x - 4, z: player.pos.z - 4 }, player.pos);
+    draw(); // (the game's own renderer has drawn him: whatever it hangs on them is there already)
+    const before = listening();
+    for (let i = 0; i < opens; i++) {
+      const tab = bookGL();
+      tab.canvas.clientWidth = 300;
+      tab.canvas.clientHeight = 420;
+      renderCharacter({
+        set innerHTML(v) {},
+        querySelector: (sel) => (sel === '[data-ch-canvas]' ? tab.canvas : null),
+      });
+      if (characterStage()?.triangles > 400) drawn += 1;
+      if (characterStage()?.worn.path === id) dressed += 1;
+      disposeCharacter();
+      left.push(tab.books);
+    }
+    most = Math.max(most, shared.size);
+    want(shared.size > 0 && listening() === before, `the Character tab, opened and shut ${opens} times in the ${P.PATHS[id].name.toLowerCase()}'s outfit, left ${listening() - before} listeners of dead renderers on the game's ${shared.size} shared materials`);
   }
-  want(drawn === opens, `the Character tab's figure was drawn ${drawn} times of ${opens}`);
-  want(shared.size > 0 && listening() === before, `the Character tab, opened and shut ${opens} times, left ${listening() - before} listeners of dead renderers on the game's ${shared.size} shared materials`);
+  const all = opens * P.PATH_ORDER.length;
+  want(drawn === all, `the Character tab's figure was drawn ${drawn} times of ${all}`);
+  want(dressed === all, `the Character tab's figure wore his title's outfit ${dressed} times of ${all}`);
   for (const b of left) want(b.buffers === 0 && b.vaos === 0 && b.programs === 0 && b.contextsLost === 1, `a Character tab shut left ${b.buffers} GL buffers, ${b.vaos} vertex arrays and ${b.programs} programs (context given up: ${b.contextsLost})`);
-  console.log(`the Character tab: opened and shut ${opens} times — nothing left on the game's ${shared.size} shared materials, and every drawing surface given back empty`);
+  console.log(`the Character tab: opened and shut ${all} times, ${opens} in each of the ${P.PATH_ORDER.length} titles' outfits — nothing left on the game's shared materials (up to ${most} on his figure), and every drawing surface given back empty`);
 }
 
 // ---------- the Coronation's guard, drawn up and dismissed ----------
@@ -518,7 +622,7 @@ function standBefore(t, toward, d = 6) {
   const standing = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
   // a ceremony held at `id`'s mark, and cut short `cutAt` seconds in if that is given → { crowned, stood: the most of the guard there }
   const ceremony = async (id, cutAt = Infinity) => {
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
+    fresh({ rank: 'King', levels: lv({}, 18), mentor: id, crownOwed: true });
     const mark = G.masters[id].place.ceremony;
     const floor = insides.groundAt(mark.x, mark.z);
     const eye = { x: mark.x + Math.sin(mark.facing) * 12, z: mark.z + Math.cos(mark.facing) * 12 }; // down the aisle, looking up it

@@ -46,6 +46,8 @@ const WOODS = [
   { id: 'basilia', seed: 7867, marker: { kind: 'pennon', side: 1 } },
   // nothing to show the way to Master Gervase's: two trunks close either side of it where it leaves the clearing
   { id: 'gervase', seed: 7877, marker: { kind: 'trunks' } },
+  // Elder Oswin's (The Five Virtues): a cairn of mossy stones with a hoop of green withy on it
+  { id: 'oswin', seed: 7907, marker: { kind: 'cairn', side: -1 } },
 ];
 
 const NEAR_OUT = 106; // scatter.js's near ring (trees with trunks) runs out to here; the far wood (none) beyond
@@ -147,6 +149,8 @@ const GILT = col(0xc9a44a);
 const DARK_STONE = col(0x5b5e67); // dark stone, as Dame Idonea's house
 const LICHEN = col(0x8d9a6a);
 const GROOVE = col(0x24262c); // the shadow in a cut line
+const MOSS = col(0x5f8a45); // moss on Elder Oswin's cairn
+const WITHY = col(0x6fa04c); // a hoop of green willow
 const grain = (base) => (x, y, z, ny, out) => out.copy(base).multiplyScalar(0.86 + hash2(Math.round(x * 97 + y * 41), Math.round(z * 97)) * 0.24);
 const flat = (base) => (x, y, z, ny, out) => out.copy(base).multiplyScalar(0.94 + ny * 0.06);
 
@@ -218,6 +222,28 @@ function carvedStone(batch, place) {
   cup.translate(0, 1.05, 0.208);
   tintFaces(cup, flat(GROOVE));
   batch.add(cup, place);
+}
+
+// Elder Oswin's: a cairn of three mossy stones, one on another, and a hoop of green withy laid on the top one.
+function mossCairn(batch, place) {
+  let y = -0.1;
+  [[0.62, 0.42, 0.56, 7907], [0.46, 0.34, 0.42, 7919], [0.3, 0.26, 0.3, 7927]].forEach(([w, h, d, seed], i) => {
+    const g = soup(new THREE.BoxGeometry(w, h, d, 2, 2, 2));
+    roughen(g, 0.06, seed);
+    g.rotateY(i * 0.7);
+    g.translate(0, y + h / 2, 0);
+    y += h * 0.86;
+    tintFaces(g, (x, yy, z, ny, out) => {
+      out.copy(DARK_STONE).multiplyScalar(1.02 + hash2(Math.round(x * 53 + yy * 19), Math.round(z * 53)) * 0.2);
+      if (ny > 0.35) out.lerp(MOSS, 0.62);
+    });
+    batch.add(g, place);
+  });
+  const hoop = soup(new THREE.TorusGeometry(0.17, 0.022, 3, 10));
+  hoop.rotateX(Math.PI / 2 - 0.25);
+  hoop.translate(0, y + 0.03, 0);
+  tintFaces(hoop, flat(WITHY));
+  batch.add(hoop, place);
 }
 
 // Lady Basilia's: a tall staff of dark wood, a gilt knob at its head and a long
@@ -318,8 +344,9 @@ export function buildMasterwoods({ scene, wood = [], trees: clearing = [] }) {
       const place = { x: at.x, y: surfaceHeight(at.x, at.z), z: at.z, ry: Math.atan2(-at.x, -at.z) }; // its face to the village
       if (W.marker.kind === 'shield') shieldPost(batch, place);
       else if (W.marker.kind === 'stone') carvedStone(batch, place);
+      else if (W.marker.kind === 'cairn') mossCairn(batch, place);
       else pennonPost(batch, place);
-      colliders.push({ x: at.x, z: at.z, r: W.marker.kind === 'stone' ? 0.42 : 0.2 });
+      colliders.push({ x: at.x, z: at.z, r: W.marker.kind === 'stone' ? 0.42 : W.marker.kind === 'cairn' ? 0.4 : 0.2 });
     }
 
     // The trees: seven draws to each spot looked at, then the weeding.

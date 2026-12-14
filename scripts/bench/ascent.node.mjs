@@ -1,28 +1,38 @@
-// The Four Masters' arts and the Ascension, walked in plain node (a dev tool, not the game):
+// The five masters' arts and the Ascension, walked in plain node (a dev tool, not the game):
 //   node scripts/bench/ascent.node.mjs
 // The whole world is built for real — every house, collider and tree — with the player, the
-// granary's rats, the four masters at their places (src/ascent/mentors.js, as the glue builds them),
+// granary's rats, the five masters at their places (src/ascent/mentors.js, as the glue builds them),
 // the arts, the foes and the three pieces of work, and then stepped by hand at thirty frames a second.
 // His training is written into the save as state.js reads it (`training`: his mentor, his title, what
 // he has learned, his six keys, his spellcaster), and every art is cast through the key it is on:
-//   · every art of all four kinds (each learned from its own master) is cast at every target of every
-//     master's place, from that target's own floor (its `y`): it must be cast, land on that place's
-//     targets — on the one aimed at, for an art aimed at one — and leave him on his feet on a floor;
-//   · each art strikes with its own virtue: for a man who knows a cut, a spell, a device and sorcery,
-//     every blow is the rule's own number (its measure × his weapon and training, or his rank, × ITS
-//     virtue's power), and one virtue raised raises its own kind's blows alone; the Character page
-//     says each figure as it is dealt, at every rank, through every spellcaster;
+//   · every art of all five kinds (each learned from its own master: 41 on the keys, the Falling Cut
+//     and the Spark) is cast at every target of every master's place, from that target's own floor (its
+//     `y`): it must be cast, land on that place's targets if its row has a blow for them — on the one
+//     aimed at, for an art aimed at one — strike nothing if it has none, and leave him on his feet on a
+//     floor. The dragic's and the meric's are held to their own rules there: a master's mind heard and
+//     spoken into from within the art's reach (and never taken), a wolf's taken and its body worn, the
+//     Shadow Step ending where a man may stand, a flight begun only under open sky, an element taken in
+//     only where one stands within reach, and what lasts ended by its own key;
+//   · each art strikes with its own virtue: for a man who knows a cut, a spell, a device, a dark art and
+//     a meric's, every blow is the rule's own number (its measure × his weapon and training, or his
+//     rank, × ITS virtue's power), and one virtue raised raises its own kind's blows alone; the
+//     Character page says each figure as it is dealt, at every rank, through every spellcaster and
+//     from a bare hand;
 //   · a cut with a spellcaster in hand borrows his weapon and strikes as it does; with empty hands no
-//     cut is made; from Knight a lesser spell is cast bare-handed at its share of the power, a great one
-//     never, and below Knight none;
+//     cut is made; every one of the wizard's twelve spells is cast from a bare hand at every rank, at
+//     CONFIG.paths.hands' share of its power and ready again in its share of the wait — and through
+//     the wand, the book and the staff at each one's own power, wait and cost;
 //   · the plain swing strikes — a man with no mentor's is his weapon alone;
 //   · a snare ends the boar's rush — one under way, and one it is still pawing the ground for — and
 //     lets its pawing pose go; a gore it is winding up at a man in its reach still lands;
 //   · no art carries him through a wall, a shut door, a gate or a rail — the hovel's, and each master's
 //     place's, found from what the place gives — at any frame rate, nor wedges him into a crack; no bolt
 //     passes a thin wall, and one a wall stops ends there; a Springald set down hard against a wall, or
-//     beside one, stands clear of it and of him, and shoots only what it can see;
-//   · Storm Step sets him down as far on as he is told;
+//     beside one, stands clear of it and of him, and shoots only what it can see. The Shadow Step alone
+//     goes through what stands between — under open sky, and only to where a man may stand out of
+//     doors: within walls, or under the ground, it is stopped as the Storm Step is;
+//   · Storm Step sets him down as far on as he is told, and the Shadow Step as far as his Influence
+//     carries it;
 //   · the wolves are driven off with three watch fires, the boar charges and is
 //     taken in the covered pit, the bandits' chief is talked off the road — and
 //     each of them refused to a man of too little Wisdom;
@@ -50,6 +60,8 @@
 //   · the bounties are paid in coin, and no virtue gains a point of XP anywhere.
 // Exits 1 on any fault. Seconds, where the smoke suite's `paths` and `ascension`
 // take minutes: run it after touching an art's row, arts.js, foes.js or arc.js.
+// (scripts/bench/virtues.node.mjs proves what each of the dragic's and the meric's arts DOES; this walks
+// them, with every other art, through the places and the rules all arts share.)
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
@@ -57,9 +69,9 @@ const { terrainHeight, landHeight, surfaceHeight } = await import('../../src/sce
 const { createInsides } = await import('../../src/scene/insides.js');
 const { BODY_HEIGHT } = await import('../../src/scene/floors.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
-const { REALM_BOUND, ROAD } = await import('../../src/scene/realm.js');
+const { REALM_BOUND, ROAD, walkGap, masterGap, underGap } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
-const { CONFIG, MASTER_ORDER, masterWho } = await import('../../src/state/config.js');
+const { CONFIG, MASTER_ORDER, masterWho, masterOfPath } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createRats } = await import('../../src/combat/rats.js');
@@ -93,13 +105,15 @@ player.setEnabled(true);
 const rats = createRats(scene);
 const fx = createArtFx(scene);
 const sound = () => {};
-// the four masters at their places, as the glue builds them: each place's targets, post, bench and walls
+// the five masters at their places, as the glue builds them: each place's targets, post, bench and walls
 const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, fx });
 let camYaw = 0;
 const struck = []; // [art id | 'swing', what was struck, damage, the thing struck]
 const refused = [];
 const shown = []; // what was put in his hand for a cast ('weapon', borrowed for a cut; 'crossbow'), and null as it went
 const said = []; // every toast, caption and line of talk, as it comes
+const artSaid = []; // what an art found out or could not do, for the narrator to tell: [what, …] (arts.js hooks.say)
+const minded = []; // a mind read or spoken into: [how, the mind]
 let pick = () => 0; // which reply a talk takes: (line, replies) → index
 // a talk held open at its next question (the world can then be stepped behind it), and a talk left
 const LEFT = Symbol('the talk was left');
@@ -163,11 +177,18 @@ arc = createArc({
   // the master who gave the work, by name (the bounty's word), as the glue gives it: his mentor's
   mentorWho: () => (S.mentorId() ? masterWho(S.mentorId()) : ''),
 });
-const fixed = [...masters.targets]; // what the arts may strike at the four places (each knows its `master`)
+const fixed = [...masters.targets]; // what the arts may strike at the five places (each knows its `master`)
 const extra = []; // marks stood up by a check of its own
+// the people whose minds can be heard (never taken), as the glue gives them: the masters, each where he stands
+const minds = () => MASTER_ORDER.map((id) => ({ x: masters[id].spot.x, z: masters[id].spot.z, y: masters[id].where().y, top: 1.6, person: true, master: id, name: masterWho(id) }));
+// what of the world stands near enough to take in: here, what the masters' places offer (Elder Oswin's grove)
+const elementsBy = (x, z, y, range) => MASTER_ORDER.flatMap((id) => masters.places[id].elements ?? []).filter((e) => Math.hypot(e.x - x, e.z - z) <= range + (e.r ?? 0));
+// where a man may stand, as the glue says it (the walkable land, a master's ground — and under the ground only from under it)
+const standable = (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && player.pos.y < -1);
 const arts = createArts({
   player,
   fx,
+  foes,
   targets: () => [...rats.targets, ...fixed, ...foes.targets(), ...extra],
   colliders: () => world.colliders,
   groundAt,
@@ -182,6 +203,11 @@ const arts = createArts({
     shake: () => {},
     tip: () => null,
     show: (item) => shown.push(item),
+    say: (...what) => artSaid.push(what),
+    minds,
+    mind: (how, mind) => minded.push([how, mind]),
+    elements: elementsBy,
+    walkable: standable,
   },
 });
 
@@ -209,7 +235,7 @@ const st = S.getState();
 const xp = () => JSON.stringify(st.stats);
 const xp0 = xp();
 const heard = (re) => said.some((line) => re.test(line));
-const VIRTUES = ['ath', 'int', 'wis', 'inf'];
+const VIRTUES = Object.keys(S.STAT_NAMES); // (the five virtues, as the save names them)
 // The work pays coins and a line of history, never XP. Each piece is looked at as it is paid: his virtues then
 // against what they were when it was put in hand (xpAt, taken with its coins). The last check ("and what it all
 // paid") cannot see it alone: the levels the gates ask for are SET in this bench, a virtue written whole with no XP,
@@ -239,7 +265,14 @@ function train(ids, { mentor = 'warin', keys = ids.slice(0, 6), focus = null } =
 }
 const keyOf = (id) => S.keysOf().indexOf(id) + 1; // (0: on no key — and arts.use(0) says the key is empty)
 const useArt = (id) => arts.use(keyOf(id));
-const allOf = (pathId) => P.artsOf(pathId).map((a) => a.id); // a kind's six, in their order
+const allOf = (pathId) => P.artsOf(pathId).map((a) => a.id); // a kind's arts, in their order (six, twelve or eleven)
+// the six keys an art is carried on: its kind's arts six at a time, in their order (the first six, for one that
+// is on no key of its own: the Falling Cut, the Spark)
+const sixWith = (art) => {
+  const kind = allOf(art.path);
+  const i = Math.max(0, kind.indexOf(art.id));
+  return kind.slice(i - (i % 6), i - (i % 6) + 6);
+};
 
 // ---------- where he stands at a master's place: found from what the place gives ----------
 // Every check at a place stands on its own fields — its targets (each on its floor, its `y`), its post, the floors
