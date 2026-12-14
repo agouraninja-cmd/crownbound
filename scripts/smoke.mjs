@@ -10099,10 +10099,11 @@ try {
     });
     want(await until(() => window.__game.places.peak() === 'commons' && !window.__game.places.travelling(), null, 150000), 'never set down on the Commons');
     await wait(1500);
-    // what could pay, as it stands now: it must stand so at the end
+    // what could pay, as it stands now: it must stand so at the end — and the school's own records with it (a test
+    // passed, a lesson heard, his place in a class: none of them is the Quiet Rooms' to write)
     const paid = () => g(() => {
       const s = window.__game.getState();
-      return JSON.stringify({ stats: s.stats, coins: s.coins, stamina: s.stamina.current, streak: s.streak, daily: s.quests.daily.deeds, history: s.history.length, rank: s.rank });
+      return JSON.stringify({ stats: s.stats, coins: s.coins, stamina: s.stamina.current, streak: s.streak, daily: s.quests.daily.deeds, history: s.history.length, rank: s.rank, tests: s.school?.tests ?? null, done: s.school?.done ?? null, resume: s.school?.resume ?? null });
     });
     const paidBefore = await paid();
 
@@ -10427,6 +10428,27 @@ try {
     for (let t0 = Date.now(); Date.now() - t0 < 30000 && !(reInk?.ink > 40); await wait(500)) reInk = await inkOn();
     console.log('the board after a reload:', JSON.stringify(reInk));
     want(reInk && reInk.ink > clean.ink + 40, `after a reload the board shows less than he wrote (${JSON.stringify(reInk)})`);
+
+    // ---- the AI away (switched off on this device, as the game reads it): Theo answers from his own notes and asks nothing ----
+    const askedBefore = await g(() => {
+      localStorage.setItem('crownbound_ai', 'off');
+      window.__game.school.openTutor({ tutorId: 'theo', classId: 'hist101', mode: 'lesson' }); // (not waited for: it settles when the sheet shuts)
+      return window.__aiBodies.length;
+    });
+    want(await until(() => !!document.querySelector('[data-tutor-q]'), null, 20000), 'Theo’s sheet did not open after the reload');
+    await g(() => {
+      const q = document.querySelector('[data-tutor-q]');
+      q.value = 'Why does a historian care who wrote a source?';
+      q.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('[data-tutor-send]').click();
+    });
+    let away = null;
+    for (let t0 = Date.now(); Date.now() - t0 < 10000 && !/notes/.test(away?.a ?? ''); await wait(400))
+      away = await g(() => ({ a: [...document.querySelectorAll('[data-tutor-log] .sc-a')].pop()?.textContent ?? '', asked: window.__aiBodies.length }));
+    console.log('the AI away:', JSON.stringify(away).slice(0, 300));
+    want(away && away.asked === askedBefore && /notes/.test(away.a) && away.a.length > 80, `with the AI away, Theo did not answer from his notes, or asked it all the same (${JSON.stringify(away)})`);
+    await tap('[data-tutor] [data-act="close"]');
+    want(await until(() => !document.querySelector('[data-tutor]'), null, 10000), 'Theo’s sheet did not shut after the AI-away question');
 
     // ---- and through all of it, nothing paid ----
     const paidAfter = await paid();
